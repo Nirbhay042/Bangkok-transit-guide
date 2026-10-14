@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Bangkok Travel Guide"
+description = "A practical, detailed guide to Bangkok hotels, restaurants, metro travel, notable streets, and popular places for visitors."
+version = "1.0.0"
+id = "artifacts/bangkok-travel-guide"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25833
+
+[services.development]
+run = "pnpm --filter @workspace/bangkok-travel-guide run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/bangkok-travel-guide", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/bangkok-travel-guide/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25833"
+BASE_PATH = "/"
