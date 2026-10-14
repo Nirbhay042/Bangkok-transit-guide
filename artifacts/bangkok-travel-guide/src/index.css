@@ -129,6 +129,77 @@
   .fallback-grove i:nth-child(3) { width:23px; height:20px; }
   .fallback-prang { width:23%; height:59%; left:41%; }
 }
+
+/* One quiet 3D grammar across the field guide: scroll depth, route arrival,
+   and tactile feedback on every enabled link and control. */
+.motion-enabled [data-motion-reveal] {
+  opacity: 0;
+  transform: perspective(950px) translate3d(0, 36px, 0) rotateX(5deg) rotateY(-1deg) scale(.988);
+  transform-origin: 50% 0%;
+  transition: opacity 700ms cubic-bezier(.2,.7,.2,1), transform 760ms cubic-bezier(.2,.7,.2,1);
+  backface-visibility: hidden;
+}
+.motion-enabled [data-motion-reveal].motion-visible {
+  opacity: 1;
+  transform: perspective(950px) translate3d(0, 0, 0) rotateX(0) rotateY(0) scale(1);
+}
+.motion-enabled .guide-card[data-motion-reveal],
+.motion-enabled .photo-card[data-motion-reveal],
+.motion-enabled .trip-list-card[data-motion-reveal] {
+  transition-delay: 45ms;
+}
+.motion-route-enter {
+  animation: route-arrive 620ms cubic-bezier(.2,.7,.2,1) both;
+  transform-origin: 50% 8%;
+}
+@keyframes route-arrive {
+  from { opacity: .72; transform: perspective(1100px) translate3d(0, 22px, 0) rotateX(1.4deg); }
+  to { opacity: 1; transform: perspective(1400px) translate3d(0, 0, 0) rotateX(0); }
+}
+
+:is(button:not(:disabled), a[href], [role="button"]:not([aria-disabled="true"])) {
+  transform-style: preserve-3d;
+  transition-property: transform, color, background-color, border-color, box-shadow;
+  transition-duration: 240ms;
+  transition-timing-function: cubic-bezier(.2,.7,.2,1);
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(button:not(:disabled), a[href], [role="button"]:not([aria-disabled="true"])):hover {
+    transform: perspective(650px) translate3d(0, -4px, 0) rotateX(2.8deg) rotateY(-.35deg) scale(1.01);
+  }
+  :is(button:not(:disabled), [role="button"]:not([aria-disabled="true"])):hover {
+    box-shadow: 0 9px 18px #203a3022;
+  }
+}
+:is(button:not(:disabled), a[href], [role="button"]:not([aria-disabled="true"])):active {
+  transform: perspective(650px) translate3d(0, 1px, 0) rotateX(-2deg) scale(.98);
+  transition-duration: 90ms;
+}
+:is(button:not(:disabled), a[href], [role="button"]:not([aria-disabled="true"])):focus-visible {
+  outline: 2px solid #bd704e;
+  outline-offset: 3px;
+  transform: perspective(650px) translate3d(0, -2px, 2px) rotateX(1deg);
+}
+:where(button:disabled, [aria-disabled="true"]) {
+  transition: none !important;
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  [data-motion-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .motion-route-enter { animation: none !important; }
+}
 @media (prefers-reduced-motion: reduce) {
   .fallback-city { transform:none !important; transition:none !important; }
 }
@@ -780,4 +851,14 @@
   .hero-art > img,.guide-card,.photo-card { transition:none; animation:none; }
   .guide-card:hover,.guide-card:focus-within { transform:none; }
   html { scroll-behavior:auto; }
+  [data-motion-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .motion-route-enter { animation: none !important; transform: none !important; }
+  :is(button:not(:disabled), a[href], [role="button"]:not([aria-disabled="true"])) {
+    transition: none !important;
+    transform: none !important;
+  }
 }

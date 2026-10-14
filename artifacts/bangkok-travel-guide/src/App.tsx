@@ -12,6 +12,7 @@ import SharedTripPage from './pages/SharedTrip';
 import Community from './pages/Community';
 import Moderation from './pages/Moderation';
 import Photos from './pages/Photos';
+import { SiteMotion } from './components/SiteMotion';
 
 const clerkPubKey = publishableKeyFromHost(
   window.location.hostname,
@@ -96,6 +97,7 @@ function AuthPages() {
       routerReplace={(to: string) => setLocation(stripBase(to), { replace: true })}
     >
       <QueryClientProvider client={queryClient}>
+        <SiteMotion />
         <ClerkCacheInvalidator />
         <Switch>
           <Route path="/"><Home /></Route>
