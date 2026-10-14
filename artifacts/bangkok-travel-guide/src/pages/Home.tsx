@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useAuth } from '@clerk/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { divIcon } from 'leaflet';
@@ -10,6 +10,7 @@ import { categories, guideEntries, type GuideCategory } from '../data/guide';
 import { guideCoordinates } from '../data/coordinates';
 import { Link, useLocation } from 'wouter';
 import { getListFavoritesQueryKey, getListReviewSummariesQueryKey, useGetPersonalizedRecommendations, useListFavorites, useListReviewSummaries, useRemoveFavorite, useSaveFavorite } from '@workspace/api-client-react';
+import { BangkokDiorama } from '../components/BangkokDiorama';
 
 const categoryIds: Record<GuideCategory, string> = {
   Hotels: 'hotels',
@@ -62,6 +63,8 @@ export default function Home() {
   const [minimumRating, setMinimumRating] = useState<'any' | '3' | '4'>('any');
   const [sortBy, setSortBy] = useState<'guide' | 'topRated' | 'mostReviewed' | 'name' | 'nearest'>('guide');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [dioramaReady, setDioramaReady] = useState(false);
+  const handleDioramaReady = useCallback(() => setDioramaReady(true), []);
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [locating, setLocating] = useState(false);
   const [locationMessage, setLocationMessage] = useState('');
@@ -212,8 +215,10 @@ export default function Home() {
               <a className="button-quiet" href="#city-notes">Get to know the city</a>
             </div>
           </div>
-          <div className="hero-art">
-            <img src="/bangkok-river.jpg" alt="Illustrated view of Wat Arun and long-tail boats on the Chao Phraya River at golden hour" />
+          <div className={`hero-art${dioramaReady ? ' has-diorama' : ''}`}>
+            <img src="/bangkok-river.jpg" aria-hidden={dioramaReady} alt={dioramaReady ? '' : 'Illustrated view of Wat Arun and long-tail boats on the Chao Phraya River at golden hour'} />
+            <BangkokDiorama onReady={handleDioramaReady} />
+            <span className="diorama-hint" aria-hidden="true">A little city to explore</span>
             <div className="hero-note"><strong>One city.</strong>Many ways in.</div>
             <span className="art-caption">01 / THE RIVER IS YOUR COMPASS</span>
           </div>
