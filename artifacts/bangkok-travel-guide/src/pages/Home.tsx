@@ -196,7 +196,8 @@ export default function Home() {
           ))}
           <Link href="/trips"><span className="nav-index">06</span>Plan a trip</Link>
           <Link href="/community"><span className="nav-index">07</span>Community</Link>
-          {isSignedIn ? <Link href="/profile"><span className="nav-index">08</span>Your profile</Link> : <Link className="nav-signin" href="/sign-in"><span className="nav-index">08</span>Sign in</Link>}
+          <Link href="/photos"><span className="nav-index">08</span>Traveler photos</Link>
+          {isSignedIn ? <Link href="/profile"><span className="nav-index">09</span>Your profile</Link> : <Link className="nav-signin" href="/sign-in"><span className="nav-index">09</span>Sign in</Link>}
         </nav>
       </header>
 

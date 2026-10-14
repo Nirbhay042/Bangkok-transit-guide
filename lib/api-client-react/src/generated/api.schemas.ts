@@ -84,6 +84,25 @@ export interface PlaceRatingSummaryList {
   summaries: PlaceRatingSummary[];
 }
 
+export interface ReviewPhotoGalleryItem {
+  id: number;
+  placeId: string;
+  authorName: string;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  rating: number;
+  body: string;
+  photoPath: string;
+  createdAt: string;
+}
+
+export interface ReviewPhotoGalleryList {
+  photos: ReviewPhotoGalleryItem[];
+  total: number;
+}
+
 export type ContentReportInputTargetType = typeof ContentReportInputTargetType[keyof typeof ContentReportInputTargetType];
 
 
@@ -495,6 +514,22 @@ export interface ReviewPhotoUpload {
 export interface ReviewPhotoUrl {
   photoUrl: string;
 }
+
+export type ListReviewPhotosParams = {
+/**
+ * @minLength 1
+ */
+placeId?: string;
+/**
+ * @minimum 1
+ * @maximum 48
+ */
+limit?: number;
+/**
+ * @minimum 0
+ */
+offset?: number;
+};
 
 export type ListReviewsParams = {
 placeId?: string;

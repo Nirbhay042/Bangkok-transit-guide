@@ -81,6 +81,40 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PlaceRatingSummaryList"
+  /reviews/photos:
+    get:
+      operationId: listReviewPhotos
+      tags: [reviews]
+      summary: Browse traveler review photos, optionally for one place
+      parameters:
+        - in: query
+          name: placeId
+          required: false
+          schema:
+            type: string
+            minLength: 1
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 48
+            default: 24
+        - in: query
+          name: offset
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        "200":
+          description: Traveler photos from reviews
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewPhotoGalleryList"
   /reviews:
     get:
       operationId: listReviews
@@ -717,6 +751,37 @@ components:
           items:
             $ref: "#/components/schemas/PlaceRatingSummary"
       required: [summaries]
+    ReviewPhotoGalleryItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        placeId:
+          type: string
+        authorName:
+          type: string
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        body:
+          type: string
+        photoPath:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, placeId, authorName, rating, body, photoPath, createdAt]
+    ReviewPhotoGalleryList:
+      type: object
+      properties:
+        photos:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReviewPhotoGalleryItem"
+        total:
+          type: integer
+      required: [photos, total]
     ContentReportInput:
       type: object
       properties:

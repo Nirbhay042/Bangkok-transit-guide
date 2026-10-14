@@ -1,10 +1,12 @@
-import { and, avg, count, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, avg, count, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { Router, type IRouter } from "express";
 import {
   CreateReviewBody,
   CreateReviewResponse,
   DeleteReviewParams,
   DeleteReviewResponse,
+  ListReviewPhotosQueryParams,
+  ListReviewPhotosResponse,
   ListReviewSummariesResponse,
   ListReviewsQueryParams,
   ListReviewsResponse,
@@ -22,6 +24,70 @@ import { ObjectStorageService } from "../lib/objectStorage";
 const router: IRouter = Router();
 const objectStorage = new ObjectStorageService();
 const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+router.get("/reviews/photos", async (req, res): Promise<void> => {
+  const parsed = ListReviewPhotosQueryParams.safeParse(req.query);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const filters = [isNotNull(reviewsTable.photoPath)];
+  if (parsed.data.placeId) {
+    filters.push(eq(reviewsTable.placeId, parsed.data.placeId));
+  }
+  const where = and(...filters);
+  const [photos, [countRow]] = await Promise.all([
+    db
+      .select({
+        id: reviewsTable.id,
+        placeId: reviewsTable.placeId,
+        userId: reviewsTable.userId,
+        rating: reviewsTable.rating,
+        body: reviewsTable.body,
+        photoPath: reviewsTable.photoPath,
+        createdAt: reviewsTable.createdAt,
+      })
+      .from(reviewsTable)
+      .where(where)
+      .orderBy(desc(reviewsTable.createdAt), desc(reviewsTable.id))
+      .limit(parsed.data.limit)
+      .offset(parsed.data.offset),
+    db.select({ total: count() }).from(reviewsTable).where(where),
+  ]);
+
+  const userIds = [...new Set(photos.map((photo) => photo.userId))];
+  const profiles = userIds.length
+    ? await db
+        .select({
+          userId: travelerProfilesTable.userId,
+          displayName: travelerProfilesTable.displayName,
+        })
+        .from(travelerProfilesTable)
+        .where(inArray(travelerProfilesTable.userId, userIds))
+    : [];
+  const profileByUser = new Map(
+    profiles.map((profile) => [profile.userId, profile.displayName]),
+  );
+
+  res.json(
+    ListReviewPhotosResponse.parse({
+      photos: photos.flatMap((photo) =>
+        photo.photoPath
+          ? [
+              {
+                ...photo,
+                authorName:
+                  profileByUser.get(photo.userId) ?? "Bangkok traveler",
+                photoPath: photo.photoPath,
+              },
+            ]
+          : [],
+      ),
+      total: Number(countRow?.total ?? 0),
+    }),
+  );
+});
 
 router.get("/reviews/summary", async (_req, res): Promise<void> => {
   const summaries = await db

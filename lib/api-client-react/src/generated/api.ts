@@ -36,6 +36,7 @@ import type {
   GetReviewPhotoParams,
   HealthStatus,
   ListForumPostsParams,
+  ListReviewPhotosParams,
   ListReviewsParams,
   ModerationAccess,
   ModerationReportList,
@@ -47,6 +48,7 @@ import type {
   Review,
   ReviewInput,
   ReviewList,
+  ReviewPhotoGalleryList,
   ReviewPhotoUpload,
   ReviewPhotoUploadInput,
   ReviewPhotoUrl,
@@ -399,6 +401,90 @@ export function useListReviewSummaries<TData = Awaited<ReturnType<typeof listRev
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getListReviewSummariesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListReviewPhotosUrl = (params?: ListReviewPhotosParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/reviews/photos?${stringifiedParams}` : `/api/reviews/photos`
+}
+
+/**
+ * @summary Browse traveler review photos, optionally for one place
+ */
+export const listReviewPhotos = async (params?: ListReviewPhotosParams, options?: Parameters<typeof customFetch>[1]): Promise<ReviewPhotoGalleryList> => {
+
+  return customFetch<ReviewPhotoGalleryList>(getListReviewPhotosUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListReviewPhotosQueryKey = (params?: ListReviewPhotosParams,) => {
+    return [
+    `/api/reviews/photos`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListReviewPhotosQueryOptions = <TData = Awaited<ReturnType<typeof listReviewPhotos>>, TError = ErrorType<unknown>>(params?: ListReviewPhotosParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listReviewPhotos>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListReviewPhotosQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listReviewPhotos>>> = ({ signal }) => listReviewPhotos(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listReviewPhotos>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListReviewPhotosQueryResult = NonNullable<Awaited<ReturnType<typeof listReviewPhotos>>>
+export type ListReviewPhotosQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Browse traveler review photos, optionally for one place
+ */
+
+export function useListReviewPhotos<TData = Awaited<ReturnType<typeof listReviewPhotos>>, TError = ErrorType<unknown>>(
+ params?: ListReviewPhotosParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listReviewPhotos>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListReviewPhotosQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

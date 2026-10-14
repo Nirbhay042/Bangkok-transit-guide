@@ -61,6 +61,42 @@ export const ListReviewSummariesResponse = zod.object({
 
 
 /**
+ * @summary Browse traveler review photos, optionally for one place
+ */
+
+export const listReviewPhotosQueryLimitDefault = 24;
+export const listReviewPhotosQueryLimitMax = 48;
+
+export const listReviewPhotosQueryOffsetDefault = 0;
+export const listReviewPhotosQueryOffsetMin = 0;
+
+
+
+export const ListReviewPhotosQueryParams = zod.object({
+  "placeId": zod.coerce.string().min(1).optional(),
+  "limit": zod.coerce.number().int().min(1).max(listReviewPhotosQueryLimitMax).default(listReviewPhotosQueryLimitDefault),
+  "offset": zod.coerce.number().int().min(listReviewPhotosQueryOffsetMin).default(listReviewPhotosQueryOffsetDefault)
+})
+
+export const listReviewPhotosResponsePhotosItemRatingMax = 5;
+
+
+
+export const ListReviewPhotosResponse = zod.object({
+  "photos": zod.array(zod.object({
+  "id": zod.number().int(),
+  "placeId": zod.string(),
+  "authorName": zod.string(),
+  "rating": zod.number().int().min(1).max(listReviewPhotosResponsePhotosItemRatingMax),
+  "body": zod.string(),
+  "photoPath": zod.string(),
+  "createdAt": zod.coerce.date()
+})),
+  "total": zod.number().int()
+})
+
+
+/**
  * @summary List reviews, optionally for one place
  */
 export const listReviewsQueryLimitMax = 100;
