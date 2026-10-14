@@ -1,4 +1,4 @@
-import { getAuth } from "@clerk/express";
+import { clerkClient, getAuth } from "@clerk/express";
 import type { NextFunction, Request, Response } from "express";
 
 declare global {
@@ -28,4 +28,35 @@ export function requireUserId(req: Request): string {
     throw new Error("Authenticated user id is missing");
   }
   return req.userId;
+}
+
+export async function hasModeratorAccess(userId: string): Promise<boolean> {
+  const allowedEmails = (process.env.MODERATOR_EMAILS ?? "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+  if (allowedEmails.length === 0) return false;
+
+  const user = await clerkClient.users.getUser(userId);
+  const primaryEmail = user.primaryEmailAddress?.emailAddress
+    .trim()
+    .toLowerCase();
+  return primaryEmail ? allowedEmails.includes(primaryEmail) : false;
+}
+
+export async function requireModerator(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    if (!(await hasModeratorAccess(requireUserId(req)))) {
+      res.status(403).json({ error: "Moderator access required" });
+      return;
+    }
+    next();
+  } catch (error) {
+    req.log.warn({ err: error }, "Moderator access check failed");
+    res.status(503).json({ error: "Moderator access could not be checked right now." });
+  }
 }

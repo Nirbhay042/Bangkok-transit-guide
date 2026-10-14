@@ -10,6 +10,7 @@ import Trips from './pages/Trips';
 import TripEditor from './pages/TripEditor';
 import SharedTripPage from './pages/SharedTrip';
 import Community from './pages/Community';
+import Moderation from './pages/Moderation';
 
 const clerkPubKey = publishableKeyFromHost(
   window.location.hostname,
@@ -108,6 +109,7 @@ function AuthPages() {
           <Route path="/trips/:id"><TripEditor /></Route>
           <Route path="/shared-trips/:token"><SharedTripPage /></Route>
           <Route path="/community"><Community /></Route>
+          <Route path="/moderation"><Moderation /></Route>
           <Route component={NotFound} />
         </Switch>
       </QueryClientProvider>

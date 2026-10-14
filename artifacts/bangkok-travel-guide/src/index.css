@@ -340,6 +340,72 @@
 .reply-form button { display:grid; place-items:center; width:38px; border:0; background:#28574f; color:#f7f2e6; cursor:pointer; }
 .reply-form button:disabled { opacity:.5; cursor:not-allowed; }
 
+.report-control { position:relative; display:inline-flex; align-items:center; flex:none; }
+.report-trigger { display:inline-flex; align-items:center; gap:5px; border:0; padding:4px 5px; color:#8a7968; background:transparent; cursor:pointer; font:9px var(--app-font-mono); transition:color .2s; }
+.report-trigger:hover { color:#a24e36; }
+.report-popover { position:absolute; z-index:8; top:calc(100% + 7px); right:0; width:min(310px, calc(100vw - 54px)); padding:14px; background:#fbf8ef; border:1px solid #d8d2c3; box-shadow:0 12px 30px #263d341c; color:#28574f; }
+.report-popover-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; font:500 15px var(--app-font-serif); }
+.report-popover-heading button { display:grid; place-items:center; width:25px; height:25px; border:0; background:transparent; color:#6b796f; cursor:pointer; }
+.report-popover form { display:grid; gap:11px; }
+.report-popover label { display:grid; gap:5px; color:#65756b; font:9px var(--app-font-mono); letter-spacing:.04em; text-transform:uppercase; }
+.report-popover label span { color:#9a9b90; font-size:8px; }
+.report-popover select,.report-popover textarea { width:100%; min-width:0; resize:vertical; border:1px solid #d8d2c3; background:#f8f4e9; color:#28574f; padding:9px; font:11px var(--app-font-sans); text-transform:none; letter-spacing:0; }
+.report-popover select:focus,.report-popover textarea:focus { outline:2px solid #28574f38; border-color:#749083; }
+.report-form-actions { display:flex; justify-content:flex-end; align-items:center; gap:11px; }
+.report-form-actions .button-primary { padding:9px 11px; font-size:9px; }
+.report-feedback { margin:4px 0; padding:8px 10px; font-size:9px; line-height:1.5; }
+.report-feedback.success { color:#365f4f; background:#e1eadf; }
+.report-feedback.error { color:#87452f; background:#f7ece5; }
+.discussion-report { display:flex; justify-content:flex-end; padding:0 17px 8px; }
+.comment-row > .report-control { align-self:center; margin-left:auto; }
+.review-author > .report-control { margin-left:auto; }
+.review-author > time + .report-control { margin-left:0; }
+
+.moderation-summary { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 17px; margin-bottom:16px; border:1px solid #ded7c7; background:#e9e5d8; color:#65756b; font-size:10px; }
+.moderation-summary > span { display:flex; align-items:center; gap:9px; }
+.moderation-summary svg { color:#bd704e; }
+.moderation-summary b { color:#28574f; font:9px var(--app-font-mono); }
+.moderation-feedback { padding:11px 14px; background:#e1eadf; border:1px solid #c6d7c4; color:#365f4f; font-size:11px; }
+.moderation-queue { display:grid; gap:13px; }
+.moderation-card { padding:20px 22px; border:1px solid #dfd9cb; background:#f8f4e9; }
+.moderation-card-top { display:flex; justify-content:space-between; align-items:center; gap:14px; padding-bottom:13px; border-bottom:1px solid #e4dece; }
+.moderation-card-top time { color:#899087; font:9px var(--app-font-mono); }
+.report-type { padding:5px 8px; background:#f1e4d9; color:#a66044; font:8px var(--app-font-mono); letter-spacing:.07em; text-transform:uppercase; }
+.moderation-content { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(220px,.75fr); gap:26px; padding:17px 0 20px; }
+.moderation-content h2 { color:#28574f; font:500 23px/1.2 var(--app-font-serif); margin:8px 0 10px; }
+.moderation-quote { white-space:pre-wrap; overflow-wrap:anywhere; color:#62746b; font-size:12px; line-height:1.75; margin:0 0 13px; }
+.moderation-author { color:#849087; font-size:9px; line-height:1.6; }
+.moderation-author strong { color:#426358; }
+.report-context { align-self:start; padding:14px; background:#f0ecdf; border-left:2px solid #bd704e; }
+.report-context > strong { display:flex; align-items:center; gap:7px; margin:10px 0 8px; color:#a14f38; font-size:11px; }
+.report-context p { color:#68776d; font-size:10px; line-height:1.65; margin:0 0 12px; overflow-wrap:anywhere; }
+.report-context small { color:#92948a; font:8px var(--app-font-mono); }
+.moderation-actions { display:flex; justify-content:flex-end; gap:9px; border-top:1px solid #e4dece; padding-top:15px; }
+.button-danger { display:inline-flex; justify-content:center; align-items:center; gap:8px; padding:10px 13px; border:1px solid #bd765e; background:#f7ece5; color:#984832; font:9px var(--app-font-mono); cursor:pointer; }
+.button-danger:hover { border-color:#984832; background:#f1dfd5; }
+.button-danger:disabled { opacity:.55; cursor:not-allowed; }
+.remove-confirm { display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; padding-top:15px; border-top:1px solid #e4dece; }
+.remove-confirm > div { display:grid; gap:3px; margin-right:auto; }
+.remove-confirm strong { color:#984832; font:500 16px var(--app-font-serif); }
+.remove-confirm span { color:#81877e; font-size:9px; }
+.moderation-empty { margin-top:8px; }
+.moderation-gate { display:grid; justify-items:start; gap:8px; padding:30px; border:1px solid #dfd9cb; background:#f8f4e9; color:#65756b; }
+.moderation-gate > svg { color:#bd704e; }
+.moderation-gate h2 { margin:4px 0; color:#28574f; font:500 27px var(--app-font-serif); }
+.moderation-gate p { margin:0; font-size:12px; line-height:1.7; }
+.moderation-gate a { margin-top:8px; color:#28574f; font-size:11px; }
+
+@media (max-width:767px) {
+  .moderation-content { grid-template-columns:1fr; gap:15px; }
+  .moderation-card { padding:16px; }
+  .moderation-actions { justify-content:stretch; }
+  .moderation-actions > button { flex:1; }
+  .moderation-summary { align-items:flex-start; flex-direction:column; }
+  .comment-row { align-items:flex-start; flex-wrap:wrap; }
+  .comment-row > .report-control { margin-left:auto; }
+  .report-popover { right:-7px; }
+}
+
 .save-place-button { display:flex; align-items:center; gap:6px; padding:6px 8px; margin:-10px 0 12px auto; border:1px solid #d6d1c1; color:#597268; background:transparent; cursor:pointer; font:9px var(--app-font-mono); }
 .save-place-button.saved { color:#a75f43; border-color:#d2a68f; background:#f2e8dc; }
 .card-reviews-toggle { width:100%; display:flex; align-items:center; gap:8px; margin-top:14px; padding:10px 0 0; border:0; border-top:1px solid #e3ddcf; background:transparent; color:#356257; cursor:pointer; font:9px var(--app-font-mono); text-align:left; }

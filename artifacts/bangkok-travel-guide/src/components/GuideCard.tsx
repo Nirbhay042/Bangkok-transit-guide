@@ -30,6 +30,7 @@ import {
 } from '@workspace/api-client-react';
 import type { GuideEntry } from '../data/guide';
 import { SignInNudge } from './AppShell';
+import { ReportControl } from './ReportControl';
 
 const categoryIcons = {
   Hotels: BedDouble,
@@ -117,7 +118,7 @@ export function GuideCard({ entry, index, saved, onToggleSaved }: { entry: Guide
         <div className="reviews-heading"><span className="mini-label">REAL TRAVELER NOTES</span>{reviews.data?.averageRating && <span className="review-average"><Star size={12} fill="currentColor" />{reviews.data.averageRating.toFixed(1)}</span>}</div>
         {summaryMutation.data?.summary && <div className="review-summary"><Sparkles size={14} /><p>{summaryMutation.data.summary}</p></div>}
         {reviews.isLoading ? <div className="review-placeholder"><i /><i /><i /></div> : reviews.isError ? <p className="review-status">Traveler notes are not available right now.</p> : reviews.data?.reviews.map((review) => <article className="review-entry" key={review.id}>
-          <div className="review-author"><span className="avatar-initial">{review.authorName.slice(0, 1)}</span><b>{review.authorName}</b><span className="review-stars"><Star size={11} fill="currentColor" />{review.rating}</span><time>{new Date(review.createdAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}</time>{review.userId === user?.id && <button aria-label="Delete your note" className="review-delete" onClick={() => deleteReview.mutate({ id: review.id }, { onSuccess: () => cache.invalidateQueries({ queryKey: getListReviewsQueryKey(params) }) })}><Trash2 size={12} /></button>}</div>
+           <div className="review-author"><span className="avatar-initial">{review.authorName.slice(0, 1)}</span><b>{review.authorName}</b><span className="review-stars"><Star size={11} fill="currentColor" />{review.rating}</span><time>{new Date(review.createdAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}</time><ReportControl targetType="review" targetId={review.id} testId={`review-${review.id}`} />{review.userId === user?.id && <button aria-label="Delete your note" className="review-delete" onClick={() => deleteReview.mutate({ id: review.id }, { onSuccess: () => cache.invalidateQueries({ queryKey: getListReviewsQueryKey(params) }) })}><Trash2 size={12} /></button>}</div>
           <p>{review.body}</p>{review.photoPath && <ReviewPhoto objectPath={review.photoPath} />}
         </article>)}
         {(reviews.data?.reviews.length ?? 0) > 1 && <button className="text-button summarize-button" disabled={summaryMutation.isPending} onClick={() => summaryMutation.mutate({ data: { placeId: entry.id } })}><Sparkles size={13} />{summaryMutation.isPending ? 'Summarizing…' : 'Summarize traveler notes'}</button>}

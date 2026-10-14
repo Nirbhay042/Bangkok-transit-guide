@@ -500,6 +500,79 @@ export const CreateForumPostResponse = zod.object({
 
 
 /**
+ * @summary Report a review, discussion, or reply
+ */
+
+export const createContentReportBodyNoteMax = 1000;
+
+
+
+export const CreateContentReportBody = zod.object({
+  "targetType": zod.enum(['review', 'forum_post', 'forum_comment']),
+  "targetId": zod.number().int().min(1),
+  "reason": zod.enum(['misleading', 'abusive', 'spam', 'outdated', 'other']),
+  "note": zod.string().max(createContentReportBodyNoteMax).optional()
+})
+
+export const CreateContentReportResponse = zod.object({
+  "id": zod.number().int(),
+  "targetType": zod.enum(['review', 'forum_post', 'forum_comment']),
+  "targetId": zod.number().int(),
+  "reason": zod.enum(['misleading', 'abusive', 'spam', 'outdated', 'other']),
+  "note": zod.string().nullable(),
+  "status": zod.enum(['pending', 'dismissed', 'removed']),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Check whether the signed-in traveler can moderate reports
+ */
+export const CheckModerationAccessResponse = zod.object({
+  "canModerate": zod.boolean()
+})
+
+
+/**
+ * @summary List pending reports for moderators
+ */
+export const ListModerationReportsResponse = zod.object({
+  "reports": zod.array(zod.object({
+  "id": zod.number().int(),
+  "targetType": zod.enum(['review', 'forum_post', 'forum_comment']),
+  "targetId": zod.number().int(),
+  "reason": zod.enum(['misleading', 'abusive', 'spam', 'outdated', 'other']),
+  "note": zod.string().nullable(),
+  "createdAt": zod.coerce.date(),
+  "contentTitle": zod.string().nullable(),
+  "contentText": zod.string(),
+  "authorName": zod.string(),
+  "placeId": zod.string().nullable(),
+  "rating": zod.number().int().nullable(),
+  "topic": zod.string().nullable()
+}))
+})
+
+
+/**
+ * @summary Dismiss a report or remove its reported content
+ */
+export const ResolveContentReportParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const ResolveContentReportBody = zod.object({
+  "action": zod.enum(['dismiss', 'remove'])
+})
+
+export const ResolveContentReportResponse = zod.object({
+  "resolved": zod.boolean(),
+  "status": zod.enum(['dismissed', 'removed']),
+  "contentDeleted": zod.boolean()
+})
+
+
+/**
  * @summary List replies to a discussion
  */
 export const ListForumCommentsParams = zod.object({

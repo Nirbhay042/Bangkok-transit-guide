@@ -6,6 +6,17 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './contentReport';
+export * from './contentReportInput';
+export * from './contentReportInputReason';
+export * from './contentReportInputTargetType';
+export * from './contentReportReason';
+export * from './contentReportResolutionInput';
+export * from './contentReportResolutionInputAction';
+export * from './contentReportResolutionResponse';
+export * from './contentReportResolutionResponseStatus';
+export * from './contentReportStatus';
+export * from './contentReportTargetType';
 export * from './deleteResult';
 export * from './favorite';
 export * from './favoriteList';
@@ -19,6 +30,11 @@ export * from './getReviewPhotoParams';
 export * from './healthStatus';
 export * from './listForumPostsParams';
 export * from './listReviewsParams';
+export * from './moderationAccess';
+export * from './moderationReport';
+export * from './moderationReportList';
+export * from './moderationReportReason';
+export * from './moderationReportTargetType';
 export * from './plannedDay';
 export * from './plannedStop';
 export * from './pointEvent';

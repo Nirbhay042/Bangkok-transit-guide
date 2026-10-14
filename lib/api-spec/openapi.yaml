@@ -376,6 +376,82 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ForumPost"
+  /reports:
+    post:
+      operationId: createContentReport
+      tags: [reports]
+      summary: Report a review, discussion, or reply
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContentReportInput"
+      responses:
+        "201":
+          description: Report submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentReport"
+        "404":
+          description: Reported content was not found
+        "409":
+          description: This traveler has already reported this content
+  /moderation/access:
+    get:
+      operationId: checkModerationAccess
+      tags: [moderation]
+      summary: Check whether the signed-in traveler can moderate reports
+      responses:
+        "200":
+          description: Moderation access
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModerationAccess"
+  /moderation/reports:
+    get:
+      operationId: listModerationReports
+      tags: [moderation]
+      summary: List pending reports for moderators
+      responses:
+        "200":
+          description: Pending reports with reported content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModerationReportList"
+        "403":
+          description: Moderator access required
+  /moderation/reports/{id}:
+    patch:
+      operationId: resolveContentReport
+      tags: [moderation]
+      summary: Dismiss a report or remove its reported content
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContentReportResolutionInput"
+      responses:
+        "200":
+          description: Report resolved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentReportResolutionResponse"
+        "403":
+          description: Moderator access required
+        "404":
+          description: Pending report not found
   /forum/posts/{id}/comments:
     get:
       operationId: listForumComments
@@ -611,6 +687,107 @@ components:
         averageRating:
           type: ["number", "null"]
       required: [reviews, total, averageRating]
+    ContentReportInput:
+      type: object
+      properties:
+        targetType:
+          type: string
+          enum: [review, forum_post, forum_comment]
+        targetId:
+          type: integer
+          minimum: 1
+        reason:
+          type: string
+          enum: [misleading, abusive, spam, outdated, other]
+        note:
+          type: string
+          maxLength: 1000
+      required: [targetType, targetId, reason]
+    ContentReport:
+      type: object
+      properties:
+        id:
+          type: integer
+        targetType:
+          type: string
+          enum: [review, forum_post, forum_comment]
+        targetId:
+          type: integer
+        reason:
+          type: string
+          enum: [misleading, abusive, spam, outdated, other]
+        note:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, dismissed, removed]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, targetType, targetId, reason, note, status, createdAt]
+    ModerationAccess:
+      type: object
+      properties:
+        canModerate:
+          type: boolean
+      required: [canModerate]
+    ModerationReport:
+      type: object
+      properties:
+        id:
+          type: integer
+        targetType:
+          type: string
+          enum: [review, forum_post, forum_comment]
+        targetId:
+          type: integer
+        reason:
+          type: string
+          enum: [misleading, abusive, spam, outdated, other]
+        note:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        contentTitle:
+          type: ["string", "null"]
+        contentText:
+          type: string
+        authorName:
+          type: string
+        placeId:
+          type: ["string", "null"]
+        rating:
+          type: ["integer", "null"]
+        topic:
+          type: ["string", "null"]
+      required: [id, targetType, targetId, reason, note, createdAt, contentTitle, contentText, authorName, placeId, rating, topic]
+    ModerationReportList:
+      type: object
+      properties:
+        reports:
+          type: array
+          items:
+            $ref: "#/components/schemas/ModerationReport"
+      required: [reports]
+    ContentReportResolutionInput:
+      type: object
+      properties:
+        action:
+          type: string
+          enum: [dismiss, remove]
+      required: [action]
+    ContentReportResolutionResponse:
+      type: object
+      properties:
+        resolved:
+          type: boolean
+        status:
+          type: string
+          enum: [dismissed, removed]
+        contentDeleted:
+          type: boolean
+      required: [resolved, status, contentDeleted]
     Favorite:
       type: object
       properties:

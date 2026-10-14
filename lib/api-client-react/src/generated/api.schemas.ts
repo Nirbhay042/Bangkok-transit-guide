@@ -73,6 +73,149 @@ export interface ReviewList {
   averageRating: number | null;
 }
 
+export type ContentReportInputTargetType = typeof ContentReportInputTargetType[keyof typeof ContentReportInputTargetType];
+
+
+export const ContentReportInputTargetType = {
+  review: 'review',
+  forum_post: 'forum_post',
+  forum_comment: 'forum_comment',
+} as const;
+
+export type ContentReportInputReason = typeof ContentReportInputReason[keyof typeof ContentReportInputReason];
+
+
+export const ContentReportInputReason = {
+  misleading: 'misleading',
+  abusive: 'abusive',
+  spam: 'spam',
+  outdated: 'outdated',
+  other: 'other',
+} as const;
+
+export interface ContentReportInput {
+  targetType: ContentReportInputTargetType;
+  /** @minimum 1 */
+  targetId: number;
+  reason: ContentReportInputReason;
+  /** @maxLength 1000 */
+  note?: string;
+}
+
+export type ContentReportTargetType = typeof ContentReportTargetType[keyof typeof ContentReportTargetType];
+
+
+export const ContentReportTargetType = {
+  review: 'review',
+  forum_post: 'forum_post',
+  forum_comment: 'forum_comment',
+} as const;
+
+export type ContentReportReason = typeof ContentReportReason[keyof typeof ContentReportReason];
+
+
+export const ContentReportReason = {
+  misleading: 'misleading',
+  abusive: 'abusive',
+  spam: 'spam',
+  outdated: 'outdated',
+  other: 'other',
+} as const;
+
+export type ContentReportStatus = typeof ContentReportStatus[keyof typeof ContentReportStatus];
+
+
+export const ContentReportStatus = {
+  pending: 'pending',
+  dismissed: 'dismissed',
+  removed: 'removed',
+} as const;
+
+export interface ContentReport {
+  id: number;
+  targetType: ContentReportTargetType;
+  targetId: number;
+  reason: ContentReportReason;
+  /** @nullable */
+  note: string | null;
+  status: ContentReportStatus;
+  createdAt: string;
+}
+
+export interface ModerationAccess {
+  canModerate: boolean;
+}
+
+export type ModerationReportTargetType = typeof ModerationReportTargetType[keyof typeof ModerationReportTargetType];
+
+
+export const ModerationReportTargetType = {
+  review: 'review',
+  forum_post: 'forum_post',
+  forum_comment: 'forum_comment',
+} as const;
+
+export type ModerationReportReason = typeof ModerationReportReason[keyof typeof ModerationReportReason];
+
+
+export const ModerationReportReason = {
+  misleading: 'misleading',
+  abusive: 'abusive',
+  spam: 'spam',
+  outdated: 'outdated',
+  other: 'other',
+} as const;
+
+export interface ModerationReport {
+  id: number;
+  targetType: ModerationReportTargetType;
+  targetId: number;
+  reason: ModerationReportReason;
+  /** @nullable */
+  note: string | null;
+  createdAt: string;
+  /** @nullable */
+  contentTitle: string | null;
+  contentText: string;
+  authorName: string;
+  /** @nullable */
+  placeId: string | null;
+  /** @nullable */
+  rating: number | null;
+  /** @nullable */
+  topic: string | null;
+}
+
+export interface ModerationReportList {
+  reports: ModerationReport[];
+}
+
+export type ContentReportResolutionInputAction = typeof ContentReportResolutionInputAction[keyof typeof ContentReportResolutionInputAction];
+
+
+export const ContentReportResolutionInputAction = {
+  dismiss: 'dismiss',
+  remove: 'remove',
+} as const;
+
+export interface ContentReportResolutionInput {
+  action: ContentReportResolutionInputAction;
+}
+
+export type ContentReportResolutionResponseStatus = typeof ContentReportResolutionResponseStatus[keyof typeof ContentReportResolutionResponseStatus];
+
+
+export const ContentReportResolutionResponseStatus = {
+  dismissed: 'dismissed',
+  removed: 'removed',
+} as const;
+
+export interface ContentReportResolutionResponse {
+  resolved: boolean;
+  status: ContentReportResolutionResponseStatus;
+  contentDeleted: boolean;
+}
+
 export interface Favorite {
   placeId: string;
   createdAt: string;

@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link } from 'wouter';
 import { useAuth, useClerk, useUser } from '@clerk/react';
-import { ArrowUpRight, Compass, LogOut, Map, MessageCircle, UserRound } from 'lucide-react';
-import { useHealthCheck } from '@workspace/api-client-react';
+import { ArrowUpRight, Compass, LogOut, Map, MessageCircle, ShieldCheck, UserRound } from 'lucide-react';
+import { getCheckModerationAccessQueryKey, useCheckModerationAccess, useHealthCheck } from '@workspace/api-client-react';
 
 export function AppShell({ children, eyebrow, title, intro, actions }: {
   children: ReactNode;
@@ -16,6 +16,10 @@ export function AppShell({ children, eyebrow, title, intro, actions }: {
   const { user } = useUser();
   const { signOut } = useClerk();
   const health = useHealthCheck({ request: { credentials: 'include' } });
+  const moderationAccess = useCheckModerationAccess({
+    query: { enabled: Boolean(isLoaded && isSignedIn), queryKey: getCheckModerationAccessQueryKey() },
+    request: { credentials: 'include' },
+  });
   return (
     <div className="planner-shell">
       <header className="planner-topbar">
@@ -24,6 +28,7 @@ export function AppShell({ children, eyebrow, title, intro, actions }: {
           <Link href="/" data-testid="link-guide"><Compass size={15} /> Guide</Link>
           <Link href="/trips" data-testid="link-trips"><Map size={15} /> My trips</Link>
           <Link href="/community" data-testid="link-community"><MessageCircle size={15} /> Community</Link>
+          {isLoaded && isSignedIn && moderationAccess.data?.canModerate && <Link href="/moderation" data-testid="link-moderation"><ShieldCheck size={15} /> Moderation</Link>}
           {isLoaded && isSignedIn ? <Link href="/profile" data-testid="link-profile"><UserRound size={15} /> {user?.firstName || 'Profile'}</Link> : <Link className="nav-signin" href="/sign-in" data-testid="link-sign-in">Sign in <ArrowUpRight size={13} /></Link>}
           {isLoaded && isSignedIn && <button className="signout-link" onClick={() => signOut({ redirectUrl: basePath || '/' })} aria-label="Sign out" data-testid="button-sign-out"><LogOut size={15} /></button>}
         </nav>

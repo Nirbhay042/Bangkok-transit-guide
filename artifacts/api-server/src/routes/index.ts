@@ -6,6 +6,7 @@ import tripsRouter from "./trips";
 import communityRouter from "./community";
 import guideAiRouter from "./guideAI";
 import storageRouter from "./storage";
+import moderationRouter from "./moderation";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use(tripsRouter);
 router.use(communityRouter);
 router.use(guideAiRouter);
 router.use(storageRouter);
+router.use(moderationRouter);
 
 export default router;

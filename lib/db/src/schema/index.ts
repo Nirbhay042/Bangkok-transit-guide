@@ -24,3 +24,4 @@ export * from "./trips";
 export * from "./community";
 export * from "./points";
 export * from "./photoUploads";
+export * from "./contentReports";
