@@ -3,13 +3,29 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Bangkok travel guide API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: profile
+    description: Traveler profile
+  - name: reviews
+    description: Traveler reviews
+  - name: favorites
+    description: Saved places
+  - name: trips
+    description: Itineraries and sharing
+  - name: forum
+    description: Traveler discussions
+  - name: points
+    description: Non-cash contribution points
+  - name: guide-ai
+    description: AI-assisted travel planning
+  - name: storage
+    description: Traveler review photos
 paths:
   /healthz:
     get:
@@ -24,6 +40,485 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /profile:
+    get:
+      operationId: getProfile
+      tags: [profile]
+      summary: Get the signed-in traveler's profile
+      responses:
+        "200":
+          description: Profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TravelerProfile"
+    put:
+      operationId: saveProfile
+      tags: [profile]
+      summary: Create or update a profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileInput"
+      responses:
+        "200":
+          description: Saved profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TravelerProfile"
+  /reviews:
+    get:
+      operationId: listReviews
+      tags: [reviews]
+      summary: List reviews, optionally for one place
+      parameters:
+        - in: query
+          name: placeId
+          required: false
+          schema:
+            type: string
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - in: query
+          name: offset
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+      responses:
+        "200":
+          description: Reviews
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewList"
+    post:
+      operationId: createReview
+      tags: [reviews]
+      summary: Submit a traveler review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewInput"
+      responses:
+        "201":
+          description: Created review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+  /reviews/{id}:
+    delete:
+      operationId: deleteReview
+      tags: [reviews]
+      summary: Delete the signed-in user's review
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+  /favorites:
+    get:
+      operationId: listFavorites
+      tags: [favorites]
+      summary: List the signed-in user's saved places
+      responses:
+        "200":
+          description: Saved places
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FavoriteList"
+  /favorites/{placeId}:
+    put:
+      operationId: saveFavorite
+      tags: [favorites]
+      summary: Save a place
+      parameters:
+        - in: path
+          name: placeId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Saved place
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Favorite"
+    delete:
+      operationId: removeFavorite
+      tags: [favorites]
+      summary: Remove a saved place
+      parameters:
+        - in: path
+          name: placeId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+  /trips:
+    get:
+      operationId: listTrips
+      tags: [trips]
+      summary: List the signed-in user's trips
+      responses:
+        "200":
+          description: Trips
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TripList"
+    post:
+      operationId: createTrip
+      tags: [trips]
+      summary: Create an itinerary
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TripInput"
+      responses:
+        "201":
+          description: Created trip
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trip"
+  /trips/{id}:
+    get:
+      operationId: getTrip
+      tags: [trips]
+      summary: Get one trip
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Trip
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trip"
+    patch:
+      operationId: updateTrip
+      tags: [trips]
+      summary: Update an itinerary
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TripUpdate"
+      responses:
+        "200":
+          description: Updated trip
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trip"
+    delete:
+      operationId: deleteTrip
+      tags: [trips]
+      summary: Delete an itinerary
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+  /trips/{id}/share:
+    put:
+      operationId: shareTrip
+      tags: [trips]
+      summary: Create or update a trip sharing link
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TripShareInput"
+      responses:
+        "200":
+          description: Share settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TripShare"
+  /shared-trips/{token}:
+    get:
+      operationId: getSharedTrip
+      tags: [trips]
+      summary: View a shared trip
+      parameters:
+        - in: path
+          name: token
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Shared trip
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SharedTrip"
+    patch:
+      operationId: updateSharedTrip
+      tags: [trips]
+      summary: Collaboratively update an editable shared trip
+      parameters:
+        - in: path
+          name: token
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TripUpdate"
+      responses:
+        "200":
+          description: Updated shared trip
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trip"
+  /forum/posts:
+    get:
+      operationId: listForumPosts
+      tags: [forum]
+      summary: List traveler discussions
+      parameters:
+        - in: query
+          name: topic
+          required: false
+          schema:
+            type: string
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        "200":
+          description: Discussion posts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumPostList"
+    post:
+      operationId: createForumPost
+      tags: [forum]
+      summary: Start a traveler discussion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForumPostInput"
+      responses:
+        "201":
+          description: Created discussion
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumPost"
+  /forum/posts/{id}/comments:
+    get:
+      operationId: listForumComments
+      tags: [forum]
+      summary: List replies to a discussion
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Discussion replies
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumCommentList"
+    post:
+      operationId: createForumComment
+      tags: [forum]
+      summary: Reply to a discussion
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForumCommentInput"
+      responses:
+        "201":
+          description: Created reply
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumComment"
+  /points:
+    get:
+      operationId: getPoints
+      tags: [points]
+      summary: Get the signed-in user's non-cash points
+      responses:
+        "200":
+          description: Points and earning history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PointsSummary"
+  /guide/ai/plan:
+    post:
+      operationId: generateTripPlan
+      tags: [guide-ai]
+      summary: Generate a Bangkok itinerary
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TripPlanRequest"
+      responses:
+        "200":
+          description: Suggested itinerary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TripPlan"
+  /guide/ai/recommendations:
+    post:
+      operationId: getPersonalizedRecommendations
+      tags: [guide-ai]
+      summary: Recommend guide places based on saved places and preferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecommendationRequest"
+      responses:
+        "200":
+          description: Personalized recommendations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecommendationList"
+  /guide/ai/review-summary:
+    post:
+      operationId: summarizePlaceReviews
+      tags: [guide-ai]
+      summary: Summarize existing traveler reviews for a guide place
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewSummaryRequest"
+      responses:
+        "200":
+          description: Review summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewSummary"
+  /storage/uploads/request-url:
+    post:
+      operationId: requestReviewPhotoUpload
+      tags: [storage]
+      summary: Request a private upload URL for a review photo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewPhotoUploadInput"
+      responses:
+        "200":
+          description: Upload URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewPhotoUpload"
+  /storage/objects:
+    get:
+      operationId: getReviewPhoto
+      tags: [storage]
+      summary: Get the safe URL for a published review photo
+      parameters:
+        - in: query
+          name: objectPath
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Review photo URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewPhotoUrl"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +528,460 @@ components:
           type: string
       required:
         - status
+    DeleteResult:
+      type: object
+      properties:
+        deleted:
+          type: boolean
+      required: [deleted]
+    TravelerProfile:
+      type: object
+      properties:
+        userId:
+          type: string
+        displayName:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required: [userId, displayName, avatarUrl, createdAt]
+    ProfileInput:
+      type: object
+      properties:
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 50
+        avatarUrl:
+          type: ["string", "null"]
+      required: [displayName]
+    Review:
+      type: object
+      properties:
+        id:
+          type: integer
+        placeId:
+          type: string
+        userId:
+          type: string
+        authorName:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        body:
+          type: string
+        photoPath:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, placeId, userId, authorName, avatarUrl, rating, body, photoPath, createdAt]
+    ReviewInput:
+      type: object
+      properties:
+        placeId:
+          type: string
+          minLength: 1
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        body:
+          type: string
+          minLength: 10
+          maxLength: 3000
+        photoPath:
+          type: ["string", "null"]
+      required: [placeId, rating, body]
+    ReviewList:
+      type: object
+      properties:
+        reviews:
+          type: array
+          items:
+            $ref: "#/components/schemas/Review"
+        total:
+          type: integer
+        averageRating:
+          type: ["number", "null"]
+      required: [reviews, total, averageRating]
+    Favorite:
+      type: object
+      properties:
+        placeId:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [placeId, createdAt]
+    FavoriteList:
+      type: object
+      properties:
+        favorites:
+          type: array
+          items:
+            $ref: "#/components/schemas/Favorite"
+      required: [favorites]
+    TripStop:
+      type: object
+      properties:
+        placeId:
+          type: string
+        title:
+          type: string
+        time:
+          type: string
+        note:
+          type: string
+        transitTip:
+          type: string
+      required: [placeId, title, time, note, transitTip]
+    TripDay:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        area:
+          type: string
+        stops:
+          type: array
+          items:
+            $ref: "#/components/schemas/TripStop"
+      required: [id, title, area, stops]
+    Trip:
+      type: object
+      properties:
+        id:
+          type: integer
+        ownerId:
+          type: string
+        title:
+          type: string
+        days:
+          type: array
+          items:
+            $ref: "#/components/schemas/TripDay"
+        shareToken:
+          type: ["string", "null"]
+        shareEditable:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, ownerId, title, days, shareToken, shareEditable, createdAt, updatedAt]
+    TripList:
+      type: object
+      properties:
+        trips:
+          type: array
+          items:
+            $ref: "#/components/schemas/Trip"
+      required: [trips]
+    TripInput:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        days:
+          type: array
+          items:
+            $ref: "#/components/schemas/TripDay"
+          minItems: 1
+          maxItems: 14
+      required: [title, days]
+    TripUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        days:
+          type: array
+          items:
+            $ref: "#/components/schemas/TripDay"
+          minItems: 1
+          maxItems: 14
+    TripShareInput:
+      type: object
+      properties:
+        allowEdits:
+          type: boolean
+      required: [allowEdits]
+    TripShare:
+      type: object
+      properties:
+        shareToken:
+          type: ["string", "null"]
+        shareEditable:
+          type: boolean
+      required: [shareToken, shareEditable]
+    SharedTrip:
+      type: object
+      properties:
+        trip:
+          $ref: "#/components/schemas/Trip"
+        ownerName:
+          type: string
+      required: [trip, ownerName]
+    ForumPost:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        authorName:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+        title:
+          type: string
+        body:
+          type: string
+        topic:
+          type: string
+        replyCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, userId, authorName, avatarUrl, title, body, topic, replyCount, createdAt]
+    ForumPostInput:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 4
+          maxLength: 160
+        body:
+          type: string
+          minLength: 10
+          maxLength: 4000
+        topic:
+          type: string
+          minLength: 1
+          maxLength: 60
+      required: [title, body, topic]
+    ForumPostList:
+      type: object
+      properties:
+        posts:
+          type: array
+          items:
+            $ref: "#/components/schemas/ForumPost"
+        total:
+          type: integer
+      required: [posts, total]
+    ForumComment:
+      type: object
+      properties:
+        id:
+          type: integer
+        postId:
+          type: integer
+        userId:
+          type: string
+        authorName:
+          type: string
+        body:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, postId, userId, authorName, body, createdAt]
+    ForumCommentInput:
+      type: object
+      properties:
+        body:
+          type: string
+          minLength: 2
+          maxLength: 3000
+      required: [body]
+    ForumCommentList:
+      type: object
+      properties:
+        comments:
+          type: array
+          items:
+            $ref: "#/components/schemas/ForumComment"
+      required: [comments]
+    PointEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+        points:
+          type: integer
+        reason:
+          type: string
+        description:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, points, reason, description, createdAt]
+    PointsSummary:
+      type: object
+      properties:
+        balance:
+          type: integer
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/PointEvent"
+      required: [balance, events]
+    TripPlanRequest:
+      type: object
+      properties:
+        days:
+          type: integer
+          minimum: 1
+          maximum: 14
+        interests:
+          type: array
+          items:
+            type: string
+            maxLength: 60
+          maxItems: 10
+        travelStyle:
+          type: string
+          enum: [relaxed, balanced, packed]
+        budget:
+          type: string
+          enum: [budget, midrange, luxury]
+      required: [days, interests, travelStyle, budget]
+    PlannedStop:
+      type: object
+      properties:
+        placeId:
+          type: string
+        title:
+          type: string
+        time:
+          type: string
+        reason:
+          type: string
+        transitTip:
+          type: string
+      required: [placeId, title, time, reason, transitTip]
+    PlannedDay:
+      type: object
+      properties:
+        day:
+          type: integer
+        title:
+          type: string
+        area:
+          type: string
+        stops:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlannedStop"
+      required: [day, title, area, stops]
+    TripPlan:
+      type: object
+      properties:
+        title:
+          type: string
+        introduction:
+          type: string
+        days:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlannedDay"
+      required: [title, introduction, days]
+    RecommendationRequest:
+      type: object
+      properties:
+        savedPlaceIds:
+          type: array
+          items:
+            type: string
+          maxItems: 100
+        preferences:
+          type: array
+          items:
+            type: string
+            maxLength: 60
+          maxItems: 10
+      required: [savedPlaceIds, preferences]
+    RecommendedPlace:
+      type: object
+      properties:
+        placeId:
+          type: string
+        reason:
+          type: string
+      required: [placeId, reason]
+    RecommendationList:
+      type: object
+      properties:
+        recommendations:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecommendedPlace"
+      required: [recommendations]
+    ReviewSummaryRequest:
+      type: object
+      properties:
+        placeId:
+          type: string
+          minLength: 1
+      required: [placeId]
+    ReviewSummary:
+      type: object
+      properties:
+        placeId:
+          type: string
+        summary:
+          type: ["string", "null"]
+        reviewCount:
+          type: integer
+        available:
+          type: boolean
+      required: [placeId, summary, reviewCount, available]
+    ReviewPhotoUploadInput:
+      type: object
+      properties:
+        fileName:
+          type: string
+          minLength: 1
+          maxLength: 180
+        contentType:
+          type: string
+          enum: [image/jpeg, image/png, image/webp]
+        size:
+          type: integer
+          minimum: 1
+          maximum: 10485760
+      required: [fileName, contentType, size]
+    ReviewPhotoUpload:
+      type: object
+      properties:
+        uploadUrl:
+          type: string
+          format: uri
+        objectPath:
+          type: string
+      required: [uploadUrl, objectPath]
+    ReviewPhotoUrl:
+      type: object
+      properties:
+        photoUrl:
+          type: string
+      required: [photoUrl]
 

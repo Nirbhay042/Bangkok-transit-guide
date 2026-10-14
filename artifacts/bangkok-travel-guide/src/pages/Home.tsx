@@ -1,7 +1,11 @@
 import { useMemo, useState } from 'react';
+import { useAuth } from '@clerk/react';
+import { useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowRight, Clock3, Compass, Menu, Search, TrainFront, X } from 'lucide-react';
 import { GuideCard } from '../components/GuideCard';
 import { categories, guideEntries, type GuideCategory } from '../data/guide';
+import { Link, useLocation } from 'wouter';
+import { getListFavoritesQueryKey, useGetPersonalizedRecommendations, useListFavorites, useRemoveFavorite, useSaveFavorite } from '@workspace/api-client-react';
 
 const categoryIds: Record<GuideCategory, string> = {
   Hotels: 'hotels',
@@ -16,6 +20,13 @@ function slugFor(category: GuideCategory) {
 }
 
 export default function Home() {
+  const { isSignedIn } = useAuth();
+  const [, navigate] = useLocation();
+  const queryClient = useQueryClient();
+  const favoriteQuery = useListFavorites({ query: { enabled: !!isSignedIn, queryKey: getListFavoritesQueryKey() }, request: { credentials: 'include' } });
+  const saveFavorite = useSaveFavorite({ request: { credentials: 'include' } });
+  const removeFavorite = useRemoveFavorite({ request: { credentials: 'include' } });
+  const recommendations = useGetPersonalizedRecommendations({ request: { credentials: 'include' } });
   const [activeCategory, setActiveCategory] = useState<GuideCategory | 'All'>('All');
   const [search, setSearch] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -32,6 +43,17 @@ export default function Home() {
     setActiveCategory(category);
     setSearch('');
     setMenuOpen(false);
+    document.getElementById('guide')?.scrollIntoView({ behavior: 'smooth' });
+  };
+  const favoriteIds = useMemo(() => new Set((favoriteQuery.data?.favorites ?? []).map((favorite) => favorite.placeId)), [favoriteQuery.data?.favorites]);
+  const toggleFavorite = (placeId: string) => {
+    if (!isSignedIn) { navigate('/sign-in'); return; }
+    const mutation = favoriteIds.has(placeId) ? removeFavorite : saveFavorite;
+    mutation.mutate({ placeId }, { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListFavoritesQueryKey() }) });
+  };
+  const showMapPlace = (placeName: string, category: GuideCategory) => {
+    setActiveCategory(category);
+    setSearch(placeName);
     document.getElementById('guide')?.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -51,6 +73,9 @@ export default function Home() {
               <span className="nav-index">0{index + 1}</span>{category === 'Food & drink' ? 'Eat' : category === 'Places to see' ? 'See' : category === 'Streets & neighborhoods' ? 'Streets' : category === 'Metro & transit' ? 'Metro' : category}
             </a>
           ))}
+          <Link href="/trips"><span className="nav-index">06</span>Plan a trip</Link>
+          <Link href="/community"><span className="nav-index">07</span>Community</Link>
+          {isSignedIn ? <Link href="/profile"><span className="nav-index">08</span>Your profile</Link> : <Link className="nav-signin" href="/sign-in"><span className="nav-index">08</span>Sign in</Link>}
         </nav>
       </header>
 
@@ -98,6 +123,7 @@ export default function Home() {
               <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search places, areas, stations…" aria-label="Search the guide" data-testid="input-search" />
             </label>
           </div>
+          {favoriteQuery.isError && <p className="form-error" role="alert">Your saved places are temporarily unavailable. You can still explore the public guide.</p>}
           <p className="results-note" aria-live="polite">{filtered.length} {filtered.length === 1 ? 'recommendation' : 'recommendations'}{search.trim() ? ` matching “${search.trim()}”` : ' in this city guide'}</p>
           <div>
             {categories.map((category) => {
@@ -110,7 +136,7 @@ export default function Home() {
                     <a href="#guide" onClick={() => { setActiveCategory(category); setSearch(''); }} style={{ textDecoration: 'none', color: '#9b664f', font: '10px var(--app-font-mono)' }}>Browse chapter <ArrowDown size={11} style={{ verticalAlign: 'middle' }} /></a>
                   </div>
                   <div className="guide-grid">
-                    {entries.map((entry, index) => <GuideCard key={entry.id} entry={entry} index={index} />)}
+                    {entries.map((entry, index) => <GuideCard key={entry.id} entry={entry} index={index} saved={favoriteIds.has(entry.id)} onToggleSaved={() => toggleFavorite(entry.id)} />)}
                   </div>
                 </section>
               );
@@ -125,6 +151,20 @@ export default function Home() {
             )}
           </div>
         </section>
+
+        <section className="nearby-section">
+          <div className="nearby-copy"><div className="eyebrow">A little closer</div><h2>Start near the river.<br /><em>Follow the day from there.</em></h2><p>For a first visit, the Chao Phraya makes a generous first anchor. Pair old-town sights and food in one stretch; save the cross-city rides for another day.</p><a className="button-secondary" href="#places">See the river-side places <ArrowRight size={14} /></a></div>
+          <div className="nearby-map" aria-label="Illustrated Bangkok river and nearby neighborhoods">
+            <div className="map-paper-grid" /><span className="map-river" /><span className="map-label map-label-river">CHAO PHRAYA</span><span className="map-dot dot-one" /><button className="map-point point-one" onClick={() => showMapPlace('Wat Arun', 'Places to see')}>Wat Arun</button><span className="map-dot dot-two" /><button className="map-point point-two" onClick={() => showMapPlace('Wat Pho', 'Places to see')}>Wat Pho</button><span className="map-dot dot-three" /><button className="map-point point-three" onClick={() => showMapPlace('Grand Palace', 'Places to see')}>Grand Palace</button><span className="map-dot dot-four" /><button className="map-point point-four" onClick={() => showMapPlace('Chao Phraya Express Boat', 'Metro & transit')}>Sathorn Pier</button><span className="map-caption">OLD CITY · WALK + BOAT</span>
+          </div>
+        </section>
+
+        {isSignedIn && <section className="recommendation-strip">
+          <div><div className="eyebrow">Your saved places have a pattern</div><h2>A few more corners to consider.</h2><p>Personalized suggestions based on what you have saved. Treat them as a starting point, not a ranking.</p></div>
+          <button className="button-primary" onClick={() => recommendations.mutate({ data: { savedPlaceIds: [...favoriteIds], preferences: [] } })} disabled={recommendations.isPending || favoriteIds.size === 0}>{recommendations.isPending ? 'Finding nearby fits…' : 'Suggest a few places'} <ArrowRight size={14} /></button>
+          {recommendations.data?.recommendations?.length ? <div className="recommendation-list">{recommendations.data.recommendations.map((suggestion) => { const entry = guideEntries.find((place) => place.id === suggestion.placeId); return entry ? <a key={suggestion.placeId} href="#guide" onClick={() => { setActiveCategory(entry.category); setSearch(entry.name); }}><span>{entry.category}</span><b>{entry.name}</b><small>{suggestion.reason}</small></a> : null; })}</div> : null}
+          {favoriteIds.size === 0 && <span className="recommendation-hint">Save a few places first, and we can make the next suggestions more personal.</span>}
+        </section>}
 
         <section className="neighborhood-strip" id="city-notes">
           <div className="eyebrow">The city is a collection of small worlds</div>

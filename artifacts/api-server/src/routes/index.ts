@@ -1,8 +1,20 @@
 import { Router, type IRouter } from "express";
 import healthRouter from "./health";
+import profileRouter from "./profile";
+import reviewsRouter from "./reviews";
+import tripsRouter from "./trips";
+import communityRouter from "./community";
+import guideAiRouter from "./guideAI";
+import storageRouter from "./storage";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(profileRouter);
+router.use(reviewsRouter);
+router.use(tripsRouter);
+router.use(communityRouter);
+router.use(guideAiRouter);
+router.use(storageRouter);
 
 export default router;

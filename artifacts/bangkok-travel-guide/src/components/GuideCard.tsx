@@ -1,13 +1,35 @@
+import type { FormEvent } from 'react';
 import {
   ArrowUpRight,
   BedDouble,
+  Bookmark,
+  Camera,
+  MessageCircle,
   MapPin,
   TrainFront,
   Utensils,
   Waves,
   Landmark,
+  Star,
+  Sparkles,
+  Trash2,
 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useAuth, useUser } from '@clerk/react';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  getListReviewsQueryKey,
+  getGetPointsQueryKey,
+  getGetReviewPhotoQueryKey,
+  useCreateReview,
+  useDeleteReview,
+  useListReviews,
+  useRequestReviewPhotoUpload,
+  useSummarizePlaceReviews,
+  useGetReviewPhoto,
+} from '@workspace/api-client-react';
 import type { GuideEntry } from '../data/guide';
+import { SignInNudge } from './AppShell';
 
 const categoryIcons = {
   Hotels: BedDouble,
@@ -17,14 +39,57 @@ const categoryIcons = {
   'Places to see': Landmark,
 };
 
-export function GuideCard({ entry, index }: { entry: GuideEntry; index: number }) {
+export function GuideCard({ entry, index, saved, onToggleSaved }: { entry: GuideEntry; index: number; saved?: boolean; onToggleSaved?: () => void }) {
   const Icon = categoryIcons[entry.category];
+  const { isSignedIn } = useAuth();
+  const { user } = useUser();
+  const cache = useQueryClient();
+  const [reviewsOpen, setReviewsOpen] = useState(false);
+  const [reviewBody, setReviewBody] = useState('');
+  const [rating, setRating] = useState(5);
+  const [photoPath, setPhotoPath] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadMessage, setUploadMessage] = useState('');
+  const params = { placeId: entry.id, limit: 12 };
+  const reviews = useListReviews(params, { query: { enabled: reviewsOpen, queryKey: getListReviewsQueryKey(params) }, request: { credentials: 'include' } });
+  const createReview = useCreateReview({ request: { credentials: 'include' } });
+  const deleteReview = useDeleteReview({ request: { credentials: 'include' } });
+  const photoUpload = useRequestReviewPhotoUpload({ request: { credentials: 'include' } });
+  const summaryMutation = useSummarizePlaceReviews({ request: { credentials: 'include' } });
+
+  async function uploadPhoto(file?: File) {
+    if (!file) return;
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowed.includes(file.type) || file.size > 10 * 1024 * 1024) {
+      setUploadMessage('Choose a JPG, PNG or WebP photo under 10 MB.');
+      return;
+    }
+    setUploading(true); setUploadMessage('');
+    try {
+      const signed = await photoUpload.mutateAsync({ data: { fileName: file.name, contentType: file.type as 'image/jpeg' | 'image/png' | 'image/webp', size: file.size } });
+      const response = await fetch(signed.uploadUrl, { method: 'PUT', headers: { 'Content-Type': file.type }, body: file });
+      if (!response.ok) throw new Error('Upload failed');
+      setPhotoPath(signed.objectPath);
+      setUploadMessage('Photo added to your note.');
+    } catch {
+      setUploadMessage('Photo upload did not finish. You can still post without it.');
+    } finally { setUploading(false); }
+  }
+
+  function submitReview(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (reviewBody.trim().length < 10) return;
+    createReview.mutate({ data: { placeId: entry.id, rating, body: reviewBody.trim(), photoPath } }, {
+      onSuccess: () => { cache.invalidateQueries({ queryKey: getListReviewsQueryKey(params) }); cache.invalidateQueries({ queryKey: getGetPointsQueryKey() }); setReviewBody(''); setPhotoPath(null); setUploadMessage('Your note is live. Thank you for helping the next traveler.'); },
+    });
+  }
   return (
     <article className="guide-card" style={{ animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-guide-${entry.id}`}>
       <div className="card-top">
         <span className="category-label"><Icon size={13} strokeWidth={1.8} />{entry.category}</span>
         {entry.price && <span className="price-tag">{entry.price}</span>}
       </div>
+      {onToggleSaved && <button className={`save-place-button ${saved ? 'saved' : ''}`} onClick={onToggleSaved} aria-label={saved ? `Remove ${entry.name} from saved places` : `Save ${entry.name}`} data-testid={`button-save-${entry.id}`}><Bookmark size={15} fill={saved ? 'currentColor' : 'none'} />{saved ? 'Saved' : 'Save'}</button>}
       <h3>{entry.name}</h3>
       <div className="card-location">{entry.location}</div>
       <p className="card-detail">{entry.detail}</p>
@@ -32,9 +97,38 @@ export function GuideCard({ entry, index }: { entry: GuideEntry; index: number }
       {entry.station && <span className="station-pill"><Waves size={12} />{entry.station}</span>}
       {entry.link && (
         <a className="card-link" href={entry.link} target="_blank" rel="noreferrer" data-testid={`link-guide-${entry.id}`}>
-          Official / more details <ArrowUpRight size={13} />
+          {entry.category === 'Hotels' ? 'Visit hotel for current rates' : entry.category === 'Places to see' ? 'Official visitor information' : 'Official / more details'} <ArrowUpRight size={13} />
         </a>
       )}
+      <button className="card-reviews-toggle" onClick={() => setReviewsOpen((value) => !value)} aria-expanded={reviewsOpen}><MessageCircle size={14} />Traveler notes{reviews.data?.total ? ` · ${reviews.data.total}` : ''}<span>{reviewsOpen ? 'Close' : 'Read or add'}</span></button>
+      {reviewsOpen && <div className="place-reviews">
+        <div className="reviews-heading"><span className="mini-label">REAL TRAVELER NOTES</span>{reviews.data?.averageRating && <span className="review-average"><Star size={12} fill="currentColor" />{reviews.data.averageRating.toFixed(1)}</span>}</div>
+        {summaryMutation.data?.summary && <div className="review-summary"><Sparkles size={14} /><p>{summaryMutation.data.summary}</p></div>}
+        {reviews.isLoading ? <div className="review-placeholder"><i /><i /><i /></div> : reviews.isError ? <p className="review-status">Traveler notes are not available right now.</p> : reviews.data?.reviews.map((review) => <article className="review-entry" key={review.id}>
+          <div className="review-author"><span className="avatar-initial">{review.authorName.slice(0, 1)}</span><b>{review.authorName}</b><span className="review-stars"><Star size={11} fill="currentColor" />{review.rating}</span><time>{new Date(review.createdAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}</time>{review.userId === user?.id && <button aria-label="Delete your note" className="review-delete" onClick={() => deleteReview.mutate({ id: review.id }, { onSuccess: () => cache.invalidateQueries({ queryKey: getListReviewsQueryKey(params) }) })}><Trash2 size={12} /></button>}</div>
+          <p>{review.body}</p>{review.photoPath && <ReviewPhoto objectPath={review.photoPath} />}
+        </article>)}
+        {(reviews.data?.reviews.length ?? 0) > 1 && <button className="text-button summarize-button" disabled={summaryMutation.isPending} onClick={() => summaryMutation.mutate({ data: { placeId: entry.id } })}><Sparkles size={13} />{summaryMutation.isPending ? 'Summarizing…' : 'Summarize traveler notes'}</button>}
+        {!isSignedIn ? <SignInNudge>Sign in to leave a traveler note.</SignInNudge> : <form className="review-form" onSubmit={submitReview}>
+          <div className="rating-picker" aria-label="Your rating">{[1,2,3,4,5].map((value) => <button type="button" key={value} onClick={() => setRating(value)} aria-label={`${value} out of 5`}><Star size={15} fill={rating >= value ? 'currentColor' : 'none'} /></button>)}</div>
+          <textarea value={reviewBody} minLength={10} maxLength={3000} rows={3} onChange={(event) => setReviewBody(event.target.value)} placeholder="A specific note about your visit helps the next person." />
+          <div className="review-form-actions"><label className="upload-label"><Camera size={14} />{uploading ? 'Uploading…' : 'Add a photo'}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => uploadPhoto(event.target.files?.[0])} disabled={uploading} /></label><button className="button-secondary" disabled={createReview.isPending || reviewBody.trim().length < 10}>{createReview.isPending ? 'Posting…' : 'Post note'}</button></div>
+          {uploadMessage && <small className="upload-message">{uploadMessage}</small>}{createReview.isError && <small className="form-error">Your note could not be posted. Please try again.</small>}
+        </form>}
+      </div>}
     </article>
   );
+}
+
+function ReviewPhoto({ objectPath }: { objectPath: string }) {
+  const params = { objectPath };
+  const photo = useGetReviewPhoto(params, { query: { queryKey: getGetReviewPhotoQueryKey(params) }, request: { credentials: 'include' } });
+  const [src, setSrc] = useState('');
+  useEffect(() => {
+    if (!photo.data) return;
+    const url = URL.createObjectURL(photo.data);
+    setSrc(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photo.data]);
+  return src ? <img className="review-photo" src={src} alt="Traveler-submitted place note" /> : <span className="review-photo-skeleton" aria-label="Loading traveler photo" />;
 }
