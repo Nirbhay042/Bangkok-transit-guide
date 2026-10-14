@@ -1,0 +1,60 @@
+Add rich 3D animation to the EXISTING Three.js hero scene (the rotatable 
+miniature Bangkok: river, Wat Arun-inspired spire, riverside buildings, 
+boats) on my Bangkok travel guide.
+
+STRICT RULES: Do NOT change any content, text, images, routes, URLs, 
+layout, features, forms, data, SEO tags or existing behavior. Keep the 
+current drag-to-rotate and arrow-key rotation working exactly as now. 
+Keep the CSS-based fallback for devices without WebGL. Only modify the 
+3D scene code. If anything would change existing behavior, skip it and 
+tell me.
+
+ANIMATIONS TO ADD (inside the scene only):
+
+1. RIVER: animated water with gentle flowing ripples and soft light 
+   reflections (a simple custom shader or animated normal/UV offset). 
+2. BOATS: long-tail boats and ferries travel smoothly along the river 
+   on looping curved paths, bobbing slightly with the waves, with a small 
+   wake trail behind each. Vary speed and direction.
+3. WAT ARUN SPIRE: a soft, slowly pulsing warm glow that increases at 
+   "dusk", plus tiny twinkling lights on the spire.
+4. CITY LIFE: window lights that turn on gradually in the buildings, a 
+   few floating lanterns or sparkles drifting upward, and slow-moving 
+   low-poly clouds.
+5. DAY-TO-DUSK CYCLE: a slow looping transition (about 40-60 s) between 
+   day sky, sunset and night, changing light color, fog and sky 
+   gradient smoothly. 
+6. CAMERA: a very gentle idle drift when the user isn't interacting, 
+   which stops while they drag or use arrow keys and resumes after 
+   about 3 seconds. 
+7. INTRO: a short (about 2 s) entrance where the city rises or fades in 
+   with soft easing, only once per page load.
+
+PERFORMANCE & SAFETY:
+- Load the 3D code lazily, only after WebGL is detected (keep the 
+  existing separate chunk), and keep the CSS fallback unchanged.
+- Cap pixel ratio at 2 (1.5 on mobile). Use low-poly meshes, 
+  InstancedMesh for repeated objects (windows, sparkles, clouds), and 
+  shared geometries/materials. Keep draw calls low.
+- Pause rendering when the canvas is offscreen (IntersectionObserver) 
+  or the tab is hidden, and resume when visible.
+- Use a single requestAnimationFrame loop with delta time, so speed is 
+  the same on all refresh rates.
+- On mobile and low-end devices, automatically reduce effects (fewer 
+  boats and sparkles, no wake trails, no shadows).
+- Respect prefers-reduced-motion: show the scene static (no drift, 
+  no boats moving, no cycle), keeping manual rotation available.
+- Dispose of geometries, materials, textures and listeners on unmount 
+  to prevent memory leaks. Handle WebGL context loss gracefully by 
+  falling back to the CSS version.
+- Don't add heavy new libraries. Use only Three.js and what is already 
+  in the project. Keep the 3D chunk from growing much larger.
+- Keep animation parameters (speed, intensity, cycle length) in one 
+  config object so I can tune them in one place.
+
+BEFORE FINISHING:
+- Run type check and production build.
+- Test with and without WebGL, on desktop and mobile widths, and with 
+  reduced motion turned on.
+- Give me a list of every file changed, the new bundle size of the 3D 
+  chunk, and anything you could not verify visually.
