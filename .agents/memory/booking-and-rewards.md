@@ -1,13 +1,15 @@
 ---
-name: Booking and rewards model
-description: Bangkok reservations are completed with external providers; points are guide-only and non-cash.
+name: Bangkok guide product model
+description: The guide is traveler-focused, sends reservations to providers, and uses non-cash points.
 ---
+
+**Scope:** Keep the Bangkok guide traveler-focused; do not add business-owner dashboards or listing-management tools unless the user changes this choice.
 
 **Rule:** Do not process hotel or activity bookings inside the guide. Link travelers to provider pages. The guide's own points have no cash value and are not redeemable for cash.
 
-**Why:** The user chose booking outside the guide and selected the guide's own non-cash points.
+**Why:** The user chose a traveler-focused product, booking outside the guide, and the guide's own non-cash points.
 
-**How to apply:** Use external official or partner reservation links, label rates and availability as provider-managed, and never imply a reservation is confirmed by the guide.
+**How to apply:** Prioritize traveler discovery, maps, planning, reviews, and community. Use external official or partner reservation links, label rates and availability as provider-managed, and never imply a reservation is confirmed by the guide.
 
 **Rule:** The guide uses official merchant or visitor-information sites only and does not display live rates or availability unless a verified provider feed is explicitly connected.
 

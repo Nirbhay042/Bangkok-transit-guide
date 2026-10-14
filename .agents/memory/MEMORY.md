@@ -1,1 +1,1 @@
-- [Booking and points model](booking-and-rewards.md) — travel bookings stay with external providers; guide points are non-cash.
+- [Bangkok guide product model](booking-and-rewards.md) — traveler-focused; bookings stay with providers; guide points are non-cash.
