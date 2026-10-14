@@ -15,6 +15,7 @@ export type GuideEntry = {
   price?: string;
   station?: string;
   link?: string;
+  officialSource?: string;
 };
 
 export const categories: GuideCategory[] = [
@@ -33,9 +34,9 @@ export const guideEntries: GuideEntry[] = [
     location: 'Bang Rak · Chao Phraya riverfront',
     detail: 'A storied riverside stay with teak details, a river shuttle and easy boat access to the old city.',
     advice: 'Choose a river-facing room if the view is part of the occasion; compare current rates before booking.',
-    price: 'Luxury · rates vary',
     station: 'BTS Saphan Taksin + hotel boat',
     link: 'https://www.mandarinoriental.com/en/bangkok/chao-phraya-river',
+    officialSource: 'Mandarin Oriental, Bangkok',
   },
   {
     id: 'sala-rattanakosin',
@@ -44,9 +45,9 @@ export const guideEntries: GuideEntry[] = [
     location: 'Rattanakosin · Wat Pho riverside',
     detail: 'Small, design-led base with close-up views of Wat Arun across the river and the old quarter on foot.',
     advice: 'The historic lanes are quiet late at night; plan your return ride rather than relying on the BTS.',
-    price: 'Boutique · rates vary',
     station: 'MRT Sanam Chai',
     link: 'https://www.salarattanakosin.com/',
+    officialSource: 'sala rattanakosin',
   },
   {
     id: 'the-sukhothai',
@@ -55,9 +56,9 @@ export const guideEntries: GuideEntry[] = [
     location: 'Sathorn · embassy quarter',
     detail: 'A calm, garden-like city retreat tucked just off the business district and close to Lumphini Park.',
     advice: 'A good reset between busy sightseeing days; traffic around Sathorn can build at rush hour.',
-    price: 'Luxury · rates vary',
     station: 'MRT Lumphini',
     link: 'https://www.sukhothai.com/bangkok/en',
+    officialSource: 'The Sukhothai Bangkok',
   },
   {
     id: 'kimpton-maa-lai',
@@ -66,9 +67,9 @@ export const guideEntries: GuideEntry[] = [
     location: 'Langsuan · Chidlom',
     detail: 'Contemporary, lively hotel near the leafy paths of Lumphini Park and central shopping.',
     advice: 'Langsuan is walkable by Bangkok standards, but use the shaded park paths in the cooler morning.',
-    price: 'Upper-upscale · rates vary',
     station: 'BTS Chit Lom',
     link: 'https://www.kimptonmaalaibangkok.com/',
+    officialSource: 'Kimpton Maa-Lai Bangkok',
   },
   {
     id: 'ad-lib',
@@ -77,9 +78,9 @@ export const guideEntries: GuideEntry[] = [
     location: 'Nana · Sukhumvit Soi 1',
     detail: 'Green, tucked-away hideout a short ride from the bright, busy Sukhumvit corridor.',
     advice: 'The entrance is set back from the road; save the hotel pin for your driver.',
-    price: 'Mid–upper · rates vary',
     station: 'BTS Nana / Phloen Chit',
     link: 'https://www.adlibbangkok.com/',
+    officialSource: 'Ad Lib Bangkok',
   },
   {
     id: 'jay-fai',
@@ -240,6 +241,7 @@ export const guideEntries: GuideEntry[] = [
     advice: 'Dress modestly, use the official entrance and confirm current visiting hours and ticket rules.',
     station: 'MRT Sanam Chai',
     link: 'https://www.royalgrandpalace.th/en/home',
+    officialSource: 'The Grand Palace',
   },
   {
     id: 'wat-pho',
@@ -250,6 +252,7 @@ export const guideEntries: GuideEntry[] = [
     advice: 'Combine with the Grand Palace, but leave time to explore the quieter courtyards.',
     station: 'MRT Sanam Chai',
     link: 'https://www.watpho.com/en',
+    officialSource: 'Wat Pho',
   },
   {
     id: 'wat-arun',
@@ -260,6 +263,7 @@ export const guideEntries: GuideEntry[] = [
     advice: 'The steep steps are not for everyone; check current visitor access and cover shoulders and knees.',
     station: 'MRT Itsaraphap + ferry',
     link: 'https://www.tourismthailand.org/Attraction/wat-arun',
+    officialSource: 'Tourism Authority of Thailand',
   },
   {
     id: 'chatuchak',
@@ -270,6 +274,7 @@ export const guideEntries: GuideEntry[] = [
     advice: 'Go early, save a map pin for your entrance and check which sections are open on your day.',
     station: 'BTS Mo Chit / MRT Chatuchak Park',
     link: 'https://www.chatuchakmarket.org/',
+    officialSource: 'Chatuchak Weekend Market',
   },
   {
     id: 'lumphini',

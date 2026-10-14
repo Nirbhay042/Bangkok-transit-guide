@@ -105,6 +105,10 @@
 .card-detail { color:#566960; font-size:12px; line-height:1.72; margin:15px 0 17px; }
 .card-advice { color:#a65f43; font-size:11px; line-height:1.6; padding-left:11px; border-left:2px solid #c87955; margin-top:auto; }
 .station-pill { margin-top:14px; display:inline-flex; align-items:center; gap:6px; color:#35655a; font:9px var(--app-font-mono); background:#e5ecdf; padding:6px 8px; align-self:flex-start; }
+.provider-offer-note { display:grid; gap:6px; margin-top:14px; padding:11px 12px; border-left:2px solid #bd704e; background:#eeece0; }
+.provider-offer-note .mini-label { color:#9b664f; }
+.provider-offer-note p { margin:0; color:#63746a; font-size:10px; line-height:1.6; }
+.provider-offer-note strong { color:#28574f; font-weight:700; }
 .card-link { display:inline-flex; align-items:center; gap:6px; color:#28574f; text-decoration:none; font:10px var(--app-font-mono); margin-top:14px; }
 .card-link:hover { color:#bd704e; }
 .empty-state { border:1px dashed #b9b9a8; background:#f8f4e9; padding:55px 24px; text-align:center; grid-column:1/-1; color:#718076; }

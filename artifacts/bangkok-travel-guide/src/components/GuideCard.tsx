@@ -95,9 +95,21 @@ export function GuideCard({ entry, index, saved, onToggleSaved }: { entry: Guide
       <p className="card-detail">{entry.detail}</p>
       <p className="card-advice">{entry.advice}</p>
       {entry.station && <span className="station-pill"><Waves size={12} />{entry.station}</span>}
+      {entry.officialSource && entry.link && entry.category === 'Hotels' && (
+        <div className="provider-offer-note" data-testid={`status-offers-${entry.id}`}>
+          <span className="mini-label">RATES & DATES · CHECK WITH HOTEL</span>
+          <p>No live rates or availability are shown here. Check current dates, terms and offers directly with <strong>{entry.officialSource}</strong>; reservations are completed on the hotel’s site.</p>
+        </div>
+      )}
+      {entry.officialSource && entry.link && entry.category === 'Places to see' && (
+        <div className="provider-offer-note" data-testid={`status-offers-${entry.id}`}>
+          <span className="mini-label">VISITOR DETAILS · CHECK WITH SOURCE</span>
+          <p>Check current ticket information and visitor details with <strong>{entry.officialSource}</strong>. This guide does not sell or hold tickets.</p>
+        </div>
+      )}
       {entry.link && (
-        <a className="card-link" href={entry.link} target="_blank" rel="noreferrer" data-testid={`link-guide-${entry.id}`}>
-          {entry.category === 'Hotels' ? 'Visit hotel for current rates' : entry.category === 'Places to see' ? 'Official visitor information' : 'Official / more details'} <ArrowUpRight size={13} />
+        <a className="card-link" href={entry.link} target="_blank" rel="noopener noreferrer" data-testid={`link-guide-${entry.id}`}>
+          {entry.category === 'Hotels' ? `Check rates and dates at ${entry.officialSource ?? 'the hotel'}` : entry.category === 'Places to see' ? 'Check official visitor information' : 'Official / more details'} <ArrowUpRight size={13} />
         </a>
       )}
       <button className="card-reviews-toggle" onClick={() => setReviewsOpen((value) => !value)} aria-expanded={reviewsOpen}><MessageCircle size={14} />Traveler notes{reviews.data?.total ? ` · ${reviews.data.total}` : ''}<span>{reviewsOpen ? 'Close' : 'Read or add'}</span></button>
