@@ -19,6 +19,7 @@ import { useAuth, useUser } from '@clerk/react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   getListReviewsQueryKey,
+  getListReviewSummariesQueryKey,
   getGetPointsQueryKey,
   getGetReviewPhotoQueryKey,
   useCreateReview,
@@ -40,7 +41,7 @@ const categoryIcons = {
   'Places to see': Landmark,
 };
 
-export function GuideCard({ entry, index, saved, onToggleSaved }: { entry: GuideEntry; index: number; saved?: boolean; onToggleSaved?: () => void }) {
+export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved }: { entry: GuideEntry; index: number; saved?: boolean; ratingSummary?: { total: number; averageRating: number | null } | null; onToggleSaved?: () => void }) {
   const Icon = categoryIcons[entry.category];
   const { isSignedIn } = useAuth();
   const { user } = useUser();
@@ -81,7 +82,7 @@ export function GuideCard({ entry, index, saved, onToggleSaved }: { entry: Guide
     event.preventDefault();
     if (reviewBody.trim().length < 10) return;
     createReview.mutate({ data: { placeId: entry.id, rating, body: reviewBody.trim(), photoPath } }, {
-      onSuccess: () => { cache.invalidateQueries({ queryKey: getListReviewsQueryKey(params) }); cache.invalidateQueries({ queryKey: getGetPointsQueryKey() }); setReviewBody(''); setPhotoPath(null); setUploadMessage('Your note is live. Thank you for helping the next traveler.'); },
+      onSuccess: () => { cache.invalidateQueries({ queryKey: getListReviewsQueryKey(params) }); cache.invalidateQueries({ queryKey: getListReviewSummariesQueryKey() }); cache.invalidateQueries({ queryKey: getGetPointsQueryKey() }); setReviewBody(''); setPhotoPath(null); setUploadMessage('Your note is live. Thank you for helping the next traveler.'); },
     });
   }
   return (
@@ -93,6 +94,7 @@ export function GuideCard({ entry, index, saved, onToggleSaved }: { entry: Guide
       {onToggleSaved && <button className={`save-place-button ${saved ? 'saved' : ''}`} onClick={onToggleSaved} aria-label={saved ? `Remove ${entry.name} from saved places` : `Save ${entry.name}`} data-testid={`button-save-${entry.id}`}><Bookmark size={15} fill={saved ? 'currentColor' : 'none'} />{saved ? 'Saved' : 'Save'}</button>}
       <h3>{entry.name}</h3>
       <div className="card-location">{entry.location}</div>
+      {ratingSummary?.total ? <div className="card-rating-summary" aria-label={`${ratingSummary.averageRating?.toFixed(1) ?? 'Rated'} from ${ratingSummary.total} traveler ${ratingSummary.total === 1 ? 'review' : 'reviews'}`}><Star size={13} fill="currentColor" /><strong>{ratingSummary.averageRating?.toFixed(1) ?? 'Rated'}</strong><span>{ratingSummary.total} traveler {ratingSummary.total === 1 ? 'review' : 'reviews'}</span></div> : ratingSummary === null ? <div className="card-rating-empty">No traveler ratings yet</div> : null}
       <p className="card-detail">{entry.detail}</p>
       <p className="card-advice">{entry.advice}</p>
       {entry.station && <span className="station-pill"><Waves size={12} />{entry.station}</span>}
@@ -118,7 +120,7 @@ export function GuideCard({ entry, index, saved, onToggleSaved }: { entry: Guide
         <div className="reviews-heading"><span className="mini-label">REAL TRAVELER NOTES</span>{reviews.data?.averageRating && <span className="review-average"><Star size={12} fill="currentColor" />{reviews.data.averageRating.toFixed(1)}</span>}</div>
         {summaryMutation.data?.summary && <div className="review-summary"><Sparkles size={14} /><p>{summaryMutation.data.summary}</p></div>}
         {reviews.isLoading ? <div className="review-placeholder"><i /><i /><i /></div> : reviews.isError ? <p className="review-status">Traveler notes are not available right now.</p> : reviews.data?.reviews.map((review) => <article className="review-entry" key={review.id}>
-           <div className="review-author"><span className="avatar-initial">{review.authorName.slice(0, 1)}</span><b>{review.authorName}</b><span className="review-stars"><Star size={11} fill="currentColor" />{review.rating}</span><time>{new Date(review.createdAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}</time><ReportControl targetType="review" targetId={review.id} testId={`review-${review.id}`} />{review.userId === user?.id && <button aria-label="Delete your note" className="review-delete" onClick={() => deleteReview.mutate({ id: review.id }, { onSuccess: () => cache.invalidateQueries({ queryKey: getListReviewsQueryKey(params) }) })}><Trash2 size={12} /></button>}</div>
+           <div className="review-author"><span className="avatar-initial">{review.authorName.slice(0, 1)}</span><b>{review.authorName}</b><span className="review-stars"><Star size={11} fill="currentColor" />{review.rating}</span><time>{new Date(review.createdAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}</time><ReportControl targetType="review" targetId={review.id} testId={`review-${review.id}`} />{review.userId === user?.id && <button aria-label="Delete your note" className="review-delete" onClick={() => deleteReview.mutate({ id: review.id }, { onSuccess: () => { cache.invalidateQueries({ queryKey: getListReviewsQueryKey(params) }); cache.invalidateQueries({ queryKey: getListReviewSummariesQueryKey() }); } })}><Trash2 size={12} /></button>}</div>
           <p>{review.body}</p>{review.photoPath && <ReviewPhoto objectPath={review.photoPath} />}
         </article>)}
         {(reviews.data?.reviews.length ?? 0) > 1 && <button className="text-button summarize-button" disabled={summaryMutation.isPending} onClick={() => summaryMutation.mutate({ data: { placeId: entry.id } })}><Sparkles size={13} />{summaryMutation.isPending ? 'Summarizing…' : 'Summarize traveler notes'}</button>}

@@ -5,6 +5,7 @@ import {
   CreateReviewResponse,
   DeleteReviewParams,
   DeleteReviewResponse,
+  ListReviewSummariesResponse,
   ListReviewsQueryParams,
   ListReviewsResponse,
 } from "@workspace/api-zod";
@@ -21,6 +22,31 @@ import { ObjectStorageService } from "../lib/objectStorage";
 const router: IRouter = Router();
 const objectStorage = new ObjectStorageService();
 const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+router.get("/reviews/summary", async (_req, res): Promise<void> => {
+  const summaries = await db
+    .select({
+      placeId: reviewsTable.placeId,
+      total: count(),
+      averageRating: avg(reviewsTable.rating),
+    })
+    .from(reviewsTable)
+    .groupBy(reviewsTable.placeId)
+    .orderBy(reviewsTable.placeId);
+
+  res.json(
+    ListReviewSummariesResponse.parse({
+      summaries: summaries.map((summary) => ({
+        placeId: summary.placeId,
+        total: Number(summary.total),
+        averageRating:
+          summary.averageRating == null
+            ? null
+            : Math.round(Number(summary.averageRating) * 10) / 10,
+      })),
+    }),
+  );
+});
 
 router.get("/reviews", async (req, res): Promise<void> => {
   const parsed = ListReviewsQueryParams.safeParse(req.query);

@@ -4,12 +4,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import { divIcon } from 'leaflet';
 import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
-import { ArrowDown, ArrowRight, Clock3, Compass, LocateFixed, Menu, Search, TrainFront, X } from 'lucide-react';
+import { ArrowDown, ArrowRight, Clock3, Compass, LocateFixed, Menu, Search, Star, TrainFront, X } from 'lucide-react';
 import { GuideCard } from '../components/GuideCard';
 import { categories, guideEntries, type GuideCategory } from '../data/guide';
 import { guideCoordinates } from '../data/coordinates';
 import { Link, useLocation } from 'wouter';
-import { getListFavoritesQueryKey, useGetPersonalizedRecommendations, useListFavorites, useRemoveFavorite, useSaveFavorite } from '@workspace/api-client-react';
+import { getListFavoritesQueryKey, getListReviewSummariesQueryKey, useGetPersonalizedRecommendations, useListFavorites, useListReviewSummaries, useRemoveFavorite, useSaveFavorite } from '@workspace/api-client-react';
 
 const categoryIds: Record<GuideCategory, string> = {
   Hotels: 'hotels',
@@ -58,24 +58,62 @@ export default function Home() {
   const recommendations = useGetPersonalizedRecommendations({ request: { credentials: 'include' } });
   const [activeCategory, setActiveCategory] = useState<GuideCategory | 'All'>('All');
   const [search, setSearch] = useState('');
+  const [selectedArea, setSelectedArea] = useState('');
+  const [minimumRating, setMinimumRating] = useState<'any' | '3' | '4'>('any');
+  const [sortBy, setSortBy] = useState<'guide' | 'topRated' | 'mostReviewed' | 'name' | 'nearest'>('guide');
   const [menuOpen, setMenuOpen] = useState(false);
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [locating, setLocating] = useState(false);
   const [locationMessage, setLocationMessage] = useState('');
+  const reviewSummaries = useListReviewSummaries({ query: { queryKey: getListReviewSummariesQueryKey() }, request: { credentials: 'include' } });
+  const summaryByPlace = useMemo(() => new Map((reviewSummaries.data?.summaries ?? []).map((summary) => [summary.placeId, summary])), [reviewSummaries.data?.summaries]);
+  const areaOptions = useMemo(() => [...new Set(guideEntries.map((entry) => entry.location.split('·')[0].trim()))].sort((a, b) => a.localeCompare(b)), []);
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return guideEntries.filter((entry) => {
+    const results = guideEntries.filter((entry) => {
       const matchesCategory = activeCategory === 'All' || entry.category === activeCategory;
+      const matchesArea = !selectedArea || entry.location.split('·')[0].trim() === selectedArea;
+      const summary = summaryByPlace.get(entry.id);
+      const matchesRating = minimumRating === 'any' || (summary?.averageRating != null && summary.averageRating >= Number(minimumRating));
       const searchable = `${entry.name} ${entry.location} ${entry.detail} ${entry.advice} ${entry.station ?? ''} ${entry.price ?? ''}`.toLowerCase();
-      return matchesCategory && (!query || searchable.includes(query));
+      return matchesCategory && matchesArea && matchesRating && (!query || searchable.includes(query));
     });
-  }, [activeCategory, search]);
+    return results.sort((a, b) => {
+      if (sortBy === 'name') return a.name.localeCompare(b.name);
+      if (sortBy === 'topRated') {
+        const aSummary = summaryByPlace.get(a.id);
+        const bSummary = summaryByPlace.get(b.id);
+        if (!aSummary && bSummary) return 1;
+        if (aSummary && !bSummary) return -1;
+        return (bSummary?.averageRating ?? 0) - (aSummary?.averageRating ?? 0) || (bSummary?.total ?? 0) - (aSummary?.total ?? 0);
+      }
+      if (sortBy === 'mostReviewed') {
+        return (summaryByPlace.get(b.id)?.total ?? 0) - (summaryByPlace.get(a.id)?.total ?? 0);
+      }
+      if (sortBy === 'nearest' && userLocation) {
+        const aPoint = guideCoordinates[a.id];
+        const bPoint = guideCoordinates[b.id];
+        return (aPoint ? distanceKm(userLocation, aPoint) : Infinity) - (bPoint ? distanceKm(userLocation, bPoint) : Infinity);
+      }
+      return 0;
+    });
+  }, [activeCategory, minimumRating, search, selectedArea, sortBy, summaryByPlace, userLocation]);
 
   const clearAndShow = (category: GuideCategory) => {
     setActiveCategory(category);
     setSearch('');
+    setSelectedArea('');
+    setMinimumRating('any');
+    setSortBy('guide');
     setMenuOpen(false);
     document.getElementById('guide')?.scrollIntoView({ behavior: 'smooth' });
+  };
+  const clearFilters = () => {
+    setActiveCategory('All');
+    setSearch('');
+    setSelectedArea('');
+    setMinimumRating('any');
+    setSortBy('guide');
   };
   const favoriteIds = useMemo(() => new Set((favoriteQuery.data?.favorites ?? []).map((favorite) => favorite.placeId)), [favoriteQuery.data?.favorites]);
   const toggleFavorite = (placeId: string) => {
@@ -86,6 +124,9 @@ export default function Home() {
   const showMapPlace = (placeName: string, category: GuideCategory) => {
     setActiveCategory(category);
     setSearch(placeName);
+    setSelectedArea('');
+    setMinimumRating('any');
+    setSortBy('guide');
     document.getElementById('guide')?.scrollIntoView({ behavior: 'smooth' });
   };
   const locateNearby = () => {
@@ -125,7 +166,7 @@ export default function Home() {
       { enableHighAccuracy: false, maximumAge: 120_000, timeout: 12_000 },
     );
   };
-  const mapEntries = guideEntries.filter(
+  const mapEntries = filtered.filter(
     (entry) => guideCoordinates[entry.id] != null,
   );
   const mapCenter: [number, number] = userLocation ?? [13.744, 100.505];
@@ -192,21 +233,32 @@ export default function Home() {
             <p className="section-sub">Small, specific recommendations for a city that rewards curiosity. Choose a chapter or search for a place, station or neighborhood.</p>
           </div>
           <div className="explore-bar">
-            <div className="category-tabs" role="group" aria-label="Browse guide categories">
+            <div className="explore-main-row">
+              <div className="category-tabs" role="group" aria-label="Browse guide categories">
               <button type="button" className={`category-tab ${activeCategory === 'All' ? 'active' : ''}`} onClick={() => setActiveCategory('All')} aria-pressed={activeCategory === 'All'} data-testid="filter-all">All the guide</button>
               {categories.map((category) => (
                 <button type="button" className={`category-tab ${activeCategory === category ? 'active' : ''}`} key={category} onClick={() => setActiveCategory(category)} aria-pressed={activeCategory === category} data-testid={`filter-${slugFor(category)}`}>{category}</button>
               ))}
+              </div>
+              <label className="search-box">
+                <Search size={16} aria-hidden="true" />
+                <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search places, areas, stations…" aria-label="Search the guide" data-testid="input-search" />
+              </label>
             </div>
-            <label className="search-box">
-              <Search size={16} aria-hidden="true" />
-              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search places, areas, stations…" aria-label="Search the guide" data-testid="input-search" />
-            </label>
+            <div className="explore-filter-row" aria-label="Filter and sort guide results">
+              <label><span>Area</span><select value={selectedArea} onChange={(event) => setSelectedArea(event.target.value)} aria-label="Filter by area" data-testid="filter-area"><option value="">All areas</option>{areaOptions.map((area) => <option key={area} value={area}>{area}</option>)}</select></label>
+              <label><span>Traveler rating</span><select value={minimumRating} onChange={(event) => setMinimumRating(event.target.value as 'any' | '3' | '4')} disabled={reviewSummaries.isLoading || reviewSummaries.isError} aria-label="Minimum traveler rating" data-testid="filter-rating"><option value="any">Any rating</option><option value="3">3 stars and up</option><option value="4">4 stars and up</option></select></label>
+              <label><span>Sort by</span><select value={sortBy} onChange={(event) => setSortBy(event.target.value as typeof sortBy)} aria-label="Sort guide results" data-testid="sort-guide"><option value="guide">Guide order</option><option value="topRated">Highest rated</option><option value="mostReviewed">Most reviewed</option><option value="name">Name A–Z</option><option value="nearest" disabled={!userLocation}>Nearest to me{!userLocation ? ' · share location first' : ''}</option></select></label>
+              {(selectedArea || minimumRating !== 'any' || sortBy !== 'guide' || search.trim() || activeCategory !== 'All') && <button className="clear-filters" type="button" onClick={clearFilters} data-testid="button-clear-filters">Clear filters</button>}
+            </div>
           </div>
+          {reviewSummaries.isError && <p className="rating-load-note" role="status">Traveler ratings are temporarily unavailable; you can still search and browse the guide.</p>}
           {favoriteQuery.isError && <p className="form-error" role="alert">Your saved places are temporarily unavailable. You can still explore the public guide.</p>}
           <p className="results-note" aria-live="polite">{filtered.length} {filtered.length === 1 ? 'recommendation' : 'recommendations'}{search.trim() ? ` matching “${search.trim()}”` : ' in this city guide'}</p>
           <div>
-            {categories.map((category) => {
+            {sortBy !== 'guide' && filtered.length > 0 ? <div className="guide-grid guide-grid-sorted">
+              {filtered.map((entry, index) => <GuideCard key={entry.id} entry={entry} index={index} saved={favoriteIds.has(entry.id)} ratingSummary={reviewSummaries.data ? summaryByPlace.get(entry.id) ?? null : undefined} onToggleSaved={() => toggleFavorite(entry.id)} />)}
+            </div> : categories.map((category) => {
               const entries = filtered.filter((entry) => entry.category === category);
               if (!entries.length) return null;
               return (
@@ -216,7 +268,7 @@ export default function Home() {
                     <a href="#guide" onClick={() => { setActiveCategory(category); setSearch(''); }} style={{ textDecoration: 'none', color: '#9b664f', font: '10px var(--app-font-mono)' }}>Browse chapter <ArrowDown size={11} style={{ verticalAlign: 'middle' }} /></a>
                   </div>
                   <div className="guide-grid">
-                    {entries.map((entry, index) => <GuideCard key={entry.id} entry={entry} index={index} saved={favoriteIds.has(entry.id)} onToggleSaved={() => toggleFavorite(entry.id)} />)}
+                    {entries.map((entry, index) => <GuideCard key={entry.id} entry={entry} index={index} saved={favoriteIds.has(entry.id)} ratingSummary={reviewSummaries.data ? summaryByPlace.get(entry.id) ?? null : undefined} onToggleSaved={() => toggleFavorite(entry.id)} />)}
                   </div>
                 </section>
               );
@@ -225,8 +277,8 @@ export default function Home() {
               <div className="empty-state">
                 <Compass size={24} />
                 <h3>No match on this map.</h3>
-                <p>Try a neighborhood, station or another spelling.</p>
-                <button className="button-primary" onClick={() => { setSearch(''); setActiveCategory('All'); }} data-testid="button-clear-search">Clear the search</button>
+                <p>Try another area, rating, station or search term.</p>
+                <button className="button-primary" onClick={clearFilters} data-testid="button-clear-search">Clear filters</button>
               </div>
             )}
           </div>

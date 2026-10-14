@@ -49,6 +49,18 @@ export const SaveProfileResponse = zod.object({
 
 
 /**
+ * @summary List traveler rating totals grouped by guide place
+ */
+export const ListReviewSummariesResponse = zod.object({
+  "summaries": zod.array(zod.object({
+  "placeId": zod.string(),
+  "total": zod.number().int(),
+  "averageRating": zod.number().nullable()
+}))
+})
+
+
+/**
  * @summary List reviews, optionally for one place
  */
 export const listReviewsQueryLimitMax = 100;

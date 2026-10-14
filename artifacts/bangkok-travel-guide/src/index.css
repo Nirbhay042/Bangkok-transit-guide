@@ -85,7 +85,8 @@
 .section-head { display:flex; align-items:flex-end; justify-content:space-between; gap:25px; margin-bottom:35px; }
 .section-title { font:500 clamp(36px,4.2vw,55px)/1.05 var(--app-font-serif); letter-spacing:-.035em; margin:12px 0 0; }
 .section-sub { max-width:390px; color:#6f7c72; font-size:12px; line-height:1.7; }
-.explore-bar { background:#e9e4d7; padding:17px; display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:27px; border:1px solid #ddd6c6; }
+.explore-bar { background:#e9e4d7; padding:17px; display:block; margin-bottom:27px; border:1px solid #ddd6c6; }
+.explore-main-row { display:flex; align-items:center; justify-content:space-between; gap:16px; }
 .category-tabs { display:flex; gap:5px; flex-wrap:wrap; }
 .category-tab { background:transparent; border:1px solid transparent; padding:9px 12px; color:#607269; font:10px var(--app-font-mono); cursor:pointer; transition:all .2s; }
 .category-tab:hover { color:#28574f; }
@@ -94,6 +95,11 @@
 .search-box input { width:100%; border:0; outline:0; background:transparent; color:#254e47; font-size:12px; }
 .search-box input::placeholder { color:#879188; }
 .results-note { font:10px var(--app-font-mono); color:#7a877e; margin:0 0 15px; }
+.explore-filter-row { display:flex; align-items:end; flex-wrap:wrap; gap:10px; margin-top:13px; padding-top:13px; border-top:1px solid #d8d2c3; }
+.explore-filter-row label { display:flex; flex-direction:column; gap:5px; min-width:145px; color:#67756d; font:8px var(--app-font-mono); letter-spacing:.08em; text-transform:uppercase; }
+.explore-filter-row select { width:100%; min-height:33px; border:1px solid #d1cabb; background:#f8f4e9; color:#28574f; padding:7px 24px 7px 9px; font:10px var(--app-font-sans); letter-spacing:normal; text-transform:none; }
+.clear-filters { min-height:33px; border:0; background:transparent; color:#9a624b; padding:7px 9px; cursor:pointer; font:9px var(--app-font-mono); text-decoration:underline; text-underline-offset:3px; }
+.rating-load-note { color:#8a7a67; font-size:10px; margin:-14px 0 15px; }
 .guide-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; }
 .guide-card { background:#f8f4e9; border:1px solid #dfd9cb; padding:22px 22px 20px; min-height:246px; display:flex; flex-direction:column; position:relative; transition:transform .25s, box-shadow .25s; animation:rise .4s both; }
 .guide-card:hover { transform:translateY(-4px); box-shadow:0 12px 28px #30433b12; }
@@ -102,6 +108,10 @@
 .price-tag { color:#687970; font:10px var(--app-font-mono); }
 .guide-card h3 { margin:0 0 6px; color:#244b43; font:500 22px/1.2 var(--app-font-serif); }
 .card-location { color:#758078; font:10px var(--app-font-mono); letter-spacing:.02em; }
+.card-rating-summary { display:flex; align-items:center; gap:5px; margin-top:8px; color:#a75f42; font:9px var(--app-font-mono); }
+.card-rating-summary strong { font-size:10px; }
+.card-rating-summary span { color:#778178; }
+.card-rating-empty { margin-top:8px; color:#91978d; font:8px var(--app-font-mono); }
 .card-detail { color:#566960; font-size:12px; line-height:1.72; margin:15px 0 17px; }
 .card-advice { color:#a65f43; font-size:11px; line-height:1.6; padding-left:11px; border-left:2px solid #c87955; margin-top:auto; }
 .station-pill { margin-top:14px; display:inline-flex; align-items:center; gap:6px; color:#35655a; font:9px var(--app-font-mono); background:#e5ecdf; padding:6px 8px; align-self:flex-start; }
@@ -493,6 +503,8 @@
 .recommendation-hint { grid-column:1/-1; color:#7c877e; font-size:10px; }
 
 @media (max-width: 900px) {
+  .explore-main-row { display:block; }
+  .explore-filter-row label { flex:1 1 145px; }
   .top-nav { gap:14px; }
   .top-nav a { font-size:10px; }
   .hero { gap:5%; }
@@ -529,6 +541,7 @@
   .category-tabs { gap:3px; }
   .category-tab { padding:8px 9px; font-size:9px; }
   .search-box { margin-top:12px; }
+  .explore-filter-row label { flex-basis:100%; }
   .guide-grid { grid-template-columns:1fr; gap:10px; }
   .guide-card { min-height:220px; padding:20px; }
   .neighborhood-strip { padding:63px 6vw 69px; }

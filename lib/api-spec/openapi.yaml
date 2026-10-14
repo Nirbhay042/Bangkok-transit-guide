@@ -69,6 +69,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/TravelerProfile"
+  /reviews/summary:
+    get:
+      operationId: listReviewSummaries
+      tags: [reviews]
+      summary: List traveler rating totals grouped by guide place
+      responses:
+        "200":
+          description: Rating summaries
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlaceRatingSummaryList"
   /reviews:
     get:
       operationId: listReviews
@@ -687,6 +699,24 @@ components:
         averageRating:
           type: ["number", "null"]
       required: [reviews, total, averageRating]
+    PlaceRatingSummary:
+      type: object
+      properties:
+        placeId:
+          type: string
+        total:
+          type: integer
+        averageRating:
+          type: ["number", "null"]
+      required: [placeId, total, averageRating]
+    PlaceRatingSummaryList:
+      type: object
+      properties:
+        summaries:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlaceRatingSummary"
+      required: [summaries]
     ContentReportInput:
       type: object
       properties:

@@ -39,6 +39,7 @@ import type {
   ListReviewsParams,
   ModerationAccess,
   ModerationReportList,
+  PlaceRatingSummaryList,
   PointsSummary,
   ProfileInput,
   RecommendationList,
@@ -332,6 +333,83 @@ export const useSaveProfile = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getSaveProfileMutationOptions(options));
     }
+
+export const getListReviewSummariesUrl = () => {
+
+
+
+
+  return `/api/reviews/summary`
+}
+
+/**
+ * @summary List traveler rating totals grouped by guide place
+ */
+export const listReviewSummaries = async ( options?: Parameters<typeof customFetch>[1]): Promise<PlaceRatingSummaryList> => {
+
+  return customFetch<PlaceRatingSummaryList>(getListReviewSummariesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListReviewSummariesQueryKey = () => {
+    return [
+    `/api/reviews/summary`
+    ] as const;
+    }
+
+
+export const getListReviewSummariesQueryOptions = <TData = Awaited<ReturnType<typeof listReviewSummaries>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listReviewSummaries>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListReviewSummariesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listReviewSummaries>>> = ({ signal }) => listReviewSummaries({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listReviewSummaries>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListReviewSummariesQueryResult = NonNullable<Awaited<ReturnType<typeof listReviewSummaries>>>
+export type ListReviewSummariesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List traveler rating totals grouped by guide place
+ */
+
+export function useListReviewSummaries<TData = Awaited<ReturnType<typeof listReviewSummaries>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listReviewSummaries>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListReviewSummariesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getListReviewsUrl = (params?: ListReviewsParams,) => {
   const normalizedParams = new URLSearchParams();

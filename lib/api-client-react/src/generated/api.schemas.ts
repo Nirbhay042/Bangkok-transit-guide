@@ -73,6 +73,17 @@ export interface ReviewList {
   averageRating: number | null;
 }
 
+export interface PlaceRatingSummary {
+  placeId: string;
+  total: number;
+  /** @nullable */
+  averageRating: number | null;
+}
+
+export interface PlaceRatingSummaryList {
+  summaries: PlaceRatingSummary[];
+}
+
 export type ContentReportInputTargetType = typeof ContentReportInputTargetType[keyof typeof ContentReportInputTargetType];
 
 

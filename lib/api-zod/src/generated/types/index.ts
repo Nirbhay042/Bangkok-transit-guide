@@ -35,6 +35,8 @@ export * from './moderationReport';
 export * from './moderationReportList';
 export * from './moderationReportReason';
 export * from './moderationReportTargetType';
+export * from './placeRatingSummary';
+export * from './placeRatingSummaryList';
 export * from './plannedDay';
 export * from './plannedStop';
 export * from './pointEvent';
