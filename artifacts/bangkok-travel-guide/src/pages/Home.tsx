@@ -1,9 +1,13 @@
 import { useMemo, useState } from 'react';
 import { useAuth } from '@clerk/react';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowDown, ArrowRight, Clock3, Compass, Menu, Search, TrainFront, X } from 'lucide-react';
+import { divIcon } from 'leaflet';
+import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet';
+import 'leaflet/dist/leaflet.css';
+import { ArrowDown, ArrowRight, Clock3, Compass, LocateFixed, Menu, Search, TrainFront, X } from 'lucide-react';
 import { GuideCard } from '../components/GuideCard';
 import { categories, guideEntries, type GuideCategory } from '../data/guide';
+import { guideCoordinates } from '../data/coordinates';
 import { Link, useLocation } from 'wouter';
 import { getListFavoritesQueryKey, useGetPersonalizedRecommendations, useListFavorites, useRemoveFavorite, useSaveFavorite } from '@workspace/api-client-react';
 
@@ -19,6 +23,31 @@ function slugFor(category: GuideCategory) {
   return categoryIds[category];
 }
 
+function distanceKm(from: [number, number], to: [number, number]) {
+  const radians = (degrees: number) => (degrees * Math.PI) / 180;
+  const [lat1, lon1] = from.map(radians);
+  const [lat2, lon2] = to.map(radians);
+  const dLat = lat2 - lat1;
+  const dLon = lon2 - lon1;
+  const value =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
+}
+
+const guidePin = divIcon({
+  className: 'guide-pin',
+  html: '<span></span>',
+  iconSize: [18, 18],
+  iconAnchor: [9, 9],
+});
+const travelerPin = divIcon({
+  className: 'traveler-pin',
+  html: '<span></span>',
+  iconSize: [20, 20],
+  iconAnchor: [10, 10],
+});
+
 export default function Home() {
   const { isSignedIn } = useAuth();
   const [, navigate] = useLocation();
@@ -30,6 +59,9 @@ export default function Home() {
   const [activeCategory, setActiveCategory] = useState<GuideCategory | 'All'>('All');
   const [search, setSearch] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [locationMessage, setLocationMessage] = useState('');
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
     return guideEntries.filter((entry) => {
@@ -56,6 +88,54 @@ export default function Home() {
     setSearch(placeName);
     document.getElementById('guide')?.scrollIntoView({ behavior: 'smooth' });
   };
+  const locateNearby = () => {
+    if (!navigator.geolocation) {
+      setLocationMessage('Your browser does not support location sharing.');
+      return;
+    }
+    setLocating(true);
+    setLocationMessage('');
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const point: [number, number] = [
+          position.coords.latitude,
+          position.coords.longitude,
+        ];
+        const inBangkok =
+          point[0] >= 13.45 &&
+          point[0] <= 14.05 &&
+          point[1] >= 100.25 &&
+          point[1] <= 100.95;
+        if (inBangkok) {
+          setUserLocation(point);
+          setLocationMessage('Showing guide places closest to you.');
+        } else {
+          setLocationMessage(
+            'Your current location is outside Bangkok, so the map stays centered on the city.',
+          );
+        }
+        setLocating(false);
+      },
+      () => {
+        setLocationMessage(
+          'Location was not shared. You can still browse the Bangkok map.',
+        );
+        setLocating(false);
+      },
+      { enableHighAccuracy: false, maximumAge: 120_000, timeout: 12_000 },
+    );
+  };
+  const mapEntries = guideEntries.filter(
+    (entry) => guideCoordinates[entry.id] != null,
+  );
+  const mapCenter: [number, number] = userLocation ?? [13.744, 100.505];
+  const nearbyEntries = [...mapEntries]
+    .sort(
+      (a, b) =>
+        distanceKm(mapCenter, guideCoordinates[a.id]) -
+        distanceKm(mapCenter, guideCoordinates[b.id]),
+    )
+    .slice(0, 3);
 
   return (
     <div className="page-shell">
@@ -153,9 +233,46 @@ export default function Home() {
         </section>
 
         <section className="nearby-section">
-          <div className="nearby-copy"><div className="eyebrow">A little closer</div><h2>Start near the river.<br /><em>Follow the day from there.</em></h2><p>For a first visit, the Chao Phraya makes a generous first anchor. Pair old-town sights and food in one stretch; save the cross-city rides for another day.</p><a className="button-secondary" href="#places">See the river-side places <ArrowRight size={14} /></a></div>
-          <div className="nearby-map" aria-label="Illustrated Bangkok river and nearby neighborhoods">
-            <div className="map-paper-grid" /><span className="map-river" /><span className="map-label map-label-river">CHAO PHRAYA</span><span className="map-dot dot-one" /><button className="map-point point-one" onClick={() => showMapPlace('Wat Arun', 'Places to see')}>Wat Arun</button><span className="map-dot dot-two" /><button className="map-point point-two" onClick={() => showMapPlace('Wat Pho', 'Places to see')}>Wat Pho</button><span className="map-dot dot-three" /><button className="map-point point-three" onClick={() => showMapPlace('Grand Palace', 'Places to see')}>Grand Palace</button><span className="map-dot dot-four" /><button className="map-point point-four" onClick={() => showMapPlace('Chao Phraya Express Boat', 'Metro & transit')}>Sathorn Pier</button><span className="map-caption">OLD CITY · WALK + BOAT</span>
+          <div className="nearby-copy">
+            <div className="eyebrow">A little closer</div>
+            <h2>Find your way<br /><em>around the city.</em></h2>
+            <p>Explore the guide on a live OpenStreetMap, then choose a pin for local details, transit notes and the provider’s official information.</p>
+            <button className="button-secondary" type="button" onClick={locateNearby} disabled={locating}><LocateFixed size={14} />{locating ? 'Finding your location…' : 'Use my location'}</button>
+            {locationMessage && <small className="location-message" role="status">{locationMessage}</small>}
+          </div>
+          <div className="nearby-map-column">
+            <div className="nearby-map" aria-label="Interactive map of Bangkok guide places">
+              <MapContainer key={userLocation ? userLocation.join(',') : 'bangkok'} center={mapCenter} zoom={userLocation ? 13 : 12} scrollWheelZoom={false}>
+                <TileLayer
+                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>'
+                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                />
+                {mapEntries.map((entry) => {
+                  const position = guideCoordinates[entry.id];
+                  return <Marker key={entry.id} position={position} icon={guidePin}>
+                    <Popup>
+                      <div className="map-popup">
+                        <small>{entry.category}</small>
+                        <strong>{entry.name}</strong>
+                        <span>{entry.location}</span>
+                        {entry.station && <span>Transit: {entry.station}</span>}
+                        <button type="button" onClick={() => showMapPlace(entry.name, entry.category)}>Open guide details</button>
+                        <a href={`https://www.google.com/maps/search/?api=1&query=${position[0]},${position[1]}`} target="_blank" rel="noreferrer">Directions in Maps</a>
+                      </div>
+                    </Popup>
+                  </Marker>;
+                })}
+                {userLocation && <Marker position={userLocation} icon={travelerPin}><Popup>Your shared location</Popup></Marker>}
+              </MapContainer>
+            </div>
+            <div className="nearby-list">
+              <span className="mini-label">{userLocation ? 'CLOSEST TO YOU' : 'CLOSEST TO THE RIVERFRONT'}</span>
+              {nearbyEntries.map((entry) => <button key={entry.id} type="button" onClick={() => showMapPlace(entry.name, entry.category)}>
+                <span><b>{entry.name}</b><small>{entry.category} · {entry.station ?? entry.location}</small></span>
+                <strong>{distanceKm(mapCenter, guideCoordinates[entry.id]).toFixed(1)} km</strong>
+              </button>)}
+              <small className="map-disclaimer">Pin locations are approximate. Confirm current hours, fares and access with the provider.</small>
+            </div>
           </div>
         </section>
 

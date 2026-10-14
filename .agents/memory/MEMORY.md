@@ -1,0 +1,1 @@
+- [Booking and points model](booking-and-rewards.md) — travel bookings stay with external providers; guide points are non-cash.

@@ -48,8 +48,8 @@ export default function Profile() {
         </section>
         <section className="points-card">
           <div className="points-top"><div className="points-icon"><Medal size={20} /></div><span className="mini-label">TRAVELER POINTS</span></div>
-          <strong className="points-total">{points.data?.balance ?? '—'}</strong><p>points earned by sharing useful local notes.</p>
-          <small>Points have no cash value.</small>
+          <strong className="points-total">{points.data?.balance ?? '—'}</strong><p>Share helpful local notes to earn points.</p>
+          <small>Non-cash points: 10 per review, 3 per discussion, 2 per reply. No cash value.</small>
           <div className="points-activity">{(points.data?.events ?? []).slice(0, 3).map((event) => <div key={event.id}><span><b>+{event.points}</b> {event.reason}</span><time>{new Date(event.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</time></div>)}</div>
         </section>
       </div>

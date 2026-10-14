@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { ClerkProvider, SignIn, SignUp, useClerk } from '@clerk/react';
-import { publishableKeyFromHost } from '@clerk/react/internal';
+import { publishableKeyFromHost } from '@clerk/shared/keys';
 import { shadcn } from '@clerk/themes';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { Link, Route, Router as WouterRouter, Switch, useLocation } from 'wouter';
@@ -90,8 +90,8 @@ function AuthPages() {
         signIn: { start: { title: 'Welcome back', subtitle: 'Your Bangkok plans are right where you left them.' } },
         signUp: { start: { title: 'Make room for Bangkok', subtitle: 'Save the places you want to remember.' } },
       }}
-      routerPush={(to) => setLocation(stripBase(to))}
-      routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
+      routerPush={(to: string) => setLocation(stripBase(to))}
+      routerReplace={(to: string) => setLocation(stripBase(to), { replace: true })}
     >
       <QueryClientProvider client={queryClient}>
         <ClerkCacheInvalidator />

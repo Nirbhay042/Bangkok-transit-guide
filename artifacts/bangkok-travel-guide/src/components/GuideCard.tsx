@@ -123,12 +123,8 @@ export function GuideCard({ entry, index, saved, onToggleSaved }: { entry: Guide
 function ReviewPhoto({ objectPath }: { objectPath: string }) {
   const params = { objectPath };
   const photo = useGetReviewPhoto(params, { query: { queryKey: getGetReviewPhotoQueryKey(params) }, request: { credentials: 'include' } });
-  const [src, setSrc] = useState('');
-  useEffect(() => {
-    if (!photo.data) return;
-    const url = URL.createObjectURL(photo.data);
-    setSrc(url);
-    return () => URL.revokeObjectURL(url);
-  }, [photo.data]);
-  return src ? <img className="review-photo" src={src} alt="Traveler-submitted place note" /> : <span className="review-photo-skeleton" aria-label="Loading traveler photo" />;
+  if (photo.isError) return <span className="review-photo-skeleton">Photo unavailable</span>;
+  return photo.data?.photoUrl
+    ? <img className="review-photo" src={photo.data.photoUrl} alt="Traveler-submitted place note" />
+    : <span className="review-photo-skeleton" aria-label="Loading traveler photo" />;
 }
