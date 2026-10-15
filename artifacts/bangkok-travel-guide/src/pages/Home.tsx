@@ -319,7 +319,7 @@ export default function Home() {
           <div className="hero-copy-block">
             <div className="eyebrow">The city, made a little easier</div>
             <h1 id="hero-title">Bangkok is a lot.<br /><em>Start here.</em></h1>
-            <p className="hero-copy">A thoughtful first map to where to stay, what to eat, how to get around and the places worth the heat. No wrong turns required.</p>
+            <p className="hero-copy">{hasTravelerAccess ? 'A thoughtful first map to where to stay, what to eat, how to get around and the places worth the heat. No wrong turns required.' : 'Save your favorite finds and plan your Bangkok trip in one place.'}</p>
             <div className="hero-cta">
               {hasTravelerAccess ? (
                 <>
@@ -336,11 +336,11 @@ export default function Home() {
           </div>
         </section>
 
-        <div className="quick-facts" aria-label="Bangkok travel notes">
+        {hasTravelerAccess && <div className="quick-facts" aria-label="Bangkok travel notes">
           <span><Compass size={15} />Neighborhood-first, always</span>
           <span><TrainFront size={15} />BTS + MRT make a great start</span>
           <span><Clock3 size={15} />Check today's hours & fares</span>
-        </div>
+        </div>}
 
         <section className="showcase-section" id="bangkok-highlights" aria-labelledby="showcase-title">
           <div className="showcase-heading">
@@ -348,7 +348,7 @@ export default function Home() {
               <div className="eyebrow">A city worth wandering</div>
               <h2 id="showcase-title">Bangkok, one place at a time.</h2>
             </div>
-            <p>Temples, night markets and neighborhood streets—let the next stop find you.</p>
+            <p>{hasTravelerAccess ? 'Temples, night markets and neighborhood streets—let the next stop find you.' : 'A changing visual preview of the city.'}</p>
           </div>
           <div
             className="hero-art attraction-carousel"
@@ -366,7 +366,7 @@ export default function Home() {
               fetchPriority={activeAttraction === 0 ? 'high' : 'auto'}
             />
             <div className="attraction-scrim" aria-hidden="true" />
-            <span className="attraction-kicker">Worth the visit</span>
+            <span className="attraction-kicker">{hasTravelerAccess ? 'Worth the visit' : 'Bangkok preview'}</span>
             {hasTravelerAccess ? (
               <>
                 <div className="attraction-slide-copy" aria-live="off">
@@ -534,16 +534,18 @@ export default function Home() {
         </section>
         </>}
         {!hasTravelerAccess && <section className="feature-overview" id="features" aria-labelledby="features-title">
-          <div className="eyebrow">Inside your Bangkok guide</div>
-          <h2 id="features-title">Everything you need to explore, in one place.</h2>
-          <p className="feature-overview-intro">Sign in to browse the guide and see the detailed local recommendations.</p>
+          <div className="eyebrow">Your Bangkok guide</div>
+          <h2 id="features-title">Features</h2>
+          <p className="feature-overview-intro">Sign in to open the full guide.</p>
           <div className="feature-overview-grid">
-            <article className="feature-overview-card"><span>STAYS</span><h3>Hotels & neighborhoods</h3><p>Browse places to stay and find an area that fits your trip.</p></article>
-            <article className="feature-overview-card"><span>FOOD</span><h3>Restaurants & street food</h3><p>Explore places to eat, from local favorites to cafés and restaurants.</p></article>
-            <article className="feature-overview-card"><span>GETTING AROUND</span><h3>Metro & transit</h3><p>Find useful BTS and MRT information for moving around the city.</p></article>
-            <article className="feature-overview-card"><span>EXPLORE</span><h3>Streets & popular places</h3><p>Discover Bangkok neighborhoods, landmarks, markets and more.</p></article>
-            <article className="feature-overview-card"><span>PLAN</span><h3>Build a trip</h3><p>Save ideas and organize them into a day-by-day itinerary.</p></article>
-            <article className="feature-overview-card"><span>TRAVELER COMMUNITY</span><h3>Reviews & photos</h3><p>Keep traveler tips, shared photos and community conversations together.</p></article>
+            <article className="feature-overview-card"><h3>Hotels</h3></article>
+            <article className="feature-overview-card"><h3>Eat</h3></article>
+            <article className="feature-overview-card"><h3>Metro</h3></article>
+            <article className="feature-overview-card"><h3>Streets</h3></article>
+            <article className="feature-overview-card"><h3>Popular places</h3></article>
+            <article className="feature-overview-card"><h3>Plan a trip</h3></article>
+            <article className="feature-overview-card"><h3>Community</h3></article>
+            <article className="feature-overview-card"><h3>Traveler photos</h3></article>
           </div>
           <Link className="button-primary feature-overview-cta" href="/sign-up">Create an account to explore <ArrowRight size={15} /></Link>
         </section>}
@@ -551,7 +553,7 @@ export default function Home() {
 
       <footer className="footer">
         <span>Bangkok, in good company · An independent city field guide</span>
-        <span>Details change. Confirm current hotel rates, opening hours and fares before you go.</span>
+        <span>{hasTravelerAccess ? 'Details change. Confirm current hotel rates, opening hours and fares before you go.' : 'Sign in to explore the full Bangkok guide.'}</span>
         <a href="#top">Back to the beginning ↑</a>
       </footer>
     </div>
