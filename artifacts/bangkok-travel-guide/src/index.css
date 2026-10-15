@@ -108,6 +108,18 @@
 .showcase-heading h2 { max-width:690px; margin:15px 0 0; color:#244b43; font:500 clamp(34px,4vw,52px)/1.04 var(--app-font-serif); letter-spacing:-.04em; }
 .showcase-heading p { max-width:340px; margin:0 0 4px; color:#62746c; font-size:12px; line-height:1.75; }
 .showcase-section .attraction-carousel { height:clamp(420px,42vw,560px); min-height:420px; border-radius:3px 3px 3px 86px; }
+.guest-attraction-copy { max-width:580px; }
+.guest-attraction-copy h2 { max-width:560px; }
+.feature-overview { max-width:1280px; margin:0 auto; padding:76px 5.2vw 92px; }
+.feature-overview > h2 { max-width:780px; margin:14px 0 10px; color:#244b43; font:500 clamp(34px,4vw,52px)/1.05 var(--app-font-serif); letter-spacing:-.04em; }
+.feature-overview-intro { margin:0; color:#6f7c72; font-size:12px; line-height:1.75; }
+.feature-overview-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; margin-top:30px; }
+.feature-overview-card { min-height:164px; padding:22px 22px 20px; border:1px solid #dfd9cb; background:#f8f4e9; box-shadow:0 2px 0 #e4ddcd,0 5px 12px #354c4010; transition:transform .22s,box-shadow .22s; }
+.feature-overview-card:hover { transform:perspective(900px) translateY(-4px) rotateX(1deg); box-shadow:0 12px 26px #30433b18; }
+.feature-overview-card > span { color:#bc6949; font:9px var(--app-font-mono); letter-spacing:.1em; }
+.feature-overview-card h3 { margin:17px 0 7px; color:#244b43; font:500 21px/1.15 var(--app-font-serif); }
+.feature-overview-card p { margin:0; color:#65756b; font-size:11px; line-height:1.7; }
+.feature-overview-cta { margin-top:26px; text-decoration:none; }
 @keyframes attraction-photo-arrive {
   from { opacity:.55; transform:scale(1.035); }
   to { opacity:1; transform:scale(1); }
@@ -806,6 +818,11 @@
   .showcase-heading h2 { margin-top:12px; font-size:35px; }
   .showcase-heading p { margin-top:10px; font-size:11px; }
   .showcase-section .attraction-carousel { height:360px; min-height:360px; border-radius:3px 3px 3px 58px; }
+  .feature-overview { padding:60px 6vw 68px; }
+  .feature-overview > h2 { font-size:36px; }
+  .feature-overview-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:23px; }
+  .feature-overview-card { min-height:150px; padding:17px; }
+  .feature-overview-card h3 { font-size:18px; }
   .attraction-kicker { top:16px; left:18px; font-size:8px; }
   .attraction-slide-copy { left:20px; right:18px; bottom:47px; max-width:none; }
   .attraction-slide-copy h2 { margin-bottom:6px; font-size:33px; }
@@ -823,6 +840,7 @@
   .search-box { margin-top:12px; }
   .explore-filter-row label { flex-basis:100%; }
   .guide-grid { grid-template-columns:1fr; gap:10px; }
+  .feature-overview-grid { grid-template-columns:1fr; }
   .guide-card { min-height:220px; padding:20px; }
   .neighborhood-strip { padding:63px 6vw 69px; }
   .transit-callout { grid-template-columns:1fr; gap:25px; padding:62px 6vw; }
