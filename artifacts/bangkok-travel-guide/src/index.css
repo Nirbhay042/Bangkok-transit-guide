@@ -78,6 +78,28 @@
 .hero-art { isolation:isolate; perspective:1100px; background:#cfb886; }
 .hero-art > img { position:absolute; inset:0; z-index:0; transition:opacity .55s ease; }
 .hero-art.has-diorama > img { opacity:0; }
+.attraction-carousel { color:#fff7e9; background:#25443e; }
+.attraction-carousel .attraction-photo { position:absolute; inset:0; z-index:0; width:100%; height:100%; object-fit:cover; animation:attraction-photo-arrive .65s cubic-bezier(.2,.7,.2,1) both; }
+.attraction-scrim { position:absolute; inset:0; z-index:1; background:linear-gradient(180deg,#102a2780 0%,#102a2712 34%,#102a2780 63%,#102a27ed 100%); pointer-events:none; }
+.attraction-kicker { position:absolute; z-index:2; top:21px; left:22px; color:#fff7e9; font:10px var(--app-font-mono); letter-spacing:.14em; text-transform:uppercase; text-shadow:0 1px 8px #102a27a0; }
+.attraction-slide-copy { position:absolute; z-index:2; left:28px; bottom:35px; max-width:72%; }
+.attraction-area { margin:0 0 7px; color:#f4d7a5; font:9px var(--app-font-mono); letter-spacing:.13em; text-transform:uppercase; }
+.attraction-slide-copy h2 { margin:0 0 8px; color:#fff8eb; font:500 clamp(30px,3.4vw,47px)/1.03 var(--app-font-serif); letter-spacing:-.035em; text-shadow:0 2px 18px #102a2780; }
+.attraction-description { max-width:400px; margin:0; color:#fff8eb; font-size:12px; line-height:1.55; text-shadow:0 1px 8px #102a27a0; }
+.attraction-guide-link { display:inline-flex; align-items:center; gap:8px; margin-top:14px; padding:0; border:0; background:transparent; color:#f3d59f; font:500 10px var(--app-font-mono); letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
+.attraction-guide-link:hover { color:#fff; }
+.attraction-controls { position:absolute; z-index:3; top:17px; right:18px; display:flex; align-items:center; gap:9px; padding:6px; border:1px solid #fff5; border-radius:30px; background:#16332e8a; backdrop-filter:blur(10px); }
+.attraction-arrow { width:29px; height:29px; display:grid; place-items:center; padding:0; border:1px solid #fff7; border-radius:50%; background:#fff2; color:#fff8eb; cursor:pointer; }
+.attraction-arrow:hover { background:#fff4; }
+.attraction-dots { display:flex; align-items:center; gap:5px; }
+.attraction-dot { width:7px; height:7px; min-width:7px; padding:0; border:0; border-radius:10px; background:#fff9; cursor:pointer; }
+.attraction-dot.active { width:19px; background:#f3d59f; }
+.attraction-photo-credit { position:absolute; z-index:3; right:14px; bottom:12px; max-width:46%; overflow:hidden; color:#fff9; font:8px var(--app-font-mono); text-align:right; text-overflow:ellipsis; white-space:nowrap; text-decoration:none; text-shadow:0 1px 5px #102a27; }
+.attraction-photo-credit:hover { color:#fff; text-decoration:underline; text-underline-offset:2px; }
+@keyframes attraction-photo-arrive {
+  from { opacity:.55; transform:scale(1.035); }
+  to { opacity:1; transform:scale(1); }
+}
 .diorama-stage { position:absolute; inset:0; overflow:hidden; z-index:0; background:transparent; }
 .hero-art:not(.has-diorama) .diorama-hint { display:none; }
 .diorama-stage canvas { display:block; width:100%; height:100%; touch-action:pan-y; cursor:grab; outline:none; }
@@ -753,6 +775,14 @@
   .hero h1 { font-size:58px; }
   .hero-copy { font-size:13px; }
   .hero-art, .hero-art img { min-height:300px; }
+  .attraction-kicker { top:16px; left:18px; font-size:8px; }
+  .attraction-controls { top:10px; right:10px; gap:6px; padding:5px; }
+  .attraction-arrow { width:26px; height:26px; }
+  .attraction-slide-copy { left:20px; right:18px; bottom:47px; max-width:none; }
+  .attraction-slide-copy h2 { margin-bottom:6px; font-size:33px; }
+  .attraction-description { max-width:100%; font-size:11px; }
+  .attraction-guide-link { margin-top:10px; font-size:9px; }
+  .attraction-photo-credit { right:12px; bottom:10px; max-width:52%; font-size:7px; }
   .hero-note { width:98px; height:98px; left:-9px; }
   .quick-facts { display:grid; grid-template-columns:1fr 1fr; gap:16px 20px; padding:19px 6vw; font-size:9px; }
   .guide-section { padding:65px 6vw 70px; }

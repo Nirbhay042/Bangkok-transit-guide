@@ -1,16 +1,15 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@clerk/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { divIcon } from 'leaflet';
 import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
-import { ArrowDown, ArrowRight, Clock3, Compass, LocateFixed, Menu, Search, Star, TrainFront, X } from 'lucide-react';
+import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Clock3, Compass, LocateFixed, Menu, Search, Star, TrainFront, X } from 'lucide-react';
 import { GuideCard } from '../components/GuideCard';
 import { categories, guideEntries, type GuideCategory } from '../data/guide';
 import { guideCoordinates } from '../data/coordinates';
 import { Link, useLocation } from 'wouter';
 import { getListFavoritesQueryKey, getListReviewSummariesQueryKey, useGetPersonalizedRecommendations, useListFavorites, useListReviewSummaries, useRemoveFavorite, useSaveFavorite } from '@workspace/api-client-react';
-import { BangkokDiorama } from '../components/BangkokDiorama';
 
 const categoryIds: Record<GuideCategory, string> = {
   Hotels: 'hotels',
@@ -23,6 +22,82 @@ const categoryIds: Record<GuideCategory, string> = {
 function slugFor(category: GuideCategory) {
   return categoryIds[category];
 }
+
+type BangkokAttraction = {
+  id: string;
+  name: string;
+  area: string;
+  description: string;
+  image: string;
+  imageAlt: string;
+  photoCredit: string;
+  photoSource: string;
+  guideCategory: GuideCategory;
+  guideQuery: string;
+};
+
+const bangkokAttractions: BangkokAttraction[] = [
+  {
+    id: 'wat-arun',
+    name: 'Wat Arun',
+    area: 'Riverside · Thonburi',
+    description: 'A riverside landmark best known for its porcelain-covered central prang and sunset views.',
+    image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Wat_Arun%2C_Temple_of_the_Dawn.jpg/960px-Wat_Arun%2C_Temple_of_the_Dawn.jpg',
+    imageAlt: 'Wat Arun, the Temple of the Dawn, beside the Chao Phraya River',
+    photoCredit: 'Dina Middin · CC BY 2.0',
+    photoSource: 'https://commons.wikimedia.org/wiki/File:Wat_Arun,_Temple_of_the_Dawn.jpg',
+    guideCategory: 'Places to see',
+    guideQuery: 'Wat Arun',
+  },
+  {
+    id: 'grand-palace',
+    name: 'The Grand Palace',
+    area: 'Rattanakosin · Old City',
+    description: 'An ornate royal complex that includes Wat Phra Kaew; arrive early and dress respectfully.',
+    image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Grand_Palace_Bangkok.jpg/1280px-Grand_Palace_Bangkok.jpg',
+    imageAlt: 'Golden rooftops and chedis inside Bangkok’s Grand Palace complex',
+    photoCredit: 'D.Alyoshin · CC BY-SA 3.0',
+    photoSource: 'https://commons.wikimedia.org/wiki/File:Grand_Palace_Bangkok.jpg',
+    guideCategory: 'Places to see',
+    guideQuery: 'The Grand Palace',
+  },
+  {
+    id: 'wat-pho',
+    name: 'Wat Pho',
+    area: 'Rattanakosin · Old City',
+    description: 'Explore the Reclining Buddha and quiet courtyards near the Grand Palace.',
+    image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Wat_Pho_Temple_Bangkok.jpg/960px-Wat_Pho_Temple_Bangkok.jpg',
+    imageAlt: 'Wat Pho temple complex in Bangkok',
+    photoCredit: 'Philip Nalangan · CC BY 4.0',
+    photoSource: 'https://commons.wikimedia.org/wiki/File:Wat_Pho_Temple_Bangkok.jpg',
+    guideCategory: 'Places to see',
+    guideQuery: 'Wat Pho',
+  },
+  {
+    id: 'yaowarat',
+    name: 'Yaowarat Road',
+    area: 'Chinatown · Samphanthawong',
+    description: 'Follow the neon signs and street-food stalls through Chinatown after sunset.',
+    image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Yaowarat_Road_Bangkok.jpg/960px-Yaowarat_Road_Bangkok.jpg',
+    imageAlt: 'Yaowarat Road running through Bangkok’s Chinatown',
+    photoCredit: 'Vyacheslav Argenberg · CC BY 2.0',
+    photoSource: 'https://commons.wikimedia.org/wiki/File:Yaowarat_Road_Bangkok.jpg',
+    guideCategory: 'Streets & neighborhoods',
+    guideQuery: 'Yaowarat Road',
+  },
+  {
+    id: 'chatuchak',
+    name: 'Chatuchak Weekend Market',
+    area: 'Chatuchak · North Bangkok',
+    description: 'A sprawling weekend market for food, crafts and curious finds—go early and bring water.',
+    image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Chatuchak_Weekend_Market%2C_Bangkok%2C_Thailand_%284570440063%29.jpg/960px-Chatuchak_Weekend_Market%2C_Bangkok%2C_Thailand_%284570440063%29.jpg',
+    imageAlt: 'A busy aisle inside Chatuchak Weekend Market',
+    photoCredit: 'yeowatzup · CC BY 2.0',
+    photoSource: 'https://commons.wikimedia.org/wiki/File:Chatuchak_Weekend_Market,_Bangkok,_Thailand_(4570440063).jpg',
+    guideCategory: 'Places to see',
+    guideQuery: 'Chatuchak Weekend Market',
+  },
+];
 
 function distanceKm(from: [number, number], to: [number, number]) {
   const radians = (degrees: number) => (degrees * Math.PI) / 180;
@@ -63,14 +138,36 @@ export default function Home() {
   const [minimumRating, setMinimumRating] = useState<'any' | '3' | '4'>('any');
   const [sortBy, setSortBy] = useState<'guide' | 'topRated' | 'mostReviewed' | 'name' | 'nearest'>('guide');
   const [menuOpen, setMenuOpen] = useState(false);
-  const [dioramaReady, setDioramaReady] = useState(false);
-  const handleDioramaReady = useCallback(() => setDioramaReady(true), []);
+  const [activeAttraction, setActiveAttraction] = useState(0);
+  const [pointerOnCarousel, setPointerOnCarousel] = useState(false);
+  const [focusInCarousel, setFocusInCarousel] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const currentAttraction = bangkokAttractions[activeAttraction];
+  const carouselPaused = pointerOnCarousel || focusInCarousel;
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [locating, setLocating] = useState(false);
   const [locationMessage, setLocationMessage] = useState('');
   const reviewSummaries = useListReviewSummaries({ query: { queryKey: getListReviewSummariesQueryKey() }, request: { credentials: 'include' } });
   const summaryByPlace = useMemo(() => new Map((reviewSummaries.data?.summaries ?? []).map((summary) => [summary.placeId, summary])), [reviewSummaries.data?.summaries]);
   const areaOptions = useMemo(() => [...new Set(guideEntries.map((entry) => entry.location.split('·')[0].trim()))].sort((a, b) => a.localeCompare(b)), []);
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updatePreference = () => setPrefersReducedMotion(preference.matches);
+    updatePreference();
+    preference.addEventListener('change', updatePreference);
+    return () => preference.removeEventListener('change', updatePreference);
+  }, []);
+  useEffect(() => {
+    if (carouselPaused || prefersReducedMotion) return;
+    const timeout = window.setTimeout(() => {
+      setActiveAttraction((index) => (index + 1) % bangkokAttractions.length);
+    }, 5000);
+    return () => window.clearTimeout(timeout);
+  }, [activeAttraction, carouselPaused, prefersReducedMotion]);
+  useEffect(() => {
+    const nextImage = new Image();
+    nextImage.src = bangkokAttractions[(activeAttraction + 1) % bangkokAttractions.length].image;
+  }, [activeAttraction]);
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
     const results = guideEntries.filter((entry) => {
@@ -184,23 +281,23 @@ export default function Home() {
   return (
     <div className="page-shell">
       <header className="topbar">
-        <a className="wordmark" href="#top" aria-label="Bangkok, in good company home">
+        <a className="wordmark" href="#top" aria-label="Bangkok guide home">
           <span className="mark">B</span>
-          <span><strong>Bangkok, in good company</strong><small>A FIELD GUIDE FOR FIRST TIMERS</small></span>
+          <span><strong>Bangkok</strong><small>A FIELD GUIDE FOR FIRST TIMERS</small></span>
         </a>
         <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} data-testid="button-menu">
           {menuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
         <nav className={`top-nav ${menuOpen ? 'open' : ''}`} aria-label="Jump to a guide category">
-          {categories.map((category, index) => (
+          {categories.map((category) => (
             <a key={category} href={`#${slugFor(category)}`} onClick={() => { setActiveCategory(category); setSearch(''); setMenuOpen(false); }}>
-              <span className="nav-index">0{index + 1}</span>{category === 'Food & drink' ? 'Eat' : category === 'Places to see' ? 'See' : category === 'Streets & neighborhoods' ? 'Streets' : category === 'Metro & transit' ? 'Metro' : category}
+              {category === 'Food & drink' ? 'Eat' : category === 'Places to see' ? 'See' : category === 'Streets & neighborhoods' ? 'Streets' : category === 'Metro & transit' ? 'Metro' : category}
             </a>
           ))}
-          <Link href="/trips"><span className="nav-index">06</span>Plan a trip</Link>
-          <Link href="/community"><span className="nav-index">07</span>Community</Link>
-          <Link href="/photos"><span className="nav-index">08</span>Traveler photos</Link>
-          {isSignedIn ? <Link href="/profile"><span className="nav-index">09</span>Your profile</Link> : <Link className="nav-signin" href="/sign-in"><span className="nav-index">09</span>Sign in</Link>}
+          <Link href="/trips">Plan a trip</Link>
+          <Link href="/community">Community</Link>
+          <Link href="/photos">Traveler photos</Link>
+          {isSignedIn ? <Link href="/profile">Your profile</Link> : <Link className="nav-signin" href="/sign-in">Sign in</Link>}
         </nav>
       </header>
 
@@ -215,12 +312,61 @@ export default function Home() {
               <a className="button-quiet" href="#city-notes">Get to know the city</a>
             </div>
           </div>
-          <div className={`hero-art${dioramaReady ? ' has-diorama' : ''}`}>
-            <img src="/bangkok-river.jpg" aria-hidden={dioramaReady} alt={dioramaReady ? '' : 'Illustrated view of Wat Arun and long-tail boats on the Chao Phraya River at golden hour'} />
-            <BangkokDiorama onReady={handleDioramaReady} />
-            <span className="diorama-hint" aria-hidden="true">A little city to explore</span>
-            <div className="hero-note"><strong>One city.</strong>Many ways in.</div>
-            <span className="art-caption">01 / THE RIVER IS YOUR COMPASS</span>
+          <div
+            className="hero-art attraction-carousel"
+            role="region"
+            aria-label="Bangkok places to visit"
+            aria-roledescription="carousel"
+            data-testid="carousel-bangkok-attractions"
+            onMouseEnter={() => setPointerOnCarousel(true)}
+            onMouseLeave={() => setPointerOnCarousel(false)}
+            onFocusCapture={() => setFocusInCarousel(true)}
+            onBlurCapture={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusInCarousel(false);
+            }}
+          >
+            <img
+              key={currentAttraction.id}
+              className="attraction-photo"
+              src={currentAttraction.image}
+              alt={currentAttraction.imageAlt}
+              data-testid={`img-attraction-${currentAttraction.id}`}
+              fetchPriority={activeAttraction === 0 ? 'high' : 'auto'}
+            />
+            <div className="attraction-scrim" aria-hidden="true" />
+            <span className="attraction-kicker">Worth the visit</span>
+            <div className="attraction-slide-copy" aria-live={carouselPaused ? 'polite' : 'off'}>
+              <p className="attraction-area">{currentAttraction.area}</p>
+              <h2 id={`attraction-title-${currentAttraction.id}`} data-testid={`text-attraction-title-${currentAttraction.id}`}>{currentAttraction.name}</h2>
+              <p className="attraction-description">{currentAttraction.description}</p>
+              <button type="button" className="attraction-guide-link" onClick={() => showMapPlace(currentAttraction.guideQuery, currentAttraction.guideCategory)} data-testid="button-find-attraction">
+                Find it in the guide <ArrowRight size={14} />
+              </button>
+            </div>
+            <a className="attraction-photo-credit" href={currentAttraction.photoSource} target="_blank" rel="noreferrer" aria-label={`Photo credit: ${currentAttraction.photoCredit}. View source`} data-testid="link-attraction-photo-credit">
+              Photo: {currentAttraction.photoCredit}
+            </a>
+            <div className="attraction-controls" aria-label="Carousel controls">
+              <button type="button" className="attraction-arrow" onClick={() => setActiveAttraction((index) => (index - 1 + bangkokAttractions.length) % bangkokAttractions.length)} aria-label="Previous place" data-testid="button-attraction-previous">
+                <ChevronLeft size={18} />
+              </button>
+              <div className="attraction-dots" role="group" aria-label="Choose a place">
+                {bangkokAttractions.map((attraction, index) => (
+                  <button
+                    type="button"
+                    key={attraction.id}
+                    className={`attraction-dot${index === activeAttraction ? ' active' : ''}`}
+                    onClick={() => setActiveAttraction(index)}
+                    aria-label={`Show ${attraction.name}`}
+                    aria-pressed={index === activeAttraction}
+                    data-testid={`button-slide-${attraction.id}`}
+                  />
+                ))}
+              </div>
+              <button type="button" className="attraction-arrow" onClick={() => setActiveAttraction((index) => (index + 1) % bangkokAttractions.length)} aria-label="Next place" data-testid="button-attraction-next">
+                <ChevronRight size={18} />
+              </button>
+            </div>
           </div>
         </section>
 

@@ -23,7 +23,7 @@ export function AppShell({ children, eyebrow, title, intro, actions }: {
   return (
     <div className="planner-shell">
       <header className="planner-topbar">
-        <Link className="wordmark" href="/"><span className="mark">B</span><span><strong>Bangkok, in good company</strong><small>A FIELD GUIDE FOR FIRST TIMERS</small></span></Link>
+        <Link className="wordmark" href="/"><span className="mark">B</span><span><strong>Bangkok</strong><small>A FIELD GUIDE FOR FIRST TIMERS</small></span></Link>
         <nav className="planner-nav" aria-label="Main navigation">
           <Link href="/" data-testid="link-guide"><Compass size={15} /> Guide</Link>
           <Link href="/trips" data-testid="link-trips"><Map size={15} /> My trips</Link>
