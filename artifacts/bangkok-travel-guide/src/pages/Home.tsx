@@ -6,6 +6,7 @@ import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { ArrowDown, ArrowRight, Clock3, Compass, LocateFixed, Menu, Search, Star, TrainFront, X } from 'lucide-react';
 import { GuideCard } from '../components/GuideCard';
+import { ProfileMenu } from '../components/ProfileMenu';
 import { categories, guideEntries, type GuideCategory } from '../data/guide';
 import { guideCoordinates } from '../data/coordinates';
 import { Link, useLocation } from 'wouter';
@@ -125,7 +126,7 @@ const travelerPin = divIcon({
 });
 
 export default function Home() {
-  const { isSignedIn } = useAuth();
+  const { isLoaded, isSignedIn } = useAuth();
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
   const favoriteQuery = useListFavorites({ query: { enabled: !!isSignedIn, queryKey: getListFavoritesQueryKey() }, request: { credentials: 'include' } });
@@ -285,17 +286,31 @@ export default function Home() {
         <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} data-testid="button-menu">
           {menuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
-        <nav className={`top-nav ${menuOpen ? 'open' : ''}`} aria-label="Jump to a guide category">
-          {categories.map((category) => (
-            <a key={category} href={`#${slugFor(category)}`} onClick={() => { setActiveCategory(category); setSearch(''); setMenuOpen(false); }}>
-              {category === 'Food & drink' ? 'Eat' : category === 'Places to see' ? 'See' : category === 'Streets & neighborhoods' ? 'Streets' : category === 'Metro & transit' ? 'Metro' : category}
-            </a>
-          ))}
-          <Link href="/trips">Plan a trip</Link>
-          <Link href="/community">Community</Link>
-          <Link href="/photos">Traveler photos</Link>
-          {isSignedIn ? <Link href="/profile">Your profile</Link> : <Link className="nav-signin" href="/sign-in">Sign in</Link>}
+        <nav className={`top-nav ${menuOpen ? 'open' : ''}`} aria-label={isLoaded && isSignedIn ? 'Traveler navigation' : 'Public navigation'}>
+          {isLoaded && isSignedIn ? (
+            <>
+              <Link href="/dashboard" onClick={() => setMenuOpen(false)} data-testid="link-dashboard">Dashboard</Link>
+              {categories.map((category) => (
+                <a key={category} href={`#${slugFor(category)}`} onClick={() => { setActiveCategory(category); setSearch(''); setMenuOpen(false); }} data-testid={`link-category-${slugFor(category)}`}>
+                  {category === 'Food & drink' ? 'Eat' : category === 'Places to see' ? 'Popular places' : category === 'Streets & neighborhoods' ? 'Streets' : category === 'Metro & transit' ? 'Metro' : category}
+                </a>
+              ))}
+              <Link href="/trips" onClick={() => setMenuOpen(false)} data-testid="link-plan-trip">Plan a trip</Link>
+              <ProfileMenu />
+            </>
+          ) : (
+            <>
+              <a href="#top" onClick={() => setMenuOpen(false)} data-testid="link-home">Home</a>
+              <a href="#features" onClick={() => setMenuOpen(false)} data-testid="link-features">Features</a>
+            </>
+          )}
         </nav>
+        {isLoaded && !isSignedIn && (
+          <div className="auth-actions" aria-label="Account">
+            <Link className="auth-link-sign-in" href="/sign-in" data-testid="link-sign-in">Sign in</Link>
+            <Link className="auth-link-sign-up" href="/sign-up" data-testid="link-sign-up">Sign up</Link>
+          </div>
+        )}
       </header>
 
       <main id="top">
@@ -308,6 +323,22 @@ export default function Home() {
               <a className="button-primary" href="#guide">Find your bearings <ArrowRight size={15} /></a>
               <a className="button-quiet" href="#city-notes">Get to know the city</a>
             </div>
+          </div>
+        </section>
+
+        <div className="quick-facts" aria-label="Bangkok travel notes">
+          <span><Compass size={15} />Neighborhood-first, always</span>
+          <span><TrainFront size={15} />BTS + MRT make a great start</span>
+          <span><Clock3 size={15} />Check today's hours & fares</span>
+        </div>
+
+        <section className="showcase-section" id="bangkok-highlights" aria-labelledby="showcase-title">
+          <div className="showcase-heading">
+            <div>
+              <div className="eyebrow">A city worth wandering</div>
+              <h2 id="showcase-title">Bangkok, one place at a time.</h2>
+            </div>
+            <p>Temples, night markets and neighborhood streets—let the next stop find you.</p>
           </div>
           <div
             className="hero-art attraction-carousel"
@@ -340,14 +371,8 @@ export default function Home() {
           </div>
         </section>
 
-        <div className="quick-facts" aria-label="Bangkok travel notes">
-          <span><Compass size={15} />Neighborhood-first, always</span>
-          <span><TrainFront size={15} />BTS + MRT make a great start</span>
-          <span><Clock3 size={15} />Check today's hours & fares</span>
-        </div>
-
-        <section className="guide-section" id="guide">
-          <div className="section-head">
+        <section className="guide-section" id="features">
+          <div className="section-head" id="guide">
             <div>
               <div className="eyebrow">A good place to begin</div>
               <h2 className="section-title">Find your kind of Bangkok.</h2>

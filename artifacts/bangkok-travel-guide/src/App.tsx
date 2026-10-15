@@ -101,6 +101,7 @@ function AuthPages() {
         <ClerkCacheInvalidator />
         <Switch>
           <Route path="/"><Home /></Route>
+          <Route path="/dashboard"><Profile /></Route>
           <Route path="/sign-in/*?">
             <div className="auth-page"><div className="auth-intro"><Link href="/" className="wordmark"><span className="mark">B</span><span><strong>Bangkok, in good company</strong><small>A FIELD GUIDE FOR FIRST TIMERS</small></span></Link><p>Arrive curious.<br /><em>Leave with a city of your own.</em></p><span>Thoughtful local notes, saved plans and good company.</span></div><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} /></div>
           </Route>

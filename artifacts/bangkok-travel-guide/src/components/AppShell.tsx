@@ -1,8 +1,26 @@
 import type { ReactNode } from 'react';
 import { Link } from 'wouter';
-import { useAuth, useClerk, useUser } from '@clerk/react';
-import { ArrowUpRight, Camera, Compass, LogOut, Map, MessageCircle, ShieldCheck, UserRound } from 'lucide-react';
+import { useAuth } from '@clerk/react';
+import { ArrowUpRight, Compass, ShieldCheck } from 'lucide-react';
 import { getCheckModerationAccessQueryKey, useCheckModerationAccess, useHealthCheck } from '@workspace/api-client-react';
+import { categories, type GuideCategory } from '../data/guide';
+import { ProfileMenu } from './ProfileMenu';
+
+const categoryIds: Record<GuideCategory, string> = {
+  Hotels: 'hotels',
+  'Food & drink': 'food',
+  'Metro & transit': 'metro',
+  'Streets & neighborhoods': 'streets',
+  'Places to see': 'places',
+};
+
+function categoryLabel(category: GuideCategory) {
+  if (category === 'Food & drink') return 'Eat';
+  if (category === 'Metro & transit') return 'Metro';
+  if (category === 'Streets & neighborhoods') return 'Streets';
+  if (category === 'Places to see') return 'Popular places';
+  return category;
+}
 
 export function AppShell({ children, eyebrow, title, intro, actions }: {
   children: ReactNode;
@@ -11,10 +29,7 @@ export function AppShell({ children, eyebrow, title, intro, actions }: {
   intro?: string;
   actions?: ReactNode;
 }) {
-  const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
   const { isSignedIn, isLoaded } = useAuth();
-  const { user } = useUser();
-  const { signOut } = useClerk();
   const health = useHealthCheck({ request: { credentials: 'include' } });
   const moderationAccess = useCheckModerationAccess({
     query: { enabled: Boolean(isLoaded && isSignedIn), queryKey: getCheckModerationAccessQueryKey() },
@@ -25,13 +40,27 @@ export function AppShell({ children, eyebrow, title, intro, actions }: {
       <header className="planner-topbar">
         <Link className="wordmark" href="/"><span className="mark">B</span><span><strong>Bangkok</strong><small>A FIELD GUIDE FOR FIRST TIMERS</small></span></Link>
         <nav className="planner-nav" aria-label="Main navigation">
-          <Link href="/" data-testid="link-guide"><Compass size={15} /> Guide</Link>
-          <Link href="/trips" data-testid="link-trips"><Map size={15} /> My trips</Link>
-          <Link href="/community" data-testid="link-community"><MessageCircle size={15} /> Community</Link>
-          <Link href="/photos" data-testid="link-photos"><Camera size={15} /> Photos</Link>
-          {isLoaded && isSignedIn && moderationAccess.data?.canModerate && <Link href="/moderation" data-testid="link-moderation"><ShieldCheck size={15} /> Moderation</Link>}
-          {isLoaded && isSignedIn ? <Link href="/profile" data-testid="link-profile"><UserRound size={15} /> {user?.firstName || 'Profile'}</Link> : <Link className="nav-signin" href="/sign-in" data-testid="link-sign-in">Sign in <ArrowUpRight size={13} /></Link>}
-          {isLoaded && isSignedIn && <button className="signout-link" onClick={() => signOut({ redirectUrl: basePath || '/' })} aria-label="Sign out" data-testid="button-sign-out"><LogOut size={15} /></button>}
+          {isLoaded && isSignedIn ? (
+            <>
+              <Link href="/" data-testid="link-home"><Compass size={15} /> Home</Link>
+              <Link href="/dashboard" data-testid="link-dashboard">Dashboard</Link>
+              {categories.map((category) => (
+                <Link key={category} href={`/#${categoryIds[category]}`} data-testid={`link-category-${categoryIds[category]}`}>
+                  {categoryLabel(category)}
+                </Link>
+              ))}
+              <Link href="/trips" data-testid="link-plan-trip">Plan a trip</Link>
+              {moderationAccess.data?.canModerate && <Link href="/moderation" data-testid="link-moderation"><ShieldCheck size={15} /> Moderation</Link>}
+              <ProfileMenu />
+            </>
+          ) : (
+            <>
+              <Link href="/" data-testid="link-home"><Compass size={15} /> Home</Link>
+              <Link href="/#features" data-testid="link-features">Features</Link>
+              <Link className="nav-signin" href="/sign-in" data-testid="link-sign-in">Sign in</Link>
+              <Link className="nav-signup" href="/sign-up" data-testid="link-sign-up">Sign up</Link>
+            </>
+          )}
         </nav>
       </header>
       <main className="planner-main">
