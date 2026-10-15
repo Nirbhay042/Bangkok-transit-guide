@@ -88,12 +88,6 @@
 .attraction-description { max-width:400px; margin:0; color:#fff8eb; font-size:12px; line-height:1.55; text-shadow:0 1px 8px #102a27a0; }
 .attraction-guide-link { display:inline-flex; align-items:center; gap:8px; margin-top:14px; padding:0; border:0; background:transparent; color:#f3d59f; font:500 10px var(--app-font-mono); letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
 .attraction-guide-link:hover { color:#fff; }
-.attraction-controls { position:absolute; z-index:3; top:17px; right:18px; display:flex; align-items:center; gap:9px; padding:6px; border:1px solid #fff5; border-radius:30px; background:#16332e8a; backdrop-filter:blur(10px); }
-.attraction-arrow { width:29px; height:29px; display:grid; place-items:center; padding:0; border:1px solid #fff7; border-radius:50%; background:#fff2; color:#fff8eb; cursor:pointer; }
-.attraction-arrow:hover { background:#fff4; }
-.attraction-dots { display:flex; align-items:center; gap:5px; }
-.attraction-dot { width:7px; height:7px; min-width:7px; padding:0; border:0; border-radius:10px; background:#fff9; cursor:pointer; }
-.attraction-dot.active { width:19px; background:#f3d59f; }
 .attraction-photo-credit { position:absolute; z-index:3; right:14px; bottom:12px; max-width:46%; overflow:hidden; color:#fff9; font:8px var(--app-font-mono); text-align:right; text-overflow:ellipsis; white-space:nowrap; text-decoration:none; text-shadow:0 1px 5px #102a27; }
 .attraction-photo-credit:hover { color:#fff; text-decoration:underline; text-underline-offset:2px; }
 @keyframes attraction-photo-arrive {
@@ -776,8 +770,6 @@
   .hero-copy { font-size:13px; }
   .hero-art, .hero-art img { min-height:300px; }
   .attraction-kicker { top:16px; left:18px; font-size:8px; }
-  .attraction-controls { top:10px; right:10px; gap:6px; padding:5px; }
-  .attraction-arrow { width:26px; height:26px; }
   .attraction-slide-copy { left:20px; right:18px; bottom:47px; max-width:none; }
   .attraction-slide-copy h2 { margin-bottom:6px; font-size:33px; }
   .attraction-description { max-width:100%; font-size:11px; }

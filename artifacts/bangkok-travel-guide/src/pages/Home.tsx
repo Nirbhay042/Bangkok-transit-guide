@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { divIcon } from 'leaflet';
 import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
-import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Clock3, Compass, LocateFixed, Menu, Search, Star, TrainFront, X } from 'lucide-react';
+import { ArrowDown, ArrowRight, Clock3, Compass, LocateFixed, Menu, Search, Star, TrainFront, X } from 'lucide-react';
 import { GuideCard } from '../components/GuideCard';
 import { categories, guideEntries, type GuideCategory } from '../data/guide';
 import { guideCoordinates } from '../data/coordinates';
@@ -139,11 +139,8 @@ export default function Home() {
   const [sortBy, setSortBy] = useState<'guide' | 'topRated' | 'mostReviewed' | 'name' | 'nearest'>('guide');
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeAttraction, setActiveAttraction] = useState(0);
-  const [pointerOnCarousel, setPointerOnCarousel] = useState(false);
-  const [focusInCarousel, setFocusInCarousel] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const currentAttraction = bangkokAttractions[activeAttraction];
-  const carouselPaused = pointerOnCarousel || focusInCarousel;
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [locating, setLocating] = useState(false);
   const [locationMessage, setLocationMessage] = useState('');
@@ -158,12 +155,12 @@ export default function Home() {
     return () => preference.removeEventListener('change', updatePreference);
   }, []);
   useEffect(() => {
-    if (carouselPaused || prefersReducedMotion) return;
+    if (prefersReducedMotion) return;
     const timeout = window.setTimeout(() => {
       setActiveAttraction((index) => (index + 1) % bangkokAttractions.length);
     }, 5000);
     return () => window.clearTimeout(timeout);
-  }, [activeAttraction, carouselPaused, prefersReducedMotion]);
+  }, [activeAttraction, prefersReducedMotion]);
   useEffect(() => {
     const nextImage = new Image();
     nextImage.src = bangkokAttractions[(activeAttraction + 1) % bangkokAttractions.length].image;
@@ -318,12 +315,6 @@ export default function Home() {
             aria-label="Bangkok places to visit"
             aria-roledescription="carousel"
             data-testid="carousel-bangkok-attractions"
-            onMouseEnter={() => setPointerOnCarousel(true)}
-            onMouseLeave={() => setPointerOnCarousel(false)}
-            onFocusCapture={() => setFocusInCarousel(true)}
-            onBlurCapture={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusInCarousel(false);
-            }}
           >
             <img
               key={currentAttraction.id}
@@ -335,7 +326,7 @@ export default function Home() {
             />
             <div className="attraction-scrim" aria-hidden="true" />
             <span className="attraction-kicker">Worth the visit</span>
-            <div className="attraction-slide-copy" aria-live={carouselPaused ? 'polite' : 'off'}>
+            <div className="attraction-slide-copy" aria-live="off">
               <p className="attraction-area">{currentAttraction.area}</p>
               <h2 id={`attraction-title-${currentAttraction.id}`} data-testid={`text-attraction-title-${currentAttraction.id}`}>{currentAttraction.name}</h2>
               <p className="attraction-description">{currentAttraction.description}</p>
@@ -346,27 +337,6 @@ export default function Home() {
             <a className="attraction-photo-credit" href={currentAttraction.photoSource} target="_blank" rel="noreferrer" aria-label={`Photo credit: ${currentAttraction.photoCredit}. View source`} data-testid="link-attraction-photo-credit">
               Photo: {currentAttraction.photoCredit}
             </a>
-            <div className="attraction-controls" aria-label="Carousel controls">
-              <button type="button" className="attraction-arrow" onClick={() => setActiveAttraction((index) => (index - 1 + bangkokAttractions.length) % bangkokAttractions.length)} aria-label="Previous place" data-testid="button-attraction-previous">
-                <ChevronLeft size={18} />
-              </button>
-              <div className="attraction-dots" role="group" aria-label="Choose a place">
-                {bangkokAttractions.map((attraction, index) => (
-                  <button
-                    type="button"
-                    key={attraction.id}
-                    className={`attraction-dot${index === activeAttraction ? ' active' : ''}`}
-                    onClick={() => setActiveAttraction(index)}
-                    aria-label={`Show ${attraction.name}`}
-                    aria-pressed={index === activeAttraction}
-                    data-testid={`button-slide-${attraction.id}`}
-                  />
-                ))}
-              </div>
-              <button type="button" className="attraction-arrow" onClick={() => setActiveAttraction((index) => (index + 1) % bangkokAttractions.length)} aria-label="Next place" data-testid="button-attraction-next">
-                <ChevronRight size={18} />
-              </button>
-            </div>
           </div>
         </section>
 
