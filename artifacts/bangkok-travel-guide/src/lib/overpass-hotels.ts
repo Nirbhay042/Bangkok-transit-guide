@@ -2,6 +2,8 @@ import { isPointInBangkok, type BangkokMapPlace } from '../data/bangkok-map';
 
 const CACHE_KEY = 'bangkok-field-guide:osm-hotels:bangkok-city:v2';
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+const STALE_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const REQUEST_TIMEOUT_MS = 12_000;
 const OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
 const BANGKOK_BBOX = '13.49,100.32,14.02,100.95';
 
@@ -29,19 +31,31 @@ export class OverpassHotelsError extends Error {
   }
 }
 
-function cachedPlaces(): BangkokMapPlace[] | null {
+function cachedRecord(): CacheRecord | null {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) return null;
     const record = JSON.parse(raw) as CacheRecord;
-    if (!record.savedAt || Date.now() - record.savedAt > CACHE_TTL_MS || !Array.isArray(record.places)) {
+    const age = Date.now() - record.savedAt;
+    if (!Number.isFinite(record.savedAt) || age < 0 || age > STALE_CACHE_TTL_MS || !Array.isArray(record.places)) {
       localStorage.removeItem(CACHE_KEY);
       return null;
     }
-    return record.places;
+    return record;
   } catch {
     return null;
   }
+}
+
+export function getCachedBangkokHotels(): { places: BangkokMapPlace[]; stale: boolean } | null {
+  const record = cachedRecord();
+  if (!record) return null;
+  return { places: record.places, stale: Date.now() - record.savedAt > CACHE_TTL_MS };
+}
+
+function cachedPlaces(): BangkokMapPlace[] | null {
+  const cached = getCachedBangkokHotels();
+  return cached && !cached.stale ? cached.places : null;
 }
 
 function hotelPlace(element: OverpassElement): BangkokMapPlace | null {
@@ -90,9 +104,9 @@ export async function fetchBangkokHotels(options: { force?: boolean; signal?: Ab
     if (cached) return cached;
   }
 
-  const query = `[out:json][timeout:20];(node["tourism"="hotel"](${BANGKOK_BBOX});way["tourism"="hotel"](${BANGKOK_BBOX});relation["tourism"="hotel"](${BANGKOK_BBOX}););out center tags;`;
+  const query = `[out:json][timeout:10];(node["tourism"="hotel"](${BANGKOK_BBOX});way["tourism"="hotel"](${BANGKOK_BBOX});relation["tourism"="hotel"](${BANGKOK_BBOX}););out center tags;`;
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 25_000);
+  const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   const abortFromCaller = () => controller.abort();
   options.signal?.addEventListener('abort', abortFromCaller, { once: true });
 
@@ -107,18 +121,18 @@ export async function fetchBangkokHotels(options: { force?: boolean; signal?: Ab
       });
     } catch (error) {
       if (controller.signal.aborted) {
-        throw new OverpassHotelsError('The OpenStreetMap request timed out. Check your connection and try again.');
+        throw new OverpassHotelsError('Hotel locations from OpenStreetMap took too long to load. The map is still available; try again shortly.');
       }
-      throw new OverpassHotelsError('Could not reach OpenStreetMap right now. Check your connection and try again.');
+      throw new OverpassHotelsError('Could not reach the OpenStreetMap hotel service. The base map is still available; check your connection or retry.');
     }
 
     if (response.status === 429) {
-      throw new OverpassHotelsError('OpenStreetMap is receiving too many requests. Please wait a moment, then retry.', 429);
+      throw new OverpassHotelsError('OpenStreetMap is busy. Hotel markers can be retried in a moment; the map remains available.', 429);
     }
     if (!response.ok) {
       throw new OverpassHotelsError(
         response.status >= 500
-      ? 'The OpenStreetMap hotel service is temporarily unavailable. Please try again shortly.'
+      ? 'The OpenStreetMap hotel service is temporarily unavailable. The map remains usable.'
           : `OpenStreetMap could not complete the request (HTTP ${response.status}). Please try again.`,
         response.status,
       );
