@@ -164,16 +164,16 @@ export default function Trips() {
                     <option value="budget">Budget-conscious</option><option value="midrange">Mid-range</option><option value="luxury">Comfort-first</option>
                   </select>
                 </label>
-                <label>Interests
-                  <input placeholder="temples, street food, markets" maxLength={600} {...plannerForm.register('interests')} data-testid="input-trip-interests" />
-                </label>
-              </div>
-              <div className="trip-interest-picker" role="group" aria-label="Quick-add interests">
-                <span className="mini-label">QUICK ADD</span>
-                <div>{suggestedInterests.map((interest) => {
-                  const selected = selectedInterests.has(interest.toLowerCase());
-                  return <button key={interest} className={`trip-interest-chip${selected ? ' is-selected' : ''}`} type="button" aria-pressed={selected} onClick={() => toggleInterest(interest)} data-testid={`button-interest-${interest.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>{interest}</button>;
-                })}</div>
+                <div className="trip-interest-field">
+                  <label htmlFor="input-trip-interests">Interests</label>
+                  <input id="input-trip-interests" placeholder="temples, street food, markets" maxLength={600} {...plannerForm.register('interests')} data-testid="input-trip-interests" />
+                  <div className="trip-interest-picker" role="group" aria-label="Interest options">
+                    <div>{suggestedInterests.map((interest) => {
+                      const selected = selectedInterests.has(interest.toLowerCase());
+                      return <button key={interest} className={`trip-interest-chip${selected ? ' is-selected' : ''}`} type="button" aria-pressed={selected} onClick={() => toggleInterest(interest)} data-testid={`button-interest-${interest.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>{interest}</button>;
+                    })}</div>
+                  </div>
+                </div>
               </div>
               {plannerForm.formState.errors.interests && <p className="trip-field-error" role="alert">{plannerForm.formState.errors.interests.message}</p>}
               {planError && <p className="form-error" role="alert">{planError}</p>}

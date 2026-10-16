@@ -463,10 +463,11 @@
 .create-option input:focus,.create-option select:focus,.post-composer input:focus,.post-composer textarea:focus,.day-fields input:focus,.stop-form input:focus,.stop-form select:focus,.add-stop-row select:focus { border-color:#749083; box-shadow:0 0 0 2px #28574f16; }
 .create-option .button-secondary,.create-option .button-primary { margin-top:15px; }
 .form-row { display:grid; grid-template-columns:.65fr 1fr; gap:10px; margin-bottom:12px; }
+.trip-interest-field { display:grid; gap:6px; min-width:0; }
 .generated-option { background:#f4f0e4; }
 .form-error { color:#a54f38 !important; font-size:10px !important; }
 .trip-field-error { margin:4px 0 0; color:#a54f38; font-size:10px; line-height:1.4; }
-.trip-interest-picker { display:grid; gap:8px; margin:2px 0 8px; }
+.trip-interest-picker { display:grid; gap:8px; margin:0; }
 .trip-interest-picker > div { display:flex; flex-wrap:wrap; gap:6px; }
 .trip-interest-chip { padding:7px 9px; border:1px solid #d5d0c1; background:#fbf8ef; color:#61766a; font:9px var(--app-font-mono); cursor:pointer; transition:background .18s,border-color .18s,color .18s; }
 .trip-interest-chip:hover,.trip-interest-chip.is-selected { border-color:#789184; background:#e4eade; color:#28574f; }

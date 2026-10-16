@@ -430,9 +430,8 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory }: Props) {
       {hotelState === 'loading' && <div className="bangkok-map__status" role="status">
         <span className="bangkok-map__status-text">Hotel pins are loading separately; you can use the map now.</span>
       </div>}
-      {(hotelState === 'error' || hotelState === 'stale') && <div className={`bangkok-map__status${hotelState === 'error' ? ' bangkok-map__status--error' : ''}`} role={hotelState === 'error' ? 'alert' : 'status'}>
-        {hotelError && <span className="bangkok-map__status-text"><AlertCircle size={15} />{hotelError}</span>}
-        <button className="bangkok-map__button" type="button" onClick={() => setHotelAttempt((attempt) => attempt + 1)} data-testid="button-retry-hotels">{hotelState === 'stale' ? 'Refresh hotel locations' : 'Retry hotel locations'}</button>
+      {(hotelState === 'error' || hotelState === 'stale') && hotelError && <div className={`bangkok-map__status${hotelState === 'error' ? ' bangkok-map__status--error' : ''}`} role={hotelState === 'error' ? 'alert' : 'status'}>
+        <span className="bangkok-map__status-text"><AlertCircle size={15} />{hotelError}</span>
       </div>}
       {hotelState === 'ready' && hotels.length === 0 && <div className="bangkok-map__status" role="status">No English-named hotel locations were returned by OpenStreetMap inside Bangkok. Hotel pins are not estimated or translated.</div>}
       {locationStatus && <div className={`bangkok-map__status bangkok-map__status--${locationStatus.kind}`} role={locationStatus.kind === 'error' ? 'alert' : 'status'}>
