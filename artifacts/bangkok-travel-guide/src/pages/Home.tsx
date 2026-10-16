@@ -3,7 +3,7 @@ import { useAuth } from '@clerk/react';
 import { divIcon } from 'leaflet';
 import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
-import { ArrowRight, Clock3, Compass, LocateFixed, Menu, TrainFront, X } from 'lucide-react';
+import { ArrowRight, Clock3, Compass, LocateFixed, Menu, Navigation, TrainFront, X } from 'lucide-react';
 import { ProfileMenu } from '../components/ProfileMenu';
 import { FeatureGrid } from '../components/FeatureGrid';
 import { guideEntries, type GuideCategory } from '../data/guide';
@@ -36,6 +36,8 @@ type BangkokAttraction = {
   photoSource: string;
   guideCategory: GuideCategory;
 };
+
+type TravelMode = 'driving' | 'walking' | 'transit' | 'bicycling';
 
 const bangkokAttractions: BangkokAttraction[] = [
   {
@@ -131,6 +133,9 @@ export default function Home() {
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const currentAttraction = bangkokAttractions[activeAttraction];
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
+  const [routeOrigin, setRouteOrigin] = useState<[number, number] | null>(null);
+  const [selectedDestinationId, setSelectedDestinationId] = useState('');
+  const [travelMode, setTravelMode] = useState<TravelMode>('transit');
   const [locating, setLocating] = useState(false);
   const [locationMessage, setLocationMessage] = useState('');
   useEffect(() => {
@@ -171,12 +176,13 @@ export default function Home() {
           point[0] <= 14.05 &&
           point[1] >= 100.25 &&
           point[1] <= 100.95;
+        setRouteOrigin(point);
         if (inBangkok) {
           setUserLocation(point);
-          setLocationMessage('Showing guide places closest to you.');
+          setLocationMessage('Your location is ready for directions and nearby places.');
         } else {
           setLocationMessage(
-            'Your current location is outside Bangkok, so the map stays centered on the city.',
+            'Your location is ready for directions; the guide map will stay centered on Bangkok.',
           );
         }
         setLocating(false);
@@ -201,6 +207,10 @@ export default function Home() {
         distanceKm(mapCenter, guideCoordinates[b.id]),
     )
     .slice(0, 3);
+  const selectedDestination = mapEntries.find((entry) => entry.id === selectedDestinationId);
+  const directionsUrl = selectedDestination && routeOrigin
+    ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(`${routeOrigin[0]},${routeOrigin[1]}`)}&destination=${encodeURIComponent(`${selectedDestination.name}, ${selectedDestination.location}, Bangkok, Thailand`)}&travelmode=${travelMode}&dir_action=navigate`
+    : '';
 
   return (
     <div className="page-shell">
@@ -343,7 +353,9 @@ export default function Home() {
                         <span>{entry.location}</span>
                         {entry.station && <span>Transit: {entry.station}</span>}
                         <button type="button" onClick={() => showMapPlace(entry.category)}>Open guide details</button>
-                        <a href={`https://www.google.com/maps/search/?api=1&query=${position[0]},${position[1]}`} target="_blank" rel="noreferrer">Directions in Maps</a>
+                        <button type="button" onClick={() => setSelectedDestinationId(entry.id)}>
+                          {selectedDestinationId === entry.id ? 'Destination selected' : 'Set as destination'}
+                        </button>
                       </div>
                     </Popup>
                   </Marker>;
@@ -359,6 +371,56 @@ export default function Home() {
               </button>)}
               <small className="map-disclaimer">Pin locations are approximate. Confirm current hours, fares and access with the provider.</small>
             </div>
+            <section className="map-route-panel" aria-labelledby="map-route-title">
+              <div className="map-route-heading">
+                <Navigation size={16} />
+                <div>
+                  <span className="mini-label">GETTING THERE</span>
+                  <h3 id="map-route-title">Route from your location</h3>
+                </div>
+              </div>
+              <div className="map-route-fields">
+                <label>
+                  From
+                  <span className="map-route-origin">
+                    <LocateFixed size={14} />
+                    {routeOrigin ? 'Your current location' : 'Share your location first'}
+                  </span>
+                </label>
+                <label>
+                  Destination
+                  <select value={selectedDestinationId} onChange={(event) => setSelectedDestinationId(event.target.value)}>
+                    <option value="">Choose a guide place</option>
+                    {mapEntries.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+                  </select>
+                </label>
+                <label>
+                  Travel by
+                  <select value={travelMode} onChange={(event) => setTravelMode(event.target.value as TravelMode)}>
+                    <option value="transit">Public transit</option>
+                    <option value="walking">Walking</option>
+                    <option value="driving">Driving</option>
+                    <option value="bicycling">Bicycling</option>
+                  </select>
+                </label>
+                <div className="map-route-action">
+                  {!routeOrigin ? (
+                    <button className="button-secondary" type="button" onClick={locateNearby} disabled={locating}>
+                      <LocateFixed size={14} />{locating ? 'Finding your location…' : 'Use my location'}
+                    </button>
+                  ) : directionsUrl ? (
+                    <a className="button-primary" href={directionsUrl} target="_blank" rel="noopener noreferrer">
+                      Open directions in Google Maps <ArrowRight size={14} />
+                    </a>
+                  ) : (
+                    <span className="map-route-hint">Choose a destination to build your route.</span>
+                  )}
+                </div>
+              </div>
+              <small className="map-route-note">
+                Your browser asks before sharing location. Google Maps opens only when you choose the directions link.
+              </small>
+            </section>
           </div>
         </section>
 

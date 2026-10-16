@@ -779,6 +779,23 @@
 .nearby-list > button small { color:#758278; font-size:9px; line-height:1.35; }
 .nearby-list > button strong { flex:none; color:#a96042; font:9px var(--app-font-mono); }
 .map-disclaimer { margin-top:5px; color:#818a80; font-size:8px; line-height:1.5; }
+.map-route-panel { display:grid; gap:12px; margin-top:12px; padding:15px; border:1px solid #d9d1bf; background:#f8f4e9; }
+.map-route-heading { display:flex; align-items:center; gap:9px; color:#28574f; }
+.map-route-heading > svg { flex:none; color:#bd704e; }
+.map-route-heading .mini-label { color:#9b664f; }
+.map-route-heading h3 { margin:3px 0 0; color:#28574f; font:500 21px/1.2 var(--app-font-serif); }
+.map-route-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; align-items:end; }
+.map-route-fields label { display:grid; gap:6px; color:#65766c; font:9px var(--app-font-mono); }
+.map-route-fields select,.map-route-origin { box-sizing:border-box; width:100%; min-height:38px; border:1px solid #d8d2c3; padding:8px 9px; color:#28574f; background:#fffdf8; font:10px var(--app-font-sans); }
+.map-route-origin { display:flex; align-items:center; gap:7px; }
+.map-route-origin svg { flex:none; color:#397cb2; }
+.map-route-action { grid-column:1/-1; display:flex; align-items:center; gap:9px; min-height:38px; }
+.map-route-action .button-primary,.map-route-action .button-secondary { display:inline-flex; width:max-content; min-height:36px; align-items:center; gap:8px; }
+.map-route-hint,.map-route-note { color:#818a80; font-size:9px; line-height:1.5; }
+@media (max-width: 760px) {
+  .map-route-fields { grid-template-columns:1fr; }
+  .map-route-action { grid-column:auto; }
+}
 .map-paper-grid { position:absolute; inset:0; opacity:.52; background-image:linear-gradient(#c9d0c1 1px,transparent 1px),linear-gradient(90deg,#c9d0c1 1px,transparent 1px); background-size:32px 32px; transform:rotate(-9deg) scale(1.2); }
 .map-river { position:absolute; width:120%; height:86px; left:-10%; top:126px; background:#aec4c1; border-radius:50%; transform:rotate(-37deg); border:1px solid #90b0ad; }
 .map-river:after { content:''; position:absolute; left:0; right:0; top:18px; height:35px; border-top:1px solid #dfe8db; border-bottom:1px solid #dfe8db; opacity:.8; }
