@@ -1,13 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@clerk/react';
-import { divIcon } from 'leaflet';
-import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet';
-import 'leaflet/dist/leaflet.css';
-import { ArrowRight, Clock3, Compass, LocateFixed, Menu, Navigation, TrainFront, X } from 'lucide-react';
+import { ArrowRight, Clock3, Compass, Menu, TrainFront, X } from 'lucide-react';
 import { ProfileMenu } from '../components/ProfileMenu';
 import { FeatureGrid } from '../components/FeatureGrid';
+import BangkokInteractiveMap from '../components/BangkokInteractiveMap';
 import { guideEntries, type GuideCategory } from '../data/guide';
-import { guideCoordinates } from '../data/coordinates';
 import { Link, useLocation } from 'wouter';
 import { getListFavoritesQueryKey, useGetPersonalizedRecommendations, useListFavorites } from '@workspace/api-client-react';
 
@@ -36,8 +33,6 @@ type BangkokAttraction = {
   photoSource: string;
   guideCategory: GuideCategory;
 };
-
-type TravelMode = 'driving' | 'walking' | 'transit' | 'bicycling';
 
 const bangkokAttractions: BangkokAttraction[] = [
   {
@@ -97,31 +92,6 @@ const bangkokAttractions: BangkokAttraction[] = [
   },
 ];
 
-function distanceKm(from: [number, number], to: [number, number]) {
-  const radians = (degrees: number) => (degrees * Math.PI) / 180;
-  const [lat1, lon1] = from.map(radians);
-  const [lat2, lon2] = to.map(radians);
-  const dLat = lat2 - lat1;
-  const dLon = lon2 - lon1;
-  const value =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
-  return 6371 * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
-}
-
-const guidePin = divIcon({
-  className: 'guide-pin',
-  html: '<span></span>',
-  iconSize: [18, 18],
-  iconAnchor: [9, 9],
-});
-const travelerPin = divIcon({
-  className: 'traveler-pin',
-  html: '<span></span>',
-  iconSize: [20, 20],
-  iconAnchor: [10, 10],
-});
-
 export default function Home() {
   const { isLoaded, isSignedIn } = useAuth();
   const hasTravelerAccess = Boolean(isLoaded && isSignedIn);
@@ -132,13 +102,6 @@ export default function Home() {
   const [activeAttraction, setActiveAttraction] = useState(0);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const currentAttraction = bangkokAttractions[activeAttraction];
-  const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
-  const [routeOrigin, setRouteOrigin] = useState<[number, number] | null>(null);
-  const [selectedDestinationId, setSelectedDestinationId] = useState('');
-  const [travelMode, setTravelMode] = useState<TravelMode>('transit');
-  const [mapView, setMapView] = useState<'google' | 'guide'>('google');
-  const [locating, setLocating] = useState(false);
-  const [locationMessage, setLocationMessage] = useState('');
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const updatePreference = () => setPrefersReducedMotion(preference.matches);
@@ -159,63 +122,6 @@ export default function Home() {
   }, [activeAttraction]);
   const favoriteIds = useMemo(() => new Set((favoriteQuery.data?.favorites ?? []).map((favorite) => favorite.placeId)), [favoriteQuery.data?.favorites]);
   const showMapPlace = (category: GuideCategory) => navigate(`/guide/${slugFor(category)}`);
-  const locateNearby = () => {
-    if (!navigator.geolocation) {
-      setLocationMessage('Your browser does not support location sharing.');
-      return;
-    }
-    setLocating(true);
-    setLocationMessage('');
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const point: [number, number] = [
-          position.coords.latitude,
-          position.coords.longitude,
-        ];
-        const inBangkok =
-          point[0] >= 13.45 &&
-          point[0] <= 14.05 &&
-          point[1] >= 100.25 &&
-          point[1] <= 100.95;
-        setRouteOrigin(point);
-        if (inBangkok) {
-          setUserLocation(point);
-          setLocationMessage('Your location is ready for directions and nearby places.');
-        } else {
-          setLocationMessage(
-            'Your location is ready for directions; the guide map will stay centered on Bangkok.',
-          );
-        }
-        setLocating(false);
-      },
-      () => {
-        setLocationMessage(
-          'Location was not shared. You can still browse the Bangkok map.',
-        );
-        setLocating(false);
-      },
-      { enableHighAccuracy: false, maximumAge: 120_000, timeout: 12_000 },
-    );
-  };
-  const mapEntries = homeGuideEntries.filter(
-    (entry) => guideCoordinates[entry.id] != null,
-  );
-  const mapCenter: [number, number] = userLocation ?? [13.744, 100.505];
-  const nearbyEntries = [...mapEntries]
-    .sort(
-      (a, b) =>
-        distanceKm(mapCenter, guideCoordinates[a.id]) -
-        distanceKm(mapCenter, guideCoordinates[b.id]),
-    )
-    .slice(0, 3);
-  const googleMapsEmbedApiKey = import.meta.env.VITE_GOOGLE_MAPS_EMBED_API_KEY?.trim();
-  const googleMapEmbedUrl = googleMapsEmbedApiKey
-    ? `https://www.google.com/maps/embed/v1/place?key=${encodeURIComponent(googleMapsEmbedApiKey)}&q=Bangkok%2C%20Thailand&zoom=12`
-    : '';
-  const selectedDestination = mapEntries.find((entry) => entry.id === selectedDestinationId);
-  const directionsUrl = selectedDestination && routeOrigin
-    ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(`${routeOrigin[0]},${routeOrigin[1]}`)}&destination=${encodeURIComponent(`${selectedDestination.name}, ${selectedDestination.location}, Bangkok, Thailand`)}&travelmode=${travelMode}&dir_action=navigate`
-    : '';
 
   return (
     <div className="page-shell">
@@ -333,139 +239,13 @@ export default function Home() {
         <FeatureGrid hasTravelerAccess={hasTravelerAccess} variant="home" />
 
         {hasTravelerAccess && <>
-        <section className="nearby-section">
+        <section className="nearby-section nearby-section--interactive-map" id="bangkok-map">
           <div className="nearby-copy">
             <div className="eyebrow">A little closer</div>
             <h2>Find your way<br /><em>around the city.</em></h2>
-            <p>Explore Bangkok on Google Maps, or switch to guide pins for selected places, transit notes and local details.</p>
-            <button className="button-secondary" type="button" onClick={locateNearby} disabled={locating}><LocateFixed size={14} />{locating ? 'Finding your location…' : 'Use my location'}</button>
-            {locationMessage && <small className="location-message" role="status">{locationMessage}</small>}
+            <p>Explore the wider Bangkok area with real OpenStreetMap hotels, traveler-friendly place filters, and directions from your current location.</p>
           </div>
-          <div className="nearby-map-column">
-            <div className="nearby-map-tools" role="group" aria-label="Choose map view">
-              <button
-                className={`map-view-button${mapView === 'google' ? ' active' : ''}`}
-                type="button"
-                aria-pressed={mapView === 'google'}
-                onClick={() => setMapView('google')}
-              >
-                Google Maps
-              </button>
-              <button
-                className={`map-view-button${mapView === 'guide' ? ' active' : ''}`}
-                type="button"
-                aria-pressed={mapView === 'guide'}
-                onClick={() => setMapView('guide')}
-              >
-                Guide pins
-              </button>
-            </div>
-            <div className="nearby-map" aria-label="Interactive map of Bangkok guide places">
-              {mapView === 'google' ? (
-                googleMapEmbedUrl ? (
-                  <iframe
-                    className="google-map-frame"
-                    title="Google Maps of Bangkok, Thailand"
-                    src={googleMapEmbedUrl}
-                    loading="lazy"
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    allowFullScreen
-                  />
-                ) : (
-                  <div className="google-map-missing-key">
-                    <strong>Google Maps setup needed</strong>
-                    <span>Add a restricted Maps Embed API key to load the interactive Bangkok map here.</span>
-                    <a href="https://www.google.com/maps/search/?api=1&query=Bangkok%2C+Thailand" target="_blank" rel="noopener noreferrer">
-                      Open Bangkok in Google Maps <ArrowRight size={13} />
-                    </a>
-                  </div>
-                )
-              ) : (
-                <MapContainer key={userLocation ? userLocation.join(',') : 'bangkok'} center={mapCenter} zoom={userLocation ? 13 : 12} scrollWheelZoom={false}>
-                  <TileLayer
-                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>'
-                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                  />
-                  {mapEntries.map((entry) => {
-                    const position = guideCoordinates[entry.id];
-                    return <Marker key={entry.id} position={position} icon={guidePin}>
-                      <Popup>
-                        <div className="map-popup">
-                          <small>{entry.category}</small>
-                          <strong>{entry.name}</strong>
-                          <span>{entry.location}</span>
-                          {entry.station && <span>Transit: {entry.station}</span>}
-                          <button type="button" onClick={() => showMapPlace(entry.category)}>Open guide details</button>
-                          <button type="button" onClick={() => setSelectedDestinationId(entry.id)}>
-                            {selectedDestinationId === entry.id ? 'Destination selected' : 'Set as destination'}
-                          </button>
-                        </div>
-                      </Popup>
-                    </Marker>;
-                  })}
-                  {userLocation && <Marker position={userLocation} icon={travelerPin}><Popup>Your shared location</Popup></Marker>}
-                </MapContainer>
-              )}
-            </div>
-            <div className="nearby-list">
-              <span className="mini-label">{userLocation ? 'CLOSEST TO YOU' : 'CLOSEST TO THE RIVERFRONT'}</span>
-              {nearbyEntries.map((entry) => <button key={entry.id} type="button" onClick={() => showMapPlace(entry.category)}>
-                <span><b>{entry.name}</b><small>{entry.category} · {entry.station ?? entry.location}</small></span>
-                <strong>{distanceKm(mapCenter, guideCoordinates[entry.id]).toFixed(1)} km</strong>
-              </button>)}
-              <small className="map-disclaimer">Pin locations are approximate. Confirm current hours, fares and access with the provider.</small>
-            </div>
-            <section className="map-route-panel" aria-labelledby="map-route-title">
-              <div className="map-route-heading">
-                <Navigation size={16} />
-                <div>
-                  <span className="mini-label">GETTING THERE</span>
-                  <h3 id="map-route-title">Route from your location</h3>
-                </div>
-              </div>
-              <div className="map-route-fields">
-                <label>
-                  From
-                  <span className="map-route-origin">
-                    <LocateFixed size={14} />
-                    {routeOrigin ? 'Your current location' : 'Share your location first'}
-                  </span>
-                </label>
-                <label>
-                  Destination
-                  <select value={selectedDestinationId} onChange={(event) => setSelectedDestinationId(event.target.value)}>
-                    <option value="">Choose a guide place</option>
-                    {mapEntries.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
-                  </select>
-                </label>
-                <label>
-                  Travel by
-                  <select value={travelMode} onChange={(event) => setTravelMode(event.target.value as TravelMode)}>
-                    <option value="transit">Public transit</option>
-                    <option value="walking">Walking</option>
-                    <option value="driving">Driving</option>
-                    <option value="bicycling">Bicycling</option>
-                  </select>
-                </label>
-                <div className="map-route-action">
-                  {!routeOrigin ? (
-                    <button className="button-secondary" type="button" onClick={locateNearby} disabled={locating}>
-                      <LocateFixed size={14} />{locating ? 'Finding your location…' : 'Use my location'}
-                    </button>
-                  ) : directionsUrl ? (
-                    <a className="button-primary" href={directionsUrl} target="_blank" rel="noopener noreferrer">
-                      Open directions in Google Maps <ArrowRight size={14} />
-                    </a>
-                  ) : (
-                    <span className="map-route-hint">Choose a destination to build your route.</span>
-                  )}
-                </div>
-              </div>
-              <small className="map-route-note">
-                Your browser asks before sharing location. Google Maps opens only when you choose the directions link.
-              </small>
-            </section>
-          </div>
+          <BangkokInteractiveMap onOpenGuideCategory={showMapPlace} />
         </section>
 
         {hasTravelerAccess && <section className="recommendation-strip">

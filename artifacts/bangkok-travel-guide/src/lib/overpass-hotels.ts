@@ -1,0 +1,143 @@
+import type { BangkokMapPlace } from '../data/bangkok-map';
+
+const CACHE_KEY = 'bangkok-field-guide:osm-hotels:v1';
+const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+const OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
+const BANGKOK_BBOX = '13.25,100.2,14.25,101.05';
+
+type OverpassElement = {
+  type: 'node' | 'way' | 'relation';
+  id: number;
+  lat?: number;
+  lon?: number;
+  center?: { lat: number; lon: number };
+  tags?: Record<string, string>;
+};
+
+type OverpassResponse = { elements?: OverpassElement[] };
+type CacheRecord = { savedAt: number; places: BangkokMapPlace[] };
+
+export class OverpassHotelsError extends Error {
+  readonly status?: number;
+  readonly retryable: boolean;
+
+  constructor(message: string, status?: number, retryable = true) {
+    super(message);
+    this.name = 'OverpassHotelsError';
+    this.status = status;
+    this.retryable = retryable;
+  }
+}
+
+function cachedPlaces(): BangkokMapPlace[] | null {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const record = JSON.parse(raw) as CacheRecord;
+    if (!record.savedAt || Date.now() - record.savedAt > CACHE_TTL_MS || !Array.isArray(record.places)) {
+      localStorage.removeItem(CACHE_KEY);
+      return null;
+    }
+    return record.places;
+  } catch {
+    return null;
+  }
+}
+
+function hotelPlace(element: OverpassElement): BangkokMapPlace | null {
+  const tags = element.tags ?? {};
+  const position = element.type === 'node'
+    ? (element.lat != null && element.lon != null ? [element.lat, element.lon] : null)
+    : (element.center ? [element.center.lat, element.center.lon] : null);
+  if (!position || !tags.name?.trim()) return null;
+
+  const address = tags['addr:full'] || [
+    tags['addr:housenumber'],
+    tags['addr:street'],
+    tags['addr:suburb'],
+    tags['addr:city'],
+  ].filter(Boolean).join(', ');
+
+  return {
+    id: `osm-hotel-${element.type}-${element.id}`,
+    name: tags.name.trim(),
+    position: position as [number, number],
+    category: 'Hotels',
+    coordinatesSource: 'osm',
+    ...(tags.description ? { description: tags.description } : {}),
+    ...(tags.stars ? { stars: tags.stars } : {}),
+    ...(address ? { address } : {}),
+    ...((tags.website || tags['contact:website']) ? { website: tags.website || tags['contact:website'] } : {}),
+  };
+}
+
+function deduplicate(places: BangkokMapPlace[]): BangkokMapPlace[] {
+  const seen = new Set<string>();
+  return places.filter((place) => {
+    const key = `${place.name.trim().toLocaleLowerCase()}|${place.position[0].toFixed(4)}|${place.position[1].toFixed(4)}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+export async function fetchBangkokHotels(options: { force?: boolean; signal?: AbortSignal } = {}): Promise<BangkokMapPlace[]> {
+  if (!options.force) {
+    const cached = cachedPlaces();
+    if (cached) return cached;
+  }
+
+  const query = `[out:json][timeout:20];(node["tourism"="hotel"](${BANGKOK_BBOX});way["tourism"="hotel"](${BANGKOK_BBOX});relation["tourism"="hotel"](${BANGKOK_BBOX}););out center tags;`;
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 25_000);
+  const abortFromCaller = () => controller.abort();
+  options.signal?.addEventListener('abort', abortFromCaller, { once: true });
+
+  try {
+    let response: Response;
+    try {
+      response = await fetch(OVERPASS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        body: new URLSearchParams({ data: query }),
+        signal: controller.signal,
+      });
+    } catch (error) {
+      if (controller.signal.aborted) {
+        throw new OverpassHotelsError('The OpenStreetMap request timed out. Check your connection and try again.');
+      }
+      throw new OverpassHotelsError('Could not reach OpenStreetMap right now. Check your connection and try again.');
+    }
+
+    if (response.status === 429) {
+      throw new OverpassHotelsError('OpenStreetMap is receiving too many requests. Please wait a moment, then retry.', 429);
+    }
+    if (!response.ok) {
+      throw new OverpassHotelsError(
+        response.status >= 500
+          ? 'The OpenStreetMap service is temporarily unavailable. Please try again shortly.'
+          : `OpenStreetMap could not complete the request (HTTP ${response.status}). Please try again.`,
+        response.status,
+      );
+    }
+
+    let data: OverpassResponse;
+    try {
+      data = await response.json() as OverpassResponse;
+    } catch {
+      throw new OverpassHotelsError('OpenStreetMap returned an unreadable response. Please retry.');
+    }
+    const places = deduplicate((data.elements ?? [])
+      .map(hotelPlace)
+      .filter((place): place is BangkokMapPlace => place !== null));
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), places } satisfies CacheRecord));
+    } catch {
+      // Storage can be unavailable in private browsing; live results remain usable.
+    }
+    return places;
+  } finally {
+    window.clearTimeout(timeout);
+    options.signal?.removeEventListener('abort', abortFromCaller);
+  }
+}

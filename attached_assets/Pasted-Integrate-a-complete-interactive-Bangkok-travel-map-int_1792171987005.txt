@@ -1,0 +1,79 @@
+Integrate a complete interactive Bangkok travel map into my existing website using **Leaflet.js + OpenStreetMap**, without requiring a Google Maps API key.
+
+**Important:** First inspect my existing project, its framework, and file structure. Modify the existing website instead of creating a separate project or replacing unrelated functionality.
+
+### 1. Interactive Map
+- Use Leaflet.js and OpenStreetMap standard tiles.
+- Display the entire Bangkok metropolitan area, not just central Bangkok.
+- Set the initial view to approximately `[13.7563, 100.5018]` with a zoom level around 10.
+- Allow smooth zooming, panning, dragging, and full-screen viewing.
+- Make the map responsive on mobile, tablet, and desktop.
+- Ensure the map fills its available container without blank spaces.
+- Use OpenStreetMap attribution correctly.
+
+### 2. Attractions
+Add interactive markers for:
+- Grand Palace
+- Wat Pho
+- Wat Arun
+- Chatuchak Weekend Market
+- Siam Paragon
+- Jim Thompson House
+- Yaowarat (Chinatown)
+- Lumphini Park
+
+Each marker should display a popup containing the place name, description, and coordinates. Keep the existing attraction data if it is already present.
+
+### 3. Hotels and Places
+- Fetch hotel locations from OpenStreetMap using the Overpass API.
+- Search across a wider Bangkok metropolitan bounding box rather than a small central area.
+- Support hotels represented by nodes, ways, and relations.
+- Display available names, star ratings, addresses, and website links.
+- Add loading indicators, error messages, and a retry option.
+- Avoid duplicate markers and handle missing data safely.
+- Do not invent hotel details or ratings.
+- Handle Overpass API timeouts and rate limits gracefully.
+
+### 4. Map Controls and Filters
+Provide separate toggle controls for:
+- Attractions
+- Hotels
+- Shopping
+- Restaurants
+- Parks
+- Temples
+
+Only show categories for which actual location data is available. Use clear marker styles for different categories. Add a search field to find places by name and zoom to the selected result.
+
+### 5. Design
+Create a clean, modern travel-planning interface:
+- Map as the main focus.
+- Compact floating search bar.
+- Collapsible category/filter panel.
+- Small legend explaining marker colors.
+- Place details in attractive popups or a side panel.
+- Mobile-friendly layout with touch controls.
+- Consistent spacing, typography, and accessible contrast.
+
+Keep the design professional and easy to use. Do not overcrowd the map with unnecessary UI elements.
+
+### 6. Technical Requirements
+- Use Leaflet and OpenStreetMap; do not use Google Maps or require a Google Maps API key.
+- Reuse my existing framework and dependencies where possible.
+- Separate map initialization, location data, filters, and UI logic into maintainable components or modules.
+- Sanitize text displayed in popups to prevent HTML injection.
+- Clean up map instances and event listeners correctly when components unmount.
+- Do not expose private API keys or secrets.
+- Use the public Overpass API responsibly. Do not send repeated requests on every map movement; cache results where appropriate.
+- Do not scrape Google Maps or use Google Maps tiles.
+- Do not use fabricated static hotel lists as if they were live data.
+
+### 7. Deliverables
+1. Implement the working map directly in my existing project.
+2. Install only the dependencies that are necessary.
+3. Fix all build errors and runtime errors.
+4. Test the map, markers, filters, search, zoom, and mobile responsiveness.
+5. Explain which files were modified and how to run the application.
+6. Clearly identify any features that require an external service or have not been tested.
+
+**Success criteria:** When I open my website, I can explore the full Bangkok area on an interactive OpenStreetMap, zoom into streets, view available hotels and attractions, search for places, and toggle map categories without needing a Google Maps API key.

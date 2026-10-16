@@ -1,0 +1,109 @@
+import { guideCoordinates } from './coordinates';
+import { guideEntries, type GuideCategory } from './guide';
+
+export type MapCategory = 'Attractions' | 'Hotels' | 'Shopping' | 'Restaurants' | 'Parks' | 'Temples';
+
+export type BangkokMapPlace = {
+  id: string;
+  name: string;
+  description?: string;
+  position: [number, number];
+  category: MapCategory;
+  guideCategory?: GuideCategory;
+  coordinatesSource?: 'guide' | 'osm';
+  stars?: string;
+  address?: string;
+  website?: string;
+};
+
+const knownAttractionCategories: Record<string, MapCategory> = {
+  'grand-palace': 'Attractions',
+  'wat-pho': 'Temples',
+  'wat-arun': 'Temples',
+  chatuchak: 'Shopping',
+  lumphini: 'Parks',
+};
+
+const extraPlaces: BangkokMapPlace[] = [
+  {
+    id: 'siam-paragon',
+    name: 'Siam Paragon',
+    description: 'A large shopping and dining complex in the Siam district, beside the BTS Siam interchange.',
+    position: [13.7466, 100.5347],
+    category: 'Shopping',
+    guideCategory: 'Places to see',
+    coordinatesSource: 'guide',
+  },
+  {
+    id: 'jim-thompson-house',
+    name: 'Jim Thompson House',
+    description: 'A museum complex of traditional Thai houses and collections associated with American silk entrepreneur Jim Thompson.',
+    position: [13.7492, 100.5282],
+    category: 'Attractions',
+    guideCategory: 'Places to see',
+    coordinatesSource: 'guide',
+  },
+];
+
+const guidePlaces: BangkokMapPlace[] = guideEntries.flatMap((entry): BangkokMapPlace[] => {
+  const position = guideCoordinates[entry.id];
+  if (!position) return [];
+
+  if (entry.category === 'Food & drink') {
+    return [{
+      id: `guide-${entry.id}`,
+      name: entry.name,
+      description: `${entry.detail} ${entry.location}.`,
+      position,
+      category: 'Restaurants',
+      guideCategory: entry.category,
+      coordinatesSource: 'guide',
+    }];
+  }
+
+  if (entry.category === 'Places to see') {
+    const category = knownAttractionCategories[entry.id] ?? 'Attractions';
+    return [{
+      id: `guide-${entry.id}`,
+      name: entry.name,
+      description: `${entry.detail} ${entry.location}.`,
+      position,
+      category,
+      guideCategory: entry.category,
+      coordinatesSource: 'guide',
+    }];
+  }
+
+  if (entry.id === 'yaowarat') {
+    return [{
+      id: `guide-${entry.id}`,
+      name: entry.name,
+      description: `${entry.detail} ${entry.location}.`,
+      position,
+      category: 'Attractions',
+      guideCategory: entry.category,
+      coordinatesSource: 'guide',
+    }];
+  }
+  return [];
+});
+
+export const bangkokMapPlaces: BangkokMapPlace[] = [...guidePlaces, ...extraPlaces];
+
+export const mapCategories: MapCategory[] = [
+  'Attractions',
+  'Hotels',
+  'Shopping',
+  'Restaurants',
+  'Parks',
+  'Temples',
+];
+
+export function categoryGuideTarget(category: MapCategory): GuideCategory | undefined {
+  if (category === 'Restaurants') return 'Food & drink';
+  if (category === 'Hotels') return 'Hotels';
+  if (category === 'Attractions' || category === 'Parks' || category === 'Temples' || category === 'Shopping') {
+    return 'Places to see';
+  }
+  return undefined;
+}

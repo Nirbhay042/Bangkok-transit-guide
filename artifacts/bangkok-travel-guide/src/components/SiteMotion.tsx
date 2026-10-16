@@ -20,7 +20,7 @@ const revealSelector = [
   '.comment-card',
   '.day-card',
   '.stop-card',
-  '.nearby-map',
+  '.bangkok-map__canvas',
   '.transit-map',
   '.empty-panel',
   '.photo-state',
