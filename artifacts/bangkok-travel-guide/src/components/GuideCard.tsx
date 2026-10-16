@@ -86,9 +86,9 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved }:
     });
   }
   return (
-    <article className={`guide-card ${entry.category === 'Hotels' ? 'guide-card-hotel' : ''}`} style={{ animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-guide-${entry.id}`}>
-      {entry.category === 'Hotels' && entry.imageUrl && (
-        <figure className="hotel-card-photo">
+    <article className={`guide-card ${entry.imageUrl ? 'guide-card-with-photo' : ''}`} style={{ animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-guide-${entry.id}`}>
+      {entry.imageUrl && (
+        <figure className="guide-card-photo">
           <img src={entry.imageUrl} alt={entry.imageAlt ?? entry.name} loading="lazy" decoding="async" />
           {entry.imageCredit && (
             <figcaption>
