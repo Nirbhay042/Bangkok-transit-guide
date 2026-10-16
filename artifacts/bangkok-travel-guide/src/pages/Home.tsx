@@ -137,9 +137,10 @@ const travelerPin = divIcon({
 export default function Home() {
   const { isLoaded, isSignedIn } = useAuth();
   const hasTravelerAccess = Boolean(isLoaded && isSignedIn);
+  const showGuideDetailsOnHome = false;
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
-  const favoriteQuery = useListFavorites({ query: { enabled: hasTravelerAccess, queryKey: getListFavoritesQueryKey() }, request: { credentials: 'include' } });
+  const favoriteQuery = useListFavorites({ query: { enabled: Boolean(hasTravelerAccess && showGuideDetailsOnHome), queryKey: getListFavoritesQueryKey() }, request: { credentials: 'include' } });
   const saveFavorite = useSaveFavorite({ request: { credentials: 'include' } });
   const removeFavorite = useRemoveFavorite({ request: { credentials: 'include' } });
   const recommendations = useGetPersonalizedRecommendations({ request: { credentials: 'include' } });
@@ -155,7 +156,7 @@ export default function Home() {
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [locating, setLocating] = useState(false);
   const [locationMessage, setLocationMessage] = useState('');
-  const reviewSummaries = useListReviewSummaries({ query: { enabled: hasTravelerAccess, queryKey: getListReviewSummariesQueryKey() }, request: { credentials: 'include' } });
+  const reviewSummaries = useListReviewSummaries({ query: { enabled: Boolean(hasTravelerAccess && showGuideDetailsOnHome), queryKey: getListReviewSummariesQueryKey() }, request: { credentials: 'include' } });
   const summaryByPlace = useMemo(() => new Map((reviewSummaries.data?.summaries ?? []).map((summary) => [summary.placeId, summary])), [reviewSummaries.data?.summaries]);
   const areaOptions = useMemo(() => [...new Set(guideEntries.map((entry) => entry.location.split('·')[0].trim()))].sort((a, b) => a.localeCompare(b)), []);
   useEffect(() => {
@@ -328,24 +329,15 @@ export default function Home() {
           <div className="hero-copy-block">
             <div className="eyebrow">The city, made a little easier</div>
             <h1 id="hero-title">Bangkok is a lot.<br /><em>Start here.</em></h1>
-            <p className="hero-copy">{hasTravelerAccess ? 'A thoughtful first map to where to stay, what to eat, how to get around and the places worth the heat. No wrong turns required.' : 'Save your favorite finds and plan your Bangkok trip in one place.'}</p>
+            <p className="hero-copy">Save your favorite finds and plan your Bangkok trip in one place.</p>
             <div className="hero-cta">
-              {hasTravelerAccess ? (
-                <>
-                  <a className="button-primary" href="#guide">Find your bearings <ArrowRight size={15} /></a>
-                  <a className="button-quiet" href="#city-notes">Get to know the city</a>
-                </>
-              ) : (
-                <>
-                  <Link className="button-primary" href="/sign-up">Sign up to explore <ArrowRight size={15} /></Link>
-                  <a className="button-quiet" href="#features">See the features</a>
-                </>
-              )}
+              <a className="button-primary" href="#features">Browse features <ArrowRight size={15} /></a>
+              <Link className="button-quiet" href="/trips">Plan a trip</Link>
             </div>
           </div>
         </section>
 
-        {hasTravelerAccess && <div className="quick-facts" aria-label="Bangkok travel notes">
+        {showGuideDetailsOnHome && hasTravelerAccess && <div className="quick-facts" aria-label="Bangkok travel notes">
           <span><Compass size={15} />Neighborhood-first, always</span>
           <span><TrainFront size={15} />BTS + MRT make a great start</span>
           <span><Clock3 size={15} />Check today's hours & fares</span>
@@ -357,7 +349,7 @@ export default function Home() {
               <div className="eyebrow">A city worth wandering</div>
               <h2 id="showcase-title">Bangkok, one place at a time.</h2>
             </div>
-            <p>{hasTravelerAccess ? 'Temples, night markets and neighborhood streets—let the next stop find you.' : 'A changing visual preview of the city.'}</p>
+            <p>A changing visual preview of the city.</p>
           </div>
           <div
             className="hero-art attraction-carousel"
@@ -370,40 +362,22 @@ export default function Home() {
               key={currentAttraction.id}
               className="attraction-photo"
               src={currentAttraction.image}
-              alt={hasTravelerAccess ? currentAttraction.imageAlt : 'Bangkok travel highlight'}
+              alt="Bangkok travel highlight"
               data-testid={`img-attraction-${currentAttraction.id}`}
               fetchPriority={activeAttraction === 0 ? 'high' : 'auto'}
             />
             <div className="attraction-scrim" aria-hidden="true" />
-            <span className="attraction-kicker">{hasTravelerAccess ? 'Worth the visit' : 'Bangkok preview'}</span>
-            {hasTravelerAccess ? (
-              <>
-                <div className="attraction-slide-copy" aria-live="off">
-                  <p className="attraction-area">{currentAttraction.area}</p>
-                  <h2 id={`attraction-title-${currentAttraction.id}`} data-testid={`text-attraction-title-${currentAttraction.id}`}>{currentAttraction.name}</h2>
-                  <p className="attraction-description">{currentAttraction.description}</p>
-                  <button type="button" className="attraction-guide-link" onClick={() => showMapPlace(currentAttraction.guideQuery, currentAttraction.guideCategory)} data-testid="button-find-attraction">
-                    Find it in the guide <ArrowRight size={14} />
-                  </button>
-                </div>
-                <a className="attraction-photo-credit" href={currentAttraction.photoSource} target="_blank" rel="noreferrer" aria-label={`Photo credit: ${currentAttraction.photoCredit}. View source`} data-testid="link-attraction-photo-credit">
-                  Photo: {currentAttraction.photoCredit}
-                </a>
-              </>
-            ) : (
-              <div className="attraction-slide-copy guest-attraction-copy">
-                <p className="attraction-area">A first look at Bangkok</p>
-                <h2>Find your next favorite place.</h2>
-                <p className="attraction-description">Sign in to unlock the full city guide and practical local details.</p>
-                <Link className="attraction-guide-link" href="/sign-in" data-testid="link-sign-in-from-showcase">
-                  Sign in to explore <ArrowRight size={14} />
-                </Link>
-              </div>
-            )}
+            <span className="attraction-kicker">Bangkok preview</span>
+            <div className="attraction-slide-copy" aria-live="off">
+              <p className="attraction-area">Explore the city</p>
+              <h2>Find your next favorite place.</h2>
+              <p className="attraction-description">Choose a feature to open its own page.</p>
+              <a className="attraction-guide-link" href="#features">Browse features <ArrowRight size={14} /></a>
+            </div>
           </div>
         </section>
 
-        {hasTravelerAccess && <>
+        {showGuideDetailsOnHome && hasTravelerAccess && <>
         <section className="guide-section" id="features">
           <div className="section-head" id="guide">
             <div>
@@ -542,10 +516,10 @@ export default function Home() {
           </div>
         </section>
         </>}
-        {!hasTravelerAccess && <section className="feature-overview" id="features" aria-labelledby="features-title">
+        <section className="feature-overview" id="features" aria-labelledby="features-title">
           <div className="eyebrow">Your Bangkok guide</div>
           <h2 id="features-title">Features</h2>
-          <p className="feature-overview-intro">Sign in to open the full guide.</p>
+          <p className="feature-overview-intro">Choose a feature to open its own page.</p>
           <div className="feature-overview-grid">
             {featurePages.map((feature) => (
               <Link className="feature-overview-card" href={feature.href} key={feature.href} data-testid={feature.testId}>
@@ -553,13 +527,12 @@ export default function Home() {
               </Link>
             ))}
           </div>
-          <Link className="button-primary feature-overview-cta" href="/sign-up">Create an account to explore <ArrowRight size={15} /></Link>
-        </section>}
+        </section>
       </main>
 
       <footer className="footer">
         <span>Bangkok, in good company · An independent city field guide</span>
-        <span>{hasTravelerAccess ? 'Details change. Confirm current hotel rates, opening hours and fares before you go.' : 'Sign in to explore the full Bangkok guide.'}</span>
+        <span>Explore each feature page for Bangkok guide details.</span>
         <a href="#top">Back to the beginning ↑</a>
       </footer>
     </div>
