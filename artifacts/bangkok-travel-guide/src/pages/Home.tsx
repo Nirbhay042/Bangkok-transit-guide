@@ -136,6 +136,7 @@ export default function Home() {
   const [routeOrigin, setRouteOrigin] = useState<[number, number] | null>(null);
   const [selectedDestinationId, setSelectedDestinationId] = useState('');
   const [travelMode, setTravelMode] = useState<TravelMode>('transit');
+  const [mapView, setMapView] = useState<'google' | 'guide'>('google');
   const [locating, setLocating] = useState(false);
   const [locationMessage, setLocationMessage] = useState('');
   useEffect(() => {
@@ -207,6 +208,10 @@ export default function Home() {
         distanceKm(mapCenter, guideCoordinates[b.id]),
     )
     .slice(0, 3);
+  const googleMapsEmbedApiKey = import.meta.env.VITE_GOOGLE_MAPS_EMBED_API_KEY?.trim();
+  const googleMapEmbedUrl = googleMapsEmbedApiKey
+    ? `https://www.google.com/maps/embed/v1/place?key=${encodeURIComponent(googleMapsEmbedApiKey)}&q=Bangkok%2C%20Thailand&zoom=12`
+    : '';
   const selectedDestination = mapEntries.find((entry) => entry.id === selectedDestinationId);
   const directionsUrl = selectedDestination && routeOrigin
     ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(`${routeOrigin[0]},${routeOrigin[1]}`)}&destination=${encodeURIComponent(`${selectedDestination.name}, ${selectedDestination.location}, Bangkok, Thailand`)}&travelmode=${travelMode}&dir_action=navigate`
@@ -332,36 +337,75 @@ export default function Home() {
           <div className="nearby-copy">
             <div className="eyebrow">A little closer</div>
             <h2>Find your way<br /><em>around the city.</em></h2>
-            <p>Explore the guide on a live OpenStreetMap, then choose a pin for local details, transit notes and the provider’s official information.</p>
+            <p>Explore Bangkok on Google Maps, or switch to guide pins for selected places, transit notes and local details.</p>
             <button className="button-secondary" type="button" onClick={locateNearby} disabled={locating}><LocateFixed size={14} />{locating ? 'Finding your location…' : 'Use my location'}</button>
             {locationMessage && <small className="location-message" role="status">{locationMessage}</small>}
           </div>
           <div className="nearby-map-column">
+            <div className="nearby-map-tools" role="group" aria-label="Choose map view">
+              <button
+                className={`map-view-button${mapView === 'google' ? ' active' : ''}`}
+                type="button"
+                aria-pressed={mapView === 'google'}
+                onClick={() => setMapView('google')}
+              >
+                Google Maps
+              </button>
+              <button
+                className={`map-view-button${mapView === 'guide' ? ' active' : ''}`}
+                type="button"
+                aria-pressed={mapView === 'guide'}
+                onClick={() => setMapView('guide')}
+              >
+                Guide pins
+              </button>
+            </div>
             <div className="nearby-map" aria-label="Interactive map of Bangkok guide places">
-              <MapContainer key={userLocation ? userLocation.join(',') : 'bangkok'} center={mapCenter} zoom={userLocation ? 13 : 12} scrollWheelZoom={false}>
-                <TileLayer
-                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>'
-                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                />
-                {mapEntries.map((entry) => {
-                  const position = guideCoordinates[entry.id];
-                  return <Marker key={entry.id} position={position} icon={guidePin}>
-                    <Popup>
-                      <div className="map-popup">
-                        <small>{entry.category}</small>
-                        <strong>{entry.name}</strong>
-                        <span>{entry.location}</span>
-                        {entry.station && <span>Transit: {entry.station}</span>}
-                        <button type="button" onClick={() => showMapPlace(entry.category)}>Open guide details</button>
-                        <button type="button" onClick={() => setSelectedDestinationId(entry.id)}>
-                          {selectedDestinationId === entry.id ? 'Destination selected' : 'Set as destination'}
-                        </button>
-                      </div>
-                    </Popup>
-                  </Marker>;
-                })}
-                {userLocation && <Marker position={userLocation} icon={travelerPin}><Popup>Your shared location</Popup></Marker>}
-              </MapContainer>
+              {mapView === 'google' ? (
+                googleMapEmbedUrl ? (
+                  <iframe
+                    className="google-map-frame"
+                    title="Google Maps of Bangkok, Thailand"
+                    src={googleMapEmbedUrl}
+                    loading="lazy"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                  />
+                ) : (
+                  <div className="google-map-missing-key">
+                    <strong>Google Maps setup needed</strong>
+                    <span>Add a restricted Maps Embed API key to load the interactive Bangkok map here.</span>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Bangkok%2C+Thailand" target="_blank" rel="noopener noreferrer">
+                      Open Bangkok in Google Maps <ArrowRight size={13} />
+                    </a>
+                  </div>
+                )
+              ) : (
+                <MapContainer key={userLocation ? userLocation.join(',') : 'bangkok'} center={mapCenter} zoom={userLocation ? 13 : 12} scrollWheelZoom={false}>
+                  <TileLayer
+                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>'
+                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                  />
+                  {mapEntries.map((entry) => {
+                    const position = guideCoordinates[entry.id];
+                    return <Marker key={entry.id} position={position} icon={guidePin}>
+                      <Popup>
+                        <div className="map-popup">
+                          <small>{entry.category}</small>
+                          <strong>{entry.name}</strong>
+                          <span>{entry.location}</span>
+                          {entry.station && <span>Transit: {entry.station}</span>}
+                          <button type="button" onClick={() => showMapPlace(entry.category)}>Open guide details</button>
+                          <button type="button" onClick={() => setSelectedDestinationId(entry.id)}>
+                            {selectedDestinationId === entry.id ? 'Destination selected' : 'Set as destination'}
+                          </button>
+                        </div>
+                      </Popup>
+                    </Marker>;
+                  })}
+                  {userLocation && <Marker position={userLocation} icon={travelerPin}><Popup>Your shared location</Popup></Marker>}
+                </MapContainer>
+              )}
             </div>
             <div className="nearby-list">
               <span className="mini-label">{userLocation ? 'CLOSEST TO YOU' : 'CLOSEST TO THE RIVERFRONT'}</span>
