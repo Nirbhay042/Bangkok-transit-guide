@@ -4,6 +4,7 @@ import { MapContainer, Marker, Popup, TileLayer, Tooltip, useMap } from 'react-l
 import { AlertCircle, Check, Expand, LocateFixed, Navigation, Search, X } from 'lucide-react';
 import 'leaflet/dist/leaflet.css';
 import './BangkokInteractiveMap.css';
+import { EnglishBasemapLayer } from './EnglishBasemapLayer';
 import { BANGKOK_CITY_BOUNDS, bangkokMapPlaces, isPointInBangkok, mapCategories, type BangkokMapPlace, type MapCategory } from '../data/bangkok-map';
 import type { GuideCategory } from '../data/guide';
 import { fetchBangkokHotels, OverpassHotelsError } from '../lib/overpass-hotels';
@@ -119,6 +120,8 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory }: Props) {
   const [manualMode, setManualMode] = useState<ManualMode>(null);
   const [locationLoading, setLocationLoading] = useState(false);
   const [locationStatus, setLocationStatus] = useState<LocationStatus>(null);
+  const [englishBasemapReady, setEnglishBasemapReady] = useState(false);
+  const handleBasemapReady = useCallback(() => setEnglishBasemapReady(true), []);
   const [destinationId, setDestinationId] = useState('');
   const [travelMode, setTravelMode] = useState<TravelMode>('walking');
   const [fullscreen, setFullscreen] = useState(false);
@@ -366,10 +369,11 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory }: Props) {
           <MapReference mapRef={mapRef} />
           <MapResizeObserver />
           <MapClickHandler active={manualMode === 'map'} onPick={pickMapOrigin} />
-          <TileLayer
+          <EnglishBasemapLayer onReady={handleBasemapReady} />
+          {!englishBasemapReady && <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />
+          />}
           {visiblePlaces.map((place) => <Marker key={place.id} position={place.position} icon={icons[place.category]}>
             <Tooltip direction="top" offset={[0, -8]}>{place.name}</Tooltip>
             <Popup>

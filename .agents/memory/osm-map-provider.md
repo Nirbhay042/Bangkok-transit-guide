@@ -3,8 +3,8 @@ name: Bangkok map provider
 description: User-specified provider and data-source rules for the Bangkok travel map.
 ---
 
-**Rule:** The Bangkok guide map uses Leaflet with standard OpenStreetMap tiles and is scoped to Bangkok city, not the wider metro area. Do not use Google Maps or require a Google Maps API key. Hotel markers must come from OpenStreetMap Overpass data rather than a fabricated static hotel list.
+**Rule:** The Bangkok guide map is Leaflet-based, uses OpenStreetMap-derived data, and is scoped to Bangkok city, not the wider metro area. Do not use Google Maps or require a Google Maps API key. When changing map labels, keep all existing map behavior, data, controls, and website layout unchanged. Hotel markers must come from OpenStreetMap Overpass data rather than a fabricated static hotel list.
 
-**Why:** The user supplied an explicit map specification requiring OSM and a keyless setup, with live, attributed hotel facts, and later narrowed the visible area to Bangkok only.
+**Why:** The user supplied an explicit OSM/keyless map specification, narrowed the visible area to Bangkok only, and repeatedly asked that English map names not change anything else.
 
-**How to apply:** Keep map bounds and hotel queries within Bangkok city. Keep hotel names, stars, addresses, and links tied to OSM tags; use English OSM name tags when available, cache Overpass results, and handle rate limits/timeouts. Use OpenStreetMap for route handoffs too.
+**How to apply:** Keep map bounds and hotel queries within Bangkok city. Use English OSM name tags where available; cache Overpass results and handle rate limits/timeouts. Preserve map controls, route behavior, features, and page layout unless explicitly asked to change them. Use OpenStreetMap for route handoffs too.
