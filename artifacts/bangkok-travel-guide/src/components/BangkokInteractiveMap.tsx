@@ -7,7 +7,7 @@ import './BangkokInteractiveMap.css';
 import { EnglishBasemapLayer } from './EnglishBasemapLayer';
 import { BANGKOK_CITY_BOUNDS, bangkokMapPlaces, isPointInBangkok, mapCategories, type BangkokMapPlace, type MapCategory } from '../data/bangkok-map';
 import type { GuideCategory } from '../data/guide';
-import { fetchBangkokHotels, OverpassHotelsError } from '../lib/overpass-hotels';
+import { fetchBangkokHotels, getCachedBangkokHotels, OverpassHotelsError } from '../lib/overpass-hotels';
 
 type Props = { onOpenGuideCategory(category: GuideCategory): void };
 type TravelMode = 'driving' | 'walking' | 'cycling' | 'transit';
@@ -106,11 +106,15 @@ function directionsLink(origin: [number, number], destination: [number, number],
 }
 
 export default function BangkokInteractiveMap({ onOpenGuideCategory }: Props) {
-  const [hotels, setHotels] = useState<BangkokMapPlace[]>([]);
-  const [hotelState, setHotelState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [hotelCache] = useState(() => getCachedBangkokHotels());
+  const [hotels, setHotels] = useState<BangkokMapPlace[]>(() => hotelCache?.places ?? []);
+  const [hotelState, setHotelState] = useState<'loading' | 'ready' | 'stale' | 'error'>('loading');
   const [hotelError, setHotelError] = useState('');
   const [hotelAttempt, setHotelAttempt] = useState(0);
-  const [enabledCategories, setEnabledCategories] = useState<MapCategory[]>(mapCategories.filter((category) => category !== 'Hotels'));
+  const knownHotelsRef = useRef<BangkokMapPlace[]>(hotelCache?.places ?? []);
+  const [enabledCategories, setEnabledCategories] = useState<MapCategory[]>(() => mapCategories.filter(
+    (category) => category !== 'Hotels' || (hotelCache?.places.length ?? 0) > 0,
+  ));
   const [filtersOpen, setFiltersOpen] = useState(true);
   const [search, setSearch] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
@@ -136,16 +140,26 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory }: Props) {
     fetchBangkokHotels({ force: hotelAttempt > 0, signal: controller.signal })
       .then((places) => {
         if (!active) return;
+        knownHotelsRef.current = places;
         setHotels(places);
         setHotelState('ready');
+        setHotelError('');
         setEnabledCategories((current) => current.includes('Hotels') || places.length === 0 ? current : [...current, 'Hotels']);
       })
       .catch((error: unknown) => {
         if (!active || controller.signal.aborted) return;
+        const cached = knownHotelsRef.current;
+        if (cached.length > 0) {
+          setHotels(cached);
+          setHotelState('stale');
+          setHotelError('OpenStreetMap could not refresh hotel pins. Showing saved hotel locations instead.');
+          setEnabledCategories((current) => current.includes('Hotels') ? current : [...current, 'Hotels']);
+          return;
+        }
         setHotelState('error');
         setHotelError(error instanceof OverpassHotelsError
           ? error.message
-          : 'Hotel locations could not be loaded from OpenStreetMap. Please try again.');
+          : 'Hotel locations could not be loaded from OpenStreetMap. The map is still available; please retry.');
       });
     return () => {
       active = false;
@@ -164,7 +178,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory }: Props) {
 
   const allPlaces = useMemo(() => [...bangkokMapPlaces, ...hotels], [hotels]);
   const availableCategories = useMemo(
-    () => mapCategories.filter((category) => allPlaces.some((place) => place.category === category)),
+    () => mapCategories.filter((category) => category === 'Hotels' || allPlaces.some((place) => place.category === category)),
     [allPlaces],
   );
   const visiblePlaces = useMemo(
@@ -356,7 +370,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory }: Props) {
       </section>}
 
       <div className="bangkok-map__canvas" ref={mapWrapRef}>
-        {hotelState === 'loading' && <div className="bangkok-map__skeleton" aria-label="Loading Bangkok hotel locations" />}
         <MapContainer
           center={[13.7563, 100.5018]}
           zoom={11}
@@ -413,9 +426,12 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory }: Props) {
         {location && <span className="bangkok-map__legend-item"><span className="bangkok-map__legend-dot" style={{ '--category-color': '#397cb2' } as CSSProperties} aria-hidden="true" />{originLabel === 'Current location' ? 'Your location' : 'Route start'}</span>}
       </div>
 
-      {hotelState === 'error' && <div className="bangkok-map__status bangkok-map__status--error" role="alert">
+      {hotelState === 'loading' && <div className="bangkok-map__status" role="status">
+        <span className="bangkok-map__status-text">Hotel pins are loading separately; you can use the map now.</span>
+      </div>}
+      {(hotelState === 'error' || hotelState === 'stale') && <div className={`bangkok-map__status${hotelState === 'error' ? ' bangkok-map__status--error' : ''}`} role={hotelState === 'error' ? 'alert' : 'status'}>
         <span className="bangkok-map__status-text"><AlertCircle size={15} />{hotelError}</span>
-        <button className="bangkok-map__button" type="button" onClick={() => setHotelAttempt((attempt) => attempt + 1)} data-testid="button-retry-hotels">Retry hotel locations</button>
+        <button className="bangkok-map__button" type="button" onClick={() => setHotelAttempt((attempt) => attempt + 1)} data-testid="button-retry-hotels">{hotelState === 'stale' ? 'Refresh hotel locations' : 'Retry hotel locations'}</button>
       </div>}
       {hotelState === 'ready' && hotels.length === 0 && <div className="bangkok-map__status" role="status">No English-named hotel locations were returned by OpenStreetMap inside Bangkok. Hotel pins are not estimated or translated.</div>}
       {locationStatus && <div className={`bangkok-map__status bangkok-map__status--${locationStatus.kind}`} role={locationStatus.kind === 'error' ? 'alert' : 'status'}>

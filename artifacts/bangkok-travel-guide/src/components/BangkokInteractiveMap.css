@@ -232,9 +232,6 @@
 .bangkok-map__suggestions strong { font-size: 11px; font-weight: 500; }
 .bangkok-map__suggestions small { color: var(--map-muted); font-size: 9px; }
 .bangkok-map__toolbar-search-wrap { position: relative; min-width: 0; }
-.bangkok-map__skeleton { height: clamp(340px, 52vw, 560px); min-height: 340px; background: linear-gradient(105deg, #e9e6d9 28%, #f2efe5 42%, #e9e6d9 60%); background-size: 220% 100%; animation: bangkok-map-shimmer 1.6s ease-in-out infinite; }
-.bangkok-map__canvas .bangkok-map__skeleton { position: absolute; z-index: 650; inset: 0; height: auto; min-height: 0; pointer-events: none; opacity: .74; }
-@keyframes bangkok-map-shimmer { to { background-position-x: -220%; } }
 .bangkok-map .leaflet-control-attribution { font-size: 8px; }
 .bangkok-map .leaflet-popup-content-wrapper { border-radius: 2px; background: #fbf8ef; }
 .bangkok-map .leaflet-popup-content { margin: 12px 14px; }
@@ -243,7 +240,7 @@
 @media (max-width: 700px) {
   .bangkok-map__toolbar { grid-template-columns: 1fr; }
   .bangkok-map__tools { display: grid; grid-template-columns: 1fr; }
-  .bangkok-map__canvas, .bangkok-map__skeleton { height: 58vh; min-height: 360px; max-height: 560px; }
+  .bangkok-map__canvas { height: 58vh; min-height: 360px; max-height: 560px; }
   .bangkok-map__route { grid-template-columns: 1fr; align-items: stretch; }
   .bangkok-map__route-fields { grid-template-columns: 1fr; }
   .bangkok-map__pick-banner { max-width: calc(100% - 58px); font-size: 9px; }
@@ -251,6 +248,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bangkok-map__skeleton { animation: none; }
   .bangkok-map__button { transition: none; }
 }
