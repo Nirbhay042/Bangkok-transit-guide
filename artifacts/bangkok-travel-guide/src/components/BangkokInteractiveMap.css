@@ -126,6 +126,33 @@
   box-shadow: 0 1px 5px #263c3526;
   cursor: pointer;
 }
+.bangkok-map__pick-banner {
+  position: absolute;
+  z-index: 750;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  max-width: calc(100% - 60px);
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--map-line);
+  padding: 8px 10px;
+  color: var(--map-ink);
+  background: var(--map-paper);
+  box-shadow: 0 2px 10px #263c3526;
+  font-size: 10px;
+}
+.bangkok-map__pick-banner button {
+  flex: none;
+  border: 0;
+  padding: 2px;
+  color: var(--map-ink);
+  background: transparent;
+  font-size: 10px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.bangkok-map .leaflet-container.bangkok-map__pick-mode { cursor: crosshair !important; }
 
 .bangkok-map__legend {
   display: flex;
@@ -160,16 +187,16 @@
 .bangkok-map__status-text svg { flex: none; }
 .bangkok-map__route {
   display: grid;
-  grid-template-columns: auto minmax(190px, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
-  align-items: center;
+  align-items: start;
   border: 1px solid var(--map-line);
   padding: 12px;
   background: var(--map-paper);
 }
 .bangkok-map__route-title { display: flex; align-items: center; gap: 8px; font: 500 16px var(--app-font-serif, Georgia, serif); }
 .bangkok-map__route-title svg { color: var(--map-rust); }
-.bangkok-map__route-fields { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.bangkok-map__route-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; width: 100%; max-width: 620px; min-width: 0; }
 .bangkok-map__route-fields label { display: grid; flex: 1; min-width: 0; gap: 4px; color: var(--map-muted); font-size: 9px; }
 .bangkok-map__route-fields select {
   width: 100%;
@@ -181,7 +208,26 @@
   background: #fffdf8;
   font-size: 10px;
 }
-.bangkok-map__note { grid-column: 2 / -1; margin: -5px 0 0; color: var(--map-muted); font-size: 9px; line-height: 1.5; }
+.bangkok-map__origin-tools { display: flex; flex-wrap: wrap; gap: 7px; }
+.bangkok-map__origin-tools button[aria-pressed="true"] { border-color: var(--map-ink); color: var(--map-ink); box-shadow: inset 0 0 0 1px var(--map-ink); }
+.bangkok-map__manual-form { display: grid; max-width: 720px; gap: 6px; color: var(--map-muted); font-size: 9px; }
+.bangkok-map__manual-input-row { display: flex; min-width: 0; gap: 8px; }
+.bangkok-map__manual-input-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  border: 1px solid var(--map-line);
+  padding: 8px 10px;
+  color: var(--map-ink);
+  background: #fffdf8;
+  font-size: 11px;
+}
+.bangkok-map__manual-form p { margin: 0; color: var(--map-muted); font-size: 9px; line-height: 1.5; }
+.bangkok-map__manual-error { color: #8d3d2c; font-size: 10px; line-height: 1.45; }
+.bangkok-map__origin-summary { display: flex; min-width: 0; align-items: baseline; gap: 7px; color: var(--map-muted); font-size: 9px; }
+.bangkok-map__origin-summary strong { min-width: 0; overflow: hidden; color: var(--map-ink); font-size: 10px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.bangkok-map__route-help { color: var(--map-muted); font-size: 10px; line-height: 1.5; }
+.bangkok-map__note { margin: 0; color: var(--map-muted); font-size: 9px; line-height: 1.5; }
 
 .bangkok-map__popup { display: grid; min-width: 190px; max-width: 250px; gap: 7px; }
 .bangkok-map__popup-category { color: #a96042; font: 8px var(--app-font-mono, monospace); letter-spacing: .08em; text-transform: uppercase; }
@@ -212,8 +258,10 @@
   .bangkok-map__tools { display: grid; grid-template-columns: 1fr; }
   .bangkok-map__canvas, .bangkok-map__skeleton { height: 58vh; min-height: 360px; max-height: 560px; }
   .bangkok-map__route { grid-template-columns: 1fr; align-items: stretch; }
-  .bangkok-map__route-fields { display: grid; grid-template-columns: 1fr; }
-  .bangkok-map__note { grid-column: auto; margin: -2px 0 0; }
+  .bangkok-map__route-fields { grid-template-columns: 1fr; }
+  .bangkok-map__manual-input-row { display: grid; grid-template-columns: 1fr; }
+  .bangkok-map__manual-input-row .bangkok-map__button { width: 100%; }
+  .bangkok-map__pick-banner { max-width: calc(100% - 58px); font-size: 9px; }
   .bangkok-map__legend { gap: 9px 13px; }
 }
 

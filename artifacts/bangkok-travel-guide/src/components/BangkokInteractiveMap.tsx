@@ -1,16 +1,18 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { divIcon, latLng, type Map as LeafletMap } from 'leaflet';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { divIcon, latLng, type LeafletMouseEvent, type Map as LeafletMap } from 'leaflet';
 import { MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet';
-import { AlertCircle, Check, Expand, LocateFixed, MapPin, Navigation, Search, X } from 'lucide-react';
+import { AlertCircle, Check, Expand, LocateFixed, Navigation, Search, X } from 'lucide-react';
 import 'leaflet/dist/leaflet.css';
 import './BangkokInteractiveMap.css';
-import { bangkokMapPlaces, mapCategories, type BangkokMapPlace, type MapCategory } from '../data/bangkok-map';
+import { BANGKOK_CITY_BOUNDS, bangkokMapPlaces, isPointInBangkok, mapCategories, type BangkokMapPlace, type MapCategory } from '../data/bangkok-map';
 import type { GuideCategory } from '../data/guide';
 import { fetchBangkokHotels, OverpassHotelsError } from '../lib/overpass-hotels';
+import { BangkokGeocodeError, findBangkokAddress } from '../lib/nominatim-geocode';
 
 type Props = { onOpenGuideCategory(category: GuideCategory): void };
 type TravelMode = 'driving' | 'walking' | 'cycling' | 'transit';
 type LocationStatus = { kind: 'success' | 'error'; message: string } | null;
+type ManualMode = 'address' | 'map' | null;
 
 const categoryColors: Record<MapCategory, string> = {
   Attractions: '#b96d4d',
@@ -61,6 +63,29 @@ function MapReference({ mapRef }: { mapRef: React.MutableRefObject<LeafletMap | 
   return null;
 }
 
+function MapClickHandler({ active, onPick }: { active: boolean; onPick(point: [number, number]): void }) {
+  const map = useMap();
+  useEffect(() => {
+    const container = map.getContainer();
+    if (!active) {
+      container.classList.remove('bangkok-map__pick-mode');
+      return;
+    }
+    const onClick = (event: LeafletMouseEvent) => {
+      const target = event.originalEvent.target;
+      if (target instanceof Element && target.closest('.leaflet-marker-icon, .leaflet-control, .leaflet-popup')) return;
+      onPick([event.latlng.lat, event.latlng.lng]);
+    };
+    container.classList.add('bangkok-map__pick-mode');
+    map.on('click', onClick);
+    return () => {
+      container.classList.remove('bangkok-map__pick-mode');
+      map.off('click', onClick);
+    };
+  }, [active, map, onPick]);
+  return null;
+}
+
 function flyToPlace(map: LeafletMap | null, place: BangkokMapPlace) {
   map?.flyTo(latLng(place.position), Math.max(map.getZoom(), 15), { duration: 0.65 });
 }
@@ -90,6 +115,11 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory }: Props) {
   const [search, setSearch] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [location, setLocation] = useState<[number, number] | null>(null);
+  const [originLabel, setOriginLabel] = useState('');
+  const [manualMode, setManualMode] = useState<ManualMode>(null);
+  const [manualAddress, setManualAddress] = useState('');
+  const [manualAddressLoading, setManualAddressLoading] = useState(false);
+  const [manualAddressError, setManualAddressError] = useState('');
   const [locationLoading, setLocationLoading] = useState(false);
   const [locationStatus, setLocationStatus] = useState<LocationStatus>(null);
   const [destinationId, setDestinationId] = useState('');
@@ -97,6 +127,8 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory }: Props) {
   const [fullscreen, setFullscreen] = useState(false);
   const mapWrapRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
+  const manualAddressInputRef = useRef<HTMLInputElement>(null);
+  const geocodeControllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -132,6 +164,11 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory }: Props) {
     return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
   }, []);
 
+  useEffect(() => () => geocodeControllerRef.current?.abort(), []);
+  useEffect(() => {
+    if (manualMode === 'address') manualAddressInputRef.current?.focus();
+  }, [manualMode]);
+
   const allPlaces = useMemo(() => [...bangkokMapPlaces, ...hotels], [hotels]);
   const availableCategories = useMemo(
     () => mapCategories.filter((category) => allPlaces.some((place) => place.category === category)),
@@ -148,12 +185,72 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory }: Props) {
   }, [allPlaces, search]);
   const selectedDestination = allPlaces.find((place) => place.id === destinationId);
 
+  const setStartingPoint = useCallback((point: [number, number], label: string, message: string) => {
+    setLocation(point);
+    setOriginLabel(label);
+    setManualMode(null);
+    setManualAddressError('');
+    setLocationStatus({ kind: 'success', message });
+    if (isPointInBangkok(point)) mapRef.current?.flyTo(point, 14, { duration: 0.7 });
+  }, []);
+
+  const pickMapOrigin = useCallback((point: [number, number]) => {
+    if (!isPointInBangkok(point)) {
+      setManualAddressError('Choose a starting point inside Bangkok.');
+      return;
+    }
+    setStartingPoint(point, 'Map-selected starting point', 'Your route start was set from the map.');
+  }, [setStartingPoint]);
+
   const setDestination = (place: BangkokMapPlace) => {
     setDestinationId(place.id);
     setEnabledCategories((current) => current.includes(place.category) ? current : [...current, place.category]);
   };
 
+  const openAddressEntry = () => {
+    geocodeControllerRef.current?.abort();
+    setManualAddressLoading(false);
+    setManualMode('address');
+    setManualAddressError('');
+    setLocationStatus(null);
+  };
+
+  const openMapPicker = () => {
+    geocodeControllerRef.current?.abort();
+    setManualAddressLoading(false);
+    setManualMode('map');
+    setManualAddressError('');
+    setLocationStatus({ kind: 'success', message: 'Click a point inside Bangkok to set your route start.' });
+  };
+
+  const submitManualAddress = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    geocodeControllerRef.current?.abort();
+    const controller = new AbortController();
+    geocodeControllerRef.current = controller;
+    setManualAddressLoading(true);
+    setManualAddressError('');
+    setLocationStatus(null);
+
+    try {
+      const result = await findBangkokAddress(manualAddress, { signal: controller.signal });
+      setStartingPoint(result.position, result.label, 'Your route start was set using an OpenStreetMap address result.');
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      setManualAddressError(error instanceof BangkokGeocodeError
+        ? error.message
+        : 'Address search failed. Try again or choose a point on the map.');
+    } finally {
+      if (geocodeControllerRef.current === controller) {
+        geocodeControllerRef.current = null;
+        setManualAddressLoading(false);
+      }
+    }
+  };
+
   const requestLocation = () => {
+    geocodeControllerRef.current?.abort();
+    setManualAddressLoading(false);
     if (!navigator.geolocation) {
       setLocationStatus({ kind: 'error', message: 'Location sharing is not available in this browser. You can still browse the map.' });
       return;
@@ -163,10 +260,17 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory }: Props) {
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const point: [number, number] = [position.coords.latitude, position.coords.longitude];
-        setLocation(point);
         setLocationLoading(false);
-        setLocationStatus({ kind: 'success', message: 'Your location is ready. Choose any map place as your destination.' });
-        mapRef.current?.flyTo(point, 13, { duration: 0.7 });
+        setManualMode(null);
+        setManualAddressError('');
+        setLocation(point);
+        setOriginLabel('Current location');
+        if (isPointInBangkok(point)) {
+          setLocationStatus({ kind: 'success', message: 'Your location is ready. Choose any Bangkok place as your destination.' });
+          mapRef.current?.flyTo(point, 14, { duration: 0.7 });
+        } else {
+          setLocationStatus({ kind: 'success', message: 'Your location is outside Bangkok. It can still be used as a route start; the map stays focused on Bangkok.' });
+        }
       },
       (error) => {
         const message = error.code === error.PERMISSION_DENIED
@@ -210,7 +314,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory }: Props) {
     : undefined;
 
   return (
-    <section className="bangkok-map" aria-label="Bangkok interactive map">
+    <section className="bangkok-map" aria-label="Bangkok City Map">
       <div className="bangkok-map__toolbar">
         <div className="bangkok-map__toolbar-search-wrap">
           <label className="bangkok-map__search" htmlFor="bangkok-map-search">
@@ -220,8 +324,8 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory }: Props) {
               type="search"
               autoComplete="off"
               value={search}
-              placeholder="Find a place on the map"
-              aria-label="Search map places"
+              placeholder="Find a place in Bangkok"
+              aria-label="Search Bangkok places"
               aria-expanded={searchOpen && matchingPlaces.length > 0}
               onFocus={() => setSearchOpen(true)}
               onBlur={() => window.setTimeout(() => setSearchOpen(false), 120)}
@@ -242,6 +346,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory }: Props) {
           <button className="bangkok-map__button" type="button" onClick={requestLocation} disabled={locationLoading} data-testid="button-map-location">
             <LocateFixed size={14} />{locationLoading ? 'Finding location…' : location ? 'Refresh location' : 'Use my location'}
           </button>
+          <button className="bangkok-map__button" type="button" onClick={openAddressEntry}>Set start manually</button>
         </div>
       </div>
 
@@ -275,15 +380,19 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory }: Props) {
       </section>}
 
       <div className="bangkok-map__canvas" ref={mapWrapRef}>
-        {hotelState === 'loading' && <div className="bangkok-map__skeleton" aria-label="Loading Bangkok map hotel locations" />}
+        {hotelState === 'loading' && <div className="bangkok-map__skeleton" aria-label="Loading Bangkok hotel locations" />}
         <MapContainer
           center={[13.7563, 100.5018]}
-          zoom={10}
+          zoom={11}
+          minZoom={11}
+          maxBounds={BANGKOK_CITY_BOUNDS}
+          maxBoundsViscosity={1}
           scrollWheelZoom
           zoomControl
         >
           <MapReference mapRef={mapRef} />
           <MapResizeObserver />
+          <MapClickHandler active={manualMode === 'map'} onPick={pickMapOrigin} />
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -309,8 +418,12 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory }: Props) {
               </div>
             </Popup>
           </Marker>)}
-          {location && <Marker position={location} icon={userIcon}><Popup><div className="bangkok-map__popup"><span className="bangkok-map__popup-category">Your location</span><strong>Current location</strong><p>Shared from this browser for this visit.</p><span>{location[0].toFixed(5)}, {location[1].toFixed(5)}</span></div></Popup></Marker>}
+          {location && <Marker position={location} icon={userIcon}><Popup><div className="bangkok-map__popup"><span className="bangkok-map__popup-category">{originLabel === 'Current location' ? 'Your location' : 'Route start'}</span><strong>{originLabel}</strong>{originLabel === 'Current location' && <p>Shared from this browser for this visit.</p>}<span>{location[0].toFixed(5)}, {location[1].toFixed(5)}</span></div></Popup></Marker>}
         </MapContainer>
+        {manualMode === 'map' && <div className="bangkok-map__pick-banner" role="status">
+          <span>Click a point inside Bangkok to set your route start.</span>
+          <button type="button" onClick={() => setManualMode(null)}>Cancel</button>
+        </div>}
         <button type="button" className="bangkok-map__fullscreen" onClick={toggleFullscreen} aria-label={fullscreen ? 'Exit fullscreen map' : 'View map fullscreen'} title={fullscreen ? 'Exit fullscreen' : 'View fullscreen'} data-testid="button-map-fullscreen">
           {fullscreen ? <X size={17} /> : <Expand size={17} />}
         </button>
@@ -319,7 +432,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory }: Props) {
       <div className="bangkok-map__legend" aria-label="Map marker legend">
         <span className="bangkok-map__legend-title">Map key</span>
         {availableCategories.map((category) => <span key={category} className="bangkok-map__legend-item" style={{ '--category-color': categoryColors[category] } as CSSProperties}><span className="bangkok-map__legend-dot" aria-hidden="true" />{category}</span>)}
-        {location && <span className="bangkok-map__legend-item"><span className="bangkok-map__legend-dot" style={{ '--category-color': '#397cb2' } as CSSProperties} aria-hidden="true" />Your location</span>}
+        {location && <span className="bangkok-map__legend-item"><span className="bangkok-map__legend-dot" style={{ '--category-color': '#397cb2' } as CSSProperties} aria-hidden="true" />{originLabel === 'Current location' ? 'Your location' : 'Route start'}</span>}
       </div>
 
       {hotelState === 'error' && <div className="bangkok-map__status bangkok-map__status--error" role="alert">
@@ -350,10 +463,39 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory }: Props) {
             </select>
           </label>
         </div>
-        {!location ? (
-          <button className="bangkok-map__button bangkok-map__button--primary" type="button" onClick={requestLocation} disabled={locationLoading} data-testid="button-route-location">
-            <MapPin size={14} />{locationLoading ? 'Finding location…' : 'Share location to route'}
+        <div className="bangkok-map__origin-tools" role="group" aria-label="Choose a route starting point">
+          <button className="bangkok-map__button" type="button" onClick={requestLocation} disabled={locationLoading}>
+            <LocateFixed size={14} />{locationLoading ? 'Finding location…' : 'Use my location'}
           </button>
+          <button className="bangkok-map__button" type="button" aria-pressed={manualMode === 'address'} onClick={openAddressEntry}>Enter address</button>
+          <button className="bangkok-map__button" type="button" aria-pressed={manualMode === 'map'} onClick={openMapPicker}>Choose on map</button>
+        </div>
+        {manualMode === 'address' && <form className="bangkok-map__manual-form" onSubmit={submitManualAddress}>
+          <label htmlFor="bangkok-map-start-address">Starting address or coordinates</label>
+          <div className="bangkok-map__manual-input-row">
+            <input
+              id="bangkok-map-start-address"
+              ref={manualAddressInputRef}
+              type="text"
+              autoComplete="street-address"
+              value={manualAddress}
+              onChange={(event) => setManualAddress(event.target.value)}
+              placeholder="Wat Pho or 13.7563, 100.5018"
+              aria-describedby="bangkok-map-address-note"
+              data-testid="input-map-manual-origin"
+            />
+            <button className="bangkok-map__button bangkok-map__button--primary" type="submit" disabled={manualAddressLoading}>
+              {manualAddressLoading ? 'Searching…' : 'Set starting point'}
+            </button>
+          </div>
+          <p id="bangkok-map-address-note">Searches use OpenStreetMap Nominatim and stay within Bangkok. The search text is sent to OpenStreetMap; avoid private or sensitive addresses. Coordinates can be entered as latitude, longitude.</p>
+          {manualAddressError && <span className="bangkok-map__manual-error" role="alert">{manualAddressError}</span>}
+        </form>}
+        {location && <div className="bangkok-map__origin-summary" title={originLabel}>
+          <span>Starting point</span><strong>{originLabel}</strong>
+        </div>}
+        {!location ? (
+          <span className="bangkok-map__route-help">Choose your current location, search an address, or pick a point on the map.</span>
         ) : routeHref ? (
           <a className="bangkok-map__button bangkok-map__button--primary" href={routeHref} target="_blank" rel="noopener noreferrer" data-testid="link-open-directions">Open directions in OpenStreetMap</a>
         ) : <span className="bangkok-map__button" aria-disabled="true">{travelMode === 'transit' ? 'Transit route unavailable' : 'Choose a destination'}</span>}

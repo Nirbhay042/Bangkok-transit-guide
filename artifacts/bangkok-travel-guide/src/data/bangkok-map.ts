@@ -3,6 +3,11 @@ import { guideEntries, type GuideCategory } from './guide';
 
 export type MapCategory = 'Attractions' | 'Hotels' | 'Shopping' | 'Restaurants' | 'Parks' | 'Temples';
 
+export const BANGKOK_CITY_BOUNDS: [[number, number], [number, number]] = [
+  [13.49, 100.32],
+  [14.02, 100.95],
+];
+
 export type BangkokMapPlace = {
   id: string;
   name: string;
@@ -98,6 +103,11 @@ export const mapCategories: MapCategory[] = [
   'Parks',
   'Temples',
 ];
+
+export function isPointInBangkok([latitude, longitude]: [number, number]) {
+  const [[south, west], [north, east]] = BANGKOK_CITY_BOUNDS;
+  return latitude >= south && latitude <= north && longitude >= west && longitude <= east;
+}
 
 export function categoryGuideTarget(category: MapCategory): GuideCategory | undefined {
   if (category === 'Restaurants') return 'Food & drink';

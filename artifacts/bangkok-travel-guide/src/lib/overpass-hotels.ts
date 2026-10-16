@@ -1,9 +1,9 @@
-import type { BangkokMapPlace } from '../data/bangkok-map';
+import { isPointInBangkok, type BangkokMapPlace } from '../data/bangkok-map';
 
-const CACHE_KEY = 'bangkok-field-guide:osm-hotels:v1';
+const CACHE_KEY = 'bangkok-field-guide:osm-hotels:bangkok-city:v2';
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 const OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
-const BANGKOK_BBOX = '13.25,100.2,14.25,101.05';
+const BANGKOK_BBOX = '13.49,100.32,14.02,100.95';
 
 type OverpassElement = {
   type: 'node' | 'way' | 'relation';
@@ -129,7 +129,7 @@ export async function fetchBangkokHotels(options: { force?: boolean; signal?: Ab
     }
     const places = deduplicate((data.elements ?? [])
       .map(hotelPlace)
-      .filter((place): place is BangkokMapPlace => place !== null));
+      .filter((place): place is BangkokMapPlace => place !== null && isPointInBangkok(place.position)));
     try {
       localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), places } satisfies CacheRecord));
     } catch {

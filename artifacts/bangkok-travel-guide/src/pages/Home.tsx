@@ -241,9 +241,9 @@ export default function Home() {
         {hasTravelerAccess && <>
         <section className="nearby-section nearby-section--interactive-map" id="bangkok-map">
           <div className="nearby-copy">
-            <div className="eyebrow">A little closer</div>
-            <h2>Find your way<br /><em>around the city.</em></h2>
-            <p>Explore the wider Bangkok area with real OpenStreetMap hotels, traveler-friendly place filters, and directions from your current location.</p>
+            <div className="eyebrow">Explore the city</div>
+            <h2>Bangkok City Map</h2>
+            <p>Browse Bangkok-only hotels, restaurants, temples, parks, and landmarks. Start a route from your current location, an address, or a point you choose on the map.</p>
           </div>
           <BangkokInteractiveMap onOpenGuideCategory={showMapPlace} />
         </section>
