@@ -431,9 +431,20 @@
 .saved-place small,.trip-preview-list small { display:block; margin-top:4px; color:#7b877d; font-size:10px; }
 .trip-preview-list { display:grid; gap:8px; }
 
+.trip-usecase { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:0 0 22px; }
+.trip-usecase-step { min-height:142px; padding:19px; background:#eae5d7; border:1px solid #d9d1bf; }
+.trip-usecase-step > span { color:#bd704e; font:9px var(--app-font-mono); letter-spacing:.1em; }
+.trip-usecase-step h2 { margin:12px 0 7px; color:#28574f; font:500 21px/1.12 var(--app-font-serif); }
+.trip-usecase-step p { margin:0; color:#718076; font-size:11px; line-height:1.7; }
 .create-trip-panel,.post-composer { margin:0 0 30px; padding:25px; background:#eae5d7; border:1px solid #d9d1bf; }
 .form-panel-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:22px; }
 .form-panel-heading h2 { margin:6px 0 0; color:#28574f; font:500 27px var(--app-font-serif); }
+.form-panel-heading p { margin:7px 0 0; color:#718076; font-size:11px; line-height:1.6; }
+.planner-shared-field { display:grid; gap:7px; width:min(100%,520px); margin-bottom:17px; }
+.planner-shared-field label { color:#607269; font:9px var(--app-font-mono); letter-spacing:.04em; text-transform:uppercase; }
+.planner-shared-field label span { margin-left:6px; color:#899187; font:10px var(--app-font-sans); letter-spacing:0; text-transform:none; }
+.planner-shared-field input { min-width:0; padding:11px 12px; border:1px solid #d8d2c3; background:#fbf8ef; color:#28574f; font:12px var(--app-font-sans); outline:0; }
+.planner-shared-field input:focus { border-color:#749083; box-shadow:0 0 0 2px #28574f16; }
 .trip-create-columns { display:grid; grid-template-columns:1fr 1.15fr; gap:14px; }
 .create-option { background:#f8f4e9; border:1px solid #dfd9cb; padding:20px; }
 .create-option h3 { margin:10px 0 6px; color:#28574f; font:500 23px var(--app-font-serif); }
@@ -446,6 +457,16 @@
 .form-row { display:grid; grid-template-columns:.65fr 1fr; gap:10px; margin-bottom:12px; }
 .generated-option { background:#f4f0e4; }
 .form-error { color:#a54f38 !important; font-size:10px !important; }
+.trip-field-error { margin:4px 0 0; color:#a54f38; font-size:10px; line-height:1.4; }
+.trip-interest-picker { display:grid; gap:8px; margin:2px 0 8px; }
+.trip-interest-picker > div { display:flex; flex-wrap:wrap; gap:6px; }
+.trip-interest-chip { padding:7px 9px; border:1px solid #d5d0c1; background:#fbf8ef; color:#61766a; font:9px var(--app-font-mono); cursor:pointer; transition:background .18s,border-color .18s,color .18s; }
+.trip-interest-chip:hover,.trip-interest-chip.is-selected { border-color:#789184; background:#e4eade; color:#28574f; }
+.trip-interest-chip:focus-visible { outline:2px solid #28574f; outline-offset:2px; }
+.trip-plan-source { margin:11px 0 0; color:#7b877d; font-size:9px; line-height:1.6; }
+.trip-list-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin:30px 0 13px; }
+.trip-list-heading h2 { margin:5px 0 0; color:#28574f; font:500 28px var(--app-font-serif); }
+.trip-list-heading > span { color:#7b877d; font:9px var(--app-font-mono); text-transform:uppercase; }
 .trip-list { display:grid; gap:10px; }
 .trip-list-card { display:grid; grid-template-columns:60px 1fr 28px 20px; align-items:center; gap:19px; padding:22px; border:1px solid #ddd6c6; background:#f8f4e9; color:#28574f; text-decoration:none; transition:transform .2s,border-color .2s; }
 .trip-list-card:hover { transform:translateX(3px); border-color:#aeb9a7; }
@@ -869,6 +890,10 @@
   .profile-section-head { margin-top:32px; }
   .profile-section-head h2 { font-size:26px; }
   .create-trip-panel,.post-composer { padding:17px; }
+  .trip-usecase { grid-template-columns:1fr; gap:8px; }
+  .trip-usecase-step { min-height:auto; padding:15px; }
+  .trip-usecase-step h2 { margin:8px 0 5px; font-size:19px; }
+  .trip-list-heading h2 { font-size:24px; }
   .trip-create-columns { grid-template-columns:1fr; }
   .create-option { padding:16px; }
   .form-row { grid-template-columns:1fr 1fr; }
