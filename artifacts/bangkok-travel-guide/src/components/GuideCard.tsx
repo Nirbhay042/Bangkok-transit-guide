@@ -86,7 +86,17 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved }:
     });
   }
   return (
-    <article className="guide-card" style={{ animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-guide-${entry.id}`}>
+    <article className={`guide-card ${entry.category === 'Hotels' ? 'guide-card-hotel' : ''}`} style={{ animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-guide-${entry.id}`}>
+      {entry.category === 'Hotels' && entry.imageUrl && (
+        <figure className="hotel-card-photo">
+          <img src={entry.imageUrl} alt={entry.imageAlt ?? entry.name} loading="lazy" decoding="async" />
+          {entry.imageCredit && (
+            <figcaption>
+              <a href={entry.imageSource ?? entry.link} target="_blank" rel="noopener noreferrer">Photo: {entry.imageCredit}</a>
+            </figcaption>
+          )}
+        </figure>
+      )}
       <div className="card-top">
         <span className="category-label"><Icon size={13} strokeWidth={1.8} />{entry.category}</span>
         {entry.price && <span className="price-tag">{entry.price}</span>}
@@ -98,12 +108,6 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved }:
       <p className="card-detail">{entry.detail}</p>
       <p className="card-advice">{entry.advice}</p>
       {entry.station && <span className="station-pill"><Waves size={12} />{entry.station}</span>}
-      {entry.officialSource && entry.link && entry.category === 'Hotels' && (
-        <div className="provider-offer-note" data-testid={`status-offers-${entry.id}`}>
-          <span className="mini-label">RATES & DATES · CHECK WITH HOTEL</span>
-          <p>No live rates or availability are shown here. Check current dates, terms and offers directly with <strong>{entry.officialSource}</strong>; reservations are completed on the hotel’s site.</p>
-        </div>
-      )}
       {entry.officialSource && entry.link && entry.category === 'Places to see' && (
         <div className="provider-offer-note" data-testid={`status-offers-${entry.id}`}>
           <span className="mini-label">VISITOR DETAILS · CHECK WITH SOURCE</span>
@@ -112,7 +116,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved }:
       )}
       {entry.link && (
         <a className="card-link" href={entry.link} target="_blank" rel="noopener noreferrer" data-testid={`link-guide-${entry.id}`}>
-          {entry.category === 'Hotels' ? `Check rates and dates at ${entry.officialSource ?? 'the hotel'}` : entry.category === 'Places to see' ? 'Check official visitor information' : 'Official / more details'} <ArrowUpRight size={13} />
+          {entry.category === 'Hotels' ? `Official site · ${entry.officialSource ?? 'hotel information'}` : entry.category === 'Places to see' ? 'Check official visitor information' : 'Official / more details'} <ArrowUpRight size={13} />
         </a>
       )}
       <button className="card-reviews-toggle" onClick={() => setReviewsOpen((value) => !value)} aria-expanded={reviewsOpen}><MessageCircle size={14} />Traveler notes{reviews.data?.total ? ` · ${reviews.data.total}` : ''}<span>{reviewsOpen ? 'Close' : 'Read or add'}</span></button>

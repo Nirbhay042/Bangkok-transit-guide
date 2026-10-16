@@ -53,6 +53,7 @@ export function SiteMotion() {
 
   useEffect(() => {
     const root = document.documentElement;
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let revealObserver: IntersectionObserver | undefined;
     let mutationObserver: MutationObserver | undefined;

@@ -122,6 +122,14 @@
 .feature-overview-card h3 { margin:0; color:#244b43; font:500 21px/1.15 var(--app-font-serif); }
 .feature-overview-card p { margin:0; color:#65756b; font-size:11px; line-height:1.7; }
 .feature-overview-cta { margin-top:26px; text-decoration:none; }
+.features-page { max-width:none; margin:0; padding:0 0 50px; }
+.features-page .feature-overview-grid { margin-top:0; }
+.features-page .feature-overview-card { min-height:132px; }
+.features-page .feature-overview-card h3 { font-size:24px; }
+.features-page .feature-overview-card p { font-size:14px; }
+.feature-overview.home-feature-overview { padding:0 5.2vw 58px; }
+.home-feature-overview > h2 { margin-top:10px; }
+.home-feature-overview .feature-overview-grid { margin-top:20px; }
 @keyframes attraction-photo-arrive {
   from { opacity:.55; transform:scale(1.035); }
   to { opacity:1; transform:scale(1); }
@@ -282,23 +290,29 @@
 .guide-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; }
 .guide-card { background:#f8f4e9; border:1px solid #dfd9cb; padding:22px 22px 20px; min-height:246px; display:flex; flex-direction:column; position:relative; transition:transform .25s, box-shadow .25s; animation:rise .4s both; box-shadow:0 2px 0 #e4ddcd,0 5px 12px #354c4010; transform:perspective(900px) rotateX(.35deg); }
 .guide-card:hover { transform:perspective(900px) translateY(-4px) rotateX(0); box-shadow:0 12px 28px #30433b18; }
+.guide-card-hotel { overflow:hidden; }
+.hotel-card-photo { margin:-22px -22px 18px; position:relative; height:190px; background:#e6e0d1; overflow:hidden; }
+.hotel-card-photo img { display:block; width:100%; height:100%; object-fit:cover; }
+.hotel-card-photo figcaption { position:absolute; right:8px; bottom:8px; max-width:calc(100% - 16px); padding:5px 8px; background:#183b35d9; color:#fff; font:10px/1.35 var(--app-font-sans); }
+.hotel-card-photo figcaption a { color:inherit; text-decoration:none; }
+.hotel-card-photo figcaption a:hover { text-decoration:underline; text-underline-offset:2px; }
 .card-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:19px; }
 .category-label { display:flex; align-items:center; gap:7px; color:#bc6949; font:10px var(--app-font-mono); text-transform:uppercase; letter-spacing:.08em; }
 .price-tag { color:#687970; font:10px var(--app-font-mono); }
-.guide-card h3 { margin:0 0 6px; color:#244b43; font:500 22px/1.2 var(--app-font-serif); }
-.card-location { color:#758078; font:10px var(--app-font-mono); letter-spacing:.02em; }
-.card-rating-summary { display:flex; align-items:center; gap:5px; margin-top:8px; color:#a75f42; font:9px var(--app-font-mono); }
-.card-rating-summary strong { font-size:10px; }
+.guide-card h3 { margin:0 0 6px; color:#244b43; font:500 24px/1.2 var(--app-font-serif); }
+.card-location { color:#758078; font:12px/1.5 var(--app-font-mono); letter-spacing:.02em; }
+.card-rating-summary { display:flex; align-items:center; gap:5px; margin-top:8px; color:#a75f42; font:11px var(--app-font-mono); }
+.card-rating-summary strong { font-size:12px; }
 .card-rating-summary span { color:#778178; }
-.card-rating-empty { margin-top:8px; color:#91978d; font:8px var(--app-font-mono); }
-.card-detail { color:#566960; font-size:12px; line-height:1.72; margin:15px 0 17px; }
-.card-advice { color:#a65f43; font-size:11px; line-height:1.6; padding-left:11px; border-left:2px solid #c87955; margin-top:auto; }
-.station-pill { margin-top:14px; display:inline-flex; align-items:center; gap:6px; color:#35655a; font:9px var(--app-font-mono); background:#e5ecdf; padding:6px 8px; align-self:flex-start; }
+.card-rating-empty { margin-top:8px; color:#747f76; font:10px var(--app-font-mono); }
+.card-detail { color:#566960; font-size:14px; line-height:1.68; margin:15px 0 17px; }
+.card-advice { color:#a65f43; font-size:13px; line-height:1.6; padding-left:11px; border-left:2px solid #c87955; margin-top:auto; }
+.station-pill { margin-top:14px; display:inline-flex; align-items:center; gap:6px; color:#35655a; font:11px/1.4 var(--app-font-mono); background:#e5ecdf; padding:6px 8px; align-self:flex-start; }
 .provider-offer-note { display:grid; gap:6px; margin-top:14px; padding:11px 12px; border-left:2px solid #bd704e; background:#eeece0; }
 .provider-offer-note .mini-label { color:#9b664f; }
 .provider-offer-note p { margin:0; color:#63746a; font-size:10px; line-height:1.6; }
 .provider-offer-note strong { color:#28574f; font-weight:700; }
-.card-link { display:inline-flex; align-items:center; gap:6px; color:#28574f; text-decoration:none; font:10px var(--app-font-mono); margin-top:14px; }
+.card-link { display:inline-flex; align-items:center; gap:6px; color:#28574f; text-decoration:none; font:12px var(--app-font-mono); margin-top:14px; }
 .card-link:hover { color:#bd704e; }
 .empty-state { border:1px dashed #b9b9a8; background:#f8f4e9; padding:55px 24px; text-align:center; grid-column:1/-1; color:#718076; }
 .empty-state h3 { font:500 24px var(--app-font-serif); color:#28574f; margin:12px 0 6px; }
@@ -841,6 +855,9 @@
   .feature-overview-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:23px; }
   .feature-overview-card { min-height:98px; padding:17px; }
   .feature-overview-card h3 { font-size:18px; }
+  .features-page .feature-overview-card h3 { font-size:20px; }
+  .features-page .feature-overview-card p { font-size:13px; }
+  .feature-overview.home-feature-overview { padding:0 6vw 45px; }
   .attraction-kicker { top:16px; left:18px; font-size:8px; }
   .attraction-slide-copy { left:20px; right:18px; bottom:47px; max-width:none; }
   .attraction-slide-copy h2 { margin-bottom:6px; font-size:33px; }

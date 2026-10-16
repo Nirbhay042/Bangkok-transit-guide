@@ -5,6 +5,7 @@ import { shadcn } from '@clerk/themes';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { Link, Route, Router as WouterRouter, Switch, useLocation } from 'wouter';
 import Home from './pages/Home';
+import FeaturesPage from './pages/FeaturesPage';
 import GuideCategoryPage from './pages/GuideCategoryPage';
 import Profile from './pages/Profile';
 import Trips from './pages/Trips';
@@ -102,6 +103,7 @@ function AuthPages() {
         <ClerkCacheInvalidator />
         <Switch>
           <Route path="/"><Home /></Route>
+          <Route path="/features"><FeaturesPage /></Route>
           <Route path="/guide/hotels"><GuideCategoryPage category="Hotels" /></Route>
           <Route path="/guide/food"><GuideCategoryPage category="Food & drink" /></Route>
           <Route path="/guide/metro"><GuideCategoryPage category="Metro & transit" /></Route>

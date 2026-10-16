@@ -44,6 +44,7 @@ export function AppShell({ children, eyebrow, title, intro, actions }: {
             <>
               <Link href="/" data-testid="link-home"><Compass size={15} /> Home</Link>
               <Link href="/dashboard" data-testid="link-dashboard">Dashboard</Link>
+              <Link href="/features" data-testid="link-features">Features</Link>
               {categories.map((category) => (
                 <Link key={category} href={`/guide/${categoryIds[category]}`} data-testid={`link-category-${categoryIds[category]}`}>
                   {categoryLabel(category)}
@@ -56,7 +57,7 @@ export function AppShell({ children, eyebrow, title, intro, actions }: {
           ) : (
             <>
               <Link href="/" data-testid="link-home"><Compass size={15} /> Home</Link>
-              <Link href="/#features" data-testid="link-features">Features</Link>
+              <Link href="/features" data-testid="link-features">Features</Link>
               <Link className="nav-signin" href="/sign-in" data-testid="link-sign-in">Sign in</Link>
               <Link className="nav-signup" href="/sign-up" data-testid="link-sign-up">Sign up</Link>
             </>
