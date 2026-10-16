@@ -9,7 +9,7 @@ import { AppShell, ErrorPanel, LoadingPanel, SignInNudge } from '../components/A
 export default function SharedTripPage() {
   const { token = '' } = useParams<{ token: string }>();
   const { isLoaded, isSignedIn } = useAuth();
-  const shared = useGetSharedTrip(token, { query: { enabled: !!token, queryKey: getGetSharedTripQueryKey(token) }, request: { credentials: 'include' } });
+  const shared = useGetSharedTrip(token, { query: { enabled: !!token, queryKey: getGetSharedTripQueryKey(token), refetchInterval: 30_000, refetchOnWindowFocus: true }, request: { credentials: 'include' } });
   const update = useUpdateSharedTrip({ request: { credentials: 'include' } });
   const [editing, setEditing] = useState(false);
   const [days, setDays] = useState<TripDay[]>([]);

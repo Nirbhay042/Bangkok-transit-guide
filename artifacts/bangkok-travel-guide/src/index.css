@@ -455,6 +455,8 @@
 .share-copy { flex:1; }
 .share-copy h2 { margin:4px 0; color:#28574f; font:500 20px var(--app-font-serif); }
 .share-copy p { margin:0; color:#718076; font-size:10px; line-height:1.5; }
+.share-copy .share-access-status { margin-top:7px; color:#28574f; }
+.share-access-status strong { font-weight:700; }
 .toggle-label { display:flex; align-items:center; gap:8px; color:#607269; font-size:10px; white-space:nowrap; }
 .toggle-label input { accent-color:#28574f; }
 .days-list { display:grid; gap:14px; }

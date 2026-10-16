@@ -1382,7 +1382,7 @@ export const getShareTripUrl = (id: number,) => {
 }
 
 /**
- * @summary Create or update a trip sharing link
+ * @summary Create or replace a trip sharing link
  */
 export const shareTrip = async (id: number,
     tripShareInput: TripShareInput, options?: Parameters<typeof customFetch>[1]): Promise<TripShare> => {
@@ -1449,7 +1449,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ShareTripMutationVariables = {id: number;data: BodyType<TripShareInput>}
 
     /**
- * @summary Create or update a trip sharing link
+ * @summary Create or replace a trip sharing link
  */
 export const useShareTrip = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof shareTrip>>, TError,ShareTripMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -1460,6 +1460,80 @@ export const useShareTrip = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getShareTripMutationOptions(options));
+    }
+
+export const getRevokeTripShareUrl = (id: number,) => {
+
+
+
+
+  return `/api/trips/${id}/share`
+}
+
+/**
+ * @summary Revoke a trip sharing link
+ */
+export const revokeTripShare = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<TripShare> => {
+
+  return customFetch<TripShare>(getRevokeTripShareUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getRevokeTripShareMutationKey = () => ['revokeTripShare'] as const;
+
+export const getRevokeTripShareMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeTripShare>>, TError,RevokeTripShareMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof revokeTripShare>>, TError,RevokeTripShareMutationVariables, TContext> => {
+
+const mutationKey = getRevokeTripShareMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeTripShare>>, RevokeTripShareMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  revokeTripShare(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeTripShareMutationResult = NonNullable<Awaited<ReturnType<typeof revokeTripShare>>>
+
+    export type RevokeTripShareMutationError = ErrorType<unknown>
+    export type RevokeTripShareMutationVariables = {id: number}
+
+    /**
+ * @summary Revoke a trip sharing link
+ */
+export const useRevokeTripShare = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeTripShare>>, TError,RevokeTripShareMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof revokeTripShare>>,
+        TError,
+        RevokeTripShareMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRevokeTripShareMutationOptions(options));
     }
 
 export const getGetSharedTripUrl = (token: string,) => {

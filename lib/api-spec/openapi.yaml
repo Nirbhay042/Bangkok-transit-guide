@@ -319,7 +319,7 @@ paths:
     put:
       operationId: shareTrip
       tags: [trips]
-      summary: Create or update a trip sharing link
+      summary: Create or replace a trip sharing link
       parameters:
         - in: path
           name: id
@@ -335,6 +335,23 @@ paths:
       responses:
         "200":
           description: Share settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TripShare"
+    delete:
+      operationId: revokeTripShare
+      tags: [trips]
+      summary: Revoke a trip sharing link
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Sharing link revoked
           content:
             application/json:
               schema:

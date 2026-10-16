@@ -11,6 +11,7 @@ import {
   GetTripParams,
   GetTripResponse,
   ListTripsResponse,
+  RevokeTripShareParams,
   ShareTripBody,
   ShareTripParams,
   ShareTripResponse,
@@ -163,25 +164,10 @@ router.put(
       return;
     }
 
-    const [current] = await db
-      .select({ shareToken: tripsTable.shareToken })
-      .from(tripsTable)
-      .where(
-        and(
-          eq(tripsTable.id, params.data.id),
-          eq(tripsTable.ownerId, userId),
-        ),
-      )
-      .limit(1);
-    if (!current) {
-      res.status(404).json({ error: "Trip not found" });
-      return;
-    }
-
     const [trip] = await db
       .update(tripsTable)
       .set({
-        shareToken: current.shareToken ?? randomUUID().replaceAll("-", ""),
+        shareToken: randomUUID().replaceAll("-", ""),
         shareEditable: parsed.data.allowEdits,
         updatedAt: new Date(),
       })
@@ -192,6 +178,49 @@ router.put(
         ),
       )
       .returning();
+    if (!trip) {
+      res.status(404).json({ error: "Trip not found" });
+      return;
+    }
+    res.json(
+      ShareTripResponse.parse({
+        shareToken: trip.shareToken,
+        shareEditable: trip.shareEditable,
+      }),
+    );
+  },
+);
+
+router.delete(
+  "/trips/:id/share",
+  requireAuth,
+  async (req, res): Promise<void> => {
+    const userId = requireUserId(req);
+    const params = RevokeTripShareParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+
+    const [trip] = await db
+      .update(tripsTable)
+      .set({
+        shareToken: null,
+        shareEditable: false,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(tripsTable.id, params.data.id),
+          eq(tripsTable.ownerId, userId),
+        ),
+      )
+      .returning();
+    if (!trip) {
+      res.status(404).json({ error: "Trip not found" });
+      return;
+    }
+
     res.json(
       ShareTripResponse.parse({
         shareToken: trip.shareToken,

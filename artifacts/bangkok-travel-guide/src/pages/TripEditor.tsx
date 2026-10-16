@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, Link, useLocation } from 'wouter';
 import { useAuth } from '@clerk/react';
 import { ArrowLeft, ArrowUpRight, Check, Copy, Plus, Share2, Trash2 } from 'lucide-react';
-import { useDeleteTrip, useGetTrip, useShareTrip, useUpdateTrip, getGetTripQueryKey, getListTripsQueryKey } from '@workspace/api-client-react';
+import { useDeleteTrip, useGetTrip, useRevokeTripShare, useShareTrip, useUpdateTrip, getGetTripQueryKey, getListTripsQueryKey } from '@workspace/api-client-react';
 import type { TripDay, TripStop } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { AppShell, ErrorPanel, LoadingPanel, SignInNudge } from '../components/AppShell';
@@ -21,6 +21,7 @@ export default function TripEditor() {
   const updateTrip = useUpdateTrip({ request: { credentials: 'include' } });
   const deleteTrip = useDeleteTrip({ request: { credentials: 'include' } });
   const shareTrip = useShareTrip({ request: { credentials: 'include' } });
+  const revokeTripShare = useRevokeTripShare({ request: { credentials: 'include' } });
   const [title, setTitle] = useState('');
   const [days, setDays] = useState<TripDay[]>([]);
   const [dirty, setDirty] = useState(false);
@@ -53,8 +54,15 @@ export default function TripEditor() {
   }
   function share() {
     shareTrip.mutate({ id, data: { allowEdits: shareEditable } }, {
-      onSuccess: (result) => { cache.setQueryData(getGetTripQueryKey(id), (old: typeof trip) => old ? { ...old, ...result } : old); setNotice(result.shareToken ? 'Sharing is ready.' : 'Sharing link removed.'); },
+      onSuccess: (result) => { cache.setQueryData(getGetTripQueryKey(id), (old: typeof trip) => old ? { ...old, ...result } : old); cache.invalidateQueries({ queryKey: getListTripsQueryKey() }); setShareEditable(result.shareEditable); setNotice('A new sharing link is ready. The previous link no longer works.'); },
       onError: () => setNotice('Sharing could not be updated. Please try again.'),
+    });
+  }
+  function revokeShare() {
+    if (!window.confirm('Anyone who has this link will lose access. Revoke the sharing link?')) return;
+    revokeTripShare.mutate({ id }, {
+      onSuccess: (result) => { cache.setQueryData(getGetTripQueryKey(id), (old: typeof trip) => old ? { ...old, ...result } : old); cache.invalidateQueries({ queryKey: getListTripsQueryKey() }); setShareEditable(false); setNotice('The sharing link was revoked. Anyone using it can no longer view or edit this trip.'); },
+      onError: () => setNotice('The sharing link could not be revoked. Please try again.'),
     });
   }
   async function copyLink() {
@@ -72,7 +80,7 @@ export default function TripEditor() {
     <div className="editor-toolbar"><label className="trip-title-field"><span className="mini-label">ITINERARY TITLE</span><input value={title} maxLength={120} onChange={(event) => { setTitle(event.target.value); setDirty(true); }} /></label><div className="toolbar-actions"><button className="button-secondary" onClick={() => { if (window.confirm('Delete this trip and its itinerary? This cannot be undone.')) deleteTrip.mutate({ id }, { onSuccess: () => { cache.invalidateQueries({ queryKey: getListTripsQueryKey() }); navigate('/trips'); } }); }} disabled={deleteTrip.isPending}><Trash2 size={14} /> Delete</button><button className="button-primary" disabled={!dirty || updateTrip.isPending || !title.trim()} onClick={save}>{updateTrip.isPending ? 'Saving…' : <><Check size={14} /> Save plan</>}</button></div></div>
     {notice && <div className="notice-bar" role="status">{notice}</div>}
     {deleteTrip.isError && <p className="form-error">This trip could not be deleted. Please try again.</p>}
-    <section className="share-panel"><div className="share-icon"><Share2 size={18} /></div><div className="share-copy"><span className="mini-label">TRAVEL TOGETHER</span><h2>Share this trip, not your login.</h2><p>Anyone with the link can view the itinerary. You decide if they can make edits.</p></div><label className="toggle-label"><input type="checkbox" checked={shareEditable} onChange={(event) => setShareEditable(event.target.checked)} /> Allow collaborators to edit</label><button className="button-secondary" onClick={share} disabled={shareTrip.isPending}>{shareTrip.isPending ? 'Updating…' : trip.shareToken ? 'Update sharing' : 'Create link'} <ArrowUpRight size={14} /></button>{trip.shareToken && <button className="icon-button" onClick={copyLink} aria-label="Copy sharing link"><Copy size={16} /></button>}</section>
+    <section className="share-panel"><div className="share-icon"><Share2 size={18} /></div><div className="share-copy"><span className="mini-label">TRAVEL TOGETHER</span><h2>Share this trip, not your login.</h2><p>Anyone with an active link can view the itinerary. Replacing or revoking a link immediately ends access through the old URL.</p>{trip.shareToken && <p className="share-access-status" role="status">Current link: <strong>{trip.shareEditable ? 'Editable' : 'Read-only'}</strong></p>}</div><label className="toggle-label"><input type="checkbox" checked={shareEditable} onChange={(event) => setShareEditable(event.target.checked)} /> Allow collaborators to edit</label><button className="button-secondary" onClick={share} disabled={shareTrip.isPending || revokeTripShare.isPending}>{shareTrip.isPending ? 'Creating…' : trip.shareToken ? 'Replace link' : 'Create link'} <ArrowUpRight size={14} /></button>{trip.shareToken && <><button className="icon-button" onClick={copyLink} aria-label="Copy sharing link"><Copy size={16} /></button><button className="text-button" onClick={revokeShare} disabled={revokeTripShare.isPending || shareTrip.isPending}>{revokeTripShare.isPending ? 'Revoking…' : 'Revoke link'}</button></>}</section>
     <div className="days-list">
       {days.map((day, dayIndex) => <section className="day-card" key={day.id}>
         <div className="day-head"><span className="day-number">DAY {String(dayIndex + 1).padStart(2, '0')}</span><button className="text-button remove-day" onClick={() => { if (days.length < 2) return; setDays((items) => items.filter((_, index) => index !== dayIndex)); setDirty(true); }}>Remove day</button></div>

@@ -386,7 +386,7 @@ export const DeleteTripResponse = zod.object({
 
 
 /**
- * @summary Create or update a trip sharing link
+ * @summary Create or replace a trip sharing link
  */
 export const ShareTripParams = zod.object({
   "id": zod.coerce.number().int()
@@ -397,6 +397,19 @@ export const ShareTripBody = zod.object({
 })
 
 export const ShareTripResponse = zod.object({
+  "shareToken": zod.string().nullable(),
+  "shareEditable": zod.boolean()
+})
+
+
+/**
+ * @summary Revoke a trip sharing link
+ */
+export const RevokeTripShareParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const RevokeTripShareResponse = zod.object({
   "shareToken": zod.string().nullable(),
   "shareEditable": zod.boolean()
 })
