@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useAuth } from '@clerk/react';
 import { ArrowLeft, ArrowRight, Camera, ImageOff, MapPin, Star, X } from 'lucide-react';
 import {
   getGetReviewPhotoQueryKey,
@@ -7,12 +8,13 @@ import {
   useListReviewPhotos,
 } from '@workspace/api-client-react';
 import type { ReviewPhotoGalleryItem } from '@workspace/api-client-react';
-import { AppShell } from '../components/AppShell';
+import { AppShell, LoadingPanel, SignInNudge } from '../components/AppShell';
 import { guideEntries } from '../data/guide';
 
 const PAGE_SIZE = 12;
 
 export default function Photos() {
+  const { isLoaded, isSignedIn } = useAuth();
   const [placeId, setPlaceId] = useState('');
   const [offset, setOffset] = useState(0);
   const [selectedPhoto, setSelectedPhoto] = useState<ReviewPhotoGalleryItem | null>(null);
@@ -21,7 +23,7 @@ export default function Photos() {
     [placeId, offset],
   );
   const gallery = useListReviewPhotos(params, {
-    query: { queryKey: getListReviewPhotosQueryKey(params) },
+    query: { enabled: Boolean(isLoaded && isSignedIn), queryKey: getListReviewPhotosQueryKey(params) },
     request: { credentials: 'include' },
   });
   const photos = gallery.data?.photos ?? [];
@@ -30,6 +32,9 @@ export default function Photos() {
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const selectedPlace = guideEntries.find((entry) => entry.id === placeId);
   const placeName = (id: string) => guideEntries.find((entry) => entry.id === id)?.name ?? 'Bangkok place';
+
+  if (!isLoaded) return <div className="page-shell"><LoadingPanel label="Loading traveler photos" /></div>;
+  if (!isSignedIn) return <AppShell eyebrow="Traveler photos" title="Traveler photos" intro="Sign in to browse the traveler photo gallery."><SignInNudge>Sign in to see photos shared by travelers.</SignInNudge></AppShell>;
 
   return (
     <AppShell

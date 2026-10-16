@@ -24,6 +24,15 @@ function slugFor(category: GuideCategory) {
   return categoryIds[category];
 }
 
+const featurePages = [
+  { label: 'Hotels', href: '/guide/hotels', testId: 'link-feature-hotels' },
+  { label: 'Eat', href: '/guide/food', testId: 'link-feature-eat' },
+  { label: 'Metro', href: '/guide/metro', testId: 'link-feature-metro' },
+  { label: 'Streets', href: '/guide/streets', testId: 'link-feature-streets' },
+  { label: 'Popular places', href: '/guide/places', testId: 'link-feature-places' },
+  { label: 'Plan a trip', href: '/trips', testId: 'link-feature-plan-trip' },
+];
+
 type BangkokAttraction = {
   id: string;
   name: string;
@@ -292,9 +301,9 @@ export default function Home() {
             <>
               <Link href="/dashboard" onClick={() => setMenuOpen(false)} data-testid="link-dashboard">Dashboard</Link>
               {categories.map((category) => (
-                <a key={category} href={`#${slugFor(category)}`} onClick={() => { setActiveCategory(category); setSearch(''); setMenuOpen(false); }} data-testid={`link-category-${slugFor(category)}`}>
+                <Link key={category} href={`/guide/${slugFor(category)}`} onClick={() => setMenuOpen(false)} data-testid={`link-category-${slugFor(category)}`}>
                   {category === 'Food & drink' ? 'Eat' : category === 'Places to see' ? 'Popular places' : category === 'Streets & neighborhoods' ? 'Streets' : category === 'Metro & transit' ? 'Metro' : category}
-                </a>
+                </Link>
               ))}
               <Link href="/trips" onClick={() => setMenuOpen(false)} data-testid="link-plan-trip">Plan a trip</Link>
               <ProfileMenu />
@@ -538,14 +547,11 @@ export default function Home() {
           <h2 id="features-title">Features</h2>
           <p className="feature-overview-intro">Sign in to open the full guide.</p>
           <div className="feature-overview-grid">
-            <article className="feature-overview-card"><h3>Hotels</h3></article>
-            <article className="feature-overview-card"><h3>Eat</h3></article>
-            <article className="feature-overview-card"><h3>Metro</h3></article>
-            <article className="feature-overview-card"><h3>Streets</h3></article>
-            <article className="feature-overview-card"><h3>Popular places</h3></article>
-            <article className="feature-overview-card"><h3>Plan a trip</h3></article>
-            <article className="feature-overview-card"><h3>Community</h3></article>
-            <article className="feature-overview-card"><h3>Traveler photos</h3></article>
+            {featurePages.map((feature) => (
+              <Link className="feature-overview-card" href={feature.href} key={feature.href} data-testid={feature.testId}>
+                <h3>{feature.label}</h3><ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            ))}
           </div>
           <Link className="button-primary feature-overview-cta" href="/sign-up">Create an account to explore <ArrowRight size={15} /></Link>
         </section>}

@@ -5,6 +5,7 @@ import { shadcn } from '@clerk/themes';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { Link, Route, Router as WouterRouter, Switch, useLocation } from 'wouter';
 import Home from './pages/Home';
+import GuideCategoryPage from './pages/GuideCategoryPage';
 import Profile from './pages/Profile';
 import Trips from './pages/Trips';
 import TripEditor from './pages/TripEditor';
@@ -101,6 +102,11 @@ function AuthPages() {
         <ClerkCacheInvalidator />
         <Switch>
           <Route path="/"><Home /></Route>
+          <Route path="/guide/hotels"><GuideCategoryPage category="Hotels" /></Route>
+          <Route path="/guide/food"><GuideCategoryPage category="Food & drink" /></Route>
+          <Route path="/guide/metro"><GuideCategoryPage category="Metro & transit" /></Route>
+          <Route path="/guide/streets"><GuideCategoryPage category="Streets & neighborhoods" /></Route>
+          <Route path="/guide/places"><GuideCategoryPage category="Places to see" /></Route>
           <Route path="/dashboard"><Profile /></Route>
           <Route path="/sign-in/*?">
             <div className="auth-page"><div className="auth-intro"><Link href="/" className="wordmark"><span className="mark">B</span><span><strong>Bangkok, in good company</strong><small>A FIELD GUIDE FOR FIRST TIMERS</small></span></Link><p>Arrive curious.<br /><em>Leave with a city of your own.</em></p><span>Thoughtful local notes, saved plans and good company.</span></div><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} /></div>

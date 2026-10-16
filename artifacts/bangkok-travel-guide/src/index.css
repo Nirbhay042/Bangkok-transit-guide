@@ -114,8 +114,10 @@
 .feature-overview > h2 { max-width:780px; margin:14px 0 10px; color:#244b43; font:500 clamp(34px,4vw,52px)/1.05 var(--app-font-serif); letter-spacing:-.04em; }
 .feature-overview-intro { margin:0; color:#6f7c72; font-size:12px; line-height:1.75; }
 .feature-overview-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; margin-top:30px; }
-.feature-overview-card { min-height:112px; display:flex; align-items:center; padding:22px; border:1px solid #dfd9cb; background:#f8f4e9; box-shadow:0 2px 0 #e4ddcd,0 5px 12px #354c4010; transition:transform .22s,box-shadow .22s; }
+.feature-overview-card { min-height:112px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:22px; border:1px solid #dfd9cb; background:#f8f4e9; color:#244b43; text-decoration:none; box-shadow:0 2px 0 #e4ddcd,0 5px 12px #354c4010; transition:transform .22s,box-shadow .22s; }
 .feature-overview-card:hover { transform:perspective(900px) translateY(-4px) rotateX(1deg); box-shadow:0 12px 26px #30433b18; }
+.feature-overview-card svg { flex:none; color:#bc6949; transition:transform .2s; }
+.feature-overview-card:hover svg { transform:translateX(3px); }
 .feature-overview-card > span { color:#bc6949; font:9px var(--app-font-mono); letter-spacing:.1em; }
 .feature-overview-card h3 { margin:0; color:#244b43; font:500 21px/1.15 var(--app-font-serif); }
 .feature-overview-card p { margin:0; color:#65756b; font-size:11px; line-height:1.7; }

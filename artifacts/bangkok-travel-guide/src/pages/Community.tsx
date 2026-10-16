@@ -20,12 +20,13 @@ export default function Community() {
   const [postTopic, setPostTopic] = useState('First visit questions');
   const [reply, setReply] = useState('');
   const params = topic === 'All notes' ? { limit: 60 } : { topic, limit: 60 };
-  const posts = useListForumPosts(params, { query: { queryKey: getListForumPostsQueryKey(params) }, request: { credentials: 'include' } });
-  const comments = useListForumComments(selectedPost ?? 0, { query: { enabled: !!selectedPost, queryKey: getListForumCommentsQueryKey(selectedPost ?? 0) }, request: { credentials: 'include' } });
+  const posts = useListForumPosts(params, { query: { enabled: Boolean(isLoaded && isSignedIn), queryKey: getListForumPostsQueryKey(params) }, request: { credentials: 'include' } });
+  const comments = useListForumComments(selectedPost ?? 0, { query: { enabled: Boolean(isLoaded && isSignedIn && selectedPost), queryKey: getListForumCommentsQueryKey(selectedPost ?? 0) }, request: { credentials: 'include' } });
   const createPost = useCreateForumPost({ request: { credentials: 'include' } });
   const createComment = useCreateForumComment({ request: { credentials: 'include' } });
 
   if (!isLoaded) return <div className="page-shell"><LoadingPanel /></div>;
+  if (!isSignedIn) return <AppShell eyebrow="Traveler community" title="Community" intro="Sign in to read and share conversations with other travelers."><SignInNudge>Sign in to open the traveler community.</SignInNudge></AppShell>;
   function submitPost(event: FormEvent) {
     event.preventDefault();
     if (title.trim().length < 4 || body.trim().length < 10) return;
