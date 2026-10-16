@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { useLocation } from 'wouter';
 
 const revealSelector = [
@@ -46,6 +46,10 @@ const routeSelector = '.page-shell, .planner-shell, .auth-page';
  */
 export function SiteMotion() {
   const [pathname] = useLocation();
+
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [pathname]);
 
   useEffect(() => {
     const root = document.documentElement;
