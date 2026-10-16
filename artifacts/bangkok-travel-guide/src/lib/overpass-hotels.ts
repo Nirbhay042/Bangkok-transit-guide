@@ -46,10 +46,13 @@ function cachedPlaces(): BangkokMapPlace[] | null {
 
 function hotelPlace(element: OverpassElement): BangkokMapPlace | null {
   const tags = element.tags ?? {};
+  const name = [tags['name:en'], tags.int_name, tags.name]
+    .map((value) => value?.trim())
+    .find((value) => value && /\p{Script=Latin}/u.test(value) && !/\p{L}/u.test(value.replace(/\p{Script=Latin}/gu, '')));
   const position = element.type === 'node'
     ? (element.lat != null && element.lon != null ? [element.lat, element.lon] : null)
     : (element.center ? [element.center.lat, element.center.lon] : null);
-  if (!position || !tags.name?.trim()) return null;
+  if (!position || !name) return null;
 
   const address = tags['addr:full'] || [
     tags['addr:housenumber'],
@@ -60,7 +63,7 @@ function hotelPlace(element: OverpassElement): BangkokMapPlace | null {
 
   return {
     id: `osm-hotel-${element.type}-${element.id}`,
-    name: tags.name.trim(),
+    name,
     position: position as [number, number],
     category: 'Hotels',
     coordinatesSource: 'osm',
@@ -115,7 +118,7 @@ export async function fetchBangkokHotels(options: { force?: boolean; signal?: Ab
     if (!response.ok) {
       throw new OverpassHotelsError(
         response.status >= 500
-          ? 'The OpenStreetMap service is temporarily unavailable. Please try again shortly.'
+      ? 'The OpenStreetMap hotel service is temporarily unavailable. Please try again shortly.'
           : `OpenStreetMap could not complete the request (HTTP ${response.status}). Please try again.`,
         response.status,
       );

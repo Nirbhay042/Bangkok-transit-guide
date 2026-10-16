@@ -243,7 +243,7 @@ export default function Home() {
           <div className="nearby-copy">
             <div className="eyebrow">Explore the city</div>
             <h2>Bangkok City Map</h2>
-            <p>Browse Bangkok-only hotels, restaurants, temples, parks, and landmarks. Start a route from your current location, an address, or a point you choose on the map.</p>
+            <p>Browse Bangkok-only hotels, restaurants, temples, parks, and landmarks. Start a route from your current location, a Bangkok place, or a point you choose on the map.</p>
           </div>
           <BangkokInteractiveMap onOpenGuideCategory={showMapPlace} />
         </section>
