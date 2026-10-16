@@ -52,12 +52,20 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved }:
   const [photoPath, setPhotoPath] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadMessage, setUploadMessage] = useState('');
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
   const params = { placeId: entry.id, limit: 12 };
   const reviews = useListReviews(params, { query: { enabled: reviewsOpen, queryKey: getListReviewsQueryKey(params) }, request: { credentials: 'include' } });
   const createReview = useCreateReview({ request: { credentials: 'include' } });
   const deleteReview = useDeleteReview({ request: { credentials: 'include' } });
   const photoUpload = useRequestReviewPhotoUpload({ request: { credentials: 'include' } });
   const summaryMutation = useSummarizePlaceReviews({ request: { credentials: 'include' } });
+  const galleryImages = entry.galleryImages?.length
+    ? entry.galleryImages
+    : entry.imageUrl
+      ? [{ url: entry.imageUrl, alt: entry.imageAlt ?? entry.name, credit: entry.imageCredit ?? '', source: entry.imageSource ?? entry.link ?? '' }]
+      : [];
+  const displayedPhotoIndex = Math.min(activePhotoIndex, Math.max(galleryImages.length - 1, 0));
+  const displayedPhoto = galleryImages[displayedPhotoIndex];
 
   async function uploadPhoto(file?: File) {
     if (!file) return;
@@ -87,15 +95,35 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved }:
   }
   return (
     <article className={`guide-card ${entry.imageUrl ? 'guide-card-with-photo' : ''}`} style={{ animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-guide-${entry.id}`}>
-      {entry.imageUrl && (
-        <figure className="guide-card-photo">
-          <img src={entry.imageUrl} alt={entry.imageAlt ?? entry.name} loading="lazy" decoding="async" />
-          {entry.imageCredit && (
-            <figcaption>
-              <a href={entry.imageSource ?? entry.link} target="_blank" rel="noopener noreferrer">Photo: {entry.imageCredit}</a>
-            </figcaption>
+      {displayedPhoto && (
+        <div className={galleryImages.length > 1 ? 'guide-card-gallery' : undefined}>
+          <figure className="guide-card-photo">
+            <img src={displayedPhoto.url} alt={displayedPhoto.alt} loading="lazy" decoding="async" data-testid={`image-guide-${entry.id}`} />
+            {displayedPhoto.credit && (
+              <figcaption>
+                <a href={displayedPhoto.source || entry.link} target="_blank" rel="noopener noreferrer">Photo: {displayedPhoto.credit}</a>
+              </figcaption>
+            )}
+            {galleryImages.length > 1 && <span className="guide-photo-position" aria-live="polite">{displayedPhotoIndex + 1} / {galleryImages.length}</span>}
+          </figure>
+          {galleryImages.length > 1 && (
+            <div className="guide-photo-thumbnails" role="group" aria-label={`Photos of ${entry.name}`}>
+              {galleryImages.map((photo, photoIndex) => (
+                <button
+                  key={photo.source}
+                  type="button"
+                  className={`guide-photo-thumb${displayedPhotoIndex === photoIndex ? ' is-active' : ''}`}
+                  aria-label={`Show photo ${photoIndex + 1} of ${galleryImages.length} of ${entry.name}`}
+                  aria-pressed={displayedPhotoIndex === photoIndex}
+                  onClick={() => setActivePhotoIndex(photoIndex)}
+                  data-testid={`button-photo-${entry.id}-${photoIndex + 1}`}
+                >
+                  <img src={photo.url} alt="" loading="lazy" decoding="async" />
+                </button>
+              ))}
+            </div>
           )}
-        </figure>
+        </div>
       )}
       <div className="card-top">
         <span className="category-label"><Icon size={13} strokeWidth={1.8} />{entry.category}</span>

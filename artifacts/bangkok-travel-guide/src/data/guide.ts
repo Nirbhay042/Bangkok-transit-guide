@@ -20,6 +20,14 @@ export type GuideEntry = {
   imageAlt?: string;
   imageCredit?: string;
   imageSource?: string;
+  galleryImages?: GuidePhoto[];
+};
+
+export type GuidePhoto = {
+  url: string;
+  alt: string;
+  credit: string;
+  source: string;
 };
 
 const foodPhotos = {
@@ -426,6 +434,26 @@ export const guideEntries: GuideEntry[] = [
     imageAlt: 'Wat Arun temple beside the Chao Phraya River',
     imageCredit: 'Diego Delso · CC BY-SA 3.0 via Wikimedia Commons',
     imageSource: 'https://commons.wikimedia.org/wiki/File:Templo_Wat_Arun,_Bangkok,_Tailandia,_2013-08-22,_DD_30.jpg',
+    galleryImages: [
+      {
+        url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Templo_Wat_Arun%2C_Bangkok%2C_Tailandia%2C_2013-08-22%2C_DD_30.jpg/1280px-Templo_Wat_Arun%2C_Bangkok%2C_Tailandia%2C_2013-08-22%2C_DD_30.jpg',
+        alt: 'Wat Arun temple beside the Chao Phraya River',
+        credit: 'Diego Delso · CC BY-SA 3.0 via Wikimedia Commons',
+        source: 'https://commons.wikimedia.org/wiki/File:Templo_Wat_Arun,_Bangkok,_Tailandia,_2013-08-22,_DD_30.jpg',
+      },
+      {
+        url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Wat_Arun_At_Night_%2887462663%29.jpeg/960px-Wat_Arun_At_Night_%2887462663%29.jpeg',
+        alt: 'Wat Arun illuminated at night, with dinner cruise boats passing on the river',
+        credit: 'Mark Fischer · CC BY-SA 3.0 via Wikimedia Commons',
+        source: 'https://commons.wikimedia.org/wiki/File:Wat_Arun_At_Night_(87462663).jpeg',
+      },
+      {
+        url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Sunset_view_of_Wat_Arun_in_Bangkok.jpg/500px-Sunset_view_of_Wat_Arun_in_Bangkok.jpg',
+        alt: 'Sunset view of Wat Arun and the Chao Phraya River in Bangkok',
+        credit: 'VN.NguyenDucDuy · CC BY-SA 4.0 via Wikimedia Commons',
+        source: 'https://commons.wikimedia.org/wiki/File:Sunset_view_of_Wat_Arun_in_Bangkok.jpg',
+      },
+    ],
   },
   {
     id: 'chatuchak',
