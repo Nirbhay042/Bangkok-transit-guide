@@ -10,5 +10,5 @@ import type { ContentReportResolutionResponseStatus } from './contentReportResol
 export interface ContentReportResolutionResponse {
   resolved: boolean;
   status: ContentReportResolutionResponseStatus;
-  contentDeleted: boolean;
+  contentHidden: boolean;
 }

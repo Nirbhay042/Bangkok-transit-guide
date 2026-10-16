@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   index,
   integer,
   pgTable,
@@ -20,6 +21,7 @@ export const reviewsTable = pgTable(
     rating: integer("rating").notNull(),
     body: text("body").notNull(),
     photoPath: text("photo_path"),
+    isHidden: boolean("is_hidden").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

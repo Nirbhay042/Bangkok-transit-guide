@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ModerationReportReason } from './moderationReportReason';
+import type { ModerationReportStatus } from './moderationReportStatus';
 import type { ModerationReportTargetType } from './moderationReportTargetType';
 
 export interface ModerationReport {
@@ -15,7 +16,12 @@ export interface ModerationReport {
   reason: ModerationReportReason;
   /** @nullable */
   note: string | null;
+  status: ModerationReportStatus;
   createdAt: Date;
+  /** @nullable */
+  resolvedByUserId: string | null;
+  /** @nullable */
+  resolvedAt: Date | null;
   /** @nullable */
   contentTitle: string | null;
   contentText: string;

@@ -32,7 +32,10 @@ router.get("/reviews/photos", async (req, res): Promise<void> => {
     return;
   }
 
-  const filters = [isNotNull(reviewsTable.photoPath)];
+  const filters = [
+    isNotNull(reviewsTable.photoPath),
+    eq(reviewsTable.isHidden, false),
+  ];
   if (parsed.data.placeId) {
     filters.push(eq(reviewsTable.placeId, parsed.data.placeId));
   }
@@ -97,6 +100,7 @@ router.get("/reviews/summary", async (_req, res): Promise<void> => {
       averageRating: avg(reviewsTable.rating),
     })
     .from(reviewsTable)
+    .where(eq(reviewsTable.isHidden, false))
     .groupBy(reviewsTable.placeId)
     .orderBy(reviewsTable.placeId);
 
@@ -121,10 +125,9 @@ router.get("/reviews", async (req, res): Promise<void> => {
     return;
   }
 
-  const filters = parsed.data.placeId
-    ? [eq(reviewsTable.placeId, parsed.data.placeId)]
-    : [];
-  const where = filters.length ? and(...filters) : undefined;
+  const filters = [eq(reviewsTable.isHidden, false)];
+  if (parsed.data.placeId) filters.push(eq(reviewsTable.placeId, parsed.data.placeId));
+  const where = and(...filters);
   const limit = parsed.data.limit ?? 40;
   const offset = parsed.data.offset ?? 0;
   const [reviews, [summary]] = await Promise.all([
@@ -263,6 +266,7 @@ router.post("/reviews", requireAuth, async (req, res): Promise<void> => {
         rating: parsed.data.rating,
         body: parsed.data.body.trim(),
         photoPath: nextPhotoPath,
+        isHidden: false,
         createdAt: new Date(),
       },
     })

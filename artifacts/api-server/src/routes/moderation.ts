@@ -4,6 +4,7 @@ import {
   CheckModerationAccessResponse,
   CreateContentReportBody,
   CreateContentReportResponse,
+  ListModerationReportsQueryParams,
   ListModerationReportsResponse,
   ResolveContentReportBody,
   ResolveContentReportParams,
@@ -14,15 +15,12 @@ import {
   db,
   forumCommentsTable,
   forumPostsTable,
-  photoUploadsTable,
   reviewsTable,
   travelerProfilesTable,
 } from "@workspace/db";
 import { hasModeratorAccess, requireAuth, requireModerator, requireUserId } from "../middlewares/auth";
-import { ObjectStorageService } from "../lib/objectStorage";
 
 const router: IRouter = Router();
-const objectStorage = new ObjectStorageService();
 
 router.post("/reports", requireAuth, async (req, res): Promise<void> => {
   const userId = requireUserId(req);
@@ -38,21 +36,21 @@ router.post("/reports", requireAuth, async (req, res): Promise<void> => {
     const [target] = await db
       .select({ id: reviewsTable.id })
       .from(reviewsTable)
-      .where(eq(reviewsTable.id, targetId))
+      .where(and(eq(reviewsTable.id, targetId), eq(reviewsTable.isHidden, false)))
       .limit(1);
     exists = Boolean(target);
   } else if (targetType === "forum_post") {
     const [target] = await db
       .select({ id: forumPostsTable.id })
       .from(forumPostsTable)
-      .where(eq(forumPostsTable.id, targetId))
+      .where(and(eq(forumPostsTable.id, targetId), eq(forumPostsTable.isHidden, false)))
       .limit(1);
     exists = Boolean(target);
   } else {
     const [target] = await db
       .select({ id: forumCommentsTable.id })
       .from(forumCommentsTable)
-      .where(eq(forumCommentsTable.id, targetId))
+      .where(and(eq(forumCommentsTable.id, targetId), eq(forumCommentsTable.isHidden, false)))
       .limit(1);
     exists = Boolean(target);
   }
@@ -104,11 +102,20 @@ router.get(
   "/moderation/reports",
   requireAuth,
   requireModerator,
-  async (_req, res): Promise<void> => {
+  async (req, res): Promise<void> => {
+    const parsed = ListModerationReportsQueryParams.safeParse(req.query);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const statusFilter =
+      parsed.data.status === "resolved"
+        ? inArray(contentReportsTable.status, ["dismissed", "removed"])
+        : eq(contentReportsTable.status, "pending");
     const reports = await db
       .select()
       .from(contentReportsTable)
-      .where(eq(contentReportsTable.status, "pending"))
+      .where(statusFilter)
       .orderBy(desc(contentReportsTable.createdAt))
       .limit(100);
 
@@ -269,21 +276,21 @@ router.patch(
         .limit(1);
       if (!report) return null;
 
-      let contentDeleted = false;
-      let photoPath: string | null = null;
-      if (parsed.data.action === "remove") {
+      let contentHidden = false;
+      if (parsed.data.action === "hide") {
         if (report.targetType === "review") {
           const [review] = await tx
-            .select({ photoPath: reviewsTable.photoPath })
-            .from(reviewsTable)
-            .where(eq(reviewsTable.id, report.targetId))
-            .limit(1);
+            .update(reviewsTable)
+            .set({ isHidden: true })
+            .where(
+              and(
+                eq(reviewsTable.id, report.targetId),
+                eq(reviewsTable.isHidden, false),
+              ),
+            )
+            .returning({ id: reviewsTable.id });
           if (review) {
-            await tx
-              .delete(reviewsTable)
-              .where(eq(reviewsTable.id, report.targetId));
-            photoPath = review.photoPath;
-            contentDeleted = true;
+            contentHidden = true;
           }
         } else if (report.targetType === "forum_post") {
           const childComments = await tx
@@ -308,32 +315,39 @@ router.patch(
               );
           }
           const [post] = await tx
-            .delete(forumPostsTable)
-            .where(eq(forumPostsTable.id, report.targetId))
+            .update(forumPostsTable)
+            .set({ isHidden: true })
+            .where(
+              and(
+                eq(forumPostsTable.id, report.targetId),
+                eq(forumPostsTable.isHidden, false),
+              ),
+            )
             .returning({ id: forumPostsTable.id });
-          contentDeleted = Boolean(post);
+          contentHidden = Boolean(post);
         } else {
           const [comment] = await tx
-            .delete(forumCommentsTable)
-            .where(eq(forumCommentsTable.id, report.targetId))
+            .update(forumCommentsTable)
+            .set({ isHidden: true })
+            .where(
+              and(
+                eq(forumCommentsTable.id, report.targetId),
+                eq(forumCommentsTable.isHidden, false),
+              ),
+            )
             .returning({ id: forumCommentsTable.id });
-          contentDeleted = Boolean(comment);
-        }
-
-        if (photoPath) {
-          await tx
-            .delete(photoUploadsTable)
-            .where(eq(photoUploadsTable.objectPath, photoPath));
+          contentHidden = Boolean(comment);
         }
       }
 
-      const status = parsed.data.action === "remove" ? "removed" : "dismissed";
+      const status = parsed.data.action === "hide" ? "removed" : "dismissed";
+      const resolvedAt = new Date();
       await tx
         .update(contentReportsTable)
         .set({
           status,
           resolvedByUserId: userId,
-          resolvedAt: new Date(),
+          resolvedAt,
         })
         .where(
           and(
@@ -341,7 +355,7 @@ router.patch(
             eq(contentReportsTable.status, "pending"),
           ),
         );
-      return { status, contentDeleted, photoPath };
+      return { status, contentHidden };
     });
 
     if (!outcome) {
@@ -349,19 +363,11 @@ router.patch(
       return;
     }
 
-    if (outcome.photoPath) {
-      try {
-        await objectStorage.deleteObjectEntity(outcome.photoPath);
-      } catch (error) {
-        req.log.warn({ err: error }, "Moderated review photo cleanup failed");
-      }
-    }
-
     res.json(
       ResolveContentReportResponse.parse({
         resolved: true,
         status: outcome.status,
-        contentDeleted: outcome.contentDeleted,
+        contentHidden: outcome.contentHidden,
       }),
     );
   },

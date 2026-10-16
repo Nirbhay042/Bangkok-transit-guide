@@ -477,10 +477,17 @@ paths:
     get:
       operationId: listModerationReports
       tags: [moderation]
-      summary: List pending reports for moderators
+      summary: List pending or resolved reports for moderators
+      parameters:
+        - in: query
+          name: status
+          required: false
+          schema:
+            type: string
+            enum: [pending, resolved]
       responses:
         "200":
-          description: Pending reports with reported content
+          description: Reports with reported content and any resolution audit details
           content:
             application/json:
               schema:
@@ -491,7 +498,7 @@ paths:
     patch:
       operationId: resolveContentReport
       tags: [moderation]
-      summary: Dismiss a report or remove its reported content
+      summary: Dismiss a report or hide its reported content
       parameters:
         - in: path
           name: id
@@ -858,8 +865,16 @@ components:
           enum: [misleading, abusive, spam, outdated, other]
         note:
           type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, dismissed, removed]
         createdAt:
           type: string
+          format: date-time
+        resolvedByUserId:
+          type: ["string", "null"]
+        resolvedAt:
+          type: ["string", "null"]
           format: date-time
         contentTitle:
           type: ["string", "null"]
@@ -873,7 +888,7 @@ components:
           type: ["integer", "null"]
         topic:
           type: ["string", "null"]
-      required: [id, targetType, targetId, reason, note, createdAt, contentTitle, contentText, authorName, placeId, rating, topic]
+      required: [id, targetType, targetId, reason, note, status, createdAt, resolvedByUserId, resolvedAt, contentTitle, contentText, authorName, placeId, rating, topic]
     ModerationReportList:
       type: object
       properties:
@@ -887,7 +902,7 @@ components:
       properties:
         action:
           type: string
-          enum: [dismiss, remove]
+          enum: [dismiss, hide]
       required: [action]
     ContentReportResolutionResponse:
       type: object
@@ -897,9 +912,9 @@ components:
         status:
           type: string
           enum: [dismissed, removed]
-        contentDeleted:
+        contentHidden:
           type: boolean
-      required: [resolved, status, contentDeleted]
+      required: [resolved, status, contentHidden]
     Favorite:
       type: object
       properties:

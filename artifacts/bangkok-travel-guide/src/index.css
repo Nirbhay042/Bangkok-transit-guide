@@ -678,6 +678,18 @@
 .moderation-gate h2 { margin:4px 0; color:#28574f; font:500 27px var(--app-font-serif); }
 .moderation-gate p { margin:0; font-size:12px; line-height:1.7; }
 .moderation-gate a { margin-top:8px; color:#28574f; font-size:11px; }
+.moderation-history { margin-top:30px; padding-top:22px; border-top:1px solid #dfd9cb; }
+.moderation-history-heading { display:flex; align-items:end; justify-content:space-between; gap:12px; margin-bottom:12px; }
+.moderation-history-heading h2 { margin:5px 0 0; color:#28574f; font:500 24px var(--app-font-serif); }
+.moderation-history-heading > span { color:#899087; font:9px var(--app-font-mono); }
+.moderation-history-empty { padding:16px; border:1px solid #dfd9cb; color:#7b877d; font-size:11px; }
+.moderation-history-list { display:grid; border:1px solid #dfd9cb; background:#f8f4e9; }
+.moderation-history-item { display:flex; justify-content:space-between; gap:18px; padding:13px 16px; border-bottom:1px solid #e4dece; color:#68776d; font-size:10px; }
+.moderation-history-item:last-child { border-bottom:0; }
+.moderation-history-item > div { display:grid; gap:4px; }
+.moderation-history-item > div:last-child { text-align:right; }
+.moderation-history-item strong { color:#28574f; }
+.moderation-history-item time { color:#899087; font:9px var(--app-font-mono); }
 
 @media (max-width:767px) {
   .moderation-content { grid-template-columns:1fr; gap:15px; }
@@ -685,6 +697,8 @@
   .moderation-actions { justify-content:stretch; }
   .moderation-actions > button { flex:1; }
   .moderation-summary { align-items:flex-start; flex-direction:column; }
+  .moderation-history-item { flex-direction:column; }
+  .moderation-history-item > div:last-child { text-align:left; }
   .comment-row { align-items:flex-start; flex-wrap:wrap; }
   .comment-row > .report-control { margin-left:auto; }
   .report-popover { right:-7px; }

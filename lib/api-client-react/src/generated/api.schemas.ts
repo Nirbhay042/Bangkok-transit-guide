@@ -196,6 +196,15 @@ export const ModerationReportReason = {
   other: 'other',
 } as const;
 
+export type ModerationReportStatus = typeof ModerationReportStatus[keyof typeof ModerationReportStatus];
+
+
+export const ModerationReportStatus = {
+  pending: 'pending',
+  dismissed: 'dismissed',
+  removed: 'removed',
+} as const;
+
 export interface ModerationReport {
   id: number;
   targetType: ModerationReportTargetType;
@@ -203,7 +212,12 @@ export interface ModerationReport {
   reason: ModerationReportReason;
   /** @nullable */
   note: string | null;
+  status: ModerationReportStatus;
   createdAt: string;
+  /** @nullable */
+  resolvedByUserId: string | null;
+  /** @nullable */
+  resolvedAt: string | null;
   /** @nullable */
   contentTitle: string | null;
   contentText: string;
@@ -225,7 +239,7 @@ export type ContentReportResolutionInputAction = typeof ContentReportResolutionI
 
 export const ContentReportResolutionInputAction = {
   dismiss: 'dismiss',
-  remove: 'remove',
+  hide: 'hide',
 } as const;
 
 export interface ContentReportResolutionInput {
@@ -243,7 +257,7 @@ export const ContentReportResolutionResponseStatus = {
 export interface ContentReportResolutionResponse {
   resolved: boolean;
   status: ContentReportResolutionResponseStatus;
-  contentDeleted: boolean;
+  contentHidden: boolean;
 }
 
 export interface Favorite {
@@ -552,6 +566,18 @@ topic?: string;
  */
 limit?: number;
 };
+
+export type ListModerationReportsParams = {
+status?: ListModerationReportsStatus;
+};
+
+export type ListModerationReportsStatus = typeof ListModerationReportsStatus[keyof typeof ListModerationReportsStatus];
+
+
+export const ListModerationReportsStatus = {
+  pending: 'pending',
+  resolved: 'resolved',
+} as const;
 
 export type GetReviewPhotoParams = {
 objectPath: string;

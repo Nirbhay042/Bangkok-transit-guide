@@ -64,10 +64,9 @@ router.get("/forum/posts", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  const filters = parsed.data.topic
-    ? [eq(forumPostsTable.topic, parsed.data.topic)]
-    : [];
-  const where = filters.length ? and(...filters) : undefined;
+  const filters = [eq(forumPostsTable.isHidden, false)];
+  if (parsed.data.topic) filters.push(eq(forumPostsTable.topic, parsed.data.topic));
+  const where = and(...filters);
   const [posts, [totalRow]] = await Promise.all([
     db
       .select()
@@ -83,7 +82,12 @@ router.get("/forum/posts", async (req, res): Promise<void> => {
     ? await db
         .select({ postId: forumCommentsTable.postId, total: count() })
         .from(forumCommentsTable)
-        .where(inArray(forumCommentsTable.postId, postIds))
+        .where(
+          and(
+            inArray(forumCommentsTable.postId, postIds),
+            eq(forumCommentsTable.isHidden, false),
+          ),
+        )
         .groupBy(forumCommentsTable.postId)
     : [];
   const commentCountByPost = new Map(
@@ -160,10 +164,29 @@ router.get(
       res.status(400).json({ error: params.error.message });
       return;
     }
+    const [post] = await db
+      .select({ id: forumPostsTable.id })
+      .from(forumPostsTable)
+      .where(
+        and(
+          eq(forumPostsTable.id, params.data.id),
+          eq(forumPostsTable.isHidden, false),
+        ),
+      )
+      .limit(1);
+    if (!post) {
+      res.status(404).json({ error: "Discussion not found" });
+      return;
+    }
     const comments = await db
       .select()
       .from(forumCommentsTable)
-      .where(eq(forumCommentsTable.postId, params.data.id))
+      .where(
+        and(
+          eq(forumCommentsTable.postId, params.data.id),
+          eq(forumCommentsTable.isHidden, false),
+        ),
+      )
       .orderBy(forumCommentsTable.createdAt);
     const profiles = await getProfiles([
       ...new Set(comments.map((comment) => comment.userId)),
@@ -197,7 +220,12 @@ router.post(
     const [post] = await db
       .select({ id: forumPostsTable.id })
       .from(forumPostsTable)
-      .where(eq(forumPostsTable.id, params.data.id))
+      .where(
+        and(
+          eq(forumPostsTable.id, params.data.id),
+          eq(forumPostsTable.isHidden, false),
+        ),
+      )
       .limit(1);
     if (!post) {
       res.status(404).json({ error: "Discussion not found" });

@@ -36,6 +36,7 @@ import type {
   GetReviewPhotoParams,
   HealthStatus,
   ListForumPostsParams,
+  ListModerationReportsParams,
   ListReviewPhotosParams,
   ListReviewsParams,
   ModerationAccess,
@@ -2039,20 +2040,27 @@ export function useCheckModerationAccess<TData = Awaited<ReturnType<typeof check
 
 
 
-export const getListModerationReportsUrl = () => {
+export const getListModerationReportsUrl = (params?: ListModerationReportsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/moderation/reports`
+  return stringifiedParams.length > 0 ? `/api/moderation/reports?${stringifiedParams}` : `/api/moderation/reports`
 }
 
 /**
- * @summary List pending reports for moderators
+ * @summary List pending or resolved reports for moderators
  */
-export const listModerationReports = async ( options?: Parameters<typeof customFetch>[1]): Promise<ModerationReportList> => {
+export const listModerationReports = async (params?: ListModerationReportsParams, options?: Parameters<typeof customFetch>[1]): Promise<ModerationReportList> => {
 
-  return customFetch<ModerationReportList>(getListModerationReportsUrl(),
+  return customFetch<ModerationReportList>(getListModerationReportsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -2065,23 +2073,23 @@ export const listModerationReports = async ( options?: Parameters<typeof customF
 
 
 
-export const getListModerationReportsQueryKey = () => {
+export const getListModerationReportsQueryKey = (params?: ListModerationReportsParams,) => {
     return [
-    `/api/moderation/reports`
+    `/api/moderation/reports`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListModerationReportsQueryOptions = <TData = Awaited<ReturnType<typeof listModerationReports>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listModerationReports>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getListModerationReportsQueryOptions = <TData = Awaited<ReturnType<typeof listModerationReports>>, TError = ErrorType<void>>(params?: ListModerationReportsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listModerationReports>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListModerationReportsQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getListModerationReportsQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listModerationReports>>> = ({ signal }) => listModerationReports({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listModerationReports>>> = ({ signal }) => listModerationReports(params, { signal, ...requestOptions });
 
 
 
@@ -2095,15 +2103,15 @@ export type ListModerationReportsQueryError = ErrorType<void>
 
 
 /**
- * @summary List pending reports for moderators
+ * @summary List pending or resolved reports for moderators
  */
 
 export function useListModerationReports<TData = Awaited<ReturnType<typeof listModerationReports>>, TError = ErrorType<void>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listModerationReports>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+ params?: ListModerationReportsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listModerationReports>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getListModerationReportsQueryOptions(options)
+  const queryOptions = getListModerationReportsQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -2125,7 +2133,7 @@ export const getResolveContentReportUrl = (id: number,) => {
 }
 
 /**
- * @summary Dismiss a report or remove its reported content
+ * @summary Dismiss a report or hide its reported content
  */
 export const resolveContentReport = async (id: number,
     contentReportResolutionInput: ContentReportResolutionInput, options?: Parameters<typeof customFetch>[1]): Promise<ContentReportResolutionResponse> => {
@@ -2192,7 +2200,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ResolveContentReportMutationVariables = {id: number;data: BodyType<ContentReportResolutionInput>}
 
     /**
- * @summary Dismiss a report or remove its reported content
+ * @summary Dismiss a report or hide its reported content
  */
 export const useResolveContentReport = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resolveContentReport>>, TError,ResolveContentReportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}

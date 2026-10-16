@@ -11,5 +11,5 @@ export type ContentReportResolutionInputAction = typeof ContentReportResolutionI
 
 export const ContentReportResolutionInputAction = {
   dismiss: 'dismiss',
-  remove: 'remove',
+  hide: 'hide',
 } as const;

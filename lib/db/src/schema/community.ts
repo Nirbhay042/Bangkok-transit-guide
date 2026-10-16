@@ -1,6 +1,7 @@
 import {
   index,
   integer,
+  boolean,
   pgTable,
   serial,
   text,
@@ -17,6 +18,7 @@ export const forumPostsTable = pgTable(
     title: text("title").notNull(),
     body: text("body").notNull(),
     topic: text("topic").notNull(),
+    isHidden: boolean("is_hidden").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -33,6 +35,7 @@ export const forumCommentsTable = pgTable(
       .references(() => forumPostsTable.id, { onDelete: "cascade" }),
     userId: text("user_id").notNull(),
     body: text("body").notNull(),
+    isHidden: boolean("is_hidden").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

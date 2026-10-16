@@ -595,8 +595,12 @@ export const CheckModerationAccessResponse = zod.object({
 
 
 /**
- * @summary List pending reports for moderators
+ * @summary List pending or resolved reports for moderators
  */
+export const ListModerationReportsQueryParams = zod.object({
+  "status": zod.enum(['pending', 'resolved']).optional()
+})
+
 export const ListModerationReportsResponse = zod.object({
   "reports": zod.array(zod.object({
   "id": zod.number().int(),
@@ -604,7 +608,10 @@ export const ListModerationReportsResponse = zod.object({
   "targetId": zod.number().int(),
   "reason": zod.enum(['misleading', 'abusive', 'spam', 'outdated', 'other']),
   "note": zod.string().nullable(),
+  "status": zod.enum(['pending', 'dismissed', 'removed']),
   "createdAt": zod.coerce.date(),
+  "resolvedByUserId": zod.string().nullable(),
+  "resolvedAt": zod.coerce.date().nullable(),
   "contentTitle": zod.string().nullable(),
   "contentText": zod.string(),
   "authorName": zod.string(),
@@ -616,20 +623,20 @@ export const ListModerationReportsResponse = zod.object({
 
 
 /**
- * @summary Dismiss a report or remove its reported content
+ * @summary Dismiss a report or hide its reported content
  */
 export const ResolveContentReportParams = zod.object({
   "id": zod.coerce.number().int()
 })
 
 export const ResolveContentReportBody = zod.object({
-  "action": zod.enum(['dismiss', 'remove'])
+  "action": zod.enum(['dismiss', 'hide'])
 })
 
 export const ResolveContentReportResponse = zod.object({
   "resolved": zod.boolean(),
   "status": zod.enum(['dismissed', 'removed']),
-  "contentDeleted": zod.boolean()
+  "contentHidden": zod.boolean()
 })
 
 
