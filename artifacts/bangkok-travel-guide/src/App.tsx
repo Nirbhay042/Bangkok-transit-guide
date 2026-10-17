@@ -15,6 +15,7 @@ import Community from './pages/Community';
 import Moderation from './pages/Moderation';
 import Photos from './pages/Photos';
 import { SiteMotion } from './components/SiteMotion';
+import { FeatureAccessGate } from './components/FeatureAccessGate';
 
 const clerkPubKey = publishableKeyFromHost(
   window.location.hostname,
@@ -31,6 +32,21 @@ const queryClient = new QueryClient({
 
 function stripBase(path: string) {
   return basePath && path.startsWith(basePath) ? path.slice(basePath.length) || '/' : path;
+}
+
+function getAuthRedirectUrl() {
+  const fallback = `${basePath}/dashboard` || '/dashboard';
+  const requested = new URLSearchParams(window.location.search).get('redirect_url');
+  if (!requested || !requested.startsWith('/') || requested.startsWith('//')) return fallback;
+
+  try {
+    const url = new URL(requested, window.location.origin);
+    if (url.origin !== window.location.origin) return fallback;
+    const route = stripBase(`${url.pathname}${url.search}${url.hash}`);
+    return `${basePath}${route.startsWith('/') ? route : `/${route}`}` || '/dashboard';
+  } catch {
+    return fallback;
+  }
 }
 
 const clerkAppearance = {
@@ -84,6 +100,8 @@ const clerkAppearance = {
 
 function AuthPages() {
   const [, setLocation] = useLocation();
+  const redirectUrl = getAuthRedirectUrl();
+  const redirectQuery = `?redirect_url=${encodeURIComponent(redirectUrl)}`;
   return (
     <ClerkProvider
       publishableKey={clerkPubKey}
@@ -104,25 +122,25 @@ function AuthPages() {
         <Switch>
           <Route path="/"><Home /></Route>
           <Route path="/features"><FeaturesPage /></Route>
-          <Route path="/guide/hotels"><GuideCategoryPage category="Hotels" /></Route>
-          <Route path="/guide/food"><GuideCategoryPage category="Food & drink" /></Route>
-          <Route path="/guide/metro"><GuideCategoryPage category="Metro & transit" /></Route>
-          <Route path="/guide/streets"><GuideCategoryPage category="Streets & neighborhoods" /></Route>
-          <Route path="/guide/places"><GuideCategoryPage category="Places to see" /></Route>
-          <Route path="/dashboard"><Profile /></Route>
+          <Route path="/guide/hotels"><FeatureAccessGate feature="Hotels"><GuideCategoryPage category="Hotels" /></FeatureAccessGate></Route>
+          <Route path="/guide/food"><FeatureAccessGate feature="Eat"><GuideCategoryPage category="Food & drink" /></FeatureAccessGate></Route>
+          <Route path="/guide/metro"><FeatureAccessGate feature="Metro"><GuideCategoryPage category="Metro & transit" /></FeatureAccessGate></Route>
+          <Route path="/guide/streets"><FeatureAccessGate feature="Streets"><GuideCategoryPage category="Streets & neighborhoods" /></FeatureAccessGate></Route>
+          <Route path="/guide/places"><FeatureAccessGate feature="Popular places"><GuideCategoryPage category="Places to see" /></FeatureAccessGate></Route>
+          <Route path="/dashboard"><FeatureAccessGate feature="Dashboard"><Profile /></FeatureAccessGate></Route>
           <Route path="/sign-in/*?">
-            <div className="auth-page"><div className="auth-intro"><Link href="/" className="wordmark"><span className="mark">B</span><span><strong>Bangkok, in good company</strong><small>A FIELD GUIDE FOR FIRST TIMERS</small></span></Link><p>Arrive curious.<br /><em>Leave with a city of your own.</em></p><span>Thoughtful local notes, saved plans and good company.</span></div><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} /></div>
+            <div className="auth-page"><div className="auth-intro"><Link href="/" className="wordmark"><span className="mark">B</span><span><strong>Bangkok, in good company</strong><small>A FIELD GUIDE FOR FIRST TIMERS</small></span></Link><p>Arrive curious.<br /><em>Leave with a city of your own.</em></p><span>Thoughtful local notes, saved plans and good company.</span></div><SignIn routing="path" path={`${basePath}/sign-in`} forceRedirectUrl={redirectUrl} signUpUrl={`${basePath}/sign-up${redirectQuery}`} /></div>
           </Route>
           <Route path="/sign-up/*?">
-            <div className="auth-page"><div className="auth-intro"><Link href="/" className="wordmark"><span className="mark">B</span><span><strong>Bangkok, in good company</strong><small>A FIELD GUIDE FOR FIRST TIMERS</small></span></Link><p>Make your first visit<br /><em>feel a little more local.</em></p><span>Keep your favorite finds together and share a plan with your people.</span></div><SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} /></div>
+            <div className="auth-page"><div className="auth-intro"><Link href="/" className="wordmark"><span className="mark">B</span><span><strong>Bangkok, in good company</strong><small>A FIELD GUIDE FOR FIRST TIMERS</small></span></Link><p>Make your first visit<br /><em>feel a little more local.</em></p><span>Keep your favorite finds together and share a plan with your people.</span></div><SignUp routing="path" path={`${basePath}/sign-up`} forceRedirectUrl={redirectUrl} signInUrl={`${basePath}/sign-in${redirectQuery}`} /></div>
           </Route>
-          <Route path="/profile"><Profile /></Route>
-          <Route path="/trips"><Trips /></Route>
-          <Route path="/trips/:id"><TripEditor /></Route>
-          <Route path="/shared-trips/:token"><SharedTripPage /></Route>
-          <Route path="/community"><Community /></Route>
-          <Route path="/photos"><Photos /></Route>
-          <Route path="/moderation"><Moderation /></Route>
+          <Route path="/profile"><FeatureAccessGate feature="Profile"><Profile /></FeatureAccessGate></Route>
+          <Route path="/trips"><FeatureAccessGate feature="Plan a trip"><Trips /></FeatureAccessGate></Route>
+          <Route path="/trips/:id"><FeatureAccessGate feature="Trip plan"><TripEditor /></FeatureAccessGate></Route>
+          <Route path="/shared-trips/:token"><FeatureAccessGate feature="Shared trip"><SharedTripPage /></FeatureAccessGate></Route>
+          <Route path="/community"><FeatureAccessGate feature="Community"><Community /></FeatureAccessGate></Route>
+          <Route path="/photos"><FeatureAccessGate feature="Traveler photos"><Photos /></FeatureAccessGate></Route>
+          <Route path="/moderation"><FeatureAccessGate feature="Moderation"><Moderation /></FeatureAccessGate></Route>
           <Route component={NotFound} />
         </Switch>
       </QueryClientProvider>

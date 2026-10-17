@@ -398,6 +398,11 @@
 .empty-panel.compact a { display:inline-flex; gap:7px; align-items:center; color:#28574f; font-size:11px; text-decoration:none; flex:none; }
 .signin-nudge { display:flex; justify-content:space-between; gap:18px; align-items:center; border:1px solid #ded7c7; background:#e9e5d8; padding:14px 17px; color:#607269; font-size:12px; }
 .signin-nudge a { display:inline-flex; align-items:center; gap:7px; color:#28574f; font-weight:600; text-decoration:none; white-space:nowrap; }
+.feature-access-actions { display:flex; align-items:center; gap:9px; flex:none; }
+.feature-access-actions a { text-decoration:none; }
+.feature-access-prompt .button-primary,.feature-access-prompt .button-secondary { margin:0; }
+.feature-access-prompt .feature-access-actions .button-primary { color:#f7f2e6; }
+.feature-access-prompt .feature-access-actions .button-secondary { color:#28574f; }
 .auth-page { min-height:100dvh; display:grid; grid-template-columns:1fr minmax(380px,.86fr); align-items:center; gap:4vw; padding:48px max(7vw, calc((100vw - 1160px)/2)); background:#e9e5d8; }
 .auth-intro { max-width:520px; padding:30px 0; }
 .auth-intro .wordmark { margin-bottom:70px; }
@@ -948,6 +953,7 @@
   .recommendation-strip h2 { font-size:26px; }
   .recommendation-list { grid-template-columns:1fr; }
   .auth-page { grid-template-columns:1fr; gap:8px; padding:24px 6vw 38px; }
+  .feature-access-prompt { align-items:flex-start; flex-direction:column; }
   .auth-intro { padding:8px 0 0; }
   .auth-intro .wordmark { margin-bottom:24px; }
   .auth-intro > p { font-size:39px; margin:17px 0 8px; }

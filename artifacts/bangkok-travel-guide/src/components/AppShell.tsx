@@ -22,12 +22,13 @@ function categoryLabel(category: GuideCategory) {
   return category;
 }
 
-export function AppShell({ children, eyebrow, title, intro, actions }: {
+export function AppShell({ children, eyebrow, title, intro, actions, authRedirectTo }: {
   children: ReactNode;
   eyebrow: string;
   title: string;
   intro?: string;
   actions?: ReactNode;
+  authRedirectTo?: string;
 }) {
   const { isSignedIn, isLoaded } = useAuth();
   const health = useHealthCheck({ request: { credentials: 'include' } });
@@ -58,8 +59,8 @@ export function AppShell({ children, eyebrow, title, intro, actions }: {
             <>
               <Link href="/" data-testid="link-home"><Compass size={15} /> Home</Link>
               <Link href="/features" data-testid="link-features">Features</Link>
-              <Link className="nav-signin" href="/sign-in" data-testid="link-sign-in">Sign in</Link>
-              <Link className="nav-signup" href="/sign-up" data-testid="link-sign-up">Sign up</Link>
+              <Link className="nav-signin" href={`/sign-in${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} data-testid="link-sign-in">Sign in</Link>
+              <Link className="nav-signup" href={`/sign-up${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} data-testid="link-sign-up">Sign up</Link>
             </>
           )}
         </nav>
