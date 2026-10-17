@@ -14,11 +14,11 @@ import { GuideCard } from '../components/GuideCard';
 import { guideEntries, type GuideCategory } from '../data/guide';
 
 const categoryIntro: Record<GuideCategory, string> = {
-  Hotels: 'Thoughtful stays and the neighborhoods around them.',
-  'Food & drink': 'Local restaurants, market stalls and places to eat.',
-  'Metro & transit': 'Rail lines, stations and useful ways to get around.',
-  'Streets & neighborhoods': 'Different corners of Bangkok, one area at a time.',
-  'Places to see': 'Landmarks, markets and places worth making time for.',
+  Hotels: 'Browse hotels by area.',
+  'Food & drink': 'Find restaurants, street food and cafés across Bangkok.',
+  'Metro & transit': 'Check rail lines, stations and transfer information.',
+  'Streets & neighborhoods': 'Compare Bangkok neighborhoods and nearby sights.',
+  'Places to see': 'Browse temples, markets and Bangkok landmarks.',
 };
 
 export default function GuideCategoryPage({ category }: { category: GuideCategory }) {

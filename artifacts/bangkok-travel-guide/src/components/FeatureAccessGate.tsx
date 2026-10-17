@@ -20,7 +20,7 @@ export function FeatureAccessGate({ feature, children }: { feature: string; chil
     <AppShell
       eyebrow="Traveler access"
       title={`Continue to ${feature}.`}
-      intro="Sign in or create an account to open this feature. We’ll bring you back here afterward."
+      intro="Sign in or create an account to view this page. Afterward, you’ll return here."
       authRedirectTo={returnTo}
     >
       <div className="signin-nudge feature-access-prompt" role="region" aria-label={`${feature} sign-in options`}>

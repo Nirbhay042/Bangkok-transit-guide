@@ -63,15 +63,15 @@ export default function Moderation() {
     });
   }
 
-  if (!isLoaded || (isSignedIn && access.isLoading)) return <AppShell eyebrow="A quieter corner of the field guide" title="Moderator desk"><LoadingPanel label="Checking moderator access" /></AppShell>;
+  if (!isLoaded || (isSignedIn && access.isLoading)) return <AppShell eyebrow="Moderation" title="Moderator desk"><LoadingPanel label="Checking moderator access" /></AppShell>;
   if (!isSignedIn) return <AppShell eyebrow="Moderator desk" title="Sign in to continue"><div className="moderation-gate"><ShieldCheck size={24} /><h2>This queue is for designated moderators.</h2><p>Sign in with an account that has moderator access to review traveler reports.</p><Link href="/sign-in">Sign in</Link></div></AppShell>;
-  if (access.isError) return <AppShell eyebrow="Moderator desk" title="The queue is out of reach"><ErrorPanel message="We could not check moderator access." retry={() => access.refetch()} /></AppShell>;
-  if (!access.data?.canModerate) return <AppShell eyebrow="Moderator desk" title="Not on your map"><div className="moderation-gate"><ShieldCheck size={24} /><h2>This queue is for designated moderators.</h2><p>Your account does not have moderator access.</p></div></AppShell>;
+  if (access.isError) return <AppShell eyebrow="Moderator desk" title="Could not load reports."><ErrorPanel message="We could not check moderator access." retry={() => access.refetch()} /></AppShell>;
+  if (!access.data?.canModerate) return <AppShell eyebrow="Moderator desk" title="Moderator access required."><div className="moderation-gate"><ShieldCheck size={24} /><h2>This queue is for designated moderators.</h2><p>Your account does not have moderator access.</p></div></AppShell>;
 
   return <AppShell eyebrow="Community care · Bangkok field guide" title="Moderator desk" intro="Review traveler flags with context. Dismiss reports that do not need action, or hide content that violates the community guidelines.">
     <div className="moderation-summary"><span><ShieldCheck size={17} /> Designated moderator view</span><b data-testid="text-report-count">{queue.data?.reports.length ?? 0} pending {queue.data?.reports.length === 1 ? 'report' : 'reports'}</b></div>
     {feedback && <p className="moderation-feedback" role="status" data-testid="status-moderation">{feedback}</p>}
-    {queue.isLoading ? <LoadingPanel label="Gathering reports for review" /> : queue.isError ? <ErrorPanel message="The report queue could not be loaded." retry={() => queue.refetch()} /> : (queue.data?.reports.length ?? 0) === 0 ? <div className="empty-panel moderation-empty"><ShieldCheck size={25} /><span className="mini-label">ALL CLEAR FOR NOW</span><h2>No reports are waiting.</h2><p>New traveler reports will appear here for review.</p></div> : <section className="moderation-queue" aria-label="Pending content reports">
+    {queue.isLoading ? <LoadingPanel label="Loading reports" /> : queue.isError ? <ErrorPanel message="The report queue could not be loaded." retry={() => queue.refetch()} /> : (queue.data?.reports.length ?? 0) === 0 ? <div className="empty-panel moderation-empty"><ShieldCheck size={25} /><span className="mini-label">NO PENDING REPORTS</span><h2>No reports are waiting.</h2><p>New traveler reports will appear here for review.</p></div> : <section className="moderation-queue" aria-label="Pending content reports">
       {queue.data?.reports.map((item) => <article className="moderation-card" key={item.id} data-testid={`card-report-${item.id}`}>
         <div className="moderation-card-top"><span className="report-type">{targetLabels[item.targetType] ?? item.targetType}</span><time>{new Date(item.createdAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</time></div>
         <div className="moderation-content">

@@ -39,7 +39,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
   return (
     <div className="planner-shell">
       <header className="planner-topbar">
-        <Link className="wordmark" href="/"><span className="mark">B</span><span><strong>Bangkok</strong><small>A FIELD GUIDE FOR FIRST TIMERS</small></span></Link>
+        <Link className="wordmark" href="/"><span className="mark">B</span><span><strong>Bangkok</strong><small>BANGKOK TRAVEL GUIDE</small></span></Link>
         <nav className="planner-nav" aria-label="Main navigation">
           {isLoaded && isSignedIn ? (
             <>
@@ -72,7 +72,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
         </div>
         {children}
       </main>
-      <footer className="planner-footer"><span>Bangkok, in good company</span><span>Local knowledge, shared thoughtfully.</span><span className={`service-status ${health.isError ? 'offline' : ''}`}><i />{health.isError ? 'Some notes may be unavailable' : health.data?.status === 'ok' ? 'Guide services online' : 'Checking guide services'}</span><Link href="/">Back to the city guide</Link></footer>
+      <footer className="planner-footer"><span>Bangkok Travel Guide</span><span>Hotels, food, transit and places to visit.</span><span className={`service-status ${health.isError ? 'offline' : ''}`}><i />{health.isError ? 'Some guide details may be unavailable' : health.data?.status === 'ok' ? 'Guide services online' : 'Checking guide services'}</span><Link href="/">Back to the guide</Link></footer>
     </div>
   );
 }
@@ -81,10 +81,10 @@ export function SignInNudge({ children = 'Sign in to save this for your trip.' }
   return <div className="signin-nudge"><span>{children}</span><Link href="/sign-in">Sign in <ArrowUpRight size={14} /></Link></div>;
 }
 
-export function LoadingPanel({ label = 'Gathering your Bangkok notes' }: { label?: string }) {
+export function LoadingPanel({ label = 'Loading Bangkok guide' }: { label?: string }) {
   return <div className="loading-panel" role="status"><span className="skeleton-bar" /><span className="skeleton-bar short" /><span className="skeleton-bar" /><small>{label}</small></div>;
 }
 
 export function ErrorPanel({ message = 'We could not load this just now.', retry }: { message?: string; retry?: () => void }) {
-  return <div className="error-panel" role="alert"><strong>A small detour.</strong><p>{message}</p>{retry && <button className="button-secondary" onClick={retry}>Try again</button>}</div>;
+  return <div className="error-panel" role="alert"><strong>Something went wrong.</strong><p>{message}</p>{retry && <button className="button-secondary" onClick={retry}>Try again</button>}</div>;
 }

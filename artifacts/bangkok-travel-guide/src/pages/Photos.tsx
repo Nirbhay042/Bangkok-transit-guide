@@ -77,17 +77,17 @@ export default function Photos() {
         ) : gallery.isError ? (
           <div className="photo-state photo-error" role="alert" data-testid="photo-gallery-error">
             <ImageOff size={25} />
-            <span className="mini-label">A SMALL DETOUR</span>
-            <h2>These photos are taking a moment.</h2>
-            <p>We couldn’t gather the traveler gallery just now. Your place filter will stay right here.</p>
+            <span className="mini-label">GALLERY ERROR</span>
+            <h2>Could not load photos.</h2>
+            <p>Try again. Your selected place will stay the same.</p>
             <button className="button-primary" type="button" onClick={() => gallery.refetch()} data-testid="button-retry-photos">Try again <ArrowRight size={14} /></button>
           </div>
         ) : photos.length === 0 ? (
           <div className="photo-state" data-testid="photo-gallery-empty">
             <Camera size={25} />
             <span className="mini-label">NO PHOTOS HERE YET</span>
-            <h2>{placeId ? 'A place still waiting for its first snapshot.' : 'The gallery is waiting for its first notes.'}</h2>
-            <p>{placeId ? 'Try another place to see traveler photos attached to their reviews.' : 'Traveler photos appear here when visitors share them with a review.'}</p>
+            <h2>{placeId ? 'No traveler photos for this place yet.' : 'No traveler photos yet.'}</h2>
+            <p>{placeId ? 'Choose another place to see its traveler photos.' : 'Photos appear here when travelers add them to reviews.'}</p>
             {placeId && <button type="button" className="button-secondary" onClick={() => { setPlaceId(''); setOffset(0); }} data-testid="button-clear-photo-place">See every place</button>}
           </div>
         ) : (

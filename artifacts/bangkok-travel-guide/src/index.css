@@ -22,17 +22,17 @@
 
 :root {
   --background: 148 29% 94%;
-  --foreground: 164 30% 17%;
+  --foreground: 0 0% 8%;
   --border: 146 19% 79%;
   --primary: 166 64% 27%;
   --primary-foreground: 145 35% 97%;
   --muted: 146 25% 88%;
-  --muted-foreground: 160 12% 39%;
+  --muted-foreground: 0 0% 25%;
   --bkk-jade: #176b59;
   --bkk-jade-deep: #105244;
-  --bkk-ink: #19473f;
-  --bkk-copy: #526d61;
-  --bkk-copy-soft: #708276;
+  --bkk-ink: #111111;
+  --bkk-copy: #1b1b1b;
+  --bkk-copy-soft: #333333;
   --bkk-lotus: #c65338;
   --bkk-marigold: #a96822;
   --bkk-surface: #f5f8ef;
@@ -57,6 +57,9 @@
   --primary-foreground: 164 30% 12%;
   --muted: 164 20% 20%;
   --muted-foreground: 145 18% 70%;
+  --bkk-ink: #f4f4ef;
+  --bkk-copy: #e2e2dc;
+  --bkk-copy-soft: #c9c9c2;
 }
 
 @layer base {
@@ -1510,4 +1513,18 @@
 .profile-menu-list a:hover,
 .profile-menu-list button:hover,
 .topic-sidebar > button.active { background-color: #d9ebdf; }
+
+.eyebrow,
+.mini-label,
+.trip-usecase-step > span,
+.option-number,
+.quick-facts,
+.footer,
+.transit-copy p {
+  color: var(--bkk-ink);
+}
+.eyebrow:before { background-color: var(--bkk-ink); }
+.auth-intro > p em,
+.nearby-copy h2 em,
+.hero h1 em { color: var(--bkk-ink); }
 

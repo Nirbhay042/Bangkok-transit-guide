@@ -67,7 +67,7 @@ export default function Trips() {
   }, [trips.isSuccess, tripCount]);
 
   if (!isLoaded) return <div className="page-shell"><LoadingPanel /></div>;
-  if (!isSignedIn) return <AppShell eyebrow="Plan at your own pace" title="A few good days, in one place." intro="Build an itinerary from trusted guide picks and keep the details close at hand."><SignInNudge>Sign in to create and save private itineraries.</SignInNudge></AppShell>;
+  if (!isSignedIn) return <AppShell eyebrow="Plan a trip" title="Create a Bangkok itinerary." intro="Sign in to build and save a trip from places in the guide."><SignInNudge>Sign in to create and save private itineraries.</SignInNudge></AppShell>;
 
   function createBlank(values: PlannerValues) {
     if (!values.tripTitle.trim()) {
@@ -113,18 +113,18 @@ export default function Trips() {
   return (
     <AppShell
       eyebrow="Plan your trip"
-      title="Plan Bangkok, one day at a time."
-      intro="Choose your days, pace and interests. Get an editable itinerary built from this guide, then save it or share it with your travel crew."
+      title="Plan your Bangkok trip."
+      intro="Choose the number of days, your pace, budget and interests. Generate an editable itinerary from guide places, then save or share it."
       actions={<button className="button-primary" type="button" onClick={() => setShowCreate((value) => !value)} aria-expanded={showCreate} aria-controls="trip-create-panel" data-testid="button-toggle-trip-planner">{showCreate ? <><X size={15} /> Close planner</> : <><Plus size={15} /> New trip</>}</button>}
     >
       <section className="trip-usecase" aria-label="How trip planning works">
-        <article className="trip-usecase-step"><span>01 · CHOOSE</span><h2>Set your trip shape</h2><p>Pick the number of days, your pace, budget and the things you want to see.</p></article>
-        <article className="trip-usecase-step"><span>02 · BUILD</span><h2>Get a Bangkok draft</h2><p>Guide places are grouped into practical days and neighborhoods, with suggested times and transit notes.</p></article>
-        <article className="trip-usecase-step"><span>03 · MAKE IT YOURS</span><h2>Edit, save and share</h2><p>Change stops, add your own notes, then keep the itinerary private or share a link.</p></article>
+        <article className="trip-usecase-step"><span>01 · CHOOSE</span><h2>Choose trip details</h2><p>Select the length of your trip, your budget, pace and interests.</p></article>
+        <article className="trip-usecase-step"><span>02 · BUILD</span><h2>Generate an itinerary</h2><p>Guide places are grouped into days and neighborhoods, with suggested times and transit notes.</p></article>
+        <article className="trip-usecase-step"><span>03 · EDIT AND SHARE</span><h2>Edit, save and share</h2><p>Change stops and add notes, then keep the itinerary private or share a link.</p></article>
       </section>
 
       {showCreate && <section className="create-trip-panel" id="trip-create-panel" aria-labelledby="trip-create-title">
-        <div className="form-panel-heading"><div><span className="mini-label">START WITH A SHAPE</span><h2 id="trip-create-title">How do you want to plan?</h2><p>Both options create a private itinerary that you can edit later.</p></div><button className="text-button" type="button" onClick={() => setShowCreate(false)} data-testid="button-close-trip-planner">Close</button></div>
+        <div className="form-panel-heading"><div><span className="mini-label">CREATE A TRIP</span><h2 id="trip-create-title">How do you want to plan?</h2><p>Both options create a private itinerary that you can edit later.</p></div><button className="text-button" type="button" onClick={() => setShowCreate(false)} data-testid="button-close-trip-planner">Close</button></div>
         <Form {...plannerForm}>
           <form className="trip-planner-form" onSubmit={plannerForm.handleSubmit(makePlan)}>
           <div className="planner-shared-field">
@@ -134,7 +134,7 @@ export default function Trips() {
           </div>
           <div className="trip-create-columns">
             <div className="create-option">
-              <span className="option-number">01 · START YOURSELF</span>
+              <span className="option-number">01 · BUILD IT YOURSELF</span>
               <h3>Build a blank itinerary</h3>
               <p>Add days, choose neighborhoods and add guide places one stop at a time.</p>
               {createTrip.isError && <p className="form-error" role="alert">We could not create this trip just now. Please try again.</p>}
@@ -143,9 +143,9 @@ export default function Trips() {
               </button>
             </div>
             <div className="create-option generated-option">
-              <span className="option-number">02 · GET A FIRST DRAFT</span>
+              <span className="option-number">02 · GENERATE AN ITINERARY</span>
               <h3>Build a day-by-day plan</h3>
-              <p>Choose your preferences. The draft uses real Bangkok guide picks and stays editable.</p>
+              <p>Choose your trip length, pace, budget and interests. Edit the suggested stops before saving.</p>
               <div className="form-row">
                 <label>Days
                   <select {...plannerForm.register('planDays', { valueAsNumber: true })} data-testid="select-trip-days">

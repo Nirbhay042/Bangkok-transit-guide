@@ -83,7 +83,7 @@ const bangkokAttractions: BangkokAttraction[] = [
     id: 'chatuchak',
     name: 'Chatuchak Weekend Market',
     area: 'Chatuchak · North Bangkok',
-    description: 'A sprawling weekend market for food, crafts and curious finds—go early and bring water.',
+    description: 'A large weekend market with food, crafts and clothing stalls. Arrive early and bring water.',
     image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Chatuchak_Weekend_Market%2C_Bangkok%2C_Thailand_%284570440063%29.jpg/960px-Chatuchak_Weekend_Market%2C_Bangkok%2C_Thailand_%284570440063%29.jpg',
     imageAlt: 'A busy aisle inside Chatuchak Weekend Market',
     photoCredit: 'yeowatzup · CC BY 2.0',
@@ -128,7 +128,7 @@ export default function Home() {
       <header className="topbar">
         <a className="wordmark" href="#top" aria-label="Bangkok guide home">
           <span className="mark">B</span>
-          <span><strong>Bangkok</strong><small>A FIELD GUIDE FOR FIRST TIMERS</small></span>
+          <span><strong>Bangkok</strong><small>BANGKOK TRAVEL GUIDE</small></span>
         </a>
         <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} data-testid="button-menu">
           {menuOpen ? <X size={22} /> : <Menu size={22} />}
@@ -159,19 +159,19 @@ export default function Home() {
       <main id="top">
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero-copy-block">
-            <div className="eyebrow">The city, made a little easier</div>
-            <h1 id="hero-title">Bangkok is a lot.<br /><em>Start here.</em></h1>
-            <p className="hero-copy">{hasTravelerAccess ? 'A thoughtful first map to where to stay, what to eat, how to get around and the places worth the heat. No wrong turns required.' : 'Save your favorite finds and plan your Bangkok trip in one place.'}</p>
+            <div className="eyebrow">BANGKOK TRAVEL GUIDE</div>
+            <h1 id="hero-title">Planning a trip<br /><em>to Bangkok?</em></h1>
+            <p className="hero-copy">{hasTravelerAccess ? 'Find hotels, restaurants, transit information and places to visit around Bangkok.' : 'Browse Bangkok guide features, save places and build your itinerary.'}</p>
             <div className="hero-cta">
               {hasTravelerAccess ? (
                 <>
                   <Link className="button-primary" href="/features">Explore features <ArrowRight size={15} /></Link>
-                  <a className="button-quiet" href="#city-notes">Get to know the city</a>
+                  <a className="button-quiet" href="#city-notes">Explore neighborhoods</a>
                 </>
               ) : (
                 <>
-                  <Link className="button-primary" href="/sign-up">Sign up to explore <ArrowRight size={15} /></Link>
-                  <Link className="button-quiet" href="/features">See the features</Link>
+                  <Link className="button-primary" href="/sign-up">Create an account <ArrowRight size={15} /></Link>
+                  <Link className="button-quiet" href="/features">Browse the guide</Link>
                 </>
               )}
             </div>
@@ -179,18 +179,18 @@ export default function Home() {
         </section>
 
         {hasTravelerAccess && <div className="quick-facts" aria-label="Bangkok travel notes">
-          <span><Compass size={15} />Neighborhood-first, always</span>
-          <span><TrainFront size={15} />BTS + MRT make a great start</span>
+          <span><Compass size={15} />Browse by neighborhood</span>
+          <span><TrainFront size={15} />BTS and MRT cover central Bangkok</span>
           <span><Clock3 size={15} />Check today's hours & fares</span>
         </div>}
 
         <section className="showcase-section" id="bangkok-highlights" aria-labelledby="showcase-title">
           <div className="showcase-heading">
             <div>
-              <div className="eyebrow">A city worth wandering</div>
-              <h2 id="showcase-title">Bangkok, one place at a time.</h2>
+              <div className="eyebrow">PLACES TO VISIT</div>
+              <h2 id="showcase-title">Popular places in Bangkok</h2>
             </div>
-            <p>{hasTravelerAccess ? 'Temples, night markets and neighborhood streets—let the next stop find you.' : 'A changing visual preview of the city.'}</p>
+            <p>{hasTravelerAccess ? 'See temples, night markets and neighborhoods across the city.' : 'The featured Bangkok photo changes every five seconds.'}</p>
           </div>
           <div
             className="hero-art attraction-carousel"
@@ -208,7 +208,7 @@ export default function Home() {
               fetchPriority={activeAttraction === 0 ? 'high' : 'auto'}
             />
             <div className="attraction-scrim" aria-hidden="true" />
-            <span className="attraction-kicker">{hasTravelerAccess ? 'Worth the visit' : 'Bangkok preview'}</span>
+            <span className="attraction-kicker">{hasTravelerAccess ? 'Featured place' : 'Bangkok preview'}</span>
             {hasTravelerAccess ? (
               <>
                 <div className="attraction-slide-copy" aria-live="off">
@@ -225,11 +225,11 @@ export default function Home() {
               </>
             ) : (
               <div className="attraction-slide-copy guest-attraction-copy">
-                <p className="attraction-area">A first look at Bangkok</p>
-                <h2>Find your next favorite place.</h2>
-                <p className="attraction-description">Sign in to unlock the full city guide and practical local details.</p>
+                <p className="attraction-area">Bangkok highlight</p>
+                <h2>Explore Bangkok highlights.</h2>
+                <p className="attraction-description">Sign in to view place details, save locations and plan a trip.</p>
                 <Link className="attraction-guide-link" href="/sign-in" data-testid="link-sign-in-from-showcase">
-                  Sign in to explore <ArrowRight size={14} />
+                  Sign in to view places <ArrowRight size={14} />
                 </Link>
               </div>
             )}
@@ -249,16 +249,16 @@ export default function Home() {
         </section>
 
         {hasTravelerAccess && <section className="recommendation-strip">
-          <div><div className="eyebrow">Your saved places have a pattern</div><h2>A few more corners to consider.</h2><p>Personalized suggestions based on what you have saved. Treat them as a starting point, not a ranking.</p></div>
+          <div><div className="eyebrow">BASED ON YOUR SAVED PLACES</div><h2>More places to consider</h2><p>Suggestions use the places you saved. Check each place’s details before you go.</p></div>
           <button className="button-primary" onClick={() => recommendations.mutate({ data: { savedPlaceIds: [...favoriteIds], preferences: [] } })} disabled={recommendations.isPending || favoriteIds.size === 0}>{recommendations.isPending ? 'Finding nearby fits…' : 'Suggest a few places'} <ArrowRight size={14} /></button>
           {recommendations.data?.recommendations?.length ? <div className="recommendation-list">{recommendations.data.recommendations.map((suggestion) => { const entry = homeGuideEntries.find((place) => place.id === suggestion.placeId); return entry ? <Link key={suggestion.placeId} href={`/guide/${slugFor(entry.category)}`}><span>{entry.category}</span><b>{entry.name}</b><small>{suggestion.reason}</small></Link> : null; })}</div> : null}
-          {favoriteIds.size === 0 && <span className="recommendation-hint">Save a few places first, and we can make the next suggestions more personal.</span>}
+          {favoriteIds.size === 0 && <span className="recommendation-hint">Save places to get suggestions based on your selections.</span>}
         </section>}
 
         <section className="neighborhood-strip" id="city-notes">
-          <div className="eyebrow">The city is a collection of small worlds</div>
-          <h2>Pick a neighborhood.<br />Let the day unfold.</h2>
-          <p>Bangkok doesn’t fit into one itinerary. The best days often start with a single area and the freedom to follow a side street, a market smell or a river pier.</p>
+          <div className="eyebrow">BANGKOK NEIGHBORHOODS</div>
+          <h2>Choose an area to explore.</h2>
+          <p>Bangkok is large, so plan one area at a time. Nearby markets, side streets and river piers make it easy to add stops.</p>
           <div className="neighborhood-links">
               {['Yaowarat', 'Sukhumvit', 'Khao San & Banglamphu', 'Charoen Krung'].map((name) => (
               <Link key={name} href="/guide/streets">{name}</Link>
@@ -275,8 +275,8 @@ export default function Home() {
             <div className="transit-key"><span><i className="key-dot" />BTS</span><span><i className="key-dot blue" />MRT</span></div>
           </div>
           <div className="transit-copy">
-            <div className="eyebrow">One useful thing to know</div>
-            <h2 id="transit-heading">Read the rail map.<br />Then look up.</h2>
+            <div className="eyebrow">BANGKOK TRANSIT</div>
+            <h2 id="transit-heading">Getting around by BTS and MRT</h2>
             <p>The BTS Skytrain and MRT subway do the heavy lifting for first-time visitors. Siam is the BTS line change; Asok and Sukhumvit connect BTS to MRT. The river boats open up the old city.</p>
             <div className="transit-tip"><strong>Before you ride:</strong> BTS and MRT use separate tickets. Check current fares, service times and any route changes at the station or operator website.</div>
           </div>
@@ -285,9 +285,9 @@ export default function Home() {
       </main>
 
       <footer className="footer">
-        <span>Bangkok, in good company · An independent city field guide</span>
-        <span>{hasTravelerAccess ? 'Details can change. Confirm current hotel information, opening hours and fares with providers.' : 'Sign in to explore the full Bangkok guide.'}</span>
-        <a href="#top">Back to the beginning ↑</a>
+        <span>Bangkok Travel Guide · Hotels, food, transit and places to visit</span>
+        <span>{hasTravelerAccess ? 'Details can change. Confirm hotel information, opening hours and fares with providers.' : 'Sign in to view the full Bangkok guide.'}</span>
+        <a href="#top">Back to top ↑</a>
       </footer>
     </div>
   );
