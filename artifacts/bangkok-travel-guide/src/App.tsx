@@ -127,7 +127,7 @@ function AuthPages() {
           <Route path="/guide/metro"><FeatureAccessGate feature="Metro"><GuideCategoryPage category="Metro & transit" /></FeatureAccessGate></Route>
           <Route path="/guide/streets"><FeatureAccessGate feature="Streets"><GuideCategoryPage category="Streets & neighborhoods" /></FeatureAccessGate></Route>
           <Route path="/guide/places"><FeatureAccessGate feature="Popular places"><GuideCategoryPage category="Places to see" /></FeatureAccessGate></Route>
-          <Route path="/dashboard"><FeatureAccessGate feature="Dashboard"><Profile /></FeatureAccessGate></Route>
+          <Route path="/dashboard"><FeatureAccessGate feature="Dashboard"><Profile showProfileSummary={false} /></FeatureAccessGate></Route>
           <Route path="/sign-in/*?">
             <div className="auth-page"><div className="auth-intro"><Link href="/" className="wordmark"><span className="mark">B</span><span><strong>Bangkok Travel Guide</strong><small>HOTELS · FOOD · TRANSIT · SIGHTS</small></span></Link><p>Sign in to continue<br /><em>your Bangkok plans.</em></p><span>Access your saved places and trip itineraries.</span></div><SignIn routing="path" path={`${basePath}/sign-in`} forceRedirectUrl={redirectUrl} signUpUrl={`${basePath}/sign-up${redirectQuery}`} /></div>
           </Route>

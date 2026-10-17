@@ -17,14 +17,14 @@ const guideCategorySlugs: Record<GuideCategory, string> = {
   'Places to see': 'places',
 };
 
-export default function Profile() {
+export default function Profile({ showProfileSummary = true }: { showProfileSummary?: boolean }) {
   const { isLoaded, isSignedIn } = useAuth();
   const { user } = useUser();
   const { openUserProfile } = useClerk();
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
   const profile = useGetProfile({ query: { enabled: !!isSignedIn, queryKey: getGetProfileQueryKey() }, request: { credentials: 'include' } });
-  const points = useGetPoints({ query: { enabled: !!isSignedIn, queryKey: getGetPointsQueryKey() }, request: { credentials: 'include' } });
+  const points = useGetPoints({ query: { enabled: !!isSignedIn && showProfileSummary, queryKey: getGetPointsQueryKey() }, request: { credentials: 'include' } });
   const favorites = useListFavorites({ query: { enabled: !!isSignedIn, queryKey: getListFavoritesQueryKey() }, request: { credentials: 'include' } });
   const trips = useListTrips({ query: { enabled: !!isSignedIn, queryKey: getListTripsQueryKey() }, request: { credentials: 'include' } });
   const saveProfile = useSaveProfile({ request: { credentials: 'include' } });
@@ -45,7 +45,7 @@ export default function Profile() {
 
   return (
     <AppShell eyebrow="Your Bangkok, kept together" title={`Good to see you${profile.data?.displayName ? `, ${profile.data.displayName.split(' ')[0]}` : ''}.`} intro="Your saved corners, plans and community contributions live here.">
-      <div className="profile-layout">
+      {showProfileSummary && <div className="profile-layout">
         <section className="profile-card">
           <div className="profile-identity">
             {profile.data?.avatarUrl || user?.imageUrl ? <img className="profile-avatar" src={profile.data?.avatarUrl || user?.imageUrl} alt="" /> : <div className="profile-avatar initials">{(profile.data?.displayName || user?.firstName || 'B').slice(0, 1)}</div>}
@@ -63,7 +63,7 @@ export default function Profile() {
           <small>Non-cash points: 10 per review, 3 per discussion, 2 per reply. No cash value.</small>
           <div className="points-activity">{(points.data?.events ?? []).slice(0, 3).map((event) => <div key={event.id}><span><b>+{event.points}</b> {event.reason}</span><time>{new Date(event.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</time></div>)}</div>
         </section>
-      </div>
+      </div>}
       <section className="profile-map-section" aria-labelledby="dashboard-map-title">
         <div className="profile-section-head profile-map-heading">
           <div>
