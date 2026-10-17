@@ -1,16 +1,27 @@
 import { useState } from 'react';
-import { Link } from 'wouter';
+import { Link, useLocation } from 'wouter';
 import { useAuth, useClerk, useUser } from '@clerk/react';
 import { ArrowRight, Bookmark, Map, Medal, Settings2, Sparkles } from 'lucide-react';
 import { useGetPoints, useGetProfile, useListFavorites, useListTrips, useSaveProfile, getGetProfileQueryKey, getGetPointsQueryKey, getListFavoritesQueryKey, getListTripsQueryKey } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { AppShell, ErrorPanel, LoadingPanel, SignInNudge } from '../components/AppShell';
 import { guideEntries } from '../data/guide';
+import type { GuideCategory } from '../data/guide';
+import BangkokInteractiveMap from '../components/BangkokInteractiveMap';
+
+const guideCategorySlugs: Record<GuideCategory, string> = {
+  Hotels: 'hotels',
+  'Food & drink': 'food',
+  'Metro & transit': 'metro',
+  'Streets & neighborhoods': 'streets',
+  'Places to see': 'places',
+};
 
 export default function Profile() {
   const { isLoaded, isSignedIn } = useAuth();
   const { user } = useUser();
   const { openUserProfile } = useClerk();
+  const [, navigate] = useLocation();
   const queryClient = useQueryClient();
   const profile = useGetProfile({ query: { enabled: !!isSignedIn, queryKey: getGetProfileQueryKey() }, request: { credentials: 'include' } });
   const points = useGetPoints({ query: { enabled: !!isSignedIn, queryKey: getGetPointsQueryKey() }, request: { credentials: 'include' } });
@@ -53,6 +64,19 @@ export default function Profile() {
           <div className="points-activity">{(points.data?.events ?? []).slice(0, 3).map((event) => <div key={event.id}><span><b>+{event.points}</b> {event.reason}</span><time>{new Date(event.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</time></div>)}</div>
         </section>
       </div>
+      <section className="profile-map-section" aria-labelledby="dashboard-map-title">
+        <div className="profile-section-head profile-map-heading">
+          <div>
+            <span className="mini-label">BANGKOK MAP</span>
+            <h2 id="dashboard-map-title">Search the Bangkok map</h2>
+            <p>Enter at least 3 characters for a place, street or address. Select an OpenStreetMap result to show its coordinates.</p>
+          </div>
+        </div>
+        <BangkokInteractiveMap
+          enableAddressSearch
+          onOpenGuideCategory={(category) => navigate(`/guide/${guideCategorySlugs[category]}`)}
+        />
+      </section>
        <div className="profile-section-head"><div><span className="mini-label">SAVED PLACES</span><h2>Your saved places</h2></div><Link href="/">Browse the guide <ArrowRight size={15} /></Link></div>
        {favorites.isLoading ? <LoadingPanel label="Loading saved places" /> : favorites.isError ? <ErrorPanel message="Saved places did not load." retry={() => favorites.refetch()} /> : savedEntries.length ? <div className="saved-grid">{savedEntries.map((entry) => <Link className="saved-place" key={entry!.id} href="/"><Bookmark size={15} /><span><b>{entry!.name}</b><small>{entry!.location}</small></span><ArrowRight size={14} /></Link>)}</div> : <div className="empty-panel"><Bookmark size={20} /><h3>No saved places yet.</h3><p>Save hotels, restaurants and stations from the guide.</p><Link className="button-secondary" href="/">Browse the guide <ArrowRight size={14} /></Link></div>}
        <div className="profile-section-head"><div><span className="mini-label">YOUR TRIPS</span><h2>Your trips</h2></div><Link href="/trips">All trips <ArrowRight size={15} /></Link></div>

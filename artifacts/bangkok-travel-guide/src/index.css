@@ -1514,6 +1514,11 @@
 .profile-menu-list button:hover,
 .topic-sidebar > button.active { background-color: #d9ebdf; }
 
+.profile-map-section { margin: 0 0 52px; }
+.profile-map-heading { align-items: flex-start; margin: 40px 0 16px; }
+.profile-map-heading h2 { color: var(--bkk-ink); }
+.profile-map-heading p { max-width: 620px; margin: 8px 0 0; color: var(--bkk-copy); font-size: 12px; line-height: 1.6; }
+
 .eyebrow,
 .mini-label,
 .trip-usecase-step > span,

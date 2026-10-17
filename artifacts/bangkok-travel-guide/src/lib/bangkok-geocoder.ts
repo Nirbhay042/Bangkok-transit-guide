@@ -1,0 +1,110 @@
+import { BANGKOK_CITY_BOUNDS, isPointInBangkok } from '../data/bangkok-map';
+
+export type GeocodedBangkokLocation = {
+  id: string;
+  name: string;
+  address: string;
+  category: string;
+  position: [number, number];
+};
+
+type NominatimResult = {
+  place_id?: number | string;
+  osm_type?: string;
+  osm_id?: number | string;
+  lat?: string;
+  lon?: string;
+  name?: string;
+  display_name?: string;
+  type?: string;
+  category?: string;
+};
+
+const searchCache = new Map<string, GeocodedBangkokLocation[]>();
+const MAX_CACHED_SEARCHES = 60;
+
+function isRecord(value: unknown): value is NominatimResult {
+  return typeof value === 'object' && value !== null;
+}
+
+export async function searchBangkokLocations(
+  query: string,
+  signal?: AbortSignal,
+): Promise<GeocodedBangkokLocation[]> {
+  const normalizedQuery = query.trim().replace(/\s+/g, ' ');
+  if (normalizedQuery.length < 3) return [];
+
+  const cacheKey = normalizedQuery.toLocaleLowerCase();
+  const cachedResults = searchCache.get(cacheKey);
+  if (cachedResults) return cachedResults;
+
+  const [[south, west], [north, east]] = BANGKOK_CITY_BOUNDS;
+  const params = new URLSearchParams({
+    format: 'jsonv2',
+    q: `${normalizedQuery}, Bangkok, Thailand`,
+    viewbox: `${west},${north},${east},${south}`,
+    bounded: '1',
+    countrycodes: 'th',
+    limit: '5',
+    addressdetails: '0',
+    'accept-language': 'en',
+  });
+
+  const response = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, {
+    signal,
+    headers: {
+      Accept: 'application/json',
+      'Accept-Language': 'en',
+    },
+    referrerPolicy: 'strict-origin-when-cross-origin',
+  });
+  if (!response.ok) {
+    throw new Error(`Bangkok location search failed with status ${response.status}.`);
+  }
+
+  const payload: unknown = await response.json();
+  if (!Array.isArray(payload)) {
+    throw new Error('Bangkok location search returned an invalid response.');
+  }
+
+  const results: GeocodedBangkokLocation[] = [];
+  payload.forEach((value: unknown, index: number) => {
+    if (!isRecord(value)) return;
+
+    const latitude = Number(value.lat);
+    const longitude = Number(value.lon);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return;
+
+    const position: [number, number] = [latitude, longitude];
+    if (!isPointInBangkok(position)) return;
+
+    const address = typeof value.display_name === 'string' ? value.display_name : '';
+    const name = typeof value.name === 'string' && value.name.trim()
+      ? value.name.trim()
+      : address.split(',')[0]?.trim();
+    if (!name) return;
+
+    const category = typeof value.type === 'string'
+      ? value.type.replace(/_/g, ' ')
+      : typeof value.category === 'string'
+        ? value.category
+        : 'place';
+    const osmType = typeof value.osm_type === 'string' ? value.osm_type : 'place';
+    const osmId = value.osm_id ?? value.place_id ?? index;
+
+    results.push({
+      id: `osm-${osmType}-${osmId}`,
+      name,
+      address: address || name,
+      category,
+      position,
+    });
+  });
+
+  searchCache.set(cacheKey, results);
+  if (searchCache.size > MAX_CACHED_SEARCHES) {
+    const oldestKey = searchCache.keys().next().value;
+    if (oldestKey) searchCache.delete(oldestKey);
+  }
+  return results;
+}

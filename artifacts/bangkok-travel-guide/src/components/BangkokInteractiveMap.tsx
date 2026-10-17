@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { divIcon, latLng, type LeafletMouseEvent, type Map as LeafletMap } from 'leaflet';
 import { MapContainer, Marker, Popup, TileLayer, Tooltip, useMap } from 'react-leaflet';
 import { AlertCircle, Check, Expand, LocateFixed, Navigation, Search, X } from 'lucide-react';
@@ -8,8 +8,9 @@ import { EnglishBasemapLayer } from './EnglishBasemapLayer';
 import { BANGKOK_CITY_BOUNDS, bangkokMapPlaces, isPointInBangkok, mapCategories, type BangkokMapPlace, type MapCategory } from '../data/bangkok-map';
 import type { GuideCategory } from '../data/guide';
 import { fetchBangkokHotels, getCachedBangkokHotels, OverpassHotelsError } from '../lib/overpass-hotels';
+import { searchBangkokLocations, type GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
 
-type Props = { onOpenGuideCategory(category: GuideCategory): void };
+type Props = { onOpenGuideCategory(category: GuideCategory): void; enableAddressSearch?: boolean };
 type TravelMode = 'driving' | 'walking' | 'cycling' | 'transit';
 type LocationStatus = { kind: 'success' | 'error'; message: string } | null;
 type ManualMode = 'map' | null;
@@ -35,6 +36,13 @@ function pinFor(category: MapCategory, user = false) {
 
 const userIcon = pinFor('Attractions', true);
 const icons = Object.fromEntries(mapCategories.map((category) => [category, pinFor(category)])) as Record<MapCategory, ReturnType<typeof divIcon>>;
+const searchResultIcon = divIcon({
+  className: 'bangkok-map__pin bangkok-map__pin--search',
+  html: '<span></span>',
+  iconSize: [27, 27],
+  iconAnchor: [13.5, 13.5],
+  popupAnchor: [0, -12],
+});
 
 function MapResizeObserver() {
   const map = useMap();
@@ -105,7 +113,7 @@ function directionsLink(origin: [number, number], destination: [number, number],
   return `https://www.openstreetmap.org/directions?engine=${engines[mode]}&route=${encodeURIComponent(route)}`;
 }
 
-export default function BangkokInteractiveMap({ onOpenGuideCategory }: Props) {
+export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddressSearch = false }: Props) {
   const [hotelCache] = useState(() => getCachedBangkokHotels());
   const [hotels, setHotels] = useState<BangkokMapPlace[]>(() => hotelCache?.places ?? []);
   const [hotelState, setHotelState] = useState<'loading' | 'ready' | 'stale' | 'error'>('loading');
@@ -118,6 +126,11 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory }: Props) {
   const [filtersOpen, setFiltersOpen] = useState(true);
   const [search, setSearch] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
+  const [geocodedResults, setGeocodedResults] = useState<GeocodedBangkokLocation[]>([]);
+  const [geocodeStatus, setGeocodeStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
+  const [selectedGeocodedLocation, setSelectedGeocodedLocation] = useState<GeocodedBangkokLocation | null>(null);
+  const [searchRequestVersion, setSearchRequestVersion] = useState(0);
+  const submitSearchImmediately = useRef(false);
   const [location, setLocation] = useState<[number, number] | null>(null);
   const [originLabel, setOriginLabel] = useState('');
   const [originPlaceId, setOriginPlaceId] = useState('');
@@ -191,6 +204,46 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory }: Props) {
     if (term.length < 2) return [];
     return allPlaces.filter((place) => place.name.toLocaleLowerCase().includes(term)).slice(0, 7);
   }, [allPlaces, search]);
+  useEffect(() => {
+    const query = search.trim();
+    if (!enableAddressSearch || query.length < 3) {
+      setGeocodedResults([]);
+      setGeocodeStatus('idle');
+      return;
+    }
+
+    const controller = new AbortController();
+    const delay = submitSearchImmediately.current ? 0 : 900;
+    submitSearchImmediately.current = false;
+    setGeocodeStatus('loading');
+    let timedOut = false;
+    let timeout: number | undefined;
+    const timer = window.setTimeout(() => {
+      timeout = window.setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, 10_000);
+      searchBangkokLocations(query, controller.signal)
+        .then((results) => {
+          if (timeout !== undefined) window.clearTimeout(timeout);
+          if (controller.signal.aborted) return;
+          setGeocodedResults(results);
+          setGeocodeStatus('ready');
+        })
+        .catch(() => {
+          if (timeout !== undefined) window.clearTimeout(timeout);
+          if (controller.signal.aborted && !timedOut) return;
+          setGeocodedResults([]);
+          setGeocodeStatus('error');
+        });
+    }, delay);
+
+    return () => {
+      window.clearTimeout(timer);
+      if (timeout !== undefined) window.clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [enableAddressSearch, search, searchRequestVersion]);
   const selectedDestination = allPlaces.find((place) => place.id === destinationId);
 
   const setStartingPoint = useCallback((point: [number, number], label: string, message: string, placeId = 'map-selected') => {
@@ -284,10 +337,36 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory }: Props) {
   };
 
   const chooseSearchResult = (place: BangkokMapPlace) => {
+    setSelectedGeocodedLocation(null);
     setSearch(place.name);
     setSearchOpen(false);
     setEnabledCategories((current) => current.includes(place.category) ? current : [...current, place.category]);
     flyToPlace(mapRef.current, place);
+  };
+
+  const chooseGeocodedResult = (result: GeocodedBangkokLocation) => {
+    setSelectedGeocodedLocation(result);
+    setSearchOpen(false);
+    const map = mapRef.current;
+    map?.flyTo(latLng(result.position), Math.min(18, Math.max(map.getZoom(), 17)), { duration: 0.75 });
+  };
+
+  const submitSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSearchOpen(true);
+    if (enableAddressSearch && geocodedResults[0]) {
+      chooseGeocodedResult(geocodedResults[0]);
+      return;
+    }
+    if (enableAddressSearch && geocodeStatus === 'loading') return;
+    if (matchingPlaces[0]) {
+      chooseSearchResult(matchingPlaces[0]);
+      return;
+    }
+    if (enableAddressSearch && search.trim().length >= 3) {
+      submitSearchImmediately.current = true;
+      setSearchRequestVersion((version) => version + 1);
+    }
   };
 
   const toggleFullscreen = async () => {
@@ -309,28 +388,37 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory }: Props) {
     <section className="bangkok-map" aria-label="Bangkok City Map">
       <div className="bangkok-map__toolbar">
         <div className="bangkok-map__toolbar-search-wrap">
-          <label className="bangkok-map__search" htmlFor="bangkok-map-search">
-            <Search size={15} aria-hidden="true" />
+          <form className="bangkok-map__search" onSubmit={submitSearch}>
+            {!enableAddressSearch && <Search size={15} aria-hidden="true" />}
             <input
               id="bangkok-map-search"
               type="search"
               autoComplete="off"
+              maxLength={160}
               value={search}
-              placeholder="Find a place in Bangkok"
-              aria-label="Search Bangkok places"
-              aria-expanded={searchOpen && matchingPlaces.length > 0}
+              placeholder={enableAddressSearch ? 'Search a place, street or address' : 'Find a place in Bangkok'}
+              aria-label={enableAddressSearch ? 'Search Bangkok locations and addresses' : 'Search Bangkok places'}
+              aria-expanded={searchOpen && (matchingPlaces.length > 0 || geocodedResults.length > 0 || geocodeStatus !== 'idle')}
+              aria-controls="bangkok-map-search-results"
               onFocus={() => setSearchOpen(true)}
               onBlur={() => window.setTimeout(() => setSearchOpen(false), 120)}
-              onChange={(event) => { setSearch(event.target.value); setSearchOpen(true); }}
+              onChange={(event) => { setSearch(event.target.value); setGeocodedResults([]); setGeocodeStatus('idle'); setSelectedGeocodedLocation(null); setSearchOpen(true); }}
               data-testid="input-map-search"
             />
-            {search && <button type="button" className="bangkok-map__search-clear" aria-label="Clear search" onMouseDown={(event) => event.preventDefault()} onClick={() => { setSearch(''); setSearchOpen(false); }}><X size={14} /></button>}
-          </label>
-          {searchOpen && matchingPlaces.length > 0 && (
-            <div className="bangkok-map__suggestions" role="listbox" aria-label="Map search results">
-              {matchingPlaces.map((place) => <button key={place.id} type="button" role="option" aria-selected="false" onMouseDown={(event) => event.preventDefault()} onClick={() => chooseSearchResult(place)}>
-                <strong>{place.name}</strong><small>{place.category}</small>
+            {search && <button type="button" className="bangkok-map__search-clear" aria-label="Clear search" onMouseDown={(event) => event.preventDefault()} onClick={() => { setSearch(''); setGeocodedResults([]); setGeocodeStatus('idle'); setSelectedGeocodedLocation(null); setSearchOpen(false); }}><X size={14} /></button>}
+            {enableAddressSearch && <button type="submit" className="bangkok-map__search-submit" aria-label="Search Bangkok map" title="Search Bangkok map" onMouseDown={(event) => event.preventDefault()}><Search size={15} /></button>}
+          </form>
+          {searchOpen && (matchingPlaces.length > 0 || geocodedResults.length > 0 || (enableAddressSearch && geocodeStatus !== 'idle')) && (
+            <div className="bangkok-map__suggestions" id="bangkok-map-search-results" role="listbox" aria-label="Bangkok map search results">
+              {geocodedResults.map((result) => <button key={result.id} type="button" role="option" aria-selected={selectedGeocodedLocation?.id === result.id} onMouseDown={(event) => event.preventDefault()} onClick={() => chooseGeocodedResult(result)} data-testid={`option-map-search-osm-${result.id}`}>
+                <strong>{result.name}</strong><small>OpenStreetMap · {result.category}</small><small className="bangkok-map__suggestion-address">{result.address}</small>
               </button>)}
+              {matchingPlaces.map((place) => <button key={place.id} type="button" role="option" aria-selected="false" onMouseDown={(event) => event.preventDefault()} onClick={() => chooseSearchResult(place)} data-testid={`option-map-search-guide-${place.id}`}>
+                <strong>{place.name}</strong><small>Guide marker · {place.category}</small>
+              </button>)}
+              {enableAddressSearch && geocodeStatus === 'loading' && <div className="bangkok-map__search-message" role="option" aria-disabled="true" aria-selected="false" data-testid="status-map-search-loading">Searching Bangkok locations…</div>}
+              {enableAddressSearch && geocodeStatus === 'error' && geocodedResults.length === 0 && <div className="bangkok-map__search-message" role="option" aria-disabled="true" aria-selected="false" data-testid="status-map-search-error">Location search is unavailable. Try again shortly.</div>}
+              {enableAddressSearch && geocodeStatus === 'ready' && geocodedResults.length === 0 && matchingPlaces.length === 0 && <div className="bangkok-map__search-message" role="option" aria-disabled="true" aria-selected="false" data-testid="status-map-search-empty">No matching Bangkok location found. Try a street, landmark or address.</div>}
             </div>
           )}
         </div>
@@ -340,6 +428,11 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory }: Props) {
           </button>
         </div>
       </div>
+
+      {selectedGeocodedLocation && <div className="bangkok-map__search-selected" role="status" data-testid="status-map-search-selected">
+        <span><Check size={14} /> Showing <strong>{selectedGeocodedLocation.name}</strong> · {selectedGeocodedLocation.position[0].toFixed(5)}, {selectedGeocodedLocation.position[1].toFixed(5)}</span>
+        <button type="button" onClick={() => setSelectedGeocodedLocation(null)}>Clear pin</button>
+      </div>}
 
       {availableCategories.length > 0 && <section className="bangkok-map__filter-panel">
         <div className="bangkok-map__filter-heading">
@@ -410,6 +503,20 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory }: Props) {
               </div>
             </Popup>
           </Marker>)}
+          {selectedGeocodedLocation && <Marker key={selectedGeocodedLocation.id} position={selectedGeocodedLocation.position} icon={searchResultIcon}>
+            <Tooltip direction="top" offset={[0, -10]} permanent>{selectedGeocodedLocation.name}</Tooltip>
+            <Popup>
+              <div className="bangkok-map__popup">
+                <span className="bangkok-map__popup-category">OpenStreetMap location</span>
+                <strong>{selectedGeocodedLocation.name}</strong>
+                <p>{selectedGeocodedLocation.address}</p>
+                <div className="bangkok-map__popup-facts">
+                  <span>OSM coordinates: {selectedGeocodedLocation.position[0].toFixed(6)}, {selectedGeocodedLocation.position[1].toFixed(6)}</span>
+                  <span>Place type: {selectedGeocodedLocation.category}</span>
+                </div>
+              </div>
+            </Popup>
+          </Marker>}
           {location && <Marker position={location} icon={userIcon}><Tooltip direction="top" offset={[0, -8]}>{originLabel}</Tooltip><Popup><div className="bangkok-map__popup"><span className="bangkok-map__popup-category">{originLabel === 'Current location' ? 'Your location' : 'Route start'}</span><strong>{originLabel}</strong>{originLabel === 'Current location' && <p>Shared from this browser for this visit.</p>}<span>{location[0].toFixed(5)}, {location[1].toFixed(5)}</span></div></Popup></Marker>}
         </MapContainer>
         {manualMode === 'map' && <div className="bangkok-map__pick-banner" role="status">

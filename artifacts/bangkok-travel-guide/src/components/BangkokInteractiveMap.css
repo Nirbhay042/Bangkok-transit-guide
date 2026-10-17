@@ -49,6 +49,7 @@
 
 .bangkok-map__search input::placeholder { color: #879087; }
 .bangkok-map__search-clear, .bangkok-map__status-dismiss { display: grid; flex: none; width: 25px; height: 25px; place-items: center; border: 0; color: var(--map-muted); background: transparent; cursor: pointer; }
+.bangkok-map__search-submit { display: grid; flex: none; width: 30px; height: 30px; place-items: center; border: 0; color: var(--map-ink); background: transparent; cursor: pointer; }
 .bangkok-map__tools { display: flex; gap: 7px; }
 .bangkok-map__button {
   display: inline-flex;
@@ -231,7 +232,15 @@
 .bangkok-map__suggestions button:hover { background: #eee9dc; }
 .bangkok-map__suggestions strong { font-size: 11px; font-weight: 500; }
 .bangkok-map__suggestions small { color: var(--map-muted); font-size: 9px; }
+.bangkok-map__suggestions .bangkok-map__suggestion-address { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bangkok-map__search-message { border-bottom: 1px solid #e6dfd1; padding: 10px 12px; color: var(--map-muted); background: var(--map-paper); font-size: 10px; line-height: 1.45; }
 .bangkok-map__toolbar-search-wrap { position: relative; min-width: 0; }
+.bangkok-map__search-selected { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid #b7d3cf; padding: 9px 12px; color: #244d47; background: #e5f2ef; font-size: 10px; line-height: 1.5; }
+.bangkok-map__search-selected > span { display: flex; min-width: 0; align-items: center; gap: 6px; }
+.bangkok-map__search-selected svg { flex: none; }
+.bangkok-map__search-selected strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bangkok-map__search-selected button { flex: none; border: 0; padding: 3px 0; color: #244d47; background: transparent; font-size: 10px; text-decoration: underline; cursor: pointer; }
+.bangkok-map__pin--search span { width: 20px; height: 20px; margin: 3px; border: 3px solid #f8f4e9; background: #397cb2; box-shadow: 0 0 0 2px #285f89, 0 3px 8px #263c3566; }
 .bangkok-map .leaflet-control-attribution { font-size: 8px; }
 .bangkok-map .leaflet-popup-content-wrapper { border-radius: 2px; background: #fbf8ef; }
 .bangkok-map .leaflet-popup-content { margin: 12px 14px; }
@@ -245,6 +254,7 @@
   .bangkok-map__route-fields { grid-template-columns: 1fr; }
   .bangkok-map__pick-banner { max-width: calc(100% - 58px); font-size: 9px; }
   .bangkok-map__legend { gap: 9px 13px; }
+  .bangkok-map__search-selected { align-items: flex-start; flex-direction: column; gap: 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
