@@ -21,13 +21,28 @@
 }
 
 :root {
-  --background: 42 38% 94%;
-  --foreground: 171 27% 17%;
-  --border: 38 20% 82%;
-  --primary: 169 35% 28%;
-  --primary-foreground: 42 38% 96%;
-  --muted: 39 22% 89%;
-  --muted-foreground: 167 11% 41%;
+  --background: 148 29% 94%;
+  --foreground: 164 30% 17%;
+  --border: 146 19% 79%;
+  --primary: 166 64% 27%;
+  --primary-foreground: 145 35% 97%;
+  --muted: 146 25% 88%;
+  --muted-foreground: 160 12% 39%;
+  --bkk-jade: #176b59;
+  --bkk-jade-deep: #105244;
+  --bkk-ink: #19473f;
+  --bkk-copy: #526d61;
+  --bkk-copy-soft: #708276;
+  --bkk-lotus: #c65338;
+  --bkk-marigold: #a96822;
+  --bkk-surface: #f5f8ef;
+  --bkk-surface-soft: #e5f0e5;
+  --bkk-surface-warm: #f7eee1;
+  --bkk-surface-peach: #f8e8dc;
+  --bkk-surface-marigold: #f5edcf;
+  --bkk-surface-aqua: #e0f0ee;
+  --bkk-surface-lotus: #f6e5df;
+  --bkk-line: #cbd9cc;
   --app-font-sans: 'DM Sans', sans-serif;
   --app-font-serif: 'Playfair Display', Georgia, serif;
   --app-font-mono: 'DM Mono', monospace;
@@ -35,13 +50,13 @@
 }
 
 .dark {
-  --background: 171 27% 12%;
-  --foreground: 42 38% 94%;
-  --border: 171 15% 28%;
-  --primary: 42 63% 65%;
-  --primary-foreground: 171 27% 12%;
-  --muted: 171 18% 20%;
-  --muted-foreground: 42 17% 70%;
+  --background: 164 30% 12%;
+  --foreground: 145 30% 93%;
+  --border: 164 18% 29%;
+  --primary: 154 44% 61%;
+  --primary-foreground: 164 30% 12%;
+  --muted: 164 20% 20%;
+  --muted-foreground: 145 18% 70%;
 }
 
 @layer base {
@@ -978,3 +993,521 @@
     transform: none !important;
   }
 }
+
+/* Bangkok color refresh: river jade, lotus-pink vermilion and sunlit marigold,
+   carried through the field guide, planner, community and account screens. */
+:root {
+  color-scheme: light;
+}
+
+::selection { background: #176b59; color: #f6f8ef; }
+
+.mark,
+.menu-toggle,
+.auth-link-sign-up,
+.button-primary,
+.category-tab.active,
+.planner-nav .nav-signup,
+.reply-form button {
+  border-color: var(--bkk-jade);
+  background-color: var(--bkk-jade);
+  color: #f6f8ef;
+}
+.auth-link-sign-up:hover,
+.button-primary:hover,
+.planner-nav .nav-signup:hover,
+.reply-form button:hover { background-color: var(--bkk-jade-deep); }
+.mark { background: transparent; color: var(--bkk-jade); }
+
+.top-nav a,
+.auth-link-sign-in,
+.profile-menu-trigger,
+.profile-menu-list a,
+.profile-menu-list button,
+.button-quiet,
+.planner-nav a,
+.signout-link,
+.button-secondary,
+.empty-panel.compact a,
+.signin-nudge a,
+.saved-place,
+.trip-preview-list a,
+.trip-list-card,
+.recommendation-list a,
+.card-link,
+.discussion-open h2,
+.moderation-gate a {
+  color: var(--bkk-jade);
+}
+.top-nav a:hover,
+.profile-menu-trigger:hover,
+.planner-nav a:hover,
+.signout-link:hover,
+.card-link:hover { color: var(--bkk-lotus); }
+
+.nav-index,
+.eyebrow,
+.eyebrow:before,
+.hero h1 em,
+.feature-overview-card svg,
+.feature-overview-card > span,
+.category-label,
+.mini-label,
+.trip-usecase-step > span,
+.option-number,
+.trip-index,
+.photo-gallery-stamp,
+.photo-place-filter,
+.photo-page-note,
+.photo-state > svg,
+.community-intro > svg,
+.community-aside-note svg,
+.moderation-summary svg,
+.moderation-gate > svg,
+.shared-trip-overview svg,
+.review-summary svg,
+.review-stars,
+.review-average,
+.rating-picker button,
+.nearby-copy h2 em,
+.transit-tip,
+.quick-facts svg,
+.attraction-guide-link,
+.report-context > strong {
+  color: var(--bkk-lotus);
+}
+
+.hero h1,
+.showcase-heading h2,
+.feature-overview > h2,
+.feature-overview-card h3,
+.guide-card h3,
+.transit-copy h2,
+.planner-heading h1,
+.auth-intro > p,
+.profile-identity h2,
+.profile-section-head h2,
+.trip-usecase-step h2,
+.form-panel-heading h2,
+.create-option h3,
+.trip-list-heading h2,
+.trip-card-copy h2,
+.share-copy h2,
+.shared-day-heading h2,
+.shared-stop-detail h3,
+.photo-state h2,
+.photo-lightbox-review h2,
+.discussion-open h2,
+.moderation-content h2,
+.moderation-gate h2,
+.moderation-history-heading h2,
+.nearby-copy h2,
+.recommendation-strip h2,
+.empty-panel h2,
+.empty-panel h3 {
+  color: var(--bkk-ink);
+}
+
+.hero-copy,
+.showcase-heading p,
+.feature-overview-intro,
+.feature-overview-card p,
+.section-sub,
+.card-detail,
+.card-location,
+.card-rating-empty,
+.card-rating-summary span,
+.provider-offer-note p,
+.planner-heading p,
+.planner-footer,
+.empty-panel p,
+.signin-nudge,
+.auth-intro > span,
+.profile-identity p,
+.trip-usecase-step p,
+.form-panel-heading p,
+.create-option p,
+.trip-plan-source,
+.trip-card-copy p,
+.trip-card-copy small,
+.share-copy p,
+.shared-stop-detail p,
+.photo-gallery-copy p,
+.photo-results-line,
+.photo-card-caption > p,
+.photo-author-line,
+.photo-state p,
+.community-intro,
+.discussion-open > p,
+.discussion-meta,
+.comment-row p,
+.no-replies,
+.moderation-summary,
+.moderation-quote,
+.moderation-author,
+.report-context p,
+.moderation-history-item,
+.nearby-copy p,
+.recommendation-strip p,
+.recommendation-list small,
+.recommendation-hint {
+  color: var(--bkk-copy);
+}
+
+.topbar,
+.planner-topbar,
+.profile-menu-list,
+.explore-filter-row select,
+.feature-overview-card,
+.guide-card,
+.empty-state,
+.profile-card,
+.create-option,
+.trip-list-card,
+.day-card,
+.shared-day,
+.photo-card,
+.photo-lightbox-panel,
+.photo-lightbox-close,
+.discussion-card,
+.moderation-card,
+.moderation-history-list,
+.moderation-gate,
+.recommendation-list a,
+.report-popover,
+.report-popover select,
+.report-popover textarea,
+.photo-place-filter select,
+.create-option input,
+.create-option select,
+.post-composer input,
+.post-composer select,
+.post-composer textarea,
+.day-fields input,
+.stop-form input,
+.stop-form select,
+.add-stop-row select,
+.trip-title-field input,
+.shared-stop-detail input,
+.shared-stop-detail textarea,
+.inline-edit input,
+.planner-shared-field input,
+.reply-form input,
+.review-form textarea {
+  background-color: var(--bkk-surface);
+}
+.planner-shell,
+.auth-page,
+.signin-nudge,
+.feature-access-prompt,
+.create-trip-panel,
+.post-composer,
+.trip-usecase-step,
+.recommendation-strip,
+.photo-gallery-intro,
+.community-intro,
+.moderation-summary,
+.planner-trust-note,
+.share-panel,
+.replies-panel,
+.place-reviews,
+.transit-callout,
+.explore-bar,
+.stop-time input,
+.topic-sidebar > button.active {
+  background-color: var(--bkk-surface-soft);
+}
+.planner-topbar,
+.profile-menu-list,
+.top-nav,
+.photo-lightbox-close { background-color: var(--bkk-surface); }
+.provider-offer-note,
+.topic-pill,
+.report-type,
+.save-place-button.saved,
+.error-panel,
+.photo-error,
+.report-feedback.error,
+.button-danger { background-color: var(--bkk-surface-warm); }
+
+.feature-overview-card,
+.guide-card,
+.profile-card,
+.photo-card,
+.discussion-card,
+.moderation-card,
+.moderation-history-list,
+.create-option,
+.day-card,
+.shared-day,
+.trip-list-card,
+.saved-place,
+.trip-preview-list a,
+.recommendation-list a,
+.photo-lightbox-panel,
+.report-popover,
+.signin-nudge,
+.feature-access-prompt,
+.community-intro,
+.moderation-summary,
+.moderation-feedback,
+.moderation-gate,
+.profile-menu-list,
+.icon-button,
+.button-secondary,
+.explore-bar,
+.explore-filter-row select,
+.planner-shared-field input,
+.create-option input,
+.create-option select,
+.post-composer input,
+.post-composer select,
+.post-composer textarea,
+.day-fields input,
+.stop-form input,
+.stop-form select,
+.add-stop-row select,
+.trip-title-field input,
+.shared-stop-detail input,
+.shared-stop-detail textarea,
+.reply-form input,
+.review-form textarea,
+.photo-place-filter select {
+  border-color: var(--bkk-line);
+}
+
+.quick-facts,
+.footer,
+.planner-footer,
+.shared-trip-overview,
+.photo-pagination,
+.moderation-history,
+.community-aside-note {
+  border-color: var(--bkk-line);
+}
+.profile-menu-list a:hover,
+.profile-menu-list button:hover,
+.button-secondary:hover,
+.icon-button:hover,
+.add-day-button:hover,
+.topic-sidebar > button:hover,
+.topic-sidebar > button.active {
+  background-color: #d8eadc;
+}
+.button-secondary:hover,
+.topic-sidebar > button.active { color: var(--bkk-jade-deep); }
+
+.category-tab { color: var(--bkk-copy); }
+.category-tab:hover { color: var(--bkk-jade); }
+.search-box,
+.search-box input,
+.explore-filter-row select,
+.planner-shared-field input,
+.create-option input,
+.create-option select,
+.post-composer input,
+.post-composer select,
+.post-composer textarea,
+.day-fields input,
+.stop-form input,
+.stop-form select,
+.add-stop-row select,
+.trip-title-field input,
+.shared-stop-detail input,
+.shared-stop-detail textarea,
+.reply-form input,
+.review-form textarea,
+.report-popover select,
+.report-popover textarea,
+.photo-place-filter select {
+  color: var(--bkk-ink);
+}
+.search-box { border-color: #82998a; }
+.search-box input::placeholder { color: #75877b; }
+
+.auth-page { background-color: #e6f0e7; }
+.planner-shell { background-color: #edf5ef; }
+.points-card,
+.neighborhood-strip {
+  background-color: #176b59;
+  border-color: #176b59;
+}
+.neighborhood-strip { color: #f6f8ef; }
+.points-card { color: #f6f8ef; }
+.profile-menu-list { box-shadow: 0 12px 30px #163f3426; }
+.guide-card,
+.feature-overview-card { box-shadow: 0 2px 0 #d7e5d8, 0 5px 12px #24463812; }
+.guide-card:hover,
+.feature-overview-card:hover { box-shadow: 0 12px 26px #24463820; }
+.empty-state,
+.empty-panel,
+.photo-state { color: var(--bkk-copy); }
+.button-primary:focus-visible,
+.button-secondary:focus-visible,
+.planner-nav a:focus-visible,
+.card-reviews-toggle:focus-visible,
+.photo-gallery button:focus-visible,
+.photo-gallery select:focus-visible,
+.photo-lightbox button:focus-visible,
+.profile-menu-trigger:focus-visible,
+.profile-menu-list a:focus-visible,
+.profile-menu-list button:focus-visible,
+.auth-actions a:focus-visible,
+:is(button:not(:disabled), a[href], [role="button"]:not([aria-disabled="true"])):focus-visible {
+  outline-color: var(--bkk-lotus);
+}
+
+/* A little more color in the paper: alternate soft temple, market and river
+   tints by content group, keeping all copy on the same deep-ink foundation. */
+.feature-overview-card:nth-child(4n + 1),
+.guide-card:nth-child(4n + 1),
+.trip-usecase-step:nth-child(4n + 1),
+.create-option:nth-child(4n + 1) {
+  background-color: var(--bkk-surface-peach);
+}
+.feature-overview-card:nth-child(4n + 2),
+.guide-card:nth-child(4n + 2),
+.trip-usecase-step:nth-child(4n + 2),
+.create-option:nth-child(4n + 2) {
+  background-color: var(--bkk-surface-marigold);
+}
+.feature-overview-card:nth-child(4n + 3),
+.guide-card:nth-child(4n + 3),
+.trip-usecase-step:nth-child(4n + 3),
+.create-option:nth-child(4n + 3) {
+  background-color: var(--bkk-surface-aqua);
+}
+.feature-overview-card:nth-child(4n),
+.guide-card:nth-child(4n),
+.trip-usecase-step:nth-child(4n),
+.create-option:nth-child(4n) {
+  background-color: var(--bkk-surface-lotus);
+}
+
+.feature-overview-grid .feature-overview-card h3,
+.guide-grid .guide-card h3,
+.trip-usecase-step h2,
+.create-option h3 { color: var(--bkk-ink); }
+.feature-overview-card:nth-child(4n + 2) > span,
+.feature-overview-card:nth-child(4n + 2) svg,
+.guide-card:nth-child(4n + 2) .category-label,
+.trip-usecase-step:nth-child(4n + 2) > span,
+.create-option:nth-child(4n + 2) .option-number {
+  color: var(--bkk-marigold);
+}
+
+.create-trip-panel,
+.post-composer,
+.planner-trust-note,
+.recommendation-strip,
+.photo-gallery-intro,
+.community-intro,
+.share-panel,
+.explore-bar {
+  background-color: var(--bkk-surface-aqua);
+}
+.create-option input,
+.create-option select,
+.post-composer input,
+.post-composer select,
+.post-composer textarea,
+.day-fields input,
+.stop-form input,
+.stop-form select,
+.add-stop-row select,
+.trip-title-field input,
+.shared-stop-detail input,
+.shared-stop-detail textarea,
+.inline-edit input,
+.planner-shared-field input,
+.reply-form input,
+.review-form textarea,
+.report-popover select,
+.report-popover textarea {
+  background-color: #f7faf3;
+}
+.day-card:nth-child(odd),
+.shared-day:nth-child(odd),
+.discussion-card:nth-child(odd),
+.moderation-card:nth-child(odd) {
+  background-color: #e7f1e7;
+}
+.day-card:nth-child(even),
+.shared-day:nth-child(even),
+.discussion-card:nth-child(even),
+.moderation-card:nth-child(even) {
+  background-color: #f7eee2;
+}
+.photo-card:nth-child(4n + 1),
+.saved-place:nth-child(4n + 1),
+.trip-preview-list a:nth-child(4n + 1) { background-color: var(--bkk-surface-aqua); }
+.photo-card:nth-child(4n + 2),
+.saved-place:nth-child(4n + 2),
+.trip-preview-list a:nth-child(4n + 2) { background-color: var(--bkk-surface-peach); }
+.photo-card:nth-child(4n + 3),
+.saved-place:nth-child(4n + 3),
+.trip-preview-list a:nth-child(4n + 3) { background-color: var(--bkk-surface-marigold); }
+.photo-card:nth-child(4n),
+.saved-place:nth-child(4n),
+.trip-preview-list a:nth-child(4n) { background-color: var(--bkk-surface-lotus); }
+
+.hero-note {
+  background-color: var(--bkk-lotus);
+  color: #fff8ef;
+}
+.button-primary,
+.auth-link-sign-up,
+.planner-nav .nav-signup,
+.reply-form button {
+  background-color: var(--bkk-jade);
+}
+.button-primary:hover,
+.auth-link-sign-up:hover,
+.planner-nav .nav-signup:hover,
+.reply-form button:hover { background-color: var(--bkk-jade-deep); }
+.button-secondary {
+  border-color: #7c9b8d;
+  color: var(--bkk-jade-deep);
+}
+.button-secondary:hover {
+  border-color: var(--bkk-jade);
+  background-color: #d6e9dd;
+}
+.auth-intro > p em,
+.nearby-copy h2 em,
+.hero h1 em,
+.clear-filters,
+.text-button,
+.card-advice,
+.trip-card-icon,
+.save-place-button.saved,
+.photo-place-line,
+.report-trigger:hover {
+  color: var(--bkk-lotus);
+}
+.card-advice { border-left-color: var(--bkk-lotus); }
+.provider-offer-note,
+.topic-pill,
+.report-type,
+.save-place-button.saved {
+  background-color: var(--bkk-surface-peach);
+}
+.station-pill,
+.area-chip,
+.review-summary,
+.notice-bar,
+.collab-banner,
+.moderation-feedback,
+.report-feedback.success { background-color: #e0eee2; }
+.profile-card,
+.points-card { border-color: var(--bkk-line); }
+.points-card,
+.neighborhood-strip { background-color: #176b59; }
+.transit-map { background-color: var(--bkk-surface-aqua); }
+.transit-map .station-name { background-color: #e0f0eeee; }
+.category-tab.active { background-color: var(--bkk-jade); }
+.category-tab.active:hover { background-color: var(--bkk-jade-deep); }
+.profile-menu-list a:hover,
+.profile-menu-list button:hover,
+.topic-sidebar > button.active { background-color: #d9ebdf; }
+
