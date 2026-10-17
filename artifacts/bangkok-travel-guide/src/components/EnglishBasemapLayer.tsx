@@ -3,9 +3,26 @@ import { useMap } from 'react-leaflet';
 import type { StyleSpecification } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import type { AppLocale } from '../i18n/LanguageProvider';
 
 const OPENFREEMAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/bright';
 const OPENFREEMAP_ATTRIBUTION = '<a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> &copy; <a href="https://openmaptiles.org/" target="_blank" rel="noreferrer">OpenMapTiles</a> · Data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>';
+let basemapStylePromise: Promise<StyleSpecification> | null = null;
+
+function getBasemapStyle() {
+  if (!basemapStylePromise) {
+    basemapStylePromise = fetch(OPENFREEMAP_STYLE_URL)
+      .then((response) => {
+        if (!response.ok) throw new Error(`Basemap style request failed (${response.status}).`);
+        return response.json() as Promise<StyleSpecification>;
+      })
+      .catch((error: unknown) => {
+        basemapStylePromise = null;
+        throw error;
+      });
+  }
+  return basemapStylePromise;
+}
 
 const ENGLISH_NAME_FIELD = [
   'case',
@@ -46,7 +63,28 @@ function hasNameField(expression: unknown): boolean {
   return expression.some(hasNameField);
 }
 
-function withEnglishLabels(style: StyleSpecification): StyleSpecification {
+function localizedNameField(locale: AppLocale) {
+  const fields: Partial<Record<AppLocale, string[]>> = {
+    'zh-CN': ['name:zh-Hans', 'name:zh-CN', 'name:zh', 'name_zh-Hans', 'name_zh_CN', 'name_zh'],
+    hi: ['name:hi', 'name_hi'],
+    ru: ['name:ru', 'name_ru'],
+    vi: ['name:vi', 'name_vi'],
+    ko: ['name:ko', 'name_ko'],
+    'zh-TW': ['name:zh-Hant', 'name:zh-TW', 'name:zh', 'name_zh-Hant', 'name_zh_TW', 'name_zh'],
+    id: ['name:id', 'name_id'],
+    ja: ['name:ja', 'name_ja'],
+    de: ['name:de', 'name_de'],
+  };
+  const localizedFields = fields[locale] ?? [];
+  return [
+    'case',
+    ...localizedFields.flatMap((field) => [['has', field], ['get', field]]),
+    ENGLISH_NAME_FIELD,
+  ];
+}
+
+function withLocalizedLabels(style: StyleSpecification, locale: AppLocale): StyleSpecification {
+  const nameField = localizedNameField(locale);
   return {
     ...style,
     layers: style.layers.map((layer) => {
@@ -55,14 +93,14 @@ function withEnglishLabels(style: StyleSpecification): StyleSpecification {
         ...layer,
         layout: {
           ...layer.layout,
-          'text-field': ENGLISH_NAME_FIELD,
+          'text-field': nameField,
         },
       } as unknown as typeof layer;
     }),
   };
 }
 
-export function EnglishBasemapLayer({ onReady }: { onReady(): void }) {
+export function LocalizedBasemapLayer({ locale, onReady }: { locale: AppLocale; onReady(): void }) {
   const map = useMap();
 
   useEffect(() => {
@@ -71,15 +109,14 @@ export function EnglishBasemapLayer({ onReady }: { onReady(): void }) {
     let removeAttribution: (() => void) | null = null;
     let removeIdleListener: (() => void) | null = null;
 
-    const addEnglishBasemap = async () => {
+    const addLocalizedBasemap = async () => {
       try {
-        const [response, maplibre, leafletMaplibre] = await Promise.all([
-          fetch(OPENFREEMAP_STYLE_URL),
+        const [baseStyle, maplibre, leafletMaplibre] = await Promise.all([
+          getBasemapStyle(),
           import('maplibre-gl'),
           import('@maplibre/maplibre-gl-leaflet'),
         ]);
-        if (!response.ok) throw new Error(`Basemap style request failed (${response.status}).`);
-        const style = withEnglishLabels(await response.json() as StyleSpecification);
+        const style = withLocalizedLabels(baseStyle, locale);
         if (cancelled) return;
 
         maplibre.setWorkerUrl(workerUrl);
@@ -101,11 +138,11 @@ export function EnglishBasemapLayer({ onReady }: { onReady(): void }) {
         maplibreMap.once('idle', onIdle);
         removeIdleListener = () => maplibreMap.off('idle', onIdle);
       } catch (error) {
-        if (!cancelled) console.error('Could not load the English Bangkok map labels; keeping the standard OSM map visible.', error);
+        if (!cancelled) console.error('Could not load localized Bangkok map labels; keeping the standard OSM map visible.', error);
       }
     };
 
-    void addEnglishBasemap();
+    void addLocalizedBasemap();
 
     return () => {
       cancelled = true;
@@ -113,7 +150,7 @@ export function EnglishBasemapLayer({ onReady }: { onReady(): void }) {
       removeLayer?.();
       removeAttribution?.();
     };
-  }, [map, onReady]);
+  }, [locale, map, onReady]);
 
   return null;
 }

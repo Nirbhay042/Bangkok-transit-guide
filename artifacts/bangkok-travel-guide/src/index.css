@@ -92,6 +92,22 @@
 .profile-menu-list a,.profile-menu-list button { display:flex; align-items:center; gap:9px; width:100%; padding:10px; border:0; border-radius:2px; background:transparent; color:#52665f; text-align:left; text-decoration:none; font-size:11px; font-weight:600; cursor:pointer; }
 .profile-menu-list a:hover,.profile-menu-list button:hover { background:#ece7d9; color:#28574f; }
 .profile-menu-trigger:focus-visible,.profile-menu-list a:focus-visible,.profile-menu-list button:focus-visible,.auth-actions a:focus-visible { outline:2px solid #bd704e; outline-offset:3px; }
+.language-menu { position:relative; display:inline-flex; flex-shrink:0; }
+.language-menu-trigger { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:6px 0; border:0; background:transparent; color:#52665f; font-size:11px; font-weight:600; white-space:nowrap; cursor:pointer; }
+.language-menu-trigger:hover { color:#c36e4b; }
+.language-menu-current { color:#7b887e; font-size:10px; font-weight:500; }
+.language-menu-list { position:absolute; z-index:50; top:calc(100% + 9px); right:0; display:grid; min-width:220px; max-height:min(72vh, 460px); overflow:auto; padding:6px; border:1px solid #d8d2c3; border-radius:5px; background:#f8f4e9; box-shadow:0 14px 36px #193d3230; }
+.language-menu-option { display:flex; align-items:center; justify-content:space-between; gap:16px; width:100%; padding:9px 10px; border:0; border-radius:3px; background:transparent; color:#263c35; text-align:left; cursor:pointer; }
+.language-menu-option:hover,.language-menu-option[aria-selected="true"] { background:#ece7d9; }
+.language-menu-option span { display:grid; gap:2px; }
+.language-menu-option b { font-size:11px; font-weight:600; }
+.language-menu-option small { color:#718078; font-size:10px; }
+.planner-nav .language-menu-trigger { font-size:11px; }
+.planner-nav .language-menu-list { top:calc(100% + 10px); }
+.auth-intro { position:relative; }
+.auth-intro .language-menu { position:absolute; top:24px; right:24px; }
+.auth-intro .language-menu-trigger { color:#f5f2e7; }
+.auth-intro .language-menu-current { color:#c7d3c8; }
 .menu-toggle { display:none; border:0; background:none; color:#28574f; padding:8px; }
 .hero { max-width:1280px; margin:auto; padding:54px 5.2vw 72px; display:grid; grid-template-columns:1fr; align-items:center; }
 .hero-copy-block { max-width:720px; }

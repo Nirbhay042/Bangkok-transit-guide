@@ -1,0 +1,82 @@
+import { useEffect, useRef, useState } from 'react';
+import { Globe2, Check, ChevronDown } from 'lucide-react';
+import { LANGUAGE_OPTIONS, useLanguage, type AppLocale } from './LanguageProvider';
+
+const countryNames: Record<AppLocale, string[]> = {
+  'zh-CN': ['中国', '印度', '俄罗斯', '越南', '韩国', '台湾', '印度尼西亚', '日本', '英国', '德国'],
+  hi: ['चीन', 'भारत', 'रूस', 'वियतनाम', 'दक्षिण कोरिया', 'ताइवान', 'इंडोनेशिया', 'जापान', 'यूनाइटेड किंगडम', 'जर्मनी'],
+  ru: ['Китай', 'Индия', 'Россия', 'Вьетнам', 'Южная Корея', 'Тайвань', 'Индонезия', 'Япония', 'Великобритания', 'Германия'],
+  vi: ['Trung Quốc', 'Ấn Độ', 'Nga', 'Việt Nam', 'Hàn Quốc', 'Đài Loan', 'Indonesia', 'Nhật Bản', 'Vương quốc Anh', 'Đức'],
+  ko: ['중국', '인도', '러시아', '베트남', '대한민국', '대만', '인도네시아', '일본', '영국', '독일'],
+  'zh-TW': ['中國', '印度', '俄羅斯', '越南', '韓國', '台灣', '印尼', '日本', '英國', '德國'],
+  id: ['Tiongkok', 'India', 'Rusia', 'Vietnam', 'Korea Selatan', 'Taiwan', 'Indonesia', 'Jepang', 'Britania Raya', 'Jerman'],
+  ja: ['中国', 'インド', 'ロシア', 'ベトナム', '韓国', '台湾', 'インドネシア', '日本', 'イギリス', 'ドイツ'],
+  'en-GB': ['China', 'India', 'Russia', 'Vietnam', 'South Korea', 'Taiwan', 'Indonesia', 'Japan', 'United Kingdom', 'Germany'],
+  de: ['China', 'Indien', 'Russland', 'Vietnam', 'Südkorea', 'Taiwan', 'Indonesien', 'Japan', 'Vereinigtes Königreich', 'Deutschland'],
+};
+
+export function LanguageMenu() {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const { locale, setLocale, languageLabel } = useLanguage();
+  const selected = LANGUAGE_OPTIONS.find((option) => option.locale === locale) ?? LANGUAGE_OPTIONS[8];
+
+  useEffect(() => {
+    if (!open) return;
+    const closeOnOutsidePress = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOnOutsidePress);
+    return () => document.removeEventListener('pointerdown', closeOnOutsidePress);
+  }, [open]);
+
+  return (
+    <div
+      className="language-menu"
+      ref={rootRef}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') setOpen(false);
+      }}
+    >
+      <button
+        type="button"
+        className="language-menu-trigger"
+        aria-label={`${languageLabel}: ${selected.nativeName}`}
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        aria-controls="language-menu-options"
+        onClick={() => setOpen((value) => !value)}
+        data-testid="button-language-menu"
+      >
+        <Globe2 size={15} aria-hidden="true" />
+        <span>{languageLabel}</span>
+        <span className="language-menu-current">{selected.nativeName}</span>
+        <ChevronDown size={13} aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="language-menu-list" id="language-menu-options" role="listbox" aria-label={languageLabel}>
+          {LANGUAGE_OPTIONS.map((option, index) => (
+            <button
+              type="button"
+              role="option"
+              aria-selected={locale === option.locale}
+              className="language-menu-option"
+              key={option.locale}
+              onClick={() => {
+                setLocale(option.locale);
+                setOpen(false);
+              }}
+              data-testid={`button-language-${option.locale}`}
+            >
+              <span>
+                <b>{countryNames[locale][index] ?? option.country}</b>
+                <small>{option.nativeName}</small>
+              </span>
+              {locale === option.locale && <Check size={15} aria-hidden="true" />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

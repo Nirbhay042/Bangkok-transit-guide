@@ -189,7 +189,7 @@ function CalendarDayButton({
       ref={ref}
       variant="ghost"
       size="icon"
-      data-day={day.date.toLocaleDateString()}
+      data-day={day.date.toLocaleDateString(document.documentElement.lang || undefined)}
       data-selected-single={
         modifiers.selected &&
         !modifiers.range_start &&

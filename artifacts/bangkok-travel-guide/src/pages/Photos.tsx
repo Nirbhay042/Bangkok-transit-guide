@@ -10,6 +10,7 @@ import {
 import type { ReviewPhotoGalleryItem } from '@workspace/api-client-react';
 import { AppShell, LoadingPanel, SignInNudge } from '../components/AppShell';
 import { guideEntries } from '../data/guide';
+import { useLanguage } from '../i18n/LanguageProvider';
 
 const PAGE_SIZE = 12;
 
@@ -113,6 +114,7 @@ export default function Photos() {
 }
 
 function PhotoCard({ photo, index, placeName, onOpen }: { photo: ReviewPhotoGalleryItem; index: number; placeName: string; onOpen: () => void }) {
+  const { locale } = useLanguage();
   const photoParams = { objectPath: photo.photoPath };
   const resolved = useGetReviewPhoto(photoParams, {
     query: { queryKey: getGetReviewPhotoQueryKey(photoParams) },
@@ -128,14 +130,15 @@ function PhotoCard({ photo, index, placeName, onOpen }: { photo: ReviewPhotoGall
       <div className="photo-card-caption">
         <div className="photo-place-line"><MapPin size={12} /><strong>{placeName}</strong></div>
         <div className="photo-review-stars" aria-label={`${photo.rating} out of 5 stars`}>{Array.from({ length: 5 }, (_, star) => <Star key={star} size={11} fill={star < photo.rating ? 'currentColor' : 'none'} />)}</div>
-        <p>{photo.body}</p>
-        <div className="photo-author-line"><span className="avatar-initial">{photo.authorName.slice(0, 1).toUpperCase()}</span><b>{photo.authorName}</b><time>{date.toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}</time></div>
+        <p translate="no">{photo.body}</p>
+        <div className="photo-author-line"><span className="avatar-initial">{photo.authorName.slice(0, 1).toUpperCase()}</span><b translate="no">{photo.authorName}</b><time>{date.toLocaleDateString(locale, { month: 'short', year: 'numeric' })}</time></div>
       </div>
     </article>
   );
 }
 
 function PhotoLightbox({ photo, placeName, onClose }: { photo: ReviewPhotoGalleryItem; placeName: string; onClose: () => void }) {
+  const { locale } = useLanguage();
   const photoParams = { objectPath: photo.photoPath };
   const resolved = useGetReviewPhoto(photoParams, {
     query: { queryKey: getGetReviewPhotoQueryKey(photoParams) },
@@ -152,8 +155,8 @@ function PhotoLightbox({ photo, placeName, onClose }: { photo: ReviewPhotoGaller
           <span className="mini-label">A TRAVELER’S NOTE</span>
           <h2>{placeName}</h2>
           <div className="photo-review-stars" aria-label={`${photo.rating} out of 5 stars`}>{Array.from({ length: 5 }, (_, star) => <Star key={star} size={12} fill={star < photo.rating ? 'currentColor' : 'none'} />)}</div>
-          <blockquote>{photo.body}</blockquote>
-          <div className="photo-author-line"><span className="avatar-initial">{photo.authorName.slice(0, 1).toUpperCase()}</span><b>{photo.authorName}</b><time>{new Date(photo.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</time></div>
+          <blockquote translate="no">{photo.body}</blockquote>
+          <div className="photo-author-line"><span className="avatar-initial">{photo.authorName.slice(0, 1).toUpperCase()}</span><b translate="no">{photo.authorName}</b><time>{new Date(photo.createdAt).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}</time></div>
         </div>
       </section>
     </div>

@@ -4,11 +4,12 @@ import { MapContainer, Marker, Popup, TileLayer, Tooltip, useMap } from 'react-l
 import { AlertCircle, Check, Expand, LocateFixed, Navigation, Search, X } from 'lucide-react';
 import 'leaflet/dist/leaflet.css';
 import './BangkokInteractiveMap.css';
-import { EnglishBasemapLayer } from './EnglishBasemapLayer';
+import { LocalizedBasemapLayer } from './EnglishBasemapLayer';
 import { BANGKOK_CITY_BOUNDS, bangkokMapPlaces, isPointInBangkok, mapCategories, type BangkokMapPlace, type MapCategory } from '../data/bangkok-map';
 import type { GuideCategory } from '../data/guide';
 import { fetchBangkokHotels, getCachedBangkokHotels, OverpassHotelsError } from '../lib/overpass-hotels';
 import { searchBangkokLocations, type GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
+import { useLanguage } from '../i18n/LanguageProvider';
 
 type Props = { onOpenGuideCategory(category: GuideCategory): void; enableAddressSearch?: boolean };
 type TravelMode = 'driving' | 'walking' | 'cycling' | 'transit';
@@ -114,6 +115,7 @@ function directionsLink(origin: [number, number], destination: [number, number],
 }
 
 export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddressSearch = false }: Props) {
+  const { locale } = useLanguage();
   const [hotelCache] = useState(() => getCachedBangkokHotels());
   const [hotels, setHotels] = useState<BangkokMapPlace[]>(() => hotelCache?.places ?? []);
   const [hotelState, setHotelState] = useState<'loading' | 'ready' | 'stale' | 'error'>('loading');
@@ -139,6 +141,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const [locationStatus, setLocationStatus] = useState<LocationStatus>(null);
   const [englishBasemapReady, setEnglishBasemapReady] = useState(false);
   const handleBasemapReady = useCallback(() => setEnglishBasemapReady(true), []);
+  useEffect(() => setEnglishBasemapReady(false), [locale]);
   const [destinationId, setDestinationId] = useState('');
   const [travelMode, setTravelMode] = useState<TravelMode>('walking');
   const [fullscreen, setFullscreen] = useState(false);
@@ -223,7 +226,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         timedOut = true;
         controller.abort();
       }, 10_000);
-      searchBangkokLocations(query, controller.signal)
+      searchBangkokLocations(query, controller.signal, locale)
         .then((results) => {
           if (timeout !== undefined) window.clearTimeout(timeout);
           if (controller.signal.aborted) return;
@@ -243,7 +246,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       if (timeout !== undefined) window.clearTimeout(timeout);
       controller.abort();
     };
-  }, [enableAddressSearch, search, searchRequestVersion]);
+  }, [enableAddressSearch, locale, search, searchRequestVersion]);
   const selectedDestination = allPlaces.find((place) => place.id === destinationId);
 
   const setStartingPoint = useCallback((point: [number, number], label: string, message: string, placeId = 'map-selected') => {
@@ -476,7 +479,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           <MapReference mapRef={mapRef} />
           <MapResizeObserver />
           <MapClickHandler active={manualMode === 'map'} onPick={pickMapOrigin} />
-          <EnglishBasemapLayer onReady={handleBasemapReady} />
+          <LocalizedBasemapLayer locale={locale} onReady={handleBasemapReady} />
           {!englishBasemapReady && <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

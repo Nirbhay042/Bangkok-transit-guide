@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@clerk/react';
 import { ArrowRight, Clock3, Compass, Menu, TrainFront, X } from 'lucide-react';
 import { ProfileMenu } from '../components/ProfileMenu';
+import { LanguageMenu } from '../i18n/LanguageMenu';
 import { FeatureGrid } from '../components/FeatureGrid';
 import BangkokInteractiveMap from '../components/BangkokInteractiveMap';
 import { guideEntries, type GuideCategory } from '../data/guide';
@@ -139,12 +140,14 @@ export default function Home() {
               <Link href="/dashboard" onClick={() => setMenuOpen(false)} data-testid="link-dashboard">Dashboard</Link>
               <Link href="/features" onClick={() => setMenuOpen(false)} data-testid="link-features">Features</Link>
               <Link href="/trips" onClick={() => setMenuOpen(false)} data-testid="link-plan-trip">Plan a trip</Link>
+              <LanguageMenu />
               <ProfileMenu />
             </>
           ) : (
             <>
               <a href="#top" onClick={() => setMenuOpen(false)} data-testid="link-home">Home</a>
               <Link href="/features" onClick={() => setMenuOpen(false)} data-testid="link-features">Features</Link>
+              <LanguageMenu />
             </>
           )}
         </nav>

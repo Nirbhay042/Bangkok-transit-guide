@@ -78,6 +78,7 @@
     "zod": "catalog:"
   },
   "dependencies": {
+    "@clerk/localizations": "^4.23.0",
     "@clerk/shared": "4.40.0",
     "@maplibre/maplibre-gl-leaflet": "^0.1.4",
     "@types/leaflet": "^1.9.22",

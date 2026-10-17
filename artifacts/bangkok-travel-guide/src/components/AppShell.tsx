@@ -5,6 +5,7 @@ import { ArrowUpRight, Compass, ShieldCheck } from 'lucide-react';
 import { getCheckModerationAccessQueryKey, useCheckModerationAccess, useHealthCheck } from '@workspace/api-client-react';
 import { categories, type GuideCategory } from '../data/guide';
 import { ProfileMenu } from './ProfileMenu';
+import { LanguageMenu } from '../i18n/LanguageMenu';
 
 const categoryIds: Record<GuideCategory, string> = {
   Hotels: 'hotels',
@@ -22,13 +23,14 @@ function categoryLabel(category: GuideCategory) {
   return category;
 }
 
-export function AppShell({ children, eyebrow, title, intro, actions, authRedirectTo }: {
+export function AppShell({ children, eyebrow, title, intro, actions, authRedirectTo, preserveTitle = false }: {
   children: ReactNode;
   eyebrow: string;
   title: string;
   intro?: string;
   actions?: ReactNode;
   authRedirectTo?: string;
+  preserveTitle?: boolean;
 }) {
   const { isSignedIn, isLoaded } = useAuth();
   const health = useHealthCheck({ request: { credentials: 'include' } });
@@ -51,14 +53,16 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
                   {categoryLabel(category)}
                 </Link>
               ))}
-              <Link href="/trips" data-testid="link-plan-trip">Plan a trip</Link>
               {moderationAccess.data?.canModerate && <Link href="/moderation" data-testid="link-moderation"><ShieldCheck size={15} /> Moderation</Link>}
+              <Link href="/trips" data-testid="link-plan-trip">Plan a trip</Link>
+              <LanguageMenu />
               <ProfileMenu />
             </>
           ) : (
             <>
               <Link href="/" data-testid="link-home"><Compass size={15} /> Home</Link>
               <Link href="/features" data-testid="link-features">Features</Link>
+              <LanguageMenu />
               <Link className="nav-signin" href={`/sign-in${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} data-testid="link-sign-in">Sign in</Link>
               <Link className="nav-signup" href={`/sign-up${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} data-testid="link-sign-up">Sign up</Link>
             </>
@@ -67,7 +71,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
       </header>
       <main className="planner-main">
         <div className="planner-heading">
-          <div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1>{intro && <p>{intro}</p>}</div>
+          <div><div className="eyebrow">{eyebrow}</div><h1 translate={preserveTitle ? 'no' : undefined}>{title}</h1>{intro && <p>{intro}</p>}</div>
           {actions && <div className="planner-heading-actions">{actions}</div>}
         </div>
         {children}

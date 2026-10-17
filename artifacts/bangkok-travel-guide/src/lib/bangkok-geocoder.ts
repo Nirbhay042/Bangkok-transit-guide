@@ -30,11 +30,12 @@ function isRecord(value: unknown): value is NominatimResult {
 export async function searchBangkokLocations(
   query: string,
   signal?: AbortSignal,
+  locale = 'en',
 ): Promise<GeocodedBangkokLocation[]> {
   const normalizedQuery = query.trim().replace(/\s+/g, ' ');
   if (normalizedQuery.length < 3) return [];
 
-  const cacheKey = normalizedQuery.toLocaleLowerCase();
+  const cacheKey = `${locale}:${normalizedQuery.toLocaleLowerCase()}`;
   const cachedResults = searchCache.get(cacheKey);
   if (cachedResults) return cachedResults;
 
@@ -47,14 +48,14 @@ export async function searchBangkokLocations(
     countrycodes: 'th',
     limit: '5',
     addressdetails: '0',
-    'accept-language': 'en',
+    'accept-language': locale,
   });
 
   const response = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, {
     signal,
     headers: {
       Accept: 'application/json',
-      'Accept-Language': 'en',
+      'Accept-Language': locale,
     },
     referrerPolicy: 'strict-origin-when-cross-origin',
   });

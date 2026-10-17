@@ -49,7 +49,7 @@ export default function Profile({ showProfileSummary = true }: { showProfileSumm
         <section className="profile-card">
           <div className="profile-identity">
             {profile.data?.avatarUrl || user?.imageUrl ? <img className="profile-avatar" src={profile.data?.avatarUrl || user?.imageUrl} alt="" /> : <div className="profile-avatar initials">{(profile.data?.displayName || user?.firstName || 'B').slice(0, 1)}</div>}
-            <div><span className="mini-label">TRAVELER PROFILE</span><h2>{profile.data?.displayName || user?.fullName || 'Bangkok traveler'}</h2><p>{user?.primaryEmailAddress?.emailAddress}</p></div>
+            <div><span className="mini-label">TRAVELER PROFILE</span><h2 translate={profile.data?.displayName || user?.fullName ? 'no' : undefined}>{profile.data?.displayName || user?.fullName || 'Bangkok traveler'}</h2><p>{user?.primaryEmailAddress?.emailAddress}</p></div>
             {!editing && <button className="icon-button" aria-label="Edit profile" onClick={() => { setDisplayName(profile.data?.displayName || user?.fullName || ''); setEditing(true); }}><Settings2 size={17} /></button>}
           </div>
           {editing && <div className="inline-edit"><label>Display name<input value={displayName} maxLength={50} onChange={(event) => setDisplayName(event.target.value)} /></label><button className="button-primary" onClick={saveName} disabled={saveProfile.isPending}>{saveProfile.isPending ? 'Saving…' : 'Save profile'}</button><button className="text-button" onClick={() => setEditing(false)}>Cancel</button></div>}

@@ -2,6 +2,18 @@ import { useEffect, useRef } from 'react';
 import { ClerkProvider, SignIn, SignUp, useClerk } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/shared/keys';
 import { shadcn } from '@clerk/themes';
+import {
+  deDE as clerkDeDE,
+  enGB as clerkEnGB,
+  hiIN as clerkHiIN,
+  idID as clerkIdID,
+  jaJP as clerkJaJP,
+  koKR as clerkKoKR,
+  ruRU as clerkRuRU,
+  viVN as clerkViVN,
+  zhCN as clerkZhCN,
+  zhTW as clerkZhTW,
+} from '@clerk/localizations';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { Link, Route, Router as WouterRouter, Switch, useLocation } from 'wouter';
 import Home from './pages/Home';
@@ -16,6 +28,8 @@ import Moderation from './pages/Moderation';
 import Photos from './pages/Photos';
 import { SiteMotion } from './components/SiteMotion';
 import { FeatureAccessGate } from './components/FeatureAccessGate';
+import { getStaticTranslation, LanguageProvider, useLanguage, type AppLocale } from './i18n/LanguageProvider';
+import { LanguageMenu } from './i18n/LanguageMenu';
 
 const clerkPubKey = publishableKeyFromHost(
   window.location.hostname,
@@ -29,6 +43,42 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000, refetchOnWindowFocus: false } },
 });
+
+const clerkLocalizationByLocale = {
+  'zh-CN': clerkZhCN,
+  hi: clerkHiIN,
+  ru: clerkRuRU,
+  vi: clerkViVN,
+  ko: clerkKoKR,
+  'zh-TW': clerkZhTW,
+  id: clerkIdID,
+  ja: clerkJaJP,
+  'en-GB': clerkEnGB,
+  de: clerkDeDE,
+} satisfies Record<AppLocale, typeof clerkEnGB>;
+
+function getClerkLocalization(locale: AppLocale) {
+  const base = clerkLocalizationByLocale[locale];
+  return {
+    ...base,
+    signIn: {
+      ...(base.signIn ?? {}),
+      start: {
+        ...(base.signIn?.start ?? {}),
+        title: getStaticTranslation(locale, 'Welcome back'),
+        subtitle: getStaticTranslation(locale, 'Your Bangkok plans are right where you left them.'),
+      },
+    },
+    signUp: {
+      ...(base.signUp ?? {}),
+      start: {
+        ...(base.signUp?.start ?? {}),
+        title: getStaticTranslation(locale, 'Make room for Bangkok'),
+        subtitle: getStaticTranslation(locale, 'Save the places you want to remember.'),
+      },
+    },
+  };
+}
 
 function stripBase(path: string) {
   return basePath && path.startsWith(basePath) ? path.slice(basePath.length) || '/' : path;
@@ -99,6 +149,7 @@ const clerkAppearance = {
 };
 
 function AuthPages() {
+  const { locale } = useLanguage();
   const [, setLocation] = useLocation();
   const redirectUrl = getAuthRedirectUrl();
   const redirectQuery = `?redirect_url=${encodeURIComponent(redirectUrl)}`;
@@ -109,10 +160,7 @@ function AuthPages() {
       appearance={clerkAppearance}
       signInUrl={`${basePath}/sign-in`}
       signUpUrl={`${basePath}/sign-up`}
-      localization={{
-        signIn: { start: { title: 'Welcome back', subtitle: 'Your Bangkok plans are right where you left them.' } },
-        signUp: { start: { title: 'Make room for Bangkok', subtitle: 'Save the places you want to remember.' } },
-      }}
+      localization={getClerkLocalization(locale)}
       routerPush={(to: string) => setLocation(stripBase(to))}
       routerReplace={(to: string) => setLocation(stripBase(to), { replace: true })}
     >
@@ -129,10 +177,10 @@ function AuthPages() {
           <Route path="/guide/places"><FeatureAccessGate feature="Popular places"><GuideCategoryPage category="Places to see" /></FeatureAccessGate></Route>
           <Route path="/dashboard"><FeatureAccessGate feature="Dashboard"><Profile showProfileSummary={false} /></FeatureAccessGate></Route>
           <Route path="/sign-in/*?">
-            <div className="auth-page"><div className="auth-intro"><Link href="/" className="wordmark"><span className="mark">B</span><span><strong>Bangkok Travel Guide</strong><small>HOTELS · FOOD · TRANSIT · SIGHTS</small></span></Link><p>Sign in to continue<br /><em>your Bangkok plans.</em></p><span>Access your saved places and trip itineraries.</span></div><SignIn routing="path" path={`${basePath}/sign-in`} forceRedirectUrl={redirectUrl} signUpUrl={`${basePath}/sign-up${redirectQuery}`} /></div>
+            <div className="auth-page"><div className="auth-intro"><LanguageMenu /><Link href="/" className="wordmark"><span className="mark">B</span><span><strong>Bangkok Travel Guide</strong><small>HOTELS · FOOD · TRANSIT · SIGHTS</small></span></Link><p>Sign in to continue<br /><em>your Bangkok plans.</em></p><span>Access your saved places and trip itineraries.</span></div><SignIn routing="path" path={`${basePath}/sign-in`} forceRedirectUrl={redirectUrl} signUpUrl={`${basePath}/sign-up${redirectQuery}`} /></div>
           </Route>
           <Route path="/sign-up/*?">
-            <div className="auth-page"><div className="auth-intro"><Link href="/" className="wordmark"><span className="mark">B</span><span><strong>Bangkok Travel Guide</strong><small>HOTELS · FOOD · TRANSIT · SIGHTS</small></span></Link><p>Create an account<br /><em>to plan your trip.</em></p><span>Save hotels, restaurants and sights, then add them to an itinerary.</span></div><SignUp routing="path" path={`${basePath}/sign-up`} forceRedirectUrl={redirectUrl} signInUrl={`${basePath}/sign-in${redirectQuery}`} /></div>
+            <div className="auth-page"><div className="auth-intro"><LanguageMenu /><Link href="/" className="wordmark"><span className="mark">B</span><span><strong>Bangkok Travel Guide</strong><small>HOTELS · FOOD · TRANSIT · SIGHTS</small></span></Link><p>Create an account<br /><em>to plan your trip.</em></p><span>Save hotels, restaurants and sights, then add them to an itinerary.</span></div><SignUp routing="path" path={`${basePath}/sign-up`} forceRedirectUrl={redirectUrl} signInUrl={`${basePath}/sign-in${redirectQuery}`} /></div>
           </Route>
           <Route path="/profile"><FeatureAccessGate feature="Profile"><Profile /></FeatureAccessGate></Route>
           <Route path="/trips"><FeatureAccessGate feature="Plan a trip"><Trips /></FeatureAccessGate></Route>
@@ -177,9 +225,11 @@ function NotFound() {
 
 function App() {
   return (
-    <WouterRouter base={basePath}>
-      <AuthPages />
-    </WouterRouter>
+    <LanguageProvider>
+      <WouterRouter base={basePath}>
+        <AuthPages />
+      </WouterRouter>
+    </LanguageProvider>
   );
 }
 
