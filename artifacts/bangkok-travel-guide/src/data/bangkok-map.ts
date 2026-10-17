@@ -19,6 +19,13 @@ export type BangkokMapPlace = {
   stars?: string;
   address?: string;
   website?: string;
+  imageUrl?: string;
+  imageAlt?: string;
+  imageCredit?: string;
+  openingHours?: string;
+  cuisine?: string;
+  operator?: string;
+  phone?: string;
 };
 
 const knownAttractionCategories: Record<string, MapCategory> = {
@@ -63,6 +70,7 @@ const guidePlaces: BangkokMapPlace[] = guideEntries.flatMap((entry): BangkokMapP
       category: 'Restaurants',
       guideCategory: entry.category,
       coordinatesSource: 'guide',
+      ...(entry.imageUrl ? { imageUrl: entry.imageUrl, imageAlt: entry.imageAlt, imageCredit: entry.imageCredit } : {}),
     }];
   }
 
@@ -76,6 +84,7 @@ const guidePlaces: BangkokMapPlace[] = guideEntries.flatMap((entry): BangkokMapP
       category,
       guideCategory: entry.category,
       coordinatesSource: 'guide',
+      ...(entry.imageUrl ? { imageUrl: entry.imageUrl, imageAlt: entry.imageAlt, imageCredit: entry.imageCredit } : {}),
     }];
   }
 

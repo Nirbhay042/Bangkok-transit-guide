@@ -83,6 +83,9 @@ function hotelPlace(element: OverpassElement): BangkokMapPlace | null {
     coordinatesSource: 'osm',
     ...(tags.description ? { description: tags.description } : {}),
     ...(tags.stars ? { stars: tags.stars } : {}),
+    ...(tags.image ? { imageUrl: tags.image, imageAlt: `Hotel exterior: ${name}` } : {}),
+    ...(tags.opening_hours ? { openingHours: tags.opening_hours } : {}),
+    ...(tags.phone || tags['contact:phone'] ? { phone: tags.phone || tags['contact:phone'] } : {}),
     ...(address ? { address } : {}),
     ...((tags.website || tags['contact:website']) ? { website: tags.website || tags['contact:website'] } : {}),
   };
