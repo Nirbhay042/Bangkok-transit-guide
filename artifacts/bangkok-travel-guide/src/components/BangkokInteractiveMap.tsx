@@ -6,8 +6,8 @@ import 'leaflet/dist/leaflet.css';
 import './BangkokInteractiveMap.css';
 import { LocalizedBasemapLayer } from './EnglishBasemapLayer';
 import { BANGKOK_CITY_BOUNDS, bangkokMapPlaces, isPointInBangkok, mapCategories, type BangkokMapPlace, type MapCategory } from '../data/bangkok-map';
-import { guideEntries, type GuideCategory } from '../data/guide';
-import { fetchBangkokHotels, getCachedBangkokHotels, OverpassHotelsError } from '../lib/overpass-hotels';
+import type { GuideCategory } from '../data/guide';
+import { fetchBangkokMapPlaces, getCachedBangkokMapPlaces, OverpassHotelsError } from '../lib/overpass-hotels';
 import { searchBangkokLocations, type GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { useListReviewSummaries, getListReviewSummariesQueryKey } from '@workspace/api-client-react';
@@ -32,8 +32,11 @@ type ClickedMapLocation = {
   position: [number, number];
   name: string;
   address?: string;
+  imageUrl?: string;
+  imageCredit?: string;
   loading: boolean;
 };
+type ViewportBounds = { south: number; north: number; west: number; east: number };
 
 const categoryColors: Record<MapCategory, string> = {
   Attractions: '#b96d4d',
@@ -42,6 +45,7 @@ const categoryColors: Record<MapCategory, string> = {
   Restaurants: '#c86e52',
   Parks: '#64826c',
   Temples: '#8c7258',
+  'Metro stations': '#547a9a',
 };
 
 function pinFor(category: MapCategory, user = false) {
@@ -91,6 +95,27 @@ function MapReference({ mapRef }: { mapRef: React.MutableRefObject<LeafletMap | 
   return null;
 }
 
+function MapViewportObserver({ onChange }: { onChange(bounds: ViewportBounds): void }) {
+  const map = useMap();
+  useEffect(() => {
+    const update = () => {
+      const bounds = map.getBounds();
+      onChange({
+        south: bounds.getSouth(),
+        north: bounds.getNorth(),
+        west: bounds.getWest(),
+        east: bounds.getEast(),
+      });
+    };
+    update();
+    map.on('moveend zoomend', update);
+    return () => {
+      map.off('moveend zoomend', update);
+    };
+  }, [map, onChange]);
+  return null;
+}
+
 function MapClickHandler({ active, onPick, onExplore }: { active: boolean; onPick(point: [number, number]): void; onExplore(point: [number, number]): void }) {
   const map = useMap();
   useEffect(() => {
@@ -135,16 +160,26 @@ function directionsLink(origin: [number, number], destination: [number, number],
   return `https://www.openstreetmap.org/directions?engine=${engines[mode]}&route=${encodeURIComponent(route)}`;
 }
 
+function straightLineDistance([lat1, lng1]: [number, number], [lat2, lng2]: [number, number]) {
+  const radians = Math.PI / 180;
+  const dLat = (lat2 - lat1) * radians;
+  const dLng = (lng2 - lng1) * radians;
+  const a = Math.sin(dLat / 2) ** 2
+    + Math.cos(lat1 * radians) * Math.cos(lat2 * radians) * Math.sin(dLng / 2) ** 2;
+  return 6_371_000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
 export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddressSearch = false }: Props) {
   const { locale } = useLanguage();
-  const [hotelCache] = useState(() => getCachedBangkokHotels());
-  const [hotels, setHotels] = useState<BangkokMapPlace[]>(() => hotelCache?.places ?? []);
+  const [mapPlacesCache] = useState(() => getCachedBangkokMapPlaces());
+  const [hotels, setHotels] = useState<BangkokMapPlace[]>(() => mapPlacesCache?.places.filter((place) => place.category === 'Hotels') ?? []);
+  const [osmGuidePlaces, setOsmGuidePlaces] = useState<BangkokMapPlace[]>(() => mapPlacesCache?.places.filter((place) => place.category !== 'Hotels') ?? []);
   const [hotelState, setHotelState] = useState<'loading' | 'ready' | 'stale' | 'error'>('loading');
   const [hotelError, setHotelError] = useState('');
   const [hotelAttempt, setHotelAttempt] = useState(0);
-  const knownHotelsRef = useRef<BangkokMapPlace[]>(hotelCache?.places ?? []);
+  const knownMapPlacesRef = useRef<BangkokMapPlace[]>(mapPlacesCache?.places ?? []);
   const [enabledCategories, setEnabledCategories] = useState<MapCategory[]>(() => mapCategories.filter(
-    (category) => category !== 'Hotels' || (hotelCache?.places.length ?? 0) > 0,
+    (category) => category !== 'Hotels' || (mapPlacesCache?.places.some((place) => place.category === 'Hotels') ?? false),
   ));
   const [filtersOpen, setFiltersOpen] = useState(true);
   const [search, setSearch] = useState('');
@@ -155,6 +190,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const [searchRequestVersion, setSearchRequestVersion] = useState(0);
   const submitSearchImmediately = useRef(false);
   const [location, setLocation] = useState<[number, number] | null>(null);
+  const [livePosition, setLivePosition] = useState<[number, number] | null>(null);
   const [originLabel, setOriginLabel] = useState('');
   const [originPlaceId, setOriginPlaceId] = useState('');
   const [manualMode, setManualMode] = useState<ManualMode>(null);
@@ -162,6 +198,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const [locationStatus, setLocationStatus] = useState<LocationStatus>(null);
   const [trackingEnabled, setTrackingEnabled] = useState(false);
   const trackingWatchIdRef = useRef<number | null>(null);
+  const hasTrackedFixRef = useRef(false);
   const [routeResults, setRouteResults] = useState<RouteView[]>([
     { mode: 'walking', status: 'idle' },
     { mode: 'driving', status: 'idle' },
@@ -170,12 +207,16 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   ]);
   const [selectedMapPlace, setSelectedMapPlace] = useState<BangkokMapPlace | null>(null);
   const [clickedMapLocation, setClickedMapLocation] = useState<ClickedMapLocation | null>(null);
+  const reverseLookupRef = useRef<AbortController | null>(null);
+  const lastReverseLookupAtRef = useRef(0);
   const [voicePlaying, setVoicePlaying] = useState(false);
   const reviewSummaries = useListReviewSummaries({
     query: { queryKey: getListReviewSummariesQueryKey() },
     request: { credentials: 'include' },
   });
   const [englishBasemapReady, setEnglishBasemapReady] = useState(false);
+  const [mapViewport, setMapViewport] = useState<ViewportBounds | null>(null);
+  const updateMapViewport = useCallback((bounds: ViewportBounds) => setMapViewport(bounds), []);
   const handleBasemapReady = useCallback(() => setEnglishBasemapReady(true), []);
   useEffect(() => setEnglishBasemapReady(false), [locale]);
   const [destinationId, setDestinationId] = useState('');
@@ -186,6 +227,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
 
   useEffect(() => () => {
     if (trackingWatchIdRef.current !== null) navigator.geolocation?.clearWatch(trackingWatchIdRef.current);
+    reverseLookupRef.current?.abort();
     window.speechSynthesis?.cancel();
   }, []);
 
@@ -194,30 +236,33 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     let active = true;
     setHotelState('loading');
     setHotelError('');
-    fetchBangkokHotels({ force: hotelAttempt > 0, signal: controller.signal })
+    fetchBangkokMapPlaces({ force: hotelAttempt > 0, signal: controller.signal })
       .then((places) => {
         if (!active) return;
-        knownHotelsRef.current = places;
-        setHotels(places);
+        knownMapPlacesRef.current = places;
+        setHotels(places.filter((place) => place.category === 'Hotels'));
+        setOsmGuidePlaces(places.filter((place) => place.category !== 'Hotels'));
         setHotelState('ready');
         setHotelError('');
-        setEnabledCategories((current) => current.includes('Hotels') || places.length === 0 ? current : [...current, 'Hotels']);
+        const fetchedCategories = new Set(places.map((place) => place.category));
+        setEnabledCategories((current) => [...new Set([...current, ...fetchedCategories])]);
       })
       .catch((error: unknown) => {
         if (!active || controller.signal.aborted) return;
-        const cached = knownHotelsRef.current;
+        const cached = knownMapPlacesRef.current;
         if (cached.length > 0) {
-          setHotels(cached);
+          setHotels(cached.filter((place) => place.category === 'Hotels'));
+          setOsmGuidePlaces(cached.filter((place) => place.category !== 'Hotels'));
           setHotelState('stale');
-          setHotelError('OpenStreetMap could not refresh hotel pins. Showing saved hotel locations instead.');
-          setEnabledCategories((current) => current.includes('Hotels') ? current : [...current, 'Hotels']);
+          setHotelError('OpenStreetMap could not refresh all place pins. Showing saved Bangkok listings instead.');
+          setEnabledCategories((current) => [...new Set([...current, ...cached.map((place) => place.category)])]);
           return;
         }
         setHotelState('error');
         const message = error instanceof OverpassHotelsError
           ? error.message
-          : 'Hotel locations could not be loaded from OpenStreetMap. The map is still available; please retry.';
-        setHotelError(message.startsWith('Hotel locations from OpenStreetMap took too long') ? '' : message);
+          : 'Bangkok listings could not be loaded from OpenStreetMap. The base map is still available.';
+        setHotelError(message.includes('took too long') ? '' : message);
       });
     return () => {
       active = false;
@@ -234,14 +279,33 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
   }, []);
 
-  const allPlaces = useMemo(() => [...bangkokMapPlaces, ...hotels], [hotels]);
+  const allPlaces = useMemo(() => [...bangkokMapPlaces, ...hotels, ...osmGuidePlaces], [hotels, osmGuidePlaces]);
+  const routePlaces = useMemo(() => [
+    ...bangkokMapPlaces,
+    ...allPlaces.filter((place) => place.category === 'Hotels' || place.category === 'Metro stations'),
+  ], [allPlaces]);
+  const nearbyCenter: [number, number] = location && isPointInBangkok(location) ? location : [13.7563, 100.5018];
+  const nearbyGroups = useMemo(() => [
+    { category: 'Hotels' as MapCategory, title: 'Hotels' },
+    { category: 'Restaurants' as MapCategory, title: 'Restaurants & cafés' },
+    { category: 'Metro stations' as MapCategory, title: 'Metro stations' },
+  ].map((group) => ({
+    ...group,
+    places: allPlaces
+      .filter((place) => place.category === group.category)
+      .map((place) => ({ place, distance: straightLineDistance(nearbyCenter, place.position) }))
+      .sort((a, b) => a.distance - b.distance)
+      .slice(0, 4),
+  })), [allPlaces, nearbyCenter[0], nearbyCenter[1]]);
   const availableCategories = useMemo(
     () => mapCategories.filter((category) => category === 'Hotels' || allPlaces.some((place) => place.category === category)),
     [allPlaces],
   );
   const visiblePlaces = useMemo(
-    () => allPlaces.filter((place) => enabledCategories.includes(place.category)),
-    [allPlaces, enabledCategories],
+    () => allPlaces.filter((place) => enabledCategories.includes(place.category) && (!mapViewport
+      || (place.position[0] >= mapViewport.south && place.position[0] <= mapViewport.north
+        && place.position[1] >= mapViewport.west && place.position[1] <= mapViewport.east))),
+    [allPlaces, enabledCategories, mapViewport],
   );
   const matchingPlaces = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
@@ -314,6 +378,12 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       ...modes.map((mode) => ({ mode, status: 'loading' as const })),
       { mode: 'transit', status: 'unavailable' },
     ]);
+    const routeTimeout = window.setTimeout(() => {
+      controller.abort();
+      setRouteResults((current) => current.map((route) => route.status === 'loading'
+        ? { ...route, status: 'error', errorMessage: 'Routing took too long to respond. The map is still available.' }
+        : route));
+    }, 15_000);
 
     Promise.all(modes.map(async (mode): Promise<RouteView> => {
       try {
@@ -334,46 +404,78 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         };
       }
     })).then((results) => {
+      window.clearTimeout(routeTimeout);
       if (!controller.signal.aborted) setRouteResults([...results, { mode: 'transit', status: 'unavailable' }]);
     });
 
-    return () => controller.abort();
-  }, [location?.[0], location?.[1], selectedDestination?.id, selectedDestination?.position[0], selectedDestination?.position[1]]);
+    return () => {
+      window.clearTimeout(routeTimeout);
+      controller.abort();
+    };
+  }, [location?.[0], location?.[1], trackingEnabled, selectedDestination?.id, selectedDestination?.position[0], selectedDestination?.position[1]]);
 
   const exploreMapPoint = useCallback((point: [number, number]) => {
     if (!isPointInBangkok(point)) return;
+    reverseLookupRef.current?.abort();
     setSelectedMapPlace(null);
     setSearchOpen(false);
     const id = `map-${point[0].toFixed(5)}-${point[1].toFixed(5)}`;
     setClickedMapLocation({ id, position: point, name: 'Looking up this Bangkok location…', loading: true });
+    if (Date.now() - lastReverseLookupAtRef.current < 1_000) {
+      setClickedMapLocation({ id, position: point, name: 'Bangkok map location', address: 'Wait a moment before looking up another place.', loading: false });
+      return;
+    }
+    lastReverseLookupAtRef.current = Date.now();
     const query = new URLSearchParams({
       format: 'jsonv2',
       lat: String(point[0]),
       lon: String(point[1]),
       zoom: '18',
       addressdetails: '1',
+      extratags: '1',
       'accept-language': 'en',
     });
-    fetch(`https://nominatim.openstreetmap.org/reverse?${query}`)
+    const controller = new AbortController();
+    reverseLookupRef.current = controller;
+    let lookupTimedOut = false;
+    const lookupTimeout = window.setTimeout(() => {
+      lookupTimedOut = true;
+      controller.abort();
+    }, 8_000);
+    fetch(`https://nominatim.openstreetmap.org/reverse?${query}`, { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error('Location lookup failed.');
-        return response.json() as Promise<{ name?: string; display_name?: string; address?: Record<string, string> }>;
+        return response.json() as Promise<{ name?: string; display_name?: string; extratags?: Record<string, string> }>;
       })
       .then((result) => {
+        const taggedImage = result.extratags?.image;
+        const commonsFile = result.extratags?.wikimedia_commons?.replace(/^File:/i, '').trim();
+        const imageUrl = taggedImage && /^https?:\/\//i.test(taggedImage)
+          ? taggedImage
+          : commonsFile
+            ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(commonsFile)}?width=960`
+            : undefined;
         setClickedMapLocation((current) => current?.id === id ? {
           ...current,
           name: result.name || result.display_name?.split(',')[0] || 'Bangkok map location',
           address: result.display_name,
+          imageUrl,
+          imageCredit: imageUrl ? 'OpenStreetMap linked image' : undefined,
           loading: false,
         } : current);
       })
       .catch(() => {
+        if (controller.signal.aborted && !lookupTimedOut) return;
         setClickedMapLocation((current) => current?.id === id ? {
           ...current,
           name: 'Bangkok map location',
           address: 'Place name unavailable; showing the selected coordinates.',
           loading: false,
         } : current);
+      })
+      .finally(() => {
+        window.clearTimeout(lookupTimeout);
+        if (reverseLookupRef.current === controller) reverseLookupRef.current = null;
       });
   }, []);
 
@@ -402,6 +504,9 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   }, []);
 
   const setStartingPoint = useCallback((point: [number, number], label: string, message: string, placeId = 'map-selected') => {
+    if (trackingWatchIdRef.current !== null) navigator.geolocation?.clearWatch(trackingWatchIdRef.current);
+    trackingWatchIdRef.current = null;
+    setTrackingEnabled(false);
     setLocation(point);
     setOriginLabel(label);
     setOriginPlaceId(placeId);
@@ -473,6 +578,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       return;
     }
     if (trackingWatchIdRef.current !== null) navigator.geolocation.clearWatch(trackingWatchIdRef.current);
+    hasTrackedFixRef.current = false;
     setTrackingEnabled(true);
     setOriginPlaceId('current');
     setOriginLabel('Live location');
@@ -480,14 +586,18 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     trackingWatchIdRef.current = navigator.geolocation.watchPosition(
       (position) => {
         const point: [number, number] = [position.coords.latitude, position.coords.longitude];
+        setLivePosition(point);
         setLocation((current) => {
-          if (!current) return point;
+          if (!current || !hasTrackedFixRef.current) {
+            hasTrackedFixRef.current = true;
+            return point;
+          }
           const radians = Math.PI / 180;
           const dLat = (point[0] - current[0]) * radians;
           const dLng = (point[1] - current[1]) * radians;
           const a = Math.sin(dLat / 2) ** 2
             + Math.cos(current[0] * radians) * Math.cos(point[0] * radians) * Math.sin(dLng / 2) ** 2;
-          return 6_371_000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) < 60 ? current : point;
+          return 6_371_000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) < 300 ? current : point;
         });
         setLocationStatus({ kind: 'success', message: 'Live location is on. Location is used only for this visit and is not saved.' });
         if (isPointInBangkok(point)) mapRef.current?.panTo(point, { animate: true, duration: 0.35 });
@@ -511,6 +621,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     if (trackingWatchIdRef.current !== null) navigator.geolocation?.clearWatch(trackingWatchIdRef.current);
     trackingWatchIdRef.current = null;
     setTrackingEnabled(false);
+    if (livePosition) setLocation(livePosition);
     setOriginLabel((current) => current === 'Live location' ? 'Current location' : current);
     setLocationStatus({ kind: 'success', message: 'Live tracking stopped.' });
   };
@@ -522,6 +633,9 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     }
     if (value === 'map-selected') return;
     if (!value) {
+      if (trackingWatchIdRef.current !== null) navigator.geolocation?.clearWatch(trackingWatchIdRef.current);
+      trackingWatchIdRef.current = null;
+      setTrackingEnabled(false);
       setLocation(null);
       setOriginLabel('');
       setOriginPlaceId('');
@@ -541,6 +655,8 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
 
   const chooseSearchResult = (place: BangkokMapPlace) => {
     setSelectedGeocodedLocation(null);
+    setClickedMapLocation(null);
+    selectMapPlace(place);
     setSearch(place.name);
     setSearchOpen(false);
     setEnabledCategories((current) => current.includes(place.category) ? current : [...current, place.category]);
@@ -549,6 +665,8 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
 
   const chooseGeocodedResult = (result: GeocodedBangkokLocation) => {
     setSelectedGeocodedLocation(result);
+    setSelectedMapPlace(null);
+    setClickedMapLocation({ id: result.id, position: result.position, name: result.name, address: result.address, loading: false });
     setSearchOpen(false);
     const map = mapRef.current;
     map?.flyTo(latLng(result.position), Math.min(18, Math.max(map.getZoom(), 17)), { duration: 0.75 });
@@ -681,13 +799,14 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         >
           <MapReference mapRef={mapRef} />
           <MapResizeObserver />
+          <MapViewportObserver onChange={updateMapViewport} />
           <MapClickHandler active={manualMode === 'map'} onPick={pickMapOrigin} onExplore={exploreMapPoint} />
           <LocalizedBasemapLayer locale={locale} onReady={handleBasemapReady} />
           {!englishBasemapReady && <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />}
-          {visiblePlaces.map((place) => <Marker key={place.id} position={place.position} icon={icons[place.category]}>
+          {visiblePlaces.map((place) => <Marker key={place.id} position={place.position} icon={icons[place.category]} eventHandlers={{ click: () => selectMapPlace(place) }}>
             <Tooltip direction="top" offset={[0, -8]}>{place.name}</Tooltip>
             <Popup>
               <div className="bangkok-map__popup">
@@ -699,7 +818,8 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
                 <div className="bangkok-map__popup-facts">
                   <span>{place.coordinatesSource === 'osm' ? 'OpenStreetMap location' : 'Bangkok guide location'} · {place.position[0].toFixed(5)}, {place.position[1].toFixed(5)}</span>
                   {place.address && <span>Address: {place.address}</span>}
-                  {place.stars && <span>OSM hotel rating: {place.stars}</span>}
+                  {place.stars && <span>OSM listing rating: {place.stars}</span>}
+                  {place.propertyType && <span>Stay type: {place.propertyType}</span>}
                   {place.openingHours && <span>Opening hours: {place.openingHours}</span>}
                   {place.cuisine && <span>Cuisine: {place.cuisine}</span>}
                   {place.operator && <span>Operator: {place.operator}</span>}
@@ -709,7 +829,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
                     : place.website}</span>}
                 </div>
                 {(() => {
-                  const guideId = place.id.startsWith('guide-') ? place.id.slice('guide-'.length) : place.id;
+                  const guideId = place.guideEntryId || (place.id.startsWith('guide-') ? place.id.slice('guide-'.length) : place.id);
                   const rating = reviewSummariesByPlace.get(guideId);
                   return rating?.total ? <span className="bangkok-map__popup-rating"><strong>★ {rating.averageRating?.toFixed(1) ?? 'Rated'}</strong> · {rating.total} traveler {rating.total === 1 ? 'review' : 'reviews'}</span> : place.guideCategory ? <span className="bangkok-map__popup-rating">No traveler ratings yet</span> : null;
                 })()}
@@ -720,7 +840,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
                 </div>
               </div>
             </Popup>
-            <span />
           </Marker>)}
           {selectedRoute?.status === 'ready' && selectedRoute.coordinates && travelMode !== 'transit' && <Polyline
             positions={selectedRoute.coordinates}
@@ -730,9 +849,11 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
             <Tooltip direction="top" offset={[0, -10]} permanent>{clickedMapLocation.name}</Tooltip>
             <Popup>
               <div className="bangkok-map__popup">
+                {clickedMapLocation.imageUrl && <img className="bangkok-map__popup-image" src={clickedMapLocation.imageUrl} alt={`Photo of ${clickedMapLocation.name}`} loading="lazy" />}
                 <span className="bangkok-map__popup-category">OpenStreetMap location</span>
                 <strong>{clickedMapLocation.name}</strong>
                 {clickedMapLocation.loading ? <p>Looking up place details…</p> : <p>{clickedMapLocation.address || 'Place details are unavailable.'}</p>}
+                {clickedMapLocation.imageCredit && <small className="bangkok-map__photo-credit">Photo: {clickedMapLocation.imageCredit}</small>}
                 <span>{clickedMapLocation.position[0].toFixed(5)}, {clickedMapLocation.position[1].toFixed(5)}</span>
                 <div className="bangkok-map__popup-actions">
                   <button type="button" onClick={() => { setStartingPoint(clickedMapLocation.position, clickedMapLocation.name, 'Route start set from the selected map location.', 'map-selected'); }}>Use as starting point</button>
@@ -740,8 +861,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
               </div>
             </Popup>
           </Marker>}
-          {location && trackingEnabled && <CircleMarker center={location} radius={18} pathOptions={{ color: '#397cb2', weight: 2, fillColor: '#397cb2', fillOpacity: 0.15 }} />}
-          {location && <Marker position={location} icon={userIcon}><Tooltip direction="top" offset={[0, -8]}>{originLabel}</Tooltip><Popup><div className="bangkok-map__popup"><span className="bangkok-map__popup-category">{trackingEnabled ? 'Live location' : originLabel === 'Current location' ? 'Your location' : 'Route start'}</span><strong>{originLabel}</strong>{(originLabel === 'Current location' || trackingEnabled) && <p>Shared from this browser for this visit.</p>}<span>{location[0].toFixed(5)}, {location[1].toFixed(5)}</span></div></Popup></Marker>}
+          {trackingEnabled && livePosition && <CircleMarker center={livePosition} radius={18} pathOptions={{ color: '#397cb2', weight: 2, fillColor: '#397cb2', fillOpacity: 0.15 }} />}
           {selectedGeocodedLocation && <Marker key={selectedGeocodedLocation.id} position={selectedGeocodedLocation.position} icon={searchResultIcon}>
             <Tooltip direction="top" offset={[0, -10]} permanent>{selectedGeocodedLocation.name}</Tooltip>
             <Popup>
@@ -756,7 +876,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
               </div>
             </Popup>
           </Marker>}
-          {location && <Marker position={location} icon={userIcon}><Tooltip direction="top" offset={[0, -8]}>{originLabel}</Tooltip><Popup><div className="bangkok-map__popup"><span className="bangkok-map__popup-category">{originLabel === 'Current location' ? 'Your location' : 'Route start'}</span><strong>{originLabel}</strong>{originLabel === 'Current location' && <p>Shared from this browser for this visit.</p>}<span>{location[0].toFixed(5)}, {location[1].toFixed(5)}</span></div></Popup></Marker>}
+          {(trackingEnabled ? livePosition : location) && <Marker position={(trackingEnabled ? livePosition : location)!} icon={userIcon}><Tooltip direction="top" offset={[0, -8]}>{originLabel}</Tooltip><Popup><div className="bangkok-map__popup"><span className="bangkok-map__popup-category">{trackingEnabled ? 'Live location' : originLabel === 'Current location' ? 'Your location' : 'Route start'}</span><strong>{originLabel}</strong>{(originLabel === 'Current location' || trackingEnabled) && <p>Shared from this browser for this visit.</p>}<span>{(trackingEnabled ? livePosition : location)![0].toFixed(5)}, {(trackingEnabled ? livePosition : location)![1].toFixed(5)}</span></div></Popup></Marker>}
         </MapContainer>
         {manualMode === 'map' && <div className="bangkok-map__pick-banner" role="status">
           <span>Click a point inside Bangkok to set your route start.</span>
@@ -770,16 +890,85 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       <div className="bangkok-map__legend" aria-label="Map marker legend">
         <span className="bangkok-map__legend-title">Map key</span>
         {availableCategories.map((category) => <span key={category} className="bangkok-map__legend-item" style={{ '--category-color': categoryColors[category] } as CSSProperties}><span className="bangkok-map__legend-dot" aria-hidden="true" />{category}</span>)}
-        {location && <span className="bangkok-map__legend-item"><span className="bangkok-map__legend-dot" style={{ '--category-color': '#397cb2' } as CSSProperties} aria-hidden="true" />{originLabel === 'Current location' ? 'Your location' : 'Route start'}</span>}
+        {location && <span className="bangkok-map__legend-item"><span className="bangkok-map__legend-dot" style={{ '--category-color': '#397cb2' } as CSSProperties} aria-hidden="true" />{trackingEnabled ? 'Live location' : originLabel === 'Current location' ? 'Your location' : 'Route start'}</span>}
       </div>
 
+      <section className="bangkok-map__nearby" aria-labelledby="map-nearby-title" data-testid="section-map-nearby">
+        <header>
+          <div>
+            <span className="bangkok-map__popup-category">Bangkok listings</span>
+            <h2 id="map-nearby-title">Nearby places</h2>
+            <p>{location && isPointInBangkok(location) ? 'Closest to your current location.' : 'Closest to central Bangkok. Allow location access to sort around you.'} Distances are straight-line estimates.</p>
+          </div>
+        </header>
+        <div className="bangkok-map__nearby-groups">
+          {nearbyGroups.map((group) => <section className="bangkok-map__nearby-group" key={group.category} aria-label={`Nearby ${group.title.toLowerCase()}`}>
+            <h3>{group.title}</h3>
+            {group.places.length ? group.places.map(({ place, distance }) => <button
+              className="bangkok-map__nearby-place"
+              type="button"
+              key={place.id}
+              onClick={() => {
+                setDestination(place);
+                selectMapPlace(place);
+                flyToPlace(mapRef.current, place);
+              }}
+              data-testid={`button-nearby-place-${place.id}`}
+            >
+              {place.imageUrl ? <img src={place.imageUrl} alt="" loading="lazy" /> : <span className="bangkok-map__nearby-image-fallback" aria-hidden="true">{place.category === 'Hotels' ? 'STAY' : place.category === 'Restaurants' ? 'EAT' : 'RAIL'}</span>}
+              <span className="bangkok-map__nearby-copy"><strong>{place.name}</strong><small>{place.propertyType || place.description || group.title}</small></span>
+              <span className="bangkok-map__nearby-distance">{distance < 1_000 ? `${Math.round(distance)} m` : `${(distance / 1_000).toFixed(1)} km`}</span>
+            </button>) : <p className="bangkok-map__nearby-empty">{hotelState === 'loading' ? 'Loading Bangkok listings…' : 'No matching OpenStreetMap listing is available here.'}</p>}
+          </section>)}
+        </div>
+        <small className="bangkok-map__nearby-source">OpenStreetMap listings are community-maintained; coverage and opening information can vary.</small>
+      </section>
+
+      {selectedMapPlace && <article className="bangkok-map__place-detail" data-testid={`card-map-place-${selectedMapPlace.id}`}>
+        {selectedMapPlace.imageUrl
+          ? <img className="bangkok-map__place-image" src={selectedMapPlace.imageUrl} alt={selectedMapPlace.imageAlt || selectedMapPlace.name} loading="lazy" />
+          : <div className="bangkok-map__place-image-placeholder" aria-label="No verified photo is available for this location">Photo not available</div>}
+        <div className="bangkok-map__place-copy">
+          <span className="bangkok-map__popup-category">{selectedMapPlace.category}</span>
+          <h3>{selectedMapPlace.name}</h3>
+          {selectedMapPlace.description && <p>{selectedMapPlace.description}</p>}
+          {selectedMapPlace.imageCredit && <small className="bangkok-map__photo-credit">Photo: {selectedMapPlace.imageCredit}</small>}
+          <div className="bangkok-map__popup-facts">
+            {selectedMapPlace.address && <span>Address: {selectedMapPlace.address}</span>}
+            {selectedMapPlace.openingHours && <span>Opening hours: {selectedMapPlace.openingHours}</span>}
+            {selectedMapPlace.cuisine && <span>Cuisine: {selectedMapPlace.cuisine}</span>}
+            {selectedMapPlace.operator && <span>Operator: {selectedMapPlace.operator}</span>}
+            {selectedMapPlace.phone && <span>Phone: {selectedMapPlace.phone}</span>}
+          </div>
+          {(() => {
+            const id = selectedMapPlace.guideEntryId || (selectedMapPlace.id.startsWith('guide-') ? selectedMapPlace.id.slice('guide-'.length) : selectedMapPlace.id);
+            const rating = reviewSummariesByPlace.get(id);
+            return rating?.total
+              ? <span className="bangkok-map__popup-rating"><strong>★ {rating.averageRating?.toFixed(1) ?? 'Rated'}</strong> · {rating.total} traveler {rating.total === 1 ? 'review' : 'reviews'}</span>
+              : selectedMapPlace.guideCategory ? <span className="bangkok-map__popup-rating">No traveler ratings yet</span> : null;
+          })()}
+          <div className="bangkok-map__popup-actions">
+            <button type="button" onClick={() => { setDestination(selectedMapPlace); setLocationStatus({ kind: 'success', message: `${selectedMapPlace.name} is set as your destination.` }); }} data-testid="button-map-place-destination">Set as destination</button>
+            <button type="button" onClick={() => voicePlaying ? stopVoice() : speakGuide(`${selectedMapPlace.name}. ${selectedMapPlace.description || ''} ${selectedMapPlace.address || ''} ${selectedMapPlace.openingHours ? `Opening hours: ${selectedMapPlace.openingHours}.` : ''}`)} aria-pressed={voicePlaying} data-testid="button-map-place-voice">
+              {voicePlaying ? <><VolumeX size={14} />Stop voice guide</> : <><Volume2 size={14} />Listen to place guide</>}
+            </button>
+            {selectedMapPlace.guideCategory && <button type="button" onClick={() => onOpenGuideCategory(selectedMapPlace.guideCategory!)}>Open full guide</button>}
+          </div>
+        </div>
+      </article>}
+      {clickedMapLocation && <div className="bangkok-map__clicked-location" role="status" data-testid="status-map-clicked-location">
+        {clickedMapLocation.imageUrl && <img className="bangkok-map__clicked-image" src={clickedMapLocation.imageUrl} alt={`Photo of ${clickedMapLocation.name}`} loading="lazy" />}
+        <span><strong>{clickedMapLocation.name}</strong>{clickedMapLocation.loading ? ' · Loading place details…' : clickedMapLocation.address ? ` · ${clickedMapLocation.address}` : ' · Place details are unavailable.'}</span>
+        <span>{clickedMapLocation.position[0].toFixed(5)}, {clickedMapLocation.position[1].toFixed(5)}</span>
+      </div>}
+
       {hotelState === 'loading' && <div className="bangkok-map__status" role="status">
-        <span className="bangkok-map__status-text">Hotel pins are loading separately; you can use the map now.</span>
+        <span className="bangkok-map__status-text">Hotel, restaurant and metro pins are loading separately; the base map is ready.</span>
       </div>}
       {(hotelState === 'error' || hotelState === 'stale') && hotelError && <div className={`bangkok-map__status${hotelState === 'error' ? ' bangkok-map__status--error' : ''}`} role={hotelState === 'error' ? 'alert' : 'status'}>
         <span className="bangkok-map__status-text"><AlertCircle size={15} />{hotelError}</span>
       </div>}
-      {hotelState === 'ready' && hotels.length === 0 && <div className="bangkok-map__status" role="status">No English-named hotel locations were returned by OpenStreetMap inside Bangkok. Hotel pins are not estimated or translated.</div>}
+      {hotelState === 'ready' && hotels.length === 0 && <div className="bangkok-map__status" role="status">OpenStreetMap returned no English-named hotel pins inside Bangkok. Existing map and guide places are still available.</div>}
       {locationStatus && <div className={`bangkok-map__status bangkok-map__status--${locationStatus.kind}`} role={locationStatus.kind === 'error' ? 'alert' : 'status'}>
         <span className="bangkok-map__status-text">{locationStatus.kind === 'success' ? <Check size={15} /> : <AlertCircle size={15} />}{locationStatus.message}</span>
         {locationStatus.kind === 'error' && <button type="button" className="bangkok-map__status-dismiss" aria-label="Dismiss message" onClick={() => setLocationStatus(null)}><X size={14} /></button>}
@@ -798,21 +987,13 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
               <option value="">Choose a starting point</option>
               <option value="current">Use my current location</option>
               {location && originPlaceId === 'map-selected' && <option value="map-selected">Point selected on map</option>}
-              {allPlaces.map((place) => <option key={place.id} value={place.id}>{place.name}</option>)}
+              {routePlaces.map((place) => <option key={place.id} value={place.id}>{place.name}</option>)}
             </select>
           </label>
           <label>Destination
             <select value={destinationId} onChange={(event) => setDestinationId(event.target.value)} data-testid="select-map-destination">
               <option value="">Choose any map place</option>
-              {allPlaces.map((place) => <option key={place.id} value={place.id}>{place.name}</option>)}
-            </select>
-          </label>
-          <label>Travel by
-            <select value={travelMode} onChange={(event) => setTravelMode(event.target.value as TravelMode)} data-testid="select-map-travel-mode">
-              <option value="walking">Walking</option>
-              <option value="driving">Driving</option>
-              <option value="cycling">Cycling</option>
-              <option value="transit">Public transit</option>
+              {routePlaces.map((place) => <option key={place.id} value={place.id}>{place.name}</option>)}
             </select>
           </label>
         </div>
@@ -822,16 +1003,26 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         {location && <div className="bangkok-map__origin-summary" title={originLabel}>
           <span>Starting point</span><strong>{originLabel}</strong>
         </div>}
-        {!location ? (
-          <span className="bangkok-map__route-help">Choose your current location, a Bangkok place, or a point on the map.</span>
-        ) : routeHref ? (
-          <a className="bangkok-map__button bangkok-map__button--primary" href={routeHref} target="_blank" rel="noopener noreferrer" data-testid="link-open-directions">Open directions in OpenStreetMap</a>
-        ) : <span className="bangkok-map__button" aria-disabled="true">{travelMode === 'transit' ? 'Transit route unavailable' : 'Choose a destination'}</span>}
-        <p className="bangkok-map__note">
-          {travelMode === 'transit'
-            ? 'OpenStreetMap directions here support walking, driving and cycling, not public transit routing. Choose another mode for an available route.'
-            : 'Directions open in OpenStreetMap using its selected routing engine. Your browser location is requested only when you choose to share it.'}
-        </p>
+        <RouteComparisonPanel
+          routes={routeResults}
+          selectedMode={travelMode}
+          onSelectMode={setTravelMode}
+          originLabel={originLabel || (location ? 'Starting point' : '')}
+          destinationLabel={selectedDestination?.name}
+        />
+        {routeHref && <a className="bangkok-map__button bangkok-map__button--primary" href={routeHref} target="_blank" rel="noopener noreferrer" data-testid="link-open-directions">Open directions in OpenStreetMap</a>}
+        {selectedRoute?.status === 'ready' && selectedRoute.steps?.length ? <button
+          className="bangkok-map__button"
+          type="button"
+          onClick={() => voicePlaying
+            ? stopVoice()
+            : speakGuide(`Route from ${originLabel} to ${selectedDestination?.name}. ${formatRouteDistance(selectedRoute.distanceMeters ?? 0)}, about ${formatRouteDuration(selectedRoute.durationSeconds ?? 0)}. ${selectedRoute.steps?.slice(0, 12).join('. ')}`)}
+          aria-pressed={voicePlaying}
+          data-testid="button-map-route-voice"
+        >
+          {voicePlaying ? <><VolumeX size={14} />Stop voice guide</> : <><Volume2 size={14} />Listen to route guide</>}
+        </button> : null}
+        <p className="bangkok-map__note">Location is requested only when you choose it. Live tracking can be stopped at any time and is not saved. Live metro arrivals and departures need an operator data feed and are not shown yet.</p>
       </div>
     </section>
   );

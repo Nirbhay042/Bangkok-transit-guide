@@ -1,7 +1,7 @@
 import { guideCoordinates } from './coordinates';
 import { guideEntries, type GuideCategory } from './guide';
 
-export type MapCategory = 'Attractions' | 'Hotels' | 'Shopping' | 'Restaurants' | 'Parks' | 'Temples';
+export type MapCategory = 'Attractions' | 'Hotels' | 'Shopping' | 'Restaurants' | 'Parks' | 'Temples' | 'Metro stations';
 
 export const BANGKOK_CITY_BOUNDS: [[number, number], [number, number]] = [
   [13.49, 100.32],
@@ -15,6 +15,7 @@ export type BangkokMapPlace = {
   position: [number, number];
   category: MapCategory;
   guideCategory?: GuideCategory;
+  guideEntryId?: string;
   coordinatesSource?: 'guide' | 'osm';
   stars?: string;
   address?: string;
@@ -26,6 +27,7 @@ export type BangkokMapPlace = {
   cuisine?: string;
   operator?: string;
   phone?: string;
+  propertyType?: string;
 };
 
 const knownAttractionCategories: Record<string, MapCategory> = {
@@ -69,6 +71,7 @@ const guidePlaces: BangkokMapPlace[] = guideEntries.flatMap((entry): BangkokMapP
       position,
       category: 'Restaurants',
       guideCategory: entry.category,
+      guideEntryId: entry.id,
       coordinatesSource: 'guide',
       ...(entry.imageUrl ? { imageUrl: entry.imageUrl, imageAlt: entry.imageAlt, imageCredit: entry.imageCredit } : {}),
     }];
@@ -83,6 +86,7 @@ const guidePlaces: BangkokMapPlace[] = guideEntries.flatMap((entry): BangkokMapP
       position,
       category,
       guideCategory: entry.category,
+      guideEntryId: entry.id,
       coordinatesSource: 'guide',
       ...(entry.imageUrl ? { imageUrl: entry.imageUrl, imageAlt: entry.imageAlt, imageCredit: entry.imageCredit } : {}),
     }];
@@ -109,6 +113,7 @@ export const mapCategories: MapCategory[] = [
   'Hotels',
   'Shopping',
   'Restaurants',
+  'Metro stations',
   'Parks',
   'Temples',
 ];
@@ -120,6 +125,7 @@ export function isPointInBangkok([latitude, longitude]: [number, number]) {
 
 export function categoryGuideTarget(category: MapCategory): GuideCategory | undefined {
   if (category === 'Restaurants') return 'Food & drink';
+  if (category === 'Metro stations') return 'Metro & transit';
   if (category === 'Hotels') return 'Hotels';
   if (category === 'Attractions' || category === 'Parks' || category === 'Temples' || category === 'Shopping') {
     return 'Places to see';

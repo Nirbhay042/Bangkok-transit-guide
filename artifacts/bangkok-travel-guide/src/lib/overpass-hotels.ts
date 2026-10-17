@@ -1,6 +1,8 @@
 import { isPointInBangkok, type BangkokMapPlace } from '../data/bangkok-map';
+import { guideEntries } from '../data/guide';
 
-const CACHE_KEY = 'bangkok-field-guide:osm-hotels:bangkok-city:v2';
+const CACHE_KEY = 'bangkok-field-guide:osm-map-places:bangkok-city:v3';
+const LEGACY_HOTEL_CACHE_KEY = 'bangkok-field-guide:osm-hotels:bangkok-city:v2';
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 const STALE_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 12_000;
@@ -33,7 +35,7 @@ export class OverpassHotelsError extends Error {
 
 function cachedRecord(): CacheRecord | null {
   try {
-    const raw = localStorage.getItem(CACHE_KEY);
+    const raw = localStorage.getItem(CACHE_KEY) || localStorage.getItem(LEGACY_HOTEL_CACHE_KEY);
     if (!raw) return null;
     const record = JSON.parse(raw) as CacheRecord;
     const age = Date.now() - record.savedAt;
@@ -41,6 +43,7 @@ function cachedRecord(): CacheRecord | null {
       localStorage.removeItem(CACHE_KEY);
       return null;
     }
+    if (!localStorage.getItem(CACHE_KEY)) localStorage.setItem(CACHE_KEY, JSON.stringify(record));
     return record;
   } catch {
     return null;
@@ -48,21 +51,46 @@ function cachedRecord(): CacheRecord | null {
 }
 
 export function getCachedBangkokHotels(): { places: BangkokMapPlace[]; stale: boolean } | null {
+  const cached = getCachedBangkokMapPlaces();
+  return cached ? { ...cached, places: cached.places.filter((place) => place.category === 'Hotels') } : null;
+}
+
+export function getCachedBangkokMapPlaces(): { places: BangkokMapPlace[]; stale: boolean } | null {
   const record = cachedRecord();
   if (!record) return null;
   return { places: record.places, stale: Date.now() - record.savedAt > CACHE_TTL_MS };
 }
 
 function cachedPlaces(): BangkokMapPlace[] | null {
-  const cached = getCachedBangkokHotels();
+  const cached = getCachedBangkokMapPlaces();
   return cached && !cached.stale ? cached.places : null;
+}
+
+function nameFromTags(tags: Record<string, string>) {
+  return [tags['name:en'], tags.int_name, tags.name]
+    .map((value) => value?.trim())
+    .find((value) => value && /\p{Script=Latin}/u.test(value) && !/\p{L}/u.test(value.replace(/\p{Script=Latin}/gu, '')));
+}
+
+function imageFromTags(tags: Record<string, string>) {
+  const image = tags.image?.trim();
+  if (image && /^https?:\/\//i.test(image)) return image;
+  const commons = tags.wikimedia_commons?.replace(/^File:/i, '').trim();
+  return commons ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(commons)}?width=960` : undefined;
+}
+
+function matchingGuideEntry(name: string) {
+  const normalized = name.toLocaleLowerCase().replace(/[^a-z0-9]/g, '');
+  if (!normalized) return undefined;
+  return guideEntries.find((entry) => {
+    const candidate = entry.name.toLocaleLowerCase().replace(/[^a-z0-9]/g, '');
+    return candidate === normalized || candidate.includes(normalized) || normalized.includes(candidate);
+  });
 }
 
 function hotelPlace(element: OverpassElement): BangkokMapPlace | null {
   const tags = element.tags ?? {};
-  const name = [tags['name:en'], tags.int_name, tags.name]
-    .map((value) => value?.trim())
-    .find((value) => value && /\p{Script=Latin}/u.test(value) && !/\p{L}/u.test(value.replace(/\p{Script=Latin}/gu, '')));
+  const name = nameFromTags(tags);
   const position = element.type === 'node'
     ? (element.lat != null && element.lon != null ? [element.lat, element.lon] : null)
     : (element.center ? [element.center.lat, element.center.lon] : null);
@@ -74,6 +102,8 @@ function hotelPlace(element: OverpassElement): BangkokMapPlace | null {
     tags['addr:suburb'],
     tags['addr:city'],
   ].filter(Boolean).join(', ');
+  const guideEntry = matchingGuideEntry(name);
+  const imageUrl = imageFromTags(tags) || guideEntry?.imageUrl;
 
   return {
     id: `osm-hotel-${element.type}-${element.id}`,
@@ -81,13 +111,59 @@ function hotelPlace(element: OverpassElement): BangkokMapPlace | null {
     position: position as [number, number],
     category: 'Hotels',
     coordinatesSource: 'osm',
-    ...(tags.description ? { description: tags.description } : {}),
+    ...(guideEntry ? { guideEntryId: guideEntry.id, guideCategory: guideEntry.category } : {}),
+    ...(tags.tourism ? { propertyType: tags.tourism.replaceAll('_', ' ') } : {}),
+    ...(tags.description || guideEntry?.detail ? { description: tags.description || guideEntry?.detail } : {}),
     ...(tags.stars ? { stars: tags.stars } : {}),
-    ...(tags.image ? { imageUrl: tags.image, imageAlt: `Hotel exterior: ${name}` } : {}),
+    ...(imageUrl ? { imageUrl, imageAlt: guideEntry?.imageAlt || `Photo of ${name}` } : {}),
+    ...(guideEntry?.imageCredit ? { imageCredit: guideEntry.imageCredit } : {}),
     ...(tags.opening_hours ? { openingHours: tags.opening_hours } : {}),
     ...(tags.phone || tags['contact:phone'] ? { phone: tags.phone || tags['contact:phone'] } : {}),
     ...(address ? { address } : {}),
     ...((tags.website || tags['contact:website']) ? { website: tags.website || tags['contact:website'] } : {}),
+  };
+}
+
+function localPlace(element: OverpassElement): BangkokMapPlace | null {
+  const tags = element.tags ?? {};
+  const name = nameFromTags(tags);
+  const position = element.type === 'node'
+    ? (element.lat != null && element.lon != null ? [element.lat, element.lon] : null)
+    : (element.center ? [element.center.lat, element.center.lon] : null);
+  if (!position || !name) return null;
+  const address = tags['addr:full'] || [
+    tags['addr:housenumber'],
+    tags['addr:street'],
+    tags['addr:suburb'],
+    tags['addr:city'],
+  ].filter(Boolean).join(', ');
+  const isStation = tags.railway === 'station' || tags.subway === 'yes' || tags.station === 'subway' || tags.station === 'light_rail';
+  const category: BangkokMapPlace['category'] = isStation ? 'Metro stations' : 'Restaurants';
+  const venueType = isStation
+    ? 'Metro station'
+    : tags.amenity === 'cafe' ? 'Café' : tags.amenity === 'fast_food' ? 'Fast food' : tags.amenity === 'food_court' ? 'Food court' : 'Restaurant';
+  const website = tags.website || tags['contact:website'];
+  const phone = tags.phone || tags['contact:phone'];
+  const guideEntry = matchingGuideEntry(name);
+  const imageUrl = imageFromTags(tags) || guideEntry?.imageUrl;
+  const description = tags.description || (tags.cuisine ? `${venueType} · ${tags.cuisine.replaceAll(';', ', ')}` : venueType);
+  return {
+    id: `osm-${isStation ? 'station' : 'food'}-${element.type}-${element.id}`,
+    name,
+    position: position as [number, number],
+    category,
+    coordinatesSource: 'osm',
+    ...(guideEntry ? { guideEntryId: guideEntry.id, guideCategory: guideEntry.category } : {}),
+    description: guideEntry?.detail || description,
+    ...(address ? { address } : {}),
+    ...(tags.opening_hours ? { openingHours: tags.opening_hours } : {}),
+    ...(tags.cuisine ? { cuisine: tags.cuisine.replaceAll(';', ', ') } : {}),
+    ...(tags.operator ? { operator: tags.operator } : {}),
+    ...(phone ? { phone } : {}),
+    ...(tags.stars ? { stars: tags.stars } : {}),
+    ...(website ? { website } : {}),
+    ...(imageUrl ? { imageUrl, imageAlt: guideEntry?.imageAlt || `Photo of ${name}` } : {}),
+    ...(guideEntry?.imageCredit ? { imageCredit: guideEntry.imageCredit } : {}),
   };
 }
 
@@ -101,13 +177,24 @@ function deduplicate(places: BangkokMapPlace[]): BangkokMapPlace[] {
   });
 }
 
-export async function fetchBangkokHotels(options: { force?: boolean; signal?: AbortSignal } = {}): Promise<BangkokMapPlace[]> {
+export async function fetchBangkokMapPlaces(options: { force?: boolean; signal?: AbortSignal } = {}): Promise<BangkokMapPlace[]> {
   if (!options.force) {
     const cached = cachedPlaces();
     if (cached) return cached;
   }
 
-  const query = `[out:json][timeout:10];(node["tourism"="hotel"](${BANGKOK_BBOX});way["tourism"="hotel"](${BANGKOK_BBOX});relation["tourism"="hotel"](${BANGKOK_BBOX}););out center tags;`;
+  const query = `[out:json][timeout:10];(
+    node["tourism"~"^(hotel|guest_house|hostel|motel|resort)$"](${BANGKOK_BBOX});
+    way["tourism"~"^(hotel|guest_house|hostel|motel|resort)$"](${BANGKOK_BBOX});
+    relation["tourism"~"^(hotel|guest_house|hostel|motel|resort)$"](${BANGKOK_BBOX});
+    node["amenity"~"^(restaurant|cafe|fast_food|food_court)$"](${BANGKOK_BBOX});
+    way["amenity"~"^(restaurant|cafe|fast_food|food_court)$"](${BANGKOK_BBOX});
+    relation["amenity"~"^(restaurant|cafe|fast_food|food_court)$"](${BANGKOK_BBOX});
+    node["railway"="station"]["station"~"^(subway|light_rail)$"](${BANGKOK_BBOX});
+    way["railway"="station"]["station"~"^(subway|light_rail)$"](${BANGKOK_BBOX});
+    node["subway"="yes"](${BANGKOK_BBOX});
+    way["subway"="yes"](${BANGKOK_BBOX});
+  );out center tags;`;
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   const abortFromCaller = () => controller.abort();
@@ -124,18 +211,18 @@ export async function fetchBangkokHotels(options: { force?: boolean; signal?: Ab
       });
     } catch (error) {
       if (controller.signal.aborted) {
-        throw new OverpassHotelsError('Hotel locations from OpenStreetMap took too long to load. The map is still available; try again shortly.');
+        throw new OverpassHotelsError('OpenStreetMap listings took too long to load. The base map is still available.');
       }
-      throw new OverpassHotelsError('Could not reach the OpenStreetMap hotel service. The base map is still available; check your connection or retry.');
+      throw new OverpassHotelsError('Could not reach the OpenStreetMap listings service. The base map is still available.');
     }
 
     if (response.status === 429) {
-      throw new OverpassHotelsError('OpenStreetMap is busy. Hotel markers can be retried in a moment; the map remains available.', 429);
+      throw new OverpassHotelsError('OpenStreetMap is busy. The map remains available.', 429);
     }
     if (!response.ok) {
       throw new OverpassHotelsError(
         response.status >= 500
-      ? 'The OpenStreetMap hotel service is temporarily unavailable. The map remains usable.'
+        ? 'The OpenStreetMap listings service is temporarily unavailable. The map remains usable.'
           : `OpenStreetMap could not complete the request (HTTP ${response.status}). Please try again.`,
         response.status,
       );
@@ -148,7 +235,7 @@ export async function fetchBangkokHotels(options: { force?: boolean; signal?: Ab
       throw new OverpassHotelsError('OpenStreetMap returned an unreadable response. Please retry.');
     }
     const places = deduplicate((data.elements ?? [])
-      .map(hotelPlace)
+      .map((element) => element.tags?.tourism ? hotelPlace(element) : localPlace(element))
       .filter((place): place is BangkokMapPlace => place !== null && isPointInBangkok(place.position)));
     try {
       localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), places } satisfies CacheRecord));
@@ -160,4 +247,9 @@ export async function fetchBangkokHotels(options: { force?: boolean; signal?: Ab
     window.clearTimeout(timeout);
     options.signal?.removeEventListener('abort', abortFromCaller);
   }
+}
+
+export async function fetchBangkokHotels(options: { force?: boolean; signal?: AbortSignal } = {}) {
+  const places = await fetchBangkokMapPlaces(options);
+  return places.filter((place) => place.category === 'Hotels');
 }
