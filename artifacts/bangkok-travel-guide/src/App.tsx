@@ -10,6 +10,7 @@ import {
   jaJP as clerkJaJP,
   koKR as clerkKoKR,
   ruRU as clerkRuRU,
+  thTH as clerkThTH,
   viVN as clerkViVN,
   zhCN as clerkZhCN,
   zhTW as clerkZhTW,
@@ -55,6 +56,7 @@ const clerkLocalizationByLocale = {
   ja: clerkJaJP,
   'en-GB': clerkEnGB,
   de: clerkDeDE,
+  th: clerkThTH,
 } satisfies Record<AppLocale, typeof clerkEnGB>;
 
 function getClerkLocalization(locale: AppLocale) {

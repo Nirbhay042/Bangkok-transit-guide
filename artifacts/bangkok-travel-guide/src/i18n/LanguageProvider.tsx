@@ -6,6 +6,7 @@ import id from './locales/id.json';
 import ja from './locales/ja.json';
 import ko from './locales/ko.json';
 import ru from './locales/ru.json';
+import th from './locales/th.json';
 import vi from './locales/vi.json';
 import zhCN from './locales/zh-CN.json';
 import zhTW from './locales/zh-TW.json';
@@ -22,6 +23,7 @@ export const LANGUAGE_OPTIONS = [
   { locale: 'ja', country: 'Japan', nativeName: '日本語' },
   { locale: 'en-GB', country: 'United Kingdom', nativeName: 'English (UK)' },
   { locale: 'de', country: 'Germany', nativeName: 'Deutsch' },
+  { locale: 'th', country: 'Thailand', nativeName: 'ไทย' },
 ] as const;
 
 export type AppLocale = (typeof LANGUAGE_OPTIONS)[number]['locale'];
@@ -39,6 +41,7 @@ const languageLabels: Record<AppLocale, string> = {
   ja: '言語',
   'en-GB': 'Language',
   de: 'Sprache',
+  th: 'ภาษา',
 };
 
 const dictionaries: Record<AppLocale, Dictionary> = {
@@ -52,6 +55,7 @@ const dictionaries: Record<AppLocale, Dictionary> = {
   ja,
   'en-GB': enGB,
   de,
+  th,
 };
 
 type LanguageContextValue = {

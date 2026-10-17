@@ -3,16 +3,17 @@ import { Globe2, Check, ChevronDown } from 'lucide-react';
 import { LANGUAGE_OPTIONS, useLanguage, type AppLocale } from './LanguageProvider';
 
 const countryNames: Record<AppLocale, string[]> = {
-  'zh-CN': ['中国', '印度', '俄罗斯', '越南', '韩国', '台湾', '印度尼西亚', '日本', '英国', '德国'],
-  hi: ['चीन', 'भारत', 'रूस', 'वियतनाम', 'दक्षिण कोरिया', 'ताइवान', 'इंडोनेशिया', 'जापान', 'यूनाइटेड किंगडम', 'जर्मनी'],
-  ru: ['Китай', 'Индия', 'Россия', 'Вьетнам', 'Южная Корея', 'Тайвань', 'Индонезия', 'Япония', 'Великобритания', 'Германия'],
-  vi: ['Trung Quốc', 'Ấn Độ', 'Nga', 'Việt Nam', 'Hàn Quốc', 'Đài Loan', 'Indonesia', 'Nhật Bản', 'Vương quốc Anh', 'Đức'],
-  ko: ['중국', '인도', '러시아', '베트남', '대한민국', '대만', '인도네시아', '일본', '영국', '독일'],
-  'zh-TW': ['中國', '印度', '俄羅斯', '越南', '韓國', '台灣', '印尼', '日本', '英國', '德國'],
-  id: ['Tiongkok', 'India', 'Rusia', 'Vietnam', 'Korea Selatan', 'Taiwan', 'Indonesia', 'Jepang', 'Britania Raya', 'Jerman'],
-  ja: ['中国', 'インド', 'ロシア', 'ベトナム', '韓国', '台湾', 'インドネシア', '日本', 'イギリス', 'ドイツ'],
-  'en-GB': ['China', 'India', 'Russia', 'Vietnam', 'South Korea', 'Taiwan', 'Indonesia', 'Japan', 'United Kingdom', 'Germany'],
-  de: ['China', 'Indien', 'Russland', 'Vietnam', 'Südkorea', 'Taiwan', 'Indonesien', 'Japan', 'Vereinigtes Königreich', 'Deutschland'],
+  'zh-CN': ['中国', '印度', '俄罗斯', '越南', '韩国', '台湾', '印度尼西亚', '日本', '英国', '德国', '泰国'],
+  hi: ['चीन', 'भारत', 'रूस', 'वियतनाम', 'दक्षिण कोरिया', 'ताइवान', 'इंडोनेशिया', 'जापान', 'यूनाइटेड किंगडम', 'जर्मनी', 'थाईलैंड'],
+  ru: ['Китай', 'Индия', 'Россия', 'Вьетнам', 'Южная Корея', 'Тайвань', 'Индонезия', 'Япония', 'Великобритания', 'Германия', 'Таиланд'],
+  vi: ['Trung Quốc', 'Ấn Độ', 'Nga', 'Việt Nam', 'Hàn Quốc', 'Đài Loan', 'Indonesia', 'Nhật Bản', 'Vương quốc Anh', 'Đức', 'Thái Lan'],
+  ko: ['중국', '인도', '러시아', '베트남', '대한민국', '대만', '인도네시아', '일본', '영국', '독일', '태국'],
+  'zh-TW': ['中國', '印度', '俄羅斯', '越南', '韓國', '台灣', '印尼', '日本', '英國', '德國', '泰國'],
+  id: ['Tiongkok', 'India', 'Rusia', 'Vietnam', 'Korea Selatan', 'Taiwan', 'Indonesia', 'Jepang', 'Britania Raya', 'Jerman', 'Thailand'],
+  ja: ['中国', 'インド', 'ロシア', 'ベトナム', '韓国', '台湾', 'インドネシア', '日本', 'イギリス', 'ドイツ', 'タイ'],
+  'en-GB': ['China', 'India', 'Russia', 'Vietnam', 'South Korea', 'Taiwan', 'Indonesia', 'Japan', 'United Kingdom', 'Germany', 'Thailand'],
+  de: ['China', 'Indien', 'Russland', 'Vietnam', 'Südkorea', 'Taiwan', 'Indonesien', 'Japan', 'Vereinigtes Königreich', 'Deutschland', 'Thailand'],
+  th: ['จีน', 'อินเดีย', 'รัสเซีย', 'เวียดนาม', 'เกาหลีใต้', 'ไต้หวัน', 'อินโดนีเซีย', 'ญี่ปุ่น', 'สหราชอาณาจักร', 'เยอรมนี', 'ประเทศไทย'],
 };
 
 export function LanguageMenu() {

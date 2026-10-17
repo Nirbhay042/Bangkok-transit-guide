@@ -4,4 +4,4 @@
 - [Site-wide motion scope](sitewide-motion-scope.md) — “3D website” means scroll and interaction motion across routes, not only a 3D hero model.
 - [Public vs signed-in guide content](guest-content-access.md) — guests see feature names only; detailed Bangkok recommendations require sign-in.
 - [Bangkok guide voice](bangkok-guide-voice.md) — prefer direct, specific copy over generic slogans; keep key text near-black and readable.
-- [Bangkok guide localization](language-localization.md) — support ten locales while keeping traveler-written reviews, posts, trip details, and photo captions original.
+- [Bangkok guide localization](language-localization.md) — support eleven locales while keeping traveler-written reviews, posts, trip details, and photo captions original.

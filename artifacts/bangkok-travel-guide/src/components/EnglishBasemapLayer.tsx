@@ -74,6 +74,7 @@ function localizedNameField(locale: AppLocale) {
     id: ['name:id', 'name_id'],
     ja: ['name:ja', 'name_ja'],
     de: ['name:de', 'name_de'],
+    th: ['name:th', 'name_th'],
   };
   const localizedFields = fields[locale] ?? [];
   return [
