@@ -31,6 +31,7 @@ import { SiteMotion } from './components/SiteMotion';
 import { FeatureAccessGate } from './components/FeatureAccessGate';
 import { getStaticTranslation, LanguageProvider, useLanguage, type AppLocale } from './i18n/LanguageProvider';
 import { LanguageMenu } from './i18n/LanguageMenu';
+import { ScrollNavbar } from './components/ScrollNavbar';
 
 const clerkPubKey = publishableKeyFromHost(
   window.location.hostname,
@@ -169,6 +170,7 @@ function AuthPages() {
       <QueryClientProvider client={queryClient}>
         <SiteMotion />
         <ClerkCacheInvalidator />
+        <ScrollNavbar />
         <Switch>
           <Route path="/"><Home /></Route>
           <Route path="/features"><FeaturesPage /></Route>

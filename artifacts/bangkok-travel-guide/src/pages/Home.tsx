@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { useAuth } from '@clerk/react';
 import { ArrowRight, Clock3, Compass, Menu, TrainFront, X } from 'lucide-react';
 import { ProfileMenu } from '../components/ProfileMenu';
@@ -122,6 +122,26 @@ export default function Home() {
   const favoriteIds = useMemo(() => new Set((favoriteQuery.data?.favorites ?? []).map((favorite) => favorite.placeId)), [favoriteQuery.data?.favorites]);
   const [, navigate] = useLocation();
   const showMapPlace = (category: GuideCategory) => navigate(`/guide/${slugFor(category)}`);
+  const scrollToHomeTarget = (event: MouseEvent<HTMLAnchorElement>, targetId: 'top' | 'homepage-features') => {
+    event.preventDefault();
+    setMenuOpen(false);
+    if (window.location.hash !== `#${targetId}`) {
+      window.history.pushState(null, '', `#${targetId}`);
+    }
+
+    if (targetId === 'top') {
+      window.scrollTo({ top: 0, left: 0, behavior: prefersReducedMotion ? 'instant' : 'smooth' });
+      return;
+    }
+
+    window.requestAnimationFrame(() => {
+      const target = document.getElementById(targetId);
+      if (!target) return;
+      target.classList.add('motion-visible');
+      const top = target.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({ top, left: 0, behavior: prefersReducedMotion ? 'instant' : 'smooth' });
+    });
+  };
 
   return (
     <div className="page-shell" id="top">
@@ -136,8 +156,8 @@ export default function Home() {
         <nav className={`top-nav ${menuOpen ? 'open' : ''}`} aria-label={isLoaded && isSignedIn ? 'Traveler navigation' : 'Public navigation'}>
           {isLoaded && isSignedIn ? (
             <>
-              <a href="#top" onClick={() => setMenuOpen(false)} data-testid="link-home">Home</a>
-              <a href="#homepage-features" onClick={() => setMenuOpen(false)} data-testid="link-features">Features</a>
+              <a href="#top" onClick={(event) => scrollToHomeTarget(event, 'top')} data-testid="link-home">Home</a>
+              <a href="#homepage-features" onClick={(event) => scrollToHomeTarget(event, 'homepage-features')} data-testid="link-features">Features</a>
               <Link href="/dashboard" onClick={() => setMenuOpen(false)} data-testid="link-dashboard">Dashboard</Link>
               <Link href="/trips" onClick={() => setMenuOpen(false)} data-testid="link-plan-trip">Plan a trip</Link>
               <LanguageMenu />
@@ -145,8 +165,8 @@ export default function Home() {
             </>
           ) : (
             <>
-              <a href="#top" onClick={() => setMenuOpen(false)} data-testid="link-home">Home</a>
-              <a href="#homepage-features" onClick={() => setMenuOpen(false)} data-testid="link-features">Features</a>
+              <a href="#top" onClick={(event) => scrollToHomeTarget(event, 'top')} data-testid="link-home">Home</a>
+              <a href="#homepage-features" onClick={(event) => scrollToHomeTarget(event, 'homepage-features')} data-testid="link-features">Features</a>
               <LanguageMenu />
             </>
           )}

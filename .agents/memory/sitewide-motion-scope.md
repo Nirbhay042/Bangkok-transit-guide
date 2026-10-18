@@ -7,4 +7,4 @@ description: The Bangkok guide's 3D direction applies to the whole frontend, not
 
 **Why:** The user explicitly corrected the earlier model-only interpretation and asked for animations while scrolling and on every button across the frontend.
 
-**How to apply:** Keep motion reusable across all routes, include dynamic content, preserve existing page behavior, and respect reduced-motion preferences.
+**How to apply:** Keep motion reusable across all routes, include dynamic content, preserve existing page behavior, and respect reduced-motion preferences. For in-page anchors, account for global scroll padding and route-start scroll resets; native fragment scrolling can leave a section below the intended viewport.

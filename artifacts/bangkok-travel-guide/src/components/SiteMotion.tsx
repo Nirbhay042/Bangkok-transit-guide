@@ -39,6 +39,22 @@ const revealSelector = [
 
 const routeSelector = '.page-shell, .planner-shell, .auth-page';
 
+function restoreRouteScrollPosition() {
+  const targetId = window.location.hash.slice(1);
+  const target = targetId ? document.getElementById(decodeURIComponent(targetId)) : null;
+
+  if (target) {
+    target.classList.add('motion-visible');
+    window.requestAnimationFrame(() => {
+      const top = target.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({ top, left: 0, behavior: 'instant' });
+    });
+    return;
+  }
+
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+}
+
 /**
  * Shared, progressive enhancement for page depth and route transitions.
  * It observes added nodes as well as the initial document so API-driven lists
@@ -48,12 +64,11 @@ export function SiteMotion() {
   const [pathname] = useLocation();
 
   useLayoutEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    restoreRouteScrollPosition();
   }, [pathname]);
 
   useEffect(() => {
     const root = document.documentElement;
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let revealObserver: IntersectionObserver | undefined;
     let mutationObserver: MutationObserver | undefined;
