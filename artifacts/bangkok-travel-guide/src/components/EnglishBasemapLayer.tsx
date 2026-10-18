@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { useMap } from 'react-leaflet';
+import { useEffect, useState } from 'react';
+import { TileLayer, useMap } from 'react-leaflet';
 import type { StyleSpecification } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -7,7 +7,21 @@ import type { AppLocale } from '../i18n/LanguageProvider';
 
 const OPENFREEMAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/bright';
 const OPENFREEMAP_ATTRIBUTION = '<a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> &copy; <a href="https://openmaptiles.org/" target="_blank" rel="noreferrer">OpenMapTiles</a> · Data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>';
+const SATELLITE_REFERENCE_PANE = 'bangkok-localized-basemap-pane';
+const SATELLITE_REFERENCE_ATTRIBUTION = 'Roads & labels &copy; Esri, HERE, Garmin, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>';
 let basemapStylePromise: Promise<StyleSpecification> | null = null;
+
+function canCreateWebGLContext() {
+  try {
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
+    if (!context) return false;
+    context.getExtension('WEBGL_lose_context')?.loseContext();
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function getBasemapStyle() {
   if (!basemapStylePromise) {
@@ -148,15 +162,31 @@ export function LocalizedBasemapLayer({
   onReady(): void;
 }) {
   const map = useMap();
+  const [useSatelliteRasterFallback, setUseSatelliteRasterFallback] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     let removeLayer: (() => void) | null = null;
     let removeAttribution: (() => void) | null = null;
     let removeIdleListener: (() => void) | null = null;
+    let removeErrorListener: (() => void) | null = null;
+    setUseSatelliteRasterFallback(false);
+
+    const ensureLabelsPane = () => {
+      const pane = map.getPane(SATELLITE_REFERENCE_PANE) ?? map.createPane(SATELLITE_REFERENCE_PANE);
+      pane.style.zIndex = '350';
+      pane.style.pointerEvents = 'none';
+    };
 
     const addLocalizedBasemap = async () => {
       try {
+        if (!canCreateWebGLContext()) {
+          if (labelsOnly) {
+            ensureLabelsPane();
+            setUseSatelliteRasterFallback(true);
+          }
+          return;
+        }
         const [baseStyle, maplibre, leafletMaplibre] = await Promise.all([
           getBasemapStyle(),
           import('maplibre-gl'),
@@ -166,15 +196,12 @@ export function LocalizedBasemapLayer({
         if (cancelled) return;
 
         maplibre.setWorkerUrl(workerUrl);
-        const labelsPaneName = 'bangkok-localized-basemap-pane';
-        const labelsPane = map.getPane(labelsPaneName) ?? map.createPane(labelsPaneName);
-        labelsPane.style.zIndex = '350';
-        labelsPane.style.pointerEvents = 'none';
+        ensureLabelsPane();
         const layerOptions = {
           style,
           interactive: false,
           attributionControl: false,
-          pane: labelsPaneName,
+          pane: SATELLITE_REFERENCE_PANE,
         } as Parameters<typeof leafletMaplibre.maplibreGL>[0] & { pane: string };
         const layer = leafletMaplibre.maplibreGL(layerOptions);
         layer.addTo(map);
@@ -187,10 +214,27 @@ export function LocalizedBasemapLayer({
         const onIdle = () => {
           if (!cancelled) onReady();
         };
+        const onMapError = () => {
+          if (cancelled || !labelsOnly) return;
+          removeLayer?.();
+          removeLayer = null;
+          removeAttribution?.();
+          removeAttribution = null;
+          ensureLabelsPane();
+          setUseSatelliteRasterFallback(true);
+        };
         maplibreMap.once('idle', onIdle);
+        maplibreMap.on('error', onMapError);
         removeIdleListener = () => maplibreMap.off('idle', onIdle);
+        removeErrorListener = () => maplibreMap.off('error', onMapError);
       } catch (error) {
-        if (!cancelled) console.error('Could not load localized Bangkok map labels; keeping the standard OSM map visible.', error);
+        if (!cancelled) {
+          console.error('Could not load localized Bangkok map labels; keeping a raster map layer visible.', error);
+          if (labelsOnly) {
+            ensureLabelsPane();
+            setUseSatelliteRasterFallback(true);
+          }
+        }
       }
     };
 
@@ -199,10 +243,18 @@ export function LocalizedBasemapLayer({
     return () => {
       cancelled = true;
       removeIdleListener?.();
+      removeErrorListener?.();
       removeLayer?.();
       removeAttribution?.();
     };
   }, [labelsOnly, locale, map, onReady]);
 
-  return null;
+  return labelsOnly && useSatelliteRasterFallback
+    ? <TileLayer
+      pane={SATELLITE_REFERENCE_PANE}
+      attribution={SATELLITE_REFERENCE_ATTRIBUTION}
+      url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}"
+      maxZoom={19}
+    />
+    : null;
 }

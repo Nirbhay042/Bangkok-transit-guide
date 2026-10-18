@@ -8,7 +8,7 @@ import { LocalizedBasemapLayer } from './EnglishBasemapLayer';
 import { BANGKOK_CITY_BOUNDS, bangkokMapPlaces, isPointInBangkok, mapCategories, type BangkokMapPlace, type MapCategory } from '../data/bangkok-map';
 import type { GuideCategory } from '../data/guide';
 import { fetchBangkokMapPlaces, getCachedBangkokMapPlaces, OverpassHotelsError } from '../lib/overpass-hotels';
-import { searchBangkokLocations, type GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
+import { searchBangkokLocations, searchWorldwideLocations, type GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { useListReviewSummaries, getListReviewSummariesQueryKey } from '@workspace/api-client-react';
 import { fetchBangkokRoute, formatRouteDistance, formatRouteDuration, type BangkokRoute, type RouteMode } from '../lib/bangkok-routing';
@@ -234,6 +234,10 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const [selectedGeocodedLocation, setSelectedGeocodedLocation] = useState<GeocodedBangkokLocation | null>(null);
   const [searchRequestVersion, setSearchRequestVersion] = useState(0);
   const submitSearchImmediately = useRef(false);
+  const [originSearch, setOriginSearch] = useState('');
+  const [originSearchOpen, setOriginSearchOpen] = useState(false);
+  const [originSearchResults, setOriginSearchResults] = useState<GeocodedBangkokLocation[]>([]);
+  const [originSearchStatus, setOriginSearchStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [location, setLocation] = useState<[number, number] | null>(null);
   const [locationAccuracy, setLocationAccuracy] = useState<number | null>(null);
   const [livePosition, setLivePosition] = useState<[number, number] | null>(null);
@@ -399,6 +403,45 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       controller.abort();
     };
   }, [enableAddressSearch, locale, search, searchRequestVersion]);
+
+  useEffect(() => {
+    const query = originSearch.trim();
+    if (query.length < 3) {
+      setOriginSearchResults([]);
+      setOriginSearchStatus('idle');
+      return;
+    }
+
+    const controller = new AbortController();
+    let timedOut = false;
+    let timeout: number | undefined;
+    const timer = window.setTimeout(() => {
+      setOriginSearchStatus('loading');
+      timeout = window.setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, 12_000);
+      searchWorldwideLocations(query, controller.signal, locale)
+        .then((results) => {
+          if (timeout !== undefined) window.clearTimeout(timeout);
+          if (controller.signal.aborted) return;
+          setOriginSearchResults(results);
+          setOriginSearchStatus('ready');
+        })
+        .catch(() => {
+          if (timeout !== undefined) window.clearTimeout(timeout);
+          if (controller.signal.aborted && !timedOut) return;
+          setOriginSearchResults([]);
+          setOriginSearchStatus('error');
+        });
+    }, 900);
+
+    return () => {
+      window.clearTimeout(timer);
+      if (timeout !== undefined) window.clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [locale, originSearch]);
   const selectedDestination = allPlaces.find((place) => place.id === destinationId);
   const reviewSummariesByPlace = useMemo(
     () => new Map((reviewSummaries.data?.summaries ?? []).map((summary) => [summary.placeId, summary])),
@@ -560,7 +603,19 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     setOriginPlaceId(placeId);
     setManualMode(null);
     setLocationStatus({ kind: 'success', message });
-    if (isPointInBangkok(point)) mapRef.current?.flyTo(point, 14, { duration: 0.7 });
+    const map = mapRef.current;
+    if (!map) return;
+    if (isPointInBangkok(point)) {
+      map.setMaxBounds(BANGKOK_CITY_BOUNDS);
+      map.setMinZoom(11);
+      map.flyTo(point, 14, { duration: 0.7 });
+    } else {
+      const bounds = latLngBounds(BANGKOK_CITY_BOUNDS);
+      bounds.extend(point);
+      map.setMaxBounds(WORLD_MAP_BOUNDS);
+      map.setMinZoom(2);
+      map.flyToBounds(bounds.pad(0.12), { duration: 0.8, maxZoom: 5 });
+    }
   }, []);
 
   const pickMapOrigin = useCallback((point: [number, number]) => {
@@ -699,7 +754,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       requestLocation();
       return;
     }
-    if (value === 'map-selected') return;
+    if (value === 'map-selected' || value === 'manual-location') return;
     if (!value) {
       if (trackingWatchIdRef.current !== null) navigator.geolocation?.clearWatch(trackingWatchIdRef.current);
       trackingWatchIdRef.current = null;
@@ -738,6 +793,18 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     setSearchOpen(false);
     const map = mapRef.current;
     map?.flyTo(latLng(result.position), Math.min(18, Math.max(map.getZoom(), 17)), { duration: 0.75 });
+  };
+
+  const chooseWorldwideOrigin = (result: GeocodedBangkokLocation) => {
+    setOriginSearch('');
+    setOriginSearchResults([]);
+    setOriginSearchOpen(false);
+    setStartingPoint(
+      result.position,
+      result.name,
+      `${result.name} is set as your route starting point.`,
+      'manual-location',
+    );
   };
 
   const submitSearch = (event: FormEvent<HTMLFormElement>) => {
@@ -895,7 +962,12 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />}
           {visiblePlaces.map((place) => <Marker key={place.id} position={place.position} icon={icons[place.category]} eventHandlers={{ click: () => selectMapPlace(place) }}>
-            <Tooltip direction="top" offset={[0, -8]}>{place.name}</Tooltip>
+            <Tooltip
+              direction="top"
+              offset={[0, -8]}
+              permanent={mapView === 'satellite'}
+              className={mapView === 'satellite' ? 'bangkok-map__satellite-tooltip' : undefined}
+            >{place.name}</Tooltip>
             <Popup>
               <div className="bangkok-map__popup">
                 {place.imageUrl && <img className="bangkok-map__popup-image" src={place.imageUrl} alt={place.imageAlt || place.name} loading="lazy" />}
@@ -976,7 +1048,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
               </div>
             </Popup>
           </Marker>}
-          {(trackingEnabled ? livePosition : location) && <Marker position={(trackingEnabled ? livePosition : location)!} icon={userIcon}><Tooltip direction="top" offset={[0, -8]}>{originLabel}</Tooltip><Popup><div className="bangkok-map__popup"><span className="bangkok-map__popup-category">{trackingEnabled ? 'Live location' : originLabel === 'Current location' ? 'Your location' : 'Route start'}</span><strong>{originLabel}</strong>{(originLabel === 'Current location' || trackingEnabled) && <p>Shared from this browser for this visit.</p>}<span>{(trackingEnabled ? livePosition : location)![0].toFixed(5)}, {(trackingEnabled ? livePosition : location)![1].toFixed(5)}</span>{locationAccuracy !== null && <span>Location accuracy: ±{formatLocationAccuracy(locationAccuracy)}</span>}</div></Popup></Marker>}
+          {(trackingEnabled ? livePosition : location) && <Marker position={(trackingEnabled ? livePosition : location)!} icon={userIcon}><Tooltip direction="top" offset={[0, -8]} permanent={mapView === 'satellite'} className={mapView === 'satellite' ? 'bangkok-map__satellite-tooltip' : undefined}>{originLabel}</Tooltip><Popup><div className="bangkok-map__popup"><span className="bangkok-map__popup-category">{trackingEnabled ? 'Live location' : originLabel === 'Current location' ? 'Your location' : 'Route start'}</span><strong>{originLabel}</strong>{(originLabel === 'Current location' || trackingEnabled) && <p>Shared from this browser for this visit.</p>}<span>{(trackingEnabled ? livePosition : location)![0].toFixed(5)}, {(trackingEnabled ? livePosition : location)![1].toFixed(5)}</span>{locationAccuracy !== null && <span>Location accuracy: ±{formatLocationAccuracy(locationAccuracy)}</span>}</div></Popup></Marker>}
         </MapContainer>
         {manualMode === 'map' && <div className="bangkok-map__pick-banner" role="status">
           <span>Click a point inside Bangkok to set your route start.</span>
@@ -1087,6 +1159,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
               <option value="">Choose a starting point</option>
               <option value="current">Use my current location</option>
               {location && originPlaceId === 'map-selected' && <option value="map-selected">Point selected on map</option>}
+              {location && originPlaceId === 'manual-location' && <option value="manual-location">{originLabel}</option>}
               {routePlaces.map((place) => <option key={place.id} value={place.id}>{place.name}</option>)}
             </select>
           </label>
@@ -1097,6 +1170,50 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
             </select>
           </label>
         </div>
+        <form
+          className="bangkok-map__origin-search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (originSearchResults[0]) chooseWorldwideOrigin(originSearchResults[0]);
+          }}
+        >
+          <div className="bangkok-map__origin-search-input">
+            <input
+              type="search"
+              value={originSearch}
+              placeholder="Search a place, street or address"
+              aria-label="Search a place, street or address"
+              autoComplete="off"
+              onFocus={() => setOriginSearchOpen(true)}
+              onBlur={() => window.setTimeout(() => setOriginSearchOpen(false), 150)}
+              onChange={(event) => {
+                setOriginSearch(event.target.value);
+                setOriginSearchOpen(true);
+              }}
+              data-testid="input-map-worldwide-origin"
+            />
+            <button type="submit" aria-label="Search worldwide locations" disabled={!originSearchResults.length}>
+              <Search size={15} />
+            </button>
+          </div>
+          {originSearchOpen && originSearch.trim().length >= 3 && <div className="bangkok-map__origin-search-results" role="listbox" aria-label="Location search results">
+            {originSearchStatus === 'loading' && <span className="bangkok-map__origin-search-message" role="status">Searching locations…</span>}
+            {originSearchStatus === 'error' && <span className="bangkok-map__origin-search-message" role="status">Location search is unavailable. Try again shortly.</span>}
+            {originSearchStatus === 'ready' && originSearchResults.length === 0 && <span className="bangkok-map__origin-search-message" role="status">No matching location found.</span>}
+            {originSearchResults.map((result) => <button
+              key={result.id}
+              type="button"
+              role="option"
+              aria-selected={false}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => chooseWorldwideOrigin(result)}
+              data-testid={`option-map-worldwide-origin-${result.id}`}
+            >
+              <strong>{result.name}</strong>
+              <small>{result.address}</small>
+            </button>)}
+          </div>}
+        </form>
         <div className="bangkok-map__origin-tools" role="group" aria-label="Choose a route starting point">
           <button className="bangkok-map__button" type="button" aria-pressed={manualMode === 'map'} onClick={openMapPicker} disabled={locationLoading}>Choose on map</button>
         </div>

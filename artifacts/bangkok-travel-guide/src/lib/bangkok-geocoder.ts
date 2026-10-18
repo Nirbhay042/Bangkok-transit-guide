@@ -21,6 +21,7 @@ type NominatimResult = {
 };
 
 const searchCache = new Map<string, GeocodedBangkokLocation[]>();
+const worldwideSearchCache = new Map<string, GeocodedBangkokLocation[]>();
 const MAX_CACHED_SEARCHES = 60;
 
 function isRecord(value: unknown): value is NominatimResult {
@@ -106,6 +107,77 @@ export async function searchBangkokLocations(
   if (searchCache.size > MAX_CACHED_SEARCHES) {
     const oldestKey = searchCache.keys().next().value;
     if (oldestKey) searchCache.delete(oldestKey);
+  }
+  return results;
+}
+
+export async function searchWorldwideLocations(
+  query: string,
+  signal?: AbortSignal,
+  locale = 'en',
+): Promise<GeocodedBangkokLocation[]> {
+  const normalizedQuery = query.trim().replace(/\s+/g, ' ');
+  if (normalizedQuery.length < 3) return [];
+
+  const cacheKey = `${locale}:${normalizedQuery.toLocaleLowerCase()}`;
+  const cachedResults = worldwideSearchCache.get(cacheKey);
+  if (cachedResults) return cachedResults;
+
+  const params = new URLSearchParams({
+    format: 'jsonv2',
+    q: normalizedQuery,
+    limit: '5',
+    addressdetails: '0',
+    'accept-language': locale,
+  });
+
+  const response = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, {
+    signal,
+    headers: {
+      Accept: 'application/json',
+      'Accept-Language': locale,
+    },
+    referrerPolicy: 'strict-origin-when-cross-origin',
+  });
+  if (!response.ok) throw new Error(`Worldwide location search failed with status ${response.status}.`);
+
+  const payload: unknown = await response.json();
+  if (!Array.isArray(payload)) throw new Error('Worldwide location search returned an invalid response.');
+
+  const results: GeocodedBangkokLocation[] = [];
+  payload.forEach((value: unknown, index: number) => {
+    if (!isRecord(value)) return;
+
+    const latitude = Number(value.lat);
+    const longitude = Number(value.lon);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 85.0511 || Math.abs(longitude) > 180) return;
+
+    const address = typeof value.display_name === 'string' ? value.display_name : '';
+    const name = typeof value.name === 'string' && value.name.trim()
+      ? value.name.trim()
+      : address.split(',')[0]?.trim();
+    if (!name) return;
+
+    const category = typeof value.type === 'string'
+      ? value.type.replace(/_/g, ' ')
+      : typeof value.category === 'string'
+        ? value.category
+        : 'place';
+    const osmType = typeof value.osm_type === 'string' ? value.osm_type : 'place';
+    const osmId = value.osm_id ?? value.place_id ?? index;
+    results.push({
+      id: `osm-${osmType}-${osmId}`,
+      name,
+      address: address || name,
+      category,
+      position: [latitude, longitude],
+    });
+  });
+
+  worldwideSearchCache.set(cacheKey, results);
+  if (worldwideSearchCache.size > MAX_CACHED_SEARCHES) {
+    const oldestKey = worldwideSearchCache.keys().next().value;
+    if (oldestKey) worldwideSearchCache.delete(oldestKey);
   }
   return results;
 }
