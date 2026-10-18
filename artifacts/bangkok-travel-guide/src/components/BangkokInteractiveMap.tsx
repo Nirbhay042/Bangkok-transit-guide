@@ -1,15 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
-import { divIcon, latLng, latLngBounds, type LeafletMouseEvent, type Map as LeafletMap } from 'leaflet';
-import { Circle, CircleMarker, MapContainer, Marker, Polyline, Popup, TileLayer, Tooltip, useMap } from 'react-leaflet';
 import { AlertCircle, Check, Expand, LocateFixed, Map as MapIcon, Navigation, Satellite, Search, Volume2, VolumeX, X } from 'lucide-react';
-import 'leaflet/dist/leaflet.css';
 import './BangkokInteractiveMap.css';
-import { LocalizedBasemapLayer } from './EnglishBasemapLayer';
+import GoogleMapCanvas from './GoogleMapCanvas';
 import { BANGKOK_CITY_BOUNDS, bangkokMapPlaces, isPointInBangkok, mapCategories, type BangkokMapPlace, type MapCategory } from '../data/bangkok-map';
 import type { GuideCategory } from '../data/guide';
 import { fetchBangkokMapPlaces, getCachedBangkokMapPlaces, OverpassHotelsError } from '../lib/overpass-hotels';
 import { searchWorldwideLocations, type GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
 import { consumeHotelDestination } from '../lib/hotel-map-handoff';
+import { boundsForPoints, extendMapBounds, padMapBounds, type DashboardMapController, type MapPoint } from '../lib/dashboard-map-controller';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { useListReviewSummaries, getListReviewSummariesQueryKey } from '@workspace/api-client-react';
 import { fetchBangkokRoute, formatRouteDistance, formatRouteDuration, type BangkokRoute, type RouteMode } from '../lib/bangkok-routing';
@@ -72,17 +70,6 @@ const categorySymbols: Record<MapCategory, string> = {
 };
 const userLocationSymbol = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="1"/></svg>';
 
-function pinFor(category: MapCategory, user = false) {
-  const size = user ? 34 : 30;
-  return divIcon({
-    className: `bangkok-map__pin${user ? ' bangkok-map__pin--user' : ''}`,
-    html: `<span style="--pin-color:${user ? '#397cb2' : categoryColors[category]}">${user ? userLocationSymbol : categorySymbols[category]}</span>`,
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
-    popupAnchor: [0, -size / 2],
-  });
-}
-
 function CategorySymbol({ category, className = '' }: { category: MapCategory; className?: string }) {
   return <span className={`bangkok-map__symbol ${className}`} aria-hidden="true" dangerouslySetInnerHTML={{ __html: categorySymbols[category] }} />;
 }
@@ -101,90 +88,8 @@ const searchResultIcon = divIcon({
   popupAnchor: [0, -12],
 });
 
-function MapResizeObserver() {
-  const map = useMap();
-  useEffect(() => {
-    const container = map.getContainer();
-    const resize = () => map.invalidateSize({ animate: false });
-    const observer = new ResizeObserver(resize);
-    observer.observe(container);
-    window.addEventListener('resize', resize);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('resize', resize);
-    };
-  }, [map]);
-  return null;
-}
-
-function MapReference({ mapRef }: { mapRef: React.MutableRefObject<LeafletMap | null> }) {
-  const map = useMap();
-  useEffect(() => {
-    mapRef.current = map;
-    return () => {
-      if (mapRef.current === map) mapRef.current = null;
-    };
-  }, [map, mapRef]);
-  return null;
-}
-
-function MapLocationBounds({ outsideBangkok }: { outsideBangkok: boolean }) {
-  const map = useMap();
-  useEffect(() => {
-    map.setMaxBounds(outsideBangkok ? WORLD_MAP_BOUNDS : BANGKOK_CITY_BOUNDS);
-    map.setMinZoom(outsideBangkok ? 2 : 11);
-  }, [map, outsideBangkok]);
-  return null;
-}
-
-function MapViewportObserver({ onChange }: { onChange(bounds: ViewportBounds): void }) {
-  const map = useMap();
-  useEffect(() => {
-    const update = () => {
-      const bounds = map.getBounds();
-      onChange({
-        south: bounds.getSouth(),
-        north: bounds.getNorth(),
-        west: bounds.getWest(),
-        east: bounds.getEast(),
-      });
-    };
-    update();
-    map.on('moveend zoomend', update);
-    return () => {
-      map.off('moveend zoomend', update);
-    };
-  }, [map, onChange]);
-  return null;
-}
-
-function MapClickHandler({ active, onPick, onExplore }: { active: boolean; onPick(point: [number, number]): void; onExplore(point: [number, number]): void }) {
-  const map = useMap();
-  useEffect(() => {
-    const container = map.getContainer();
-    if (!active) {
-      container.classList.remove('bangkok-map__pick-mode');
-      return;
-    }
-    const onClick = (event: LeafletMouseEvent) => {
-      const target = event.originalEvent.target;
-      if (target instanceof Element && target.closest('.leaflet-marker-icon, .leaflet-control, .leaflet-popup')) return;
-      const point: [number, number] = [event.latlng.lat, event.latlng.lng];
-      if (active) onPick(point);
-      else onExplore(point);
-    };
-    container.classList.add('bangkok-map__pick-mode');
-    map.on('click', onClick);
-    return () => {
-      container.classList.remove('bangkok-map__pick-mode');
-      map.off('click', onClick);
-    };
-  }, [active, map, onExplore, onPick]);
-  return null;
-}
-
-function flyToPlace(map: LeafletMap | null, place: BangkokMapPlace) {
-  map?.flyTo(latLng(place.position), Math.max(map.getZoom(), 15), { duration: 0.65 });
+function flyToPlace(map: DashboardMapController | null, place: BangkokMapPlace) {
+  map?.flyTo(place.position, Math.max(map.getZoom(), 15));
 }
 
 function safeWebsiteUrl(value: string) {
@@ -197,9 +102,14 @@ function safeWebsiteUrl(value: string) {
 }
 
 function directionsLink(origin: [number, number], destination: [number, number], mode: Exclude<TravelMode, 'transit'>) {
-  const engines = { driving: 'fossgis_osrm_car', walking: 'fossgis_osrm_foot', cycling: 'fossgis_osrm_bike' };
-  const route = `${origin[0]},${origin[1]};${destination[0]},${destination[1]}`;
-  return `https://www.openstreetmap.org/directions?engine=${engines[mode]}&route=${encodeURIComponent(route)}`;
+  const travelMode = mode === 'cycling' ? 'bicycling' : mode;
+  const params = new URLSearchParams({
+    api: '1',
+    origin: `${origin[0]},${origin[1]}`,
+    destination: `${destination[0]},${destination[1]}`,
+    travelmode: travelMode,
+  });
+  return `https://www.google.com/maps/dir/?${params.toString()}`;
 }
 
 function googleMapsTransitLink(origin: [number, number], destination: [number, number], locale: string) {
@@ -278,17 +188,14 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     request: { credentials: 'include' },
   });
   const [mapView, setMapView] = useState<MapView>('street');
-  const [localizedBasemapReady, setLocalizedBasemapReady] = useState(false);
   const [mapViewport, setMapViewport] = useState<ViewportBounds | null>(null);
   const updateMapViewport = useCallback((bounds: ViewportBounds) => setMapViewport(bounds), []);
-  const handleBasemapReady = useCallback(() => setLocalizedBasemapReady(true), []);
-  useEffect(() => setLocalizedBasemapReady(false), [locale, mapView]);
   const [destinationId, setDestinationId] = useState('');
   const [travelMode, setTravelMode] = useState<TravelMode>('walking');
   const [focusHotelRoute, setFocusHotelRoute] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const mapWrapRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<LeafletMap | null>(null);
+  const mapRef = useRef<DashboardMapController | null>(null);
   const handledHotelHandoffRef = useRef(false);
 
   useEffect(() => () => {
@@ -625,13 +532,12 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     if (isPointInBangkok(point)) {
       map.setMaxBounds(BANGKOK_CITY_BOUNDS);
       map.setMinZoom(11);
-      map.flyTo(point, 14, { duration: 0.7 });
+      map.flyTo(point, 14);
     } else {
-      const bounds = latLngBounds(BANGKOK_CITY_BOUNDS);
-      bounds.extend(point);
+      const bounds = padMapBounds(extendMapBounds(BANGKOK_CITY_BOUNDS, point), 0.12);
       map.setMaxBounds(WORLD_MAP_BOUNDS);
       map.setMinZoom(2);
-      map.flyToBounds(bounds.pad(0.12), { duration: 0.8, maxZoom: 5 });
+      map.flyToBounds(bounds, { maxZoom: 5 });
     }
   }, []);
 
@@ -679,11 +585,10 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         map?.setMaxBounds(outsideBangkok ? WORLD_MAP_BOUNDS : BANGKOK_CITY_BOUNDS);
         map?.setMinZoom(outsideBangkok ? 2 : 11);
         if (outsideBangkok) {
-          const viewBounds = latLngBounds(BANGKOK_CITY_BOUNDS);
-          viewBounds.extend(point);
-          map?.flyToBounds(viewBounds, { padding: [32, 32], maxZoom: 14, duration: 0.8 });
+          const viewBounds = padMapBounds(extendMapBounds(BANGKOK_CITY_BOUNDS, point), 0.12);
+          map?.flyToBounds(viewBounds, { padding: 32, maxZoom: 14 });
         } else {
-          map?.flyTo(point, 14, { duration: 0.7 });
+          map?.flyTo(point, 14);
         }
         if (accuracy !== null && accuracy > 2_000) {
           setLocationStatus({ kind: 'success', message: 'Your device returned an approximate location. Enable precise location in browser/device settings and retry.' });
@@ -741,7 +646,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         const map = mapRef.current;
         map?.setMaxBounds(outsideBangkok ? WORLD_MAP_BOUNDS : BANGKOK_CITY_BOUNDS);
         map?.setMinZoom(outsideBangkok ? 2 : 11);
-        map?.panTo(point, { animate: true, duration: 0.35 });
+        map?.panTo(point);
       },
       (error) => {
         if (trackingWatchIdRef.current !== null) navigator.geolocation.clearWatch(trackingWatchIdRef.current);
@@ -821,9 +726,9 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       map.setMinZoom(2);
     }
     if (origin) {
-      map.fitBounds(latLngBounds(origin, result.position).pad(0.12), { maxZoom: 13, animate: true, duration: 0.75 });
+      map.fitBounds(padMapBounds(boundsForPoints(origin, result.position), 0.12), { maxZoom: 13 });
     } else {
-      map.flyTo(latLng(result.position), Math.min(18, Math.max(map.getZoom(), 13)), { duration: 0.75 });
+      map.flyTo(result.position, Math.min(18, Math.max(map.getZoom(), 13)));
     }
   };
 
@@ -851,7 +756,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     setSearchOpen(false);
     setEnabledCategories((current) => current.includes('Hotels') ? current : [...current, 'Hotels']);
     setFocusHotelRoute(true);
-    mapRef.current?.flyTo(latLng(destination.position), 15, { duration: 0.7 });
+    mapRef.current?.flyTo(destination.position, 15);
     startLiveTracking();
   }, [startLiveTracking]);
 
@@ -860,7 +765,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     const origin = trackingEnabled && livePosition ? livePosition : location;
     const map = mapRef.current;
     if (!origin || !map) return;
-    map.fitBounds(latLngBounds(origin, selectedGeocodedLocation.position).pad(0.12), { maxZoom: 14, animate: true, duration: 0.75 });
+    map.fitBounds(padMapBounds(boundsForPoints(origin, selectedGeocodedLocation.position), 0.12), { maxZoom: 14 });
     setFocusHotelRoute(false);
   }, [focusHotelRoute, livePosition, location, selectedGeocodedLocation, trackingEnabled]);
 
