@@ -437,6 +437,8 @@
   "Old shophouses meet galleries, coffee counters, temples and riverfront warehouses.": "อาคารพาณิชย์เก่าแก่เรียงรายเคียงคู่แกลเลอรี ร้านกาแฟ วัด และโกดังริมน้ำ",
   "Open": "เปิด",
   "Open directions in OpenStreetMap": "เปิดเส้นทางใน OpenStreetMap",
+  "Bus/train route options and estimated times open in Google Maps.": "ตัวเลือกเส้นทางรถบัส/รถไฟและเวลาโดยประมาณจะแสดงใน Google Maps",
+  "Open bus/train directions in Google Maps": "เปิดเส้นทางรถบัส/รถไฟใน Google Maps",
   "Open guide": "เปิดคู่มือ",
   "Open navigation": "เปิดการนำทาง",
   "OpenStreetMap could not complete the request (HTTP {{0}}). Please try again.": "OpenStreetMap ไม่สามารถดำเนินการตามคำขอได้ (HTTP {{0}}) โปรดลองอีกครั้ง",

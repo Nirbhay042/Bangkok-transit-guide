@@ -201,6 +201,17 @@ function directionsLink(origin: [number, number], destination: [number, number],
   return `https://www.openstreetmap.org/directions?engine=${engines[mode]}&route=${encodeURIComponent(route)}`;
 }
 
+function googleMapsTransitLink(origin: [number, number], destination: [number, number], locale: string) {
+  const params = new URLSearchParams({
+    api: '1',
+    origin: `${origin[0]},${origin[1]}`,
+    destination: `${destination[0]},${destination[1]}`,
+    travelmode: 'transit',
+    hl: locale,
+  });
+  return `https://www.google.com/maps/dir/?${params.toString()}`;
+}
+
 function straightLineDistance([lat1, lng1]: [number, number], [lat2, lng2]: [number, number]) {
   const radians = Math.PI / 180;
   const dLat = (lat2 - lat1) * radians;
@@ -857,6 +868,9 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const routeHref = location && selectedDestination && travelMode !== 'transit'
     ? directionsLink(location, selectedDestination.position, travelMode)
     : undefined;
+  const transitDirectionsHref = location && selectedDestination
+    ? googleMapsTransitLink(location, selectedDestination.position, locale)
+    : undefined;
 
   return (
     <section className="bangkok-map" aria-label="Bangkok City Map">
@@ -1257,7 +1271,9 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           originLabel={originLabel || (location ? 'Starting point' : '')}
           destinationLabel={selectedDestination?.name}
         />
-        {routeHref && <a className="bangkok-map__button bangkok-map__button--primary" href={routeHref} target="_blank" rel="noopener noreferrer" data-testid="link-open-directions">Open directions in OpenStreetMap</a>}
+        {travelMode === 'transit'
+          ? transitDirectionsHref && <a className="bangkok-map__button bangkok-map__button--primary" href={transitDirectionsHref} target="_blank" rel="noopener noreferrer" data-testid="link-open-transit-directions">Open bus/train directions in Google Maps</a>
+          : routeHref && <a className="bangkok-map__button bangkok-map__button--primary" href={routeHref} target="_blank" rel="noopener noreferrer" data-testid="link-open-directions">Open directions in OpenStreetMap</a>}
         {selectedRoute?.status === 'ready' && selectedRoute.steps?.length ? <button
           className="bangkok-map__button"
           type="button"

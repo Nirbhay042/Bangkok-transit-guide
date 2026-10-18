@@ -43,9 +43,8 @@ function formatDuration(seconds?: number) {
 
 function RouteStatusText({ route }: { route?: RouteComparison }) {
   if (!route || route.status === 'idle') return <span className="route-compare__message">Choose a route to see an estimate.</span>;
-  if (route.mode === 'transit' || route.status === 'unavailable') {
-    return <span className="route-compare__message route-compare__message--quiet">Routing data unavailable for this mode.</span>;
-  }
+  if (route.mode === 'transit') return <span className="route-compare__message route-compare__message--quiet">Bus/train route options and estimated times open in Google Maps.</span>;
+  if (route.status === 'unavailable') return <span className="route-compare__message route-compare__message--quiet">Routing data unavailable for this mode.</span>;
   if (route.status === 'loading') {
     return <span className="route-compare__message route-compare__message--loading" role="status">Finding a route estimate…</span>;
   }
@@ -124,14 +123,14 @@ export default function RouteComparisonPanel({
       <div className="route-compare__result" aria-live="polite">
         <div className="route-compare__result-heading">
           <span className="route-compare__result-label">SELECTED ROUTE</span>
-          <span className="route-compare__provider">OPENSTREETMAP ROUTING</span>
+          <span className="route-compare__provider">{selectedMode === 'transit' ? 'GOOGLE MAPS · EXTERNAL' : 'OPENSTREETMAP ROUTING'}</span>
         </div>
         <RouteStatusText route={selectedRoute} />
       </div>
 
-      <p className="route-compare__note" data-testid="route-estimate-note">
+      {selectedMode !== 'transit' && <p className="route-compare__note" data-testid="route-estimate-note">
         Estimates are from OpenStreetMap routing and do not include live traffic.
-      </p>
+      </p>}
     </section>
   );
 }
