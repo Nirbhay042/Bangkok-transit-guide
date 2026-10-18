@@ -178,15 +178,20 @@ export default function Home() {
               )}
             </div>
           </div>
-          <div className="hero-video" role="group" aria-label="Selected YouTube nature and ocean clip">
-            <iframe
-              src="https://www.youtube.com/embed/SadzfrxVuF0?autoplay=1&mute=1&controls=0&loop=1&playlist=SadzfrxVuF0&start=4&end=15&playsinline=1&rel=0&disablekb=1&fs=0&iv_load_policy=3"
-              title="Nature, ocean and boat scenes from the selected YouTube video, first 15 seconds"
-              allow="autoplay; encrypted-media; picture-in-picture"
-              referrerPolicy="strict-origin-when-cross-origin"
-              loading="eager"
+          <div className="hero-video" role="img" aria-label="Thailand's Phi Phi Islands seen from a longtail boat">
+            <video
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              controls={false}
               tabIndex={-1}
-            />
+              aria-hidden="true"
+              poster="https://images.pexels.com/videos/30385608/best-island-in-thailand-best-islands-thailand-best-islands-thailand-2022-best-thailand-islands-30385608.jpeg?auto=compress&w=1260&h=750&dpr=1"
+            >
+              <source src="https://videos.pexels.com/video-files/30385608/13021871_1080_1920_24fps.mp4" type="video/mp4" />
+            </video>
           </div>
         </section>
 

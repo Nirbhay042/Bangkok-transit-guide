@@ -1551,20 +1551,32 @@
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
+  isolation: isolate;
   overflow: hidden;
   border: 1px solid #c9d9cf;
   border-radius: 3px 3px 3px 56px;
-  background: #183d3a url("https://img.youtube.com/vi/SadzfrxVuF0/hqdefault.jpg") center / cover no-repeat;
+  background: #183d3a url("https://images.pexels.com/videos/30385608/best-island-in-thailand-best-islands-thailand-best-islands-thailand-2022-best-thailand-islands-30385608.jpeg?auto=compress&w=1260&h=750&dpr=1") center / cover no-repeat;
   box-shadow: 0 14px 35px #3050440b;
 }
 
-.hero-video iframe {
+.hero-video::before {
+  position: absolute;
+  z-index: 0;
+  inset: -14px;
+  content: "";
+  background: inherit;
+  filter: blur(18px) brightness(.68);
+  transform: scale(1.04);
+}
+
+.hero-video video {
   position: absolute;
   inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  border: 0;
+  z-index: 1;
+  object-fit: contain;
   pointer-events: none;
 }
 
@@ -1612,5 +1624,9 @@
     width: 100%;
     max-width: 760px;
   }
+}
+
+@media (max-width: 650px) {
+  .hero-video { aspect-ratio: 4 / 5; }
 }
 
