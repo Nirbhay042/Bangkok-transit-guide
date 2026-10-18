@@ -91,11 +91,14 @@ function localizedNameField(locale: AppLocale) {
   ];
 }
 
-function withLocalizedLabels(style: StyleSpecification, locale: AppLocale): StyleSpecification {
+function withLocalizedLabels(style: StyleSpecification, locale: AppLocale, labelsOnly: boolean): StyleSpecification {
   const nameField = localizedNameField(locale);
+  const sourceLayers = labelsOnly
+    ? style.layers.filter((layer) => layer.type === 'symbol' && hasNameField(layer.layout?.['text-field']))
+    : style.layers;
   return {
     ...style,
-    layers: style.layers.map((layer) => {
+    layers: sourceLayers.map((layer) => {
       if (layer.type !== 'symbol' || !hasNameField(layer.layout?.['text-field'])) return layer;
       return {
         ...layer,
@@ -108,7 +111,15 @@ function withLocalizedLabels(style: StyleSpecification, locale: AppLocale): Styl
   };
 }
 
-export function LocalizedBasemapLayer({ locale, onReady }: { locale: AppLocale; onReady(): void }) {
+export function LocalizedBasemapLayer({
+  locale,
+  labelsOnly = false,
+  onReady,
+}: {
+  locale: AppLocale;
+  labelsOnly?: boolean;
+  onReady(): void;
+}) {
   const map = useMap();
 
   useEffect(() => {
@@ -124,7 +135,7 @@ export function LocalizedBasemapLayer({ locale, onReady }: { locale: AppLocale; 
           import('maplibre-gl'),
           import('@maplibre/maplibre-gl-leaflet'),
         ]);
-        const style = withLocalizedLabels(baseStyle, locale);
+        const style = withLocalizedLabels(baseStyle, locale, labelsOnly);
         if (cancelled) return;
 
         maplibre.setWorkerUrl(workerUrl);
@@ -158,7 +169,7 @@ export function LocalizedBasemapLayer({ locale, onReady }: { locale: AppLocale; 
       removeLayer?.();
       removeAttribution?.();
     };
-  }, [locale, map, onReady]);
+  }, [labelsOnly, locale, map, onReady]);
 
   return null;
 }

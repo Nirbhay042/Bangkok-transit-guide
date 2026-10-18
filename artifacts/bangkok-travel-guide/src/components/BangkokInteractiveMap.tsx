@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { divIcon, latLng, type LeafletMouseEvent, type Map as LeafletMap } from 'leaflet';
 import { CircleMarker, MapContainer, Marker, Polyline, Popup, TileLayer, Tooltip, useMap } from 'react-leaflet';
-import { AlertCircle, Check, Expand, LocateFixed, Navigation, Search, Volume2, VolumeX, X } from 'lucide-react';
+import { AlertCircle, Check, Expand, LocateFixed, Map as MapIcon, Navigation, Satellite, Search, Volume2, VolumeX, X } from 'lucide-react';
 import 'leaflet/dist/leaflet.css';
 import './BangkokInteractiveMap.css';
 import { LocalizedBasemapLayer } from './EnglishBasemapLayer';
@@ -16,6 +16,7 @@ import RouteComparisonPanel from './RouteComparisonPanel';
 
 type Props = { onOpenGuideCategory(category: GuideCategory): void; enableAddressSearch?: boolean };
 type TravelMode = RouteMode | 'transit';
+type MapView = 'street' | 'satellite';
 type LocationStatus = { kind: 'success' | 'error'; message: string } | null;
 type ManualMode = 'map' | null;
 type RouteView = {
@@ -214,11 +215,12 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     query: { queryKey: getListReviewSummariesQueryKey() },
     request: { credentials: 'include' },
   });
-  const [englishBasemapReady, setEnglishBasemapReady] = useState(false);
+  const [mapView, setMapView] = useState<MapView>('satellite');
+  const [localizedBasemapReady, setLocalizedBasemapReady] = useState(false);
   const [mapViewport, setMapViewport] = useState<ViewportBounds | null>(null);
   const updateMapViewport = useCallback((bounds: ViewportBounds) => setMapViewport(bounds), []);
-  const handleBasemapReady = useCallback(() => setEnglishBasemapReady(true), []);
-  useEffect(() => setEnglishBasemapReady(false), [locale]);
+  const handleBasemapReady = useCallback(() => setLocalizedBasemapReady(true), []);
+  useEffect(() => setLocalizedBasemapReady(false), [locale, mapView]);
   const [destinationId, setDestinationId] = useState('');
   const [travelMode, setTravelMode] = useState<TravelMode>('walking');
   const [fullscreen, setFullscreen] = useState(false);
@@ -744,6 +746,26 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           )}
         </div>
         <div className="bangkok-map__tools">
+          <div className="bangkok-map__view-switch" role="group" aria-label="Map view">
+            <button
+              className="bangkok-map__view-button"
+              type="button"
+              aria-pressed={mapView === 'street'}
+              onClick={() => setMapView('street')}
+              data-testid="button-map-view-street"
+            >
+              <MapIcon size={14} aria-hidden="true" />Street map
+            </button>
+            <button
+              className="bangkok-map__view-button"
+              type="button"
+              aria-pressed={mapView === 'satellite'}
+              onClick={() => setMapView('satellite')}
+              data-testid="button-map-view-satellite"
+            >
+              <Satellite size={14} aria-hidden="true" />Satellite view
+            </button>
+          </div>
           <button className="bangkok-map__button" type="button" onClick={requestLocation} disabled={locationLoading} data-testid="button-map-location">
             <LocateFixed size={14} />{locationLoading ? 'Finding location…' : location ? 'Refresh location' : 'Use my location'}
           </button>
@@ -801,11 +823,17 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           <MapResizeObserver />
           <MapViewportObserver onChange={updateMapViewport} />
           <MapClickHandler active={manualMode === 'map'} onPick={pickMapOrigin} onExplore={exploreMapPoint} />
-          <LocalizedBasemapLayer locale={locale} onReady={handleBasemapReady} />
-          {!englishBasemapReady && <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />}
+          <LocalizedBasemapLayer locale={locale} labelsOnly={mapView === 'satellite'} onReady={handleBasemapReady} />
+          {mapView === 'satellite'
+            ? <TileLayer
+              attribution='Imagery &copy; <a href="https://www.esri.com/" target="_blank" rel="noreferrer">Esri</a>, Vantor, Earthstar Geographics, and the GIS User Community · Powered by <a href="https://www.esri.com/" target="_blank" rel="noreferrer">Esri</a>'
+              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+              maxZoom={19}
+            />
+            : !localizedBasemapReady && <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>'
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />}
           {visiblePlaces.map((place) => <Marker key={place.id} position={place.position} icon={icons[place.category]} eventHandlers={{ click: () => selectMapPlace(place) }}>
             <Tooltip direction="top" offset={[0, -8]}>{place.name}</Tooltip>
             <Popup>

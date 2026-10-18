@@ -280,6 +280,9 @@ export const templateTranslations: Record<AppLocale, Record<string, string>> = {
 
 export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
   'zh-CN': {
+    'Map view': '地图视图',
+    'Street map': '街道地图',
+    'Satellite view': '卫星视图',
     'Nearby places': '附近地点',
     'Closest to your current location.': '距离您的当前位置最近。',
     'Closest to central Bangkok. Allow location access to sort around you.': '距离曼谷市中心最近。允许定位以按您的位置排序。',
@@ -300,6 +303,9 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': '停止实时追踪',
   },
   hi: {
+    'Map view': 'मैप दृश्य',
+    'Street map': 'सड़क का नक्शा',
+    'Satellite view': 'सैटेलाइट दृश्य',
     'Nearby places': 'आस-पास की जगहें',
     'Closest to your current location.': 'आपकी मौजूदा लोकेशन के सबसे पास।',
     'Closest to central Bangkok. Allow location access to sort around you.': 'मध्य बैंकॉक के सबसे पास। आपके आसपास क्रमबद्ध करने के लिए लोकेशन की अनुमति दें।',
@@ -320,6 +326,9 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': 'लाइव लोकेशन ट्रैकिंग रोकें',
   },
   ru: {
+    'Map view': 'Вид карты',
+    'Street map': 'Уличная карта',
+    'Satellite view': 'Спутниковый вид',
     'Nearby places': 'Места поблизости',
     'Closest to your current location.': 'Ближайшие к вашему текущему местоположению.',
     'Closest to central Bangkok. Allow location access to sort around you.': 'Ближайшие к центру Бангкока. Разрешите доступ к геопозиции, чтобы сортировать места рядом с вами.',
@@ -340,6 +349,9 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': 'Остановить отслеживание геопозиции',
   },
   vi: {
+    'Map view': 'Chế độ bản đồ',
+    'Street map': 'Bản đồ đường phố',
+    'Satellite view': 'Ảnh vệ tinh',
     'Nearby places': 'Địa điểm gần đây',
     'Closest to your current location.': 'Gần vị trí hiện tại của bạn nhất.',
     'Closest to central Bangkok. Allow location access to sort around you.': 'Gần trung tâm Bangkok nhất. Cho phép truy cập vị trí để sắp xếp theo nơi bạn đang ở.',
@@ -360,6 +372,9 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': 'Dừng theo dõi vị trí trực tiếp',
   },
   ko: {
+    'Map view': '지도 보기',
+    'Street map': '일반 지도',
+    'Satellite view': '위성 지도',
     'Nearby places': '주변 장소',
     'Closest to your current location.': '현재 위치에서 가장 가까운 장소입니다.',
     'Closest to central Bangkok. Allow location access to sort around you.': '방콕 중심부에서 가까운 장소입니다. 현재 위치 기준으로 정렬하려면 위치 접근을 허용하세요.',
@@ -380,6 +395,9 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': '실시간 위치 추적 중지',
   },
   'zh-TW': {
+    'Map view': '地圖檢視',
+    'Street map': '街道地圖',
+    'Satellite view': '衛星檢視',
     'Nearby places': '附近地點',
     'Closest to your current location.': '距離您目前位置最近。',
     'Closest to central Bangkok. Allow location access to sort around you.': '距離曼谷市中心最近。允許位置存取，以依照您周遭的地點排序。',
@@ -400,6 +418,9 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': '停止即時追蹤',
   },
   id: {
+    'Map view': 'Tampilan peta',
+    'Street map': 'Peta jalan',
+    'Satellite view': 'Tampilan satelit',
     'Nearby places': 'Tempat di sekitar',
     'Closest to your current location.': 'Yang paling dekat dengan lokasi Anda saat ini.',
     'Closest to central Bangkok. Allow location access to sort around you.': 'Yang paling dekat dengan pusat Bangkok. Izinkan akses lokasi untuk mengurutkan tempat di sekitar Anda.',
@@ -420,6 +441,9 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': 'Hentikan pelacakan lokasi langsung',
   },
   ja: {
+    'Map view': '地図表示',
+    'Street map': '地図',
+    'Satellite view': '衛星写真',
     'Nearby places': '近くの場所',
     'Closest to your current location.': '現在地から最も近い場所です。',
     'Closest to central Bangkok. Allow location access to sort around you.': 'バンコク中心部から近い場所です。現在地周辺で並べ替えるには位置情報を許可してください。',
@@ -440,6 +464,9 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': '現在地の追跡を停止',
   },
   'en-GB': {
+    'Map view': 'Map view',
+    'Street map': 'Street map',
+    'Satellite view': 'Satellite view',
     'Nearby places': 'Nearby places',
     'Closest to your current location.': 'Closest to your current location.',
     'Closest to central Bangkok. Allow location access to sort around you.': 'Closest to central Bangkok. Allow location access to sort around you.',
@@ -460,6 +487,9 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': 'Stop live tracking',
   },
   de: {
+    'Map view': 'Kartenansicht',
+    'Street map': 'Straßenkarte',
+    'Satellite view': 'Satellitenansicht',
     'Nearby places': 'Orte in der Nähe',
     'Closest to your current location.': 'Am nächsten zu deinem aktuellen Standort.',
     'Closest to central Bangkok. Allow location access to sort around you.': 'Am nächsten zum Zentrum Bangkoks. Erlaube den Standortzugriff, um Orte in deiner Nähe zu sortieren.',
@@ -480,6 +510,9 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': 'Live-Standortverfolgung beenden',
   },
   th: {
+    'Map view': 'มุมมองแผนที่',
+    'Street map': 'แผนที่ถนน',
+    'Satellite view': 'ภาพถ่ายดาวเทียม',
     'Nearby places': 'สถานที่ใกล้เคียง',
     'Closest to your current location.': 'สถานที่ที่ใกล้ตำแหน่งปัจจุบันของคุณที่สุด',
     'Closest to central Bangkok. Allow location access to sort around you.': 'สถานที่ใกล้ใจกลางกรุงเทพฯ ที่สุด อนุญาตให้เข้าถึงตำแหน่งเพื่อเรียงตามบริเวณรอบตัวคุณ',
