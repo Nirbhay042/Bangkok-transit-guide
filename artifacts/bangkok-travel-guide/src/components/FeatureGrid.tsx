@@ -32,6 +32,7 @@ export function FeatureGrid({
 
   return (
     <section
+      id={isHome ? 'homepage-features' : undefined}
       className={`feature-overview ${isHome ? 'home-feature-overview' : 'features-page'}`}
       aria-label="Bangkok guide features"
     >

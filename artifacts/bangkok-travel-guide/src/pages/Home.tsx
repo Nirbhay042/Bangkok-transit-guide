@@ -124,7 +124,7 @@ export default function Home() {
   const showMapPlace = (category: GuideCategory) => navigate(`/guide/${slugFor(category)}`);
 
   return (
-    <div className="page-shell">
+    <div className="page-shell" id="top">
       <header className="topbar">
         <a className="wordmark" href="#top" aria-label="Bangkok guide home">
           <span className="mark">B</span>
@@ -136,6 +136,8 @@ export default function Home() {
         <nav className={`top-nav ${menuOpen ? 'open' : ''}`} aria-label={isLoaded && isSignedIn ? 'Traveler navigation' : 'Public navigation'}>
           {isLoaded && isSignedIn ? (
             <>
+              <a href="#top" onClick={() => setMenuOpen(false)} data-testid="link-home">Home</a>
+              <a href="#homepage-features" onClick={() => setMenuOpen(false)} data-testid="link-features">Features</a>
               <Link href="/dashboard" onClick={() => setMenuOpen(false)} data-testid="link-dashboard">Dashboard</Link>
               <Link href="/trips" onClick={() => setMenuOpen(false)} data-testid="link-plan-trip">Plan a trip</Link>
               <LanguageMenu />
@@ -143,6 +145,8 @@ export default function Home() {
             </>
           ) : (
             <>
+              <a href="#top" onClick={() => setMenuOpen(false)} data-testid="link-home">Home</a>
+              <a href="#homepage-features" onClick={() => setMenuOpen(false)} data-testid="link-features">Features</a>
               <LanguageMenu />
             </>
           )}
@@ -155,7 +159,7 @@ export default function Home() {
         )}
       </header>
 
-      <main id="top">
+      <main>
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero-copy-block">
             <div className="eyebrow">BANGKOK TRAVEL GUIDE</div>
