@@ -1566,49 +1566,25 @@
 
   .hero-copy-block { max-width: 660px; }
 
-  .hero-feature-aside {
-    display: grid;
-    align-content: space-between;
-    gap: 22px;
-    min-height: 310px;
-    padding: clamp(20px, 2.2vw, 34px);
+  .hero-video {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
     border: 1px solid #c9d9cf;
     border-radius: 3px 3px 3px 56px;
-    background: linear-gradient(138deg, #e0f0e7 0%, #f2e7d5 100%);
+    background: #183d3a url("https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Wat_Arun%2C_Temple_of_the_Dawn.jpg/960px-Wat_Arun%2C_Temple_of_the_Dawn.jpg") center 45% / cover no-repeat;
     box-shadow: 0 14px 35px #3050440b;
   }
 
-  .hero-feature-aside__heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+  .hero-video iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    pointer-events: none;
   }
-
-  .hero-feature-aside__grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  .hero-feature-link {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 66px;
-    padding: 15px 16px;
-    border: 1px solid #d7ded2;
-    background: #fffdf8d9;
-    color: #244b43;
-    text-decoration: none;
-    font: 500 12px var(--app-font-mono);
-    transition: transform .2s ease, border-color .2s ease, background .2s ease;
-  }
-
-  .hero-feature-link:nth-child(5) { grid-column: 1 / -1; }
-  .hero-feature-link svg { flex: none; color: #bc6949; }
-  .hero-feature-link:hover { transform: translateY(-2px); border-color: #9cb7a5; background: #fffdf8; }
-  .hero-feature-link:focus-visible { outline: 2px solid #bd704e; outline-offset: 3px; }
 
   .page-shell > main > .showcase-section,
   .page-shell > main > .feature-overview.home-feature-overview {
@@ -1631,44 +1607,9 @@
     gap: 30px;
   }
 
-  .hero-feature-aside {
-    display: grid;
-    gap: 18px;
+  .hero-video {
     width: 100%;
     max-width: 760px;
-    padding: 20px;
-    border: 1px solid #c9d9cf;
-    border-radius: 3px 3px 3px 42px;
-    background: linear-gradient(138deg, #e0f0e7 0%, #f2e7d5 100%);
   }
-
-  .hero-feature-aside__grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .hero-feature-link {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    min-height: 54px;
-    padding: 12px;
-    border: 1px solid #d7ded2;
-    background: #fffdf8d9;
-    color: #244b43;
-    text-decoration: none;
-    font: 500 11px var(--app-font-mono);
-  }
-
-  .hero-feature-link:nth-child(5) { grid-column: 1 / -1; }
-  .hero-feature-link svg { flex: none; color: #bc6949; }
-  .hero-feature-link:focus-visible { outline: 2px solid #bd704e; outline-offset: 3px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-feature-link { transition: none; }
-  .hero-feature-link:hover { transform: none; }
 }
 

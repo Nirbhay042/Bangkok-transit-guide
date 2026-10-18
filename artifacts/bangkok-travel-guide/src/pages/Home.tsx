@@ -4,7 +4,6 @@ import { ArrowRight, Clock3, Compass, Menu, TrainFront, X } from 'lucide-react';
 import { ProfileMenu } from '../components/ProfileMenu';
 import { LanguageMenu } from '../i18n/LanguageMenu';
 import { FeatureGrid } from '../components/FeatureGrid';
-import { guideFeatures } from '../data/features';
 import { guideEntries, type GuideCategory } from '../data/guide';
 import { Link, useLocation } from 'wouter';
 import { getListFavoritesQueryKey, useGetPersonalizedRecommendations, useListFavorites } from '@workspace/api-client-react';
@@ -179,19 +178,16 @@ export default function Home() {
               )}
             </div>
           </div>
-          <aside className="hero-feature-aside" aria-label="Bangkok guide feature shortcuts">
-            <div className="hero-feature-aside__heading">
-              <span className="eyebrow">Features</span>
-            </div>
-            <div className="hero-feature-aside__grid">
-              {guideFeatures.slice(0, 5).map((feature) => (
-                <Link className="hero-feature-link" href={feature.href} key={feature.href} data-testid={`hero-${feature.testId}`}>
-                  <span>{feature.label}</span>
-                  <ArrowRight size={15} aria-hidden="true" />
-                </Link>
-              ))}
-            </div>
-          </aside>
+          <div className="hero-video" aria-label="A cinematic Bangkok city video">
+            <iframe
+              src="https://www.youtube.com/embed/X8-zBsCTm88?autoplay=1&mute=1&controls=0&loop=1&playlist=X8-zBsCTm88&start=0&end=15&playsinline=1&rel=0"
+              title="Cinematic Bangkok city video, looping 15-second preview"
+              allow="autoplay; encrypted-media; picture-in-picture"
+              referrerPolicy="strict-origin-when-cross-origin"
+              loading="eager"
+              tabIndex={-1}
+            />
+          </div>
         </section>
 
         {hasTravelerAccess && <div className="quick-facts" aria-label="Bangkok travel notes">
