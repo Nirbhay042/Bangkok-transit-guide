@@ -180,7 +180,7 @@ export default function Home() {
           </div>
           <div className="hero-video" role="group" aria-label="Selected YouTube nature and ocean clip">
             <iframe
-              src="https://www.youtube.com/embed/SadzfrxVuF0?autoplay=1&mute=1&controls=0&loop=1&playlist=SadzfrxVuF0&start=0&end=15&playsinline=1&rel=0&disablekb=1&fs=0&iv_load_policy=3"
+              src="https://www.youtube.com/embed/SadzfrxVuF0?autoplay=1&mute=1&controls=0&loop=1&playlist=SadzfrxVuF0&start=4&end=15&playsinline=1&rel=0&disablekb=1&fs=0&iv_load_policy=3"
               title="Nature, ocean and boat scenes from the selected YouTube video, first 15 seconds"
               allow="autoplay; encrypted-media; picture-in-picture"
               referrerPolicy="strict-origin-when-cross-origin"
