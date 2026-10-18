@@ -28,7 +28,7 @@ function isKnownRoute(path: string) {
     || /^\/shared-trips\/[^/]+$/.test(path);
 }
 
-/** Keeps the existing page navs in place, applying one shared floating treatment. */
+/** Keeps the existing page navs in place, applying one shared top-anchored treatment. */
 export function ScrollNavbar() {
   const [pathname] = useLocation();
   const { isLoaded, isSignedIn } = useAuth();
