@@ -21,6 +21,10 @@ export type GuideEntry = {
   imageCredit?: string;
   imageSource?: string;
   galleryImages?: GuidePhoto[];
+  position?: [number, number];
+  nightlyPrice?: string;
+  singleBed?: string;
+  doubleBed?: string;
 };
 
 export type GuidePhoto = {

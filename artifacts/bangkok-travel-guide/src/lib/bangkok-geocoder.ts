@@ -6,6 +6,8 @@ export type GeocodedBangkokLocation = {
   address: string;
   category: string;
   position: [number, number];
+  imageUrl?: string;
+  description?: string;
 };
 
 type NominatimResult = {

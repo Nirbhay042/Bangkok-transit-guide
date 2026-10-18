@@ -42,9 +42,10 @@ const categoryIcons = {
   'Places to see': Landmark,
 };
 
-export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved }: { entry: GuideEntry; index: number; saved?: boolean; ratingSummary?: { total: number; averageRating: number | null } | null; onToggleSaved?: () => void }) {
+export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, onFindHotel }: { entry: GuideEntry; index: number; saved?: boolean; ratingSummary?: { total: number; averageRating: number | null } | null; onToggleSaved?: () => void; onFindHotel?: (entry: GuideEntry) => void }) {
   const { locale } = useLanguage();
   const Icon = categoryIcons[entry.category];
+  const isHotel = entry.category === 'Hotels';
   const { isSignedIn } = useAuth();
   const { user } = useUser();
   const cache = useQueryClient();
@@ -95,76 +96,63 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved }:
       onSuccess: () => { cache.invalidateQueries({ queryKey: getListReviewsQueryKey(params) }); cache.invalidateQueries({ queryKey: getListReviewSummariesQueryKey() }); cache.invalidateQueries({ queryKey: getGetPointsQueryKey() }); setReviewBody(''); setPhotoPath(null); setUploadMessage('Your note is live. Thank you for helping the next traveler.'); },
     });
   }
-  return (
-    <article className={`guide-card ${entry.imageUrl ? 'guide-card-with-photo' : ''}`} style={{ animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-guide-${entry.id}`}>
-      {displayedPhoto && (
-        <div className={galleryImages.length > 1 ? 'guide-card-gallery' : undefined}>
-          <figure className="guide-card-photo">
-            <img src={displayedPhoto.url} alt={displayedPhoto.alt} loading="lazy" decoding="async" data-testid={`image-guide-${entry.id}`} />
-            {displayedPhoto.credit && (
-              <figcaption>
-                <a href={displayedPhoto.source || entry.link} target="_blank" rel="noopener noreferrer">Photo: {displayedPhoto.credit}</a>
-              </figcaption>
-            )}
-            {galleryImages.length > 1 && <span className="guide-photo-position" aria-live="polite">{displayedPhotoIndex + 1} / {galleryImages.length}</span>}
-          </figure>
-          {galleryImages.length > 1 && (
-            <div className="guide-photo-thumbnails" role="group" aria-label={`Photos of ${entry.name}`}>
-              {galleryImages.map((photo, photoIndex) => (
-                <button
-                  key={photo.source}
-                  type="button"
-                  className={`guide-photo-thumb${displayedPhotoIndex === photoIndex ? ' is-active' : ''}`}
-                  aria-label={`Show photo ${photoIndex + 1} of ${galleryImages.length} of ${entry.name}`}
-                  aria-pressed={displayedPhotoIndex === photoIndex}
-                  onClick={() => setActivePhotoIndex(photoIndex)}
-                  data-testid={`button-photo-${entry.id}-${photoIndex + 1}`}
-                >
-                  <img src={photo.url} alt="" loading="lazy" decoding="async" />
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-      <div className="card-top">
-        <span className="category-label"><Icon size={13} strokeWidth={1.8} />{entry.category}</span>
-        {entry.price && <span className="price-tag">{entry.price}</span>}
-      </div>
+  const photoGallery = displayedPhoto && (
+    <div className={isHotel ? 'guide-card-gallery hotel-directory-card__gallery' : galleryImages.length > 1 ? 'guide-card-gallery' : undefined}>
+      <figure className="guide-card-photo">
+        <img src={displayedPhoto.url} alt={displayedPhoto.alt} loading="lazy" decoding="async" data-testid={`image-guide-${entry.id}`} />
+        {displayedPhoto.credit && <figcaption><a href={displayedPhoto.source || entry.link} target="_blank" rel="noopener noreferrer">Photo: {displayedPhoto.credit}</a></figcaption>}
+        {galleryImages.length > 1 && <span className="guide-photo-position" aria-live="polite">{displayedPhotoIndex + 1} / {galleryImages.length}</span>}
+      </figure>
+      {galleryImages.length > 1 && <div className="guide-photo-thumbnails" role="group" aria-label={`Photos of ${entry.name}`}>
+        {galleryImages.map((photo, photoIndex) => <button key={photo.source} type="button" className={`guide-photo-thumb${displayedPhotoIndex === photoIndex ? ' is-active' : ''}`} aria-label={`Show photo ${photoIndex + 1} of ${galleryImages.length} of ${entry.name}`} aria-pressed={displayedPhotoIndex === photoIndex} onClick={() => setActivePhotoIndex(photoIndex)} data-testid={`button-photo-${entry.id}-${photoIndex + 1}`}><img src={photo.url} alt="" loading="lazy" decoding="async" /></button>)}
+      </div>}
+    </div>
+  );
+  const cardContent = (
+    <>
+      <div className="card-top"><span className="category-label"><Icon size={13} strokeWidth={1.8} />{entry.category}</span>{!isHotel && entry.price && <span className="price-tag">{entry.price}</span>}</div>
       {onToggleSaved && <button className={`save-place-button ${saved ? 'saved' : ''}`} onClick={onToggleSaved} aria-label={saved ? `Remove ${entry.name} from saved places` : `Save ${entry.name}`} data-testid={`button-save-${entry.id}`}><Bookmark size={15} fill={saved ? 'currentColor' : 'none'} />{saved ? 'Saved' : 'Save'}</button>}
       <h3>{entry.name}</h3>
-      <div className="card-location">{entry.location}</div>
+      {isHotel ? <div className="card-location hotel-directory-card__location"><MapPin size={14} /><span><small>Location</small><strong>{entry.location}</strong></span></div> : <div className="card-location">{entry.location}</div>}
+      {isHotel && <div className="hotel-directory-card__facts">
+        <span><small>Price per night</small><strong>{entry.nightlyPrice ?? entry.price ?? 'Not listed'}</strong></span>
+        <span><small>Single bed</small><strong>{entry.singleBed ?? 'Check with hotel'}</strong></span>
+        <span><small>Double bed</small><strong>{entry.doubleBed ?? 'Check with hotel'}</strong></span>
+      </div>}
       {ratingSummary?.total ? <div className="card-rating-summary" aria-label={`${ratingSummary.averageRating?.toFixed(1) ?? 'Rated'} from ${ratingSummary.total} traveler ${ratingSummary.total === 1 ? 'review' : 'reviews'}`}><Star size={13} fill="currentColor" /><strong>{ratingSummary.averageRating?.toFixed(1) ?? 'Rated'}</strong><span>{ratingSummary.total} traveler {ratingSummary.total === 1 ? 'review' : 'reviews'}</span></div> : ratingSummary === null ? <div className="card-rating-empty">No traveler ratings yet</div> : null}
+      {isHotel && <span className="mini-label hotel-directory-card__about-label">ABOUT</span>}
       <p className="card-detail">{entry.detail}</p>
       <p className="card-advice">{entry.advice}</p>
+      {isHotel && onFindHotel && <button type="button" className="button-primary hotel-directory-card__find" onClick={() => onFindHotel(entry)} disabled={!entry.position} data-testid={`button-find-hotel-${entry.id}`}><MapPin size={14} />Find my hotel</button>}
       {entry.station && <span className="station-pill"><Waves size={12} />{entry.station}</span>}
-      {entry.officialSource && entry.link && entry.category === 'Places to see' && (
-        <div className="provider-offer-note" data-testid={`status-offers-${entry.id}`}>
-          <span className="mini-label">VISITOR DETAILS · CHECK WITH SOURCE</span>
-          <p>Check current ticket information and visitor details with <strong>{entry.officialSource}</strong>. This guide does not sell or hold tickets.</p>
-        </div>
-      )}
-      {entry.link && (
-        <a className="card-link" href={entry.link} target="_blank" rel="noopener noreferrer" data-testid={`link-guide-${entry.id}`}>
-          {entry.category === 'Hotels' ? `Official site · ${entry.officialSource ?? 'hotel information'}` : entry.category === 'Places to see' ? 'Check official visitor information' : 'Official / more details'} <ArrowUpRight size={13} />
-        </a>
-      )}
+      {entry.officialSource && entry.link && entry.category === 'Places to see' && <div className="provider-offer-note" data-testid={`status-offers-${entry.id}`}><span className="mini-label">VISITOR DETAILS · CHECK WITH SOURCE</span><p>Check current ticket information and visitor details with <strong>{entry.officialSource}</strong>. This guide does not sell or hold tickets.</p></div>}
+      {entry.link && <a className="card-link" href={entry.link} target="_blank" rel="noopener noreferrer" data-testid={`link-guide-${entry.id}`}>{entry.category === 'Hotels' ? `Official site · ${entry.officialSource ?? 'hotel information'}` : entry.category === 'Places to see' ? 'Check official visitor information' : 'Official / more details'} <ArrowUpRight size={13} /></a>}
       <button className="card-reviews-toggle" onClick={() => setReviewsOpen((value) => !value)} aria-expanded={reviewsOpen}><MessageCircle size={14} />Traveler notes{reviews.data?.total ? ` · ${reviews.data.total}` : ''}<span>{reviewsOpen ? 'Close' : 'Read or add'}</span></button>
       {reviewsOpen && <div className="place-reviews">
         <div className="reviews-heading"><span className="mini-label">REAL TRAVELER NOTES</span>{reviews.data?.averageRating && <span className="review-average"><Star size={12} fill="currentColor" />{reviews.data.averageRating.toFixed(1)}</span>}</div>
         {summaryMutation.data?.summary && <div className="review-summary"><Sparkles size={14} /><p>{summaryMutation.data.summary}</p></div>}
         {reviews.isLoading ? <div className="review-placeholder"><i /><i /><i /></div> : reviews.isError ? <p className="review-status">Traveler notes are not available right now.</p> : reviews.data?.reviews.map((review) => <article className="review-entry" key={review.id}>
-           <div className="review-author"><span className="avatar-initial">{review.authorName.slice(0, 1)}</span><b translate="no">{review.authorName}</b><span className="review-stars"><Star size={11} fill="currentColor" />{review.rating}</span><time>{new Date(review.createdAt).toLocaleDateString(locale, { month: 'short', year: 'numeric' })}</time><ReportControl targetType="review" targetId={review.id} testId={`review-${review.id}`} />{review.userId === user?.id && <button aria-label="Delete your note" className="review-delete" onClick={() => deleteReview.mutate({ id: review.id }, { onSuccess: () => { cache.invalidateQueries({ queryKey: getListReviewsQueryKey(params) }); cache.invalidateQueries({ queryKey: getListReviewSummariesQueryKey() }); } })}><Trash2 size={12} /></button>}</div>
+          <div className="review-author"><span className="avatar-initial">{review.authorName.slice(0, 1)}</span><b translate="no">{review.authorName}</b><span className="review-stars"><Star size={11} fill="currentColor" />{review.rating}</span><time>{new Date(review.createdAt).toLocaleDateString(locale, { month: 'short', year: 'numeric' })}</time><ReportControl targetType="review" targetId={review.id} testId={`review-${review.id}`} />{review.userId === user?.id && <button aria-label="Delete your note" className="review-delete" onClick={() => deleteReview.mutate({ id: review.id }, { onSuccess: () => { cache.invalidateQueries({ queryKey: getListReviewsQueryKey(params) }); cache.invalidateQueries({ queryKey: getListReviewSummariesQueryKey() }); } })}><Trash2 size={12} /></button>}</div>
           <p translate="no">{review.body}</p>{review.photoPath && <ReviewPhoto objectPath={review.photoPath} />}
         </article>)}
         {(reviews.data?.reviews.length ?? 0) > 1 && <button className="text-button summarize-button" disabled={summaryMutation.isPending} onClick={() => summaryMutation.mutate({ data: { placeId: entry.id } })}><Sparkles size={13} />{summaryMutation.isPending ? 'Summarizing…' : 'Summarize traveler notes'}</button>}
         {!isSignedIn ? <SignInNudge>Sign in to leave a traveler note.</SignInNudge> : <form className="review-form" onSubmit={submitReview}>
-          <div className="rating-picker" aria-label="Your rating">{[1,2,3,4,5].map((value) => <button type="button" key={value} onClick={() => setRating(value)} aria-label={`${value} out of 5`}><Star size={15} fill={rating >= value ? 'currentColor' : 'none'} /></button>)}</div>
+          <div className="rating-picker" aria-label="Your rating">{[1, 2, 3, 4, 5].map((value) => <button type="button" key={value} onClick={() => setRating(value)} aria-label={`${value} out of 5`}><Star size={15} fill={rating >= value ? 'currentColor' : 'none'} /></button>)}</div>
           <textarea value={reviewBody} minLength={10} maxLength={3000} rows={3} onChange={(event) => setReviewBody(event.target.value)} placeholder="A specific note about your visit helps the next person." />
           <div className="review-form-actions"><label className="upload-label"><Camera size={14} />{uploading ? 'Uploading…' : 'Add a photo'}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => uploadPhoto(event.target.files?.[0])} disabled={uploading} /></label><button className="button-secondary" disabled={createReview.isPending || reviewBody.trim().length < 10}>{createReview.isPending ? 'Posting…' : 'Post note'}</button></div>
           {uploadMessage && <small className="upload-message">{uploadMessage}</small>}{createReview.isError && <small className="form-error">Your note could not be posted. Please try again.</small>}
         </form>}
       </div>}
+    </>
+  );
+  return (
+    <article className={`guide-card ${entry.imageUrl ? 'guide-card-with-photo' : ''}${isHotel ? ' hotel-directory-card' : ''}`} style={{ animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-guide-${entry.id}`}>
+      {isHotel ? <>
+        <div className="hotel-directory-card__content">{cardContent}</div>
+        <aside className="hotel-directory-card__media">
+          {photoGallery || <div className="hotel-directory-card__photo-placeholder"><Icon size={34} /><span>Hotel photo not listed</span></div>}
+        </aside>
+      </> : <>{photoGallery}{cardContent}</>}
     </article>
   );
 }

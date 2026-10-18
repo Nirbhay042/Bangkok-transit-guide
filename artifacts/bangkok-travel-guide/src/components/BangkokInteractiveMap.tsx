@@ -9,6 +9,7 @@ import { BANGKOK_CITY_BOUNDS, bangkokMapPlaces, isPointInBangkok, mapCategories,
 import type { GuideCategory } from '../data/guide';
 import { fetchBangkokMapPlaces, getCachedBangkokMapPlaces, OverpassHotelsError } from '../lib/overpass-hotels';
 import { searchWorldwideLocations, type GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
+import { consumeHotelDestination } from '../lib/hotel-map-handoff';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { useListReviewSummaries, getListReviewSummariesQueryKey } from '@workspace/api-client-react';
 import { fetchBangkokRoute, formatRouteDistance, formatRouteDuration, type BangkokRoute, type RouteMode } from '../lib/bangkok-routing';
@@ -284,9 +285,11 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   useEffect(() => setLocalizedBasemapReady(false), [locale, mapView]);
   const [destinationId, setDestinationId] = useState('');
   const [travelMode, setTravelMode] = useState<TravelMode>('walking');
+  const [focusHotelRoute, setFocusHotelRoute] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const mapWrapRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
+  const handledHotelHandoffRef = useRef(false);
 
   useEffect(() => () => {
     if (trackingWatchIdRef.current !== null) navigator.geolocation?.clearWatch(trackingWatchIdRef.current);
@@ -824,6 +827,43 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     }
   };
 
+  useEffect(() => {
+    if (handledHotelHandoffRef.current) return;
+    handledHotelHandoffRef.current = true;
+    const destination = consumeHotelDestination();
+    if (!destination) return;
+
+    const result: GeocodedBangkokLocation = {
+      id: `hotel:${destination.id}`,
+      name: destination.name,
+      address: destination.address,
+      category: 'Hotels',
+      position: destination.position,
+      ...(destination.imageUrl ? { imageUrl: destination.imageUrl } : {}),
+      ...(destination.description ? { description: destination.description } : {}),
+    };
+    setSelectedGeocodedLocation(result);
+    setManualDestination(result);
+    setDestinationId('searched-destination');
+    setSelectedMapPlace(null);
+    setClickedMapLocation(null);
+    setSearch(destination.name);
+    setSearchOpen(false);
+    setEnabledCategories((current) => current.includes('Hotels') ? current : [...current, 'Hotels']);
+    setFocusHotelRoute(true);
+    mapRef.current?.flyTo(latLng(destination.position), 15, { duration: 0.7 });
+    startLiveTracking();
+  }, [startLiveTracking]);
+
+  useEffect(() => {
+    if (!focusHotelRoute || !selectedGeocodedLocation) return;
+    const origin = trackingEnabled && livePosition ? livePosition : location;
+    const map = mapRef.current;
+    if (!origin || !map) return;
+    map.fitBounds(latLngBounds(origin, selectedGeocodedLocation.position).pad(0.12), { maxZoom: 14, animate: true, duration: 0.75 });
+    setFocusHotelRoute(false);
+  }, [focusHotelRoute, livePosition, location, selectedGeocodedLocation, trackingEnabled]);
+
   const chooseWorldwideOrigin = (result: GeocodedBangkokLocation) => {
     setOriginSearch('');
     setOriginSearchResults([]);
@@ -1069,13 +1109,15 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           </Marker>}
           {(trackingEnabled ? livePosition : location) && locationAccuracy !== null && <Circle center={(trackingEnabled ? livePosition : location)!} radius={locationAccuracy} pathOptions={{ color: '#397cb2', weight: 1, fillColor: '#397cb2', fillOpacity: 0.1 }} />}
           {trackingEnabled && livePosition && <CircleMarker center={livePosition} radius={18} pathOptions={{ color: '#397cb2', weight: 2, fillColor: '#397cb2', fillOpacity: 0.15 }} />}
-          {selectedGeocodedLocation && <Marker key={selectedGeocodedLocation.id} position={selectedGeocodedLocation.position} icon={searchResultIcon}>
+          {selectedGeocodedLocation && <Marker key={selectedGeocodedLocation.id} position={selectedGeocodedLocation.position} icon={selectedGeocodedLocation.category === 'Hotels' ? icons.Hotels : searchResultIcon}>
             <Tooltip direction="top" offset={[0, -10]} permanent>{selectedGeocodedLocation.name}</Tooltip>
             <Popup>
               <div className="bangkok-map__popup">
-                <span className="bangkok-map__popup-category">OpenStreetMap location</span>
+                {selectedGeocodedLocation.imageUrl && <img className="bangkok-map__popup-image" src={selectedGeocodedLocation.imageUrl} alt={`Photo of ${selectedGeocodedLocation.name}`} loading="lazy" />}
+                <span className="bangkok-map__popup-category">{selectedGeocodedLocation.category === 'Hotels' ? 'Bangkok hotel' : 'OpenStreetMap location'}</span>
                 <strong>{selectedGeocodedLocation.name}</strong>
-                <p>{selectedGeocodedLocation.address}</p>
+                <p>{selectedGeocodedLocation.description || selectedGeocodedLocation.address}</p>
+                {selectedGeocodedLocation.description && selectedGeocodedLocation.address && <small>{selectedGeocodedLocation.address}</small>}
                 <div className="bangkok-map__popup-facts">
                   <span>OSM coordinates: {selectedGeocodedLocation.position[0].toFixed(6)}, {selectedGeocodedLocation.position[1].toFixed(6)}</span>
                   <span>Place type: {selectedGeocodedLocation.category}</span>

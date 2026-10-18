@@ -1,6 +1,8 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation } from 'wouter';
 import { useAuth } from '@clerk/react';
 import { useQueryClient } from '@tanstack/react-query';
+import { LoaderCircle, Search } from 'lucide-react';
 import {
   getListFavoritesQueryKey,
   getListReviewSummariesQueryKey,
@@ -11,10 +13,14 @@ import {
 } from '@workspace/api-client-react';
 import { AppShell, LoadingPanel, SignInNudge } from '../components/AppShell';
 import { GuideCard } from '../components/GuideCard';
+import { HotelListingCard } from '../components/HotelListingCard';
+import { buildHotelDirectory, type HotelDirectoryListing } from '../data/hotel-directory';
 import { guideEntries, type GuideCategory } from '../data/guide';
+import { fetchBangkokHotels, getCachedBangkokHotels } from '../lib/overpass-hotels';
+import { queueHotelDestination } from '../lib/hotel-map-handoff';
 
 const categoryIntro: Record<GuideCategory, string> = {
-  Hotels: 'Browse hotels by area.',
+  Hotels: 'Search hotels by name, area or address',
   'Food & drink': 'Find restaurants, street food and cafés across Bangkok.',
   'Metro & transit': 'Check rail lines, stations and transfer information.',
   'Streets & neighborhoods': 'Compare Bangkok neighborhoods and nearby sights.',
@@ -23,8 +29,15 @@ const categoryIntro: Record<GuideCategory, string> = {
 
 export default function GuideCategoryPage({ category }: { category: GuideCategory }) {
   const { isLoaded, isSignedIn } = useAuth();
+  const [, navigate] = useLocation();
   const cache = useQueryClient();
   const hasTravelerAccess = Boolean(isLoaded && isSignedIn);
+  const [osmHotels, setOsmHotels] = useState<import('../data/bangkok-map').BangkokMapPlace[]>([]);
+  const [hotelLoading, setHotelLoading] = useState(false);
+  const [hotelLoadError, setHotelLoadError] = useState(false);
+  const [hotelRetry, setHotelRetry] = useState(0);
+  const [hotelSearch, setHotelSearch] = useState('');
+  const [hotelHandoffError, setHotelHandoffError] = useState(false);
   const favoriteQuery = useListFavorites({
     query: { enabled: hasTravelerAccess, queryKey: getListFavoritesQueryKey() },
     request: { credentials: 'include' },
@@ -35,10 +48,39 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   });
   const saveFavorite = useSaveFavorite({ request: { credentials: 'include' } });
   const removeFavorite = useRemoveFavorite({ request: { credentials: 'include' } });
+  useEffect(() => {
+    if (category !== 'Hotels' || !hasTravelerAccess) return;
+    const controller = new AbortController();
+    const cached = getCachedBangkokHotels();
+    if (cached) setOsmHotels(cached.places);
+    setHotelLoading(true);
+    setHotelLoadError(false);
+    fetchBangkokHotels({ force: hotelRetry > 0, signal: controller.signal })
+      .then((places) => setOsmHotels(places))
+      .catch(() => {
+        if (!controller.signal.aborted) setHotelLoadError(true);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setHotelLoading(false);
+      });
+    return () => controller.abort();
+  }, [category, hasTravelerAccess, hotelRetry]);
   const entries = useMemo(
     () => guideEntries.filter((entry) => entry.category === category),
     [category],
   );
+  const hotelListings = useMemo(() => buildHotelDirectory(osmHotels), [osmHotels]);
+  const filteredHotelListings = useMemo(() => {
+    const query = hotelSearch.trim().toLocaleLowerCase();
+    if (!query) return hotelListings;
+    return hotelListings.filter((hotel) => [
+      hotel.name,
+      hotel.location,
+      hotel.about,
+      hotel.propertyType ?? '',
+      hotel.website ?? '',
+    ].some((value) => value.toLocaleLowerCase().includes(query)));
+  }, [hotelListings, hotelSearch]);
   const favoriteIds = useMemo(
     () => new Set((favoriteQuery.data?.favorites ?? []).map((favorite) => favorite.placeId)),
     [favoriteQuery.data?.favorites],
@@ -67,11 +109,71 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     });
   }
 
+  function findHotel(listing: HotelDirectoryListing) {
+    if (!listing.position) return;
+    const saved = queueHotelDestination({
+      id: listing.id,
+      name: listing.name,
+      address: listing.location,
+      position: listing.position,
+      ...(listing.imageUrl ? { imageUrl: listing.imageUrl } : {}),
+      description: listing.about,
+    });
+    if (!saved) {
+      setHotelHandoffError(true);
+      return;
+    }
+    setHotelHandoffError(false);
+    navigate('/dashboard');
+  }
+
   return (
     <AppShell eyebrow="Bangkok field guide" title={category} intro={categoryIntro[category]}>
       {favoriteQuery.isError && <p className="form-error" role="alert">Saved places are temporarily unavailable. You can still browse this guide.</p>}
       {reviewSummaries.isError && <p className="rating-load-note" role="status">Traveler ratings are temporarily unavailable.</p>}
-      <section className="guide-grid" aria-label={`${category} recommendations`}>
+      {category === 'Hotels' ? <>
+        <label className="hotel-directory-search">
+          <Search size={18} aria-hidden="true" />
+          <input value={hotelSearch} onChange={(event) => setHotelSearch(event.target.value)} placeholder="Search hotels by name, area or address" aria-label="Search hotels by name, area or address" data-testid="input-hotel-search" />
+        </label>
+        <div className="hotel-directory-status" aria-live="polite">
+          <span>{filteredHotelListings.length > 60 ? `Showing 60 of ${filteredHotelListings.length} matching hotels — refine your search to narrow the list.` : `${filteredHotelListings.length} hotel listings`} Rates and bed options are not included in the map data; confirm them with the property.</span>
+          {hotelLoading && <span><LoaderCircle size={13} className="spin" /> Updating Bangkok listings</span>}
+          {hotelLoadError && <button type="button" onClick={() => setHotelRetry((retry) => retry + 1)}>Retry hotel search</button>}
+        </div>
+        {hotelHandoffError && <p className="form-error" role="alert">Could not open this hotel on the dashboard map. Please try again.</p>}
+        {filteredHotelListings.length ? <section className="hotel-directory-list" aria-label="Bangkok hotel search results">
+          {filteredHotelListings.slice(0, 60).map((listing, index) => listing.guideEntry ? (
+            <GuideCard
+              key={listing.id}
+              entry={{
+                ...listing.guideEntry,
+                ...(listing.position ? { position: listing.position } : {}),
+                nightlyPrice: listing.nightlyPrice,
+                singleBed: listing.singleBed,
+                doubleBed: listing.doubleBed,
+                imageUrl: listing.imageUrl ?? listing.guideEntry.imageUrl,
+                ...((listing.imageAlt ?? listing.guideEntry.imageAlt) ? { imageAlt: listing.imageAlt ?? listing.guideEntry.imageAlt } : {}),
+                link: listing.website ?? listing.guideEntry.link,
+              }}
+              index={index}
+              saved={favoriteIds.has(listing.id)}
+              ratingSummary={summariesByPlace.get(listing.id) ?? null}
+              onToggleSaved={() => toggleFavorite(listing.id)}
+              onFindHotel={() => findHotel(listing)}
+            />
+          ) : (
+            <HotelListingCard
+              key={listing.id}
+              listing={listing}
+              index={index}
+              saved={favoriteIds.has(listing.id)}
+              onToggleSaved={() => toggleFavorite(listing.id)}
+              onFindHotel={findHotel}
+            />
+          ))}
+        </section> : <div className="hotel-directory-empty"><strong>No matching hotels.</strong><p>Search hotels by name, area or address</p></div>}
+      </> : <section className="guide-grid" aria-label={`${category} recommendations`}>
         {entries.map((entry, index) => (
           <GuideCard
             key={entry.id}
@@ -82,7 +184,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             onToggleSaved={() => toggleFavorite(entry.id)}
           />
         ))}
-      </section>
+      </section>}
     </AppShell>
   );
 }

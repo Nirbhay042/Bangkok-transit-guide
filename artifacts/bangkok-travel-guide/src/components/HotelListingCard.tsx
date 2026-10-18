@@ -1,0 +1,48 @@
+import { ArrowUpRight, Bookmark, Building2, MapPin, Navigation } from 'lucide-react';
+import type { HotelDirectoryListing } from '../data/hotel-directory';
+
+type Props = {
+  listing: HotelDirectoryListing;
+  index: number;
+  saved: boolean;
+  onToggleSaved: () => void;
+  onFindHotel: (listing: HotelDirectoryListing) => void;
+};
+
+export function HotelListingCard({ listing, index, saved, onToggleSaved, onFindHotel }: Props) {
+  return (
+    <article className="guide-card hotel-directory-card hotel-directory-card--osm" style={{ animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-hotel-${listing.id}`}>
+      <div className="hotel-directory-card__content">
+        <div className="card-top">
+          <span className="category-label"><Building2 size={13} />Hotels</span>
+          {listing.propertyType && <span className="price-tag">{listing.propertyType}</span>}
+        </div>
+        <button className={`save-place-button ${saved ? 'saved' : ''}`} onClick={onToggleSaved} aria-label={saved ? `Remove ${listing.name} from saved places` : `Save ${listing.name}`} data-testid={`button-save-${listing.id}`}>
+          <Bookmark size={15} fill={saved ? 'currentColor' : 'none'} />{saved ? 'Saved' : 'Save'}
+        </button>
+        <h3>{listing.name}</h3>
+        <div className="card-location hotel-directory-card__location"><MapPin size={14} /><span><small>Location</small><strong>{listing.location}</strong></span></div>
+        <div className="hotel-directory-card__facts">
+          <span><small>Price per night</small><strong>{listing.nightlyPrice}</strong></span>
+          <span><small>Single bed</small><strong>{listing.singleBed}</strong></span>
+          <span><small>Double bed</small><strong>{listing.doubleBed}</strong></span>
+        </div>
+        <span className="mini-label hotel-directory-card__about-label">ABOUT</span>
+        <p className="card-detail">{listing.about}</p>
+        <p className="card-advice">Rates and bed options are not included in the map data; confirm them with the property.</p>
+        <div className="hotel-directory-card__actions">
+          {listing.website && <a className="card-link" href={listing.website} target="_blank" rel="noopener noreferrer">Hotel website <ArrowUpRight size={13} /></a>}
+          <button type="button" className="button-primary hotel-directory-card__find" onClick={() => onFindHotel(listing)} disabled={!listing.position} data-testid={`button-find-hotel-${listing.id}`}>
+            <Navigation size={14} />Find my hotel
+          </button>
+        </div>
+      </div>
+      <aside className="hotel-directory-card__media">
+        {listing.imageUrl
+          ? <img src={listing.imageUrl} alt={listing.imageAlt ?? `Photo of ${listing.name}`} loading="lazy" decoding="async" />
+          : <div className="hotel-directory-card__photo-placeholder"><Building2 size={34} /><span>Hotel photo not listed</span></div>}
+        {listing.imageCredit && <small className="hotel-directory-card__credit">Photo: {listing.imageCredit}</small>}
+      </aside>
+    </article>
+  );
+}
