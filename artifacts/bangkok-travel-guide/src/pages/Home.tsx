@@ -4,7 +4,7 @@ import { ArrowRight, Clock3, Compass, Menu, TrainFront, X } from 'lucide-react';
 import { ProfileMenu } from '../components/ProfileMenu';
 import { LanguageMenu } from '../i18n/LanguageMenu';
 import { FeatureGrid } from '../components/FeatureGrid';
-import BangkokInteractiveMap from '../components/BangkokInteractiveMap';
+import { guideFeatures } from '../data/features';
 import { guideEntries, type GuideCategory } from '../data/guide';
 import { Link, useLocation } from 'wouter';
 import { getListFavoritesQueryKey, useGetPersonalizedRecommendations, useListFavorites } from '@workspace/api-client-react';
@@ -96,7 +96,6 @@ const bangkokAttractions: BangkokAttraction[] = [
 export default function Home() {
   const { isLoaded, isSignedIn } = useAuth();
   const hasTravelerAccess = Boolean(isLoaded && isSignedIn);
-  const [, navigate] = useLocation();
   const favoriteQuery = useListFavorites({ query: { enabled: hasTravelerAccess, queryKey: getListFavoritesQueryKey() }, request: { credentials: 'include' } });
   const recommendations = useGetPersonalizedRecommendations({ request: { credentials: 'include' } });
   const [menuOpen, setMenuOpen] = useState(false);
@@ -122,6 +121,7 @@ export default function Home() {
     nextImage.src = bangkokAttractions[(activeAttraction + 1) % bangkokAttractions.length].image;
   }, [activeAttraction]);
   const favoriteIds = useMemo(() => new Set((favoriteQuery.data?.favorites ?? []).map((favorite) => favorite.placeId)), [favoriteQuery.data?.favorites]);
+  const [, navigate] = useLocation();
   const showMapPlace = (category: GuideCategory) => navigate(`/guide/${slugFor(category)}`);
 
   return (
@@ -179,6 +179,19 @@ export default function Home() {
               )}
             </div>
           </div>
+          <aside className="hero-feature-aside" aria-label="Bangkok guide feature shortcuts">
+            <div className="hero-feature-aside__heading">
+              <span className="eyebrow">Features</span>
+            </div>
+            <div className="hero-feature-aside__grid">
+              {guideFeatures.slice(0, 5).map((feature) => (
+                <Link className="hero-feature-link" href={feature.href} key={feature.href} data-testid={`hero-${feature.testId}`}>
+                  <span>{feature.label}</span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              ))}
+            </div>
+          </aside>
         </section>
 
         {hasTravelerAccess && <div className="quick-facts" aria-label="Bangkok travel notes">
@@ -242,15 +255,6 @@ export default function Home() {
         <FeatureGrid hasTravelerAccess={hasTravelerAccess} variant="home" />
 
         {hasTravelerAccess && <>
-        <section className="nearby-section nearby-section--interactive-map" id="bangkok-map">
-          <div className="nearby-copy">
-            <div className="eyebrow">Explore the city</div>
-            <h2>Bangkok City Map</h2>
-            <p>Browse Bangkok-only hotels, restaurants, temples, parks, and landmarks. Start a route from your current location, a Bangkok place, or a point you choose on the map.</p>
-          </div>
-          <BangkokInteractiveMap onOpenGuideCategory={showMapPlace} />
-        </section>
-
         {hasTravelerAccess && <section className="recommendation-strip">
           <div><div className="eyebrow">BASED ON YOUR SAVED PLACES</div><h2>More places to consider</h2><p>Suggestions use the places you saved. Check each place’s details before you go.</p></div>
           <button className="button-primary" onClick={() => recommendations.mutate({ data: { savedPlaceIds: [...favoriteIds], preferences: [] } })} disabled={recommendations.isPending || favoriteIds.size === 0}>{recommendations.isPending ? 'Finding nearby fits…' : 'Suggest a few places'} <ArrowRight size={14} /></button>

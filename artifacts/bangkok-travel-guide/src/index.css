@@ -821,8 +821,6 @@
 .upload-message { color:#6d7e72; font-size:9px; }
 
 .nearby-section { max-width:1280px; margin:0 auto; padding:25px 5.2vw 88px; display:grid; grid-template-columns:minmax(0,1fr); gap:22px; align-items:start; }
-.nearby-section--interactive-map { scroll-margin-top:24px; }
-.nearby-section--interactive-map .nearby-copy { max-width:760px; }
 .nearby-copy h2 { margin:16px 0 13px; font:500 clamp(37px,4vw,51px)/1.05 var(--app-font-serif); color:#28574f; letter-spacing:-.035em; }
 .nearby-copy h2 em { color:#bd704e; font-weight:500; }
 .nearby-copy p { color:#66766d; font-size:12px; line-height:1.8; margin:0 0 19px; }
@@ -1548,4 +1546,129 @@
 .auth-intro > p em,
 .nearby-copy h2 em,
 .hero h1 em { color: var(--bkk-ink); }
+
+@media (min-width: 901px) {
+  .page-shell > .topbar,
+  .page-shell > main > .hero,
+  .page-shell > main > .showcase-section,
+  .page-shell > main > .feature-overview.home-feature-overview,
+  .page-shell > main > .transit-callout,
+  .page-shell > .footer {
+    max-width: 1600px;
+    padding-left: clamp(28px, 4vw, 72px);
+    padding-right: clamp(28px, 4vw, 72px);
+  }
+
+  .page-shell > main > .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 0.88fr);
+    gap: clamp(36px, 5vw, 90px);
+  }
+
+  .hero-copy-block { max-width: 660px; }
+
+  .hero-feature-aside {
+    display: grid;
+    align-content: space-between;
+    gap: 22px;
+    min-height: 310px;
+    padding: clamp(20px, 2.2vw, 34px);
+    border: 1px solid #c9d9cf;
+    border-radius: 3px 3px 3px 56px;
+    background: linear-gradient(138deg, #e0f0e7 0%, #f2e7d5 100%);
+    box-shadow: 0 14px 35px #3050440b;
+  }
+
+  .hero-feature-aside__heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .hero-feature-aside__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .hero-feature-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 66px;
+    padding: 15px 16px;
+    border: 1px solid #d7ded2;
+    background: #fffdf8d9;
+    color: #244b43;
+    text-decoration: none;
+    font: 500 12px var(--app-font-mono);
+    transition: transform .2s ease, border-color .2s ease, background .2s ease;
+  }
+
+  .hero-feature-link:nth-child(5) { grid-column: 1 / -1; }
+  .hero-feature-link svg { flex: none; color: #bc6949; }
+  .hero-feature-link:hover { transform: translateY(-2px); border-color: #9cb7a5; background: #fffdf8; }
+  .hero-feature-link:focus-visible { outline: 2px solid #bd704e; outline-offset: 3px; }
+
+  .page-shell > main > .showcase-section,
+  .page-shell > main > .feature-overview.home-feature-overview {
+    padding-left: clamp(28px, 4vw, 72px);
+    padding-right: clamp(28px, 4vw, 72px);
+  }
+
+  .page-shell > main > .neighborhood-strip {
+    padding-left: max(4vw, calc((100vw - 1460px) / 2));
+    padding-right: max(4vw, calc((100vw - 1460px) / 2));
+  }
+
+  .page-shell > main > .transit-callout { max-width: 1540px; }
+  .page-shell > .footer { width: 100%; }
+}
+
+@media (max-width: 1023px) {
+  .page-shell > main > .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+  }
+
+  .hero-feature-aside {
+    display: grid;
+    gap: 18px;
+    width: 100%;
+    max-width: 760px;
+    padding: 20px;
+    border: 1px solid #c9d9cf;
+    border-radius: 3px 3px 3px 42px;
+    background: linear-gradient(138deg, #e0f0e7 0%, #f2e7d5 100%);
+  }
+
+  .hero-feature-aside__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .hero-feature-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 54px;
+    padding: 12px;
+    border: 1px solid #d7ded2;
+    background: #fffdf8d9;
+    color: #244b43;
+    text-decoration: none;
+    font: 500 11px var(--app-font-mono);
+  }
+
+  .hero-feature-link:nth-child(5) { grid-column: 1 / -1; }
+  .hero-feature-link svg { flex: none; color: #bc6949; }
+  .hero-feature-link:focus-visible { outline: 2px solid #bd704e; outline-offset: 3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-feature-link { transition: none; }
+  .hero-feature-link:hover { transform: none; }
+}
 
