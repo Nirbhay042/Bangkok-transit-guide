@@ -1568,25 +1568,6 @@
   pointer-events: none;
 }
 
-.hero-video-credit {
-  position: absolute;
-  right: 12px;
-  bottom: 10px;
-  z-index: 1;
-  padding: 4px 7px;
-  border-radius: 2px;
-  background: #102a2780;
-  color: #fff8eb;
-  font: 9px var(--app-font-mono);
-  text-decoration: none;
-}
-
-.hero-video-credit:hover,
-.hero-video-credit:focus-visible {
-  background: #102a27dd;
-  color: #fff;
-}
-
 @media (min-width: 901px) {
   .page-shell > .topbar,
   .page-shell > main > .hero,
