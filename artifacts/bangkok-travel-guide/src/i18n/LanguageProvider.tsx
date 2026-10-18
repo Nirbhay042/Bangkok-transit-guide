@@ -11,6 +11,7 @@ import vi from './locales/vi.json';
 import zhCN from './locales/zh-CN.json';
 import zhTW from './locales/zh-TW.json';
 import { mapUiTranslations, templateTranslations } from './templateTranslations';
+import { hotelPageTranslations } from './hotelPageTranslations';
 
 export const LANGUAGE_OPTIONS = [
   { locale: 'zh-CN', country: 'China', nativeName: '简体中文' },
@@ -98,7 +99,7 @@ function escapeRegExp(value: string) {
 }
 
 function createTranslator(dictionary: Dictionary, locale: AppLocale) {
-  const completeDictionary = { ...templateTranslations[locale], ...mapUiTranslations[locale], ...dictionary };
+  const completeDictionary = { ...templateTranslations[locale], ...hotelPageTranslations[locale], ...mapUiTranslations[locale], ...dictionary };
   const templateEntries = Object.entries(completeDictionary)
     .filter(([source]) => /\{\{\d+\}\}/.test(source))
     .map(([source, translated]) => {

@@ -20,6 +20,7 @@ import { Link, Route, Router as WouterRouter, Switch, useLocation } from 'wouter
 import Home from './pages/Home';
 import FeaturesPage from './pages/FeaturesPage';
 import GuideCategoryPage from './pages/GuideCategoryPage';
+import HotelDetailsPage from './pages/HotelDetailsPage';
 import Profile from './pages/Profile';
 import Trips from './pages/Trips';
 import TripEditor from './pages/TripEditor';
@@ -175,6 +176,7 @@ function AuthPages() {
           <Route path="/"><Home /></Route>
           <Route path="/features"><FeaturesPage /></Route>
           <Route path="/guide/hotels"><FeatureAccessGate feature="Hotels"><GuideCategoryPage category="Hotels" /></FeatureAccessGate></Route>
+          <Route path="/guide/hotels/:hotelId">{(params) => <FeatureAccessGate feature="Hotels"><HotelDetailsPage hotelId={decodeURIComponent(params.hotelId)} /></FeatureAccessGate>}</Route>
           <Route path="/guide/food"><FeatureAccessGate feature="Eat"><GuideCategoryPage category="Food & drink" /></FeatureAccessGate></Route>
           <Route path="/guide/metro"><FeatureAccessGate feature="Metro"><GuideCategoryPage category="Metro & transit" /></FeatureAccessGate></Route>
           <Route path="/guide/streets"><FeatureAccessGate feature="Streets"><GuideCategoryPage category="Streets & neighborhoods" /></FeatureAccessGate></Route>

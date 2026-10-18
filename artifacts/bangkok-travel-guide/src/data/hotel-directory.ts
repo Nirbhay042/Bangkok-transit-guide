@@ -6,6 +6,7 @@ export type HotelDirectoryListing = {
   id: string;
   name: string;
   location: string;
+  address?: string;
   about: string;
   nightlyPrice: string;
   singleBed: string;
@@ -15,6 +16,8 @@ export type HotelDirectoryListing = {
   imageAlt?: string;
   imageCredit?: string;
   website?: string;
+  sourceName: string;
+  sourceUrl?: string;
   propertyType?: string;
   stars?: string;
   guideEntry?: GuideEntry;
@@ -38,6 +41,7 @@ function guideEntryFor(place: BangkokMapPlace, hotels: GuideEntry[]) {
 
 function hotelListing(place: BangkokMapPlace, guideEntry?: GuideEntry): HotelDirectoryListing {
   const position = place.position;
+  const osmObject = place.id.match(/^osm-hotel-(node|way|relation)-(\d+)$/);
   const resolvedGuideEntry = guideEntry ? {
     ...guideEntry,
     position,
@@ -49,6 +53,7 @@ function hotelListing(place: BangkokMapPlace, guideEntry?: GuideEntry): HotelDir
     id: guideEntry?.id ?? place.id,
     name: guideEntry?.name ?? place.name,
     location: guideEntry?.location ?? place.address ?? 'Bangkok, Thailand',
+    ...(place.address ? { address: place.address } : {}),
     about: guideEntry?.detail ?? place.description ?? `${place.propertyType || 'Hotel'} listed on OpenStreetMap.`,
     nightlyPrice: guideEntry?.nightlyPrice ?? guideEntry?.price ?? 'Not listed',
     singleBed: guideEntry?.singleBed ?? 'Check with hotel',
@@ -58,6 +63,16 @@ function hotelListing(place: BangkokMapPlace, guideEntry?: GuideEntry): HotelDir
     imageAlt: place.imageAlt ?? guideEntry?.imageAlt ?? `Photo of ${place.name}`,
     imageCredit: place.imageCredit ?? guideEntry?.imageCredit,
     website: place.website ?? guideEntry?.link,
+    sourceName: place.coordinatesSource === 'osm'
+      ? 'OpenStreetMap'
+      : guideEntry?.officialSource ?? 'Bangkok Travel Guide',
+    ...(place.coordinatesSource === 'osm'
+      ? {
+          sourceUrl: osmObject
+            ? `https://www.openstreetmap.org/${osmObject[1]}/${osmObject[2]}`
+            : `https://www.openstreetmap.org/?mlat=${position[0]}&mlon=${position[1]}#map=18/${position[0]}/${position[1]}`,
+        }
+      : guideEntry?.link ? { sourceUrl: guideEntry.link } : {}),
     propertyType: place.propertyType,
     stars: place.stars,
     guideEntry: resolvedGuideEntry,

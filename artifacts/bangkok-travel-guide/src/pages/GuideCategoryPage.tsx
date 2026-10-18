@@ -20,7 +20,7 @@ import { fetchBangkokHotels, getCachedBangkokHotels } from '../lib/overpass-hote
 import { queueHotelDestination } from '../lib/hotel-map-handoff';
 
 const categoryIntro: Record<GuideCategory, string> = {
-  Hotels: 'Search hotels by name, area or address',
+  Hotels: 'Find a Bangkok stay by hotel name or neighborhood. Check the hotel’s website for current prices and room availability.',
   'Food & drink': 'Find restaurants, street food and cafés across Bangkok.',
   'Metro & transit': 'Check rail lines, stations and transfer information.',
   'Streets & neighborhoods': 'Compare Bangkok neighborhoods and nearby sights.',
@@ -38,6 +38,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [hotelRetry, setHotelRetry] = useState(0);
   const [hotelSearch, setHotelSearch] = useState('');
   const [hotelSearchInput, setHotelSearchInput] = useState('');
+  const [hotelResultLimit, setHotelResultLimit] = useState(60);
   const [hotelHandoffError, setHotelHandoffError] = useState(false);
   const favoriteQuery = useListFavorites({
     query: { enabled: hasTravelerAccess, queryKey: getListFavoritesQueryKey() },
@@ -77,9 +78,11 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     return hotelListings.filter((hotel) => [
       hotel.name,
       hotel.location,
+      hotel.address ?? '',
       hotel.about,
       hotel.propertyType ?? '',
       hotel.website ?? '',
+      hotel.sourceName,
     ].some((value) => value.toLocaleLowerCase().includes(query)));
   }, [hotelListings, hotelSearch]);
   const favoriteIds = useMemo(
@@ -115,7 +118,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     const saved = queueHotelDestination({
       id: listing.id,
       name: listing.name,
-      address: listing.location,
+      address: listing.address ?? listing.location,
       position: listing.position,
       ...(listing.imageUrl ? { imageUrl: listing.imageUrl } : {}),
       description: listing.about,
@@ -138,7 +141,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             <span className="hotel-search-panel__active-tab"><Building2 size={15} />Hotels</span>
             <span className="hotel-search-panel__destination"><MapPin size={15} />Bangkok, Thailand</span>
           </div>
-          <form className="hotel-search-panel__form" onSubmit={(event) => { event.preventDefault(); setHotelSearch(hotelSearchInput.trim()); }}>
+          <form className="hotel-search-panel__form" onSubmit={(event) => { event.preventDefault(); setHotelSearch(hotelSearchInput.trim()); setHotelResultLimit(60); }}>
             <label className="hotel-search-panel__field">
               <Search size={20} aria-hidden="true" />
               <input value={hotelSearchInput} onChange={(event) => setHotelSearchInput(event.target.value)} placeholder="Search hotels by name, area or address" aria-label="Search hotels by name, area or address" data-testid="input-hotel-search" />
@@ -147,13 +150,14 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           </form>
         </section>
         <div className="hotel-directory-status" aria-live="polite">
-          <span>{filteredHotelListings.length > 60 ? `Showing 60 of ${filteredHotelListings.length} matching hotels — refine your search to narrow the list.` : `${filteredHotelListings.length} hotel listings`} Rates and bed options are not included in the map data; confirm them with the property.</span>
-          {hotelLoading && <span><LoaderCircle size={13} className="spin" /> Updating Bangkok listings</span>}
+          <span>{filteredHotelListings.length > 60 ? `Showing ${Math.min(hotelResultLimit, filteredHotelListings.length)} of ${filteredHotelListings.length} matching Bangkok hotel listings.` : `${filteredHotelListings.length} Bangkok hotel listings.`} Rates and bed options are not included in the map data; confirm them with the property.</span>
+          {hotelLoading && <span><LoaderCircle size={15} className="spin" />Updating hotel listings</span>}
           {hotelLoadError && <button type="button" onClick={() => setHotelRetry((retry) => retry + 1)}>Retry hotel search</button>}
         </div>
         {hotelHandoffError && <p className="form-error" role="alert">Could not open this hotel on the dashboard map. Please try again.</p>}
-        {filteredHotelListings.length ? <section className="hotel-directory-list" aria-label="Bangkok hotel search results">
-          {filteredHotelListings.slice(0, 60).map((listing, index) => listing.guideEntry ? (
+        {filteredHotelListings.length ? <>
+          <section className="hotel-directory-list" aria-label="Bangkok hotel search results">
+          {filteredHotelListings.slice(0, hotelResultLimit).map((listing, index) => listing.guideEntry ? (
             <GuideCard
               key={listing.id}
               entry={{
@@ -171,6 +175,9 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               ratingSummary={summariesByPlace.get(listing.id) ?? null}
               onToggleSaved={() => toggleFavorite(listing.id)}
               onFindHotel={() => findHotel(listing)}
+              hotelDetailsHref={`/guide/hotels/${encodeURIComponent(listing.id)}`}
+              hotelSourceName={listing.sourceName}
+              hotelSourceUrl={listing.sourceUrl}
             />
           ) : (
             <HotelListingCard
@@ -182,7 +189,9 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               onFindHotel={findHotel}
             />
           ))}
-        </section> : <div className="hotel-directory-empty"><strong>No matching hotels.</strong><p>Search hotels by name, area or address</p></div>}
+          </section>
+          {filteredHotelListings.length > hotelResultLimit && <button className="hotel-show-more" type="button" onClick={() => setHotelResultLimit((limit) => limit + 60)} data-testid="button-show-more-hotels">Show more hotels</button>}
+        </> : <div className="hotel-directory-empty"><strong>No matching hotels.</strong><p>Search hotels by name, area or address</p></div>}
       </> : <section className="guide-grid" aria-label={`${category} recommendations`}>
         {entries.map((entry, index) => (
           <GuideCard
