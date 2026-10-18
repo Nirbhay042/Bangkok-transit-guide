@@ -51,29 +51,6 @@
 .bangkok-map__search-clear, .bangkok-map__status-dismiss { display: grid; flex: none; width: 25px; height: 25px; place-items: center; border: 0; color: var(--map-muted); background: transparent; cursor: pointer; }
 .bangkok-map__search-submit { display: grid; flex: none; width: 30px; height: 30px; place-items: center; border: 0; color: var(--map-ink); background: transparent; cursor: pointer; }
 .bangkok-map__tools { display: flex; flex-wrap: wrap; gap: 7px; }
-.bangkok-map__view-switch {
-  display: inline-flex;
-  overflow: hidden;
-  align-items: stretch;
-  border: 1px solid var(--map-line);
-  background: var(--map-paper);
-}
-.bangkok-map__view-button {
-  display: inline-flex;
-  min-height: 38px;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  border: 0;
-  padding: 7px 10px;
-  color: var(--map-ink);
-  background: transparent;
-  cursor: pointer;
-  font-size: 11px !important;
-  transition: background-color .18s ease, color .18s ease;
-}
-.bangkok-map__view-button + .bangkok-map__view-button { border-left: 1px solid var(--map-line); }
-.bangkok-map__view-button[aria-pressed="true"] { color: var(--map-paper); background: var(--map-ink); }
 .bangkok-map__button {
   display: inline-flex;
   min-height: 38px;
@@ -150,6 +127,25 @@
   box-shadow: 0 1px 5px #263c3526;
   cursor: pointer;
 }
+.bangkok-map__view-toggle {
+  position: absolute;
+  z-index: 850;
+  top: 10px;
+  right: 54px;
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #d9d1bf;
+  padding: 7px 10px;
+  color: var(--map-ink);
+  background: #f8f4e9;
+  box-shadow: 0 1px 5px #263c3526;
+  cursor: pointer;
+  font-size: 11px !important;
+}
+.bangkok-map__view-toggle:hover { background: #fffdf7; }
 .bangkok-map__pick-banner {
   position: absolute;
   z-index: 750;
@@ -300,8 +296,7 @@
 @media (max-width: 700px) {
   .bangkok-map__toolbar { grid-template-columns: 1fr; }
   .bangkok-map__tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .bangkok-map__view-switch { grid-column: 1 / -1; }
-  .bangkok-map__view-button { flex: 1; }
+  .bangkok-map__view-toggle { right: 52px; }
   .bangkok-map__canvas { height: 58vh; min-height: 360px; max-height: 560px; }
   .bangkok-map__route { grid-template-columns: 1fr; align-items: stretch; }
   .bangkok-map__route-fields { grid-template-columns: 1fr; }

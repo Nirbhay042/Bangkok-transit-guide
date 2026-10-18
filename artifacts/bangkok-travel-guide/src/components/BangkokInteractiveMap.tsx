@@ -215,7 +215,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     query: { queryKey: getListReviewSummariesQueryKey() },
     request: { credentials: 'include' },
   });
-  const [mapView, setMapView] = useState<MapView>('satellite');
+  const [mapView, setMapView] = useState<MapView>('street');
   const [localizedBasemapReady, setLocalizedBasemapReady] = useState(false);
   const [mapViewport, setMapViewport] = useState<ViewportBounds | null>(null);
   const updateMapViewport = useCallback((bounds: ViewportBounds) => setMapViewport(bounds), []);
@@ -746,26 +746,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           )}
         </div>
         <div className="bangkok-map__tools">
-          <div className="bangkok-map__view-switch" role="group" aria-label="Map view">
-            <button
-              className="bangkok-map__view-button"
-              type="button"
-              aria-pressed={mapView === 'street'}
-              onClick={() => setMapView('street')}
-              data-testid="button-map-view-street"
-            >
-              <MapIcon size={14} aria-hidden="true" />Street map
-            </button>
-            <button
-              className="bangkok-map__view-button"
-              type="button"
-              aria-pressed={mapView === 'satellite'}
-              onClick={() => setMapView('satellite')}
-              data-testid="button-map-view-satellite"
-            >
-              <Satellite size={14} aria-hidden="true" />Satellite view
-            </button>
-          </div>
           <button className="bangkok-map__button" type="button" onClick={requestLocation} disabled={locationLoading} data-testid="button-map-location">
             <LocateFixed size={14} />{locationLoading ? 'Finding location…' : location ? 'Refresh location' : 'Use my location'}
           </button>
@@ -810,10 +790,23 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       </section>}
 
       <div className="bangkok-map__canvas" ref={mapWrapRef}>
+        <button
+          className="bangkok-map__view-toggle"
+          type="button"
+          aria-label={mapView === 'street' ? 'Satellite view' : 'Street map'}
+          title={mapView === 'street' ? 'Satellite view' : 'Street map'}
+          aria-pressed={mapView === 'satellite'}
+          onClick={() => setMapView((current) => current === 'street' ? 'satellite' : 'street')}
+          data-testid="button-map-view-toggle"
+        >
+          {mapView === 'street' ? <Satellite size={15} aria-hidden="true" /> : <MapIcon size={15} aria-hidden="true" />}
+          <span>{mapView === 'street' ? 'Satellite view' : 'Street map'}</span>
+        </button>
         <MapContainer
           center={[13.7563, 100.5018]}
           zoom={11}
           minZoom={11}
+          maxZoom={19}
           maxBounds={BANGKOK_CITY_BOUNDS}
           maxBoundsViscosity={1}
           scrollWheelZoom
