@@ -280,6 +280,7 @@ export const templateTranslations: Record<AppLocale, Record<string, string>> = {
 
 export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
   'zh-CN': {
+    'Your location is outside Bangkok. The map zoomed out to include it; guide listings remain Bangkok-only.': '你的位置在曼谷以外。地图已缩小并显示你的位置；指南地点仍仅限曼谷。',
     'Map view': '地图视图',
     'Street map': '街道地图',
     'Satellite view': '卫星视图',
@@ -303,6 +304,7 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': '停止实时追踪',
   },
   hi: {
+    'Your location is outside Bangkok. The map zoomed out to include it; guide listings remain Bangkok-only.': 'आपकी लोकेशन Bangkok से बाहर है। नक्शा ज़ूम आउट होकर आपकी जगह दिखाएगा; गाइड की लिस्टिंग केवल Bangkok की रहेंगी।',
     'Map view': 'मैप दृश्य',
     'Street map': 'सड़क का नक्शा',
     'Satellite view': 'सैटेलाइट दृश्य',
@@ -326,6 +328,7 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': 'लाइव लोकेशन ट्रैकिंग रोकें',
   },
   ru: {
+    'Your location is outside Bangkok. The map zoomed out to include it; guide listings remain Bangkok-only.': 'Вы находитесь за пределами Бангкока. Карта отдалится, чтобы показать ваше местоположение; объекты гида останутся только в Бангкоке.',
     'Map view': 'Вид карты',
     'Street map': 'Уличная карта',
     'Satellite view': 'Спутниковый вид',
@@ -349,6 +352,7 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': 'Остановить отслеживание геопозиции',
   },
   vi: {
+    'Your location is outside Bangkok. The map zoomed out to include it; guide listings remain Bangkok-only.': 'Vị trí của bạn ở ngoài Bangkok. Bản đồ sẽ thu nhỏ để hiển thị vị trí này; danh sách hướng dẫn vẫn chỉ gồm các địa điểm ở Bangkok.',
     'Map view': 'Chế độ bản đồ',
     'Street map': 'Bản đồ đường phố',
     'Satellite view': 'Ảnh vệ tinh',
@@ -372,6 +376,7 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': 'Dừng theo dõi vị trí trực tiếp',
   },
   ko: {
+    'Your location is outside Bangkok. The map zoomed out to include it; guide listings remain Bangkok-only.': '현재 위치가 방콕 외부입니다. 지도는 현재 위치가 보이도록 축소되고, 가이드 장소는 방콕으로 제한됩니다.',
     'Map view': '지도 보기',
     'Street map': '일반 지도',
     'Satellite view': '위성 지도',
@@ -395,6 +400,7 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': '실시간 위치 추적 중지',
   },
   'zh-TW': {
+    'Your location is outside Bangkok. The map zoomed out to include it; guide listings remain Bangkok-only.': '您的位置在曼谷以外。地圖已縮小以顯示您的位置；指南地點仍僅限曼谷。',
     'Map view': '地圖檢視',
     'Street map': '街道地圖',
     'Satellite view': '衛星檢視',
@@ -418,6 +424,7 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': '停止即時追蹤',
   },
   id: {
+    'Your location is outside Bangkok. The map zoomed out to include it; guide listings remain Bangkok-only.': 'Lokasi Anda berada di luar Bangkok. Peta akan diperkecil agar lokasi Anda terlihat; daftar panduan tetap hanya mencakup Bangkok.',
     'Map view': 'Tampilan peta',
     'Street map': 'Peta jalan',
     'Satellite view': 'Tampilan satelit',
@@ -441,6 +448,7 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': 'Hentikan pelacakan lokasi langsung',
   },
   ja: {
+    'Your location is outside Bangkok. The map zoomed out to include it; guide listings remain Bangkok-only.': '現在地はバンコクの外です。地図を縮小して現在地を表示します。ガイド掲載地は引き続きバンコクのみです。',
     'Map view': '地図表示',
     'Street map': '地図',
     'Satellite view': '衛星写真',
@@ -464,6 +472,7 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': '現在地の追跡を停止',
   },
   'en-GB': {
+    'Your location is outside Bangkok. The map zoomed out to include it; guide listings remain Bangkok-only.': 'Your location is outside Bangkok. The map zoomed out to include it; guide listings remain Bangkok-only.',
     'Map view': 'Map view',
     'Street map': 'Street map',
     'Satellite view': 'Satellite view',
@@ -487,6 +496,7 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': 'Stop live tracking',
   },
   de: {
+    'Your location is outside Bangkok. The map zoomed out to include it; guide listings remain Bangkok-only.': 'Dein Standort liegt außerhalb Bangkoks. Die Karte zoomt heraus, um deinen Standort einzuschließen; die Guide-Orte bleiben auf Bangkok beschränkt.',
     'Map view': 'Kartenansicht',
     'Street map': 'Straßenkarte',
     'Satellite view': 'Satellitenansicht',
@@ -510,6 +520,7 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': 'Live-Standortverfolgung beenden',
   },
   th: {
+    'Your location is outside Bangkok. The map zoomed out to include it; guide listings remain Bangkok-only.': 'ตำแหน่งของคุณอยู่นอกกรุงเทพฯ แผนที่จะย่อเพื่อแสดงตำแหน่งของคุณ รายการในไกด์ยังคงจำกัดเฉพาะกรุงเทพฯ',
     'Map view': 'มุมมองแผนที่',
     'Street map': 'แผนที่ถนน',
     'Satellite view': 'ภาพถ่ายดาวเทียม',

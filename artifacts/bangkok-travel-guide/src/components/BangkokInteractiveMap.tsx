@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
-import { divIcon, latLng, type LeafletMouseEvent, type Map as LeafletMap } from 'leaflet';
+import { divIcon, latLng, latLngBounds, type LeafletMouseEvent, type Map as LeafletMap } from 'leaflet';
 import { CircleMarker, MapContainer, Marker, Polyline, Popup, TileLayer, Tooltip, useMap } from 'react-leaflet';
 import { AlertCircle, Check, Expand, LocateFixed, Map as MapIcon, Navigation, Satellite, Search, Volume2, VolumeX, X } from 'lucide-react';
 import 'leaflet/dist/leaflet.css';
@@ -49,6 +49,11 @@ const categoryColors: Record<MapCategory, string> = {
   'Metro stations': '#547a9a',
 };
 
+const WORLD_MAP_BOUNDS: [[number, number], [number, number]] = [
+  [-85.0511, -180],
+  [85.0511, 180],
+];
+
 function pinFor(category: MapCategory, user = false) {
   return divIcon({
     className: `bangkok-map__pin${user ? ' bangkok-map__pin--user' : ''}`,
@@ -93,6 +98,15 @@ function MapReference({ mapRef }: { mapRef: React.MutableRefObject<LeafletMap | 
       if (mapRef.current === map) mapRef.current = null;
     };
   }, [map, mapRef]);
+  return null;
+}
+
+function MapLocationBounds({ outsideBangkok }: { outsideBangkok: boolean }) {
+  const map = useMap();
+  useEffect(() => {
+    map.setMaxBounds(outsideBangkok ? WORLD_MAP_BOUNDS : BANGKOK_CITY_BOUNDS);
+    map.setMinZoom(outsideBangkok ? 2 : 11);
+  }, [map, outsideBangkok]);
   return null;
 }
 
@@ -548,16 +562,26 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const point: [number, number] = [position.coords.latitude, position.coords.longitude];
+        const outsideBangkok = !isPointInBangkok(point);
         setLocationLoading(false);
         setManualMode(null);
         setLocation(point);
         setOriginLabel('Current location');
         setOriginPlaceId('current');
-        if (isPointInBangkok(point)) {
-          setLocationStatus({ kind: 'success', message: 'Your location is ready. Choose any Bangkok place as your destination.' });
-          mapRef.current?.flyTo(point, 14, { duration: 0.7 });
+        const map = mapRef.current;
+        map?.setMaxBounds(outsideBangkok ? WORLD_MAP_BOUNDS : BANGKOK_CITY_BOUNDS);
+        map?.setMinZoom(outsideBangkok ? 2 : 11);
+        if (outsideBangkok) {
+          const viewBounds = latLngBounds(BANGKOK_CITY_BOUNDS);
+          viewBounds.extend(point);
+          map?.flyToBounds(viewBounds, { padding: [32, 32], maxZoom: 14, duration: 0.8 });
         } else {
-          setLocationStatus({ kind: 'success', message: 'Your location is outside Bangkok. It can still be used as a route start; the map stays focused on Bangkok.' });
+          map?.flyTo(point, 14, { duration: 0.7 });
+        }
+        if (!outsideBangkok) {
+          setLocationStatus({ kind: 'success', message: 'Your location is ready. Choose any Bangkok place as your destination.' });
+        } else {
+          setLocationStatus({ kind: 'success', message: 'Your location is outside Bangkok. The map zoomed out to include it; guide listings remain Bangkok-only.' });
         }
       },
       (error) => {
@@ -813,6 +837,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           zoomControl
         >
           <MapReference mapRef={mapRef} />
+          <MapLocationBounds outsideBangkok={Boolean(location && !isPointInBangkok(location))} />
           <MapResizeObserver />
           <MapViewportObserver onChange={updateMapViewport} />
           <MapClickHandler active={manualMode === 'map'} onPick={pickMapOrigin} onExplore={exploreMapPoint} />
