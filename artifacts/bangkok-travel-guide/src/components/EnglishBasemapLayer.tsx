@@ -63,6 +63,12 @@ function hasNameField(expression: unknown): boolean {
   return expression.some(hasNameField);
 }
 
+function isSatelliteRoadLayer(layer: StyleSpecification['layers'][number]) {
+  return layer.type === 'line'
+    && /^(highway-|tunnel-|bridge-)/.test(layer.id)
+    && !layer.id.includes('railway');
+}
+
 function localizedNameField(locale: AppLocale) {
   const fields: Partial<Record<AppLocale, string[]>> = {
     'zh-CN': ['name:zh-Hans', 'name:zh-CN', 'name:zh', 'name_zh-Hans', 'name_zh_CN', 'name_zh'],
@@ -94,11 +100,23 @@ function localizedNameField(locale: AppLocale) {
 function withLocalizedLabels(style: StyleSpecification, locale: AppLocale, labelsOnly: boolean): StyleSpecification {
   const nameField = localizedNameField(locale);
   const sourceLayers = labelsOnly
-    ? style.layers.filter((layer) => layer.type === 'symbol' && hasNameField(layer.layout?.['text-field']))
+    ? style.layers.filter((layer) => isSatelliteRoadLayer(layer) || (layer.type === 'symbol' && hasNameField(layer.layout?.['text-field'])))
     : style.layers;
   return {
     ...style,
     layers: sourceLayers.map((layer) => {
+      if (labelsOnly && isSatelliteRoadLayer(layer)) {
+        const isCasing = layer.id.includes('casing');
+        return {
+          ...layer,
+          paint: {
+            ...layer.paint,
+            'line-color': isCasing ? '#172033' : '#ffe45c',
+            'line-opacity': isCasing ? 0.92 : 0.88,
+            'line-width': ['interpolate', ['linear'], ['zoom'], 9, isCasing ? 2.2 : 1, 16, isCasing ? 6 : 3.2],
+          },
+        } as unknown as typeof layer;
+      }
       if (layer.type !== 'symbol' || !hasNameField(layer.layout?.['text-field'])) return layer;
       return {
         ...layer,
@@ -106,6 +124,15 @@ function withLocalizedLabels(style: StyleSpecification, locale: AppLocale, label
           ...layer.layout,
           'text-field': nameField,
         },
+        ...(labelsOnly ? {
+          paint: {
+            ...layer.paint,
+            'text-color': '#ffffff',
+            'text-halo-color': '#172033',
+            'text-halo-width': 1.8,
+            'text-halo-blur': 0.35,
+          },
+        } : {}),
       } as unknown as typeof layer;
     }),
   };
@@ -139,11 +166,17 @@ export function LocalizedBasemapLayer({
         if (cancelled) return;
 
         maplibre.setWorkerUrl(workerUrl);
-        const layer = leafletMaplibre.maplibreGL({
+        const labelsPaneName = 'bangkok-localized-basemap-pane';
+        const labelsPane = map.getPane(labelsPaneName) ?? map.createPane(labelsPaneName);
+        labelsPane.style.zIndex = '350';
+        labelsPane.style.pointerEvents = 'none';
+        const layerOptions = {
           style,
           interactive: false,
           attributionControl: false,
-        });
+          pane: labelsPaneName,
+        } as Parameters<typeof leafletMaplibre.maplibreGL>[0] & { pane: string };
+        const layer = leafletMaplibre.maplibreGL(layerOptions);
         layer.addTo(map);
         removeLayer = () => map.removeLayer(layer);
 

@@ -40,13 +40,19 @@ type ClickedMapLocation = {
 type ViewportBounds = { south: number; north: number; west: number; east: number };
 
 const categoryColors: Record<MapCategory, string> = {
-  Attractions: '#b96d4d',
-  Hotels: '#617b70',
-  Shopping: '#b08a44',
-  Restaurants: '#c86e52',
-  Parks: '#64826c',
-  Temples: '#8c7258',
-  'Metro stations': '#547a9a',
+  Attractions: '#2563eb',
+  Hotels: '#e11d48',
+  Shopping: '#f59e0b',
+  Restaurants: '#ea580c',
+  Parks: '#16a34a',
+  Temples: '#7c3aed',
+  'Metro stations': '#0891b2',
+};
+
+const routeColors: Record<Exclude<TravelMode, 'transit'>, string> = {
+  driving: '#f50057',
+  walking: '#ffd600',
+  cycling: '#00b8d9',
 };
 
 const WORLD_MAP_BOUNDS: [[number, number], [number, number]] = [
@@ -923,10 +929,21 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
               </div>
             </Popup>
           </Marker>)}
-          {selectedRoute?.status === 'ready' && selectedRoute.coordinates && travelMode !== 'transit' && <Polyline
-            positions={selectedRoute.coordinates}
-            pathOptions={{ color: travelMode === 'driving' ? '#3c7890' : travelMode === 'cycling' ? '#63845e' : '#c96e4b', weight: 5, opacity: 0.85, lineCap: 'round' }}
-          />}
+          {selectedRoute?.status === 'ready' && selectedRoute.coordinates && travelMode !== 'transit' && <>
+            <Polyline positions={selectedRoute.coordinates} pathOptions={{ color: '#111827', weight: 11, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }} />
+            <Polyline positions={selectedRoute.coordinates} pathOptions={{ color: '#ffffff', weight: 7, opacity: 0.98, lineCap: 'round', lineJoin: 'round' }} />
+            <Polyline
+              positions={selectedRoute.coordinates}
+              pathOptions={{
+                color: routeColors[travelMode],
+                weight: 4.5,
+                opacity: 1,
+                lineCap: 'round',
+                lineJoin: 'round',
+                dashArray: travelMode === 'walking' ? '2 6' : travelMode === 'cycling' ? '9 6' : undefined,
+              }}
+            />
+          </>}
           {clickedMapLocation && <Marker key={clickedMapLocation.id} position={clickedMapLocation.position} icon={searchResultIcon}>
             <Tooltip direction="top" offset={[0, -10]} permanent>{clickedMapLocation.name}</Tooltip>
             <Popup>
