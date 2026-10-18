@@ -3,8 +3,8 @@ name: Autoplay destination videos
 description: YouTube embed playback behavior and a safer fallback for cinematic destination footage.
 ---
 
-**Rule:** Replit preview can show YouTube's “Sign in to confirm you're not a bot” screen instead of playing a public embedded video. Test the actual preview before relying on a YouTube iframe for autoplay. If it is blocked, use a public, license-compatible direct video stream rather than leaving a non-playing embed.
+**Rule:** Replit preview can show YouTube's “Sign in to confirm you're not a bot” screen instead of playing a public embedded video. If the user names a specific video, honor that source and requested clip rather than silently swapping in unrelated footage. Test playback and explain limitations before offering a substitute.
 
-**Why:** Both the privacy-enhanced and standard YouTube embed hosts showed the verification screen, while a free-to-use Bangkok clip streamed directly in the same preview.
+**Why:** Both YouTube hosts showed verification in preview; the user then clarified that the hero should use their exact YouTube video for its nature, ocean and boat scenes, not city footage.
 
-**How to apply:** Verify the source URL and playback in the running app, keep the media credit visible, and check the loop and mobile sizing.
+**How to apply:** Use the supplied video ID and requested 15-second window with YouTube's embed player; do not download or extract the source file. Verify playback, looping and mobile sizing, then ask the user before changing video providers if verification blocks the embed.
