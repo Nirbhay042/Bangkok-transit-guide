@@ -63,13 +63,13 @@ function loadGoogleMaps(language: string): Promise<typeof google.maps> {
   if (googleMapsPromise) return googleMapsPromise;
 
   const mapsWindow = window as GoogleMapsWindow;
-  googleMapsPromise = new Promise((resolve, reject) => {
+  googleMapsPromise = new Promise<typeof google.maps>((resolve, reject) => {
     const callbackName = '__bangkokTravelMapReady';
     const script = document.createElement('script');
     mapsWindow[callbackName] = () => {
       delete mapsWindow[callbackName];
       if (typeof google !== 'undefined' && google.maps?.Map) resolve(google.maps);
-      else reject(new Error('Google Maps loaded without its map library.'));
+      else reject(new Error('Google Maps could not load. Check the API key and website domain restrictions.'));
     };
     script.async = true;
     script.defer = true;
@@ -77,14 +77,14 @@ function loadGoogleMaps(language: string): Promise<typeof google.maps> {
     script.onerror = () => {
       delete mapsWindow[callbackName];
       googleMapsPromise = null;
-      reject(new Error('Google Maps could not load. Check API enablement, billing, and allowed website domains.'));
+      reject(new Error('Google Maps could not load. Check the API key and website domain restrictions.'));
     };
     document.head.appendChild(script);
   }).catch((error: unknown) => {
     googleMapsPromise = null;
     throw error;
   });
-  return googleMapsPromise;
+  return googleMapsPromise!;
 }
 
 function safeImageUrl(value?: string): string | undefined {
@@ -178,7 +178,7 @@ export default function GoogleMapCanvas(props: Props) {
     const mapsWindow = window as GoogleMapsWindow;
     const previousAuthFailure = mapsWindow.gm_authFailure;
     mapsWindow.gm_authFailure = () => {
-      setLoadError('Google Maps rejected this key. Check Maps JavaScript API access and website referrer restrictions.');
+      setLoadError('Google Maps rejected this key. Check API access and website restrictions.');
       previousAuthFailure?.();
     };
     loadGoogleMaps(mapLanguage(props.locale))
@@ -264,6 +264,9 @@ export default function GoogleMapCanvas(props: Props) {
         position: position(place.position),
         title: place.name,
         icon: createPinIcon(mapsApi, props.categoryColors[place.category], props.categorySymbols[place.category]),
+        label: props.mapView === 'satellite'
+          ? { text: place.name, className: 'bangkok-map__google-marker-label' }
+          : undefined,
         optimized: true,
       });
       marker.addListener('click', () => {
@@ -274,7 +277,7 @@ export default function GoogleMapCanvas(props: Props) {
       return marker;
     });
     return () => markers.forEach((marker) => marker.setMap(null));
-  }, [mapsApi, props.visiblePlaces, props.categoryColors, props.categorySymbols]);
+  }, [mapsApi, props.visiblePlaces, props.categoryColors, props.categorySymbols, props.mapView]);
 
   useEffect(() => {
     const map = mapRefLocal.current;
@@ -287,10 +290,11 @@ export default function GoogleMapCanvas(props: Props) {
         position: position(clicked.position),
         title: clicked.name,
         icon: createPinIcon(mapsApi, '#db2777', undefined, 29),
+        label: { text: clicked.name, className: 'bangkok-map__google-marker-label' },
         zIndex: 1200,
       });
       marker.addListener('click', () => {
-        const content = simpleInfoContent('Map location', clicked.name, clicked.address || (clicked.loading ? 'Looking up this location…' : ''));
+        const content = simpleInfoContent('OpenStreetMap location', clicked.name, clicked.address || (clicked.loading ? 'Looking up this location…' : ''));
         const startButton = document.createElement('button');
         startButton.type = 'button';
         startButton.className = 'bangkok-map__google-popup-action';
@@ -301,7 +305,7 @@ export default function GoogleMapCanvas(props: Props) {
         infoWindowRef.current?.open({ map, anchor: marker });
       });
       infoWindowRef.current.setContent(simpleInfoContent(
-        'Map location',
+        'OpenStreetMap location',
         clicked.name,
         clicked.address || (clicked.loading ? 'Looking up this location…' : ''),
         clicked.imageUrl,
@@ -315,21 +319,25 @@ export default function GoogleMapCanvas(props: Props) {
     const map = mapRefLocal.current;
     if (!mapsApi || !map || !infoWindowRef.current || !props.selectedGeocodedLocation) return;
     const selected = props.selectedGeocodedLocation;
+    const selectedCategory = props.categoryColors[selected.category as MapCategory]
+      ? selected.category as MapCategory
+      : null;
     const marker = new mapsApi.Marker({
       map,
       position: position(selected.position),
       title: selected.name,
       icon: createPinIcon(
         mapsApi,
-        props.categoryColors[selected.category] || '#db2777',
-        props.categorySymbols[selected.category],
+        selectedCategory ? props.categoryColors[selectedCategory] : '#db2777',
+        selectedCategory ? props.categorySymbols[selectedCategory] : undefined,
         37,
       ),
+      label: { text: selected.name, className: 'bangkok-map__google-marker-label' },
       zIndex: 1100,
     });
     marker.addListener('click', () => {
       infoWindowRef.current?.setContent(simpleInfoContent(
-        selected.category === 'Hotels' ? 'Bangkok hotel' : 'Search result',
+        selected.category === 'Hotels' ? 'Hotels' : 'OpenStreetMap location',
         selected.name,
         selected.description || selected.address,
         selected.imageUrl,
@@ -337,7 +345,7 @@ export default function GoogleMapCanvas(props: Props) {
       infoWindowRef.current?.open({ map, anchor: marker });
     });
     infoWindowRef.current.setContent(simpleInfoContent(
-      selected.category === 'Hotels' ? 'Bangkok hotel' : 'Search result',
+      selected.category === 'Hotels' ? 'Hotels' : 'OpenStreetMap location',
       selected.name,
       selected.description || selected.address,
       selected.imageUrl,
@@ -356,6 +364,9 @@ export default function GoogleMapCanvas(props: Props) {
       position: position(origin),
       title: props.originLabel,
       icon: createPinIcon(mapsApi, '#397cb2', props.userLocationSymbol, 38),
+      label: props.mapView === 'satellite'
+        ? { text: props.originLabel, className: 'bangkok-map__google-marker-label' }
+        : undefined,
       zIndex: 1300,
     });
     marker.addListener('click', () => {
@@ -399,7 +410,7 @@ export default function GoogleMapCanvas(props: Props) {
       accuracyCircle?.setMap(null);
       trackingCircle?.setMap(null);
     };
-  }, [mapsApi, props.location, props.livePosition, props.trackingEnabled, props.locationAccuracy, props.originLabel, props.userLocationSymbol]);
+  }, [mapsApi, props.location, props.livePosition, props.trackingEnabled, props.locationAccuracy, props.originLabel, props.userLocationSymbol, props.mapView]);
 
   useEffect(() => {
     const map = mapRefLocal.current;

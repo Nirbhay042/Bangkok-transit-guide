@@ -1,5 +1,5 @@
 - [Bangkok guide product model](booking-and-rewards.md) — traveler-focused; bookings stay with providers; guide points are non-cash.
-- [Bangkok map provider](osm-map-provider.md) — OSM street map is default; a corner toggle opens Esri satellite imagery, with Bangkok labels and limits preserved.
+- [Bangkok map provider](osm-map-provider.md) — Google Maps is the dashboard basemap, with OSM-sourced Bangkok place listings retained.
 - [WebGL preview fallback](webgl-preview.md) — the screenshot preview cannot create WebGL contexts; keep a visible non-WebGL scene fallback.
 - [Site-wide motion scope](sitewide-motion-scope.md) — “3D website” means scroll and interaction motion across routes, not only a 3D hero model.
 - [Public vs signed-in guide content](guest-content-access.md) — guests see feature names only; detailed Bangkok recommendations require sign-in.

@@ -7,7 +7,7 @@ import type { GuideCategory } from '../data/guide';
 import { fetchBangkokMapPlaces, getCachedBangkokMapPlaces, OverpassHotelsError } from '../lib/overpass-hotels';
 import { searchWorldwideLocations, type GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
 import { consumeHotelDestination } from '../lib/hotel-map-handoff';
-import { boundsForPoints, extendMapBounds, padMapBounds, type DashboardMapController, type MapPoint } from '../lib/dashboard-map-controller';
+import { boundsForPoints, extendMapBounds, padMapBounds, type DashboardMapController } from '../lib/dashboard-map-controller';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { useListReviewSummaries, getListReviewSummariesQueryKey } from '@workspace/api-client-react';
 import { fetchBangkokRoute, formatRouteDistance, formatRouteDuration, type BangkokRoute, type RouteMode } from '../lib/bangkok-routing';
@@ -78,27 +78,8 @@ function UserLocationSymbol({ className = '' }: { className?: string }) {
   return <span className={`bangkok-map__symbol bangkok-map__symbol--user ${className}`} aria-hidden="true" dangerouslySetInnerHTML={{ __html: userLocationSymbol }} />;
 }
 
-const userIcon = pinFor('Attractions', true);
-const icons = Object.fromEntries(mapCategories.map((category) => [category, pinFor(category)])) as Record<MapCategory, ReturnType<typeof divIcon>>;
-const searchResultIcon = divIcon({
-  className: 'bangkok-map__pin bangkok-map__pin--search',
-  html: '<span></span>',
-  iconSize: [27, 27],
-  iconAnchor: [13.5, 13.5],
-  popupAnchor: [0, -12],
-});
-
 function flyToPlace(map: DashboardMapController | null, place: BangkokMapPlace) {
   map?.flyTo(place.position, Math.max(map.getZoom(), 15));
-}
-
-function safeWebsiteUrl(value: string) {
-  try {
-    const url = new URL(/^[a-z][a-z\d+.-]*:/i.test(value) ? value : `https://${value}`);
-    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : undefined;
-  } catch {
-    return undefined;
-  }
 }
 
 function directionsLink(origin: [number, number], destination: [number, number], mode: Exclude<TravelMode, 'transit'>) {
@@ -130,10 +111,6 @@ function straightLineDistance([lat1, lng1]: [number, number], [lat2, lng2]: [num
   const a = Math.sin(dLat / 2) ** 2
     + Math.cos(lat1 * radians) * Math.cos(lat2 * radians) * Math.sin(dLng / 2) ** 2;
   return 6_371_000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-function formatLocationAccuracy(meters: number) {
-  return meters >= 1_000 ? `${(meters / 1_000).toFixed(1)} km` : `${Math.max(1, Math.round(meters))} m`;
 }
 
 export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddressSearch = false }: Props) {
@@ -246,7 +223,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   useEffect(() => {
     const onFullscreenChange = () => {
       setFullscreen(Boolean(document.fullscreenElement));
-      mapRef.current?.invalidateSize({ animate: false });
+      mapRef.current?.invalidateSize();
     };
     document.addEventListener('fullscreenchange', onFullscreenChange);
     return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
@@ -912,126 +889,38 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           {mapView === 'street' ? <Satellite size={15} aria-hidden="true" /> : <MapIcon size={15} aria-hidden="true" />}
           <span>{mapView === 'street' ? 'Satellite view' : 'Street map'}</span>
         </button>
-        <MapContainer
-          center={[13.7563, 100.5018]}
-          zoom={11}
-          minZoom={11}
-          maxZoom={19}
-          maxBounds={BANGKOK_CITY_BOUNDS}
-          maxBoundsViscosity={1}
-          scrollWheelZoom
-          zoomControl
-        >
-          <MapReference mapRef={mapRef} />
-          <MapLocationBounds outsideBangkok={Boolean(
+        <GoogleMapCanvas
+          mapRef={mapRef}
+          locale={locale}
+          mapView={mapView}
+          maxBounds={Boolean(
             (location && !isPointInBangkok(location))
             || (selectedDestination && !isPointInBangkok(selectedDestination.position)),
-          )} />
-          <MapResizeObserver />
-          <MapViewportObserver onChange={updateMapViewport} />
-          <MapClickHandler active={manualMode === 'map'} onPick={pickMapOrigin} onExplore={exploreMapPoint} />
-          <LocalizedBasemapLayer locale={locale} labelsOnly={mapView === 'satellite'} onReady={handleBasemapReady} />
-          {mapView === 'satellite'
-            ? <TileLayer
-              attribution='Imagery &copy; <a href="https://www.esri.com/" target="_blank" rel="noreferrer">Esri</a>, Vantor, Earthstar Geographics, and the GIS User Community · Powered by <a href="https://www.esri.com/" target="_blank" rel="noreferrer">Esri</a>'
-              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-              maxZoom={19}
-            />
-            : !localizedBasemapReady && <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>'
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />}
-          {visiblePlaces.map((place) => <Marker key={place.id} position={place.position} icon={icons[place.category]} eventHandlers={{ click: () => selectMapPlace(place) }}>
-            <Tooltip
-              direction="top"
-              offset={[0, -8]}
-              permanent={mapView === 'satellite'}
-              className={mapView === 'satellite' ? 'bangkok-map__satellite-tooltip' : undefined}
-            >{place.name}</Tooltip>
-            <Popup>
-              <div className="bangkok-map__popup">
-                {place.imageUrl && <img className="bangkok-map__popup-image" src={place.imageUrl} alt={place.imageAlt || place.name} loading="lazy" />}
-                <span className="bangkok-map__popup-category">{place.category}</span>
-                <strong>{place.name}</strong>
-                {place.description && <p>{place.description}</p>}
-                {place.imageCredit && <small className="bangkok-map__photo-credit">Photo: {place.imageCredit}</small>}
-                <div className="bangkok-map__popup-facts">
-                  <span>{place.coordinatesSource === 'osm' ? 'OpenStreetMap location' : 'Bangkok guide location'} · {place.position[0].toFixed(5)}, {place.position[1].toFixed(5)}</span>
-                  {place.address && <span>Address: {place.address}</span>}
-                  {place.stars && <span>OSM listing rating: {place.stars}</span>}
-                  {place.propertyType && <span>Stay type: {place.propertyType}</span>}
-                  {place.openingHours && <span>Opening hours: {place.openingHours}</span>}
-                  {place.cuisine && <span>Cuisine: {place.cuisine}</span>}
-                  {place.operator && <span>Operator: {place.operator}</span>}
-                  {place.phone && <span>Phone: {place.phone}</span>}
-                  {place.website && <span>Website: {safeWebsiteUrl(place.website)
-                    ? <a href={safeWebsiteUrl(place.website)} target="_blank" rel="noopener noreferrer">{place.website}</a>
-                    : place.website}</span>}
-                </div>
-                {(() => {
-                  const guideId = place.guideEntryId || (place.id.startsWith('guide-') ? place.id.slice('guide-'.length) : place.id);
-                  const rating = reviewSummariesByPlace.get(guideId);
-                  return rating?.total ? <span className="bangkok-map__popup-rating"><strong>★ {rating.averageRating?.toFixed(1) ?? 'Rated'}</strong> · {rating.total} traveler {rating.total === 1 ? 'review' : 'reviews'}</span> : place.guideCategory ? <span className="bangkok-map__popup-rating">No traveler ratings yet</span> : null;
-                })()}
-                <div className="bangkok-map__popup-actions">
-                  <button type="button" onClick={() => { setDestination(place); selectMapPlace(place); }}>{destinationId === place.id ? 'Destination selected' : 'Set as destination'}</button>
-                  <button type="button" onClick={() => { selectMapPlace(place); speakGuide(`${place.name}. ${place.description || ''} ${place.address || ''} ${place.openingHours ? `Opening hours: ${place.openingHours}.` : ''}`); }}>Listen to guide</button>
-                  {place.guideCategory && <button type="button" onClick={() => onOpenGuideCategory(place.guideCategory!)}>Open guide</button>}
-                </div>
-              </div>
-            </Popup>
-          </Marker>)}
-          {selectedRoute?.status === 'ready' && selectedRoute.coordinates && travelMode !== 'transit' && <>
-            <Polyline positions={selectedRoute.coordinates} pathOptions={{ color: '#111827', weight: 11, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }} />
-            <Polyline positions={selectedRoute.coordinates} pathOptions={{ color: '#ffffff', weight: 7, opacity: 0.98, lineCap: 'round', lineJoin: 'round' }} />
-            <Polyline
-              positions={selectedRoute.coordinates}
-              pathOptions={{
-                color: routeColors[travelMode],
-                weight: 4.5,
-                opacity: 1,
-                lineCap: 'round',
-                lineJoin: 'round',
-                dashArray: travelMode === 'walking' ? '2 6' : travelMode === 'cycling' ? '9 6' : undefined,
-              }}
-            />
-          </>}
-          {clickedMapLocation && <Marker key={clickedMapLocation.id} position={clickedMapLocation.position} icon={searchResultIcon}>
-            <Tooltip direction="top" offset={[0, -10]} permanent>{clickedMapLocation.name}</Tooltip>
-            <Popup>
-              <div className="bangkok-map__popup">
-                {clickedMapLocation.imageUrl && <img className="bangkok-map__popup-image" src={clickedMapLocation.imageUrl} alt={`Photo of ${clickedMapLocation.name}`} loading="lazy" />}
-                <span className="bangkok-map__popup-category">OpenStreetMap location</span>
-                <strong>{clickedMapLocation.name}</strong>
-                {clickedMapLocation.loading ? <p>Looking up place details…</p> : <p>{clickedMapLocation.address || 'Place details are unavailable.'}</p>}
-                {clickedMapLocation.imageCredit && <small className="bangkok-map__photo-credit">Photo: {clickedMapLocation.imageCredit}</small>}
-                <span>{clickedMapLocation.position[0].toFixed(5)}, {clickedMapLocation.position[1].toFixed(5)}</span>
-                <div className="bangkok-map__popup-actions">
-                  <button type="button" onClick={() => { setStartingPoint(clickedMapLocation.position, clickedMapLocation.name, 'Route start set from the selected map location.', 'map-selected'); }}>Use as starting point</button>
-                </div>
-              </div>
-            </Popup>
-          </Marker>}
-          {(trackingEnabled ? livePosition : location) && locationAccuracy !== null && <Circle center={(trackingEnabled ? livePosition : location)!} radius={locationAccuracy} pathOptions={{ color: '#397cb2', weight: 1, fillColor: '#397cb2', fillOpacity: 0.1 }} />}
-          {trackingEnabled && livePosition && <CircleMarker center={livePosition} radius={18} pathOptions={{ color: '#397cb2', weight: 2, fillColor: '#397cb2', fillOpacity: 0.15 }} />}
-          {selectedGeocodedLocation && <Marker key={selectedGeocodedLocation.id} position={selectedGeocodedLocation.position} icon={selectedGeocodedLocation.category === 'Hotels' ? icons.Hotels : searchResultIcon}>
-            <Tooltip direction="top" offset={[0, -10]} permanent>{selectedGeocodedLocation.name}</Tooltip>
-            <Popup>
-              <div className="bangkok-map__popup">
-                {selectedGeocodedLocation.imageUrl && <img className="bangkok-map__popup-image" src={selectedGeocodedLocation.imageUrl} alt={`Photo of ${selectedGeocodedLocation.name}`} loading="lazy" />}
-                <span className="bangkok-map__popup-category">{selectedGeocodedLocation.category === 'Hotels' ? 'Bangkok hotel' : 'OpenStreetMap location'}</span>
-                <strong>{selectedGeocodedLocation.name}</strong>
-                <p>{selectedGeocodedLocation.description || selectedGeocodedLocation.address}</p>
-                {selectedGeocodedLocation.description && selectedGeocodedLocation.address && <small>{selectedGeocodedLocation.address}</small>}
-                <div className="bangkok-map__popup-facts">
-                  <span>OSM coordinates: {selectedGeocodedLocation.position[0].toFixed(6)}, {selectedGeocodedLocation.position[1].toFixed(6)}</span>
-                  <span>Place type: {selectedGeocodedLocation.category}</span>
-                </div>
-              </div>
-            </Popup>
-          </Marker>}
-          {(trackingEnabled ? livePosition : location) && <Marker position={(trackingEnabled ? livePosition : location)!} icon={userIcon}><Tooltip direction="top" offset={[0, -8]} permanent={mapView === 'satellite'} className={mapView === 'satellite' ? 'bangkok-map__satellite-tooltip' : undefined}>{originLabel}</Tooltip><Popup><div className="bangkok-map__popup"><span className="bangkok-map__popup-category">{trackingEnabled ? 'Live location' : originLabel === 'Current location' ? 'Your location' : 'Route start'}</span><strong>{originLabel}</strong>{(originLabel === 'Current location' || trackingEnabled) && <p>Shared from this browser for this visit.</p>}<span>{(trackingEnabled ? livePosition : location)![0].toFixed(5)}, {(trackingEnabled ? livePosition : location)![1].toFixed(5)}</span>{locationAccuracy !== null && <span>Location accuracy: ±{formatLocationAccuracy(locationAccuracy)}</span>}</div></Popup></Marker>}
-        </MapContainer>
+          ) ? WORLD_MAP_BOUNDS : BANGKOK_CITY_BOUNDS}
+          minZoom={Boolean(
+            (location && !isPointInBangkok(location))
+            || (selectedDestination && !isPointInBangkok(selectedDestination.position)),
+          ) ? 2 : 11}
+          visiblePlaces={visiblePlaces}
+          routeCoordinates={selectedRoute?.status === 'ready' && travelMode !== 'transit' ? selectedRoute.coordinates : undefined}
+          routeColor={travelMode === 'transit' ? '#0891b2' : routeColors[travelMode]}
+          travelMode={travelMode}
+          location={location}
+          livePosition={livePosition}
+          trackingEnabled={trackingEnabled}
+          locationAccuracy={locationAccuracy}
+          originLabel={originLabel}
+          clickedMapLocation={clickedMapLocation}
+          selectedGeocodedLocation={selectedGeocodedLocation}
+          manualPick={manualMode === 'map'}
+          categoryColors={categoryColors}
+          categorySymbols={categorySymbols}
+          userLocationSymbol={userLocationSymbol}
+          onViewportChange={updateMapViewport}
+          onSelectPlace={selectMapPlace}
+          onMapClick={(point) => manualMode === 'map' ? pickMapOrigin(point) : exploreMapPoint(point)}
+          onSetStartingPoint={(point, label) => setStartingPoint(point, label, 'Route start set from the selected map location.', 'map-selected')}
+        />
         {manualMode === 'map' && <div className="bangkok-map__pick-banner" role="status">
           <span>Click a point inside Bangkok to set your route start.</span>
           <button type="button" onClick={() => setManualMode(null)}>Cancel</button>
