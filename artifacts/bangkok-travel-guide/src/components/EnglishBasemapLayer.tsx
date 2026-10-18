@@ -77,9 +77,16 @@ function localizedNameField(locale: AppLocale) {
     th: ['name:th', 'name_th'],
   };
   const localizedFields = fields[locale] ?? [];
+  const localScriptFallback = locale === 'th'
+    ? ['all', ['has', 'name:nonlatin'], ['!=', ['get', 'name:nonlatin'], '']]
+    : null;
   return [
     'case',
-    ...localizedFields.flatMap((field) => [['has', field], ['get', field]]),
+    ...localizedFields.flatMap((field) => [
+      ['all', ['has', field], ['!=', ['get', field], '']],
+      ['get', field],
+    ]),
+    ...(localScriptFallback ? [localScriptFallback, ['get', 'name:nonlatin']] : []),
     ENGLISH_NAME_FIELD,
   ];
 }
