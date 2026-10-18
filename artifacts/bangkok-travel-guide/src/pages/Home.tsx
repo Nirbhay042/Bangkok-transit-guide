@@ -137,14 +137,12 @@ export default function Home() {
           {isLoaded && isSignedIn ? (
             <>
               <Link href="/dashboard" onClick={() => setMenuOpen(false)} data-testid="link-dashboard">Dashboard</Link>
-              <Link href="/features" onClick={() => setMenuOpen(false)} data-testid="link-features">Features</Link>
               <Link href="/trips" onClick={() => setMenuOpen(false)} data-testid="link-plan-trip">Plan a trip</Link>
               <LanguageMenu />
               <ProfileMenu />
             </>
           ) : (
             <>
-              <Link href="/features" onClick={() => setMenuOpen(false)} data-testid="link-features">Features</Link>
               <LanguageMenu />
             </>
           )}

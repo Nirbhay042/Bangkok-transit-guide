@@ -46,7 +46,6 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
           {isLoaded && isSignedIn ? (
             <>
               <Link href="/dashboard" data-testid="link-dashboard">Dashboard</Link>
-              <Link href="/features" data-testid="link-features">Features</Link>
               {categories.map((category) => (
                 <Link key={category} href={`/guide/${categoryIds[category]}`} data-testid={`link-category-${categoryIds[category]}`}>
                   {categoryLabel(category)}
@@ -59,7 +58,6 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
             </>
           ) : (
             <>
-              <Link href="/features" data-testid="link-features">Features</Link>
               <LanguageMenu />
               <Link className="nav-signin" href={`/sign-in${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} data-testid="link-sign-in">Sign in</Link>
               <Link className="nav-signup" href={`/sign-up${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} data-testid="link-sign-up">Sign up</Link>
