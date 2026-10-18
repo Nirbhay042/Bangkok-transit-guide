@@ -38,14 +38,20 @@ export async function fetchBangkokRoute(
   const [originLat, originLng] = origin;
   const [destinationLat, destinationLng] = destination;
   const coordinates = `${originLng},${originLat};${destinationLng},${destinationLat}`;
-  const url = `${routeServices[mode]}/${coordinates}?overview=full&geometries=geojson&steps=true&alternatives=false`;
+  const url = `${routeServices[mode]}/${coordinates}?overview=full&geometries=geojson&steps=true&alternatives=true`;
   const response = await fetch(url, { signal, headers: { Accept: 'application/json' } });
   if (!response.ok) throw new Error(`OpenStreetMap routing returned HTTP ${response.status}.`);
 
   const payload = await response.json() as OsrmResponse;
-  const route = payload.routes?.[0];
+  const candidates = (payload.routes ?? []).filter((candidate) => Number.isFinite(candidate.distance)
+    && Number.isFinite(candidate.duration)
+    && (candidate.geometry?.coordinates?.length ?? 0) > 0);
+  const route = candidates.reduce<typeof candidates[number] | undefined>(
+    (shortest, candidate) => !shortest || candidate.distance! < shortest.distance! ? candidate : shortest,
+    undefined,
+  );
   const routeCoordinates = route?.geometry?.coordinates;
-  if (payload.code !== 'Ok' || !route || !Number.isFinite(route.distance) || !Number.isFinite(route.duration) || !routeCoordinates?.length) {
+  if (payload.code !== 'Ok' || !route || !routeCoordinates?.length) {
     throw new Error('No route was found for these two locations in this travel mode.');
   }
 

@@ -68,7 +68,7 @@ export default function Profile({ showProfileSummary = true }: { showProfileSumm
         <div className="profile-section-head profile-map-heading">
           <div>
             <span className="mini-label">BANGKOK MAP</span>
-            <h2 id="dashboard-map-title">Search the Bangkok map</h2>
+            <h2 id="dashboard-map-title">Search a place, street or address</h2>
             <p>Enter at least 3 characters for a place, street or address. Select an OpenStreetMap result to show its coordinates.</p>
           </div>
         </div>
