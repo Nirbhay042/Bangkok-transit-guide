@@ -11,11 +11,11 @@ description: The guide is traveler-focused, sends reservations to providers, and
 
 **How to apply:** Prioritize traveler discovery, maps, planning, reviews, and community. Use external official or partner reservation links, label rates and availability as provider-managed, and never imply a reservation is confirmed by the guide.
 
-**Rule:** Hotel cards should include nightly price and single-/double-bed fields when travelers request them. Show “Not listed” or ask travelers to confirm with the hotel when the source has no reliable value. Reservations stay on the hotel's official site; the guide never confirms a booking.
+**Rule:** Hotel cards may show nightly price and single-/double-bed fields only when a source provides reliable values. Current booking links go to official hotel websites; do not show cross-site live rates or availability without authorized partner access.
 
-**Why:** The user later requested nightly-price and bed-type details; the current map listings do not contain verified room inventory or date-specific rates.
+**Why:** The user requested hotel prices and booking links, then chose official hotel websites without live-rate comparison. The current map listings do not contain verified room inventory or date-specific rates.
 
-**How to apply:** Display only sourced rates and bed availability; label missing data clearly instead of guessing. Link directly to official hotel pages and do not imply a booking is confirmed.
+**How to apply:** Display only sourced rates and bed availability; label missing data clearly instead of guessing. Link to the property's official website and do not imply a booking is confirmed. Add multi-site rates only after authorized partner access is available.
 
 **Rule:** Show the feature cards both on the homepage between the city highlight and wayfinding section, and on their separate Features page. Keep the detailed hotel/recommendation grid off the homepage.
 

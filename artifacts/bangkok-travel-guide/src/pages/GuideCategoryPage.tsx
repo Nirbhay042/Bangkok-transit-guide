@@ -150,7 +150,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           </form>
         </section>
         <div className="hotel-directory-status" aria-live="polite">
-          <span>{filteredHotelListings.length > 60 ? `Showing ${Math.min(hotelResultLimit, filteredHotelListings.length)} of ${filteredHotelListings.length} matching Bangkok hotel listings.` : `${filteredHotelListings.length} Bangkok hotel listings.`} Rates and bed options are not included in the map data; confirm them with the property.</span>
+          <span>{filteredHotelListings.length > 60 ? `Showing ${Math.min(hotelResultLimit, filteredHotelListings.length)} of ${filteredHotelListings.length} matching Bangkok hotel listings.` : `${filteredHotelListings.length} Bangkok hotel listings.`} Current room prices and bed options aren't listed here. Check the hotel's website for your dates.</span>
           {hotelLoading && <span><LoaderCircle size={15} className="spin" />Updating hotel listings</span>}
           {hotelLoadError && <button type="button" onClick={() => setHotelRetry((retry) => retry + 1)}>Retry hotel search</button>}
         </div>

@@ -15,6 +15,16 @@ function websiteHost(website: string) {
   }
 }
 
+function websiteHref(website: string) {
+  try {
+    const normalized = /^https?:\/\//i.test(website) ? website : `https://${website}`;
+    const url = new URL(normalized);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
   const [, navigate] = useLocation();
   const [listings, setListings] = useState<HotelDirectoryListing[]>(() => {
@@ -46,7 +56,8 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
   }, []);
 
   const listing = listings.find((hotel) => hotel.id === hotelId);
-  const intro = listing?.about ?? 'Search hotels by name, area or address';
+  const intro = listing?.location ?? 'Search hotels by name, area or address';
+  const bookingUrl = listing?.website ? websiteHref(listing.website) : undefined;
 
   function findHotel() {
     if (!listing?.position) return;
@@ -86,7 +97,6 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
               </div>
               <div className="hotel-detail-overview">
                 <span className="category-label"><Building2 size={15} />Hotels</span>
-                <h2>{listing.name}</h2>
                 {listing.stars && <p className="hotel-detail-rating">{listing.stars} stars listed by the source</p>}
                 <div className="hotel-detail-location"><MapPin size={18} /><div><small>Location</small><strong>{listing.location}</strong></div></div>
                 <div className="hotel-detail-location"><MapPin size={18} /><div><small>Address</small><strong>{listing.address ?? 'Not listed'}</strong></div></div>
@@ -99,7 +109,7 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
               <div><small>Single bed</small><strong>{listing.singleBed}</strong></div>
               <div><small>Double bed</small><strong>{listing.doubleBed}</strong></div>
             </div>
-            <p className="hotel-detail-rate-note">Rates and bed options are not included in the map data; confirm them with the property.</p>
+            <p className="hotel-detail-rate-note">Current room prices and bed options aren't listed here. Check the hotel's website for your dates.</p>
 
             <div className="hotel-detail-source">
               <span>Listing source</span>
@@ -109,10 +119,10 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
             </div>
 
             <div className="hotel-detail-actions">
-              {listing.website && (
-                <a className="button-primary" href={listing.website} target="_blank" rel="noopener noreferrer" data-testid={`link-hotel-booking-${listing.id}`}>
-                  <span>Hotel website</span>
-                  <span>{listing.guideEntry?.officialSource ?? websiteHost(listing.website)}</span>
+              {bookingUrl && (
+                <a className="button-primary" href={bookingUrl} data-testid={`link-hotel-booking-${listing.id}`}>
+                  <span>Book my hotel</span>
+                  <span>{listing.guideEntry?.officialSource ?? websiteHost(bookingUrl)}</span>
                   <ArrowUpRight size={16} />
                 </a>
               )}

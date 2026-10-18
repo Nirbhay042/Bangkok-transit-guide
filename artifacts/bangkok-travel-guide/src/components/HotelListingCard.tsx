@@ -30,7 +30,7 @@ export function HotelListingCard({ listing, index, saved, onToggleSaved, onFindH
         </div>
         <span className="mini-label hotel-directory-card__about-label">ABOUT</span>
         <p className="card-detail">{listing.about}</p>
-        <p className="card-advice">Rates and bed options are not included in the map data; confirm them with the property.</p>
+        <p className="card-advice">Current room prices and bed options aren't listed here. Check the hotel's website for your dates.</p>
         <p className="hotel-directory-card__source"><span>Listing source</span>{listing.sourceUrl ? <a href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{listing.sourceName}<ArrowUpRight size={12} /></a> : <strong>{listing.sourceName}</strong>}</p>
         <div className="hotel-directory-card__actions">
           {listing.website && <a className="card-link" href={listing.website} target="_blank" rel="noopener noreferrer">Hotel website <ArrowUpRight size={13} /></a>}
