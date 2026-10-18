@@ -3,8 +3,8 @@ name: Bangkok map provider
 description: User-specified provider and data-source rules for the Bangkok travel map.
 ---
 
-**Rule:** Use Google Maps JavaScript as the dashboard basemap, with roadmap as the default and a corner toggle to Google hybrid satellite. Keep Bangkok guide and hotel listings sourced from OpenStreetMap rather than replacing them with fabricated data. Keep category symbols distinct and retain route, search, fullscreen, manual-origin, and live-location controls.
+**Rule:** Use OpenStreetMap as the dashboard's default road map, with an optional, attributed satellite view and visible road/place labels. Keep Bangkok guide and hotel listings sourced from OpenStreetMap rather than replacing them with fabricated data. Preserve category symbols, search, routes, fullscreen, manual origin, and live location without requiring Google billing.
 
-**Why:** The user approved a full interactive Google Maps replacement and provided a Maps Platform key after previously using OpenStreetMap and Esri.
+**Why:** The user chose to avoid Google Maps billing and switch the dashboard back to OpenStreetMap.
 
-**How to apply:** Restrict the browser key to the guide’s website referrers and required Google Maps APIs; never print or inspect its value in tools or chat. Keep place listings Bangkok-only while allowing current location and route endpoints outside Bangkok. Google hybrid provides satellite imagery with labels. Preserve OSM as the place-data source unless the user requests a different source.
+**How to apply:** Keep place listings Bangkok-only while allowing current location and route endpoints outside Bangkok. Retain tile-provider attribution and a visible map if optional localized labels fail. Do not make Google Maps API keys or billing a prerequisite for dashboard map use.

@@ -1,5 +1,3 @@
-/// <reference types="google.maps" />
-
 export type MapPoint = [number, number];
 export type MapBounds = [MapPoint, MapPoint];
 
@@ -41,47 +39,25 @@ export function padMapBounds(bounds: MapBounds, fraction: number): MapBounds {
   ];
 }
 
-function toGoogleBounds(bounds: MapBounds): google.maps.LatLngBounds {
-  return new google.maps.LatLngBounds(
-    { lat: bounds[0][0], lng: bounds[0][1] },
-    { lat: bounds[1][0], lng: bounds[1][1] },
-  );
-}
-
-function isWorldBounds(bounds: MapBounds): boolean {
-  return bounds[0][0] <= -80
-    && bounds[1][0] >= 80
-    && bounds[0][1] <= -170
-    && bounds[1][1] >= 170;
-}
-
-export function createDashboardMapController(map: google.maps.Map): DashboardMapController {
+export function createDashboardMapController(map: import('leaflet').Map): DashboardMapController {
   const fit = (bounds: MapBounds, options: MapViewportOptions = {}) => {
-    if (options.maxZoom !== undefined) {
-      google.maps.event.addListenerOnce(map, 'idle', () => {
-        const zoom = map.getZoom();
-        if (zoom !== undefined && zoom > options.maxZoom!) map.setZoom(options.maxZoom!);
-      });
-    }
-    map.fitBounds(toGoogleBounds(bounds), options.padding ?? 32);
+    const fitOptions: import('leaflet').FitBoundsOptions = {
+      padding: [options.padding ?? 32, options.padding ?? 32],
+      maxZoom: options.maxZoom,
+      animate: true,
+      duration: 0.7,
+    };
+    map.flyToBounds(bounds, fitOptions);
   };
 
   return {
-    getZoom: () => map.getZoom() ?? 12,
-    setMinZoom: (zoom) => map.setOptions({ minZoom: zoom }),
-    setMaxBounds: (bounds) => map.setOptions({
-      restriction: isWorldBounds(bounds) ? null : {
-        latLngBounds: toGoogleBounds(bounds),
-        strictBounds: true,
-      },
-    }),
-    flyTo: (point, zoom) => {
-      map.panTo({ lat: point[0], lng: point[1] });
-      map.setZoom(zoom);
-    },
+    getZoom: () => map.getZoom(),
+    setMinZoom: (zoom) => map.setMinZoom(zoom),
+    setMaxBounds: (bounds) => map.setMaxBounds(bounds),
+    flyTo: (point, zoom) => map.flyTo(point, zoom, { animate: true, duration: 0.7 }),
     flyToBounds: fit,
-    panTo: (point) => map.panTo({ lat: point[0], lng: point[1] }),
+    panTo: (point) => map.panTo(point, { animate: true, duration: 0.4 }),
     fitBounds: fit,
-    invalidateSize: () => google.maps.event.trigger(map, 'resize'),
+    invalidateSize: () => map.invalidateSize({ pan: false, animate: false, debounceMoveend: true }),
   };
 }

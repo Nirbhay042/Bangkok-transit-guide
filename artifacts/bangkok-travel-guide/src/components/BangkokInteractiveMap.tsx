@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { AlertCircle, Check, Expand, LocateFixed, Map as MapIcon, Navigation, Satellite, Search, Volume2, VolumeX, X } from 'lucide-react';
 import './BangkokInteractiveMap.css';
-import GoogleMapCanvas from './GoogleMapCanvas';
+import OpenStreetMapCanvas from './OpenStreetMapCanvas';
 import { BANGKOK_CITY_BOUNDS, bangkokMapPlaces, isPointInBangkok, mapCategories, type BangkokMapPlace, type MapCategory } from '../data/bangkok-map';
 import type { GuideCategory } from '../data/guide';
 import { fetchBangkokMapPlaces, getCachedBangkokMapPlaces, OverpassHotelsError } from '../lib/overpass-hotels';
@@ -889,7 +889,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           {mapView === 'street' ? <Satellite size={15} aria-hidden="true" /> : <MapIcon size={15} aria-hidden="true" />}
           <span>{mapView === 'street' ? 'Satellite view' : 'Street map'}</span>
         </button>
-        <GoogleMapCanvas
+        <OpenStreetMapCanvas
           mapRef={mapRef}
           locale={locale}
           mapView={mapView}

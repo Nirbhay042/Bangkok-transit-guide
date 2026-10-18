@@ -1,0 +1,324 @@
+import { useEffect, useMemo, useRef, type MutableRefObject } from 'react';
+import L from 'leaflet';
+import { Circle, MapContainer, Marker, Polyline, Popup, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
+import type { AppLocale } from '../i18n/LanguageProvider';
+import type { BangkokMapPlace, MapCategory } from '../data/bangkok-map';
+import type { GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
+import { createDashboardMapController, type DashboardMapController, type MapBounds, type MapPoint } from '../lib/dashboard-map-controller';
+import { LocalizedBasemapLayer } from './EnglishBasemapLayer';
+import 'leaflet/dist/leaflet.css';
+
+type MapView = 'street' | 'satellite';
+type ClickedLocation = {
+  position: MapPoint;
+  name: string;
+  address?: string;
+  imageUrl?: string;
+  loading: boolean;
+};
+
+type Props = {
+  mapRef: MutableRefObject<DashboardMapController | null>;
+  locale: AppLocale;
+  mapView: MapView;
+  maxBounds: MapBounds;
+  minZoom: number;
+  visiblePlaces: BangkokMapPlace[];
+  routeCoordinates?: MapPoint[];
+  routeColor: string;
+  travelMode: 'walking' | 'driving' | 'cycling' | 'transit';
+  location: MapPoint | null;
+  livePosition: MapPoint | null;
+  trackingEnabled: boolean;
+  locationAccuracy: number | null;
+  originLabel: string;
+  clickedMapLocation: ClickedLocation | null;
+  selectedGeocodedLocation: GeocodedBangkokLocation | null;
+  manualPick: boolean;
+  categoryColors: Record<MapCategory, string>;
+  categorySymbols: Record<MapCategory, string>;
+  userLocationSymbol: string;
+  onViewportChange(bounds: { south: number; north: number; west: number; east: number }): void;
+  onSelectPlace(place: BangkokMapPlace): void;
+  onMapClick(point: MapPoint): void;
+  onSetStartingPoint(point: MapPoint, label: string): void;
+};
+
+const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>';
+const ESRI_IMAGERY_ATTRIBUTION = 'Imagery &copy; <a href="https://www.esri.com/" target="_blank" rel="noreferrer">Esri</a> and its suppliers';
+const NOOP = () => {};
+
+function safeImageUrl(value?: string): string | undefined {
+  if (!value) return undefined;
+  try {
+    const url = new URL(value, window.location.origin);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function makePinIcon(color: string, symbol?: string, variant?: 'user' | 'search'): L.DivIcon {
+  const innerSvg = symbol
+    ?.replace(/<svg\b[^>]*>/i, '')
+    .replace(/<\/svg>/i, '')
+    .replaceAll('currentColor', '#fff');
+  const graphic = innerSvg
+    ? `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${innerSvg}</svg>`
+    : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#fff"/></svg>';
+  return L.divIcon({
+    className: `bangkok-map__pin${variant ? ` bangkok-map__pin--${variant}` : ''}`,
+    html: `<span style="--pin-color:${color}">${graphic}</span>`,
+    iconSize: variant === 'user' ? [32, 32] : [28, 28],
+    iconAnchor: variant === 'user' ? [16, 16] : [14, 14],
+  });
+}
+
+function MapControls({
+  mapRef,
+  propsRef,
+  maxBounds,
+  minZoom,
+}: {
+  mapRef: Props['mapRef'];
+  propsRef: MutableRefObject<Props>;
+  maxBounds: MapBounds;
+  minZoom: number;
+}) {
+  const map = useMap();
+  const eventHandlers = useMemo(() => ({
+    click: (event: L.LeafletMouseEvent) => propsRef.current.onMapClick([event.latlng.lat, event.latlng.lng]),
+    moveend: () => {
+      const bounds = map.getBounds();
+      propsRef.current.onViewportChange({
+        south: bounds.getSouth(),
+        west: bounds.getWest(),
+        north: bounds.getNorth(),
+        east: bounds.getEast(),
+      });
+    },
+    zoomend: () => {
+      const bounds = map.getBounds();
+      propsRef.current.onViewportChange({
+        south: bounds.getSouth(),
+        west: bounds.getWest(),
+        north: bounds.getNorth(),
+        east: bounds.getEast(),
+      });
+    },
+  }), [map, propsRef]);
+
+  useMapEvents(eventHandlers);
+
+  useEffect(() => {
+    mapRef.current = createDashboardMapController(map);
+    const bounds = map.getBounds();
+    propsRef.current.onViewportChange({
+      south: bounds.getSouth(),
+      west: bounds.getWest(),
+      north: bounds.getNorth(),
+      east: bounds.getEast(),
+    });
+    return () => {
+      mapRef.current = null;
+    };
+  }, [map, mapRef, propsRef]);
+
+  useEffect(() => {
+    map.setMaxBounds(maxBounds);
+    map.setMinZoom(minZoom);
+  }, [map, maxBounds, minZoom]);
+
+  return null;
+}
+
+function PlacePopup({ place }: { place: BangkokMapPlace }) {
+  const image = safeImageUrl(place.imageUrl);
+  return <div className="bangkok-map__popup">
+    {image && <img className="bangkok-map__popup-image" src={image} alt={place.imageAlt || place.name} loading="lazy" />}
+    <span className="bangkok-map__popup-category">{place.category}</span>
+    <strong>{place.name}</strong>
+    {place.description && <p>{place.description}</p>}
+    <div className="bangkok-map__popup-facts">
+      {place.address && <span>{place.address}</span>}
+      {place.stars && <span className="bangkok-map__popup-rating">{place.stars} stars</span>}
+      {place.openingHours && <span>{place.openingHours}</span>}
+    </div>
+    {place.imageCredit && <small className="bangkok-map__photo-credit">{place.imageCredit}</small>}
+  </div>;
+}
+
+function LocationPopup({
+  category,
+  name,
+  address,
+  imageUrl,
+  onSetStartingPoint,
+}: {
+  category: string;
+  name: string;
+  address?: string;
+  imageUrl?: string;
+  onSetStartingPoint?: () => void;
+}) {
+  const image = safeImageUrl(imageUrl);
+  return <div className="bangkok-map__popup">
+    {image && <img className="bangkok-map__popup-image" src={image} alt={name} loading="lazy" />}
+    <span className="bangkok-map__popup-category">{category}</span>
+    <strong>{name}</strong>
+    {address && <p>{address}</p>}
+    {onSetStartingPoint && <div className="bangkok-map__popup-actions">
+      <button type="button" onClick={onSetStartingPoint}>Use as starting point</button>
+    </div>}
+  </div>;
+}
+
+export default function OpenStreetMapCanvas(props: Props) {
+  const propsRef = useRef(props);
+  propsRef.current = props;
+
+  const placeIcons = useMemo(() => new Map<MapCategory, L.DivIcon>(
+    Object.entries(props.categoryColors).map(([category, color]) => [
+      category as MapCategory,
+      makePinIcon(color, props.categorySymbols[category as MapCategory]),
+    ]),
+  ), [props.categoryColors, props.categorySymbols]);
+  const userIcon = useMemo(
+    () => makePinIcon('#397cb2', props.userLocationSymbol, 'user'),
+    [props.userLocationSymbol],
+  );
+  const searchIcon = useMemo(() => makePinIcon('#db2777', undefined, 'search'), []);
+  const hasSatelliteLabels = props.mapView === 'satellite';
+  const activeOrigin = props.trackingEnabled && props.livePosition ? props.livePosition : props.location;
+
+  return <MapContainer
+    className={`bangkok-map__leaflet${props.manualPick ? ' bangkok-map__pick-mode' : ''}`}
+    center={[13.7563, 100.5018]}
+    zoom={11}
+    minZoom={props.minZoom}
+    maxZoom={20}
+    maxBounds={props.maxBounds}
+    maxBoundsViscosity={1}
+    scrollWheelZoom
+    preferCanvas
+    style={{ width: '100%', height: '100%' }}
+    data-testid="openstreetmap-canvas"
+  >
+    <MapControls
+      mapRef={props.mapRef}
+      propsRef={propsRef}
+      maxBounds={props.maxBounds}
+      minZoom={props.minZoom}
+    />
+    {props.mapView === 'satellite' ? <>
+      <TileLayer
+        attribution={ESRI_IMAGERY_ATTRIBUTION}
+        url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+        maxZoom={19}
+        maxNativeZoom={19}
+      />
+      <LocalizedBasemapLayer locale={props.locale} labelsOnly onReady={NOOP} />
+    </> : <>
+      <TileLayer
+        attribution={OSM_ATTRIBUTION}
+        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        subdomains="abc"
+        maxZoom={19}
+      />
+      <LocalizedBasemapLayer locale={props.locale} onReady={NOOP} />
+    </>}
+
+    {props.visiblePlaces.map((place) => <Marker
+      key={place.id}
+      position={place.position}
+      icon={placeIcons.get(place.category) ?? searchIcon}
+      title={place.name}
+      eventHandlers={{ click: () => propsRef.current.onSelectPlace(place) }}
+    >
+      <Tooltip
+        direction="top"
+        offset={[0, -12]}
+        className={hasSatelliteLabels ? 'bangkok-map__satellite-tooltip' : ''}
+        permanent={hasSatelliteLabels}
+      >{place.name}</Tooltip>
+      <Popup><PlacePopup place={place} /></Popup>
+    </Marker>)}
+
+    {props.clickedMapLocation && <Marker
+      position={props.clickedMapLocation.position}
+      icon={searchIcon}
+      title={props.clickedMapLocation.name}
+    >
+      <Tooltip
+        direction="top"
+        offset={[0, -12]}
+        className={hasSatelliteLabels ? 'bangkok-map__satellite-tooltip' : ''}
+        permanent={hasSatelliteLabels}
+      >{props.clickedMapLocation.name}</Tooltip>
+      <Popup>
+        <LocationPopup
+          category="OpenStreetMap location"
+          name={props.clickedMapLocation.name}
+          address={props.clickedMapLocation.address || (props.clickedMapLocation.loading ? 'Looking up this location…' : undefined)}
+          imageUrl={props.clickedMapLocation.imageUrl}
+          onSetStartingPoint={() => props.onSetStartingPoint(props.clickedMapLocation!.position, props.clickedMapLocation!.name)}
+        />
+      </Popup>
+    </Marker>}
+
+    {props.selectedGeocodedLocation && <Marker
+      position={props.selectedGeocodedLocation.position}
+      icon={placeIcons.get(props.selectedGeocodedLocation.category as MapCategory) ?? searchIcon}
+      title={props.selectedGeocodedLocation.name}
+    >
+      <Tooltip
+        direction="top"
+        offset={[0, -12]}
+        className={hasSatelliteLabels ? 'bangkok-map__satellite-tooltip' : ''}
+        permanent={hasSatelliteLabels}
+      >{props.selectedGeocodedLocation.name}</Tooltip>
+      <Popup>
+        <LocationPopup
+          category={props.selectedGeocodedLocation.category}
+          name={props.selectedGeocodedLocation.name}
+          address={props.selectedGeocodedLocation.description || props.selectedGeocodedLocation.address}
+          imageUrl={props.selectedGeocodedLocation.imageUrl}
+        />
+      </Popup>
+    </Marker>}
+
+    {activeOrigin && <>
+      <Marker position={activeOrigin} icon={userIcon} title={props.originLabel}>
+        <Tooltip
+          direction="top"
+          offset={[0, -14]}
+          className={hasSatelliteLabels ? 'bangkok-map__satellite-tooltip' : ''}
+          permanent={hasSatelliteLabels}
+        >{props.originLabel || 'Your location'}</Tooltip>
+        <Popup>
+          <LocationPopup
+            category={props.trackingEnabled ? 'Live location' : 'Route start'}
+            name={props.originLabel || 'Your location'}
+            address={`${activeOrigin[0].toFixed(5)}, ${activeOrigin[1].toFixed(5)}${props.locationAccuracy !== null ? ` · ±${Math.round(props.locationAccuracy)} m` : ''}`}
+          />
+        </Popup>
+      </Marker>
+      {props.locationAccuracy !== null && <Circle
+        center={activeOrigin}
+        radius={Math.max(5, props.locationAccuracy)}
+        pathOptions={{ color: '#397cb2', opacity: 0.72, weight: 1, fillColor: '#397cb2', fillOpacity: 0.12, interactive: false }}
+      />}
+      {props.trackingEnabled && <Circle
+        center={activeOrigin}
+        radius={22}
+        pathOptions={{ color: '#397cb2', opacity: 0.8, weight: 2, fillColor: '#397cb2', fillOpacity: 0.18, interactive: false }}
+      />}
+    </>}
+
+    {props.routeCoordinates?.length && props.travelMode !== 'transit' && <>
+      <Polyline positions={props.routeCoordinates} pathOptions={{ color: '#111827', opacity: 0.92, weight: 11, interactive: false }} />
+      <Polyline positions={props.routeCoordinates} pathOptions={{ color: '#fff', opacity: 1, weight: 7, interactive: false }} />
+      <Polyline positions={props.routeCoordinates} pathOptions={{ color: props.routeColor, opacity: 1, weight: 4, interactive: false }} />
+    </>}
+  </MapContainer>;
+}
