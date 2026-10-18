@@ -36,6 +36,7 @@ export const templateTranslations: Record<AppLocale, Record<string, string>> = {
     'Find my hotel': '查找这家酒店',
     'Hotel photo not listed': '暂无酒店照片',
     'Hotel website': '酒店网站',
+    'SEARCH': '搜索',
     'Rates and bed options are not included in the map data; confirm them with the property.': '地图数据未提供每晚房价和床型选项，请向酒店确认。',
   },
   hi: {
@@ -73,6 +74,7 @@ export const templateTranslations: Record<AppLocale, Record<string, string>> = {
     'Find my hotel': 'मेरा होटल खोजें',
     'Hotel photo not listed': 'होटल की फोटो उपलब्ध नहीं',
     'Hotel website': 'होटल की वेबसाइट',
+    'SEARCH': 'खोजें',
     'Rates and bed options are not included in the map data; confirm them with the property.': 'मानचित्र डेटा में प्रति रात की कीमत और बेड विकल्प शामिल नहीं हैं; होटल से पुष्टि करें।',
   },
   ru: {
@@ -110,6 +112,7 @@ export const templateTranslations: Record<AppLocale, Record<string, string>> = {
     'Find my hotel': 'Найти мой отель',
     'Hotel photo not listed': 'Фото отеля не указано',
     'Hotel website': 'Сайт отеля',
+    'SEARCH': 'ИСКАТЬ',
     'Rates and bed options are not included in the map data; confirm them with the property.': 'В данных карты нет цен за ночь и вариантов кроватей; уточните их в отеле.',
   },
   vi: {
@@ -147,6 +150,7 @@ export const templateTranslations: Record<AppLocale, Record<string, string>> = {
     'Find my hotel': 'Tìm khách sạn này',
     'Hotel photo not listed': 'Chưa có ảnh khách sạn',
     'Hotel website': 'Trang web khách sạn',
+    'SEARCH': 'TÌM KIẾM',
     'Rates and bed options are not included in the map data; confirm them with the property.': 'Dữ liệu bản đồ không có giá mỗi đêm và loại giường; vui lòng xác nhận với khách sạn.',
   },
   ko: {
@@ -184,6 +188,7 @@ export const templateTranslations: Record<AppLocale, Record<string, string>> = {
     'Find my hotel': '이 호텔 찾기',
     'Hotel photo not listed': '호텔 사진 정보 없음',
     'Hotel website': '호텔 웹사이트',
+    'SEARCH': '검색',
     'Rates and bed options are not included in the map data; confirm them with the property.': '지도 데이터에는 1박 요금과 침대 옵션이 없습니다. 호텔에 확인하세요.',
   },
   'zh-TW': {
@@ -221,6 +226,7 @@ export const templateTranslations: Record<AppLocale, Record<string, string>> = {
     'Find my hotel': '尋找這間飯店',
     'Hotel photo not listed': '尚無飯店照片',
     'Hotel website': '飯店網站',
+    'SEARCH': '搜尋',
     'Rates and bed options are not included in the map data; confirm them with the property.': '地圖資料未包含每晚價格和床型選項，請向飯店確認。',
   },
   id: {
@@ -258,6 +264,7 @@ export const templateTranslations: Record<AppLocale, Record<string, string>> = {
     'Find my hotel': 'Temukan hotel ini',
     'Hotel photo not listed': 'Foto hotel tidak tersedia',
     'Hotel website': 'Situs web hotel',
+    'SEARCH': 'CARI',
     'Rates and bed options are not included in the map data; confirm them with the property.': 'Data peta tidak mencantumkan harga per malam dan pilihan tempat tidur; konfirmasikan ke hotel.',
   },
   ja: {
@@ -295,6 +302,7 @@ export const templateTranslations: Record<AppLocale, Record<string, string>> = {
     'Find my hotel': 'このホテルを地図で探す',
     'Hotel photo not listed': 'ホテル写真はありません',
     'Hotel website': 'ホテルのウェブサイト',
+    'SEARCH': '検索',
     'Rates and bed options are not included in the map data; confirm them with the property.': '地図データには1泊料金やベッドの選択肢がありません。ホテルにご確認ください。',
   },
   'en-GB': {
@@ -357,6 +365,7 @@ export const templateTranslations: Record<AppLocale, Record<string, string>> = {
     'Find my hotel': 'Hotel auf der Karte finden',
     'Hotel photo not listed': 'Kein Hotelfoto angegeben',
     'Hotel website': 'Hotel-Website',
+    'SEARCH': 'SUCHEN',
     'Rates and bed options are not included in the map data; confirm them with the property.': 'Kartendaten enthalten keine Übernachtungspreise oder Bettoptionen. Bitte beim Hotel nachfragen.',
   },
   th: {
@@ -394,6 +403,7 @@ export const templateTranslations: Record<AppLocale, Record<string, string>> = {
     'Find my hotel': 'ค้นหาโรงแรมนี้บนแผนที่',
     'Hotel photo not listed': 'ไม่มีรูปภาพโรงแรม',
     'Hotel website': 'เว็บไซต์โรงแรม',
+    'SEARCH': 'ค้นหา',
     'Rates and bed options are not included in the map data; confirm them with the property.': 'ข้อมูลแผนที่ไม่มีราคาต่อคืนและตัวเลือกเตียง โปรดยืนยันกับโรงแรม',
   },
 };

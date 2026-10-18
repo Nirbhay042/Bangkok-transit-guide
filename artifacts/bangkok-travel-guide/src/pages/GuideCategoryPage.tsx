@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'wouter';
 import { useAuth } from '@clerk/react';
 import { useQueryClient } from '@tanstack/react-query';
-import { LoaderCircle, Search } from 'lucide-react';
+import { Building2, LoaderCircle, MapPin, Search } from 'lucide-react';
 import {
   getListFavoritesQueryKey,
   getListReviewSummariesQueryKey,
@@ -37,6 +37,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [hotelLoadError, setHotelLoadError] = useState(false);
   const [hotelRetry, setHotelRetry] = useState(0);
   const [hotelSearch, setHotelSearch] = useState('');
+  const [hotelSearchInput, setHotelSearchInput] = useState('');
   const [hotelHandoffError, setHotelHandoffError] = useState(false);
   const favoriteQuery = useListFavorites({
     query: { enabled: hasTravelerAccess, queryKey: getListFavoritesQueryKey() },
@@ -132,10 +133,19 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       {favoriteQuery.isError && <p className="form-error" role="alert">Saved places are temporarily unavailable. You can still browse this guide.</p>}
       {reviewSummaries.isError && <p className="rating-load-note" role="status">Traveler ratings are temporarily unavailable.</p>}
       {category === 'Hotels' ? <>
-        <label className="hotel-directory-search">
-          <Search size={18} aria-hidden="true" />
-          <input value={hotelSearch} onChange={(event) => setHotelSearch(event.target.value)} placeholder="Search hotels by name, area or address" aria-label="Search hotels by name, area or address" data-testid="input-hotel-search" />
-        </label>
+        <section className="hotel-search-panel" aria-label="Hotel search">
+          <div className="hotel-search-panel__tabs">
+            <span className="hotel-search-panel__active-tab"><Building2 size={15} />Hotels</span>
+            <span className="hotel-search-panel__destination"><MapPin size={15} />Bangkok, Thailand</span>
+          </div>
+          <form className="hotel-search-panel__form" onSubmit={(event) => { event.preventDefault(); setHotelSearch(hotelSearchInput.trim()); }}>
+            <label className="hotel-search-panel__field">
+              <Search size={20} aria-hidden="true" />
+              <input value={hotelSearchInput} onChange={(event) => setHotelSearchInput(event.target.value)} placeholder="Search hotels by name, area or address" aria-label="Search hotels by name, area or address" data-testid="input-hotel-search" />
+            </label>
+            <button className="hotel-search-panel__submit" type="submit"><Search size={15} />SEARCH</button>
+          </form>
+        </section>
         <div className="hotel-directory-status" aria-live="polite">
           <span>{filteredHotelListings.length > 60 ? `Showing 60 of ${filteredHotelListings.length} matching hotels — refine your search to narrow the list.` : `${filteredHotelListings.length} hotel listings`} Rates and bed options are not included in the map data; confirm them with the property.</span>
           {hotelLoading && <span><LoaderCircle size={13} className="spin" /> Updating Bangkok listings</span>}
