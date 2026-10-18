@@ -179,29 +179,21 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-video" aria-label="A cinematic Bangkok city video">
-            <video
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              poster="https://images.pexels.com/videos/16919716/bangkok-big-city-thailand-16919716.jpeg?cs=tinysrgb&dpr=1&w=500"
-              aria-label="Cinematic aerial view of Bangkok"
-              onTimeUpdate={(event) => {
-                if (event.currentTarget.currentTime >= 15) {
-                  event.currentTarget.currentTime = 0;
-                }
-              }}
-            >
-              <source src="https://videos.pexels.com/video-files/16919716/16919716-hd_1280_720_30fps.mp4" type="video/mp4" />
-            </video>
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/SadzfrxVuF0?autoplay=1&mute=1&controls=0&loop=1&playlist=SadzfrxVuF0&start=0&end=15&playsinline=1&rel=0"
+              title="Your Bangkok YouTube video, looping the first 15 seconds"
+              allow="autoplay; encrypted-media; picture-in-picture"
+              referrerPolicy="strict-origin-when-cross-origin"
+              loading="eager"
+              tabIndex={-1}
+            />
             <a
               className="hero-video-credit"
-              href="https://www.pexels.com/video/bangkok-drone-video-16919716/"
+              href="https://youtu.be/SadzfrxVuF0"
               target="_blank"
               rel="noreferrer"
             >
-              Bangkok video · Pexels
+              Watch on YouTube
             </a>
           </div>
         </section>
