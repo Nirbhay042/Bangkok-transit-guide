@@ -144,7 +144,6 @@ export default function Home() {
             </>
           ) : (
             <>
-              <a href="#top" onClick={() => setMenuOpen(false)} data-testid="link-home">Home</a>
               <Link href="/features" onClick={() => setMenuOpen(false)} data-testid="link-features">Features</Link>
               <LanguageMenu />
             </>

@@ -45,7 +45,6 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
         <nav className="planner-nav" aria-label="Main navigation">
           {isLoaded && isSignedIn ? (
             <>
-              <Link href="/" data-testid="link-home"><Compass size={15} /> Home</Link>
               <Link href="/dashboard" data-testid="link-dashboard">Dashboard</Link>
               <Link href="/features" data-testid="link-features">Features</Link>
               {categories.map((category) => (
@@ -60,7 +59,6 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
             </>
           ) : (
             <>
-              <Link href="/" data-testid="link-home"><Compass size={15} /> Home</Link>
               <Link href="/features" data-testid="link-features">Features</Link>
               <LanguageMenu />
               <Link className="nav-signin" href={`/sign-in${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} data-testid="link-sign-in">Sign in</Link>
