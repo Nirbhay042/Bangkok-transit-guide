@@ -280,6 +280,8 @@ export const templateTranslations: Record<AppLocale, Record<string, string>> = {
 
 export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
   'zh-CN': {
+    'Your device returned an approximate location. Enable precise location in browser/device settings and retry.': '设备返回的位置不够精确。请在浏览器或设备设置中开启精确定位后重试。',
+    'Location accuracy: ±': '定位精度：±',
     'Your location is outside Bangkok. The map zoomed out to include it; guide listings remain Bangkok-only.': '你的位置在曼谷以外。地图已缩小并显示你的位置；指南地点仍仅限曼谷。',
     'Map view': '地图视图',
     'Street map': '街道地图',
@@ -304,6 +306,8 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': '停止实时追踪',
   },
   hi: {
+    'Your device returned an approximate location. Enable precise location in browser/device settings and retry.': 'डिवाइस ने अनुमानित लोकेशन दी है। ब्राउज़र या डिवाइस सेटिंग में सटीक लोकेशन चालू करके फिर कोशिश करें।',
+    'Location accuracy: ±': 'लोकेशन की सटीकता: ±',
     'Your location is outside Bangkok. The map zoomed out to include it; guide listings remain Bangkok-only.': 'आपकी लोकेशन Bangkok से बाहर है। नक्शा ज़ूम आउट होकर आपकी जगह दिखाएगा; गाइड की लिस्टिंग केवल Bangkok की रहेंगी।',
     'Map view': 'मैप दृश्य',
     'Street map': 'सड़क का नक्शा',
@@ -328,6 +332,8 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': 'लाइव लोकेशन ट्रैकिंग रोकें',
   },
   ru: {
+    'Your device returned an approximate location. Enable precise location in browser/device settings and retry.': 'Устройство передало примерное местоположение. Включите точную геолокацию в настройках браузера или устройства и повторите попытку.',
+    'Location accuracy: ±': 'Точность местоположения: ±',
     'Your location is outside Bangkok. The map zoomed out to include it; guide listings remain Bangkok-only.': 'Вы находитесь за пределами Бангкока. Карта отдалится, чтобы показать ваше местоположение; объекты гида останутся только в Бангкоке.',
     'Map view': 'Вид карты',
     'Street map': 'Уличная карта',
@@ -352,6 +358,8 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': 'Остановить отслеживание геопозиции',
   },
   vi: {
+    'Your device returned an approximate location. Enable precise location in browser/device settings and retry.': 'Thiết bị chỉ cung cấp vị trí gần đúng. Hãy bật vị trí chính xác trong cài đặt trình duyệt hoặc thiết bị rồi thử lại.',
+    'Location accuracy: ±': 'Độ chính xác vị trí: ±',
     'Your location is outside Bangkok. The map zoomed out to include it; guide listings remain Bangkok-only.': 'Vị trí của bạn ở ngoài Bangkok. Bản đồ sẽ thu nhỏ để hiển thị vị trí này; danh sách hướng dẫn vẫn chỉ gồm các địa điểm ở Bangkok.',
     'Map view': 'Chế độ bản đồ',
     'Street map': 'Bản đồ đường phố',
@@ -376,6 +384,8 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': 'Dừng theo dõi vị trí trực tiếp',
   },
   ko: {
+    'Your device returned an approximate location. Enable precise location in browser/device settings and retry.': '기기에서 대략적인 위치를 제공했습니다. 브라우저 또는 기기 설정에서 정확한 위치를 켜고 다시 시도하세요.',
+    'Location accuracy: ±': '위치 정확도: ±',
     'Your location is outside Bangkok. The map zoomed out to include it; guide listings remain Bangkok-only.': '현재 위치가 방콕 외부입니다. 지도는 현재 위치가 보이도록 축소되고, 가이드 장소는 방콕으로 제한됩니다.',
     'Map view': '지도 보기',
     'Street map': '일반 지도',
@@ -400,6 +410,8 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': '실시간 위치 추적 중지',
   },
   'zh-TW': {
+    'Your device returned an approximate location. Enable precise location in browser/device settings and retry.': '裝置提供的位置不夠精確。請在瀏覽器或裝置設定中啟用精確位置後重試。',
+    'Location accuracy: ±': '位置精確度：±',
     'Your location is outside Bangkok. The map zoomed out to include it; guide listings remain Bangkok-only.': '您的位置在曼谷以外。地圖已縮小以顯示您的位置；指南地點仍僅限曼谷。',
     'Map view': '地圖檢視',
     'Street map': '街道地圖',
@@ -424,6 +436,8 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': '停止即時追蹤',
   },
   id: {
+    'Your device returned an approximate location. Enable precise location in browser/device settings and retry.': 'Perangkat memberikan lokasi perkiraan. Aktifkan lokasi presisi di pengaturan browser atau perangkat, lalu coba lagi.',
+    'Location accuracy: ±': 'Akurasi lokasi: ±',
     'Your location is outside Bangkok. The map zoomed out to include it; guide listings remain Bangkok-only.': 'Lokasi Anda berada di luar Bangkok. Peta akan diperkecil agar lokasi Anda terlihat; daftar panduan tetap hanya mencakup Bangkok.',
     'Map view': 'Tampilan peta',
     'Street map': 'Peta jalan',
@@ -448,6 +462,8 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': 'Hentikan pelacakan lokasi langsung',
   },
   ja: {
+    'Your device returned an approximate location. Enable precise location in browser/device settings and retry.': '端末からおおよその位置情報が返されました。ブラウザーまたは端末の設定で正確な位置情報を有効にして、もう一度お試しください。',
+    'Location accuracy: ±': '位置精度: ±',
     'Your location is outside Bangkok. The map zoomed out to include it; guide listings remain Bangkok-only.': '現在地はバンコクの外です。地図を縮小して現在地を表示します。ガイド掲載地は引き続きバンコクのみです。',
     'Map view': '地図表示',
     'Street map': '地図',
@@ -472,6 +488,8 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': '現在地の追跡を停止',
   },
   'en-GB': {
+    'Your device returned an approximate location. Enable precise location in browser/device settings and retry.': 'Your device returned an approximate location. Enable precise location in browser/device settings and retry.',
+    'Location accuracy: ±': 'Location accuracy: ±',
     'Your location is outside Bangkok. The map zoomed out to include it; guide listings remain Bangkok-only.': 'Your location is outside Bangkok. The map zoomed out to include it; guide listings remain Bangkok-only.',
     'Map view': 'Map view',
     'Street map': 'Street map',
@@ -496,6 +514,8 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': 'Stop live tracking',
   },
   de: {
+    'Your device returned an approximate location. Enable precise location in browser/device settings and retry.': 'Dein Gerät hat nur einen ungefähren Standort geliefert. Aktiviere den genauen Standort in den Browser- oder Geräteeinstellungen und versuche es erneut.',
+    'Location accuracy: ±': 'Standortgenauigkeit: ±',
     'Your location is outside Bangkok. The map zoomed out to include it; guide listings remain Bangkok-only.': 'Dein Standort liegt außerhalb Bangkoks. Die Karte zoomt heraus, um deinen Standort einzuschließen; die Guide-Orte bleiben auf Bangkok beschränkt.',
     'Map view': 'Kartenansicht',
     'Street map': 'Straßenkarte',
@@ -520,6 +540,8 @@ export const mapUiTranslations: Record<AppLocale, Record<string, string>> = {
     'Stop live tracking': 'Live-Standortverfolgung beenden',
   },
   th: {
+    'Your device returned an approximate location. Enable precise location in browser/device settings and retry.': 'อุปกรณ์ระบุตำแหน่งโดยประมาณ โปรดเปิดตำแหน่งที่แม่นยำในการตั้งค่าเบราว์เซอร์หรืออุปกรณ์แล้วลองอีกครั้ง',
+    'Location accuracy: ±': 'ความแม่นยำของตำแหน่ง: ±',
     'Your location is outside Bangkok. The map zoomed out to include it; guide listings remain Bangkok-only.': 'ตำแหน่งของคุณอยู่นอกกรุงเทพฯ แผนที่จะย่อเพื่อแสดงตำแหน่งของคุณ รายการในไกด์ยังคงจำกัดเฉพาะกรุงเทพฯ',
     'Map view': 'มุมมองแผนที่',
     'Street map': 'แผนที่ถนน',

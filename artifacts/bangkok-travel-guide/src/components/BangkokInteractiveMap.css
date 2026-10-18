@@ -91,8 +91,10 @@
 }
 .bangkok-map__filter[aria-pressed="true"] { border-color: var(--map-ink); color: var(--map-ink); }
 .bangkok-map__filter:disabled { cursor: default; opacity: .45; }
-.bangkok-map__filter-mark { width: 8px; height: 8px; border-radius: 50%; background: var(--category-color); }
-.bangkok-map__filter[aria-pressed="true"] .bangkok-map__filter-mark { box-shadow: 0 0 0 2px var(--map-paper), 0 0 0 3px var(--category-color); }
+.bangkok-map__symbol { display: inline-grid; width: 18px; height: 18px; flex: none; place-items: center; color: var(--category-color); }
+.bangkok-map__symbol svg { display: block; width: 15px; height: 15px; }
+.bangkok-map__filter-mark { width: 18px; height: 18px; }
+.bangkok-map__filter[aria-pressed="true"] .bangkok-map__filter-mark { filter: drop-shadow(0 0 1px var(--category-color)); }
 
 .bangkok-map__canvas {
   position: relative;
@@ -187,7 +189,8 @@
 }
 .bangkok-map__legend-title { color: #9b664f; font: 9px var(--app-font-mono, monospace); letter-spacing: .08em; text-transform: uppercase; }
 .bangkok-map__legend-item { display: inline-flex; align-items: center; gap: 7px; }
-.bangkok-map__legend-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--category-color); box-shadow: 0 0 0 2px #f8f4e9, 0 0 0 3px var(--category-color); }
+.bangkok-map__legend-mark { width: 17px; height: 17px; }
+.bangkok-map__legend-mark svg { width: 15px; height: 15px; }
 
 .bangkok-map__status {
   display: flex;
@@ -272,8 +275,10 @@
 .bangkok-map__clicked-image { width: 64px; height: 52px; flex: none; object-fit: cover; border: 1px solid var(--map-line); }
 .bangkok-map__route > .route-compare { grid-column: 1 / -1; }
 .bangkok-map__pin { border: 0; background: transparent; }
-.bangkok-map__pin span { display: block; width: 15px; height: 15px; margin: 2px; border: 2px solid #f8f4e9; border-radius: 50%; background: var(--pin-color); box-shadow: 0 0 0 1px #52685f, 0 2px 5px #263c3555; }
-.bangkok-map__pin--user span { width: 16px; height: 16px; background: #397cb2; box-shadow: 0 0 0 2px #285f89, 0 2px 6px #263c3566; }
+.bangkok-map__pin span { display: grid; width: 28px; height: 28px; margin: 0; place-items: center; border: 2px solid var(--pin-color); border-radius: 50%; color: var(--pin-color); background: #fffdf8; box-shadow: 0 2px 7px #263c3555; }
+.bangkok-map__pin svg { display: block; width: 15px; height: 15px; }
+.bangkok-map__pin--user span { width: 32px; height: 32px; background: #e9f4fb; box-shadow: 0 0 0 2px #285f89, 0 2px 6px #263c3566; }
+.bangkok-map__symbol--user { color: #397cb2; }
 .bangkok-map__suggestions { position: absolute; z-index: 900; top: 50px; left: 0; width: 100%; max-height: 220px; overflow: auto; border: 1px solid var(--map-line); background: var(--map-paper); box-shadow: 0 8px 20px #263c3522; }
 .bangkok-map__suggestions button { display: grid; width: 100%; gap: 3px; border: 0; border-bottom: 1px solid #e6dfd1; padding: 9px 12px; text-align: left; color: var(--map-ink); background: transparent; cursor: pointer; }
 .bangkok-map__suggestions button:hover { background: #eee9dc; }
@@ -287,7 +292,7 @@
 .bangkok-map__search-selected svg { flex: none; }
 .bangkok-map__search-selected strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bangkok-map__search-selected button { flex: none; border: 0; padding: 3px 0; color: #244d47; background: transparent; font-size: 10px; text-decoration: underline; cursor: pointer; }
-.bangkok-map__pin--search span { width: 20px; height: 20px; margin: 3px; border: 3px solid #f8f4e9; background: #397cb2; box-shadow: 0 0 0 2px #285f89, 0 3px 8px #263c3566; }
+.bangkok-map__pin--search span { width: 20px; height: 20px; margin: 3px; border: 3px solid #f8f4e9; border-radius: 50%; background: #397cb2; box-shadow: 0 0 0 2px #285f89, 0 3px 8px #263c3566; }
 .bangkok-map .leaflet-control-attribution { font-size: 8px; }
 .bangkok-map .leaflet-popup-content-wrapper { border-radius: 2px; background: #fbf8ef; }
 .bangkok-map .leaflet-popup-content { margin: 12px 14px; }

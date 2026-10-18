@@ -549,6 +549,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     trackingWatchIdRef.current = null;
     setTrackingEnabled(false);
     setLocation(point);
+    setLocationAccuracy(null);
     setOriginLabel(label);
     setOriginPlaceId(placeId);
     setManualMode(null);
@@ -588,9 +589,11 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       (position) => {
         const point: [number, number] = [position.coords.latitude, position.coords.longitude];
         const outsideBangkok = !isPointInBangkok(point);
+        const accuracy = Number.isFinite(position.coords.accuracy) ? position.coords.accuracy : null;
         setLocationLoading(false);
         setManualMode(null);
         setLocation(point);
+        setLocationAccuracy(accuracy);
         setOriginLabel('Current location');
         setOriginPlaceId('current');
         const map = mapRef.current;
@@ -603,7 +606,9 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         } else {
           map?.flyTo(point, 14, { duration: 0.7 });
         }
-        if (!outsideBangkok) {
+        if (accuracy !== null && accuracy > 2_000) {
+          setLocationStatus({ kind: 'success', message: 'Your device returned an approximate location. Enable precise location in browser/device settings and retry.' });
+        } else if (!outsideBangkok) {
           setLocationStatus({ kind: 'success', message: 'Your location is ready. Choose any Bangkok place as your destination.' });
         } else {
           setLocationStatus({ kind: 'success', message: 'Your location is outside Bangkok. The map zoomed out to include it; guide listings remain Bangkok-only.' });
@@ -619,7 +624,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         setLocationLoading(false);
         setLocationStatus({ kind: 'error', message });
       },
-      { enableHighAccuracy: false, maximumAge: 120_000, timeout: 12_000 },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 25_000 },
     );
   };
 
@@ -631,13 +636,16 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     if (trackingWatchIdRef.current !== null) navigator.geolocation.clearWatch(trackingWatchIdRef.current);
     hasTrackedFixRef.current = false;
     setTrackingEnabled(true);
+    setLocationAccuracy(null);
     setOriginPlaceId('current');
     setOriginLabel('Live location');
     setLocationStatus({ kind: 'success', message: 'Waiting for a location fix. Your live location stays in this browser session.' });
     trackingWatchIdRef.current = navigator.geolocation.watchPosition(
       (position) => {
         const point: [number, number] = [position.coords.latitude, position.coords.longitude];
+        const outsideBangkok = !isPointInBangkok(point);
         setLivePosition(point);
+        setLocationAccuracy(Number.isFinite(position.coords.accuracy) ? position.coords.accuracy : null);
         setLocation((current) => {
           if (!current || !hasTrackedFixRef.current) {
             hasTrackedFixRef.current = true;
@@ -651,7 +659,10 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           return 6_371_000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) < 300 ? current : point;
         });
         setLocationStatus({ kind: 'success', message: 'Live location is on. Location is used only for this visit and is not saved.' });
-        if (isPointInBangkok(point)) mapRef.current?.panTo(point, { animate: true, duration: 0.35 });
+        const map = mapRef.current;
+        map?.setMaxBounds(outsideBangkok ? WORLD_MAP_BOUNDS : BANGKOK_CITY_BOUNDS);
+        map?.setMinZoom(outsideBangkok ? 2 : 11);
+        map?.panTo(point, { animate: true, duration: 0.35 });
       },
       (error) => {
         if (trackingWatchIdRef.current !== null) navigator.geolocation.clearWatch(trackingWatchIdRef.current);
@@ -664,7 +675,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
             : 'Live location could not be determined. Check browser permissions and try again.';
         setLocationStatus({ kind: 'error', message });
       },
-      { enableHighAccuracy: false, maximumAge: 5_000, timeout: 20_000 },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 30_000 },
     );
   };
 
@@ -832,7 +843,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
               onClick={() => toggleCategory(category)}
               data-testid={`toggle-map-category-${category.toLowerCase()}`}
             >
-              <span className="bangkok-map__filter-mark" aria-hidden="true" />{category}
+              <CategorySymbol category={category} className="bangkok-map__filter-mark" />{category}
             </button>;
           })}
         </div>}
@@ -932,6 +943,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
               </div>
             </Popup>
           </Marker>}
+          {(trackingEnabled ? livePosition : location) && locationAccuracy !== null && <Circle center={(trackingEnabled ? livePosition : location)!} radius={locationAccuracy} pathOptions={{ color: '#397cb2', weight: 1, fillColor: '#397cb2', fillOpacity: 0.1 }} />}
           {trackingEnabled && livePosition && <CircleMarker center={livePosition} radius={18} pathOptions={{ color: '#397cb2', weight: 2, fillColor: '#397cb2', fillOpacity: 0.15 }} />}
           {selectedGeocodedLocation && <Marker key={selectedGeocodedLocation.id} position={selectedGeocodedLocation.position} icon={searchResultIcon}>
             <Tooltip direction="top" offset={[0, -10]} permanent>{selectedGeocodedLocation.name}</Tooltip>
@@ -947,7 +959,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
               </div>
             </Popup>
           </Marker>}
-          {(trackingEnabled ? livePosition : location) && <Marker position={(trackingEnabled ? livePosition : location)!} icon={userIcon}><Tooltip direction="top" offset={[0, -8]}>{originLabel}</Tooltip><Popup><div className="bangkok-map__popup"><span className="bangkok-map__popup-category">{trackingEnabled ? 'Live location' : originLabel === 'Current location' ? 'Your location' : 'Route start'}</span><strong>{originLabel}</strong>{(originLabel === 'Current location' || trackingEnabled) && <p>Shared from this browser for this visit.</p>}<span>{(trackingEnabled ? livePosition : location)![0].toFixed(5)}, {(trackingEnabled ? livePosition : location)![1].toFixed(5)}</span></div></Popup></Marker>}
+          {(trackingEnabled ? livePosition : location) && <Marker position={(trackingEnabled ? livePosition : location)!} icon={userIcon}><Tooltip direction="top" offset={[0, -8]}>{originLabel}</Tooltip><Popup><div className="bangkok-map__popup"><span className="bangkok-map__popup-category">{trackingEnabled ? 'Live location' : originLabel === 'Current location' ? 'Your location' : 'Route start'}</span><strong>{originLabel}</strong>{(originLabel === 'Current location' || trackingEnabled) && <p>Shared from this browser for this visit.</p>}<span>{(trackingEnabled ? livePosition : location)![0].toFixed(5)}, {(trackingEnabled ? livePosition : location)![1].toFixed(5)}</span>{locationAccuracy !== null && <span>Location accuracy: ±{formatLocationAccuracy(locationAccuracy)}</span>}</div></Popup></Marker>}
         </MapContainer>
         {manualMode === 'map' && <div className="bangkok-map__pick-banner" role="status">
           <span>Click a point inside Bangkok to set your route start.</span>
@@ -960,8 +972,8 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
 
       <div className="bangkok-map__legend" aria-label="Map marker legend">
         <span className="bangkok-map__legend-title">Map key</span>
-        {availableCategories.map((category) => <span key={category} className="bangkok-map__legend-item" style={{ '--category-color': categoryColors[category] } as CSSProperties}><span className="bangkok-map__legend-dot" aria-hidden="true" />{category}</span>)}
-        {location && <span className="bangkok-map__legend-item"><span className="bangkok-map__legend-dot" style={{ '--category-color': '#397cb2' } as CSSProperties} aria-hidden="true" />{trackingEnabled ? 'Live location' : originLabel === 'Current location' ? 'Your location' : 'Route start'}</span>}
+        {availableCategories.map((category) => <span key={category} className="bangkok-map__legend-item" style={{ '--category-color': categoryColors[category] } as CSSProperties}><CategorySymbol category={category} className="bangkok-map__legend-mark" />{category}</span>)}
+        {location && <span className="bangkok-map__legend-item"><UserLocationSymbol className="bangkok-map__legend-mark" />{trackingEnabled ? 'Live location' : originLabel === 'Current location' ? 'Your location' : 'Route start'}</span>}
       </div>
 
       <section className="bangkok-map__nearby" aria-labelledby="map-nearby-title" data-testid="section-map-nearby">
