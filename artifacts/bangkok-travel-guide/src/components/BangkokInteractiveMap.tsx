@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { divIcon, latLng, latLngBounds, type LeafletMouseEvent, type Map as LeafletMap } from 'leaflet';
-import { CircleMarker, MapContainer, Marker, Polyline, Popup, TileLayer, Tooltip, useMap } from 'react-leaflet';
+import { Circle, CircleMarker, MapContainer, Marker, Polyline, Popup, TileLayer, Tooltip, useMap } from 'react-leaflet';
 import { AlertCircle, Check, Expand, LocateFixed, Map as MapIcon, Navigation, Satellite, Search, Volume2, VolumeX, X } from 'lucide-react';
 import 'leaflet/dist/leaflet.css';
 import './BangkokInteractiveMap.css';
@@ -54,14 +54,34 @@ const WORLD_MAP_BOUNDS: [[number, number], [number, number]] = [
   [85.0511, 180],
 ];
 
+const categorySymbols: Record<MapCategory, string> = {
+  Attractions: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 6H3l9-6Z"/><path d="M4 11h16M5 11v8m4-8v8m6-8v8m4-8v8M3 21h18"/></svg>',
+  Hotels: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16"/><path d="M9 21v-4h6v4M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01"/></svg>',
+  Shopping: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 3h2l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 7H5"/></svg>',
+  Restaurants: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v7m-3-7v4a3 3 0 0 0 6 0V3M7 10v11M17 3v18m0-18c3 2 3 7 0 9"/></svg>',
+  Parks: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 5 6h-3l5 6h-5v6h-4v-6H5l5-6H7l5-6Z"/></svg>',
+  Temples: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5H3l9-5ZM4 10h16M6 11v6m4-6v6m4-6v6m4-6v6M3 19h18M2 21h20"/></svg>',
+  'Metro stations': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="17" rx="4"/><path d="M8 7h8v5H8zM8 20l-2 2m10-2 2 2M8 15h.01M16 15h.01"/></svg>',
+};
+const userLocationSymbol = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="1"/></svg>';
+
 function pinFor(category: MapCategory, user = false) {
+  const size = user ? 34 : 30;
   return divIcon({
     className: `bangkok-map__pin${user ? ' bangkok-map__pin--user' : ''}`,
-    html: `<span style="--pin-color:${categoryColors[category]}"></span>`,
-    iconSize: [19, 19],
-    iconAnchor: [9, 9],
-    popupAnchor: [0, -8],
+    html: `<span style="--pin-color:${user ? '#397cb2' : categoryColors[category]}">${user ? userLocationSymbol : categorySymbols[category]}</span>`,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    popupAnchor: [0, -size / 2],
   });
+}
+
+function CategorySymbol({ category, className = '' }: { category: MapCategory; className?: string }) {
+  return <span className={`bangkok-map__symbol ${className}`} aria-hidden="true" dangerouslySetInnerHTML={{ __html: categorySymbols[category] }} />;
+}
+
+function UserLocationSymbol({ className = '' }: { className?: string }) {
+  return <span className={`bangkok-map__symbol bangkok-map__symbol--user ${className}`} aria-hidden="true" dangerouslySetInnerHTML={{ __html: userLocationSymbol }} />;
 }
 
 const userIcon = pinFor('Attractions', true);
@@ -184,6 +204,10 @@ function straightLineDistance([lat1, lng1]: [number, number], [lat2, lng2]: [num
   return 6_371_000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+function formatLocationAccuracy(meters: number) {
+  return meters >= 1_000 ? `${(meters / 1_000).toFixed(1)} km` : `${Math.max(1, Math.round(meters))} m`;
+}
+
 export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddressSearch = false }: Props) {
   const { locale } = useLanguage();
   const [mapPlacesCache] = useState(() => getCachedBangkokMapPlaces());
@@ -205,6 +229,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const [searchRequestVersion, setSearchRequestVersion] = useState(0);
   const submitSearchImmediately = useRef(false);
   const [location, setLocation] = useState<[number, number] | null>(null);
+  const [locationAccuracy, setLocationAccuracy] = useState<number | null>(null);
   const [livePosition, setLivePosition] = useState<[number, number] | null>(null);
   const [originLabel, setOriginLabel] = useState('');
   const [originPlaceId, setOriginPlaceId] = useState('');
