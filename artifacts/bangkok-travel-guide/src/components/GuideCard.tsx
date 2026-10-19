@@ -117,8 +117,8 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
     <>
       <div className="card-top"><span className="category-label"><Icon size={13} strokeWidth={1.8} />{entry.category}</span>{!isHotel && entry.price && <span className="price-tag">{entry.price}</span>}</div>
       {onToggleSaved && <button className={`save-place-button ${saved ? 'saved' : ''}`} onClick={onToggleSaved} aria-label={saved ? `Remove ${entry.name} from saved places` : `Save ${entry.name}`} data-testid={`button-save-${entry.id}`}><Bookmark size={15} fill={saved ? 'currentColor' : 'none'} />{saved ? 'Saved' : 'Save'}</button>}
-      <h3>{isHotel && hotelDetailsHref ? <Link href={hotelDetailsHref} aria-label={`View hotel details: ${entry.name}`} data-testid={`link-hotel-details-${entry.id}`}>{entry.name}</Link> : entry.name}</h3>
-      {isHotel ? <div className="card-location hotel-directory-card__location"><MapPin size={14} /><span><small>Location</small><strong>{entry.location}</strong></span></div> : <div className="card-location">{entry.location}</div>}
+      <h3 translate="no">{isHotel && hotelDetailsHref ? <Link href={hotelDetailsHref} aria-label={`View hotel details: ${entry.name}`} data-testid={`link-hotel-details-${entry.id}`}>{entry.name}</Link> : entry.name}</h3>
+      {isHotel ? <div className="card-location hotel-directory-card__location"><MapPin size={14} /><span><small>Location</small><strong>{entry.location}</strong></span></div> : <div className="card-location" translate="no">{entry.location}</div>}
       {isHotel && hotelRateSnapshot && <HotelRateSnapshotPanel snapshot={hotelRateSnapshot} compact />}
       {isHotel && <div className="hotel-directory-card__facts">
         {!hotelRateSnapshot && <span><small>Price per night</small><strong>{entry.nightlyPrice ?? entry.price ?? 'Not listed'}</strong></span>}
@@ -127,8 +127,8 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       </div>}
       {ratingSummary?.total ? <div className="card-rating-summary" aria-label={`${ratingSummary.averageRating?.toFixed(1) ?? 'Rated'} from ${ratingSummary.total} traveler ${ratingSummary.total === 1 ? 'review' : 'reviews'}`}><Star size={13} fill="currentColor" /><strong>{ratingSummary.averageRating?.toFixed(1) ?? 'Rated'}</strong><span>{ratingSummary.total} traveler {ratingSummary.total === 1 ? 'review' : 'reviews'}</span></div> : ratingSummary === null ? <div className="card-rating-empty">No traveler ratings yet</div> : null}
       {isHotel && <span className="mini-label hotel-directory-card__about-label">ABOUT</span>}
-      <p className="card-detail">{entry.detail}</p>
-      <p className="card-advice">{entry.advice}</p>
+      {entry.detail && <p className="card-detail">{entry.detail}</p>}
+      {entry.advice && <p className="card-advice">{entry.advice}</p>}
       {isHotel && hotelSourceName && <p className="hotel-directory-card__source"><span>Listing source</span>{hotelSourceUrl ? <a href={hotelSourceUrl} target="_blank" rel="noopener noreferrer">{hotelSourceName}<ArrowUpRight size={12} /></a> : <strong>{hotelSourceName}</strong>}</p>}
       {isHotel && hotelDetailsHref && <Link className="hotel-detail-link" href={hotelDetailsHref} data-testid={`link-hotel-details-button-${entry.id}`}>View hotel details <ArrowUpRight size={14} /></Link>}
       {isHotel && onFindHotel && <button type="button" className="button-primary hotel-directory-card__find" onClick={() => onFindHotel(entry)} disabled={!entry.position} data-testid={`button-find-hotel-${entry.id}`}><MapPin size={14} />Find my hotel</button>}

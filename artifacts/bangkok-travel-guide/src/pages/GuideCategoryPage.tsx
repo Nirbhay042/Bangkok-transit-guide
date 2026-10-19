@@ -15,8 +15,10 @@ import { AppShell, LoadingPanel, SignInNudge } from '../components/AppShell';
 import { GuideCard } from '../components/GuideCard';
 import { HotelListingCard } from '../components/HotelListingCard';
 import { buildHotelDirectory, hasCompleteHotelDetails, type HotelDirectoryListing } from '../data/hotel-directory';
+import { buildFoodDirectory } from '../data/food-directory';
+import type { BangkokMapPlace } from '../data/bangkok-map';
 import { guideEntries, type GuideCategory } from '../data/guide';
-import { fetchBangkokHotels, getCachedBangkokHotels } from '../lib/overpass-hotels';
+import { fetchBangkokHotels, fetchBangkokMapPlaces, getCachedBangkokHotels, getCachedBangkokMapPlaces } from '../lib/overpass-hotels';
 import { queueHotelDestination } from '../lib/hotel-map-handoff';
 
 const categoryIntro: Record<GuideCategory, string> = {
@@ -32,13 +34,18 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [, navigate] = useLocation();
   const cache = useQueryClient();
   const hasTravelerAccess = Boolean(isLoaded && isSignedIn);
-  const [osmHotels, setOsmHotels] = useState<import('../data/bangkok-map').BangkokMapPlace[]>([]);
+  const [osmHotels, setOsmHotels] = useState<BangkokMapPlace[]>([]);
+  const [osmFoodPlaces, setOsmFoodPlaces] = useState<BangkokMapPlace[]>([]);
   const [hotelLoading, setHotelLoading] = useState(false);
   const [hotelLoadError, setHotelLoadError] = useState(false);
   const [hotelRetry, setHotelRetry] = useState(0);
+  const [foodLoading, setFoodLoading] = useState(false);
+  const [foodLoadError, setFoodLoadError] = useState(false);
+  const [foodRetry, setFoodRetry] = useState(0);
   const [hotelSearch, setHotelSearch] = useState('');
   const [hotelSearchInput, setHotelSearchInput] = useState('');
   const [hotelResultLimit, setHotelResultLimit] = useState(60);
+  const [foodResultLimit, setFoodResultLimit] = useState(60);
   const [hotelHandoffError, setHotelHandoffError] = useState(false);
   const favoriteQuery = useListFavorites({
     query: { enabled: hasTravelerAccess, queryKey: getListFavoritesQueryKey() },
@@ -67,6 +74,23 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       });
     return () => controller.abort();
   }, [category, hasTravelerAccess, hotelRetry]);
+  useEffect(() => {
+    if (category !== 'Food & drink' || !hasTravelerAccess) return;
+    const controller = new AbortController();
+    const cached = getCachedBangkokMapPlaces();
+    if (cached) setOsmFoodPlaces(cached.places.filter((place) => place.category === 'Restaurants'));
+    setFoodLoading(true);
+    setFoodLoadError(false);
+    fetchBangkokMapPlaces({ force: foodRetry > 0, signal: controller.signal })
+      .then((places) => setOsmFoodPlaces(places.filter((place) => place.category === 'Restaurants')))
+      .catch(() => {
+        if (!controller.signal.aborted) setFoodLoadError(true);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setFoodLoading(false);
+      });
+    return () => controller.abort();
+  }, [category, hasTravelerAccess, foodRetry]);
   const entries = useMemo(
     () => guideEntries.filter((entry) => entry.category === category),
     [category],
@@ -88,6 +112,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       hotel.sourceName,
     ].some((value) => value.toLocaleLowerCase().includes(query)));
   }, [hotelListings, hotelSearch]);
+  const foodListings = useMemo(() => buildFoodDirectory(osmFoodPlaces), [osmFoodPlaces]);
   const favoriteIds = useMemo(
     () => new Set((favoriteQuery.data?.favorites ?? []).map((favorite) => favorite.placeId)),
     [favoriteQuery.data?.favorites],
@@ -208,6 +233,34 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             </p>
           </div>
         )}
+      </> : category === 'Food & drink' ? <>
+        <div className="hotel-directory-status" aria-live="polite">
+          <span>
+            {!foodLoading && `Showing ${foodListings.length} Bangkok food places with an exact address and matching photo.`}
+            {' '}Only places with both an exact address and a listed photo are shown. OpenStreetMap may not list every venue.
+          </span>
+          {foodLoading && <span><LoaderCircle size={15} className="spin" />Loading Bangkok food places…</span>}
+          {foodLoadError && foodListings.length > 0 && <span>Could not refresh Bangkok food places. Showing saved results when available.</span>}
+          {foodLoadError && <button type="button" onClick={() => setFoodRetry((retry) => retry + 1)}>Retry</button>}
+        </div>
+        {foodListings.length ? <>
+          <section className="guide-grid" aria-label="Bangkok food places with exact addresses and photos">
+            {foodListings.slice(0, foodResultLimit).map((entry, index) => (
+              <GuideCard
+                key={entry.id}
+                entry={entry}
+                index={index}
+                saved={favoriteIds.has(entry.id)}
+                ratingSummary={summariesByPlace.get(entry.id) ?? null}
+                onToggleSaved={() => toggleFavorite(entry.id)}
+              />
+            ))}
+          </section>
+          {foodListings.length > foodResultLimit && <button className="hotel-show-more" type="button" onClick={() => setFoodResultLimit((limit) => limit + 60)}>Show more food places</button>}
+        </> : !foodLoading && <div className="hotel-directory-empty">
+              <strong>No places with both an exact address and a matching photo were found.</strong>
+              {foodLoadError && <p>Could not refresh Bangkok food places. Showing saved results when available.</p>}
+            </div>}
       </> : <section className="guide-grid" aria-label={`${category} recommendations`}>
         {entries.map((entry, index) => (
           <GuideCard

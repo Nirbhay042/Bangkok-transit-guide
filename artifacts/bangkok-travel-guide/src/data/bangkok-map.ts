@@ -19,6 +19,7 @@ export type BangkokMapPlace = {
   coordinatesSource?: 'guide' | 'osm';
   stars?: string;
   address?: string;
+  addressIsExact?: boolean;
   website?: string;
   imageUrl?: string;
   imageAlt?: string;

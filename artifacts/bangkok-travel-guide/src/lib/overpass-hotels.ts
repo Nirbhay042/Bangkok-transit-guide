@@ -63,7 +63,10 @@ export function getCachedBangkokMapPlaces(): { places: BangkokMapPlace[]; stale:
 
 function cachedPlaces(): BangkokMapPlace[] | null {
   const cached = getCachedBangkokMapPlaces();
-  return cached && !cached.stale ? cached.places : null;
+  const hasAddressPrecisionMetadata = cached?.places.some(
+    (place) => place.category === 'Restaurants' && typeof place.addressIsExact === 'boolean',
+  );
+  return cached && !cached.stale && hasAddressPrecisionMetadata ? cached.places : null;
 }
 
 function nameFromTags(tags: Record<string, string>) {
@@ -131,12 +134,16 @@ function localPlace(element: OverpassElement): BangkokMapPlace | null {
     ? (element.lat != null && element.lon != null ? [element.lat, element.lon] : null)
     : (element.center ? [element.center.lat, element.center.lon] : null);
   if (!position || !name) return null;
-  const address = tags['addr:full'] || [
-    tags['addr:housenumber'],
-    tags['addr:street'],
+  const fullAddress = tags['addr:full']?.trim();
+  const houseNumber = tags['addr:housenumber']?.trim();
+  const street = tags['addr:street']?.trim();
+  const address = fullAddress || [
+    houseNumber,
+    street,
     tags['addr:suburb'],
     tags['addr:city'],
   ].filter(Boolean).join(', ');
+  const addressIsExact = Boolean(fullAddress || (houseNumber && street));
   const isStation = tags.railway === 'station' || tags.subway === 'yes' || tags.station === 'subway' || tags.station === 'light_rail';
   const category: BangkokMapPlace['category'] = isStation ? 'Metro stations' : 'Restaurants';
   const venueType = isStation
@@ -156,6 +163,7 @@ function localPlace(element: OverpassElement): BangkokMapPlace | null {
     ...(guideEntry ? { guideEntryId: guideEntry.id, guideCategory: guideEntry.category } : {}),
     description: guideEntry?.detail || description,
     ...(address ? { address } : {}),
+    addressIsExact,
     ...(tags.opening_hours ? { openingHours: tags.opening_hours } : {}),
     ...(tags.cuisine ? { cuisine: tags.cuisine.replaceAll(';', ', ') } : {}),
     ...(tags.operator ? { operator: tags.operator } : {}),
