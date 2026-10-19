@@ -1,6 +1,7 @@
 import { ArrowUpRight, Bookmark, Building2, MapPin, Navigation } from 'lucide-react';
 import { Link } from 'wouter';
 import type { HotelDirectoryListing } from '../data/hotel-directory';
+import { HotelRateSnapshotPanel } from './HotelRateSnapshot';
 
 type Props = {
   listing: HotelDirectoryListing;
@@ -23,14 +24,15 @@ export function HotelListingCard({ listing, index, saved, onToggleSaved, onFindH
         </button>
         <h3><Link href={`/guide/hotels/${encodeURIComponent(listing.id)}`} aria-label={`View hotel details: ${listing.name}`} data-testid={`link-hotel-details-${listing.id}`}>{listing.name}</Link></h3>
         <div className="card-location hotel-directory-card__location"><MapPin size={14} /><span><small>Location</small><strong>{listing.location}</strong></span></div>
-        <div className="hotel-directory-card__facts">
-          <span><small>Price per night</small><strong>{listing.nightlyPrice}</strong></span>
+        {listing.rateSnapshot && <HotelRateSnapshotPanel snapshot={listing.rateSnapshot} compact />}
+        <div className={`hotel-directory-card__facts${listing.rateSnapshot ? ' hotel-directory-card__facts--beds-only' : ''}`}>
+          {!listing.rateSnapshot && <span><small>Price per night</small><strong>{listing.nightlyPrice}</strong></span>}
           <span><small>Single bed</small><strong>{listing.singleBed}</strong></span>
           <span><small>Double bed</small><strong>{listing.doubleBed}</strong></span>
         </div>
         <span className="mini-label hotel-directory-card__about-label">ABOUT</span>
         <p className="card-detail">{listing.about}</p>
-        <p className="card-advice">Current room prices and bed options aren't listed here. Check the hotel's website for your dates.</p>
+        {!listing.rateSnapshot && <p className="card-advice">Current room prices and bed options aren't listed here. Check the hotel's website for your dates.</p>}
         <p className="hotel-directory-card__source"><span>Listing source</span>{listing.sourceUrl ? <a href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{listing.sourceName}<ArrowUpRight size={12} /></a> : <strong>{listing.sourceName}</strong>}</p>
         <div className="hotel-directory-card__actions">
           {listing.website && <a className="card-link" href={listing.website} target="_blank" rel="noopener noreferrer">Hotel website <ArrowUpRight size={13} /></a>}

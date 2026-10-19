@@ -5,6 +5,7 @@ import { AppShell } from '../components/AppShell';
 import { buildHotelDirectory, type HotelDirectoryListing } from '../data/hotel-directory';
 import { fetchBangkokHotels, getCachedBangkokHotels } from '../lib/overpass-hotels';
 import { queueHotelDestination } from '../lib/hotel-map-handoff';
+import { HotelRateSnapshotPanel } from '../components/HotelRateSnapshot';
 
 function websiteHost(website: string) {
   try {
@@ -104,12 +105,13 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
               </div>
             </div>
 
+            {listing.rateSnapshot && <HotelRateSnapshotPanel snapshot={listing.rateSnapshot} />}
             <div className="hotel-detail-facts" aria-label="Hotel rates and room details">
-              <div><small>Price per night</small><strong>{listing.nightlyPrice}</strong></div>
+              {!listing.rateSnapshot && <div><small>Price per night</small><strong>{listing.nightlyPrice}</strong></div>}
               <div><small>Single bed</small><strong>{listing.singleBed}</strong></div>
               <div><small>Double bed</small><strong>{listing.doubleBed}</strong></div>
             </div>
-            <p className="hotel-detail-rate-note">Current room prices and bed options aren't listed here. Check the hotel's website for your dates.</p>
+            {!listing.rateSnapshot && <p className="hotel-detail-rate-note">Current room prices and bed options aren't listed here. Check the hotel's website for your dates.</p>}
 
             <div className="hotel-detail-source">
               <span>Listing source</span>
@@ -117,6 +119,7 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
                 ? <a href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{listing.sourceName}<ArrowUpRight size={14} /></a>
                 : <strong>{listing.sourceName}</strong>}
             </div>
+            {listing.rateSnapshot && <div className="hotel-detail-source"><span>Rate source</span><strong>Agoda video snapshot · {listing.rateSnapshot.capturedAt}</strong></div>}
 
             <div className="hotel-detail-actions">
               {bookingUrl && (

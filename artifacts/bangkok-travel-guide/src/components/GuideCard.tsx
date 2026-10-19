@@ -32,8 +32,10 @@ import {
   useGetReviewPhoto,
 } from '@workspace/api-client-react';
 import type { GuideEntry } from '../data/guide';
+import type { HotelRateSnapshot } from '../data/hotel-rate-snapshot';
 import { SignInNudge } from './AppShell';
 import { ReportControl } from './ReportControl';
+import { HotelRateSnapshotPanel } from './HotelRateSnapshot';
 
 const categoryIcons = {
   Hotels: BedDouble,
@@ -43,7 +45,7 @@ const categoryIcons = {
   'Places to see': Landmark,
 };
 
-export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, onFindHotel, hotelDetailsHref, hotelSourceName, hotelSourceUrl }: { entry: GuideEntry; index: number; saved?: boolean; ratingSummary?: { total: number; averageRating: number | null } | null; onToggleSaved?: () => void; onFindHotel?: (entry: GuideEntry) => void; hotelDetailsHref?: string; hotelSourceName?: string; hotelSourceUrl?: string }) {
+export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, onFindHotel, hotelDetailsHref, hotelSourceName, hotelSourceUrl, hotelRateSnapshot }: { entry: GuideEntry; index: number; saved?: boolean; ratingSummary?: { total: number; averageRating: number | null } | null; onToggleSaved?: () => void; onFindHotel?: (entry: GuideEntry) => void; hotelDetailsHref?: string; hotelSourceName?: string; hotelSourceUrl?: string; hotelRateSnapshot?: HotelRateSnapshot }) {
   const { locale } = useLanguage();
   const Icon = categoryIcons[entry.category];
   const isHotel = entry.category === 'Hotels';
@@ -115,10 +117,11 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       {onToggleSaved && <button className={`save-place-button ${saved ? 'saved' : ''}`} onClick={onToggleSaved} aria-label={saved ? `Remove ${entry.name} from saved places` : `Save ${entry.name}`} data-testid={`button-save-${entry.id}`}><Bookmark size={15} fill={saved ? 'currentColor' : 'none'} />{saved ? 'Saved' : 'Save'}</button>}
       <h3>{isHotel && hotelDetailsHref ? <Link href={hotelDetailsHref} aria-label={`View hotel details: ${entry.name}`} data-testid={`link-hotel-details-${entry.id}`}>{entry.name}</Link> : entry.name}</h3>
       {isHotel ? <div className="card-location hotel-directory-card__location"><MapPin size={14} /><span><small>Location</small><strong>{entry.location}</strong></span></div> : <div className="card-location">{entry.location}</div>}
+      {isHotel && hotelRateSnapshot && <HotelRateSnapshotPanel snapshot={hotelRateSnapshot} compact />}
       {isHotel && <div className="hotel-directory-card__facts">
-        <span><small>Price per night</small><strong>{entry.nightlyPrice ?? entry.price ?? 'Not listed'}</strong></span>
-        <span><small>Single bed</small><strong>{entry.singleBed ?? 'Check with hotel'}</strong></span>
-        <span><small>Double bed</small><strong>{entry.doubleBed ?? 'Check with hotel'}</strong></span>
+        {!hotelRateSnapshot && <span><small>Price per night</small><strong>{entry.nightlyPrice ?? entry.price ?? 'Not listed'}</strong></span>}
+        <span><small>Single bed</small><strong>{entry.singleBed ?? (hotelRateSnapshot ? 'Not shown in video' : 'Check with hotel')}</strong></span>
+        <span><small>Double bed</small><strong>{entry.doubleBed ?? (hotelRateSnapshot ? 'Not shown in video' : 'Check with hotel')}</strong></span>
       </div>}
       {ratingSummary?.total ? <div className="card-rating-summary" aria-label={`${ratingSummary.averageRating?.toFixed(1) ?? 'Rated'} from ${ratingSummary.total} traveler ${ratingSummary.total === 1 ? 'review' : 'reviews'}`}><Star size={13} fill="currentColor" /><strong>{ratingSummary.averageRating?.toFixed(1) ?? 'Rated'}</strong><span>{ratingSummary.total} traveler {ratingSummary.total === 1 ? 'review' : 'reviews'}</span></div> : ratingSummary === null ? <div className="card-rating-empty">No traveler ratings yet</div> : null}
       {isHotel && <span className="mini-label hotel-directory-card__about-label">ABOUT</span>}

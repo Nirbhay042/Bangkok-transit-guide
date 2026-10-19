@@ -1,6 +1,7 @@
 import type { BangkokMapPlace } from './bangkok-map';
 import { guideCoordinates } from './coordinates';
 import { guideEntries, type GuideEntry } from './guide';
+import { formatSnapshotPrice, hotelRateSnapshots, type HotelRateSnapshot } from './hotel-rate-snapshot';
 
 export type HotelDirectoryListing = {
   id: string;
@@ -21,10 +22,22 @@ export type HotelDirectoryListing = {
   propertyType?: string;
   stars?: string;
   guideEntry?: GuideEntry;
+  rateSnapshot?: HotelRateSnapshot;
 };
 
 function normalizeName(value: string) {
   return value.toLocaleLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+const rateSnapshotByName = new Map(hotelRateSnapshots.map((snapshot) => [normalizeName(snapshot.name), snapshot]));
+const rateSnapshotAliases = new Map([
+  ['sundayharbourviewsukhumvit50hotel', 'sukhumvit50hotel'],
+]);
+
+function rateSnapshotFor(name: string) {
+  const normalized = normalizeName(name);
+  return rateSnapshotByName.get(normalized)
+    ?? rateSnapshotByName.get(rateSnapshotAliases.get(normalized) ?? '');
 }
 
 function guideEntryFor(place: BangkokMapPlace, hotels: GuideEntry[]) {
@@ -42,22 +55,29 @@ function guideEntryFor(place: BangkokMapPlace, hotels: GuideEntry[]) {
 function hotelListing(place: BangkokMapPlace, guideEntry?: GuideEntry): HotelDirectoryListing {
   const position = place.position;
   const osmObject = place.id.match(/^osm-hotel-(node|way|relation)-(\d+)$/);
+  const rateSnapshot = rateSnapshotFor(guideEntry?.name ?? place.name) ?? rateSnapshotFor(place.name);
   const resolvedGuideEntry = guideEntry ? {
     ...guideEntry,
     position,
-    nightlyPrice: guideEntry.nightlyPrice ?? guideEntry.price ?? 'Not listed',
-    singleBed: guideEntry.singleBed ?? 'Check with hotel',
-    doubleBed: guideEntry.doubleBed ?? 'Check with hotel',
+    nightlyPrice: rateSnapshot
+      ? formatSnapshotPrice(rateSnapshot.currentPrice) || 'Not shown in video'
+      : guideEntry.nightlyPrice ?? guideEntry.price ?? 'Not listed',
+    singleBed: guideEntry.singleBed ?? (rateSnapshot ? 'Not shown in video' : 'Check with hotel'),
+    doubleBed: guideEntry.doubleBed ?? (rateSnapshot ? 'Not shown in video' : 'Check with hotel'),
   } : undefined;
   return {
     id: guideEntry?.id ?? place.id,
     name: guideEntry?.name ?? place.name,
     location: guideEntry?.location ?? place.address ?? 'Bangkok, Thailand',
     ...(place.address ? { address: place.address } : {}),
-    about: guideEntry?.detail ?? place.description ?? `${place.propertyType || 'Hotel'} listed on OpenStreetMap.`,
-    nightlyPrice: guideEntry?.nightlyPrice ?? guideEntry?.price ?? 'Not listed',
-    singleBed: guideEntry?.singleBed ?? 'Check with hotel',
-    doubleBed: guideEntry?.doubleBed ?? 'Check with hotel',
+    about: guideEntry?.detail ?? place.description ?? (rateSnapshot
+      ? 'This hotel appeared in the Agoda results shown in the uploaded video.'
+      : `${place.propertyType || 'Hotel'} listed on OpenStreetMap.`),
+    nightlyPrice: rateSnapshot
+      ? formatSnapshotPrice(rateSnapshot.currentPrice) || 'Not shown in video'
+      : guideEntry?.nightlyPrice ?? guideEntry?.price ?? 'Not listed',
+    singleBed: guideEntry?.singleBed ?? (rateSnapshot ? 'Not shown in video' : 'Check with hotel'),
+    doubleBed: guideEntry?.doubleBed ?? (rateSnapshot ? 'Not shown in video' : 'Check with hotel'),
     position,
     imageUrl: place.imageUrl ?? guideEntry?.imageUrl,
     imageAlt: place.imageAlt ?? guideEntry?.imageAlt ?? `Photo of ${place.name}`,
@@ -76,6 +96,7 @@ function hotelListing(place: BangkokMapPlace, guideEntry?: GuideEntry): HotelDir
     propertyType: place.propertyType,
     stars: place.stars,
     guideEntry: resolvedGuideEntry,
+    ...(rateSnapshot ? { rateSnapshot } : {}),
   };
 }
 
@@ -109,6 +130,36 @@ export function buildHotelDirectory(osmHotels: BangkokMapPlace[]): HotelDirector
       if (listing.guideEntry) listing.guideEntry.position = undefined;
     }
     listings.push(listing);
+  }
+
+  for (const snapshot of hotelRateSnapshots) {
+    const existing = listings.find((listing) => normalizeName(listing.name) === normalizeName(snapshot.name));
+    if (existing) {
+      existing.rateSnapshot = snapshot;
+      existing.nightlyPrice = formatSnapshotPrice(snapshot.currentPrice) || existing.nightlyPrice;
+      if (existing.guideEntry) {
+        existing.guideEntry.nightlyPrice = existing.nightlyPrice;
+        existing.guideEntry.singleBed ??= 'Not shown in video';
+        existing.guideEntry.doubleBed ??= 'Not shown in video';
+      } else {
+        if (existing.singleBed === 'Check with hotel') existing.singleBed = 'Not shown in video';
+        if (existing.doubleBed === 'Check with hotel') existing.doubleBed = 'Not shown in video';
+      }
+      continue;
+    }
+
+    listings.push({
+      id: snapshot.id,
+      name: snapshot.name,
+      location: snapshot.area || 'Bangkok, Thailand',
+      about: 'This hotel appeared in the Agoda results shown in the uploaded video.',
+      nightlyPrice: formatSnapshotPrice(snapshot.currentPrice) || 'Not shown in video',
+      singleBed: 'Not shown in video',
+      doubleBed: 'Not shown in video',
+      sourceName: 'Agoda video snapshot',
+      rateSnapshot: snapshot,
+      imageAlt: `Hotel image for ${snapshot.name}`,
+    });
   }
 
   const unique = new Map<string, HotelDirectoryListing>();

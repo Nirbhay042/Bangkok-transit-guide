@@ -2021,6 +2021,7 @@ html[data-scroll-nav] .auth-intro .language-menu { visibility: hidden; }
 .hotel-directory-card__facts small { color: #475c52; font: 12px/1.35 var(--app-font-mono); letter-spacing: .05em; text-transform: uppercase; }
 .hotel-directory-card__location strong { color: #243d34; font: 15px/1.5 var(--app-font-sans); letter-spacing: normal; }
 .hotel-directory-card__facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 15px 0 10px; }
+.hotel-directory-card__facts--beds-only { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .hotel-directory-card__facts > span { min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid #ded8c9; background: #f2eee3; }
 .hotel-directory-card__facts strong { color: #1d3c34; font: 600 15px/1.45 var(--app-font-sans); overflow-wrap: anywhere; }
 .hotel-directory-card__about-label { margin-top: 8px; color: #557168; }
@@ -2031,6 +2032,22 @@ html[data-scroll-nav] .auth-intro .language-menu { visibility: hidden; }
 .hotel-directory-card__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-top: auto; padding-top: 8px; }
 .hotel-directory-card__actions .card-link { margin-top: 6px; }
 .hotel-directory-card--osm .hotel-directory-card__content > .card-advice { margin-top: 8px; }
+.hotel-rate-snapshot { display: grid; gap: 10px; margin: 4px 0 12px; padding: 14px; border: 1px solid #d7dfd7; border-radius: 12px; background: linear-gradient(135deg, #f6faf4, #edf5f1); }
+.hotel-rate-snapshot__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.hotel-rate-snapshot__item { display: grid; align-content: start; gap: 5px; min-width: 0; }
+.hotel-rate-snapshot__item small { color: #52675c; font: 600 11px/1.35 var(--app-font-mono); letter-spacing: .04em; text-transform: uppercase; }
+.hotel-rate-snapshot__item strong { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: #163b31; font: 700 17px/1.4 var(--app-font-sans); }
+.hotel-rate-snapshot__item:first-child strong { color: #8b5d14; }
+.hotel-rate-snapshot__item strong del { color: #738078; font-size: 13px; font-weight: 500; }
+.hotel-rate-snapshot__item span { color: #52675c; font-size: 12px; line-height: 1.4; }
+.hotel-rate-snapshot__item .hotel-rate-snapshot__discount { color: #14634f; font-weight: 700; }
+.hotel-rate-snapshot__transit { display: flex; align-items: flex-start; gap: 6px; color: #355b4f; font-size: 12px; line-height: 1.5; }
+.hotel-rate-snapshot__transit svg { flex: 0 0 auto; margin-top: 1px; }
+.hotel-rate-snapshot > p { margin: 0; color: #43574c; font-size: 12px; line-height: 1.55; }
+.hotel-rate-snapshot--compact { margin: 14px 0 8px; padding: 12px; }
+.hotel-rate-snapshot--compact .hotel-rate-snapshot__grid { gap: 7px; }
+.hotel-rate-snapshot--compact .hotel-rate-snapshot__item strong { font-size: 15px; }
+.hotel-rate-snapshot--compact > p { font-size: 11px; }
 .hotel-directory-search { display: flex; align-items: center; gap: 10px; max-width: 620px; min-height: 48px; margin: 0 0 14px; padding: 0 14px; border: 1px solid #c8cbbb; background: #f8f4e9; color: #3c685b; }
 .hotel-directory-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #183b35; font: 14px var(--app-font-sans); }
 .hotel-directory-search input::placeholder { color: #7b887e; }
@@ -2176,6 +2193,7 @@ html[data-scroll-nav] .auth-intro .language-menu { visibility: hidden; }
 .hotel-detail-location strong { color: #21372e; font: 500 16px/1.5 var(--app-font-sans); }
 .hotel-detail-about { margin: 0; color: #25372f; font-size: 17px; line-height: 1.7; }
 .hotel-detail-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.hotel-detail-facts:has(> div:nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .hotel-detail-facts > div { display: grid; align-content: start; gap: 8px; min-height: 90px; padding: 16px; border: 1px solid #ded8c9; border-radius: 10px; background: #f5f2e9; }
 .hotel-detail-facts small { color: #4d6258; font: 600 12px/1.4 var(--app-font-mono); text-transform: uppercase; }
 .hotel-detail-facts strong { color: #1b3d32; font: 700 17px/1.45 var(--app-font-sans); overflow-wrap: anywhere; }

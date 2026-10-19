@@ -1,7 +1,7 @@
 [
   {
     "id": "agoda-02grandsuvarnabhumi",
-    "name": "02 Grand Suvarnabhumi",
+    "name": "O2 Grand Suvarnabhumi Airport",
     "rating": "8.3 Excellent",
     "reviewCount": "1,236",
     "area": "Suvarnabhumi Airport",
@@ -25,7 +25,7 @@
   },
   {
     "id": "agoda-1taragardenhotel",
-    "name": "1 Tara Garden Hotel",
+    "name": "Tara Garden Hotel",
     "rating": "7.9 Very good",
     "reviewCount": "2,251",
     "area": "Suvarnabhumi Airport",
@@ -7471,7 +7471,7 @@
   },
   {
     "id": "agoda-sukhumvit50hotel",
-    "name": "Sukhumvit 50 Hotel",
+    "name": "Sunday Harbour View Sukhumvit 50 Hotel",
     "rating": "7.7 Very good",
     "reviewCount": "2,712",
     "area": "Sukhumvit",

@@ -20,7 +20,7 @@ import { fetchBangkokHotels, getCachedBangkokHotels } from '../lib/overpass-hote
 import { queueHotelDestination } from '../lib/hotel-map-handoff';
 
 const categoryIntro: Record<GuideCategory, string> = {
-  Hotels: 'Find a Bangkok stay by hotel name or neighborhood. Check the hotel’s website for current prices and room availability.',
+  Hotels: 'Search Bangkok stays by name or area. The video-sourced Agoda prices are dated snapshots, not live availability.',
   'Food & drink': 'Find restaurants, street food and cafés across Bangkok.',
   'Metro & transit': 'Check rail lines, stations and transfer information.',
   'Streets & neighborhoods': 'Compare Bangkok neighborhoods and nearby sights.',
@@ -150,7 +150,10 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           </form>
         </section>
         <div className="hotel-directory-status" aria-live="polite">
-          <span>{filteredHotelListings.length > 60 ? `Showing ${Math.min(hotelResultLimit, filteredHotelListings.length)} of ${filteredHotelListings.length} matching Bangkok hotel listings.` : `${filteredHotelListings.length} Bangkok hotel listings.`} Current room prices and bed options aren't listed here. Check the hotel's website for your dates.</span>
+          <span>
+            {filteredHotelListings.length > 60 ? `Showing ${Math.min(hotelResultLimit, filteredHotelListings.length)} of ${filteredHotelListings.length} matching hotel listings.` : `${filteredHotelListings.length} hotel listings.`}
+            {' '}Agoda rates are a video snapshot for 19–20 Oct 2026, 2 guests, before taxes—not live prices. Exact street addresses and bed types appear only when listed by a source.
+          </span>
           {hotelLoading && <span><LoaderCircle size={15} className="spin" />Updating hotel listings</span>}
           {hotelLoadError && <button type="button" onClick={() => setHotelRetry((retry) => retry + 1)}>Retry hotel search</button>}
         </div>
@@ -178,6 +181,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               hotelDetailsHref={`/guide/hotels/${encodeURIComponent(listing.id)}`}
               hotelSourceName={listing.sourceName}
               hotelSourceUrl={listing.sourceUrl}
+                hotelRateSnapshot={listing.rateSnapshot}
             />
           ) : (
             <HotelListingCard
