@@ -14,7 +14,7 @@ import {
 import { AppShell, LoadingPanel, SignInNudge } from '../components/AppShell';
 import { GuideCard } from '../components/GuideCard';
 import { HotelListingCard } from '../components/HotelListingCard';
-import { buildHotelDirectory, type HotelDirectoryListing } from '../data/hotel-directory';
+import { buildHotelDirectory, hasCompleteHotelDetails, type HotelDirectoryListing } from '../data/hotel-directory';
 import { guideEntries, type GuideCategory } from '../data/guide';
 import { fetchBangkokHotels, getCachedBangkokHotels } from '../lib/overpass-hotels';
 import { queueHotelDestination } from '../lib/hotel-map-handoff';
@@ -71,7 +71,10 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     () => guideEntries.filter((entry) => entry.category === category),
     [category],
   );
-  const hotelListings = useMemo(() => buildHotelDirectory(osmHotels), [osmHotels]);
+  const hotelListings = useMemo(
+    () => buildHotelDirectory(osmHotels).filter(hasCompleteHotelDetails),
+    [osmHotels],
+  );
   const filteredHotelListings = useMemo(() => {
     const query = hotelSearch.trim().toLocaleLowerCase();
     if (!query) return hotelListings;
@@ -151,8 +154,8 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         </section>
         <div className="hotel-directory-status" aria-live="polite">
           <span>
-            {filteredHotelListings.length > 60 ? `Showing ${Math.min(hotelResultLimit, filteredHotelListings.length)} of ${filteredHotelListings.length} matching hotel listings.` : `${filteredHotelListings.length} hotel listings.`}
-            {' '}Agoda rates are a video snapshot for 19–20 Oct 2026, 2 guests, before taxes—not live prices. Exact street addresses and bed types appear only when listed by a source.
+            {filteredHotelListings.length > 60 ? `Showing ${Math.min(hotelResultLimit, filteredHotelListings.length)} of ${filteredHotelListings.length} complete hotel listings.` : `${filteredHotelListings.length} hotels with complete details.`}
+            {' '}Each result has a matched video photo, rating, listed address, and a discounted Agoda snapshot for 2 guests (19–20 Oct 2026, before taxes). Rates are not live.
           </span>
           {hotelLoading && <span><LoaderCircle size={15} className="spin" />Updating hotel listings</span>}
           {hotelLoadError && <button type="button" onClick={() => setHotelRetry((retry) => retry + 1)}>Retry hotel search</button>}
@@ -195,7 +198,16 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           ))}
           </section>
           {filteredHotelListings.length > hotelResultLimit && <button className="hotel-show-more" type="button" onClick={() => setHotelResultLimit((limit) => limit + 60)} data-testid="button-show-more-hotels">Show more hotels</button>}
-        </> : <div className="hotel-directory-empty"><strong>No matching hotels.</strong><p>Search hotels by name, area or address</p></div>}
+        </> : (
+          <div className="hotel-directory-empty">
+            <strong>{hotelLoading ? 'Checking hotel details…' : 'No complete hotel listings match.'}</strong>
+            <p>
+              Results require a matched photo, rating, listed address, and both discounted and original prices for 2 guests.
+              {hotelSearch.trim() ? ' Try another hotel name, area or address.' : ''}
+              {hotelLoadError ? ' Hotel addresses could not be refreshed; use Retry hotel search to try again.' : ''}
+            </p>
+          </div>
+        )}
       </> : <section className="guide-grid" aria-label={`${category} recommendations`}>
         {entries.map((entry, index) => (
           <GuideCard

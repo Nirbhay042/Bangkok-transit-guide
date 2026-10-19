@@ -48,6 +48,29 @@ function rateSnapshotImageUrl(snapshot?: HotelRateSnapshot) {
     : undefined;
 }
 
+function numericSnapshotPrice(value: string) {
+  if (!formatSnapshotPrice(value)) return undefined;
+  const amount = Number(value.replace(/[^\d]/g, ''));
+  return Number.isFinite(amount) && amount > 0 ? amount : undefined;
+}
+
+export function hasCompleteHotelDetails(listing: HotelDirectoryListing) {
+  const snapshot = listing.rateSnapshot;
+  if (!snapshot || !listing.address?.trim() || !rateSnapshotImageUrl(snapshot)) return false;
+
+  const currentPrice = numericSnapshotPrice(snapshot.currentPrice);
+  const originalPrice = numericSnapshotPrice(snapshot.originalPrice);
+  const hasRating = /\d(?:\.\d+)?/.test(snapshot.rating);
+
+  return Boolean(
+    hasRating
+    && currentPrice
+    && originalPrice
+    && currentPrice < originalPrice
+    && snapshot.guests === 2,
+  );
+}
+
 function guideEntryFor(place: BangkokMapPlace, hotels: GuideEntry[]) {
   if (place.guideEntryId) {
     const matched = hotels.find((entry) => entry.id === place.guideEntryId);
