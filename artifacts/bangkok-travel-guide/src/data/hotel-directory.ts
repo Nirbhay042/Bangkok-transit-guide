@@ -2,6 +2,7 @@ import type { BangkokMapPlace } from './bangkok-map';
 import { guideCoordinates } from './coordinates';
 import { guideEntries, type GuideEntry } from './guide';
 import { formatSnapshotPrice, hotelRateSnapshots, type HotelRateSnapshot } from './hotel-rate-snapshot';
+import thumbnailIds from './agoda-hotel-thumbnails.json';
 
 export type HotelDirectoryListing = {
   id: string;
@@ -30,6 +31,7 @@ function normalizeName(value: string) {
 }
 
 const rateSnapshotByName = new Map(hotelRateSnapshots.map((snapshot) => [normalizeName(snapshot.name), snapshot]));
+const hotelThumbnailIds = new Set(thumbnailIds as string[]);
 const rateSnapshotAliases = new Map([
   ['sundayharbourviewsukhumvit50hotel', 'sukhumvit50hotel'],
 ]);
@@ -38,6 +40,12 @@ function rateSnapshotFor(name: string) {
   const normalized = normalizeName(name);
   return rateSnapshotByName.get(normalized)
     ?? rateSnapshotByName.get(rateSnapshotAliases.get(normalized) ?? '');
+}
+
+function rateSnapshotImageUrl(snapshot?: HotelRateSnapshot) {
+  return snapshot && hotelThumbnailIds.has(snapshot.id)
+    ? `${import.meta.env.BASE_URL}hotel-snapshot/${snapshot.id}.jpg`
+    : undefined;
 }
 
 function guideEntryFor(place: BangkokMapPlace, hotels: GuideEntry[]) {
@@ -56,9 +64,25 @@ function hotelListing(place: BangkokMapPlace, guideEntry?: GuideEntry): HotelDir
   const position = place.position;
   const osmObject = place.id.match(/^osm-hotel-(node|way|relation)-(\d+)$/);
   const rateSnapshot = rateSnapshotFor(guideEntry?.name ?? place.name) ?? rateSnapshotFor(place.name);
+  const snapshotImageUrl = rateSnapshotImageUrl(rateSnapshot);
   const resolvedGuideEntry = guideEntry ? {
     ...guideEntry,
     position,
+    ...(snapshotImageUrl ? {
+      imageUrl: snapshotImageUrl,
+      imageAlt: `Hotel photo shown for ${guideEntry.name} in the uploaded Agoda search video`,
+      imageCredit: 'Agoda video snapshot',
+      imageSource: '',
+      galleryImages: [
+        {
+          url: snapshotImageUrl,
+          alt: `Hotel photo shown for ${guideEntry.name} in the uploaded Agoda search video`,
+          credit: 'Agoda video snapshot',
+          source: '',
+        },
+        ...(guideEntry.galleryImages ?? []),
+      ],
+    } : {}),
     nightlyPrice: rateSnapshot
       ? formatSnapshotPrice(rateSnapshot.currentPrice) || 'Not shown in video'
       : guideEntry.nightlyPrice ?? guideEntry.price ?? 'Not listed',
@@ -79,9 +103,11 @@ function hotelListing(place: BangkokMapPlace, guideEntry?: GuideEntry): HotelDir
     singleBed: guideEntry?.singleBed ?? (rateSnapshot ? 'Not shown in video' : 'Check with hotel'),
     doubleBed: guideEntry?.doubleBed ?? (rateSnapshot ? 'Not shown in video' : 'Check with hotel'),
     position,
-    imageUrl: place.imageUrl ?? guideEntry?.imageUrl,
-    imageAlt: place.imageAlt ?? guideEntry?.imageAlt ?? `Photo of ${place.name}`,
-    imageCredit: place.imageCredit ?? guideEntry?.imageCredit,
+    imageUrl: snapshotImageUrl ?? place.imageUrl ?? guideEntry?.imageUrl,
+    imageAlt: snapshotImageUrl
+      ? `Hotel photo shown for ${guideEntry?.name ?? place.name} in the uploaded Agoda search video`
+      : place.imageAlt ?? guideEntry?.imageAlt ?? `Photo of ${place.name}`,
+    imageCredit: snapshotImageUrl ? 'Agoda video snapshot' : place.imageCredit ?? guideEntry?.imageCredit,
     website: place.website ?? guideEntry?.link,
     sourceName: place.coordinatesSource === 'osm'
       ? 'OpenStreetMap'
@@ -158,6 +184,10 @@ export function buildHotelDirectory(osmHotels: BangkokMapPlace[]): HotelDirector
       doubleBed: 'Not shown in video',
       sourceName: 'Agoda video snapshot',
       rateSnapshot: snapshot,
+      ...(rateSnapshotImageUrl(snapshot) ? {
+        imageUrl: rateSnapshotImageUrl(snapshot),
+        imageCredit: 'Agoda video snapshot',
+      } : {}),
       imageAlt: `Hotel image for ${snapshot.name}`,
     });
   }
