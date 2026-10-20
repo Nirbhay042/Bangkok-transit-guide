@@ -12,6 +12,7 @@ export type GuideEntry = {
   location: string;
   detail: string;
   advice: string;
+  locationIsExact?: boolean;
   price?: string;
   station?: string;
   link?: string;

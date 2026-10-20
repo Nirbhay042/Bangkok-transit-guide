@@ -236,11 +236,11 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       </> : category === 'Food & drink' ? <>
         <div className="hotel-directory-status" aria-live="polite">
           <span>
-            {!foodLoading && `Showing ${foodListings.length} Bangkok food places with an exact address and matching photo.`}
-            {' '}Only places with both an exact address and a listed photo are shown. OpenStreetMap may not list every venue.
+            {!foodLoading && `Showing ${foodListings.length} Bangkok food places.`}
+            {' '}Exact-address listings use a matched photo. Selected guide places show a clearly labeled area and their matched guide photo. OpenStreetMap coverage may be incomplete.
           </span>
           {foodLoading && <span><LoaderCircle size={15} className="spin" />Loading Bangkok food places…</span>}
-          {foodLoadError && foodListings.length > 0 && <span>Could not refresh Bangkok food places. Showing saved results when available.</span>}
+          {foodLoadError && foodListings.length > 0 && <span>Could not refresh OpenStreetMap. Saved or featured places remain available.</span>}
           {foodLoadError && <button type="button" onClick={() => setFoodRetry((retry) => retry + 1)}>Retry</button>}
         </div>
         {foodListings.length ? <>
@@ -258,8 +258,8 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           </section>
           {foodListings.length > foodResultLimit && <button className="hotel-show-more" type="button" onClick={() => setFoodResultLimit((limit) => limit + 60)}>Show more food places</button>}
         </> : !foodLoading && <div className="hotel-directory-empty">
-              <strong>No places with both an exact address and a matching photo were found.</strong>
-              {foodLoadError && <p>Could not refresh Bangkok food places. Showing saved results when available.</p>}
+              <strong>No Bangkok food places with a verified photo are available.</strong>
+              {foodLoadError && <p>Could not refresh OpenStreetMap. Please try again.</p>}
             </div>}
       </> : <section className="guide-grid" aria-label={`${category} recommendations`}>
         {entries.map((entry, index) => (

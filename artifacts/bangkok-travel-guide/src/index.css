@@ -498,6 +498,9 @@
 .price-tag { color:#687970; font:10px var(--app-font-mono); }
 .guide-card h3 { margin:0 0 6px; color:#244b43; font:500 24px/1.2 var(--app-font-serif); }
 .card-location { color:#758078; font:12px/1.5 var(--app-font-mono); letter-spacing:.02em; }
+.card-location--labeled { display:flex; flex-direction:column; gap:3px; }
+.card-location--labeled small { color:#66766e; font-size:9px; letter-spacing:.08em; text-transform:uppercase; }
+.card-location--labeled strong { color:#475d54; font:inherit; }
 .card-rating-summary { display:flex; align-items:center; gap:5px; margin-top:8px; color:#a75f42; font:11px var(--app-font-mono); }
 .card-rating-summary strong { font-size:12px; }
 .card-rating-summary span { color:#778178; }

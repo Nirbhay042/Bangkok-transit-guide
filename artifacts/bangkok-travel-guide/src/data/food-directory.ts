@@ -56,6 +56,7 @@ export function buildFoodDirectory(places: BangkokMapPlace[]): GuideEntry[] {
       category: 'Food & drink',
       name,
       location: address,
+      locationIsExact: true,
       detail: '',
       advice: '',
       imageUrl: place.imageUrl,
@@ -68,6 +69,26 @@ export function buildFoodDirectory(places: BangkokMapPlace[]): GuideEntry[] {
       imageSource: guidePhotoMatchesVenue
         ? guideEntry!.imageSource ?? guideEntry!.link
         : mapUrl,
+    });
+  }
+
+  for (const guideEntry of foodGuideEntries.values()) {
+    if (!guideEntry.imageUrl || guideEntry.imageAlt?.toLocaleLowerCase().includes('not photographed')) continue;
+    const alreadyListed = [...listings.values()].some((listing) => sameVenueName(listing.name, guideEntry.name));
+    if (alreadyListed) continue;
+
+    listings.set(`guide:${guideEntry.id}`, {
+      id: guideEntry.id,
+      category: 'Food & drink',
+      name: guideEntry.name,
+      location: guideEntry.location,
+      locationIsExact: false,
+      detail: '',
+      advice: '',
+      imageUrl: guideEntry.imageUrl,
+      imageAlt: guideEntry.imageAlt,
+      imageCredit: guideEntry.imageCredit,
+      imageSource: guideEntry.imageSource ?? guideEntry.link,
     });
   }
 
