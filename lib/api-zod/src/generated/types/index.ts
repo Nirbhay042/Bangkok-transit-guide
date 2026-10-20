@@ -36,6 +36,7 @@ export * from './listReviewPhotosParams';
 export * from './listReviewsParams';
 export * from './metroLine';
 export * from './metroLinesResponse';
+export * from './metroScheduledDeparture';
 export * from './metroServicePeriod';
 export * from './metroStation';
 export * from './metroTimetableResponse';

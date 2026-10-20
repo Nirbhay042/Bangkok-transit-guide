@@ -63,116 +63,70 @@
   font: 650 12px/1.2 var(--app-font-sans, Arial, sans-serif);
 }
 
-.metro-schedule__line-search {
-  position: relative;
+.metro-schedule__transport-tabs {
   display: grid;
-  gap: 7px;
-  margin-bottom: 16px;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  max-width: 470px;
+  margin: 0 auto 18px;
+  padding: 4px;
+  border: 1px solid #d9e4dd;
+  border-radius: 12px;
+  background: #eef3ef;
 }
 
-.metro-schedule__line-search > label {
-  display: flex;
+.metro-schedule__transport-tabs button,
+.metro-schedule__service-tabs button {
+  display: inline-flex;
   align-items: center;
-  gap: 7px;
-  color: #34473d;
-  font: 650 13px/1.35 var(--app-font-sans, Arial, sans-serif);
-}
-
-.metro-schedule__line-search > input {
-  width: 100%;
-  min-height: 46px;
-  padding: 0 13px;
-  border: 1px solid #cddbd2;
-  border-radius: 11px;
-  outline: none;
-  background: #fff;
-  color: #18251f;
-  font: 500 14px/1.4 var(--app-font-sans, Arial, sans-serif);
-}
-
-.metro-schedule__line-search > input:focus {
-  border-color: #176c5a;
-  box-shadow: 0 0 0 3px rgba(23, 108, 90, .13);
-}
-
-.metro-schedule__line-search > p {
-  margin: 0;
-  color: #66766c;
-  font: 500 12px/1.45 var(--app-font-sans, Arial, sans-serif);
-}
-
-.metro-schedule__line-results {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  justify-content: center;
   gap: 8px;
-  padding: 10px;
-  border: 1px solid #dce7e0;
-  border-radius: 13px;
-  background: rgba(255, 255, 255, .82);
-}
-
-.metro-schedule__line-results button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  padding: 10px;
-  border: 1px solid #e1eae4;
-  border-radius: 10px;
-  background: #fff;
-  color: #24372d;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: #52645a;
   cursor: pointer;
-  text-align: left;
-  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+  font: 700 13px/1.25 var(--app-font-sans, Arial, sans-serif);
+  transition: background .18s ease, color .18s ease, box-shadow .18s ease;
 }
 
-.metro-schedule__line-results button:hover,
-.metro-schedule__line-results button.is-selected {
-  border-color: #78a696;
-  background: #f0f7f2;
-  transform: translateY(-1px);
+.metro-schedule__transport-tabs button.is-active {
+  border-color: #d7e2da;
+  background: #fff;
+  color: #155b4a;
+  box-shadow: 0 2px 7px rgba(24, 53, 39, .08);
 }
 
-.metro-schedule__line-results button > span:last-child {
+.metro-schedule__service-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.metro-schedule__service-tabs button {
+  min-height: 38px;
+  padding: 0 13px;
+  border-color: #d8e4dc;
+  background: #fff;
+}
+
+.metro-schedule__service-tabs button.is-active {
+  border-color: #176c5a;
+  background: #e9f3ed;
+  color: #155b4a;
+}
+
+.metro-schedule__route-form {
   display: grid;
-  min-width: 0;
-  gap: 3px;
+  grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr) minmax(150px, .58fr) auto;
+  align-items: end;
+  gap: 10px;
 }
 
-.metro-schedule__line-results strong {
-  font: 700 13px/1.3 var(--app-font-sans, Arial, sans-serif);
-}
-
-.metro-schedule__line-results small {
-  overflow: hidden;
-  color: #708076;
-  font: 500 11px/1.35 var(--app-font-sans, Arial, sans-serif);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.metro-schedule__line-dot {
-  width: 12px;
-  height: 12px;
-  flex: 0 0 auto;
-  border: 2px solid rgba(0, 0, 0, .08);
-  border-radius: 50%;
-}
-
-.metro-schedule__no-lines {
-  grid-column: 1 / -1;
-  margin: 2px;
-  color: #66766c;
-  font: 500 13px/1.45 var(--app-font-sans, Arial, sans-serif);
-}
-
-.metro-schedule__controls {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.metro-schedule__controls label {
+.metro-schedule__route-form label {
   display: grid;
   min-width: 0;
   gap: 7px;
@@ -180,30 +134,114 @@
   font: 650 13px/1.35 var(--app-font-sans, Arial, sans-serif);
 }
 
-.metro-schedule__controls label > span {
+.metro-schedule__route-form label > span {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.metro-schedule__controls input,
-.metro-schedule__controls select {
+.metro-schedule__route-form input,
+.metro-schedule__route-form select {
   width: 100%;
-  min-height: 46px;
+  min-height: 48px;
   padding: 0 12px;
   border: 1px solid #cddbd2;
-  border-radius: 11px;
+  border-radius: 10px;
   outline: none;
   background: #fff;
   color: #18251f;
-  font: 500 14px/1.4 var(--app-font-sans, Arial, sans-serif);
+  font: 500 13px/1.4 var(--app-font-sans, Arial, sans-serif);
 }
 
-.metro-schedule__controls input:focus,
-.metro-schedule__controls select:focus {
+.metro-schedule__route-form input:focus,
+.metro-schedule__route-form select:focus {
   border-color: #176c5a;
   box-shadow: 0 0 0 3px rgba(23, 108, 90, .13);
 }
+
+.metro-schedule__swap {
+  display: grid;
+  width: 40px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid #d8e4dc;
+  border-radius: 10px;
+  background: #fff;
+  color: #176c5a;
+  cursor: pointer;
+}
+
+.metro-schedule__swap:disabled {
+  color: #9aa79e;
+  cursor: not-allowed;
+}
+
+.metro-schedule__find {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid #176c5a;
+  border-radius: 10px;
+  background: #176c5a;
+  color: #fff;
+  cursor: pointer;
+  font: 700 13px/1.2 var(--app-font-sans, Arial, sans-serif);
+  transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+.metro-schedule__find:hover:not(:disabled) {
+  background: #105744;
+  box-shadow: 0 6px 14px rgba(17, 87, 68, .18);
+  transform: translateY(-1px);
+}
+
+.metro-schedule__find:disabled {
+  border-color: #c7d5cc;
+  background: #dce7e0;
+  color: #748177;
+  cursor: not-allowed;
+}
+
+.metro-schedule__source-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 17px;
+  border: 1px solid #d8e4dc;
+  border-radius: 13px;
+  background: #fff;
+}
+
+.metro-schedule__source-notice strong {
+  color: #20372c;
+  font: 700 14px/1.3 var(--app-font-sans, Arial, sans-serif);
+}
+
+.metro-schedule__source-notice p {
+  margin: 6px 0 0;
+  color: #617168;
+  font: 500 13px/1.5 var(--app-font-sans, Arial, sans-serif);
+}
+
+.metro-schedule__source-notice a {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 9px;
+  background: #176c5a;
+  color: #fff;
+  font: 700 12px/1.2 var(--app-font-sans, Arial, sans-serif);
+  text-decoration: none;
+}
+
+.metro-schedule__source-notice a:hover { background: #105744; }
 
 .metro-schedule__holiday {
   display: inline-flex;
@@ -220,41 +258,6 @@
   margin: 9px 0 0;
   color: #66766c;
   font: 500 12px/1.5 var(--app-font-sans, Arial, sans-serif);
-}
-
-.metro-schedule__actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 14px;
-}
-
-.metro-schedule__actions button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 18px;
-  border: 1px solid #176c5a;
-  border-radius: 10px;
-  background: #176c5a;
-  color: #fff;
-  cursor: pointer;
-  font: 700 13px/1.2 var(--app-font-sans, Arial, sans-serif);
-  transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
-}
-
-.metro-schedule__actions button:hover:not(:disabled) {
-  background: #105744;
-  box-shadow: 0 6px 14px rgba(17, 87, 68, .18);
-  transform: translateY(-1px);
-}
-
-.metro-schedule__actions button:disabled {
-  border-color: #c7d5cc;
-  background: #dce7e0;
-  color: #748177;
-  cursor: not-allowed;
 }
 
 .metro-schedule__warning,
@@ -369,6 +372,54 @@
 .metro-schedule__time-card li small { color: #708076; }
 .metro-schedule__quiet { margin: 0; color: #748177; font-size: 13px; }
 
+.metro-schedule__departures {
+  margin-top: 14px;
+  padding: 15px;
+  border: 1px solid #dce7e0;
+  border-radius: 14px;
+  background: rgba(255,255,255,.88);
+}
+
+.metro-schedule__departures h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 11px;
+  color: #26392f;
+  font: 700 14px/1.35 var(--app-font-sans, Arial, sans-serif);
+}
+
+.metro-schedule__departures ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.metro-schedule__departures li {
+  display: grid;
+  gap: 3px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  background: #f2f7f3;
+}
+
+.metro-schedule__departures li strong {
+  color: #155b4a;
+  font: 750 16px/1.2 var(--app-font-sans, Arial, sans-serif);
+  font-variant-numeric: tabular-nums;
+}
+
+.metro-schedule__departures li span,
+.metro-schedule__departures > p {
+  color: #66766c;
+  font: 500 11px/1.4 var(--app-font-sans, Arial, sans-serif);
+}
+
+.metro-schedule__departures > p { margin: 11px 0 0; }
+
 .metro-schedule__frequency {
   margin-top: 13px;
   padding: 15px;
@@ -438,14 +489,27 @@
 .metro-schedule__disclaimer { flex-basis: 100%; }
 
 @media (max-width: 900px) {
-  .metro-schedule__controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .metro-schedule__route-form {
+    grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
+  }
+  .metro-schedule__date-field { grid-column: 1 / 3; }
+  .metro-schedule__find { grid-column: 3; }
 }
 
 @media (max-width: 600px) {
   .metro-schedule { padding: 16px; border-radius: 16px; }
   .metro-schedule__header { align-items: flex-start; flex-direction: column; }
-  .metro-schedule__controls,
   .metro-schedule__time-grid { grid-template-columns: 1fr; }
+  .metro-schedule__source-notice { align-items: flex-start; flex-direction: column; }
+  .metro-schedule__route-form {
+    grid-template-columns: minmax(0, 1fr) 38px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .metro-schedule__swap { width: 38px; }
+  .metro-schedule__date-field,
+  .metro-schedule__find { grid-column: 1 / -1; }
+  .metro-schedule__find { width: 100%; }
+  .metro-schedule__service-tabs button { flex: 1 1 auto; }
   .metro-schedule__route { align-items: flex-start; flex-direction: column; }
   .metro-schedule__time-card li { grid-template-columns: auto minmax(0, 1fr); }
   .metro-schedule__time-card li small { grid-column: 2; }

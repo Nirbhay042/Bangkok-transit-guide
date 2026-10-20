@@ -87,6 +87,11 @@ export const GetMetroTimetableResponse = zod.object({
   "direction": zod.string(),
   "platform": zod.number().int().nullable()
 })),
+  "scheduledDepartures": zod.array(zod.object({
+  "time": zod.string(),
+  "direction": zod.string(),
+  "trainNumber": zod.string().nullable()
+})),
   "serviceDay": zod.enum(['weekday', 'weekend-holiday']),
   "servicePeriods": zod.array(zod.object({
   "hours": zod.string(),

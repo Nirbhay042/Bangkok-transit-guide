@@ -5,6 +5,7 @@
  * Bangkok travel guide API
  * OpenAPI spec version: 0.1.0
  */
+import type { MetroScheduledDeparture } from './metroScheduledDeparture';
 import type { MetroServicePeriod } from './metroServicePeriod';
 import type { MetroStation } from './metroStation';
 import type { MetroTimetableResponseServiceDay } from './metroTimetableResponseServiceDay';
@@ -23,6 +24,7 @@ export interface MetroTimetableResponse {
   firstTrains: MetroTrainTime[];
   lastTrains: MetroTrainTime[];
   supplementaryTrains: MetroTrainTime[];
+  scheduledDepartures: MetroScheduledDeparture[];
   serviceDay: MetroTimetableResponseServiceDay;
   servicePeriods: MetroServicePeriod[];
   /** @nullable */

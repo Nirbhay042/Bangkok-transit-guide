@@ -1406,6 +1406,16 @@ components:
         platform:
           type: ["integer", "null"]
       required: [time, direction, platform]
+    MetroScheduledDeparture:
+      type: object
+      properties:
+        time:
+          type: string
+        direction:
+          type: string
+        trainNumber:
+          type: ["string", "null"]
+      required: [time, direction, trainNumber]
     MetroServicePeriod:
       type: object
       properties:
@@ -1447,6 +1457,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/MetroTrainTime"
+        scheduledDepartures:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetroScheduledDeparture"
         serviceDay:
           type: string
           enum: [weekday, weekend-holiday]
@@ -1476,6 +1490,7 @@ components:
         - firstTrains
         - lastTrains
         - supplementaryTrains
+        - scheduledDepartures
         - serviceDay
         - servicePeriods
         - arrivalTime

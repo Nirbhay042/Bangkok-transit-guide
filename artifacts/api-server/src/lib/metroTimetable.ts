@@ -26,6 +26,12 @@ export type MetroServicePeriod = {
   intervals: string[];
 };
 
+export type MetroScheduledDeparture = {
+  time: string;
+  direction: string;
+  trainNumber: string | null;
+};
+
 export type MetroTimetable = {
   lineId: string;
   lineName: string;
@@ -38,6 +44,7 @@ export type MetroTimetable = {
   firstTrains: MetroTrainTime[];
   lastTrains: MetroTrainTime[];
   supplementaryTrains: MetroTrainTime[];
+  scheduledDepartures: MetroScheduledDeparture[];
   serviceDay: "weekday" | "weekend-holiday";
   servicePeriods: MetroServicePeriod[];
   arrivalTime: null;
@@ -85,16 +92,22 @@ type BemCache = {
 const BTS_API = "https://www.ebm.co.th/mobapi-routemap";
 const BTS_DEFAULT_SOURCE = "https://www.bts.co.th/eng/traintime-frequency/";
 const BEM_SOURCE = "https://metro.bemplc.co.th/Fare-Calculation?lang=en";
+const SRT_RED_LINE_SOURCE = "https://www.srtet.co.th/en/fare-timetable";
 const BTS_CATALOG_TTL_MS = 15 * 60 * 1000;
 const BTS_SCHEDULE_TTL_MS = 5 * 60 * 1000;
 const BEM_TTL_MS = 15 * 60 * 1000;
+const SRT_RED_LINE_TTL_MS = 5 * 60 * 1000;
 const UPSTREAM_TIMEOUT_MS = 9000;
+const SRT_RED_LINE_TIMEOUT_MS = 4500;
 
 let btsCatalogCache: BtsCatalogCache | null = null;
 let btsCatalogPending: Promise<MetroLine[]> | null = null;
 let bemCache: BemCache | null = null;
 let bemPending: Promise<BemLineSchedule[]> | null = null;
 const btsScheduleCache = new Map<string, { value: unknown; expiresAt: number }>();
+let srtRedLineCache: { line: MetroLine; scheduleDate: string | null; expiresAt: number } | null = null;
+let srtRedLinePending: Promise<{ line: MetroLine; scheduleDate: string | null }> | null = null;
+const srtRedLineStationCache = new Map<string, { html: string; expiresAt: number }>();
 
 const btsLineDetails: Record<number, { operator: string; sourceName: string; sourceUrl: string }> = {
   1: {
@@ -167,9 +180,9 @@ async function readJson(url: string, init?: RequestInit): Promise<unknown> {
   return response.json() as Promise<unknown>;
 }
 
-async function readText(url: string): Promise<string> {
+async function readText(url: string, timeoutMs = UPSTREAM_TIMEOUT_MS): Promise<string> {
   const response = await fetch(url, {
-    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
     headers: { Accept: "text/html" },
   });
   if (!response.ok) throw new Error(`Official timetable source returned ${response.status}.`);
@@ -279,6 +292,59 @@ function parseBemTable(html: string, lineName: "Blue Line" | "Purple Line"): Bem
   return { line, scheduleDate: sourceDate, stations };
 }
 
+function parseSrtRedLineDate(html: string): string | null {
+  const heading = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)]
+    .map((match) => decodeHtml(match[1] ?? ""))
+    .find((value) => value.includes("Red Line Timetable"));
+  const dateLabel = heading?.match(/\b\d{1,2}\s+[A-Za-z]+\s+\d{4}\b/)?.[0];
+  if (!dateLabel) return null;
+  const parsed = new Date(dateLabel);
+  return Number.isFinite(parsed.getTime()) ? parsed.toISOString().slice(0, 10) : null;
+}
+
+function parseSrtRedLineLine(html: string): MetroLine | null {
+  const stationSelect = html.match(/<select\b[^>]*name=["']s["'][^>]*>([\s\S]*?)<\/select>/i)?.[1] ?? "";
+  const stations = [...stationSelect.matchAll(/<option\b[^>]*value=["'](\d+)["'][^>]*>([\s\S]*?)<\/option>/gi)]
+    .map((match, order): MetroStation | null => {
+      const id = match[1]?.trim() ?? "";
+      const name = decodeHtml(match[2] ?? "");
+      return id && name ? { id, name, code: null, order } : null;
+    })
+    .filter((station): station is MetroStation => station !== null);
+  if (stations.length < 10) return null;
+  return {
+    id: "train-srt-red-line",
+    name: "SRT Red Line",
+    operator: "S.R.T. Electrified Train Company Limited (SRTET)",
+    color: "#C92732",
+    sourceName: "SRTET Red Line timetable",
+    sourceUrl: SRT_RED_LINE_SOURCE,
+    stations,
+  };
+}
+
+async function fetchSrtRedLineCatalog(): Promise<{ line: MetroLine; scheduleDate: string | null }> {
+  const html = await readText(SRT_RED_LINE_SOURCE, SRT_RED_LINE_TIMEOUT_MS);
+  const line = parseSrtRedLineLine(html);
+  if (!line) throw new Error("The official Red Line station list was not available.");
+  return { line, scheduleDate: parseSrtRedLineDate(html) };
+}
+
+async function getSrtRedLineCatalog(): Promise<{ line: MetroLine; scheduleDate: string | null }> {
+  if (srtRedLineCache && srtRedLineCache.expiresAt > Date.now()) {
+    return { line: srtRedLineCache.line, scheduleDate: srtRedLineCache.scheduleDate };
+  }
+  if (srtRedLinePending) return srtRedLinePending;
+  srtRedLinePending = fetchSrtRedLineCatalog();
+  try {
+    const catalog = await srtRedLinePending;
+    srtRedLineCache = { ...catalog, expiresAt: Date.now() + SRT_RED_LINE_TTL_MS };
+    return catalog;
+  } finally {
+    srtRedLinePending = null;
+  }
+}
+
 async function fetchBemTimetables(): Promise<BemLineSchedule[]> {
   const html = await readText(BEM_SOURCE);
   return (["Blue Line", "Purple Line"] as const)
@@ -313,16 +379,95 @@ async function getBemTimetables(): Promise<BemLineSchedule[]> {
 }
 
 export async function getMetroLines(): Promise<{ lines: MetroLine[]; fetchedAt: string; warnings: string[] }> {
-  const [btsResult, bemResult] = await Promise.allSettled([getBtsCatalog(), getBemTimetables()]);
+  const [btsResult, bemResult, redLineResult] = await Promise.allSettled([
+    getBtsCatalog(),
+    getBemTimetables(),
+    getSrtRedLineCatalog(),
+  ]);
   const lines = [
     ...(btsResult.status === "fulfilled" ? btsResult.value : []),
     ...(bemResult.status === "fulfilled" ? bemResult.value.map(({ line }) => line) : []),
+    ...(redLineResult.status === "fulfilled" ? [redLineResult.value.line] : []),
   ];
   const warnings: string[] = [];
   if (btsResult.status === "rejected") warnings.push("BTS, Gold, Yellow and Pink line data could not be refreshed.");
   if (bemResult.status === "rejected") warnings.push("MRT Blue and Purple line data could not be refreshed.");
+  if (redLineResult.status === "rejected") warnings.push("SRT Red Line station data could not be refreshed.");
   if (lines.length === 0) throw new Error("No official Bangkok rail timetable source is available.");
   return { lines, fetchedAt: new Date().toISOString(), warnings };
+}
+
+function redLineEndpointForRoute(fromStationId: string, toStationId: string): string | null {
+  const paths = [
+    ["3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+    ["3", "2", "1", "0"],
+  ];
+  for (const path of paths) {
+    const fromIndex = path.indexOf(fromStationId);
+    const toIndex = path.indexOf(toStationId);
+    if (fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) continue;
+    return toIndex > fromIndex ? path.at(-1)! : path[0]!;
+  }
+  return null;
+}
+
+function parseSrtRedLineDepartures(
+  html: string,
+  departureStation: MetroStation,
+  endpoint: MetroStation,
+): MetroScheduledDeparture[] {
+  const normalize = (value: string) => decodeHtml(value).replace(/\s+/g, " ").trim().toLocaleLowerCase();
+  const expectedHeading = normalize(`Departure (${departureStation.name} - ${endpoint.name})`);
+  const panels = [...html.matchAll(/<div\b[^>]*id=["']pane-[A-Z]["'][^>]*>/gi)];
+  let table = "";
+  for (const [index, panel] of panels.entries()) {
+    const start = panel.index ?? 0;
+    const nextStart = panels[index + 1]?.index ?? html.length;
+    const segment = html.slice(start, nextStart);
+    if (!normalize(segment).includes(expectedHeading)) continue;
+    const tableMarker = segment.indexOf("table--time");
+    const tableStart = segment.indexOf("<table", tableMarker);
+    const tableEnd = tableStart >= 0 ? segment.indexOf("</table>", tableStart) : -1;
+    if (tableStart >= 0 && tableEnd >= 0) {
+      table = segment.slice(tableStart, tableEnd + "</table>".length);
+      break;
+    }
+  }
+  if (!table) return [];
+
+  const cells = [...table.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)]
+    .map((match) => decodeHtml(match[1] ?? ""));
+  const times = new Set<string>();
+  for (let index = 0; index < cells.length;) {
+    const hourText = cells[index] ?? "";
+    if (!/^\d{1,2}$/.test(hourText)) {
+      index += 1;
+      continue;
+    }
+    const hour = Number(hourText);
+    if (hour < 0 || hour > 23) {
+      index += 1;
+      continue;
+    }
+    const minutes = cells.slice(index + 1, index + 13);
+    for (const minuteText of minutes) {
+      if (!/^\d{1,2}$/.test(minuteText)) continue;
+      const minute = Number(minuteText);
+      if (minute < 0 || minute > 59) continue;
+      times.add(`${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`);
+    }
+    index += 13;
+  }
+  return [...times].map((time) => ({ time, direction: endpoint.name, trainNumber: null }));
+}
+
+async function fetchSrtRedLineStationPage(stationId: string): Promise<string> {
+  const cached = srtRedLineStationCache.get(stationId);
+  if (cached && cached.expiresAt > Date.now()) return cached.html;
+  const html = await readText(`${SRT_RED_LINE_SOURCE}?s=${encodeURIComponent(stationId)}`, SRT_RED_LINE_TIMEOUT_MS);
+  if (!html.includes("Red Line Timetable")) throw new Error("The official Red Line timetable page did not load.");
+  srtRedLineStationCache.set(stationId, { html, expiresAt: Date.now() + SRT_RED_LINE_TTL_MS });
+  return html;
 }
 
 function isIsoDate(value: string): boolean {
@@ -413,6 +558,39 @@ export async function getMetroTimetable(input: {
     throw new Error("Choose two different stations on the selected line.");
   }
 
+  if (line.id === "train-srt-red-line") {
+    const catalog = await getSrtRedLineCatalog();
+    const endpointId = redLineEndpointForRoute(departureStation.id, arrivalStation.id);
+    const endpoint = line.stations.find((station) => station.id === endpointId);
+    let dateAvailable = catalog.scheduleDate === input.date;
+    let scheduledDepartures: MetroScheduledDeparture[] = [];
+    if (dateAvailable && endpoint) {
+      const html = await fetchSrtRedLineStationPage(departureStation.id);
+      dateAvailable = parseSrtRedLineDate(html) === input.date;
+      if (dateAvailable) scheduledDepartures = parseSrtRedLineDepartures(html, departureStation, endpoint);
+    }
+    return {
+      lineId: line.id,
+      lineName: line.name,
+      operator: line.operator,
+      requestedDate: input.date,
+      scheduleDate: catalog.scheduleDate,
+      dateAvailable,
+      departureStation,
+      arrivalStation,
+      firstTrains: [],
+      lastTrains: [],
+      supplementaryTrains: [],
+      scheduledDepartures,
+      serviceDay,
+      servicePeriods: [],
+      arrivalTime: null,
+      sourceName: line.sourceName,
+      sourceUrl: line.sourceUrl,
+      fetchedAt,
+    };
+  }
+
   if (line.id.startsWith("bts-")) {
     const { schedule, frequency } = await fetchBtsStationData(departureStation.id);
     const root = isRecord(schedule) ? schedule : {};
@@ -435,6 +613,7 @@ export async function getMetroTimetable(input: {
       firstTrains: toTrainTimes(stationInfo.FirstTrain),
       lastTrains: toTrainTimes(stationInfo.LastTrain),
       supplementaryTrains: toTrainTimes(stationInfo.SupplyTrain),
+      scheduledDepartures: [],
       serviceDay,
       servicePeriods: toServicePeriods(periods),
       arrivalTime: null,
@@ -461,6 +640,7 @@ export async function getMetroTimetable(input: {
     firstTrains: dateAvailable ? departure?.firstTrains ?? [] : [],
     lastTrains: dateAvailable ? departure?.lastTrains ?? [] : [],
     supplementaryTrains: [],
+    scheduledDepartures: [],
     serviceDay,
     servicePeriods: [],
     arrivalTime: null,

@@ -561,6 +561,13 @@ export interface MetroTrainTime {
   platform: number | null;
 }
 
+export interface MetroScheduledDeparture {
+  time: string;
+  direction: string;
+  /** @nullable */
+  trainNumber: string | null;
+}
+
 export interface MetroServicePeriod {
   hours: string;
   intervals: string[];
@@ -587,6 +594,7 @@ export interface MetroTimetableResponse {
   firstTrains: MetroTrainTime[];
   lastTrains: MetroTrainTime[];
   supplementaryTrains: MetroTrainTime[];
+  scheduledDepartures: MetroScheduledDeparture[];
   serviceDay: MetroTimetableResponseServiceDay;
   servicePeriods: MetroServicePeriod[];
   /** @nullable */
