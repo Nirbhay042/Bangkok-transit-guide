@@ -99,7 +99,7 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
               <div className="hotel-detail-overview">
                 <span className="category-label"><Building2 size={15} />Hotels</span>
                 {listing.stars && <p className="hotel-detail-rating">{listing.stars} stars listed by the source</p>}
-                <div className="hotel-detail-location"><MapPin size={18} /><div><small>Location</small><strong>{listing.location}</strong></div></div>
+                <div className="hotel-detail-location"><MapPin size={18} /><div><small>{listing.address ? 'Address' : listing.rateSnapshot?.area ? 'Area shown in video' : 'Location not shown in video'}</small><strong>{listing.address ?? listing.location}</strong></div></div>
                 <div className="hotel-detail-location"><MapPin size={18} /><div><small>Address</small><strong>{listing.address ?? 'Not listed'}</strong></div></div>
                 <p className="hotel-detail-about">{listing.about}</p>
               </div>

@@ -48,26 +48,13 @@ function rateSnapshotImageUrl(snapshot?: HotelRateSnapshot) {
     : undefined;
 }
 
-function numericSnapshotPrice(value: string) {
-  if (!formatSnapshotPrice(value)) return undefined;
-  const amount = Number(value.replace(/[^\d]/g, ''));
-  return Number.isFinite(amount) && amount > 0 ? amount : undefined;
-}
-
-export function hasCompleteHotelDetails(listing: HotelDirectoryListing) {
+export function hasHotelVideoSnapshot(listing: HotelDirectoryListing) {
   const snapshot = listing.rateSnapshot;
-  if (!snapshot || !listing.address?.trim() || !rateSnapshotImageUrl(snapshot)) return false;
-
-  const currentPrice = numericSnapshotPrice(snapshot.currentPrice);
-  const originalPrice = numericSnapshotPrice(snapshot.originalPrice);
-  const hasRating = /\d(?:\.\d+)?/.test(snapshot.rating);
-
   return Boolean(
-    hasRating
-    && currentPrice
-    && originalPrice
-    && currentPrice < originalPrice
-    && snapshot.guests === 2,
+    snapshot
+    && listing.name.trim()
+    && snapshot.sourceFrames.length > 0
+    && snapshot.evidence.length > 0,
   );
 }
 
@@ -115,7 +102,7 @@ function hotelListing(place: BangkokMapPlace, guideEntry?: GuideEntry): HotelDir
   return {
     id: guideEntry?.id ?? place.id,
     name: guideEntry?.name ?? place.name,
-    location: guideEntry?.location ?? place.address ?? 'Bangkok, Thailand',
+    location: guideEntry?.location ?? place.address ?? rateSnapshot?.area ?? 'Location not shown in video',
     ...(place.address ? { address: place.address } : {}),
     about: guideEntry?.detail ?? place.description ?? (rateSnapshot
       ? 'This hotel appeared in the Agoda results shown in the uploaded video.'
@@ -200,7 +187,7 @@ export function buildHotelDirectory(osmHotels: BangkokMapPlace[]): HotelDirector
     listings.push({
       id: snapshot.id,
       name: snapshot.name,
-      location: snapshot.area || 'Bangkok, Thailand',
+      location: snapshot.area || 'Location not shown in video',
       about: 'This hotel appeared in the Agoda results shown in the uploaded video.',
       nightlyPrice: formatSnapshotPrice(snapshot.currentPrice) || 'Not shown in video',
       singleBed: 'Not shown in video',

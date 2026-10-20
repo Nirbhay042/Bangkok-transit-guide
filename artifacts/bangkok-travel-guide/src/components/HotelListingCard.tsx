@@ -23,7 +23,7 @@ export function HotelListingCard({ listing, index, saved, onToggleSaved, onFindH
           <Bookmark size={15} fill={saved ? 'currentColor' : 'none'} />{saved ? 'Saved' : 'Save'}
         </button>
         <h3><Link href={`/guide/hotels/${encodeURIComponent(listing.id)}`} aria-label={`View hotel details: ${listing.name}`} data-testid={`link-hotel-details-${listing.id}`}>{listing.name}</Link></h3>
-        <div className="card-location hotel-directory-card__location"><MapPin size={14} /><span><small>Location</small><strong>{listing.location}</strong></span></div>
+        <div className="card-location hotel-directory-card__location"><MapPin size={14} /><span><small>{listing.address ? 'Address' : listing.rateSnapshot?.area ? 'Area shown in video' : 'Location not shown in video'}</small><strong>{listing.address ?? listing.location}</strong></span></div>
         {listing.rateSnapshot && <HotelRateSnapshotPanel snapshot={listing.rateSnapshot} compact />}
         <div className={`hotel-directory-card__facts${listing.rateSnapshot ? ' hotel-directory-card__facts--beds-only' : ''}`}>
           {!listing.rateSnapshot && <span><small>Price per night</small><strong>{listing.nightlyPrice}</strong></span>}

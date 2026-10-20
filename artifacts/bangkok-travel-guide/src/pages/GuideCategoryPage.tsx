@@ -14,7 +14,7 @@ import {
 import { AppShell, LoadingPanel, SignInNudge } from '../components/AppShell';
 import { GuideCard } from '../components/GuideCard';
 import { HotelListingCard } from '../components/HotelListingCard';
-import { buildHotelDirectory, hasCompleteHotelDetails, type HotelDirectoryListing } from '../data/hotel-directory';
+import { buildHotelDirectory, hasHotelVideoSnapshot, type HotelDirectoryListing } from '../data/hotel-directory';
 import { buildFoodDirectory } from '../data/food-directory';
 import type { BangkokMapPlace } from '../data/bangkok-map';
 import { guideEntries, type GuideCategory } from '../data/guide';
@@ -96,7 +96,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     [category],
   );
   const hotelListings = useMemo(
-    () => buildHotelDirectory(osmHotels).filter(hasCompleteHotelDetails),
+    () => buildHotelDirectory(osmHotels).filter(hasHotelVideoSnapshot),
     [osmHotels],
   );
   const filteredHotelListings = useMemo(() => {
@@ -179,10 +179,11 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         </section>
         <div className="hotel-directory-status" aria-live="polite">
           <span>
-            {filteredHotelListings.length > 60 ? `Showing ${Math.min(hotelResultLimit, filteredHotelListings.length)} of ${filteredHotelListings.length} complete hotel listings.` : `${filteredHotelListings.length} hotels with complete details.`}
-            {' '}Each result has a matched video photo, rating, listed address, and a discounted Agoda snapshot for 2 guests (19–20 Oct 2026, before taxes). Rates are not live.
+            {filteredHotelListings.length} Agoda hotel listings from your video snapshots.
+            {' '}A matched street address is shown when available; otherwise, the area from the video is shown. Missing details are marked. Prices and ratings are dated snapshots, not live.
           </span>
-          {hotelLoading && <span><LoaderCircle size={15} className="spin" />Updating hotel listings</span>}
+          {hotelLoading && <span><LoaderCircle size={15} className="spin" />Refreshing hotel map locations</span>}
+          {hotelLoadError && <span>Could not refresh map addresses. Video hotel listings remain available.</span>}
           {hotelLoadError && <button type="button" onClick={() => setHotelRetry((retry) => retry + 1)}>Retry hotel search</button>}
         </div>
         {hotelHandoffError && <p className="form-error" role="alert">Could not open this hotel on the dashboard map. Please try again.</p>}
@@ -193,6 +194,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               key={listing.id}
               entry={{
                 ...listing.guideEntry,
+                  location: listing.address ?? listing.location,
                 ...(listing.position ? { position: listing.position } : {}),
                 nightlyPrice: listing.nightlyPrice,
                 singleBed: listing.singleBed,
@@ -225,11 +227,9 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           {filteredHotelListings.length > hotelResultLimit && <button className="hotel-show-more" type="button" onClick={() => setHotelResultLimit((limit) => limit + 60)} data-testid="button-show-more-hotels">Show more hotels</button>}
         </> : (
           <div className="hotel-directory-empty">
-            <strong>{hotelLoading ? 'Checking hotel details…' : 'No complete hotel listings match.'}</strong>
+            <strong>{hotelLoading ? 'Checking hotel details…' : 'No Agoda hotel listings match this search.'}</strong>
             <p>
-              Results require a matched photo, rating, listed address, and both discounted and original prices for 2 guests.
-              {hotelSearch.trim() ? ' Try another hotel name, area or address.' : ''}
-              {hotelLoadError ? ' Hotel addresses could not be refreshed; use Retry hotel search to try again.' : ''}
+              Try another hotel name or area.
             </p>
           </div>
         )}
