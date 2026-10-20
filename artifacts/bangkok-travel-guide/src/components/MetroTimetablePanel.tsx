@@ -5,7 +5,7 @@ import {
   useGetMetroLines,
   useGetMetroTimetable,
 } from "@workspace/api-client-react";
-import { AlertCircle, ArrowRight, CalendarDays, Clock3, ExternalLink, RefreshCw, TrainFront } from "lucide-react";
+import { AlertCircle, ArrowRight, CalendarDays, Clock3, ExternalLink, RefreshCw, Search, TrainFront } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageProvider";
 import { metroPageTranslations } from "../i18n/metroPageTranslations";
 import "./MetroTimetablePanel.css";
@@ -19,6 +19,12 @@ function bangkokToday(): string {
   }).formatToParts(new Date());
   const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
   return `${values.year}-${values.month}-${values.day}`;
+}
+
+function bangkokYesterday(): string {
+  const yesterday = new Date(`${bangkokToday()}T12:00:00.000Z`);
+  yesterday.setUTCDate(yesterday.getUTCDate() - 1);
+  return yesterday.toISOString().slice(0, 10);
 }
 
 function dateIsWeekend(date: string): boolean {
@@ -45,11 +51,14 @@ export function MetroTimetablePanel() {
   const { locale } = useLanguage();
   const t = (source: string) => metroPageTranslations[locale][source] ?? source;
   const today = useMemo(bangkokToday, []);
+  const yesterday = useMemo(bangkokYesterday, []);
   const [travelDate, setTravelDate] = useState(today);
+  const [lineSearch, setLineSearch] = useState("");
   const [selectedLineId, setSelectedLineId] = useState("");
   const [departureStationId, setDepartureStationId] = useState("");
   const [arrivalStationId, setArrivalStationId] = useState("");
   const [publicHoliday, setPublicHoliday] = useState(false);
+  const [searchSubmitted, setSearchSubmitted] = useState(false);
   const linesQuery = useGetMetroLines({
     query: {
       queryKey: getGetMetroLinesQueryKey(),
@@ -59,6 +68,14 @@ export function MetroTimetablePanel() {
   });
   const lines = linesQuery.data?.lines ?? [];
   const selectedLine = lines.find((line) => line.id === selectedLineId);
+  const matchingLines = useMemo(() => {
+    const search = lineSearch.trim().toLocaleLowerCase();
+    if (!search) return [];
+    return lines.filter((line) =>
+      [line.name, line.operator, line.sourceName, line.id]
+        .some((value) => value.toLocaleLowerCase().includes(search)),
+    );
+  }, [lineSearch, lines]);
 
   useEffect(() => {
     if (!selectedLineId && lines.length > 0) {
@@ -79,7 +96,7 @@ export function MetroTimetablePanel() {
   const scheduleQuery = useGetMetroTimetable(scheduleQueryParams, {
     query: {
       queryKey: getGetMetroTimetableQueryKey(scheduleQueryParams),
-      enabled: Boolean(selectedLine && departureStationId && arrivalStationId && departureStationId !== arrivalStationId),
+      enabled: Boolean(searchSubmitted && selectedLine && departureStationId && arrivalStationId && departureStationId !== arrivalStationId),
       staleTime: 60 * 1000,
       retry: 1,
     },
@@ -89,16 +106,27 @@ export function MetroTimetablePanel() {
 
   function selectLine(lineId: string) {
     const line = lines.find((item) => item.id === lineId);
+    setSearchSubmitted(false);
     setSelectedLineId(lineId);
     setDepartureStationId(line?.stations[0]?.id ?? "");
     setArrivalStationId(line?.stations[1]?.id ?? "");
   }
 
   function selectDeparture(stationId: string) {
+    setSearchSubmitted(false);
     setDepartureStationId(stationId);
     if (stationId === arrivalStationId) {
       setArrivalStationId(selectedLine?.stations.find((station) => station.id !== stationId)?.id ?? "");
     }
+  }
+
+  function findTrains() {
+    if (!selectedLine || !departureStationId || !arrivalStationId || departureStationId === arrivalStationId) return;
+    if (searchSubmitted) {
+      void scheduleQuery.refetch();
+      return;
+    }
+    setSearchSubmitted(true);
   }
 
   const renderTrainTimes = (
@@ -134,15 +162,61 @@ export function MetroTimetablePanel() {
         <span className="metro-schedule__badge">{t("Official timetable · not live")}</span>
       </header>
 
+      <div className="metro-schedule__line-search">
+        <label htmlFor="metro-line-search">
+          <Search size={16} aria-hidden="true" />
+          {t("Search train or line name")}
+        </label>
+        <input
+          id="metro-line-search"
+          data-testid="input-search-train-line"
+          type="search"
+          value={lineSearch}
+          onChange={(event) => setLineSearch(event.target.value)}
+          placeholder={t("Try Sukhumvit, Silom, or Yellow")}
+          aria-label={t("Search train or line name")}
+        />
+        <p>{t("Bangkok metro operators don't publish public train numbers; search by official line name.")}</p>
+        {lineSearch.trim() && (
+          <div
+            className="metro-schedule__line-results"
+            role="listbox"
+            aria-label={t("Matching rail lines")}
+            data-testid="list-matching-rail-lines"
+          >
+            {matchingLines.length ? matchingLines.map((line) => (
+              <button
+                key={line.id}
+                type="button"
+                role="option"
+                aria-selected={line.id === selectedLineId}
+                data-testid={`option-rail-line-${line.id}`}
+                className={line.id === selectedLineId ? "is-selected" : ""}
+                onClick={() => selectLine(line.id)}
+              >
+                <span className="metro-schedule__line-dot" style={{ backgroundColor: line.color }} aria-hidden="true" />
+                <span><strong>{line.name}</strong><small>{line.operator}</small></span>
+              </button>
+            )) : (
+              <p className="metro-schedule__no-lines" role="status">{t("No matching rail lines found.")}</p>
+            )}
+          </div>
+        )}
+      </div>
+
       <div className="metro-schedule__controls">
         <label>
           <span><CalendarDays size={15} aria-hidden="true" />{t("Choose travel date")}</span>
           <input
             type="date"
-            min={today}
+            min={yesterday}
             value={travelDate}
-            onChange={(event) => setTravelDate(event.target.value)}
+            onChange={(event) => {
+              setSearchSubmitted(false);
+              setTravelDate(event.target.value);
+            }}
             aria-label={t("Choose travel date")}
+            data-testid="input-metro-travel-date"
           />
         </label>
         <label>
@@ -152,6 +226,7 @@ export function MetroTimetablePanel() {
             onChange={(event) => selectLine(event.target.value)}
             disabled={lines.length === 0}
             aria-label={t("Rail line")}
+            data-testid="select-metro-line"
           >
             {lines.map((line) => (
               <option key={line.id} value={line.id}>{line.name}</option>
@@ -165,6 +240,7 @@ export function MetroTimetablePanel() {
             onChange={(event) => selectDeparture(event.target.value)}
             disabled={!selectedLine}
             aria-label={t("Departure station")}
+            data-testid="select-departure-station"
           >
             {selectedLine?.stations.map((station) => (
               <option key={station.id} value={station.id}>
@@ -177,9 +253,13 @@ export function MetroTimetablePanel() {
           <span>{t("Arrival station")}</span>
           <select
             value={arrivalStationId}
-            onChange={(event) => setArrivalStationId(event.target.value)}
+            onChange={(event) => {
+              setSearchSubmitted(false);
+              setArrivalStationId(event.target.value);
+            }}
             disabled={!selectedLine}
             aria-label={t("Arrival station")}
+            data-testid="select-arrival-station"
           >
             {selectedLine?.stations
               .filter((station) => station.id !== departureStationId)
@@ -196,10 +276,31 @@ export function MetroTimetablePanel() {
         <input
           type="checkbox"
           checked={publicHoliday}
-          onChange={(event) => setPublicHoliday(event.target.checked)}
+          data-testid="input-public-holiday-schedule"
+          onChange={(event) => {
+            setSearchSubmitted(false);
+            setPublicHoliday(event.target.checked);
+          }}
         />
         <span>{t("Public holiday schedule")}</span>
       </label>
+
+      <p className="metro-schedule__limits" data-testid="text-schedule-coverage-note">
+        {t("Results show official timetable summaries, not a list of individual trains.")}
+        {" "}
+        {t("Past train movements are not archived; yesterday and future dates use the published schedule where available.")}
+      </p>
+
+      <div className="metro-schedule__actions">
+        <button
+          type="button"
+          data-testid="button-find-trains"
+          onClick={findTrains}
+          disabled={!selectedLine || !departureStationId || !arrivalStationId || departureStationId === arrivalStationId}
+        >
+          <Search size={16} aria-hidden="true" />{t("Find trains")}
+        </button>
+      </div>
 
       {linesQuery.data?.warnings.map((warning) => (
         <p className="metro-schedule__warning" key={warning}>
@@ -234,7 +335,7 @@ export function MetroTimetablePanel() {
       )}
 
       {schedule && (
-        <div className="metro-schedule__results" aria-live="polite">
+        <div className="metro-schedule__results" aria-live="polite" data-testid="results-metro-schedule">
           <div className="metro-schedule__route">
             <div>
               <span>{displayDate(schedule.requestedDate, locale)}</span>
