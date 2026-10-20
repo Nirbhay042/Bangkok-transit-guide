@@ -18,6 +18,88 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
+ * @summary List Bangkok rail lines and stations from their official operators
+ */
+export const GetMetroLinesResponse = zod.object({
+  "lines": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "operator": zod.string(),
+  "color": zod.string(),
+  "sourceName": zod.string(),
+  "sourceUrl": zod.string().url(),
+  "stations": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "code": zod.string().nullable(),
+  "order": zod.number().int()
+}))
+})),
+  "fetchedAt": zod.coerce.date(),
+  "warnings": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Get official first and last train information for a selected station pair
+ */
+export const getMetroTimetableQueryPublicHolidayDefault = false;
+
+export const GetMetroTimetableQueryParams = zod.object({
+  "lineId": zod.coerce.string(),
+  "departureStationId": zod.coerce.string(),
+  "arrivalStationId": zod.coerce.string(),
+  "date": zod.date(),
+  "publicHoliday": zod.coerce.boolean().default(getMetroTimetableQueryPublicHolidayDefault)
+})
+
+export const GetMetroTimetableResponse = zod.object({
+  "lineId": zod.string(),
+  "lineName": zod.string(),
+  "operator": zod.string(),
+  "requestedDate": zod.string(),
+  "scheduleDate": zod.string().nullable(),
+  "dateAvailable": zod.boolean(),
+  "departureStation": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "code": zod.string().nullable(),
+  "order": zod.number().int()
+}),
+  "arrivalStation": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "code": zod.string().nullable(),
+  "order": zod.number().int()
+}),
+  "firstTrains": zod.array(zod.object({
+  "time": zod.string().nullable(),
+  "direction": zod.string(),
+  "platform": zod.number().int().nullable()
+})),
+  "lastTrains": zod.array(zod.object({
+  "time": zod.string().nullable(),
+  "direction": zod.string(),
+  "platform": zod.number().int().nullable()
+})),
+  "supplementaryTrains": zod.array(zod.object({
+  "time": zod.string().nullable(),
+  "direction": zod.string(),
+  "platform": zod.number().int().nullable()
+})),
+  "serviceDay": zod.enum(['weekday', 'weekend-holiday']),
+  "servicePeriods": zod.array(zod.object({
+  "hours": zod.string(),
+  "intervals": zod.array(zod.string())
+})),
+  "arrivalTime": zod.string().nullable(),
+  "sourceName": zod.string(),
+  "sourceUrl": zod.string().url(),
+  "fetchedAt": zod.coerce.date()
+})
+
+
+/**
  * @summary Get the signed-in traveler's profile
  */
 export const GetProfileResponse = zod.object({

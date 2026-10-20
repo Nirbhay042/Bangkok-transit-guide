@@ -529,6 +529,81 @@ export interface ReviewPhotoUrl {
   photoUrl: string;
 }
 
+export interface MetroStation {
+  id: string;
+  name: string;
+  /** @nullable */
+  code: string | null;
+  order: number;
+}
+
+export interface MetroLine {
+  id: string;
+  name: string;
+  operator: string;
+  color: string;
+  sourceName: string;
+  sourceUrl: string;
+  stations: MetroStation[];
+}
+
+export interface MetroLinesResponse {
+  lines: MetroLine[];
+  fetchedAt: string;
+  warnings: string[];
+}
+
+export interface MetroTrainTime {
+  /** @nullable */
+  time: string | null;
+  direction: string;
+  /** @nullable */
+  platform: number | null;
+}
+
+export interface MetroServicePeriod {
+  hours: string;
+  intervals: string[];
+}
+
+export type MetroTimetableResponseServiceDay = typeof MetroTimetableResponseServiceDay[keyof typeof MetroTimetableResponseServiceDay];
+
+
+export const MetroTimetableResponseServiceDay = {
+  weekday: 'weekday',
+  'weekend-holiday': 'weekend-holiday',
+} as const;
+
+export interface MetroTimetableResponse {
+  lineId: string;
+  lineName: string;
+  operator: string;
+  requestedDate: string;
+  /** @nullable */
+  scheduleDate: string | null;
+  dateAvailable: boolean;
+  departureStation: MetroStation;
+  arrivalStation: MetroStation;
+  firstTrains: MetroTrainTime[];
+  lastTrains: MetroTrainTime[];
+  supplementaryTrains: MetroTrainTime[];
+  serviceDay: MetroTimetableResponseServiceDay;
+  servicePeriods: MetroServicePeriod[];
+  /** @nullable */
+  arrivalTime: string | null;
+  sourceName: string;
+  sourceUrl: string;
+  fetchedAt: string;
+}
+
+export type GetMetroTimetableParams = {
+lineId: string;
+departureStationId: string;
+arrivalStationId: string;
+date: string;
+publicHoliday?: boolean;
+};
+
 export type ListReviewPhotosParams = {
 /**
  * @minLength 1

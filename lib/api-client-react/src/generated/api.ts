@@ -33,12 +33,15 @@ import type {
   ForumPost,
   ForumPostInput,
   ForumPostList,
+  GetMetroTimetableParams,
   GetReviewPhotoParams,
   HealthStatus,
   ListForumPostsParams,
   ListModerationReportsParams,
   ListReviewPhotosParams,
   ListReviewsParams,
+  MetroLinesResponse,
+  MetroTimetableResponse,
   ModerationAccess,
   ModerationReportList,
   PlaceRatingSummaryList,
@@ -160,6 +163,167 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getHealthCheckQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetMetroLinesUrl = () => {
+
+
+
+
+  return `/api/metro/lines`
+}
+
+/**
+ * @summary List Bangkok rail lines and stations from their official operators
+ */
+export const getMetroLines = async ( options?: Parameters<typeof customFetch>[1]): Promise<MetroLinesResponse> => {
+
+  return customFetch<MetroLinesResponse>(getGetMetroLinesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMetroLinesQueryKey = () => {
+    return [
+    `/api/metro/lines`
+    ] as const;
+    }
+
+
+export const getGetMetroLinesQueryOptions = <TData = Awaited<ReturnType<typeof getMetroLines>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMetroLines>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMetroLinesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMetroLines>>> = ({ signal }) => getMetroLines({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMetroLines>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMetroLinesQueryResult = NonNullable<Awaited<ReturnType<typeof getMetroLines>>>
+export type GetMetroLinesQueryError = ErrorType<void>
+
+
+/**
+ * @summary List Bangkok rail lines and stations from their official operators
+ */
+
+export function useGetMetroLines<TData = Awaited<ReturnType<typeof getMetroLines>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMetroLines>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMetroLinesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetMetroTimetableUrl = (params: GetMetroTimetableParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/metro/timetable?${stringifiedParams}` : `/api/metro/timetable`
+}
+
+/**
+ * @summary Get official first and last train information for a selected station pair
+ */
+export const getMetroTimetable = async (params: GetMetroTimetableParams, options?: Parameters<typeof customFetch>[1]): Promise<MetroTimetableResponse> => {
+
+  return customFetch<MetroTimetableResponse>(getGetMetroTimetableUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMetroTimetableQueryKey = (params?: GetMetroTimetableParams,) => {
+    return [
+    `/api/metro/timetable`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetMetroTimetableQueryOptions = <TData = Awaited<ReturnType<typeof getMetroTimetable>>, TError = ErrorType<void>>(params: GetMetroTimetableParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMetroTimetable>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMetroTimetableQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMetroTimetable>>> = ({ signal }) => getMetroTimetable(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMetroTimetable>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMetroTimetableQueryResult = NonNullable<Awaited<ReturnType<typeof getMetroTimetable>>>
+export type GetMetroTimetableQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get official first and last train information for a selected station pair
+ */
+
+export function useGetMetroTimetable<TData = Awaited<ReturnType<typeof getMetroTimetable>>, TError = ErrorType<void>>(
+ params: GetMetroTimetableParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMetroTimetable>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMetroTimetableQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

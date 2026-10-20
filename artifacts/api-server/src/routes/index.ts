@@ -7,6 +7,7 @@ import communityRouter from "./community";
 import guideAiRouter from "./guideAI";
 import storageRouter from "./storage";
 import moderationRouter from "./moderation";
+import metroRouter from "./metro";
 
 const router: IRouter = Router();
 
@@ -18,5 +19,6 @@ router.use(communityRouter);
 router.use(guideAiRouter);
 router.use(storageRouter);
 router.use(moderationRouter);
+router.use(metroRouter);
 
 export default router;

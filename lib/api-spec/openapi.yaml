@@ -26,6 +26,8 @@ tags:
     description: AI-assisted travel planning
   - name: storage
     description: Traveler review photos
+  - name: metro
+    description: Official Bangkok rail timetables
 paths:
   /healthz:
     get:
@@ -40,6 +42,64 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /metro/lines:
+    get:
+      operationId: getMetroLines
+      tags: [metro]
+      summary: List Bangkok rail lines and stations from their official operators
+      responses:
+        "200":
+          description: Official rail line and station directory
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MetroLinesResponse"
+        "502":
+          description: An official timetable source is temporarily unavailable
+  /metro/timetable:
+    get:
+      operationId: getMetroTimetable
+      tags: [metro]
+      summary: Get official first and last train information for a selected station pair
+      parameters:
+        - in: query
+          name: lineId
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: departureStationId
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: arrivalStationId
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: date
+          required: true
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: publicHoliday
+          required: false
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: Operator-published station timetable information
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MetroTimetableResponse"
+        "400":
+          description: Invalid date, line, or station pair
+        "502":
+          description: An official timetable source is temporarily unavailable
   /profile:
     get:
       operationId: getProfile
@@ -1288,4 +1348,138 @@ components:
         photoUrl:
           type: string
       required: [photoUrl]
+    MetroStation:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        code:
+          type: ["string", "null"]
+        order:
+          type: integer
+      required: [id, name, code, order]
+    MetroLine:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        operator:
+          type: string
+        color:
+          type: string
+        sourceName:
+          type: string
+        sourceUrl:
+          type: string
+          format: uri
+        stations:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetroStation"
+      required: [id, name, operator, color, sourceName, sourceUrl, stations]
+    MetroLinesResponse:
+      type: object
+      properties:
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetroLine"
+        fetchedAt:
+          type: string
+          format: date-time
+        warnings:
+          type: array
+          items:
+            type: string
+      required: [lines, fetchedAt, warnings]
+    MetroTrainTime:
+      type: object
+      properties:
+        time:
+          type: ["string", "null"]
+        direction:
+          type: string
+        platform:
+          type: ["integer", "null"]
+      required: [time, direction, platform]
+    MetroServicePeriod:
+      type: object
+      properties:
+        hours:
+          type: string
+        intervals:
+          type: array
+          items:
+            type: string
+      required: [hours, intervals]
+    MetroTimetableResponse:
+      type: object
+      properties:
+        lineId:
+          type: string
+        lineName:
+          type: string
+        operator:
+          type: string
+        requestedDate:
+          type: string
+        scheduleDate:
+          type: ["string", "null"]
+        dateAvailable:
+          type: boolean
+        departureStation:
+          $ref: "#/components/schemas/MetroStation"
+        arrivalStation:
+          $ref: "#/components/schemas/MetroStation"
+        firstTrains:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetroTrainTime"
+        lastTrains:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetroTrainTime"
+        supplementaryTrains:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetroTrainTime"
+        serviceDay:
+          type: string
+          enum: [weekday, weekend-holiday]
+        servicePeriods:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetroServicePeriod"
+        arrivalTime:
+          type: ["string", "null"]
+        sourceName:
+          type: string
+        sourceUrl:
+          type: string
+          format: uri
+        fetchedAt:
+          type: string
+          format: date-time
+      required:
+        - lineId
+        - lineName
+        - operator
+        - requestedDate
+        - scheduleDate
+        - dateAvailable
+        - departureStation
+        - arrivalStation
+        - firstTrains
+        - lastTrains
+        - supplementaryTrains
+        - serviceDay
+        - servicePeriods
+        - arrivalTime
+        - sourceName
+        - sourceUrl
+        - fetchedAt
 

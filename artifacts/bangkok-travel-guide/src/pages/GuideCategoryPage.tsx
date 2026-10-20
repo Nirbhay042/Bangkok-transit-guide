@@ -14,6 +14,7 @@ import {
 import { AppShell, LoadingPanel, SignInNudge } from '../components/AppShell';
 import { GuideCard } from '../components/GuideCard';
 import { HotelListingCard } from '../components/HotelListingCard';
+import { MetroTimetablePanel } from '../components/MetroTimetablePanel';
 import { buildHotelDirectory, hasHotelVideoSnapshot, type HotelDirectoryListing } from '../data/hotel-directory';
 import { buildFoodDirectory } from '../data/food-directory';
 import type { BangkokMapPlace } from '../data/bangkok-map';
@@ -261,6 +262,20 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               <strong>No Bangkok food places with a verified photo are available.</strong>
               {foodLoadError && <p>Could not refresh OpenStreetMap. Please try again.</p>}
             </div>}
+      </> : category === 'Metro & transit' ? <>
+        <MetroTimetablePanel />
+        <section className="guide-grid" aria-label={`${category} recommendations`}>
+          {entries.map((entry, index) => (
+            <GuideCard
+              key={entry.id}
+              entry={entry}
+              index={index}
+              saved={favoriteIds.has(entry.id)}
+              ratingSummary={summariesByPlace.get(entry.id) ?? null}
+              onToggleSaved={() => toggleFavorite(entry.id)}
+            />
+          ))}
+        </section>
       </> : <section className="guide-grid" aria-label={`${category} recommendations`}>
         {entries.map((entry, index) => (
           <GuideCard
