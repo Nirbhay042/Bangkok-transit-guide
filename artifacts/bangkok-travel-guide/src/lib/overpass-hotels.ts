@@ -61,12 +61,16 @@ export function getCachedBangkokMapPlaces(): { places: BangkokMapPlace[]; stale:
   return { places: record.places, stale: Date.now() - record.savedAt > CACHE_TTL_MS };
 }
 
-function cachedPlaces(): BangkokMapPlace[] | null {
+function cachedPlaces(requireFoodAddressPrecision = false): BangkokMapPlace[] | null {
   const cached = getCachedBangkokMapPlaces();
-  const hasAddressPrecisionMetadata = cached?.places.some(
-    (place) => place.category === 'Restaurants' && typeof place.addressIsExact === 'boolean',
-  );
-  return cached && !cached.stale && hasAddressPrecisionMetadata ? cached.places : null;
+  if (!cached || cached.stale) return null;
+  if (requireFoodAddressPrecision) {
+    const hasAddressPrecisionMetadata = cached.places.some(
+      (place) => place.category === 'Restaurants' && typeof place.addressIsExact === 'boolean',
+    );
+    if (!hasAddressPrecisionMetadata) return null;
+  }
+  return cached.places;
 }
 
 function nameFromTags(tags: Record<string, string>) {
@@ -185,9 +189,13 @@ function deduplicate(places: BangkokMapPlace[]): BangkokMapPlace[] {
   });
 }
 
-export async function fetchBangkokMapPlaces(options: { force?: boolean; signal?: AbortSignal } = {}): Promise<BangkokMapPlace[]> {
+export async function fetchBangkokMapPlaces(options: {
+  force?: boolean;
+  requireFoodAddressPrecision?: boolean;
+  signal?: AbortSignal;
+} = {}): Promise<BangkokMapPlace[]> {
   if (!options.force) {
-    const cached = cachedPlaces();
+    const cached = cachedPlaces(options.requireFoodAddressPrecision);
     if (cached) return cached;
   }
 

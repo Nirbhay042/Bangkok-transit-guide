@@ -81,7 +81,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     if (cached) setOsmFoodPlaces(cached.places.filter((place) => place.category === 'Restaurants'));
     setFoodLoading(true);
     setFoodLoadError(false);
-    fetchBangkokMapPlaces({ force: foodRetry > 0, signal: controller.signal })
+    fetchBangkokMapPlaces({ force: foodRetry > 0, requireFoodAddressPrecision: true, signal: controller.signal })
       .then((places) => setOsmFoodPlaces(places.filter((place) => place.category === 'Restaurants')))
       .catch(() => {
         if (!controller.signal.aborted) setFoodLoadError(true);
