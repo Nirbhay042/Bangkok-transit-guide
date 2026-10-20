@@ -23,7 +23,7 @@ export const LANGUAGE_OPTIONS = [
   { locale: 'zh-TW', country: 'Taiwan', nativeName: '繁體中文' },
   { locale: 'id', country: 'Indonesia', nativeName: 'Bahasa Indonesia' },
   { locale: 'ja', country: 'Japan', nativeName: '日本語' },
-  { locale: 'en-GB', country: 'United Kingdom', nativeName: 'English (UK)' },
+  { locale: 'en-GB', country: 'United Kingdom', nativeName: 'English' },
   { locale: 'de', country: 'Germany', nativeName: 'Deutsch' },
   { locale: 'th', country: 'Thailand', nativeName: 'ไทย' },
 ] as const;
