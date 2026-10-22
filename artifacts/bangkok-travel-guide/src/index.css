@@ -2638,12 +2638,17 @@ html[data-scroll-nav] .scroll-nav-fallback {
 .page-shell > .topbar .language-menu-trigger,
 .planner-shell > .planner-topbar .profile-menu-trigger,
 .planner-shell > .planner-topbar .language-menu-trigger {
-  color: #111 !important;
+  color: #080608 !important;
   font-size: 14px !important;
+  font-weight: 700 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
 }
 .planner-shell > .planner-topbar .nav-signup,
 .page-shell > .topbar .auth-link-sign-up {
   font-size: 13px !important;
+  opacity: 1 !important;
+  visibility: visible !important;
 }
 .page-shell > .topbar .top-nav > a:hover,
 .page-shell > .topbar .auth-link-sign-in:hover,
@@ -2657,7 +2662,8 @@ html[data-scroll-nav] .scroll-nav-fallback {
 .page-shell > .topbar .language-menu-current,
 .planner-shell > .planner-topbar .language-menu-current {
   font-size: 12px !important;
-  color: #332733 !important;
+  color: #171117 !important;
+  font-weight: 600 !important;
 }
 .page-shell > .topbar .language-menu-trigger:hover .language-menu-current,
 .planner-shell > .planner-topbar .language-menu-trigger:hover .language-menu-current {
@@ -2677,4 +2683,22 @@ html[data-scroll-nav] .scroll-nav-fallback {
   .planner-shell > .planner-topbar .language-menu-current {
     font-size: 11px !important;
   }
+}
+.page-shell > .topbar .auth-actions {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.page-shell > .topbar .auth-link-sign-up,
+.planner-shell > .planner-topbar .nav-signup {
+  min-height: 40px;
+  border: 1px solid #9c246b !important;
+  background: #a92b76 !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 5px 15px rgb(169 43 118 / 24%) !important;
+}
+.page-shell > .topbar .auth-link-sign-up:hover,
+.planner-shell > .planner-topbar .nav-signup:hover {
+  background: #87215f !important;
+  color: #fff !important;
 }
