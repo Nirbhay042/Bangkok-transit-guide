@@ -2448,8 +2448,8 @@ html[data-scroll-nav] .scroll-nav-auth > a:hover { color:var(--bkk-violet); }
   color: var(--bkk-ink) !important;
 }
 .neighborhood-strip:after { color: rgb(217 80 167 / 8%) !important; }
-.neighborhood-strip .eyebrow,
-.neighborhood-strip .eyebrow:before { color: #c43f91 !important; background-color: #d950a7 !important; }
+.neighborhood-strip .eyebrow { color: #111 !important; }
+.neighborhood-strip .eyebrow:before { background-color: #d950a7 !important; }
 .neighborhood-strip h2 { color: var(--bkk-ink) !important; }
 .neighborhood-strip > p { color: #514657 !important; }
 .neighborhood-links a {
