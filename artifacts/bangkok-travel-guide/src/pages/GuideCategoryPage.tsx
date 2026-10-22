@@ -20,6 +20,7 @@ import { buildFoodDirectory } from '../data/food-directory';
 import type { BangkokMapPlace } from '../data/bangkok-map';
 import { guideEntries, type GuideCategory, type GuideEntry } from '../data/guide';
 import { guideCoordinates } from '../data/coordinates';
+import { streetParts, streetPartById } from '../data/street-parts';
 import { fetchBangkokHotels, fetchBangkokMapPlaces, getCachedBangkokHotels, getCachedBangkokMapPlaces } from '../lib/overpass-hotels';
 import { queueHotelDestination, queueStreetDestination } from '../lib/hotel-map-handoff';
 
@@ -62,6 +63,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [hotelSearch, setHotelSearch] = useState('');
   const [hotelSearchInput, setHotelSearchInput] = useState('');
   const [streetSearch, setStreetSearch] = useState('');
+  const [selectedStreetPart, setSelectedStreetPart] = useState('all');
   const [nearbyPosition, setNearbyPosition] = useState<[number, number] | null>(null);
   const [nearbyActive, setNearbyActive] = useState(false);
   const [nearbyLoading, setNearbyLoading] = useState(false);
@@ -140,6 +142,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     const query = streetSearch.trim().toLocaleLowerCase();
     const withPositions = entries
       .filter((entry) => entry.category === 'Streets & neighborhoods')
+      .filter((entry) => selectedStreetPart === 'all' || streetPartById[entry.id] === selectedStreetPart)
       .map((entry) => ({ ...entry, position: guideCoordinates[entry.id] }))
       .filter((entry): entry is GuideEntry & { position: [number, number] } => Boolean(entry.position))
       .filter((entry) => !query || [
@@ -151,7 +154,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       ].some((value) => value.toLocaleLowerCase().includes(query)));
     if (!nearbyActive || !nearbyPosition) return withPositions;
     return withPositions.sort((a, b) => distanceBetweenMeters(nearbyPosition, a.position) - distanceBetweenMeters(nearbyPosition, b.position));
-  }, [entries, nearbyActive, nearbyPosition, streetSearch]);
+  }, [entries, nearbyActive, nearbyPosition, selectedStreetPart, streetSearch]);
   const favoriteIds = useMemo(
     () => new Set((favoriteQuery.data?.favorites ?? []).map((favorite) => favorite.placeId)),
     [favoriteQuery.data?.favorites],
@@ -385,6 +388,32 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             {nearbyLoading ? <LoaderCircle size={16} className="spin" /> : <LocateFixed size={16} />}
             {nearbyLoading ? 'Finding your location…' : nearbyActive ? 'Clear nearby sort' : 'Nearby me'}
           </button>
+        </section>
+        <section className="street-part-filter" aria-label="Filter by area">
+          <p className="street-part-filter__heading">Filter by area</p>
+          <div className="street-part-filter__buttons" role="group" aria-label="Street area filters">
+            <button
+              className={`street-part-filter__button${selectedStreetPart === 'all' ? ' is-active' : ''}`}
+              type="button"
+              onClick={() => setSelectedStreetPart('all')}
+              aria-pressed={selectedStreetPart === 'all'}
+              data-testid="button-street-part-all"
+            >
+              All streets <span>{entries.length}</span>
+            </button>
+            {streetParts.map((part) => (
+              <button
+                key={part.id}
+                className={`street-part-filter__button${selectedStreetPart === part.id ? ' is-active' : ''}`}
+                type="button"
+                onClick={() => setSelectedStreetPart(part.id)}
+                aria-pressed={selectedStreetPart === part.id}
+                data-testid={`button-street-part-${part.id}`}
+              >
+                {part.label} <span>{part.streetIds.length}</span>
+              </button>
+            ))}
+          </div>
         </section>
         {nearbyError && <p className="street-nearby-message" role="status">{nearbyError}</p>}
         {streetHandoffError && <p className="form-error" role="alert">Could not open this street on the dashboard map. Please try again.</p>}
