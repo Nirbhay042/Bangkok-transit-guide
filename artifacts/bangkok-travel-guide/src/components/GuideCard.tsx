@@ -49,6 +49,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
   const { locale } = useLanguage();
   const Icon = categoryIcons[entry.category];
   const isHotel = entry.category === 'Hotels';
+  const isHorizontalPhotoCard = isHotel || entry.category === 'Streets & neighborhoods' || entry.category === 'Places to see';
   const { isSignedIn } = useAuth();
   const { user } = useUser();
   const cache = useQueryClient();
@@ -72,6 +73,13 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       : [];
   const displayedPhotoIndex = Math.min(activePhotoIndex, Math.max(galleryImages.length - 1, 0));
   const displayedPhoto = galleryImages[displayedPhotoIndex];
+  const photoGalleryClass = isHotel
+    ? 'guide-card-gallery hotel-directory-card__gallery'
+    : isHorizontalPhotoCard
+      ? 'guide-card-gallery guide-card--horizontal__gallery'
+      : galleryImages.length > 1
+        ? 'guide-card-gallery'
+        : undefined;
 
   async function uploadPhoto(file?: File) {
     if (!file) return;
@@ -100,7 +108,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
     });
   }
   const photoGallery = displayedPhoto && (
-    <div className={isHotel ? 'guide-card-gallery hotel-directory-card__gallery' : galleryImages.length > 1 ? 'guide-card-gallery' : undefined}>
+    <div className={photoGalleryClass}>
       <figure className="guide-card-photo">
         <img src={displayedPhoto.url} alt={displayedPhoto.alt} loading="lazy" decoding="async" data-testid={`image-guide-${entry.id}`} />
         {displayedPhoto.credit && (displayedPhoto.source || entry.link
@@ -156,12 +164,17 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       </div>}
     </>
   );
+  const photoPlaceholderLabel = isHotel
+    ? 'Hotel photo not listed'
+    : entry.category === 'Streets & neighborhoods'
+      ? 'No verified street photo yet'
+      : 'No verified place photo yet';
   return (
-    <article className={`guide-card ${entry.imageUrl ? 'guide-card-with-photo' : ''}${isHotel ? ' hotel-directory-card' : ''}`} style={{ animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-guide-${entry.id}`}>
-      {isHotel ? <>
-        <div className="hotel-directory-card__content">{cardContent}</div>
-        <aside className="hotel-directory-card__media">
-          {photoGallery || <div className="hotel-directory-card__photo-placeholder"><Icon size={34} /><span>Hotel photo not listed</span></div>}
+    <article className={`guide-card ${entry.imageUrl ? 'guide-card-with-photo' : ''}${isHotel ? ' hotel-directory-card' : isHorizontalPhotoCard ? ' guide-card--horizontal' : ''}`} style={{ animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-guide-${entry.id}`}>
+      {isHorizontalPhotoCard ? <>
+        <div className={isHotel ? 'hotel-directory-card__content' : 'guide-card--horizontal__content'}>{cardContent}</div>
+        <aside className={isHotel ? 'hotel-directory-card__media' : 'guide-card--horizontal__media'}>
+          {photoGallery || <div className={isHotel ? 'hotel-directory-card__photo-placeholder' : 'guide-card--horizontal__photo-placeholder'}><Icon size={34} /><span>{photoPlaceholderLabel}</span></div>}
         </aside>
       </> : <>{photoGallery}{cardContent}</>}
     </article>

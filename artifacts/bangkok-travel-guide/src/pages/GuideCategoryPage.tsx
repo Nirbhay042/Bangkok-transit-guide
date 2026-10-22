@@ -19,6 +19,7 @@ import { buildHotelDirectory, hasHotelVideoSnapshot, type HotelDirectoryListing 
 import { buildFoodDirectory } from '../data/food-directory';
 import type { BangkokMapPlace } from '../data/bangkok-map';
 import { guideEntries, type GuideCategory, type GuideEntry } from '../data/guide';
+import { curatedPlacePhotos } from '../data/place-photos';
 import { guideCoordinates } from '../data/coordinates';
 import { streetParts, streetPartById } from '../data/street-parts';
 import { popularPlaceParts, popularPlacePartById } from '../data/popular-place-parts';
@@ -147,7 +148,11 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     const withPositions = entries
       .filter((entry) => entry.category === 'Streets & neighborhoods')
       .filter((entry) => selectedStreetPart === 'all' || streetPartById[entry.id] === selectedStreetPart)
-      .map((entry) => ({ ...entry, position: guideCoordinates[entry.id] }))
+      .map((entry) => ({
+        ...entry,
+        ...(!entry.imageUrl && !entry.galleryImages?.length ? curatedPlacePhotos[entry.id] : {}),
+        position: guideCoordinates[entry.id],
+      }))
       .filter((entry): entry is GuideEntry & { position: [number, number] } => Boolean(entry.position))
       .filter((entry) => !query || [
         entry.name,
@@ -164,7 +169,11 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     const places = entries
       .filter((entry) => entry.category === 'Places to see')
       .filter((entry) => selectedPopularPlacePart === 'all' || popularPlacePartById[entry.id] === selectedPopularPlacePart)
-      .map((entry) => ({ ...entry, position: guideCoordinates[entry.id] ?? entry.position }))
+      .map((entry) => ({
+        ...entry,
+        ...(!entry.imageUrl && !entry.galleryImages?.length ? curatedPlacePhotos[entry.id] : {}),
+        position: guideCoordinates[entry.id] ?? entry.position,
+      }))
       .filter((entry) => !query || [
         entry.name,
         entry.location,
@@ -483,7 +492,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           Showing {streetListings.length} of {entries.filter((entry) => entry.category === 'Streets & neighborhoods').length} Bangkok streets
           {nearbyActive ? ' · nearest first' : ''}
         </p>
-        {streetListings.length ? <section className="guide-grid" aria-label="Popular Bangkok streets">
+        {streetListings.length ? <section className="guide-grid guide-grid--horizontal" aria-label="Popular Bangkok streets">
           {streetListings.map((entry, index) => (
             <GuideCard
               key={entry.id}
@@ -559,7 +568,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           Showing {popularPlaceListings.length} of {entries.filter((entry) => entry.category === 'Places to see').length} Bangkok popular places
           {nearbyActive ? ' · nearest first' : ''}
         </p>
-        {popularPlaceListings.length ? <section className="guide-grid" aria-label="Popular places in Bangkok">
+        {popularPlaceListings.length ? <section className="guide-grid guide-grid--horizontal" aria-label="Popular places in Bangkok">
           {popularPlaceListings.map((entry, index) => (
             <GuideCard
               key={entry.id}

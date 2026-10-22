@@ -1,0 +1,273 @@
+export type CuratedPlacePhoto = {
+  imageUrl: string;
+  imageAlt: string;
+  imageCredit: string;
+  imageSource: string;
+};
+
+export const curatedPlacePhotos: Record<string, CuratedPlacePhoto> = {
+  yaowarat: {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Yaowarat_Road%2C_Bangkok.jpg/1280px-Yaowarat_Road%2C_Bangkok.jpg',
+    imageAlt: 'Yaowarat Road in Bangkok’s Chinatown',
+    imageCredit: 'Vyacheslav Argenberg · CC BY 2.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:Yaowarat_Road,_Bangkok.jpg',
+  },
+  sukhumvit: {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Soi_22_Sukhumvit%2C_Bangkok_%2845442085591%29.jpg/1280px-Soi_22_Sukhumvit%2C_Bangkok_%2845442085591%29.jpg',
+    imageAlt: 'Sukhumvit Soi 22 in Bangkok',
+    imageCredit: 'Blemished Paradise · CC BY-SA 2.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:Soi_22_Sukhumvit,_Bangkok_(45442085591).jpg',
+  },
+  'khao-san': {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Scene_on_Khao_San_Road_-_Banglamphu_District_-_Bangkok_-_Thailand_%2811731634686%29.jpg/1280px-Scene_on_Khao_San_Road_-_Banglamphu_District_-_Bangkok_-_Thailand_%2811731634686%29.jpg',
+    imageAlt: 'A street scene on Khao San Road in Banglamphu',
+    imageCredit: 'Adam Jones · CC BY-SA 2.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:Scene_on_Khao_San_Road_-_Banglamphu_District_-_Bangkok_-_Thailand_(11731634686).jpg',
+  },
+  'charoen-krung': {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Bangkok_charoen_krung_road_Sam_yot_road_IMG_6828.JPG/1280px-Bangkok_charoen_krung_road_Sam_yot_road_IMG_6828.JPG',
+    imageAlt: 'Charoen Krung Road near Sam Yot in Bangkok',
+    imageCredit: 'Bjoertvedt · CC BY-SA 4.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:Bangkok_charoen_krung_road_Sam_yot_road_IMG_6828.JPG',
+  },
+  'song-wat': {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Riverside_housing_at_Song_Wat_Road_in_Bangkok%2C_Thailand_%2828102251760%29.jpg/1280px-Riverside_housing_at_Song_Wat_Road_in_Bangkok%2C_Thailand_%2828102251760%29.jpg',
+    imageAlt: 'Riverside buildings along Song Wat Road',
+    imageCredit: 'Thomas Woodtli · CC BY-SA 2.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:Riverside_housing_at_Song_Wat_Road_in_Bangkok,_Thailand_(28102251760).jpg',
+  },
+  silom: {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Silom_Road_Bangkok_Thailand.jpg/1280px-Silom_Road_Bangkok_Thailand.jpg',
+    imageAlt: 'Silom Road in central Bangkok',
+    imageCredit: 'Khaosaming · CC BY-SA 3.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:Silom_Road_Bangkok_Thailand.jpg',
+  },
+  'rama-i': {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/20171201_Rama_I_Road_Bangkok_6506_DxO.jpg/1280px-20171201_Rama_I_Road_Bangkok_6506_DxO.jpg',
+    imageAlt: 'Rama I Road in central Bangkok',
+    imageCredit: 'Jakub Hałun · CC BY-SA 4.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:20171201_Rama_I_Road_Bangkok_6506_DxO.jpg',
+  },
+  'banthat-thong': {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Banthat_Thong_Road.jpg/1280px-Banthat_Thong_Road.jpg',
+    imageAlt: 'Banthat Thong Road in Bangkok',
+    imageCredit: 'Phoebus 28 · CC BY-SA 4.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:Banthat_Thong_Road.jpg',
+  },
+  'phra-athit': {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Phra_Athit_Road_-_2017-01-26_%28003%29.jpg/1280px-Phra_Athit_Road_-_2017-01-26_%28003%29.jpg',
+    imageAlt: 'Phra Athit Road in Bangkok’s old town',
+    imageCredit: 'Iudexvivorum · CC0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:Phra_Athit_Road_-_2017-01-26_(003).jpg',
+  },
+  pradiphat: {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Pradiphat_Road.jpg/1280px-Pradiphat_Road.jpg',
+    imageAlt: 'Pradiphat Road in Bangkok',
+    imageCredit: 'Adirach Toumlamoon · CC BY-SA 4.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:Pradiphat_Road.jpg',
+  },
+  phahonyothin: {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Phahonyothin_Road%2C_Chatuchak%2C_Bangkok_thailand_-_panoramio.jpg/1280px-Phahonyothin_Road%2C_Chatuchak%2C_Bangkok_thailand_-_panoramio.jpg',
+    imageAlt: 'Phahonyothin Road in the Chatuchak area',
+    imageCredit: 'trungydang · CC BY 3.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:Phahonyothin_Road,_Chatuchak,_Bangkok_thailand_-_panoramio.jpg',
+  },
+  sathorn: {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Sathon_aka_Sathorn_Road_Bangkok_2019.jpg/1280px-Sathon_aka_Sathorn_Road_Bangkok_2019.jpg',
+    imageAlt: 'Sathorn Road in Bangkok',
+    imageCredit: 'Chainwit. · CC BY-SA 4.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:Sathon_aka_Sathorn_Road_Bangkok_2019.jpg',
+  },
+  ratchadaphisek: {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Ratchadaphisek_Road_-01.jpg/1280px-Ratchadaphisek_Road_-01.jpg',
+    imageAlt: 'Ratchadaphisek Road in Bangkok',
+    imageCredit: 'Aimaimyi · CC BY-SA 3.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:Ratchadaphisek_Road_-01.jpg',
+  },
+  'ratchadamnoen-klang': {
+    imageUrl: 'https://live.staticflickr.com/7194/6907039608_640dbb095f_b.jpg',
+    imageAlt: 'King Rama III Memorial Park on Ratchadamnoen Klang Road',
+    imageCredit: 'David McKelvey · CC BY 2.0 via Flickr',
+    imageSource: 'https://www.flickr.com/photos/94735786@N00/6907039608',
+  },
+  'soi-cowboy': {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Soi_Cowboy_-_Bangkok.jpg/1280px-Soi_Cowboy_-_Bangkok.jpg',
+    imageAlt: 'Soi Cowboy in Bangkok',
+    imageCredit: 'JJ Harrison · CC BY-SA 3.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:Soi_Cowboy_-_Bangkok.jpg',
+  },
+  'rama-iv': {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Rama_IV_Road_%28Bangkok%2C_Thailand%29.JPG/1280px-Rama_IV_Road_%28Bangkok%2C_Thailand%29.JPG',
+    imageAlt: 'Rama IV Road in Bangkok',
+    imageCredit: 'Jeffrey Beall · CC BY 4.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:Rama_IV_Road_(Bangkok,_Thailand).JPG',
+  },
+  maharat: {
+    imageUrl: 'https://live.staticflickr.com/5465/6906956432_9deac3fe34_b.jpg',
+    imageAlt: 'Maharat Road beside Bangkok’s old-town riverfront',
+    imageCredit: 'David McKelvey · CC BY 2.0 via Flickr',
+    imageSource: 'https://www.flickr.com/photos/94735786@N00/6906956432',
+  },
+  'phloen-chit': {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Thanon_Phloen_Chit.jpg/1280px-Thanon_Phloen_Chit.jpg',
+    imageAlt: 'Phloen Chit Road in Bangkok',
+    imageCredit: 'Terence Ong · CC BY 2.5 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:Thanon_Phloen_Chit.jpg',
+  },
+  phahurat: {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Phahurat_Road.JPG/1280px-Phahurat_Road.JPG',
+    imageAlt: 'Phahurat Road in Bangkok’s Little India district',
+    imageCredit: 'Melanochromis · Public domain via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:Phahurat_Road.JPG',
+  },
+  ratchaprarop: {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Ratchaprarop_Road.jpg/1280px-Ratchaprarop_Road.jpg',
+    imageAlt: 'Ratchaprarop Road in Bangkok',
+    imageCredit: 'Koudkeu · CC BY-SA 4.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:Ratchaprarop_Road.jpg',
+  },
+  'sukhumvit-soi-11': {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Sukhumvit_Soi_11_tuktuks.jpg/1280px-Sukhumvit_Soi_11_tuktuks.jpg',
+    imageAlt: 'Tuk-tuks on Sukhumvit Soi 11',
+    imageCredit: 'Mark Fischer · CC BY-SA 2.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:Sukhumvit_Soi_11_tuktuks.jpg',
+  },
+  ratchadamri: {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Ratchadamri_road_at_night.jpg/1280px-Ratchadamri_road_at_night.jpg',
+    imageAlt: 'Ratchadamri Road at night',
+    imageCredit: 'Sry85 · CC BY-SA 4.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:Ratchadamri_road_at_night.jpg',
+  },
+  surawong: {
+    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/d/df/1929-trocadero-hotel-surawong-road-bangkok.jpg',
+    imageAlt: 'Historic Trocadero Hotel on Surawong Road in 1929',
+    imageCredit: 'Unknown author · Public domain via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:1929-trocadero-hotel-surawong-road-bangkok.jpg',
+  },
+  'bamrung-mueang': {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Bamrung_Mueang_Road.jpg/1280px-Bamrung_Mueang_Road.jpg',
+    imageAlt: 'Bamrung Mueang Road in Bangkok’s old town',
+    imageCredit: 'Unknown author · Public domain via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:Bamrung_Mueang_Road.jpg',
+  },
+  'maha-chai': {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Mahachai%2C_Samran_Rat%2C_Phra_nakhon%2C_bangkok_-_panoramio.jpg/1280px-Mahachai%2C_Samran_Rat%2C_Phra_nakhon%2C_bangkok_-_panoramio.jpg',
+    imageAlt: 'Maha Chai area in Samran Rat, Phra Nakhon',
+    imageCredit: 'trungydang · CC BY 3.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:Mahachai,_Samran_Rat,_Phra_nakhon,_bangkok_-_panoramio.jpg',
+  },
+  samsen: {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/%E0%B8%96%E0%B8%99%E0%B8%99%E0%B8%AA%E0%B8%B2%E0%B8%A1%E0%B9%80%E0%B8%AA%E0%B8%99_%E0%B9%80%E0%B8%82%E0%B8%95%E0%B8%94%E0%B8%B8%E0%B8%AA%E0%B8%B4%E0%B8%95_%E0%B8%81%E0%B8%A3%E0%B8%B8%E0%B8%87%E0%B9%80%E0%B8%97%E0%B8%9E%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%99%E0%B8%84%E0%B8%A3_Samsen_Road%2CBangkok_%281%29.jpg/1280px-%E0%B8%96%E0%B8%99%E0%B8%99%E0%B8%AA%E0%B8%B2%E0%B8%A1%E0%B9%80%E0%B8%AA%E0%B8%99_%E0%B9%80%E0%B8%82%E0%B8%95%E0%B8%94%E0%B8%B8%E0%B8%AA%E0%B8%B4%E0%B8%95_%E0%B8%81%E0%B8%A3%E0%B8%B8%E0%B8%87%E0%B9%80%E0%B8%97%E0%B8%9E%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%99%E0%B8%84%E0%B8%A3_Samsen_Road%2CBangkok_%281%29.jpg',
+    imageAlt: 'Samsen Road in Bangkok',
+    imageCredit: 'กสิณธร ราชโอรส · CC BY-SA 4.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:%E0%B8%96%E0%B8%99%E0%B8%99%E0%B8%AA%E0%B8%B2%E0%B8%A1%E0%B9%80%E0%B8%AA%E0%B8%99_%E0%B9%80%E0%B8%82%E0%B8%95%E0%B8%94%E0%B8%B8%E0%B8%AA%E0%B8%B4%E0%B8%95_%E0%B8%81%E0%B8%A3%E0%B8%B8%E0%B8%87%E0%B9%80%E0%B8%97%E0%B8%9E%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%99%E0%B8%84%E0%B8%A3_Samsen_Road,Bangkok_(1).jpg',
+  },
+  'phraeng-phuthon': {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/PHRAENG_PHUTHON_-_panoramio.jpg/1280px-PHRAENG_PHUTHON_-_panoramio.jpg',
+    imageAlt: 'Phraeng Phuthon historic quarter in Bangkok',
+    imageCredit: 'Kasom SKULTAB · CC BY-SA 3.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:PHRAENG_PHUTHON_-_panoramio.jpg',
+  },
+  borommaratchachonnani: {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Borommaratchachonnani_Road_near_Lotus.jpg/1280px-Borommaratchachonnani_Road_near_Lotus.jpg',
+    imageAlt: 'Borommaratchachonnani Road near Lotus in Bangkok',
+    imageCredit: 'Ahoerstemeier · CC BY-SA 4.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:Borommaratchachonnani_Road_near_Lotus.jpg',
+  },
+  'charan-sanitwong': {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Thanon_Charan_Sanit_awong_2019-2-23.jpg/1280px-Thanon_Charan_Sanit_awong_2019-2-23.jpg',
+    imageAlt: 'Charan Sanitwong Road in Bangkok',
+    imageCredit: 'Sry85 · CC BY-SA 4.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:Thanon_Charan_Sanit_awong_2019-2-23.jpg',
+  },
+  'krung-kasem': {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/KrungkasemRoad.jpg/1280px-KrungkasemRoad.jpg',
+    imageAlt: 'Krung Kasem Road beside Bangkok’s old-city canal',
+    imageCredit: 'Bobaewiki · CC BY-SA 3.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:KrungkasemRoad.jpg',
+  },
+  'phaya-thai': {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Phaya_Thai_Road_%28Southbound%29_Sep._2016.jpg/1280px-Phaya_Thai_Road_%28Southbound%29_Sep._2016.jpg',
+    imageAlt: 'Phaya Thai Road, southbound, in Bangkok',
+    imageCredit: 'NC-MyLifeArm · CC BY-SA 4.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:Phaya_Thai_Road_(Southbound)_Sep._2016.jpg',
+  },
+  'wat-traimit': {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Golden_Buddha_at_Wat_Traimit_%286491905489%29.jpg/1280px-Golden_Buddha_at_Wat_Traimit_%286491905489%29.jpg',
+    imageAlt: 'The Golden Buddha at Wat Traimit',
+    imageCredit: 'McKay Savage · CC BY 2.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:Golden_Buddha_at_Wat_Traimit_(6491905489).jpg',
+  },
+  'wat-saket': {
+    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/1/11/Wat_Saket%2C_Golden_Mount%2C_Bangkok%2C_Thailand.jpg',
+    imageAlt: 'Wat Saket on the Golden Mount',
+    imageCredit: 'Vyacheslav Argenberg · CC BY 4.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/w/index.php?curid=99992871',
+  },
+  'giant-swing': {
+    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/5/5c/The_Giant_Swing_%28Sao_Ching_Cha%29_Bangkok_01.jpg',
+    imageAlt: 'The Giant Swing, Sao Ching Cha, in Bangkok',
+    imageCredit: 'Suntawut80 · CC BY-SA 4.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/w/index.php?curid=138265133',
+  },
+  'siam-paragon': {
+    imageUrl: 'https://live.staticflickr.com/5523/11495526704_b491b1f386_b.jpg',
+    imageAlt: 'Seasonal installation inside Siam Paragon',
+    imageCredit: 'Honou · CC BY 2.0 via Flickr',
+    imageSource: 'https://www.flickr.com/photos/9186550@N08/11495526704',
+  },
+  'mbk-center': {
+    imageUrl: 'https://live.staticflickr.com/2410/2162162841_7de47fc602_b.jpg',
+    imageAlt: 'A shop inside MBK Center in Bangkok',
+    imageCredit: 'jetalone · CC BY 2.0 via Flickr',
+    imageSource: 'https://www.flickr.com/photos/92203585@N00/2162162841',
+  },
+  centralworld: {
+    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/b/b4/Panorama_View_Of_CentralWorld%2C_Bangkok%2C_Thailand-20181230.jpg',
+    imageAlt: 'Panoramic view of CentralWorld in Bangkok',
+    imageCredit: 'Banej · CC BY-SA 4.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/w/index.php?curid=76482370',
+  },
+  iconsiam: {
+    imageUrl: 'https://pd.w.org/2023/02/83263fe3883aa7ea3.90809338-2048x1536.jpg',
+    imageAlt: 'Lantern display at ICONSIAM in Bangkok',
+    imageCredit: 'Michelle Frechette · CC0 via WordPress Photos',
+    imageSource: 'https://wordpress.org/photos/photo/83263fe388/',
+  },
+  'sampeng-lane-market': {
+    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/8/86/Sampeng_Lane_in_Bangkok%27s_Chinatown%2C_Bangkok%2C_Thailand.jpg',
+    imageAlt: 'Sampeng Lane in Bangkok’s Chinatown',
+    imageCredit: 'Vyacheslav Argenberg · CC BY 4.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/w/index.php?curid=99994508',
+  },
+  'sea-life-bangkok-ocean-world': {
+    imageUrl: 'https://live.staticflickr.com/65535/48016669652_c876e7908f_b.jpg',
+    imageAlt: 'An underwater exhibit at SEA LIFE Bangkok Ocean World',
+    imageCredit: 'Hotel Kaesong · CC BY-SA 2.0 via Flickr',
+    imageSource: 'https://www.flickr.com/photos/68240136@N02/48016669652',
+  },
+  'national-museum-bangkok': {
+    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/2/20/Bangkok_National_Museum_-_2017-04-22_%28008%29.jpg',
+    imageAlt: 'A historic building at the Bangkok National Museum',
+    imageCredit: 'Iudexvivorum · CC0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/w/index.php?curid=58272593',
+  },
+  'jim-thompson-house': {
+    imageUrl: 'https://live.staticflickr.com/515/18505313288_46713bfe0f_b.jpg',
+    imageAlt: 'An exhibit at Jim Thompson House Museum in Bangkok',
+    imageCredit: 'kthypryn · CC BY 2.0 via Flickr',
+    imageSource: 'https://www.flickr.com/photos/44603071@N00/18505313288',
+  },
+  'madame-tussauds-bangkok': {
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Madame_Tussauds_Bangkok_%283%29.jpg/1280px-Madame_Tussauds_Bangkok_%283%29.jpg',
+    imageAlt: 'Madame Tussauds Bangkok at Siam Discovery',
+    imageCredit: 'กสิณธร ราชโอรส · CC BY-SA 4.0 via Wikimedia Commons',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:Madame_Tussauds_Bangkok_(3).jpg',
+  },
+  'yaowarat-nightlife': {
+    imageUrl: 'https://live.staticflickr.com/7801/45655433465_8083dbbb0d_b.jpg',
+    imageAlt: 'A tuk-tuk driving along Yaowarat Road in Chinatown',
+    imageCredit: 'shankar s. · CC BY 2.0 via Flickr',
+    imageSource: 'https://www.flickr.com/photos/77742560@N06/45655433465',
+  },
+};

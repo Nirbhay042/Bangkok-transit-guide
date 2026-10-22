@@ -482,6 +482,7 @@
 .clear-filters { min-height:33px; border:0; background:transparent; color:#9a624b; padding:7px 9px; cursor:pointer; font:9px var(--app-font-mono); text-decoration:underline; text-underline-offset:3px; }
 .rating-load-note { color:#8a7a67; font-size:10px; margin:-14px 0 15px; }
 .guide-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; }
+.guide-grid.guide-grid--horizontal { grid-template-columns:minmax(0,1fr); gap:16px; }
 .street-directory-tools { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; margin:0 0 10px; padding:14px; border:1px solid #d8d2c3; background:#f8f4e9; }
 .street-directory-search { min-height:48px; display:flex; align-items:center; gap:11px; padding:0 14px; border:1px solid #ccc5b6; background:#fffdf7; color:#52665f; }
 .street-directory-search input { width:100%; min-width:0; height:46px; border:0; outline:0; background:transparent; color:#183b35; font:14px var(--app-font-sans); }
@@ -2012,8 +2013,29 @@ html[data-scroll-nav] .auth-intro .language-menu { visibility: hidden; }
   overflow: hidden;
   text-align: left;
 }
+.guide-card.guide-card--horizontal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 34%);
+  gap: 20px;
+  align-items: stretch;
+  padding: 20px;
+  overflow: hidden;
+  text-align: left;
+}
 .hotel-directory-card__content { min-width: 0; display: flex; flex-direction: column; align-items: stretch; }
+.guide-card--horizontal__content { min-width: 0; display: flex; flex-direction: column; align-items: stretch; }
 .hotel-directory-card__media {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 260px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #e8e2d4;
+}
+.guide-card--horizontal__media {
   grid-column: 2;
   grid-row: 1;
   min-width: 0;
@@ -2029,6 +2051,24 @@ html[data-scroll-nav] .auth-intro .language-menu { visibility: hidden; }
 .hotel-directory-card__gallery .guide-card-photo { min-height: 260px; height: auto; flex: 1; margin: 0; }
 .hotel-directory-card__gallery .guide-card-photo img { width: 100%; height: 100%; object-fit: cover; }
 .hotel-directory-card__gallery .guide-photo-thumbnails { flex: 0 0 auto; }
+.guide-card--horizontal__gallery { width: 100%; height: 100%; min-height: 260px; margin: 0; display: flex; flex-direction: column; }
+.guide-card--horizontal__gallery .guide-card-photo { min-height: 260px; height: auto; flex: 1; margin: 0; }
+.guide-card--horizontal__gallery .guide-card-photo img { width: 100%; height: 100%; object-fit: cover; }
+.guide-card--horizontal__gallery .guide-photo-thumbnails { flex: 0 0 auto; }
+.guide-card--horizontal__media > .guide-card-photo { width: 100%; height: 100%; min-height: 260px; margin: 0; }
+.guide-card--horizontal__photo-placeholder {
+  min-height: 260px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #72546f;
+  background: linear-gradient(145deg, #f3e4ec, #eee7f5);
+  font: 11px var(--app-font-mono);
+  text-align: center;
+}
 .hotel-directory-card__photo-placeholder {
   min-height: 260px;
   display: flex;
@@ -2045,6 +2085,8 @@ html[data-scroll-nav] .auth-intro .language-menu { visibility: hidden; }
 .hotel-directory-card__credit { padding: 7px 9px; color: #fff; background: #183b35d9; font: 11px/1.4 var(--app-font-mono); }
 .hotel-directory-card .card-top { margin-bottom: 14px; }
 .hotel-directory-card h3 { color: #162c27; font-size: clamp(22px, 2.2vw, 30px); }
+.guide-card--horizontal .card-top { margin-bottom: 14px; }
+.guide-card--horizontal h3 { color: #162c27; font-size: clamp(22px, 2.2vw, 30px); }
 .hotel-directory-card__location { display: flex; align-items: flex-start; gap: 8px; margin-top: 7px; color: #4e675d; }
 .hotel-directory-card__location > span { display: flex; flex-direction: column; gap: 3px; }
 .hotel-directory-card__location small,
@@ -2057,6 +2099,8 @@ html[data-scroll-nav] .auth-intro .language-menu { visibility: hidden; }
 .hotel-directory-card__about-label { margin-top: 8px; color: #557168; }
 .hotel-directory-card .card-detail { color: #1f332b; margin-top: 7px; font-size: 16px; line-height: 1.65; }
 .hotel-directory-card .card-advice { margin-top: 10px; font-size: 14px; line-height: 1.6; }
+.guide-card--horizontal .card-detail { color: #1f332b; margin-top: 7px; font-size: 16px; line-height: 1.65; }
+.guide-card--horizontal .card-advice { margin-top: 10px; font-size: 14px; line-height: 1.6; }
 .hotel-directory-card__find { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; }
 .hotel-directory-card__find:disabled { opacity: .55; cursor: not-allowed; }
 .hotel-directory-card__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-top: auto; padding-top: 8px; }
@@ -2176,13 +2220,20 @@ html[data-scroll-nav] .auth-intro .language-menu { visibility: hidden; }
 .hotel-search-panel__submit:focus-visible { outline: 2px solid #16745f; outline-offset: 3px; }
 
 @media (max-width: 760px) {
-  .guide-card.hotel-directory-card { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 17px; }
+  .guide-card.hotel-directory-card,
+  .guide-card.guide-card--horizontal { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 17px; }
   .hotel-directory-card__media { grid-column: 1; grid-row: 1; min-height: 210px; }
+  .guide-card--horizontal__media { grid-column: 1; grid-row: 1; min-height: 210px; }
   .hotel-directory-card__media > img,
   .hotel-directory-card__gallery,
   .hotel-directory-card__gallery .guide-card-photo,
-  .hotel-directory-card__photo-placeholder { min-height: 210px; }
+  .hotel-directory-card__photo-placeholder,
+  .guide-card--horizontal__gallery,
+  .guide-card--horizontal__gallery .guide-card-photo,
+  .guide-card--horizontal__media > .guide-card-photo,
+  .guide-card--horizontal__photo-placeholder { min-height: 210px; }
   .hotel-directory-card__content { grid-column: 1; grid-row: 2; }
+  .guide-card--horizontal__content { grid-column: 1; grid-row: 2; }
   .hotel-directory-card__facts { gap: 6px; }
   .hotel-directory-card__facts > span { padding: 8px; }
 }
