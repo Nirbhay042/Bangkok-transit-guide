@@ -514,3 +514,38 @@
   .metro-schedule__time-card li { grid-template-columns: auto minmax(0, 1fr); }
   .metro-schedule__time-card li small { grid-column: 2; }
 }
+
+.metro-schedule {
+  border-color:#e2ddef;
+  border-radius:18px;
+  background:linear-gradient(140deg,#fff 0%,#f6f3fc 100%);
+  box-shadow:0 16px 42px rgb(43 28 78 / 7%);
+}
+.metro-schedule__icon { border-radius:14px; background:#eee8fb; color:#7045dc; }
+.metro-schedule__title .mini-label { color:#7045dc; }
+.metro-schedule__title h2,.metro-schedule__route strong { color:#17151d; }
+.metro-schedule__badge,.metro-schedule__day { border-color:#ded4f1; background:#f3effb; color:#5630bd; }
+.metro-schedule__transport-tabs { border-color:#e3ddef; background:#f1eef8; }
+.metro-schedule__transport-tabs button,.metro-schedule__service-tabs button { color:#514a5b; }
+.metro-schedule__transport-tabs button.is-active { border-color:#e1d9ee; background:#fff; color:#5630bd; }
+.metro-schedule__service-tabs button { border-color:#e2ddef; background:#fff; }
+.metro-schedule__service-tabs button.is-active { border-color:#7045dc; background:#f2edfb; color:#5630bd; }
+.metro-schedule__route-form label { color:#514a5b; }
+.metro-schedule__route-form input,.metro-schedule__route-form select { border-color:#ddd6eb; background:#fff; color:#211d29; }
+.metro-schedule__route-form input:focus,.metro-schedule__route-form select:focus { border-color:#8e69df; box-shadow:0 0 0 3px rgb(112 69 220 / 13%); }
+.metro-schedule__swap { border-color:#e2ddef; color:#7045dc; }
+.metro-schedule__find { border:0; border-radius:999px; background:linear-gradient(108deg,#7045dc,#a544d3 54%,#d950a7); color:#fff; }
+.metro-schedule__find:disabled { border:0; background:#e6e0ef; color:#777080; }
+.metro-schedule__source-notice,.metro-schedule__time-card,.metro-schedule__departures,.metro-schedule__frequency { border-color:#e2ddef; background:#fff; }
+.metro-schedule__source-notice strong,.metro-schedule__time-card h3,.metro-schedule__frequency h3,.metro-schedule__departures h3 { color:#211d29; }
+.metro-schedule__source-notice p,.metro-schedule__limits,.metro-schedule__route > div,.metro-schedule__footer { color:#5e5669; }
+.metro-schedule__holiday { color:#413b4b; }
+.metro-schedule__holiday input { accent-color:#7045dc; }
+.metro-schedule__status button,.metro-schedule__footer a { color:#5630bd; }
+.metro-schedule__results,.metro-schedule__footer { border-color:#e2ddef; }
+.metro-schedule__arrival-note { background:#f5f0fb; color:#563c7f; }
+.metro-schedule__time-card li strong,.metro-schedule__departures li strong { color:#5630bd; }
+.metro-schedule__departures li,.metro-schedule__period { background:#f5f2fc; }
+.metro-schedule__period strong { color:#312a3b; }
+.metro-schedule__unavailable { border-color:#e5d9f1; background:#faf7fd; color:#584479; }
+.metro-schedule__status--error { color:#8f3151; }

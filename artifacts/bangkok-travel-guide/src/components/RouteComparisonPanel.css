@@ -258,3 +258,26 @@
   .route-compare__option { transition: none; }
   .route-compare__message--loading::before { animation-duration: 1.5s; }
 }
+
+.route-compare {
+  --route-ink:#211d29;
+  --route-copy:#514b5b;
+  --route-paper:#fbfaff;
+  --route-card:#fff;
+  --route-line:#e2ddef;
+  --route-accent:#7045dc;
+  border-radius:16px;
+  box-shadow:0 8px 26px rgb(42 28 74 / 6%);
+}
+.route-compare__index,.route-compare__endpoint small,.route-compare__mode-copy small,
+.route-compare__result-label,.route-compare__metric small,.route-compare__note { color:#716a7d; }
+.route-compare__option { border-radius:10px; }
+.route-compare__option:hover { border-color:#bba9e9; }
+.route-compare__option.is-selected { border-color:#8c6ad9; background:#f2edfb; color:#5630bd; box-shadow:inset 0 0 0 1px #8c6ad9; }
+.route-compare__mode-mark { background:#f0ecf8; }
+.route-compare__result { border-color:#e1d9ef; background:#f6f3fc; }
+.route-compare__provider { color:#7951b8; }
+.route-compare__metric + .route-compare__metric { border-color:#dfd8e9; }
+.route-compare__message,.route-compare__message--quiet { color:#5e5669; }
+.route-compare__message--error { color:#8f3151; }
+.route-compare__message--loading::before { border-color:#d9d0e8; border-top-color:#7045dc; }

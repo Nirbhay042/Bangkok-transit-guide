@@ -342,3 +342,43 @@
 @media (prefers-reduced-motion: reduce) {
   .bangkok-map__button { transition: none; }
 }
+
+/* Match map chrome to the lavender guide shell while preserving map imagery. */
+.bangkok-map {
+  --map-ink: #211d29;
+  --map-muted: #5e5669;
+  --map-paper: #fcfbff;
+  --map-line: #e0daeb;
+  --map-rust: #7045dc;
+}
+.bangkok-map button:focus-visible,.bangkok-map input:focus-visible,.bangkok-map select:focus-visible {
+  outline-color:#8e69df;
+}
+.bangkok-map__search,.bangkok-map__button,.bangkok-map__filter,.bangkok-map__legend,
+.bangkok-map__route,.bangkok-map__place-detail,.bangkok-map__nearby,.bangkok-map__clicked-location {
+  border-color:var(--map-line);
+  background-color:#fff;
+}
+.bangkok-map__button--primary {
+  border:0;
+  background:linear-gradient(108deg,#7045dc 0%,#a544d3 54%,#d950a7 100%);
+  color:#fff;
+}
+.bangkok-map__filter[aria-pressed="true"] { border-color:#9e82df; color:#5630bd; background:#f4f0fc; }
+.bangkok-map__status { border-color:var(--map-line); background:#f5f2fc; color:#4d4658; }
+.bangkok-map__status--error { border-color:#e5bfd5; background:#fff5fa; color:#78344f; }
+.bangkok-map__status--location { border-color:#d3c6ef; background:#f6f2ff; color:#493277; }
+.bangkok-map__view-toggle,.bangkok-map__fullscreen { border-color:var(--map-line); background:#fff; color:#282331; }
+.bangkok-map__view-toggle:hover,.bangkok-map__nearby-place:hover { background:#f5f2fc; }
+.bangkok-map__popup-category,.bangkok-map__legend-title,.bangkok-map__nearby-distance { color:#7045dc; }
+.bangkok-map__popup-rating { color:#8c4eae; }
+.bangkok-map__pin span { background:#fff; box-shadow:0 2px 8px rgb(39 25 64 / 30%); }
+.bangkok-map__pin--user span { background:#f0eaff; box-shadow:0 0 0 2px #6f4bd0,0 2px 6px rgb(39 25 64 / 30%); }
+.bangkok-map__pin--search span { border-color:#fff; background:#d950a7; box-shadow:0 0 0 2px #9c438d,0 3px 8px rgb(39 25 64 / 30%); }
+.bangkok-map__origin-search-results,.bangkok-map__suggestions { border-color:var(--map-line); background:#fff; }
+.bangkok-map__origin-search-results > button:hover,.bangkok-map__origin-search-results > button:focus-visible,
+.bangkok-map__suggestions button:hover { background:#f4f0fc; }
+.bangkok-map__search-selected { border-color:#d6c9f0; color:#4e397e; background:#f4f0fc; }
+.bangkok-map__search-selected button { color:#5630bd; }
+.bangkok-map__leaflet .leaflet-popup-content-wrapper,.bangkok-map .leaflet-popup-content-wrapper { background:#fff; }
+.bangkok-map__leaflet .leaflet-control-zoom a { color:#5630bd; }

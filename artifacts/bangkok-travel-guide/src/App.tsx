@@ -112,43 +112,43 @@ const clerkAppearance = {
     logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
   },
   variables: {
-    colorPrimary: '#28574f',
-    colorForeground: '#244b43',
-    colorMutedForeground: '#687970',
-    colorDanger: '#a84935',
-    colorBackground: '#f8f4e9',
-    colorInput: '#f3efdf',
-    colorInputForeground: '#244b43',
-    colorNeutral: '#d8d2c3',
+    colorPrimary: '#7045dc',
+    colorForeground: '#17151d',
+    colorMutedForeground: '#625b6d',
+    colorDanger: '#a23d59',
+    colorBackground: '#ffffff',
+    colorInput: '#fbfaff',
+    colorInputForeground: '#17151d',
+    colorNeutral: '#e2ddef',
     fontFamily: 'DM Sans, sans-serif',
-    borderRadius: '0.35rem',
+    borderRadius: '0.75rem',
   },
   elements: {
     rootBox: 'w-full flex justify-center',
-    cardBox: 'bg-[#f8f4e9] rounded-sm w-[440px] max-w-full overflow-hidden border border-[#dfd9cb]',
+    cardBox: 'bg-white rounded-2xl w-[440px] max-w-full overflow-hidden border border-[#e2ddef] shadow-[0_24px_70px_rgba(44,29,77,0.12)]',
     card: '!shadow-none !border-0 !bg-transparent !rounded-none',
     footer: '!shadow-none !border-0 !bg-transparent !rounded-none',
-    headerTitle: 'text-[#244b43] font-serif',
-    headerSubtitle: 'text-[#687970]',
-    socialButtonsBlockButtonText: 'text-[#244b43]',
-    formFieldLabel: 'text-[#244b43]',
-    footerActionLink: 'text-[#28574f]',
-    footerActionText: 'text-[#687970]',
-    dividerText: 'text-[#687970]',
-    identityPreviewEditButton: 'text-[#28574f]',
-    formFieldSuccessText: 'text-[#28574f]',
-    alertText: 'text-[#8d3d2c]',
+    headerTitle: 'text-[#17151d] font-serif',
+    headerSubtitle: 'text-[#625b6d]',
+    socialButtonsBlockButtonText: 'text-[#25222c]',
+    formFieldLabel: 'text-[#25222c]',
+    footerActionLink: 'text-[#5630bd]',
+    footerActionText: 'text-[#625b6d]',
+    dividerText: 'text-[#625b6d]',
+    identityPreviewEditButton: 'text-[#5630bd]',
+    formFieldSuccessText: 'text-[#5630bd]',
+    alertText: 'text-[#8f3151]',
     logoBox: 'mb-3',
     logoImage: 'max-h-10',
-    socialButtonsBlockButton: 'border-[#d8d2c3] hover:bg-[#ece7d9]',
-    formButtonPrimary: 'bg-[#28574f] hover:bg-[#19463e] text-[#f7f2e6]',
-    formFieldInput: 'bg-[#f3efdf] border-[#d8d2c3] text-[#244b43]',
-    footerAction: 'border-t border-[#dfd9cb]',
-    dividerLine: 'bg-[#d8d2c3]',
-    alert: 'bg-[#f7e9e2] border-[#d9a58d]',
-    otpCodeFieldInput: 'bg-[#f3efdf] border-[#d8d2c3]',
+    socialButtonsBlockButton: 'border-[#e2ddef] hover:bg-[#f3f0fb]',
+    formButtonPrimary: 'bg-gradient-to-r from-[#7045dc] via-[#a544d3] to-[#d950a7] hover:opacity-95 text-white',
+    formFieldInput: 'bg-[#fbfaff] border-[#e2ddef] text-[#17151d]',
+    footerAction: 'border-t border-[#eeeaf5]',
+    dividerLine: 'bg-[#e2ddef]',
+    alert: 'bg-[#fff5fa] border-[#e5bfd5]',
+    otpCodeFieldInput: 'bg-[#fbfaff] border-[#e2ddef]',
     formFieldRow: 'mb-4',
-    main: 'text-[#244b43]',
+    main: 'text-[#17151d]',
   },
 };
 
@@ -219,11 +219,11 @@ function ClerkCacheInvalidator() {
 
 function NotFound() {
   return (
-    <main style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', padding: 24, background: '#f3efdf', color: '#28574f', textAlign: 'center' }}>
+    <main style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', padding: 24, background: '#f8f6fd', color: '#17151d', textAlign: 'center' }}>
       <div>
-        <p style={{ font: '11px var(--app-font-mono)', letterSpacing: '.12em', color: '#bd704e' }}>A WRONG TURN</p>
+        <p style={{ font: '11px var(--app-font-mono)', letterSpacing: '.12em', color: '#7045dc' }}>A WRONG TURN</p>
         <h1 style={{ font: '500 42px var(--app-font-serif)' }}>This page isn’t on the map.</h1>
-        <Link href="/" style={{ color: '#28574f' }}>Back to the Bangkok guide</Link>
+        <Link href="/" style={{ color: '#5630bd' }}>Back to the Bangkok guide</Link>
       </div>
     </main>
   );

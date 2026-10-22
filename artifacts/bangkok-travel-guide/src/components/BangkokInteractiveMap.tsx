@@ -39,19 +39,19 @@ type ClickedMapLocation = {
 type ViewportBounds = { south: number; north: number; west: number; east: number };
 
 const categoryColors: Record<MapCategory, string> = {
-  Attractions: '#2563eb',
-  Hotels: '#e11d48',
-  Shopping: '#f59e0b',
-  Restaurants: '#ea580c',
-  Parks: '#16a34a',
-  Temples: '#7c3aed',
-  'Metro stations': '#0891b2',
+  Attractions: '#7045dc',
+  Hotels: '#d950a7',
+  Shopping: '#c78116',
+  Restaurants: '#ef6a45',
+  Parks: '#22866b',
+  Temples: '#5630bd',
+  'Metro stations': '#168fb0',
 };
 
 const routeColors: Record<Exclude<TravelMode, 'transit'>, string> = {
-  driving: '#f50057',
-  walking: '#ffd600',
-  cycling: '#00b8d9',
+  driving: '#d950a7',
+  walking: '#7045dc',
+  cycling: '#168fb0',
 };
 
 const WORLD_MAP_BOUNDS: [[number, number], [number, number]] = [

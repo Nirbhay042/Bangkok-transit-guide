@@ -21,28 +21,31 @@
 }
 
 :root {
-  --background: 148 29% 94%;
-  --foreground: 0 0% 8%;
-  --border: 146 19% 79%;
-  --primary: 166 64% 27%;
-  --primary-foreground: 145 35% 97%;
-  --muted: 146 25% 88%;
-  --muted-foreground: 0 0% 25%;
-  --bkk-jade: #176b59;
-  --bkk-jade-deep: #105244;
-  --bkk-ink: #111111;
-  --bkk-copy: #1b1b1b;
-  --bkk-copy-soft: #333333;
-  --bkk-lotus: #c65338;
-  --bkk-marigold: #a96822;
-  --bkk-surface: #f5f8ef;
-  --bkk-surface-soft: #e5f0e5;
-  --bkk-surface-warm: #f7eee1;
-  --bkk-surface-peach: #f8e8dc;
-  --bkk-surface-marigold: #f5edcf;
-  --bkk-surface-aqua: #e0f0ee;
-  --bkk-surface-lotus: #f6e5df;
-  --bkk-line: #cbd9cc;
+  --background: 258 42% 98%;
+  --foreground: 252 17% 9%;
+  --border: 252 24% 87%;
+  --primary: 263 67% 52%;
+  --primary-foreground: 0 0% 100%;
+  --muted: 255 38% 95%;
+  --muted-foreground: 251 11% 38%;
+  --bkk-jade: #6d42d8;
+  --bkk-jade-deep: #5630bd;
+  --bkk-ink: #17151d;
+  --bkk-copy: #25222c;
+  --bkk-copy-soft: #514b5b;
+  --bkk-lotus: #ba4eaa;
+  --bkk-marigold: #a967d1;
+  --bkk-surface: #fbfaff;
+  --bkk-surface-soft: #f0edfb;
+  --bkk-surface-warm: #f7f3fc;
+  --bkk-surface-peach: #f8eff8;
+  --bkk-surface-marigold: #f4f0fc;
+  --bkk-surface-aqua: #f0eefb;
+  --bkk-surface-lotus: #f7edf7;
+  --bkk-line: #ded8eb;
+  --bkk-violet: #7045dc;
+  --bkk-pink: #d950a7;
+  --bkk-gradient: linear-gradient(105deg, #7045dc 0%, #a544d3 52%, #dc55a3 100%);
   --app-font-sans: 'DM Sans', sans-serif;
   --app-font-serif: 'Playfair Display', Georgia, serif;
   --app-font-mono: 'DM Mono', monospace;
@@ -50,16 +53,16 @@
 }
 
 .dark {
-  --background: 164 30% 12%;
-  --foreground: 145 30% 93%;
-  --border: 164 18% 29%;
-  --primary: 154 44% 61%;
-  --primary-foreground: 164 30% 12%;
-  --muted: 164 20% 20%;
-  --muted-foreground: 145 18% 70%;
-  --bkk-ink: #f4f4ef;
-  --bkk-copy: #e2e2dc;
-  --bkk-copy-soft: #c9c9c2;
+  --background: 258 24% 12%;
+  --foreground: 255 35% 96%;
+  --border: 255 18% 28%;
+  --primary: 263 74% 68%;
+  --primary-foreground: 255 30% 10%;
+  --muted: 255 18% 20%;
+  --muted-foreground: 255 15% 72%;
+  --bkk-ink: #f7f4fc;
+  --bkk-copy: #ece8f3;
+  --bkk-copy-soft: #c9c2d4;
 }
 
 @layer base {
@@ -67,7 +70,7 @@
   html { scroll-behavior: smooth; scroll-padding-top: 90px; width:100%; max-width:100%; overflow-x:clip; }
   body { @apply bg-background text-foreground antialiased; width:100%; max-width:100%; overflow-x:clip; margin: 0; font-family: var(--app-font-sans); }
   button, input { font: inherit; }
-  ::selection { background: #c8734e; color: #fff8e9; }
+  ::selection { background: #7045dc; color: #fff; }
 }
 
 #root { width:100%; max-width:100%; overflow-x:clip; }
@@ -2244,4 +2247,196 @@ html[data-scroll-nav] .auth-intro .language-menu { visibility: hidden; }
   .hotel-detail-photo > img { min-height: 240px; }
   .hotel-detail-facts { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Bangkok guide / violet field-notes theme */
+:root {
+  color-scheme: light;
+  --bkk-paper: #fcfbff;
+  --bkk-lavender: #f3f0fb;
+  --bkk-soft-lavender: #f8f6fd;
+  --bkk-violet: #7045dc;
+  --bkk-violet-dark: #5630bd;
+  --bkk-pink: #d950a7;
+  --bkk-gradient: linear-gradient(108deg, #7045dc 0%, #a544d3 54%, #d950a7 100%);
+  --bkk-ink: #17151d;
+  --bkk-copy: #25222c;
+  --bkk-copy-soft: #514b5b;
+  --bkk-line: #e2ddef;
+}
+body { background: var(--bkk-paper); color: var(--bkk-ink); }
+.page-shell,.planner-shell { background: var(--bkk-paper) !important; color: var(--bkk-ink) !important; }
+.topbar,.planner-topbar,.scroll-nav-fallback {
+  background: rgb(252 251 255 / 94%) !important;
+  border-color: var(--bkk-line) !important;
+  box-shadow: 0 6px 24px rgb(42 25 75 / 4%);
+  backdrop-filter: blur(16px);
+}
+.mark { border-color: var(--bkk-violet) !important; color: var(--bkk-violet) !important; }
+.wordmark small { color: #716a7d !important; }
+.top-nav a,.planner-nav a,.scroll-nav-fallback nav a,.auth-link-sign-in,.profile-menu-trigger,.language-menu-trigger {
+  color: #413b4b !important;
+}
+.top-nav a:hover,.planner-nav a:hover,.scroll-nav-fallback nav a:hover,.profile-menu-trigger:hover,.language-menu-trigger:hover { color: var(--bkk-violet) !important; }
+.nav-index,.eyebrow,.nav-signin,.feature-overview-card > span { color: var(--bkk-violet) !important; }
+.auth-link-sign-up,.nav-signup,.scroll-nav-signup {
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: var(--bkk-gradient) !important;
+  color: #fff !important;
+  box-shadow: 0 7px 18px rgb(112 69 220 / 18%);
+}
+.auth-link-sign-up:hover,.nav-signup:hover,.scroll-nav-signup:hover { color:#fff !important; filter: saturate(1.08); }
+.profile-menu-list,.language-menu-list { border-color: var(--bkk-line) !important; background: #fff !important; box-shadow: 0 16px 38px rgb(41 29 67 / 13%) !important; }
+.profile-menu-list a,.profile-menu-list button,.language-menu-option { color:#383341 !important; }
+.profile-menu-list a:hover,.profile-menu-list button:hover,.language-menu-option:hover,.language-menu-option[aria-selected="true"] { background:var(--bkk-lavender) !important; color:var(--bkk-violet-dark) !important; }
+.language-menu-current,.language-menu-option small { color:#716a7d !important; }
+.hero { padding-top: clamp(52px, 8vw, 112px); padding-bottom: clamp(48px, 7vw, 94px); }
+.hero h1,.section-title,.showcase-heading h2,.feature-overview > h2,.home-feature-overview > h2,
+.planner-heading h1,.hotel-detail-overview h2,.profile-section-head h2,.trip-list-heading h2 {
+  color:var(--bkk-ink) !important;
+}
+.hero h1 em { color:var(--bkk-violet) !important; }
+.hero-copy,.showcase-heading p,.section-sub,.feature-overview-intro,.planner-heading p { color:#5a5364 !important; }
+.eyebrow:before { background:var(--bkk-violet) !important; }
+.button-primary,.hotel-search-panel__submit,.metro-schedule__find,.metro-schedule__source-notice a {
+  border:0 !important;
+  border-radius:999px !important;
+  background:var(--bkk-gradient) !important;
+  color:#fff !important;
+  box-shadow:0 8px 20px rgb(112 69 220 / 18%);
+}
+.button-primary:hover,.hotel-search-panel__submit:hover,.metro-schedule__find:hover:not(:disabled),.metro-schedule__source-notice a:hover { background:var(--bkk-gradient) !important; filter:saturate(1.1); }
+.button-quiet,.text-button,.card-link,.hotel-detail-link,.hotel-detail-back,.hotel-directory-card__source a,.hotel-detail-source a { color:var(--bkk-violet-dark) !important; }
+.quick-facts { border-color:var(--bkk-line) !important; color:#5e5768 !important; }
+.quick-facts svg,.feature-overview-card svg,.photo-gallery-stamp,.community-intro > svg { color:var(--bkk-violet) !important; }
+.showcase-section,.feature-overview,.guide-section { position:relative; }
+.showcase-heading h2,.feature-overview > h2 { color:var(--bkk-ink) !important; }
+.feature-overview.home-feature-overview { background:linear-gradient(180deg,#f2effb 0%,#faf9fd 100%) !important; }
+.feature-overview-card,.guide-card,.hotel-detail-layout,.hotel-detail-status,.profile-card,.points-card,
+.trip-list-card,.trip-usecase-step,.create-trip-panel,.create-option,.share-panel,.day-card,
+.shared-day,.discussion-card,.moderation-card,.moderation-history-item,.photo-card-caption {
+  border-color:var(--bkk-line) !important;
+  background-color:#fff !important;
+  color:var(--bkk-ink) !important;
+  box-shadow:0 8px 26px rgb(42 28 74 / 5%);
+}
+.feature-overview-card:hover,.guide-card:hover,.trip-list-card:hover { border-color:#bba9e9 !important; }
+.feature-overview-card h3,.guide-card h3,.trip-list-card,.profile-card h2,.points-total,
+.discussion-card h2,.moderation-card h2,.hotel-detail-facts strong { color:var(--bkk-ink) !important; }
+.feature-overview-card p,.card-detail,.card-advice,.card-location,.hotel-detail-about,.hotel-detail-rating,
+.trip-card-copy p,.trip-card-copy small,.discussion-card p,.photo-gallery-copy p { color:#5c5565 !important; }
+.category-tab.active,.street-part-filter__button.is-active,.trip-interest-chip.is-selected,
+.topic-sidebar button.active { background:var(--bkk-gradient) !important; border-color:transparent !important; color:#fff !important; }
+.explore-bar,.hotel-search-panel,.street-directory-tools,.street-part-filter,.photo-gallery-intro,.community-intro,
+.topic-sidebar,.empty-panel,.loading-panel,.error-panel,.notice-bar,.signin-nudge,.form-panel-heading,
+.moderation-summary,.moderation-history,.hotel-directory-empty {
+  background:#f5f2fc !important;
+  border-color:var(--bkk-line) !important;
+  color:var(--bkk-ink) !important;
+}
+.category-tab,.search-box,.search-box input,.explore-filter-row label,.results-note { color:#514a5c !important; }
+.search-box input::placeholder,.hotel-search-panel__field input::placeholder { color:#80798c !important; }
+input,textarea,select,.trip-planner-form input,.trip-planner-form select,.trip-planner-form textarea,
+.inline-edit input,.profile-card input,.day-fields input,.stop-form input,.stop-form select,.add-stop-row select,
+.review-form textarea,.reply-form input,.post-composer input,.post-composer textarea,.post-composer select {
+  border-color:#ddd6eb !important;
+  background:#fff !important;
+  color:var(--bkk-ink) !important;
+}
+input:focus,textarea:focus,select:focus { border-color:#9677e5 !important; outline-color:#9677e5 !important; }
+input::placeholder,textarea::placeholder { color:#817a8b !important; }
+.planner-heading h1 { color:var(--bkk-ink) !important; }
+.planner-footer { border-color:var(--bkk-line) !important; color:#645d6f !important; }
+.signin-nudge a,.planner-footer a,.neighborhood-links a { color:var(--bkk-violet-dark) !important; }
+.loading-panel { background:linear-gradient(110deg,#f4f1fb,#fbfaff) !important; }
+.skeleton-bar,.photo-image-loading,.photo-skeleton i,.photo-skeleton span { background:linear-gradient(90deg,#ece7f6,#f6f3fb,#ece7f6) !important; }
+.error-panel,.photo-error,.form-error { border-color:#e5bfd5 !important; color:#713454 !important; background:#fff5fa !important; }
+.empty-panel svg,.photo-state > svg,.trip-empty > svg { color:var(--bkk-violet) !important; }
+.profile-avatar.initials,.avatar-initial { background:#eee8fa !important; color:#5630bd !important; }
+.points-card { background:linear-gradient(145deg,#f4efff,#fbf5fc) !important; }
+.points-icon,.share-icon { background:#ece5fb !important; color:var(--bkk-violet) !important; }
+.hotel-search-panel__active-tab,.hotel-search-panel__destination,.category-label,.topic-pill,.area-chip,.station-pill {
+  color:var(--bkk-violet-dark) !important;
+  background:#f1ecfb !important;
+  border-color:#e1d8f3 !important;
+}
+.hotel-detail-facts > div,.hotel-directory-card__facts > span,.hotel-rate-snapshot,.provider-offer-note,.review-summary {
+  background:#f7f4fc !important;
+  border-color:var(--bkk-line) !important;
+}
+.hotel-detail-location,.hotel-detail-location svg,.hotel-detail-facts small,.hotel-directory-card__facts small { color:#5c5369 !important; }
+.rating-picker button,.photo-review-stars,.review-stars,.card-rating-summary svg { color:#8f62d2 !important; }
+.trip-index,.day-number,.option-number,.trip-list-heading > span { color:var(--bkk-violet) !important; }
+.trip-usecase-step > span,.mini-label,.option-number { color:#7350bb !important; }
+.trip-card-arrow,.trip-card-icon { color:var(--bkk-violet) !important; }
+.community-layout .topic-sidebar button { color:#4c4557; }
+.discussion-card.selected { border-color:#ab93e4 !important; box-shadow:0 0 0 2px #eee8fb !important; }
+.topic-pill { border-radius:999px !important; }
+.moderation-content,.report-context,.moderation-history-list { color:#413b4b !important; }
+.moderation-actions .button-secondary,.button-secondary,.hotel-show-more {
+  border-color:#cfc4e4 !important;
+  color:#513b7e !important;
+  background:#fff !important;
+}
+.button-secondary:hover,.hotel-show-more:hover { border-color:#9b7bd9 !important; background:#f3effb !important; color:#5630bd !important; }
+.button-danger { background:#a23d59 !important; border-color:#a23d59 !important; color:#fff !important; }
+.transit-callout,.neighborhood-strip,.recommendation-strip { border-color:var(--bkk-line) !important; }
+.transit-copy h2,.neighborhood-strip h2,.recommendation-strip h2 { color:var(--bkk-ink) !important; }
+.footer { border-color:var(--bkk-line) !important; color:#625b6d !important; }
+.footer a { color:var(--bkk-violet-dark) !important; }
+.auth-page { background:radial-gradient(ellipse at 12% 18%,#eee7fb 0%,#f7f4fc 38%,#fcfbff 78%) !important; }
+.auth-intro { color:var(--bkk-ink) !important; }
+.auth-intro .language-menu-trigger { color:#4e465b !important; }
+.auth-intro .language-menu-current { color:#756d80 !important; }
+.auth-intro > p em { color:var(--bkk-violet) !important; }
+.auth-intro > span { color:#5c5565 !important; }
+.profile-menu-trigger:focus-visible,.profile-menu-list a:focus-visible,.profile-menu-list button:focus-visible,
+.auth-actions a:focus-visible,.language-menu-trigger:focus-visible,.category-tab:focus-visible,
+.photo-gallery button:focus-visible,.photo-gallery select:focus-visible,.photo-lightbox button:focus-visible {
+  outline:3px solid #9b7bd9 !important;
+  outline-offset:3px !important;
+}
+.footer,.planner-footer { background:transparent !important; }
+@media (max-width:760px) {
+  .topbar { background:rgb(252 251 255 / 97%) !important; }
+  .top-nav { background:#fff !important; border-color:var(--bkk-line) !important; box-shadow:0 14px 28px rgb(42 28 74 / 10%); }
+  .hero { padding-top:42px; }
+}
+html[data-scroll-nav] .page-shell > .topbar,
+html[data-scroll-nav] .planner-shell > .planner-topbar,
+html[data-scroll-nav] .scroll-nav-fallback {
+  border-color:var(--bkk-line) !important;
+  background:rgb(252 251 255 / 96%) !important;
+  box-shadow:0 8px 24px rgb(42 25 75 / 8%) !important;
+}
+html[data-scroll-nav] .scroll-nav-fallback nav > a,
+html[data-scroll-nav] .scroll-nav-auth > a { color:#413b4b; }
+html[data-scroll-nav] .scroll-nav-fallback nav > a:hover,
+html[data-scroll-nav] .scroll-nav-auth > a:hover { color:var(--bkk-violet); }
+.card-reviews-toggle,.save-place-button,.rating-picker button,.icon-button,
+.trip-interest-chip,.street-nearby-button,.street-part-filter__button,
+.topic-sidebar button,.photo-pagination button,.photo-lightbox-close {
+  border-color:var(--bkk-line) !important;
+}
+.save-place-button,.card-reviews-toggle,.rating-picker button,.icon-button,.trip-interest-chip,
+.street-nearby-button,.street-part-filter__button,.topic-sidebar button {
+  color:#514a5b;
+}
+.save-place-button.saved,.street-nearby-button.is-active {
+  border-color:#c9b7ed !important;
+  background:#f1ecfb !important;
+  color:#5630bd !important;
+}
+.card-reviews-toggle:hover,.icon-button:hover,.trip-interest-chip:hover,
+.street-part-filter__button:hover,.topic-sidebar button:hover {
+  background:#f5f2fc !important;
+  color:#5630bd !important;
+}
+.rating-picker button[aria-pressed="true"],.photo-lightbox-close:hover { color:#7045dc !important; }
+.rating-load-note,.hotel-directory-status,.street-directory-count,.photo-results-line,
+.community-count,.discussion-date,.moderation-card-top time { color:#625b6d !important; }
+.service-status { color:#554d60 !important; }
+.service-status i { background:#8a6bd1 !important; }
+.service-status.offline i { background:#ad4962 !important; }
+::selection { background:#7045dc; color:#fff; }
 
