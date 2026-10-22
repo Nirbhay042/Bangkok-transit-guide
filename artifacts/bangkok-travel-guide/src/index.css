@@ -2630,3 +2630,51 @@ html[data-scroll-nav] .scroll-nav-fallback {
   .scroll-nav-fallback .scroll-nav-signup { padding-inline: 7px !important; }
 }
 
+/* Make the page-start navigation match the black, higher-contrast scroll card. */
+.page-shell > .topbar .top-nav > a,
+.page-shell > .topbar .auth-link-sign-in,
+.planner-shell > .planner-topbar .planner-nav > a:not(.nav-signup),
+.page-shell > .topbar .profile-menu-trigger,
+.page-shell > .topbar .language-menu-trigger,
+.planner-shell > .planner-topbar .profile-menu-trigger,
+.planner-shell > .planner-topbar .language-menu-trigger {
+  color: #111 !important;
+  font-size: 14px !important;
+}
+.planner-shell > .planner-topbar .nav-signup,
+.page-shell > .topbar .auth-link-sign-up {
+  font-size: 13px !important;
+}
+.page-shell > .topbar .top-nav > a:hover,
+.page-shell > .topbar .auth-link-sign-in:hover,
+.planner-shell > .planner-topbar .planner-nav > a:hover,
+.page-shell > .topbar .profile-menu-trigger:hover,
+.page-shell > .topbar .language-menu-trigger:hover,
+.planner-shell > .planner-topbar .profile-menu-trigger:hover,
+.planner-shell > .planner-topbar .language-menu-trigger:hover {
+  color: #c43f91 !important;
+}
+.page-shell > .topbar .language-menu-current,
+.planner-shell > .planner-topbar .language-menu-current {
+  font-size: 12px !important;
+  color: #332733 !important;
+}
+.page-shell > .topbar .language-menu-trigger:hover .language-menu-current,
+.planner-shell > .planner-topbar .language-menu-trigger:hover .language-menu-current {
+  color: #c43f91 !important;
+}
+@media (max-width:760px) {
+  .page-shell > .topbar .top-nav > a,
+  .page-shell > .topbar .auth-link-sign-in,
+  .planner-shell > .planner-topbar .planner-nav > a:not(.nav-signup),
+  .page-shell > .topbar .profile-menu-trigger,
+  .page-shell > .topbar .language-menu-trigger,
+  .planner-shell > .planner-topbar .profile-menu-trigger,
+  .planner-shell > .planner-topbar .language-menu-trigger {
+    font-size: 12px !important;
+  }
+  .page-shell > .topbar .language-menu-current,
+  .planner-shell > .planner-topbar .language-menu-current {
+    font-size: 11px !important;
+  }
+}
