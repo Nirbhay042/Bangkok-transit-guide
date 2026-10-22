@@ -2455,7 +2455,8 @@ html[data-scroll-nav] .scroll-nav-auth > a:hover { color:var(--bkk-violet); }
 .neighborhood-links a {
   border-color: #e7b9d7 !important;
   background: rgb(255 255 255 / 64%) !important;
-  color: #63314f !important;
+  color: #111 !important;
+  font-size: 12px;
   transition: background .2s, border-color .2s, color .2s, transform .2s;
 }
 .neighborhood-links a:hover {
