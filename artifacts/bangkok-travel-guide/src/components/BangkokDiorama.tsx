@@ -90,9 +90,8 @@ export function BangkokDiorama({ onReady }: DioramaProps) {
         if (!reducedMotion) {
           const parallax = (event: PointerEvent) => {
             const rect = host.getBoundingClientRect();
-            const x = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
             const y = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
-            host.style.setProperty('--fallback-x', `${Math.max(-1, Math.min(1, x)) * 4}px`);
+            host.style.setProperty('--fallback-x', '0px');
             host.style.setProperty('--fallback-y', `${Math.max(-1, Math.min(1, y)) * 3}px`);
           };
           const resetParallax = () => {
@@ -710,13 +709,12 @@ export function BangkokDiorama({ onReady }: DioramaProps) {
             });
             clouds.instanceMatrix.needsUpdate = true;
             if (!dragging && now - lastInteraction > ANIMATION.idleResumeDelaySeconds * 1000) {
-              const drift = Math.sin(now * ANIMATION.idleDriftRate) * ANIMATION.idleDriftRadians;
               camera.position.set(
-                initialCamera.x + Math.sin(now * ANIMATION.idleDriftRate * ANIMATION.cameraDriftSecondaryRate) * ANIMATION.cameraDriftHorizontal,
+                initialCamera.x,
                 initialCamera.y + Math.sin(now * ANIMATION.idleDriftRate) * ANIMATION.cameraDriftVertical,
-                initialCamera.z + Math.cos(now * ANIMATION.idleDriftRate * ANIMATION.cameraDriftSecondaryRate) * ANIMATION.cameraDriftHorizontal,
+                initialCamera.z,
               );
-              camera.lookAt(drift, 0.8, 0);
+              camera.lookAt(0, 0.8, 0);
             } else {
               camera.position.copy(initialCamera);
               camera.lookAt(0, 0.8, 0);

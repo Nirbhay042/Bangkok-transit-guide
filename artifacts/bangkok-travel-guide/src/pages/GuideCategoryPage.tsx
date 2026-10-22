@@ -219,6 +219,14 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     navigate('/dashboard');
   }
 
+  function showAllStreets() {
+    setSelectedStreetPart('all');
+    setStreetSearch('');
+    setNearbyActive(false);
+    setNearbyPosition(null);
+    setNearbyError('');
+  }
+
   function showNearbyStreets() {
     if (nearbyActive) {
       setNearbyActive(false);
@@ -395,7 +403,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             <button
               className={`street-part-filter__button${selectedStreetPart === 'all' ? ' is-active' : ''}`}
               type="button"
-              onClick={() => setSelectedStreetPart('all')}
+              onClick={showAllStreets}
               aria-pressed={selectedStreetPart === 'all'}
               data-testid="button-street-part-all"
             >

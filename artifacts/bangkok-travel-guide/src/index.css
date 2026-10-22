@@ -64,13 +64,15 @@
 
 @layer base {
   * { @apply border-border; }
-  html { scroll-behavior: smooth; scroll-padding-top: 90px; }
-  body { @apply bg-background text-foreground antialiased; margin: 0; font-family: var(--app-font-sans); }
+  html { scroll-behavior: smooth; scroll-padding-top: 90px; width:100%; max-width:100%; overflow-x:clip; }
+  body { @apply bg-background text-foreground antialiased; width:100%; max-width:100%; overflow-x:clip; margin: 0; font-family: var(--app-font-sans); }
   button, input { font: inherit; }
   ::selection { background: #c8734e; color: #fff8e9; }
 }
 
-.page-shell { min-height: 100dvh; overflow: hidden; }
+#root { width:100%; max-width:100%; overflow-x:clip; }
+.page-shell,.planner-shell { width:100%; max-width:100%; overflow-x:clip; }
+.page-shell { min-height: 100dvh; }
 .topbar { height: 72px; display:flex; align-items:center; justify-content:space-between; gap:16px; max-width:1280px; padding:0 5.2vw; margin:auto; }
 .wordmark { display:flex; gap:11px; align-items:center; text-decoration:none; color:inherit; }
 .mark { width:34px; height:34px; border:1px solid #28574f; border-radius:50%; display:grid; place-items:center; color:#28574f; font:500 17px var(--app-font-serif); }
@@ -151,7 +153,7 @@
 .feature-overview-card { min-height:112px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:22px; border:1px solid #dfd9cb; background:#f8f4e9; color:#244b43; text-decoration:none; box-shadow:0 2px 0 #e4ddcd,0 5px 12px #354c4010; transition:transform .22s,box-shadow .22s; }
 .feature-overview-card:hover { transform:perspective(900px) translateY(-4px) rotateX(1deg); box-shadow:0 12px 26px #30433b18; }
 .feature-overview-card svg { flex:none; color:#bc6949; transition:transform .2s; }
-.feature-overview-card:hover svg { transform:translateX(3px); }
+.feature-overview-card:hover svg { transform:none; }
 .feature-overview-card > span { color:#bc6949; font:9px var(--app-font-mono); letter-spacing:.1em; }
 .feature-overview-card h3 { margin:0; color:#244b43; font:500 21px/1.15 var(--app-font-serif); }
 .feature-overview-card p { margin:0; color:#65756b; font-size:11px; line-height:1.7; }
@@ -373,7 +375,7 @@
    and tactile feedback on every enabled link and control. */
 .motion-enabled [data-motion-reveal] {
   opacity: 0;
-  transform: perspective(950px) translate3d(0, 36px, 0) rotateX(5deg) rotateY(-1deg) scale(.988);
+  transform: perspective(950px) translate3d(0, 36px, 0) rotateX(5deg) scale(.988);
   transform-origin: 50% 0%;
   transition: opacity 700ms cubic-bezier(.2,.7,.2,1), transform 760ms cubic-bezier(.2,.7,.2,1);
   backface-visibility: hidden;
@@ -411,7 +413,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   :is(button:not(:disabled), a[href], [role="button"]:not([aria-disabled="true"])):hover {
-    transform: perspective(650px) translate3d(0, -4px, 0) rotateX(2.8deg) rotateY(-.35deg) scale(1.01);
+    transform: perspective(650px) translate3d(0, -4px, 0) rotateX(2.8deg) scale(1.01);
   }
   :is(button:not(:disabled), [role="button"]:not([aria-disabled="true"])):hover {
     box-shadow: 0 9px 18px #203a3022;
@@ -697,7 +699,7 @@
 .trip-list-heading > span { color:#7b877d; font:9px var(--app-font-mono); text-transform:uppercase; }
 .trip-list { display:grid; gap:10px; }
 .trip-list-card { display:grid; grid-template-columns:60px 1fr 28px 20px; align-items:center; gap:19px; padding:22px; border:1px solid #ddd6c6; background:#f8f4e9; color:#28574f; text-decoration:none; transition:transform .2s,border-color .2s; }
-.trip-list-card:hover { transform:translateX(3px); border-color:#aeb9a7; }
+.trip-list-card:hover { transform:none; border-color:#aeb9a7; }
 .trip-index { display:grid; place-items:center; width:48px; height:48px; border-radius:50%; border:1px solid #cfc6b3; color:#b66d4c; font:11px var(--app-font-mono); }
 .trip-card-copy h2 { margin:5px 0 3px; color:#28574f; font:500 25px var(--app-font-serif); }
 .trip-card-copy p { margin:0 0 6px; color:#7b877d; font-size:11px; }
