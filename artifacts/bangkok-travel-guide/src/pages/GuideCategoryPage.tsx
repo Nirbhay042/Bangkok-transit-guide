@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'wouter';
 import { useAuth } from '@clerk/react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Building2, LoaderCircle, MapPin, Search } from 'lucide-react';
+import { Building2, LocateFixed, LoaderCircle, MapPin, Search } from 'lucide-react';
 import {
   getListFavoritesQueryKey,
   getListReviewSummariesQueryKey,
@@ -18,9 +18,10 @@ import { MetroTimetablePanel } from '../components/MetroTimetablePanel';
 import { buildHotelDirectory, hasHotelVideoSnapshot, type HotelDirectoryListing } from '../data/hotel-directory';
 import { buildFoodDirectory } from '../data/food-directory';
 import type { BangkokMapPlace } from '../data/bangkok-map';
-import { guideEntries, type GuideCategory } from '../data/guide';
+import { guideEntries, type GuideCategory, type GuideEntry } from '../data/guide';
+import { guideCoordinates } from '../data/coordinates';
 import { fetchBangkokHotels, fetchBangkokMapPlaces, getCachedBangkokHotels, getCachedBangkokMapPlaces } from '../lib/overpass-hotels';
-import { queueHotelDestination } from '../lib/hotel-map-handoff';
+import { queueHotelDestination, queueStreetDestination } from '../lib/hotel-map-handoff';
 
 const categoryIntro: Record<GuideCategory, string> = {
   Hotels: 'Search Bangkok stays by name or area. The video-sourced Agoda prices are dated snapshots, not live availability.',
@@ -29,6 +30,21 @@ const categoryIntro: Record<GuideCategory, string> = {
   'Streets & neighborhoods': 'Compare Bangkok neighborhoods and nearby sights.',
   'Places to see': 'Browse temples, markets and Bangkok landmarks.',
 };
+
+function distanceBetweenMeters(from: [number, number], to: [number, number]) {
+  const radians = (degrees: number) => degrees * Math.PI / 180;
+  const [lat1, lon1] = from;
+  const [lat2, lon2] = to;
+  const dLat = radians(lat2 - lat1);
+  const dLon = radians(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2
+    + Math.cos(radians(lat1)) * Math.cos(radians(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 6_371_000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function formatStreetDistance(meters: number) {
+  return meters >= 1_000 ? `${(meters / 1_000).toFixed(1)} km away` : `${Math.round(meters / 10) * 10} m away`;
+}
 
 export default function GuideCategoryPage({ category }: { category: GuideCategory }) {
   const { isLoaded, isSignedIn } = useAuth();
@@ -45,6 +61,12 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [foodRetry, setFoodRetry] = useState(0);
   const [hotelSearch, setHotelSearch] = useState('');
   const [hotelSearchInput, setHotelSearchInput] = useState('');
+  const [streetSearch, setStreetSearch] = useState('');
+  const [nearbyPosition, setNearbyPosition] = useState<[number, number] | null>(null);
+  const [nearbyActive, setNearbyActive] = useState(false);
+  const [nearbyLoading, setNearbyLoading] = useState(false);
+  const [nearbyError, setNearbyError] = useState('');
+  const [streetHandoffError, setStreetHandoffError] = useState(false);
   const [hotelResultLimit, setHotelResultLimit] = useState(60);
   const [foodResultLimit, setFoodResultLimit] = useState(60);
   const [hotelHandoffError, setHotelHandoffError] = useState(false);
@@ -114,6 +136,22 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     ].some((value) => value.toLocaleLowerCase().includes(query)));
   }, [hotelListings, hotelSearch]);
   const foodListings = useMemo(() => buildFoodDirectory(osmFoodPlaces), [osmFoodPlaces]);
+  const streetListings = useMemo(() => {
+    const query = streetSearch.trim().toLocaleLowerCase();
+    const withPositions = entries
+      .filter((entry) => entry.category === 'Streets & neighborhoods')
+      .map((entry) => ({ ...entry, position: guideCoordinates[entry.id] }))
+      .filter((entry): entry is GuideEntry & { position: [number, number] } => Boolean(entry.position))
+      .filter((entry) => !query || [
+        entry.name,
+        entry.location,
+        entry.detail,
+        entry.advice,
+        entry.station ?? '',
+      ].some((value) => value.toLocaleLowerCase().includes(query)));
+    if (!nearbyActive || !nearbyPosition) return withPositions;
+    return withPositions.sort((a, b) => distanceBetweenMeters(nearbyPosition, a.position) - distanceBetweenMeters(nearbyPosition, b.position));
+  }, [entries, nearbyActive, nearbyPosition, streetSearch]);
   const favoriteIds = useMemo(
     () => new Set((favoriteQuery.data?.favorites ?? []).map((favorite) => favorite.placeId)),
     [favoriteQuery.data?.favorites],
@@ -158,6 +196,53 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     }
     setHotelHandoffError(false);
     navigate('/dashboard');
+  }
+
+  function findStreet(entry: GuideEntry) {
+    const position = guideCoordinates[entry.id];
+    if (!position) return;
+    const saved = queueStreetDestination({
+      id: entry.id,
+      name: entry.name,
+      address: entry.location,
+      position,
+      description: entry.detail,
+    });
+    if (!saved) {
+      setStreetHandoffError(true);
+      return;
+    }
+    setStreetHandoffError(false);
+    navigate('/dashboard');
+  }
+
+  function showNearbyStreets() {
+    if (nearbyActive) {
+      setNearbyActive(false);
+      setNearbyPosition(null);
+      setNearbyError('');
+      return;
+    }
+    if (!navigator.geolocation) {
+      setNearbyError('Location is not available in this browser.');
+      return;
+    }
+    setNearbyLoading(true);
+    setNearbyError('');
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setNearbyPosition([coords.latitude, coords.longitude]);
+        setNearbyActive(true);
+        setNearbyLoading(false);
+      },
+      (error) => {
+        setNearbyError(error.code === error.PERMISSION_DENIED
+          ? 'Allow location access to sort streets near you.'
+          : 'Could not get your location. Please try again.');
+        setNearbyLoading(false);
+      },
+      { enableHighAccuracy: true, timeout: 12_000, maximumAge: 60_000 },
+    );
   }
 
   return (
@@ -276,6 +361,56 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             />
           ))}
         </section>
+      </> : category === 'Streets & neighborhoods' ? <>
+        <section className="street-directory-tools" aria-label="Find a Bangkok street">
+          <label className="street-directory-search">
+            <Search size={18} aria-hidden="true" />
+            <input
+              type="search"
+              value={streetSearch}
+              onChange={(event) => setStreetSearch(event.target.value)}
+              placeholder="Filter by street, area or what it is known for"
+              aria-label="Filter streets by name, area or highlights"
+              data-testid="input-street-search"
+            />
+          </label>
+          <button
+            className={`street-nearby-button${nearbyActive ? ' is-active' : ''}`}
+            type="button"
+            onClick={showNearbyStreets}
+            disabled={nearbyLoading}
+            aria-pressed={nearbyActive}
+            data-testid="button-streets-nearby"
+          >
+            {nearbyLoading ? <LoaderCircle size={16} className="spin" /> : <LocateFixed size={16} />}
+            {nearbyLoading ? 'Finding your location…' : nearbyActive ? 'Clear nearby sort' : 'Nearby me'}
+          </button>
+        </section>
+        {nearbyError && <p className="street-nearby-message" role="status">{nearbyError}</p>}
+        {streetHandoffError && <p className="form-error" role="alert">Could not open this street on the dashboard map. Please try again.</p>}
+        <p className="street-directory-count" aria-live="polite">
+          Showing {streetListings.length} of {entries.filter((entry) => entry.category === 'Streets & neighborhoods').length} Bangkok streets
+          {nearbyActive ? ' · nearest first' : ''}
+        </p>
+        {streetListings.length ? <section className="guide-grid" aria-label="Popular Bangkok streets">
+          {streetListings.map((entry, index) => (
+            <GuideCard
+              key={entry.id}
+              entry={entry}
+              index={index}
+              saved={favoriteIds.has(entry.id)}
+              ratingSummary={summariesByPlace.get(entry.id) ?? null}
+              onToggleSaved={() => toggleFavorite(entry.id)}
+              onFindStreet={() => findStreet(entry)}
+              distanceLabel={nearbyActive && nearbyPosition
+                ? formatStreetDistance(distanceBetweenMeters(nearbyPosition, entry.position))
+                : undefined}
+            />
+          ))}
+        </section> : <div className="hotel-directory-empty">
+          <strong>No streets match that filter.</strong>
+          <p>Try another street name, area or highlight.</p>
+        </div>}
       </> : <section className="guide-grid" aria-label={`${category} recommendations`}>
         {entries.map((entry, index) => (
           <GuideCard

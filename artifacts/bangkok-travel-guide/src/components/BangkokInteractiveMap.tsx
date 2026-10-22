@@ -716,10 +716,10 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     if (!destination) return;
 
     const result: GeocodedBangkokLocation = {
-      id: `hotel:${destination.id}`,
+      id: `guide-destination:${destination.id}`,
       name: destination.name,
       address: destination.address,
-      category: 'Hotels',
+      category: destination.mapCategory ?? 'Hotels',
       position: destination.position,
       ...(destination.imageUrl ? { imageUrl: destination.imageUrl } : {}),
       ...(destination.description ? { description: destination.description } : {}),
@@ -731,7 +731,8 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     setClickedMapLocation(null);
     setSearch(destination.name);
     setSearchOpen(false);
-    setEnabledCategories((current) => current.includes('Hotels') ? current : [...current, 'Hotels']);
+    const destinationMapCategory = destination.mapCategory ?? 'Hotels';
+    setEnabledCategories((current) => current.includes(destinationMapCategory) ? current : [...current, destinationMapCategory]);
     setFocusHotelRoute(true);
     mapRef.current?.flyTo(destination.position, 15);
     startLiveTracking();

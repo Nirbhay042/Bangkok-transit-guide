@@ -93,7 +93,7 @@ const guidePlaces: BangkokMapPlace[] = guideEntries.flatMap((entry): BangkokMapP
     }];
   }
 
-  if (entry.id === 'yaowarat') {
+  if (entry.category === 'Streets & neighborhoods') {
     return [{
       id: `guide-${entry.id}`,
       name: entry.name,

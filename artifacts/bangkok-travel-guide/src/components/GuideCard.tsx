@@ -45,7 +45,7 @@ const categoryIcons = {
   'Places to see': Landmark,
 };
 
-export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, onFindHotel, hotelDetailsHref, hotelSourceName, hotelSourceUrl, hotelRateSnapshot }: { entry: GuideEntry; index: number; saved?: boolean; ratingSummary?: { total: number; averageRating: number | null } | null; onToggleSaved?: () => void; onFindHotel?: (entry: GuideEntry) => void; hotelDetailsHref?: string; hotelSourceName?: string; hotelSourceUrl?: string; hotelRateSnapshot?: HotelRateSnapshot }) {
+export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, onFindHotel, onFindStreet, distanceLabel, hotelDetailsHref, hotelSourceName, hotelSourceUrl, hotelRateSnapshot }: { entry: GuideEntry; index: number; saved?: boolean; ratingSummary?: { total: number; averageRating: number | null } | null; onToggleSaved?: () => void; onFindHotel?: (entry: GuideEntry) => void; onFindStreet?: (entry: GuideEntry) => void; distanceLabel?: string; hotelDetailsHref?: string; hotelSourceName?: string; hotelSourceUrl?: string; hotelRateSnapshot?: HotelRateSnapshot }) {
   const { locale } = useLanguage();
   const Icon = categoryIcons[entry.category];
   const isHotel = entry.category === 'Hotels';
@@ -119,6 +119,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       {onToggleSaved && <button className={`save-place-button ${saved ? 'saved' : ''}`} onClick={onToggleSaved} aria-label={saved ? `Remove ${entry.name} from saved places` : `Save ${entry.name}`} data-testid={`button-save-${entry.id}`}><Bookmark size={15} fill={saved ? 'currentColor' : 'none'} />{saved ? 'Saved' : 'Save'}</button>}
       <h3 translate="no">{isHotel && hotelDetailsHref ? <Link href={hotelDetailsHref} aria-label={`View hotel details: ${entry.name}`} data-testid={`link-hotel-details-${entry.id}`}>{entry.name}</Link> : entry.name}</h3>
       {isHotel ? <div className="card-location hotel-directory-card__location"><MapPin size={14} /><span><small>Location</small><strong>{entry.location}</strong></span></div> : entry.locationIsExact !== undefined ? <div className="card-location card-location--labeled"><small>{entry.locationIsExact ? 'Address' : 'Area only'}</small><strong translate="no">{entry.location}</strong></div> : <div className="card-location" translate="no">{entry.location}</div>}
+      {distanceLabel && <p className="street-distance-label"><MapPin size={13} />{distanceLabel}</p>}
       {isHotel && hotelRateSnapshot && <HotelRateSnapshotPanel snapshot={hotelRateSnapshot} compact />}
       {isHotel && <div className="hotel-directory-card__facts">
         {!hotelRateSnapshot && <span><small>Price per night</small><strong>{entry.nightlyPrice ?? entry.price ?? 'Not listed'}</strong></span>}
@@ -132,6 +133,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       {isHotel && hotelSourceName && <p className="hotel-directory-card__source"><span>Listing source</span>{hotelSourceUrl ? <a href={hotelSourceUrl} target="_blank" rel="noopener noreferrer">{hotelSourceName}<ArrowUpRight size={12} /></a> : <strong>{hotelSourceName}</strong>}</p>}
       {isHotel && hotelDetailsHref && <Link className="hotel-detail-link" href={hotelDetailsHref} data-testid={`link-hotel-details-button-${entry.id}`}>View hotel details <ArrowUpRight size={14} /></Link>}
       {isHotel && onFindHotel && <button type="button" className="button-primary hotel-directory-card__find" onClick={() => onFindHotel(entry)} disabled={!entry.position} data-testid={`button-find-hotel-${entry.id}`}><MapPin size={14} />Find my hotel</button>}
+      {!isHotel && entry.category === 'Streets & neighborhoods' && onFindStreet && <button type="button" className="button-primary street-card__find" onClick={() => onFindStreet(entry)} disabled={!entry.position} data-testid={`button-find-street-${entry.id}`}><MapPin size={14} />Find my street</button>}
       {entry.station && <span className="station-pill"><Waves size={12} />{entry.station}</span>}
       {entry.officialSource && entry.link && entry.category === 'Places to see' && <div className="provider-offer-note" data-testid={`status-offers-${entry.id}`}><span className="mini-label">VISITOR DETAILS · CHECK WITH SOURCE</span><p>Check current ticket information and visitor details with <strong>{entry.officialSource}</strong>. This guide does not sell or hold tickets.</p></div>}
       {entry.link && <a className="card-link" href={entry.link} target="_blank" rel="noopener noreferrer" data-testid={`link-guide-${entry.id}`}>{entry.category === 'Hotels' ? `Official site · ${entry.officialSource ?? 'hotel information'}` : entry.category === 'Places to see' ? 'Check official visitor information' : 'Official / more details'} <ArrowUpRight size={13} /></a>}
