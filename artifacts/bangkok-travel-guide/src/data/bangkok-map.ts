@@ -35,30 +35,18 @@ const knownAttractionCategories: Record<string, MapCategory> = {
   'grand-palace': 'Attractions',
   'wat-pho': 'Temples',
   'wat-arun': 'Temples',
+  'wat-traimit': 'Temples',
+  'wat-saket': 'Temples',
   chatuchak: 'Shopping',
+  'siam-paragon': 'Shopping',
+  'mbk-center': 'Shopping',
+  centralworld: 'Shopping',
+  iconsiam: 'Shopping',
+  'jodd-fairs-night-market': 'Shopping',
+  'pak-khlong-talat': 'Shopping',
+  'sampeng-lane-market': 'Shopping',
   lumphini: 'Parks',
 };
-
-const extraPlaces: BangkokMapPlace[] = [
-  {
-    id: 'siam-paragon',
-    name: 'Siam Paragon',
-    description: 'A large shopping and dining complex in the Siam district, beside the BTS Siam interchange.',
-    position: [13.7466, 100.5347],
-    category: 'Shopping',
-    guideCategory: 'Places to see',
-    coordinatesSource: 'guide',
-  },
-  {
-    id: 'jim-thompson-house',
-    name: 'Jim Thompson House',
-    description: 'A museum complex of traditional Thai houses and collections associated with American silk entrepreneur Jim Thompson.',
-    position: [13.7492, 100.5282],
-    category: 'Attractions',
-    guideCategory: 'Places to see',
-    coordinatesSource: 'guide',
-  },
-];
 
 const guidePlaces: BangkokMapPlace[] = guideEntries.flatMap((entry): BangkokMapPlace[] => {
   const position = guideCoordinates[entry.id];
@@ -107,7 +95,7 @@ const guidePlaces: BangkokMapPlace[] = guideEntries.flatMap((entry): BangkokMapP
   return [];
 });
 
-export const bangkokMapPlaces: BangkokMapPlace[] = [...guidePlaces, ...extraPlaces];
+export const bangkokMapPlaces: BangkokMapPlace[] = guidePlaces;
 
 export const mapCategories: MapCategory[] = [
   'Attractions',

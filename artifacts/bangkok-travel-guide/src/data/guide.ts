@@ -1,3 +1,5 @@
+import { additionalPopularPlaceEntries } from './popular-places';
+
 export type GuideCategory =
   | 'Hotels'
   | 'Food & drink'
@@ -11,7 +13,7 @@ export type GuideEntry = {
   name: string;
   location: string;
   detail: string;
-  advice: string;
+  advice?: string;
   locationIsExact?: boolean;
   price?: string;
   station?: string;
@@ -829,9 +831,10 @@ export const guideEntries: GuideEntry[] = [
   {
     id: 'grand-palace',
     category: 'Places to see',
-    name: 'The Grand Palace',
-    location: 'Rattanakosin · old city',
-    detail: 'Bangkok’s dazzling royal complex and home to Wat Phra Kaew, the Temple of the Emerald Buddha.',
+    name: 'Grand Palace & Wat Phra Kaew',
+    location: 'Phra Nakhon District',
+    locationIsExact: false,
+    detail: 'A landmark royal complex known for Wat Phra Kaew, the Emerald Buddha and its detailed Thai architecture.',
     advice: 'Dress modestly, use the official entrance and confirm current visiting hours and ticket rules.',
     station: 'MRT Sanam Chai',
     link: 'https://www.royalgrandpalace.th/en/home',
@@ -844,9 +847,10 @@ export const guideEntries: GuideEntry[] = [
   {
     id: 'wat-pho',
     category: 'Places to see',
-    name: 'Wat Pho',
-    location: 'Rattanakosin · beside the Grand Palace',
-    detail: 'A working temple complex famous for the immense Reclining Buddha and traditional massage school.',
+    name: 'Wat Pho (Temple of the Reclining Buddha)',
+    location: 'Phra Nakhon · near the Grand Palace',
+    locationIsExact: false,
+    detail: 'Home to the 46-metre Reclining Buddha and a long-standing center for traditional Thai massage.',
     advice: 'Combine with the Grand Palace, but leave time to explore the quieter courtyards.',
     station: 'MRT Sanam Chai',
     link: 'https://www.watpho.com/en',
@@ -859,9 +863,10 @@ export const guideEntries: GuideEntry[] = [
   {
     id: 'wat-arun',
     category: 'Places to see',
-    name: 'Wat Arun',
-    location: 'Thonburi · west bank of the river',
-    detail: 'A porcelain-clad riverside temple best approached by ferry from Tha Tien Pier.',
+    name: 'Wat Arun (Temple of Dawn)',
+    location: 'Bangkok Yai · Chao Phraya riverbank',
+    locationIsExact: false,
+    detail: 'This riverside temple is known for its porcelain-decorated central prang, which catches the morning light.',
     advice: 'The steep steps are not for everyone; check current visitor access and cover shoulders and knees.',
     station: 'MRT Itsaraphap + ferry',
     link: 'https://www.tourismthailand.org/Attraction/wat-arun',
@@ -895,8 +900,9 @@ export const guideEntries: GuideEntry[] = [
     id: 'chatuchak',
     category: 'Places to see',
     name: 'Chatuchak Weekend Market',
-    location: 'Chatuchak · north of the center',
-    detail: 'A sprawling maze of clothes, ceramics, housewares, plants and snacks.',
+    location: 'Chatuchak · Phahonyothin',
+    locationIsExact: false,
+    detail: 'One of the world’s largest weekend markets, with thousands of stalls selling clothing, antiques, souvenirs, plants and food.',
     advice: 'Go early, save a map pin for your entrance and check which sections are open on your day.',
     station: 'BTS Mo Chit / MRT Chatuchak Park',
     link: 'https://www.chatuchakmarket.org/',
@@ -910,8 +916,9 @@ export const guideEntries: GuideEntry[] = [
     id: 'lumphini',
     category: 'Places to see',
     name: 'Lumphini Park',
-    location: 'Pathum Wan · central green space',
-    detail: 'Shaded lakeside paths, paddle boats and a welcome breather between the city’s busy districts.',
+    location: 'Pathum Wan · Silom',
+    locationIsExact: false,
+    detail: 'A central green space for jogging, boating and a break from the city; monitor lizards can sometimes be seen near the water.',
     advice: 'Visit early or near sunset for cooler air; monitor current park guidance and opening times.',
     station: 'MRT Lumphini / Si Lom',
     imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Parque_Lumphini%2C_Bangkok%2C_Tailandia%2C_2013-08-22%2C_DD_01.jpg/1280px-Parque_Lumphini%2C_Bangkok%2C_Tailandia%2C_2013-08-22%2C_DD_01.jpg',
@@ -919,4 +926,5 @@ export const guideEntries: GuideEntry[] = [
     imageCredit: 'Diego Delso · CC BY-SA 3.0 via Wikimedia Commons',
     imageSource: 'https://commons.wikimedia.org/wiki/File:Parque_Lumphini,_Bangkok,_Tailandia,_2013-08-22,_DD_01.jpg',
   },
+  ...additionalPopularPlaceEntries,
 ];

@@ -21,6 +21,7 @@ import type { BangkokMapPlace } from '../data/bangkok-map';
 import { guideEntries, type GuideCategory, type GuideEntry } from '../data/guide';
 import { guideCoordinates } from '../data/coordinates';
 import { streetParts, streetPartById } from '../data/street-parts';
+import { popularPlaceParts, popularPlacePartById } from '../data/popular-place-parts';
 import { fetchBangkokHotels, fetchBangkokMapPlaces, getCachedBangkokHotels, getCachedBangkokMapPlaces } from '../lib/overpass-hotels';
 import { queueHotelDestination, queueStreetDestination } from '../lib/hotel-map-handoff';
 
@@ -64,11 +65,14 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [hotelSearchInput, setHotelSearchInput] = useState('');
   const [streetSearch, setStreetSearch] = useState('');
   const [selectedStreetPart, setSelectedStreetPart] = useState('all');
+  const [popularPlaceSearch, setPopularPlaceSearch] = useState('');
+  const [selectedPopularPlacePart, setSelectedPopularPlacePart] = useState('all');
   const [nearbyPosition, setNearbyPosition] = useState<[number, number] | null>(null);
   const [nearbyActive, setNearbyActive] = useState(false);
   const [nearbyLoading, setNearbyLoading] = useState(false);
   const [nearbyError, setNearbyError] = useState('');
   const [streetHandoffError, setStreetHandoffError] = useState(false);
+  const [popularPlaceHandoffError, setPopularPlaceHandoffError] = useState(false);
   const [hotelResultLimit, setHotelResultLimit] = useState(60);
   const [foodResultLimit, setFoodResultLimit] = useState(60);
   const [hotelHandoffError, setHotelHandoffError] = useState(false);
@@ -149,12 +153,31 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         entry.name,
         entry.location,
         entry.detail,
-        entry.advice,
+        entry.advice ?? '',
         entry.station ?? '',
       ].some((value) => value.toLocaleLowerCase().includes(query)));
     if (!nearbyActive || !nearbyPosition) return withPositions;
     return withPositions.sort((a, b) => distanceBetweenMeters(nearbyPosition, a.position) - distanceBetweenMeters(nearbyPosition, b.position));
   }, [entries, nearbyActive, nearbyPosition, selectedStreetPart, streetSearch]);
+  const popularPlaceListings = useMemo(() => {
+    const query = popularPlaceSearch.trim().toLocaleLowerCase();
+    const places = entries
+      .filter((entry) => entry.category === 'Places to see')
+      .filter((entry) => selectedPopularPlacePart === 'all' || popularPlacePartById[entry.id] === selectedPopularPlacePart)
+      .map((entry) => ({ ...entry, position: guideCoordinates[entry.id] ?? entry.position }))
+      .filter((entry) => !query || [
+        entry.name,
+        entry.location,
+        entry.detail,
+        entry.advice ?? '',
+      ].some((value) => value.toLocaleLowerCase().includes(query)));
+    if (!nearbyActive || !nearbyPosition) return places;
+    return places.sort((a, b) => {
+      const distanceA = a.position ? distanceBetweenMeters(nearbyPosition, a.position) : Number.POSITIVE_INFINITY;
+      const distanceB = b.position ? distanceBetweenMeters(nearbyPosition, b.position) : Number.POSITIVE_INFINITY;
+      return distanceA - distanceB;
+    });
+  }, [entries, nearbyActive, nearbyPosition, popularPlaceSearch, selectedPopularPlacePart]);
   const favoriteIds = useMemo(
     () => new Set((favoriteQuery.data?.favorites ?? []).map((favorite) => favorite.placeId)),
     [favoriteQuery.data?.favorites],
@@ -219,15 +242,34 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     navigate('/dashboard');
   }
 
-  function showAllStreets() {
-    setSelectedStreetPart('all');
-    setStreetSearch('');
+  function findPopularPlace(entry: GuideEntry) {
+    const position = entry.position ?? guideCoordinates[entry.id];
+    if (!position) return;
+    const saved = queueStreetDestination({
+      id: entry.id,
+      name: entry.name,
+      address: entry.location,
+      position,
+      ...(entry.imageUrl ? { imageUrl: entry.imageUrl } : {}),
+      description: entry.detail,
+    });
+    if (!saved) {
+      setPopularPlaceHandoffError(true);
+      return;
+    }
+    setPopularPlaceHandoffError(false);
+    navigate('/dashboard');
+  }
+
+  function showAllPopularPlaces() {
+    setSelectedPopularPlacePart('all');
+    setPopularPlaceSearch('');
     setNearbyActive(false);
     setNearbyPosition(null);
     setNearbyError('');
   }
 
-  function showNearbyStreets() {
+  function showNearbySort(itemType: 'streets' | 'places') {
     if (nearbyActive) {
       setNearbyActive(false);
       setNearbyPosition(null);
@@ -248,12 +290,24 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       },
       (error) => {
         setNearbyError(error.code === error.PERMISSION_DENIED
-          ? 'Allow location access to sort streets near you.'
+          ? `Allow location access to sort ${itemType} near you.`
           : 'Could not get your location. Please try again.');
         setNearbyLoading(false);
       },
       { enableHighAccuracy: true, timeout: 12_000, maximumAge: 60_000 },
     );
+  }
+
+  function showAllStreets() {
+    setSelectedStreetPart('all');
+    setStreetSearch('');
+    setNearbyActive(false);
+    setNearbyPosition(null);
+    setNearbyError('');
+  }
+
+  function showNearbyStreets() {
+    showNearbySort('streets');
   }
 
   return (
@@ -447,6 +501,82 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         </section> : <div className="hotel-directory-empty">
           <strong>No streets match that filter.</strong>
           <p>Try another street name, area or highlight.</p>
+        </div>}
+      </> : category === 'Places to see' ? <>
+        <section className="street-directory-tools" aria-label="Find a Bangkok popular place">
+          <label className="street-directory-search">
+            <Search size={18} aria-hidden="true" />
+            <input
+              type="search"
+              value={popularPlaceSearch}
+              onChange={(event) => setPopularPlaceSearch(event.target.value)}
+              placeholder="Search places by name, area or what they are known for"
+              aria-label="Search popular places by name, area or highlights"
+              data-testid="input-popular-place-search"
+            />
+          </label>
+          <button
+            className={`street-nearby-button${nearbyActive ? ' is-active' : ''}`}
+            type="button"
+            onClick={() => showNearbySort('places')}
+            disabled={nearbyLoading}
+            aria-pressed={nearbyActive}
+            data-testid="button-popular-places-nearby"
+          >
+            {nearbyLoading ? <LoaderCircle size={16} className="spin" /> : <LocateFixed size={16} />}
+            {nearbyLoading ? 'Finding your location…' : nearbyActive ? 'Clear nearby sort' : 'Nearby me'}
+          </button>
+        </section>
+        <section className="street-part-filter" aria-label="Filter popular places by category">
+          <p className="street-part-filter__heading">Filter by category</p>
+          <div className="street-part-filter__buttons" role="group" aria-label="Popular place category filters">
+            <button
+              className={`street-part-filter__button${selectedPopularPlacePart === 'all' ? ' is-active' : ''}`}
+              type="button"
+              onClick={showAllPopularPlaces}
+              aria-pressed={selectedPopularPlacePart === 'all'}
+              data-testid="button-popular-place-part-all"
+            >
+              All popular places <span>{entries.filter((entry) => entry.category === 'Places to see').length}</span>
+            </button>
+            {popularPlaceParts.map((part) => (
+              <button
+                key={part.id}
+                className={`street-part-filter__button${selectedPopularPlacePart === part.id ? ' is-active' : ''}`}
+                type="button"
+                onClick={() => setSelectedPopularPlacePart(part.id)}
+                aria-pressed={selectedPopularPlacePart === part.id}
+                data-testid={`button-popular-place-part-${part.id}`}
+              >
+                {part.label} <span>{part.placeIds.length}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+        {nearbyError && <p className="street-nearby-message" role="status">{nearbyError}</p>}
+        {popularPlaceHandoffError && <p className="form-error" role="alert">Could not open this place on the dashboard map. Please try again.</p>}
+        <p className="street-directory-count" aria-live="polite">
+          Showing {popularPlaceListings.length} of {entries.filter((entry) => entry.category === 'Places to see').length} Bangkok popular places
+          {nearbyActive ? ' · nearest first' : ''}
+        </p>
+        {popularPlaceListings.length ? <section className="guide-grid" aria-label="Popular places in Bangkok">
+          {popularPlaceListings.map((entry, index) => (
+            <GuideCard
+              key={entry.id}
+              entry={entry}
+              index={index}
+              saved={favoriteIds.has(entry.id)}
+              ratingSummary={summariesByPlace.get(entry.id) ?? null}
+              onToggleSaved={() => toggleFavorite(entry.id)}
+              onFindPlace={() => findPopularPlace(entry)}
+              distanceLabel={nearbyActive && nearbyPosition && entry.position
+                ? formatStreetDistance(distanceBetweenMeters(nearbyPosition, entry.position))
+                : undefined}
+            />
+          ))}
+        </section> : <div className="hotel-directory-empty">
+          <strong>No places match that search or category.</strong>
+          <p>Try another place name or category.</p>
         </div>}
       </> : <section className="guide-grid" aria-label={`${category} recommendations`}>
         {entries.map((entry, index) => (
