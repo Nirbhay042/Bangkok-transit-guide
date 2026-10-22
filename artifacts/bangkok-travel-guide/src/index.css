@@ -2568,8 +2568,8 @@ html[data-scroll-nav] .scroll-nav-fallback {
   min-height: 38px;
   padding: 8px 11px;
   border-radius: 11px;
-  color: #302633 !important;
-  font-size: 11px;
+  color: #111 !important;
+  font-size: 13px;
   transition: color .18s ease, background .18s ease;
 }
 .scroll-nav-fallback nav > a:hover,
@@ -2585,7 +2585,8 @@ html[data-scroll-nav] .scroll-nav-fallback {
   min-height: 38px;
   padding: 8px 9px;
   border-radius: 11px;
-  color: #302633 !important;
+  color: #111 !important;
+  font-size: 13px !important;
 }
 .scroll-nav-fallback .profile-menu-trigger:hover,
 .scroll-nav-fallback .language-menu-trigger:hover {
@@ -2609,13 +2610,13 @@ html[data-scroll-nav] .scroll-nav-fallback {
   .scroll-nav-fallback .scroll-nav-auth > a {
     min-height: 36px;
     padding: 7px 5px;
-    font-size: 10px;
+    font-size: 11px;
   }
   .scroll-nav-fallback .language-menu-trigger {
     min-height: 36px;
     gap: 3px;
     padding: 7px 4px;
-    font-size: 9px;
+    font-size: 10px;
   }
   .scroll-nav-fallback .language-menu-trigger svg { width: 13px; }
   .scroll-nav-fallback .language-menu-current { display: none; }
@@ -2623,7 +2624,7 @@ html[data-scroll-nav] .scroll-nav-fallback {
     min-height: 36px;
     gap: 3px;
     padding: 7px 4px;
-    font-size: 10px;
+    font-size: 11px;
   }
   .scroll-nav-fallback .profile-menu-trigger > svg:first-child { width: 13px; }
   .scroll-nav-fallback .scroll-nav-signup { padding-inline: 7px !important; }
