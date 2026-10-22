@@ -7,6 +7,25 @@ export type GuideCategory =
   | 'Streets & neighborhoods'
   | 'Places to see';
 
+export type EstablishmentDirectoryMetadata = {
+  mainCategory: string;
+  subcategory: string;
+  areaDistrict?: string;
+  postalCode?: string;
+  phoneNumber?: string;
+  officialWebsite?: string;
+  listingUrl?: string;
+  rating?: string;
+  reviewCount?: string;
+  openingHours?: string;
+  servicesNotes?: string;
+  dataSource?: string;
+  verificationDate?: string;
+  verificationNote?: string;
+  latitude?: string;
+  longitude?: string;
+};
+
 export type GuideEntry = {
   id: string;
   category: GuideCategory;
@@ -15,6 +34,8 @@ export type GuideEntry = {
   detail: string;
   advice?: string;
   locationIsExact?: boolean;
+  locationLabel?: string;
+  directoryMetadata?: EstablishmentDirectoryMetadata;
   price?: string;
   station?: string;
   link?: string;

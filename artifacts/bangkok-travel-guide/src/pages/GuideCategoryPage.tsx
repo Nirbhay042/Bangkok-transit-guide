@@ -75,7 +75,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [streetHandoffError, setStreetHandoffError] = useState(false);
   const [popularPlaceHandoffError, setPopularPlaceHandoffError] = useState(false);
   const [hotelResultLimit, setHotelResultLimit] = useState(60);
-  const [foodResultLimit, setFoodResultLimit] = useState(60);
+  const [foodResultLimit, setFoodResultLimit] = useState(120);
   const [hotelHandoffError, setHotelHandoffError] = useState(false);
   const favoriteQuery = useListFavorites({
     query: { enabled: hasTravelerAccess, queryKey: getListFavoritesQueryKey() },
@@ -143,6 +143,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     ].some((value) => value.toLocaleLowerCase().includes(query)));
   }, [hotelListings, hotelSearch]);
   const foodListings = useMemo(() => buildFoodDirectory(osmFoodPlaces), [osmFoodPlaces]);
+  const foodSpreadsheetCount = foodListings.filter((entry) => Boolean(entry.directoryMetadata)).length;
   const streetListings = useMemo(() => {
     const query = streetSearch.trim().toLocaleLowerCase();
     const withPositions = entries
@@ -396,15 +397,15 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       </> : category === 'Food & drink' ? <>
         <div className="hotel-directory-status" aria-live="polite">
           <span>
-            {!foodLoading && `Showing ${foodListings.length} Bangkok food places.`}
-            {' '}Exact-address listings use a matched photo. Selected guide places show a clearly labeled area and their matched guide photo. OpenStreetMap coverage may be incomplete.
+            {!foodLoading && `Showing ${foodSpreadsheetCount} spreadsheet records and ${foodListings.length - foodSpreadsheetCount} additional map listings.`}
+            {' '}Original business categories and sources are kept; blank addresses, ratings and photos are not inferred.
           </span>
           {foodLoading && <span><LoaderCircle size={15} className="spin" />Loading Bangkok food places…</span>}
-          {foodLoadError && foodListings.length > 0 && <span>Could not refresh OpenStreetMap. Saved or featured places remain available.</span>}
+          {foodLoadError && foodListings.length > 0 && <span>Could not refresh OpenStreetMap. Spreadsheet records remain available.</span>}
           {foodLoadError && <button type="button" onClick={() => setFoodRetry((retry) => retry + 1)}>Retry</button>}
         </div>
         {foodListings.length ? <>
-          <section className="guide-grid" aria-label="Bangkok food places with exact addresses and photos">
+          <section className="guide-grid guide-grid--horizontal" aria-label="Bangkok establishment directory from the spreadsheet and map listings">
             {foodListings.slice(0, foodResultLimit).map((entry, index) => (
               <GuideCard
                 key={entry.id}
@@ -416,9 +417,9 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               />
             ))}
           </section>
-          {foodListings.length > foodResultLimit && <button className="hotel-show-more" type="button" onClick={() => setFoodResultLimit((limit) => limit + 60)}>Show more food places</button>}
+          {foodListings.length > foodResultLimit && <button className="hotel-show-more" type="button" onClick={() => setFoodResultLimit((limit) => limit + 60)}>Show more directory records</button>}
         </> : !foodLoading && <div className="hotel-directory-empty">
-              <strong>No Bangkok food places with a verified photo are available.</strong>
+              <strong>No spreadsheet or map listings are available.</strong>
               {foodLoadError && <p>Could not refresh OpenStreetMap. Please try again.</p>}
             </div>}
       </> : category === 'Metro & transit' ? <>

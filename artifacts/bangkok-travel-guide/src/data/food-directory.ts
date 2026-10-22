@@ -1,5 +1,6 @@
 import type { BangkokMapPlace } from './bangkok-map';
 import { guideEntries, type GuideEntry } from './guide';
+import establishmentsDirectory from './establishments-directory.json';
 
 const foodGuideEntries = new Map(
   guideEntries.filter((entry) => entry.category === 'Food & drink').map((entry) => [entry.id, entry]),
@@ -15,6 +16,11 @@ function sameVenueName(left: string, right: string) {
   if (first === second) return true;
   return (first === 'jayfai' && second === 'raanjayfai')
     || (first === 'raanjayfai' && second === 'jayfai');
+}
+
+function optionalText(value: string | null) {
+  const cleaned = value?.trim();
+  return cleaned || undefined;
 }
 
 function osmListingUrl(id: string) {
@@ -92,5 +98,62 @@ export function buildFoodDirectory(places: BangkokMapPlace[]): GuideEntry[] {
     });
   }
 
-  return [...listings.values()].sort((a, b) => a.name.localeCompare(b.name));
+  const importedListings = establishmentsDirectory.map((record): GuideEntry => {
+    const matchingEntry = [...listings.values()].find((listing) => sameVenueName(listing.name, record.name));
+    const guideEntry = [...foodGuideEntries.values()].find((entry) => sameVenueName(entry.name, record.name));
+    const fullAddress = optionalText(record.fullAddress);
+    const areaDistrict = optionalText(record.areaDistrict);
+    const hasVerifiedMapAddress = Boolean(matchingEntry?.locationIsExact && matchingEntry.location);
+    const location = fullAddress || (hasVerifiedMapAddress ? matchingEntry!.location : undefined) || areaDistrict || 'Location not provided';
+    const imageEntry = matchingEntry?.imageUrl ? matchingEntry : guideEntry?.imageUrl ? guideEntry : undefined;
+    const listingUrl = optionalText(record.listingUrl);
+    const officialWebsite = optionalText(record.officialWebsite);
+
+    return {
+      id: `directory-${(record.id ?? record.name).toLocaleLowerCase().replace(/[^a-z0-9-]+/g, '-')}`,
+      category: 'Food & drink',
+      name: record.name,
+      location,
+      locationLabel: fullAddress
+        ? 'Address as listed'
+        : hasVerifiedMapAddress
+          ? 'Verified map address'
+          : areaDistrict
+            ? 'Area / district'
+            : 'Location not provided',
+      locationIsExact: Boolean(fullAddress || hasVerifiedMapAddress),
+      detail: '',
+      price: optionalText(record.priceRange),
+      link: officialWebsite || listingUrl,
+      imageUrl: imageEntry?.imageUrl,
+      imageAlt: imageEntry?.imageAlt,
+      imageCredit: imageEntry?.imageCredit,
+      imageSource: imageEntry?.imageSource ?? imageEntry?.link,
+      directoryMetadata: {
+        mainCategory: record.mainCategory ?? 'Uncategorized',
+        subcategory: record.subcategory ?? '',
+        areaDistrict,
+        postalCode: optionalText(record.postalCode),
+        phoneNumber: optionalText(record.phoneNumber),
+        officialWebsite,
+        listingUrl,
+        rating: optionalText(record.rating),
+        reviewCount: optionalText(record.reviewCount),
+        openingHours: optionalText(record.openingHours),
+        servicesNotes: optionalText(record.servicesNotes),
+        dataSource: optionalText(record.dataSource),
+        verificationDate: optionalText(record.verificationDate),
+        verificationNote: optionalText(record.verificationNote),
+        latitude: optionalText(record.latitude),
+        longitude: optionalText(record.longitude),
+      },
+    };
+  });
+  const importedNames = new Set(importedListings.map((entry) => normalizeName(entry.name)));
+  const additionalMapListings = [...listings.values()].filter((entry) => !importedNames.has(normalizeName(entry.name)));
+
+  return [...importedListings, ...additionalMapListings].sort((a, b) => {
+    if (Boolean(a.directoryMetadata) !== Boolean(b.directoryMetadata)) return a.directoryMetadata ? -1 : 1;
+    return a.name.localeCompare(b.name);
+  });
 }

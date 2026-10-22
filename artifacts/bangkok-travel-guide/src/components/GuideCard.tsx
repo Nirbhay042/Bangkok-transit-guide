@@ -49,7 +49,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
   const { locale } = useLanguage();
   const Icon = categoryIcons[entry.category];
   const isHotel = entry.category === 'Hotels';
-  const isHorizontalPhotoCard = isHotel || entry.category === 'Streets & neighborhoods' || entry.category === 'Places to see';
+  const isHorizontalPhotoCard = isHotel || entry.category === 'Streets & neighborhoods' || entry.category === 'Places to see' || Boolean(entry.directoryMetadata);
   const { isSignedIn } = useAuth();
   const { user } = useUser();
   const cache = useQueryClient();
@@ -123,10 +123,10 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
   );
   const cardContent = (
     <>
-      <div className="card-top"><span className="category-label"><Icon size={13} strokeWidth={1.8} />{entry.category}</span>{!isHotel && entry.price && <span className="price-tag">{entry.price}</span>}</div>
+      <div className="card-top"><span className="category-label"><Icon size={13} strokeWidth={1.8} />{entry.category}</span>{entry.directoryMetadata && <span className="directory-type-badge">{entry.directoryMetadata.mainCategory}</span>}{!isHotel && entry.price && <span className="price-tag">{entry.price}</span>}</div>
       {onToggleSaved && <button className={`save-place-button ${saved ? 'saved' : ''}`} onClick={onToggleSaved} aria-label={saved ? `Remove ${entry.name} from saved places` : `Save ${entry.name}`} data-testid={`button-save-${entry.id}`}><Bookmark size={15} fill={saved ? 'currentColor' : 'none'} />{saved ? 'Saved' : 'Save'}</button>}
       <h3 translate="no">{isHotel && hotelDetailsHref ? <Link href={hotelDetailsHref} aria-label={`View hotel details: ${entry.name}`} data-testid={`link-hotel-details-${entry.id}`}>{entry.name}</Link> : entry.name}</h3>
-      {isHotel ? <div className="card-location hotel-directory-card__location"><MapPin size={14} /><span><small>Location</small><strong>{entry.location}</strong></span></div> : entry.locationIsExact !== undefined ? <div className="card-location card-location--labeled"><small>{entry.locationIsExact ? 'Address' : 'Area only'}</small><strong translate="no">{entry.location}</strong></div> : <div className="card-location" translate="no">{entry.location}</div>}
+      {isHotel ? <div className="card-location hotel-directory-card__location"><MapPin size={14} /><span><small>Location</small><strong>{entry.location}</strong></span></div> : entry.locationLabel ? <div className="card-location card-location--labeled"><small>{entry.locationLabel}</small><strong translate="no">{entry.location}</strong></div> : entry.locationIsExact !== undefined ? <div className="card-location card-location--labeled"><small>{entry.locationIsExact ? 'Address' : 'Area only'}</small><strong translate="no">{entry.location}</strong></div> : <div className="card-location" translate="no">{entry.location}</div>}
       {distanceLabel && <p className="street-distance-label"><MapPin size={13} />{distanceLabel}</p>}
       {isHotel && hotelRateSnapshot && <HotelRateSnapshotPanel snapshot={hotelRateSnapshot} compact />}
       {isHotel && <div className="hotel-directory-card__facts">
@@ -138,6 +138,23 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       {isHotel && <span className="mini-label hotel-directory-card__about-label">ABOUT</span>}
       {entry.detail && <p className="card-detail">{entry.detail}</p>}
       {entry.advice && <p className="card-advice">{entry.advice}</p>}
+      {entry.directoryMetadata && <div className="establishment-directory-meta">
+        {entry.directoryMetadata.subcategory && <p><strong>Type:</strong> {entry.directoryMetadata.subcategory}</p>}
+        {entry.directoryMetadata.areaDistrict && entry.locationLabel !== 'Area / district' && <p><strong>Area:</strong> {entry.directoryMetadata.areaDistrict}</p>}
+        {entry.directoryMetadata.servicesNotes && <p><strong>Notes:</strong> {entry.directoryMetadata.servicesNotes}</p>}
+        {entry.directoryMetadata.phoneNumber && <p><strong>Phone:</strong> <a href={`tel:${entry.directoryMetadata.phoneNumber}`}>{entry.directoryMetadata.phoneNumber}</a></p>}
+        {entry.directoryMetadata.openingHours && <p><strong>Hours:</strong> {entry.directoryMetadata.openingHours}</p>}
+        {entry.directoryMetadata.rating && <p><strong>Directory rating:</strong> {entry.directoryMetadata.rating}{entry.directoryMetadata.reviewCount ? ` (${entry.directoryMetadata.reviewCount} reviews)` : ''}</p>}
+        {entry.directoryMetadata.postalCode && <p><strong>Postal code:</strong> {entry.directoryMetadata.postalCode}</p>}
+        {entry.directoryMetadata.latitude && entry.directoryMetadata.longitude && <p><strong>Coordinates:</strong> {entry.directoryMetadata.latitude}, {entry.directoryMetadata.longitude}</p>}
+        {(entry.directoryMetadata.officialWebsite || entry.directoryMetadata.listingUrl) && <div className="establishment-directory-meta__links">
+          {entry.directoryMetadata.officialWebsite && <a href={entry.directoryMetadata.officialWebsite} target="_blank" rel="noopener noreferrer">Official website <ArrowUpRight size={12} /></a>}
+          {entry.directoryMetadata.listingUrl && <a href={entry.directoryMetadata.listingUrl} target="_blank" rel="noopener noreferrer">Source listing <ArrowUpRight size={12} /></a>}
+        </div>}
+        {entry.directoryMetadata.dataSource && <p><strong>Source:</strong> {entry.directoryMetadata.dataSource}</p>}
+        {entry.directoryMetadata.verificationDate && <small>Verified {entry.directoryMetadata.verificationDate}</small>}
+        {entry.directoryMetadata.verificationNote && <details><summary>Verification note</summary><p>{entry.directoryMetadata.verificationNote}</p></details>}
+      </div>}
       {isHotel && hotelSourceName && <p className="hotel-directory-card__source"><span>Listing source</span>{hotelSourceUrl ? <a href={hotelSourceUrl} target="_blank" rel="noopener noreferrer">{hotelSourceName}<ArrowUpRight size={12} /></a> : <strong>{hotelSourceName}</strong>}</p>}
       {isHotel && hotelDetailsHref && <Link className="hotel-detail-link" href={hotelDetailsHref} data-testid={`link-hotel-details-button-${entry.id}`}>View hotel details <ArrowUpRight size={14} /></Link>}
       {isHotel && onFindHotel && <button type="button" className="button-primary hotel-directory-card__find" onClick={() => onFindHotel(entry)} disabled={!entry.position} data-testid={`button-find-hotel-${entry.id}`}><MapPin size={14} />Find my hotel</button>}
@@ -166,6 +183,8 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
   );
   const photoPlaceholderLabel = isHotel
     ? 'Hotel photo not listed'
+    : entry.directoryMetadata
+      ? 'No matched photo supplied in spreadsheet'
     : entry.category === 'Streets & neighborhoods'
       ? 'No verified street photo yet'
       : 'No verified place photo yet';

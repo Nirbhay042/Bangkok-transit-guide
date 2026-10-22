@@ -2069,6 +2069,36 @@ html[data-scroll-nav] .auth-intro .language-menu { visibility: hidden; }
   font: 11px var(--app-font-mono);
   text-align: center;
 }
+.directory-type-badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 42%;
+  padding: 5px 8px;
+  border: 1px solid #e0cbe0;
+  border-radius: 999px;
+  color: #563b68;
+  background: #f6eef7;
+  font: 10px var(--app-font-mono);
+  line-height: 1.25;
+  text-align: center;
+}
+.establishment-directory-meta {
+  display: grid;
+  gap: 7px;
+  margin: 10px 0 2px;
+  color: #51485a;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.establishment-directory-meta p { margin: 0; }
+.establishment-directory-meta strong { color: #211d27; }
+.establishment-directory-meta small { color: #776d7e; font: 10px var(--app-font-mono); }
+.establishment-directory-meta a { color: #7445aa; text-decoration: underline; text-underline-offset: 2px; }
+.establishment-directory-meta__links { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.establishment-directory-meta__links a { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+.establishment-directory-meta details { border-top: 1px solid #e8e0ea; padding-top: 6px; }
+.establishment-directory-meta summary { color: #66576e; cursor: pointer; font-size: 11px; }
+.establishment-directory-meta details p { margin-top: 5px; color: #62586a; }
 .hotel-directory-card__photo-placeholder {
   min-height: 260px;
   display: flex;
