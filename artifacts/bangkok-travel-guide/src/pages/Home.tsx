@@ -34,16 +34,16 @@ type BangkokAttraction = {
   guideCategory: GuideCategory;
 };
 
-const bangkokAttractions: BangkokAttraction[] = [
+const bangkokAttractions: BangkokAttraction[] = ([
   {
     id: 'wat-arun',
     name: 'Wat Arun',
     area: 'Riverside · Thonburi',
     description: 'A riverside landmark best known for its porcelain-covered central prang and sunset views.',
-    image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Wat_Arun%2C_Temple_of_the_Dawn.jpg/960px-Wat_Arun%2C_Temple_of_the_Dawn.jpg',
-    imageAlt: 'Wat Arun, the Temple of the Dawn, beside the Chao Phraya River',
-    photoCredit: 'Dina Middin · CC BY 2.0',
-    photoSource: 'https://commons.wikimedia.org/wiki/File:Wat_Arun,_Temple_of_the_Dawn.jpg',
+    image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Templo_Wat_Arun%2C_Bangkok%2C_Tailandia%2C_2013-08-22%2C_DD_30.jpg/1920px-Templo_Wat_Arun%2C_Bangkok%2C_Tailandia%2C_2013-08-22%2C_DD_30.jpg',
+    imageAlt: 'Wat Arun’s bright orange and white temple roof framed by green trees',
+    photoCredit: 'Diego Delso · CC BY-SA 3.0',
+    photoSource: 'https://commons.wikimedia.org/wiki/File:Templo_Wat_Arun,_Bangkok,_Tailandia,_2013-08-22,_DD_30.jpg',
     guideCategory: 'Places to see',
   },
   {
@@ -51,10 +51,10 @@ const bangkokAttractions: BangkokAttraction[] = [
     name: 'The Grand Palace',
     area: 'Rattanakosin · Old City',
     description: 'An ornate royal complex that includes Wat Phra Kaew; arrive early and dress respectfully.',
-    image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Grand_Palace_Bangkok.jpg/1280px-Grand_Palace_Bangkok.jpg',
-    imageAlt: 'Golden rooftops and chedis inside Bangkok’s Grand Palace complex',
-    photoCredit: 'D.Alyoshin · CC BY-SA 3.0',
-    photoSource: 'https://commons.wikimedia.org/wiki/File:Grand_Palace_Bangkok.jpg',
+    image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A8%E0%B8%A3%E0%B8%B5%E0%B8%A3%E0%B8%B1%E0%B8%95%E0%B8%99%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%94%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B8%A1_%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B9%81%E0%B8%81%E0%B9%89%E0%B8%A7_%E0%B8%81%E0%B8%A3%E0%B8%B8%E0%B8%87%E0%B9%80%E0%B8%97%E0%B8%9E%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%99%E0%B8%84%E0%B8%A3_-_Wat_Phra_Kaew%2C_Temple_of_Emerald_Buddha%2C_Bangkok%2C_Thailand.jpg/1920px-thumbnail.jpg',
+    imageAlt: 'Golden spires and colorful temple roofs at Wat Phra Kaew inside the Grand Palace',
+    photoCredit: 'Basile Morin · CC BY-SA 4.0',
+    photoSource: 'https://commons.wikimedia.org/wiki/File:%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A8%E0%B8%A3%E0%B8%B5%E0%B8%A3%E0%B8%B1%E0%B8%95%E0%B8%99%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%94%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B8%A1_%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B9%81%E0%B8%81%E0%B9%89%E0%B8%A7_%E0%B8%81%E0%B8%A3%E0%B8%B8%E0%B8%87%E0%B9%80%E0%B8%97%E0%B8%9E%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%99%E0%B8%84%E0%B8%A3_-_Wat_Phra_Kaew%2C_Temple_of_Emerald_Buddha%2C_Bangkok%2C_Thailand.jpg',
     guideCategory: 'Places to see',
   },
   {
@@ -62,10 +62,10 @@ const bangkokAttractions: BangkokAttraction[] = [
     name: 'Wat Pho',
     area: 'Rattanakosin · Old City',
     description: 'Explore the Reclining Buddha and quiet courtyards near the Grand Palace.',
-    image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Wat_Pho_Temple_Bangkok.jpg/960px-Wat_Pho_Temple_Bangkok.jpg',
-    imageAlt: 'Wat Pho temple complex in Bangkok',
-    photoCredit: 'Philip Nalangan · CC BY 4.0',
-    photoSource: 'https://commons.wikimedia.org/wiki/File:Wat_Pho_Temple_Bangkok.jpg',
+    image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Wat_Pho%2C_Bangkok%2C_Tailandia%2C_2013-08-22%2C_DD_05.jpg/1920px-Wat_Pho%2C_Bangkok%2C_Tailandia%2C_2013-08-22%2C_DD_05.jpg',
+    imageAlt: 'Wat Pho’s golden reclining Buddha beneath a richly decorated temple ceiling',
+    photoCredit: 'Diego Delso · CC BY-SA 3.0',
+    photoSource: 'https://commons.wikimedia.org/wiki/File:Wat_Pho,_Bangkok,_Tailandia,_2013-08-22,_DD_05.jpg',
     guideCategory: 'Places to see',
   },
   {
@@ -73,10 +73,10 @@ const bangkokAttractions: BangkokAttraction[] = [
     name: 'Yaowarat Road',
     area: 'Chinatown · Samphanthawong',
     description: 'Follow the neon signs and street-food stalls through Chinatown after sunset.',
-    image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Yaowarat_Road_Bangkok.jpg/960px-Yaowarat_Road_Bangkok.jpg',
-    imageAlt: 'Yaowarat Road running through Bangkok’s Chinatown',
-    photoCredit: 'Vyacheslav Argenberg · CC BY 2.0',
-    photoSource: 'https://commons.wikimedia.org/wiki/File:Yaowarat_Road_Bangkok.jpg',
+    image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Yaowarat_Road_at_night.jpg/1920px-Yaowarat_Road_at_night.jpg',
+    imageAlt: 'Bright neon signs, traffic and storefronts on Yaowarat Road at night',
+    photoCredit: 'Christophe95 · CC BY-SA 4.0',
+    photoSource: 'https://commons.wikimedia.org/wiki/File:Yaowarat_Road_at_night.jpg',
     guideCategory: 'Streets & neighborhoods',
   },
   {
@@ -84,13 +84,23 @@ const bangkokAttractions: BangkokAttraction[] = [
     name: 'Chatuchak Weekend Market',
     area: 'Chatuchak · North Bangkok',
     description: 'A large weekend market with food, crafts and clothing stalls. Arrive early and bring water.',
-    image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Chatuchak_Weekend_Market%2C_Bangkok%2C_Thailand_%284570440063%29.jpg/960px-Chatuchak_Weekend_Market%2C_Bangkok%2C_Thailand_%284570440063%29.jpg',
-    imageAlt: 'A busy aisle inside Chatuchak Weekend Market',
-    photoCredit: 'yeowatzup · CC BY 2.0',
-    photoSource: 'https://commons.wikimedia.org/wiki/File:Chatuchak_Weekend_Market,_Bangkok,_Thailand_(4570440063).jpg',
+    image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Colorful_covered_alley_lined_with_clothing_and_souvenir_stalls_at_Chatuchak_Weekend_Market%2C_Bangkok.jpg/1920px-Colorful_covered_alley_lined_with_clothing_and_souvenir_stalls_at_Chatuchak_Weekend_Market%2C_Bangkok.jpg',
+    imageAlt: 'A colorful covered Chatuchak market aisle lined with clothing and souvenir stalls',
+    photoCredit: 'Mussi Katz · CC0',
+    photoSource: 'https://commons.wikimedia.org/wiki/File:Colorful_covered_alley_lined_with_clothing_and_souvenir_stalls_at_Chatuchak_Weekend_Market,_Bangkok.jpg',
     guideCategory: 'Places to see',
   },
-];
+] as BangkokAttraction[]).map((attraction) =>
+  attraction.id === 'grand-palace'
+    ? {
+        ...attraction,
+        image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/A_roof_of_a_building_at_the_Grand_Palace%2C_Bangkok%2C_sunrise%2C_2017.jpg/1920px-A_roof_of_a_building_at_the_Grand_Palace%2C_Bangkok%2C_sunrise%2C_2017.jpg',
+        imageAlt: 'Grand Palace rooftops silhouetted against a warm Bangkok sunrise',
+        photoCredit: 'Bjørn Erik Pedersen · CC BY-SA 4.0',
+        photoSource: 'https://commons.wikimedia.org/wiki/File:A_roof_of_a_building_at_the_Grand_Palace,_Bangkok,_sunrise,_2017.jpg',
+      }
+    : attraction,
+);
 
 export default function Home() {
   const { isLoaded, isSignedIn } = useAuth();
