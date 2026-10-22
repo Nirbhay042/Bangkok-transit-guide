@@ -2510,3 +2510,122 @@ html[data-scroll-nav] .scroll-nav-fallback {
   .top-nav { background: #fff9fd !important; border-color: #eed8e8 !important; }
 }
 
+/* A centered, compact card replaces the full-width headers while scrolling. */
+html[data-scroll-nav] .page-shell > .topbar,
+html[data-scroll-nav] .planner-shell > .planner-topbar {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transform: translateY(-120%) !important;
+}
+.scroll-nav-fallback {
+  box-sizing: border-box !important;
+  display: flex !important;
+  position: fixed !important;
+  z-index: 1100 !important;
+  top: max(12px, env(safe-area-inset-top)) !important;
+  left: 50% !important;
+  right: auto !important;
+  width: max-content !important;
+  max-width: calc(100vw - 24px) !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 7px !important;
+  border: 1px solid #eed5e7 !important;
+  border-radius: 18px !important;
+  background: rgb(255 249 253 / 97%) !important;
+  box-shadow: 0 12px 34px rgb(104 42 82 / 16%) !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  overflow: visible !important;
+  transform: translate(-50%, -140%) !important;
+  transition: transform .24s ease, opacity .2s ease, box-shadow .24s ease !important;
+  backdrop-filter: blur(18px);
+}
+html[data-scroll-nav] .scroll-nav-fallback {
+  left: 50% !important;
+  right: auto !important;
+  width: max-content !important;
+  max-width: calc(100vw - 24px) !important;
+  justify-content: center !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transform: translate(-50%, 0) !important;
+}
+.scroll-nav-fallback nav {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px !important;
+  white-space: nowrap;
+}
+.scroll-nav-fallback nav > a,
+.scroll-nav-fallback .scroll-nav-auth > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 8px 11px;
+  border-radius: 11px;
+  color: #302633 !important;
+  font-size: 11px;
+  transition: color .18s ease, background .18s ease;
+}
+.scroll-nav-fallback nav > a:hover,
+.scroll-nav-fallback .scroll-nav-auth > a:not(.scroll-nav-signup):hover {
+  background: #f9e8f3;
+  color: #a7327d !important;
+}
+.scroll-nav-fallback .scroll-nav-auth {
+  gap: 3px;
+}
+.scroll-nav-fallback .profile-menu-trigger,
+.scroll-nav-fallback .language-menu-trigger {
+  min-height: 38px;
+  padding: 8px 9px;
+  border-radius: 11px;
+  color: #302633 !important;
+}
+.scroll-nav-fallback .profile-menu-trigger:hover,
+.scroll-nav-fallback .language-menu-trigger:hover {
+  background: #f9e8f3;
+  color: #a7327d !important;
+}
+.scroll-nav-fallback .language-menu-list,
+.scroll-nav-fallback .profile-menu-list {
+  top: calc(100% + 12px);
+}
+@media (max-width:650px) {
+  .scroll-nav-fallback,
+  html[data-scroll-nav] .scroll-nav-fallback {
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+    padding: 4px !important;
+    border-radius: 15px !important;
+  }
+  .scroll-nav-fallback nav { gap: 1px !important; }
+  .scroll-nav-fallback nav > a,
+  .scroll-nav-fallback .scroll-nav-auth > a {
+    min-height: 36px;
+    padding: 7px 5px;
+    font-size: 10px;
+  }
+  .scroll-nav-fallback .language-menu-trigger {
+    min-height: 36px;
+    gap: 3px;
+    padding: 7px 4px;
+    font-size: 9px;
+  }
+  .scroll-nav-fallback .language-menu-trigger svg { width: 13px; }
+  .scroll-nav-fallback .language-menu-current { display: none; }
+  .scroll-nav-fallback .profile-menu-trigger {
+    min-height: 36px;
+    gap: 3px;
+    padding: 7px 4px;
+    font-size: 10px;
+  }
+  .scroll-nav-fallback .profile-menu-trigger > svg:first-child { width: 13px; }
+  .scroll-nav-fallback .scroll-nav-signup { padding-inline: 7px !important; }
+}
+
