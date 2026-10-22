@@ -389,9 +389,9 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             {nearbyLoading ? 'Finding your location…' : nearbyActive ? 'Clear nearby sort' : 'Nearby me'}
           </button>
         </section>
-        <section className="street-part-filter" aria-label="Filter by area">
-          <p className="street-part-filter__heading">Filter by area</p>
-          <div className="street-part-filter__buttons" role="group" aria-label="Street area filters">
+        <section className="street-part-filter" aria-label="Filter by category">
+          <p className="street-part-filter__heading">Filter by category</p>
+          <div className="street-part-filter__buttons" role="group" aria-label="Street category filters">
             <button
               className={`street-part-filter__button${selectedStreetPart === 'all' ? ' is-active' : ''}`}
               type="button"

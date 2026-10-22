@@ -8,3 +8,4 @@
 - [Autoplay destination videos](autoplay-destination-video.md) — use the exact 15-second YouTube clip; avoid extra links/controls and disclose preview anti-bot blocks.
 - [Hotel photos from result videos](hotel-video-photos.md) — verify each image against its hotel title on the same Agoda result card; never infer from list order.
 - [Official metro timetable policy](metro-timetable-policy.md) — show operator-published Bangkok rail schedules only; never invent exact arrival times or label schedules live.
+- [Street guide filter taxonomy](street-guide-filter-taxonomy.md) — group street cards by their primary “why famous” theme, not geographic area.

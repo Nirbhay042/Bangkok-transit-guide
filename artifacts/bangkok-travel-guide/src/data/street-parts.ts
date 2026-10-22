@@ -1,51 +1,52 @@
 export const streetParts = [
   {
-    id: 'old-town',
-    label: 'Old Town & Chinatown',
+    id: 'historical-cultural',
+    label: 'Historical & Cultural Sites',
     streetIds: [
-      'khao-san', 'yaowarat', 'phahurat', 'phra-athit', 'soi-rambuttri',
-      'ratchadamnoen-klang', 'soi-nana-chinatown', 'ong-ang', 'bamrung-mueang',
-      'maharat', 'dinso', 'maha-chai', 'samsen', 'phraeng-phuthon', 'krung-kasem',
+      'charoen-krung', 'song-wat', 'phahurat', 'ratchadamnoen-klang',
+      'bamrung-mueang', 'maharat', 'dinso', 'samsen', 'phraeng-phuthon',
+      'captain-bush-lane', 'krung-kasem',
     ],
   },
   {
-    id: 'sukhumvit',
-    label: 'Sukhumvit & East',
+    id: 'nightlife-entertainment',
+    label: 'Nightlife & Entertainment',
     streetIds: [
-      'sukhumvit', 'thong-lo', 'ekkamai', 'soi-cowboy', 'rca',
-      'sukhumvit-soi-11', 'nana-plaza', 'asok-montri', 'sukhumvit-soi-38',
+      'khao-san', 'sukhumvit', 'silom', 'thong-lo', 'ekkamai', 'soi-cowboy',
+      'soi-nana-chinatown', 'rca', 'sukhumvit-soi-11', 'silom-soi-4',
+      'sathorn', 'nana-plaza',
     ],
   },
   {
-    id: 'silom-sathorn',
-    label: 'Silom & Sathorn',
+    id: 'food-street-food',
+    label: 'Food & Street Food',
     streetIds: [
-      'silom', 'silom-soi-4', 'sathorn', 'convent', 'soi-lalai-sap',
-      'surawong', 'yen-akat', 'chan-road',
+      'yaowarat', 'banthat-thong', 'soi-rambuttri', 'pradiphat', 'convent',
+      'surawong', 'maha-chai', 'pracha-songkhro', 'chan-road', 'sukhumvit-soi-38',
     ],
   },
   {
-    id: 'central-siam',
-    label: 'Siam & Central',
+    id: 'shopping-markets',
+    label: 'Shopping & Markets',
     streetIds: [
-      'rama-i', 'banthat-thong', 'phloen-chit', 'ratchadamri',
-      'lang-suan', 'ratchaprarop', 'rama-iv', 'phaya-thai',
+      'rama-i', 'phloen-chit', 'phahonyothin', 'ratchadaphisek',
+      'soi-lalai-sap', 'ratchaprarop', 'ong-ang',
     ],
   },
   {
-    id: 'river-thonburi',
-    label: 'River & Thonburi',
+    id: 'cafes-neighborhoods',
+    label: 'Cafés & Local Neighborhoods',
     streetIds: [
-      'charoen-krung', 'song-wat', 'charoen-nakhon',
-      'captain-bush-lane', 'charan-sanitwong', 'borommaratchachonnani',
+      'ari', 'phra-athit', 'pracharat-sai-1',
+      'yen-akat', 'charan-sanitwong', 'borommaratchachonnani',
     ],
   },
   {
-    id: 'north-local',
-    label: 'North & Local Bangkok',
+    id: 'landmarks-riverside',
+    label: 'Landmarks & Riverside',
     streetIds: [
-      'phahonyothin', 'ari', 'pradiphat',
-      'ratchadaphisek', 'pracharat-sai-1', 'pracha-songkhro',
+      'lang-suan', 'ratchadamri', 'charoen-nakhon',
+      'rama-iv', 'asok-montri', 'phaya-thai',
     ],
   },
 ] as const;
