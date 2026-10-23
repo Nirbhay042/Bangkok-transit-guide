@@ -743,6 +743,24 @@
 .bangkok-map__pin--search span {
   background: #d950a7;
 }
+.bangkok-map__pin--user .bangkok-map__user-location-icon {
+  display: block !important;
+  width: 48px !important;
+  height: 54px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  line-height: 0;
+}
+.bangkok-map__pin--user .bangkok-map__user-location-icon svg {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: visible;
+}
 .bangkok-map__nearby,
 .bangkok-map__route,
 .bangkok-map__place-detail {

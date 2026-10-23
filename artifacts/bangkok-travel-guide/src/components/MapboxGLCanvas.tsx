@@ -87,7 +87,7 @@ function mapPoint([latitude, longitude]: MapPoint): [number, number] {
   return [longitude, latitude];
 }
 
-function createMarkerSvg(symbol: string | undefined, color: string, kind: 'place' | 'user' | 'search' | 'hotel' | 'restaurant' | 'destination') {
+function createMarkerSvg(symbol: string | undefined, color: string, kind: 'place' | 'search' | 'hotel' | 'restaurant' | 'destination') {
   const body = symbol
     ?.replace(/<svg\b[^>]*>/i, '')
     .replace(/<\/svg>/i, '')
@@ -145,23 +145,6 @@ function createMarkerSvg(symbol: string | undefined, color: string, kind: 'place
       <path d="M36 0a25 25 0 0 1 0 48V0Z" fill="#a90017" opacity=".48"/>
       <circle cx="36" cy="24" r="15.4" fill="#f3bd24"/>
       <circle cx="36" cy="24" r="12.1" fill="#fff4d9"/>
-    </svg>`;
-  }
-  if (kind === 'user') {
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="80" viewBox="0 0 72 80">
-      <defs>
-        <linearGradient id="user-pin" x1="8" y1="6" x2="64" y2="72" gradientUnits="userSpaceOnUse"><stop stop-color="#ff6b8b"/><stop offset=".48" stop-color="#ff315f"/><stop offset="1" stop-color="#d9164e"/></linearGradient>
-        <linearGradient id="user-core" x1="21" y1="10" x2="50" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#ff5275"/><stop offset="1" stop-color="#e51d52"/></linearGradient>
-        <filter id="user-pin-shadow" x="-20%" y="-12%" width="140%" height="135%"><feDropShadow dx="0" dy="2.5" stdDeviation="2.3" flood-color="#54162b" flood-opacity=".35"/></filter>
-      </defs>
-      <ellipse cx="36" cy="75" rx="24" ry="4" fill="#8f153b" opacity=".22"/>
-      <ellipse cx="36" cy="75" rx="17" ry="2.3" fill="#ff426d" opacity=".58"/>
-      <path d="M36 72S9 42 9 27a27 27 0 1 1 54 0C63 42 36 72 36 72Z" fill="url(#user-pin)" stroke="#fff" stroke-width="3.2" filter="url(#user-pin-shadow)"/>
-      <path d="M15 27a21 21 0 0 1 19-21" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".5"/>
-      <circle cx="36" cy="27" r="19.2" fill="#fff" opacity=".97"/>
-      <circle cx="36" cy="27" r="15.4" fill="url(#user-core)"/>
-      <circle cx="36" cy="22" r="5.1" fill="#fff"/>
-      <path d="M25 42.6c0-6.5 4.9-11.5 11-11.5s11 5 11 11.5v1.1H25v-1.1Z" fill="#fff"/>
     </svg>`;
   }
   if (kind === 'search') {
@@ -352,7 +335,7 @@ async function installIconImages(map: MapboxMap, props: RendererProps) {
       id: categoryIconId(category),
       data: await imageDataFromSvg(createMarkerSvg(props.categorySymbols[category], color, 'place')),
     })),
-    imageDataFromSvg(createMarkerSvg(props.userLocationSymbol, '#397cb2', 'user')).then((data) => ({ id: 'bangkok-marker-user', data })),
+    imageDataFromSvg(props.userLocationSymbol).then((data) => ({ id: 'bangkok-marker-user', data })),
     imageDataFromSvg(createMarkerSvg(undefined, '#ffab12', 'hotel')).then((data) => ({ id: 'bangkok-marker-hotel-destination', data })),
     imageDataFromSvg(createMarkerSvg(undefined, '#ffc333', 'restaurant')).then((data) => ({ id: 'bangkok-marker-restaurant-destination', data })),
     imageDataFromSvg(createMarkerSvg(undefined, '#f20d26', 'destination')).then((data) => ({ id: 'bangkok-marker-destination', data })),
@@ -505,9 +488,9 @@ async function installMapLayers(map: MapboxMap, props: RendererProps) {
     filter: ['any', ['==', ['get', 'kind'], 'current-location'], ['==', ['get', 'kind'], 'live-location']],
     layout: {
       'icon-image': ['get', 'icon'],
-      'icon-size': ['match', ['get', 'kind'], 'live-location', 1.22, 1.12],
+      'icon-size': ['match', ['get', 'kind'], 'live-location', 1.4, 1.3],
       'icon-anchor': 'bottom',
-      'icon-offset': [0, -7],
+      'icon-offset': [0, 0],
       'icon-pitch-alignment': 'viewport',
       'icon-rotation-alignment': 'viewport',
       'icon-allow-overlap': true,
@@ -692,6 +675,7 @@ async function installMapLayers(map: MapboxMap, props: RendererProps) {
       'text-halo-width': 2,
     },
   });
+  if (map.getLayer(userLocationMarkerLayerId)) map.moveLayer(userLocationMarkerLayerId);
 }
 
 function updateSourceData(map: MapboxMap, props: RendererProps) {
@@ -815,6 +799,7 @@ export default function MapboxGLCanvas(props: RendererProps) {
           dragRotate: true,
           touchZoomRotate: true,
           attributionControl: true,
+          customAttribution: '<a href="https://www.flaticon.com/free-icon/user-location_12536059" target="_blank" rel="noopener noreferrer">User location icon by Md Tanvirul Haque · Flaticon</a>',
           logoPosition: 'bottom-left',
           language: getMapLanguage(current.locale),
           fadeDuration: 0,

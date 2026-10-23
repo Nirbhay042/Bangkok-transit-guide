@@ -61,6 +61,14 @@ function safeImageUrl(value?: string): string | undefined {
 }
 
 function makePinIcon(color: string, symbol?: string, variant?: 'user' | 'search' | 'selected' | 'origin'): L.DivIcon {
+  if (variant === 'user' && symbol) {
+    return L.divIcon({
+      className: 'bangkok-map__pin bangkok-map__pin--user',
+      html: `<span class="bangkok-map__user-location-icon">${symbol}</span>`,
+      iconSize: [48, 54],
+      iconAnchor: [24, 52],
+    });
+  }
   const innerSvg = symbol
     ?.replace(/<svg\b[^>]*>/i, '')
     .replace(/<\/svg>/i, '')
@@ -239,6 +247,18 @@ function LocationPopup({
   </div>;
 }
 
+function UserLocationIconCredit() {
+  const map = useMap();
+  useEffect(() => {
+    const credit = '<a href="https://www.flaticon.com/free-icon/user-location_12536059" target="_blank" rel="noopener noreferrer">User location icon by Md Tanvirul Haque · Flaticon</a>';
+    map.attributionControl?.addAttribution(credit);
+    return () => {
+      map.attributionControl?.removeAttribution(credit);
+    };
+  }, [map]);
+  return null;
+}
+
 export default function OpenStreetMapCanvas(props: MapCanvasProps) {
   const propsRef = useRef(props);
   propsRef.current = props;
@@ -322,6 +342,7 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
     style={{ width: '100%', height: '100%' }}
     data-testid="openstreetmap-canvas"
   >
+    <UserLocationIconCredit />
     <MapControls
       mapRef={props.mapRef}
       propsRef={propsRef}
@@ -419,7 +440,7 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
       </Marker>}
 
     {activeOrigin && <>
-      <Marker position={activeOrigin} icon={hasManualRouteOrigin ? routeOriginIcon : userIcon} title={props.originLabel}>
+      <Marker position={activeOrigin} icon={hasManualRouteOrigin ? routeOriginIcon : userIcon} title={props.originLabel} zIndexOffset={3000}>
         <Tooltip
           direction="top"
           offset={[0, -14]}
