@@ -17,10 +17,12 @@ type ClickedLocation = {
   loading: boolean;
 };
 
-type Props = {
+export type MapCanvasProps = {
   mapRef: MutableRefObject<DashboardMapController | null>;
   locale: AppLocale;
   mapView: MapView;
+  styleUrl?: string;
+  rasterOnly?: boolean;
   maxBounds: MapBounds;
   minZoom: number;
   visiblePlaces: BangkokMapPlace[];
@@ -76,8 +78,8 @@ function MapControls({
   maxBounds,
   minZoom,
 }: {
-  mapRef: Props['mapRef'];
-  propsRef: MutableRefObject<Props>;
+  mapRef: MapCanvasProps['mapRef'];
+  propsRef: MutableRefObject<MapCanvasProps>;
   maxBounds: MapBounds;
   minZoom: number;
 }) {
@@ -212,7 +214,7 @@ function LocationPopup({
   </div>;
 }
 
-export default function OpenStreetMapCanvas(props: Props) {
+export default function OpenStreetMapCanvas(props: MapCanvasProps) {
   const propsRef = useRef(props);
   propsRef.current = props;
   const [mapboxStatus, setMapboxStatus] = useState<'loading' | 'ready' | 'fallback' | 'error'>('loading');
@@ -269,6 +271,8 @@ export default function OpenStreetMapCanvas(props: Props) {
     <MapboxBasemapLayer
       locale={props.locale}
       mapView={props.mapView}
+      styleUrl={props.styleUrl}
+      rasterOnly={props.rasterOnly}
       onStatusChange={setMapboxStatus}
     />
 

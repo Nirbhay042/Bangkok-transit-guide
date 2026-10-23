@@ -3,6 +3,7 @@ import L from 'leaflet';
 import { TileLayer, useMap } from 'react-leaflet';
 import type { Map as MapboxGLMap } from 'mapbox-gl';
 import type { AppLocale } from '../i18n/LanguageProvider';
+import { getRasterTilesUrl, getMapStyleUrl } from '../lib/mapbox-styles';
 import 'mapbox-gl/dist/mapbox-gl.css';
 
 type MapView = 'street' | 'satellite';
@@ -10,10 +11,6 @@ type BasemapStatus = 'loading' | 'ready' | 'fallback' | 'error';
 
 const MAPBOX_PANE = 'bangkok-mapbox-basemap';
 const MAPBOX_ATTRIBUTION = '© <a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noreferrer">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> · <a href="https://apps.mapbox.com/feedback/" target="_blank" rel="noreferrer">Improve this map</a>';
-
-function mapStyleUrl(view: MapView) {
-  return `mapbox://styles/mapbox/${view === 'satellite' ? 'satellite-streets-v12' : 'streets-v12'}`;
-}
 
 function mapLanguage(locale: AppLocale) {
   const languages: Partial<Record<AppLocale, string>> = {
@@ -32,26 +29,25 @@ function mapLanguage(locale: AppLocale) {
   return languages[locale] ?? 'en';
 }
 
-function rasterTileUrl(view: MapView, token: string) {
-  const style = view === 'satellite' ? 'satellite-streets-v12' : 'streets-v12';
-  return `https://api.mapbox.com/styles/v1/mapbox/${style}/tiles/512/{z}/{x}/{y}@2x?access_token=${encodeURIComponent(token)}`;
-}
-
 export default function MapboxBasemapLayer({
   locale,
   mapView,
+  styleUrl,
+  rasterOnly = false,
   onStatusChange,
 }: {
   locale: AppLocale;
   mapView: MapView;
+  styleUrl?: string;
+  rasterOnly?: boolean;
   onStatusChange(status: BasemapStatus): void;
 }) {
   const leafletMap = useMap();
   const mapboxMapRef = useRef<MapboxGLMap | null>(null);
   const layerContainerRef = useRef<HTMLDivElement | null>(null);
-  const initialView = useRef(mapView);
+  const initialStyle = useRef(styleUrl || getMapStyleUrl(mapView === 'satellite' ? 'satellite' : 'streets'));
   const initialLocale = useRef(locale);
-  const activeStyle = useRef(mapStyleUrl(mapView));
+  const activeStyle = useRef(styleUrl || getMapStyleUrl(mapView === 'satellite' ? 'satellite' : 'streets'));
   const latestStatusCallback = useRef(onStatusChange);
   const [mapboxReady, setMapboxReady] = useState(false);
   const [useRasterFallback, setUseRasterFallback] = useState(true);
@@ -68,7 +64,7 @@ export default function MapboxBasemapLayer({
 
     setMapboxReady(false);
     setUseRasterFallback(true);
-    latestStatusCallback.current(token ? 'loading' : 'error');
+    latestStatusCallback.current(!token ? 'error' : rasterOnly ? 'fallback' : 'loading');
 
     const pane = leafletMap.getPane(MAPBOX_PANE) ?? leafletMap.createPane(MAPBOX_PANE);
     pane.style.zIndex = '250';
@@ -118,7 +114,7 @@ export default function MapboxBasemapLayer({
     leafletMap.on('move zoom', syncView);
     leafletMap.on('resize', resizeMapbox);
 
-    if (token) {
+    if (token && !rasterOnly) {
       void import('mapbox-gl').then(({ default: mapboxgl }) => {
         if (cancelled) return;
         if (!mapboxgl.supported()) {
@@ -132,7 +128,7 @@ export default function MapboxBasemapLayer({
           mapboxMap = new mapboxgl.Map({
             accessToken: token,
             container,
-            style: mapStyleUrl(initialView.current),
+            style: initialStyle.current,
             center: [leafletMap.getCenter().lng, leafletMap.getCenter().lat],
             zoom: leafletMap.getZoom(),
             minZoom: 2,
@@ -192,7 +188,7 @@ export default function MapboxBasemapLayer({
       container.remove();
       if (layerContainerRef.current === container) layerContainerRef.current = null;
     };
-  }, [leafletMap, token]);
+  }, [leafletMap, rasterOnly, token]);
 
   useEffect(() => {
     const mapboxMap = mapboxMapRef.current;
@@ -201,7 +197,7 @@ export default function MapboxBasemapLayer({
     const applyLanguage = () => {
       if (mapboxMapRef.current === mapboxMap) mapboxMap.setLanguage(mapLanguage(locale));
     };
-    const nextStyle = mapStyleUrl(mapView);
+    const nextStyle = styleUrl || getMapStyleUrl(mapView === 'satellite' ? 'satellite' : 'streets');
 
     if (activeStyle.current !== nextStyle) {
       activeStyle.current = nextStyle;
@@ -221,12 +217,17 @@ export default function MapboxBasemapLayer({
 
     if (mapboxMap.isStyleLoaded()) applyLanguage();
     else mapboxMap.once('style.load', applyLanguage);
-  }, [locale, mapView, mapboxReady]);
+  }, [locale, mapView, mapboxReady, styleUrl]);
 
   if (!useRasterFallback || !token) return null;
+  const tilesUrl = getRasterTilesUrl(
+    styleUrl || getMapStyleUrl(mapView === 'satellite' ? 'satellite' : 'streets'),
+    token,
+  );
+  if (!tilesUrl) return null;
 
   return <TileLayer
-    url={rasterTileUrl(mapView, token)}
+    url={tilesUrl}
     tileSize={512}
     zoomOffset={-1}
     maxZoom={22}

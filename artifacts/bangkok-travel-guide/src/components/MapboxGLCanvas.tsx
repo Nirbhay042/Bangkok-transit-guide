@@ -1,0 +1,679 @@
+import { useEffect, useRef, type MutableRefObject } from 'react';
+import type { Map as MapboxMap } from 'mapbox-gl';
+import type { AppLocale } from '../i18n/LanguageProvider';
+import type { BangkokMapPlace, MapCategory } from '../data/bangkok-map';
+import type { GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
+import { createMapboxDashboardMapController, type DashboardMapController, type MapBounds, type MapPoint } from '../lib/dashboard-map-controller';
+import { getMapStyleConfig, type MapTheme } from '../lib/mapbox-styles';
+import type { MapCanvasProps } from './OpenStreetMapCanvas';
+import 'mapbox-gl/dist/mapbox-gl.css';
+
+type RendererProps = MapCanvasProps & {
+  theme: MapTheme;
+  show3DBuildings: boolean;
+  show3DTerrain: boolean;
+  onEngineStatus(status: 'loading' | 'ready' | 'error'): void;
+  onFeatureNotice(message: string): void;
+};
+
+type PlaceProperties = {
+  id: string;
+  name: string;
+  category: MapCategory;
+  color: string;
+  icon: string;
+};
+type SpecialMarkerProperties = { kind: string; name: string; icon: string };
+type RouteProperties = { color: string };
+type PointFeature<P> = {
+  type: 'Feature';
+  id?: string | number;
+  properties: P;
+  geometry: { type: 'Point'; coordinates: [number, number] };
+};
+type LineFeature<P> = {
+  type: 'Feature';
+  properties: P;
+  geometry: { type: 'LineString'; coordinates: [number, number][] };
+};
+type PolygonFeature<P> = {
+  type: 'Feature';
+  properties: P;
+  geometry: { type: 'Polygon'; coordinates: [number, number][][] };
+};
+type FeatureCollectionOf<F> = { type: 'FeatureCollection'; features: F[] };
+
+const PLACE_SOURCE = 'bangkok-guide-places';
+const SPECIAL_SOURCE = 'bangkok-map-special-markers';
+const ROUTE_SOURCE = 'bangkok-active-route';
+const ACCURACY_SOURCE = 'bangkok-location-accuracy';
+const BUILDING_LAYER = 'bangkok-map-3d-buildings';
+const TERRAIN_SOURCE = 'bangkok-mapbox-dem';
+
+const categoryIconId = (category: MapCategory) => `bangkok-marker-${category.toLowerCase().replaceAll(' ', '-')}`;
+const placeIconLayerId = 'bangkok-place-symbols';
+const clusterLayerId = 'bangkok-place-clusters';
+const clusterCountLayerId = 'bangkok-place-cluster-count';
+const specialMarkerLayerId = 'bangkok-special-markers';
+
+function getMapLanguage(locale: AppLocale): string {
+  const languages: Partial<Record<AppLocale, string>> = {
+    'en-GB': 'en',
+    'zh-CN': 'zh-Hans',
+    hi: 'hi',
+    ru: 'ru',
+    vi: 'vi',
+    ko: 'ko',
+    'zh-TW': 'zh-Hant',
+    id: 'id',
+    ja: 'ja',
+    de: 'de',
+    th: 'th',
+  };
+  return languages[locale] ?? 'en';
+}
+
+function toMapboxBounds(bounds: MapBounds): [[number, number], [number, number]] {
+  return [[bounds[0][1], bounds[0][0]], [bounds[1][1], bounds[1][0]]];
+}
+
+function mapPoint([latitude, longitude]: MapPoint): [number, number] {
+  return [longitude, latitude];
+}
+
+function createMarkerSvg(symbol: string | undefined, color: string, kind: 'place' | 'user' | 'search') {
+  const body = symbol
+    ?.replace(/<svg\b[^>]*>/i, '')
+    .replace(/<\/svg>/i, '')
+    .replaceAll('currentColor', '#fff')
+    .replaceAll('stroke-width="1.8"', 'stroke-width="2"') ?? '<circle cx="12" cy="12" r="5"/>';
+  const fill = color.replace(/[^#a-f0-9]/gi, '');
+  if (kind === 'user') {
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="80" viewBox="0 0 72 80"><path d="M36 77S7 44 7 30a29 29 0 1 1 58 0C65 44 36 77 36 77Z" fill="#397cb2" stroke="#fff" stroke-width="4"/><circle cx="36" cy="30" r="22" fill="#397cb2"/><g transform="translate(24 18)" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`;
+  }
+  if (kind === 'search') {
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="80" viewBox="0 0 72 80"><path d="M36 77S7 44 7 30a29 29 0 1 1 58 0C65 44 36 77 36 77Z" fill="#db2777" stroke="#fff" stroke-width="4"/><circle cx="36" cy="30" r="22" fill="#db2777"/><g transform="translate(24 18)" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></g></svg>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="80" viewBox="0 0 72 80"><path d="M36 77S7 44 7 30a29 29 0 1 1 58 0C65 44 36 77 36 77Z" fill="${fill}" stroke="#fff" stroke-width="4"/><circle cx="36" cy="30" r="22" fill="${fill}"/><g transform="translate(24 18)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`;
+}
+
+function imageDataFromSvg(svg: string): Promise<ImageData> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    const objectUrl = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    image.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 72;
+      canvas.height = 80;
+      const context = canvas.getContext('2d');
+      if (!context) {
+        URL.revokeObjectURL(objectUrl);
+        reject(new Error('Canvas is unavailable for map marker rendering.'));
+        return;
+      }
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(objectUrl);
+      resolve(context.getImageData(0, 0, canvas.width, canvas.height));
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('Map marker icon could not be prepared.'));
+    };
+    image.src = objectUrl;
+  });
+}
+
+function placeFeatures(props: RendererProps): FeatureCollectionOf<PointFeature<PlaceProperties>> {
+  return {
+    type: 'FeatureCollection',
+    features: props.visiblePlaces.map((place) => ({
+      type: 'Feature',
+      id: place.id,
+      properties: {
+        id: place.id,
+        name: place.name,
+        category: place.category,
+        color: props.categoryColors[place.category],
+        icon: categoryIconId(place.category),
+      },
+      geometry: { type: 'Point', coordinates: mapPoint(place.position) },
+    })),
+  };
+}
+
+function specialMarkerFeatures(props: RendererProps): FeatureCollectionOf<PointFeature<SpecialMarkerProperties>> {
+  const features: PointFeature<SpecialMarkerProperties>[] = [];
+  const activeOrigin = props.trackingEnabled && props.livePosition ? props.livePosition : props.location;
+  const clickedIsSelectedGeocode = Boolean(
+    props.clickedMapLocation
+    && props.selectedGeocodedLocation
+    && props.clickedMapLocation.name === props.selectedGeocodedLocation.name
+    && props.clickedMapLocation.position[0] === props.selectedGeocodedLocation.position[0]
+    && props.clickedMapLocation.position[1] === props.selectedGeocodedLocation.position[1],
+  );
+
+  if (activeOrigin) {
+    features.push({
+      type: 'Feature',
+      properties: {
+        kind: props.trackingEnabled ? 'live-location' : 'route-origin',
+        name: props.originLabel || 'Your location',
+        icon: 'bangkok-marker-user',
+      },
+      geometry: { type: 'Point', coordinates: mapPoint(activeOrigin) },
+    });
+  }
+
+  if (props.clickedMapLocation && !clickedIsSelectedGeocode) {
+    features.push({
+      type: 'Feature',
+      properties: { kind: 'map-selected', name: props.clickedMapLocation.name, icon: 'bangkok-marker-search' },
+      geometry: { type: 'Point', coordinates: mapPoint(props.clickedMapLocation.position) },
+    });
+  }
+
+  if (props.selectedGeocodedLocation) {
+    const category = props.selectedGeocodedLocation.category as MapCategory;
+    const validCategory = Object.prototype.hasOwnProperty.call(props.categoryColors, category);
+    features.push({
+      type: 'Feature',
+      properties: {
+        kind: 'search-result',
+        name: props.selectedGeocodedLocation.name,
+        icon: validCategory ? categoryIconId(category) : 'bangkok-marker-search',
+      },
+      geometry: { type: 'Point', coordinates: mapPoint(props.selectedGeocodedLocation.position) },
+    });
+  }
+  return { type: 'FeatureCollection', features };
+}
+
+function routeFeature(props: RendererProps): FeatureCollectionOf<LineFeature<RouteProperties>> {
+  if (!props.routeCoordinates || props.routeCoordinates.length < 2 || props.travelMode === 'transit') {
+    return { type: 'FeatureCollection', features: [] };
+  }
+  return {
+    type: 'FeatureCollection',
+    features: [{
+      type: 'Feature',
+      properties: { color: props.routeColor },
+      geometry: { type: 'LineString', coordinates: props.routeCoordinates.map(mapPoint) },
+    }],
+  };
+}
+
+function locationAccuracyFeature(props: RendererProps): FeatureCollectionOf<PolygonFeature<Record<string, never>>> {
+  const center = props.trackingEnabled && props.livePosition ? props.livePosition : props.location;
+  const accuracy = props.locationAccuracy;
+  if (!center || accuracy === null || accuracy === undefined || !Number.isFinite(accuracy) || accuracy <= 0) {
+    return { type: 'FeatureCollection', features: [] };
+  }
+  const [latitude, longitude] = center;
+  const angularDistance = accuracy / 6_371_000;
+  const lat = latitude * Math.PI / 180;
+  const lng = longitude * Math.PI / 180;
+  const ring: [number, number][] = [];
+  for (let step = 0; step <= 48; step += 1) {
+    const bearing = step / 48 * Math.PI * 2;
+    const destinationLat = Math.asin(
+      Math.sin(lat) * Math.cos(angularDistance)
+      + Math.cos(lat) * Math.sin(angularDistance) * Math.cos(bearing),
+    );
+    const destinationLng = lng + Math.atan2(
+      Math.sin(bearing) * Math.sin(angularDistance) * Math.cos(lat),
+      Math.cos(angularDistance) - Math.sin(lat) * Math.sin(destinationLat),
+    );
+    ring.push([destinationLng * 180 / Math.PI, destinationLat * 180 / Math.PI]);
+  }
+  return {
+    type: 'FeatureCollection',
+    features: [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } }],
+  };
+}
+
+async function installIconImages(map: MapboxMap, props: RendererProps) {
+  const categoryIcons = Object.entries(props.categoryColors) as [MapCategory, string][];
+  const images = await Promise.all([
+    ...categoryIcons.map(async ([category, color]) => ({
+      id: categoryIconId(category),
+      data: await imageDataFromSvg(createMarkerSvg(props.categorySymbols[category], color, 'place')),
+    })),
+    imageDataFromSvg(createMarkerSvg(props.userLocationSymbol, '#397cb2', 'user')).then((data) => ({ id: 'bangkok-marker-user', data })),
+    imageDataFromSvg(createMarkerSvg(undefined, '#db2777', 'search')).then((data) => ({ id: 'bangkok-marker-search', data })),
+  ]);
+  for (const image of images) {
+    if (!map.hasImage(image.id)) map.addImage(image.id, image.data, { pixelRatio: 2 });
+  }
+}
+
+function addSourceIfMissing(
+  map: MapboxMap,
+  id: string,
+  source: Parameters<MapboxMap['addSource']>[1],
+) {
+  if (!map.getSource(id)) map.addSource(id, source);
+}
+
+function addLayerIfMissing(map: MapboxMap, layer: Parameters<MapboxMap['addLayer']>[0]) {
+  if (!map.getLayer(layer.id)) map.addLayer(layer);
+}
+
+async function installMapLayers(map: MapboxMap, props: RendererProps) {
+  await installIconImages(map, props);
+  if (!map.isStyleLoaded()) return;
+
+  addSourceIfMissing(map, PLACE_SOURCE, {
+    type: 'geojson',
+    data: placeFeatures(props),
+    cluster: true,
+    clusterRadius: 48,
+    clusterMaxZoom: 15,
+  });
+  addSourceIfMissing(map, SPECIAL_SOURCE, { type: 'geojson', data: specialMarkerFeatures(props) });
+  addSourceIfMissing(map, ROUTE_SOURCE, { type: 'geojson', data: routeFeature(props) });
+  addSourceIfMissing(map, ACCURACY_SOURCE, { type: 'geojson', data: locationAccuracyFeature(props) });
+
+  addLayerIfMissing(map, {
+    id: 'bangkok-route-shadow',
+    type: 'line',
+    source: ROUTE_SOURCE,
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': '#16131d', 'line-width': 10, 'line-opacity': 0.8 },
+  });
+  addLayerIfMissing(map, {
+    id: 'bangkok-route-casing',
+    type: 'line',
+    source: ROUTE_SOURCE,
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': '#fff', 'line-width': 7, 'line-opacity': 0.98 },
+  });
+  addLayerIfMissing(map, {
+    id: 'bangkok-route-line',
+    type: 'line',
+    source: ROUTE_SOURCE,
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': ['get', 'color'], 'line-width': 4, 'line-opacity': 1 },
+  });
+  addLayerIfMissing(map, {
+    id: 'bangkok-location-accuracy',
+    type: 'fill',
+    source: ACCURACY_SOURCE,
+    paint: { 'fill-color': '#397cb2', 'fill-opacity': 0.13 },
+  });
+  addLayerIfMissing(map, {
+    id: clusterLayerId,
+    type: 'circle',
+    source: PLACE_SOURCE,
+    filter: ['has', 'point_count'],
+    paint: {
+      'circle-color': ['step', ['get', 'point_count'], '#7650db', 50, '#d94e9a', 250, '#ef6844'],
+      'circle-radius': ['step', ['get', 'point_count'], 18, 50, 22, 250, 28],
+      'circle-stroke-color': '#fff',
+      'circle-stroke-width': 2.5,
+      'circle-opacity': 0.95,
+    },
+  });
+  addLayerIfMissing(map, {
+    id: clusterCountLayerId,
+    type: 'symbol',
+    source: PLACE_SOURCE,
+    filter: ['has', 'point_count'],
+    layout: {
+      'text-field': ['get', 'point_count_abbreviated'],
+      'text-font': ['DIN Offc Pro Medium', 'Arial Unicode MS Bold'],
+      'text-size': 12,
+      'text-allow-overlap': true,
+    },
+    paint: { 'text-color': '#fff' },
+  });
+  addLayerIfMissing(map, {
+    id: placeIconLayerId,
+    type: 'symbol',
+    source: PLACE_SOURCE,
+    filter: ['!', ['has', 'point_count']],
+    layout: {
+      'icon-image': ['get', 'icon'],
+      'icon-size': 0.48,
+      'icon-anchor': 'bottom',
+      'icon-allow-overlap': true,
+      'icon-ignore-placement': true,
+      'text-field': ['get', 'name'],
+      'text-font': ['DIN Offc Pro Medium', 'Arial Unicode MS Regular'],
+      'text-size': 10,
+      'text-anchor': 'top',
+      'text-offset': [0, 0.35],
+      'text-optional': true,
+      'text-max-width': 12,
+    },
+    paint: {
+      'text-color': '#292531',
+      'text-halo-color': '#fff',
+      'text-halo-width': 1.4,
+      'text-opacity': ['step', ['zoom'], 0, 14, 0.92],
+    },
+    minzoom: 12,
+  });
+  addLayerIfMissing(map, {
+    id: specialMarkerLayerId,
+    type: 'symbol',
+    source: SPECIAL_SOURCE,
+    layout: {
+      'icon-image': ['get', 'icon'],
+      'icon-size': 0.56,
+      'icon-anchor': 'bottom',
+      'icon-allow-overlap': true,
+      'icon-ignore-placement': true,
+      'text-field': ['get', 'name'],
+      'text-font': ['DIN Offc Pro Medium', 'Arial Unicode MS Regular'],
+      'text-size': 11,
+      'text-anchor': 'top',
+      'text-offset': [0, 0.45],
+      'text-allow-overlap': true,
+    },
+    paint: {
+      'text-color': '#17151c',
+      'text-halo-color': '#fff',
+      'text-halo-width': 1.8,
+    },
+  });
+}
+
+function updateSourceData(map: MapboxMap, props: RendererProps) {
+  const placeSource = map.getSource(PLACE_SOURCE) as import('mapbox-gl').GeoJSONSource | undefined;
+  const specialSource = map.getSource(SPECIAL_SOURCE) as import('mapbox-gl').GeoJSONSource | undefined;
+  const routeSource = map.getSource(ROUTE_SOURCE) as import('mapbox-gl').GeoJSONSource | undefined;
+  const accuracySource = map.getSource(ACCURACY_SOURCE) as import('mapbox-gl').GeoJSONSource | undefined;
+  placeSource?.setData(placeFeatures(props));
+  specialSource?.setData(specialMarkerFeatures(props));
+  routeSource?.setData(routeFeature(props));
+  accuracySource?.setData(locationAccuracyFeature(props));
+}
+
+function apply3DOptions(map: MapboxMap, props: RendererProps) {
+  if (!map.isStyleLoaded()) return;
+  const style = map.getStyle() as unknown as { imports?: { id: string }[]; sources?: Record<string, { type?: string }> };
+  const hasStandardBasemap = Boolean(style.imports?.some((styleImport) => styleImport.id === 'basemap'));
+  let featureNotice = '';
+
+  if (hasStandardBasemap) {
+    try {
+      if (props.theme !== 'custom') {
+        const config = getMapStyleConfig(props.theme, props.show3DBuildings).basemap;
+        map.setConfigProperty('basemap', 'lightPreset', config.lightPreset);
+        map.setConfigProperty('basemap', 'theme', config.theme);
+      }
+      map.setConfigProperty('basemap', 'show3dBuildings', props.show3DBuildings);
+    } catch {
+      featureNotice = '3D buildings are not available in this Mapbox Studio style.';
+    }
+  } else if (props.show3DBuildings) {
+    const hasBuildings = Boolean(style.sources?.composite);
+    if (hasBuildings && !map.getLayer(BUILDING_LAYER)) {
+      const labelLayer = map.getStyle().layers?.find((layer) => layer.type === 'symbol' && Boolean(layer.layout?.['text-field']))?.id;
+      map.addLayer({
+        id: BUILDING_LAYER,
+        type: 'fill-extrusion',
+        source: 'composite',
+        'source-layer': 'building',
+        filter: ['==', 'extrude', 'true'],
+        minzoom: 14,
+        paint: {
+          'fill-extrusion-color': '#a995d7',
+          'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 14, 0, 15, ['to-number', ['get', 'height'], 0]],
+          'fill-extrusion-base': ['interpolate', ['linear'], ['zoom'], 14, 0, 15, ['to-number', ['get', 'min_height'], 0]],
+          'fill-extrusion-opacity': 0.88,
+        },
+      }, labelLayer);
+    } else if (!hasBuildings) {
+      featureNotice = 'This Studio style has no building layer. Choose a Mapbox Standard style for 3D buildings.';
+    }
+  } else if (map.getLayer(BUILDING_LAYER)) {
+    map.removeLayer(BUILDING_LAYER);
+  }
+
+  if (props.show3DTerrain) {
+    if (!map.getSource(TERRAIN_SOURCE)) {
+      map.addSource(TERRAIN_SOURCE, {
+        type: 'raster-dem',
+        url: 'mapbox://mapbox.mapbox-terrain-dem-v1',
+        tileSize: 512,
+        maxzoom: 14,
+      });
+    }
+    map.setTerrain({ source: TERRAIN_SOURCE, exaggeration: 1.35 });
+  } else {
+    map.setTerrain(null);
+  }
+
+  const nextPitch = props.show3DBuildings || props.show3DTerrain ? 48 : 0;
+  if (Math.abs(map.getPitch() - nextPitch) > 0.5) {
+    map.easeTo({ pitch: nextPitch, duration: 550 });
+  }
+  props.onFeatureNotice(featureNotice);
+}
+
+export default function MapboxGLCanvas(props: RendererProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<MapboxMap | null>(null);
+  const propsRef = useRef(props);
+  propsRef.current = props;
+  const styleUrlRef = useRef(props.styleUrl);
+  const styleGenerationRef = useRef(0);
+
+  const token = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN?.trim() ?? '';
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    if (!token) {
+      propsRef.current.onEngineStatus('error');
+      return;
+    }
+
+    let disposed = false;
+    let map: MapboxMap | null = null;
+    let resizeObserver: ResizeObserver | null = null;
+    let loadTimeout: number | undefined;
+
+    propsRef.current.onEngineStatus('loading');
+    void import('mapbox-gl').then(({ default: mapboxgl }) => {
+      if (disposed) return;
+      try {
+        if (!mapboxgl.supported()) {
+          propsRef.current.onEngineStatus('error');
+          return;
+        }
+        const current = propsRef.current;
+        map = new mapboxgl.Map({
+          accessToken: token,
+          container,
+          style: current.styleUrl,
+          center: [100.5018, 13.7563],
+          zoom: 11,
+          minZoom: current.minZoom,
+          maxZoom: 20,
+          maxBounds: toMapboxBounds(current.maxBounds),
+          pitch: current.show3DBuildings || current.show3DTerrain ? 48 : 0,
+          maxPitch: 75,
+          antialias: true,
+          dragRotate: true,
+          touchZoomRotate: true,
+          attributionControl: true,
+          logoPosition: 'bottom-left',
+          language: getMapLanguage(current.locale),
+          fadeDuration: 0,
+          ...(current.theme === 'custom' ? {} : { config: getMapStyleConfig(current.theme, current.show3DBuildings) }),
+        });
+        mapRef.current = map;
+        map.addControl(new mapboxgl.NavigationControl({ showCompass: true, showZoom: true, visualizePitch: true }), 'bottom-right');
+
+        const reportViewport = () => {
+          if (!map) return;
+          const bounds = map.getBounds();
+          propsRef.current.onViewportChange({
+            south: bounds.getSouth(),
+            west: bounds.getWest(),
+            north: bounds.getNorth(),
+            east: bounds.getEast(),
+          });
+        };
+
+        const onStyleLoad = () => {
+          if (!map || disposed) return;
+          const generation = ++styleGenerationRef.current;
+          const currentProps = propsRef.current;
+          void installMapLayers(map, currentProps).then(() => {
+            if (!map || disposed || generation !== styleGenerationRef.current) return;
+            updateSourceData(map, propsRef.current);
+            apply3DOptions(map, propsRef.current);
+            try {
+              map.setLanguage(getMapLanguage(propsRef.current.locale));
+            } catch {
+              // Some custom Studio styles may not expose translatable text fields.
+            }
+          }).catch(() => {
+            propsRef.current.onEngineStatus('error');
+          });
+        };
+
+        const handleMapClick = (event: import('mapbox-gl').MapMouseEvent) => {
+          if (!map) return;
+          const candidateLayers = [clusterLayerId, clusterCountLayerId, placeIconLayerId, specialMarkerLayerId]
+            .filter((id) => Boolean(map?.getLayer(id)));
+          const hits = candidateLayers.length ? map.queryRenderedFeatures(event.point, { layers: candidateLayers }) : [];
+          const cluster = hits.find((feature) => feature.properties && feature.properties.cluster_id !== undefined);
+          if (cluster) {
+            const source = map.getSource(PLACE_SOURCE) as import('mapbox-gl').GeoJSONSource | undefined;
+            const clusterId = Number(cluster.properties?.cluster_id);
+            if (cluster.geometry.type !== 'Point') return;
+            const coordinates = cluster.geometry.coordinates as [number, number];
+            source?.getClusterExpansionZoom(clusterId, (error, zoom) => {
+      if (!error && zoom !== undefined && zoom !== null) map?.easeTo({ center: coordinates, zoom, duration: 550 });
+            });
+            return;
+          }
+
+          const placeFeature = hits.find((feature) => feature.layer?.id === placeIconLayerId);
+          if (placeFeature?.properties?.id) {
+            const place = propsRef.current.visiblePlaces.find((item) => item.id === String(placeFeature.properties?.id));
+            if (place) propsRef.current.onSelectPlace(place);
+            return;
+          }
+          if (hits.some((feature) => feature.layer?.id === specialMarkerLayerId)) return;
+          propsRef.current.onMapClick([event.lngLat.lat, event.lngLat.lng]);
+        };
+
+        const setPointerForMarker = (event: import('mapbox-gl').MapMouseEvent) => {
+          if (!map) return;
+          const layers = [clusterLayerId, clusterCountLayerId, placeIconLayerId, specialMarkerLayerId]
+            .filter((id) => Boolean(map?.getLayer(id)));
+          const feature = layers.length ? map.queryRenderedFeatures(event.point, { layers })[0] : undefined;
+          map.getCanvas().style.cursor = feature ? 'pointer' : propsRef.current.manualPick ? 'crosshair' : '';
+        };
+
+        map.on('style.load', onStyleLoad);
+        map.on('load', () => {
+          if (!map || disposed) return;
+          propsRef.current.mapRef.current = createMapboxDashboardMapController(map);
+          propsRef.current.onEngineStatus('ready');
+          reportViewport();
+        });
+        map.on('moveend', reportViewport);
+        map.on('zoomend', reportViewport);
+        map.on('click', handleMapClick);
+        map.on('mousemove', setPointerForMarker);
+        map.on('error', (event) => {
+          const status = (event.error as Error & { status?: number }).status;
+          if (status === 401 || status === 403) propsRef.current.onEngineStatus('error');
+        });
+        loadTimeout = window.setTimeout(() => {
+          if (map && !map.isStyleLoaded()) propsRef.current.onEngineStatus('error');
+        }, 12_000);
+
+        if (typeof ResizeObserver !== 'undefined') {
+          resizeObserver = new ResizeObserver(() => {
+            if (container.clientWidth > 0 && container.clientHeight > 0) map?.resize();
+          });
+          resizeObserver.observe(container);
+        }
+      } catch {
+        propsRef.current.onEngineStatus('error');
+      }
+    }).catch(() => {
+      if (!disposed) propsRef.current.onEngineStatus('error');
+    });
+
+    return () => {
+      disposed = true;
+      styleGenerationRef.current += 1;
+      if (loadTimeout !== undefined) window.clearTimeout(loadTimeout);
+      resizeObserver?.disconnect();
+      if (propsRef.current.mapRef.current) propsRef.current.mapRef.current = null;
+      map?.remove();
+      if (mapRef.current === map) mapRef.current = null;
+    };
+  }, [token]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !map.isStyleLoaded()) return;
+    updateSourceData(map, props);
+  }, [
+    props.visiblePlaces,
+    props.routeCoordinates,
+    props.routeColor,
+    props.travelMode,
+    props.location,
+    props.livePosition,
+    props.trackingEnabled,
+    props.locationAccuracy,
+    props.originLabel,
+    props.clickedMapLocation,
+    props.selectedGeocodedLocation,
+    props.categoryColors,
+    props.categorySymbols,
+    props.userLocationSymbol,
+  ]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    if (styleUrlRef.current !== props.styleUrl) {
+      styleUrlRef.current = props.styleUrl;
+      map.setStyle(props.styleUrl || 'mapbox://styles/mapbox/standard');
+      return;
+    }
+    if (!map.isStyleLoaded()) return;
+    apply3DOptions(map, props);
+  }, [props.styleUrl, props.theme, props.show3DBuildings, props.show3DTerrain]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    map.setMaxBounds(toMapboxBounds(props.maxBounds));
+    map.setMinZoom(props.minZoom);
+  }, [props.maxBounds, props.minZoom]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !map.isStyleLoaded()) return;
+    try {
+      map.setLanguage(getMapLanguage(props.locale));
+    } catch {
+      // Keep the current labels if the selected Studio style has no translatable labels.
+    }
+  }, [props.locale]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    map.getCanvas().style.cursor = props.manualPick ? 'crosshair' : '';
+  }, [props.manualPick]);
+
+  return <div
+    ref={containerRef}
+    className={`bangkok-map__mapbox-gl${props.manualPick ? ' bangkok-map__pick-mode' : ''}`}
+    data-testid="mapbox-gl-canvas"
+    aria-label="Interactive Bangkok map"
+  />;
+}
