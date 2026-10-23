@@ -46,7 +46,11 @@ export function LanguageMenu() {
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-controls="language-menu-options"
-        onClick={() => setOpen((value) => !value)}
+        onClick={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          setOpen((value) => !value);
+        }}
         data-testid="button-language-menu"
       >
         <Globe2 size={15} aria-hidden="true" />
@@ -63,7 +67,9 @@ export function LanguageMenu() {
               aria-selected={locale === option.locale}
               className="language-menu-option"
               key={option.locale}
-              onClick={() => {
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
                 setLocale(option.locale);
                 setOpen(false);
               }}
