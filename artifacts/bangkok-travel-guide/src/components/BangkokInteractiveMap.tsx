@@ -95,6 +95,7 @@ const categorySymbols: Record<MapCategory, string> = {
   'Metro stations': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="17" rx="4"/><path d="M8 7h8v5H8zM8 20l-2 2m10-2 2 2M8 15h.01M16 15h.01"/></svg>',
 };
 const userLocationSymbol = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="1"/></svg>';
+const routeOriginSymbol = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10l7-7 7 7v11M9 21v-7h6v7M9 10h.01M15 10h.01"/></svg>';
 
 function CategorySymbol({ category, className = '' }: { category: MapCategory; className?: string }) {
   return <span className={`bangkok-map__symbol ${className}`} aria-hidden="true" dangerouslySetInnerHTML={{ __html: categorySymbols[category] }} />;
@@ -102,6 +103,10 @@ function CategorySymbol({ category, className = '' }: { category: MapCategory; c
 
 function UserLocationSymbol({ className = '' }: { className?: string }) {
   return <span className={`bangkok-map__symbol bangkok-map__symbol--user ${className}`} aria-hidden="true" dangerouslySetInnerHTML={{ __html: userLocationSymbol }} />;
+}
+
+function RouteOriginSymbol({ className = '' }: { className?: string }) {
+  return <span className={`bangkok-map__symbol bangkok-map__symbol--origin ${className}`} aria-hidden="true" dangerouslySetInnerHTML={{ __html: routeOriginSymbol }} />;
 }
 
 function flyToPlace(map: DashboardMapController | null, place: BangkokMapPlace) {
@@ -600,19 +605,8 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     setOriginPlaceId(placeId);
     setManualMode(null);
     setLocationStatus({ kind: 'success', message });
-    const map = mapRef.current;
-    if (!map) return;
-    if (isPointInBangkok(point)) {
-      map.setMaxBounds(BANGKOK_CITY_BOUNDS);
-      map.setMinZoom(11);
-      map.flyTo(point, 14);
-    } else {
-      const bounds = padMapBounds(extendMapBounds(BANGKOK_CITY_BOUNDS, point), 0.12);
-      map.setMaxBounds(WORLD_MAP_BOUNDS);
-      map.setMinZoom(2);
-      map.flyToBounds(bounds, { maxZoom: 5 });
-    }
-  }, []);
+    focusMapAtLocation(point);
+  }, [focusMapAtLocation]);
 
   const pickMapOrigin = useCallback((point: [number, number]) => {
     if (!isPointInBangkok(point)) {
@@ -1212,6 +1206,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           livePosition={livePosition}
           trackingEnabled={trackingEnabled}
           locationAccuracy={locationAccuracy}
+          originPlaceId={originPlaceId}
           originLabel={originLabel}
           clickedMapLocation={clickedMapLocation}
           selectedGeocodedLocation={selectedGeocodedLocation}
@@ -1219,6 +1214,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           categoryColors={categoryColors}
           categorySymbols={categorySymbols}
           userLocationSymbol={userLocationSymbol}
+          routeOriginSymbol={routeOriginSymbol}
           onViewportChange={updateMapViewport}
           onSelectPlace={selectMapPlace}
           onMapClick={(point) => manualMode === 'map' ? pickMapOrigin(point) : exploreMapPoint(point)}
@@ -1242,7 +1238,12 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       <div className="bangkok-map__legend" aria-label="Map marker legend">
         <span className="bangkok-map__legend-title">Map key</span>
         {availableCategories.map((category) => <span key={category} className="bangkok-map__legend-item" style={{ '--category-color': categoryColors[category] } as CSSProperties}><CategorySymbol category={category} className="bangkok-map__legend-mark" />{category}</span>)}
-        {location && <span className="bangkok-map__legend-item"><UserLocationSymbol className="bangkok-map__legend-mark" />{trackingEnabled ? 'Live location' : originLabel === 'Current location' ? 'Your location' : 'Route start'}</span>}
+        {location && <span className="bangkok-map__legend-item">
+          {trackingEnabled || originPlaceId === 'current'
+            ? <UserLocationSymbol className="bangkok-map__legend-mark" />
+            : <RouteOriginSymbol className="bangkok-map__legend-mark" />}
+          {trackingEnabled ? 'Live location' : originPlaceId === 'current' ? 'Your location' : 'Route start'}
+        </span>}
       </div>
 
       <section className="bangkok-map__nearby" aria-labelledby="map-nearby-title" data-testid="section-map-nearby">

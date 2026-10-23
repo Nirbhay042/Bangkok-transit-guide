@@ -363,6 +363,7 @@
   55% { box-shadow: 0 0 0 5px #fff, 0 0 0 12px color-mix(in srgb, var(--pin-color) 8%, transparent), 0 5px 14px #20203355; }
 }
 .bangkok-map__symbol--user { color: #397cb2; }
+.bangkok-map__symbol--origin { color: #d97706; }
 .bangkok-map__suggestions { position: absolute; z-index: 900; top: 50px; left: 0; width: 100%; max-height: 220px; overflow: auto; border: 1px solid var(--map-line); background: var(--map-paper); box-shadow: 0 8px 20px #263c3522; }
 .bangkok-map__suggestions button { display: grid; width: 100%; gap: 3px; border: 0; border-bottom: 1px solid #e6dfd1; padding: 9px 12px; text-align: left; color: var(--map-ink); background: transparent; cursor: pointer; }
 .bangkok-map__suggestions button:hover { background: #eee9dc; }
@@ -728,6 +729,16 @@
 .bangkok-map__pin--user span {
   background: #397cb2;
 }
+.bangkok-map__pin--origin span {
+  width: 34px;
+  height: 34px;
+  border: 3px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  background: #d97706;
+  box-shadow: 0 0 0 2px #8d4c05, 0 3px 8px rgb(30 29 37 / 36%);
+  transform: rotate(-45deg);
+}
+.bangkok-map__pin--origin svg { width: 19px; height: 19px; transform: rotate(45deg); }
 .bangkok-map__pin--search span {
   background: #d950a7;
 }

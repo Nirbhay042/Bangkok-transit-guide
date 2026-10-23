@@ -34,6 +34,7 @@ export type MapCanvasProps = {
   livePosition: MapPoint | null;
   trackingEnabled: boolean;
   locationAccuracy: number | null;
+  originPlaceId: string;
   originLabel: string;
   clickedMapLocation: ClickedLocation | null;
   selectedGeocodedLocation: GeocodedBangkokLocation | null;
@@ -41,6 +42,7 @@ export type MapCanvasProps = {
   categoryColors: Record<MapCategory, string>;
   categorySymbols: Record<MapCategory, string>;
   userLocationSymbol: string;
+  routeOriginSymbol: string;
   onViewportChange(bounds: { south: number; north: number; west: number; east: number }): void;
   onSelectPlace(place: BangkokMapPlace): void;
   onMapClick(point: MapPoint): void;
@@ -57,7 +59,7 @@ function safeImageUrl(value?: string): string | undefined {
   }
 }
 
-function makePinIcon(color: string, symbol?: string, variant?: 'user' | 'search' | 'selected'): L.DivIcon {
+function makePinIcon(color: string, symbol?: string, variant?: 'user' | 'search' | 'selected' | 'origin'): L.DivIcon {
   const innerSvg = symbol
     ?.replace(/<svg\b[^>]*>/i, '')
     .replace(/<\/svg>/i, '')
@@ -68,8 +70,8 @@ function makePinIcon(color: string, symbol?: string, variant?: 'user' | 'search'
   return L.divIcon({
     className: `bangkok-map__pin${variant ? ` bangkok-map__pin--${variant}` : ''}`,
     html: `<span style="--pin-color:${color}">${graphic}</span>`,
-    iconSize: variant === 'selected' ? [46, 46] : variant === 'user' ? [32, 32] : [32, 32],
-    iconAnchor: variant === 'selected' ? [23, 23] : variant === 'user' ? [16, 16] : [16, 16],
+    iconSize: variant === 'selected' ? [46, 46] : variant === 'origin' ? [44, 48] : [32, 32],
+    iconAnchor: variant === 'selected' ? [23, 23] : variant === 'origin' ? [22, 46] : [16, 16],
   });
 }
 
@@ -230,6 +232,10 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
     () => makePinIcon('#397cb2', props.userLocationSymbol, 'user'),
     [props.userLocationSymbol],
   );
+  const routeOriginIcon = useMemo(
+    () => makePinIcon('#d97706', props.routeOriginSymbol, 'origin'),
+    [props.routeOriginSymbol],
+  );
   const searchIcon = useMemo(() => makePinIcon('#db2777', undefined, 'search'), []);
   const selectedIcon = useMemo(() => {
     const category = props.selectedGeocodedLocation?.category as MapCategory | undefined;
@@ -241,6 +247,13 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
   }, [props.categoryColors, props.categorySymbols, props.selectedGeocodedLocation?.category]);
   const hasSatelliteLabels = props.mapView === 'satellite';
   const activeOrigin = props.trackingEnabled && props.livePosition ? props.livePosition : props.location;
+  const hasManualRouteOrigin = Boolean(activeOrigin && !props.trackingEnabled && props.originPlaceId !== 'current');
+  const selectedGeocodeIsRouteOrigin = Boolean(
+    hasManualRouteOrigin
+    && props.selectedGeocodedLocation
+    && props.selectedGeocodedLocation.position[0] === activeOrigin?.[0]
+    && props.selectedGeocodedLocation.position[1] === activeOrigin?.[1],
+  );
   const clickedLocationIsSelectedGeocode = Boolean(
     props.clickedMapLocation
     && props.selectedGeocodedLocation
@@ -316,7 +329,7 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
       </Popup>
     </Marker>}
 
-    {props.selectedGeocodedLocation && <Marker
+    {props.selectedGeocodedLocation && !selectedGeocodeIsRouteOrigin && <Marker
       position={props.selectedGeocodedLocation.position}
       icon={selectedIcon}
       title={props.selectedGeocodedLocation.name}
@@ -342,7 +355,7 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
     </Marker>}
 
     {activeOrigin && <>
-      <Marker position={activeOrigin} icon={userIcon} title={props.originLabel}>
+      <Marker position={activeOrigin} icon={hasManualRouteOrigin ? routeOriginIcon : userIcon} title={props.originLabel}>
         <Tooltip
           direction="top"
           offset={[0, -14]}

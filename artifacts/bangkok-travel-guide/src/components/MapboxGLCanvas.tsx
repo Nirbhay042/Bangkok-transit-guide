@@ -144,6 +144,13 @@ function placeFeatures(props: RendererProps): FeatureCollectionOf<PointFeature<P
 function specialMarkerFeatures(props: RendererProps): FeatureCollectionOf<PointFeature<SpecialMarkerProperties>> {
   const features: PointFeature<SpecialMarkerProperties>[] = [];
   const activeOrigin = props.trackingEnabled && props.livePosition ? props.livePosition : props.location;
+  const hasManualRouteOrigin = Boolean(activeOrigin && !props.trackingEnabled && props.originPlaceId !== 'current');
+  const selectedGeocodeIsRouteOrigin = Boolean(
+    hasManualRouteOrigin
+    && props.selectedGeocodedLocation
+    && props.selectedGeocodedLocation.position[0] === activeOrigin?.[0]
+    && props.selectedGeocodedLocation.position[1] === activeOrigin?.[1],
+  );
   const clickedIsSelectedGeocode = Boolean(
     props.clickedMapLocation
     && props.selectedGeocodedLocation
@@ -156,9 +163,9 @@ function specialMarkerFeatures(props: RendererProps): FeatureCollectionOf<PointF
     features.push({
       type: 'Feature',
       properties: {
-        kind: props.trackingEnabled ? 'live-location' : 'route-origin',
+        kind: props.trackingEnabled ? 'live-location' : hasManualRouteOrigin ? 'route-origin' : 'current-location',
         name: props.originLabel || 'Your location',
-        icon: 'bangkok-marker-user',
+        icon: hasManualRouteOrigin ? 'bangkok-marker-origin' : 'bangkok-marker-user',
       },
       geometry: { type: 'Point', coordinates: mapPoint(activeOrigin) },
     });
@@ -172,7 +179,7 @@ function specialMarkerFeatures(props: RendererProps): FeatureCollectionOf<PointF
     });
   }
 
-  if (props.selectedGeocodedLocation) {
+  if (props.selectedGeocodedLocation && !selectedGeocodeIsRouteOrigin) {
     const category = props.selectedGeocodedLocation.category as MapCategory;
     const validCategory = Object.prototype.hasOwnProperty.call(props.categoryColors, category);
     features.push({
@@ -239,6 +246,7 @@ async function installIconImages(map: MapboxMap, props: RendererProps) {
       data: await imageDataFromSvg(createMarkerSvg(props.categorySymbols[category], color, 'place')),
     })),
     imageDataFromSvg(createMarkerSvg(props.userLocationSymbol, '#397cb2', 'user')).then((data) => ({ id: 'bangkok-marker-user', data })),
+    imageDataFromSvg(createMarkerSvg(props.routeOriginSymbol, '#d97706', 'place')).then((data) => ({ id: 'bangkok-marker-origin', data })),
     imageDataFromSvg(createMarkerSvg(undefined, '#db2777', 'search')).then((data) => ({ id: 'bangkok-marker-search', data })),
   ]);
   for (const image of images) {
@@ -632,11 +640,13 @@ export default function MapboxGLCanvas(props: RendererProps) {
     props.trackingEnabled,
     props.locationAccuracy,
     props.originLabel,
+    props.originPlaceId,
     props.clickedMapLocation,
     props.selectedGeocodedLocation,
     props.categoryColors,
     props.categorySymbols,
     props.userLocationSymbol,
+    props.routeOriginSymbol,
   ]);
 
   useEffect(() => {
