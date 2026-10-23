@@ -1,0 +1,233 @@
+import { useEffect, useRef, useState } from 'react';
+import L from 'leaflet';
+import { TileLayer, useMap } from 'react-leaflet';
+import type { Map as MapboxGLMap } from 'mapbox-gl';
+import type { AppLocale } from '../i18n/LanguageProvider';
+import 'mapbox-gl/dist/mapbox-gl.css';
+
+type MapView = 'street' | 'satellite';
+type BasemapStatus = 'loading' | 'ready' | 'fallback' | 'error';
+
+const MAPBOX_PANE = 'bangkok-mapbox-basemap';
+const MAPBOX_ATTRIBUTION = '© <a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noreferrer">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> · <a href="https://apps.mapbox.com/feedback/" target="_blank" rel="noreferrer">Improve this map</a>';
+
+function mapStyleUrl(view: MapView) {
+  return `mapbox://styles/mapbox/${view === 'satellite' ? 'satellite-streets-v12' : 'streets-v12'}`;
+}
+
+function mapLanguage(locale: AppLocale) {
+  const languages: Partial<Record<AppLocale, string>> = {
+    'en-GB': 'en',
+    'zh-CN': 'zh-Hans',
+    hi: 'hi',
+    ru: 'ru',
+    vi: 'vi',
+    ko: 'ko',
+    'zh-TW': 'zh-Hant',
+    id: 'id',
+    ja: 'ja',
+    de: 'de',
+    th: 'th',
+  };
+  return languages[locale] ?? 'en';
+}
+
+function rasterTileUrl(view: MapView, token: string) {
+  const style = view === 'satellite' ? 'satellite-streets-v12' : 'streets-v12';
+  return `https://api.mapbox.com/styles/v1/mapbox/${style}/tiles/512/{z}/{x}/{y}@2x?access_token=${encodeURIComponent(token)}`;
+}
+
+export default function MapboxBasemapLayer({
+  locale,
+  mapView,
+  onStatusChange,
+}: {
+  locale: AppLocale;
+  mapView: MapView;
+  onStatusChange(status: BasemapStatus): void;
+}) {
+  const leafletMap = useMap();
+  const mapboxMapRef = useRef<MapboxGLMap | null>(null);
+  const layerContainerRef = useRef<HTMLDivElement | null>(null);
+  const initialView = useRef(mapView);
+  const initialLocale = useRef(locale);
+  const activeStyle = useRef(mapStyleUrl(mapView));
+  const latestStatusCallback = useRef(onStatusChange);
+  const [mapboxReady, setMapboxReady] = useState(false);
+  const [useRasterFallback, setUseRasterFallback] = useState(true);
+  const token = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN?.trim() ?? '';
+
+  latestStatusCallback.current = onStatusChange;
+
+  useEffect(() => {
+    let cancelled = false;
+    let mapLoaded = false;
+    let timeoutId: number | undefined;
+    let animationFrame = 0;
+    let mapboxMap: MapboxGLMap | null = null;
+
+    setMapboxReady(false);
+    setUseRasterFallback(true);
+    latestStatusCallback.current(token ? 'loading' : 'error');
+
+    const pane = leafletMap.getPane(MAPBOX_PANE) ?? leafletMap.createPane(MAPBOX_PANE);
+    pane.style.zIndex = '250';
+    pane.style.pointerEvents = 'none';
+    pane.replaceChildren();
+
+    const container = L.DomUtil.create('div', 'bangkok-map__mapbox-layer', pane);
+    layerContainerRef.current = container;
+    container.style.opacity = '0';
+    container.setAttribute('aria-hidden', 'true');
+
+    const setStatus = (status: BasemapStatus) => {
+      if (!cancelled) latestStatusCallback.current(status);
+    };
+
+    const syncView = () => {
+      if (!mapboxMap || cancelled || animationFrame) return;
+      animationFrame = window.requestAnimationFrame(() => {
+        animationFrame = 0;
+        if (!mapboxMap || cancelled) return;
+        const center = leafletMap.getCenter();
+        mapboxMap.jumpTo({
+          center: [center.lng, center.lat],
+          zoom: leafletMap.getZoom(),
+        });
+      });
+    };
+    const resizeMapbox = () => {
+      mapboxMap?.resize();
+      syncView();
+    };
+
+    const removeMapboxAndUseRaster = (status: 'fallback' | 'error') => {
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+      if (mapboxMap) {
+        mapboxMap.remove();
+        mapboxMap = null;
+        mapboxMapRef.current = null;
+      }
+      if (!cancelled) {
+        setMapboxReady(false);
+        setUseRasterFallback(true);
+        setStatus(status);
+      }
+    };
+
+    leafletMap.on('move zoom', syncView);
+    leafletMap.on('resize', resizeMapbox);
+
+    if (token) {
+      void import('mapbox-gl').then(({ default: mapboxgl }) => {
+        if (cancelled) return;
+
+        try {
+          mapboxMap = new mapboxgl.Map({
+            accessToken: token,
+            container,
+            style: mapStyleUrl(initialView.current),
+            center: [leafletMap.getCenter().lng, leafletMap.getCenter().lat],
+            zoom: leafletMap.getZoom(),
+            minZoom: 2,
+            maxZoom: 20,
+            interactive: false,
+            attributionControl: false,
+            logoPosition: 'top-left',
+            language: mapLanguage(initialLocale.current),
+            fadeDuration: 0,
+          });
+          mapboxMapRef.current = mapboxMap;
+
+          mapboxMap.once('load', () => {
+            if (cancelled) return;
+            mapLoaded = true;
+            if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+            container.style.opacity = '1';
+            setMapboxReady(true);
+            setUseRasterFallback(false);
+            setStatus('ready');
+            syncView();
+          });
+
+          mapboxMap.on('error', (event) => {
+            const statusCode = (event.error as Error & { status?: number }).status;
+            if (
+              statusCode === 401
+              || statusCode === 403
+              || (!mapLoaded && statusCode === 404)
+            ) {
+              removeMapboxAndUseRaster('error');
+            }
+          });
+
+          timeoutId = window.setTimeout(() => {
+            if (!mapLoaded) removeMapboxAndUseRaster('fallback');
+          }, 10_000);
+        } catch {
+          removeMapboxAndUseRaster('fallback');
+        }
+      }).catch(() => {
+        removeMapboxAndUseRaster('fallback');
+      });
+    }
+
+    leafletMap.attributionControl?.addAttribution(MAPBOX_ATTRIBUTION);
+
+    return () => {
+      cancelled = true;
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+      if (animationFrame) window.cancelAnimationFrame(animationFrame);
+      leafletMap.off('move zoom', syncView);
+      leafletMap.off('resize', resizeMapbox);
+      leafletMap.attributionControl?.removeAttribution(MAPBOX_ATTRIBUTION);
+      mapboxMap?.remove();
+      if (mapboxMapRef.current === mapboxMap) mapboxMapRef.current = null;
+      container.remove();
+      if (layerContainerRef.current === container) layerContainerRef.current = null;
+    };
+  }, [leafletMap, token]);
+
+  useEffect(() => {
+    const mapboxMap = mapboxMapRef.current;
+    if (!mapboxReady || !mapboxMap) return;
+
+    const applyLanguage = () => {
+      if (mapboxMapRef.current === mapboxMap) mapboxMap.setLanguage(mapLanguage(locale));
+    };
+    const nextStyle = mapStyleUrl(mapView);
+
+    if (activeStyle.current !== nextStyle) {
+      activeStyle.current = nextStyle;
+      setUseRasterFallback(true);
+      latestStatusCallback.current('loading');
+      if (layerContainerRef.current) layerContainerRef.current.style.opacity = '0';
+      mapboxMap.once('style.load', () => {
+        if (mapboxMapRef.current !== mapboxMap) return;
+        mapboxMap.setLanguage(mapLanguage(locale));
+        if (layerContainerRef.current) layerContainerRef.current.style.opacity = '1';
+        setUseRasterFallback(false);
+        latestStatusCallback.current('ready');
+      });
+      mapboxMap.setStyle(nextStyle);
+      return;
+    }
+
+    if (mapboxMap.isStyleLoaded()) applyLanguage();
+    else mapboxMap.once('style.load', applyLanguage);
+  }, [locale, mapView, mapboxReady]);
+
+  if (!useRasterFallback || !token) return null;
+
+  return <TileLayer
+    url={rasterTileUrl(mapView, token)}
+    tileSize={512}
+    zoomOffset={-1}
+    maxZoom={22}
+    maxNativeZoom={22}
+    attribution={MAPBOX_ATTRIBUTION}
+    eventHandlers={{
+      tileerror: () => latestStatusCallback.current('error'),
+    }}
+  />;
+}

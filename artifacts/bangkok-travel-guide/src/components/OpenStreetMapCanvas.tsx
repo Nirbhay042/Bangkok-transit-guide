@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, type MutableRefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import L from 'leaflet';
-import { Circle, MapContainer, Marker, Polyline, Popup, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
+import { Circle, MapContainer, Marker, Polyline, Popup, Tooltip, useMap, useMapEvents } from 'react-leaflet';
 import type { AppLocale } from '../i18n/LanguageProvider';
 import type { BangkokMapPlace, MapCategory } from '../data/bangkok-map';
 import type { GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
 import { createDashboardMapController, type DashboardMapController, type MapBounds, type MapPoint } from '../lib/dashboard-map-controller';
-import { LocalizedBasemapLayer } from './EnglishBasemapLayer';
+import MapboxBasemapLayer from './MapboxBasemapLayer';
 import 'leaflet/dist/leaflet.css';
 
 type MapView = 'street' | 'satellite';
@@ -43,10 +43,6 @@ type Props = {
   onMapClick(point: MapPoint): void;
   onSetStartingPoint(point: MapPoint, label: string): void;
 };
-
-const STREET_MAP_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noreferrer">CARTO</a>';
-const ESRI_IMAGERY_ATTRIBUTION = 'Imagery &copy; <a href="https://www.esri.com/" target="_blank" rel="noreferrer">Esri</a> and its suppliers';
-const NOOP = () => {};
 
 function safeImageUrl(value?: string): string | undefined {
   if (!value) return undefined;
@@ -193,6 +189,7 @@ function LocationPopup({
 export default function OpenStreetMapCanvas(props: Props) {
   const propsRef = useRef(props);
   propsRef.current = props;
+  const [mapboxStatus, setMapboxStatus] = useState<'loading' | 'ready' | 'fallback' | 'error'>('loading');
 
   const placeIcons = useMemo(() => new Map<MapCategory, L.DivIcon>(
     Object.entries(props.categoryColors).map(([category, color]) => [
@@ -223,7 +220,8 @@ export default function OpenStreetMapCanvas(props: Props) {
     && props.clickedMapLocation.position[1] === props.selectedGeocodedLocation.position[1],
   );
 
-  return <MapContainer
+  return <>
+    <MapContainer
     className={`bangkok-map__leaflet${props.manualPick ? ' bangkok-map__pick-mode' : ''}`}
     center={[13.7563, 100.5018]}
     zoom={11}
@@ -242,23 +240,11 @@ export default function OpenStreetMapCanvas(props: Props) {
       maxBounds={props.maxBounds}
       minZoom={props.minZoom}
     />
-    {props.mapView === 'satellite' ? <>
-      <TileLayer
-        attribution={ESRI_IMAGERY_ATTRIBUTION}
-        url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-        maxZoom={19}
-        maxNativeZoom={19}
-      />
-      <LocalizedBasemapLayer locale={props.locale} labelsOnly onReady={NOOP} />
-    </> : <>
-      <TileLayer
-        attribution={STREET_MAP_ATTRIBUTION}
-        url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-        subdomains="abc"
-        maxZoom={19}
-      />
-      <LocalizedBasemapLayer locale={props.locale} onReady={NOOP} />
-    </>}
+    <MapboxBasemapLayer
+      locale={props.locale}
+      mapView={props.mapView}
+      onStatusChange={setMapboxStatus}
+    />
 
     {props.visiblePlaces.map((place) => <Marker
       key={place.id}
@@ -356,5 +342,9 @@ export default function OpenStreetMapCanvas(props: Props) {
       <Polyline positions={props.routeCoordinates} pathOptions={{ color: '#fff', opacity: 1, weight: 7, interactive: false }} />
       <Polyline positions={props.routeCoordinates} pathOptions={{ color: props.routeColor, opacity: 1, weight: 4, interactive: false }} />
     </>}
-  </MapContainer>;
+    </MapContainer>
+    {mapboxStatus === 'error' && <div className="bangkok-map__mapbox-error" role="alert" data-testid="status-mapbox-error">
+      Mapbox could not load. Check the public token, allowed app domains, and Mapbox account status.
+    </div>}
+  </>;
 }
