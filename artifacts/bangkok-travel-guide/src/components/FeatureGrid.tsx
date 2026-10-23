@@ -21,6 +21,10 @@ function getHomeArtwork(href: string) {
   return entry;
 }
 
+function getFeatureHref(href: string, hasTravelerAccess: boolean) {
+  return hasTravelerAccess ? href : `/sign-in?redirect_url=${encodeURIComponent(href)}`;
+}
+
 export function FeatureGrid({
   hasTravelerAccess,
   variant,
@@ -53,7 +57,7 @@ export function FeatureGrid({
               <div className="home-feature-card-wrap" key={feature.href}>
                 <Link
                   className="home-feature-photo-card"
-                  href={feature.href}
+                  href={getFeatureHref(feature.href, hasTravelerAccess)}
                   data-testid={feature.testId}
                 >
                   <img
@@ -95,7 +99,7 @@ export function FeatureGrid({
           {guideFeatures.map((feature) => (
             <Link
               className="feature-overview-card"
-              href={feature.href}
+              href={getFeatureHref(feature.href, hasTravelerAccess)}
               key={feature.href}
               data-testid={feature.testId}
             >

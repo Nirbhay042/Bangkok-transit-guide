@@ -276,7 +276,7 @@ export default function Home() {
                 <p className="attraction-area">Bangkok highlight</p>
                 <h2>Explore Bangkok highlights.</h2>
                 <p className="attraction-description">Sign in to view place details, save locations and plan a trip.</p>
-                <Link className="attraction-guide-link" href="/sign-in" data-testid="link-sign-in-from-showcase">
+                <Link className="attraction-guide-link" href={`/sign-in?redirect_url=${encodeURIComponent('/guide/places')}`} data-testid="link-sign-in-from-showcase">
                   Sign in to view places <ArrowRight size={14} />
                 </Link>
               </div>

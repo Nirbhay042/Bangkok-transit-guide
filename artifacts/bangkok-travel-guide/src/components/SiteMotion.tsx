@@ -38,6 +38,8 @@ const revealSelector = [
   '.trip-list',
 ].join(',');
 
+const directoryContentSelector = '.guide-grid, .hotel-directory-list, .guide-card';
+
 const routeSelector = '.page-shell, .planner-shell, .auth-page, main[style*="min-height: 100dvh"]';
 const tiltSelector = [
   '.guide-card',
@@ -174,6 +176,12 @@ export function SiteMotion() {
         // Keep WebGL maps on a stable compositor layer; reveal their nearby
         // heading instead of translating the canvas or its containing panel.
         if (target instanceof HTMLElement && target.querySelector('.bangkok-map__canvas')) continue;
+        // Directory results are essential page content. Keep them visible even
+        // if a browser misses an IntersectionObserver notification.
+        if (target.matches(directoryContentSelector)) {
+          target.classList.add('motion-visible');
+          continue;
+        }
         if (target.hasAttribute('data-motion-reveal')) {
           // Route changes recreate the observer. A marked element that had not
           // entered view yet must be observed again or it can stay transparent.

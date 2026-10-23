@@ -269,9 +269,8 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       .map((entry) => ({
         ...entry,
         ...(!entry.imageUrl && !entry.galleryImages?.length ? curatedPlacePhotos[entry.id] : {}),
-        position: guideCoordinates[entry.id],
+        position: guideCoordinates[entry.id] ?? entry.position,
       }))
-      .filter((entry): entry is GuideEntry & { position: [number, number] } => Boolean(entry.position))
       .filter((entry) => !query || [
         entry.name,
         entry.location,
@@ -280,10 +279,11 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         entry.station ?? '',
       ].some((value) => value.toLocaleLowerCase().includes(query)));
     if (!nearbyActive || !nearbyPosition) return shuffleForRefresh(withPositions, refreshShuffleSeed);
-    return withPositions.sort((a, b) =>
-      distanceBetweenMeters(nearbyPosition, a.position) - distanceBetweenMeters(nearbyPosition, b.position)
-      || shuffleKey(a.id, refreshShuffleSeed) - shuffleKey(b.id, refreshShuffleSeed),
-    );
+    return withPositions.sort((a, b) => {
+      const distanceA = a.position ? distanceBetweenMeters(nearbyPosition, a.position) : Number.POSITIVE_INFINITY;
+      const distanceB = b.position ? distanceBetweenMeters(nearbyPosition, b.position) : Number.POSITIVE_INFINITY;
+      return distanceA - distanceB || shuffleKey(a.id, refreshShuffleSeed) - shuffleKey(b.id, refreshShuffleSeed);
+    });
   }, [entries, nearbyActive, nearbyPosition, refreshShuffleSeed, selectedStreetPart, streetAreaFilter, streetSearch]);
   const popularPlaceListings = useMemo(() => {
     const query = popularPlaceSearch.trim().toLocaleLowerCase();
