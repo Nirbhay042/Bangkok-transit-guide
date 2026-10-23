@@ -189,7 +189,29 @@ function AuthPages() {
             <Route path="/guide/places"><FeatureAccessGate feature="Popular places"><GuideCategoryPage category="Places to see" /></FeatureAccessGate></Route>
             <Route path="/dashboard"><FeatureAccessGate feature="Dashboard"><Profile showProfileSummary={false} /></FeatureAccessGate></Route>
             <Route path="/sign-in/*?">
-              <div className="auth-page"><div className="auth-intro"><LanguageMenu /><Link href="/" className="wordmark"><span className="mark">B</span><span><strong>Bangkok Travel Guide</strong><small>HOTELS · FOOD · TRANSIT · SIGHTS</small></span></Link><p>Sign in to continue<br /><em>your Bangkok plans.</em></p><span>Access your saved places and trip itineraries.</span></div><SignIn routing="path" path={`${basePath}/sign-in`} forceRedirectUrl={redirectUrl} signUpUrl={`${basePath}/sign-up${redirectQuery}`} /></div>
+              <div className="auth-page auth-page--video">
+                <video
+                  className="auth-page-background-video"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="auto"
+                  controls={false}
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  poster={`${import.meta.env.BASE_URL}media/bangkok-signin-poster.jpg`}
+                >
+                  <source src={`${import.meta.env.BASE_URL}media/bangkok-signin-background.mp4`} type="video/mp4" />
+                </video>
+                <div className="auth-intro">
+                  <LanguageMenu />
+                  <Link href="/" className="wordmark"><span className="mark">B</span><span><strong>Bangkok Travel Guide</strong><small>HOTELS · FOOD · TRANSIT · SIGHTS</small></span></Link>
+                  <p>Sign in to continue<br /><em>your Bangkok plans.</em></p>
+                  <span>Access your saved places and trip itineraries.</span>
+                </div>
+                <SignIn routing="path" path={`${basePath}/sign-in`} forceRedirectUrl={redirectUrl} signUpUrl={`${basePath}/sign-up${redirectQuery}`} />
+              </div>
             </Route>
             <Route path="/sign-up/*?">
               <div className="auth-page"><div className="auth-intro"><LanguageMenu /><Link href="/" className="wordmark"><span className="mark">B</span><span><strong>Bangkok Travel Guide</strong><small>HOTELS · FOOD · TRANSIT · SIGHTS</small></span></Link><p>Create an account<br /><em>to plan your trip.</em></p><span>Save hotels, restaurants and sights, then add them to an itinerary.</span></div><SignUp routing="path" path={`${basePath}/sign-up`} forceRedirectUrl={redirectUrl} signInUrl={`${basePath}/sign-in${redirectQuery}`} /></div>

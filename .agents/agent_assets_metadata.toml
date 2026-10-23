@@ -14,3 +14,17 @@ mtime_ms = 1792764899157
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/3b3f1121-ca2c-4d0b-b023-ebcf510e2d9a/dfd8163d-afae-4f2b-ac23-10500a27e1f1"
 storage_version_token = "1792764933518748"
 content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "jy3qzpsTaR2VN2ktvIkcR"
+uri = "file://artifacts/bangkok-travel-guide/public/media/bangkok-signin-background.mp4"
+type = "video"
+title = "Bangkok sign-in background clip"
+description = "The final 15 seconds of the supplied video, trimmed and optimized to 1080p for the sign-in page background."
+logical_id = "beadde77-08f1-4f50-bacd-76bafd4bfa35"
+content_hash = "sha256:9e3e656a4cb1cbba56f9b9edf1ee9d086af4eb8c6bfd925daa8eb7c707190d18"
+size = 5592059
+mtime_ms = 1792784181695
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/beadde77-08f1-4f50-bacd-76bafd4bfa35/a6493707-4e19-43fd-866c-abf62a363145"
+storage_version_token = "1792784374008619"
+content_type = "video/mp4"
