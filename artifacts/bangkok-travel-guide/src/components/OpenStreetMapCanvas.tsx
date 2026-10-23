@@ -44,7 +44,7 @@ type Props = {
   onSetStartingPoint(point: MapPoint, label: string): void;
 };
 
-const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>';
+const STREET_MAP_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noreferrer">CARTO</a>';
 const ESRI_IMAGERY_ATTRIBUTION = 'Imagery &copy; <a href="https://www.esri.com/" target="_blank" rel="noreferrer">Esri</a> and its suppliers';
 const NOOP = () => {};
 
@@ -58,7 +58,7 @@ function safeImageUrl(value?: string): string | undefined {
   }
 }
 
-function makePinIcon(color: string, symbol?: string, variant?: 'user' | 'search'): L.DivIcon {
+function makePinIcon(color: string, symbol?: string, variant?: 'user' | 'search' | 'selected'): L.DivIcon {
   const innerSvg = symbol
     ?.replace(/<svg\b[^>]*>/i, '')
     .replace(/<\/svg>/i, '')
@@ -69,8 +69,8 @@ function makePinIcon(color: string, symbol?: string, variant?: 'user' | 'search'
   return L.divIcon({
     className: `bangkok-map__pin${variant ? ` bangkok-map__pin--${variant}` : ''}`,
     html: `<span style="--pin-color:${color}">${graphic}</span>`,
-    iconSize: variant === 'user' ? [32, 32] : [28, 28],
-    iconAnchor: variant === 'user' ? [16, 16] : [14, 14],
+    iconSize: variant === 'selected' ? [46, 46] : variant === 'user' ? [32, 32] : [32, 32],
+    iconAnchor: variant === 'selected' ? [23, 23] : variant === 'user' ? [16, 16] : [16, 16],
   });
 }
 
@@ -205,8 +205,23 @@ export default function OpenStreetMapCanvas(props: Props) {
     [props.userLocationSymbol],
   );
   const searchIcon = useMemo(() => makePinIcon('#db2777', undefined, 'search'), []);
+  const selectedIcon = useMemo(() => {
+    const category = props.selectedGeocodedLocation?.category as MapCategory | undefined;
+    return makePinIcon(
+      (category && props.categoryColors[category]) || '#db2777',
+      category ? props.categorySymbols[category] : undefined,
+      'selected',
+    );
+  }, [props.categoryColors, props.categorySymbols, props.selectedGeocodedLocation?.category]);
   const hasSatelliteLabels = props.mapView === 'satellite';
   const activeOrigin = props.trackingEnabled && props.livePosition ? props.livePosition : props.location;
+  const clickedLocationIsSelectedGeocode = Boolean(
+    props.clickedMapLocation
+    && props.selectedGeocodedLocation
+    && props.clickedMapLocation.name === props.selectedGeocodedLocation.name
+    && props.clickedMapLocation.position[0] === props.selectedGeocodedLocation.position[0]
+    && props.clickedMapLocation.position[1] === props.selectedGeocodedLocation.position[1],
+  );
 
   return <MapContainer
     className={`bangkok-map__leaflet${props.manualPick ? ' bangkok-map__pick-mode' : ''}`}
@@ -237,8 +252,8 @@ export default function OpenStreetMapCanvas(props: Props) {
       <LocalizedBasemapLayer locale={props.locale} labelsOnly onReady={NOOP} />
     </> : <>
       <TileLayer
-        attribution={OSM_ATTRIBUTION}
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution={STREET_MAP_ATTRIBUTION}
+        url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
         subdomains="abc"
         maxZoom={19}
       />
@@ -261,7 +276,7 @@ export default function OpenStreetMapCanvas(props: Props) {
       <Popup><PlacePopup place={place} /></Popup>
     </Marker>)}
 
-    {props.clickedMapLocation && <Marker
+    {props.clickedMapLocation && !clickedLocationIsSelectedGeocode && <Marker
       position={props.clickedMapLocation.position}
       icon={searchIcon}
       title={props.clickedMapLocation.name}
@@ -285,7 +300,7 @@ export default function OpenStreetMapCanvas(props: Props) {
 
     {props.selectedGeocodedLocation && <Marker
       position={props.selectedGeocodedLocation.position}
-      icon={placeIcons.get(props.selectedGeocodedLocation.category as MapCategory) ?? searchIcon}
+      icon={selectedIcon}
       title={props.selectedGeocodedLocation.name}
     >
       <Tooltip

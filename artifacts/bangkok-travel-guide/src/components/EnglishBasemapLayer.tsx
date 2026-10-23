@@ -5,7 +5,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { AppLocale } from '../i18n/LanguageProvider';
 
-const OPENFREEMAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/bright';
+const OPENFREEMAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
 const OPENFREEMAP_ATTRIBUTION = '<a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> &copy; <a href="https://openmaptiles.org/" target="_blank" rel="noreferrer">OpenMapTiles</a> · Data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>';
 const SATELLITE_REFERENCE_PANE = 'bangkok-localized-basemap-pane';
 const SATELLITE_REFERENCE_ATTRIBUTION = 'Roads & labels &copy; Esri, HERE, Garmin, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>';
