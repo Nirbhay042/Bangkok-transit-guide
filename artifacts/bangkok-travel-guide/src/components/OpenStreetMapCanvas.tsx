@@ -22,6 +22,7 @@ export type MapCanvasProps = {
   locale: AppLocale;
   mapView: MapView;
   styleUrl?: string;
+  rasterStyleUrl?: string;
   rasterOnly?: boolean;
   maxBounds: MapBounds;
   minZoom: number;
@@ -272,6 +273,7 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
       locale={props.locale}
       mapView={props.mapView}
       styleUrl={props.styleUrl}
+      rasterStyleUrl={props.rasterStyleUrl}
       rasterOnly={props.rasterOnly}
       onStatusChange={setMapboxStatus}
     />

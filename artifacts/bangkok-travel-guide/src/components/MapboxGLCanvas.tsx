@@ -333,7 +333,7 @@ async function installMapLayers(map: MapboxMap, props: RendererProps) {
     filter: ['!', ['has', 'point_count']],
     layout: {
       'icon-image': ['get', 'icon'],
-      'icon-size': 0.48,
+      'icon-size': 0.8,
       'icon-anchor': 'bottom',
       'icon-allow-overlap': true,
       'icon-ignore-placement': true,
@@ -359,7 +359,7 @@ async function installMapLayers(map: MapboxMap, props: RendererProps) {
     source: SPECIAL_SOURCE,
     layout: {
       'icon-image': ['get', 'icon'],
-      'icon-size': 0.56,
+      'icon-size': 0.9,
       'icon-anchor': 'bottom',
       'icon-allow-overlap': true,
       'icon-ignore-placement': true,
@@ -584,7 +584,11 @@ export default function MapboxGLCanvas(props: RendererProps) {
         map.on('mousemove', setPointerForMarker);
         map.on('error', (event) => {
           const status = (event.error as Error & { status?: number }).status;
-          if (status === 401 || status === 403) propsRef.current.onEngineStatus('error');
+          if (
+            status === 401
+            || status === 403
+            || (status === 404 && map && !map.isStyleLoaded())
+          ) propsRef.current.onEngineStatus('error');
         });
         loadTimeout = window.setTimeout(() => {
           if (map && !map.isStyleLoaded()) propsRef.current.onEngineStatus('error');

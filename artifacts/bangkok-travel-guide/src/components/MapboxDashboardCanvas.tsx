@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import OpenStreetMapCanvas, { type MapCanvasProps } from './OpenStreetMapCanvas';
 import MapboxGLCanvas from './MapboxGLCanvas';
-import type { MapTheme } from '../lib/mapbox-styles';
+import { getRasterFallbackStyleUrl, type MapTheme } from '../lib/mapbox-styles';
 
 export type MapEngineStatus = 'loading' | 'ready' | 'raster' | 'error';
 
@@ -24,6 +24,7 @@ export default function MapboxDashboardCanvas({
   const [webglAvailable, setWebglAvailable] = useState<boolean | null>(null);
   const token = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN?.trim() ?? '';
   const styleUrl = mapProps.styleUrl ?? '';
+  const rasterStyleUrl = getRasterFallbackStyleUrl(theme, styleUrl);
 
   useEffect(() => {
     let active = true;
@@ -61,6 +62,7 @@ export default function MapboxDashboardCanvas({
       {...mapProps}
       mapView={theme === 'satellite' ? 'satellite' : 'street'}
       styleUrl={styleUrl}
+      rasterStyleUrl={rasterStyleUrl}
       rasterOnly
     />;
   }

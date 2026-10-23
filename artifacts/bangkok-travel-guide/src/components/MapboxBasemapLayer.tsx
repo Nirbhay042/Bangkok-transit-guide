@@ -33,12 +33,14 @@ export default function MapboxBasemapLayer({
   locale,
   mapView,
   styleUrl,
+  rasterStyleUrl,
   rasterOnly = false,
   onStatusChange,
 }: {
   locale: AppLocale;
   mapView: MapView;
   styleUrl?: string;
+  rasterStyleUrl?: string;
   rasterOnly?: boolean;
   onStatusChange(status: BasemapStatus): void;
 }) {
@@ -221,7 +223,7 @@ export default function MapboxBasemapLayer({
 
   if (!useRasterFallback || !token) return null;
   const tilesUrl = getRasterTilesUrl(
-    styleUrl || getMapStyleUrl(mapView === 'satellite' ? 'satellite' : 'streets'),
+    rasterStyleUrl || styleUrl || getMapStyleUrl(mapView === 'satellite' ? 'satellite' : 'streets'),
     token,
   );
   if (!tilesUrl) return null;

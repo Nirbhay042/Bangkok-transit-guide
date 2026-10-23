@@ -13,7 +13,7 @@ import { useLanguage } from '../i18n/LanguageProvider';
 import { useListReviewSummaries, getListReviewSummariesQueryKey } from '@workspace/api-client-react';
 import { fetchBangkokRoute, formatRouteDistance, formatRouteDuration, type BangkokRoute, type RouteMode } from '../lib/bangkok-routing';
 import RouteComparisonPanel from './RouteComparisonPanel';
-import { getMapStyleUrl, isMapboxStyleUrl, type MapTheme } from '../lib/mapbox-styles';
+import { getMapStyleUrl, isMapboxStyleUrl, normalizeMapboxStyleUrl, type MapTheme } from '../lib/mapbox-styles';
 
 type Props = { onOpenGuideCategory(category: GuideCategory): void; enableAddressSearch?: boolean };
 type TravelMode = RouteMode | 'transit';
@@ -216,8 +216,8 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     setMapStyleError('');
   }, [customStudioStyleUrl]);
   const applyStudioStyle = useCallback(() => {
-    const styleUrl = studioStyleDraft.trim();
-    if (!isMapboxStyleUrl(styleUrl)) {
+    const styleUrl = normalizeMapboxStyleUrl(studioStyleDraft);
+    if (!styleUrl || !isMapboxStyleUrl(styleUrl)) {
       setMapStyleError('Use a public Mapbox style URL, such as mapbox://styles/username/style-id.');
       return;
     }
