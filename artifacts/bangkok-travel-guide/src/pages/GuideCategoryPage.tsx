@@ -64,7 +64,6 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [foodPreferenceFilter, setFoodPreferenceFilter] = useState('all');
   const [foodSearch, setFoodSearch] = useState('');
   const [hotelSearch, setHotelSearch] = useState('');
-  const [hotelSearchInput, setHotelSearchInput] = useState('');
   const [hotelSavedOnly, setHotelSavedOnly] = useState(false);
   const [hotelFiltersOpen, setHotelFiltersOpen] = useState(false);
   const [hotelAreaFilter, setHotelAreaFilter] = useState('all');
@@ -72,9 +71,13 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [hotelMinimumPrice, setHotelMinimumPrice] = useState('');
   const [hotelMaximumPrice, setHotelMaximumPrice] = useState('');
   const [streetSearch, setStreetSearch] = useState('');
+  const [streetFiltersOpen, setStreetFiltersOpen] = useState(false);
   const [selectedStreetPart, setSelectedStreetPart] = useState('all');
+  const [streetAreaFilter, setStreetAreaFilter] = useState('all');
   const [popularPlaceSearch, setPopularPlaceSearch] = useState('');
+  const [popularPlaceFiltersOpen, setPopularPlaceFiltersOpen] = useState(false);
   const [selectedPopularPlacePart, setSelectedPopularPlacePart] = useState('all');
+  const [popularPlaceAreaFilter, setPopularPlaceAreaFilter] = useState('all');
   const [nearbyPosition, setNearbyPosition] = useState<[number, number] | null>(null);
   const [nearbyActive, setNearbyActive] = useState(false);
   const [nearbyLoading, setNearbyLoading] = useState(false);
@@ -122,6 +125,20 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const entries = useMemo(
     () => guideEntries.filter((entry) => entry.category === category),
     [category],
+  );
+  const streetAreaOptions = useMemo(
+    () => [...new Set(entries
+      .filter((entry) => entry.category === 'Streets & neighborhoods')
+      .map((entry) => entry.location.trim())
+      .filter(Boolean))].sort((a, b) => a.localeCompare(b)),
+    [entries],
+  );
+  const popularPlaceAreaOptions = useMemo(
+    () => [...new Set(entries
+      .filter((entry) => entry.category === 'Places to see')
+      .map((entry) => entry.location.trim())
+      .filter(Boolean))].sort((a, b) => a.localeCompare(b)),
+    [entries],
   );
   const hotelListings = useMemo(
     () => buildHotelDirectory(osmHotels).filter(hasHotelRateSnapshot),
@@ -211,6 +228,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     const withPositions = entries
       .filter((entry) => entry.category === 'Streets & neighborhoods')
       .filter((entry) => selectedStreetPart === 'all' || streetPartById[entry.id] === selectedStreetPart)
+      .filter((entry) => streetAreaFilter === 'all' || entry.location === streetAreaFilter)
       .map((entry) => ({
         ...entry,
         ...(!entry.imageUrl && !entry.galleryImages?.length ? curatedPlacePhotos[entry.id] : {}),
@@ -226,12 +244,13 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       ].some((value) => value.toLocaleLowerCase().includes(query)));
     if (!nearbyActive || !nearbyPosition) return withPositions;
     return withPositions.sort((a, b) => distanceBetweenMeters(nearbyPosition, a.position) - distanceBetweenMeters(nearbyPosition, b.position));
-  }, [entries, nearbyActive, nearbyPosition, selectedStreetPart, streetSearch]);
+  }, [entries, nearbyActive, nearbyPosition, selectedStreetPart, streetAreaFilter, streetSearch]);
   const popularPlaceListings = useMemo(() => {
     const query = popularPlaceSearch.trim().toLocaleLowerCase();
     const places = entries
       .filter((entry) => entry.category === 'Places to see')
       .filter((entry) => selectedPopularPlacePart === 'all' || popularPlacePartById[entry.id] === selectedPopularPlacePart)
+      .filter((entry) => popularPlaceAreaFilter === 'all' || entry.location === popularPlaceAreaFilter)
       .map((entry) => ({
         ...entry,
         ...(!entry.imageUrl && !entry.galleryImages?.length ? curatedPlacePhotos[entry.id] : {}),
@@ -249,7 +268,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       const distanceB = b.position ? distanceBetweenMeters(nearbyPosition, b.position) : Number.POSITIVE_INFINITY;
       return distanceA - distanceB;
     });
-  }, [entries, nearbyActive, nearbyPosition, popularPlaceSearch, selectedPopularPlacePart]);
+  }, [entries, nearbyActive, nearbyPosition, popularPlaceAreaFilter, popularPlaceSearch, selectedPopularPlacePart]);
   const favoriteIds = useMemo(
     () => new Set((favoriteQuery.data?.favorites ?? []).map((favorite) => favorite.placeId)),
     [favoriteQuery.data?.favorites],
@@ -375,12 +394,14 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     navigate('/dashboard');
   }
 
-  function showAllPopularPlaces() {
+  function clearPopularPlaceFilters() {
     setSelectedPopularPlacePart('all');
-    setPopularPlaceSearch('');
-    setNearbyActive(false);
-    setNearbyPosition(null);
-    setNearbyError('');
+    setPopularPlaceAreaFilter('all');
+  }
+
+  function clearStreetFilters() {
+    setSelectedStreetPart('all');
+    setStreetAreaFilter('all');
   }
 
   function showNearbySort(itemType: 'streets' | 'places') {
@@ -410,14 +431,6 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       },
       { enableHighAccuracy: true, timeout: 12_000, maximumAge: 60_000 },
     );
-  }
-
-  function showAllStreets() {
-    setSelectedStreetPart('all');
-    setStreetSearch('');
-    setNearbyActive(false);
-    setNearbyPosition(null);
-    setNearbyError('');
   }
 
   function clearFoodFilters() {
@@ -458,69 +471,75 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             </div>
             <span className="hotel-search-panel__destination"><MapPin size={15} />Bangkok, Thailand</span>
           </div>
-          <form className="hotel-search-panel__form" onSubmit={(event) => { event.preventDefault(); setHotelSearch(hotelSearchInput.trim()); setHotelResultLimit(60); }}>
-            <label className="hotel-search-panel__field">
+          <div className="hotel-search-panel__form eat-directory-toolbar">
+            <label className="hotel-search-panel__field eat-directory-search">
               <Search size={20} aria-hidden="true" />
-              <input value={hotelSearchInput} onChange={(event) => setHotelSearchInput(event.target.value)} placeholder="Hotel, area or locality (e.g. Sukhumvit)" aria-label="Search by hotel name, area or locality" data-testid="input-hotel-search" />
+              <input
+                value={hotelSearch}
+                onChange={(event) => { setHotelSearch(event.target.value); setHotelResultLimit(60); }}
+                placeholder="Search hotel, area or locality"
+                aria-label="Search by hotel name, area or locality"
+                data-testid="input-hotel-search"
+              />
+              {hotelSearch && <button type="button" aria-label="Clear hotel search" onClick={() => setHotelSearch('')}><X size={15} /></button>}
             </label>
-            <div className="hotel-search-panel__actions">
+            <div className="eat-directory-filter">
               <button
-                className={`hotel-search-panel__filter-toggle${hotelFiltersOpen ? ' is-open' : ''}`}
+                className="eat-directory-filter__trigger"
                 type="button"
                 aria-expanded={hotelFiltersOpen}
                 aria-controls="hotel-filter-panel"
                 onClick={() => setHotelFiltersOpen((open) => !open)}
                 data-testid="button-hotel-filters"
               >
-                <SlidersHorizontal size={16} />Filters
+                <SlidersHorizontal size={16} />Filter places
               </button>
-              <button className="hotel-search-panel__submit" type="submit"><Search size={15} />SEARCH</button>
-            </div>
-          </form>
-          {hotelFiltersOpen && <div className="hotel-filter-panel" id="hotel-filter-panel" aria-label="Hotel filters">
-            <label className="hotel-filter-panel__field">
-              <span>Area or locality</span>
-              <select value={hotelAreaFilter} onChange={(event) => setHotelAreaFilter(event.target.value)} aria-label="Filter hotels by area">
-                <option value="all">All areas</option>
-                {hotelAreaOptions.map((area) => <option value={area} key={area}>{area}</option>)}
-              </select>
-            </label>
-            <label className="hotel-filter-panel__field">
-              <span>Minimum guest rating</span>
-              <select value={hotelMinimumRating} onChange={(event) => setHotelMinimumRating(event.target.value)} aria-label="Filter hotels by minimum rating">
-                <option value="all">Any rating</option>
-                <option value="7">7+ / 10</option>
-                <option value="8">8+ / 10</option>
-                <option value="9">9+ / 10</option>
-              </select>
-            </label>
-            <div className="hotel-filter-panel__price">
-              <span>Nightly price range (₹)</span>
-              <div>
-                <label>
-                  <span className="sr-only">Minimum nightly price</span>
-                  <input type="number" min="0" step="500" value={hotelMinimumPrice} onChange={(event) => setHotelMinimumPrice(event.target.value)} placeholder="Min" aria-label="Minimum nightly price in rupees" />
+              {hotelFiltersOpen && <div className="hotel-filter-panel eat-directory-filter__panel" id="hotel-filter-panel" aria-label="Hotel filters">
+                <label className="hotel-filter-panel__field">
+                  <span>Area or locality</span>
+                  <select value={hotelAreaFilter} onChange={(event) => setHotelAreaFilter(event.target.value)} aria-label="Filter hotels by area">
+                    <option value="all">All areas</option>
+                    {hotelAreaOptions.map((area) => <option value={area} key={area}>{area}</option>)}
+                  </select>
                 </label>
-                <span aria-hidden="true">–</span>
-                <label>
-                  <span className="sr-only">Maximum nightly price</span>
-                  <input type="number" min="0" step="500" value={hotelMaximumPrice} onChange={(event) => setHotelMaximumPrice(event.target.value)} placeholder="Max" aria-label="Maximum nightly price in rupees" />
+                <label className="hotel-filter-panel__field">
+                  <span>Minimum guest rating</span>
+                  <select value={hotelMinimumRating} onChange={(event) => setHotelMinimumRating(event.target.value)} aria-label="Filter hotels by minimum rating">
+                    <option value="all">Any rating</option>
+                    <option value="7">7+ / 10</option>
+                    <option value="8">8+ / 10</option>
+                    <option value="9">9+ / 10</option>
+                  </select>
                 </label>
-              </div>
+                <div className="hotel-filter-panel__price">
+                  <span>Nightly price range (₹)</span>
+                  <div>
+                    <label>
+                      <span className="sr-only">Minimum nightly price</span>
+                      <input type="number" min="0" step="500" value={hotelMinimumPrice} onChange={(event) => setHotelMinimumPrice(event.target.value)} placeholder="Min" aria-label="Minimum nightly price in rupees" />
+                    </label>
+                    <span aria-hidden="true">–</span>
+                    <label>
+                      <span className="sr-only">Maximum nightly price</span>
+                      <input type="number" min="0" step="500" value={hotelMaximumPrice} onChange={(event) => setHotelMaximumPrice(event.target.value)} placeholder="Max" aria-label="Maximum nightly price in rupees" />
+                    </label>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="eat-directory-filter__clear"
+                  onClick={() => {
+                    setHotelAreaFilter('all');
+                    setHotelMinimumRating('all');
+                    setHotelMinimumPrice('');
+                    setHotelMaximumPrice('');
+                  }}
+                >
+                  Clear filters
+                </button>
+              </div>}
             </div>
-            <button
-              type="button"
-              className="hotel-filter-panel__clear"
-              onClick={() => {
-                setHotelAreaFilter('all');
-                setHotelMinimumRating('all');
-                setHotelMinimumPrice('');
-                setHotelMaximumPrice('');
-              }}
-            >
-              Clear filters
-            </button>
-          </div>}
+          </div>
         </section>
         {hotelHandoffError && <p className="form-error" role="alert">Could not open this hotel on the dashboard map. Please try again.</p>}
         {displayedHotelListings.length ? <>
@@ -659,17 +678,18 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           ))}
         </section>
       </> : category === 'Streets & neighborhoods' ? <>
-        <section className="street-directory-tools" aria-label="Find a Bangkok street">
-          <label className="street-directory-search">
+        <section className="eat-directory-toolbar" aria-label="Find a Bangkok street">
+          <label className="eat-directory-search">
             <Search size={18} aria-hidden="true" />
             <input
               type="search"
               value={streetSearch}
               onChange={(event) => setStreetSearch(event.target.value)}
-              placeholder="Filter by street, area or what it is known for"
-              aria-label="Filter streets by name, area or highlights"
+              placeholder="Search streets by name, area or what they are known for"
+              aria-label="Search streets by name, area or highlights"
               data-testid="input-street-search"
             />
+            {streetSearch && <button type="button" aria-label="Clear street search" onClick={() => setStreetSearch('')}><X size={15} /></button>}
           </label>
           <button
             className={`street-nearby-button${nearbyActive ? ' is-active' : ''}`}
@@ -682,31 +702,34 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             {nearbyLoading ? <LoaderCircle size={16} className="spin" /> : <LocateFixed size={16} />}
             {nearbyLoading ? 'Finding your location…' : nearbyActive ? 'Clear nearby sort' : 'Nearby me'}
           </button>
-        </section>
-        <section className="street-part-filter" aria-label="Filter by category">
-          <p className="street-part-filter__heading">Filter by category</p>
-          <div className="street-part-filter__buttons" role="group" aria-label="Street category filters">
+          <div className="eat-directory-filter">
             <button
-              className={`street-part-filter__button${selectedStreetPart === 'all' ? ' is-active' : ''}`}
               type="button"
-              onClick={showAllStreets}
-              aria-pressed={selectedStreetPart === 'all'}
-              data-testid="button-street-part-all"
+              className="eat-directory-filter__trigger"
+              aria-expanded={streetFiltersOpen}
+              aria-controls="street-filter-panel"
+              onClick={() => setStreetFiltersOpen((open) => !open)}
+              data-testid="button-street-filters"
             >
-              All streets <span>{entries.length}</span>
+              <SlidersHorizontal size={16} />Filter places
             </button>
-            {streetParts.map((part) => (
-              <button
-                key={part.id}
-                className={`street-part-filter__button${selectedStreetPart === part.id ? ' is-active' : ''}`}
-                type="button"
-                onClick={() => setSelectedStreetPart(part.id)}
-                aria-pressed={selectedStreetPart === part.id}
-                data-testid={`button-street-part-${part.id}`}
-              >
-                {part.label} <span>{part.streetIds.length}</span>
-              </button>
-            ))}
+            {streetFiltersOpen && <div className="eat-directory-filter__panel" id="street-filter-panel">
+              <label>
+                Category
+                <select value={selectedStreetPart} onChange={(event) => setSelectedStreetPart(event.target.value)} data-testid="select-street-category">
+                  <option value="all">All categories</option>
+                  {streetParts.map((part) => <option key={part.id} value={part.id}>{part.label}</option>)}
+                </select>
+              </label>
+              <label>
+                Location
+                <select value={streetAreaFilter} onChange={(event) => setStreetAreaFilter(event.target.value)} data-testid="select-street-location">
+                  <option value="all">All locations</option>
+                  {streetAreaOptions.map((area) => <option key={area} value={area}>{area}</option>)}
+                </select>
+              </label>
+              <button type="button" className="eat-directory-filter__clear" onClick={clearStreetFilters}>Clear filters</button>
+            </div>}
           </div>
         </section>
         {nearbyError && <p className="street-nearby-message" role="status">{nearbyError}</p>}
@@ -735,8 +758,8 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           <p>Try another street name, area or highlight.</p>
         </div>}
       </> : category === 'Places to see' ? <>
-        <section className="street-directory-tools" aria-label="Find a Bangkok popular place">
-          <label className="street-directory-search">
+        <section className="eat-directory-toolbar" aria-label="Find a Bangkok popular place">
+          <label className="eat-directory-search">
             <Search size={18} aria-hidden="true" />
             <input
               type="search"
@@ -746,6 +769,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               aria-label="Search popular places by name, area or highlights"
               data-testid="input-popular-place-search"
             />
+            {popularPlaceSearch && <button type="button" aria-label="Clear popular places search" onClick={() => setPopularPlaceSearch('')}><X size={15} /></button>}
           </label>
           <button
             className={`street-nearby-button${nearbyActive ? ' is-active' : ''}`}
@@ -758,31 +782,34 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             {nearbyLoading ? <LoaderCircle size={16} className="spin" /> : <LocateFixed size={16} />}
             {nearbyLoading ? 'Finding your location…' : nearbyActive ? 'Clear nearby sort' : 'Nearby me'}
           </button>
-        </section>
-        <section className="street-part-filter" aria-label="Filter popular places by category">
-          <p className="street-part-filter__heading">Filter by category</p>
-          <div className="street-part-filter__buttons" role="group" aria-label="Popular place category filters">
+          <div className="eat-directory-filter">
             <button
-              className={`street-part-filter__button${selectedPopularPlacePart === 'all' ? ' is-active' : ''}`}
               type="button"
-              onClick={showAllPopularPlaces}
-              aria-pressed={selectedPopularPlacePart === 'all'}
-              data-testid="button-popular-place-part-all"
+              className="eat-directory-filter__trigger"
+              aria-expanded={popularPlaceFiltersOpen}
+              aria-controls="popular-place-filter-panel"
+              onClick={() => setPopularPlaceFiltersOpen((open) => !open)}
+              data-testid="button-popular-place-filters"
             >
-              All popular places <span>{entries.filter((entry) => entry.category === 'Places to see').length}</span>
+              <SlidersHorizontal size={16} />Filter places
             </button>
-            {popularPlaceParts.map((part) => (
-              <button
-                key={part.id}
-                className={`street-part-filter__button${selectedPopularPlacePart === part.id ? ' is-active' : ''}`}
-                type="button"
-                onClick={() => setSelectedPopularPlacePart(part.id)}
-                aria-pressed={selectedPopularPlacePart === part.id}
-                data-testid={`button-popular-place-part-${part.id}`}
-              >
-                {part.label} <span>{part.placeIds.length}</span>
-              </button>
-            ))}
+            {popularPlaceFiltersOpen && <div className="eat-directory-filter__panel" id="popular-place-filter-panel">
+              <label>
+                Category
+                <select value={selectedPopularPlacePart} onChange={(event) => setSelectedPopularPlacePart(event.target.value)} data-testid="select-popular-place-category">
+                  <option value="all">All categories</option>
+                  {popularPlaceParts.map((part) => <option key={part.id} value={part.id}>{part.label}</option>)}
+                </select>
+              </label>
+              <label>
+                Location
+                <select value={popularPlaceAreaFilter} onChange={(event) => setPopularPlaceAreaFilter(event.target.value)} data-testid="select-popular-place-location">
+                  <option value="all">All locations</option>
+                  {popularPlaceAreaOptions.map((area) => <option key={area} value={area}>{area}</option>)}
+                </select>
+              </label>
+              <button type="button" className="eat-directory-filter__clear" onClick={clearPopularPlaceFilters}>Clear filters</button>
+            </div>}
           </div>
         </section>
         {nearbyError && <p className="street-nearby-message" role="status">{nearbyError}</p>}
