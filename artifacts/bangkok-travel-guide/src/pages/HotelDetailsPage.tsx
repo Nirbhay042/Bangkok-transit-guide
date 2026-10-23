@@ -92,7 +92,12 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
             <div className="hotel-detail-layout">
               <div className="hotel-detail-photo">
                 {listing.imageUrl
-                  ? <img src={listing.imageUrl} alt={listing.imageAlt ?? `Photo of ${listing.name}`} decoding="async" />
+                  ? <img
+                      className={listing.imageCredit === 'Agoda video snapshot' ? 'hotel-snapshot-image' : undefined}
+                      src={listing.imageUrl}
+                      alt={listing.imageAlt ?? `Photo of ${listing.name}`}
+                      decoding="async"
+                    />
                   : <div className="hotel-directory-card__photo-placeholder"><Building2 size={42} /><span>Hotel photo not listed</span></div>}
                 {listing.imageCredit && <small>{listing.imageCredit}</small>}
               </div>
