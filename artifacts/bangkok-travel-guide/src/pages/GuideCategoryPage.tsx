@@ -59,9 +59,6 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [hotelLoading, setHotelLoading] = useState(false);
   const [hotelLoadError, setHotelLoadError] = useState(false);
   const [hotelRetry, setHotelRetry] = useState(0);
-  const [foodLoading, setFoodLoading] = useState(false);
-  const [foodLoadError, setFoodLoadError] = useState(false);
-  const [foodRetry, setFoodRetry] = useState(0);
   const [foodFiltersOpen, setFoodFiltersOpen] = useState(false);
   const [foodCategoryFilter, setFoodCategoryFilter] = useState('all');
   const [foodAreaFilter, setFoodAreaFilter] = useState('all');
@@ -113,18 +110,11 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     const controller = new AbortController();
     const cached = getCachedBangkokMapPlaces();
     if (cached) setOsmFoodPlaces(cached.places.filter((place) => place.category === 'Restaurants'));
-    setFoodLoading(true);
-    setFoodLoadError(false);
-    fetchBangkokMapPlaces({ force: foodRetry > 0, requireFoodAddressPrecision: true, signal: controller.signal })
+    fetchBangkokMapPlaces({ requireFoodAddressPrecision: true, signal: controller.signal })
       .then((places) => setOsmFoodPlaces(places.filter((place) => place.category === 'Restaurants')))
-      .catch(() => {
-        if (!controller.signal.aborted) setFoodLoadError(true);
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setFoodLoading(false);
-      });
+      .catch(() => undefined);
     return () => controller.abort();
-  }, [category, hasTravelerAccess, foodRetry]);
+  }, [category, hasTravelerAccess]);
   const entries = useMemo(
     () => guideEntries.filter((entry) => entry.category === category),
     [category],
@@ -147,7 +137,6 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     ].some((value) => value.toLocaleLowerCase().includes(query)));
   }, [hotelListings, hotelSearch]);
   const foodListings = useMemo(() => buildFoodDirectory(osmFoodPlaces), [osmFoodPlaces]);
-  const foodSpreadsheetCount = foodListings.filter((entry) => Boolean(entry.directoryMetadata)).length;
   const foodFilterOptions = useMemo(() => {
     const categories = new Set<string>();
     const areas = new Set<string>();
@@ -172,7 +161,6 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       && (foodAreaFilter === 'all' || area === foodAreaFilter)
       && (foodPreferenceFilter === 'all' || metadata?.foodPreference === foodPreferenceFilter);
   }), [foodListings, foodCategoryFilter, foodAreaFilter, foodPreferenceFilter]);
-  const activeFoodFilterCount = [foodCategoryFilter, foodAreaFilter, foodPreferenceFilter].filter((value) => value !== 'all').length;
   const streetListings = useMemo(() => {
     const query = streetSearch.trim().toLocaleLowerCase();
     const withPositions = entries
@@ -436,7 +424,6 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         )}
       </> : category === 'Food & drink' ? <>
         <div className="eat-directory-toolbar">
-          <span className="eat-directory-toolbar__count">{filteredFoodListings.length} matching places</span>
           <div className="eat-directory-filter">
             <button
               type="button"
@@ -447,7 +434,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               data-testid="button-eat-filters"
             >
               <SlidersHorizontal size={16} />
-              Filter places{activeFoodFilterCount > 0 ? ` · ${activeFoodFilterCount}` : ''}
+              Filter places
             </button>
             {foodFiltersOpen && <div className="eat-directory-filter__panel" id="eat-directory-filter-panel">
               <label>
@@ -475,15 +462,6 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             </div>}
           </div>
         </div>
-        <div className="hotel-directory-status" aria-live="polite">
-          <span>
-            {!foodLoading && `Showing ${Math.min(filteredFoodListings.length, foodResultLimit)} of ${filteredFoodListings.length} matching listings. The Eat section contains ${foodListings.length} places, including ${foodSpreadsheetCount} spreadsheet records.`}
-            {' '}Area filters use the area names supplied in the spreadsheet.
-          </span>
-          {foodLoading && <span><LoaderCircle size={15} className="spin" />Loading Bangkok food places…</span>}
-          {foodLoadError && foodListings.length > 0 && <span>Could not refresh OpenStreetMap. Spreadsheet records remain available.</span>}
-          {foodLoadError && <button type="button" onClick={() => setFoodRetry((retry) => retry + 1)}>Retry</button>}
-        </div>
         {filteredFoodListings.length ? <>
           <section className="guide-grid guide-grid--horizontal" aria-label="Bangkok establishment directory from the spreadsheet and map listings">
             {filteredFoodListings.slice(0, foodResultLimit).map((entry, index) => (
@@ -498,10 +476,9 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             ))}
           </section>
           {filteredFoodListings.length > foodResultLimit && <button className="hotel-show-more" type="button" onClick={() => setFoodResultLimit((limit) => limit + 60)}>Show more directory records</button>}
-        </> : !foodLoading && <div className="hotel-directory-empty">
+        </> : <div className="hotel-directory-empty">
               <strong>No places match these filters.</strong>
               <button type="button" className="eat-directory-filter__clear" onClick={clearFoodFilters}>Clear filters</button>
-              {foodLoadError && <p>Could not refresh OpenStreetMap. Please try again.</p>}
             </div>}
       </> : category === 'Metro & transit' ? <>
         <MetroTimetablePanel />
