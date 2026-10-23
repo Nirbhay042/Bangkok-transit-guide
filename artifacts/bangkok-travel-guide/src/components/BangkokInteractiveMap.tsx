@@ -6,6 +6,7 @@ import { BANGKOK_CITY_BOUNDS, bangkokMapPlaces, isPointInBangkok, mapCategories,
 import type { GuideCategory } from '../data/guide';
 import { fetchBangkokMapPlaces, getCachedBangkokMapPlaces, OverpassHotelsError } from '../lib/overpass-hotels';
 import { searchWorldwideLocations, type GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
+import { consumeFoodMapFocus, type PendingFoodMapFocus } from '../lib/food-map-handoff';
 import { consumeHotelDestination } from '../lib/hotel-map-handoff';
 import { boundsForPoints, extendMapBounds, padMapBounds, type DashboardMapController } from '../lib/dashboard-map-controller';
 import { useLanguage } from '../i18n/LanguageProvider';
@@ -174,6 +175,8 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const mapWrapRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<DashboardMapController | null>(null);
   const handledHotelHandoffRef = useRef(false);
+  const handledFoodMapFocusRef = useRef(false);
+  const pendingFoodMapFocusRef = useRef<PendingFoodMapFocus | null>(null);
 
   useEffect(() => () => {
     if (trackingWatchIdRef.current !== null) navigator.geolocation?.clearWatch(trackingWatchIdRef.current);
@@ -688,7 +691,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     flyToPlace(mapRef.current, place);
   };
 
-  const chooseGeocodedResult = (result: GeocodedBangkokLocation) => {
+  const chooseGeocodedResult = useCallback((result: GeocodedBangkokLocation) => {
     setSelectedGeocodedLocation(result);
     setManualDestination(result);
     setDestinationId('searched-destination');
@@ -707,7 +710,71 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     } else {
       map.flyTo(result.position, Math.min(18, Math.max(map.getZoom(), 13)));
     }
-  };
+  }, [location, livePosition, trackingEnabled]);
+
+  useEffect(() => {
+    if (handledFoodMapFocusRef.current) return;
+    const focus = consumeFoodMapFocus();
+    if (!focus) return;
+    handledFoodMapFocusRef.current = true;
+    setEnabledCategories((current) => current.includes('Restaurants') ? current : [...current, 'Restaurants']);
+    mapWrapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    if (focus.position) {
+      chooseGeocodedResult({
+        id: `food-map:${focus.id}`,
+        name: focus.name,
+        address: focus.address,
+        category: 'Restaurants',
+        position: focus.position,
+      });
+      setLocationStatus({ kind: 'success', message: `${focus.name} is shown on the map.` });
+      return;
+    }
+
+    pendingFoodMapFocusRef.current = focus;
+    submitSearchImmediately.current = true;
+    setSearch(focus.searchQuery);
+    setSearchOpen(true);
+    setSearchRequestVersion((version) => version + 1);
+  }, [chooseGeocodedResult]);
+
+  useEffect(() => {
+    const focus = pendingFoodMapFocusRef.current;
+    if (!focus || (geocodeStatus !== 'ready' && geocodeStatus !== 'error')) return;
+
+    if (geocodeStatus === 'ready') {
+      const result = geocodedResults.find((candidate) => isPointInBangkok(candidate.position));
+      if (result) {
+        pendingFoodMapFocusRef.current = null;
+        const isApproximate = focus.searchQuery === focus.fallbackQuery
+          || result.name.toLocaleLowerCase() !== focus.name.toLocaleLowerCase();
+        chooseGeocodedResult({
+          ...result,
+          id: `food-map:${focus.id}:${result.id}`,
+          name: focus.name,
+          address: isApproximate ? `Approximate area: ${result.address}` : result.address || focus.address,
+          category: 'Restaurants',
+          ...(isApproximate ? { description: 'Exact listing coordinates were not provided; this pin shows a matching area.' } : {}),
+        });
+        setLocationStatus({ kind: 'success', message: `${focus.name} is shown on the map.` });
+        mapWrapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+    }
+
+    if (focus.fallbackQuery && focus.searchQuery !== focus.fallbackQuery) {
+      pendingFoodMapFocusRef.current = { ...focus, searchQuery: focus.fallbackQuery };
+      submitSearchImmediately.current = true;
+      setSearch(focus.fallbackQuery);
+      setSearchOpen(true);
+      setSearchRequestVersion((version) => version + 1);
+      return;
+    }
+
+    pendingFoodMapFocusRef.current = null;
+    setLocationStatus({ kind: 'error', message: `Could not find a Bangkok map location for ${focus.name}.` });
+  }, [chooseGeocodedResult, geocodeStatus, geocodedResults]);
 
   useEffect(() => {
     if (handledHotelHandoffRef.current) return;

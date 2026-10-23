@@ -17,13 +17,14 @@ import { HotelListingCard } from '../components/HotelListingCard';
 import { MetroTimetablePanel } from '../components/MetroTimetablePanel';
 import { buildHotelDirectory, hasHotelVideoSnapshot, type HotelDirectoryListing } from '../data/hotel-directory';
 import { buildFoodDirectory } from '../data/food-directory';
-import type { BangkokMapPlace } from '../data/bangkok-map';
+import { isPointInBangkok, type BangkokMapPlace } from '../data/bangkok-map';
 import { guideEntries, type GuideCategory, type GuideEntry } from '../data/guide';
 import { curatedPlacePhotos } from '../data/place-photos';
 import { guideCoordinates } from '../data/coordinates';
 import { streetParts, streetPartById } from '../data/street-parts';
 import { popularPlaceParts, popularPlacePartById } from '../data/popular-place-parts';
 import { fetchBangkokHotels, fetchBangkokMapPlaces, getCachedBangkokHotels, getCachedBangkokMapPlaces } from '../lib/overpass-hotels';
+import { queueFoodMapFocus } from '../lib/food-map-handoff';
 import { queueHotelDestination, queueStreetDestination } from '../lib/hotel-map-handoff';
 
 const categoryIntro: Record<GuideCategory, string> = {
@@ -76,6 +77,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [nearbyError, setNearbyError] = useState('');
   const [streetHandoffError, setStreetHandoffError] = useState(false);
   const [popularPlaceHandoffError, setPopularPlaceHandoffError] = useState(false);
+  const [foodMapHandoffError, setFoodMapHandoffError] = useState(false);
   const [hotelResultLimit, setHotelResultLimit] = useState(60);
   const [foodResultLimit, setFoodResultLimit] = useState(120);
   const [hotelHandoffError, setHotelHandoffError] = useState(false);
@@ -267,6 +269,35 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       return;
     }
     setHotelHandoffError(false);
+    navigate('/dashboard');
+  }
+
+  function findFoodPlace(entry: GuideEntry) {
+    const metadata = entry.directoryMetadata;
+    const latitude = Number(metadata?.latitude);
+    const longitude = Number(metadata?.longitude);
+    const metadataPosition: [number, number] | undefined = Number.isFinite(latitude) && Number.isFinite(longitude)
+      ? [latitude, longitude]
+      : undefined;
+    const candidatePosition = entry.position ?? metadataPosition;
+    const position = candidatePosition && isPointInBangkok(candidatePosition) ? candidatePosition : undefined;
+    const area = metadata?.areaDistrict ?? (entry.locationLabel === 'Area / district' ? entry.location : undefined);
+    const exactAddress = entry.locationIsExact ? entry.location : undefined;
+    const locationQuery = exactAddress ?? area ?? (entry.locationLabel === 'Location not provided' ? undefined : entry.location);
+    const fallbackLocation = area ?? exactAddress;
+    const queued = queueFoodMapFocus({
+      id: entry.id,
+      name: entry.name,
+      address: entry.location,
+      searchQuery: [entry.name, locationQuery, 'Bangkok', 'Thailand'].filter(Boolean).join(', '),
+      ...(fallbackLocation ? { fallbackQuery: `${fallbackLocation}, Bangkok, Thailand` } : {}),
+      ...(position ? { position } : {}),
+    });
+    if (!queued) {
+      setFoodMapHandoffError(true);
+      return;
+    }
+    setFoodMapHandoffError(false);
     navigate('/dashboard');
   }
 
@@ -489,6 +520,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             </div>}
           </div>
         </div>
+        {foodMapHandoffError && <p className="form-error" role="alert">Could not open this place on the dashboard map. Please try again.</p>}
         {filteredFoodListings.length ? <>
           <section className="guide-grid guide-grid--horizontal" aria-label="Bangkok establishment directory from the spreadsheet and map listings">
             {filteredFoodListings.slice(0, foodResultLimit).map((entry, index) => (
@@ -499,6 +531,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
                 saved={favoriteIds.has(entry.id)}
                 ratingSummary={summariesByPlace.get(entry.id) ?? null}
                 onToggleSaved={() => toggleFavorite(entry.id)}
+                onFindFood={findFoodPlace}
               />
             ))}
           </section>
@@ -518,6 +551,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               saved={favoriteIds.has(entry.id)}
               ratingSummary={summariesByPlace.get(entry.id) ?? null}
               onToggleSaved={() => toggleFavorite(entry.id)}
+                onFindFood={findFoodPlace}
             />
           ))}
         </section>

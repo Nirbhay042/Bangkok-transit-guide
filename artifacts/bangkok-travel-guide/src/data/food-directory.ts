@@ -1,7 +1,8 @@
-import type { BangkokMapPlace } from './bangkok-map';
+import { isPointInBangkok, type BangkokMapPlace } from './bangkok-map';
 import { guideEntries, type GuideEntry } from './guide';
 import establishmentsDirectory from './establishments-directory.json';
 import bangkok400Directory from './bangkok-400-directory.json';
+import { guideCoordinates } from './coordinates';
 
 const foodGuideEntries = new Map(
   guideEntries.filter((entry) => entry.category === 'Food & drink').map((entry) => [entry.id, entry]),
@@ -22,6 +23,12 @@ function sameVenueName(left: string, right: string) {
 function optionalText(value: string | null) {
   const cleaned = value?.trim();
   return cleaned || undefined;
+}
+
+function coordinatePair(latitude?: string | null, longitude?: string | null): [number, number] | undefined {
+  if (!latitude || !longitude) return undefined;
+  const position: [number, number] = [Number(latitude), Number(longitude)];
+  return isPointInBangkok(position) ? position : undefined;
 }
 
 function osmListingUrl(id: string) {
@@ -63,6 +70,7 @@ export function buildFoodDirectory(places: BangkokMapPlace[]): GuideEntry[] {
       category: 'Food & drink',
       name,
       location: address,
+      position: place.position,
       locationIsExact: true,
       detail: '',
       advice: '',
@@ -89,6 +97,7 @@ export function buildFoodDirectory(places: BangkokMapPlace[]): GuideEntry[] {
       category: 'Food & drink',
       name: guideEntry.name,
       location: guideEntry.location,
+      position: guideCoordinates[guideEntry.id],
       locationIsExact: false,
       detail: '',
       advice: '',
@@ -115,6 +124,9 @@ export function buildFoodDirectory(places: BangkokMapPlace[]): GuideEntry[] {
       category: 'Food & drink',
       name: record.name,
       location,
+      position: coordinatePair(record.latitude, record.longitude)
+        ?? matchingEntry?.position
+        ?? (guideEntry ? guideCoordinates[guideEntry.id] : undefined),
       locationLabel: fullAddress
         ? 'Address as listed'
         : hasVerifiedMapAddress
