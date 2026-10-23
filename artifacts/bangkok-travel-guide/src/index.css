@@ -2176,7 +2176,7 @@ html[data-scroll-nav] .auth-intro .language-menu { visibility: hidden; }
 .eat-directory-filter__panel label { display: grid; gap: 6px; color: #302536; font: 600 12px/1.4 var(--app-font-sans); }
 .eat-directory-filter__panel select { width: 100%; min-height: 42px; padding: 0 11px; border: 1px solid #d8cbdc; border-radius: 7px; background: #fff; color: #211d27; font: 14px var(--app-font-sans); }
 .eat-directory-filter__clear { justify-self: start; border: 0; padding: 3px 0; background: transparent; color: #7140a4; cursor: pointer; font: 600 13px var(--app-font-sans); text-decoration: underline; text-underline-offset: 3px; }
-.hotel-directory-list { width: min(100%, 960px); margin-inline: auto; display: flex; flex-direction: column; gap: 14px; }
+.hotel-directory-list { width: min(100%, 800px); margin-inline: auto; display: flex; flex-direction: column; gap: 14px; }
 .hotel-directory-empty { padding: 32px 20px; border: 1px dashed #b9b9a8; background: #f8f4e9; color: #53675c; text-align: center; }
 .hotel-directory-empty .eat-directory-filter__clear { margin: 10px auto 0; }
 
