@@ -121,6 +121,32 @@ function MapControls({
   }, [map, mapRef, propsRef]);
 
   useEffect(() => {
+    const container = map.getContainer();
+    let animationFrame = 0;
+    const synchronizeSize = () => {
+      if (animationFrame) window.cancelAnimationFrame(animationFrame);
+      animationFrame = window.requestAnimationFrame(() => {
+        animationFrame = 0;
+        if (!container.isConnected || container.clientWidth === 0 || container.clientHeight === 0) return;
+        map.invalidateSize({ pan: false, debounceMoveend: true });
+      });
+    };
+
+    const resizeObserver = typeof ResizeObserver === 'undefined'
+      ? null
+      : new ResizeObserver(synchronizeSize);
+    resizeObserver?.observe(container);
+    window.addEventListener('resize', synchronizeSize);
+    synchronizeSize();
+
+    return () => {
+      resizeObserver?.disconnect();
+      window.removeEventListener('resize', synchronizeSize);
+      if (animationFrame) window.cancelAnimationFrame(animationFrame);
+    };
+  }, [map]);
+
+  useEffect(() => {
     map.setMaxBounds(maxBounds);
     map.setMinZoom(minZoom);
   }, [map, maxBounds, minZoom]);
