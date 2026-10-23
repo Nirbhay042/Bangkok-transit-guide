@@ -6,7 +6,7 @@
 - [Bangkok guide voice](bangkok-guide-voice.md) — prefer direct, specific copy over generic slogans; keep key text near-black and readable.
 - [Bangkok guide localization](language-localization.md) — support eleven locales while keeping traveler-written reviews, posts, trip details, and photo captions original.
 - [Autoplay destination videos](autoplay-destination-video.md) — use the exact 15-second YouTube clip; avoid extra links/controls and disclose preview anti-bot blocks.
-- [Hotel photos from result videos](hotel-video-photos.md) — verify each image against its hotel title on the same Agoda result card; never infer from list order.
+- [Hotel photo sourcing](hotel-video-photos.md) — use exact hotel-matched images with visible reuse license and source credit; don't substitute nearby properties.
 - [Street and place photo sourcing](place-photo-attribution.md) — use location-matched, credited photos; keep a clear placeholder when no exact licensed image is verified.
 - [Spreadsheet directory placement](spreadsheet-directory-placement.md) — keep all 94 imported establishment records in Eat and preserve each source category badge.
 - [Official metro timetable policy](metro-timetable-policy.md) — show operator-published Bangkok rail schedules only; never invent exact arrival times or label schedules live.

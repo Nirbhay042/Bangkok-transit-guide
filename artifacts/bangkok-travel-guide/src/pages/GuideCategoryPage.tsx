@@ -224,6 +224,10 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       address: listing.address ?? listing.location,
       position: listing.position,
       ...(listing.imageUrl ? { imageUrl: listing.imageUrl } : {}),
+      ...(listing.imageCredit ? { imageCredit: listing.imageCredit } : {}),
+      ...(listing.imageSource ? { imageSource: listing.imageSource } : {}),
+      ...(listing.imageLicense ? { imageLicense: listing.imageLicense } : {}),
+      ...(listing.imageLicenseUrl ? { imageLicenseUrl: listing.imageLicenseUrl } : {}),
       description: listing.about,
     });
     if (!saved) {

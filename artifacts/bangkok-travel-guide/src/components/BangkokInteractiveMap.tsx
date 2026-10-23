@@ -722,6 +722,10 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       category: destination.mapCategory ?? 'Hotels',
       position: destination.position,
       ...(destination.imageUrl ? { imageUrl: destination.imageUrl } : {}),
+      ...(destination.imageCredit ? { imageCredit: destination.imageCredit } : {}),
+      ...(destination.imageSource ? { imageSource: destination.imageSource } : {}),
+      ...(destination.imageLicense ? { imageLicense: destination.imageLicense } : {}),
+      ...(destination.imageLicenseUrl ? { imageLicenseUrl: destination.imageLicenseUrl } : {}),
       ...(destination.description ? { description: destination.description } : {}),
     };
     setSelectedGeocodedLocation(result);
@@ -976,7 +980,11 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           <span className="bangkok-map__popup-category">{selectedMapPlace.category}</span>
           <h3>{selectedMapPlace.name}</h3>
           {selectedMapPlace.description && <p>{selectedMapPlace.description}</p>}
-          {selectedMapPlace.imageCredit && <small className="bangkok-map__photo-credit">Photo: {selectedMapPlace.imageCredit}</small>}
+          {selectedMapPlace.imageCredit && <small className="bangkok-map__photo-credit">
+            Photo: {selectedMapPlace.imageCredit}
+            {selectedMapPlace.imageLicense && selectedMapPlace.imageLicenseUrl && <> · <a href={selectedMapPlace.imageLicenseUrl} target="_blank" rel="noopener noreferrer">{selectedMapPlace.imageLicense}</a></>}
+            {selectedMapPlace.imageSource && <> · <a href={selectedMapPlace.imageSource} target="_blank" rel="noopener noreferrer">Source</a></>}
+          </small>}
           <div className="bangkok-map__popup-facts">
             {selectedMapPlace.address && <span>Address: {selectedMapPlace.address}</span>}
             {selectedMapPlace.openingHours && <span>Opening hours: {selectedMapPlace.openingHours}</span>}

@@ -68,6 +68,10 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
       address: listing.address ?? listing.location,
       position: listing.position,
       ...(listing.imageUrl ? { imageUrl: listing.imageUrl } : {}),
+      ...(listing.imageCredit ? { imageCredit: listing.imageCredit } : {}),
+      ...(listing.imageSource ? { imageSource: listing.imageSource } : {}),
+      ...(listing.imageLicense ? { imageLicense: listing.imageLicense } : {}),
+      ...(listing.imageLicenseUrl ? { imageLicenseUrl: listing.imageLicenseUrl } : {}),
       description: listing.about,
     });
     if (saved) navigate('/dashboard');
@@ -99,7 +103,11 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
                       decoding="async"
                     />
                   : <div className="hotel-directory-card__photo-placeholder"><Building2 size={42} /><span>Hotel photo not listed</span></div>}
-                {listing.imageCredit && <small>{listing.imageCredit}</small>}
+                {listing.imageCredit && <small>
+                  Photo: {listing.imageCredit}
+                  {listing.imageLicense && listing.imageLicenseUrl && <> · <a href={listing.imageLicenseUrl} target="_blank" rel="noopener noreferrer">{listing.imageLicense}</a></>}
+                  {listing.imageSource && <> · <a href={listing.imageSource} target="_blank" rel="noopener noreferrer">Source</a></>}
+                </small>}
               </div>
               <div className="hotel-detail-overview">
                 <span className="category-label"><Building2 size={15} />Hotels</span>

@@ -8,6 +8,10 @@ export type GeocodedBangkokLocation = {
   position: [number, number];
   imageUrl?: string;
   description?: string;
+  imageCredit?: string;
+  imageSource?: string;
+  imageLicense?: string;
+  imageLicenseUrl?: string;
 };
 
 type NominatimResult = {

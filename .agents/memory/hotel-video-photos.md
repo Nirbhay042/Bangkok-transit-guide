@@ -1,10 +1,12 @@
 ---
-name: Hotel photos from result videos
-description: Safe matching rule for hotel thumbnails extracted from scrolling Agoda search recordings.
+name: Hotel photo sourcing
+description: Hotel image matching, reuse rights, attribution, and low-resolution Agoda video snapshots.
 ---
 
-Only use a hotel photo when the hotel name and its image are visibly associated in the same result card. A screen recording can show several cards at once, so matching by order or nearby OCR text can assign the wrong property photo.
+Prefer a high-resolution image that is visibly matched to the exact hotel and has a verified reuse license. Show the creator, license, and source link with the image. Never use a nearby property, a skyline view, or a similarly named hotel as a substitute. If a match or reuse right is unclear, keep the existing verified snapshot or a clear photo placeholder.
 
-**Why:** misattributed hotel photos mislead travelers about the property.
+For photos taken from Agoda videos, only match the image when the hotel name and photo are visibly associated in the same result card. Such snapshots are low-resolution; do not stretch them and present them as HD.
 
-**How to apply:** when extracting thumbnails from the supplied Agoda videos, verify each title-to-image pairing visually; otherwise keep an existing verified guide photo or show the photo placeholder. When reading Tesseract TSV, split each row on literal tabs instead of using CSV quote parsing, since OCR text can contain quote characters.
+**Why:** misattributed hotel photos mislead travelers, and hotel photos cannot be republished without permission or an applicable open license.
+
+**How to apply:** check the exact property match and license before adding a hotel image. Keep license and source attribution visible on listing, detail, and map views; otherwise use the existing snapshot or placeholder.

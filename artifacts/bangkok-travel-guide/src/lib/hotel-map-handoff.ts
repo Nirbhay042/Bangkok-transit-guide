@@ -6,9 +6,24 @@ export type PendingHotelDestination = {
   address: string;
   position: [number, number];
   imageUrl?: string;
+  imageCredit?: string;
+  imageSource?: string;
+  imageLicense?: string;
+  imageLicenseUrl?: string;
   description?: string;
   mapCategory?: 'Hotels' | 'Attractions';
 };
+
+function isSafeOptionalUrl(value: unknown) {
+  if (value === undefined) return true;
+  if (typeof value !== 'string' || !value.trim()) return false;
+  try {
+    const url = new URL(value, window.location.origin);
+    return url.protocol === 'https:' || url.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
 
 function validDestination(value: unknown): value is PendingHotelDestination {
   if (!value || typeof value !== 'object') return false;
@@ -25,7 +40,10 @@ function validDestination(value: unknown): value is PendingHotelDestination {
     && candidate.position[0] >= -90
     && candidate.position[0] <= 90
     && candidate.position[1] >= -180
-    && candidate.position[1] <= 180;
+    && candidate.position[1] <= 180
+    && isSafeOptionalUrl(candidate.imageUrl)
+    && isSafeOptionalUrl(candidate.imageSource)
+    && isSafeOptionalUrl(candidate.imageLicenseUrl);
 }
 
 export function queueHotelDestination(destination: PendingHotelDestination) {

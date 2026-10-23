@@ -24,6 +24,9 @@ export type BangkokMapPlace = {
   imageUrl?: string;
   imageAlt?: string;
   imageCredit?: string;
+  imageSource?: string;
+  imageLicense?: string;
+  imageLicenseUrl?: string;
   openingHours?: string;
   cuisine?: string;
   operator?: string;
@@ -62,7 +65,7 @@ const guidePlaces: BangkokMapPlace[] = guideEntries.flatMap((entry): BangkokMapP
       guideCategory: entry.category,
       guideEntryId: entry.id,
       coordinatesSource: 'guide',
-      ...(entry.imageUrl ? { imageUrl: entry.imageUrl, imageAlt: entry.imageAlt, imageCredit: entry.imageCredit } : {}),
+      ...(entry.imageUrl ? { imageUrl: entry.imageUrl, imageAlt: entry.imageAlt, imageCredit: entry.imageCredit, imageSource: entry.imageSource } : {}),
     }];
   }
 
@@ -77,7 +80,7 @@ const guidePlaces: BangkokMapPlace[] = guideEntries.flatMap((entry): BangkokMapP
       guideCategory: entry.category,
       guideEntryId: entry.id,
       coordinatesSource: 'guide',
-      ...(entry.imageUrl ? { imageUrl: entry.imageUrl, imageAlt: entry.imageAlt, imageCredit: entry.imageCredit } : {}),
+      ...(entry.imageUrl ? { imageUrl: entry.imageUrl, imageAlt: entry.imageAlt, imageCredit: entry.imageCredit, imageSource: entry.imageSource } : {}),
     }];
   }
 

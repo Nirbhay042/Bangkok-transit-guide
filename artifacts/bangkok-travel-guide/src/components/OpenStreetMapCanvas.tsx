@@ -144,7 +144,11 @@ function PlacePopup({ place }: { place: BangkokMapPlace }) {
       {place.stars && <span className="bangkok-map__popup-rating">{place.stars} stars</span>}
       {place.openingHours && <span>{place.openingHours}</span>}
     </div>
-    {place.imageCredit && <small className="bangkok-map__photo-credit">{place.imageCredit}</small>}
+    {place.imageCredit && <small className="bangkok-map__photo-credit">
+      Photo: {place.imageCredit}
+      {place.imageLicense && place.imageLicenseUrl && <> · <a href={place.imageLicenseUrl} target="_blank" rel="noopener noreferrer">{place.imageLicense}</a></>}
+      {place.imageSource && <> · <a href={place.imageSource} target="_blank" rel="noopener noreferrer">Source</a></>}
+    </small>}
   </div>;
 }
 
@@ -153,12 +157,20 @@ function LocationPopup({
   name,
   address,
   imageUrl,
+  imageCredit,
+  imageSource,
+  imageLicense,
+  imageLicenseUrl,
   onSetStartingPoint,
 }: {
   category: string;
   name: string;
   address?: string;
   imageUrl?: string;
+  imageCredit?: string;
+  imageSource?: string;
+  imageLicense?: string;
+  imageLicenseUrl?: string;
   onSetStartingPoint?: () => void;
 }) {
   const image = safeImageUrl(imageUrl);
@@ -167,6 +179,11 @@ function LocationPopup({
     <span className="bangkok-map__popup-category">{category}</span>
     <strong>{name}</strong>
     {address && <p>{address}</p>}
+    {imageCredit && <small className="bangkok-map__photo-credit">
+      Photo: {imageCredit}
+      {imageLicense && imageLicenseUrl && <> · <a href={imageLicenseUrl} target="_blank" rel="noopener noreferrer">{imageLicense}</a></>}
+      {imageSource && <> · <a href={imageSource} target="_blank" rel="noopener noreferrer">Source</a></>}
+    </small>}
     {onSetStartingPoint && <div className="bangkok-map__popup-actions">
       <button type="button" onClick={onSetStartingPoint}>Use as starting point</button>
     </div>}
@@ -283,6 +300,10 @@ export default function OpenStreetMapCanvas(props: Props) {
           name={props.selectedGeocodedLocation.name}
           address={props.selectedGeocodedLocation.description || props.selectedGeocodedLocation.address}
           imageUrl={props.selectedGeocodedLocation.imageUrl}
+          imageCredit={props.selectedGeocodedLocation.imageCredit}
+          imageSource={props.selectedGeocodedLocation.imageSource}
+          imageLicense={props.selectedGeocodedLocation.imageLicense}
+          imageLicenseUrl={props.selectedGeocodedLocation.imageLicenseUrl}
         />
       </Popup>
     </Marker>}

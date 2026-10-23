@@ -2113,6 +2113,12 @@ html[data-scroll-nav] .auth-intro .language-menu { visibility: hidden; }
   text-align: center;
 }
 .hotel-directory-card__credit { padding: 7px 9px; color: #fff; background: #183b35d9; font: 11px/1.4 var(--app-font-mono); }
+.hotel-directory-card__credit a,
+.hotel-detail-photo > small a,
+.bangkok-map__photo-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.hotel-directory-card__credit a:hover,
+.hotel-detail-photo > small a:hover,
+.bangkok-map__photo-credit a:hover { color: #fff; }
 .hotel-directory-card .card-top { margin-bottom: 14px; }
 .hotel-directory-card h3 { color: #162c27; font-size: clamp(22px, 2.2vw, 30px); }
 .guide-card--horizontal .card-top { margin-bottom: 14px; }
