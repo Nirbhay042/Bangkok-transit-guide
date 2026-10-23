@@ -36,6 +36,53 @@ function osmListingUrl(id: string) {
   return match ? `https://www.openstreetmap.org/${match[1]}/${match[2]}` : undefined;
 }
 
+function translateBangkokSpotDetails(area: string, source: string) {
+  const descriptions: Array<{ sourcePhrase: string; text: string }> = [
+    {
+      sourcePhrase: 'temple & heritage site',
+      text: 'A temple and heritage site featuring historic architecture, religious significance, and Thai culture.',
+    },
+    {
+      sourcePhrase: 'boutique cafe',
+      text: 'A boutique café known for specialty coffee, pastries, and Instagram-worthy interiors.',
+    },
+    {
+      sourcePhrase: 'street food market stall',
+      text: 'A street-food market stall serving authentic local Thai dishes and affordable street food.',
+    },
+    {
+      sourcePhrase: 'rooftop lounge',
+      text: 'A rooftop lounge with city skyline views, signature cocktails, and sunset atmosphere.',
+    },
+    {
+      sourcePhrase: 'fine dining restaurant',
+      text: 'A fine-dining restaurant offering gourmet dishes, Michelin recognition, and a luxury dining experience.',
+    },
+    {
+      sourcePhrase: 'night market zone',
+      text: 'A night-market area for late-night shopping, local snacks, clothing, and live music.',
+    },
+    {
+      sourcePhrase: 'community park & garden',
+      text: 'A community park and garden with greenery, jogging trails, a peaceful atmosphere, and room to unwind.',
+    },
+    {
+      sourcePhrase: 'live music bar & pub',
+      text: 'A live-music bar and pub featuring live bands, craft beer, and a lively nightlife atmosphere.',
+    },
+    {
+      sourcePhrase: 'riverside pier & market',
+      text: 'A riverside pier and market with Chao Phraya River views, seafood dining, and local handicrafts.',
+    },
+    {
+      sourcePhrase: 'vegan & organic eatery',
+      text: 'A vegan and organic eatery serving plant-based Thai food, smoothie bowls, and organic salads.',
+    },
+  ];
+  const match = descriptions.find(({ sourcePhrase }) => source.includes(sourcePhrase));
+  return match ? `${match.text} Located in ${area}.` : source;
+}
+
 export function buildFoodDirectory(places: BangkokMapPlace[]): GuideEntry[] {
   const listings = new Map<string, GuideEntry>();
 
@@ -175,7 +222,7 @@ export function buildFoodDirectory(places: BangkokMapPlace[]): GuideEntry[] {
     location: record.area,
     locationLabel: 'Area / district',
     locationIsExact: false,
-    detail: record.details,
+    detail: translateBangkokSpotDetails(record.area, record.details),
     directoryMetadata: {
       mainCategory: record.category,
       subcategory: '',
