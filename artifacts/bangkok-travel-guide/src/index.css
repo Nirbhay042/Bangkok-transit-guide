@@ -3006,3 +3006,97 @@ html[data-scroll-nav] .scroll-nav-fallback {
     font-size: 10px !important;
   }
 }
+
+/* The entire page background shifts from violet toward rose as the traveler
+   scrolls. Keep it on the page surface rather than overlaying text or controls. */
+body,
+.page-shell,
+.planner-shell,
+.auth-page,
+main[style*="min-height: 100dvh"] {
+  background-color: hsl(var(--scene-hue, 278) 42% 95%) !important;
+  transition: background-color 680ms cubic-bezier(.2,.7,.2,1);
+}
+.page-shell,
+.planner-shell,
+.auth-page,
+main[style*="min-height: 100dvh"] {
+  background: hsl(var(--scene-hue, 278) 42% 95%) !important;
+}
+
+.motion-enabled [data-motion-reveal] {
+  transform: perspective(1100px) translate3d(0, 48px, 0) rotateX(7deg) scale(.978);
+  transition-delay: var(--motion-stagger, 0ms);
+  transform-origin: 50% 0%;
+}
+.motion-enabled [data-motion-reveal].motion-visible {
+  transform: perspective(1100px) translate3d(0, 0, 0) rotateX(0) rotateY(0) scale(1);
+}
+.motion-enabled .guide-card[data-motion-reveal],
+.motion-enabled .photo-card[data-motion-reveal],
+.motion-enabled .trip-list-card[data-motion-reveal],
+.motion-enabled .post-card[data-motion-reveal],
+.motion-enabled .saved-place[data-motion-reveal],
+.motion-enabled .day-card[data-motion-reveal],
+.motion-enabled .stop-card[data-motion-reveal] {
+  transition-delay: var(--motion-stagger, 0ms);
+}
+.motion-route-enter:has(.bangkok-map__canvas) {
+  animation-name: route-arrive-map;
+}
+@keyframes route-arrive-map {
+  from { opacity: .74; }
+  to { opacity: 1; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.guide-card, .feature-overview-card, .home-feature-photo-card, .photo-card, .trip-list-card, .saved-place, .post-card, .report-card) {
+    transform-style: preserve-3d;
+    transition: transform 190ms cubic-bezier(.18,.72,.22,1), box-shadow 300ms cubic-bezier(.18,.72,.22,1);
+  }
+  :is(.guide-card, .feature-overview-card, .home-feature-photo-card, .photo-card, .trip-list-card, .saved-place, .post-card, .report-card):hover {
+    transform: perspective(1050px) translate3d(0, -7px, 12px) rotateX(var(--tilt-x, 2deg)) rotateY(var(--tilt-y, -1deg)) scale(1.012);
+    box-shadow: 0 20px 42px rgba(62, 35, 91, .15);
+  }
+}
+
+:is(button:not(:disabled), a[href], [role="button"]:not([aria-disabled="true"])) {
+  transform-origin: center;
+}
+:is(button:not(:disabled), [role="button"]:not([aria-disabled="true"])):active {
+  box-shadow: 0 2px 5px rgba(49, 27, 76, .16);
+}
+.save-place-button.saved {
+  animation: favorite-arrive 360ms cubic-bezier(.18,.8,.25,1.2);
+}
+@keyframes favorite-arrive {
+  0% { transform: scale(.88); }
+  62% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+
+@media (max-width: 767px) {
+  .motion-enabled [data-motion-reveal] {
+    transform: perspective(950px) translate3d(0, 32px, 0) rotateX(4deg) scale(.985);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-enabled [data-motion-reveal],
+  .motion-enabled [data-motion-reveal].motion-visible {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  body,
+  .page-shell,
+  .planner-shell,
+  .auth-page,
+  main[style*="min-height: 100dvh"],
+  :is(.guide-card, .feature-overview-card, .home-feature-photo-card, .photo-card, .trip-list-card, .saved-place, .post-card, .report-card):hover {
+    transition: none !important;
+    transform: none !important;
+    box-shadow: inherit;
+  }
+  .save-place-button.saved { animation: none; }
+}
