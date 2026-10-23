@@ -73,6 +73,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       : [];
   const useHotelCardSizing = !isHotel
     && (entry.category === 'Streets & neighborhoods' || entry.category === 'Places to see');
+  const isPopularPlaceCard = entry.category === 'Places to see';
   const displayedPhotoIndex = Math.min(activePhotoIndex, Math.max(galleryImages.length - 1, 0));
   const displayedPhoto = galleryImages[displayedPhotoIndex];
   const photoGalleryClass = isHotel
@@ -192,7 +193,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       ? 'No verified street photo yet'
       : 'No verified place photo yet';
   return (
-    <article className={`guide-card ${entry.imageUrl ? 'guide-card-with-photo' : ''}${isHotel ? ' hotel-directory-card' : isHorizontalPhotoCard ? ' guide-card--horizontal' : ''}${useHotelCardSizing ? ' guide-card--hotel-sizing' : ''}`} style={{ animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-guide-${entry.id}`}>
+    <article className={`guide-card ${entry.imageUrl ? 'guide-card-with-photo' : ''}${isHotel ? ' hotel-directory-card' : isHorizontalPhotoCard ? ' guide-card--horizontal' : ''}${useHotelCardSizing ? ' guide-card--hotel-sizing' : ''}${isPopularPlaceCard ? ' guide-card--popular-place' : ''}`} style={{ animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-guide-${entry.id}`}>
       {isHorizontalPhotoCard ? <>
         <div className={isHotel ? 'hotel-directory-card__content' : 'guide-card--horizontal__content'}>{cardContent}</div>
         <aside className={isHotel ? 'hotel-directory-card__media' : 'guide-card--horizontal__media'}>

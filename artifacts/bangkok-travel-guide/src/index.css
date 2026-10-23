@@ -3168,3 +3168,23 @@ main[style*="min-height: 100dvh"] {
     min-height: 160px;
   }
 }
+
+.guide-card.guide-card--popular-place {
+  height: 300px;
+  min-height: 300px;
+  grid-template-rows: minmax(0, 1fr);
+}
+.guide-card--popular-place .guide-card--horizontal__content {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 900px) {
+  .guide-card.guide-card--popular-place {
+    height: 460px;
+    min-height: 460px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 160px minmax(0, 1fr);
+  }
+}
