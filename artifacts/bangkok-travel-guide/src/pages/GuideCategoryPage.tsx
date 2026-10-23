@@ -204,7 +204,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   }, [foodListings]);
   const filteredFoodListings = useMemo(() => {
     const query = foodSearch.trim().toLocaleLowerCase();
-    return foodListings.filter((entry) => {
+    const filtered = foodListings.filter((entry) => {
       const metadata = entry.directoryMetadata;
       const area = metadata?.areaDistrict ?? (entry.locationLabel === 'Area / district' ? entry.location : undefined);
       const matchesSearch = !query || [
@@ -222,7 +222,13 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         && (foodAreaFilter === 'all' || area === foodAreaFilter)
         && (foodPreferenceFilter === 'all' || metadata?.foodPreference === foodPreferenceFilter);
     });
-  }, [foodListings, foodCategoryFilter, foodAreaFilter, foodPreferenceFilter, foodSearch]);
+    if (!nearbyActive || !nearbyPosition) return filtered;
+    return filtered.sort((a, b) => {
+      const distanceA = a.position ? distanceBetweenMeters(nearbyPosition, a.position) : Number.POSITIVE_INFINITY;
+      const distanceB = b.position ? distanceBetweenMeters(nearbyPosition, b.position) : Number.POSITIVE_INFINITY;
+      return distanceA - distanceB;
+    });
+  }, [foodListings, foodCategoryFilter, foodAreaFilter, foodPreferenceFilter, foodSearch, nearbyActive, nearbyPosition]);
   const streetListings = useMemo(() => {
     const query = streetSearch.trim().toLocaleLowerCase();
     const withPositions = entries
@@ -273,12 +279,17 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     () => new Set((favoriteQuery.data?.favorites ?? []).map((favorite) => favorite.placeId)),
     [favoriteQuery.data?.favorites],
   );
-  const displayedHotelListings = useMemo(
-    () => hotelSavedOnly
+  const displayedHotelListings = useMemo(() => {
+    const listings = hotelSavedOnly
       ? filteredHotelListings.filter((listing) => favoriteIds.has(listing.id))
-      : filteredHotelListings,
-    [favoriteIds, filteredHotelListings, hotelSavedOnly],
-  );
+      : filteredHotelListings;
+    if (!nearbyActive || !nearbyPosition) return listings;
+    return [...listings].sort((a, b) => {
+      const distanceA = a.position ? distanceBetweenMeters(nearbyPosition, a.position) : Number.POSITIVE_INFINITY;
+      const distanceB = b.position ? distanceBetweenMeters(nearbyPosition, b.position) : Number.POSITIVE_INFINITY;
+      return distanceA - distanceB;
+    });
+  }, [favoriteIds, filteredHotelListings, hotelSavedOnly, nearbyActive, nearbyPosition]);
   const hotelFiltersActive = hotelAreaFilter !== 'all'
     || hotelMinimumRating !== 'all'
     || hotelMinimumPrice !== ''
@@ -404,7 +415,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     setStreetAreaFilter('all');
   }
 
-  function showNearbySort(itemType: 'streets' | 'places') {
+  function showNearbySort(itemType: 'hotels' | 'food' | 'streets' | 'places') {
     if (nearbyActive) {
       setNearbyActive(false);
       setNearbyPosition(null);
@@ -425,7 +436,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       },
       (error) => {
         setNearbyError(error.code === error.PERMISSION_DENIED
-          ? `Allow location access to sort ${itemType} near you.`
+          ? `Allow location access to sort ${itemType === 'food' ? 'restaurants' : itemType} near you.`
           : 'Could not get your location. Please try again.');
         setNearbyLoading(false);
       },
@@ -442,6 +453,14 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
 
   function showNearbyStreets() {
     showNearbySort('streets');
+  }
+
+  function showNearbyHotels() {
+    showNearbySort('hotels');
+  }
+
+  function showNearbyFood() {
+    showNearbySort('food');
   }
 
   return (
@@ -483,6 +502,17 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               />
               {hotelSearch && <button type="button" aria-label="Clear hotel search" onClick={() => setHotelSearch('')}><X size={15} /></button>}
             </label>
+            <button
+              className={`street-nearby-button eat-directory-filter__trigger${nearbyActive ? ' is-active' : ''}`}
+              type="button"
+              onClick={showNearbyHotels}
+              disabled={nearbyLoading}
+              aria-pressed={nearbyActive}
+              data-testid="button-hotels-nearby"
+            >
+              {nearbyLoading ? <LoaderCircle size={16} className="spin" /> : <LocateFixed size={16} />}
+              {nearbyLoading ? 'Finding your location…' : nearbyActive ? 'Clear nearby sort' : 'Nearby me'}
+            </button>
             <div className="eat-directory-filter">
               <button
                 className="eat-directory-filter__trigger"
@@ -541,6 +571,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             </div>
           </div>
         </section>
+        {nearbyError && <p className="street-nearby-message" role="status">{nearbyError}</p>}
         {hotelHandoffError && <p className="form-error" role="alert">Could not open this hotel on the dashboard map. Please try again.</p>}
         {displayedHotelListings.length ? <>
           <section className="hotel-directory-list" aria-label="Bangkok hotel search results">
@@ -604,6 +635,17 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             />
             {foodSearch && <button type="button" aria-label="Clear Eat search" onClick={() => setFoodSearch('')}><X size={15} /></button>}
           </div>
+          <button
+            className={`street-nearby-button eat-directory-filter__trigger${nearbyActive ? ' is-active' : ''}`}
+            type="button"
+            onClick={showNearbyFood}
+            disabled={nearbyLoading}
+            aria-pressed={nearbyActive}
+            data-testid="button-eat-nearby"
+          >
+            {nearbyLoading ? <LoaderCircle size={16} className="spin" /> : <LocateFixed size={16} />}
+            {nearbyLoading ? 'Finding your location…' : nearbyActive ? 'Clear nearby sort' : 'Nearby me'}
+          </button>
           <div className="eat-directory-filter">
             <button
               type="button"
@@ -642,6 +684,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             </div>}
           </div>
         </div>
+        {nearbyError && <p className="street-nearby-message" role="status">{nearbyError}</p>}
         {foodMapHandoffError && <p className="form-error" role="alert">Could not open this place on the dashboard map. Please try again.</p>}
         {filteredFoodListings.length ? <>
           <section className="guide-grid guide-grid--horizontal" aria-label="Bangkok establishment directory from the spreadsheet and map listings">
@@ -692,7 +735,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             {streetSearch && <button type="button" aria-label="Clear street search" onClick={() => setStreetSearch('')}><X size={15} /></button>}
           </label>
           <button
-            className={`street-nearby-button${nearbyActive ? ' is-active' : ''}`}
+            className={`street-nearby-button eat-directory-filter__trigger${nearbyActive ? ' is-active' : ''}`}
             type="button"
             onClick={showNearbyStreets}
             disabled={nearbyLoading}
@@ -772,7 +815,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             {popularPlaceSearch && <button type="button" aria-label="Clear popular places search" onClick={() => setPopularPlaceSearch('')}><X size={15} /></button>}
           </label>
           <button
-            className={`street-nearby-button${nearbyActive ? ' is-active' : ''}`}
+            className={`street-nearby-button eat-directory-filter__trigger${nearbyActive ? ' is-active' : ''}`}
             type="button"
             onClick={() => showNearbySort('places')}
             disabled={nearbyLoading}
