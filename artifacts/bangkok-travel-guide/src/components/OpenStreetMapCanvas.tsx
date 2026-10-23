@@ -38,6 +38,7 @@ export type MapCanvasProps = {
   originLabel: string;
   clickedMapLocation: ClickedLocation | null;
   selectedGeocodedLocation: GeocodedBangkokLocation | null;
+  destinationMarker: { id: string; name: string; position: MapPoint; category: MapCategory } | null;
   manualPick: boolean;
   categoryColors: Record<MapCategory, string>;
   categorySymbols: Record<MapCategory, string>;
@@ -74,6 +75,27 @@ function makePinIcon(color: string, symbol?: string, variant?: 'user' | 'search'
     iconAnchor: variant === 'selected' ? [23, 23] : variant === 'origin' ? [22, 46] : [16, 16],
   });
 }
+
+function makeDestinationIcon(): L.DivIcon {
+  return L.divIcon({
+    className: 'bangkok-map__destination-marker',
+    html: `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="64" viewBox="0 0 72 96" aria-hidden="true">
+      <defs><linearGradient id="destination-red" x1="12" y1="4" x2="60" y2="65" gradientUnits="userSpaceOnUse"><stop stop-color="#ff2638"/><stop offset="1" stop-color="#b90019"/></linearGradient><filter id="destination-shadow" x="-20%" y="-10%" width="140%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="1.5" flood-color="#4b1018" flood-opacity=".3"/></filter></defs>
+      <ellipse cx="36" cy="88" rx="16" ry="4" fill="#f3bd24" opacity=".92"/>
+      <ellipse cx="36" cy="88" rx="7" ry="2" fill="#72000e"/>
+      <path d="M33 59h6v28h-6z" fill="#79000e"/>
+      <path d="M36 66S8 37 8 25a28 28 0 1 1 56 0C64 37 36 66 36 66Z" fill="url(#destination-red)" stroke="#fff" stroke-width="2.2" filter="url(#destination-shadow)"/>
+      <path d="M36 0a25 25 0 0 1 0 50V0Z" fill="#a90017" opacity=".52"/>
+      <circle cx="36" cy="25" r="15.6" fill="#f5c32a"/>
+      <circle cx="36" cy="25" r="12.2" fill="#fff4d9"/>
+    </svg>`,
+    iconSize: [48, 64],
+    iconAnchor: [24, 58],
+    tooltipAnchor: [0, -57],
+  });
+}
+
+const hotelDestinationSymbol = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8h5v13M10 21V3h6v18M16 21V8h3v13"/><path d="M6.5 11h2M6.5 14h2M12 7h2M12 10h2M12 13h2M12 16h2M17.5 11h1M17.5 14h1"/></svg>';
 
 function MapControls({
   mapRef,
@@ -237,14 +259,29 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
     [props.routeOriginSymbol],
   );
   const searchIcon = useMemo(() => makePinIcon('#db2777', undefined, 'search'), []);
+  const destinationIcon = useMemo(() => makeDestinationIcon(), []);
   const selectedIcon = useMemo(() => {
     const category = props.selectedGeocodedLocation?.category as MapCategory | undefined;
+    const isHotelDestination = Boolean(
+      props.selectedGeocodedLocation?.id.startsWith('guide-destination:')
+      && props.selectedGeocodedLocation.category === 'Hotels',
+    );
+    const isRestaurantDestination = Boolean(
+      props.selectedGeocodedLocation?.id.startsWith('food-map:')
+      && props.selectedGeocodedLocation.category === 'Restaurants',
+    );
     return makePinIcon(
-      (category && props.categoryColors[category]) || '#db2777',
-      category ? props.categorySymbols[category] : undefined,
+      isHotelDestination
+        ? '#ffab12'
+        : isRestaurantDestination
+          ? '#ffc333'
+          : (category && props.categoryColors[category]) || '#db2777',
+      isHotelDestination
+        ? hotelDestinationSymbol
+        : category ? props.categorySymbols[category] : undefined,
       'selected',
     );
-  }, [props.categoryColors, props.categorySymbols, props.selectedGeocodedLocation?.category]);
+  }, [props.categoryColors, props.categorySymbols, props.selectedGeocodedLocation?.category, props.selectedGeocodedLocation?.id]);
   const hasSatelliteLabels = props.mapView === 'satellite';
   const activeOrigin = props.trackingEnabled && props.livePosition ? props.livePosition : props.location;
   const hasManualRouteOrigin = Boolean(activeOrigin && !props.trackingEnabled && props.originPlaceId !== 'current');
@@ -253,6 +290,15 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
     && props.selectedGeocodedLocation
     && props.selectedGeocodedLocation.position[0] === activeOrigin?.[0]
     && props.selectedGeocodedLocation.position[1] === activeOrigin?.[1],
+  );
+  const selectedGeocodeHasSpecificDestinationPin = Boolean(
+    props.selectedGeocodedLocation
+    && (
+      (props.selectedGeocodedLocation.id.startsWith('guide-destination:')
+        && props.selectedGeocodedLocation.category === 'Hotels')
+      || (props.selectedGeocodedLocation.id.startsWith('food-map:')
+        && props.selectedGeocodedLocation.category === 'Restaurants')
+    ),
   );
   const clickedLocationIsSelectedGeocode = Boolean(
     props.clickedMapLocation
@@ -291,7 +337,7 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
       onStatusChange={setMapboxStatus}
     />
 
-    {props.visiblePlaces.map((place) => <Marker
+    {props.visiblePlaces.filter((place) => place.id !== props.destinationMarker?.id).map((place) => <Marker
       key={place.id}
       position={place.position}
       icon={placeIcons.get(place.category) ?? searchIcon}
@@ -331,7 +377,9 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
 
     {props.selectedGeocodedLocation && !selectedGeocodeIsRouteOrigin && <Marker
       position={props.selectedGeocodedLocation.position}
-      icon={selectedIcon}
+      icon={props.destinationMarker?.id === props.selectedGeocodedLocation.id && !selectedGeocodeHasSpecificDestinationPin
+        ? destinationIcon
+        : selectedIcon}
       title={props.selectedGeocodedLocation.name}
     >
       <Tooltip
@@ -353,6 +401,22 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
         />
       </Popup>
     </Marker>}
+
+    {props.destinationMarker
+      && props.destinationMarker.id !== props.selectedGeocodedLocation?.id
+      && <Marker
+        position={props.destinationMarker.position}
+        icon={destinationIcon}
+        title={props.destinationMarker.name}
+        zIndexOffset={1500}
+      >
+        <Tooltip
+          direction="top"
+          offset={[0, -12]}
+          className={hasSatelliteLabels ? 'bangkok-map__satellite-tooltip' : ''}
+          permanent={hasSatelliteLabels}
+        >{props.destinationMarker.name}</Tooltip>
+      </Marker>}
 
     {activeOrigin && <>
       <Marker position={activeOrigin} icon={hasManualRouteOrigin ? routeOriginIcon : userIcon} title={props.originLabel}>

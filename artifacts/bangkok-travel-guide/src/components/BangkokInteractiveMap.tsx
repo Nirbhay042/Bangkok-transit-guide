@@ -94,7 +94,7 @@ const categorySymbols: Record<MapCategory, string> = {
   Temples: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5H3l9-5ZM4 10h16M6 11v6m4-6v6m4-6v6m4-6v6M3 19h18M2 21h20"/></svg>',
   'Metro stations': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="17" rx="4"/><path d="M8 7h8v5H8zM8 20l-2 2m10-2 2 2M8 15h.01M16 15h.01"/></svg>',
 };
-const userLocationSymbol = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="1"/></svg>';
+const userLocationSymbol = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20v-2a8 8 0 0 1 16 0v2H4Z"/></svg>';
 const routeOriginSymbol = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10l7-7 7 7v11M9 21v-7h6v7M9 10h.01M15 10h.01"/></svg>';
 
 function CategorySymbol({ category, className = '' }: { category: MapCategory; className?: string }) {
@@ -800,6 +800,39 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     startLiveTracking();
   }, [focusMapAtLocation, startLiveTracking]);
 
+  const showFoodDestination = useCallback((
+    focus: PendingFoodMapFocus,
+    match: GeocodedBangkokLocation,
+  ) => {
+    if (!isPointInBangkok(match.position)) {
+      setLocationStatus({ kind: 'error', message: 'Choose a restaurant location inside Bangkok.' });
+      return;
+    }
+    pendingFoodMapFocusRef.current = null;
+    const result: GeocodedBangkokLocation = {
+      ...match,
+      id: `food-map:${focus.id}:${match.id}`,
+      name: focus.name,
+      address: match.address || focus.address,
+      category: 'Restaurants',
+    };
+    setSelectedGeocodedLocation(result);
+    setManualDestination(result);
+    setDestinationId('searched-destination');
+    setSelectedMapPlace(null);
+    setClickedMapLocation({
+      id: result.id,
+      position: result.position,
+      name: result.name,
+      address: result.address,
+      loading: false,
+    });
+    setSearch(result.name);
+    setSearchOpen(false);
+    focusMapAtLocation(result.position, result.bounds);
+    setLocationStatus({ kind: 'success', message: `${result.name} is shown at the selected restaurant location.` });
+  }, [focusMapAtLocation]);
+
   const chooseGeocodedResult = useCallback((result: GeocodedBangkokLocation) => {
     const pendingHotel = pendingHotelDestinationRef.current;
     if (pendingHotel) {
@@ -811,6 +844,11 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       showHotelDestination(pendingHotel, result.position, result);
       return;
     }
+    const pendingFood = pendingFoodMapFocusRef.current;
+    if (pendingFood) {
+      showFoodDestination(pendingFood, result);
+      return;
+    }
     setSelectedGeocodedLocation(result);
     setManualDestination(result);
     setDestinationId('searched-destination');
@@ -818,7 +856,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     setClickedMapLocation({ id: result.id, position: result.position, name: result.name, address: result.address, loading: false });
     setSearchOpen(false);
     focusMapAtLocation(result.position, result.bounds);
-  }, [focusMapAtLocation, showHotelDestination]);
+  }, [focusMapAtLocation, showFoodDestination, showHotelDestination]);
 
   useEffect(() => {
     if (handledFoodMapFocusRef.current) return;
@@ -851,20 +889,15 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     if (!focus || (geocodeStatus !== 'ready' && geocodeStatus !== 'error')) return;
 
     if (geocodeStatus === 'ready') {
-      const result = geocodedResults.find((candidate) => isPointInBangkok(candidate.position));
+      const normalizeName = (value: string) => value.normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+      const targetName = normalizeName(focus.name);
+      const result = geocodedResults.find((candidate) => (
+        isPointInBangkok(candidate.position)
+        && targetName.length > 0
+        && normalizeName(candidate.name) === targetName
+      ));
       if (result) {
-        pendingFoodMapFocusRef.current = null;
-        const isApproximate = focus.searchQuery === focus.fallbackQuery
-          || result.name.toLocaleLowerCase() !== focus.name.toLocaleLowerCase();
-        chooseGeocodedResult({
-          ...result,
-          id: `food-map:${focus.id}:${result.id}`,
-          name: focus.name,
-          address: isApproximate ? `Approximate area: ${result.address}` : result.address || focus.address,
-          category: 'Restaurants',
-          ...(isApproximate ? { description: 'Exact listing coordinates were not provided; this pin shows a matching area.' } : {}),
-        });
-        setLocationStatus({ kind: 'success', message: `${focus.name} is shown on the map.` });
+        showFoodDestination(focus, result);
         mapWrapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
@@ -879,9 +912,12 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       return;
     }
 
-    pendingFoodMapFocusRef.current = null;
-    setLocationStatus({ kind: 'error', message: `Could not find a Bangkok map location for ${focus.name}.` });
-  }, [chooseGeocodedResult, geocodeStatus, geocodedResults]);
+    setLocationStatus({
+      kind: 'error',
+      message: `Exact map location for ${focus.name} could not be confirmed. Select the matching restaurant from the map search results.`,
+    });
+    setSearchOpen(true);
+  }, [geocodeStatus, geocodedResults, showFoodDestination]);
 
   useEffect(() => {
     if (handledHotelHandoffRef.current) return;
@@ -1234,6 +1270,12 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           originLabel={originLabel}
           clickedMapLocation={clickedMapLocation}
           selectedGeocodedLocation={selectedGeocodedLocation}
+          destinationMarker={selectedDestination ? {
+            id: selectedDestination.id,
+            name: selectedDestination.name,
+            position: selectedDestination.position,
+            category: selectedDestination.category as MapCategory,
+          } : null}
           manualPick={manualMode === 'map'}
           categoryColors={categoryColors}
           categorySymbols={categorySymbols}

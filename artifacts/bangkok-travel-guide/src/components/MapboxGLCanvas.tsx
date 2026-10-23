@@ -56,6 +56,10 @@ const categoryIconId = (category: MapCategory) => `bangkok-marker-${category.toL
 const placeIconLayerId = 'bangkok-place-symbols';
 const clusterLayerId = 'bangkok-place-clusters';
 const clusterCountLayerId = 'bangkok-place-cluster-count';
+const userLocationMarkerLayerId = 'bangkok-user-location-pin';
+const hotelDestinationMarkerLayerId = 'bangkok-hotel-destination-pin';
+const restaurantDestinationMarkerLayerId = 'bangkok-restaurant-destination-pin';
+const destinationMarkerLayerId = 'bangkok-route-destination-pin';
 const specialMarkerLayerId = 'bangkok-special-markers';
 
 function getMapLanguage(locale: AppLocale): string {
@@ -83,15 +87,82 @@ function mapPoint([latitude, longitude]: MapPoint): [number, number] {
   return [longitude, latitude];
 }
 
-function createMarkerSvg(symbol: string | undefined, color: string, kind: 'place' | 'user' | 'search') {
+function createMarkerSvg(symbol: string | undefined, color: string, kind: 'place' | 'user' | 'search' | 'hotel' | 'restaurant' | 'destination') {
   const body = symbol
     ?.replace(/<svg\b[^>]*>/i, '')
     .replace(/<\/svg>/i, '')
     .replaceAll('currentColor', '#fff')
     .replaceAll('stroke-width="1.8"', 'stroke-width="2"') ?? '<circle cx="12" cy="12" r="5"/>';
   const fill = color.replace(/[^#a-f0-9]/gi, '');
+  if (kind === 'hotel') {
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="80" viewBox="0 0 72 80">
+      <defs>
+        <linearGradient id="hotel-pin" x1="8" y1="6" x2="64" y2="72" gradientUnits="userSpaceOnUse"><stop stop-color="#ffd459"/><stop offset=".48" stop-color="#ffab12"/><stop offset="1" stop-color="#f27b13"/></linearGradient>
+        <filter id="hotel-pin-shadow" x="-20%" y="-12%" width="140%" height="135%"><feDropShadow dx="0" dy="2.5" stdDeviation="2.3" flood-color="#68410c" flood-opacity=".32"/></filter>
+      </defs>
+      <ellipse cx="36" cy="75" rx="24" ry="4" fill="#8a5811" opacity=".2"/>
+      <ellipse cx="36" cy="75" rx="17" ry="2.3" fill="#ffb21e" opacity=".65"/>
+      <path d="M36 72S9 42 9 27a27 27 0 1 1 54 0C63 42 36 72 36 72Z" fill="url(#hotel-pin)" stroke="#fff" stroke-width="3.2" filter="url(#hotel-pin-shadow)"/>
+      <circle cx="36" cy="27" r="19.2" fill="#fff"/>
+      <g fill="#f59b16">
+        <path d="M16 24h12v20H16zM29 17h14v27H29zM44 24h12v20H44z"/>
+      </g>
+      <g fill="#fff">
+        <path d="M18 27h3v3h-3zm5 0h3v3h-3zm-5 5h3v3h-3zm5 0h3v3h-3zm-5 5h3v3h-3zm5 0h3v3h-3z"/>
+        <path d="M31 27h3v3h-3zm7 0h3v3h-3zm-7 5h3v3h-3zm7 0h3v3h-3zm-7 5h3v3h-3zm7 0h3v3h-3z"/>
+        <path d="M46 27h3v3h-3zm5 0h3v3h-3zm-5 5h3v3h-3zm5 0h3v3h-3zm-5 5h3v3h-3zm5 0h3v3h-3z"/>
+      </g>
+      <path d="M29 23h14v-5H29z" fill="#e88612"/>
+      <text x="36" y="21" text-anchor="middle" font-family="Arial,sans-serif" font-size="5.2" font-weight="700" fill="#fff">HOTEL</text>
+    </svg>`;
+  }
+  if (kind === 'restaurant') {
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="80" viewBox="0 0 72 80">
+      <defs>
+        <linearGradient id="restaurant-pin" x1="8" y1="6" x2="64" y2="72" gradientUnits="userSpaceOnUse"><stop stop-color="#ffe067"/><stop offset=".48" stop-color="#ffc52f"/><stop offset="1" stop-color="#f39a16"/></linearGradient>
+        <filter id="restaurant-pin-shadow" x="-20%" y="-12%" width="140%" height="135%"><feDropShadow dx="0" dy="2.5" stdDeviation="2.3" flood-color="#68410c" flood-opacity=".32"/></filter>
+      </defs>
+      <ellipse cx="36" cy="75" rx="24" ry="4" fill="#8a5811" opacity=".2"/>
+      <ellipse cx="36" cy="75" rx="17" ry="2.3" fill="#ffc333" opacity=".65"/>
+      <path d="M36 72S9 42 9 27a27 27 0 1 1 54 0C63 42 36 72 36 72Z" fill="url(#restaurant-pin)" stroke="#fff" stroke-width="3.2" filter="url(#restaurant-pin-shadow)"/>
+      <circle cx="36" cy="27" r="19.2" fill="#fff"/>
+      <g fill="none" stroke="#f1a817" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M26 16v8a5 5 0 0 0 10 0v-8M29 16v8m4-8v8M31 29v17"/>
+        <path d="M45 16c-5 5-6 12-3 15v15M45 16v30"/>
+      </g>
+    </svg>`;
+  }
+  if (kind === 'destination') {
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="80" viewBox="0 0 72 80">
+      <defs>
+        <linearGradient id="destination-pin" x1="8" y1="5" x2="63" y2="65" gradientUnits="userSpaceOnUse"><stop stop-color="#ff3040"/><stop offset=".5" stop-color="#f20d26"/><stop offset="1" stop-color="#b40019"/></linearGradient>
+        <filter id="destination-shadow" x="-20%" y="-12%" width="140%" height="135%"><feDropShadow dx="0" dy="2.2" stdDeviation="2" flood-color="#4b1018" flood-opacity=".32"/></filter>
+      </defs>
+      <ellipse cx="36" cy="76" rx="16" ry="3.5" fill="#f3bd24" opacity=".94"/>
+      <ellipse cx="36" cy="76" rx="7" ry="1.8" fill="#72000e"/>
+      <path d="M33 56h6v20h-6z" fill="#79000e"/>
+      <path d="M36 60S8 34 8 24a28 28 0 1 1 56 0C64 34 36 60 36 60Z" fill="url(#destination-pin)" stroke="#fff" stroke-width="2.6" filter="url(#destination-shadow)"/>
+      <path d="M36 0a25 25 0 0 1 0 48V0Z" fill="#a90017" opacity=".48"/>
+      <circle cx="36" cy="24" r="15.4" fill="#f3bd24"/>
+      <circle cx="36" cy="24" r="12.1" fill="#fff4d9"/>
+    </svg>`;
+  }
   if (kind === 'user') {
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="80" viewBox="0 0 72 80"><path d="M36 77S7 44 7 30a29 29 0 1 1 58 0C65 44 36 77 36 77Z" fill="#397cb2" stroke="#fff" stroke-width="4"/><circle cx="36" cy="30" r="22" fill="#397cb2"/><g transform="translate(24 18)" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="80" viewBox="0 0 72 80">
+      <defs>
+        <linearGradient id="user-pin" x1="8" y1="6" x2="64" y2="72" gradientUnits="userSpaceOnUse"><stop stop-color="#ff6b8b"/><stop offset=".48" stop-color="#ff315f"/><stop offset="1" stop-color="#d9164e"/></linearGradient>
+        <linearGradient id="user-core" x1="21" y1="10" x2="50" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#ff5275"/><stop offset="1" stop-color="#e51d52"/></linearGradient>
+        <filter id="user-pin-shadow" x="-20%" y="-12%" width="140%" height="135%"><feDropShadow dx="0" dy="2.5" stdDeviation="2.3" flood-color="#54162b" flood-opacity=".35"/></filter>
+      </defs>
+      <ellipse cx="36" cy="75" rx="24" ry="4" fill="#8f153b" opacity=".22"/>
+      <ellipse cx="36" cy="75" rx="17" ry="2.3" fill="#ff426d" opacity=".58"/>
+      <path d="M36 72S9 42 9 27a27 27 0 1 1 54 0C63 42 36 72 36 72Z" fill="url(#user-pin)" stroke="#fff" stroke-width="3.2" filter="url(#user-pin-shadow)"/>
+      <path d="M15 27a21 21 0 0 1 19-21" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".5"/>
+      <circle cx="36" cy="27" r="19.2" fill="#fff" opacity=".97"/>
+      <circle cx="36" cy="27" r="15.4" fill="url(#user-core)"/>
+      <circle cx="36" cy="22" r="5.1" fill="#fff"/>
+      <path d="M25 42.6c0-6.5 4.9-11.5 11-11.5s11 5 11 11.5v1.1H25v-1.1Z" fill="#fff"/>
+    </svg>`;
   }
   if (kind === 'search') {
     return `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="80" viewBox="0 0 72 80"><path d="M36 77S7 44 7 30a29 29 0 1 1 58 0C65 44 36 77 36 77Z" fill="#db2777" stroke="#fff" stroke-width="4"/><circle cx="36" cy="30" r="22" fill="#db2777"/><g transform="translate(24 18)" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></g></svg>`;
@@ -128,7 +199,7 @@ function imageDataFromSvg(svg: string): Promise<ImageData> {
 function placeFeatures(props: RendererProps): FeatureCollectionOf<PointFeature<PlaceProperties>> {
   return {
     type: 'FeatureCollection',
-    features: props.visiblePlaces.map((place) => ({
+    features: props.visiblePlaces.filter((place) => place.id !== props.destinationMarker?.id).map((place) => ({
       type: 'Feature',
       id: place.id,
       properties: {
@@ -181,15 +252,49 @@ function specialMarkerFeatures(props: RendererProps): FeatureCollectionOf<PointF
     });
   }
 
-  if (props.selectedGeocodedLocation && !selectedGeocodeIsRouteOrigin) {
-    const category = props.selectedGeocodedLocation.category as MapCategory;
-    const validCategory = Object.prototype.hasOwnProperty.call(props.categoryColors, category);
+  const destination = props.destinationMarker;
+  const selectedGeocodeIsDestination = Boolean(
+    destination
+    && props.selectedGeocodedLocation
+    && destination.id === props.selectedGeocodedLocation.id,
+  );
+  if (destination) {
+    const isHotelDestination = destination.id.startsWith('guide-destination:')
+      && destination.category === 'Hotels';
+    const isRestaurantDestination = destination.id.startsWith('food-map:')
+      && destination.category === 'Restaurants';
     features.push({
       type: 'Feature',
       properties: {
-        kind: 'search-result',
+        kind: isHotelDestination ? 'hotel-destination' : isRestaurantDestination ? 'restaurant-destination' : 'destination',
+        name: destination.name,
+        icon: isHotelDestination
+          ? 'bangkok-marker-hotel-destination'
+          : isRestaurantDestination
+            ? 'bangkok-marker-restaurant-destination'
+            : 'bangkok-marker-destination',
+      },
+      geometry: { type: 'Point', coordinates: mapPoint(destination.position) },
+    });
+  }
+
+  if (props.selectedGeocodedLocation && !selectedGeocodeIsRouteOrigin) {
+    const category = props.selectedGeocodedLocation.category as MapCategory;
+    const validCategory = Object.prototype.hasOwnProperty.call(props.categoryColors, category);
+    const isHotelDestination = props.selectedGeocodedLocation.id.startsWith('guide-destination:')
+      && props.selectedGeocodedLocation.category === 'Hotels';
+    const isRestaurantDestination = props.selectedGeocodedLocation.id.startsWith('food-map:')
+      && props.selectedGeocodedLocation.category === 'Restaurants';
+    if (!selectedGeocodeIsDestination) features.push({
+      type: 'Feature',
+      properties: {
+        kind: isHotelDestination ? 'hotel-destination' : isRestaurantDestination ? 'restaurant-destination' : 'search-result',
         name: props.selectedGeocodedLocation.name,
-        icon: validCategory ? categoryIconId(category) : 'bangkok-marker-search',
+        icon: isHotelDestination
+          ? 'bangkok-marker-hotel-destination'
+          : isRestaurantDestination
+            ? 'bangkok-marker-restaurant-destination'
+            : validCategory ? categoryIconId(category) : 'bangkok-marker-search',
       },
       geometry: { type: 'Point', coordinates: mapPoint(props.selectedGeocodedLocation.position) },
     });
@@ -248,6 +353,9 @@ async function installIconImages(map: MapboxMap, props: RendererProps) {
       data: await imageDataFromSvg(createMarkerSvg(props.categorySymbols[category], color, 'place')),
     })),
     imageDataFromSvg(createMarkerSvg(props.userLocationSymbol, '#397cb2', 'user')).then((data) => ({ id: 'bangkok-marker-user', data })),
+    imageDataFromSvg(createMarkerSvg(undefined, '#ffab12', 'hotel')).then((data) => ({ id: 'bangkok-marker-hotel-destination', data })),
+    imageDataFromSvg(createMarkerSvg(undefined, '#ffc333', 'restaurant')).then((data) => ({ id: 'bangkok-marker-restaurant-destination', data })),
+    imageDataFromSvg(createMarkerSvg(undefined, '#f20d26', 'destination')).then((data) => ({ id: 'bangkok-marker-destination', data })),
     imageDataFromSvg(createMarkerSvg(props.routeOriginSymbol, '#d97706', 'place')).then((data) => ({ id: 'bangkok-marker-origin', data })),
     imageDataFromSvg(createMarkerSvg(undefined, '#db2777', 'search')).then((data) => ({ id: 'bangkok-marker-search', data })),
   ]);
@@ -377,9 +485,174 @@ async function installMapLayers(map: MapboxMap, props: RendererProps) {
     },
   });
   addLayerIfMissing(map, {
+    id: 'bangkok-user-location-ground',
+    type: 'circle',
+    source: SPECIAL_SOURCE,
+    filter: ['any', ['==', ['get', 'kind'], 'current-location'], ['==', ['get', 'kind'], 'live-location']],
+    paint: {
+      'circle-radius': 11,
+      'circle-color': '#ff315f',
+      'circle-opacity': 0.14,
+      'circle-stroke-color': '#ff315f',
+      'circle-stroke-width': 2,
+      'circle-stroke-opacity': 0.78,
+    },
+  });
+  addLayerIfMissing(map, {
+    id: userLocationMarkerLayerId,
+    type: 'symbol',
+    source: SPECIAL_SOURCE,
+    filter: ['any', ['==', ['get', 'kind'], 'current-location'], ['==', ['get', 'kind'], 'live-location']],
+    layout: {
+      'icon-image': ['get', 'icon'],
+      'icon-size': ['match', ['get', 'kind'], 'live-location', 1.22, 1.12],
+      'icon-anchor': 'bottom',
+      'icon-offset': [0, -7],
+      'icon-pitch-alignment': 'viewport',
+      'icon-rotation-alignment': 'viewport',
+      'icon-allow-overlap': true,
+      'icon-ignore-placement': true,
+      'text-field': ['get', 'name'],
+      'text-font': ['DIN Offc Pro Medium', 'Arial Unicode MS Regular'],
+      'text-size': 11,
+      'text-anchor': 'top',
+      'text-offset': [0, 0.5],
+      'text-allow-overlap': true,
+    },
+    paint: {
+      'text-color': '#17151c',
+      'text-halo-color': '#fff',
+      'text-halo-width': 1.8,
+    },
+  });
+  addLayerIfMissing(map, {
+    id: 'bangkok-hotel-destination-ground',
+    type: 'circle',
+    source: SPECIAL_SOURCE,
+    filter: ['==', ['get', 'kind'], 'hotel-destination'],
+    paint: {
+      'circle-radius': 12,
+      'circle-color': '#ffab12',
+      'circle-opacity': 0.15,
+      'circle-stroke-color': '#f28a12',
+      'circle-stroke-width': 2,
+      'circle-stroke-opacity': 0.82,
+    },
+  });
+  addLayerIfMissing(map, {
+    id: hotelDestinationMarkerLayerId,
+    type: 'symbol',
+    source: SPECIAL_SOURCE,
+    filter: ['==', ['get', 'kind'], 'hotel-destination'],
+    layout: {
+      'icon-image': ['get', 'icon'],
+      'icon-size': 1.16,
+      'icon-anchor': 'bottom',
+      'icon-offset': [0, -7],
+      'icon-pitch-alignment': 'viewport',
+      'icon-rotation-alignment': 'viewport',
+      'icon-allow-overlap': true,
+      'icon-ignore-placement': true,
+      'text-field': ['get', 'name'],
+      'text-font': ['DIN Offc Pro Medium', 'Arial Unicode MS Regular'],
+      'text-size': 11,
+      'text-anchor': 'top',
+      'text-offset': [0, 0.55],
+      'text-allow-overlap': true,
+    },
+    paint: {
+      'text-color': '#17151c',
+      'text-halo-color': '#fff',
+      'text-halo-width': 1.8,
+    },
+  });
+  addLayerIfMissing(map, {
+    id: 'bangkok-restaurant-destination-ground',
+    type: 'circle',
+    source: SPECIAL_SOURCE,
+    filter: ['==', ['get', 'kind'], 'restaurant-destination'],
+    paint: {
+      'circle-radius': 12,
+      'circle-color': '#ffc333',
+      'circle-opacity': 0.15,
+      'circle-stroke-color': '#f1a817',
+      'circle-stroke-width': 2,
+      'circle-stroke-opacity': 0.82,
+    },
+  });
+  addLayerIfMissing(map, {
+    id: restaurantDestinationMarkerLayerId,
+    type: 'symbol',
+    source: SPECIAL_SOURCE,
+    filter: ['==', ['get', 'kind'], 'restaurant-destination'],
+    layout: {
+      'icon-image': ['get', 'icon'],
+      'icon-size': 1.16,
+      'icon-anchor': 'bottom',
+      'icon-offset': [0, -7],
+      'icon-pitch-alignment': 'viewport',
+      'icon-rotation-alignment': 'viewport',
+      'icon-allow-overlap': true,
+      'icon-ignore-placement': true,
+      'text-field': ['get', 'name'],
+      'text-font': ['DIN Offc Pro Medium', 'Arial Unicode MS Regular'],
+      'text-size': 11,
+      'text-anchor': 'top',
+      'text-offset': [0, 0.55],
+      'text-allow-overlap': true,
+    },
+    paint: {
+      'text-color': '#17151c',
+      'text-halo-color': '#fff',
+      'text-halo-width': 1.8,
+    },
+  });
+  addLayerIfMissing(map, {
+    id: 'bangkok-route-destination-ground',
+    type: 'circle',
+    source: SPECIAL_SOURCE,
+    filter: ['==', ['get', 'kind'], 'destination'],
+    paint: {
+      'circle-radius': 12,
+      'circle-color': '#f3bd24',
+      'circle-opacity': 0.16,
+      'circle-stroke-color': '#cf091f',
+      'circle-stroke-width': 2,
+      'circle-stroke-opacity': 0.84,
+    },
+  });
+  addLayerIfMissing(map, {
+    id: destinationMarkerLayerId,
+    type: 'symbol',
+    source: SPECIAL_SOURCE,
+    filter: ['==', ['get', 'kind'], 'destination'],
+    layout: {
+      'icon-image': ['get', 'icon'],
+      'icon-size': 1.18,
+      'icon-anchor': 'bottom',
+      'icon-offset': [0, -5],
+      'icon-pitch-alignment': 'viewport',
+      'icon-rotation-alignment': 'viewport',
+      'icon-allow-overlap': true,
+      'icon-ignore-placement': true,
+      'text-field': ['get', 'name'],
+      'text-font': ['DIN Offc Pro Medium', 'Arial Unicode MS Regular'],
+      'text-size': 11,
+      'text-anchor': 'top',
+      'text-offset': [0, 0.52],
+      'text-allow-overlap': true,
+    },
+    paint: {
+      'text-color': '#17151c',
+      'text-halo-color': '#fff',
+      'text-halo-width': 1.8,
+    },
+  });
+  addLayerIfMissing(map, {
     id: specialMarkerLayerId,
     type: 'symbol',
     source: SPECIAL_SOURCE,
+    filter: ['all', ['!=', ['get', 'kind'], 'current-location'], ['!=', ['get', 'kind'], 'live-location'], ['!=', ['get', 'kind'], 'hotel-destination'], ['!=', ['get', 'kind'], 'restaurant-destination'], ['!=', ['get', 'kind'], 'destination']],
     layout: {
       'icon-image': ['get', 'icon'],
       'icon-size': 0.9,
@@ -581,7 +854,7 @@ export default function MapboxGLCanvas(props: RendererProps) {
 
         const handleMapClick = (event: import('mapbox-gl').MapMouseEvent) => {
           if (!map) return;
-          const candidateLayers = [clusterLayerId, clusterCountLayerId, placeIconLayerId, specialMarkerLayerId]
+          const candidateLayers = [clusterLayerId, clusterCountLayerId, placeIconLayerId, userLocationMarkerLayerId, hotelDestinationMarkerLayerId, restaurantDestinationMarkerLayerId, destinationMarkerLayerId, specialMarkerLayerId]
             .filter((id) => Boolean(map?.getLayer(id)));
           const hits = candidateLayers.length ? map.queryRenderedFeatures(event.point, { layers: candidateLayers }) : [];
           const cluster = hits.find((feature) => feature.properties && feature.properties.cluster_id !== undefined);
@@ -602,13 +875,13 @@ export default function MapboxGLCanvas(props: RendererProps) {
             if (place) propsRef.current.onSelectPlace(place);
             return;
           }
-          if (hits.some((feature) => feature.layer?.id === specialMarkerLayerId)) return;
+          if (hits.some((feature) => feature.layer?.id === specialMarkerLayerId || feature.layer?.id === userLocationMarkerLayerId || feature.layer?.id === hotelDestinationMarkerLayerId || feature.layer?.id === restaurantDestinationMarkerLayerId || feature.layer?.id === destinationMarkerLayerId)) return;
           propsRef.current.onMapClick([event.lngLat.lat, event.lngLat.lng]);
         };
 
         const setPointerForMarker = (event: import('mapbox-gl').MapMouseEvent) => {
           if (!map) return;
-          const layers = [clusterLayerId, clusterCountLayerId, placeIconLayerId, specialMarkerLayerId]
+          const layers = [clusterLayerId, clusterCountLayerId, placeIconLayerId, userLocationMarkerLayerId, hotelDestinationMarkerLayerId, restaurantDestinationMarkerLayerId, destinationMarkerLayerId, specialMarkerLayerId]
             .filter((id) => Boolean(map?.getLayer(id)));
           const feature = layers.length ? map.queryRenderedFeatures(event.point, { layers })[0] : undefined;
           map.getCanvas().style.cursor = feature ? 'pointer' : propsRef.current.manualPick ? 'crosshair' : '';
@@ -678,6 +951,11 @@ export default function MapboxGLCanvas(props: RendererProps) {
     props.originPlaceId,
     props.clickedMapLocation,
     props.selectedGeocodedLocation,
+    props.destinationMarker?.id,
+    props.destinationMarker?.name,
+    props.destinationMarker?.category,
+    props.destinationMarker?.position[0],
+    props.destinationMarker?.position[1],
     props.categoryColors,
     props.categorySymbols,
     props.userLocationSymbol,

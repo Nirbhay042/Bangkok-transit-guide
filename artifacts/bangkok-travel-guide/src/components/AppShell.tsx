@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link } from 'wouter';
+import { Link, useLocation } from 'wouter';
 import { useAuth } from '@clerk/react';
 import { ArrowUpRight, Compass, ShieldCheck } from 'lucide-react';
 import { getCheckModerationAccessQueryKey, useCheckModerationAccess, useHealthCheck } from '@workspace/api-client-react';
@@ -32,6 +32,11 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
   authRedirectTo?: string;
   preserveTitle?: boolean;
 }) {
+  const [pathname] = useLocation();
+  const currentPath = pathname.replace(/\/+$/, '') || '/';
+  const isTripPath = currentPath === '/trips'
+    || currentPath.startsWith('/trips/')
+    || currentPath.startsWith('/shared-trips/');
   const { isSignedIn, isLoaded } = useAuth();
   const health = useHealthCheck({ request: { credentials: 'include' } });
   const moderationAccess = useCheckModerationAccess({
@@ -45,19 +50,27 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
         <nav className="planner-nav" aria-label="Main navigation">
           {isLoaded && isSignedIn ? (
             <>
-              <Link href="/dashboard" data-testid="link-dashboard">Dashboard</Link>
+              {currentPath === '/features' && <Link href="/features" aria-current="page" className="nav-current" data-testid="link-features">Features</Link>}
+              <Link href="/dashboard" aria-current={currentPath === '/dashboard' ? 'page' : undefined} className={currentPath === '/dashboard' ? 'nav-current' : undefined} data-testid="link-dashboard">Dashboard</Link>
               {categories.map((category) => (
-                <Link key={category} href={`/guide/${categoryIds[category]}`} data-testid={`link-category-${categoryIds[category]}`}>
+                <Link
+                  key={category}
+                  href={`/guide/${categoryIds[category]}`}
+                  aria-current={currentPath === `/guide/${categoryIds[category]}` || currentPath.startsWith(`/guide/${categoryIds[category]}/`) ? 'page' : undefined}
+                  className={currentPath === `/guide/${categoryIds[category]}` || currentPath.startsWith(`/guide/${categoryIds[category]}/`) ? 'nav-current' : undefined}
+                  data-testid={`link-category-${categoryIds[category]}`}
+                >
                   {categoryLabel(category)}
                 </Link>
               ))}
-              {moderationAccess.data?.canModerate && <Link href="/moderation" data-testid="link-moderation"><ShieldCheck size={15} /> Moderation</Link>}
-              <Link href="/trips" data-testid="link-plan-trip">Plan a trip</Link>
+              {moderationAccess.data?.canModerate && <Link href="/moderation" aria-current={currentPath === '/moderation' ? 'page' : undefined} className={currentPath === '/moderation' ? 'nav-current' : undefined} data-testid="link-moderation"><ShieldCheck size={15} /> Moderation</Link>}
+              <Link href="/trips" aria-current={isTripPath ? 'page' : undefined} className={isTripPath ? 'nav-current' : undefined} data-testid="link-plan-trip">Plan a trip</Link>
               <LanguageMenu />
               <ProfileMenu />
             </>
           ) : (
             <>
+              {currentPath === '/features' && <Link href="/features" aria-current="page" className="nav-current" data-testid="link-features">Features</Link>}
               <LanguageMenu />
               <Link className="nav-signin" href={`/sign-in${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} data-testid="link-sign-in">Sign in</Link>
               <Link className="nav-signup" href={`/sign-up${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} data-testid="link-sign-up">Sign up</Link>

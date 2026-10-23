@@ -110,6 +110,7 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeAttraction, setActiveAttraction] = useState(0);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [activeHomeSection, setActiveHomeSection] = useState<'home' | 'features'>('home');
   const currentAttraction = bangkokAttractions[activeAttraction];
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -130,11 +131,12 @@ export default function Home() {
     nextImage.src = bangkokAttractions[(activeAttraction + 1) % bangkokAttractions.length].image;
   }, [activeAttraction]);
   const favoriteIds = useMemo(() => new Set((favoriteQuery.data?.favorites ?? []).map((favorite) => favorite.placeId)), [favoriteQuery.data?.favorites]);
-  const [, navigate] = useLocation();
+  const [pathname, navigate] = useLocation();
   const showMapPlace = (category: GuideCategory) => navigate(`/guide/${slugFor(category)}`);
   const scrollToHomeTarget = (event: MouseEvent<HTMLAnchorElement>, targetId: 'top' | 'homepage-features') => {
     event.preventDefault();
     setMenuOpen(false);
+    setActiveHomeSection(targetId === 'top' ? 'home' : 'features');
     if (window.location.hash !== `#${targetId}`) {
       window.history.pushState(null, '', `#${targetId}`);
     }
@@ -152,6 +154,21 @@ export default function Home() {
       window.scrollTo({ top, left: 0, behavior: prefersReducedMotion ? 'instant' : 'smooth' });
     });
   };
+  useEffect(() => {
+    const updateActiveHomeSection = () => {
+      const features = document.getElementById('homepage-features');
+      if (!features) return;
+      const bounds = features.getBoundingClientRect();
+      setActiveHomeSection(bounds.top <= 150 && bounds.bottom > 150 ? 'features' : 'home');
+    };
+    updateActiveHomeSection();
+    window.addEventListener('scroll', updateActiveHomeSection, { passive: true });
+    window.addEventListener('resize', updateActiveHomeSection);
+    return () => {
+      window.removeEventListener('scroll', updateActiveHomeSection);
+      window.removeEventListener('resize', updateActiveHomeSection);
+    };
+  }, [pathname]);
 
   return (
     <div className="page-shell" id="top">
@@ -166,8 +183,8 @@ export default function Home() {
         <nav className={`top-nav ${menuOpen ? 'open' : ''}`} aria-label={isLoaded && isSignedIn ? 'Traveler navigation' : 'Public navigation'}>
           {isLoaded && isSignedIn ? (
             <>
-              <a href="#top" onClick={(event) => scrollToHomeTarget(event, 'top')} data-testid="link-home">Home</a>
-              <a href="#homepage-features" onClick={(event) => scrollToHomeTarget(event, 'homepage-features')} data-testid="link-features">Features</a>
+              <a href="#top" onClick={(event) => scrollToHomeTarget(event, 'top')} aria-current={activeHomeSection === 'home' ? 'page' : undefined} data-testid="link-home">Home</a>
+              <a href="#homepage-features" onClick={(event) => scrollToHomeTarget(event, 'homepage-features')} aria-current={activeHomeSection === 'features' ? 'page' : undefined} data-testid="link-features">Features</a>
               <Link href="/dashboard" onClick={() => setMenuOpen(false)} data-testid="link-dashboard">Dashboard</Link>
               <Link href="/trips" onClick={() => setMenuOpen(false)} data-testid="link-plan-trip">Plan a trip</Link>
               <LanguageMenu />
@@ -175,8 +192,8 @@ export default function Home() {
             </>
           ) : (
             <>
-              <a href="#top" onClick={(event) => scrollToHomeTarget(event, 'top')} data-testid="link-home">Home</a>
-              <a href="#homepage-features" onClick={(event) => scrollToHomeTarget(event, 'homepage-features')} data-testid="link-features">Features</a>
+              <a href="#top" onClick={(event) => scrollToHomeTarget(event, 'top')} aria-current={activeHomeSection === 'home' ? 'page' : undefined} data-testid="link-home">Home</a>
+              <a href="#homepage-features" onClick={(event) => scrollToHomeTarget(event, 'homepage-features')} aria-current={activeHomeSection === 'features' ? 'page' : undefined} data-testid="link-features">Features</a>
               <LanguageMenu />
             </>
           )}

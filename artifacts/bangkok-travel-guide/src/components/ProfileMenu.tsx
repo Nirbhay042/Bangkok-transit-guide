@@ -9,8 +9,12 @@ export function ProfileMenu() {
   const [signOutError, setSignOutError] = useState('');
   const rootRef = useRef<HTMLDivElement>(null);
   const { signOut } = useClerk();
-  const [, setLocation] = useLocation();
+  const [pathname, setLocation] = useLocation();
   const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const currentPath = pathname.replace(/\/+$/, '') || '/';
+  const profileSectionActive = ['/profile', '/community', '/photos'].some((path) => (
+    currentPath === path || currentPath.startsWith(`${path}/`)
+  ));
 
   useEffect(() => {
     if (!open) return;
@@ -48,6 +52,7 @@ export function ProfileMenu() {
         type="button"
         className="profile-menu-trigger"
         aria-expanded={open}
+        aria-current={profileSectionActive ? 'page' : undefined}
         aria-controls="profile-menu-links"
         onClick={() => setOpen((value) => !value)}
         data-testid="button-profile-menu"
@@ -58,13 +63,13 @@ export function ProfileMenu() {
       </button>
       {open && (
         <div className="profile-menu-list" id="profile-menu-links">
-          <Link href="/profile" onClick={() => setOpen(false)} data-testid="link-your-profile">
+          <Link href="/profile" aria-current={currentPath === '/profile' ? 'page' : undefined} onClick={() => setOpen(false)} data-testid="link-your-profile">
             <UserRound size={14} aria-hidden="true" /> Your profile
           </Link>
-          <Link href="/community" onClick={() => setOpen(false)} data-testid="link-profile-community">
+          <Link href="/community" aria-current={currentPath === '/community' ? 'page' : undefined} onClick={() => setOpen(false)} data-testid="link-profile-community">
             <MessageCircle size={14} aria-hidden="true" /> Community
           </Link>
-          <Link href="/photos" onClick={() => setOpen(false)} data-testid="link-profile-photos">
+          <Link href="/photos" aria-current={currentPath === '/photos' ? 'page' : undefined} onClick={() => setOpen(false)} data-testid="link-profile-photos">
             <Camera size={14} aria-hidden="true" /> Traveler photos
           </Link>
           <button
