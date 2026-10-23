@@ -2168,9 +2168,9 @@ html[data-scroll-nav] .auth-intro .language-menu { visibility: hidden; }
 .eat-directory-toolbar { display: flex; justify-content: flex-end; align-items: center; margin: 0 0 10px; position: relative; z-index: 6; }
 .eat-directory-toolbar__count { margin-right: auto; color: #554d60; font: 13px/1.4 var(--app-font-mono); }
 .eat-directory-filter { position: relative; }
-.eat-directory-filter__trigger { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 17px; border: 1px solid #a878d7; border-radius: 8px; background: #fff; color: #251b30; cursor: pointer; font: 700 14px/1 var(--app-font-sans); transition: background .2s ease, color .2s ease, border-color .2s ease; }
+.eat-directory-filter__trigger { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 0 19px; border: 0; border-radius: 8px; background: linear-gradient(120deg, #7445d7, #dc4ba8); box-shadow: 0 7px 18px #8f52c53b; color: #fff; cursor: pointer; font: 800 14px/1 var(--app-font-sans); transition: filter .2s ease, box-shadow .2s ease, transform .2s ease; }
 .eat-directory-filter__trigger:hover,
-.eat-directory-filter__trigger[aria-expanded="true"] { border-color: #8d4dcb; background: #f4eafd; color: #68359b; }
+.eat-directory-filter__trigger[aria-expanded="true"] { filter: saturate(1.18) brightness(.96); box-shadow: 0 9px 20px #8f52c548; transform: translateY(-1px); }
 .eat-directory-filter__panel { position: absolute; top: calc(100% + 9px); right: 0; width: min(350px, calc(100vw - 36px)); display: grid; gap: 13px; padding: 18px; border: 1px solid #e3d5ee; border-radius: 12px; background: #fff; box-shadow: 0 16px 40px #30223c24; }
 .eat-directory-filter__panel label { display: grid; gap: 6px; color: #302536; font: 600 12px/1.4 var(--app-font-sans); }
 .eat-directory-filter__panel select { width: 100%; min-height: 42px; padding: 0 11px; border: 1px solid #d8cbdc; border-radius: 7px; background: #fff; color: #211d27; font: 14px var(--app-font-sans); }

@@ -447,7 +447,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               data-testid="button-eat-filters"
             >
               <SlidersHorizontal size={16} />
-              Filters{activeFoodFilterCount > 0 ? ` · ${activeFoodFilterCount}` : ''}
+              Filter places{activeFoodFilterCount > 0 ? ` · ${activeFoodFilterCount}` : ''}
             </button>
             {foodFiltersOpen && <div className="eat-directory-filter__panel" id="eat-directory-filter-panel">
               <label>
