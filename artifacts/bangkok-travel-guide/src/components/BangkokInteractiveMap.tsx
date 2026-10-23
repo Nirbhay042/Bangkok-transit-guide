@@ -997,7 +997,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
             const rating = reviewSummariesByPlace.get(id);
             return rating?.total
               ? <span className="bangkok-map__popup-rating"><strong>★ {rating.averageRating?.toFixed(1) ?? 'Rated'}</strong> · {rating.total} traveler {rating.total === 1 ? 'review' : 'reviews'}</span>
-              : selectedMapPlace.guideCategory ? <span className="bangkok-map__popup-rating">No traveler ratings yet</span> : null;
+              : null;
           })()}
           <div className="bangkok-map__popup-actions">
             <button type="button" onClick={() => { setDestination(selectedMapPlace); setLocationStatus({ kind: 'success', message: `${selectedMapPlace.name} is set as your destination.` }); }} data-testid="button-map-place-destination">Set as destination</button>

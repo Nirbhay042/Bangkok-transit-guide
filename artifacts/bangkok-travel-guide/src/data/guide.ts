@@ -11,7 +11,6 @@ export type EstablishmentDirectoryMetadata = {
   mainCategory: string;
   subcategory: string;
   serialNumber?: number;
-  sampleRating?: number;
   areaDistrict?: string;
   foodPreference?: string;
   postalCode?: string;

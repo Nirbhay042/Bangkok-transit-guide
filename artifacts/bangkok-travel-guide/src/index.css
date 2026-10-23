@@ -532,15 +532,6 @@
 .card-rating-summary { display:flex; align-items:center; gap:5px; margin-top:8px; color:#a75f42; font:11px var(--app-font-mono); }
 .card-rating-summary strong { font-size:12px; }
 .card-rating-summary span { color:#778178; }
-.card-rating-empty { margin-top:8px; color:#747f76; font:10px var(--app-font-mono); }
-.directory-sample-rating { display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; margin-top:8px; }
-.directory-sample-rating__stars { display:inline-flex; align-items:center; gap:2px; color:#f5c518; }
-.directory-sample-rating__star { position:relative; display:inline-flex; flex:0 0 14px; width:14px; height:14px; color:#f5c518; }
-.directory-sample-rating__star-outline { position:absolute; inset:0; width:14px; height:14px; }
-.directory-sample-rating__star-fill { position:absolute; top:0; left:0; display:block; height:14px; overflow:hidden; color:#f5c518; }
-.directory-sample-rating__star-fill svg { display:block; width:14px; height:14px; max-width:none; }
-.directory-sample-rating strong { color:#211d27; font:700 13px/1 var(--app-font-mono); }
-.directory-sample-rating small { color:#625b6d; font:10px/1.3 var(--app-font-mono); }
 .card-detail { color:#566960; font-size:14px; line-height:1.68; margin:15px 0 17px; }
 .card-advice { color:#a65f43; font-size:13px; line-height:1.6; padding-left:11px; border-left:2px solid #c87955; margin-top:auto; }
 .station-pill { margin-top:14px; display:inline-flex; align-items:center; gap:6px; color:#35655a; font:11px/1.4 var(--app-font-mono); background:#e5ecdf; padding:6px 8px; align-self:flex-start; }
@@ -1326,7 +1317,6 @@
 .section-sub,
 .card-detail,
 .card-location,
-.card-rating-empty,
 .card-rating-summary span,
 .provider-offer-note p,
 .planner-heading p,
