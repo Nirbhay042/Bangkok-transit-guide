@@ -1,6 +1,7 @@
 import type { BangkokMapPlace } from './bangkok-map';
 import { guideEntries, type GuideEntry } from './guide';
 import establishmentsDirectory from './establishments-directory.json';
+import bangkok400Directory from './bangkok-400-directory.json';
 
 const foodGuideEntries = new Map(
   guideEntries.filter((entry) => entry.category === 'Food & drink').map((entry) => [entry.id, entry]),
@@ -149,11 +150,32 @@ export function buildFoodDirectory(places: BangkokMapPlace[]): GuideEntry[] {
       },
     };
   });
-  const importedNames = new Set(importedListings.map((entry) => normalizeName(entry.name)));
+  const importedNames = new Set([
+    ...importedListings.map((entry) => normalizeName(entry.name)),
+    ...bangkok400Directory.map((record) => normalizeName(record.name)),
+  ]);
   const additionalMapListings = [...listings.values()].filter((entry) => !importedNames.has(normalizeName(entry.name)));
 
-  return [...importedListings, ...additionalMapListings].sort((a, b) => {
+  const bangkok400Listings: GuideEntry[] = bangkok400Directory.map((record) => ({
+    id: `bangkok-spot-${record.serialNumber}`,
+    category: 'Food & drink',
+    name: record.name,
+    location: record.area,
+    locationLabel: 'Area / district',
+    locationIsExact: false,
+    detail: record.details,
+    directoryMetadata: {
+      mainCategory: record.category,
+      subcategory: '',
+      serialNumber: record.serialNumber,
+      areaDistrict: record.area,
+      foodPreference: record.foodPreference,
+    },
+  }));
+
+  const existingDirectoryListings = [...importedListings, ...additionalMapListings].sort((a, b) => {
     if (Boolean(a.directoryMetadata) !== Boolean(b.directoryMetadata)) return a.directoryMetadata ? -1 : 1;
     return a.name.localeCompare(b.name);
   });
+  return [...bangkok400Listings, ...existingDirectoryListings];
 }

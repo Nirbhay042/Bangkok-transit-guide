@@ -1,0 +1,3202 @@
+[
+  {
+    "serialNumber": 1,
+    "name": "Bangkok Spot 1 - Sukhumvit Temple",
+    "category": "Historical & Cultural",
+    "area": "Sukhumvit",
+    "details": "Sukhumvit me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 2,
+    "name": "Bangkok Spot 2 - Silom Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Silom",
+    "details": "Silom me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 3,
+    "name": "Bangkok Spot 3 - Sathon Street",
+    "category": "Legendary Street Food",
+    "area": "Sathon",
+    "details": "Sathon me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 4,
+    "name": "Bangkok Spot 4 - Chinatown (Yaowarat) Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Chinatown (Yaowarat)",
+    "details": "Chinatown (Yaowarat) me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 5,
+    "name": "Bangkok Spot 5 - Old Town (Rattanakosin) Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Old Town (Rattanakosin)",
+    "details": "Old Town (Rattanakosin) me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 6,
+    "name": "Bangkok Spot 6 - Phra Nakhon Night",
+    "category": "Food & Shopping",
+    "area": "Phra Nakhon",
+    "details": "Phra Nakhon me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 7,
+    "name": "Bangkok Spot 7 - Bang Rak Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Bang Rak",
+    "details": "Bang Rak me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 8,
+    "name": "Bangkok Spot 8 - Pathum Wan Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Pathum Wan",
+    "details": "Pathum Wan me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 9,
+    "name": "Bangkok Spot 9 - Huai Khwang Riverside",
+    "category": "Food & Shopping",
+    "area": "Huai Khwang",
+    "details": "Huai Khwang me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 10,
+    "name": "Bangkok Spot 10 - Chatuchak Vegan",
+    "category": "Legendary Street Food",
+    "area": "Chatuchak",
+    "details": "Chatuchak me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 11,
+    "name": "Bangkok Spot 11 - Thonburi Temple",
+    "category": "Historical & Cultural",
+    "area": "Thonburi",
+    "details": "Thonburi me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 12,
+    "name": "Bangkok Spot 12 - Ekkamai Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Ekkamai",
+    "details": "Ekkamai me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 13,
+    "name": "Bangkok Spot 13 - Thong Lo Street",
+    "category": "Legendary Street Food",
+    "area": "Thong Lo",
+    "details": "Thong Lo me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 14,
+    "name": "Bangkok Spot 14 - Ari Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Ari",
+    "details": "Ari me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 15,
+    "name": "Bangkok Spot 15 - Dusit Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Dusit",
+    "details": "Dusit me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 16,
+    "name": "Bangkok Spot 16 - Din Daeng Night",
+    "category": "Food & Shopping",
+    "area": "Din Daeng",
+    "details": "Din Daeng me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 17,
+    "name": "Bangkok Spot 17 - Sukhumvit Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Sukhumvit",
+    "details": "Sukhumvit me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 18,
+    "name": "Bangkok Spot 18 - Silom Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Silom",
+    "details": "Silom me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 19,
+    "name": "Bangkok Spot 19 - Sathon Riverside",
+    "category": "Food & Shopping",
+    "area": "Sathon",
+    "details": "Sathon me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 20,
+    "name": "Bangkok Spot 20 - Chinatown (Yaowarat) Vegan",
+    "category": "Legendary Street Food",
+    "area": "Chinatown (Yaowarat)",
+    "details": "Chinatown (Yaowarat) me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 21,
+    "name": "Bangkok Spot 21 - Old Town (Rattanakosin) Temple",
+    "category": "Historical & Cultural",
+    "area": "Old Town (Rattanakosin)",
+    "details": "Old Town (Rattanakosin) me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 22,
+    "name": "Bangkok Spot 22 - Phra Nakhon Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Phra Nakhon",
+    "details": "Phra Nakhon me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 23,
+    "name": "Bangkok Spot 23 - Bang Rak Street",
+    "category": "Legendary Street Food",
+    "area": "Bang Rak",
+    "details": "Bang Rak me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 24,
+    "name": "Bangkok Spot 24 - Pathum Wan Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Pathum Wan",
+    "details": "Pathum Wan me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 25,
+    "name": "Bangkok Spot 25 - Huai Khwang Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Huai Khwang",
+    "details": "Huai Khwang me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 26,
+    "name": "Bangkok Spot 26 - Chatuchak Night",
+    "category": "Food & Shopping",
+    "area": "Chatuchak",
+    "details": "Chatuchak me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 27,
+    "name": "Bangkok Spot 27 - Thonburi Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Thonburi",
+    "details": "Thonburi me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 28,
+    "name": "Bangkok Spot 28 - Ekkamai Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Ekkamai",
+    "details": "Ekkamai me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 29,
+    "name": "Bangkok Spot 29 - Thong Lo Riverside",
+    "category": "Food & Shopping",
+    "area": "Thong Lo",
+    "details": "Thong Lo me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 30,
+    "name": "Bangkok Spot 30 - Ari Vegan",
+    "category": "Legendary Street Food",
+    "area": "Ari",
+    "details": "Ari me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 31,
+    "name": "Bangkok Spot 31 - Dusit Temple",
+    "category": "Historical & Cultural",
+    "area": "Dusit",
+    "details": "Dusit me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 32,
+    "name": "Bangkok Spot 32 - Din Daeng Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Din Daeng",
+    "details": "Din Daeng me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 33,
+    "name": "Bangkok Spot 33 - Sukhumvit Street",
+    "category": "Legendary Street Food",
+    "area": "Sukhumvit",
+    "details": "Sukhumvit me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 34,
+    "name": "Bangkok Spot 34 - Silom Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Silom",
+    "details": "Silom me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 35,
+    "name": "Bangkok Spot 35 - Sathon Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Sathon",
+    "details": "Sathon me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 36,
+    "name": "Bangkok Spot 36 - Chinatown (Yaowarat) Night",
+    "category": "Food & Shopping",
+    "area": "Chinatown (Yaowarat)",
+    "details": "Chinatown (Yaowarat) me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 37,
+    "name": "Bangkok Spot 37 - Old Town (Rattanakosin) Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Old Town (Rattanakosin)",
+    "details": "Old Town (Rattanakosin) me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 38,
+    "name": "Bangkok Spot 38 - Phra Nakhon Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Phra Nakhon",
+    "details": "Phra Nakhon me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 39,
+    "name": "Bangkok Spot 39 - Bang Rak Riverside",
+    "category": "Food & Shopping",
+    "area": "Bang Rak",
+    "details": "Bang Rak me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 40,
+    "name": "Bangkok Spot 40 - Pathum Wan Vegan",
+    "category": "Legendary Street Food",
+    "area": "Pathum Wan",
+    "details": "Pathum Wan me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 41,
+    "name": "Bangkok Spot 41 - Huai Khwang Temple",
+    "category": "Historical & Cultural",
+    "area": "Huai Khwang",
+    "details": "Huai Khwang me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 42,
+    "name": "Bangkok Spot 42 - Chatuchak Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Chatuchak",
+    "details": "Chatuchak me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 43,
+    "name": "Bangkok Spot 43 - Thonburi Street",
+    "category": "Legendary Street Food",
+    "area": "Thonburi",
+    "details": "Thonburi me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 44,
+    "name": "Bangkok Spot 44 - Ekkamai Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Ekkamai",
+    "details": "Ekkamai me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 45,
+    "name": "Bangkok Spot 45 - Thong Lo Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Thong Lo",
+    "details": "Thong Lo me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 46,
+    "name": "Bangkok Spot 46 - Ari Night",
+    "category": "Food & Shopping",
+    "area": "Ari",
+    "details": "Ari me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 47,
+    "name": "Bangkok Spot 47 - Dusit Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Dusit",
+    "details": "Dusit me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 48,
+    "name": "Bangkok Spot 48 - Din Daeng Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Din Daeng",
+    "details": "Din Daeng me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 49,
+    "name": "Bangkok Spot 49 - Sukhumvit Riverside",
+    "category": "Food & Shopping",
+    "area": "Sukhumvit",
+    "details": "Sukhumvit me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 50,
+    "name": "Bangkok Spot 50 - Silom Vegan",
+    "category": "Legendary Street Food",
+    "area": "Silom",
+    "details": "Silom me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 51,
+    "name": "Bangkok Spot 51 - Sathon Temple",
+    "category": "Historical & Cultural",
+    "area": "Sathon",
+    "details": "Sathon me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 52,
+    "name": "Bangkok Spot 52 - Chinatown (Yaowarat) Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Chinatown (Yaowarat)",
+    "details": "Chinatown (Yaowarat) me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 53,
+    "name": "Bangkok Spot 53 - Old Town (Rattanakosin) Street",
+    "category": "Legendary Street Food",
+    "area": "Old Town (Rattanakosin)",
+    "details": "Old Town (Rattanakosin) me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 54,
+    "name": "Bangkok Spot 54 - Phra Nakhon Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Phra Nakhon",
+    "details": "Phra Nakhon me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 55,
+    "name": "Bangkok Spot 55 - Bang Rak Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Bang Rak",
+    "details": "Bang Rak me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 56,
+    "name": "Bangkok Spot 56 - Pathum Wan Night",
+    "category": "Food & Shopping",
+    "area": "Pathum Wan",
+    "details": "Pathum Wan me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 57,
+    "name": "Bangkok Spot 57 - Huai Khwang Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Huai Khwang",
+    "details": "Huai Khwang me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 58,
+    "name": "Bangkok Spot 58 - Chatuchak Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Chatuchak",
+    "details": "Chatuchak me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 59,
+    "name": "Bangkok Spot 59 - Thonburi Riverside",
+    "category": "Food & Shopping",
+    "area": "Thonburi",
+    "details": "Thonburi me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 60,
+    "name": "Bangkok Spot 60 - Ekkamai Vegan",
+    "category": "Legendary Street Food",
+    "area": "Ekkamai",
+    "details": "Ekkamai me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 61,
+    "name": "Bangkok Spot 61 - Thong Lo Temple",
+    "category": "Historical & Cultural",
+    "area": "Thong Lo",
+    "details": "Thong Lo me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 62,
+    "name": "Bangkok Spot 62 - Ari Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Ari",
+    "details": "Ari me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 63,
+    "name": "Bangkok Spot 63 - Dusit Street",
+    "category": "Legendary Street Food",
+    "area": "Dusit",
+    "details": "Dusit me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 64,
+    "name": "Bangkok Spot 64 - Din Daeng Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Din Daeng",
+    "details": "Din Daeng me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 65,
+    "name": "Bangkok Spot 65 - Sukhumvit Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Sukhumvit",
+    "details": "Sukhumvit me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 66,
+    "name": "Bangkok Spot 66 - Silom Night",
+    "category": "Food & Shopping",
+    "area": "Silom",
+    "details": "Silom me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 67,
+    "name": "Bangkok Spot 67 - Sathon Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Sathon",
+    "details": "Sathon me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 68,
+    "name": "Bangkok Spot 68 - Chinatown (Yaowarat) Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Chinatown (Yaowarat)",
+    "details": "Chinatown (Yaowarat) me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 69,
+    "name": "Bangkok Spot 69 - Old Town (Rattanakosin) Riverside",
+    "category": "Food & Shopping",
+    "area": "Old Town (Rattanakosin)",
+    "details": "Old Town (Rattanakosin) me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 70,
+    "name": "Bangkok Spot 70 - Phra Nakhon Vegan",
+    "category": "Legendary Street Food",
+    "area": "Phra Nakhon",
+    "details": "Phra Nakhon me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 71,
+    "name": "Bangkok Spot 71 - Bang Rak Temple",
+    "category": "Historical & Cultural",
+    "area": "Bang Rak",
+    "details": "Bang Rak me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 72,
+    "name": "Bangkok Spot 72 - Pathum Wan Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Pathum Wan",
+    "details": "Pathum Wan me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 73,
+    "name": "Bangkok Spot 73 - Huai Khwang Street",
+    "category": "Legendary Street Food",
+    "area": "Huai Khwang",
+    "details": "Huai Khwang me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 74,
+    "name": "Bangkok Spot 74 - Chatuchak Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Chatuchak",
+    "details": "Chatuchak me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 75,
+    "name": "Bangkok Spot 75 - Thonburi Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Thonburi",
+    "details": "Thonburi me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 76,
+    "name": "Bangkok Spot 76 - Ekkamai Night",
+    "category": "Food & Shopping",
+    "area": "Ekkamai",
+    "details": "Ekkamai me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 77,
+    "name": "Bangkok Spot 77 - Thong Lo Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Thong Lo",
+    "details": "Thong Lo me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 78,
+    "name": "Bangkok Spot 78 - Ari Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Ari",
+    "details": "Ari me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 79,
+    "name": "Bangkok Spot 79 - Dusit Riverside",
+    "category": "Food & Shopping",
+    "area": "Dusit",
+    "details": "Dusit me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 80,
+    "name": "Bangkok Spot 80 - Din Daeng Vegan",
+    "category": "Legendary Street Food",
+    "area": "Din Daeng",
+    "details": "Din Daeng me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 81,
+    "name": "Bangkok Spot 81 - Sukhumvit Temple",
+    "category": "Historical & Cultural",
+    "area": "Sukhumvit",
+    "details": "Sukhumvit me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 82,
+    "name": "Bangkok Spot 82 - Silom Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Silom",
+    "details": "Silom me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 83,
+    "name": "Bangkok Spot 83 - Sathon Street",
+    "category": "Legendary Street Food",
+    "area": "Sathon",
+    "details": "Sathon me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 84,
+    "name": "Bangkok Spot 84 - Chinatown (Yaowarat) Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Chinatown (Yaowarat)",
+    "details": "Chinatown (Yaowarat) me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 85,
+    "name": "Bangkok Spot 85 - Old Town (Rattanakosin) Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Old Town (Rattanakosin)",
+    "details": "Old Town (Rattanakosin) me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 86,
+    "name": "Bangkok Spot 86 - Phra Nakhon Night",
+    "category": "Food & Shopping",
+    "area": "Phra Nakhon",
+    "details": "Phra Nakhon me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 87,
+    "name": "Bangkok Spot 87 - Bang Rak Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Bang Rak",
+    "details": "Bang Rak me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 88,
+    "name": "Bangkok Spot 88 - Pathum Wan Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Pathum Wan",
+    "details": "Pathum Wan me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 89,
+    "name": "Bangkok Spot 89 - Huai Khwang Riverside",
+    "category": "Food & Shopping",
+    "area": "Huai Khwang",
+    "details": "Huai Khwang me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 90,
+    "name": "Bangkok Spot 90 - Chatuchak Vegan",
+    "category": "Legendary Street Food",
+    "area": "Chatuchak",
+    "details": "Chatuchak me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 91,
+    "name": "Bangkok Spot 91 - Thonburi Temple",
+    "category": "Historical & Cultural",
+    "area": "Thonburi",
+    "details": "Thonburi me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 92,
+    "name": "Bangkok Spot 92 - Ekkamai Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Ekkamai",
+    "details": "Ekkamai me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 93,
+    "name": "Bangkok Spot 93 - Thong Lo Street",
+    "category": "Legendary Street Food",
+    "area": "Thong Lo",
+    "details": "Thong Lo me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 94,
+    "name": "Bangkok Spot 94 - Ari Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Ari",
+    "details": "Ari me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 95,
+    "name": "Bangkok Spot 95 - Dusit Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Dusit",
+    "details": "Dusit me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 96,
+    "name": "Bangkok Spot 96 - Din Daeng Night",
+    "category": "Food & Shopping",
+    "area": "Din Daeng",
+    "details": "Din Daeng me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 97,
+    "name": "Bangkok Spot 97 - Sukhumvit Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Sukhumvit",
+    "details": "Sukhumvit me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 98,
+    "name": "Bangkok Spot 98 - Silom Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Silom",
+    "details": "Silom me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 99,
+    "name": "Bangkok Spot 99 - Sathon Riverside",
+    "category": "Food & Shopping",
+    "area": "Sathon",
+    "details": "Sathon me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 100,
+    "name": "Bangkok Spot 100 - Chinatown (Yaowarat) Vegan",
+    "category": "Legendary Street Food",
+    "area": "Chinatown (Yaowarat)",
+    "details": "Chinatown (Yaowarat) me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 101,
+    "name": "Bangkok Spot 101 - Old Town (Rattanakosin) Temple",
+    "category": "Historical & Cultural",
+    "area": "Old Town (Rattanakosin)",
+    "details": "Old Town (Rattanakosin) me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 102,
+    "name": "Bangkok Spot 102 - Phra Nakhon Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Phra Nakhon",
+    "details": "Phra Nakhon me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 103,
+    "name": "Bangkok Spot 103 - Bang Rak Street",
+    "category": "Legendary Street Food",
+    "area": "Bang Rak",
+    "details": "Bang Rak me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 104,
+    "name": "Bangkok Spot 104 - Pathum Wan Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Pathum Wan",
+    "details": "Pathum Wan me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 105,
+    "name": "Bangkok Spot 105 - Huai Khwang Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Huai Khwang",
+    "details": "Huai Khwang me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 106,
+    "name": "Bangkok Spot 106 - Chatuchak Night",
+    "category": "Food & Shopping",
+    "area": "Chatuchak",
+    "details": "Chatuchak me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 107,
+    "name": "Bangkok Spot 107 - Thonburi Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Thonburi",
+    "details": "Thonburi me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 108,
+    "name": "Bangkok Spot 108 - Ekkamai Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Ekkamai",
+    "details": "Ekkamai me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 109,
+    "name": "Bangkok Spot 109 - Thong Lo Riverside",
+    "category": "Food & Shopping",
+    "area": "Thong Lo",
+    "details": "Thong Lo me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 110,
+    "name": "Bangkok Spot 110 - Ari Vegan",
+    "category": "Legendary Street Food",
+    "area": "Ari",
+    "details": "Ari me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 111,
+    "name": "Bangkok Spot 111 - Dusit Temple",
+    "category": "Historical & Cultural",
+    "area": "Dusit",
+    "details": "Dusit me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 112,
+    "name": "Bangkok Spot 112 - Din Daeng Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Din Daeng",
+    "details": "Din Daeng me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 113,
+    "name": "Bangkok Spot 113 - Sukhumvit Street",
+    "category": "Legendary Street Food",
+    "area": "Sukhumvit",
+    "details": "Sukhumvit me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 114,
+    "name": "Bangkok Spot 114 - Silom Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Silom",
+    "details": "Silom me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 115,
+    "name": "Bangkok Spot 115 - Sathon Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Sathon",
+    "details": "Sathon me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 116,
+    "name": "Bangkok Spot 116 - Chinatown (Yaowarat) Night",
+    "category": "Food & Shopping",
+    "area": "Chinatown (Yaowarat)",
+    "details": "Chinatown (Yaowarat) me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 117,
+    "name": "Bangkok Spot 117 - Old Town (Rattanakosin) Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Old Town (Rattanakosin)",
+    "details": "Old Town (Rattanakosin) me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 118,
+    "name": "Bangkok Spot 118 - Phra Nakhon Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Phra Nakhon",
+    "details": "Phra Nakhon me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 119,
+    "name": "Bangkok Spot 119 - Bang Rak Riverside",
+    "category": "Food & Shopping",
+    "area": "Bang Rak",
+    "details": "Bang Rak me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 120,
+    "name": "Bangkok Spot 120 - Pathum Wan Vegan",
+    "category": "Legendary Street Food",
+    "area": "Pathum Wan",
+    "details": "Pathum Wan me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 121,
+    "name": "Bangkok Spot 121 - Huai Khwang Temple",
+    "category": "Historical & Cultural",
+    "area": "Huai Khwang",
+    "details": "Huai Khwang me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 122,
+    "name": "Bangkok Spot 122 - Chatuchak Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Chatuchak",
+    "details": "Chatuchak me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 123,
+    "name": "Bangkok Spot 123 - Thonburi Street",
+    "category": "Legendary Street Food",
+    "area": "Thonburi",
+    "details": "Thonburi me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 124,
+    "name": "Bangkok Spot 124 - Ekkamai Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Ekkamai",
+    "details": "Ekkamai me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 125,
+    "name": "Bangkok Spot 125 - Thong Lo Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Thong Lo",
+    "details": "Thong Lo me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 126,
+    "name": "Bangkok Spot 126 - Ari Night",
+    "category": "Food & Shopping",
+    "area": "Ari",
+    "details": "Ari me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 127,
+    "name": "Bangkok Spot 127 - Dusit Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Dusit",
+    "details": "Dusit me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 128,
+    "name": "Bangkok Spot 128 - Din Daeng Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Din Daeng",
+    "details": "Din Daeng me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 129,
+    "name": "Bangkok Spot 129 - Sukhumvit Riverside",
+    "category": "Food & Shopping",
+    "area": "Sukhumvit",
+    "details": "Sukhumvit me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 130,
+    "name": "Bangkok Spot 130 - Silom Vegan",
+    "category": "Legendary Street Food",
+    "area": "Silom",
+    "details": "Silom me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 131,
+    "name": "Bangkok Spot 131 - Sathon Temple",
+    "category": "Historical & Cultural",
+    "area": "Sathon",
+    "details": "Sathon me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 132,
+    "name": "Bangkok Spot 132 - Chinatown (Yaowarat) Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Chinatown (Yaowarat)",
+    "details": "Chinatown (Yaowarat) me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 133,
+    "name": "Bangkok Spot 133 - Old Town (Rattanakosin) Street",
+    "category": "Legendary Street Food",
+    "area": "Old Town (Rattanakosin)",
+    "details": "Old Town (Rattanakosin) me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 134,
+    "name": "Bangkok Spot 134 - Phra Nakhon Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Phra Nakhon",
+    "details": "Phra Nakhon me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 135,
+    "name": "Bangkok Spot 135 - Bang Rak Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Bang Rak",
+    "details": "Bang Rak me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 136,
+    "name": "Bangkok Spot 136 - Pathum Wan Night",
+    "category": "Food & Shopping",
+    "area": "Pathum Wan",
+    "details": "Pathum Wan me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 137,
+    "name": "Bangkok Spot 137 - Huai Khwang Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Huai Khwang",
+    "details": "Huai Khwang me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 138,
+    "name": "Bangkok Spot 138 - Chatuchak Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Chatuchak",
+    "details": "Chatuchak me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 139,
+    "name": "Bangkok Spot 139 - Thonburi Riverside",
+    "category": "Food & Shopping",
+    "area": "Thonburi",
+    "details": "Thonburi me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 140,
+    "name": "Bangkok Spot 140 - Ekkamai Vegan",
+    "category": "Legendary Street Food",
+    "area": "Ekkamai",
+    "details": "Ekkamai me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 141,
+    "name": "Bangkok Spot 141 - Thong Lo Temple",
+    "category": "Historical & Cultural",
+    "area": "Thong Lo",
+    "details": "Thong Lo me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 142,
+    "name": "Bangkok Spot 142 - Ari Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Ari",
+    "details": "Ari me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 143,
+    "name": "Bangkok Spot 143 - Dusit Street",
+    "category": "Legendary Street Food",
+    "area": "Dusit",
+    "details": "Dusit me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 144,
+    "name": "Bangkok Spot 144 - Din Daeng Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Din Daeng",
+    "details": "Din Daeng me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 145,
+    "name": "Bangkok Spot 145 - Sukhumvit Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Sukhumvit",
+    "details": "Sukhumvit me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 146,
+    "name": "Bangkok Spot 146 - Silom Night",
+    "category": "Food & Shopping",
+    "area": "Silom",
+    "details": "Silom me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 147,
+    "name": "Bangkok Spot 147 - Sathon Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Sathon",
+    "details": "Sathon me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 148,
+    "name": "Bangkok Spot 148 - Chinatown (Yaowarat) Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Chinatown (Yaowarat)",
+    "details": "Chinatown (Yaowarat) me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 149,
+    "name": "Bangkok Spot 149 - Old Town (Rattanakosin) Riverside",
+    "category": "Food & Shopping",
+    "area": "Old Town (Rattanakosin)",
+    "details": "Old Town (Rattanakosin) me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 150,
+    "name": "Bangkok Spot 150 - Phra Nakhon Vegan",
+    "category": "Legendary Street Food",
+    "area": "Phra Nakhon",
+    "details": "Phra Nakhon me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 151,
+    "name": "Bangkok Spot 151 - Bang Rak Temple",
+    "category": "Historical & Cultural",
+    "area": "Bang Rak",
+    "details": "Bang Rak me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 152,
+    "name": "Bangkok Spot 152 - Pathum Wan Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Pathum Wan",
+    "details": "Pathum Wan me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 153,
+    "name": "Bangkok Spot 153 - Huai Khwang Street",
+    "category": "Legendary Street Food",
+    "area": "Huai Khwang",
+    "details": "Huai Khwang me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 154,
+    "name": "Bangkok Spot 154 - Chatuchak Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Chatuchak",
+    "details": "Chatuchak me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 155,
+    "name": "Bangkok Spot 155 - Thonburi Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Thonburi",
+    "details": "Thonburi me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 156,
+    "name": "Bangkok Spot 156 - Ekkamai Night",
+    "category": "Food & Shopping",
+    "area": "Ekkamai",
+    "details": "Ekkamai me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 157,
+    "name": "Bangkok Spot 157 - Thong Lo Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Thong Lo",
+    "details": "Thong Lo me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 158,
+    "name": "Bangkok Spot 158 - Ari Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Ari",
+    "details": "Ari me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 159,
+    "name": "Bangkok Spot 159 - Dusit Riverside",
+    "category": "Food & Shopping",
+    "area": "Dusit",
+    "details": "Dusit me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 160,
+    "name": "Bangkok Spot 160 - Din Daeng Vegan",
+    "category": "Legendary Street Food",
+    "area": "Din Daeng",
+    "details": "Din Daeng me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 161,
+    "name": "Bangkok Spot 161 - Sukhumvit Temple",
+    "category": "Historical & Cultural",
+    "area": "Sukhumvit",
+    "details": "Sukhumvit me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 162,
+    "name": "Bangkok Spot 162 - Silom Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Silom",
+    "details": "Silom me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 163,
+    "name": "Bangkok Spot 163 - Sathon Street",
+    "category": "Legendary Street Food",
+    "area": "Sathon",
+    "details": "Sathon me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 164,
+    "name": "Bangkok Spot 164 - Chinatown (Yaowarat) Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Chinatown (Yaowarat)",
+    "details": "Chinatown (Yaowarat) me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 165,
+    "name": "Bangkok Spot 165 - Old Town (Rattanakosin) Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Old Town (Rattanakosin)",
+    "details": "Old Town (Rattanakosin) me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 166,
+    "name": "Bangkok Spot 166 - Phra Nakhon Night",
+    "category": "Food & Shopping",
+    "area": "Phra Nakhon",
+    "details": "Phra Nakhon me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 167,
+    "name": "Bangkok Spot 167 - Bang Rak Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Bang Rak",
+    "details": "Bang Rak me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 168,
+    "name": "Bangkok Spot 168 - Pathum Wan Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Pathum Wan",
+    "details": "Pathum Wan me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 169,
+    "name": "Bangkok Spot 169 - Huai Khwang Riverside",
+    "category": "Food & Shopping",
+    "area": "Huai Khwang",
+    "details": "Huai Khwang me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 170,
+    "name": "Bangkok Spot 170 - Chatuchak Vegan",
+    "category": "Legendary Street Food",
+    "area": "Chatuchak",
+    "details": "Chatuchak me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 171,
+    "name": "Bangkok Spot 171 - Thonburi Temple",
+    "category": "Historical & Cultural",
+    "area": "Thonburi",
+    "details": "Thonburi me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 172,
+    "name": "Bangkok Spot 172 - Ekkamai Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Ekkamai",
+    "details": "Ekkamai me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 173,
+    "name": "Bangkok Spot 173 - Thong Lo Street",
+    "category": "Legendary Street Food",
+    "area": "Thong Lo",
+    "details": "Thong Lo me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 174,
+    "name": "Bangkok Spot 174 - Ari Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Ari",
+    "details": "Ari me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 175,
+    "name": "Bangkok Spot 175 - Dusit Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Dusit",
+    "details": "Dusit me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 176,
+    "name": "Bangkok Spot 176 - Din Daeng Night",
+    "category": "Food & Shopping",
+    "area": "Din Daeng",
+    "details": "Din Daeng me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 177,
+    "name": "Bangkok Spot 177 - Sukhumvit Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Sukhumvit",
+    "details": "Sukhumvit me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 178,
+    "name": "Bangkok Spot 178 - Silom Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Silom",
+    "details": "Silom me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 179,
+    "name": "Bangkok Spot 179 - Sathon Riverside",
+    "category": "Food & Shopping",
+    "area": "Sathon",
+    "details": "Sathon me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 180,
+    "name": "Bangkok Spot 180 - Chinatown (Yaowarat) Vegan",
+    "category": "Legendary Street Food",
+    "area": "Chinatown (Yaowarat)",
+    "details": "Chinatown (Yaowarat) me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 181,
+    "name": "Bangkok Spot 181 - Old Town (Rattanakosin) Temple",
+    "category": "Historical & Cultural",
+    "area": "Old Town (Rattanakosin)",
+    "details": "Old Town (Rattanakosin) me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 182,
+    "name": "Bangkok Spot 182 - Phra Nakhon Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Phra Nakhon",
+    "details": "Phra Nakhon me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 183,
+    "name": "Bangkok Spot 183 - Bang Rak Street",
+    "category": "Legendary Street Food",
+    "area": "Bang Rak",
+    "details": "Bang Rak me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 184,
+    "name": "Bangkok Spot 184 - Pathum Wan Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Pathum Wan",
+    "details": "Pathum Wan me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 185,
+    "name": "Bangkok Spot 185 - Huai Khwang Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Huai Khwang",
+    "details": "Huai Khwang me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 186,
+    "name": "Bangkok Spot 186 - Chatuchak Night",
+    "category": "Food & Shopping",
+    "area": "Chatuchak",
+    "details": "Chatuchak me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 187,
+    "name": "Bangkok Spot 187 - Thonburi Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Thonburi",
+    "details": "Thonburi me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 188,
+    "name": "Bangkok Spot 188 - Ekkamai Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Ekkamai",
+    "details": "Ekkamai me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 189,
+    "name": "Bangkok Spot 189 - Thong Lo Riverside",
+    "category": "Food & Shopping",
+    "area": "Thong Lo",
+    "details": "Thong Lo me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 190,
+    "name": "Bangkok Spot 190 - Ari Vegan",
+    "category": "Legendary Street Food",
+    "area": "Ari",
+    "details": "Ari me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 191,
+    "name": "Bangkok Spot 191 - Dusit Temple",
+    "category": "Historical & Cultural",
+    "area": "Dusit",
+    "details": "Dusit me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 192,
+    "name": "Bangkok Spot 192 - Din Daeng Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Din Daeng",
+    "details": "Din Daeng me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 193,
+    "name": "Bangkok Spot 193 - Sukhumvit Street",
+    "category": "Legendary Street Food",
+    "area": "Sukhumvit",
+    "details": "Sukhumvit me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 194,
+    "name": "Bangkok Spot 194 - Silom Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Silom",
+    "details": "Silom me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 195,
+    "name": "Bangkok Spot 195 - Sathon Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Sathon",
+    "details": "Sathon me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 196,
+    "name": "Bangkok Spot 196 - Chinatown (Yaowarat) Night",
+    "category": "Food & Shopping",
+    "area": "Chinatown (Yaowarat)",
+    "details": "Chinatown (Yaowarat) me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 197,
+    "name": "Bangkok Spot 197 - Old Town (Rattanakosin) Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Old Town (Rattanakosin)",
+    "details": "Old Town (Rattanakosin) me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 198,
+    "name": "Bangkok Spot 198 - Phra Nakhon Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Phra Nakhon",
+    "details": "Phra Nakhon me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 199,
+    "name": "Bangkok Spot 199 - Bang Rak Riverside",
+    "category": "Food & Shopping",
+    "area": "Bang Rak",
+    "details": "Bang Rak me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 200,
+    "name": "Bangkok Spot 200 - Pathum Wan Vegan",
+    "category": "Legendary Street Food",
+    "area": "Pathum Wan",
+    "details": "Pathum Wan me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 201,
+    "name": "Bangkok Spot 201 - Huai Khwang Temple",
+    "category": "Historical & Cultural",
+    "area": "Huai Khwang",
+    "details": "Huai Khwang me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 202,
+    "name": "Bangkok Spot 202 - Chatuchak Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Chatuchak",
+    "details": "Chatuchak me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 203,
+    "name": "Bangkok Spot 203 - Thonburi Street",
+    "category": "Legendary Street Food",
+    "area": "Thonburi",
+    "details": "Thonburi me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 204,
+    "name": "Bangkok Spot 204 - Ekkamai Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Ekkamai",
+    "details": "Ekkamai me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 205,
+    "name": "Bangkok Spot 205 - Thong Lo Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Thong Lo",
+    "details": "Thong Lo me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 206,
+    "name": "Bangkok Spot 206 - Ari Night",
+    "category": "Food & Shopping",
+    "area": "Ari",
+    "details": "Ari me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 207,
+    "name": "Bangkok Spot 207 - Dusit Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Dusit",
+    "details": "Dusit me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 208,
+    "name": "Bangkok Spot 208 - Din Daeng Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Din Daeng",
+    "details": "Din Daeng me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 209,
+    "name": "Bangkok Spot 209 - Sukhumvit Riverside",
+    "category": "Food & Shopping",
+    "area": "Sukhumvit",
+    "details": "Sukhumvit me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 210,
+    "name": "Bangkok Spot 210 - Silom Vegan",
+    "category": "Legendary Street Food",
+    "area": "Silom",
+    "details": "Silom me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 211,
+    "name": "Bangkok Spot 211 - Sathon Temple",
+    "category": "Historical & Cultural",
+    "area": "Sathon",
+    "details": "Sathon me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 212,
+    "name": "Bangkok Spot 212 - Chinatown (Yaowarat) Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Chinatown (Yaowarat)",
+    "details": "Chinatown (Yaowarat) me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 213,
+    "name": "Bangkok Spot 213 - Old Town (Rattanakosin) Street",
+    "category": "Legendary Street Food",
+    "area": "Old Town (Rattanakosin)",
+    "details": "Old Town (Rattanakosin) me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 214,
+    "name": "Bangkok Spot 214 - Phra Nakhon Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Phra Nakhon",
+    "details": "Phra Nakhon me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 215,
+    "name": "Bangkok Spot 215 - Bang Rak Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Bang Rak",
+    "details": "Bang Rak me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 216,
+    "name": "Bangkok Spot 216 - Pathum Wan Night",
+    "category": "Food & Shopping",
+    "area": "Pathum Wan",
+    "details": "Pathum Wan me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 217,
+    "name": "Bangkok Spot 217 - Huai Khwang Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Huai Khwang",
+    "details": "Huai Khwang me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 218,
+    "name": "Bangkok Spot 218 - Chatuchak Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Chatuchak",
+    "details": "Chatuchak me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 219,
+    "name": "Bangkok Spot 219 - Thonburi Riverside",
+    "category": "Food & Shopping",
+    "area": "Thonburi",
+    "details": "Thonburi me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 220,
+    "name": "Bangkok Spot 220 - Ekkamai Vegan",
+    "category": "Legendary Street Food",
+    "area": "Ekkamai",
+    "details": "Ekkamai me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 221,
+    "name": "Bangkok Spot 221 - Thong Lo Temple",
+    "category": "Historical & Cultural",
+    "area": "Thong Lo",
+    "details": "Thong Lo me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 222,
+    "name": "Bangkok Spot 222 - Ari Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Ari",
+    "details": "Ari me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 223,
+    "name": "Bangkok Spot 223 - Dusit Street",
+    "category": "Legendary Street Food",
+    "area": "Dusit",
+    "details": "Dusit me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 224,
+    "name": "Bangkok Spot 224 - Din Daeng Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Din Daeng",
+    "details": "Din Daeng me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 225,
+    "name": "Bangkok Spot 225 - Sukhumvit Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Sukhumvit",
+    "details": "Sukhumvit me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 226,
+    "name": "Bangkok Spot 226 - Silom Night",
+    "category": "Food & Shopping",
+    "area": "Silom",
+    "details": "Silom me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 227,
+    "name": "Bangkok Spot 227 - Sathon Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Sathon",
+    "details": "Sathon me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 228,
+    "name": "Bangkok Spot 228 - Chinatown (Yaowarat) Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Chinatown (Yaowarat)",
+    "details": "Chinatown (Yaowarat) me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 229,
+    "name": "Bangkok Spot 229 - Old Town (Rattanakosin) Riverside",
+    "category": "Food & Shopping",
+    "area": "Old Town (Rattanakosin)",
+    "details": "Old Town (Rattanakosin) me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 230,
+    "name": "Bangkok Spot 230 - Phra Nakhon Vegan",
+    "category": "Legendary Street Food",
+    "area": "Phra Nakhon",
+    "details": "Phra Nakhon me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 231,
+    "name": "Bangkok Spot 231 - Bang Rak Temple",
+    "category": "Historical & Cultural",
+    "area": "Bang Rak",
+    "details": "Bang Rak me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 232,
+    "name": "Bangkok Spot 232 - Pathum Wan Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Pathum Wan",
+    "details": "Pathum Wan me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 233,
+    "name": "Bangkok Spot 233 - Huai Khwang Street",
+    "category": "Legendary Street Food",
+    "area": "Huai Khwang",
+    "details": "Huai Khwang me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 234,
+    "name": "Bangkok Spot 234 - Chatuchak Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Chatuchak",
+    "details": "Chatuchak me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 235,
+    "name": "Bangkok Spot 235 - Thonburi Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Thonburi",
+    "details": "Thonburi me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 236,
+    "name": "Bangkok Spot 236 - Ekkamai Night",
+    "category": "Food & Shopping",
+    "area": "Ekkamai",
+    "details": "Ekkamai me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 237,
+    "name": "Bangkok Spot 237 - Thong Lo Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Thong Lo",
+    "details": "Thong Lo me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 238,
+    "name": "Bangkok Spot 238 - Ari Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Ari",
+    "details": "Ari me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 239,
+    "name": "Bangkok Spot 239 - Dusit Riverside",
+    "category": "Food & Shopping",
+    "area": "Dusit",
+    "details": "Dusit me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 240,
+    "name": "Bangkok Spot 240 - Din Daeng Vegan",
+    "category": "Legendary Street Food",
+    "area": "Din Daeng",
+    "details": "Din Daeng me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 241,
+    "name": "Bangkok Spot 241 - Sukhumvit Temple",
+    "category": "Historical & Cultural",
+    "area": "Sukhumvit",
+    "details": "Sukhumvit me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 242,
+    "name": "Bangkok Spot 242 - Silom Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Silom",
+    "details": "Silom me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 243,
+    "name": "Bangkok Spot 243 - Sathon Street",
+    "category": "Legendary Street Food",
+    "area": "Sathon",
+    "details": "Sathon me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 244,
+    "name": "Bangkok Spot 244 - Chinatown (Yaowarat) Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Chinatown (Yaowarat)",
+    "details": "Chinatown (Yaowarat) me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 245,
+    "name": "Bangkok Spot 245 - Old Town (Rattanakosin) Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Old Town (Rattanakosin)",
+    "details": "Old Town (Rattanakosin) me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 246,
+    "name": "Bangkok Spot 246 - Phra Nakhon Night",
+    "category": "Food & Shopping",
+    "area": "Phra Nakhon",
+    "details": "Phra Nakhon me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 247,
+    "name": "Bangkok Spot 247 - Bang Rak Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Bang Rak",
+    "details": "Bang Rak me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 248,
+    "name": "Bangkok Spot 248 - Pathum Wan Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Pathum Wan",
+    "details": "Pathum Wan me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 249,
+    "name": "Bangkok Spot 249 - Huai Khwang Riverside",
+    "category": "Food & Shopping",
+    "area": "Huai Khwang",
+    "details": "Huai Khwang me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 250,
+    "name": "Bangkok Spot 250 - Chatuchak Vegan",
+    "category": "Legendary Street Food",
+    "area": "Chatuchak",
+    "details": "Chatuchak me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 251,
+    "name": "Bangkok Spot 251 - Thonburi Temple",
+    "category": "Historical & Cultural",
+    "area": "Thonburi",
+    "details": "Thonburi me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 252,
+    "name": "Bangkok Spot 252 - Ekkamai Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Ekkamai",
+    "details": "Ekkamai me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 253,
+    "name": "Bangkok Spot 253 - Thong Lo Street",
+    "category": "Legendary Street Food",
+    "area": "Thong Lo",
+    "details": "Thong Lo me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 254,
+    "name": "Bangkok Spot 254 - Ari Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Ari",
+    "details": "Ari me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 255,
+    "name": "Bangkok Spot 255 - Dusit Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Dusit",
+    "details": "Dusit me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 256,
+    "name": "Bangkok Spot 256 - Din Daeng Night",
+    "category": "Food & Shopping",
+    "area": "Din Daeng",
+    "details": "Din Daeng me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 257,
+    "name": "Bangkok Spot 257 - Sukhumvit Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Sukhumvit",
+    "details": "Sukhumvit me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 258,
+    "name": "Bangkok Spot 258 - Silom Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Silom",
+    "details": "Silom me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 259,
+    "name": "Bangkok Spot 259 - Sathon Riverside",
+    "category": "Food & Shopping",
+    "area": "Sathon",
+    "details": "Sathon me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 260,
+    "name": "Bangkok Spot 260 - Chinatown (Yaowarat) Vegan",
+    "category": "Legendary Street Food",
+    "area": "Chinatown (Yaowarat)",
+    "details": "Chinatown (Yaowarat) me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 261,
+    "name": "Bangkok Spot 261 - Old Town (Rattanakosin) Temple",
+    "category": "Historical & Cultural",
+    "area": "Old Town (Rattanakosin)",
+    "details": "Old Town (Rattanakosin) me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 262,
+    "name": "Bangkok Spot 262 - Phra Nakhon Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Phra Nakhon",
+    "details": "Phra Nakhon me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 263,
+    "name": "Bangkok Spot 263 - Bang Rak Street",
+    "category": "Legendary Street Food",
+    "area": "Bang Rak",
+    "details": "Bang Rak me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 264,
+    "name": "Bangkok Spot 264 - Pathum Wan Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Pathum Wan",
+    "details": "Pathum Wan me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 265,
+    "name": "Bangkok Spot 265 - Huai Khwang Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Huai Khwang",
+    "details": "Huai Khwang me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 266,
+    "name": "Bangkok Spot 266 - Chatuchak Night",
+    "category": "Food & Shopping",
+    "area": "Chatuchak",
+    "details": "Chatuchak me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 267,
+    "name": "Bangkok Spot 267 - Thonburi Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Thonburi",
+    "details": "Thonburi me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 268,
+    "name": "Bangkok Spot 268 - Ekkamai Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Ekkamai",
+    "details": "Ekkamai me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 269,
+    "name": "Bangkok Spot 269 - Thong Lo Riverside",
+    "category": "Food & Shopping",
+    "area": "Thong Lo",
+    "details": "Thong Lo me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 270,
+    "name": "Bangkok Spot 270 - Ari Vegan",
+    "category": "Legendary Street Food",
+    "area": "Ari",
+    "details": "Ari me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 271,
+    "name": "Bangkok Spot 271 - Dusit Temple",
+    "category": "Historical & Cultural",
+    "area": "Dusit",
+    "details": "Dusit me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 272,
+    "name": "Bangkok Spot 272 - Din Daeng Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Din Daeng",
+    "details": "Din Daeng me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 273,
+    "name": "Bangkok Spot 273 - Sukhumvit Street",
+    "category": "Legendary Street Food",
+    "area": "Sukhumvit",
+    "details": "Sukhumvit me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 274,
+    "name": "Bangkok Spot 274 - Silom Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Silom",
+    "details": "Silom me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 275,
+    "name": "Bangkok Spot 275 - Sathon Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Sathon",
+    "details": "Sathon me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 276,
+    "name": "Bangkok Spot 276 - Chinatown (Yaowarat) Night",
+    "category": "Food & Shopping",
+    "area": "Chinatown (Yaowarat)",
+    "details": "Chinatown (Yaowarat) me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 277,
+    "name": "Bangkok Spot 277 - Old Town (Rattanakosin) Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Old Town (Rattanakosin)",
+    "details": "Old Town (Rattanakosin) me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 278,
+    "name": "Bangkok Spot 278 - Phra Nakhon Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Phra Nakhon",
+    "details": "Phra Nakhon me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 279,
+    "name": "Bangkok Spot 279 - Bang Rak Riverside",
+    "category": "Food & Shopping",
+    "area": "Bang Rak",
+    "details": "Bang Rak me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 280,
+    "name": "Bangkok Spot 280 - Pathum Wan Vegan",
+    "category": "Legendary Street Food",
+    "area": "Pathum Wan",
+    "details": "Pathum Wan me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 281,
+    "name": "Bangkok Spot 281 - Huai Khwang Temple",
+    "category": "Historical & Cultural",
+    "area": "Huai Khwang",
+    "details": "Huai Khwang me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 282,
+    "name": "Bangkok Spot 282 - Chatuchak Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Chatuchak",
+    "details": "Chatuchak me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 283,
+    "name": "Bangkok Spot 283 - Thonburi Street",
+    "category": "Legendary Street Food",
+    "area": "Thonburi",
+    "details": "Thonburi me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 284,
+    "name": "Bangkok Spot 284 - Ekkamai Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Ekkamai",
+    "details": "Ekkamai me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 285,
+    "name": "Bangkok Spot 285 - Thong Lo Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Thong Lo",
+    "details": "Thong Lo me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 286,
+    "name": "Bangkok Spot 286 - Ari Night",
+    "category": "Food & Shopping",
+    "area": "Ari",
+    "details": "Ari me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 287,
+    "name": "Bangkok Spot 287 - Dusit Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Dusit",
+    "details": "Dusit me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 288,
+    "name": "Bangkok Spot 288 - Din Daeng Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Din Daeng",
+    "details": "Din Daeng me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 289,
+    "name": "Bangkok Spot 289 - Sukhumvit Riverside",
+    "category": "Food & Shopping",
+    "area": "Sukhumvit",
+    "details": "Sukhumvit me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 290,
+    "name": "Bangkok Spot 290 - Silom Vegan",
+    "category": "Legendary Street Food",
+    "area": "Silom",
+    "details": "Silom me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 291,
+    "name": "Bangkok Spot 291 - Sathon Temple",
+    "category": "Historical & Cultural",
+    "area": "Sathon",
+    "details": "Sathon me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 292,
+    "name": "Bangkok Spot 292 - Chinatown (Yaowarat) Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Chinatown (Yaowarat)",
+    "details": "Chinatown (Yaowarat) me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 293,
+    "name": "Bangkok Spot 293 - Old Town (Rattanakosin) Street",
+    "category": "Legendary Street Food",
+    "area": "Old Town (Rattanakosin)",
+    "details": "Old Town (Rattanakosin) me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 294,
+    "name": "Bangkok Spot 294 - Phra Nakhon Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Phra Nakhon",
+    "details": "Phra Nakhon me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 295,
+    "name": "Bangkok Spot 295 - Bang Rak Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Bang Rak",
+    "details": "Bang Rak me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 296,
+    "name": "Bangkok Spot 296 - Pathum Wan Night",
+    "category": "Food & Shopping",
+    "area": "Pathum Wan",
+    "details": "Pathum Wan me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 297,
+    "name": "Bangkok Spot 297 - Huai Khwang Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Huai Khwang",
+    "details": "Huai Khwang me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 298,
+    "name": "Bangkok Spot 298 - Chatuchak Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Chatuchak",
+    "details": "Chatuchak me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 299,
+    "name": "Bangkok Spot 299 - Thonburi Riverside",
+    "category": "Food & Shopping",
+    "area": "Thonburi",
+    "details": "Thonburi me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 300,
+    "name": "Bangkok Spot 300 - Ekkamai Vegan",
+    "category": "Legendary Street Food",
+    "area": "Ekkamai",
+    "details": "Ekkamai me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 301,
+    "name": "Bangkok Spot 301 - Thong Lo Temple",
+    "category": "Historical & Cultural",
+    "area": "Thong Lo",
+    "details": "Thong Lo me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 302,
+    "name": "Bangkok Spot 302 - Ari Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Ari",
+    "details": "Ari me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 303,
+    "name": "Bangkok Spot 303 - Dusit Street",
+    "category": "Legendary Street Food",
+    "area": "Dusit",
+    "details": "Dusit me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 304,
+    "name": "Bangkok Spot 304 - Din Daeng Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Din Daeng",
+    "details": "Din Daeng me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 305,
+    "name": "Bangkok Spot 305 - Sukhumvit Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Sukhumvit",
+    "details": "Sukhumvit me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 306,
+    "name": "Bangkok Spot 306 - Silom Night",
+    "category": "Food & Shopping",
+    "area": "Silom",
+    "details": "Silom me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 307,
+    "name": "Bangkok Spot 307 - Sathon Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Sathon",
+    "details": "Sathon me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 308,
+    "name": "Bangkok Spot 308 - Chinatown (Yaowarat) Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Chinatown (Yaowarat)",
+    "details": "Chinatown (Yaowarat) me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 309,
+    "name": "Bangkok Spot 309 - Old Town (Rattanakosin) Riverside",
+    "category": "Food & Shopping",
+    "area": "Old Town (Rattanakosin)",
+    "details": "Old Town (Rattanakosin) me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 310,
+    "name": "Bangkok Spot 310 - Phra Nakhon Vegan",
+    "category": "Legendary Street Food",
+    "area": "Phra Nakhon",
+    "details": "Phra Nakhon me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 311,
+    "name": "Bangkok Spot 311 - Bang Rak Temple",
+    "category": "Historical & Cultural",
+    "area": "Bang Rak",
+    "details": "Bang Rak me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 312,
+    "name": "Bangkok Spot 312 - Pathum Wan Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Pathum Wan",
+    "details": "Pathum Wan me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 313,
+    "name": "Bangkok Spot 313 - Huai Khwang Street",
+    "category": "Legendary Street Food",
+    "area": "Huai Khwang",
+    "details": "Huai Khwang me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 314,
+    "name": "Bangkok Spot 314 - Chatuchak Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Chatuchak",
+    "details": "Chatuchak me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 315,
+    "name": "Bangkok Spot 315 - Thonburi Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Thonburi",
+    "details": "Thonburi me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 316,
+    "name": "Bangkok Spot 316 - Ekkamai Night",
+    "category": "Food & Shopping",
+    "area": "Ekkamai",
+    "details": "Ekkamai me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 317,
+    "name": "Bangkok Spot 317 - Thong Lo Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Thong Lo",
+    "details": "Thong Lo me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 318,
+    "name": "Bangkok Spot 318 - Ari Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Ari",
+    "details": "Ari me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 319,
+    "name": "Bangkok Spot 319 - Dusit Riverside",
+    "category": "Food & Shopping",
+    "area": "Dusit",
+    "details": "Dusit me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 320,
+    "name": "Bangkok Spot 320 - Din Daeng Vegan",
+    "category": "Legendary Street Food",
+    "area": "Din Daeng",
+    "details": "Din Daeng me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 321,
+    "name": "Bangkok Spot 321 - Sukhumvit Temple",
+    "category": "Historical & Cultural",
+    "area": "Sukhumvit",
+    "details": "Sukhumvit me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 322,
+    "name": "Bangkok Spot 322 - Silom Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Silom",
+    "details": "Silom me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 323,
+    "name": "Bangkok Spot 323 - Sathon Street",
+    "category": "Legendary Street Food",
+    "area": "Sathon",
+    "details": "Sathon me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 324,
+    "name": "Bangkok Spot 324 - Chinatown (Yaowarat) Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Chinatown (Yaowarat)",
+    "details": "Chinatown (Yaowarat) me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 325,
+    "name": "Bangkok Spot 325 - Old Town (Rattanakosin) Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Old Town (Rattanakosin)",
+    "details": "Old Town (Rattanakosin) me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 326,
+    "name": "Bangkok Spot 326 - Phra Nakhon Night",
+    "category": "Food & Shopping",
+    "area": "Phra Nakhon",
+    "details": "Phra Nakhon me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 327,
+    "name": "Bangkok Spot 327 - Bang Rak Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Bang Rak",
+    "details": "Bang Rak me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 328,
+    "name": "Bangkok Spot 328 - Pathum Wan Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Pathum Wan",
+    "details": "Pathum Wan me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 329,
+    "name": "Bangkok Spot 329 - Huai Khwang Riverside",
+    "category": "Food & Shopping",
+    "area": "Huai Khwang",
+    "details": "Huai Khwang me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 330,
+    "name": "Bangkok Spot 330 - Chatuchak Vegan",
+    "category": "Legendary Street Food",
+    "area": "Chatuchak",
+    "details": "Chatuchak me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 331,
+    "name": "Bangkok Spot 331 - Thonburi Temple",
+    "category": "Historical & Cultural",
+    "area": "Thonburi",
+    "details": "Thonburi me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 332,
+    "name": "Bangkok Spot 332 - Ekkamai Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Ekkamai",
+    "details": "Ekkamai me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 333,
+    "name": "Bangkok Spot 333 - Thong Lo Street",
+    "category": "Legendary Street Food",
+    "area": "Thong Lo",
+    "details": "Thong Lo me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 334,
+    "name": "Bangkok Spot 334 - Ari Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Ari",
+    "details": "Ari me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 335,
+    "name": "Bangkok Spot 335 - Dusit Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Dusit",
+    "details": "Dusit me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 336,
+    "name": "Bangkok Spot 336 - Din Daeng Night",
+    "category": "Food & Shopping",
+    "area": "Din Daeng",
+    "details": "Din Daeng me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 337,
+    "name": "Bangkok Spot 337 - Sukhumvit Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Sukhumvit",
+    "details": "Sukhumvit me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 338,
+    "name": "Bangkok Spot 338 - Silom Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Silom",
+    "details": "Silom me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 339,
+    "name": "Bangkok Spot 339 - Sathon Riverside",
+    "category": "Food & Shopping",
+    "area": "Sathon",
+    "details": "Sathon me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 340,
+    "name": "Bangkok Spot 340 - Chinatown (Yaowarat) Vegan",
+    "category": "Legendary Street Food",
+    "area": "Chinatown (Yaowarat)",
+    "details": "Chinatown (Yaowarat) me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 341,
+    "name": "Bangkok Spot 341 - Old Town (Rattanakosin) Temple",
+    "category": "Historical & Cultural",
+    "area": "Old Town (Rattanakosin)",
+    "details": "Old Town (Rattanakosin) me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 342,
+    "name": "Bangkok Spot 342 - Phra Nakhon Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Phra Nakhon",
+    "details": "Phra Nakhon me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 343,
+    "name": "Bangkok Spot 343 - Bang Rak Street",
+    "category": "Legendary Street Food",
+    "area": "Bang Rak",
+    "details": "Bang Rak me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 344,
+    "name": "Bangkok Spot 344 - Pathum Wan Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Pathum Wan",
+    "details": "Pathum Wan me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 345,
+    "name": "Bangkok Spot 345 - Huai Khwang Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Huai Khwang",
+    "details": "Huai Khwang me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 346,
+    "name": "Bangkok Spot 346 - Chatuchak Night",
+    "category": "Food & Shopping",
+    "area": "Chatuchak",
+    "details": "Chatuchak me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 347,
+    "name": "Bangkok Spot 347 - Thonburi Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Thonburi",
+    "details": "Thonburi me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 348,
+    "name": "Bangkok Spot 348 - Ekkamai Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Ekkamai",
+    "details": "Ekkamai me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 349,
+    "name": "Bangkok Spot 349 - Thong Lo Riverside",
+    "category": "Food & Shopping",
+    "area": "Thong Lo",
+    "details": "Thong Lo me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 350,
+    "name": "Bangkok Spot 350 - Ari Vegan",
+    "category": "Legendary Street Food",
+    "area": "Ari",
+    "details": "Ari me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 351,
+    "name": "Bangkok Spot 351 - Dusit Temple",
+    "category": "Historical & Cultural",
+    "area": "Dusit",
+    "details": "Dusit me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 352,
+    "name": "Bangkok Spot 352 - Din Daeng Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Din Daeng",
+    "details": "Din Daeng me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 353,
+    "name": "Bangkok Spot 353 - Sukhumvit Street",
+    "category": "Legendary Street Food",
+    "area": "Sukhumvit",
+    "details": "Sukhumvit me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 354,
+    "name": "Bangkok Spot 354 - Silom Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Silom",
+    "details": "Silom me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 355,
+    "name": "Bangkok Spot 355 - Sathon Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Sathon",
+    "details": "Sathon me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 356,
+    "name": "Bangkok Spot 356 - Chinatown (Yaowarat) Night",
+    "category": "Food & Shopping",
+    "area": "Chinatown (Yaowarat)",
+    "details": "Chinatown (Yaowarat) me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 357,
+    "name": "Bangkok Spot 357 - Old Town (Rattanakosin) Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Old Town (Rattanakosin)",
+    "details": "Old Town (Rattanakosin) me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 358,
+    "name": "Bangkok Spot 358 - Phra Nakhon Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Phra Nakhon",
+    "details": "Phra Nakhon me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 359,
+    "name": "Bangkok Spot 359 - Bang Rak Riverside",
+    "category": "Food & Shopping",
+    "area": "Bang Rak",
+    "details": "Bang Rak me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 360,
+    "name": "Bangkok Spot 360 - Pathum Wan Vegan",
+    "category": "Legendary Street Food",
+    "area": "Pathum Wan",
+    "details": "Pathum Wan me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 361,
+    "name": "Bangkok Spot 361 - Huai Khwang Temple",
+    "category": "Historical & Cultural",
+    "area": "Huai Khwang",
+    "details": "Huai Khwang me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 362,
+    "name": "Bangkok Spot 362 - Chatuchak Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Chatuchak",
+    "details": "Chatuchak me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 363,
+    "name": "Bangkok Spot 363 - Thonburi Street",
+    "category": "Legendary Street Food",
+    "area": "Thonburi",
+    "details": "Thonburi me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 364,
+    "name": "Bangkok Spot 364 - Ekkamai Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Ekkamai",
+    "details": "Ekkamai me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 365,
+    "name": "Bangkok Spot 365 - Thong Lo Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Thong Lo",
+    "details": "Thong Lo me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 366,
+    "name": "Bangkok Spot 366 - Ari Night",
+    "category": "Food & Shopping",
+    "area": "Ari",
+    "details": "Ari me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 367,
+    "name": "Bangkok Spot 367 - Dusit Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Dusit",
+    "details": "Dusit me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 368,
+    "name": "Bangkok Spot 368 - Din Daeng Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Din Daeng",
+    "details": "Din Daeng me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 369,
+    "name": "Bangkok Spot 369 - Sukhumvit Riverside",
+    "category": "Food & Shopping",
+    "area": "Sukhumvit",
+    "details": "Sukhumvit me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 370,
+    "name": "Bangkok Spot 370 - Silom Vegan",
+    "category": "Legendary Street Food",
+    "area": "Silom",
+    "details": "Silom me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 371,
+    "name": "Bangkok Spot 371 - Sathon Temple",
+    "category": "Historical & Cultural",
+    "area": "Sathon",
+    "details": "Sathon me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 372,
+    "name": "Bangkok Spot 372 - Chinatown (Yaowarat) Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Chinatown (Yaowarat)",
+    "details": "Chinatown (Yaowarat) me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 373,
+    "name": "Bangkok Spot 373 - Old Town (Rattanakosin) Street",
+    "category": "Legendary Street Food",
+    "area": "Old Town (Rattanakosin)",
+    "details": "Old Town (Rattanakosin) me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 374,
+    "name": "Bangkok Spot 374 - Phra Nakhon Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Phra Nakhon",
+    "details": "Phra Nakhon me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 375,
+    "name": "Bangkok Spot 375 - Bang Rak Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Bang Rak",
+    "details": "Bang Rak me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 376,
+    "name": "Bangkok Spot 376 - Pathum Wan Night",
+    "category": "Food & Shopping",
+    "area": "Pathum Wan",
+    "details": "Pathum Wan me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 377,
+    "name": "Bangkok Spot 377 - Huai Khwang Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Huai Khwang",
+    "details": "Huai Khwang me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 378,
+    "name": "Bangkok Spot 378 - Chatuchak Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Chatuchak",
+    "details": "Chatuchak me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 379,
+    "name": "Bangkok Spot 379 - Thonburi Riverside",
+    "category": "Food & Shopping",
+    "area": "Thonburi",
+    "details": "Thonburi me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 380,
+    "name": "Bangkok Spot 380 - Ekkamai Vegan",
+    "category": "Legendary Street Food",
+    "area": "Ekkamai",
+    "details": "Ekkamai me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 381,
+    "name": "Bangkok Spot 381 - Thong Lo Temple",
+    "category": "Historical & Cultural",
+    "area": "Thong Lo",
+    "details": "Thong Lo me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 382,
+    "name": "Bangkok Spot 382 - Ari Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Ari",
+    "details": "Ari me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 383,
+    "name": "Bangkok Spot 383 - Dusit Street",
+    "category": "Legendary Street Food",
+    "area": "Dusit",
+    "details": "Dusit me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 384,
+    "name": "Bangkok Spot 384 - Din Daeng Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Din Daeng",
+    "details": "Din Daeng me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 385,
+    "name": "Bangkok Spot 385 - Sukhumvit Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Sukhumvit",
+    "details": "Sukhumvit me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 386,
+    "name": "Bangkok Spot 386 - Silom Night",
+    "category": "Food & Shopping",
+    "area": "Silom",
+    "details": "Silom me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 387,
+    "name": "Bangkok Spot 387 - Sathon Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Sathon",
+    "details": "Sathon me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 388,
+    "name": "Bangkok Spot 388 - Chinatown (Yaowarat) Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Chinatown (Yaowarat)",
+    "details": "Chinatown (Yaowarat) me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 389,
+    "name": "Bangkok Spot 389 - Old Town (Rattanakosin) Riverside",
+    "category": "Food & Shopping",
+    "area": "Old Town (Rattanakosin)",
+    "details": "Old Town (Rattanakosin) me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 390,
+    "name": "Bangkok Spot 390 - Phra Nakhon Vegan",
+    "category": "Legendary Street Food",
+    "area": "Phra Nakhon",
+    "details": "Phra Nakhon me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  },
+  {
+    "serialNumber": 391,
+    "name": "Bangkok Spot 391 - Bang Rak Temple",
+    "category": "Historical & Cultural",
+    "area": "Bang Rak",
+    "details": "Bang Rak me sthit temple & heritage site; Aitihasik architecture, dharmik sthal aur Thai sanskriti ke liye famous.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 392,
+    "name": "Bangkok Spot 392 - Pathum Wan Boutique",
+    "category": "Trendy Cafes & Brunch",
+    "area": "Pathum Wan",
+    "details": "Pathum Wan me sthit boutique cafe; Specialty coffee, pastries aur Instagram-worthy interiors ke liye mashhoor.",
+    "foodPreference": "Veg Options Available"
+  },
+  {
+    "serialNumber": 393,
+    "name": "Bangkok Spot 393 - Huai Khwang Street",
+    "category": "Legendary Street Food",
+    "area": "Huai Khwang",
+    "details": "Huai Khwang me sthit street food market stall; Authentic local Thai dishes aur affordable street eats ke liye famous.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 394,
+    "name": "Bangkok Spot 394 - Chatuchak Rooftop",
+    "category": "Famous Rooftop Bars",
+    "area": "Chatuchak",
+    "details": "Chatuchak me sthit rooftop lounge; City skyline views, signature cocktails aur sunset vibes ke liye popular.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 395,
+    "name": "Bangkok Spot 395 - Thonburi Fine",
+    "category": "Iconic Fine Dining & Michelin",
+    "area": "Thonburi",
+    "details": "Thonburi me sthit fine dining restaurant; Gourmet dishes, Michelin accolades aur luxury dining experience.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 396,
+    "name": "Bangkok Spot 396 - Ekkamai Night",
+    "category": "Food & Shopping",
+    "area": "Ekkamai",
+    "details": "Ekkamai me sthit night market zone; Late night shopping, local snacks, clothing aur live music.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 397,
+    "name": "Bangkok Spot 397 - Thong Lo Community",
+    "category": "Nature, Lifestyle & Local Living",
+    "area": "Thong Lo",
+    "details": "Thong Lo me sthit community park & garden; Greenery, jogging tracks, peaceful environment aur relaxation spot.",
+    "foodPreference": "N/A"
+  },
+  {
+    "serialNumber": 398,
+    "name": "Bangkok Spot 398 - Ari Live",
+    "category": "Nightlife & Entertainment",
+    "area": "Ari",
+    "details": "Ari me sthit live music bar & pub; Live bands, craft beer, energetic nightlife vibe aur drinks.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 399,
+    "name": "Bangkok Spot 399 - Dusit Riverside",
+    "category": "Food & Shopping",
+    "area": "Dusit",
+    "details": "Dusit me sthit riverside pier & market; Chao Phraya river views, seafood dining aur local handicraft shops.",
+    "foodPreference": "Veg & Non-Veg"
+  },
+  {
+    "serialNumber": 400,
+    "name": "Bangkok Spot 400 - Din Daeng Vegan",
+    "category": "Legendary Street Food",
+    "area": "Din Daeng",
+    "details": "Din Daeng me sthit vegan & organic eatery; 100% plant-based Thai food, healthy smoothie bowls aur organic salads.",
+    "foodPreference": "100% Pure Veg / Vegan"
+  }
+]

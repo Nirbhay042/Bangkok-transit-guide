@@ -1,10 +1,10 @@
 ---
 name: Spreadsheet directory placement
-description: The user's placement rule for the 94-row Bangkok establishment spreadsheet.
+description: The user's placement and fidelity rules for Bangkok Eat directory spreadsheets.
 ---
 
-Keep all 94 records from the supplied Bangkok establishment directory in the Eat section, including records whose original categories are hotel, hostel, resort, or mall dining. Preserve the original category on every card so those records are not misrepresented as restaurants.
+Keep all 94 rows from the first Bangkok establishment workbook and all 400 rows from the later Bangkok places workbook in the Eat section. Preserve each row's supplied category, area, food preference, name, and description. Do not add an "unverified" badge or invent missing details.
 
-**Why:** the user explicitly chose to list all 94 spreadsheet records in Eat after learning that the file includes accommodation entries.
+**Why:** the user explicitly asked to include every row in Eat as supplied, without an unverified label.
 
-**How to apply:** on future spreadsheet imports or refreshes, keep all records in Eat unless the user changes this rule; preserve the source category and never fill blank fields with guesses.
+**How to apply:** keep spreadsheet records alongside existing Eat data; preserve their source order and values, and use the supplied category, area, and food-preference columns for filters. Treat area names as areas, not exact street addresses.

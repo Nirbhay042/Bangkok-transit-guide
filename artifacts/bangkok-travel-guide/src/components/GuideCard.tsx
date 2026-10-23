@@ -140,7 +140,9 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       {entry.advice && <p className="card-advice">{entry.advice}</p>}
       {entry.directoryMetadata && <div className="establishment-directory-meta">
         {entry.directoryMetadata.subcategory && <p><strong>Type:</strong> {entry.directoryMetadata.subcategory}</p>}
+         {entry.directoryMetadata.serialNumber !== undefined && <p><strong>Directory no.:</strong> {entry.directoryMetadata.serialNumber}</p>}
         {entry.directoryMetadata.areaDistrict && entry.locationLabel !== 'Area / district' && <p><strong>Area:</strong> {entry.directoryMetadata.areaDistrict}</p>}
+         {entry.directoryMetadata.foodPreference && <p><strong>Food preference:</strong> {entry.directoryMetadata.foodPreference}</p>}
         {entry.directoryMetadata.servicesNotes && <p><strong>Notes:</strong> {entry.directoryMetadata.servicesNotes}</p>}
         {entry.directoryMetadata.phoneNumber && <p><strong>Phone:</strong> <a href={`tel:${entry.directoryMetadata.phoneNumber}`}>{entry.directoryMetadata.phoneNumber}</a></p>}
         {entry.directoryMetadata.openingHours && <p><strong>Hours:</strong> {entry.directoryMetadata.openingHours}</p>}

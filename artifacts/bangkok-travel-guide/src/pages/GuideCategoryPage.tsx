@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'wouter';
 import { useAuth } from '@clerk/react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Building2, LocateFixed, LoaderCircle, MapPin, Search } from 'lucide-react';
+import { Building2, LocateFixed, LoaderCircle, MapPin, Search, SlidersHorizontal } from 'lucide-react';
 import {
   getListFavoritesQueryKey,
   getListReviewSummariesQueryKey,
@@ -62,6 +62,10 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [foodLoading, setFoodLoading] = useState(false);
   const [foodLoadError, setFoodLoadError] = useState(false);
   const [foodRetry, setFoodRetry] = useState(0);
+  const [foodFiltersOpen, setFoodFiltersOpen] = useState(false);
+  const [foodCategoryFilter, setFoodCategoryFilter] = useState('all');
+  const [foodAreaFilter, setFoodAreaFilter] = useState('all');
+  const [foodPreferenceFilter, setFoodPreferenceFilter] = useState('all');
   const [hotelSearch, setHotelSearch] = useState('');
   const [hotelSearchInput, setHotelSearchInput] = useState('');
   const [streetSearch, setStreetSearch] = useState('');
@@ -144,6 +148,31 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   }, [hotelListings, hotelSearch]);
   const foodListings = useMemo(() => buildFoodDirectory(osmFoodPlaces), [osmFoodPlaces]);
   const foodSpreadsheetCount = foodListings.filter((entry) => Boolean(entry.directoryMetadata)).length;
+  const foodFilterOptions = useMemo(() => {
+    const categories = new Set<string>();
+    const areas = new Set<string>();
+    const preferences = new Set<string>();
+    for (const entry of foodListings) {
+      const metadata = entry.directoryMetadata;
+      if (metadata?.mainCategory) categories.add(metadata.mainCategory);
+      const area = metadata?.areaDistrict ?? (entry.locationLabel === 'Area / district' ? entry.location : undefined);
+      if (area) areas.add(area);
+      if (metadata?.foodPreference) preferences.add(metadata.foodPreference);
+    }
+    return {
+      categories: [...categories].sort((a, b) => a.localeCompare(b)),
+      areas: [...areas].sort((a, b) => a.localeCompare(b)),
+      preferences: [...preferences].sort((a, b) => a.localeCompare(b)),
+    };
+  }, [foodListings]);
+  const filteredFoodListings = useMemo(() => foodListings.filter((entry) => {
+    const metadata = entry.directoryMetadata;
+    const area = metadata?.areaDistrict ?? (entry.locationLabel === 'Area / district' ? entry.location : undefined);
+    return (foodCategoryFilter === 'all' || metadata?.mainCategory === foodCategoryFilter)
+      && (foodAreaFilter === 'all' || area === foodAreaFilter)
+      && (foodPreferenceFilter === 'all' || metadata?.foodPreference === foodPreferenceFilter);
+  }), [foodListings, foodCategoryFilter, foodAreaFilter, foodPreferenceFilter]);
+  const activeFoodFilterCount = [foodCategoryFilter, foodAreaFilter, foodPreferenceFilter].filter((value) => value !== 'all').length;
   const streetListings = useMemo(() => {
     const query = streetSearch.trim().toLocaleLowerCase();
     const withPositions = entries
@@ -320,6 +349,13 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     setNearbyError('');
   }
 
+  function clearFoodFilters() {
+    setFoodCategoryFilter('all');
+    setFoodAreaFilter('all');
+    setFoodPreferenceFilter('all');
+    setFoodResultLimit(120);
+  }
+
   function showNearbyStreets() {
     showNearbySort('streets');
   }
@@ -399,18 +435,58 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           </div>
         )}
       </> : category === 'Food & drink' ? <>
+        <div className="eat-directory-toolbar">
+          <span className="eat-directory-toolbar__count">{filteredFoodListings.length} matching places</span>
+          <div className="eat-directory-filter">
+            <button
+              type="button"
+              className="eat-directory-filter__trigger"
+              aria-expanded={foodFiltersOpen}
+              aria-controls="eat-directory-filter-panel"
+              onClick={() => setFoodFiltersOpen((open) => !open)}
+              data-testid="button-eat-filters"
+            >
+              <SlidersHorizontal size={16} />
+              Filters{activeFoodFilterCount > 0 ? ` · ${activeFoodFilterCount}` : ''}
+            </button>
+            {foodFiltersOpen && <div className="eat-directory-filter__panel" id="eat-directory-filter-panel">
+              <label>
+                Category
+                <select value={foodCategoryFilter} onChange={(event) => setFoodCategoryFilter(event.target.value)} data-testid="select-eat-category">
+                  <option value="all">All categories</option>
+                  {foodFilterOptions.categories.map((option) => <option key={option} value={option}>{option}</option>)}
+                </select>
+              </label>
+              <label>
+                Location
+                <select value={foodAreaFilter} onChange={(event) => setFoodAreaFilter(event.target.value)} data-testid="select-eat-location">
+                  <option value="all">All areas</option>
+                  {foodFilterOptions.areas.map((option) => <option key={option} value={option}>{option}</option>)}
+                </select>
+              </label>
+              <label>
+                Food preference
+                <select value={foodPreferenceFilter} onChange={(event) => setFoodPreferenceFilter(event.target.value)} data-testid="select-eat-preference">
+                  <option value="all">All food preferences</option>
+                  {foodFilterOptions.preferences.map((option) => <option key={option} value={option}>{option}</option>)}
+                </select>
+              </label>
+              <button type="button" className="eat-directory-filter__clear" onClick={clearFoodFilters}>Clear filters</button>
+            </div>}
+          </div>
+        </div>
         <div className="hotel-directory-status" aria-live="polite">
           <span>
-            {!foodLoading && `Showing ${foodSpreadsheetCount} spreadsheet records and ${foodListings.length - foodSpreadsheetCount} additional map listings.`}
-            {' '}Original business categories and sources are kept; blank addresses, ratings and photos are not inferred.
+            {!foodLoading && `Showing ${Math.min(filteredFoodListings.length, foodResultLimit)} of ${filteredFoodListings.length} matching listings. The Eat section contains ${foodListings.length} places, including ${foodSpreadsheetCount} spreadsheet records.`}
+            {' '}Area filters use the area names supplied in the spreadsheet.
           </span>
           {foodLoading && <span><LoaderCircle size={15} className="spin" />Loading Bangkok food places…</span>}
           {foodLoadError && foodListings.length > 0 && <span>Could not refresh OpenStreetMap. Spreadsheet records remain available.</span>}
           {foodLoadError && <button type="button" onClick={() => setFoodRetry((retry) => retry + 1)}>Retry</button>}
         </div>
-        {foodListings.length ? <>
+        {filteredFoodListings.length ? <>
           <section className="guide-grid guide-grid--horizontal" aria-label="Bangkok establishment directory from the spreadsheet and map listings">
-            {foodListings.slice(0, foodResultLimit).map((entry, index) => (
+            {filteredFoodListings.slice(0, foodResultLimit).map((entry, index) => (
               <GuideCard
                 key={entry.id}
                 entry={entry}
@@ -421,9 +497,10 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               />
             ))}
           </section>
-          {foodListings.length > foodResultLimit && <button className="hotel-show-more" type="button" onClick={() => setFoodResultLimit((limit) => limit + 60)}>Show more directory records</button>}
+          {filteredFoodListings.length > foodResultLimit && <button className="hotel-show-more" type="button" onClick={() => setFoodResultLimit((limit) => limit + 60)}>Show more directory records</button>}
         </> : !foodLoading && <div className="hotel-directory-empty">
-              <strong>No spreadsheet or map listings are available.</strong>
+              <strong>No places match these filters.</strong>
+              <button type="button" className="eat-directory-filter__clear" onClick={clearFoodFilters}>Clear filters</button>
               {foodLoadError && <p>Could not refresh OpenStreetMap. Please try again.</p>}
             </div>}
       </> : category === 'Metro & transit' ? <>

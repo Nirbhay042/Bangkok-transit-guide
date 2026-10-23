@@ -10,7 +10,9 @@ export type GuideCategory =
 export type EstablishmentDirectoryMetadata = {
   mainCategory: string;
   subcategory: string;
+  serialNumber?: number;
   areaDistrict?: string;
+  foodPreference?: string;
   postalCode?: string;
   phoneNumber?: string;
   officialWebsite?: string;
