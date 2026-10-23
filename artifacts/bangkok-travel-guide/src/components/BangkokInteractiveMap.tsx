@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
-import { AlertCircle, Check, Expand, LocateFixed, Map as MapIcon, Navigation, Satellite, Search, Volume2, VolumeX, X } from 'lucide-react';
+import { AlertCircle, Check, Expand, Layers, LocateFixed, MapPin, Navigation, Search, Volume2, VolumeX, X } from 'lucide-react';
 import './BangkokInteractiveMap.css';
 import OpenStreetMapCanvas from './OpenStreetMapCanvas';
 import { BANGKOK_CITY_BOUNDS, bangkokMapPlaces, isPointInBangkok, mapCategories, type BangkokMapPlace, type MapCategory } from '../data/bangkok-map';
@@ -126,7 +126,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const [enabledCategories, setEnabledCategories] = useState<MapCategory[]>(() => mapCategories.filter(
     (category) => category !== 'Hotels' || (mapPlacesCache?.places.some((place) => place.category === 'Hotels') ?? false),
   ));
-  const [filtersOpen, setFiltersOpen] = useState(true);
   const [search, setSearch] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [geocodedResults, setGeocodedResults] = useState<GeocodedBangkokLocation[]>([]);
@@ -231,6 +230,11 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     document.addEventListener('fullscreenchange', onFullscreenChange);
     return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
   }, []);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => mapRef.current?.invalidateSize());
+    return () => window.cancelAnimationFrame(frame);
+  }, [selectedMapPlace?.id, selectedGeocodedLocation?.id, clickedMapLocation?.id]);
 
   const allPlaces = useMemo(() => [...bangkokMapPlaces, ...hotels, ...osmGuidePlaces], [hotels, osmGuidePlaces]);
   const routePlaces = useMemo(() => [
@@ -922,15 +926,8 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       {availableCategories.length > 0 && <section className="bangkok-map__filter-panel">
         <div className="bangkok-map__filter-heading">
           <span>Map categories</span>
-          <button
-            type="button"
-            aria-expanded={filtersOpen}
-            onClick={() => setFiltersOpen((open) => !open)}
-          >
-            {filtersOpen ? 'Hide filters' : 'Show filters'}
-          </button>
         </div>
-        {filtersOpen && <div className="bangkok-map__filters" role="group" aria-label="Map categories">
+        <div className="bangkok-map__filters" role="group" aria-label="Map categories">
           {availableCategories.map((category) => {
             const pressed = enabledCategories.includes(category);
             return <button
@@ -945,21 +942,113 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
               <CategorySymbol category={category} className="bangkok-map__filter-mark" />{category}
             </button>;
           })}
-        </div>}
+        </div>
       </section>}
 
-      <div className="bangkok-map__canvas" ref={mapWrapRef}>
+      <div className={`bangkok-map__workspace${selectedMapPlace || selectedGeocodedLocation || clickedMapLocation ? ' has-selection' : ''}`} ref={mapWrapRef}>
+        <nav className="bangkok-map__rail" aria-label="Map shortcuts">
+          <button type="button" onClick={() => mapRef.current?.flyTo([13.7563, 100.5018], 11)} aria-label="Center map on Bangkok" title="Center Bangkok" data-testid="button-map-center-bangkok">
+            <MapPin size={17} /><span>Bangkok</span>
+          </button>
+          <button type="button" onClick={() => document.getElementById('map-nearby-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} aria-label="Go to nearby places" title="Nearby places" data-testid="button-map-nearby">
+            <Search size={17} /><span>Nearby</span>
+          </button>
+          <button type="button" onClick={requestLocation} disabled={locationLoading} aria-label="Use current location" title="Use current location" data-testid="button-map-rail-location">
+            <LocateFixed size={17} /><span>My location</span>
+          </button>
+        </nav>
+        {(selectedMapPlace || selectedGeocodedLocation || clickedMapLocation) && <aside
+          className="bangkok-map__side-panel"
+          aria-label="Selected place details"
+          data-testid={selectedMapPlace ? `card-map-place-${selectedMapPlace.id}` : selectedGeocodedLocation ? 'status-map-search-selected-details' : 'status-map-clicked-location'}
+        >
+          <button type="button" className="bangkok-map__side-close" aria-label="Close place details" onClick={() => { setSelectedMapPlace(null); setSelectedGeocodedLocation(null); setClickedMapLocation(null); }}>
+            <X size={16} />
+          </button>
+          {selectedMapPlace ? <>
+            {selectedMapPlace.imageUrl
+              ? <img className="bangkok-map__side-image" src={selectedMapPlace.imageUrl} alt={selectedMapPlace.imageAlt || selectedMapPlace.name} loading="lazy" />
+              : <div className="bangkok-map__side-image-placeholder">Photo not available</div>}
+            <div className="bangkok-map__side-copy">
+              <span className="bangkok-map__popup-category">{selectedMapPlace.category}</span>
+              <h2>{selectedMapPlace.name}</h2>
+              {selectedMapPlace.description && <p>{selectedMapPlace.description}</p>}
+              <div className="bangkok-map__popup-facts">
+                {selectedMapPlace.address && <span>Address: {selectedMapPlace.address}</span>}
+                {selectedMapPlace.openingHours && <span>Opening hours: {selectedMapPlace.openingHours}</span>}
+                {selectedMapPlace.cuisine && <span>Cuisine: {selectedMapPlace.cuisine}</span>}
+                {selectedMapPlace.operator && <span>Operator: {selectedMapPlace.operator}</span>}
+                {selectedMapPlace.phone && <span>Phone: {selectedMapPlace.phone}</span>}
+              </div>
+              {selectedMapPlace.imageCredit && <small className="bangkok-map__photo-credit">
+                Photo: {selectedMapPlace.imageCredit}
+                {selectedMapPlace.imageLicense && selectedMapPlace.imageLicenseUrl && <> · <a href={selectedMapPlace.imageLicenseUrl} target="_blank" rel="noopener noreferrer">{selectedMapPlace.imageLicense}</a></>}
+                {selectedMapPlace.imageSource && <> · <a href={selectedMapPlace.imageSource} target="_blank" rel="noopener noreferrer">Source</a></>}
+              </small>}
+              {(() => {
+                const id = selectedMapPlace.guideEntryId || (selectedMapPlace.id.startsWith('guide-') ? selectedMapPlace.id.slice('guide-'.length) : selectedMapPlace.id);
+                const rating = reviewSummariesByPlace.get(id);
+                return rating?.total
+                  ? <span className="bangkok-map__popup-rating"><strong>★ {rating.averageRating?.toFixed(1) ?? 'Rated'}</strong> · {rating.total} traveler {rating.total === 1 ? 'review' : 'reviews'}</span>
+                  : null;
+              })()}
+              <div className="bangkok-map__popup-actions">
+                <button type="button" onClick={() => { setDestination(selectedMapPlace); setLocationStatus({ kind: 'success', message: `${selectedMapPlace.name} is set as your destination.` }); }} data-testid="button-map-place-destination">Set as destination</button>
+                <button type="button" onClick={() => voicePlaying ? stopVoice() : speakGuide(`${selectedMapPlace.name}. ${selectedMapPlace.description || ''} ${selectedMapPlace.address || ''} ${selectedMapPlace.openingHours ? `Opening hours: ${selectedMapPlace.openingHours}.` : ''}`)} aria-pressed={voicePlaying} data-testid="button-map-place-voice">
+                  {voicePlaying ? <><VolumeX size={14} />Stop voice guide</> : <><Volume2 size={14} />Listen to place guide</>}
+                </button>
+                {selectedMapPlace.guideCategory && <button type="button" onClick={() => onOpenGuideCategory(selectedMapPlace.guideCategory!)}>Open full guide</button>}
+              </div>
+            </div>
+          </> : selectedGeocodedLocation ? <>
+            {selectedGeocodedLocation.imageUrl
+              ? <img className="bangkok-map__side-image" src={selectedGeocodedLocation.imageUrl} alt={selectedGeocodedLocation.name} loading="lazy" />
+              : <div className="bangkok-map__side-image-placeholder">Photo not available</div>}
+            <div className="bangkok-map__side-copy">
+              <span className="bangkok-map__popup-category">{selectedGeocodedLocation.category}</span>
+              <h2>{selectedGeocodedLocation.name}</h2>
+              {(selectedGeocodedLocation.description || selectedGeocodedLocation.address) && <p>{selectedGeocodedLocation.description || selectedGeocodedLocation.address}</p>}
+              <div className="bangkok-map__popup-facts">
+                <span>{selectedGeocodedLocation.position[0].toFixed(5)}, {selectedGeocodedLocation.position[1].toFixed(5)}</span>
+              </div>
+              {selectedGeocodedLocation.imageCredit && <small className="bangkok-map__photo-credit">
+                Photo: {selectedGeocodedLocation.imageCredit}
+                {selectedGeocodedLocation.imageLicense && selectedGeocodedLocation.imageLicenseUrl && <> · <a href={selectedGeocodedLocation.imageLicenseUrl} target="_blank" rel="noopener noreferrer">{selectedGeocodedLocation.imageLicense}</a></>}
+                {selectedGeocodedLocation.imageSource && <> · <a href={selectedGeocodedLocation.imageSource} target="_blank" rel="noopener noreferrer">Source</a></>}
+              </small>}
+              <div className="bangkok-map__popup-actions">
+                <button type="button" onClick={() => setStartingPoint(selectedGeocodedLocation.position, selectedGeocodedLocation.name, `Route start set to ${selectedGeocodedLocation.name}.`, 'manual-location')}>Use as starting point</button>
+                <button type="button" onClick={() => { setSelectedGeocodedLocation(null); setClickedMapLocation(null); }}>Clear pin</button>
+              </div>
+            </div>
+          </> : clickedMapLocation && <>
+            {clickedMapLocation.imageUrl
+              ? <img className="bangkok-map__side-image" src={clickedMapLocation.imageUrl} alt={`Photo of ${clickedMapLocation.name}`} loading="lazy" />
+              : <div className="bangkok-map__side-image-placeholder">{clickedMapLocation.loading ? 'Finding place details…' : 'Place details'}</div>}
+            <div className="bangkok-map__side-copy">
+              <span className="bangkok-map__popup-category">OpenStreetMap location</span>
+              <h2>{clickedMapLocation.name}</h2>
+              {clickedMapLocation.address && <p>{clickedMapLocation.address}</p>}
+              <div className="bangkok-map__popup-facts"><span>{clickedMapLocation.position[0].toFixed(5)}, {clickedMapLocation.position[1].toFixed(5)}</span></div>
+              {clickedMapLocation.imageCredit && <small className="bangkok-map__photo-credit">Photo: {clickedMapLocation.imageCredit}</small>}
+              <div className="bangkok-map__popup-actions">
+                <button type="button" onClick={() => setStartingPoint(clickedMapLocation.position, clickedMapLocation.name, 'Route start set from the selected map location.', 'map-selected')}>Use as starting point</button>
+              </div>
+            </div>
+          </>}
+        </aside>}
+        <div className="bangkok-map__canvas">
         <button
           className="bangkok-map__view-toggle"
           type="button"
-          aria-label={mapView === 'street' ? 'Satellite view' : 'Street map'}
+          aria-label={mapView === 'street' ? 'Show satellite layer' : 'Show street map layer'}
           title={mapView === 'street' ? 'Satellite view' : 'Street map'}
           aria-pressed={mapView === 'satellite'}
           onClick={() => setMapView((current) => current === 'street' ? 'satellite' : 'street')}
           data-testid="button-map-view-toggle"
         >
-          {mapView === 'street' ? <Satellite size={15} aria-hidden="true" /> : <MapIcon size={15} aria-hidden="true" />}
-          <span>{mapView === 'street' ? 'Satellite view' : 'Street map'}</span>
+          <Layers size={15} aria-hidden="true" />
+          <span>Layers</span>
         </button>
         <OpenStreetMapCanvas
           mapRef={mapRef}
@@ -1000,6 +1089,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         <button type="button" className="bangkok-map__fullscreen" onClick={toggleFullscreen} aria-label={fullscreen ? 'Exit fullscreen map' : 'View map fullscreen'} title={fullscreen ? 'Exit fullscreen' : 'View fullscreen'} data-testid="button-map-fullscreen">
           {fullscreen ? <X size={17} /> : <Expand size={17} />}
         </button>
+        </div>
       </div>
 
       <div className="bangkok-map__legend" aria-label="Map marker legend">
@@ -1038,48 +1128,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         </div>
         <small className="bangkok-map__nearby-source">OpenStreetMap listings are community-maintained; coverage and opening information can vary.</small>
       </section>
-
-      {selectedMapPlace && <article className="bangkok-map__place-detail" data-testid={`card-map-place-${selectedMapPlace.id}`}>
-        {selectedMapPlace.imageUrl
-          ? <img className="bangkok-map__place-image" src={selectedMapPlace.imageUrl} alt={selectedMapPlace.imageAlt || selectedMapPlace.name} loading="lazy" />
-          : <div className="bangkok-map__place-image-placeholder" aria-label="No verified photo is available for this location">Photo not available</div>}
-        <div className="bangkok-map__place-copy">
-          <span className="bangkok-map__popup-category">{selectedMapPlace.category}</span>
-          <h3>{selectedMapPlace.name}</h3>
-          {selectedMapPlace.description && <p>{selectedMapPlace.description}</p>}
-          {selectedMapPlace.imageCredit && <small className="bangkok-map__photo-credit">
-            Photo: {selectedMapPlace.imageCredit}
-            {selectedMapPlace.imageLicense && selectedMapPlace.imageLicenseUrl && <> · <a href={selectedMapPlace.imageLicenseUrl} target="_blank" rel="noopener noreferrer">{selectedMapPlace.imageLicense}</a></>}
-            {selectedMapPlace.imageSource && <> · <a href={selectedMapPlace.imageSource} target="_blank" rel="noopener noreferrer">Source</a></>}
-          </small>}
-          <div className="bangkok-map__popup-facts">
-            {selectedMapPlace.address && <span>Address: {selectedMapPlace.address}</span>}
-            {selectedMapPlace.openingHours && <span>Opening hours: {selectedMapPlace.openingHours}</span>}
-            {selectedMapPlace.cuisine && <span>Cuisine: {selectedMapPlace.cuisine}</span>}
-            {selectedMapPlace.operator && <span>Operator: {selectedMapPlace.operator}</span>}
-            {selectedMapPlace.phone && <span>Phone: {selectedMapPlace.phone}</span>}
-          </div>
-          {(() => {
-            const id = selectedMapPlace.guideEntryId || (selectedMapPlace.id.startsWith('guide-') ? selectedMapPlace.id.slice('guide-'.length) : selectedMapPlace.id);
-            const rating = reviewSummariesByPlace.get(id);
-            return rating?.total
-              ? <span className="bangkok-map__popup-rating"><strong>★ {rating.averageRating?.toFixed(1) ?? 'Rated'}</strong> · {rating.total} traveler {rating.total === 1 ? 'review' : 'reviews'}</span>
-              : null;
-          })()}
-          <div className="bangkok-map__popup-actions">
-            <button type="button" onClick={() => { setDestination(selectedMapPlace); setLocationStatus({ kind: 'success', message: `${selectedMapPlace.name} is set as your destination.` }); }} data-testid="button-map-place-destination">Set as destination</button>
-            <button type="button" onClick={() => voicePlaying ? stopVoice() : speakGuide(`${selectedMapPlace.name}. ${selectedMapPlace.description || ''} ${selectedMapPlace.address || ''} ${selectedMapPlace.openingHours ? `Opening hours: ${selectedMapPlace.openingHours}.` : ''}`)} aria-pressed={voicePlaying} data-testid="button-map-place-voice">
-              {voicePlaying ? <><VolumeX size={14} />Stop voice guide</> : <><Volume2 size={14} />Listen to place guide</>}
-            </button>
-            {selectedMapPlace.guideCategory && <button type="button" onClick={() => onOpenGuideCategory(selectedMapPlace.guideCategory!)}>Open full guide</button>}
-          </div>
-        </div>
-      </article>}
-      {clickedMapLocation && <div className="bangkok-map__clicked-location" role="status" data-testid="status-map-clicked-location">
-        {clickedMapLocation.imageUrl && <img className="bangkok-map__clicked-image" src={clickedMapLocation.imageUrl} alt={`Photo of ${clickedMapLocation.name}`} loading="lazy" />}
-        <span><strong>{clickedMapLocation.name}</strong>{clickedMapLocation.loading ? ' · Loading place details…' : clickedMapLocation.address ? ` · ${clickedMapLocation.address}` : ' · Place details are unavailable.'}</span>
-        <span>{clickedMapLocation.position[0].toFixed(5)}, {clickedMapLocation.position[1].toFixed(5)}</span>
-      </div>}
 
       {hotelState === 'loading' && <div className="bangkok-map__status" role="status">
         <span className="bangkok-map__status-text">Hotel, restaurant and metro pins are loading separately; the base map is ready.</span>
