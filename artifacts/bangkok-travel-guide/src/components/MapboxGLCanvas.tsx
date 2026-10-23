@@ -315,7 +315,7 @@ function selectedMarkerSvg(props: RendererProps, icon: string): string {
   if (icon === 'bangkok-marker-destination') return createMarkerSvg(undefined, '#f20d26', 'destination');
   if (icon === 'bangkok-marker-origin') return createMarkerSvg(props.routeOriginSymbol, '#d97706', 'place');
   if (icon === 'bangkok-marker-search') return createMarkerSvg(undefined, '#db2777', 'search');
-  const category = mapCategories.find((value) => categoryIconId(value) === icon);
+  const category = (Object.keys(props.categoryColors) as MapCategory[]).find((value) => categoryIconId(value) === icon);
   return category
     ? createMarkerSvg(props.categorySymbols[category], props.categoryColors[category], 'place')
     : createFallbackMarkerSvg('#db2777');
