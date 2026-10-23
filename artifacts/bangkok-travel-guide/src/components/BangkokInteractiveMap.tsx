@@ -210,6 +210,8 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const [customStudioStyleUrl, setCustomStudioStyleUrl] = useState(readStoredStudioStyle);
   const [studioStyleDraft, setStudioStyleDraft] = useState(readStoredStudioStyle);
   const [mapLayerMenuOpen, setMapLayerMenuOpen] = useState(false);
+  const mapLayerMenuRef = useRef<HTMLElement | null>(null);
+  const mapLayerToggleRef = useRef<HTMLButtonElement | null>(null);
   const [show3DBuildings, setShow3DBuildings] = useState(false);
   const [show3DTerrain, setShow3DTerrain] = useState(false);
   const [mapEngineStatus, setMapEngineStatus] = useState<MapEngineStatus>('loading');
@@ -242,6 +244,26 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     setMapTheme('custom');
     setMapStyleError('');
   }, [studioStyleDraft]);
+
+  useEffect(() => {
+    if (!mapLayerMenuOpen) return;
+    const closeOnOutsidePointer = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (mapLayerMenuRef.current?.contains(target) || mapLayerToggleRef.current?.contains(target)) return;
+      setMapLayerMenuOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMapLayerMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOnOutsidePointer);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsidePointer);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [mapLayerMenuOpen]);
+
   const [destinationId, setDestinationId] = useState('');
   const [travelMode, setTravelMode] = useState<TravelMode>('walking');
   const [focusHotelRoute, setFocusHotelRoute] = useState(false);
@@ -508,6 +530,23 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     };
   }, [location?.[0], location?.[1], trackingEnabled, selectedDestination?.id, selectedDestination?.position[0], selectedDestination?.position[1]]);
 
+  useEffect(() => {
+    if (selectedRoute?.status !== 'ready' || !selectedRoute.coordinates?.length) return;
+    const points = selectedRoute.coordinates;
+    const map = mapRef.current;
+    if (!map) return;
+    const routeCrossesBangkokBounds = Boolean(
+      (location && !isPointInBangkok(location))
+      || (selectedDestination && !isPointInBangkok(selectedDestination.position)),
+    );
+    map.setMaxBounds(routeCrossesBangkokBounds ? WORLD_MAP_BOUNDS : BANGKOK_CITY_BOUNDS);
+    map.setMinZoom(routeCrossesBangkokBounds ? 2 : 11);
+    map.fitBounds(
+      padMapBounds(boundsForPoints(...points), 0.08),
+      { maxZoom: 15 },
+    );
+  }, [selectedRoute, selectedDestination, location?.[0], location?.[1], mapEngineStatus]);
+
   const exploreMapPoint = useCallback((point: [number, number]) => {
     if (!isPointInBangkok(point)) return;
     reverseLookupRef.current?.abort();
@@ -629,8 +668,15 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     mapWrapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
-  const requestLocation = () => {
+  const requestLocation = (forDirections = false) => {
     const previousOriginId = originPlaceId;
+    if (forDirections) {
+      setLocation(null);
+      setLivePosition(null);
+      setLocationAccuracy(null);
+      setOriginLabel('');
+      setOriginPlaceId('');
+    }
     if (!navigator.geolocation) {
       setLocationStatus({ kind: 'error', message: 'Location sharing is not available in this browser. You can still browse the map.' });
       return;
@@ -672,13 +718,47 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           : error.code === error.TIMEOUT
             ? 'Your location took too long to load. Please try again when you have a clearer signal.'
             : 'Your location could not be determined. Check browser permissions and try again.';
-        setOriginPlaceId(previousOriginId);
+        if (forDirections) {
+          setLocation(null);
+          setLocationAccuracy(null);
+          setOriginLabel('');
+          setOriginPlaceId('');
+        } else {
+          setOriginPlaceId(previousOriginId);
+        }
         setLocationLoading(false);
         setLocationStatus({ kind: 'error', message });
       },
       { enableHighAccuracy: true, maximumAge: 0, timeout: 25_000 },
     );
   };
+
+  const startDirections = (destination: GeocodedBangkokLocation) => {
+    setManualDestination(destination);
+    setDestinationId('searched-destination');
+    setSelectedGeocodedLocation(destination);
+    setSelectedMapPlace(null);
+    setClickedMapLocation(null);
+    setSearch(destination.name);
+    setSearchOpen(false);
+    setTravelMode('walking');
+    setFocusHotelRoute(false);
+    mapWrapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    requestLocation(true);
+  };
+
+  const startDirectionsToPoint = (
+    point: [number, number],
+    name: string,
+    category: string,
+    address?: string,
+  ) => startDirections({
+    id: `map-directions:${point[0].toFixed(5)}:${point[1].toFixed(5)}`,
+    name,
+    address: address ?? '',
+    category,
+    position: point,
+  });
 
   const startLiveTracking = useCallback(() => {
     if (!navigator.geolocation) {
@@ -1028,12 +1108,23 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     }
   };
 
-  const routeHref = location && selectedDestination && travelMode !== 'transit'
-    ? directionsLink(location, selectedDestination.position, travelMode)
+  const activeRouteOrigin = trackingEnabled && livePosition ? livePosition : location;
+  const routeHref = activeRouteOrigin && selectedDestination && travelMode !== 'transit'
+    ? directionsLink(activeRouteOrigin, selectedDestination.position, travelMode)
     : undefined;
-  const transitDirectionsHref = location && selectedDestination
-    ? googleMapsTransitLink(location, selectedDestination.position, locale)
+  const transitDirectionsHref = activeRouteOrigin && selectedDestination
+    ? googleMapsTransitLink(activeRouteOrigin, selectedDestination.position, locale)
     : undefined;
+  const selectTravelMode = (mode: TravelMode) => {
+    setTravelMode(mode);
+    if (mode === 'transit') {
+      if (transitDirectionsHref) {
+        window.open(transitDirectionsHref, '_blank', 'noopener,noreferrer');
+      } else {
+        setLocationStatus({ kind: 'error', message: 'Choose a destination and allow current-location access before opening public transport directions.' });
+      }
+    }
+  };
 
   return (
     <section className="bangkok-map" aria-label="Bangkok City Map">
@@ -1074,7 +1165,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           )}
         </div>
         <div className="bangkok-map__tools">
-          <button className="bangkok-map__button" type="button" onClick={requestLocation} disabled={locationLoading} data-testid="button-map-location">
+          <button className="bangkok-map__button" type="button" onClick={() => requestLocation()} disabled={locationLoading} data-testid="button-map-location">
             <LocateFixed size={14} />{locationLoading ? 'Finding location…' : location ? 'Refresh location' : 'Use my location'}
           </button>
           <button className="bangkok-map__button" type="button" onClick={trackingEnabled ? stopLiveTracking : startLiveTracking} data-testid="button-map-live-tracking" aria-pressed={trackingEnabled}>
@@ -1096,7 +1187,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           <button type="button" onClick={() => document.getElementById('map-nearby-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} aria-label="Go to nearby places" title="Nearby places" data-testid="button-map-nearby">
             <Search size={17} /><span>Nearby</span>
           </button>
-          <button type="button" onClick={requestLocation} disabled={locationLoading} aria-label="Use current location" title="Use current location" data-testid="button-map-rail-location">
+          <button type="button" onClick={() => requestLocation()} disabled={locationLoading} aria-label="Use current location" title="Use current location" data-testid="button-map-rail-location">
             <LocateFixed size={17} /><span>My location</span>
           </button>
         </nav>
@@ -1137,6 +1228,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
               })()}
               <div className="bangkok-map__popup-actions">
                 <button type="button" onClick={() => { setDestination(selectedMapPlace); setLocationStatus({ kind: 'success', message: `${selectedMapPlace.name} is set as your destination.` }); }} data-testid="button-map-place-destination">Set as destination</button>
+                <button type="button" onClick={() => startDirectionsToPoint(selectedMapPlace.position, selectedMapPlace.name, selectedMapPlace.category, selectedMapPlace.address)} data-testid="button-map-place-directions">Directions</button>
                 <button type="button" onClick={() => voicePlaying ? stopVoice() : speakGuide(`${selectedMapPlace.name}. ${selectedMapPlace.description || ''} ${selectedMapPlace.address || ''} ${selectedMapPlace.openingHours ? `Opening hours: ${selectedMapPlace.openingHours}.` : ''}`)} aria-pressed={voicePlaying} data-testid="button-map-place-voice">
                   {voicePlaying ? <><VolumeX size={14} />Stop voice guide</> : <><Volume2 size={14} />Listen to place guide</>}
                 </button>
@@ -1160,7 +1252,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
                 {selectedGeocodedLocation.imageSource && <> · <a href={selectedGeocodedLocation.imageSource} target="_blank" rel="noopener noreferrer">Source</a></>}
               </small>}
               <div className="bangkok-map__popup-actions">
-                <button type="button" onClick={() => setStartingPoint(selectedGeocodedLocation.position, selectedGeocodedLocation.name, `Route start set to ${selectedGeocodedLocation.name}.`, 'manual-location')}>Use as starting point</button>
+                <button type="button" onClick={() => startDirections(selectedGeocodedLocation)} data-testid="button-geocoded-place-directions">Directions</button>
                 <button type="button" onClick={() => { setSelectedGeocodedLocation(null); setClickedMapLocation(null); }}>Clear pin</button>
               </div>
             </div>
@@ -1175,7 +1267,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
               <div className="bangkok-map__popup-facts"><span>{clickedMapLocation.position[0].toFixed(5)}, {clickedMapLocation.position[1].toFixed(5)}</span></div>
               {clickedMapLocation.imageCredit && <small className="bangkok-map__photo-credit">Photo: {clickedMapLocation.imageCredit}</small>}
               <div className="bangkok-map__popup-actions">
-                <button type="button" onClick={() => setStartingPoint(clickedMapLocation.position, clickedMapLocation.name, 'Route start set from the selected map location.', 'map-selected')}>Use as starting point</button>
+                <button type="button" onClick={() => startDirectionsToPoint(clickedMapLocation.position, clickedMapLocation.name, 'Attractions', clickedMapLocation.address)} data-testid="button-clicked-place-directions">Directions</button>
               </div>
             </div>
           </>}
@@ -1183,6 +1275,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         <div className="bangkok-map__canvas">
         <button
           className="bangkok-map__view-toggle"
+          ref={mapLayerToggleRef}
           type="button"
           aria-label="Open map styles and 3D layers"
           title="Map styles and layers"
@@ -1194,7 +1287,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           <Layers size={15} aria-hidden="true" />
           <span>Layers</span>
         </button>
-        {mapLayerMenuOpen && <section className="bangkok-map__layers-menu" id="bangkok-map-layer-menu" aria-label="Map styles and layers">
+        {mapLayerMenuOpen && <section ref={mapLayerMenuRef} className="bangkok-map__layers-menu" id="bangkok-map-layer-menu" aria-label="Map styles and layers">
           <header>
             <strong>Map appearance</strong>
             <button type="button" onClick={() => setMapLayerMenuOpen(false)} aria-label="Close map layers">×</button>
@@ -1292,6 +1385,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           onSelectPlace={selectMapPlace}
           onMapClick={(point) => manualMode === 'map' ? pickMapOrigin(point) : exploreMapPoint(point)}
           onSetStartingPoint={(point, label) => setStartingPoint(point, label, 'Route start set from the selected map location.', 'map-selected')}
+          onRequestDirections={startDirectionsToPoint}
           theme={mapTheme}
           show3DBuildings={show3DBuildings}
           show3DTerrain={show3DTerrain}
@@ -1437,13 +1531,13 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         <RouteComparisonPanel
           routes={routeResults}
           selectedMode={travelMode}
-          onSelectMode={setTravelMode}
+          onSelectMode={selectTravelMode}
           originLabel={originLabel || (location ? 'Starting point' : '')}
           destinationLabel={selectedDestination?.name}
         />
         {travelMode === 'transit'
           ? transitDirectionsHref && <a className="bangkok-map__button bangkok-map__button--primary" href={transitDirectionsHref} target="_blank" rel="noopener noreferrer" data-testid="link-open-transit-directions">Open bus/train directions in Google Maps</a>
-          : routeHref && <a className="bangkok-map__button bangkok-map__button--primary" href={routeHref} target="_blank" rel="noopener noreferrer" data-testid="link-open-directions">Open directions in OpenStreetMap</a>}
+          : routeHref && <a className="bangkok-map__button bangkok-map__button--primary" href={routeHref} target="_blank" rel="noopener noreferrer" data-testid="link-open-directions">Open directions in Google Maps</a>}
         {selectedRoute?.status === 'ready' && selectedRoute.steps?.length ? <button
           className="bangkok-map__button"
           type="button"

@@ -11,3 +11,4 @@
 - [Spreadsheet directory placement](spreadsheet-directory-placement.md) — preserve Eat sheets and filters; show only real traveler ratings, without seeded scores or empty placeholders.
 - [Official metro timetable policy](metro-timetable-policy.md) — show operator-published Bangkok rail schedules only; never invent exact arrival times or label schedules live.
 - [Street guide filter taxonomy](street-guide-filter-taxonomy.md) — group street cards by their primary “why famous” theme, not geographic area.
+- [Directory shuffle timing](directory-shuffle-timing.md) — keep card order stable across page visits; reshuffle only on a full browser refresh.

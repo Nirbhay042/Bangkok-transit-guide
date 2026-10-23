@@ -827,7 +827,10 @@ export default function MapboxGLCanvas(props: RendererProps) {
         });
         mapRef.current = map;
         const syncSelectedMarkers = (nextProps: RendererProps) => {
-          if (!map || !map.isStyleLoaded()) return;
+          // DOM markers do not depend on the Mapbox style or its symbol layers.
+          // Sync them as soon as the map instance exists so an initial click or
+          // cross-page handoff is not lost while the basemap is still loading.
+          if (!map || disposed) return;
           const features = selectedMarkerFeatures(nextProps).features
             .filter((feature) => feature.properties.kind !== 'route-origin');
           const activeKeys = new Set<string>();

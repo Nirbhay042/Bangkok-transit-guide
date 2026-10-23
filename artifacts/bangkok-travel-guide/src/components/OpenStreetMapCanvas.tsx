@@ -48,6 +48,7 @@ export type MapCanvasProps = {
   onSelectPlace(place: BangkokMapPlace): void;
   onMapClick(point: MapPoint): void;
   onSetStartingPoint(point: MapPoint, label: string): void;
+  onRequestDirections(point: MapPoint, name: string, category: string, address?: string): void;
 };
 
 function safeImageUrl(value?: string): string | undefined {
@@ -218,7 +219,7 @@ function LocationPopup({
   imageSource,
   imageLicense,
   imageLicenseUrl,
-  onSetStartingPoint,
+  onRequestDirections,
 }: {
   category: string;
   name: string;
@@ -228,7 +229,7 @@ function LocationPopup({
   imageSource?: string;
   imageLicense?: string;
   imageLicenseUrl?: string;
-  onSetStartingPoint?: () => void;
+  onRequestDirections?: () => void;
 }) {
   const image = safeImageUrl(imageUrl);
   return <div className="bangkok-map__popup">
@@ -241,8 +242,8 @@ function LocationPopup({
       {imageLicense && imageLicenseUrl && <> · <a href={imageLicenseUrl} target="_blank" rel="noopener noreferrer">{imageLicense}</a></>}
       {imageSource && <> · <a href={imageSource} target="_blank" rel="noopener noreferrer">Source</a></>}
     </small>}
-    {onSetStartingPoint && <div className="bangkok-map__popup-actions">
-      <button type="button" onClick={onSetStartingPoint}>Use as starting point</button>
+    {onRequestDirections && <div className="bangkok-map__popup-actions">
+      <button type="button" onClick={onRequestDirections}>Directions</button>
     </div>}
   </div>;
 }
@@ -391,7 +392,12 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
           name={props.clickedMapLocation.name}
           address={props.clickedMapLocation.address || (props.clickedMapLocation.loading ? 'Looking up this location…' : undefined)}
           imageUrl={props.clickedMapLocation.imageUrl}
-          onSetStartingPoint={() => props.onSetStartingPoint(props.clickedMapLocation!.position, props.clickedMapLocation!.name)}
+          onRequestDirections={() => props.onRequestDirections(
+            props.clickedMapLocation!.position,
+            props.clickedMapLocation!.name,
+            'Attractions',
+            props.clickedMapLocation!.address,
+          )}
         />
       </Popup>
     </Marker>}
@@ -419,6 +425,12 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
           imageSource={props.selectedGeocodedLocation.imageSource}
           imageLicense={props.selectedGeocodedLocation.imageLicense}
           imageLicenseUrl={props.selectedGeocodedLocation.imageLicenseUrl}
+          onRequestDirections={() => props.onRequestDirections(
+            props.selectedGeocodedLocation!.position,
+            props.selectedGeocodedLocation!.name,
+            props.selectedGeocodedLocation!.category,
+            props.selectedGeocodedLocation!.address,
+          )}
         />
       </Popup>
     </Marker>}

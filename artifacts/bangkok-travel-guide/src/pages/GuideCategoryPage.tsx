@@ -64,6 +64,45 @@ function shuffleForRefresh<T extends { id: string }>(items: T[], seed: number) {
   );
 }
 
+const SHUFFLE_SEED_KEY = 'bangkok-guide:directory-shuffle-seed';
+const SHUFFLE_REFRESH_DOCUMENT_KEY = 'bangkok-guide:directory-shuffle-refresh-document';
+let cachedShuffleDocumentId = '';
+let cachedShuffleSeed: number | undefined;
+
+function getShuffleSeedForDocument() {
+  if (typeof window === 'undefined') return Math.floor(Math.random() * 2 ** 31);
+  const documentId = String(window.performance.timeOrigin);
+  if (cachedShuffleDocumentId === documentId && cachedShuffleSeed !== undefined) return cachedShuffleSeed;
+
+  const navigation = window.performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  let storedSeed: number | undefined;
+  let refreshedDocumentId = '';
+  try {
+    const rawSeed = window.sessionStorage.getItem(SHUFFLE_SEED_KEY);
+    const parsedSeed = rawSeed === null ? Number.NaN : Number(rawSeed);
+    if (Number.isSafeInteger(parsedSeed) && parsedSeed >= 0) storedSeed = parsedSeed;
+    refreshedDocumentId = window.sessionStorage.getItem(SHUFFLE_REFRESH_DOCUMENT_KEY) ?? '';
+  } catch {
+    // Keep a stable in-memory seed if session storage is unavailable.
+  }
+
+  const isNewManualRefresh = navigation?.type === 'reload' && refreshedDocumentId !== documentId;
+  const seed = !isNewManualRefresh && storedSeed !== undefined
+    ? storedSeed
+    : Math.floor(Math.random() * 2 ** 31);
+
+  try {
+    window.sessionStorage.setItem(SHUFFLE_SEED_KEY, String(seed));
+    if (isNewManualRefresh) window.sessionStorage.setItem(SHUFFLE_REFRESH_DOCUMENT_KEY, documentId);
+  } catch {
+    // The module-level cache still keeps route visits consistent for this page load.
+  }
+
+  cachedShuffleDocumentId = documentId;
+  cachedShuffleSeed = seed;
+  return seed;
+}
+
 export default function GuideCategoryPage({ category }: { category: GuideCategory }) {
   const [, navigate] = useLocation();
   const cache = useQueryClient();
@@ -93,7 +132,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [popularPlaceFiltersOpen, setPopularPlaceFiltersOpen] = useState(false);
   const [selectedPopularPlacePart, setSelectedPopularPlacePart] = useState('all');
   const [popularPlaceAreaFilter, setPopularPlaceAreaFilter] = useState('all');
-  const [refreshShuffleSeed] = useState(() => Math.floor(Math.random() * 2 ** 31));
+  const [refreshShuffleSeed] = useState(getShuffleSeedForDocument);
   const [nearbyPosition, setNearbyPosition] = useState<[number, number] | null>(null);
   const [nearbyActive, setNearbyActive] = useState(false);
   const [nearbyLoading, setNearbyLoading] = useState(false);
