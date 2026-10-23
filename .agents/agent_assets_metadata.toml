@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "UPwSCqbablyqaGUXmGRpT"
+uri = "file://generated-artifacts/bangkok-hotels-missing-location-price.xlsx"
+type = "table"
+title = "Bangkok hotel missing-data list"
+description = "Excel workbook with summary plus separate tabs for all affected hotels, missing area/locality, and missing nightly prices."
+logical_id = "3b3f1121-ca2c-4d0b-b023-ebcf510e2d9a"
+content_hash = "sha256:091e6e6d7a53bb128f76847681ef0240526f90f2921287ecba2bf0824bd35f02"
+size = 36112
+mtime_ms = 1792764899157
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/3b3f1121-ca2c-4d0b-b023-ebcf510e2d9a/dfd8163d-afae-4f2b-ac23-10500a27e1f1"
+storage_version_token = "1792764933518748"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
