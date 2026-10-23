@@ -3100,3 +3100,71 @@ main[style*="min-height: 100dvh"] {
   }
   .save-place-button.saved { animation: none; }
 }
+
+/* Keep street and popular-place cards on the same compact scale as hotel cards. */
+.guide-card.guide-card--hotel-sizing {
+  min-height: 300px;
+  gap: 12px;
+  padding: 12px;
+}
+.guide-card--hotel-sizing .guide-card--horizontal__media,
+.guide-card--hotel-sizing .guide-card--horizontal__gallery,
+.guide-card--hotel-sizing .guide-card--horizontal__gallery .guide-card-photo,
+.guide-card--hotel-sizing .guide-card--horizontal__media > .guide-card-photo,
+.guide-card--hotel-sizing .guide-card--horizontal__photo-placeholder {
+  min-height: 180px;
+}
+.guide-card--hotel-sizing .guide-card--horizontal__gallery {
+  height: 100%;
+}
+.guide-card--hotel-sizing .guide-card--horizontal__gallery .guide-card-photo {
+  height: auto;
+}
+.guide-card--hotel-sizing .guide-card--horizontal__media > .guide-card-photo {
+  height: 100%;
+}
+.guide-card--hotel-sizing .card-top {
+  margin-bottom: 5px;
+}
+.guide-card--hotel-sizing h3 {
+  color: #162c27;
+  font-size: clamp(18px, 1.7vw, 24px);
+}
+.guide-card--hotel-sizing .card-detail {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.guide-card--hotel-sizing .card-advice {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.guide-card--hotel-sizing .provider-offer-note {
+  margin: 6px 0 0;
+  padding: 8px;
+}
+.guide-card--hotel-sizing .provider-offer-note p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+@media (max-width: 900px) {
+  .guide-card.guide-card--hotel-sizing {
+    min-height: 0;
+    gap: 8px;
+    padding: 10px;
+  }
+  .guide-card--hotel-sizing .guide-card--horizontal__media,
+  .guide-card--hotel-sizing .guide-card--horizontal__gallery,
+  .guide-card--hotel-sizing .guide-card--horizontal__gallery .guide-card-photo,
+  .guide-card--hotel-sizing .guide-card--horizontal__media > .guide-card-photo,
+  .guide-card--hotel-sizing .guide-card--horizontal__photo-placeholder {
+    min-height: 160px;
+  }
+}
