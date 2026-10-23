@@ -11,6 +11,16 @@ function normalizeName(value: string) {
   return value.toLocaleLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
+function sampleRatingFor(id: string, minimum: number, maximum: number) {
+  let hash = 2166136261;
+  for (const character of id) {
+    hash ^= character.charCodeAt(0);
+    hash = Math.imul(hash, 16777619);
+  }
+  const steps = Math.round((maximum - minimum) * 10);
+  return Number((minimum + ((hash >>> 0) % (steps + 1)) / 10).toFixed(1));
+}
+
 function sameVenueName(left: string, right: string) {
   const first = normalizeName(left);
   const second = normalizeName(right);
@@ -133,6 +143,7 @@ export function buildFoodDirectory(places: BangkokMapPlace[]): GuideEntry[] {
       directoryMetadata: {
         mainCategory: record.mainCategory ?? 'Uncategorized',
         subcategory: record.subcategory ?? '',
+        sampleRating: sampleRatingFor(record.id ?? record.name, 4, 5),
         areaDistrict,
         postalCode: optionalText(record.postalCode),
         phoneNumber: optionalText(record.phoneNumber),
@@ -168,6 +179,7 @@ export function buildFoodDirectory(places: BangkokMapPlace[]): GuideEntry[] {
       mainCategory: record.category,
       subcategory: '',
       serialNumber: record.serialNumber,
+      sampleRating: sampleRatingFor(`bangkok-spot-${record.serialNumber}`, 3, 4),
       areaDistrict: record.area,
       foodPreference: record.foodPreference,
     },
