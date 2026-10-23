@@ -3,7 +3,7 @@ name: Bangkok map provider
 description: User-specified provider and data-source rules for the Bangkok travel map.
 ---
 
-**Rule:** Use Mapbox GL JS as the dashboard's primary renderer, with localized labels, Mapbox Standard themes, optional Mapbox Studio styles, 3D buildings/terrain, and clustered guide-place markers. Retain Mapbox raster tiles in the Leaflet fallback only when WebGL is unavailable; never silently fall back to OpenStreetMap. Keep Bangkok guide and hotel listings sourced from OpenStreetMap rather than replacing them with fabricated data. Preserve category symbols, search, routes, fullscreen, manual origin, and live location. Keep marker and route categories visually distinct with vibrant colors, even when the surrounding site palette changes.
+**Rule:** Use Mapbox GL JS as the dashboard's primary renderer, with localized labels, Mapbox Standard themes, optional Mapbox Studio styles, 3D buildings/terrain, and clustered guide-place markers. Retain Mapbox raster tiles in the Leaflet fallback only when WebGL is unavailable; never silently fall back to OpenStreetMap. Keep Bangkok guide and hotel listings sourced from OpenStreetMap rather than replacing them with fabricated data. Preserve category symbols, search, routes, fullscreen, manual origin, and live location. “My location” must use the browser's device-reported coordinates, focus that pin directly, and disclose reported accuracy; never substitute a guessed city or IP-based location.
 
 **Why:** The user selected Mapbox and approved Mapbox GL JS as the primary map engine to enable its native 3D, vector rendering, custom styling, and large marker-set clustering; OpenStreetMap remains the guide and routing data source.
 

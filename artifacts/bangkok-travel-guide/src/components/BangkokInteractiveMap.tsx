@@ -233,9 +233,37 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const [fullscreen, setFullscreen] = useState(false);
   const mapWrapRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<DashboardMapController | null>(null);
+  const pendingLocationFocusRef = useRef<[number, number] | null>(null);
+  const focusCurrentLocationOnMap = useCallback((point: [number, number]) => {
+    const map = mapRef.current;
+    if (!map) {
+      pendingLocationFocusRef.current = point;
+      return;
+    }
+    pendingLocationFocusRef.current = null;
+    const outsideBangkok = !isPointInBangkok(point);
+    map.setMaxBounds(outsideBangkok ? WORLD_MAP_BOUNDS : BANGKOK_CITY_BOUNDS);
+    map.setMinZoom(outsideBangkok ? 2 : 11);
+    map.flyTo(point, 16);
+  }, []);
   const handledHotelHandoffRef = useRef(false);
   const handledFoodMapFocusRef = useRef(false);
   const pendingFoodMapFocusRef = useRef<PendingFoodMapFocus | null>(null);
+
+  useEffect(() => {
+    if (!pendingLocationFocusRef.current) return undefined;
+    let attempts = 0;
+    const timer = window.setInterval(() => {
+      const pendingPoint = pendingLocationFocusRef.current;
+      if (pendingPoint && mapRef.current) {
+        window.clearInterval(timer);
+        focusCurrentLocationOnMap(pendingPoint);
+      } else if (++attempts >= 80) {
+        window.clearInterval(timer);
+      }
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [focusCurrentLocationOnMap, location, mapEngineStatus]);
 
   useEffect(() => () => {
     if (trackingWatchIdRef.current !== null) navigator.geolocation?.clearWatch(trackingWatchIdRef.current);
@@ -611,6 +639,10 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       setLocationStatus({ kind: 'error', message: 'Location sharing is not available in this browser. You can still browse the map.' });
       return;
     }
+    if (trackingWatchIdRef.current !== null) navigator.geolocation.clearWatch(trackingWatchIdRef.current);
+    trackingWatchIdRef.current = null;
+    setTrackingEnabled(false);
+    setLivePosition(null);
     setOriginPlaceId('current');
     setLocationLoading(true);
     setLocationStatus(null);
@@ -625,22 +657,18 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         setLocationAccuracy(accuracy);
         setOriginLabel('Current location');
         setOriginPlaceId('current');
-        const map = mapRef.current;
-        map?.setMaxBounds(outsideBangkok ? WORLD_MAP_BOUNDS : BANGKOK_CITY_BOUNDS);
-        map?.setMinZoom(outsideBangkok ? 2 : 11);
-        if (outsideBangkok) {
-          const viewBounds = padMapBounds(extendMapBounds(BANGKOK_CITY_BOUNDS, point), 0.12);
-          map?.flyToBounds(viewBounds, { padding: 32, maxZoom: 14 });
-        } else {
-          map?.flyTo(point, 14);
-        }
-        if (accuracy !== null && accuracy > 2_000) {
-          setLocationStatus({ kind: 'success', message: 'Your device returned an approximate location. Enable precise location in browser/device settings and retry.' });
-        } else if (!outsideBangkok) {
-          setLocationStatus({ kind: 'success', message: 'Your location is ready. Choose any Bangkok place as your destination.' });
-        } else {
-          setLocationStatus({ kind: 'success', message: 'Your location is outside Bangkok. The map zoomed out to include it; guide listings remain Bangkok-only.' });
-        }
+        focusCurrentLocationOnMap(point);
+        const accuracyLabel = accuracy === null
+          ? ''
+          : ` Device accuracy: about ±${accuracy >= 1_000 ? `${(accuracy / 1_000).toFixed(1)} km` : `${Math.round(accuracy)} m`}.`;
+        const coordinates = `${point[0].toFixed(5)}, ${point[1].toFixed(5)}`;
+        const approximateNotice = accuracy !== null && accuracy > 2_000
+          ? ' The device only provided an approximate fix; enable precise location in browser/device settings and retry.'
+          : '';
+        setLocationStatus({
+          kind: 'success',
+          message: `Map centered on the location reported by your device (${coordinates}).${accuracyLabel}${approximateNotice}${outsideBangkok ? ' Bangkok guide listings remain Bangkok-only.' : ''}`,
+        });
       },
       (error) => {
         const message = error.code === error.PERMISSION_DENIED
@@ -665,6 +693,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     hasTrackedFixRef.current = false;
     setTrackingEnabled(true);
     setLocationAccuracy(null);
+    setLivePosition(null);
     setOriginPlaceId('current');
     setOriginLabel('Live location');
     setLocationStatus({ kind: 'success', message: 'Waiting for a location fix. Your live location stays in this browser session.' });
@@ -672,13 +701,12 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       (position) => {
         const point: [number, number] = [position.coords.latitude, position.coords.longitude];
         const outsideBangkok = !isPointInBangkok(point);
+        const isFirstFix = !hasTrackedFixRef.current;
+        if (isFirstFix) hasTrackedFixRef.current = true;
         setLivePosition(point);
         setLocationAccuracy(Number.isFinite(position.coords.accuracy) ? position.coords.accuracy : null);
         setLocation((current) => {
-          if (!current || !hasTrackedFixRef.current) {
-            hasTrackedFixRef.current = true;
-            return point;
-          }
+          if (!current || isFirstFix) return point;
           const radians = Math.PI / 180;
           const dLat = (point[0] - current[0]) * radians;
           const dLng = (point[1] - current[1]) * radians;
@@ -688,9 +716,13 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         });
         setLocationStatus({ kind: 'success', message: 'Live location is on. Location is used only for this visit and is not saved.' });
         const map = mapRef.current;
-        map?.setMaxBounds(outsideBangkok ? WORLD_MAP_BOUNDS : BANGKOK_CITY_BOUNDS);
-        map?.setMinZoom(outsideBangkok ? 2 : 11);
-        map?.panTo(point);
+        if (isFirstFix) {
+          focusCurrentLocationOnMap(point);
+        } else if (map) {
+          map.setMaxBounds(outsideBangkok ? WORLD_MAP_BOUNDS : BANGKOK_CITY_BOUNDS);
+          map.setMinZoom(outsideBangkok ? 2 : 11);
+          map.panTo(point);
+        }
       },
       (error) => {
         if (trackingWatchIdRef.current !== null) navigator.geolocation.clearWatch(trackingWatchIdRef.current);
