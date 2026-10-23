@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'wouter';
-import { useAuth } from '@clerk/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Bookmark, Building2, LocateFixed, LoaderCircle, MapPin, Search, SlidersHorizontal, X } from 'lucide-react';
 import {
@@ -11,7 +10,7 @@ import {
   useRemoveFavorite,
   useSaveFavorite,
 } from '@workspace/api-client-react';
-import { AppShell, LoadingPanel, SignInNudge } from '../components/AppShell';
+import { AppShell } from '../components/AppShell';
 import { GuideCard } from '../components/GuideCard';
 import { HotelListingCard } from '../components/HotelListingCard';
 import { MetroTimetablePanel } from '../components/MetroTimetablePanel';
@@ -66,10 +65,11 @@ function shuffleForRefresh<T extends { id: string }>(items: T[], seed: number) {
 }
 
 export default function GuideCategoryPage({ category }: { category: GuideCategory }) {
-  const { isLoaded, isSignedIn } = useAuth();
   const [, navigate] = useLocation();
   const cache = useQueryClient();
-  const hasTravelerAccess = Boolean(isLoaded && isSignedIn);
+  // Every guide category route is wrapped in FeatureAccessGate. Once this
+  // component mounts, the route has already granted traveler access.
+  const hasTravelerAccess = true;
   const [osmHotels, setOsmHotels] = useState<BangkokMapPlace[]>([]);
   const [osmFoodPlaces, setOsmFoodPlaces] = useState<BangkokMapPlace[]>([]);
   const [hotelLoading, setHotelLoading] = useState(false);
@@ -333,18 +333,6 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     () => new Map((reviewSummaries.data?.summaries ?? []).map((summary) => [summary.placeId, summary])),
     [reviewSummaries.data?.summaries],
   );
-
-  if (!isLoaded) {
-    return <div className="page-shell"><LoadingPanel /></div>;
-  }
-
-  if (!isSignedIn) {
-    return (
-      <AppShell eyebrow="Bangkok guide feature" title={category} intro="Sign in to open this section of the guide.">
-        <SignInNudge>{`Sign in to see the detailed ${category.toLowerCase()} guide.`}</SignInNudge>
-      </AppShell>
-    );
-  }
 
   function toggleFavorite(placeId: string) {
     const mutation = favoriteIds.has(placeId) ? removeFavorite : saveFavorite;
