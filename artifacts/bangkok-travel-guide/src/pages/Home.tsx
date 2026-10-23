@@ -209,7 +209,7 @@ export default function Home() {
               )}
             </div>
           </div>
-          <div className="hero-video" role="img" aria-label="Thailand's Phi Phi Islands seen from a longtail boat">
+          <div className="hero-video" role="img" aria-label="City views supplied for the Bangkok travel guide">
             <video
               autoPlay
               muted
@@ -219,9 +219,9 @@ export default function Home() {
               controls={false}
               tabIndex={-1}
               aria-hidden="true"
-              poster="https://images.pexels.com/videos/30385608/best-island-in-thailand-best-islands-thailand-best-islands-thailand-2022-best-thailand-islands-30385608.jpeg?auto=compress&w=1260&h=750&dpr=1"
+              poster={`${import.meta.env.BASE_URL}media/bangkok-home-poster.jpg`}
             >
-              <source src="https://videos.pexels.com/video-files/30385608/13021871_1080_1920_24fps.mp4" type="video/mp4" />
+              <source src={`${import.meta.env.BASE_URL}media/bangkok-home-clip.mp4`} type="video/mp4" />
             </video>
           </div>
         </section>
