@@ -90,11 +90,11 @@
 .auth-link-sign-in { color:#52665f; padding:9px 2px; }
 .auth-link-sign-up { border:1px solid #28574f; border-radius:3px; background:#28574f; color:#f7f2e6; padding:10px 14px; }
 .auth-link-sign-up:hover { background:#19463e; color:#fff8e9; }
-.profile-menu { position:relative; display:inline-flex; flex-shrink:0; }
+.profile-menu { position:relative; z-index:1200; isolation:isolate; display:inline-flex; flex-shrink:0; }
 .profile-menu-trigger { display:inline-flex; align-items:center; gap:6px; padding:6px 0; border:0; background:transparent; color:#52665f; font-size:12px; font-weight:600; white-space:nowrap; cursor:pointer; }
 .profile-menu-trigger:hover { color:#c36e4b; }
-.profile-menu-list { position:absolute; z-index:20; top:calc(100% + 9px); right:0; display:grid; min-width:190px; padding:6px; border:1px solid #d8d2c3; border-radius:3px; background:#f8f4e9; box-shadow:0 12px 30px #193d3226; }
-.profile-menu-list a,.profile-menu-list button { display:flex; align-items:center; gap:9px; width:100%; padding:10px; border:0; border-radius:2px; background:transparent; color:#52665f; text-align:left; text-decoration:none; font-size:11px; font-weight:600; cursor:pointer; }
+.profile-menu-list { position:absolute; z-index:1201; top:calc(100% + 9px); right:0; display:grid; min-width:190px; padding:6px; border:1px solid #d8d2c3; border-radius:3px; background:#f8f4e9; box-shadow:0 12px 30px #193d3226; pointer-events:auto; }
+.profile-menu-list a,.profile-menu-list button { position:relative; display:flex; align-items:center; gap:9px; width:100%; padding:10px; border:0; border-radius:2px; background:transparent; color:#52665f; text-align:left; text-decoration:none; font-size:11px; font-weight:600; cursor:pointer; pointer-events:auto; }
 .profile-menu-list a:hover,.profile-menu-list button:hover { background:#ece7d9; color:#28574f; }
 .profile-menu-trigger:focus-visible,.profile-menu-list a:focus-visible,.profile-menu-list button:focus-visible,.auth-actions a:focus-visible { outline:2px solid #bd704e; outline-offset:3px; }
 .language-menu { position:relative; display:inline-flex; flex-shrink:0; }

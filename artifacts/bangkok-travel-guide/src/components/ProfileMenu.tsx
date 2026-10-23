@@ -43,10 +43,6 @@ export function ProfileMenu() {
       onKeyDown={(event) => {
         if (event.key === 'Escape') setOpen(false);
       }}
-      onBlurCapture={(event) => {
-        const nextTarget = event.relatedTarget;
-        if (nextTarget && !event.currentTarget.contains(nextTarget as Node)) setOpen(false);
-      }}
     >
       <button
         type="button"
@@ -74,7 +70,7 @@ export function ProfileMenu() {
           <button
             type="button"
             onClick={() => void handleSignOut()}
-            disabled={signingOut}
+            aria-busy={signingOut}
             data-testid="button-profile-sign-out"
           >
             <LogOut size={14} aria-hidden="true" /> {signingOut ? 'Signing out…' : 'Sign out'}
