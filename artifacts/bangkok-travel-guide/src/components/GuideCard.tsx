@@ -49,6 +49,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
   const { locale } = useLanguage();
   const Icon = categoryIcons[entry.category];
   const isHotel = entry.category === 'Hotels';
+  const sampleRating = entry.directoryMetadata?.sampleRating;
   const isHorizontalPhotoCard = isHotel || entry.category === 'Streets & neighborhoods' || entry.category === 'Places to see' || Boolean(entry.directoryMetadata);
   const { isSignedIn } = useAuth();
   const { user } = useUser();
@@ -134,11 +135,20 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
         <span><small>Single bed</small><strong>{entry.singleBed ?? (hotelRateSnapshot ? 'Not shown in video' : 'Check with hotel')}</strong></span>
         <span><small>Double bed</small><strong>{entry.doubleBed ?? (hotelRateSnapshot ? 'Not shown in video' : 'Check with hotel')}</strong></span>
       </div>}
-      {entry.directoryMetadata?.sampleRating !== undefined && <div className="directory-sample-rating" aria-label={`Sample score ${entry.directoryMetadata.sampleRating.toFixed(1)} out of 5, not a traveler rating`} data-testid={`sample-rating-${entry.id}`}>
+      {sampleRating !== undefined && <div className="directory-sample-rating" aria-label={`Sample score ${sampleRating.toFixed(1)} out of 5, not a traveler rating`} data-testid={`sample-rating-${entry.id}`}>
         <span className="directory-sample-rating__stars" aria-hidden="true">
-          {[1, 2, 3, 4, 5].map((star) => <Star key={star} size={14} strokeWidth={1.8} fill={star <= Math.round(entry.directoryMetadata!.sampleRating!) ? 'currentColor' : 'none'} />)}
+          {[0, 1, 2, 3, 4].map((starIndex) => {
+            const fillRatio = Math.min(1, Math.max(0, sampleRating - starIndex));
+            const fillPercent = Math.round(fillRatio * 1000) / 10;
+            return <span className="directory-sample-rating__star" key={starIndex}>
+              <Star className="directory-sample-rating__star-outline" size={14} strokeWidth={1.8} fill="none" />
+              {fillPercent > 0 && <span className="directory-sample-rating__star-fill" style={{ width: `${fillPercent}%` }}>
+                <Star size={14} strokeWidth={1.8} fill="currentColor" />
+              </span>}
+            </span>;
+          })}
         </span>
-        <strong>{entry.directoryMetadata.sampleRating.toFixed(1)}</strong>
+        <strong>{sampleRating.toFixed(1)}</strong>
         <small>Sample score · not traveler rating</small>
       </div>}
       {ratingSummary?.total ? <div className="card-rating-summary" aria-label={`${ratingSummary.averageRating?.toFixed(1) ?? 'Rated'} from ${ratingSummary.total} traveler ${ratingSummary.total === 1 ? 'review' : 'reviews'}`}><Star size={13} fill="currentColor" /><strong>{ratingSummary.averageRating?.toFixed(1) ?? 'Rated'}</strong><span>{ratingSummary.total} traveler {ratingSummary.total === 1 ? 'review' : 'reviews'}</span></div> : ratingSummary === null ? <div className="card-rating-empty">No traveler ratings yet</div> : null}
