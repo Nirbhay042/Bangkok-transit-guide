@@ -87,6 +87,17 @@ function mapPoint([latitude, longitude]: MapPoint): [number, number] {
   return [longitude, latitude];
 }
 
+function isValidMapPoint(point: MapPoint): boolean {
+  return Array.isArray(point)
+    && point.length === 2
+    && Number.isFinite(point[0])
+    && Number.isFinite(point[1])
+    && point[0] >= -90
+    && point[0] <= 90
+    && point[1] >= -180
+    && point[1] <= 180;
+}
+
 function createMarkerSvg(symbol: string | undefined, color: string, kind: 'place' | 'search' | 'hotel' | 'restaurant' | 'destination') {
   const body = symbol
     ?.replace(/<svg\b[^>]*>/i, '')
@@ -153,6 +164,11 @@ function createMarkerSvg(symbol: string | undefined, color: string, kind: 'place
   return `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="80" viewBox="0 0 72 80"><path d="M36 77S7 44 7 30a29 29 0 1 1 58 0C65 44 36 77 36 77Z" fill="${fill}" stroke="#fff" stroke-width="4"/><circle cx="36" cy="30" r="22" fill="${fill}"/><g transform="translate(24 18)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`;
 }
 
+function createFallbackMarkerSvg(color: string): string {
+  const fill = /^#[\da-f]{3,8}$/i.test(color) ? color : '#7650db';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="80" viewBox="0 0 72 80"><path d="M36 76S10 44 10 29a26 26 0 1 1 52 0C62 44 36 76 36 76Z" fill="${fill}" stroke="#fff" stroke-width="4"/><circle cx="36" cy="29" r="17" fill="#fff"/><circle cx="36" cy="29" r="8" fill="${fill}"/></svg>`;
+}
+
 function imageDataFromSvg(svg: string): Promise<ImageData> {
   return new Promise((resolve, reject) => {
     const image = new Image();
@@ -182,7 +198,7 @@ function imageDataFromSvg(svg: string): Promise<ImageData> {
 function placeFeatures(props: RendererProps): FeatureCollectionOf<PointFeature<PlaceProperties>> {
   return {
     type: 'FeatureCollection',
-    features: props.visiblePlaces.filter((place) => place.id !== props.destinationMarker?.id).map((place) => ({
+    features: props.visiblePlaces.filter((place) => place.id !== props.destinationMarker?.id && isValidMapPoint(place.position)).map((place) => ({
       type: 'Feature',
       id: place.id,
       properties: {
@@ -215,7 +231,7 @@ function specialMarkerFeatures(props: RendererProps): FeatureCollectionOf<PointF
     && props.clickedMapLocation.position[1] === props.selectedGeocodedLocation.position[1],
   );
 
-  if (activeOrigin) {
+  if (activeOrigin && isValidMapPoint(activeOrigin)) {
     features.push({
       type: 'Feature',
       properties: {
@@ -227,7 +243,7 @@ function specialMarkerFeatures(props: RendererProps): FeatureCollectionOf<PointF
     });
   }
 
-  if (props.clickedMapLocation && !clickedIsSelectedGeocode) {
+  if (props.clickedMapLocation && isValidMapPoint(props.clickedMapLocation.position) && !clickedIsSelectedGeocode) {
     features.push({
       type: 'Feature',
       properties: { kind: 'map-selected', name: props.clickedMapLocation.name, icon: 'bangkok-marker-search' },
@@ -241,7 +257,7 @@ function specialMarkerFeatures(props: RendererProps): FeatureCollectionOf<PointF
     && props.selectedGeocodedLocation
     && destination.id === props.selectedGeocodedLocation.id,
   );
-  if (destination) {
+  if (destination && isValidMapPoint(destination.position)) {
     const isHotelDestination = destination.id.startsWith('guide-destination:')
       && destination.category === 'Hotels';
     const isRestaurantDestination = destination.id.startsWith('food-map:')
@@ -261,7 +277,7 @@ function specialMarkerFeatures(props: RendererProps): FeatureCollectionOf<PointF
     });
   }
 
-  if (props.selectedGeocodedLocation && !selectedGeocodeIsRouteOrigin) {
+  if (props.selectedGeocodedLocation && isValidMapPoint(props.selectedGeocodedLocation.position) && !selectedGeocodeIsRouteOrigin) {
     const category = props.selectedGeocodedLocation.category as MapCategory;
     const validCategory = Object.prototype.hasOwnProperty.call(props.categoryColors, category);
     const isHotelDestination = props.selectedGeocodedLocation.id.startsWith('guide-destination:')
@@ -330,20 +346,34 @@ function locationAccuracyFeature(props: RendererProps): FeatureCollectionOf<Poly
 
 async function installIconImages(map: MapboxMap, props: RendererProps) {
   const categoryIcons = Object.entries(props.categoryColors) as [MapCategory, string][];
-  const images = await Promise.all([
-    ...categoryIcons.map(async ([category, color]) => ({
+  const definitions = [
+    ...categoryIcons.map(([category, color]) => ({
       id: categoryIconId(category),
-      data: await imageDataFromSvg(createMarkerSvg(props.categorySymbols[category], color, 'place')),
+      color,
+      svg: createMarkerSvg(props.categorySymbols[category], color, 'place'),
     })),
-    imageDataFromSvg(props.userLocationSymbol).then((data) => ({ id: 'bangkok-marker-user', data })),
-    imageDataFromSvg(createMarkerSvg(undefined, '#ffab12', 'hotel')).then((data) => ({ id: 'bangkok-marker-hotel-destination', data })),
-    imageDataFromSvg(createMarkerSvg(undefined, '#ffc333', 'restaurant')).then((data) => ({ id: 'bangkok-marker-restaurant-destination', data })),
-    imageDataFromSvg(createMarkerSvg(undefined, '#f20d26', 'destination')).then((data) => ({ id: 'bangkok-marker-destination', data })),
-    imageDataFromSvg(createMarkerSvg(props.routeOriginSymbol, '#d97706', 'place')).then((data) => ({ id: 'bangkok-marker-origin', data })),
-    imageDataFromSvg(createMarkerSvg(undefined, '#db2777', 'search')).then((data) => ({ id: 'bangkok-marker-search', data })),
-  ]);
+    { id: 'bangkok-marker-user', color: '#ff315f', svg: props.userLocationSymbol },
+    { id: 'bangkok-marker-hotel-destination', color: '#ffab12', svg: createMarkerSvg(undefined, '#ffab12', 'hotel') },
+    { id: 'bangkok-marker-restaurant-destination', color: '#ffc333', svg: createMarkerSvg(undefined, '#ffc333', 'restaurant') },
+    { id: 'bangkok-marker-destination', color: '#f20d26', svg: createMarkerSvg(undefined, '#f20d26', 'destination') },
+    { id: 'bangkok-marker-origin', color: '#d97706', svg: createMarkerSvg(props.routeOriginSymbol, '#d97706', 'place') },
+    { id: 'bangkok-marker-search', color: '#db2777', svg: createMarkerSvg(undefined, '#db2777', 'search') },
+  ];
+  const images = await Promise.all(definitions.map(async (definition) => {
+    try {
+      return { id: definition.id, data: await imageDataFromSvg(definition.svg) };
+    } catch (error) {
+      console.warn(`Map marker image "${definition.id}" failed; using a simple fallback.`, error);
+      return { id: definition.id, data: await imageDataFromSvg(createFallbackMarkerSvg(definition.color)) };
+    }
+  }));
   for (const image of images) {
-    if (!map.hasImage(image.id)) map.addImage(image.id, image.data, { pixelRatio: 2 });
+    if (map.hasImage(image.id)) continue;
+    try {
+      map.addImage(image.id, image.data, { pixelRatio: 2 });
+    } catch (error) {
+      console.error(`Map marker image "${image.id}" could not be registered.`, error);
+    }
   }
 }
 
@@ -356,7 +386,12 @@ function addSourceIfMissing(
 }
 
 function addLayerIfMissing(map: MapboxMap, layer: Parameters<MapboxMap['addLayer']>[0]) {
-  if (!map.getLayer(layer.id)) map.addLayer(layer);
+  if (map.getLayer(layer.id)) return;
+  try {
+    map.addLayer(layer);
+  } catch (error) {
+    console.error(`Map layer "${layer.id}" could not be added.`, error);
+  }
 }
 
 async function installMapLayers(map: MapboxMap, props: RendererProps) {
@@ -468,20 +503,6 @@ async function installMapLayers(map: MapboxMap, props: RendererProps) {
     },
   });
   addLayerIfMissing(map, {
-    id: 'bangkok-user-location-ground',
-    type: 'circle',
-    source: SPECIAL_SOURCE,
-    filter: ['any', ['==', ['get', 'kind'], 'current-location'], ['==', ['get', 'kind'], 'live-location']],
-    paint: {
-      'circle-radius': 11,
-      'circle-color': '#ff315f',
-      'circle-opacity': 0.14,
-      'circle-stroke-color': '#ff315f',
-      'circle-stroke-width': 2,
-      'circle-stroke-opacity': 0.78,
-    },
-  });
-  addLayerIfMissing(map, {
     id: userLocationMarkerLayerId,
     type: 'symbol',
     source: SPECIAL_SOURCE,
@@ -506,20 +527,6 @@ async function installMapLayers(map: MapboxMap, props: RendererProps) {
       'text-color': '#17151c',
       'text-halo-color': '#fff',
       'text-halo-width': 1.8,
-    },
-  });
-  addLayerIfMissing(map, {
-    id: 'bangkok-hotel-destination-ground',
-    type: 'circle',
-    source: SPECIAL_SOURCE,
-    filter: ['==', ['get', 'kind'], 'hotel-destination'],
-    paint: {
-      'circle-radius': 12,
-      'circle-color': '#ffab12',
-      'circle-opacity': 0.15,
-      'circle-stroke-color': '#f28a12',
-      'circle-stroke-width': 2,
-      'circle-stroke-opacity': 0.82,
     },
   });
   addLayerIfMissing(map, {
@@ -550,20 +557,6 @@ async function installMapLayers(map: MapboxMap, props: RendererProps) {
     },
   });
   addLayerIfMissing(map, {
-    id: 'bangkok-restaurant-destination-ground',
-    type: 'circle',
-    source: SPECIAL_SOURCE,
-    filter: ['==', ['get', 'kind'], 'restaurant-destination'],
-    paint: {
-      'circle-radius': 12,
-      'circle-color': '#ffc333',
-      'circle-opacity': 0.15,
-      'circle-stroke-color': '#f1a817',
-      'circle-stroke-width': 2,
-      'circle-stroke-opacity': 0.82,
-    },
-  });
-  addLayerIfMissing(map, {
     id: restaurantDestinationMarkerLayerId,
     type: 'symbol',
     source: SPECIAL_SOURCE,
@@ -588,20 +581,6 @@ async function installMapLayers(map: MapboxMap, props: RendererProps) {
       'text-color': '#17151c',
       'text-halo-color': '#fff',
       'text-halo-width': 1.8,
-    },
-  });
-  addLayerIfMissing(map, {
-    id: 'bangkok-route-destination-ground',
-    type: 'circle',
-    source: SPECIAL_SOURCE,
-    filter: ['==', ['get', 'kind'], 'destination'],
-    paint: {
-      'circle-radius': 12,
-      'circle-color': '#f3bd24',
-      'circle-opacity': 0.16,
-      'circle-stroke-color': '#cf091f',
-      'circle-stroke-width': 2,
-      'circle-stroke-opacity': 0.84,
     },
   });
   addLayerIfMissing(map, {
@@ -675,7 +654,26 @@ async function installMapLayers(map: MapboxMap, props: RendererProps) {
       'text-halo-width': 2,
     },
   });
-  if (map.getLayer(userLocationMarkerLayerId)) map.moveLayer(userLocationMarkerLayerId);
+  const requiredMarkerLayers = [
+    clusterLayerId,
+    userLocationMarkerLayerId,
+    hotelDestinationMarkerLayerId,
+    restaurantDestinationMarkerLayerId,
+    destinationMarkerLayerId,
+    specialMarkerLayerId,
+  ];
+  const missingMarkerLayers = requiredMarkerLayers.filter((id) => !map.getLayer(id));
+  if (missingMarkerLayers.length > 0) {
+    throw new Error(`Map markers could not be installed: ${missingMarkerLayers.join(', ')}`);
+  }
+
+  if (map.getLayer(userLocationMarkerLayerId)) {
+    try {
+      map.moveLayer(userLocationMarkerLayerId);
+    } catch (error) {
+      console.warn('Could not raise the current-location marker above the other map layers.', error);
+    }
+  }
 }
 
 function updateSourceData(map: MapboxMap, props: RendererProps) {
@@ -832,7 +830,8 @@ export default function MapboxGLCanvas(props: RendererProps) {
             } catch {
               // Some custom Studio styles may not expose translatable text fields.
             }
-          }).catch(() => {
+          }).catch((error: unknown) => {
+            console.error('Mapbox marker layers failed to initialize; switching to the raster map fallback.', error);
             propsRef.current.onEngineStatus('error');
           });
         };

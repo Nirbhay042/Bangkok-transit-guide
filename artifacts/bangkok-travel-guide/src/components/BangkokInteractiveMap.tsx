@@ -37,7 +37,8 @@ type ClickedMapLocation = {
   imageCredit?: string;
   loading: boolean;
 };
-type ViewportBounds = { south: number; north: number; west: number; east: number };
+const EMPTY_MAP_PLACES: BangkokMapPlace[] = [];
+const ignoreMapViewportChange = () => {};
 
 const categoryColors: Record<MapCategory, string> = {
   Attractions: '#7045dc',
@@ -214,8 +215,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const [mapEngineStatus, setMapEngineStatus] = useState<MapEngineStatus>('loading');
   const [mapFeatureNotice, setMapFeatureNotice] = useState('');
   const [mapStyleError, setMapStyleError] = useState('');
-  const [mapViewport, setMapViewport] = useState<ViewportBounds | null>(null);
-  const updateMapViewport = useCallback((bounds: ViewportBounds) => setMapViewport(bounds), []);
   const mapStyleUrl = useMemo(
     () => getMapStyleUrl(mapTheme, customStudioStyleUrl || getMapStyleUrl('streets')),
     [mapTheme, customStudioStyleUrl],
@@ -360,12 +359,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const availableCategories = useMemo(
     () => mapCategories.filter((category) => category === 'Hotels' || allPlaces.some((place) => place.category === category)),
     [allPlaces],
-  );
-  const visiblePlaces = useMemo(
-    () => allPlaces.filter((place) => !mapViewport
-      || (place.position[0] >= mapViewport.south && place.position[0] <= mapViewport.north
-        && place.position[1] >= mapViewport.west && place.position[1] <= mapViewport.east)),
-    [allPlaces, mapViewport],
   );
   const matchingPlaces = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
@@ -1272,7 +1265,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
             (location && !isPointInBangkok(location))
             || (selectedDestination && !isPointInBangkok(selectedDestination.position)),
           ) ? 2 : 11}
-          visiblePlaces={visiblePlaces}
+          visiblePlaces={EMPTY_MAP_PLACES}
           routeCoordinates={selectedRoute?.status === 'ready' && travelMode !== 'transit' ? selectedRoute.coordinates : undefined}
           routeColor={travelMode === 'transit' ? '#0891b2' : routeColors[travelMode]}
           travelMode={travelMode}
@@ -1295,7 +1288,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           categorySymbols={categorySymbols}
           userLocationSymbol={userLocationSymbol}
           routeOriginSymbol={routeOriginSymbol}
-          onViewportChange={updateMapViewport}
+          onViewportChange={ignoreMapViewportChange}
           onSelectPlace={selectMapPlace}
           onMapClick={(point) => manualMode === 'map' ? pickMapOrigin(point) : exploreMapPoint(point)}
           onSetStartingPoint={(point, label) => setStartingPoint(point, label, 'Route start set from the selected map location.', 'map-selected')}
