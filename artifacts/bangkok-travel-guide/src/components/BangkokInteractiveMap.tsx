@@ -1196,17 +1196,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         </div>
       </div>
 
-      <div className="bangkok-map__legend" aria-label="Map marker legend">
-        <span className="bangkok-map__legend-title">Map key</span>
-        {availableCategories.map((category) => <span key={category} className="bangkok-map__legend-item" style={{ '--category-color': categoryColors[category] } as CSSProperties}><CategorySymbol category={category} className="bangkok-map__legend-mark" />{category}</span>)}
-        {location && <span className="bangkok-map__legend-item">
-          {trackingEnabled || originPlaceId === 'current'
-            ? <UserLocationSymbol className="bangkok-map__legend-mark" />
-            : <RouteOriginSymbol className="bangkok-map__legend-mark" />}
-          {trackingEnabled ? 'Live location' : originPlaceId === 'current' ? 'Your location' : 'Route start'}
-        </span>}
-      </div>
-
       <section className="bangkok-map__nearby" aria-labelledby="map-nearby-title" data-testid="section-map-nearby">
         <header>
           <div>
