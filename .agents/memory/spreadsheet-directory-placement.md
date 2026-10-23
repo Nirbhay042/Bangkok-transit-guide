@@ -7,7 +7,7 @@ Keep all 94 rows from the first Bangkok establishment workbook and all 400 rows 
 
 Keep the Eat filter button, but do not show listing counts or OpenStreetMap refresh/error banners. If map data cannot refresh, the spreadsheet listings should remain available without an error banner.
 
-For the original 94 rows, generated stable scores may range from 4.0–5.0; for the later 400 rows, they may range from 3.0–4.0. Always label these as sample scores, not traveler ratings. Keep actual traveler review ratings visibly separate.
+For the original 94 rows, generated stable scores may range from 4.0–5.0; for the later 400 rows, they may range from 3.0–4.0. Keep a visible “Sample” label and an accessible clarification that these are not traveler ratings. Keep actual traveler review ratings visibly separate.
 
 **Why:** the user explicitly asked to include every row as supplied, remove counts/errors while retaining filters, and separately requested clearly labeled randomized sample scores.
 

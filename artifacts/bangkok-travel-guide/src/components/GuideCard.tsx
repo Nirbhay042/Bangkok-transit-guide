@@ -149,7 +149,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
           })}
         </span>
         <strong>{sampleRating.toFixed(1)}</strong>
-        <small>Sample score · not traveler rating</small>
+        <small>Sample</small>
       </div>}
       {ratingSummary?.total ? <div className="card-rating-summary" aria-label={`${ratingSummary.averageRating?.toFixed(1) ?? 'Rated'} from ${ratingSummary.total} traveler ${ratingSummary.total === 1 ? 'review' : 'reviews'}`}><Star size={13} fill="currentColor" /><strong>{ratingSummary.averageRating?.toFixed(1) ?? 'Rated'}</strong><span>{ratingSummary.total} traveler {ratingSummary.total === 1 ? 'review' : 'reviews'}</span></div> : ratingSummary === null ? <div className="card-rating-empty">No traveler ratings yet</div> : null}
       {isHotel && <span className="mini-label hotel-directory-card__about-label">ABOUT</span>}
