@@ -129,10 +129,8 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       {isHotel ? <div className="card-location hotel-directory-card__location"><MapPin size={14} /><span><small>Location</small><strong>{entry.location}</strong></span></div> : entry.locationLabel ? <div className="card-location card-location--labeled"><small>{entry.locationLabel}</small><strong translate="no">{entry.location}</strong></div> : entry.locationIsExact !== undefined ? <div className="card-location card-location--labeled"><small>{entry.locationIsExact ? 'Address' : 'Area only'}</small><strong translate="no">{entry.location}</strong></div> : <div className="card-location" translate="no">{entry.location}</div>}
       {distanceLabel && <p className="street-distance-label"><MapPin size={13} />{distanceLabel}</p>}
       {isHotel && hotelRateSnapshot && <HotelRateSnapshotPanel snapshot={hotelRateSnapshot} compact />}
-      {isHotel && <div className="hotel-directory-card__facts">
-        {!hotelRateSnapshot && <span><small>Price per night</small><strong>{entry.nightlyPrice ?? entry.price ?? 'Not listed'}</strong></span>}
-        <span><small>Single bed</small><strong>{entry.singleBed ?? (hotelRateSnapshot ? 'Not shown in video' : 'Check with hotel')}</strong></span>
-        <span><small>Double bed</small><strong>{entry.doubleBed ?? (hotelRateSnapshot ? 'Not shown in video' : 'Check with hotel')}</strong></span>
+      {isHotel && !hotelRateSnapshot && <div className="hotel-directory-card__facts hotel-directory-card__facts--price-only">
+        <span><small>Price per night</small><strong>{entry.nightlyPrice ?? entry.price ?? 'Not listed'}</strong></span>
       </div>}
       {ratingSummary?.total ? <div className="card-rating-summary" aria-label={`${ratingSummary.averageRating?.toFixed(1) ?? 'Rated'} from ${ratingSummary.total} traveler ${ratingSummary.total === 1 ? 'review' : 'reviews'}`}><Star size={13} fill="currentColor" /><strong>{ratingSummary.averageRating?.toFixed(1) ?? 'Rated'}</strong><span>{ratingSummary.total} traveler {ratingSummary.total === 1 ? 'review' : 'reviews'}</span></div> : null}
       {isHotel && <span className="mini-label hotel-directory-card__about-label">ABOUT</span>}
@@ -159,7 +157,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       </div>}
       {isHotel && hotelSourceName && <p className="hotel-directory-card__source"><span>Listing source</span>{hotelSourceUrl ? <a href={hotelSourceUrl} target="_blank" rel="noopener noreferrer">{hotelSourceName}<ArrowUpRight size={12} /></a> : <strong>{hotelSourceName}</strong>}</p>}
       {isHotel && hotelDetailsHref && <Link className="hotel-detail-link" href={hotelDetailsHref} data-testid={`link-hotel-details-button-${entry.id}`}>View hotel details <ArrowUpRight size={14} /></Link>}
-      {isHotel && onFindHotel && <button type="button" className="button-primary hotel-directory-card__find" onClick={() => onFindHotel(entry)} disabled={!entry.position} data-testid={`button-find-hotel-${entry.id}`}><MapPin size={14} />Find my hotel</button>}
+      {isHotel && onFindHotel && <button type="button" className="button-primary hotel-directory-card__find" onClick={() => onFindHotel(entry)} data-testid={`button-find-hotel-${entry.id}`}><MapPin size={14} />Find my hotel</button>}
       {!isHotel && entry.category === 'Streets & neighborhoods' && onFindStreet && <button type="button" className="button-primary street-card__find" onClick={() => onFindStreet(entry)} disabled={!entry.position} data-testid={`button-find-street-${entry.id}`}><MapPin size={14} />Find my street</button>}
       {!isHotel && entry.category === 'Places to see' && onFindPlace && <button type="button" className="button-primary street-card__find" onClick={() => onFindPlace(entry)} disabled={!entry.position} data-testid={`button-find-place-${entry.id}`}><MapPin size={14} />Find my place</button>}
       {entry.category === 'Food & drink' && onFindFood && <button type="button" className="button-primary street-card__find" onClick={() => onFindFood(entry)} aria-label={`Find ${entry.name} on the dashboard map`} data-testid={`button-find-food-${entry.id}`}><MapPin size={14} />Find my place</button>}

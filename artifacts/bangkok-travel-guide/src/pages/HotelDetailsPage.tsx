@@ -34,6 +34,7 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
   });
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const [handoffError, setHandoffError] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -61,12 +62,13 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
   const bookingUrl = listing?.website ? websiteHref(listing.website) : undefined;
 
   function findHotel() {
-    if (!listing?.position) return;
+    if (!listing) return;
+    setHandoffError(false);
     const saved = queueHotelDestination({
       id: listing.id,
       name: listing.name,
       address: listing.address ?? listing.location,
-      position: listing.position,
+      ...(listing.position ? { position: listing.position } : {}),
       ...(listing.imageUrl ? { imageUrl: listing.imageUrl } : {}),
       ...(listing.imageCredit ? { imageCredit: listing.imageCredit } : {}),
       ...(listing.imageSource ? { imageSource: listing.imageSource } : {}),
@@ -75,6 +77,7 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
       description: listing.about,
     });
     if (saved) navigate('/dashboard');
+    else setHandoffError(true);
   }
 
   return (
@@ -97,7 +100,7 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
               <div className="hotel-detail-photo">
                 {listing.imageUrl
                   ? <img
-                      className={listing.imageCredit === 'Agoda video snapshot' ? 'hotel-snapshot-image' : undefined}
+                      className={listing.imageCredit === 'Agoda listing snapshot' ? 'hotel-snapshot-image' : undefined}
                       src={listing.imageUrl}
                       alt={listing.imageAlt ?? `Photo of ${listing.name}`}
                       decoding="async"
@@ -112,19 +115,18 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
               <div className="hotel-detail-overview">
                 <span className="category-label"><Building2 size={15} />Hotels</span>
                 {listing.stars && <p className="hotel-detail-rating">{listing.stars} stars listed by the source</p>}
-                <div className="hotel-detail-location"><MapPin size={18} /><div><small>{listing.address ? 'Address' : listing.rateSnapshot?.area ? 'Area shown in video' : 'Location not shown in video'}</small><strong>{listing.address ?? listing.location}</strong></div></div>
-                <div className="hotel-detail-location"><MapPin size={18} /><div><small>Address</small><strong>{listing.address ?? 'Not listed'}</strong></div></div>
+                <div className="hotel-detail-location"><MapPin size={18} /><div><small>{listing.address ? 'Address' : listing.rateSnapshot?.area ? 'Area' : 'Location'}</small><strong>{listing.address ?? listing.location}</strong></div></div>
                 <p className="hotel-detail-about">{listing.about}</p>
               </div>
             </div>
 
             {listing.rateSnapshot && <HotelRateSnapshotPanel snapshot={listing.rateSnapshot} />}
-            <div className="hotel-detail-facts" aria-label="Hotel rates and room details">
-              {!listing.rateSnapshot && <div><small>Price per night</small><strong>{listing.nightlyPrice}</strong></div>}
-              <div><small>Single bed</small><strong>{listing.singleBed}</strong></div>
-              <div><small>Double bed</small><strong>{listing.doubleBed}</strong></div>
-            </div>
-            {!listing.rateSnapshot && <p className="hotel-detail-rate-note">Current room prices and bed options aren't listed here. Check the hotel's website for your dates.</p>}
+            {!listing.rateSnapshot && <>
+              <div className="hotel-detail-facts hotel-detail-facts--price-only" aria-label="Hotel rate details">
+                <div><small>Price per night</small><strong>{listing.nightlyPrice}</strong></div>
+              </div>
+              <p className="hotel-detail-rate-note">Current room prices aren't listed here. Check the hotel's website for your dates.</p>
+            </>}
 
             <div className="hotel-detail-source">
               <span>Listing source</span>
@@ -132,7 +134,7 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
                 ? <a href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{listing.sourceName}<ArrowUpRight size={14} /></a>
                 : <strong>{listing.sourceName}</strong>}
             </div>
-            {listing.rateSnapshot && <div className="hotel-detail-source"><span>Rate source</span><strong>Agoda video snapshot · {listing.rateSnapshot.capturedAt}</strong></div>}
+            {listing.rateSnapshot && <div className="hotel-detail-source"><span>Rate source</span><strong>Agoda price snapshot</strong></div>}
 
             <div className="hotel-detail-actions">
               {bookingUrl && (
@@ -142,9 +144,10 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
                   <ArrowUpRight size={16} />
                 </a>
               )}
-              <button type="button" className="button-secondary" onClick={findHotel} disabled={!listing.position} data-testid={`button-find-hotel-${listing.id}`}>
+              <button type="button" className="button-secondary" onClick={findHotel} data-testid={`button-find-hotel-${listing.id}`}>
                 <Navigation size={16} />Find my hotel
               </button>
+              {handoffError && <p className="form-error" role="alert">Could not open this hotel on the dashboard map. Please try again.</p>}
             </div>
           </>
         )}

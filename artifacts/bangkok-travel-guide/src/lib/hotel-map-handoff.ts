@@ -4,7 +4,7 @@ export type PendingHotelDestination = {
   id: string;
   name: string;
   address: string;
-  position: [number, number];
+  position?: [number, number];
   imageUrl?: string;
   imageCredit?: string;
   imageSource?: string;
@@ -25,6 +25,17 @@ function isSafeOptionalUrl(value: unknown) {
   }
 }
 
+function isValidPosition(value: unknown): value is [number, number] {
+  return Array.isArray(value)
+    && value.length === 2
+    && Number.isFinite(value[0])
+    && Number.isFinite(value[1])
+    && value[0] >= -90
+    && value[0] <= 90
+    && value[1] >= -180
+    && value[1] <= 180;
+}
+
 function validDestination(value: unknown): value is PendingHotelDestination {
   if (!value || typeof value !== 'object') return false;
   const candidate = value as Partial<PendingHotelDestination>;
@@ -33,14 +44,7 @@ function validDestination(value: unknown): value is PendingHotelDestination {
     && typeof candidate.name === 'string'
     && candidate.name.trim().length > 0
     && typeof candidate.address === 'string'
-    && Array.isArray(candidate.position)
-    && candidate.position.length === 2
-    && Number.isFinite(candidate.position[0])
-    && Number.isFinite(candidate.position[1])
-    && candidate.position[0] >= -90
-    && candidate.position[0] <= 90
-    && candidate.position[1] >= -180
-    && candidate.position[1] <= 180
+    && (candidate.position === undefined || isValidPosition(candidate.position))
     && isSafeOptionalUrl(candidate.imageUrl)
     && isSafeOptionalUrl(candidate.imageSource)
     && isSafeOptionalUrl(candidate.imageLicenseUrl);
@@ -57,7 +61,7 @@ export function queueHotelDestination(destination: PendingHotelDestination) {
 }
 
 export function queueStreetDestination(destination: PendingHotelDestination) {
-  if (typeof window === 'undefined' || !validDestination(destination)) return false;
+  if (typeof window === 'undefined' || !destination.position || !validDestination(destination)) return false;
   try {
     window.sessionStorage.setItem(PENDING_HOTEL_KEY, JSON.stringify({ ...destination, mapCategory: 'Attractions' }));
     return true;

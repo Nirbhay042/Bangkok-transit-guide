@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'wouter';
 import { useAuth } from '@clerk/react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Building2, LocateFixed, LoaderCircle, MapPin, Search, SlidersHorizontal, X } from 'lucide-react';
+import { Bookmark, Building2, LocateFixed, LoaderCircle, MapPin, Search, SlidersHorizontal, X } from 'lucide-react';
 import {
   getListFavoritesQueryKey,
   getListReviewSummariesQueryKey,
@@ -15,7 +15,7 @@ import { AppShell, LoadingPanel, SignInNudge } from '../components/AppShell';
 import { GuideCard } from '../components/GuideCard';
 import { HotelListingCard } from '../components/HotelListingCard';
 import { MetroTimetablePanel } from '../components/MetroTimetablePanel';
-import { buildHotelDirectory, hasHotelVideoSnapshot, type HotelDirectoryListing } from '../data/hotel-directory';
+import { buildHotelDirectory, hasHotelRateSnapshot, type HotelDirectoryListing } from '../data/hotel-directory';
 import { buildFoodDirectory } from '../data/food-directory';
 import { isPointInBangkok, type BangkokMapPlace } from '../data/bangkok-map';
 import { guideEntries, type GuideCategory, type GuideEntry } from '../data/guide';
@@ -28,7 +28,7 @@ import { queueFoodMapFocus } from '../lib/food-map-handoff';
 import { queueHotelDestination, queueStreetDestination } from '../lib/hotel-map-handoff';
 
 const categoryIntro: Record<GuideCategory, string> = {
-  Hotels: 'Search Bangkok stays by name or area. The video-sourced Agoda prices are dated snapshots, not live availability.',
+  Hotels: 'Search Bangkok stays by name or area. Agoda prices are dated snapshots, not live availability.',
   'Food & drink': 'Find restaurants, street food and cafés across Bangkok.',
   'Metro & transit': 'Check rail lines, stations and transfer information.',
   'Streets & neighborhoods': 'Compare Bangkok neighborhoods and nearby sights.',
@@ -58,8 +58,6 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [osmHotels, setOsmHotels] = useState<BangkokMapPlace[]>([]);
   const [osmFoodPlaces, setOsmFoodPlaces] = useState<BangkokMapPlace[]>([]);
   const [hotelLoading, setHotelLoading] = useState(false);
-  const [hotelLoadError, setHotelLoadError] = useState(false);
-  const [hotelRetry, setHotelRetry] = useState(0);
   const [foodFiltersOpen, setFoodFiltersOpen] = useState(false);
   const [foodCategoryFilter, setFoodCategoryFilter] = useState('all');
   const [foodAreaFilter, setFoodAreaFilter] = useState('all');
@@ -67,6 +65,12 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [foodSearch, setFoodSearch] = useState('');
   const [hotelSearch, setHotelSearch] = useState('');
   const [hotelSearchInput, setHotelSearchInput] = useState('');
+  const [hotelSavedOnly, setHotelSavedOnly] = useState(false);
+  const [hotelFiltersOpen, setHotelFiltersOpen] = useState(false);
+  const [hotelAreaFilter, setHotelAreaFilter] = useState('all');
+  const [hotelMinimumRating, setHotelMinimumRating] = useState('all');
+  const [hotelMinimumPrice, setHotelMinimumPrice] = useState('');
+  const [hotelMaximumPrice, setHotelMaximumPrice] = useState('');
   const [streetSearch, setStreetSearch] = useState('');
   const [selectedStreetPart, setSelectedStreetPart] = useState('all');
   const [popularPlaceSearch, setPopularPlaceSearch] = useState('');
@@ -97,17 +101,14 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     const cached = getCachedBangkokHotels();
     if (cached) setOsmHotels(cached.places);
     setHotelLoading(true);
-    setHotelLoadError(false);
-    fetchBangkokHotels({ force: hotelRetry > 0, signal: controller.signal })
+    fetchBangkokHotels({ signal: controller.signal })
       .then((places) => setOsmHotels(places))
-      .catch(() => {
-        if (!controller.signal.aborted) setHotelLoadError(true);
-      })
+      .catch(() => undefined)
       .finally(() => {
         if (!controller.signal.aborted) setHotelLoading(false);
       });
     return () => controller.abort();
-  }, [category, hasTravelerAccess, hotelRetry]);
+  }, [category, hasTravelerAccess]);
   useEffect(() => {
     if (category !== 'Food & drink' || !hasTravelerAccess) return;
     const controller = new AbortController();
@@ -123,22 +124,49 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     [category],
   );
   const hotelListings = useMemo(
-    () => buildHotelDirectory(osmHotels).filter(hasHotelVideoSnapshot),
+    () => buildHotelDirectory(osmHotels).filter(hasHotelRateSnapshot),
     [osmHotels],
+  );
+  const hotelAreaOptions = useMemo(
+    () => [...new Set(hotelListings
+      .map((hotel) => hotel.rateSnapshot?.area.trim() || hotel.location.trim())
+      .filter((area) => area && area.toLocaleLowerCase() !== 'location unavailable'))]
+      .sort((a, b) => a.localeCompare(b)),
+    [hotelListings],
   );
   const filteredHotelListings = useMemo(() => {
     const query = hotelSearch.trim().toLocaleLowerCase();
-    if (!query) return hotelListings;
-    return hotelListings.filter((hotel) => [
-      hotel.name,
-      hotel.location,
-      hotel.address ?? '',
-      hotel.about,
-      hotel.propertyType ?? '',
-      hotel.website ?? '',
-      hotel.sourceName,
-    ].some((value) => value.toLocaleLowerCase().includes(query)));
-  }, [hotelListings, hotelSearch]);
+    const minimumRating = hotelMinimumRating === 'all' ? null : Number(hotelMinimumRating);
+    const minimumPrice = hotelMinimumPrice === '' ? null : Number(hotelMinimumPrice);
+    const maximumPrice = hotelMaximumPrice === '' ? null : Number(hotelMaximumPrice);
+    return hotelListings.filter((hotel) => {
+      const searchableValues = [
+        hotel.name,
+        hotel.location,
+        hotel.address ?? '',
+        hotel.rateSnapshot?.area ?? '',
+        hotel.rateSnapshot?.transit ?? '',
+        hotel.about,
+        hotel.propertyType ?? '',
+        hotel.website ?? '',
+        hotel.sourceName,
+      ];
+      if (query && !searchableValues.some((value) => value.toLocaleLowerCase().includes(query))) return false;
+
+      const area = hotel.rateSnapshot?.area.trim() || hotel.location.trim();
+      if (hotelAreaFilter !== 'all' && area !== hotelAreaFilter) return false;
+
+      const ratingMatch = hotel.rateSnapshot?.rating.match(/\d+(?:\.\d+)?/);
+      const rating = ratingMatch ? Number(ratingMatch[0]) : null;
+      if (minimumRating !== null && (rating === null || rating < minimumRating)) return false;
+
+      const rawPrice = hotel.rateSnapshot?.currentPrice.replace(/[^\d]/g, '') ?? '';
+      const price = rawPrice ? Number(rawPrice) : null;
+      if (minimumPrice !== null && (price === null || price < minimumPrice)) return false;
+      if (maximumPrice !== null && (price === null || price > maximumPrice)) return false;
+      return true;
+    });
+  }, [hotelAreaFilter, hotelListings, hotelMaximumPrice, hotelMinimumPrice, hotelMinimumRating, hotelSearch]);
   const foodListings = useMemo(() => buildFoodDirectory(osmFoodPlaces), [osmFoodPlaces]);
   const foodFilterOptions = useMemo(() => {
     const categories = new Set<string>();
@@ -226,6 +254,16 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     () => new Set((favoriteQuery.data?.favorites ?? []).map((favorite) => favorite.placeId)),
     [favoriteQuery.data?.favorites],
   );
+  const displayedHotelListings = useMemo(
+    () => hotelSavedOnly
+      ? filteredHotelListings.filter((listing) => favoriteIds.has(listing.id))
+      : filteredHotelListings,
+    [favoriteIds, filteredHotelListings, hotelSavedOnly],
+  );
+  const hotelFiltersActive = hotelAreaFilter !== 'all'
+    || hotelMinimumRating !== 'all'
+    || hotelMinimumPrice !== ''
+    || hotelMaximumPrice !== '';
   const summariesByPlace = useMemo(
     () => new Map((reviewSummaries.data?.summaries ?? []).map((summary) => [summary.placeId, summary])),
     [reviewSummaries.data?.summaries],
@@ -251,12 +289,11 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   }
 
   function findHotel(listing: HotelDirectoryListing) {
-    if (!listing.position) return;
     const saved = queueHotelDestination({
       id: listing.id,
       name: listing.name,
       address: listing.address ?? listing.location,
-      position: listing.position,
+      ...(listing.position ? { position: listing.position } : {}),
       ...(listing.imageUrl ? { imageUrl: listing.imageUrl } : {}),
       ...(listing.imageCredit ? { imageCredit: listing.imageCredit } : {}),
       ...(listing.imageSource ? { imageSource: listing.imageSource } : {}),
@@ -401,30 +438,94 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       {category === 'Hotels' ? <>
         <section className="hotel-search-panel" aria-label="Hotel search">
           <div className="hotel-search-panel__tabs">
-            <span className="hotel-search-panel__active-tab"><Building2 size={15} />Hotels</span>
+            <div className="hotel-search-panel__view-tabs" role="group" aria-label="Filter hotel listings">
+              <button
+                type="button"
+                className={`hotel-search-panel__view-tab${hotelSavedOnly ? '' : ' is-active'}`}
+                aria-pressed={!hotelSavedOnly}
+                onClick={() => { setHotelSavedOnly(false); setHotelResultLimit(60); }}
+              >
+                <Building2 size={15} />All hotels
+              </button>
+              <button
+                type="button"
+                className={`hotel-search-panel__view-tab${hotelSavedOnly ? ' is-active' : ''}`}
+                aria-pressed={hotelSavedOnly}
+                onClick={() => { setHotelSavedOnly(true); setHotelResultLimit(60); }}
+              >
+                <Bookmark size={15} />Saved hotels
+              </button>
+            </div>
             <span className="hotel-search-panel__destination"><MapPin size={15} />Bangkok, Thailand</span>
           </div>
           <form className="hotel-search-panel__form" onSubmit={(event) => { event.preventDefault(); setHotelSearch(hotelSearchInput.trim()); setHotelResultLimit(60); }}>
             <label className="hotel-search-panel__field">
               <Search size={20} aria-hidden="true" />
-              <input value={hotelSearchInput} onChange={(event) => setHotelSearchInput(event.target.value)} placeholder="Search hotels by name, area or address" aria-label="Search hotels by name, area or address" data-testid="input-hotel-search" />
+              <input value={hotelSearchInput} onChange={(event) => setHotelSearchInput(event.target.value)} placeholder="Hotel, area or locality (e.g. Sukhumvit)" aria-label="Search by hotel name, area or locality" data-testid="input-hotel-search" />
             </label>
-            <button className="hotel-search-panel__submit" type="submit"><Search size={15} />SEARCH</button>
+            <div className="hotel-search-panel__actions">
+              <button
+                className={`hotel-search-panel__filter-toggle${hotelFiltersOpen ? ' is-open' : ''}`}
+                type="button"
+                aria-expanded={hotelFiltersOpen}
+                aria-controls="hotel-filter-panel"
+                onClick={() => setHotelFiltersOpen((open) => !open)}
+                data-testid="button-hotel-filters"
+              >
+                <SlidersHorizontal size={16} />Filters
+              </button>
+              <button className="hotel-search-panel__submit" type="submit"><Search size={15} />SEARCH</button>
+            </div>
           </form>
+          {hotelFiltersOpen && <div className="hotel-filter-panel" id="hotel-filter-panel" aria-label="Hotel filters">
+            <label className="hotel-filter-panel__field">
+              <span>Area or locality</span>
+              <select value={hotelAreaFilter} onChange={(event) => setHotelAreaFilter(event.target.value)} aria-label="Filter hotels by area">
+                <option value="all">All areas</option>
+                {hotelAreaOptions.map((area) => <option value={area} key={area}>{area}</option>)}
+              </select>
+            </label>
+            <label className="hotel-filter-panel__field">
+              <span>Minimum guest rating</span>
+              <select value={hotelMinimumRating} onChange={(event) => setHotelMinimumRating(event.target.value)} aria-label="Filter hotels by minimum rating">
+                <option value="all">Any rating</option>
+                <option value="7">7+ / 10</option>
+                <option value="8">8+ / 10</option>
+                <option value="9">9+ / 10</option>
+              </select>
+            </label>
+            <div className="hotel-filter-panel__price">
+              <span>Nightly price range (₹)</span>
+              <div>
+                <label>
+                  <span className="sr-only">Minimum nightly price</span>
+                  <input type="number" min="0" step="500" value={hotelMinimumPrice} onChange={(event) => setHotelMinimumPrice(event.target.value)} placeholder="Min" aria-label="Minimum nightly price in rupees" />
+                </label>
+                <span aria-hidden="true">–</span>
+                <label>
+                  <span className="sr-only">Maximum nightly price</span>
+                  <input type="number" min="0" step="500" value={hotelMaximumPrice} onChange={(event) => setHotelMaximumPrice(event.target.value)} placeholder="Max" aria-label="Maximum nightly price in rupees" />
+                </label>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="hotel-filter-panel__clear"
+              onClick={() => {
+                setHotelAreaFilter('all');
+                setHotelMinimumRating('all');
+                setHotelMinimumPrice('');
+                setHotelMaximumPrice('');
+              }}
+            >
+              Clear filters
+            </button>
+          </div>}
         </section>
-        <div className="hotel-directory-status" aria-live="polite">
-          <span>
-            {filteredHotelListings.length} Agoda hotel listings from your video snapshots.
-            {' '}A matched street address is shown when available; otherwise, the area from the video is shown. Missing details are marked. Prices and ratings are dated snapshots, not live.
-          </span>
-          {hotelLoading && <span><LoaderCircle size={15} className="spin" />Refreshing hotel map locations</span>}
-          {hotelLoadError && <span>Could not refresh map addresses. Video hotel listings remain available.</span>}
-          {hotelLoadError && <button type="button" onClick={() => setHotelRetry((retry) => retry + 1)}>Retry hotel search</button>}
-        </div>
         {hotelHandoffError && <p className="form-error" role="alert">Could not open this hotel on the dashboard map. Please try again.</p>}
-        {filteredHotelListings.length ? <>
+        {displayedHotelListings.length ? <>
           <section className="hotel-directory-list" aria-label="Bangkok hotel search results">
-          {filteredHotelListings.slice(0, hotelResultLimit).map((listing, index) => listing.guideEntry ? (
+          {displayedHotelListings.slice(0, hotelResultLimit).map((listing, index) => listing.guideEntry ? (
             <GuideCard
               key={listing.id}
               entry={{
@@ -459,12 +560,14 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             />
           ))}
           </section>
-          {filteredHotelListings.length > hotelResultLimit && <button className="hotel-show-more" type="button" onClick={() => setHotelResultLimit((limit) => limit + 60)} data-testid="button-show-more-hotels">Show more hotels</button>}
+          {displayedHotelListings.length > hotelResultLimit && <button className="hotel-show-more" type="button" onClick={() => setHotelResultLimit((limit) => limit + 60)} data-testid="button-show-more-hotels">Show more hotels</button>}
         </> : (
           <div className="hotel-directory-empty">
-            <strong>{hotelLoading ? 'Checking hotel details…' : 'No Agoda hotel listings match this search.'}</strong>
+            <strong>{hotelSavedOnly
+              ? favoriteQuery.isLoading ? 'Loading saved hotels…' : favoriteQuery.isError ? 'Saved hotels are unavailable right now.' : 'No saved hotels yet.'
+              : hotelLoading ? 'Checking hotel details…' : hotelSearch || hotelFiltersActive ? 'No hotels match these search and filter options.' : 'No Agoda hotel listings match this search.'}</strong>
             <p>
-              Try another hotel name or area.
+              {hotelSavedOnly ? 'Use Save on a hotel card to keep it in this list.' : 'Try another hotel name or area.'}
             </p>
           </div>
         )}
