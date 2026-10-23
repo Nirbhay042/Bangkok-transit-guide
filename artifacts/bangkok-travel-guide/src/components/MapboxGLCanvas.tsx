@@ -49,6 +49,8 @@ const ROUTE_SOURCE = 'bangkok-active-route';
 const ACCURACY_SOURCE = 'bangkok-location-accuracy';
 const BUILDING_LAYER = 'bangkok-map-3d-buildings';
 const TERRAIN_SOURCE = 'bangkok-mapbox-dem';
+const ROUTE_ORIGIN_HALO_LAYER = 'bangkok-route-origin-halo';
+const ROUTE_ORIGIN_LABEL_LAYER = 'bangkok-route-origin-label';
 
 const categoryIconId = (category: MapCategory) => `bangkok-marker-${category.toLowerCase().replaceAll(' ', '-')}`;
 const placeIconLayerId = 'bangkok-place-symbols';
@@ -362,6 +364,19 @@ async function installMapLayers(map: MapboxMap, props: RendererProps) {
     minzoom: 12,
   });
   addLayerIfMissing(map, {
+    id: ROUTE_ORIGIN_HALO_LAYER,
+    type: 'circle',
+    source: SPECIAL_SOURCE,
+    filter: ['==', ['get', 'kind'], 'route-origin'],
+    paint: {
+      'circle-radius': 16,
+      'circle-color': '#d97706',
+      'circle-stroke-color': '#fff',
+      'circle-stroke-width': 3,
+      'circle-opacity': 0.98,
+    },
+  });
+  addLayerIfMissing(map, {
     id: specialMarkerLayerId,
     type: 'symbol',
     source: SPECIAL_SOURCE,
@@ -382,6 +397,26 @@ async function installMapLayers(map: MapboxMap, props: RendererProps) {
       'text-color': '#17151c',
       'text-halo-color': '#fff',
       'text-halo-width': 1.8,
+    },
+  });
+  addLayerIfMissing(map, {
+    id: ROUTE_ORIGIN_LABEL_LAYER,
+    type: 'symbol',
+    source: SPECIAL_SOURCE,
+    filter: ['==', ['get', 'kind'], 'route-origin'],
+    layout: {
+      'text-field': 'START',
+      'text-font': ['DIN Offc Pro Medium', 'Arial Unicode MS Bold'],
+      'text-size': 11,
+      'text-anchor': 'top',
+      'text-offset': [0, 1.35],
+      'text-allow-overlap': true,
+      'text-ignore-placement': true,
+    },
+    paint: {
+      'text-color': '#8d4c05',
+      'text-halo-color': '#fff',
+      'text-halo-width': 2,
     },
   });
 }

@@ -359,9 +359,9 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
         <Tooltip
           direction="top"
           offset={[0, -14]}
-          className={hasSatelliteLabels ? 'bangkok-map__satellite-tooltip' : ''}
-          permanent={hasSatelliteLabels}
-        >{props.originLabel || 'Your location'}</Tooltip>
+          className={hasManualRouteOrigin ? 'bangkok-map__route-start-tooltip' : hasSatelliteLabels ? 'bangkok-map__satellite-tooltip' : ''}
+          permanent={hasSatelliteLabels || hasManualRouteOrigin}
+        >{hasManualRouteOrigin ? `START · ${props.originLabel || 'Selected point'}` : props.originLabel || 'Your location'}</Tooltip>
         <Popup>
           <LocationPopup
             category={props.trackingEnabled ? 'Live location' : 'Route start'}

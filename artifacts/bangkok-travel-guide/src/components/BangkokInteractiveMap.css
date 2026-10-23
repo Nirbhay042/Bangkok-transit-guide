@@ -382,6 +382,7 @@
 .bangkok-map .leaflet-popup-content-wrapper { border-radius: 2px; background: #fbf8ef; }
 .bangkok-map .leaflet-popup-content { margin: 12px 14px; }
 .bangkok-map .leaflet-tooltip { max-width: 200px; border: 1px solid var(--map-line); border-radius: 2px; padding: 5px 7px; color: var(--map-ink); background: var(--map-paper); font-family: var(--app-font-sans, "DM Sans", sans-serif); font-size: 10px; white-space: normal; }
+.bangkok-map .leaflet-tooltip.bangkok-map__route-start-tooltip { border: 0; color: #fff; background: #a85d08; font-weight: 800; box-shadow: 0 2px 9px #512b0566; }
 
 @media (max-width: 700px) {
   .bangkok-map__toolbar { grid-template-columns: 1fr; }
