@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'wouter';
 import { useAuth } from '@clerk/react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Building2, LocateFixed, LoaderCircle, MapPin, Search, SlidersHorizontal } from 'lucide-react';
+import { Building2, LocateFixed, LoaderCircle, MapPin, Search, SlidersHorizontal, X } from 'lucide-react';
 import {
   getListFavoritesQueryKey,
   getListReviewSummariesQueryKey,
@@ -63,6 +63,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [foodCategoryFilter, setFoodCategoryFilter] = useState('all');
   const [foodAreaFilter, setFoodAreaFilter] = useState('all');
   const [foodPreferenceFilter, setFoodPreferenceFilter] = useState('all');
+  const [foodSearch, setFoodSearch] = useState('');
   const [hotelSearch, setHotelSearch] = useState('');
   const [hotelSearchInput, setHotelSearchInput] = useState('');
   const [streetSearch, setStreetSearch] = useState('');
@@ -154,13 +155,27 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       preferences: [...preferences].sort((a, b) => a.localeCompare(b)),
     };
   }, [foodListings]);
-  const filteredFoodListings = useMemo(() => foodListings.filter((entry) => {
-    const metadata = entry.directoryMetadata;
-    const area = metadata?.areaDistrict ?? (entry.locationLabel === 'Area / district' ? entry.location : undefined);
-    return (foodCategoryFilter === 'all' || metadata?.mainCategory === foodCategoryFilter)
-      && (foodAreaFilter === 'all' || area === foodAreaFilter)
-      && (foodPreferenceFilter === 'all' || metadata?.foodPreference === foodPreferenceFilter);
-  }), [foodListings, foodCategoryFilter, foodAreaFilter, foodPreferenceFilter]);
+  const filteredFoodListings = useMemo(() => {
+    const query = foodSearch.trim().toLocaleLowerCase();
+    return foodListings.filter((entry) => {
+      const metadata = entry.directoryMetadata;
+      const area = metadata?.areaDistrict ?? (entry.locationLabel === 'Area / district' ? entry.location : undefined);
+      const matchesSearch = !query || [
+        entry.name,
+        entry.location,
+        entry.detail,
+        metadata?.mainCategory ?? '',
+        metadata?.areaDistrict ?? '',
+        metadata?.foodPreference ?? '',
+        metadata?.subcategory ?? '',
+        metadata?.serialNumber === undefined ? '' : String(metadata.serialNumber),
+      ].some((value) => value.toLocaleLowerCase().includes(query));
+      return matchesSearch
+        && (foodCategoryFilter === 'all' || metadata?.mainCategory === foodCategoryFilter)
+        && (foodAreaFilter === 'all' || area === foodAreaFilter)
+        && (foodPreferenceFilter === 'all' || metadata?.foodPreference === foodPreferenceFilter);
+    });
+  }, [foodListings, foodCategoryFilter, foodAreaFilter, foodPreferenceFilter, foodSearch]);
   const streetListings = useMemo(() => {
     const query = streetSearch.trim().toLocaleLowerCase();
     const withPositions = entries
@@ -424,6 +439,18 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         )}
       </> : category === 'Food & drink' ? <>
         <div className="eat-directory-toolbar">
+          <div className="eat-directory-search">
+            <Search size={18} aria-hidden="true" />
+            <input
+              type="search"
+              value={foodSearch}
+              onChange={(event) => setFoodSearch(event.target.value)}
+              placeholder="Search by name, category, area or food"
+              aria-label="Search Eat listings by name, category, area or food preference"
+              data-testid="input-eat-search"
+            />
+            {foodSearch && <button type="button" aria-label="Clear Eat search" onClick={() => setFoodSearch('')}><X size={15} /></button>}
+          </div>
           <div className="eat-directory-filter">
             <button
               type="button"
