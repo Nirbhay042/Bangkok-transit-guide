@@ -1,33 +1,20 @@
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ClerkProvider, SignIn, SignUp, useClerk } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/shared/keys';
 import { shadcn } from '@clerk/themes';
-import {
-  deDE as clerkDeDE,
-  enGB as clerkEnGB,
-  hiIN as clerkHiIN,
-  idID as clerkIdID,
-  jaJP as clerkJaJP,
-  koKR as clerkKoKR,
-  ruRU as clerkRuRU,
-  thTH as clerkThTH,
-  viVN as clerkViVN,
-  zhCN as clerkZhCN,
-  zhTW as clerkZhTW,
-} from '@clerk/localizations';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { Link, Route, Router as WouterRouter, Switch, useLocation } from 'wouter';
-import Home from './pages/Home';
-import FeaturesPage from './pages/FeaturesPage';
-import GuideCategoryPage from './pages/GuideCategoryPage';
-import HotelDetailsPage from './pages/HotelDetailsPage';
-import Profile from './pages/Profile';
-import Trips from './pages/Trips';
-import TripEditor from './pages/TripEditor';
-import SharedTripPage from './pages/SharedTrip';
-import Community from './pages/Community';
-import Moderation from './pages/Moderation';
-import Photos from './pages/Photos';
+const Home = lazy(() => import('./pages/Home'));
+const FeaturesPage = lazy(() => import('./pages/FeaturesPage'));
+const GuideCategoryPage = lazy(() => import('./pages/GuideCategoryPage'));
+const HotelDetailsPage = lazy(() => import('./pages/HotelDetailsPage'));
+const Profile = lazy(() => import('./pages/Profile'));
+const Trips = lazy(() => import('./pages/Trips'));
+const TripEditor = lazy(() => import('./pages/TripEditor'));
+const SharedTripPage = lazy(() => import('./pages/SharedTrip'));
+const Community = lazy(() => import('./pages/Community'));
+const Moderation = lazy(() => import('./pages/Moderation'));
+const Photos = lazy(() => import('./pages/Photos'));
 import { SiteMotion } from './components/SiteMotion';
 import { FeatureAccessGate } from './components/FeatureAccessGate';
 import { getStaticTranslation, LanguageProvider, useLanguage, type AppLocale } from './i18n/LanguageProvider';
@@ -43,26 +30,26 @@ if (!clerkPubKey) {
 }
 const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+type ClerkLocalization = typeof import('@clerk/localizations/en-GB').enGB;
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000, refetchOnWindowFocus: false } },
 });
 
-const clerkLocalizationByLocale = {
-  'zh-CN': clerkZhCN,
-  hi: clerkHiIN,
-  ru: clerkRuRU,
-  vi: clerkViVN,
-  ko: clerkKoKR,
-  'zh-TW': clerkZhTW,
-  id: clerkIdID,
-  ja: clerkJaJP,
-  'en-GB': clerkEnGB,
-  de: clerkDeDE,
-  th: clerkThTH,
-} satisfies Record<AppLocale, typeof clerkEnGB>;
+const clerkLocalizationLoaders: Record<AppLocale, () => Promise<ClerkLocalization>> = {
+  'zh-CN': async () => (await import('@clerk/localizations/zh-CN')).zhCN,
+  hi: async () => (await import('@clerk/localizations/hi-IN')).hiIN,
+  ru: async () => (await import('@clerk/localizations/ru-RU')).ruRU,
+  vi: async () => (await import('@clerk/localizations/vi-VN')).viVN,
+  ko: async () => (await import('@clerk/localizations/ko-KR')).koKR,
+  'zh-TW': async () => (await import('@clerk/localizations/zh-TW')).zhTW,
+  id: async () => (await import('@clerk/localizations/id-ID')).idID,
+  ja: async () => (await import('@clerk/localizations/ja-JP')).jaJP,
+  'en-GB': async () => (await import('@clerk/localizations/en-GB')).enGB,
+  de: async () => (await import('@clerk/localizations/de-DE')).deDE,
+  th: async () => (await import('@clerk/localizations/th-TH')).thTH,
+};
 
-function getClerkLocalization(locale: AppLocale) {
-  const base = clerkLocalizationByLocale[locale];
+function getClerkLocalization(base: ClerkLocalization, locale: AppLocale) {
   return {
     ...base,
     signIn: {
@@ -154,9 +141,27 @@ const clerkAppearance = {
 
 function AuthPages() {
   const { locale } = useLanguage();
-  const [, setLocation] = useLocation();
+  const [pathname, setLocation] = useLocation();
+  const [clerkLocaleResource, setClerkLocaleResource] = useState<{
+    locale: AppLocale;
+    localization: ClerkLocalization;
+  } | null>(null);
   const redirectUrl = getAuthRedirectUrl();
   const redirectQuery = `?redirect_url=${encodeURIComponent(redirectUrl)}`;
+  const isAuthRoute = pathname.startsWith('/sign-in') || pathname.startsWith('/sign-up');
+  useEffect(() => {
+    if (!isAuthRoute) return;
+    let cancelled = false;
+    clerkLocalizationLoaders[locale]().then((localization) => {
+      if (!cancelled) setClerkLocaleResource({ locale, localization });
+    }).catch((error) => {
+      console.error('Could not load the selected sign-in language.', error);
+    });
+    return () => { cancelled = true; };
+  }, [isAuthRoute, locale]);
+  const localization = clerkLocaleResource?.locale === locale
+    ? getClerkLocalization(clerkLocaleResource.localization, locale)
+    : undefined;
   return (
     <ClerkProvider
       publishableKey={clerkPubKey}
@@ -164,7 +169,7 @@ function AuthPages() {
       appearance={clerkAppearance}
       signInUrl={`${basePath}/sign-in`}
       signUpUrl={`${basePath}/sign-up`}
-      localization={getClerkLocalization(locale)}
+      localization={localization}
       routerPush={(to: string) => setLocation(stripBase(to))}
       routerReplace={(to: string) => setLocation(stripBase(to), { replace: true })}
     >
@@ -172,31 +177,33 @@ function AuthPages() {
         <SiteMotion />
         <ClerkCacheInvalidator />
         <ScrollNavbar />
-        <Switch>
-          <Route path="/"><Home /></Route>
-          <Route path="/features"><FeaturesPage /></Route>
-          <Route path="/guide/hotels"><FeatureAccessGate feature="Hotels"><GuideCategoryPage category="Hotels" /></FeatureAccessGate></Route>
-          <Route path="/guide/hotels/:hotelId">{(params) => <FeatureAccessGate feature="Hotels"><HotelDetailsPage hotelId={decodeURIComponent(params.hotelId)} /></FeatureAccessGate>}</Route>
-          <Route path="/guide/food"><FeatureAccessGate feature="Eat"><GuideCategoryPage category="Food & drink" /></FeatureAccessGate></Route>
-          <Route path="/guide/metro"><FeatureAccessGate feature="Metro"><GuideCategoryPage category="Metro & transit" /></FeatureAccessGate></Route>
-          <Route path="/guide/streets"><FeatureAccessGate feature="Streets"><GuideCategoryPage category="Streets & neighborhoods" /></FeatureAccessGate></Route>
-          <Route path="/guide/places"><FeatureAccessGate feature="Popular places"><GuideCategoryPage category="Places to see" /></FeatureAccessGate></Route>
-          <Route path="/dashboard"><FeatureAccessGate feature="Dashboard"><Profile showProfileSummary={false} /></FeatureAccessGate></Route>
-          <Route path="/sign-in/*?">
-            <div className="auth-page"><div className="auth-intro"><LanguageMenu /><Link href="/" className="wordmark"><span className="mark">B</span><span><strong>Bangkok Travel Guide</strong><small>HOTELS · FOOD · TRANSIT · SIGHTS</small></span></Link><p>Sign in to continue<br /><em>your Bangkok plans.</em></p><span>Access your saved places and trip itineraries.</span></div><SignIn routing="path" path={`${basePath}/sign-in`} forceRedirectUrl={redirectUrl} signUpUrl={`${basePath}/sign-up${redirectQuery}`} /></div>
-          </Route>
-          <Route path="/sign-up/*?">
-            <div className="auth-page"><div className="auth-intro"><LanguageMenu /><Link href="/" className="wordmark"><span className="mark">B</span><span><strong>Bangkok Travel Guide</strong><small>HOTELS · FOOD · TRANSIT · SIGHTS</small></span></Link><p>Create an account<br /><em>to plan your trip.</em></p><span>Save hotels, restaurants and sights, then add them to an itinerary.</span></div><SignUp routing="path" path={`${basePath}/sign-up`} forceRedirectUrl={redirectUrl} signInUrl={`${basePath}/sign-in${redirectQuery}`} /></div>
-          </Route>
-          <Route path="/profile"><FeatureAccessGate feature="Profile"><Profile /></FeatureAccessGate></Route>
-          <Route path="/trips"><FeatureAccessGate feature="Plan a trip"><Trips /></FeatureAccessGate></Route>
-          <Route path="/trips/:id"><FeatureAccessGate feature="Trip plan"><TripEditor /></FeatureAccessGate></Route>
-          <Route path="/shared-trips/:token"><FeatureAccessGate feature="Shared trip"><SharedTripPage /></FeatureAccessGate></Route>
-          <Route path="/community"><FeatureAccessGate feature="Community"><Community /></FeatureAccessGate></Route>
-          <Route path="/photos"><FeatureAccessGate feature="Traveler photos"><Photos /></FeatureAccessGate></Route>
-          <Route path="/moderation"><FeatureAccessGate feature="Moderation"><Moderation /></FeatureAccessGate></Route>
-          <Route component={NotFound} />
-        </Switch>
+        <Suspense fallback={<div className="route-loading" role="status"><span className="route-loading__spinner" />Loading Bangkok guide…</div>}>
+          <Switch>
+            <Route path="/"><Home /></Route>
+            <Route path="/features"><FeaturesPage /></Route>
+            <Route path="/guide/hotels"><FeatureAccessGate feature="Hotels"><GuideCategoryPage category="Hotels" /></FeatureAccessGate></Route>
+            <Route path="/guide/hotels/:hotelId">{(params) => <FeatureAccessGate feature="Hotels"><HotelDetailsPage hotelId={decodeURIComponent(params.hotelId)} /></FeatureAccessGate>}</Route>
+            <Route path="/guide/food"><FeatureAccessGate feature="Eat"><GuideCategoryPage category="Food & drink" /></FeatureAccessGate></Route>
+            <Route path="/guide/metro"><FeatureAccessGate feature="Metro"><GuideCategoryPage category="Metro & transit" /></FeatureAccessGate></Route>
+            <Route path="/guide/streets"><FeatureAccessGate feature="Streets"><GuideCategoryPage category="Streets & neighborhoods" /></FeatureAccessGate></Route>
+            <Route path="/guide/places"><FeatureAccessGate feature="Popular places"><GuideCategoryPage category="Places to see" /></FeatureAccessGate></Route>
+            <Route path="/dashboard"><FeatureAccessGate feature="Dashboard"><Profile showProfileSummary={false} /></FeatureAccessGate></Route>
+            <Route path="/sign-in/*?">
+              <div className="auth-page"><div className="auth-intro"><LanguageMenu /><Link href="/" className="wordmark"><span className="mark">B</span><span><strong>Bangkok Travel Guide</strong><small>HOTELS · FOOD · TRANSIT · SIGHTS</small></span></Link><p>Sign in to continue<br /><em>your Bangkok plans.</em></p><span>Access your saved places and trip itineraries.</span></div><SignIn routing="path" path={`${basePath}/sign-in`} forceRedirectUrl={redirectUrl} signUpUrl={`${basePath}/sign-up${redirectQuery}`} /></div>
+            </Route>
+            <Route path="/sign-up/*?">
+              <div className="auth-page"><div className="auth-intro"><LanguageMenu /><Link href="/" className="wordmark"><span className="mark">B</span><span><strong>Bangkok Travel Guide</strong><small>HOTELS · FOOD · TRANSIT · SIGHTS</small></span></Link><p>Create an account<br /><em>to plan your trip.</em></p><span>Save hotels, restaurants and sights, then add them to an itinerary.</span></div><SignUp routing="path" path={`${basePath}/sign-up`} forceRedirectUrl={redirectUrl} signInUrl={`${basePath}/sign-in${redirectQuery}`} /></div>
+            </Route>
+            <Route path="/profile"><FeatureAccessGate feature="Profile"><Profile /></FeatureAccessGate></Route>
+            <Route path="/trips"><FeatureAccessGate feature="Plan a trip"><Trips /></FeatureAccessGate></Route>
+            <Route path="/trips/:id"><FeatureAccessGate feature="Trip plan"><TripEditor /></FeatureAccessGate></Route>
+            <Route path="/shared-trips/:token"><FeatureAccessGate feature="Shared trip"><SharedTripPage /></FeatureAccessGate></Route>
+            <Route path="/community"><FeatureAccessGate feature="Community"><Community /></FeatureAccessGate></Route>
+            <Route path="/photos"><FeatureAccessGate feature="Traveler photos"><Photos /></FeatureAccessGate></Route>
+            <Route path="/moderation"><FeatureAccessGate feature="Moderation"><Moderation /></FeatureAccessGate></Route>
+            <Route component={NotFound} />
+          </Switch>
+        </Suspense>
       </QueryClientProvider>
     </ClerkProvider>
   );

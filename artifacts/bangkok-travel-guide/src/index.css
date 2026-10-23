@@ -3279,3 +3279,119 @@ main[style*="min-height: 100dvh"] {
   box-shadow: 0 9px 20px #8f52c548;
   transform: translateY(-1px);
 }
+
+.route-loading {
+  min-height: 45vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 24px;
+  color: #211d29;
+  font: 650 15px/1.4 var(--app-font-sans);
+}
+.route-loading__spinner {
+  width: 19px;
+  height: 19px;
+  border: 2px solid #e5d9f1;
+  border-top-color: #7445d7;
+  border-radius: 50%;
+  animation: route-loading-spin .7s linear infinite;
+}
+@keyframes route-loading-spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 640px) {
+  .planner-main {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 14px;
+  }
+  .eat-directory-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 9px;
+    width: 100%;
+  }
+  .eat-directory-toolbar > .eat-directory-search {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+  .eat-directory-toolbar > .street-nearby-button {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    justify-content: center;
+    margin: 0;
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .eat-directory-toolbar > .eat-directory-filter {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+  .eat-directory-toolbar > .eat-directory-filter .eat-directory-filter__trigger {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    justify-content: center;
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .eat-directory-filter__panel,
+  .hotel-search-panel .hotel-filter-panel.eat-directory-filter__panel {
+    right: 0;
+    width: min(340px, calc(100vw - 28px));
+    max-height: min(70dvh, 460px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .hotel-search-panel .hotel-search-panel__form.eat-directory-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 9px;
+  }
+  .hotel-search-panel .hotel-search-panel__field.eat-directory-search {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+  }
+  .hotel-directory-list {
+    width: 100%;
+  }
+  .guide-grid,
+  .guide-grid.guide-grid--horizontal {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+  .guide-card,
+  .guide-card--horizontal,
+  .hotel-directory-card {
+    min-width: 0;
+  }
+  .guide-card--horizontal__media,
+  .guide-card--horizontal__gallery,
+  .guide-card--horizontal__gallery .guide-card-photo {
+    min-height: 180px;
+  }
+  .metro-schedule {
+    padding: 16px;
+    border-radius: 16px;
+  }
+  .metro-schedule__header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .metro-schedule__badge {
+    width: auto;
+    max-width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-loading__spinner { animation-duration: 2s; }
+}

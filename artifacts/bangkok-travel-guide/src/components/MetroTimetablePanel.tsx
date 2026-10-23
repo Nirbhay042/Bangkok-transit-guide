@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   getGetMetroLinesQueryKey,
   getGetMetroTimetableQueryKey,
   useGetMetroLines,
   useGetMetroTimetable,
+  type GetMetroLinesQueryResult,
 } from "@workspace/api-client-react";
 import { AlertCircle, ArrowRight, ArrowUpDown, CalendarDays, Clock3, ExternalLink, RefreshCw, Search, TrainFront } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageProvider";
@@ -11,6 +12,23 @@ import { metroPageTranslations, metroRouteTranslations } from "../i18n/metroPage
 import "./MetroTimetablePanel.css";
 
 const SRT_RED_LINE_ID = "train-srt-red-line";
+const METRO_LINES_CACHE_KEY = "bangkok-guide.metro-lines.v1";
+
+function readCachedMetroLines(): GetMetroLinesQueryResult | undefined {
+  try {
+    const value = localStorage.getItem(METRO_LINES_CACHE_KEY);
+    if (!value) return undefined;
+    const cached = JSON.parse(value) as GetMetroLinesQueryResult;
+    if (
+      !Array.isArray(cached.lines)
+      || !cached.lines.some((line) => Array.isArray(line.stations) && line.stations.length > 0)
+      || !Array.isArray(cached.warnings)
+    ) return undefined;
+    return cached;
+  } catch {
+    return undefined;
+  }
+}
 
 function bangkokToday(): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -55,6 +73,7 @@ export function MetroTimetablePanel() {
     metroPageTranslations[locale][source] ?? metroRouteTranslations[locale][source] ?? source;
   const today = useMemo(bangkokToday, []);
   const yesterday = useMemo(bangkokYesterday, []);
+  const cachedLineCatalog = useMemo(readCachedMetroLines, []);
   const [transportMode, setTransportMode] = useState<"metro" | "train">("metro");
   const [trainService, setTrainService] = useState<"srt-long-distance" | "airport-rail-link" | "srt-red-line">("srt-red-line");
   const [travelDate, setTravelDate] = useState(today);
@@ -67,10 +86,21 @@ export function MetroTimetablePanel() {
   const linesQuery = useGetMetroLines({
     query: {
       queryKey: getGetMetroLinesQueryKey(),
+      initialData: cachedLineCatalog,
+      initialDataUpdatedAt: cachedLineCatalog ? 0 : undefined,
       staleTime: 15 * 60 * 1000,
+      refetchOnMount: "always",
       retry: 1,
     },
   });
+  useEffect(() => {
+    if (!linesQuery.data) return;
+    try {
+      localStorage.setItem(METRO_LINES_CACHE_KEY, JSON.stringify(linesQuery.data));
+    } catch {
+      // The live operator-backed response remains usable when storage is unavailable.
+    }
+  }, [linesQuery.data]);
   const lines = linesQuery.data?.lines ?? [];
   const routeLines = useMemo(() => {
     if (transportMode === "metro") return lines.filter((line) => line.id !== SRT_RED_LINE_ID);
