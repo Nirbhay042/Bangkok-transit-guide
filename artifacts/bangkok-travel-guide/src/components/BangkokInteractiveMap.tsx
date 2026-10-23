@@ -8,7 +8,7 @@ import { fetchBangkokMapPlaces, getCachedBangkokMapPlaces, OverpassHotelsError }
 import { searchWorldwideLocations, type GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
 import { consumeFoodMapFocus, type PendingFoodMapFocus } from '../lib/food-map-handoff';
 import { consumeHotelDestination } from '../lib/hotel-map-handoff';
-import { boundsForPoints, extendMapBounds, padMapBounds, type DashboardMapController } from '../lib/dashboard-map-controller';
+import { boundsForPoints, extendMapBounds, padMapBounds, type DashboardMapController, type MapBounds } from '../lib/dashboard-map-controller';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { useListReviewSummaries, getListReviewSummariesQueryKey } from '@workspace/api-client-react';
 import { fetchBangkokRoute, formatRouteDistance, formatRouteDuration, type BangkokRoute, type RouteMode } from '../lib/bangkok-routing';
@@ -233,18 +233,19 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const [fullscreen, setFullscreen] = useState(false);
   const mapWrapRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<DashboardMapController | null>(null);
-  const pendingLocationFocusRef = useRef<[number, number] | null>(null);
-  const focusCurrentLocationOnMap = useCallback((point: [number, number]) => {
+  const pendingLocationFocusRef = useRef<{ point: [number, number]; bounds?: MapBounds } | null>(null);
+  const focusMapAtLocation = useCallback((point: [number, number], bounds?: MapBounds) => {
     const map = mapRef.current;
     if (!map) {
-      pendingLocationFocusRef.current = point;
+      pendingLocationFocusRef.current = { point, bounds };
       return;
     }
     pendingLocationFocusRef.current = null;
     const outsideBangkok = !isPointInBangkok(point);
     map.setMaxBounds(outsideBangkok ? WORLD_MAP_BOUNDS : BANGKOK_CITY_BOUNDS);
     map.setMinZoom(outsideBangkok ? 2 : 11);
-    map.flyTo(point, 16);
+    if (bounds) map.fitBounds(padMapBounds(bounds, 0.04), { maxZoom: 16 });
+    else map.flyTo(point, 16);
   }, []);
   const handledHotelHandoffRef = useRef(false);
   const handledFoodMapFocusRef = useRef(false);
@@ -254,16 +255,16 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     if (!pendingLocationFocusRef.current) return undefined;
     let attempts = 0;
     const timer = window.setInterval(() => {
-      const pendingPoint = pendingLocationFocusRef.current;
-      if (pendingPoint && mapRef.current) {
+      const pendingFocus = pendingLocationFocusRef.current;
+      if (pendingFocus && mapRef.current) {
         window.clearInterval(timer);
-        focusCurrentLocationOnMap(pendingPoint);
+        focusMapAtLocation(pendingFocus.point, pendingFocus.bounds);
       } else if (++attempts >= 80) {
         window.clearInterval(timer);
       }
     }, 100);
     return () => window.clearInterval(timer);
-  }, [focusCurrentLocationOnMap, location, mapEngineStatus]);
+  }, [focusMapAtLocation, location, mapEngineStatus]);
 
   useEffect(() => () => {
     if (trackingWatchIdRef.current !== null) navigator.geolocation?.clearWatch(trackingWatchIdRef.current);
@@ -657,7 +658,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         setLocationAccuracy(accuracy);
         setOriginLabel('Current location');
         setOriginPlaceId('current');
-        focusCurrentLocationOnMap(point);
+        focusMapAtLocation(point);
         const accuracyLabel = accuracy === null
           ? ''
           : ` Device accuracy: about ±${accuracy >= 1_000 ? `${(accuracy / 1_000).toFixed(1)} km` : `${Math.round(accuracy)} m`}.`;
@@ -717,7 +718,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         setLocationStatus({ kind: 'success', message: 'Live location is on. Location is used only for this visit and is not saved.' });
         const map = mapRef.current;
         if (isFirstFix) {
-          focusCurrentLocationOnMap(point);
+          focusMapAtLocation(point);
         } else if (map) {
           map.setMaxBounds(outsideBangkok ? WORLD_MAP_BOUNDS : BANGKOK_CITY_BOUNDS);
           map.setMinZoom(outsideBangkok ? 2 : 11);
@@ -794,19 +795,8 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     setSelectedMapPlace(null);
     setClickedMapLocation({ id: result.id, position: result.position, name: result.name, address: result.address, loading: false });
     setSearchOpen(false);
-    const map = mapRef.current;
-    if (!map) return;
-    const origin = trackingEnabled && livePosition ? livePosition : location;
-    if (!isPointInBangkok(result.position)) {
-      map.setMaxBounds(WORLD_MAP_BOUNDS);
-      map.setMinZoom(2);
-    }
-    if (origin) {
-      map.fitBounds(padMapBounds(boundsForPoints(origin, result.position), 0.12), { maxZoom: 13 });
-    } else {
-      map.flyTo(result.position, Math.min(18, Math.max(map.getZoom(), 13)));
-    }
-  }, [location, livePosition, trackingEnabled]);
+    focusMapAtLocation(result.position, result.bounds);
+  }, [focusMapAtLocation]);
 
   useEffect(() => {
     if (handledFoodMapFocusRef.current) return;

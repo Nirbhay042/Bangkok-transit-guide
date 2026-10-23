@@ -1,4 +1,5 @@
 import { BANGKOK_CITY_BOUNDS, isPointInBangkok } from '../data/bangkok-map';
+import type { MapBounds } from './dashboard-map-controller';
 
 export type GeocodedBangkokLocation = {
   id: string;
@@ -6,6 +7,7 @@ export type GeocodedBangkokLocation = {
   address: string;
   category: string;
   position: [number, number];
+  bounds?: MapBounds;
   imageUrl?: string;
   description?: string;
   imageCredit?: string;
@@ -24,6 +26,7 @@ type NominatimResult = {
   display_name?: string;
   type?: string;
   category?: string;
+  boundingbox?: string[];
 };
 
 const searchCache = new Map<string, GeocodedBangkokLocation[]>();
@@ -32,6 +35,21 @@ const MAX_CACHED_SEARCHES = 60;
 
 function isRecord(value: unknown): value is NominatimResult {
   return typeof value === 'object' && value !== null;
+}
+
+function parseBounds(value: string[] | undefined): MapBounds | undefined {
+  if (!value || value.length < 4) return undefined;
+  const [south, north, west, east] = value.slice(0, 4).map(Number);
+  if (
+    ![south, north, west, east].every(Number.isFinite)
+    || south < -90
+    || north > 90
+    || west < -180
+    || east > 180
+    || south > north
+    || west > east
+  ) return undefined;
+  return [[south, west], [north, east]];
 }
 
 export async function searchBangkokLocations(
@@ -99,6 +117,7 @@ export async function searchBangkokLocations(
         : 'place';
     const osmType = typeof value.osm_type === 'string' ? value.osm_type : 'place';
     const osmId = value.osm_id ?? value.place_id ?? index;
+    const bounds = parseBounds(value.boundingbox);
 
     results.push({
       id: `osm-${osmType}-${osmId}`,
@@ -106,6 +125,7 @@ export async function searchBangkokLocations(
       address: address || name,
       category,
       position,
+      ...(bounds ? { bounds } : {}),
     });
   });
 
@@ -171,12 +191,14 @@ export async function searchWorldwideLocations(
         : 'place';
     const osmType = typeof value.osm_type === 'string' ? value.osm_type : 'place';
     const osmId = value.osm_id ?? value.place_id ?? index;
+    const bounds = parseBounds(value.boundingbox);
     results.push({
       id: `osm-${osmType}-${osmId}`,
       name,
       address: address || name,
       category,
       position: [latitude, longitude],
+      ...(bounds ? { bounds } : {}),
     });
   });
 
