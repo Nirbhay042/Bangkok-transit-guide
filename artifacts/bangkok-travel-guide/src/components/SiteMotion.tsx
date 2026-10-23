@@ -174,7 +174,15 @@ export function SiteMotion() {
         // Keep WebGL maps on a stable compositor layer; reveal their nearby
         // heading instead of translating the canvas or its containing panel.
         if (target instanceof HTMLElement && target.querySelector('.bangkok-map__canvas')) continue;
-        if (target.hasAttribute('data-motion-reveal')) continue;
+        if (target.hasAttribute('data-motion-reveal')) {
+          // Route changes recreate the observer. A marked element that had not
+          // entered view yet must be observed again or it can stay transparent.
+          if (!target.classList.contains('motion-visible')) {
+            if (!reducedMotion.matches && revealObserver) revealObserver.observe(target);
+            else target.classList.add('motion-visible');
+          }
+          continue;
+        }
         target.setAttribute('data-motion-reveal', '');
         let siblingIndex = 0;
         for (let sibling = target.previousElementSibling; sibling; sibling = sibling.previousElementSibling) {
