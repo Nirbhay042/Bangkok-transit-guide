@@ -121,6 +121,12 @@ export default function MapboxBasemapLayer({
     if (token) {
       void import('mapbox-gl').then(({ default: mapboxgl }) => {
         if (cancelled) return;
+        if (!mapboxgl.supported()) {
+          setMapboxReady(false);
+          setUseRasterFallback(true);
+          setStatus('fallback');
+          return;
+        }
 
         try {
           mapboxMap = new mapboxgl.Map({
