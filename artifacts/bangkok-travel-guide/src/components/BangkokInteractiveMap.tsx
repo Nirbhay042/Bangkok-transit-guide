@@ -153,9 +153,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const [hotelError, setHotelError] = useState('');
   const [hotelAttempt, setHotelAttempt] = useState(0);
   const knownMapPlacesRef = useRef<BangkokMapPlace[]>(mapPlacesCache?.places ?? []);
-  const [enabledCategories, setEnabledCategories] = useState<MapCategory[]>(() => mapCategories.filter(
-    (category) => category !== 'Hotels' || (mapPlacesCache?.places.some((place) => place.category === 'Hotels') ?? false),
-  ));
   const [search, setSearch] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [geocodedResults, setGeocodedResults] = useState<GeocodedBangkokLocation[]>([]);
@@ -290,8 +287,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         setOsmGuidePlaces(places.filter((place) => place.category !== 'Hotels'));
         setHotelState('ready');
         setHotelError('');
-        const fetchedCategories = new Set(places.map((place) => place.category));
-        setEnabledCategories((current) => [...new Set([...current, ...fetchedCategories])]);
       })
       .catch((error: unknown) => {
         if (!active || controller.signal.aborted) return;
@@ -301,7 +296,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           setOsmGuidePlaces(cached.filter((place) => place.category !== 'Hotels'));
           setHotelState('stale');
           setHotelError('OpenStreetMap could not refresh all place pins. Showing saved Bangkok listings instead.');
-          setEnabledCategories((current) => [...new Set([...current, ...cached.map((place) => place.category)])]);
           return;
         }
         setHotelState('error');
@@ -353,10 +347,10 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     [allPlaces],
   );
   const visiblePlaces = useMemo(
-    () => allPlaces.filter((place) => enabledCategories.includes(place.category) && (!mapViewport
+    () => allPlaces.filter((place) => !mapViewport
       || (place.position[0] >= mapViewport.south && place.position[0] <= mapViewport.north
-        && place.position[1] >= mapViewport.west && place.position[1] <= mapViewport.east))),
-    [allPlaces, enabledCategories, mapViewport],
+        && place.position[1] >= mapViewport.west && place.position[1] <= mapViewport.east)),
+    [allPlaces, mapViewport],
   );
   const matchingPlaces = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
@@ -619,7 +613,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const setDestination = (place: BangkokMapPlace) => {
     setManualDestination(null);
     setDestinationId(place.id);
-    setEnabledCategories((current) => current.includes(place.category) ? current : [...current, place.category]);
   };
 
   const openMapPicker = () => {
@@ -764,12 +757,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     if (place) setStartingPoint(place.position, place.name, `Route start set to ${place.name}.`, place.id);
   };
 
-  const toggleCategory = (category: MapCategory) => {
-    setEnabledCategories((current) => current.includes(category)
-      ? current.filter((item) => item !== category)
-      : [...current, category]);
-  };
-
   const chooseSearchResult = (place: BangkokMapPlace) => {
     setSelectedGeocodedLocation(null);
     setManualDestination(null);
@@ -778,7 +765,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     setDestinationId(place.id);
     setSearch(place.name);
     setSearchOpen(false);
-    setEnabledCategories((current) => current.includes(place.category) ? current : [...current, place.category]);
     flyToPlace(mapRef.current, place);
   };
 
@@ -797,7 +783,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     const focus = consumeFoodMapFocus();
     if (!focus) return;
     handledFoodMapFocusRef.current = true;
-    setEnabledCategories((current) => current.includes('Restaurants') ? current : [...current, 'Restaurants']);
     mapWrapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
     if (focus.position) {
@@ -882,8 +867,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     setClickedMapLocation(null);
     setSearch(destination.name);
     setSearchOpen(false);
-    const destinationMapCategory = destination.mapCategory ?? 'Hotels';
-    setEnabledCategories((current) => current.includes(destinationMapCategory) ? current : [...current, destinationMapCategory]);
     setFocusHotelRoute(true);
     mapRef.current?.flyTo(destination.position, 15);
     startLiveTracking();
@@ -998,28 +981,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         <span><Check size={14} /> Showing <strong>{selectedGeocodedLocation.name}</strong> · {selectedGeocodedLocation.position[0].toFixed(5)}, {selectedGeocodedLocation.position[1].toFixed(5)}</span>
         <button type="button" onClick={() => setSelectedGeocodedLocation(null)}>Clear pin</button>
       </div>}
-
-      {availableCategories.length > 0 && <section className="bangkok-map__filter-panel">
-        <div className="bangkok-map__filter-heading">
-          <span>Map categories</span>
-        </div>
-        <div className="bangkok-map__filters" role="group" aria-label="Map categories">
-          {availableCategories.map((category) => {
-            const pressed = enabledCategories.includes(category);
-            return <button
-              key={category}
-              type="button"
-              className="bangkok-map__filter"
-              style={{ '--category-color': categoryColors[category] } as CSSProperties}
-              aria-pressed={pressed}
-              onClick={() => toggleCategory(category)}
-              data-testid={`toggle-map-category-${category.toLowerCase()}`}
-            >
-              <CategorySymbol category={category} className="bangkok-map__filter-mark" />{category}
-            </button>;
-          })}
-        </div>
-      </section>}
 
       <div className={`bangkok-map__workspace${selectedMapPlace || selectedGeocodedLocation || clickedMapLocation ? ' has-selection' : ''}`} ref={mapWrapRef}>
         <nav className="bangkok-map__rail" aria-label="Map shortcuts">
