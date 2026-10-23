@@ -1,5 +1,5 @@
-import { useEffect, useRef, type MutableRefObject } from 'react';
-import type { Map as MapboxMap, Marker as MapboxMarker } from 'mapbox-gl';
+import { useEffect, useRef } from 'react';
+import type { Map as MapboxMap } from 'mapbox-gl';
 import type { AppLocale } from '../i18n/LanguageProvider';
 import type { BangkokMapPlace, MapCategory } from '../data/bangkok-map';
 import type { GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
@@ -302,10 +302,7 @@ function selectedMarkerFeatures(props: RendererProps): FeatureCollectionOf<Point
 }
 
 function specialMarkerFeatures(props: RendererProps): FeatureCollectionOf<PointFeature<SpecialMarkerProperties>> {
-  return {
-    type: 'FeatureCollection',
-    features: selectedMarkerFeatures(props).features.filter((feature) => feature.properties.kind === 'route-origin'),
-  };
+  return selectedMarkerFeatures(props);
 }
 
 function selectedMarkerSvg(props: RendererProps, icon: string): string {
@@ -773,8 +770,6 @@ function apply3DOptions(map: MapboxMap, props: RendererProps) {
 export default function MapboxGLCanvas(props: RendererProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapboxMap | null>(null);
-  const selectedMarkerInstancesRef = useRef(new Map<string, MapboxMarker>());
-  const syncSelectedMarkersRef = useRef<((nextProps: RendererProps) => void) | null>(null);
   const propsRef = useRef(props);
   propsRef.current = props;
   const styleUrlRef = useRef(props.styleUrl);
@@ -826,65 +821,6 @@ export default function MapboxGLCanvas(props: RendererProps) {
           ...(current.theme === 'custom' ? {} : { config: getMapStyleConfig(current.theme, current.show3DBuildings) }),
         });
         mapRef.current = map;
-        const syncSelectedMarkers = (nextProps: RendererProps) => {
-          // DOM markers do not depend on the Mapbox style or its symbol layers.
-          // Sync them as soon as the map instance exists so an initial click or
-          // cross-page handoff is not lost while the basemap is still loading.
-          if (!map || disposed) return;
-          const features = selectedMarkerFeatures(nextProps).features
-            .filter((feature) => feature.properties.kind !== 'route-origin');
-          const activeKeys = new Set<string>();
-
-          for (const feature of features) {
-            const [longitude, latitude] = feature.geometry.coordinates;
-            const { kind, name, icon } = feature.properties;
-            const key = `${kind}:${name}`;
-            activeKeys.add(key);
-            const imageUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(selectedMarkerSvg(nextProps, icon))}`;
-            let marker = selectedMarkerInstancesRef.current.get(key);
-
-            if (!marker) {
-              const element = document.createElement('div');
-              element.className = 'bangkok-map__selected-marker';
-              element.setAttribute('role', 'img');
-              element.setAttribute('aria-label', name);
-              element.title = name;
-              element.style.width = '54px';
-              element.style.height = '60px';
-              element.style.pointerEvents = 'auto';
-              element.style.cursor = 'pointer';
-              element.addEventListener('click', (event) => event.stopPropagation());
-
-              const image = document.createElement('img');
-              image.alt = '';
-              image.draggable = false;
-              image.style.display = 'block';
-              image.style.width = '100%';
-              image.style.height = '100%';
-              image.style.objectFit = 'contain';
-              element.appendChild(image);
-
-              marker = new mapboxgl.Marker({ element, anchor: 'bottom' })
-                .setLngLat([longitude, latitude])
-                .addTo(map);
-              selectedMarkerInstancesRef.current.set(key, marker);
-            } else {
-              marker.setLngLat([longitude, latitude]);
-            }
-
-            const image = marker.getElement().querySelector('img');
-            if (image && image.src !== imageUrl) image.src = imageUrl;
-            marker.getElement().title = name;
-            marker.getElement().setAttribute('aria-label', name);
-          }
-
-          for (const [key, marker] of selectedMarkerInstancesRef.current) {
-            if (activeKeys.has(key)) continue;
-            marker.remove();
-            selectedMarkerInstancesRef.current.delete(key);
-          }
-        };
-        syncSelectedMarkersRef.current = syncSelectedMarkers;
         map.addControl(new mapboxgl.NavigationControl({ showCompass: true, showZoom: true, visualizePitch: true }), 'bottom-right');
 
         const reportViewport = () => {
@@ -906,7 +842,6 @@ export default function MapboxGLCanvas(props: RendererProps) {
             if (!map || disposed || generation !== styleGenerationRef.current) return;
             updateSourceData(map, propsRef.current);
             apply3DOptions(map, propsRef.current);
-            syncSelectedMarkersRef.current?.(propsRef.current);
             try {
               map.setLanguage(getMapLanguage(propsRef.current.locale));
             } catch {
@@ -959,7 +894,6 @@ export default function MapboxGLCanvas(props: RendererProps) {
           propsRef.current.mapRef.current = createMapboxDashboardMapController(map);
           propsRef.current.onEngineStatus('ready');
           reportViewport();
-          syncSelectedMarkersRef.current?.(propsRef.current);
         });
         map.on('moveend', reportViewport);
         map.on('zoomend', reportViewport);
@@ -995,9 +929,6 @@ export default function MapboxGLCanvas(props: RendererProps) {
       styleGenerationRef.current += 1;
       if (loadTimeout !== undefined) window.clearTimeout(loadTimeout);
       resizeObserver?.disconnect();
-      for (const marker of selectedMarkerInstancesRef.current.values()) marker.remove();
-      selectedMarkerInstancesRef.current.clear();
-      syncSelectedMarkersRef.current = null;
       if (propsRef.current.mapRef.current) propsRef.current.mapRef.current = null;
       map?.remove();
       if (mapRef.current === map) mapRef.current = null;
@@ -1008,7 +939,6 @@ export default function MapboxGLCanvas(props: RendererProps) {
     const map = mapRef.current;
     if (!map) return;
     if (map.isStyleLoaded()) updateSourceData(map, props);
-    syncSelectedMarkersRef.current?.(props);
   }, [
     props.visiblePlaces,
     props.routeCoordinates,
