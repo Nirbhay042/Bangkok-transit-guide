@@ -10,7 +10,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
-    "@clerk/react": "npm:@clerk/clerk-react@^5.61.10",
+    "@clerk/react": "^6.18.0",
     "@clerk/themes": "^2.4.57",
     "@hookform/resolvers": "^3.10.0",
     "@radix-ui/react-accordion": "^1.2.4",
@@ -78,8 +78,8 @@
     "zod": "catalog:"
   },
   "dependencies": {
-    "@clerk/localizations": "^4.23.0",
-    "@clerk/shared": "4.40.0",
+    "@clerk/localizations": "^4.24.0",
+    "@clerk/shared": "4.41.0",
     "@types/leaflet": "^1.9.22",
     "leaflet": "^1.9.4",
     "mapbox-gl": "^3.33.0",

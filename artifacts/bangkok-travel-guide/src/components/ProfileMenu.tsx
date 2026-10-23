@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { useClerk } from '@clerk/react';
-import { Link } from 'wouter';
+import { Link, useLocation } from 'wouter';
 import { Camera, ChevronDown, LogOut, MessageCircle, UserRound } from 'lucide-react';
 
 export function ProfileMenu() {
   const [open, setOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState('');
   const rootRef = useRef<HTMLDivElement>(null);
   const { signOut } = useClerk();
+  const [, setLocation] = useLocation();
   const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   useEffect(() => {
@@ -18,6 +21,21 @@ export function ProfileMenu() {
     return () => document.removeEventListener('pointerdown', closeOnOutsidePress);
   }, [open]);
 
+  async function handleSignOut() {
+    setSigningOut(true);
+    setSignOutError('');
+    try {
+      await signOut({ redirectUrl: basePath || '/' });
+      setOpen(false);
+      // Keep navigation deterministic if the SDK clears the session without
+      // performing a full-page redirect in the current browser context.
+      setLocation('/');
+    } catch {
+      setSignOutError('Could not sign out. Please try again.');
+      setSigningOut(false);
+    }
+  }
+
   return (
     <div
       className="profile-menu"
@@ -26,7 +44,8 @@ export function ProfileMenu() {
         if (event.key === 'Escape') setOpen(false);
       }}
       onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false);
+        const nextTarget = event.relatedTarget;
+        if (nextTarget && !event.currentTarget.contains(nextTarget as Node)) setOpen(false);
       }}
     >
       <button
@@ -54,14 +73,13 @@ export function ProfileMenu() {
           </Link>
           <button
             type="button"
-            onClick={() => {
-              setOpen(false);
-              void signOut({ redirectUrl: basePath || '/' });
-            }}
+            onClick={() => void handleSignOut()}
+            disabled={signingOut}
             data-testid="button-profile-sign-out"
           >
-            <LogOut size={14} aria-hidden="true" /> Sign out
+            <LogOut size={14} aria-hidden="true" /> {signingOut ? 'Signing out…' : 'Sign out'}
           </button>
+          {signOutError && <p className="form-error" role="alert">{signOutError}</p>}
         </div>
       )}
     </div>
