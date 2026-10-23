@@ -3150,6 +3150,7 @@ main[style*="min-height: 100dvh"] {
 
 /* Keep street and popular-place cards on the same compact scale as hotel cards. */
 .guide-card.guide-card--hotel-sizing {
+  height: 300px;
   min-height: 300px;
   gap: 12px;
   padding: 12px;
@@ -3190,20 +3191,20 @@ main[style*="min-height: 100dvh"] {
   margin-top: 4px;
   font-size: 12px;
   line-height: 1.4;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
-.guide-card--hotel-sizing .provider-offer-note {
-  margin: 6px 0 0;
-  padding: 8px;
-}
-.guide-card--hotel-sizing .provider-offer-note p {
-  margin: 4px 0 0;
-  font-size: 12px;
-  line-height: 1.4;
+.guide-card--hotel-sizing .guide-card--horizontal__content {
+  min-height: 0;
+  overflow: hidden;
 }
 
 @media (max-width: 900px) {
   .guide-card.guide-card--hotel-sizing {
-    min-height: 0;
+    height: 460px;
+    min-height: 460px;
     gap: 8px;
     padding: 10px;
   }
@@ -3223,8 +3224,7 @@ main[style*="min-height: 100dvh"] {
 }
 .guide-card--popular-place .guide-card--horizontal__content {
   min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow: hidden;
 }
 
 @media (max-width: 900px) {
