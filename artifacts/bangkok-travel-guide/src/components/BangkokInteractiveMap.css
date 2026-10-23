@@ -815,8 +815,8 @@
   position: relative;
   display: grid;
   width: 100%;
-  height: min(54vh, 440px);
-  min-height: 350px;
+  height: min(64vh, 560px);
+  min-height: 420px;
   grid-template-columns: 54px minmax(0, 1fr);
   overflow: hidden;
   border: 1px solid #ddd9e4;
@@ -1036,8 +1036,8 @@
 @media (max-width: 700px) {
   .bangkok-map__workspace,
   .bangkok-map__workspace.has-selection {
-    height: min(56vh, 470px);
-    min-height: 320px;
+    height: min(64vh, 540px);
+    min-height: 380px;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 44px minmax(0, 1fr);
     border-radius: 11px;
@@ -1066,7 +1066,7 @@
     white-space: nowrap;
   }
   .bangkok-map__workspace.has-selection {
-    grid-template-rows: 44px minmax(0, 23vh) minmax(0, 1fr);
+    grid-template-rows: 44px minmax(0, 24vh) minmax(0, 1fr);
   }
   .bangkok-map__side-panel {
     display: grid;
