@@ -672,6 +672,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
 
   const requestLocation = (forDirections = false) => {
     const previousOriginId = originPlaceId;
+    hotelDestinationPositionRef.current = null;
     if (forDirections) {
       setLocation(null);
       setLivePosition(null);
@@ -683,6 +684,10 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       setLocationStatus({ kind: 'error', message: 'Location sharing is not available in this browser. You can still browse the map.' });
       return;
     }
+    if (!window.isSecureContext) {
+      setLocationStatus({ kind: 'error', message: 'Current location needs a secure HTTPS page. Open this guide over HTTPS and allow location access.' });
+      return;
+    }
     if (trackingWatchIdRef.current !== null) navigator.geolocation.clearWatch(trackingWatchIdRef.current);
     trackingWatchIdRef.current = null;
     setTrackingEnabled(false);
@@ -690,49 +695,63 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     setOriginPlaceId('current');
     setLocationLoading(true);
     setLocationStatus(null);
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const point: [number, number] = [position.coords.latitude, position.coords.longitude];
-        const outsideBangkok = !isPointInBangkok(point);
-        const accuracy = Number.isFinite(position.coords.accuracy) ? position.coords.accuracy : null;
-        setLocationLoading(false);
-        setManualMode(null);
-        setLocation(point);
-        setLocationAccuracy(accuracy);
-        setOriginLabel('Current location');
-        setOriginPlaceId('current');
-        focusMapAtLocation(point);
-        const accuracyLabel = accuracy === null
-          ? ''
-          : ` Device accuracy: about ±${accuracy >= 1_000 ? `${(accuracy / 1_000).toFixed(1)} km` : `${Math.round(accuracy)} m`}.`;
-        const coordinates = `${point[0].toFixed(5)}, ${point[1].toFixed(5)}`;
-        const approximateNotice = accuracy !== null && accuracy > 2_000
-          ? ' The device only provided an approximate fix; enable precise location in browser/device settings and retry.'
-          : '';
-        setLocationStatus({
-          kind: 'success',
-          message: `Map centered on the location reported by your device (${coordinates}).${accuracyLabel}${approximateNotice}${outsideBangkok ? ' Bangkok guide listings remain Bangkok-only.' : ''}`,
+    const showDevicePosition = (position: GeolocationPosition) => {
+      const point: [number, number] = [position.coords.latitude, position.coords.longitude];
+      const outsideBangkok = !isPointInBangkok(point);
+      const accuracy = Number.isFinite(position.coords.accuracy) ? position.coords.accuracy : null;
+      setLocationLoading(false);
+      setManualMode(null);
+      setLocation(point);
+      setLocationAccuracy(accuracy);
+      setOriginLabel('Current location');
+      setOriginPlaceId('current');
+      focusMapAtLocation(point);
+      mapRef.current?.invalidateSize();
+      const accuracyLabel = accuracy === null
+        ? ''
+        : ` Device accuracy: about ±${accuracy >= 1_000 ? `${(accuracy / 1_000).toFixed(1)} km` : `${Math.round(accuracy)} m`}.`;
+      const coordinates = `${point[0].toFixed(5)}, ${point[1].toFixed(5)}`;
+      const approximateNotice = accuracy !== null && accuracy > 2_000
+        ? ' The device only provided an approximate fix; enable precise location in browser/device settings and retry.'
+        : '';
+      setLocationStatus({
+        kind: 'success',
+        message: `Map centered on the location reported by your device (${coordinates}).${accuracyLabel}${approximateNotice}${outsideBangkok ? ' Bangkok guide listings remain Bangkok-only.' : ''}`,
+      });
+    };
+    let triedNetworkLocation = false;
+    const handleLocationError = (error: GeolocationPositionError) => {
+      if (!triedNetworkLocation && error.code !== error.PERMISSION_DENIED) {
+        triedNetworkLocation = true;
+        setLocationStatus({ kind: 'success', message: 'GPS did not respond quickly. Trying another location method from your device…' });
+        navigator.geolocation.getCurrentPosition(showDevicePosition, handleLocationError, {
+          enableHighAccuracy: false,
+          maximumAge: 30_000,
+          timeout: 15_000,
         });
-      },
-      (error) => {
-        const message = error.code === error.PERMISSION_DENIED
-          ? 'Location permission was denied. You can allow it in browser settings or continue browsing without it.'
-          : error.code === error.TIMEOUT
-            ? 'Your location took too long to load. Please try again when you have a clearer signal.'
-            : 'Your location could not be determined. Check browser permissions and try again.';
-        if (forDirections) {
-          setLocation(null);
-          setLocationAccuracy(null);
-          setOriginLabel('');
-          setOriginPlaceId('');
-        } else {
-          setOriginPlaceId(previousOriginId);
-        }
-        setLocationLoading(false);
-        setLocationStatus({ kind: 'error', message });
-      },
-      { enableHighAccuracy: true, maximumAge: 0, timeout: 25_000 },
-    );
+        return;
+      }
+      const message = error.code === error.PERMISSION_DENIED
+        ? 'Location access is blocked. Allow Location for this website in your browser/site settings, then try again.'
+        : error.code === error.TIMEOUT
+          ? 'Your device location timed out. Check GPS and location services, then try again.'
+          : 'Your device could not provide a location. Check browser permissions and device location services.';
+      if (forDirections) {
+        setLocation(null);
+        setLocationAccuracy(null);
+        setOriginLabel('');
+        setOriginPlaceId('');
+      } else {
+        setOriginPlaceId(previousOriginId);
+      }
+      setLocationLoading(false);
+      setLocationStatus({ kind: 'error', message });
+    };
+    navigator.geolocation.getCurrentPosition(showDevicePosition, handleLocationError, {
+      enableHighAccuracy: true,
+      maximumAge: 10_000,
+      timeout: 15_000,
+    });
   };
 
   const startDirections = (destination: GeocodedBangkokLocation) => {

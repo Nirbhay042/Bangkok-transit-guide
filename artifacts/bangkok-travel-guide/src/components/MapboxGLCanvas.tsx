@@ -4,6 +4,7 @@ import type { AppLocale } from '../i18n/LanguageProvider';
 import type { BangkokMapPlace, MapCategory } from '../data/bangkok-map';
 import type { GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
 import { createMapboxDashboardMapController, type DashboardMapController, type MapBounds, type MapPoint } from '../lib/dashboard-map-controller';
+import { HOTEL_DESTINATION_MARKER_SVG } from '../lib/map-marker-icons';
 import { getMapStyleConfig, type MapTheme } from '../lib/mapbox-styles';
 import type { MapCanvasProps } from './OpenStreetMapCanvas';
 import 'mapbox-gl/dist/mapbox-gl.css';
@@ -98,35 +99,13 @@ function isValidMapPoint(point: MapPoint): boolean {
     && point[1] <= 180;
 }
 
-function createMarkerSvg(symbol: string | undefined, color: string, kind: 'place' | 'search' | 'hotel' | 'restaurant' | 'destination') {
+function createMarkerSvg(symbol: string | undefined, color: string, kind: 'place' | 'search' | 'restaurant' | 'destination') {
   const body = symbol
     ?.replace(/<svg\b[^>]*>/i, '')
     .replace(/<\/svg>/i, '')
     .replaceAll('currentColor', '#fff')
     .replaceAll('stroke-width="1.8"', 'stroke-width="2"') ?? '<circle cx="12" cy="12" r="5"/>';
   const fill = color.replace(/[^#a-f0-9]/gi, '');
-  if (kind === 'hotel') {
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="80" viewBox="0 0 72 80">
-      <defs>
-        <linearGradient id="hotel-pin" x1="8" y1="6" x2="64" y2="72" gradientUnits="userSpaceOnUse"><stop stop-color="#ffd459"/><stop offset=".48" stop-color="#ffab12"/><stop offset="1" stop-color="#f27b13"/></linearGradient>
-        <filter id="hotel-pin-shadow" x="-20%" y="-12%" width="140%" height="135%"><feDropShadow dx="0" dy="2.5" stdDeviation="2.3" flood-color="#68410c" flood-opacity=".32"/></filter>
-      </defs>
-      <ellipse cx="36" cy="75" rx="24" ry="4" fill="#8a5811" opacity=".2"/>
-      <ellipse cx="36" cy="75" rx="17" ry="2.3" fill="#ffb21e" opacity=".65"/>
-      <path d="M36 72S9 42 9 27a27 27 0 1 1 54 0C63 42 36 72 36 72Z" fill="url(#hotel-pin)" stroke="#fff" stroke-width="3.2" filter="url(#hotel-pin-shadow)"/>
-      <circle cx="36" cy="27" r="19.2" fill="#fff"/>
-      <g fill="#f59b16">
-        <path d="M16 24h12v20H16zM29 17h14v27H29zM44 24h12v20H44z"/>
-      </g>
-      <g fill="#fff">
-        <path d="M18 27h3v3h-3zm5 0h3v3h-3zm-5 5h3v3h-3zm5 0h3v3h-3zm-5 5h3v3h-3zm5 0h3v3h-3z"/>
-        <path d="M31 27h3v3h-3zm7 0h3v3h-3zm-7 5h3v3h-3zm7 0h3v3h-3zm-7 5h3v3h-3zm7 0h3v3h-3z"/>
-        <path d="M46 27h3v3h-3zm5 0h3v3h-3zm-5 5h3v3h-3zm5 0h3v3h-3zm-5 5h3v3h-3zm5 0h3v3h-3z"/>
-      </g>
-      <path d="M29 23h14v-5H29z" fill="#e88612"/>
-      <text x="36" y="21" text-anchor="middle" font-family="Arial,sans-serif" font-size="5.2" font-weight="700" fill="#fff">HOTEL</text>
-    </svg>`;
-  }
   if (kind === 'restaurant') {
     return `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="80" viewBox="0 0 72 80">
       <defs>
@@ -357,7 +336,7 @@ async function installIconImages(map: MapboxMap, props: RendererProps) {
       svg: createMarkerSvg(props.categorySymbols[category], color, 'place'),
     })),
     { id: 'bangkok-marker-user', color: '#ff315f', svg: props.userLocationSymbol },
-    { id: 'bangkok-marker-hotel-destination', color: '#ffab12', svg: createMarkerSvg(undefined, '#ffab12', 'hotel') },
+    { id: 'bangkok-marker-hotel-destination', color: '#ffab12', svg: HOTEL_DESTINATION_MARKER_SVG },
     { id: 'bangkok-marker-restaurant-destination', color: '#ffc333', svg: createMarkerSvg(undefined, '#ffc333', 'restaurant') },
     { id: 'bangkok-marker-destination', color: '#f20d26', svg: createMarkerSvg(undefined, '#f20d26', 'destination') },
     { id: 'bangkok-marker-origin', color: '#d97706', svg: createMarkerSvg(props.routeOriginSymbol, '#d97706', 'place') },

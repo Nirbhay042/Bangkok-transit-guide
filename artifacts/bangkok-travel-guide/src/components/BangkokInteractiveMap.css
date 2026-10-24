@@ -342,6 +342,17 @@
 .bangkok-map__clicked-image { width: 64px; height: 52px; flex: none; object-fit: cover; border: 1px solid var(--map-line); }
 .bangkok-map__route > .route-compare { grid-column: 1 / -1; }
 .bangkok-map__pin { border: 0; background: transparent; }
+.bangkok-map__hotel-destination-pin {
+  z-index: 1200 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+.bangkok-map__hotel-destination-pin svg {
+  display: block;
+  width: 48px;
+  height: 54px;
+  overflow: visible;
+}
 .bangkok-map__pin span { display: grid; width: 32px; height: 32px; margin: 0; place-items: center; border: 2px solid var(--pin-color); border-radius: 50%; color: var(--pin-color); background: #fffdf8; box-shadow: 0 2px 7px #263c3555; }
 .bangkok-map__pin svg { display: block; width: 17px; height: 17px; }
 .bangkok-map__pin--user span { width: 32px; height: 32px; background: #e9f4fb; box-shadow: 0 0 0 2px #285f89, 0 2px 6px #263c3566; }

@@ -5,6 +5,7 @@ import type { AppLocale } from '../i18n/LanguageProvider';
 import type { BangkokMapPlace, MapCategory } from '../data/bangkok-map';
 import type { GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
 import { createDashboardMapController, type DashboardMapController, type MapBounds, type MapPoint } from '../lib/dashboard-map-controller';
+import { HOTEL_DESTINATION_MARKER_SVG } from '../lib/map-marker-icons';
 import MapboxBasemapLayer from './MapboxBasemapLayer';
 import 'leaflet/dist/leaflet.css';
 
@@ -104,7 +105,15 @@ function makeDestinationIcon(): L.DivIcon {
   });
 }
 
-const hotelDestinationSymbol = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8h5v13M10 21V3h6v18M16 21V8h3v13"/><path d="M6.5 11h2M6.5 14h2M12 7h2M12 10h2M12 13h2M12 16h2M17.5 11h1M17.5 14h1"/></svg>';
+function makeHotelDestinationIcon(): L.DivIcon {
+  return L.divIcon({
+    className: 'bangkok-map__hotel-destination-pin',
+    html: HOTEL_DESTINATION_MARKER_SVG,
+    iconSize: [48, 54],
+    iconAnchor: [24, 51],
+    tooltipAnchor: [0, -48],
+  });
+}
 
 function MapControls({
   mapRef,
@@ -291,15 +300,10 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
       props.selectedGeocodedLocation?.id.startsWith('food-map:')
       && props.selectedGeocodedLocation.category === 'Restaurants',
     );
+    if (isHotelDestination) return makeHotelDestinationIcon();
     return makePinIcon(
-      isHotelDestination
-        ? '#ffab12'
-        : isRestaurantDestination
-          ? '#ffc333'
-          : (category && props.categoryColors[category]) || '#db2777',
-      isHotelDestination
-        ? hotelDestinationSymbol
-        : category ? props.categorySymbols[category] : undefined,
+      isRestaurantDestination ? '#ffc333' : (category && props.categoryColors[category]) || '#db2777',
+      category ? props.categorySymbols[category] : undefined,
       'selected',
     );
   }, [props.categoryColors, props.categorySymbols, props.selectedGeocodedLocation?.category, props.selectedGeocodedLocation?.id]);
