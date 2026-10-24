@@ -221,7 +221,7 @@ function AuthPages() {
             <Route path="/trips/:id"><FeatureAccessGate feature="Trip plan"><TripEditor /></FeatureAccessGate></Route>
             <Route path="/shared-trips/:token"><FeatureAccessGate feature="Shared trip"><SharedTripPage /></FeatureAccessGate></Route>
             <Route path="/community"><FeatureAccessGate feature="Community"><Community /></FeatureAccessGate></Route>
-            <Route path="/photos"><FeatureAccessGate feature="Traveler photos"><Photos /></FeatureAccessGate></Route>
+            <Route path="/photos"><Photos /></Route>
             <Route path="/moderation"><FeatureAccessGate feature="Moderation"><Moderation /></FeatureAccessGate></Route>
             <Route component={NotFound} />
           </Switch>

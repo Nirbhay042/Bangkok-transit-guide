@@ -1,14 +1,19 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useAuth } from '@clerk/react';
-import { ArrowLeft, ArrowRight, Camera, ImageOff, MapPin, Star, X } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useLocation } from 'wouter';
+import { ArrowLeft, ArrowRight, Camera, Heart, ImageOff, MapPin, Star, X } from 'lucide-react';
 import {
   getGetReviewPhotoQueryKey,
-  getListReviewPhotosQueryKey,
+  getListTravelerPhotosQueryKey,
+  useCreateTravelerPhoto,
   useGetReviewPhoto,
-  useListReviewPhotos,
+  useListTravelerPhotos,
+  useRequestReviewPhotoUpload,
+  useToggleTravelerPhotoLike,
 } from '@workspace/api-client-react';
-import type { ReviewPhotoGalleryItem } from '@workspace/api-client-react';
-import { AppShell, LoadingPanel, SignInNudge } from '../components/AppShell';
+import type { TravelerPhoto } from '@workspace/api-client-react';
+import { AppShell, LoadingPanel } from '../components/AppShell';
 import { guideEntries } from '../data/guide';
 import { useLanguage } from '../i18n/LanguageProvider';
 
@@ -16,15 +21,31 @@ const PAGE_SIZE = 12;
 
 export default function Photos() {
   const { isLoaded, isSignedIn } = useAuth();
+  const [, navigate] = useLocation();
+  const queryClient = useQueryClient();
   const [placeId, setPlaceId] = useState('');
   const [offset, setOffset] = useState(0);
-  const [selectedPhoto, setSelectedPhoto] = useState<ReviewPhotoGalleryItem | null>(null);
+  const [selectedPhoto, setSelectedPhoto] = useState<TravelerPhoto | null>(null);
+  const [showUpload, setShowUpload] = useState(false);
+  const [uploadPlaceId, setUploadPlaceId] = useState('');
+  const [caption, setCaption] = useState('');
+  const [file, setFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  const [uploadMessage, setUploadMessage] = useState('');
+  const [likeError, setLikeError] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const uploadUrl = useRequestReviewPhotoUpload({ request: { credentials: 'include' } });
+  const createPhoto = useCreateTravelerPhoto({ request: { credentials: 'include' } });
+  const toggleLike = useToggleTravelerPhotoLike({ request: { credentials: 'include' } });
+  const previewUrl = useMemo(() => file ? URL.createObjectURL(file) : null, [file]);
+  useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
   const params = useMemo(
     () => ({ ...(placeId ? { placeId } : {}), limit: PAGE_SIZE, offset }),
     [placeId, offset],
   );
-  const gallery = useListReviewPhotos(params, {
-    query: { enabled: Boolean(isLoaded && isSignedIn), queryKey: getListReviewPhotosQueryKey(params) },
+  const gallery = useListTravelerPhotos(params, {
+    query: { enabled: isLoaded, queryKey: getListTravelerPhotosQueryKey(params) },
     request: { credentials: 'include' },
   });
   const photos = gallery.data?.photos ?? [];
@@ -35,39 +56,159 @@ export default function Photos() {
   const placeName = (id: string) => guideEntries.find((entry) => entry.id === id)?.name ?? 'Bangkok place';
 
   if (!isLoaded) return <div className="page-shell"><LoadingPanel label="Loading traveler photos" /></div>;
-  if (!isSignedIn) return <AppShell eyebrow="Traveler photos" title="Traveler photos" intro="Sign in to browse the traveler photo gallery."><SignInNudge>Sign in to see photos shared by travelers.</SignInNudge></AppShell>;
+
+  function requireSignIn() {
+    navigate(`/sign-in?redirect_url=${encodeURIComponent('/photos')}`);
+  }
+
+  async function submitMemory(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setUploadError('');
+    if (!isSignedIn) {
+      requireSignIn();
+      return;
+    }
+    if (!file || !uploadPlaceId) {
+      setUploadError('Choose a photo and a place to publish it.');
+      return;
+    }
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
+      setUploadError('Choose a JPG, PNG or WebP photo under 10 MB.');
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const signed = await uploadUrl.mutateAsync({
+        data: {
+          fileName: file.name.slice(0, 180),
+          contentType: file.type as 'image/jpeg' | 'image/png' | 'image/webp',
+          size: file.size,
+        },
+      });
+      const response = await fetch(signed.uploadUrl, {
+        method: 'PUT',
+        headers: { 'Content-Type': file.type },
+        body: file,
+      });
+      if (!response.ok) throw new Error('Upload failed');
+      await createPhoto.mutateAsync({
+        data: {
+          placeId: uploadPlaceId,
+          photoPath: signed.objectPath,
+          ...(caption.trim() ? { caption: caption.trim() } : {}),
+        },
+      });
+      await queryClient.invalidateQueries({ queryKey: getListTravelerPhotosQueryKey() });
+      setShowUpload(false);
+      setUploadPlaceId('');
+      setCaption('');
+      setFile(null);
+      setUploadError('');
+      setUploadMessage('Photo added to Shared by travelers.');
+      if (fileInput.current) fileInput.current.value = '';
+    } catch {
+      setUploadError('The photo could not be published. Please try again.');
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  function handleLike(photoKey: string) {
+    setLikeError(false);
+    if (!isSignedIn) {
+      requireSignIn();
+      return;
+    }
+    toggleLike.mutate(
+      { photoKey },
+      {
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: getListTravelerPhotosQueryKey() }),
+        onError: () => setLikeError(true),
+      },
+    );
+  }
 
   return (
     <AppShell
+      className="traveler-photos-page"
       eyebrow="A city through traveler eyes"
       title="Bangkok, as it happened."
-      intro="Real snapshots shared with traveler reviews. Browse the places, small moments and details people chose to remember."
+      intro="Browse Bangkok photos shared by travelers, or add a memory from your own trip."
     >
       <section className="photo-gallery" aria-label="Traveler review photos">
         <div className="photo-gallery-intro">
           <div className="photo-gallery-stamp"><Camera size={20} strokeWidth={1.5} /><span>FIELD<br />NOTES</span></div>
           <div className="photo-gallery-copy">
             <span className="mini-label">SHARED BY TRAVELERS</span>
-            <p>Every image belongs to a real review. Pick a place to see what visitors noticed there.</p>
+            <p>Anyone can browse these photos. Choose a place to see memories from that part of Bangkok.</p>
           </div>
-          <label className="photo-place-filter">
-            <span>PLACE</span>
-            <select
-              value={placeId}
-              onChange={(event) => { setPlaceId(event.target.value); setOffset(0); }}
-              aria-label="Filter photos by place"
-              data-testid="select-photo-place"
+          <div className="photo-gallery-controls">
+            <button
+              type="button"
+              className="button-primary photo-upload-trigger"
+              onClick={() => { setUploadMessage(''); isSignedIn ? setShowUpload((value) => !value) : requireSignIn(); }}
+              data-testid="button-upload-memory"
             >
-              <option value="">All places</option>
-              {guideEntries.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
-            </select>
-          </label>
+              <Camera size={16} /> Upload your memory
+            </button>
+            <label className="photo-place-filter">
+              <span>PLACE</span>
+              <select
+                value={placeId}
+                onChange={(event) => { setPlaceId(event.target.value); setOffset(0); }}
+                aria-label="Filter photos by place"
+                data-testid="select-photo-place"
+              >
+                <option value="">All places</option>
+                {guideEntries.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+              </select>
+            </label>
+          </div>
         </div>
+
+        {uploadMessage && <p className="photo-upload-success" role="status">{uploadMessage}</p>}
+        {showUpload && (
+          <form className="memory-upload-form" onSubmit={submitMemory} data-testid="form-upload-memory">
+            <div className="memory-upload-heading">
+              <div><span className="mini-label">UPLOAD YOUR MEMORY</span><h2>Share a Bangkok moment.</h2><p>This photo will be visible to everyone in Shared by travelers.</p></div>
+              <button type="button" className="text-button" onClick={() => { setShowUpload(false); setUploadError(''); }}>Cancel</button>
+            </div>
+            <label className="memory-upload-field">
+              <span>Place <b aria-hidden="true">*</b></span>
+              <select required value={uploadPlaceId} onChange={(event) => setUploadPlaceId(event.target.value)} data-testid="select-memory-place">
+                <option value="">Choose a place</option>
+                {guideEntries.map((entry) => <option key={entry.id} value={entry.id}>{entry.name} · {entry.category}</option>)}
+              </select>
+            </label>
+            <label className="memory-upload-field">
+              <span>Photo <b aria-hidden="true">*</b></span>
+              <input
+                ref={fileInput}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                required
+                onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+                data-testid="input-memory-photo"
+              />
+              <small>JPG, PNG or WebP · up to 10 MB</small>
+            </label>
+            {previewUrl && <img className="memory-upload-preview" src={previewUrl} alt="Selected Bangkok memory preview" draggable={false} />}
+            <label className="memory-upload-field">
+              <span>Caption (optional)</span>
+              <textarea value={caption} maxLength={500} rows={3} onChange={(event) => setCaption(event.target.value)} placeholder="Add a short caption" data-testid="input-memory-caption" />
+            </label>
+            {uploadError && <p className="form-error" role="alert" data-testid="error-memory-upload">{uploadError}</p>}
+            <button className="button-primary" type="submit" disabled={uploading} data-testid="button-publish-memory">
+              {uploading ? 'Publishing…' : 'Publish photo'} <ArrowRight size={15} />
+            </button>
+          </form>
+        )}
 
         {!gallery.isLoading && !gallery.isError && (
           <div className="photo-results-line" aria-live="polite" data-testid="photo-results-count">
             <span>{selectedPlace ? selectedPlace.name : 'Across the city'}</span>
-            <span>{total.toLocaleString()} {total === 1 ? 'traveler photo' : 'traveler photos'}</span>
+            <span>{total.toLocaleString()} <span>{total === 1 ? 'traveler photo' : 'traveler photos'}</span></span>
           </div>
         )}
 
@@ -88,14 +229,23 @@ export default function Photos() {
             <Camera size={25} />
             <span className="mini-label">NO PHOTOS HERE YET</span>
             <h2>{placeId ? 'No traveler photos for this place yet.' : 'No traveler photos yet.'}</h2>
-            <p>{placeId ? 'Choose another place to see its traveler photos.' : 'Photos appear here when travelers add them to reviews.'}</p>
+            <p>{placeId ? 'Choose another place to see its traveler photos.' : 'Travelers can upload a memory and attach it to a place.'}</p>
             {placeId && <button type="button" className="button-secondary" onClick={() => { setPlaceId(''); setOffset(0); }} data-testid="button-clear-photo-place">See every place</button>}
           </div>
         ) : (
           <>
             <div className="photo-grid" data-testid="photo-gallery-grid">
               {photos.map((photo, index) => (
-                <PhotoCard key={photo.id} photo={photo} index={index} placeName={placeName(photo.placeId)} onOpen={() => setSelectedPhoto(photo)} />
+                <PhotoCard
+                  key={photo.id}
+                  photo={photo}
+                  index={index}
+                  placeName={placeName(photo.placeId)}
+                  isSignedIn={Boolean(isSignedIn)}
+                  isLikePending={toggleLike.isPending && toggleLike.variables?.photoKey === photo.id}
+                  onLike={() => handleLike(photo.id)}
+                  onOpen={() => setSelectedPhoto(photo)}
+                />
               ))}
             </div>
             <nav className="photo-pagination" aria-label="Photo gallery pages">
@@ -107,13 +257,41 @@ export default function Photos() {
             </nav>
           </>
         )}
+        {likeError && <p className="form-error" role="alert">Your like could not be saved. Please try again.</p>}
       </section>
-      {selectedPhoto && <PhotoLightbox photo={selectedPhoto} placeName={placeName(selectedPhoto.placeId)} onClose={() => setSelectedPhoto(null)} />}
+      {selectedPhoto && (
+        <PhotoLightbox
+          photo={selectedPhoto}
+          placeName={placeName(selectedPhoto.placeId)}
+          isSignedIn={Boolean(isSignedIn)}
+          isLikePending={toggleLike.isPending && toggleLike.variables?.photoKey === selectedPhoto.id}
+          onLike={() => handleLike(selectedPhoto.id)}
+          onClose={() => setSelectedPhoto(null)}
+        />
+      )}
     </AppShell>
   );
 }
 
-function PhotoCard({ photo, index, placeName, onOpen }: { photo: ReviewPhotoGalleryItem; index: number; placeName: string; onOpen: () => void }) {
+function LikeButton({ photo, isSignedIn, isPending, onLike }: { photo: TravelerPhoto; isSignedIn: boolean; isPending: boolean; onLike: () => void }) {
+  return (
+    <button
+      type="button"
+      className={`photo-like-button${photo.likedByMe ? ' liked' : ''}`}
+      aria-pressed={photo.likedByMe}
+      aria-label={isSignedIn ? `${photo.likedByMe ? 'Unlike' : 'Like'} photo, ${photo.likesCount} likes` : 'Sign in to like this photo'}
+      onClick={onLike}
+      disabled={isPending}
+      data-testid={`button-like-photo-${photo.id}`}
+    >
+      <Heart size={16} fill={photo.likedByMe ? 'currentColor' : 'none'} />
+      <span>{photo.likesCount} <span>{photo.likesCount === 1 ? 'like' : 'likes'}</span></span>
+      {!isSignedIn && <small>Sign in to like</small>}
+    </button>
+  );
+}
+
+function PhotoCard({ photo, index, placeName, isSignedIn, isLikePending, onLike, onOpen }: { photo: TravelerPhoto; index: number; placeName: string; isSignedIn: boolean; isLikePending: boolean; onLike: () => void; onOpen: () => void }) {
   const { locale } = useLanguage();
   const photoParams = { objectPath: photo.photoPath };
   const resolved = useGetReviewPhoto(photoParams, {
@@ -123,21 +301,22 @@ function PhotoCard({ photo, index, placeName, onOpen }: { photo: ReviewPhotoGall
   const date = new Date(photo.createdAt);
   return (
     <article className={`photo-card photo-card-${index % 5}`} data-testid={`photo-card-${photo.id}`}>
-      <button type="button" className="photo-image-button" onClick={onOpen} aria-label={`Open traveler photo from ${placeName}`} data-testid={`button-open-photo-${photo.id}`}>
-        {resolved.data?.photoUrl ? <img src={resolved.data.photoUrl} alt={`Traveler photo from ${placeName}`} loading={index > 3 ? 'lazy' : 'eager'} /> : resolved.isError ? <span className="photo-unavailable"><ImageOff size={20} />Photo unavailable</span> : <span className="photo-image-loading" aria-label="Loading traveler photo" />}
-        <span className="photo-image-open">View review <ArrowRight size={13} /></span>
+      <button type="button" className="photo-image-button" onClick={onOpen} onContextMenu={(event) => event.preventDefault()} aria-label={`Open traveler photo from ${placeName}`} data-testid={`button-open-photo-${photo.id}`}>
+        {resolved.data?.photoUrl ? <img src={resolved.data.photoUrl} alt={`Traveler photo from ${placeName}`} loading={index > 3 ? 'lazy' : 'eager'} draggable={false} onDragStart={(event) => event.preventDefault()} /> : resolved.isError ? <span className="photo-unavailable"><ImageOff size={20} />Photo unavailable</span> : <span className="photo-image-loading" aria-label="Loading traveler photo" />}
+        <span className="photo-image-open">View photo <ArrowRight size={13} /></span>
       </button>
       <div className="photo-card-caption">
         <div className="photo-place-line"><MapPin size={12} /><strong>{placeName}</strong></div>
-        <div className="photo-review-stars" aria-label={`${photo.rating} out of 5 stars`}>{Array.from({ length: 5 }, (_, star) => <Star key={star} size={11} fill={star < photo.rating ? 'currentColor' : 'none'} />)}</div>
-        <p translate="no">{photo.body}</p>
+        {photo.rating !== null && <div className="photo-review-stars" aria-label={`${photo.rating} out of 5 stars`}>{Array.from({ length: 5 }, (_, star) => <Star key={star} size={11} fill={star < photo.rating! ? 'currentColor' : 'none'} />)}</div>}
+        {photo.body && <p translate="no">{photo.body}</p>}
         <div className="photo-author-line"><span className="avatar-initial">{photo.authorName.slice(0, 1).toUpperCase()}</span><b translate="no">{photo.authorName}</b><time>{date.toLocaleDateString(locale, { month: 'short', year: 'numeric' })}</time></div>
+        <LikeButton photo={photo} isSignedIn={isSignedIn} isPending={isLikePending} onLike={onLike} />
       </div>
     </article>
   );
 }
 
-function PhotoLightbox({ photo, placeName, onClose }: { photo: ReviewPhotoGalleryItem; placeName: string; onClose: () => void }) {
+function PhotoLightbox({ photo, placeName, isSignedIn, isLikePending, onLike, onClose }: { photo: TravelerPhoto; placeName: string; isSignedIn: boolean; isLikePending: boolean; onLike: () => void; onClose: () => void }) {
   const { locale } = useLanguage();
   const photoParams = { objectPath: photo.photoPath };
   const resolved = useGetReviewPhoto(photoParams, {
@@ -145,18 +324,19 @@ function PhotoLightbox({ photo, placeName, onClose }: { photo: ReviewPhotoGaller
     request: { credentials: 'include' },
   });
   return (
-    <div className="photo-lightbox" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }} data-testid={`photo-lightbox-${photo.id}`}>
+    <div className="photo-lightbox" role="presentation" onContextMenu={(event) => event.preventDefault()} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }} data-testid={`photo-lightbox-${photo.id}`}>
       <section className="photo-lightbox-panel" role="dialog" aria-modal="true" aria-label={`Traveler review photo at ${placeName}`}>
         <button className="photo-lightbox-close" type="button" onClick={onClose} aria-label="Close photo" data-testid="button-close-photo"><X size={19} /></button>
         <div className="photo-lightbox-image">
-          {resolved.data?.photoUrl ? <img src={resolved.data.photoUrl} alt={`Traveler photo from ${placeName}`} /> : <span className="photo-image-loading" />}
+          {resolved.data?.photoUrl ? <img src={resolved.data.photoUrl} alt={`Traveler photo from ${placeName}`} draggable={false} onDragStart={(event) => event.preventDefault()} onContextMenu={(event) => event.preventDefault()} /> : <span className="photo-image-loading" />}
         </div>
         <div className="photo-lightbox-review">
           <span className="mini-label">A TRAVELER’S NOTE</span>
           <h2>{placeName}</h2>
-          <div className="photo-review-stars" aria-label={`${photo.rating} out of 5 stars`}>{Array.from({ length: 5 }, (_, star) => <Star key={star} size={12} fill={star < photo.rating ? 'currentColor' : 'none'} />)}</div>
-          <blockquote translate="no">{photo.body}</blockquote>
+          {photo.rating !== null && <div className="photo-review-stars" aria-label={`${photo.rating} out of 5 stars`}>{Array.from({ length: 5 }, (_, star) => <Star key={star} size={12} fill={star < photo.rating! ? 'currentColor' : 'none'} />)}</div>}
+          {photo.body && <blockquote translate="no">{photo.body}</blockquote>}
           <div className="photo-author-line"><span className="avatar-initial">{photo.authorName.slice(0, 1).toUpperCase()}</span><b translate="no">{photo.authorName}</b><time>{new Date(photo.createdAt).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}</time></div>
+          <LikeButton photo={photo} isSignedIn={isSignedIn} isPending={isLikePending} onLike={onLike} />
         </div>
       </section>
     </div>

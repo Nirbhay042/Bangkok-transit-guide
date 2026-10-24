@@ -184,6 +184,109 @@ export const ListReviewPhotosResponse = zod.object({
 
 
 /**
+ * @summary Browse public traveler photos and memories, optionally for one place
+ */
+export const listTravelerPhotosQueryPlaceIdMax = 180;
+
+export const listTravelerPhotosQueryLimitDefault = 12;
+export const listTravelerPhotosQueryLimitMax = 48;
+
+export const listTravelerPhotosQueryOffsetDefault = 0;
+export const listTravelerPhotosQueryOffsetMin = 0;
+export const listTravelerPhotosQueryOffsetMax = 5000;
+
+
+
+export const ListTravelerPhotosQueryParams = zod.object({
+  "placeId": zod.coerce.string().min(1).max(listTravelerPhotosQueryPlaceIdMax).optional(),
+  "limit": zod.coerce.number().int().min(1).max(listTravelerPhotosQueryLimitMax).default(listTravelerPhotosQueryLimitDefault),
+  "offset": zod.coerce.number().int().min(listTravelerPhotosQueryOffsetMin).max(listTravelerPhotosQueryOffsetMax).default(listTravelerPhotosQueryOffsetDefault)
+})
+
+export const listTravelerPhotosResponsePhotosItemRatingMax = 5;
+
+export const listTravelerPhotosResponsePhotosItemLikesCountMin = 0;
+
+
+
+export const ListTravelerPhotosResponse = zod.object({
+  "photos": zod.array(zod.object({
+  "id": zod.string(),
+  "source": zod.enum(['review', 'memory']),
+  "placeId": zod.string(),
+  "authorName": zod.string(),
+  "rating": zod.number().int().min(1).max(listTravelerPhotosResponsePhotosItemRatingMax).nullable(),
+  "body": zod.string(),
+  "photoPath": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "likesCount": zod.number().int().min(listTravelerPhotosResponsePhotosItemLikesCountMin),
+  "likedByMe": zod.boolean()
+})),
+  "total": zod.number().int()
+})
+
+
+/**
+ * @summary Publish a traveler memory photo for a Bangkok guide place
+ */
+export const createTravelerPhotoBodyPlaceIdMax = 180;
+
+
+export const createTravelerPhotoBodyPlaceIdRegExp = new RegExp('^[a-z0-9-]+$');
+export const createTravelerPhotoBodyPhotoPathMax = 240;
+
+export const createTravelerPhotoBodyCaptionMax = 500;
+
+
+
+export const CreateTravelerPhotoBody = zod.object({
+  "placeId": zod.string().min(1).max(createTravelerPhotoBodyPlaceIdMax).regex(createTravelerPhotoBodyPlaceIdRegExp),
+  "photoPath": zod.string().min(1).max(createTravelerPhotoBodyPhotoPathMax),
+  "caption": zod.string().max(createTravelerPhotoBodyCaptionMax).optional()
+})
+
+export const createTravelerPhotoResponseRatingMax = 5;
+
+export const createTravelerPhotoResponseLikesCountMin = 0;
+
+
+
+export const CreateTravelerPhotoResponse = zod.object({
+  "id": zod.string(),
+  "source": zod.enum(['review', 'memory']),
+  "placeId": zod.string(),
+  "authorName": zod.string(),
+  "rating": zod.number().int().min(1).max(createTravelerPhotoResponseRatingMax).nullable(),
+  "body": zod.string(),
+  "photoPath": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "likesCount": zod.number().int().min(createTravelerPhotoResponseLikesCountMin),
+  "likedByMe": zod.boolean()
+})
+
+
+/**
+ * @summary Like or unlike a public traveler photo
+ */
+export const toggleTravelerPhotoLikePathPhotoKeyMax = 80;
+
+
+
+export const ToggleTravelerPhotoLikeParams = zod.object({
+  "photoKey": zod.coerce.string().min(1).max(toggleTravelerPhotoLikePathPhotoKeyMax)
+})
+
+export const toggleTravelerPhotoLikeResponseLikesCountMin = 0;
+
+
+
+export const ToggleTravelerPhotoLikeResponse = zod.object({
+  "liked": zod.boolean(),
+  "likesCount": zod.number().int().min(toggleTravelerPhotoLikeResponseLikesCountMin)
+})
+
+
+/**
  * @summary List reviews, optionally for one place
  */
 export const listReviewsQueryLimitMax = 100;

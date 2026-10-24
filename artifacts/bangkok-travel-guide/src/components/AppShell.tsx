@@ -23,7 +23,7 @@ function categoryLabel(category: GuideCategory) {
   return category;
 }
 
-export function AppShell({ children, eyebrow, title, intro, actions, authRedirectTo, preserveTitle = false }: {
+export function AppShell({ children, eyebrow, title, intro, actions, authRedirectTo, preserveTitle = false, className }: {
   children: ReactNode;
   eyebrow: string;
   title: string;
@@ -31,6 +31,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
   actions?: ReactNode;
   authRedirectTo?: string;
   preserveTitle?: boolean;
+  className?: string;
 }) {
   const [pathname] = useLocation();
   const currentPath = pathname.replace(/\/+$/, '') || '/';
@@ -44,7 +45,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
     request: { credentials: 'include' },
   });
   return (
-    <div className="planner-shell">
+    <div className={`planner-shell${className ? ` ${className}` : ''}`}>
       <header className="planner-topbar">
         <Link className="wordmark" href="/"><span className="mark">B</span><span><strong>Bangkok</strong><small>BANGKOK TRAVEL GUIDE</small></span></Link>
         <nav className="planner-nav" aria-label="Main navigation">

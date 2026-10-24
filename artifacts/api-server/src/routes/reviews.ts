@@ -1,21 +1,30 @@
 import { and, avg, count, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
+import { getAuth } from "@clerk/express";
 import { Router, type IRouter } from "express";
 import {
+  CreateTravelerPhotoBody,
+  CreateTravelerPhotoResponse,
   CreateReviewBody,
   CreateReviewResponse,
   DeleteReviewParams,
   DeleteReviewResponse,
+  ListTravelerPhotosQueryParams,
+  ListTravelerPhotosResponse,
   ListReviewPhotosQueryParams,
   ListReviewPhotosResponse,
   ListReviewSummariesResponse,
   ListReviewsQueryParams,
   ListReviewsResponse,
+  ToggleTravelerPhotoLikeParams,
+  ToggleTravelerPhotoLikeResponse,
 } from "@workspace/api-zod";
 import {
   db,
   photoUploadsTable,
   pointEventsTable,
   reviewsTable,
+  travelerPhotoLikesTable,
+  travelerPhotosTable,
   travelerProfilesTable,
 } from "@workspace/db";
 import { requireAuth, requireUserId } from "../middlewares/auth";
@@ -91,6 +100,364 @@ router.get("/reviews/photos", async (req, res): Promise<void> => {
     }),
   );
 });
+
+router.get("/traveler-photos", async (req, res): Promise<void> => {
+  const parsed = ListTravelerPhotosQueryParams.safeParse(req.query);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const placeFilter = parsed.data.placeId
+    ? eq(reviewsTable.placeId, parsed.data.placeId)
+    : undefined;
+  const memoryPlaceFilter = parsed.data.placeId
+    ? eq(travelerPhotosTable.placeId, parsed.data.placeId)
+    : undefined;
+  const rowLimit = parsed.data.offset + parsed.data.limit;
+  const [reviewPhotos, memoryPhotos, [reviewCount], [memoryCount]] =
+    await Promise.all([
+      db
+        .select({
+          id: reviewsTable.id,
+          placeId: reviewsTable.placeId,
+          userId: reviewsTable.userId,
+          rating: reviewsTable.rating,
+          body: reviewsTable.body,
+          photoPath: reviewsTable.photoPath,
+          createdAt: reviewsTable.createdAt,
+        })
+        .from(reviewsTable)
+        .where(
+          and(
+            eq(reviewsTable.isHidden, false),
+            isNotNull(reviewsTable.photoPath),
+            placeFilter,
+          ),
+        )
+        .orderBy(desc(reviewsTable.createdAt), desc(reviewsTable.id))
+        .limit(rowLimit),
+      db
+        .select({
+          id: travelerPhotosTable.id,
+          placeId: travelerPhotosTable.placeId,
+          userId: travelerPhotosTable.userId,
+          body: travelerPhotosTable.caption,
+          photoPath: travelerPhotosTable.photoPath,
+          createdAt: travelerPhotosTable.createdAt,
+        })
+        .from(travelerPhotosTable)
+        .where(memoryPlaceFilter)
+        .orderBy(desc(travelerPhotosTable.createdAt), desc(travelerPhotosTable.id))
+        .limit(rowLimit),
+      db
+        .select({ total: count() })
+        .from(reviewsTable)
+        .where(
+          and(
+            eq(reviewsTable.isHidden, false),
+            isNotNull(reviewsTable.photoPath),
+            placeFilter,
+          ),
+        ),
+      db
+        .select({ total: count() })
+        .from(travelerPhotosTable)
+        .where(memoryPlaceFilter),
+    ]);
+
+  const merged = [
+    ...reviewPhotos.flatMap((photo) =>
+      photo.photoPath
+        ? [{
+            id: `review:${photo.id}`,
+            source: "review" as const,
+            placeId: photo.placeId,
+            userId: photo.userId,
+            rating: photo.rating,
+            body: photo.body,
+            photoPath: photo.photoPath,
+            createdAt: photo.createdAt,
+          }]
+        : [],
+    ),
+    ...memoryPhotos.map((photo) => ({
+      id: `memory:${photo.id}`,
+      source: "memory" as const,
+      placeId: photo.placeId,
+      userId: photo.userId,
+      rating: null,
+      body: photo.body,
+      photoPath: photo.photoPath,
+      createdAt: photo.createdAt,
+    })),
+  ].sort((a, b) =>
+    b.createdAt.getTime() - a.createdAt.getTime() || b.id.localeCompare(a.id),
+  );
+  const page = merged.slice(parsed.data.offset, parsed.data.offset + parsed.data.limit);
+  const userIds = [...new Set(page.map((photo) => photo.userId))];
+  const photoKeys = page.map((photo) => photo.id);
+  const [profiles, likeCounts, viewerLikes] = await Promise.all([
+    userIds.length
+      ? db
+          .select({
+            userId: travelerProfilesTable.userId,
+            displayName: travelerProfilesTable.displayName,
+          })
+          .from(travelerProfilesTable)
+          .where(inArray(travelerProfilesTable.userId, userIds))
+      : Promise.resolve([]),
+    photoKeys.length
+      ? db
+          .select({
+            photoKey: travelerPhotoLikesTable.photoKey,
+            total: count(),
+          })
+          .from(travelerPhotoLikesTable)
+          .where(inArray(travelerPhotoLikesTable.photoKey, photoKeys))
+          .groupBy(travelerPhotoLikesTable.photoKey)
+      : Promise.resolve([]),
+    getAuth(req).userId && photoKeys.length
+      ? db
+          .select({ photoKey: travelerPhotoLikesTable.photoKey })
+          .from(travelerPhotoLikesTable)
+          .where(
+            and(
+              eq(travelerPhotoLikesTable.userId, getAuth(req).userId!),
+              inArray(travelerPhotoLikesTable.photoKey, photoKeys),
+            ),
+          )
+      : Promise.resolve([]),
+  ]);
+  const profileByUser = new Map(
+    profiles.map((profile) => [profile.userId, profile.displayName]),
+  );
+  const likesByPhoto = new Map(
+    likeCounts.map((item) => [item.photoKey, Number(item.total)]),
+  );
+  const likedPhotoKeys = new Set(viewerLikes.map((item) => item.photoKey));
+
+  res.json(
+    ListTravelerPhotosResponse.parse({
+      photos: page.map((photo) => ({
+        id: photo.id,
+        source: photo.source,
+        placeId: photo.placeId,
+        authorName: profileByUser.get(photo.userId) ?? "Bangkok traveler",
+        rating: photo.rating,
+        body: photo.body,
+        photoPath: photo.photoPath,
+        createdAt: photo.createdAt,
+        likesCount: likesByPhoto.get(photo.id) ?? 0,
+        likedByMe: likedPhotoKeys.has(photo.id),
+      })),
+      total: Number(reviewCount?.total ?? 0) + Number(memoryCount?.total ?? 0),
+    }),
+  );
+});
+
+router.post("/traveler-photos", requireAuth, async (req, res): Promise<void> => {
+  const userId = requireUserId(req);
+  const parsed = CreateTravelerPhotoBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  if (!/^\/objects\/uploads\/[a-z0-9-]+$/i.test(parsed.data.photoPath)) {
+    res.status(400).json({ error: "This photo upload is not available to your account." });
+    return;
+  }
+
+  const [upload] = await db
+    .select()
+    .from(photoUploadsTable)
+    .where(
+      and(
+        eq(photoUploadsTable.objectPath, parsed.data.photoPath),
+        eq(photoUploadsTable.ownerId, userId),
+        isNull(photoUploadsTable.claimedAt),
+      ),
+    )
+    .limit(1);
+  if (!upload) {
+    res.status(400).json({ error: "This photo upload is not available to your account." });
+    return;
+  }
+
+  try {
+    const file = await objectStorage.getObjectEntityFile(parsed.data.photoPath);
+    const [metadata] = await file.getMetadata();
+    const actualSize = Number(metadata.size ?? 0);
+    const actualType = String(metadata.contentType ?? "");
+    if (
+      actualSize < 1 ||
+      actualSize > 10 * 1024 * 1024 ||
+      actualSize !== upload.size ||
+      actualType !== upload.contentType ||
+      !allowedImageTypes.has(actualType)
+    ) {
+      res.status(400).json({ error: "Choose a JPEG, PNG or WebP image under 10 MB." });
+      return;
+    }
+  } catch (error) {
+    req.log.warn({ err: error }, "Traveler photo upload could not be verified");
+    res.status(400).json({ error: "The photo upload is not ready yet. Try again." });
+    return;
+  }
+
+  let photo: typeof travelerPhotosTable.$inferSelect | undefined;
+  try {
+    await objectStorage.trySetObjectEntityAclPolicy(parsed.data.photoPath, {
+      owner: userId,
+      visibility: "public",
+    });
+    photo = await db.transaction(async (tx) => {
+      const [claimedUpload] = await tx
+        .update(photoUploadsTable)
+        .set({ claimedAt: new Date() })
+        .where(
+          and(
+            eq(photoUploadsTable.objectPath, parsed.data.photoPath),
+            eq(photoUploadsTable.ownerId, userId),
+            isNull(photoUploadsTable.claimedAt),
+          ),
+        )
+        .returning({ id: photoUploadsTable.id });
+      if (!claimedUpload) return undefined;
+      const [created] = await tx
+        .insert(travelerPhotosTable)
+        .values({
+          userId,
+          placeId: parsed.data.placeId,
+          caption: parsed.data.caption?.trim() ?? "",
+          photoPath: parsed.data.photoPath,
+        })
+        .returning();
+      return created;
+    });
+  } catch (error) {
+    try {
+      await objectStorage.trySetObjectEntityAclPolicy(parsed.data.photoPath, {
+        owner: userId,
+        visibility: "private",
+      });
+    } catch (aclError) {
+      req.log.warn({ err: aclError }, "Unpublished traveler photo could not be made private");
+    }
+    req.log.error({ err: error }, "Could not publish traveler photo");
+    res.status(500).json({ error: "The photo could not be published. Try again." });
+    return;
+  }
+
+  if (!photo) {
+    await objectStorage.trySetObjectEntityAclPolicy(parsed.data.photoPath, {
+      owner: userId,
+      visibility: "private",
+    });
+    res.status(409).json({ error: "This photo upload has already been used." });
+    return;
+  }
+
+  const [profile] = await db
+    .select({ displayName: travelerProfilesTable.displayName })
+    .from(travelerProfilesTable)
+    .where(eq(travelerProfilesTable.userId, userId))
+    .limit(1);
+  res.status(201).json(
+    CreateTravelerPhotoResponse.parse({
+      id: `memory:${photo.id}`,
+      source: "memory",
+      placeId: photo.placeId,
+      authorName: profile?.displayName ?? "Bangkok traveler",
+      rating: null,
+      body: photo.caption,
+      photoPath: photo.photoPath,
+      createdAt: photo.createdAt,
+      likesCount: 0,
+      likedByMe: false,
+    }),
+  );
+});
+
+router.post(
+  "/traveler-photos/:photoKey/like",
+  requireAuth,
+  async (req, res): Promise<void> => {
+    const parsed = ToggleTravelerPhotoLikeParams.safeParse(req.params);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const userId = requireUserId(req);
+    const [source, rawId] = parsed.data.photoKey.split(":");
+    const photoId = Number(rawId);
+    if (!Number.isSafeInteger(photoId) || photoId < 1) {
+      res.status(400).json({ error: "Invalid traveler photo." });
+      return;
+    }
+    let photoExists = false;
+    if (source === "review") {
+      const [photo] = await db
+        .select({ id: reviewsTable.id })
+        .from(reviewsTable)
+        .where(
+          and(
+            eq(reviewsTable.id, photoId),
+            isNotNull(reviewsTable.photoPath),
+            eq(reviewsTable.isHidden, false),
+          ),
+        )
+        .limit(1);
+      photoExists = Boolean(photo);
+    } else if (source === "memory") {
+      const [photo] = await db
+        .select({ id: travelerPhotosTable.id })
+        .from(travelerPhotosTable)
+        .where(eq(travelerPhotosTable.id, photoId))
+        .limit(1);
+      photoExists = Boolean(photo);
+    }
+    if (!photoExists) {
+      res.status(404).json({ error: "Traveler photo not found." });
+      return;
+    }
+
+    const photoKey = parsed.data.photoKey;
+    const [existingLike] = await db
+      .select({ id: travelerPhotoLikesTable.id })
+      .from(travelerPhotoLikesTable)
+      .where(
+        and(
+          eq(travelerPhotoLikesTable.photoKey, photoKey),
+          eq(travelerPhotoLikesTable.userId, userId),
+        ),
+      )
+      .limit(1);
+    let liked = false;
+    if (existingLike) {
+      await db
+        .delete(travelerPhotoLikesTable)
+        .where(eq(travelerPhotoLikesTable.id, existingLike.id));
+    } else {
+      const [newLike] = await db
+        .insert(travelerPhotoLikesTable)
+        .values({ photoKey, userId })
+        .onConflictDoNothing()
+        .returning({ id: travelerPhotoLikesTable.id });
+      liked = Boolean(newLike);
+    }
+    const [likeCount] = await db
+      .select({ total: count() })
+      .from(travelerPhotoLikesTable)
+      .where(eq(travelerPhotoLikesTable.photoKey, photoKey));
+    res.json(
+      ToggleTravelerPhotoLikeResponse.parse({
+        liked,
+        likesCount: Number(likeCount?.total ?? 0),
+      }),
+    );
+  },
+);
 
 router.get("/reviews/summary", async (_req, res): Promise<void> => {
   const summaries = await db

@@ -40,6 +40,7 @@ import type {
   ListModerationReportsParams,
   ListReviewPhotosParams,
   ListReviewsParams,
+  ListTravelerPhotosParams,
   MetroLinesResponse,
   MetroTimetableResponse,
   ModerationAccess,
@@ -59,6 +60,10 @@ import type {
   ReviewSummary,
   ReviewSummaryRequest,
   SharedTrip,
+  TravelerPhoto,
+  TravelerPhotoInput,
+  TravelerPhotoLikeResult,
+  TravelerPhotoList,
   TravelerProfile,
   Trip,
   TripInput,
@@ -661,6 +666,252 @@ export function useListReviewPhotos<TData = Awaited<ReturnType<typeof listReview
 
 
 
+
+export const getListTravelerPhotosUrl = (params?: ListTravelerPhotosParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/traveler-photos?${stringifiedParams}` : `/api/traveler-photos`
+}
+
+/**
+ * @summary Browse public traveler photos and memories, optionally for one place
+ */
+export const listTravelerPhotos = async (params?: ListTravelerPhotosParams, options?: Parameters<typeof customFetch>[1]): Promise<TravelerPhotoList> => {
+
+  return customFetch<TravelerPhotoList>(getListTravelerPhotosUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListTravelerPhotosQueryKey = (params?: ListTravelerPhotosParams,) => {
+    return [
+    `/api/traveler-photos`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListTravelerPhotosQueryOptions = <TData = Awaited<ReturnType<typeof listTravelerPhotos>>, TError = ErrorType<unknown>>(params?: ListTravelerPhotosParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listTravelerPhotos>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListTravelerPhotosQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTravelerPhotos>>> = ({ signal }) => listTravelerPhotos(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listTravelerPhotos>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListTravelerPhotosQueryResult = NonNullable<Awaited<ReturnType<typeof listTravelerPhotos>>>
+export type ListTravelerPhotosQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Browse public traveler photos and memories, optionally for one place
+ */
+
+export function useListTravelerPhotos<TData = Awaited<ReturnType<typeof listTravelerPhotos>>, TError = ErrorType<unknown>>(
+ params?: ListTravelerPhotosParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listTravelerPhotos>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListTravelerPhotosQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateTravelerPhotoUrl = () => {
+
+
+
+
+  return `/api/traveler-photos`
+}
+
+/**
+ * @summary Publish a traveler memory photo for a Bangkok guide place
+ */
+export const createTravelerPhoto = async (travelerPhotoInput: TravelerPhotoInput, options?: Parameters<typeof customFetch>[1]): Promise<TravelerPhoto> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<TravelerPhoto>(getCreateTravelerPhotoUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(travelerPhotoInput)
+  }
+);}
+
+
+
+
+
+export const getCreateTravelerPhotoMutationKey = () => ['createTravelerPhoto'] as const;
+
+export const getCreateTravelerPhotoMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTravelerPhoto>>, TError,CreateTravelerPhotoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createTravelerPhoto>>, TError,CreateTravelerPhotoMutationVariables, TContext> => {
+
+const mutationKey = getCreateTravelerPhotoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createTravelerPhoto>>, CreateTravelerPhotoMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createTravelerPhoto(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateTravelerPhotoMutationResult = NonNullable<Awaited<ReturnType<typeof createTravelerPhoto>>>
+    export type CreateTravelerPhotoMutationBody = BodyType<TravelerPhotoInput>
+    export type CreateTravelerPhotoMutationError = ErrorType<unknown>
+    export type CreateTravelerPhotoMutationVariables = {data: BodyType<TravelerPhotoInput>}
+
+    /**
+ * @summary Publish a traveler memory photo for a Bangkok guide place
+ */
+export const useCreateTravelerPhoto = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTravelerPhoto>>, TError,CreateTravelerPhotoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createTravelerPhoto>>,
+        TError,
+        CreateTravelerPhotoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateTravelerPhotoMutationOptions(options));
+    }
+
+export const getToggleTravelerPhotoLikeUrl = (photoKey: string,) => {
+
+
+
+
+  return `/api/traveler-photos/${photoKey}/like`
+}
+
+/**
+ * @summary Like or unlike a public traveler photo
+ */
+export const toggleTravelerPhotoLike = async (photoKey: string, options?: Parameters<typeof customFetch>[1]): Promise<TravelerPhotoLikeResult> => {
+
+  return customFetch<TravelerPhotoLikeResult>(getToggleTravelerPhotoLikeUrl(photoKey),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getToggleTravelerPhotoLikeMutationKey = () => ['toggleTravelerPhotoLike'] as const;
+
+export const getToggleTravelerPhotoLikeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof toggleTravelerPhotoLike>>, TError,ToggleTravelerPhotoLikeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof toggleTravelerPhotoLike>>, TError,ToggleTravelerPhotoLikeMutationVariables, TContext> => {
+
+const mutationKey = getToggleTravelerPhotoLikeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof toggleTravelerPhotoLike>>, ToggleTravelerPhotoLikeMutationVariables> = (props) => {
+          const {photoKey} = props ?? {};
+
+          return  toggleTravelerPhotoLike(photoKey,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ToggleTravelerPhotoLikeMutationResult = NonNullable<Awaited<ReturnType<typeof toggleTravelerPhotoLike>>>
+
+    export type ToggleTravelerPhotoLikeMutationError = ErrorType<unknown>
+    export type ToggleTravelerPhotoLikeMutationVariables = {photoKey: string}
+
+    /**
+ * @summary Like or unlike a public traveler photo
+ */
+export const useToggleTravelerPhotoLike = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof toggleTravelerPhotoLike>>, TError,ToggleTravelerPhotoLikeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof toggleTravelerPhotoLike>>,
+        TError,
+        ToggleTravelerPhotoLikeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getToggleTravelerPhotoLikeMutationOptions(options));
+    }
 
 export const getListReviewsUrl = (params?: ListReviewsParams,) => {
   const normalizedParams = new URLSearchParams();

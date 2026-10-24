@@ -175,6 +175,79 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ReviewPhotoGalleryList"
+  /traveler-photos:
+    get:
+      operationId: listTravelerPhotos
+      tags: [reviews]
+      summary: Browse public traveler photos and memories, optionally for one place
+      parameters:
+        - in: query
+          name: placeId
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 180
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 48
+            default: 12
+        - in: query
+          name: offset
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 5000
+            default: 0
+      responses:
+        "200":
+          description: Public traveler photos and their like counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TravelerPhotoList"
+    post:
+      operationId: createTravelerPhoto
+      tags: [reviews]
+      summary: Publish a traveler memory photo for a Bangkok guide place
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TravelerPhotoInput"
+      responses:
+        "201":
+          description: Published traveler photo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TravelerPhoto"
+  /traveler-photos/{photoKey}/like:
+    post:
+      operationId: toggleTravelerPhotoLike
+      tags: [reviews]
+      summary: Like or unlike a public traveler photo
+      parameters:
+        - in: path
+          name: photoKey
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 80
+      responses:
+        "200":
+          description: Updated like state and total
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TravelerPhotoLikeResult"
   /reviews:
     get:
       operationId: listReviews
@@ -866,6 +939,70 @@ components:
         total:
           type: integer
       required: [photos, total]
+    TravelerPhoto:
+      type: object
+      properties:
+        id:
+          type: string
+        source:
+          type: string
+          enum: [review, memory]
+        placeId:
+          type: string
+        authorName:
+          type: string
+        rating:
+          type: ["integer", "null"]
+          minimum: 1
+          maximum: 5
+        body:
+          type: string
+        photoPath:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        likesCount:
+          type: integer
+          minimum: 0
+        likedByMe:
+          type: boolean
+      required: [id, source, placeId, authorName, rating, body, photoPath, createdAt, likesCount, likedByMe]
+    TravelerPhotoList:
+      type: object
+      properties:
+        photos:
+          type: array
+          items:
+            $ref: "#/components/schemas/TravelerPhoto"
+        total:
+          type: integer
+      required: [photos, total]
+    TravelerPhotoInput:
+      type: object
+      properties:
+        placeId:
+          type: string
+          minLength: 1
+          maxLength: 180
+          pattern: "^[a-z0-9-]+$"
+        photoPath:
+          type: string
+          minLength: 1
+          maxLength: 240
+        caption:
+          type: string
+          maxLength: 500
+      required: [placeId, photoPath]
+    TravelerPhotoLikeResult:
+      type: object
+      properties:
+        liked:
+          type: boolean
+        likesCount:
+          type: integer
+          minimum: 0
+      required: [liked, likesCount]
     ContentReportInput:
       type: object
       properties:

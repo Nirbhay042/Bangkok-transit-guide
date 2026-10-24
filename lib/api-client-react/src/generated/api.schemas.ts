@@ -103,6 +103,60 @@ export interface ReviewPhotoGalleryList {
   total: number;
 }
 
+export type TravelerPhotoSource = typeof TravelerPhotoSource[keyof typeof TravelerPhotoSource];
+
+
+export const TravelerPhotoSource = {
+  review: 'review',
+  memory: 'memory',
+} as const;
+
+export interface TravelerPhoto {
+  id: string;
+  source: TravelerPhotoSource;
+  placeId: string;
+  authorName: string;
+  /**
+     * @minimum 1
+     * @maximum 5
+     * @nullable
+     */
+  rating: number | null;
+  body: string;
+  photoPath: string;
+  createdAt: string;
+  /** @minimum 0 */
+  likesCount: number;
+  likedByMe: boolean;
+}
+
+export interface TravelerPhotoList {
+  photos: TravelerPhoto[];
+  total: number;
+}
+
+export interface TravelerPhotoInput {
+  /**
+     * @minLength 1
+     * @maxLength 180
+     * @pattern ^[a-z0-9-]+$
+     */
+  placeId: string;
+  /**
+     * @minLength 1
+     * @maxLength 240
+     */
+  photoPath: string;
+  /** @maxLength 500 */
+  caption?: string;
+}
+
+export interface TravelerPhotoLikeResult {
+  liked: boolean;
+  /** @minimum 0 */
+  likesCount: number;
+}
+
 export type ContentReportInputTargetType = typeof ContentReportInputTargetType[keyof typeof ContentReportInputTargetType];
 
 
@@ -624,6 +678,24 @@ placeId?: string;
 limit?: number;
 /**
  * @minimum 0
+ */
+offset?: number;
+};
+
+export type ListTravelerPhotosParams = {
+/**
+ * @minLength 1
+ * @maxLength 180
+ */
+placeId?: string;
+/**
+ * @minimum 1
+ * @maximum 48
+ */
+limit?: number;
+/**
+ * @minimum 0
+ * @maximum 5000
  */
 offset?: number;
 };
