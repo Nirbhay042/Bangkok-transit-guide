@@ -178,7 +178,9 @@ export function SiteMotion() {
         if (target instanceof HTMLElement && target.querySelector('.bangkok-map__canvas')) continue;
         // Directory results are essential page content. Keep them visible even
         // if a browser misses an IntersectionObserver notification.
-        if (target.matches(directoryContentSelector)) {
+        const essentialMobileFeatureLink = target.matches('.features-page .feature-overview-card')
+          && window.matchMedia('(max-width: 650px)').matches;
+        if (target.matches(directoryContentSelector) || essentialMobileFeatureLink) {
           target.classList.add('motion-visible');
           continue;
         }
