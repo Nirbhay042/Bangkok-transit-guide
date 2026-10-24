@@ -214,7 +214,29 @@ function AuthPages() {
               </div>
             </Route>
             <Route path="/sign-up/*?">
-              <div className="auth-page"><div className="auth-intro"><LanguageMenu /><Link href="/" className="wordmark"><span className="mark">B</span><span><strong>Bangkok Travel Guide</strong><small>HOTELS · FOOD · TRANSIT · SIGHTS</small></span></Link><p>Create an account<br /><em>to plan your trip.</em></p><span>Save hotels, restaurants and sights, then add them to an itinerary.</span></div><SignUp routing="path" path={`${basePath}/sign-up`} forceRedirectUrl={redirectUrl} signInUrl={`${basePath}/sign-in${redirectQuery}`} /></div>
+              <div className="auth-page auth-page--video">
+                <video
+                  className="auth-page-background-video"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="auto"
+                  controls={false}
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  poster={`${import.meta.env.BASE_URL}media/bangkok-signin-poster.jpg`}
+                >
+                  <source src={`${import.meta.env.BASE_URL}media/bangkok-signin-background.mp4`} type="video/mp4" />
+                </video>
+                <div className="auth-intro">
+                  <LanguageMenu />
+                  <Link href="/" className="wordmark"><span className="mark">B</span><span><strong>Bangkok Travel Guide</strong><small>HOTELS · FOOD · TRANSIT · SIGHTS</small></span></Link>
+                  <p>Create an account<br /><em>to plan your trip.</em></p>
+                  <span>Save hotels, restaurants and sights, then add them to an itinerary.</span>
+                </div>
+                <SignUp routing="path" path={`${basePath}/sign-up`} forceRedirectUrl={redirectUrl} signInUrl={`${basePath}/sign-in${redirectQuery}`} />
+              </div>
             </Route>
             <Route path="/profile"><FeatureAccessGate feature="Profile"><Profile /></FeatureAccessGate></Route>
             <Route path="/trips"><FeatureAccessGate feature="Plan a trip"><Trips /></FeatureAccessGate></Route>

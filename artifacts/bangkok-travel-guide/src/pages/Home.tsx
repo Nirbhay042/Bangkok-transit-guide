@@ -224,7 +224,6 @@ export default function Home() {
               ) : (
                 <>
                   <Link className="button-primary" href="/sign-up">Create an account <ArrowRight size={15} /></Link>
-                  <Link className="button-quiet" href="/features">Browse the guide</Link>
                 </>
               )}
             </div>
