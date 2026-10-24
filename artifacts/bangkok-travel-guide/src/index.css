@@ -2827,6 +2827,10 @@ html[data-scroll-nav] .scroll-nav-auth > a:hover { color:var(--bkk-violet); }
   border-color: #eed8e8 !important;
   box-shadow: 0 7px 24px rgb(113 49 91 / 7%) !important;
 }
+.page-shell > .topbar {
+  position:relative;
+  z-index:100;
+}
 .mark { border-color: #d950a7 !important; color: #c43f91 !important; }
 .wordmark small { color: #806779 !important; }
 .menu-toggle { color: #b83787 !important; }
