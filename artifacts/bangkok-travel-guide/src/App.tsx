@@ -133,7 +133,7 @@ const clerkAppearance = {
     footerAction: 'border-t border-[#eeeaf5]',
     dividerLine: 'bg-[#e2ddef]',
     alert: 'bg-[#fff5fa] border-[#e5bfd5]',
-    otpCodeFieldInput: 'bg-[#fbfaff] border-[#e2ddef]',
+    otpCodeFieldInput: 'w-10 h-12 !m-0 !p-0 text-center text-xl leading-none tracking-normal tabular-nums bg-[#fbfaff] border-[#e2ddef]',
     formFieldRow: 'mb-4',
     main: 'text-[#17151d]',
   },
