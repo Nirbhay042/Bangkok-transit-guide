@@ -12,3 +12,8 @@ export const HOTEL_DESTINATION_MARKER_SVG = `<svg xmlns="http://www.w3.org/2000/
   <path d="M28 20h16v5H28z" fill="#f08c0d"/>
   <text x="36" y="24" text-anchor="middle" font-family="Arial,sans-serif" font-size="4.8" font-weight="700" fill="#fff">HOTEL</text>
 </svg>`;
+
+export const SEARCH_RESULT_MARKER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="80" viewBox="0 0 72 80" aria-hidden="true">
+  <path d="M36 77S9 45 9 29a27 27 0 1 1 54 0C63 45 36 77 36 77Z" fill="#f00012"/>
+  <circle cx="36" cy="29" r="14" fill="#fff"/>
+</svg>`;

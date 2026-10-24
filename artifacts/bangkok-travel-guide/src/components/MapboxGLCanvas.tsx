@@ -4,7 +4,7 @@ import type { AppLocale } from '../i18n/LanguageProvider';
 import type { BangkokMapPlace, MapCategory } from '../data/bangkok-map';
 import type { GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
 import { createMapboxDashboardMapController, type DashboardMapController, type MapBounds, type MapPoint } from '../lib/dashboard-map-controller';
-import { HOTEL_DESTINATION_MARKER_SVG } from '../lib/map-marker-icons';
+import { HOTEL_DESTINATION_MARKER_SVG, SEARCH_RESULT_MARKER_SVG } from '../lib/map-marker-icons';
 import { getMapStyleConfig, type MapTheme } from '../lib/mapbox-styles';
 import type { MapCanvasProps } from './OpenStreetMapCanvas';
 import 'mapbox-gl/dist/mapbox-gl.css';
@@ -207,7 +207,11 @@ function imageDataFromUrl(url: string): Promise<ImageData> {
 function placeFeatures(props: RendererProps): FeatureCollectionOf<PointFeature<PlaceProperties>> {
   return {
     type: 'FeatureCollection',
-    features: props.visiblePlaces.filter((place) => place.id !== props.destinationMarker?.id && isValidMapPoint(place.position)).map((place) => ({
+    features: props.visiblePlaces.filter((place) => (
+      place.id !== props.destinationMarker?.id
+      && props.selectedGeocodedLocation?.id !== `osm-guide-${place.id}`
+      && isValidMapPoint(place.position)
+    )).map((place) => ({
       type: 'Feature',
       id: place.id,
       properties: {
@@ -271,16 +275,21 @@ function selectedMarkerFeatures(props: RendererProps): FeatureCollectionOf<Point
       && destination.category === 'Hotels';
     const isRestaurantDestination = destination.id.startsWith('food-map:')
       && destination.category === 'Restaurants';
+    const isWorldwideSearchResult = destination.id.startsWith('osm-');
     features.push({
       type: 'Feature',
       properties: {
-        kind: isHotelDestination ? 'hotel-destination' : isRestaurantDestination ? 'restaurant-destination' : 'destination',
+        kind: isHotelDestination
+          ? 'hotel-destination'
+          : isRestaurantDestination
+            ? 'restaurant-destination'
+            : isWorldwideSearchResult ? 'search-result' : 'destination',
         name: destination.name,
         icon: isHotelDestination
           ? 'bangkok-marker-hotel-destination'
           : isRestaurantDestination
             ? 'bangkok-marker-restaurant-destination'
-            : 'bangkok-marker-destination',
+            : isWorldwideSearchResult ? 'bangkok-marker-search-result' : 'bangkok-marker-destination',
       },
       geometry: { type: 'Point', coordinates: mapPoint(destination.position) },
     });
@@ -293,6 +302,7 @@ function selectedMarkerFeatures(props: RendererProps): FeatureCollectionOf<Point
       && props.selectedGeocodedLocation.category === 'Hotels';
     const isRestaurantDestination = props.selectedGeocodedLocation.id.startsWith('food-map:')
       && props.selectedGeocodedLocation.category === 'Restaurants';
+    const isWorldwideSearchResult = props.selectedGeocodedLocation.id.startsWith('osm-');
     if (!selectedGeocodeIsDestination) features.push({
       type: 'Feature',
       properties: {
@@ -302,7 +312,9 @@ function selectedMarkerFeatures(props: RendererProps): FeatureCollectionOf<Point
           ? 'bangkok-marker-hotel-destination'
           : isRestaurantDestination
             ? 'bangkok-marker-restaurant-destination'
-            : validCategory ? categoryIconId(category) : 'bangkok-marker-search',
+            : isWorldwideSearchResult
+              ? 'bangkok-marker-search-result'
+              : validCategory ? categoryIconId(category) : 'bangkok-marker-search',
       },
       geometry: { type: 'Point', coordinates: mapPoint(props.selectedGeocodedLocation.position) },
     });
@@ -367,6 +379,7 @@ async function installIconImages(map: MapboxMap, props: RendererProps) {
     })),
     { id: 'bangkok-marker-user', color: '#ff315f', svg: userLocationFallbackSvg },
     { id: 'bangkok-marker-hotel-destination', color: '#ffab12', svg: HOTEL_DESTINATION_MARKER_SVG },
+    { id: 'bangkok-marker-search-result', color: '#f00012', svg: SEARCH_RESULT_MARKER_SVG },
     { id: 'bangkok-marker-restaurant-destination', color: '#ffc333', svg: createMarkerSvg(undefined, '#ffc333', 'restaurant') },
     { id: 'bangkok-marker-destination', color: '#f20d26', svg: createMarkerSvg(undefined, '#f20d26', 'destination') },
     { id: 'bangkok-marker-origin', color: '#d97706', svg: createMarkerSvg(props.routeOriginSymbol, '#d97706', 'place') },

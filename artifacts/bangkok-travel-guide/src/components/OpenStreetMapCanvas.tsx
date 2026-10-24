@@ -5,7 +5,7 @@ import type { AppLocale } from '../i18n/LanguageProvider';
 import type { BangkokMapPlace, MapCategory } from '../data/bangkok-map';
 import type { GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
 import { createDashboardMapController, type DashboardMapController, type MapBounds, type MapPoint } from '../lib/dashboard-map-controller';
-import { HOTEL_DESTINATION_MARKER_SVG } from '../lib/map-marker-icons';
+import { HOTEL_DESTINATION_MARKER_SVG, SEARCH_RESULT_MARKER_SVG } from '../lib/map-marker-icons';
 import MapboxBasemapLayer from './MapboxBasemapLayer';
 import 'leaflet/dist/leaflet.css';
 
@@ -113,6 +113,16 @@ function makeHotelDestinationIcon(): L.DivIcon {
     iconSize: [48, 54],
     iconAnchor: [24, 51],
     tooltipAnchor: [0, -48],
+  });
+}
+
+function makeSearchResultIcon(): L.DivIcon {
+  return L.divIcon({
+    className: 'bangkok-map__search-result-pin',
+    html: SEARCH_RESULT_MARKER_SVG,
+    iconSize: [45, 50],
+    iconAnchor: [22, 49],
+    tooltipAnchor: [0, -46],
   });
 }
 
@@ -301,7 +311,9 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
       props.selectedGeocodedLocation?.id.startsWith('food-map:')
       && props.selectedGeocodedLocation.category === 'Restaurants',
     );
+    const isWorldwideSearchResult = Boolean(props.selectedGeocodedLocation?.id.startsWith('osm-'));
     if (isHotelDestination) return makeHotelDestinationIcon();
+    if (isWorldwideSearchResult) return makeSearchResultIcon();
     return makePinIcon(
       isRestaurantDestination ? '#ffc333' : (category && props.categoryColors[category]) || '#db2777',
       category ? props.categorySymbols[category] : undefined,
@@ -364,7 +376,10 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
       onStatusChange={setMapboxStatus}
     />
 
-    {props.visiblePlaces.filter((place) => place.id !== props.destinationMarker?.id).map((place) => <Marker
+    {props.visiblePlaces.filter((place) => (
+      place.id !== props.destinationMarker?.id
+      && props.selectedGeocodedLocation?.id !== `osm-guide-${place.id}`
+    )).map((place) => <Marker
       key={place.id}
       position={place.position}
       icon={placeIcons.get(place.category) ?? searchIcon}

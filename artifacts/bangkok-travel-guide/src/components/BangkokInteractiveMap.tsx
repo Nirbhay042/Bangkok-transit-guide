@@ -866,11 +866,31 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
 
   const chooseSearchResult = (place: BangkokMapPlace) => {
     hotelDestinationPositionRef.current = null;
-    setSelectedGeocodedLocation(null);
+    const searchResult: GeocodedBangkokLocation = {
+      id: `osm-guide-${place.id}`,
+      name: place.name,
+      address: place.address || place.name,
+      category: place.category,
+      position: place.position,
+      ...(place.description ? { description: place.description } : {}),
+      ...(place.imageUrl ? { imageUrl: place.imageUrl } : {}),
+      ...(place.imageCredit ? { imageCredit: place.imageCredit } : {}),
+      ...(place.imageSource ? { imageSource: place.imageSource } : {}),
+      ...(place.imageLicense ? { imageLicense: place.imageLicense } : {}),
+      ...(place.imageLicenseUrl ? { imageLicenseUrl: place.imageLicenseUrl } : {}),
+    };
+    setSelectedGeocodedLocation(searchResult);
     setManualDestination(null);
     setClickedMapLocation(null);
     selectMapPlace(place);
-    setDestinationId(place.id);
+    setDestinationId('');
+    setClickedMapLocation({
+      id: searchResult.id,
+      position: place.position,
+      name: place.name,
+      address: searchResult.address,
+      loading: false,
+    });
     setSearch(place.name);
     setSearchOpen(false);
     flyToPlace(mapRef.current, place);
@@ -960,8 +980,8 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     }
     hotelDestinationPositionRef.current = null;
     setSelectedGeocodedLocation(result);
-    setManualDestination(result);
-    setDestinationId('searched-destination');
+    setManualDestination(null);
+    setDestinationId('');
     setSelectedMapPlace(null);
     setClickedMapLocation({ id: result.id, position: result.position, name: result.name, address: result.address, loading: false });
     setSearchOpen(false);
@@ -1274,19 +1294,25 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
                   ? <span className="bangkok-map__popup-rating"><strong>★ {rating.averageRating?.toFixed(1) ?? 'Rated'}</strong> · {rating.total} traveler {rating.total === 1 ? 'review' : 'reviews'}</span>
                   : null;
               })()}
-              <div className="bangkok-map__popup-actions">
-                <button type="button" onClick={() => { setDestination(selectedMapPlace); setLocationStatus({ kind: 'success', message: `${selectedMapPlace.name} is set as your destination.` }); }} data-testid="button-map-place-destination">Set as destination</button>
-                <button type="button" onClick={() => startDirectionsToPoint(selectedMapPlace.position, selectedMapPlace.name, selectedMapPlace.category, selectedMapPlace.address)} data-testid="button-map-place-directions">Directions</button>
-                <button type="button" onClick={() => voicePlaying ? stopVoice() : speakGuide(`${selectedMapPlace.name}. ${selectedMapPlace.description || ''} ${selectedMapPlace.address || ''} ${selectedMapPlace.openingHours ? `Opening hours: ${selectedMapPlace.openingHours}.` : ''}`)} aria-pressed={voicePlaying} data-testid="button-map-place-voice">
-                  {voicePlaying ? <><VolumeX size={14} />Stop voice guide</> : <><Volume2 size={14} />Listen to place guide</>}
-                </button>
-                {selectedMapPlace.guideCategory && <button type="button" onClick={() => onOpenGuideCategory(selectedMapPlace.guideCategory!)}>Open full guide</button>}
-              </div>
+              {selectedGeocodedLocation?.id === `osm-guide-${selectedMapPlace.id}`
+                ? <div className="bangkok-map__popup-actions">
+                  <button type="button" disabled title="Button behavior will be configured in the next step." data-testid="button-geocoded-place-directions"><Navigation size={15} />Directions</button>
+                  <button type="button" disabled title="Button behavior will be configured in the next step." data-testid="button-geocoded-place-pin"><MapPin size={15} />Pin</button>
+                  <button type="button" disabled title="Button behavior will be configured in the next step." data-testid="button-geocoded-place-start"><LocateFixed size={15} />Use as starting point</button>
+                </div>
+                : <div className="bangkok-map__popup-actions">
+                  <button type="button" onClick={() => { setDestination(selectedMapPlace); setLocationStatus({ kind: 'success', message: `${selectedMapPlace.name} is set as your destination.` }); }} data-testid="button-map-place-destination">Set as destination</button>
+                  <button type="button" onClick={() => startDirectionsToPoint(selectedMapPlace.position, selectedMapPlace.name, selectedMapPlace.category, selectedMapPlace.address)} data-testid="button-map-place-directions">Directions</button>
+                  <button type="button" onClick={() => voicePlaying ? stopVoice() : speakGuide(`${selectedMapPlace.name}. ${selectedMapPlace.description || ''} ${selectedMapPlace.address || ''} ${selectedMapPlace.openingHours ? `Opening hours: ${selectedMapPlace.openingHours}.` : ''}`)} aria-pressed={voicePlaying} data-testid="button-map-place-voice">
+                    {voicePlaying ? <><VolumeX size={14} />Stop voice guide</> : <><Volume2 size={14} />Listen to place guide</>}
+                  </button>
+                  {selectedMapPlace.guideCategory && <button type="button" onClick={() => onOpenGuideCategory(selectedMapPlace.guideCategory!)}>Open full guide</button>}
+                </div>}
             </div>
           </> : selectedGeocodedLocation ? <>
             {selectedGeocodedLocation.imageUrl
               ? <img className="bangkok-map__side-image" src={selectedGeocodedLocation.imageUrl} alt={selectedGeocodedLocation.name} loading="lazy" />
-              : <div className="bangkok-map__side-image-placeholder">Photo not available</div>}
+              : !selectedGeocodedLocation.id.startsWith('osm-') && <div className="bangkok-map__side-image-placeholder">Photo not available</div>}
             <div className="bangkok-map__side-copy">
               <span className="bangkok-map__popup-category">{selectedGeocodedLocation.category}</span>
               <h2>{selectedGeocodedLocation.name}</h2>
@@ -1300,8 +1326,9 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
                 {selectedGeocodedLocation.imageSource && <> · <a href={selectedGeocodedLocation.imageSource} target="_blank" rel="noopener noreferrer">Source</a></>}
               </small>}
               <div className="bangkok-map__popup-actions">
-                <button type="button" onClick={() => startDirections(selectedGeocodedLocation)} data-testid="button-geocoded-place-directions">Directions</button>
-                <button type="button" onClick={() => { setSelectedGeocodedLocation(null); setClickedMapLocation(null); }}>Clear pin</button>
+                <button type="button" disabled title="Button behavior will be configured in the next step." data-testid="button-geocoded-place-directions"><Navigation size={15} />Directions</button>
+                <button type="button" disabled title="Button behavior will be configured in the next step." data-testid="button-geocoded-place-pin"><MapPin size={15} />Pin</button>
+                <button type="button" disabled title="Button behavior will be configured in the next step." data-testid="button-geocoded-place-start"><LocateFixed size={15} />Use as starting point</button>
               </div>
             </div>
           </> : clickedMapLocation && <>
