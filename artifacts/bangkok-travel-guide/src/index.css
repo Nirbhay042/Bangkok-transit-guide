@@ -787,7 +787,7 @@
 .memory-upload-field small { color:#718076; font-size:13px; font-weight:400; }
 .memory-upload-preview { grid-column:1/-1; width:min(100%,240px); height:130px; object-fit:cover; border:1px solid #d0c7b5; background:#e9e4d7; user-select:none; }
 .memory-upload-form > .form-error { grid-column:1/-1; margin:0; }
-.memory-upload-form > .button-primary { justify-self:start; min-height:40px; padding-block:8px; font-size:14px; }
+.memory-upload-form > .button-primary { justify-self:start; min-height:34px; padding:5px 14px; font-size:12px; }
 .traveler-photos-page .planner-heading > div > p { font-size:16px; line-height:1.6; }
 .traveler-photos-page .planner-heading .eyebrow { font-size:11px; }
 .photo-results-line { display:flex; justify-content:space-between; align-items:center; margin:0 0 14px; color:#829087; font:12px var(--app-font-mono); letter-spacing:.06em; text-transform:uppercase; }
