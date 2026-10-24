@@ -775,19 +775,21 @@
 .photo-place-filter { display:flex; flex-direction:column; gap:6px; color:#a76044; font:12px var(--app-font-mono); letter-spacing:.1em; }
 .photo-place-filter select { min-height:44px; width:100%; border:1px solid #d0c7b5; background:#f8f4e9; color:#28574f; padding:9px 12px; font:14px var(--app-font-sans); letter-spacing:normal; }
 .photo-upload-success { padding:12px 15px; margin:0 0 18px; border:1px solid #b5cdb7; background:#eaf2e8; color:#28574f; font-size:15px; }
-.memory-upload-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 14px; padding:14px 18px; margin:0 0 18px; border:1px solid #dcd5c5; background:#f8f4e9; }
-.memory-upload-heading { grid-column:1/-1; display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding-bottom:8px; border-bottom:1px solid #e5dfd2; }
-.memory-upload-heading h2 { margin:3px 0 2px; color:#28574f; font:500 25px/1.1 var(--app-font-serif); }
-.memory-upload-heading p { margin:0; color:#65756b; font-size:14px; line-height:1.45; }
-.memory-upload-field { display:flex; flex-direction:column; gap:4px; color:#28574f; font-size:15px; font-weight:600; }
+.memory-upload-form { display:grid; grid-template-columns:minmax(150px,1fr) minmax(210px,1.35fr) auto auto; gap:4px 8px; padding:6px 10px; margin:0 0 18px; border:1px solid #dcd5c5; background:#f8f4e9; }
+.memory-upload-heading { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; gap:10px; padding-bottom:3px; border-bottom:1px solid #e5dfd2; }
+.memory-upload-heading h2 { margin:0; color:#28574f; font:500 20px/1.05 var(--app-font-serif); }
+.memory-upload-heading p { margin:0; color:#65756b; font-size:12px; line-height:1.2; }
+.memory-upload-field { display:flex; flex-direction:column; gap:2px; color:#28574f; font-size:14px; font-weight:600; }
 .memory-upload-field > span b { color:#a75f43; }
-.memory-upload-field select,.memory-upload-field input,.memory-upload-field textarea { width:100%; min-height:40px; padding:8px 10px; border:1px solid #d0c7b5; border-radius:2px; background:#fffdf8; color:#27352e; font:15px var(--app-font-sans); }
-.memory-upload-field textarea { min-height:64px; resize:vertical; }
-.memory-upload-field input[type=file] { padding:8px; }
-.memory-upload-field small { color:#718076; font-size:13px; font-weight:400; }
-.memory-upload-preview { grid-column:1/-1; width:min(100%,240px); height:130px; object-fit:cover; border:1px solid #d0c7b5; background:#e9e4d7; user-select:none; }
+.memory-upload-field select,.memory-upload-field input,.memory-upload-field textarea { width:100%; min-height:34px; padding:5px 8px; border:1px solid #d0c7b5; border-radius:2px; background:#fffdf8; color:#27352e; font:14px var(--app-font-sans); }
+.memory-upload-field textarea { min-height:58px; resize:vertical; }
+.memory-upload-field input[type=file] { padding:6px; }
+.memory-upload-field small { color:#718076; font-size:11px; line-height:1.1; font-weight:400; }
+.memory-upload-preview { grid-column:1/-1; width:min(100%,180px); height:96px; object-fit:cover; border:1px solid #d0c7b5; background:#e9e4d7; user-select:none; }
+.memory-caption-toggle { justify-self:start; align-self:center; min-height:32px; padding:4px 0; border:0; background:transparent; color:#6840a8; font:600 13px var(--app-font-sans); cursor:pointer; }
+.memory-caption-field { grid-column:1/-1; }
 .memory-upload-form > .form-error { grid-column:1/-1; margin:0; }
-.memory-upload-form > .button-primary { justify-self:start; min-height:34px; padding:5px 14px; font-size:12px; }
+.memory-upload-form > .button-primary { grid-column:4; justify-self:end; align-self:center; min-height:32px; padding:4px 12px; font-size:12px; }
 .traveler-photos-page .planner-heading > div > p { font-size:16px; line-height:1.6; }
 .traveler-photos-page .planner-heading .eyebrow { font-size:11px; }
 .photo-results-line { display:flex; justify-content:space-between; align-items:center; margin:0 0 14px; color:#829087; font:12px var(--app-font-mono); letter-spacing:.06em; text-transform:uppercase; }
@@ -863,6 +865,7 @@
   .photo-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .photo-card-1,.photo-card-4 { margin-top:0; }
   .photo-card-1 .photo-image-button,.photo-card-2 .photo-image-button { height:244px; }
+  .memory-upload-form { grid-template-columns:minmax(130px,1fr) minmax(180px,1.2fr) auto auto; gap:4px 7px; padding:6px 8px; }
 }
 @media (max-width:650px) {
   .photo-gallery-intro { grid-template-columns:52px 1fr; gap:12px; padding:16px; }
@@ -872,15 +875,17 @@
   .photo-gallery-copy p { font-size:14px; }
   .photo-place-filter { font-size:11px; }
   .photo-place-filter select { font-size:14px; }
-  .memory-upload-form { grid-template-columns:1fr; gap:10px; padding:12px; }
+  .memory-upload-form { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px 8px; padding:10px; }
   .memory-upload-heading { align-items:flex-start; }
-  .memory-upload-heading h2 { font-size:23px; }
-  .memory-upload-heading p { font-size:13px; }
-  .memory-upload-field { font-size:14px; }
-  .memory-upload-field select,.memory-upload-field input,.memory-upload-field textarea { font-size:15px; }
-  .memory-upload-field small { font-size:12px; }
-  .memory-upload-preview { grid-column:auto; }
-  .memory-upload-form > .form-error { grid-column:auto; }
+  .memory-upload-heading h2 { font-size:19px; }
+  .memory-upload-heading p { font-size:11px; }
+  .memory-upload-field { font-size:13px; }
+  .memory-upload-field select,.memory-upload-field input,.memory-upload-field textarea { font-size:13px; }
+  .memory-upload-field small { font-size:11px; }
+  .memory-upload-preview { grid-column:1/-1; }
+  .memory-caption-field,.memory-upload-form > .form-error { grid-column:1/-1; }
+  .memory-upload-form > .button-primary { grid-column:2; justify-self:end; }
+  .memory-caption-toggle { font-size:12px; }
   .photo-grid { grid-template-columns:1fr; gap:12px; }
   .photo-image-button,.photo-card-1 .photo-image-button,.photo-card-2 .photo-image-button { height:250px; }
   .photo-card-caption > p { min-height:0; font-size:15px; }

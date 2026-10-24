@@ -27,6 +27,7 @@ export default function Photos() {
   const [offset, setOffset] = useState(0);
   const [selectedPhoto, setSelectedPhoto] = useState<TravelerPhoto | null>(null);
   const [showUpload, setShowUpload] = useState(false);
+  const [showCaption, setShowCaption] = useState(false);
   const [uploadPlaceId, setUploadPlaceId] = useState('');
   const [caption, setCaption] = useState('');
   const [file, setFile] = useState<File | null>(null);
@@ -103,6 +104,7 @@ export default function Photos() {
       setShowUpload(false);
       setUploadPlaceId('');
       setCaption('');
+      setShowCaption(false);
       setFile(null);
       setUploadError('');
       setUploadMessage('Photo added to Shared by travelers.');
@@ -171,8 +173,8 @@ export default function Photos() {
         {showUpload && (
           <form className="memory-upload-form" onSubmit={submitMemory} data-testid="form-upload-memory">
             <div className="memory-upload-heading">
-              <div><span className="mini-label">UPLOAD YOUR MEMORY</span><h2>Share a Bangkok moment.</h2><p>This photo will be visible to everyone in Shared by travelers.</p></div>
-              <button type="button" className="text-button" onClick={() => { setShowUpload(false); setUploadError(''); }}>Cancel</button>
+              <div><h2>Share a Bangkok moment.</h2><p>This photo will be visible to everyone in Shared by travelers.</p></div>
+              <button type="button" className="text-button" onClick={() => { setShowUpload(false); setShowCaption(false); setUploadError(''); }}>Cancel</button>
             </div>
             <label className="memory-upload-field">
               <span>Place <b aria-hidden="true">*</b></span>
@@ -194,10 +196,21 @@ export default function Photos() {
               <small>JPG, PNG or WebP · up to 10 MB</small>
             </label>
             {previewUrl && <img className="memory-upload-preview" src={previewUrl} alt="Selected Bangkok memory preview" draggable={false} />}
-            <label className="memory-upload-field">
-              <span>Caption (optional)</span>
-              <textarea value={caption} maxLength={500} rows={3} onChange={(event) => setCaption(event.target.value)} placeholder="Add a short caption" data-testid="input-memory-caption" />
-            </label>
+            <button
+              type="button"
+              className="memory-caption-toggle"
+              aria-expanded={showCaption}
+              onClick={() => setShowCaption((value) => !value)}
+              data-testid="button-toggle-memory-caption"
+            >
+              {showCaption ? 'Hide caption' : 'Caption (optional)'}
+            </button>
+            {showCaption && (
+              <label className="memory-upload-field memory-caption-field">
+                <span>Caption (optional)</span>
+                <textarea value={caption} maxLength={500} rows={2} onChange={(event) => setCaption(event.target.value)} placeholder="Add a short caption" data-testid="input-memory-caption" />
+              </label>
+            )}
             {uploadError && <p className="form-error" role="alert" data-testid="error-memory-upload">{uploadError}</p>}
             <button className="button-primary" type="submit" disabled={uploading} data-testid="button-publish-memory">
               {uploading ? 'Publishing…' : 'Publish photo'} <ArrowRight size={15} />
