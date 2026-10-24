@@ -142,10 +142,11 @@ function RouteOriginSymbol({ className = '' }: { className?: string }) {
 }
 
 function MapLocationSaveButton({ saved, saving, onSave }: { saved: boolean; saving: boolean; onSave(): void }) {
+  const label = saved ? 'Saved to your places' : saving ? 'Saving location' : 'Save to your places';
   return (
     <div className="bangkok-map__side-image-actions">
-      <button type="button" onClick={onSave} disabled={saved || saving} aria-pressed={saved} data-testid="button-map-location-save">
-        {saved ? <><Check size={14} />Saved</> : <><Bookmark size={14} />{saving ? 'Saving…' : 'Save'}</>}
+      <button type="button" onClick={onSave} disabled={saved || saving} aria-label={label} title={label} aria-pressed={saved} data-testid="button-map-location-save">
+        {saved ? <Check size={16} /> : <Bookmark size={16} />}
       </button>
     </div>
   );
