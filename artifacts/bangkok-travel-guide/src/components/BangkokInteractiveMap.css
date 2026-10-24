@@ -391,8 +391,24 @@
 }
 .bangkok-map__symbol--user { color: #397cb2; }
 .bangkok-map__symbol--origin { color: #d97706; }
-.bangkok-map__user-location-mapbox { display: block; width: 46px; height: 46px; pointer-events: none; filter: drop-shadow(0 2px 4px #16132255); }
-.bangkok-map__user-location-mapbox img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.bangkok-map__user-location-mapbox { position: relative; display: block; width: 54px; height: 62px; pointer-events: none; filter: drop-shadow(0 2px 4px #16132255); }
+.bangkok-map__user-location-mapbox img { position: absolute; z-index: 1; bottom: 0; left: 4px; display: block; width: 46px; height: 46px; object-fit: contain; }
+.bangkok-map__user-location-mapbox.is-live::before,
+.bangkok-map__user-location-mapbox.is-live::after { position: absolute; z-index: 0; bottom: -2px; left: 50%; width: 14px; height: 14px; border: 2px solid #ec2d69; border-radius: 50%; content: ""; opacity: 0; transform: translateX(-50%) scale(.35); animation: bangkok-live-location-wave 1.8s ease-out infinite; }
+.bangkok-map__user-location-mapbox.is-live::after { animation-delay: .9s; }
+.bangkok-map__user-location-heading { position: absolute; z-index: 2; top: -2px; left: 50%; width: 20px; height: 22px; transform: translateX(-50%) rotate(var(--heading-angle, 0deg)); transform-origin: 50% 85%; }
+.bangkok-map__user-location-heading[hidden] { display: none; }
+.bangkok-map__user-location-heading svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 1px 1px #16132277); }
+.bangkok-map__user-location-heading path { fill: #ef2d68; stroke: #fff; stroke-width: 2; stroke-linejoin: round; }
+.bangkok-map__live-user-marker { border: 0; background: transparent; }
+@keyframes bangkok-live-location-wave {
+  0% { opacity: .78; transform: translateX(-50%) scale(.35); }
+  100% { opacity: 0; transform: translateX(-50%) scale(2.7); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bangkok-map__user-location-mapbox.is-live::before,
+  .bangkok-map__user-location-mapbox.is-live::after { animation-duration: 3.2s; }
+}
 .bangkok-map__suggestions { position: absolute; z-index: 1200; top: calc(100% + 6px); left: 0; width: 100%; max-height: min(420px, calc(100dvh - 160px)); overflow-x: hidden; overflow-y: auto; border: 1px solid var(--map-line); background: var(--map-paper); box-shadow: 0 8px 20px #263c3522; }
 .bangkok-map__suggestions button { display: grid; width: 100%; gap: 3px; border: 0; border-bottom: 1px solid #e6dfd1; padding: 9px 12px; text-align: left; color: var(--map-ink); background: transparent; cursor: pointer; }
 .bangkok-map__suggestions button:hover { background: #eee9dc; }

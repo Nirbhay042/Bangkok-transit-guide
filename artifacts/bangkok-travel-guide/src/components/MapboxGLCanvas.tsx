@@ -260,7 +260,7 @@ function selectedMarkerFeatures(props: RendererProps): FeatureCollectionOf<Point
     && props.selectedGeocodedLocation.position[1] === props.trackingStartPoint[1],
   );
 
-  const renderedByExactUserIcon = !props.trackingEnabled && props.originPlaceId === 'current';
+  const renderedByExactUserIcon = props.originPlaceId === 'current';
   if (activeOrigin && isValidMapPoint(activeOrigin) && !renderedByExactUserIcon) {
     features.push({
       type: 'Feature',
@@ -974,9 +974,9 @@ export default function MapboxGLCanvas(props: RendererProps) {
         const syncUserLocationMarker = () => {
           if (!map) return;
           const current = propsRef.current;
-          const point = !current.trackingEnabled && current.originPlaceId === 'current'
-            ? current.location
-            : null;
+          const point = current.trackingEnabled
+            ? current.livePosition
+            : current.originPlaceId === 'current' ? current.location : null;
           if (!point || !isValidMapPoint(point)) {
             userLocationMarkerRef.current?.remove();
             userLocationMarkerRef.current = null;
@@ -986,8 +986,17 @@ export default function MapboxGLCanvas(props: RendererProps) {
           const existingMarker = userLocationMarkerRef.current;
           if (existingMarker) {
             existingMarker.setLngLat(coordinates);
-            const image = existingMarker.getElement().querySelector('img');
+            const element = existingMarker.getElement();
+            element.classList.toggle('is-live', current.trackingEnabled);
+            const image = element.querySelector('img');
             if (image && image.src !== current.userLocationSymbol) image.src = current.userLocationSymbol;
+            const directionArrow = element.querySelector<HTMLElement>('.bangkok-map__user-location-heading');
+            if (directionArrow) {
+              directionArrow.hidden = !current.trackingEnabled || current.liveHeading === null;
+              if (current.liveHeading !== null) {
+                directionArrow.style.setProperty('--heading-angle', `${(current.liveHeading - map.getBearing() + 360) % 360}deg`);
+              }
+            }
             return;
           }
 
@@ -1001,11 +1010,22 @@ export default function MapboxGLCanvas(props: RendererProps) {
           image.alt = '';
           image.draggable = false;
           element.appendChild(image);
+          const directionArrow = document.createElement('span');
+          directionArrow.className = 'bangkok-map__user-location-heading';
+          directionArrow.setAttribute('aria-hidden', 'true');
+          directionArrow.hidden = !current.trackingEnabled || current.liveHeading === null;
+          directionArrow.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 2 21 22l-9-5-9 5 9-20Z"/></svg>';
+          if (current.liveHeading !== null) {
+            directionArrow.style.setProperty('--heading-angle', `${(current.liveHeading - map.getBearing() + 360) % 360}deg`);
+          }
+          element.appendChild(directionArrow);
+          element.classList.toggle('is-live', current.trackingEnabled);
           userLocationMarkerRef.current = new mapboxgl.Marker({ element, anchor: 'bottom' })
             .setLngLat(coordinates)
             .addTo(map);
         };
         syncUserLocationMarkerRef.current = syncUserLocationMarker;
+        map.on('rotate', syncUserLocationMarker);
 
         const reportViewport = () => {
           if (!map) return;
@@ -1153,6 +1173,7 @@ export default function MapboxGLCanvas(props: RendererProps) {
     props.travelMode,
     props.location,
     props.livePosition,
+    props.liveHeading,
     props.trackingEnabled,
     props.locationAccuracy,
     props.originLabel,

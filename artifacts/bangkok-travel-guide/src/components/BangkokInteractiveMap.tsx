@@ -188,6 +188,17 @@ function straightLineDistance([lat1, lng1]: [number, number], [lat2, lng2]: [num
   return 6_371_000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+function bearingDegrees([lat1, lng1]: [number, number], [lat2, lng2]: [number, number]) {
+  const radians = Math.PI / 180;
+  const phi1 = lat1 * radians;
+  const phi2 = lat2 * radians;
+  const deltaLongitude = (lng2 - lng1) * radians;
+  const y = Math.sin(deltaLongitude) * Math.cos(phi2);
+  const x = Math.cos(phi1) * Math.sin(phi2)
+    - Math.sin(phi1) * Math.cos(phi2) * Math.cos(deltaLongitude);
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+
 export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddressSearch = false }: Props) {
   const { locale } = useLanguage();
   const queryClient = useQueryClient();
@@ -213,6 +224,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const [location, setLocation] = useState<[number, number] | null>(null);
   const [locationAccuracy, setLocationAccuracy] = useState<number | null>(null);
   const [livePosition, setLivePosition] = useState<[number, number] | null>(null);
+  const [liveHeading, setLiveHeading] = useState<number | null>(null);
   const [originLabel, setOriginLabel] = useState('');
   const [originPlaceId, setOriginPlaceId] = useState('');
   const [manualMode, setManualMode] = useState<ManualMode>(null);
@@ -224,9 +236,47 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const [trackingTrailCoordinates, setTrackingTrailCoordinates] = useState<[number, number][]>([]);
   const trackingWatchIdRef = useRef<number | null>(null);
   const trackingStartPointRef = useRef<[number, number] | null>(null);
+  const previousLivePositionRef = useRef<[number, number] | null>(null);
+  const deviceHeadingHandlerRef = useRef<EventListener | null>(null);
   const hasTrackedFixRef = useRef(false);
   const hotelDestinationPositionRef = useRef<[number, number] | null>(null);
   const hotelLookupAttemptRef = useRef(0);
+  const stopDeviceHeadingListener = useCallback(() => {
+    const handler = deviceHeadingHandlerRef.current;
+    if (!handler) return;
+    window.removeEventListener('deviceorientation', handler);
+    window.removeEventListener('deviceorientationabsolute', handler);
+    deviceHeadingHandlerRef.current = null;
+  }, []);
+  const startDeviceHeadingListener = useCallback(() => {
+    stopDeviceHeadingListener();
+    if (typeof DeviceOrientationEvent === 'undefined') return;
+    const handler: EventListener = (rawEvent) => {
+      const event = rawEvent as DeviceOrientationEvent & { webkitCompassHeading?: number };
+      const heading = typeof event.webkitCompassHeading === 'number' && Number.isFinite(event.webkitCompassHeading)
+        ? event.webkitCompassHeading
+        : event.absolute && typeof event.alpha === 'number'
+          ? (360 - event.alpha + 360) % 360
+          : null;
+      if (heading !== null) setLiveHeading(heading);
+    };
+    deviceHeadingHandlerRef.current = handler;
+    const enableSensor = () => {
+      if (deviceHeadingHandlerRef.current !== handler) return;
+      window.addEventListener('deviceorientation', handler);
+      window.addEventListener('deviceorientationabsolute', handler);
+    };
+    const OrientationEvent = DeviceOrientationEvent as typeof DeviceOrientationEvent & {
+      requestPermission?: () => Promise<string>;
+    };
+    if (typeof OrientationEvent.requestPermission === 'function') {
+      void OrientationEvent.requestPermission()
+        .then((permission) => { if (permission === 'granted') enableSensor(); })
+        .catch(() => {});
+    } else {
+      enableSensor();
+    }
+  }, [stopDeviceHeadingListener]);
   const [routeResults, setRouteResults] = useState<RouteView[]>([
     { mode: 'walking', status: 'idle' },
     { mode: 'driving', status: 'idle' },
@@ -368,10 +418,11 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
 
   useEffect(() => () => {
     if (trackingWatchIdRef.current !== null) navigator.geolocation?.clearWatch(trackingWatchIdRef.current);
+    stopDeviceHeadingListener();
     reverseLookupRef.current?.abort();
     savedPlaceGeocodeControllerRef.current?.abort();
     window.speechSynthesis?.cancel();
-  }, []);
+  }, [stopDeviceHeadingListener]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -860,6 +911,9 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     }
     if (trackingWatchIdRef.current !== null) navigator.geolocation.clearWatch(trackingWatchIdRef.current);
     hasTrackedFixRef.current = false;
+    previousLivePositionRef.current = null;
+    setLiveHeading(null);
+    startDeviceHeadingListener();
     setTrackingEnabled(true);
     setLocationAccuracy(null);
     setLivePosition(null);
@@ -872,6 +926,13 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         const outsideBangkok = !isPointInBangkok(point);
         const isFirstFix = !hasTrackedFixRef.current;
         if (isFirstFix) hasTrackedFixRef.current = true;
+        const previousLivePosition = previousLivePositionRef.current;
+        if (typeof position.coords.heading === 'number' && Number.isFinite(position.coords.heading)) {
+          setLiveHeading(position.coords.heading);
+        } else if (previousLivePosition && straightLineDistance(previousLivePosition, point) >= 3) {
+          setLiveHeading(bearingDegrees(previousLivePosition, point));
+        }
+        previousLivePositionRef.current = point;
         const trackingStart = trackingStartPointRef.current;
         if (trackingStart) {
           setTrackingTrailCoordinates((current) => {
@@ -935,6 +996,9 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       (error) => {
         if (trackingWatchIdRef.current !== null) navigator.geolocation.clearWatch(trackingWatchIdRef.current);
         trackingWatchIdRef.current = null;
+        stopDeviceHeadingListener();
+        previousLivePositionRef.current = null;
+        setLiveHeading(null);
         setTrackingEnabled(false);
         const message = error.code === error.PERMISSION_DENIED
           ? 'Location permission was denied. Allow it in browser settings to use live tracking.'
@@ -945,11 +1009,14 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       },
       { enableHighAccuracy: true, maximumAge: 0, timeout: 30_000 },
     );
-  }, [focusMapAtLocation]);
+  }, [focusMapAtLocation, startDeviceHeadingListener, stopDeviceHeadingListener]);
 
   const stopLiveTracking = () => {
     if (trackingWatchIdRef.current !== null) navigator.geolocation?.clearWatch(trackingWatchIdRef.current);
     trackingWatchIdRef.current = null;
+    stopDeviceHeadingListener();
+    previousLivePositionRef.current = null;
+    setLiveHeading(null);
     setTrackingEnabled(false);
     if (livePosition) setLocation(livePosition);
     setOriginLabel((current) => current === 'Live location' ? 'Current location' : current);
@@ -1768,6 +1835,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           travelMode={travelMode}
           location={location}
           livePosition={livePosition}
+          liveHeading={liveHeading}
           trackingEnabled={trackingEnabled}
           locationAccuracy={locationAccuracy}
           originPlaceId={originPlaceId}

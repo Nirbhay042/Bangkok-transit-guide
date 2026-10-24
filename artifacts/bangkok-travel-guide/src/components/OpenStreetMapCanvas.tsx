@@ -42,6 +42,7 @@ export type MapCanvasProps = {
   travelMode: 'walking' | 'driving' | 'cycling' | 'transit';
   location: MapPoint | null;
   livePosition: MapPoint | null;
+  liveHeading: number | null;
   trackingEnabled: boolean;
   locationAccuracy: number | null;
   originPlaceId: string;
@@ -103,6 +104,17 @@ function makePinIcon(color: string, symbol?: string, variant?: 'user' | 'search'
     html: `<span style="--pin-color:${color}">${graphic}</span>`,
     iconSize: variant === 'selected' ? [46, 46] : variant === 'origin' ? [44, 48] : [32, 32],
     iconAnchor: variant === 'selected' ? [23, 23] : variant === 'origin' ? [22, 46] : [16, 16],
+  });
+}
+
+function makeLiveUserIcon(symbol: string, heading: number | null): L.DivIcon {
+  const imageUrl = safeImageUrl(symbol)?.replaceAll('&', '&amp;').replaceAll('"', '&quot;') ?? '';
+  const headingMarkup = heading === null ? '' : `<span class="bangkok-map__user-location-heading" style="--heading-angle:${heading}deg" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2 21 22l-9-5-9 5 9-20Z"/></svg></span>`;
+  return L.divIcon({
+    className: 'bangkok-map__live-user-marker',
+    html: `<span class="bangkok-map__user-location-mapbox is-live" role="img" aria-label="Your live location"><img src="${imageUrl}" alt="" />${headingMarkup}</span>`,
+    iconSize: [58, 64],
+    iconAnchor: [29, 62],
   });
 }
 
@@ -323,6 +335,10 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
     () => makePinIcon('#397cb2', props.userLocationSymbol, 'user'),
     [props.userLocationSymbol],
   );
+  const liveUserIcon = useMemo(
+    () => makeLiveUserIcon(props.userLocationSymbol, props.liveHeading),
+    [props.liveHeading, props.userLocationSymbol],
+  );
   const routeOriginIcon = useMemo(
     () => makePinIcon('#d97706', props.routeOriginSymbol, 'origin'),
     [props.routeOriginSymbol],
@@ -542,7 +558,7 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
       </Marker>}
 
     {activeOrigin && <>
-      <Marker position={activeOrigin} icon={hasManualRouteOrigin ? routeOriginIcon : userIcon} title={props.originLabel} zIndexOffset={3000}>
+      <Marker position={activeOrigin} icon={hasManualRouteOrigin ? routeOriginIcon : props.trackingEnabled ? liveUserIcon : userIcon} title={props.originLabel} zIndexOffset={3000}>
         <Tooltip
           direction="top"
           offset={[0, -14]}
