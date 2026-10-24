@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { AlertCircle, Check, Expand, Layers, LocateFixed, MapPin, Navigation, Search, Volume2, VolumeX, X } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
 import './BangkokInteractiveMap.css';
 import MapboxDashboardCanvas, { type MapEngineStatus } from './MapboxDashboardCanvas';
 import { BANGKOK_CITY_BOUNDS, bangkokMapPlaces, isPointInBangkok, mapCategories, type BangkokMapPlace, type MapCategory } from '../data/bangkok-map';
@@ -10,10 +11,17 @@ import { consumeFoodMapFocus, type PendingFoodMapFocus } from '../lib/food-map-h
 import { consumeHotelDestination, type PendingHotelDestination } from '../lib/hotel-map-handoff';
 import { boundsForPoints, extendMapBounds, padMapBounds, type DashboardMapController, type MapBounds } from '../lib/dashboard-map-controller';
 import { useLanguage } from '../i18n/LanguageProvider';
-import { useListReviewSummaries, getListReviewSummariesQueryKey } from '@workspace/api-client-react';
+import {
+  getListMapSavedLocationsQueryKey,
+  getListReviewSummariesQueryKey,
+  useListMapSavedLocations,
+  useListReviewSummaries,
+  useSaveMapSavedLocation,
+} from '@workspace/api-client-react';
 import { fetchBangkokRoute, formatRouteDistance, formatRouteDuration, type BangkokRoute, type RouteMode } from '../lib/bangkok-routing';
 import RouteComparisonPanel from './RouteComparisonPanel';
 import { getMapStyleUrl, isMapboxStyleUrl, normalizeMapboxStyleUrl, type MapTheme } from '../lib/mapbox-styles';
+import type { MapSavedLocationMarker } from './OpenStreetMapCanvas';
 
 type Props = { onOpenGuideCategory(category: GuideCategory): void; enableAddressSearch?: boolean };
 type TravelMode = RouteMode | 'transit';
@@ -147,6 +155,7 @@ function straightLineDistance([lat1, lng1]: [number, number], [lat2, lng2]: [num
 
 export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddressSearch = false }: Props) {
   const { locale } = useLanguage();
+  const queryClient = useQueryClient();
   const [mapPlacesCache] = useState(() => getCachedBangkokMapPlaces());
   const [hotels, setHotels] = useState<BangkokMapPlace[]>(() => mapPlacesCache?.places.filter((place) => place.category === 'Hotels') ?? []);
   const [osmGuidePlaces, setOsmGuidePlaces] = useState<BangkokMapPlace[]>(() => mapPlacesCache?.places.filter((place) => place.category !== 'Hotels') ?? []);
@@ -175,7 +184,11 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const [locationLoading, setLocationLoading] = useState(false);
   const [locationStatus, setLocationStatus] = useState<LocationStatus>(null);
   const [trackingEnabled, setTrackingEnabled] = useState(false);
+  const [trackingStartPoint, setTrackingStartPoint] = useState<[number, number] | null>(null);
+  const [trackingStartLabel, setTrackingStartLabel] = useState('');
+  const [trackingTrailCoordinates, setTrackingTrailCoordinates] = useState<[number, number][]>([]);
   const trackingWatchIdRef = useRef<number | null>(null);
+  const trackingStartPointRef = useRef<[number, number] | null>(null);
   const hasTrackedFixRef = useRef(false);
   const hotelDestinationPositionRef = useRef<[number, number] | null>(null);
   const hotelLookupAttemptRef = useRef(0);
@@ -192,6 +205,14 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const [voicePlaying, setVoicePlaying] = useState(false);
   const reviewSummaries = useListReviewSummaries({
     query: { queryKey: getListReviewSummariesQueryKey() },
+    request: { credentials: 'include' },
+  });
+  const savedMapLocationsQuery = useListMapSavedLocations({
+    query: { queryKey: getListMapSavedLocationsQueryKey() },
+    request: { credentials: 'include' },
+  });
+  const savedMapLocations = savedMapLocationsQuery.data?.locations ?? [];
+  const saveMapLocation = useSaveMapSavedLocation({
     request: { credentials: 'include' },
   });
   const [mapTheme, setMapTheme] = useState<MapTheme>(readStoredMapTheme);
@@ -627,7 +648,11 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const setStartingPoint = useCallback((point: [number, number], label: string, message: string, placeId = 'map-selected') => {
     if (trackingWatchIdRef.current !== null) navigator.geolocation?.clearWatch(trackingWatchIdRef.current);
     trackingWatchIdRef.current = null;
+    trackingStartPointRef.current = null;
     setTrackingEnabled(false);
+    setTrackingStartPoint(null);
+    setTrackingStartLabel('');
+    setTrackingTrailCoordinates([]);
     setLocation(point);
     setLocationAccuracy(null);
     setOriginLabel(label);
@@ -768,10 +793,16 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     position: point,
   });
 
-  const startLiveTracking = useCallback(() => {
+  const startLiveTracking = useCallback((options?: { preserveStartPoint?: boolean }) => {
     if (!navigator.geolocation) {
       setLocationStatus({ kind: 'error', message: 'Live location is not supported in this browser.' });
       return;
+    }
+    if (!options?.preserveStartPoint) {
+      trackingStartPointRef.current = null;
+      setTrackingStartPoint(null);
+      setTrackingStartLabel('');
+      setTrackingTrailCoordinates([]);
     }
     if (trackingWatchIdRef.current !== null) navigator.geolocation.clearWatch(trackingWatchIdRef.current);
     hasTrackedFixRef.current = false;
@@ -787,6 +818,17 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         const outsideBangkok = !isPointInBangkok(point);
         const isFirstFix = !hasTrackedFixRef.current;
         if (isFirstFix) hasTrackedFixRef.current = true;
+        const trackingStart = trackingStartPointRef.current;
+        if (trackingStart) {
+          setTrackingTrailCoordinates((current) => {
+            const trail = current.length ? current : [trackingStart];
+            if (straightLineDistance(trail[trail.length - 1], point) < 12) return trail;
+            const extendedTrail = [...trail, point];
+            return extendedTrail.length > 1500
+              ? [extendedTrail[0], ...extendedTrail.slice(-1499)]
+              : extendedTrail;
+          });
+        }
         setLivePosition(point);
         setLocationAccuracy(Number.isFinite(position.coords.accuracy) ? position.coords.accuracy : null);
         setLocation((current) => {
@@ -802,7 +844,15 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         const map = mapRef.current;
         if (isFirstFix) {
           const hotelDestination = hotelDestinationPositionRef.current;
-          if (map && hotelDestination) {
+          if (map && trackingStart) {
+            const showWorld = !isPointInBangkok(point) || !isPointInBangkok(trackingStart);
+            map.setMaxBounds(showWorld ? WORLD_MAP_BOUNDS : BANGKOK_CITY_BOUNDS);
+            map.setMinZoom(showWorld ? 2 : 11);
+            map.fitBounds(
+              padMapBounds(boundsForPoints(trackingStart, point), 0.12),
+              { maxZoom: 14 },
+            );
+          } else if (map && hotelDestination) {
             const routeLeavesBangkok = !isPointInBangkok(point);
             map.setMaxBounds(routeLeavesBangkok ? WORLD_MAP_BOUNDS : BANGKOK_CITY_BOUNDS);
             map.setMinZoom(routeLeavesBangkok ? 2 : 11);
@@ -814,9 +864,18 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
             focusMapAtLocation(point);
           }
         } else if (map && !hotelDestinationPositionRef.current) {
-          map.setMaxBounds(outsideBangkok ? WORLD_MAP_BOUNDS : BANGKOK_CITY_BOUNDS);
-          map.setMinZoom(outsideBangkok ? 2 : 11);
-          map.panTo(point);
+          const trackedStart = trackingStartPointRef.current;
+          const showWorld = outsideBangkok || Boolean(trackedStart && !isPointInBangkok(trackedStart));
+          map.setMaxBounds(showWorld ? WORLD_MAP_BOUNDS : BANGKOK_CITY_BOUNDS);
+          map.setMinZoom(showWorld ? 2 : 11);
+          if (trackedStart) {
+            map.fitBounds(
+              padMapBounds(boundsForPoints(trackedStart, point), 0.12),
+              { maxZoom: 14 },
+            );
+          } else {
+            map.panTo(point);
+          }
         }
       },
       (error) => {
@@ -842,6 +901,66 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     setOriginLabel((current) => current === 'Live location' ? 'Current location' : current);
     setLocationStatus({ kind: 'success', message: 'Live tracking stopped.' });
   };
+
+  const saveSelectedMapLocation = useCallback((place: GeocodedBangkokLocation) => {
+    if (savedMapLocations.some((saved) => saved.locationId === place.id)) {
+      setLocationStatus({ kind: 'success', message: `${place.name} is already saved to your map.` });
+      return;
+    }
+    saveMapLocation.mutate({
+      locationId: place.id,
+      data: {
+        name: place.name,
+        address: place.address || place.description || '',
+        category: place.category || 'Location',
+        latitude: place.position[0],
+        longitude: place.position[1],
+      },
+    }, {
+      onSuccess: () => {
+        void queryClient.invalidateQueries({ queryKey: getListMapSavedLocationsQueryKey() });
+        setLocationStatus({ kind: 'success', message: `${place.name} is saved to your map and profile.` });
+      },
+      onError: () => {
+        setLocationStatus({ kind: 'error', message: `${place.name} could not be saved. Please try again.` });
+      },
+    });
+  }, [queryClient, saveMapLocation, savedMapLocations]);
+
+  const startTrackingFromPlace = useCallback((place: GeocodedBangkokLocation) => {
+    if (!navigator.geolocation) {
+      setLocationStatus({ kind: 'error', message: 'Live location is not supported in this browser.' });
+      return;
+    }
+    if (!window.isSecureContext) {
+      setLocationStatus({ kind: 'error', message: 'Live tracking needs a secure HTTPS connection.' });
+      return;
+    }
+    trackingStartPointRef.current = place.position;
+    setTrackingStartPoint(place.position);
+    setTrackingStartLabel(place.name);
+    setTrackingTrailCoordinates([place.position]);
+    setLocation(place.position);
+    setLocationAccuracy(null);
+    setSelectedMapPlace(null);
+    setClickedMapLocation(null);
+    focusMapAtLocation(place.position);
+    startLiveTracking({ preserveStartPoint: true });
+  }, [focusMapAtLocation, startLiveTracking]);
+
+  const selectSavedMapLocation = useCallback((saved: MapSavedLocationMarker) => {
+    const position: [number, number] = [saved.latitude, saved.longitude];
+    setSelectedMapPlace(null);
+    setClickedMapLocation(null);
+    setSelectedGeocodedLocation({
+      id: saved.locationId,
+      name: saved.name,
+      address: saved.address,
+      category: saved.category,
+      position,
+    });
+    focusMapAtLocation(position);
+  }, [focusMapAtLocation]);
 
   const chooseOrigin = (value: string) => {
     if (value === 'current') {
@@ -1297,8 +1416,21 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
               {selectedGeocodedLocation?.id === `osm-guide-${selectedMapPlace.id}`
                 ? <div className="bangkok-map__popup-actions">
                   <button type="button" disabled title="Button behavior will be configured in the next step." data-testid="button-geocoded-place-directions"><Navigation size={15} />Directions</button>
-                  <button type="button" disabled title="Button behavior will be configured in the next step." data-testid="button-geocoded-place-pin"><MapPin size={15} />Pin</button>
-                  <button type="button" disabled title="Button behavior will be configured in the next step." data-testid="button-geocoded-place-start"><LocateFixed size={15} />Use as starting point</button>
+                  <button
+                    type="button"
+                    onClick={() => selectedGeocodedLocation && saveSelectedMapLocation(selectedGeocodedLocation)}
+                    disabled={!selectedGeocodedLocation || saveMapLocation.isPending || savedMapLocations.some((saved) => saved.locationId === selectedGeocodedLocation?.id)}
+                    aria-pressed={savedMapLocations.some((saved) => saved.locationId === selectedGeocodedLocation?.id)}
+                    data-testid="button-geocoded-place-pin"
+                  >
+                    {savedMapLocations.some((saved) => saved.locationId === selectedGeocodedLocation?.id) ? <><Check size={15} />Pinned</> : <><MapPin size={15} />{saveMapLocation.isPending ? 'Saving…' : 'Pin'}</>}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => selectedGeocodedLocation && startTrackingFromPlace(selectedGeocodedLocation)}
+                    aria-pressed={Boolean(trackingStartPoint && selectedGeocodedLocation?.position[0] === trackingStartPoint[0] && selectedGeocodedLocation?.position[1] === trackingStartPoint[1])}
+                    data-testid="button-geocoded-place-start"
+                  ><LocateFixed size={15} />Use as starting point</button>
                 </div>
                 : <div className="bangkok-map__popup-actions">
                   <button type="button" onClick={() => { setDestination(selectedMapPlace); setLocationStatus({ kind: 'success', message: `${selectedMapPlace.name} is set as your destination.` }); }} data-testid="button-map-place-destination">Set as destination</button>
@@ -1327,8 +1459,21 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
               </small>}
               <div className="bangkok-map__popup-actions">
                 <button type="button" disabled title="Button behavior will be configured in the next step." data-testid="button-geocoded-place-directions"><Navigation size={15} />Directions</button>
-                <button type="button" disabled title="Button behavior will be configured in the next step." data-testid="button-geocoded-place-pin"><MapPin size={15} />Pin</button>
-                <button type="button" disabled title="Button behavior will be configured in the next step." data-testid="button-geocoded-place-start"><LocateFixed size={15} />Use as starting point</button>
+                <button
+                  type="button"
+                  onClick={() => saveSelectedMapLocation(selectedGeocodedLocation)}
+                  disabled={saveMapLocation.isPending || savedMapLocations.some((saved) => saved.locationId === selectedGeocodedLocation.id)}
+                  aria-pressed={savedMapLocations.some((saved) => saved.locationId === selectedGeocodedLocation.id)}
+                  data-testid="button-geocoded-place-pin"
+                >
+                  {savedMapLocations.some((saved) => saved.locationId === selectedGeocodedLocation.id) ? <><Check size={15} />Pinned</> : <><MapPin size={15} />{saveMapLocation.isPending ? 'Saving…' : 'Pin'}</>}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => startTrackingFromPlace(selectedGeocodedLocation)}
+                  aria-pressed={Boolean(trackingStartPoint && selectedGeocodedLocation.position[0] === trackingStartPoint[0] && selectedGeocodedLocation.position[1] === trackingStartPoint[1])}
+                  data-testid="button-geocoded-place-start"
+                ><LocateFixed size={15} />Use as starting point</button>
               </div>
             </div>
           </> : clickedMapLocation && <>
@@ -1434,7 +1579,11 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
             || (selectedDestination && !isPointInBangkok(selectedDestination.position)),
           ) ? 2 : 11}
           visiblePlaces={EMPTY_MAP_PLACES}
+          savedMapLocations={savedMapLocations}
           routeCoordinates={selectedRoute?.status === 'ready' && travelMode !== 'transit' ? selectedRoute.coordinates : undefined}
+          trackingTrailCoordinates={trackingTrailCoordinates}
+          trackingStartPoint={trackingStartPoint}
+          trackingStartLabel={trackingStartLabel}
           routeColor={travelMode === 'transit' ? '#0891b2' : routeColors[travelMode]}
           travelMode={travelMode}
           location={location}
@@ -1458,6 +1607,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           routeOriginSymbol={routeOriginSymbol}
           onViewportChange={ignoreMapViewportChange}
           onSelectPlace={selectMapPlace}
+          onSelectSavedLocation={selectSavedMapLocation}
           onMapClick={(point) => manualMode === 'map' ? pickMapOrigin(point) : exploreMapPoint(point)}
           onSetStartingPoint={(point, label) => setStartingPoint(point, label, 'Route start set from the selected map location.', 'map-selected')}
           onRequestDirections={startDirectionsToPoint}

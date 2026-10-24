@@ -5,7 +5,12 @@ import type { AppLocale } from '../i18n/LanguageProvider';
 import type { BangkokMapPlace, MapCategory } from '../data/bangkok-map';
 import type { GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
 import { createDashboardMapController, type DashboardMapController, type MapBounds, type MapPoint } from '../lib/dashboard-map-controller';
-import { HOTEL_DESTINATION_MARKER_SVG, SEARCH_RESULT_MARKER_SVG } from '../lib/map-marker-icons';
+import {
+  HOTEL_DESTINATION_MARKER_SVG,
+  SAVED_MAP_LOCATION_MARKER_SVG,
+  SEARCH_RESULT_MARKER_SVG,
+  TRACKING_START_MARKER_SVG,
+} from '../lib/map-marker-icons';
 import MapboxBasemapLayer from './MapboxBasemapLayer';
 import 'leaflet/dist/leaflet.css';
 
@@ -28,7 +33,11 @@ export type MapCanvasProps = {
   maxBounds: MapBounds;
   minZoom: number;
   visiblePlaces: BangkokMapPlace[];
+  savedMapLocations: MapSavedLocationMarker[];
   routeCoordinates?: MapPoint[];
+  trackingTrailCoordinates: MapPoint[];
+  trackingStartPoint: MapPoint | null;
+  trackingStartLabel: string;
   routeColor: string;
   travelMode: 'walking' | 'driving' | 'cycling' | 'transit';
   location: MapPoint | null;
@@ -48,8 +57,18 @@ export type MapCanvasProps = {
   onViewportChange(bounds: { south: number; north: number; west: number; east: number }): void;
   onSelectPlace(place: BangkokMapPlace): void;
   onMapClick(point: MapPoint): void;
+  onSelectSavedLocation(location: MapSavedLocationMarker): void;
   onSetStartingPoint(point: MapPoint, label: string): void;
   onRequestDirections(point: MapPoint, name: string, category: string, address?: string): void;
+};
+
+export type MapSavedLocationMarker = {
+  locationId: string;
+  name: string;
+  address: string;
+  category: string;
+  latitude: number;
+  longitude: number;
 };
 
 function safeImageUrl(value?: string): string | undefined {
@@ -103,6 +122,15 @@ function makeDestinationIcon(): L.DivIcon {
     iconSize: [48, 64],
     iconAnchor: [24, 58],
     tooltipAnchor: [0, -57],
+  });
+}
+
+function makeInlineMapMarkerIcon(svg: string, className: string, anchor: [number, number]): L.DivIcon {
+  return L.divIcon({
+    className,
+    html: svg,
+    iconSize: [48, 56],
+    iconAnchor: anchor,
   });
 }
 
@@ -299,6 +327,14 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
     () => makePinIcon('#d97706', props.routeOriginSymbol, 'origin'),
     [props.routeOriginSymbol],
   );
+  const savedMapLocationIcon = useMemo(
+    () => makeInlineMapMarkerIcon(SAVED_MAP_LOCATION_MARKER_SVG, 'bangkok-map__saved-location-marker', [40, 52]),
+    [],
+  );
+  const trackingStartIcon = useMemo(
+    () => makeInlineMapMarkerIcon(TRACKING_START_MARKER_SVG, 'bangkok-map__tracking-start-marker', [8, 54]),
+    [],
+  );
   const searchIcon = useMemo(() => makePinIcon('#db2777', undefined, 'search'), []);
   const destinationIcon = useMemo(() => makeDestinationIcon(), []);
   const selectedIcon = useMemo(() => {
@@ -321,13 +357,23 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
     );
   }, [props.categoryColors, props.categorySymbols, props.selectedGeocodedLocation?.category, props.selectedGeocodedLocation?.id]);
   const hasSatelliteLabels = props.mapView === 'satellite';
-  const activeOrigin = props.trackingEnabled && props.livePosition ? props.livePosition : props.location;
+  const activeOrigin = props.trackingEnabled ? props.livePosition : props.location;
   const hasManualRouteOrigin = Boolean(activeOrigin && !props.trackingEnabled && props.originPlaceId !== 'current');
   const selectedGeocodeIsRouteOrigin = Boolean(
     hasManualRouteOrigin
     && props.selectedGeocodedLocation
     && props.selectedGeocodedLocation.position[0] === activeOrigin?.[0]
     && props.selectedGeocodedLocation.position[1] === activeOrigin?.[1],
+  );
+  const selectedGeocodeIsSaved = Boolean(
+    props.selectedGeocodedLocation
+    && props.savedMapLocations.some((saved) => saved.locationId === props.selectedGeocodedLocation?.id),
+  );
+  const selectedGeocodeIsTrackingStart = Boolean(
+    props.selectedGeocodedLocation
+    && props.trackingStartPoint
+    && props.selectedGeocodedLocation.position[0] === props.trackingStartPoint[0]
+    && props.selectedGeocodedLocation.position[1] === props.trackingStartPoint[1],
   );
   const selectedGeocodeHasSpecificDestinationPin = Boolean(
     props.selectedGeocodedLocation
@@ -422,7 +468,31 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
       </Popup>
     </Marker>}
 
-    {props.selectedGeocodedLocation && !selectedGeocodeIsRouteOrigin && <Marker
+    {props.savedMapLocations.map((saved) => <Marker
+      key={`saved-map-location-${saved.locationId}`}
+      position={[saved.latitude, saved.longitude]}
+      icon={savedMapLocationIcon}
+      title={`Saved location: ${saved.name}`}
+      eventHandlers={{ click: () => propsRef.current.onSelectSavedLocation(saved) }}
+      zIndexOffset={1200}
+    >
+      <Tooltip direction="top" offset={[0, -12]} permanent>{saved.name}</Tooltip>
+      <Popup>
+        <LocationPopup
+          category={saved.category}
+          name={saved.name}
+          address={saved.address}
+          onRequestDirections={() => propsRef.current.onRequestDirections(
+            [saved.latitude, saved.longitude],
+            saved.name,
+            saved.category,
+            saved.address,
+          )}
+        />
+      </Popup>
+    </Marker>)}
+
+    {props.selectedGeocodedLocation && !selectedGeocodeIsRouteOrigin && !selectedGeocodeIsSaved && !selectedGeocodeIsTrackingStart && <Marker
       position={props.selectedGeocodedLocation.position}
       icon={props.destinationMarker?.id === props.selectedGeocodedLocation.id && !selectedGeocodeHasSpecificDestinationPin
         ? destinationIcon
@@ -497,6 +567,29 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
         radius={22}
         pathOptions={{ color: '#397cb2', opacity: 0.8, weight: 2, fillColor: '#397cb2', fillOpacity: 0.18, interactive: false }}
       />}
+    </>}
+
+    {props.trackingStartPoint && <Marker
+      position={props.trackingStartPoint}
+      icon={trackingStartIcon}
+      title={`Tracking start: ${props.trackingStartLabel}`}
+      zIndexOffset={2400}
+    >
+      <Tooltip direction="top" offset={[0, -12]} className="bangkok-map__route-start-tooltip" permanent>
+        START · {props.trackingStartLabel || 'Selected point'}
+      </Tooltip>
+      <Popup>
+        <LocationPopup
+          category="Tracking start"
+          name={props.trackingStartLabel || 'Selected point'}
+          address={`${props.trackingStartPoint[0].toFixed(5)}, ${props.trackingStartPoint[1].toFixed(5)}`}
+        />
+      </Popup>
+    </Marker>}
+
+    {props.trackingTrailCoordinates.length > 1 && <>
+      <Polyline positions={props.trackingTrailCoordinates} pathOptions={{ color: '#10243b', opacity: 0.65, weight: 9, interactive: false }} />
+      <Polyline positions={props.trackingTrailCoordinates} pathOptions={{ color: '#08a8d5', opacity: 0.95, weight: 5, interactive: false }} />
     </>}
 
     {props.routeCoordinates?.length && props.travelMode !== 'transit' && <>

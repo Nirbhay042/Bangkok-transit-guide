@@ -4,7 +4,12 @@ import type { AppLocale } from '../i18n/LanguageProvider';
 import type { BangkokMapPlace, MapCategory } from '../data/bangkok-map';
 import type { GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
 import { createMapboxDashboardMapController, type DashboardMapController, type MapBounds, type MapPoint } from '../lib/dashboard-map-controller';
-import { HOTEL_DESTINATION_MARKER_SVG, SEARCH_RESULT_MARKER_SVG } from '../lib/map-marker-icons';
+import {
+  HOTEL_DESTINATION_MARKER_SVG,
+  SAVED_MAP_LOCATION_MARKER_SVG,
+  SEARCH_RESULT_MARKER_SVG,
+  TRACKING_START_MARKER_SVG,
+} from '../lib/map-marker-icons';
 import { getMapStyleConfig, type MapTheme } from '../lib/mapbox-styles';
 import type { MapCanvasProps } from './OpenStreetMapCanvas';
 import 'mapbox-gl/dist/mapbox-gl.css';
@@ -24,7 +29,7 @@ type PlaceProperties = {
   color: string;
   icon: string;
 };
-type SpecialMarkerProperties = { kind: string; name: string; icon: string };
+type SpecialMarkerProperties = { kind: string; name: string; icon: string; locationId?: string };
 type RouteProperties = { color: string };
 type PointFeature<P> = {
   type: 'Feature';
@@ -47,6 +52,7 @@ type FeatureCollectionOf<F> = { type: 'FeatureCollection'; features: F[] };
 const PLACE_SOURCE = 'bangkok-guide-places';
 const SPECIAL_SOURCE = 'bangkok-map-special-markers';
 const ROUTE_SOURCE = 'bangkok-active-route';
+const TRACKING_TRAIL_SOURCE = 'bangkok-live-tracking-trail';
 const ACCURACY_SOURCE = 'bangkok-location-accuracy';
 const BUILDING_LAYER = 'bangkok-map-3d-buildings';
 const TERRAIN_SOURCE = 'bangkok-mapbox-dem';
@@ -228,7 +234,7 @@ function placeFeatures(props: RendererProps): FeatureCollectionOf<PointFeature<P
 
 function selectedMarkerFeatures(props: RendererProps): FeatureCollectionOf<PointFeature<SpecialMarkerProperties>> {
   const features: PointFeature<SpecialMarkerProperties>[] = [];
-  const activeOrigin = props.trackingEnabled && props.livePosition ? props.livePosition : props.location;
+  const activeOrigin = props.trackingEnabled ? props.livePosition : props.location;
   const hasManualRouteOrigin = Boolean(activeOrigin && !props.trackingEnabled && props.originPlaceId !== 'current');
   const selectedGeocodeIsRouteOrigin = Boolean(
     hasManualRouteOrigin
@@ -243,6 +249,16 @@ function selectedMarkerFeatures(props: RendererProps): FeatureCollectionOf<Point
     && props.clickedMapLocation.position[0] === props.selectedGeocodedLocation.position[0]
     && props.clickedMapLocation.position[1] === props.selectedGeocodedLocation.position[1],
   );
+  const selectedGeocodeIsSaved = Boolean(
+    props.selectedGeocodedLocation
+    && props.savedMapLocations.some((saved) => saved.locationId === props.selectedGeocodedLocation?.id),
+  );
+  const selectedGeocodeIsTrackingStart = Boolean(
+    props.selectedGeocodedLocation
+    && props.trackingStartPoint
+    && props.selectedGeocodedLocation.position[0] === props.trackingStartPoint[0]
+    && props.selectedGeocodedLocation.position[1] === props.trackingStartPoint[1],
+  );
 
   if (activeOrigin && isValidMapPoint(activeOrigin)) {
     features.push({
@@ -253,6 +269,33 @@ function selectedMarkerFeatures(props: RendererProps): FeatureCollectionOf<Point
         icon: hasManualRouteOrigin ? 'bangkok-marker-origin' : 'bangkok-marker-user',
       },
       geometry: { type: 'Point', coordinates: mapPoint(activeOrigin) },
+    });
+  }
+
+  for (const saved of props.savedMapLocations) {
+    const position: MapPoint = [saved.latitude, saved.longitude];
+    if (!isValidMapPoint(position)) continue;
+    features.push({
+      type: 'Feature',
+      properties: {
+        kind: 'saved-location',
+        locationId: saved.locationId,
+        name: saved.name,
+        icon: 'bangkok-marker-saved-location',
+      },
+      geometry: { type: 'Point', coordinates: mapPoint(position) },
+    });
+  }
+
+  if (props.trackingStartPoint && isValidMapPoint(props.trackingStartPoint)) {
+    features.push({
+      type: 'Feature',
+      properties: {
+        kind: 'tracking-start',
+        name: `START · ${props.trackingStartLabel || 'Selected point'}`,
+        icon: 'bangkok-marker-tracking-start',
+      },
+      geometry: { type: 'Point', coordinates: mapPoint(props.trackingStartPoint) },
     });
   }
 
@@ -299,7 +342,8 @@ function selectedMarkerFeatures(props: RendererProps): FeatureCollectionOf<Point
     });
   }
 
-  if (props.selectedGeocodedLocation && isValidMapPoint(props.selectedGeocodedLocation.position) && !selectedGeocodeIsRouteOrigin) {
+  if (props.selectedGeocodedLocation && isValidMapPoint(props.selectedGeocodedLocation.position)
+    && !selectedGeocodeIsRouteOrigin && !selectedGeocodeIsSaved && !selectedGeocodeIsTrackingStart) {
     const category = props.selectedGeocodedLocation.category as MapCategory;
     const validCategory = Object.prototype.hasOwnProperty.call(props.categoryColors, category);
     const isHotelDestination = props.selectedGeocodedLocation.id.startsWith('guide-destination:')
@@ -344,6 +388,20 @@ function routeFeature(props: RendererProps): FeatureCollectionOf<LineFeature<Rou
   };
 }
 
+function trackingTrailFeature(props: RendererProps): FeatureCollectionOf<LineFeature<Record<string, never>>> {
+  if (props.trackingTrailCoordinates.length < 2) {
+    return { type: 'FeatureCollection', features: [] };
+  }
+  return {
+    type: 'FeatureCollection',
+    features: [{
+      type: 'Feature',
+      properties: {},
+      geometry: { type: 'LineString', coordinates: props.trackingTrailCoordinates.map(mapPoint) },
+    }],
+  };
+}
+
 function locationAccuracyFeature(props: RendererProps): FeatureCollectionOf<PolygonFeature<Record<string, never>>> {
   const center = props.trackingEnabled && props.livePosition ? props.livePosition : props.location;
   const accuracy = props.locationAccuracy;
@@ -384,6 +442,8 @@ async function installIconImages(map: MapboxMap, props: RendererProps) {
     { id: 'bangkok-marker-user', color: '#ff315f', svg: userLocationFallbackSvg },
     { id: 'bangkok-marker-hotel-destination', color: '#ffab12', svg: HOTEL_DESTINATION_MARKER_SVG },
     { id: 'bangkok-marker-search-result', color: '#f00012', svg: SEARCH_RESULT_MARKER_SVG },
+    { id: 'bangkok-marker-saved-location', color: '#e33246', svg: SAVED_MAP_LOCATION_MARKER_SVG },
+    { id: 'bangkok-marker-tracking-start', color: '#e33246', svg: TRACKING_START_MARKER_SVG },
     { id: 'bangkok-marker-restaurant-destination', color: '#ffc333', svg: createMarkerSvg(undefined, '#ffc333', 'restaurant') },
     { id: 'bangkok-marker-destination', color: '#f20d26', svg: createMarkerSvg(undefined, '#f20d26', 'destination') },
     { id: 'bangkok-marker-origin', color: '#d97706', svg: createMarkerSvg(props.routeOriginSymbol, '#d97706', 'place') },
@@ -447,6 +507,7 @@ async function installMapLayers(map: MapboxMap, props: RendererProps) {
   });
   addSourceIfMissing(map, SPECIAL_SOURCE, { type: 'geojson', data: specialMarkerFeatures(props) });
   addSourceIfMissing(map, ROUTE_SOURCE, { type: 'geojson', data: routeFeature(props) });
+  addSourceIfMissing(map, TRACKING_TRAIL_SOURCE, { type: 'geojson', data: trackingTrailFeature(props) });
   addSourceIfMissing(map, ACCURACY_SOURCE, { type: 'geojson', data: locationAccuracyFeature(props) });
 
   addLayerIfMissing(map, {
@@ -469,6 +530,20 @@ async function installMapLayers(map: MapboxMap, props: RendererProps) {
     source: ROUTE_SOURCE,
     layout: { 'line-cap': 'round', 'line-join': 'round' },
     paint: { 'line-color': ['get', 'color'], 'line-width': 4, 'line-opacity': 1 },
+  });
+  addLayerIfMissing(map, {
+    id: 'bangkok-tracking-trail-shadow',
+    type: 'line',
+    source: TRACKING_TRAIL_SOURCE,
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': '#10243b', 'line-width': 9, 'line-opacity': 0.72 },
+  });
+  addLayerIfMissing(map, {
+    id: 'bangkok-tracking-trail-line',
+    type: 'line',
+    source: TRACKING_TRAIL_SOURCE,
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': '#08a8d5', 'line-width': 5, 'line-opacity': 1 },
   });
   addLayerIfMissing(map, {
     id: 'bangkok-location-accuracy',
@@ -657,8 +732,9 @@ async function installMapLayers(map: MapboxMap, props: RendererProps) {
     filter: ['all', ['!=', ['get', 'kind'], 'current-location'], ['!=', ['get', 'kind'], 'live-location'], ['!=', ['get', 'kind'], 'hotel-destination'], ['!=', ['get', 'kind'], 'restaurant-destination'], ['!=', ['get', 'kind'], 'destination']],
     layout: {
       'icon-image': ['get', 'icon'],
-      'icon-size': 0.9,
+      'icon-size': ['match', ['get', 'kind'], 'tracking-start', 1.08, 'saved-location', 0.92, 0.9],
       'icon-anchor': 'bottom',
+      'icon-offset': ['match', ['get', 'kind'], 'saved-location', [-12, 0], 'tracking-start', [12, 0], [0, 0]],
       'icon-allow-overlap': true,
       'icon-ignore-placement': true,
       'text-field': ['get', 'name'],
@@ -720,10 +796,12 @@ function updateSourceData(map: MapboxMap, props: RendererProps) {
   const placeSource = map.getSource(PLACE_SOURCE) as import('mapbox-gl').GeoJSONSource | undefined;
   const specialSource = map.getSource(SPECIAL_SOURCE) as import('mapbox-gl').GeoJSONSource | undefined;
   const routeSource = map.getSource(ROUTE_SOURCE) as import('mapbox-gl').GeoJSONSource | undefined;
+  const trackingTrailSource = map.getSource(TRACKING_TRAIL_SOURCE) as import('mapbox-gl').GeoJSONSource | undefined;
   const accuracySource = map.getSource(ACCURACY_SOURCE) as import('mapbox-gl').GeoJSONSource | undefined;
   placeSource?.setData(placeFeatures(props));
   specialSource?.setData(specialMarkerFeatures(props));
   routeSource?.setData(routeFeature(props));
+  trackingTrailSource?.setData(trackingTrailFeature(props));
   accuracySource?.setData(locationAccuracyFeature(props));
 }
 
@@ -851,7 +929,16 @@ export default function MapboxGLCanvas(props: RendererProps) {
         const syncSearchMarker = () => {
           if (!map) return;
           const location = propsRef.current.selectedGeocodedLocation;
-          if (!location?.id.startsWith('osm-') || !isValidMapPoint(location.position)) {
+          const replacedBySavedPin = Boolean(
+            location && propsRef.current.savedMapLocations.some((saved) => saved.locationId === location.id),
+          );
+          const replacedByTrackingStart = Boolean(
+            location
+            && propsRef.current.trackingStartPoint
+            && location.position[0] === propsRef.current.trackingStartPoint[0]
+            && location.position[1] === propsRef.current.trackingStartPoint[1],
+          );
+          if (!location?.id.startsWith('osm-') || !isValidMapPoint(location.position) || replacedBySavedPin || replacedByTrackingStart) {
             searchMarkerRef.current?.remove();
             searchMarkerRef.current = null;
             return;
@@ -927,6 +1014,14 @@ export default function MapboxGLCanvas(props: RendererProps) {
             if (place) propsRef.current.onSelectPlace(place);
             return;
           }
+          const savedLocationFeature = hits.find((feature) => feature.properties?.kind === 'saved-location');
+          if (savedLocationFeature?.properties?.locationId) {
+            const saved = propsRef.current.savedMapLocations.find(
+              (item) => item.locationId === String(savedLocationFeature.properties?.locationId),
+            );
+            if (saved) propsRef.current.onSelectSavedLocation(saved);
+            return;
+          }
           if (hits.some((feature) => feature.layer?.id === specialMarkerLayerId || feature.layer?.id === userLocationMarkerLayerId || feature.layer?.id === hotelDestinationMarkerLayerId || feature.layer?.id === restaurantDestinationMarkerLayerId || feature.layer?.id === destinationMarkerLayerId)) return;
           propsRef.current.onMapClick([event.lngLat.lat, event.lngLat.lng]);
         };
@@ -997,7 +1092,12 @@ export default function MapboxGLCanvas(props: RendererProps) {
     syncSearchMarkerRef.current?.();
   }, [
     props.visiblePlaces,
+    props.savedMapLocations,
     props.routeCoordinates,
+    props.trackingTrailCoordinates,
+    props.trackingStartPoint?.[0],
+    props.trackingStartPoint?.[1],
+    props.trackingStartLabel,
     props.routeColor,
     props.travelMode,
     props.location,

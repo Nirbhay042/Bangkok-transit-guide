@@ -41,6 +41,9 @@ import type {
   ListReviewPhotosParams,
   ListReviewsParams,
   ListTravelerPhotosParams,
+  MapSavedLocation,
+  MapSavedLocationInput,
+  MapSavedLocationList,
   MetroLinesResponse,
   MetroTimetableResponse,
   ModerationAccess,
@@ -1457,6 +1460,172 @@ export const useRemoveFavorite = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getRemoveFavoriteMutationOptions(options));
+    }
+
+export const getListMapSavedLocationsUrl = () => {
+
+
+
+
+  return `/api/map-saved-locations`
+}
+
+/**
+ * @summary List the signed-in user's saved map locations
+ */
+export const listMapSavedLocations = async ( options?: Parameters<typeof customFetch>[1]): Promise<MapSavedLocationList> => {
+
+  return customFetch<MapSavedLocationList>(getListMapSavedLocationsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMapSavedLocationsQueryKey = () => {
+    return [
+    `/api/map-saved-locations`
+    ] as const;
+    }
+
+
+export const getListMapSavedLocationsQueryOptions = <TData = Awaited<ReturnType<typeof listMapSavedLocations>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMapSavedLocations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMapSavedLocationsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMapSavedLocations>>> = ({ signal }) => listMapSavedLocations({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMapSavedLocations>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListMapSavedLocationsQueryResult = NonNullable<Awaited<ReturnType<typeof listMapSavedLocations>>>
+export type ListMapSavedLocationsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List the signed-in user's saved map locations
+ */
+
+export function useListMapSavedLocations<TData = Awaited<ReturnType<typeof listMapSavedLocations>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMapSavedLocations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListMapSavedLocationsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveMapSavedLocationUrl = (locationId: string,) => {
+
+
+
+
+  return `/api/map-saved-locations/${locationId}`
+}
+
+/**
+ * @summary Save a searched map location
+ */
+export const saveMapSavedLocation = async (locationId: string,
+    mapSavedLocationInput: MapSavedLocationInput, options?: Parameters<typeof customFetch>[1]): Promise<MapSavedLocation> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MapSavedLocation>(getSaveMapSavedLocationUrl(locationId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(mapSavedLocationInput)
+  }
+);}
+
+
+
+
+
+export const getSaveMapSavedLocationMutationKey = () => ['saveMapSavedLocation'] as const;
+
+export const getSaveMapSavedLocationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveMapSavedLocation>>, TError,SaveMapSavedLocationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveMapSavedLocation>>, TError,SaveMapSavedLocationMutationVariables, TContext> => {
+
+const mutationKey = getSaveMapSavedLocationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveMapSavedLocation>>, SaveMapSavedLocationMutationVariables> = (props) => {
+          const {locationId,data} = props ?? {};
+
+          return  saveMapSavedLocation(locationId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveMapSavedLocationMutationResult = NonNullable<Awaited<ReturnType<typeof saveMapSavedLocation>>>
+    export type SaveMapSavedLocationMutationBody = BodyType<MapSavedLocationInput>
+    export type SaveMapSavedLocationMutationError = ErrorType<unknown>
+    export type SaveMapSavedLocationMutationVariables = {locationId: string;data: BodyType<MapSavedLocationInput>}
+
+    /**
+ * @summary Save a searched map location
+ */
+export const useSaveMapSavedLocation = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveMapSavedLocation>>, TError,SaveMapSavedLocationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveMapSavedLocation>>,
+        TError,
+        SaveMapSavedLocationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveMapSavedLocationMutationOptions(options));
     }
 
 export const getListTripsUrl = () => {

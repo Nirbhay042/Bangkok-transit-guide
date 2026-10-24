@@ -388,6 +388,44 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DeleteResult"
+  /map-saved-locations:
+    get:
+      operationId: listMapSavedLocations
+      tags: [favorites]
+      summary: List the signed-in user's saved map locations
+      responses:
+        "200":
+          description: Saved map locations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MapSavedLocationList"
+  /map-saved-locations/{locationId}:
+    put:
+      operationId: saveMapSavedLocation
+      tags: [favorites]
+      summary: Save a searched map location
+      parameters:
+        - in: path
+          name: locationId
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 240
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MapSavedLocationInput"
+      responses:
+        "200":
+          description: Saved map location
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MapSavedLocation"
   /trips:
     get:
       operationId: listTrips
@@ -1164,6 +1202,56 @@ components:
           items:
             $ref: "#/components/schemas/Favorite"
       required: [favorites]
+    MapSavedLocation:
+      type: object
+      properties:
+        locationId:
+          type: string
+        name:
+          type: string
+        address:
+          type: string
+        category:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+      required: [locationId, name, address, category, latitude, longitude, createdAt]
+    MapSavedLocationInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 240
+        address:
+          type: string
+          maxLength: 1200
+        category:
+          type: string
+          minLength: 1
+          maxLength: 80
+        latitude:
+          type: number
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          minimum: -180
+          maximum: 180
+      required: [name, address, category, latitude, longitude]
+    MapSavedLocationList:
+      type: object
+      properties:
+        locations:
+          type: array
+          items:
+            $ref: "#/components/schemas/MapSavedLocation"
+      required: [locations]
     TripStop:
       type: object
       properties:

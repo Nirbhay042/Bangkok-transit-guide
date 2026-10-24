@@ -26,3 +26,4 @@ export * from "./points";
 export * from "./photoUploads";
 export * from "./contentReports";
 export * from "./travelerPhotos";
+export * from "./mapSavedLocations";
