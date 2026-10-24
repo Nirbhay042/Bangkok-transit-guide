@@ -150,7 +150,10 @@ export default function Home() {
       const target = document.getElementById(targetId);
       if (!target) return;
       target.classList.add('motion-visible');
-      const top = target.getBoundingClientRect().top + window.scrollY;
+       const targetTop = target.getBoundingClientRect().top + window.scrollY;
+       const scrollNav = document.querySelector<HTMLElement>('.scroll-nav-fallback');
+       const topOffset = Math.max(80, (scrollNav?.offsetHeight ?? 0) + 20);
+       const top = Math.max(0, targetTop - topOffset);
       window.scrollTo({ top, left: 0, behavior: prefersReducedMotion ? 'instant' : 'smooth' });
     });
   };

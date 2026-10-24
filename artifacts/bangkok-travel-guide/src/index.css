@@ -3490,3 +3490,51 @@ main[style*="min-height: 100dvh"] {
   letter-spacing: 0 !important;
   font-variant-numeric: tabular-nums;
 }
+
+/* Improve readability across the traveler community without changing its layout. */
+.community-intro {
+  font-size: 14px;
+  line-height: 1.65;
+}
+.community-count { font-size: 11px; }
+.community-layout .topic-sidebar > button {
+  min-height: 42px;
+  font-size: 14px;
+}
+.community-layout .community-aside-note {
+  font-size: 13px;
+  line-height: 1.7;
+}
+.discussion-card .discussion-open h2 {
+  font-size: 26px;
+  line-height: 1.25;
+}
+.discussion-card .discussion-open > p {
+  font-size: 15px;
+  line-height: 1.7;
+}
+.discussion-card .topic-pill { font-size: 10px; }
+.discussion-card .discussion-date { font-size: 11px; }
+.discussion-card .discussion-meta { font-size: 13px; }
+.discussion-card .avatar-initial { font-size: 12px; }
+.comment-row b { font-size: 13px; }
+.comment-row time { font-size: 10px; }
+.comment-row p,
+.discussion-card .no-replies {
+  font-size: 14px;
+  line-height: 1.7;
+}
+.reply-loading { font-size: 13px; }
+.discussion-report .report-trigger { font-size: 11px; }
+.post-composer > label { font-size: 11px; }
+.post-composer input,
+.post-composer select,
+.post-composer textarea,
+.reply-form input {
+  font-size: 14px;
+}
+
+@media (max-width: 760px) {
+  .discussion-card .discussion-open h2 { font-size: 23px; }
+  .discussion-card .discussion-meta { font-size: 12px; }
+}

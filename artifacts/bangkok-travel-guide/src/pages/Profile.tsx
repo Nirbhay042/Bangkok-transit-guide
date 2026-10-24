@@ -26,7 +26,7 @@ export default function Profile({ showProfileSummary = true }: { showProfileSumm
   const profile = useGetProfile({ query: { enabled: !!isSignedIn, queryKey: getGetProfileQueryKey() }, request: { credentials: 'include' } });
   const points = useGetPoints({ query: { enabled: !!isSignedIn && showProfileSummary, queryKey: getGetPointsQueryKey() }, request: { credentials: 'include' } });
   const favorites = useListFavorites({ query: { enabled: !!isSignedIn, queryKey: getListFavoritesQueryKey() }, request: { credentials: 'include' } });
-  const trips = useListTrips({ query: { enabled: !!isSignedIn, queryKey: getListTripsQueryKey() }, request: { credentials: 'include' } });
+  const trips = useListTrips({ query: { enabled: !!isSignedIn && !showProfileSummary, queryKey: getListTripsQueryKey() }, request: { credentials: 'include' } });
   const saveProfile = useSaveProfile({ request: { credentials: 'include' } });
   const [editing, setEditing] = useState(false);
   const [displayName, setDisplayName] = useState('');
@@ -64,23 +64,27 @@ export default function Profile({ showProfileSummary = true }: { showProfileSumm
           <div className="points-activity">{(points.data?.events ?? []).slice(0, 3).map((event) => <div key={event.id}><span><b>+{event.points}</b> {event.reason}</span><time>{new Date(event.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</time></div>)}</div>
         </section>
       </div>}
-      <section className="profile-map-section" aria-labelledby="dashboard-map-title">
-        <div className="profile-section-head profile-map-heading">
-          <div>
-            <span className="mini-label">BANGKOK MAP</span>
-            <h2 id="dashboard-map-title">Search a place, street or address</h2>
-            <p>Enter at least 3 characters for a place, street or address. Select an OpenStreetMap result to show its coordinates.</p>
-          </div>
-        </div>
-        <BangkokInteractiveMap
-          enableAddressSearch
-          onOpenGuideCategory={(category) => navigate(`/guide/${guideCategorySlugs[category]}`)}
-        />
-      </section>
-       <div className="profile-section-head"><div><span className="mini-label">SAVED PLACES</span><h2>Your saved places</h2></div><Link href="/">Browse the guide <ArrowRight size={15} /></Link></div>
-       {favorites.isLoading ? <LoadingPanel label="Loading saved places" /> : favorites.isError ? <ErrorPanel message="Saved places did not load." retry={() => favorites.refetch()} /> : savedEntries.length ? <div className="saved-grid">{savedEntries.map((entry) => <Link className="saved-place" key={entry!.id} href="/"><Bookmark size={15} /><span><b>{entry!.name}</b><small>{entry!.location}</small></span><ArrowRight size={14} /></Link>)}</div> : <div className="empty-panel"><Bookmark size={20} /><h3>No saved places yet.</h3><p>Save hotels, restaurants and stations from the guide.</p><Link className="button-secondary" href="/">Browse the guide <ArrowRight size={14} /></Link></div>}
-       <div className="profile-section-head"><div><span className="mini-label">YOUR TRIPS</span><h2>Your trips</h2></div><Link href="/trips">All trips <ArrowRight size={15} /></Link></div>
-       {trips.isLoading ? <LoadingPanel label="Loading your trip plans" /> : trips.isError ? <ErrorPanel message="Your trips are taking a moment to load." retry={() => trips.refetch()} /> : (trips.data?.trips.length ?? 0) > 0 ? <div className="trip-preview-list">{trips.data?.trips.slice(0, 2).map((trip) => <Link key={trip.id} href={`/trips/${trip.id}`}><Map size={17} /><span><b>{trip.title}</b><small>{trip.days.length} days · {trip.days.reduce((count, day) => count + day.stops.length, 0)} stops</small></span><ArrowRight size={15} /></Link>)}</div> : <div className="empty-panel compact"><Sparkles size={18} /><span>Create an itinerary from scratch or generate one from your interests.</span><Link href="/trips">Plan a trip <ArrowRight size={14} /></Link></div>}
+      {!showProfileSummary && (
+        <>
+          <section className="profile-map-section" aria-labelledby="dashboard-map-title">
+            <div className="profile-section-head profile-map-heading">
+              <div>
+                <span className="mini-label">BANGKOK MAP</span>
+                <h2 id="dashboard-map-title">Search a place, street or address</h2>
+                <p>Enter at least 3 characters for a place, street or address. Select an OpenStreetMap result to show its coordinates.</p>
+              </div>
+            </div>
+            <BangkokInteractiveMap
+              enableAddressSearch
+              onOpenGuideCategory={(category) => navigate(`/guide/${guideCategorySlugs[category]}`)}
+            />
+          </section>
+          <div className="profile-section-head"><div><span className="mini-label">YOUR TRIPS</span><h2>Your trips</h2></div><Link href="/trips">All trips <ArrowRight size={15} /></Link></div>
+          {trips.isLoading ? <LoadingPanel label="Loading your trip plans" /> : trips.isError ? <ErrorPanel message="Your trips are taking a moment to load." retry={() => trips.refetch()} /> : (trips.data?.trips.length ?? 0) > 0 ? <div className="trip-preview-list">{trips.data?.trips.slice(0, 2).map((trip) => <Link key={trip.id} href={`/trips/${trip.id}`}><Map size={17} /><span><b>{trip.title}</b><small>{trip.days.length} days · {trip.days.reduce((count, day) => count + day.stops.length, 0)} stops</small></span><ArrowRight size={15} /></Link>)}</div> : <div className="empty-panel compact"><Sparkles size={18} /><span>Create an itinerary from scratch or generate one from your interests.</span><Link href="/trips">Plan a trip <ArrowRight size={14} /></Link></div>}
+        </>
+      )}
+      <div className="profile-section-head"><div><span className="mini-label">SAVED PLACES</span><h2>Your saved places</h2></div><Link href="/">Browse the guide <ArrowRight size={15} /></Link></div>
+      {favorites.isLoading ? <LoadingPanel label="Loading saved places" /> : favorites.isError ? <ErrorPanel message="Saved places did not load." retry={() => favorites.refetch()} /> : savedEntries.length ? <div className="saved-grid">{savedEntries.map((entry) => <Link className="saved-place" key={entry!.id} href="/"><Bookmark size={15} /><span><b>{entry!.name}</b><small>{entry!.location}</small></span><ArrowRight size={14} /></Link>)}</div> : <div className="empty-panel"><Bookmark size={20} /><h3>No saved places yet.</h3><p>Save hotels, restaurants and stations from the guide.</p><Link className="button-secondary" href="/">Browse the guide <ArrowRight size={14} /></Link></div>}
     </AppShell>
   );
 }
