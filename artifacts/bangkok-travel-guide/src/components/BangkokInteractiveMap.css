@@ -928,11 +928,13 @@
 .bangkok-map__side-panel {
   position: relative;
   z-index: 850;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
-  overflow: auto;
+  min-height: 0;
+  overflow: hidden;
   border-right: 1px solid #e6e2ea;
   background: #fff;
-  overscroll-behavior: contain;
 }
 .bangkok-map__side-close {
   position: absolute;
@@ -954,8 +956,9 @@
 .bangkok-map__side-image-placeholder {
   display: grid;
   width: 100%;
-  height: 180px;
-  max-height: 30vh;
+  height: clamp(100px, 18vh, 132px);
+  max-height: 132px;
+  flex: 0 0 auto;
   place-items: center;
   object-fit: cover;
   color: #716a7a;
@@ -964,48 +967,77 @@
 }
 .bangkok-map__side-copy {
   display: grid;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
   align-content: start;
   justify-items: start;
-  gap: 10px;
-  padding: 17px 17px 20px;
+  gap: 6px;
+  padding: 12px 13px;
 }
 .bangkok-map__side-copy h2 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   margin: 0;
-  padding-right: 16px;
+  padding-right: 20px;
   color: #211d29;
-  font: 500 23px/1.12 var(--app-font-serif, Georgia, serif);
+  font: 500 20px/1.12 var(--app-font-serif, Georgia, serif);
   letter-spacing: -.025em;
 }
 .bangkok-map__side-copy > p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
   margin: 0;
   color: #625b6d;
-  font-size: 11px;
-  line-height: 1.55;
+  font-size: 10px;
+  line-height: 1.4;
 }
 .bangkok-map__side-copy .bangkok-map__popup-facts {
+  max-height: 68px;
+  overflow: hidden;
   gap: 6px;
   color: #625b6d;
-  font-size: 10px;
+  font-size: 9px;
+  line-height: 1.35;
+}
+.bangkok-map__side-copy .bangkok-map__popup-facts > span,
+.bangkok-map__side-copy .bangkok-map__photo-credit,
+.bangkok-map__side-copy .bangkok-map__popup-rating {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .bangkok-map__side-copy .bangkok-map__popup-actions {
   display: grid;
   width: 100%;
-  gap: 8px;
-  margin-top: 4px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 3px;
 }
 .bangkok-map__side-copy .bangkok-map__popup-actions button {
   display: inline-flex;
-  min-height: 36px;
+  min-width: 0;
+  min-height: 32px;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 5px;
   border: 1px solid #e2dced;
   border-radius: 8px;
-  padding: 8px 10px;
+  padding: 5px 6px;
   color: #5630bd;
   background: #faf8fe;
   text-align: center;
   text-decoration: none;
+  font-size: 9px;
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 .bangkok-map__side-copy .bangkok-map__popup-actions button:first-child {
@@ -1118,7 +1150,7 @@
     white-space: nowrap;
   }
   .bangkok-map__workspace.has-selection {
-    grid-template-rows: 44px minmax(0, 24vh) minmax(0, 1fr);
+    grid-template-rows: 44px minmax(200px, min(38vh, 300px)) minmax(0, 1fr);
   }
   .bangkok-map__side-panel {
     display: grid;
@@ -1134,19 +1166,25 @@
     min-height: 0;
   }
   .bangkok-map__side-copy {
-    gap: 6px;
-    padding: 12px 14px;
+    gap: 4px;
+    padding: 8px 10px;
   }
   .bangkok-map__side-copy h2 {
-    font-size: 18px;
+    font-size: 16px;
   }
+  .bangkok-map__side-copy > p { -webkit-line-clamp: 2; font-size: 9px; line-height: 1.3; }
+  .bangkok-map__side-copy .bangkok-map__popup-facts { max-height: 46px; gap: 3px; font-size: 8px; }
+  .bangkok-map__side-copy .bangkok-map__photo-credit,
+  .bangkok-map__side-copy .bangkok-map__popup-rating { -webkit-line-clamp: 1; font-size: 8px; }
   .bangkok-map__side-copy .bangkok-map__popup-actions {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
   }
   .bangkok-map__side-copy .bangkok-map__popup-actions button {
-    min-height: 32px;
-    font-size: 9px;
+    min-height: 28px;
+    padding: 4px;
+    font-size: 8px;
   }
   .bangkok-map__workspace .bangkok-map__canvas {
     height: 100%;
@@ -1193,13 +1231,13 @@
     display:grid;
     grid-template-columns:repeat(2, minmax(0, 1fr));
     width:100%;
-    gap:7px;
+    gap:4px;
   }
   .bangkok-map__side-copy .bangkok-map__popup-actions button {
     width:100%;
     min-width:0;
-    min-height:40px;
-    padding:7px;
+    min-height:28px;
+    padding:4px;
     white-space:normal;
     overflow-wrap:anywhere;
   }
