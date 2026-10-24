@@ -64,11 +64,12 @@ function safeImageUrl(value?: string): string | undefined {
 
 function makePinIcon(color: string, symbol?: string, variant?: 'user' | 'search' | 'selected' | 'origin'): L.DivIcon {
   if (variant === 'user' && symbol) {
+    const imageUrl = safeImageUrl(symbol);
     return L.divIcon({
       className: 'bangkok-map__pin bangkok-map__pin--user',
-      html: `<span class="bangkok-map__user-location-icon">${symbol}</span>`,
-      iconSize: [48, 54],
-      iconAnchor: [24, 52],
+      html: `<span class="bangkok-map__user-location-icon"><img src="${imageUrl || ''}" alt="" /></span>`,
+      iconSize: [54, 54],
+      iconAnchor: [27, 52],
     });
   }
   const innerSvg = symbol

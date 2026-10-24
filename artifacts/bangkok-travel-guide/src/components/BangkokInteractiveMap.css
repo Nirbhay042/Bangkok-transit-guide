@@ -92,7 +92,8 @@
 .bangkok-map__filter[aria-pressed="true"] { border-color: var(--map-ink); color: var(--map-ink); }
 .bangkok-map__filter:disabled { cursor: default; opacity: .45; }
 .bangkok-map__symbol { display: inline-grid; width: 18px; height: 18px; flex: none; place-items: center; color: var(--category-color); }
-.bangkok-map__symbol svg { display: block; width: 15px; height: 15px; }
+.bangkok-map__symbol svg,
+.bangkok-map__symbol img { display: block; width: 15px; height: 15px; object-fit: contain; }
 .bangkok-map__filter-mark { width: 18px; height: 18px; }
 .bangkok-map__filter[aria-pressed="true"] .bangkok-map__filter-mark { filter: drop-shadow(0 0 1px var(--category-color)); }
 
@@ -766,11 +767,13 @@
   box-shadow: none !important;
   line-height: 0;
 }
-.bangkok-map__pin--user .bangkok-map__user-location-icon svg {
+.bangkok-map__pin--user .bangkok-map__user-location-icon svg,
+.bangkok-map__pin--user .bangkok-map__user-location-icon img {
   display: block;
   width: 100% !important;
   height: 100% !important;
   overflow: visible;
+  object-fit: contain;
 }
 .bangkok-map__nearby,
 .bangkok-map__route,

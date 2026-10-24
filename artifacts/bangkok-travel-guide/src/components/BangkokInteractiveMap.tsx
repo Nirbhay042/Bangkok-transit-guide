@@ -95,21 +95,7 @@ const categorySymbols: Record<MapCategory, string> = {
   Temples: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5H3l9-5ZM4 10h16M6 11v6m4-6v6m4-6v6m4-6v6M3 19h18M2 21h20"/></svg>',
   'Metro stations': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="17" rx="4"/><path d="M8 7h8v5H8zM8 20l-2 2m10-2 2 2M8 15h.01M16 15h.01"/></svg>',
 };
-const userLocationSymbol = `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="80" viewBox="0 0 72 80" aria-hidden="true">
-  <defs>
-    <linearGradient id="user-location-pin" x1="10" y1="4" x2="62" y2="64" gradientUnits="userSpaceOnUse"><stop stop-color="#ff6687"/><stop offset=".52" stop-color="#ff315f"/><stop offset="1" stop-color="#e91650"/></linearGradient>
-    <linearGradient id="user-location-core" x1="20" y1="10" x2="51" y2="46" gradientUnits="userSpaceOnUse"><stop stop-color="#ff4e75"/><stop offset="1" stop-color="#f32159"/></linearGradient>
-    <filter id="user-location-shadow" x="-24%" y="-18%" width="148%" height="150%"><feDropShadow dx="0" dy="2.5" stdDeviation="2.4" flood-color="#6f1632" flood-opacity=".28"/></filter>
-  </defs>
-  <ellipse cx="36" cy="69" rx="20" ry="6.2" fill="none" stroke="#ff315f" stroke-width="5.5"/>
-  <ellipse cx="36" cy="69" rx="11" ry="2.5" fill="#ff315f" opacity=".22"/>
-  <path d="M36 63S9 38 9 27a27 27 0 1 1 54 0C63 39 36 63 36 63Z" fill="url(#user-location-pin)" stroke="#fff" stroke-width="2.7" filter="url(#user-location-shadow)"/>
-  <path d="M15 27a21 21 0 0 1 19-21" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" opacity=".55"/>
-  <circle cx="36" cy="27" r="19.2" fill="#fff"/>
-  <circle cx="36" cy="27" r="15.2" fill="url(#user-location-core)"/>
-  <circle cx="36" cy="22" r="5.2" fill="#fff"/>
-  <path d="M25 42.5c0-6.5 4.9-11.5 11-11.5s11 5 11 11.5v1H25v-1Z" fill="#fff"/>
-</svg>`;
+const userLocationSymbol = 'https://cdn-icons-png.flaticon.com/512/12536/12536059.png';
 const routeOriginSymbol = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10l7-7 7 7v11M9 21v-7h6v7M9 10h.01M15 10h.01"/></svg>';
 
 function CategorySymbol({ category, className = '' }: { category: MapCategory; className?: string }) {
@@ -117,7 +103,7 @@ function CategorySymbol({ category, className = '' }: { category: MapCategory; c
 }
 
 function UserLocationSymbol({ className = '' }: { className?: string }) {
-  return <span className={`bangkok-map__symbol bangkok-map__symbol--user ${className}`} aria-hidden="true" dangerouslySetInnerHTML={{ __html: userLocationSymbol }} />;
+  return <span className={`bangkok-map__symbol bangkok-map__symbol--user ${className}`} aria-hidden="true"><img src={userLocationSymbol} alt="" /></span>;
 }
 
 function RouteOriginSymbol({ className = '' }: { className?: string }) {

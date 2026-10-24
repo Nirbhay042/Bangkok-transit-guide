@@ -148,6 +148,15 @@ function createFallbackMarkerSvg(color: string): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="80" viewBox="0 0 72 80"><path d="M36 76S10 44 10 29a26 26 0 1 1 52 0C62 44 36 76 36 76Z" fill="${fill}" stroke="#fff" stroke-width="4"/><circle cx="36" cy="29" r="17" fill="#fff"/><circle cx="36" cy="29" r="8" fill="${fill}"/></svg>`;
 }
 
+const userLocationFallbackSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="80" viewBox="0 0 72 80">
+  <ellipse cx="36" cy="69" rx="20" ry="6.2" fill="none" stroke="#ff315f" stroke-width="5.5"/>
+  <path d="M36 63S9 38 9 27a27 27 0 1 1 54 0C63 39 36 63 36 63Z" fill="#ff315f" stroke="#fff" stroke-width="2.7"/>
+  <circle cx="36" cy="27" r="19.2" fill="#fff"/>
+  <circle cx="36" cy="27" r="15.2" fill="#ff315f"/>
+  <circle cx="36" cy="22" r="5.2" fill="#fff"/>
+  <path d="M25 42.5c0-6.5 4.9-11.5 11-11.5s11 5 11 11.5v1H25v-1Z" fill="#fff"/>
+</svg>`;
+
 function imageDataFromSvg(svg: string): Promise<ImageData> {
   return new Promise((resolve, reject) => {
     const image = new Image();
@@ -171,6 +180,27 @@ function imageDataFromSvg(svg: string): Promise<ImageData> {
       reject(new Error('Map marker icon could not be prepared.'));
     };
     image.src = objectUrl;
+  });
+}
+
+function imageDataFromUrl(url: string): Promise<ImageData> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.crossOrigin = 'anonymous';
+    image.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 80;
+      canvas.height = 80;
+      const context = canvas.getContext('2d');
+      if (!context) {
+        reject(new Error('Canvas is unavailable for the user-location marker.'));
+        return;
+      }
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      resolve(context.getImageData(0, 0, canvas.width, canvas.height));
+    };
+    image.onerror = () => reject(new Error('The original user-location symbol could not be loaded.'));
+    image.src = url;
   });
 }
 
@@ -335,7 +365,7 @@ async function installIconImages(map: MapboxMap, props: RendererProps) {
       color,
       svg: createMarkerSvg(props.categorySymbols[category], color, 'place'),
     })),
-    { id: 'bangkok-marker-user', color: '#ff315f', svg: props.userLocationSymbol },
+    { id: 'bangkok-marker-user', color: '#ff315f', svg: userLocationFallbackSvg },
     { id: 'bangkok-marker-hotel-destination', color: '#ffab12', svg: HOTEL_DESTINATION_MARKER_SVG },
     { id: 'bangkok-marker-restaurant-destination', color: '#ffc333', svg: createMarkerSvg(undefined, '#ffc333', 'restaurant') },
     { id: 'bangkok-marker-destination', color: '#f20d26', svg: createMarkerSvg(undefined, '#f20d26', 'destination') },
@@ -358,6 +388,16 @@ async function installIconImages(map: MapboxMap, props: RendererProps) {
       console.error(`Map marker image "${image.id}" could not be registered.`, error);
     }
   }
+  void imageDataFromUrl(props.userLocationSymbol).then((data) => {
+    try {
+      if (map.hasImage('bangkok-marker-user')) map.updateImage('bangkok-marker-user', data);
+      else map.addImage('bangkok-marker-user', data, { pixelRatio: 2 });
+    } catch (error) {
+      console.warn('The original Flaticon user-location symbol could not replace its map fallback.', error);
+    }
+  }).catch((error) => {
+    console.warn('The original Flaticon user-location symbol could not be loaded; keeping its map fallback.', error);
+  });
 }
 
 function addSourceIfMissing(
