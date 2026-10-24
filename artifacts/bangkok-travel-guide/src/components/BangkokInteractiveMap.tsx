@@ -22,7 +22,7 @@ import {
 import { fetchBangkokRoute, formatRouteDistance, formatRouteDuration, type BangkokRoute, type RouteMode } from '../lib/bangkok-routing';
 import RouteComparisonPanel from './RouteComparisonPanel';
 import { getMapStyleUrl, isMapboxStyleUrl, normalizeMapboxStyleUrl, type MapTheme } from '../lib/mapbox-styles';
-import type { PinnedMapLocationMarker } from './OpenStreetMapCanvas';
+import type { MapFeatureClickDetails, PinnedMapLocationMarker } from './OpenStreetMapCanvas';
 
 type Props = { onOpenGuideCategory(category: GuideCategory): void; enableAddressSearch?: boolean };
 type TravelMode = RouteMode | 'transit';
@@ -41,6 +41,7 @@ type ClickedMapLocation = {
   id: string;
   position: [number, number];
   name: string;
+  category?: string;
   address?: string;
   imageUrl?: string;
   imageCredit?: string;
@@ -48,6 +49,10 @@ type ClickedMapLocation = {
 };
 const EMPTY_MAP_PLACES: BangkokMapPlace[] = [];
 const ignoreMapViewportChange = () => {};
+
+function normalizePlaceName(name: string) {
+  return name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+}
 
 const categoryColors: Record<MapCategory, string> = {
   Attractions: '#7045dc',
@@ -661,15 +666,20 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     );
   }, [selectedRoute, selectedDestination, location?.[0], location?.[1], mapEngineStatus]);
 
-  const exploreMapPoint = useCallback((point: [number, number]) => {
-    if (!isPointInBangkok(point)) return;
+  const exploreMapPoint = useCallback((point: [number, number], feature?: MapFeatureClickDetails) => {
     reverseLookupRef.current?.abort();
     setSelectedMapPlace(null);
     setSearchOpen(false);
     const id = `map-${point[0].toFixed(5)}-${point[1].toFixed(5)}`;
-    setClickedMapLocation({ id, position: point, name: 'Looking up this Bangkok location…', loading: true });
+    setClickedMapLocation({
+      id,
+      position: point,
+      name: feature?.name || 'Looking up this map location…',
+      category: feature?.category,
+      loading: true,
+    });
     if (Date.now() - lastReverseLookupAtRef.current < 1_000) {
-      setClickedMapLocation({ id, position: point, name: 'Bangkok map location', address: 'Wait a moment before looking up another place.', loading: false });
+      setClickedMapLocation({ id, position: point, name: feature?.name || 'Map location', category: feature?.category, address: 'Wait a moment before looking up another place.', loading: false });
       return;
     }
     lastReverseLookupAtRef.current = Date.now();
@@ -692,7 +702,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     fetch(`https://nominatim.openstreetmap.org/reverse?${query}`, { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error('Location lookup failed.');
-        return response.json() as Promise<{ name?: string; display_name?: string; extratags?: Record<string, string> }>;
+        return response.json() as Promise<{ name?: string; display_name?: string; category?: string; type?: string; extratags?: Record<string, string> }>;
       })
       .then((result) => {
         const taggedImage = result.extratags?.image;
@@ -704,8 +714,9 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
             : undefined;
         setClickedMapLocation((current) => current?.id === id ? {
           ...current,
-          name: result.name || result.display_name?.split(',')[0] || 'Bangkok map location',
-          address: result.display_name,
+          name: result.name || result.display_name?.split(',')[0] || current.name,
+          category: result.category || result.type || current.category,
+          address: result.display_name || current.address,
           imageUrl,
           imageCredit: imageUrl ? 'OpenStreetMap linked image' : undefined,
           loading: false,
@@ -715,7 +726,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         if (controller.signal.aborted && !lookupTimedOut) return;
         setClickedMapLocation((current) => current?.id === id ? {
           ...current,
-          name: 'Bangkok map location',
+          name: current.name || 'Map location',
           address: 'Place name unavailable; showing the selected coordinates.',
           loading: false,
         } : current);
@@ -1728,7 +1739,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
               })}
             />
             <div className="bangkok-map__side-copy">
-              <span className="bangkok-map__popup-category">OpenStreetMap location</span>
+              <span className="bangkok-map__popup-category">{clickedMapLocation.category || 'Map location'}</span>
               <h2>{clickedMapLocation.name}</h2>
               {clickedMapLocation.address && <p>{clickedMapLocation.address}</p>}
               <div className="bangkok-map__popup-facts"><span>{clickedMapLocation.position[0].toFixed(5)}, {clickedMapLocation.position[1].toFixed(5)}</span></div>
@@ -1856,7 +1867,22 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           onViewportChange={ignoreMapViewportChange}
           onSelectPlace={selectMapPlace}
           onSelectPinnedLocation={selectPinnedMapLocation}
-          onMapClick={(point) => manualMode === 'map' ? pickMapOrigin(point) : exploreMapPoint(point)}
+          onMapClick={(point, feature) => {
+            if (manualMode === 'map') {
+              pickMapOrigin(point);
+              return;
+            }
+            const featureName = feature?.name ? normalizePlaceName(feature.name) : '';
+            const matchingPlace = featureName
+              ? allPlaces.find((place) => normalizePlaceName(place.name) === featureName)
+                ?? allPlaces.find((place) => {
+                  const name = normalizePlaceName(place.name);
+                  return name.length >= 5 && featureName.length >= 5 && (name.includes(featureName) || featureName.includes(name));
+                })
+              : undefined;
+            if (matchingPlace) selectMapPlace(matchingPlace);
+            else exploreMapPoint(point, feature);
+          }}
           onSetStartingPoint={(point, label) => setStartingPoint(point, label, 'Route start set from the selected map location.', 'map-selected')}
           onRequestDirections={startDirectionsToPoint}
           theme={mapTheme}

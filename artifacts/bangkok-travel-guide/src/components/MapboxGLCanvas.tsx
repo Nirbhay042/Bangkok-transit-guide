@@ -94,6 +94,31 @@ function mapPoint([latitude, longitude]: MapPoint): [number, number] {
   return [longitude, latitude];
 }
 
+function getClickedBaseMapPlace(map: MapboxMap, point: import('mapbox-gl').PointLike) {
+  const candidates = map.queryRenderedFeatures(point)
+    .map((feature) => {
+      const properties = feature.properties ?? {};
+      const name = String(properties.name_en ?? properties['name:en'] ?? properties.name ?? properties.name_int ?? '').trim();
+      const layer = String(feature.layer?.id ?? '').toLowerCase();
+      const type = String(properties.class ?? properties.type ?? properties.category ?? '').trim();
+      const searchable = `${layer} ${type}`.toLowerCase();
+      const priority = /poi|landmark|tourism|restaurant|cafe|hotel|museum|park|attraction|station|airport|market|shop/.test(searchable)
+        ? 0
+        : /road|street|highway|place-label|settlement/.test(searchable)
+          ? 1
+          : 2;
+      return { name, type, priority };
+    })
+    .filter((feature) => feature.name && feature.name.length <= 160)
+    .sort((a, b) => a.priority - b.priority);
+  const selected = candidates[0];
+  if (!selected) return undefined;
+  const category = selected.type && !/^(poi|point.of.interest|label)$/i.test(selected.type)
+    ? selected.type.replace(/[_-]+/g, ' ')
+    : undefined;
+  return { name: selected.name, category };
+}
+
 function isValidMapPoint(point: MapPoint): boolean {
   return Array.isArray(point)
     && point.length === 2
@@ -1089,7 +1114,8 @@ export default function MapboxGLCanvas(props: RendererProps) {
             return;
           }
           if (hits.some((feature) => feature.layer?.id === specialMarkerLayerId || feature.layer?.id === userLocationMarkerLayerId || feature.layer?.id === hotelDestinationMarkerLayerId || feature.layer?.id === restaurantDestinationMarkerLayerId || feature.layer?.id === destinationMarkerLayerId)) return;
-          propsRef.current.onMapClick([event.lngLat.lat, event.lngLat.lng]);
+          const baseMapPlace = getClickedBaseMapPlace(map, event.point);
+          propsRef.current.onMapClick([event.lngLat.lat, event.lngLat.lng], baseMapPlace);
         };
 
         const setPointerForMarker = (event: import('mapbox-gl').MapMouseEvent) => {

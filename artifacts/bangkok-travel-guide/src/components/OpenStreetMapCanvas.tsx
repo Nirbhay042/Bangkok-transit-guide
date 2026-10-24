@@ -23,6 +23,8 @@ type ClickedLocation = {
   loading: boolean;
 };
 
+export type MapFeatureClickDetails = { name: string; category?: string };
+
 export type MapCanvasProps = {
   mapRef: MutableRefObject<DashboardMapController | null>;
   locale: AppLocale;
@@ -57,7 +59,7 @@ export type MapCanvasProps = {
   routeOriginSymbol: string;
   onViewportChange(bounds: { south: number; north: number; west: number; east: number }): void;
   onSelectPlace(place: BangkokMapPlace): void;
-  onMapClick(point: MapPoint): void;
+  onMapClick(point: MapPoint, feature?: MapFeatureClickDetails): void;
   onSelectPinnedLocation(location: PinnedMapLocationMarker): void;
   onSetStartingPoint(point: MapPoint, label: string): void;
   onRequestDirections(point: MapPoint, name: string, category: string, address?: string): void;
