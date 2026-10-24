@@ -260,7 +260,8 @@ function selectedMarkerFeatures(props: RendererProps): FeatureCollectionOf<Point
     && props.selectedGeocodedLocation.position[1] === props.trackingStartPoint[1],
   );
 
-  if (activeOrigin && isValidMapPoint(activeOrigin)) {
+  const renderedByExactUserIcon = !props.trackingEnabled && props.originPlaceId === 'current';
+  if (activeOrigin && isValidMapPoint(activeOrigin) && !renderedByExactUserIcon) {
     features.push({
       type: 'Feature',
       properties: {
@@ -873,7 +874,9 @@ export default function MapboxGLCanvas(props: RendererProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapboxMap | null>(null);
   const searchMarkerRef = useRef<MapboxMarker | null>(null);
+  const userLocationMarkerRef = useRef<MapboxMarker | null>(null);
   const syncSearchMarkerRef = useRef<(() => void) | null>(null);
+  const syncUserLocationMarkerRef = useRef<(() => void) | null>(null);
   const propsRef = useRef(props);
   propsRef.current = props;
   const styleUrlRef = useRef(props.styleUrl);
@@ -968,6 +971,42 @@ export default function MapboxGLCanvas(props: RendererProps) {
         };
         syncSearchMarkerRef.current = syncSearchMarker;
 
+        const syncUserLocationMarker = () => {
+          if (!map) return;
+          const current = propsRef.current;
+          const point = !current.trackingEnabled && current.originPlaceId === 'current'
+            ? current.location
+            : null;
+          if (!point || !isValidMapPoint(point)) {
+            userLocationMarkerRef.current?.remove();
+            userLocationMarkerRef.current = null;
+            return;
+          }
+          const coordinates: [number, number] = [point[1], point[0]];
+          const existingMarker = userLocationMarkerRef.current;
+          if (existingMarker) {
+            existingMarker.setLngLat(coordinates);
+            const image = existingMarker.getElement().querySelector('img');
+            if (image && image.src !== current.userLocationSymbol) image.src = current.userLocationSymbol;
+            return;
+          }
+
+          const element = document.createElement('span');
+          element.className = 'bangkok-map__user-location-mapbox';
+          element.setAttribute('role', 'img');
+          element.setAttribute('aria-label', 'Your current location');
+          element.setAttribute('title', 'Your current location');
+          const image = document.createElement('img');
+          image.src = current.userLocationSymbol;
+          image.alt = '';
+          image.draggable = false;
+          element.appendChild(image);
+          userLocationMarkerRef.current = new mapboxgl.Marker({ element, anchor: 'bottom' })
+            .setLngLat(coordinates)
+            .addTo(map);
+        };
+        syncUserLocationMarkerRef.current = syncUserLocationMarker;
+
         const reportViewport = () => {
           if (!map) return;
           const bounds = map.getBounds();
@@ -1046,6 +1085,7 @@ export default function MapboxGLCanvas(props: RendererProps) {
           if (!map || disposed) return;
           propsRef.current.mapRef.current = createMapboxDashboardMapController(map);
           syncSearchMarker();
+          syncUserLocationMarker();
           propsRef.current.onEngineStatus('ready');
           reportViewport();
         });
@@ -1086,7 +1126,10 @@ export default function MapboxGLCanvas(props: RendererProps) {
       if (propsRef.current.mapRef.current) propsRef.current.mapRef.current = null;
       searchMarkerRef.current?.remove();
       searchMarkerRef.current = null;
+      userLocationMarkerRef.current?.remove();
+      userLocationMarkerRef.current = null;
       syncSearchMarkerRef.current = null;
+      syncUserLocationMarkerRef.current = null;
       map?.remove();
       if (mapRef.current === map) mapRef.current = null;
     };
@@ -1097,6 +1140,7 @@ export default function MapboxGLCanvas(props: RendererProps) {
     if (!map) return;
     if (map.isStyleLoaded()) updateSourceData(map, props);
     syncSearchMarkerRef.current?.();
+    syncUserLocationMarkerRef.current?.();
   }, [
     props.visiblePlaces,
     props.pinnedMapLocations,
