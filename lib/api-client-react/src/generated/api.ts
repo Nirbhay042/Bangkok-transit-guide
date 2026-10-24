@@ -1628,6 +1628,80 @@ export const useSaveMapSavedLocation = <TError = ErrorType<unknown>,
       return useMutation(getSaveMapSavedLocationMutationOptions(options));
     }
 
+export const getRemoveMapSavedLocationUrl = (locationId: string,) => {
+
+
+
+
+  return `/api/map-saved-locations/${locationId}`
+}
+
+/**
+ * @summary Remove a saved map location from the signed-in user's saved places
+ */
+export const removeMapSavedLocation = async (locationId: string, options?: Parameters<typeof customFetch>[1]): Promise<DeleteResult> => {
+
+  return customFetch<DeleteResult>(getRemoveMapSavedLocationUrl(locationId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getRemoveMapSavedLocationMutationKey = () => ['removeMapSavedLocation'] as const;
+
+export const getRemoveMapSavedLocationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeMapSavedLocation>>, TError,RemoveMapSavedLocationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof removeMapSavedLocation>>, TError,RemoveMapSavedLocationMutationVariables, TContext> => {
+
+const mutationKey = getRemoveMapSavedLocationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof removeMapSavedLocation>>, RemoveMapSavedLocationMutationVariables> = (props) => {
+          const {locationId} = props ?? {};
+
+          return  removeMapSavedLocation(locationId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RemoveMapSavedLocationMutationResult = NonNullable<Awaited<ReturnType<typeof removeMapSavedLocation>>>
+
+    export type RemoveMapSavedLocationMutationError = ErrorType<unknown>
+    export type RemoveMapSavedLocationMutationVariables = {locationId: string}
+
+    /**
+ * @summary Remove a saved map location from the signed-in user's saved places
+ */
+export const useRemoveMapSavedLocation = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeMapSavedLocation>>, TError,RemoveMapSavedLocationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof removeMapSavedLocation>>,
+        TError,
+        RemoveMapSavedLocationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRemoveMapSavedLocationMutationOptions(options));
+    }
+
 export const getListTripsUrl = () => {
 
 

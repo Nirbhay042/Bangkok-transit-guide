@@ -487,6 +487,22 @@ export const SaveMapSavedLocationResponse = zod.object({
 
 
 /**
+ * @summary Remove a saved map location from the signed-in user's saved places
+ */
+export const removeMapSavedLocationPathLocationIdMax = 240;
+
+
+
+export const RemoveMapSavedLocationParams = zod.object({
+  "locationId": zod.coerce.string().min(1).max(removeMapSavedLocationPathLocationIdMax)
+})
+
+export const RemoveMapSavedLocationResponse = zod.object({
+  "deleted": zod.boolean()
+})
+
+
+/**
  * @summary List the signed-in user's trips
  */
 export const ListTripsResponse = zod.object({

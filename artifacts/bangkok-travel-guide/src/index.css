@@ -661,6 +661,11 @@
 .saved-place > span,.trip-preview-list a > span { flex:1; min-width:0; }
 .saved-place b,.trip-preview-list b { display:block; font:500 17px var(--app-font-serif); }
 .saved-place small,.trip-preview-list small { display:block; margin-top:4px; color:#7b877d; font-size:10px; }
+.saved-place__open { display:flex; flex:1; min-width:0; align-items:center; gap:13px; border:0; padding:0; color:inherit; background:transparent; text-align:left; font:inherit; cursor:pointer; }
+.saved-place__open > span { flex:1; min-width:0; }
+.saved-place__remove { display:grid; width:30px; height:30px; flex:0 0 30px; place-items:center; border:1px solid #dfd9cb; border-radius:50%; padding:0; color:#625b6d; background:#ffffffbf; cursor:pointer; }
+.saved-place__remove:hover { border-color:#c45b68; color:#a33d4b; background:#fff7f7; }
+.saved-place__open:focus-visible,.saved-place__remove:focus-visible { outline:2px solid #7045dc; outline-offset:2px; }
 .trip-preview-list { display:grid; gap:8px; }
 
 .trip-usecase { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:0 0 22px; }

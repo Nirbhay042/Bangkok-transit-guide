@@ -9,6 +9,7 @@ import { fetchBangkokMapPlaces, getCachedBangkokMapPlaces, OverpassHotelsError }
 import { searchWorldwideLocations, type GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
 import { consumeFoodMapFocus, type PendingFoodMapFocus } from '../lib/food-map-handoff';
 import { consumeHotelDestination, type PendingHotelDestination } from '../lib/hotel-map-handoff';
+import { consumeSavedPlaceMapFocus, SAVED_PLACE_MAP_FOCUS_EVENT, type PendingSavedPlaceMapFocus } from '../lib/saved-place-map-handoff';
 import { boundsForPoints, extendMapBounds, padMapBounds, type DashboardMapController, type MapBounds } from '../lib/dashboard-map-controller';
 import { useLanguage } from '../i18n/LanguageProvider';
 import {
@@ -235,6 +236,13 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const [selectedMapPlace, setSelectedMapPlace] = useState<BangkokMapPlace | null>(null);
   const [clickedMapLocation, setClickedMapLocation] = useState<ClickedMapLocation | null>(null);
   const [pinnedMapLocations, setPinnedMapLocations] = useState<PinnedMapLocationMarker[]>(readPinnedMapLocations);
+  const visiblePinnedMapLocations = useMemo(() => {
+    if (!selectedGeocodedLocation?.id.startsWith('osm-saved-place:')) return pinnedMapLocations;
+    return pinnedMapLocations.filter((pin) =>
+      Math.abs(pin.latitude - selectedGeocodedLocation.position[0]) > 0.00001
+      || Math.abs(pin.longitude - selectedGeocodedLocation.position[1]) > 0.00001,
+    );
+  }, [pinnedMapLocations, selectedGeocodedLocation]);
   const reverseLookupRef = useRef<AbortController | null>(null);
   const lastReverseLookupAtRef = useRef(0);
   const [voicePlaying, setVoicePlaying] = useState(false);
@@ -341,6 +349,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const handledHotelHandoffRef = useRef(false);
   const handledFoodMapFocusRef = useRef(false);
   const pendingFoodMapFocusRef = useRef<PendingFoodMapFocus | null>(null);
+  const savedPlaceGeocodeControllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     if (!pendingLocationFocusRef.current) return undefined;
@@ -360,6 +369,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   useEffect(() => () => {
     if (trackingWatchIdRef.current !== null) navigator.geolocation?.clearWatch(trackingWatchIdRef.current);
     reverseLookupRef.current?.abort();
+    savedPlaceGeocodeControllerRef.current?.abort();
     window.speechSynthesis?.cancel();
   }, []);
 
@@ -1170,6 +1180,78 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     focusMapAtLocation(result.position, result.bounds);
   }, [focusMapAtLocation, showFoodDestination, showHotelDestination]);
 
+  const showSavedPlaceOnMap = useCallback((focus: PendingSavedPlaceMapFocus) => {
+    mapWrapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    pendingHotelDestinationRef.current = null;
+    pendingFoodMapFocusRef.current = null;
+    hotelDestinationPositionRef.current = null;
+    setSelectedMapPlace(null);
+    setClickedMapLocation(null);
+    setManualDestination(null);
+    setDestinationId('');
+
+    const id = `osm-saved-place:${focus.id}`;
+    if (focus.position) {
+      savedPlaceGeocodeControllerRef.current?.abort();
+      setGeocodedResults([]);
+      setGeocodeStatus('ready');
+      setSearch(focus.name);
+      setSearchOpen(false);
+      chooseGeocodedResult({
+        id,
+        name: focus.name,
+        address: focus.address,
+        category: focus.category,
+        position: focus.position,
+      });
+      setLocationStatus({ kind: 'success', message: `${focus.name} is shown on the map.` });
+      return;
+    }
+
+    savedPlaceGeocodeControllerRef.current?.abort();
+    const controller = new AbortController();
+    savedPlaceGeocodeControllerRef.current = controller;
+    setSelectedGeocodedLocation(null);
+    setSearch(focus.searchQuery);
+    setSearchOpen(true);
+    setGeocodeStatus('loading');
+    searchWorldwideLocations(focus.searchQuery, controller.signal, locale)
+      .then((results) => {
+        if (controller.signal.aborted) return;
+        setGeocodedResults(results);
+        setGeocodeStatus('ready');
+        const match = results[0];
+        if (!match) {
+          setLocationStatus({ kind: 'error', message: `Could not find ${focus.name} on the map.` });
+          return;
+        }
+        chooseGeocodedResult({
+          ...match,
+          id,
+          name: focus.name,
+          address: match.address || focus.address,
+          category: focus.category,
+        });
+        setSearch(focus.name);
+        setLocationStatus({ kind: 'success', message: `${focus.name} is shown on the map.` });
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setGeocodeStatus('error');
+        setLocationStatus({ kind: 'error', message: `Could not find ${focus.name} on the map.` });
+      });
+  }, [chooseGeocodedResult, locale]);
+
+  useEffect(() => {
+    const showPendingSavedPlace = () => {
+      const focus = consumeSavedPlaceMapFocus();
+      if (focus) showSavedPlaceOnMap(focus);
+    };
+    showPendingSavedPlace();
+    window.addEventListener(SAVED_PLACE_MAP_FOCUS_EVENT, showPendingSavedPlace);
+    return () => window.removeEventListener(SAVED_PLACE_MAP_FOCUS_EVENT, showPendingSavedPlace);
+  }, [showSavedPlaceOnMap]);
+
   useEffect(() => {
     if (handledFoodMapFocusRef.current) return;
     const focus = consumeFoodMapFocus();
@@ -1677,7 +1759,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
             || (selectedDestination && !isPointInBangkok(selectedDestination.position)),
           ) ? 2 : 11}
           visiblePlaces={EMPTY_MAP_PLACES}
-          pinnedMapLocations={pinnedMapLocations}
+          pinnedMapLocations={visiblePinnedMapLocations}
           routeCoordinates={selectedRoute?.status === 'ready' && travelMode !== 'transit' ? selectedRoute.coordinates : undefined}
           trackingTrailCoordinates={trackingTrailCoordinates}
           trackingStartPoint={trackingStartPoint}

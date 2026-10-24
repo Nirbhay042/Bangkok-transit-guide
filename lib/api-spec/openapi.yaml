@@ -426,6 +426,25 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MapSavedLocation"
+    delete:
+      operationId: removeMapSavedLocation
+      tags: [favorites]
+      summary: Remove a saved map location from the signed-in user's saved places
+      parameters:
+        - in: path
+          name: locationId
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 240
+      responses:
+        "200":
+          description: Removed saved map location
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
   /trips:
     get:
       operationId: listTrips

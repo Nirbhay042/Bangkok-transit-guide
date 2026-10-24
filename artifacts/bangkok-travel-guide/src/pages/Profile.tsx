@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useAuth, useClerk, useUser } from '@clerk/react';
-import { ArrowRight, Bookmark, Map, MapPin, Medal, Settings2, Sparkles } from 'lucide-react';
-import { useGetPoints, useGetProfile, useListFavorites, useListMapSavedLocations, useListTrips, useSaveProfile, getGetProfileQueryKey, getGetPointsQueryKey, getListFavoritesQueryKey, getListMapSavedLocationsQueryKey, getListTripsQueryKey } from '@workspace/api-client-react';
+import { ArrowRight, Bookmark, Map, MapPin, Medal, Settings2, Sparkles, X } from 'lucide-react';
+import { useGetPoints, useGetProfile, useListFavorites, useListMapSavedLocations, useListTrips, useRemoveFavorite, useRemoveMapSavedLocation, useSaveProfile, getGetProfileQueryKey, getGetPointsQueryKey, getListFavoritesQueryKey, getListMapSavedLocationsQueryKey, getListTripsQueryKey } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { AppShell, ErrorPanel, LoadingPanel, SignInNudge } from '../components/AppShell';
 import { guideEntries } from '../data/guide';
 import type { GuideCategory } from '../data/guide';
+import { guideCoordinates } from '../data/coordinates';
+import { queueSavedPlaceMapFocus } from '../lib/saved-place-map-handoff';
 import BangkokInteractiveMap from '../components/BangkokInteractiveMap';
 
 const guideCategorySlugs: Record<GuideCategory, string> = {
@@ -27,12 +29,41 @@ export default function Profile({ showProfileSummary = true }: { showProfileSumm
   const points = useGetPoints({ query: { enabled: !!isSignedIn && showProfileSummary, queryKey: getGetPointsQueryKey() }, request: { credentials: 'include' } });
   const favorites = useListFavorites({ query: { enabled: !!isSignedIn, queryKey: getListFavoritesQueryKey() }, request: { credentials: 'include' } });
   const savedMapLocations = useListMapSavedLocations({ query: { enabled: !!isSignedIn, queryKey: getListMapSavedLocationsQueryKey() }, request: { credentials: 'include' } });
+  const removeFavorite = useRemoveFavorite({ request: { credentials: 'include' } });
+  const removeMapSavedLocation = useRemoveMapSavedLocation({ request: { credentials: 'include' } });
   const trips = useListTrips({ query: { enabled: !!isSignedIn && !showProfileSummary, queryKey: getListTripsQueryKey() }, request: { credentials: 'include' } });
   const saveProfile = useSaveProfile({ request: { credentials: 'include' } });
   const [editing, setEditing] = useState(false);
   const [displayName, setDisplayName] = useState('');
   const savedIds = favorites.data?.favorites ?? [];
   const savedEntries = savedIds.map((favorite) => guideEntries.find((entry) => entry.id === favorite.placeId)).filter(Boolean);
+
+  function openGuideFavoriteOnMap(entry: NonNullable<(typeof savedEntries)[number]>) {
+    const position = entry.position ?? guideCoordinates[entry.id];
+    const searchQuery = [entry.name, entry.location, 'Bangkok', 'Thailand']
+      .filter((part) => part && part !== 'Location not provided')
+      .join(', ')
+      .slice(0, 160);
+    if (queueSavedPlaceMapFocus({
+      id: entry.id,
+      name: entry.name,
+      address: entry.location,
+      category: entry.category,
+      searchQuery,
+      ...(position ? { position } : {}),
+    })) navigate('/dashboard');
+  }
+
+  function openMapSavedLocationOnMap(saved: NonNullable<typeof savedMapLocations.data>['locations'][number]) {
+    if (queueSavedPlaceMapFocus({
+      id: saved.locationId,
+      name: saved.name,
+      address: saved.address,
+      category: saved.category,
+      searchQuery: [saved.name, saved.address, 'Bangkok', 'Thailand'].filter(Boolean).join(', ').slice(0, 160),
+      position: [saved.latitude, saved.longitude],
+    })) navigate('/dashboard');
+  }
 
   if (!isLoaded) return <div className="page-shell"><LoadingPanel /></div>;
   if (!isSignedIn) return <AppShell eyebrow="Your corner of the city" title="A trip that feels like yours." intro="Sign in to see your saved places, trip plans and traveler points."><SignInNudge>Sign in to open your private traveler profile.</SignInNudge></AppShell>;
@@ -91,12 +122,34 @@ export default function Profile({ showProfileSummary = true }: { showProfileSumm
           ? <ErrorPanel message="Saved places did not load." retry={() => { void favorites.refetch(); void savedMapLocations.refetch(); }} />
           : savedEntries.length || (savedMapLocations.data?.locations.length ?? 0) > 0
             ? <div className="saved-grid">
-              {savedEntries.map((entry) => <Link className="saved-place" key={entry!.id} href="/"><Bookmark size={15} /><span><b>{entry!.name}</b><small>{entry!.location}</small></span><ArrowRight size={14} /></Link>)}
-              {(savedMapLocations.data?.locations ?? []).map((saved) => <Link className="saved-place" key={`map-${saved.locationId}`} href="/dashboard">
-                <MapPin size={15} />
-                <span><b>{saved.name}</b><small>{saved.address || saved.category}</small></span>
-                <ArrowRight size={14} />
-              </Link>)}
+              {savedEntries.map((entry) => <div className="saved-place" key={entry!.id}>
+                <button type="button" className="saved-place__open" onClick={() => openGuideFavoriteOnMap(entry!)}>
+                  <Bookmark size={15} /><span><b>{entry!.name}</b><small>{entry!.location}</small></span>
+                </button>
+                <button
+                  type="button"
+                  className="saved-place__remove"
+                  aria-label={`Remove ${entry!.name} from saved places`}
+                  title="Remove from saved places"
+                  onClick={() => removeFavorite.mutate({ placeId: entry!.id }, {
+                    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: getListFavoritesQueryKey() }); },
+                  })}
+                ><X size={16} /></button>
+              </div>)}
+              {(savedMapLocations.data?.locations ?? []).map((saved) => <div className="saved-place" key={`map-${saved.locationId}`}>
+                <button type="button" className="saved-place__open" onClick={() => openMapSavedLocationOnMap(saved)}>
+                  <MapPin size={15} /><span><b>{saved.name}</b><small>{saved.address || saved.category}</small></span>
+                </button>
+                <button
+                  type="button"
+                  className="saved-place__remove"
+                  aria-label={`Remove ${saved.name} from saved places`}
+                  title="Remove from saved places"
+                  onClick={() => removeMapSavedLocation.mutate({ locationId: saved.locationId }, {
+                    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: getListMapSavedLocationsQueryKey() }); },
+                  })}
+                ><X size={16} /></button>
+              </div>)}
             </div>
             : <div className="empty-panel"><Bookmark size={20} /><h3>No saved places yet.</h3><p>Save hotels, restaurants and map locations from the guide.</p><Link className="button-secondary" href="/">Browse the guide <ArrowRight size={14} /></Link></div>}
     </AppShell>

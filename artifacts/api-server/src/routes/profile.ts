@@ -7,6 +7,8 @@ import {
   ListMapSavedLocationsResponse,
   RemoveFavoriteParams,
   RemoveFavoriteResponse,
+  RemoveMapSavedLocationParams,
+  RemoveMapSavedLocationResponse,
   SaveMapSavedLocationBody,
   SaveMapSavedLocationParams,
   SaveMapSavedLocationResponse,
@@ -194,6 +196,29 @@ router.put(
       ...location,
       createdAt: location.createdAt.toISOString(),
     }));
+  },
+);
+
+router.delete(
+  "/map-saved-locations/:locationId",
+  requireAuth,
+  async (req, res): Promise<void> => {
+    const userId = requireUserId(req);
+    const params = RemoveMapSavedLocationParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+
+    await db
+      .delete(mapSavedLocationsTable)
+      .where(
+        and(
+          eq(mapSavedLocationsTable.userId, userId),
+          eq(mapSavedLocationsTable.locationId, params.data.locationId),
+        ),
+      );
+    res.json(RemoveMapSavedLocationResponse.parse({ deleted: true }));
   },
 );
 
