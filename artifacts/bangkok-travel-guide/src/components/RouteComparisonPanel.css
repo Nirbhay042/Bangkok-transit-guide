@@ -281,3 +281,16 @@
 .route-compare__message,.route-compare__message--quiet { color:#5e5669; }
 .route-compare__message--error { color:#8f3151; }
 .route-compare__message--loading::before { border-color:#d9d0e8; border-top-color:#7045dc; }
+
+@media (max-width: 650px) {
+  .route-compare__options {
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:8px;
+  }
+  .route-compare__option {
+    min-width:0;
+    padding:8px;
+  }
+  .route-compare__mode-copy { min-width:0; }
+  .route-compare__mode-copy strong { overflow-wrap:anywhere; }
+}

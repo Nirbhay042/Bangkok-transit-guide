@@ -3880,3 +3880,265 @@ main[style*="min-height: 100dvh"] {
   .page-shell > .topbar .auth-link-sign-up { padding-inline:7px; }
   .hero h1 { font-size:clamp(39px,11.5vw,42px); }
 }
+
+/* Mobile navigation is a single swipeable row on both the home and guide shells. */
+@media (max-width: 650px) {
+  .page-shell > .topbar {
+    display:flex;
+    grid-template-columns:none;
+    grid-template-rows:none;
+    flex-direction:row;
+    flex-wrap:nowrap;
+    justify-content:flex-start;
+    gap:8px;
+    height:60px;
+    min-height:60px;
+    padding:6px 10px;
+  }
+  .page-shell > .topbar .wordmark {
+    flex:0 0 88px;
+    width:88px;
+    gap:6px;
+  }
+  .page-shell > .topbar .wordmark .mark { width:30px; height:30px; }
+  .page-shell > .topbar .wordmark strong { font-size:10px; }
+  .page-shell > .topbar .menu-toggle { display:none !important; }
+  .page-shell > .topbar .top-nav {
+    position:relative;
+    inset:auto;
+    z-index:auto;
+    display:flex !important;
+    flex:1 1 0;
+    flex-direction:row;
+    flex-wrap:nowrap;
+    align-items:center;
+    justify-content:flex-start;
+    gap:4px;
+    width:auto;
+    min-width:0;
+    max-width:none;
+    max-height:none;
+    margin:0;
+    overflow-x:auto;
+    overflow-y:hidden;
+    padding:2px 1px 4px;
+    border:0 !important;
+    border-radius:0;
+    background:transparent !important;
+    box-shadow:none !important;
+    scrollbar-width:thin;
+    scrollbar-color:#c43f91 transparent;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior-x:contain;
+    white-space:nowrap;
+  }
+  .page-shell > .topbar .top-nav::-webkit-scrollbar,
+  .planner-shell > .planner-topbar .planner-nav::-webkit-scrollbar,
+  .scroll-nav-fallback nav::-webkit-scrollbar { height:3px; }
+  .page-shell > .topbar .top-nav::-webkit-scrollbar-thumb,
+  .planner-shell > .planner-topbar .planner-nav::-webkit-scrollbar-thumb,
+  .scroll-nav-fallback nav::-webkit-scrollbar-thumb {
+    border-radius:999px;
+    background:#c43f91;
+  }
+  .page-shell > .topbar .top-nav > a {
+    flex:none;
+    width:auto;
+    min-height:36px;
+    padding:7px 6px !important;
+    font-size:11px !important;
+    white-space:nowrap;
+  }
+  .page-shell > .topbar .top-nav .language-menu { position:static; flex:none; width:auto; }
+  .page-shell > .topbar .top-nav .language-menu-trigger {
+    width:auto;
+    min-height:36px;
+    gap:4px;
+    padding:6px 6px !important;
+    font-size:10px !important;
+    white-space:nowrap;
+  }
+  .page-shell > .topbar .language-menu-list {
+    position:fixed !important;
+    top:calc(60px + env(safe-area-inset-top)) !important;
+    right:12px !important;
+    left:auto !important;
+    z-index:30000 !important;
+    width:min(280px, calc(100vw - 24px)) !important;
+    max-height:min(60dvh, 420px);
+    overflow-y:auto;
+  }
+  .page-shell > .topbar .auth-actions {
+    flex:0 0 auto;
+    gap:4px;
+    margin:0;
+  }
+  .page-shell > .topbar .auth-actions a {
+    min-height:36px;
+    font-size:10px !important;
+  }
+  .page-shell > .topbar .auth-link-sign-up { padding-inline:8px; }
+
+  .planner-shell > .planner-topbar,
+  html[data-scroll-nav] .planner-shell > .planner-topbar {
+    display:flex;
+    flex-direction:row;
+    flex-wrap:nowrap;
+    align-items:center;
+    justify-content:flex-start;
+    gap:8px;
+    width:100%;
+    max-width:none;
+    min-height:60px;
+    height:60px;
+    padding:6px 10px;
+    overflow:visible;
+  }
+  .planner-shell > .planner-topbar .wordmark {
+    flex:0 0 88px;
+    width:88px;
+    min-width:0;
+    gap:6px;
+  }
+  .planner-shell > .planner-topbar .wordmark .mark { width:30px; height:30px; }
+  .planner-shell > .planner-topbar .wordmark strong { font-size:10px; }
+  .planner-shell > .planner-topbar .wordmark small { display:none; }
+  .planner-shell > .planner-topbar .planner-nav {
+    display:flex;
+    flex:1 1 0;
+    flex-wrap:nowrap;
+    align-items:center;
+    justify-content:flex-start;
+    gap:4px;
+    width:auto;
+    min-width:0;
+    max-width:none;
+    margin:0;
+    overflow-x:auto;
+    overflow-y:hidden;
+    padding:2px 1px 4px;
+    scrollbar-width:thin;
+    scrollbar-color:#c43f91 transparent;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior-x:contain;
+    white-space:nowrap;
+  }
+  .planner-shell > .planner-topbar .planner-nav > a,
+  .planner-shell > .planner-topbar .planner-nav > .language-menu,
+  .planner-shell > .planner-topbar .planner-nav > .profile-menu {
+    flex:none;
+    white-space:nowrap;
+  }
+  .planner-shell > .planner-topbar .planner-nav > a {
+    min-height:36px;
+    padding:7px 6px;
+    font-size:10px !important;
+    white-space:nowrap;
+  }
+  .planner-shell > .planner-topbar .planner-nav .language-menu-trigger,
+  .planner-shell > .planner-topbar .planner-nav .profile-menu-trigger {
+    min-height:36px;
+    gap:4px;
+    padding:6px;
+    font-size:10px !important;
+    white-space:nowrap;
+  }
+  .planner-shell > .planner-topbar .language-menu-list {
+    position:fixed !important;
+    top:calc(60px + env(safe-area-inset-top)) !important;
+    right:12px !important;
+    left:auto !important;
+    z-index:30000 !important;
+    width:min(280px, calc(100vw - 24px)) !important;
+    max-height:min(60dvh, 420px);
+    overflow-y:auto;
+  }
+
+  html[data-scroll-nav] .scroll-nav-fallback {
+    min-height:52px;
+    height:52px;
+    padding:4px 8px !important;
+    overflow:hidden;
+  }
+  html[data-scroll-nav] .scroll-nav-fallback nav {
+    display:flex !important;
+    flex:1 1 0;
+    flex-wrap:nowrap;
+    justify-content:flex-start;
+    width:100%;
+    min-width:0;
+    gap:3px !important;
+    overflow-x:auto;
+    overflow-y:hidden;
+    padding:2px 0 4px;
+    scrollbar-width:thin;
+    scrollbar-color:#c43f91 transparent;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior-x:contain;
+    white-space:nowrap;
+  }
+  html[data-scroll-nav] .scroll-nav-fallback nav > a,
+  html[data-scroll-nav] .scroll-nav-fallback .language-menu-trigger,
+  html[data-scroll-nav] .scroll-nav-fallback .profile-menu-trigger,
+  html[data-scroll-nav] .scroll-nav-auth > a {
+    flex:none;
+    min-height:34px;
+    padding:6px 6px !important;
+    font-size:10px !important;
+    white-space:nowrap;
+  }
+  html[data-scroll-nav] .scroll-nav-fallback .language-menu { flex:none; }
+  html[data-scroll-nav] .scroll-nav-fallback .language-menu-list {
+    position:fixed !important;
+    top:calc(60px + env(safe-area-inset-top)) !important;
+    right:12px !important;
+    left:auto !important;
+    z-index:30000 !important;
+    width:min(280px, calc(100vw - 24px)) !important;
+    max-height:min(60dvh, 420px);
+    overflow-y:auto;
+  }
+  html[data-scroll-nav] .scroll-nav-fallback .scroll-nav-auth { flex:none; gap:3px; }
+
+  .planner-main { min-width:0; }
+  .planner-heading-actions,
+  .feature-access-actions,
+  .toolbar-actions,
+  .review-form-actions,
+  .report-form-actions,
+  .moderation-actions,
+  .hotel-detail-actions,
+  .photo-delete-actions {
+    min-width:0;
+    max-width:100%;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .planner-heading-actions > :is(a, button),
+  .feature-access-actions > :is(a, button),
+  .toolbar-actions > :is(a, button),
+  .review-form-actions > :is(a, button),
+  .report-form-actions > :is(a, button),
+  .moderation-actions > :is(a, button),
+  .hotel-detail-actions > :is(a, button),
+  .photo-delete-actions > :is(a, button) {
+    flex:1 1 140px;
+    min-width:0;
+    max-width:100%;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  .planner-main :is(.button-primary, .button-secondary, .button-quiet) {
+    min-width:0;
+    max-width:100%;
+    min-height:44px;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  .planner-main .profile-section-head {
+    min-width:0;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .planner-main .profile-section-head > a { max-width:100%; white-space:normal; }
+}
