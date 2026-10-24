@@ -273,6 +273,7 @@ function selectedMarkerFeatures(props: RendererProps): FeatureCollectionOf<Point
   }
 
   for (const pin of props.pinnedMapLocations) {
+    if (props.selectedGeocodedLocation?.id === pin.locationId && pin.locationId.startsWith('osm-')) continue;
     const position: MapPoint = [pin.latitude, pin.longitude];
     if (!isValidMapPoint(position)) continue;
     features.push({
@@ -929,32 +930,37 @@ export default function MapboxGLCanvas(props: RendererProps) {
         const syncSearchMarker = () => {
           if (!map) return;
           const location = propsRef.current.selectedGeocodedLocation;
-          const replacedByPinnedLocation = Boolean(
-            location && propsRef.current.pinnedMapLocations.some((pin) => pin.locationId === location.id),
-          );
+          const pinnedLocation = location
+            ? propsRef.current.pinnedMapLocations.find((pin) => pin.locationId === location.id)
+            : undefined;
           const replacedByTrackingStart = Boolean(
             location
             && propsRef.current.trackingStartPoint
             && location.position[0] === propsRef.current.trackingStartPoint[0]
             && location.position[1] === propsRef.current.trackingStartPoint[1],
           );
-          if (!location?.id.startsWith('osm-') || !isValidMapPoint(location.position) || replacedByPinnedLocation || replacedByTrackingStart) {
+          if (!location?.id.startsWith('osm-') || !isValidMapPoint(location.position) || replacedByTrackingStart) {
             searchMarkerRef.current?.remove();
             searchMarkerRef.current = null;
             return;
           }
           const coordinates: [number, number] = [location.position[1], location.position[0]];
+          const markerLabel = pinnedLocation ? `Pinned location: ${location.name}` : `Searched location: ${location.name}`;
+          const markerSvg = pinnedLocation ? PINNED_MAP_LOCATION_MARKER_SVG : SEARCH_RESULT_MARKER_SVG;
           const existingMarker = searchMarkerRef.current;
           if (existingMarker) {
             existingMarker.setLngLat(coordinates);
-            existingMarker.getElement().setAttribute('aria-label', `Searched location: ${location.name}`);
+            existingMarker.getElement().setAttribute('aria-label', markerLabel);
+            existingMarker.getElement().setAttribute('title', markerLabel);
+            existingMarker.getElement().innerHTML = markerSvg;
             return;
           }
           const element = document.createElement('div');
           element.className = 'bangkok-map__search-result-pin bangkok-map__search-result-pin--mapbox';
           element.setAttribute('role', 'img');
-          element.setAttribute('aria-label', `Searched location: ${location.name}`);
-          element.innerHTML = SEARCH_RESULT_MARKER_SVG;
+          element.setAttribute('aria-label', markerLabel);
+          element.setAttribute('title', markerLabel);
+          element.innerHTML = markerSvg;
           searchMarkerRef.current = new mapboxgl.Marker({ element, anchor: 'bottom' })
             .setLngLat(coordinates)
             .addTo(map);

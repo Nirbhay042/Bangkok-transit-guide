@@ -427,6 +427,66 @@ export const RemoveFavoriteResponse = zod.object({
 
 
 /**
+ * @summary List the signed-in user's saved map locations
+ */
+export const ListMapSavedLocationsResponse = zod.object({
+  "locations": zod.array(zod.object({
+  "locationId": zod.string(),
+  "name": zod.string(),
+  "address": zod.string(),
+  "category": zod.string(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Save a searched map location to the signed-in user's saved places
+ */
+export const saveMapSavedLocationPathLocationIdMax = 240;
+
+
+
+export const SaveMapSavedLocationParams = zod.object({
+  "locationId": zod.coerce.string().min(1).max(saveMapSavedLocationPathLocationIdMax)
+})
+
+export const saveMapSavedLocationBodyNameMax = 240;
+
+export const saveMapSavedLocationBodyAddressMax = 1200;
+
+export const saveMapSavedLocationBodyCategoryMax = 80;
+
+export const saveMapSavedLocationBodyLatitudeMin = -90;
+export const saveMapSavedLocationBodyLatitudeMax = 90;
+
+export const saveMapSavedLocationBodyLongitudeMin = -180;
+export const saveMapSavedLocationBodyLongitudeMax = 180;
+
+
+
+export const SaveMapSavedLocationBody = zod.object({
+  "name": zod.string().min(1).max(saveMapSavedLocationBodyNameMax),
+  "address": zod.string().max(saveMapSavedLocationBodyAddressMax),
+  "category": zod.string().min(1).max(saveMapSavedLocationBodyCategoryMax),
+  "latitude": zod.number().min(saveMapSavedLocationBodyLatitudeMin).max(saveMapSavedLocationBodyLatitudeMax),
+  "longitude": zod.number().min(saveMapSavedLocationBodyLongitudeMin).max(saveMapSavedLocationBodyLongitudeMax)
+})
+
+export const SaveMapSavedLocationResponse = zod.object({
+  "locationId": zod.string(),
+  "name": zod.string(),
+  "address": zod.string(),
+  "category": zod.string(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
  * @summary List the signed-in user's trips
  */
 export const ListTripsResponse = zod.object({
