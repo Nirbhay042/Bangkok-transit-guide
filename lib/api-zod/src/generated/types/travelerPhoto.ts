@@ -24,4 +24,5 @@ export interface TravelerPhoto {
   /** @minimum 0 */
   likesCount: number;
   likedByMe: boolean;
+  isMine: boolean;
 }

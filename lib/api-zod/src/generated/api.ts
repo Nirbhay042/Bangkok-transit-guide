@@ -220,7 +220,8 @@ export const ListTravelerPhotosResponse = zod.object({
   "photoPath": zod.string(),
   "createdAt": zod.coerce.date(),
   "likesCount": zod.number().int().min(listTravelerPhotosResponsePhotosItemLikesCountMin),
-  "likedByMe": zod.boolean()
+  "likedByMe": zod.boolean(),
+  "isMine": zod.boolean()
 })),
   "total": zod.number().int()
 })
@@ -261,7 +262,27 @@ export const CreateTravelerPhotoResponse = zod.object({
   "photoPath": zod.string(),
   "createdAt": zod.coerce.date(),
   "likesCount": zod.number().int().min(createTravelerPhotoResponseLikesCountMin),
-  "likedByMe": zod.boolean()
+  "likedByMe": zod.boolean(),
+  "isMine": zod.boolean()
+})
+
+
+/**
+ * @summary Permanently delete an owned traveler memory photo
+ */
+export const deleteTravelerPhotoPathPhotoKeyMin = 8;
+export const deleteTravelerPhotoPathPhotoKeyMax = 80;
+
+
+export const deleteTravelerPhotoPathPhotoKeyRegExp = new RegExp('^memory:[1-9][0-9]*$');
+
+
+export const DeleteTravelerPhotoParams = zod.object({
+  "photoKey": zod.coerce.string().min(deleteTravelerPhotoPathPhotoKeyMin).max(deleteTravelerPhotoPathPhotoKeyMax).regex(deleteTravelerPhotoPathPhotoKeyRegExp)
+})
+
+export const DeleteTravelerPhotoResponse = zod.object({
+  "deleted": zod.boolean()
 })
 
 

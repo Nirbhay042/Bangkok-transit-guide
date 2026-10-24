@@ -228,6 +228,33 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/TravelerPhoto"
+  /traveler-photos/{photoKey}:
+    delete:
+      operationId: deleteTravelerPhoto
+      tags: [reviews]
+      summary: Permanently delete an owned traveler memory photo
+      parameters:
+        - in: path
+          name: photoKey
+          required: true
+          schema:
+            type: string
+            minLength: 8
+            maxLength: 80
+            pattern: "^memory:[1-9][0-9]*$"
+      responses:
+        "200":
+          description: Traveler photo and likes deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TravelerPhotoDeleteResult"
+        "400":
+          description: Invalid photo key
+        "401":
+          description: Sign-in required
+        "404":
+          description: Photo not found or not owned by the caller
   /traveler-photos/{photoKey}/like:
     post:
       operationId: toggleTravelerPhotoLike
@@ -967,7 +994,9 @@ components:
           minimum: 0
         likedByMe:
           type: boolean
-      required: [id, source, placeId, authorName, rating, body, photoPath, createdAt, likesCount, likedByMe]
+        isMine:
+          type: boolean
+      required: [id, source, placeId, authorName, rating, body, photoPath, createdAt, likesCount, likedByMe, isMine]
     TravelerPhotoList:
       type: object
       properties:
@@ -1003,6 +1032,12 @@ components:
           type: integer
           minimum: 0
       required: [liked, likesCount]
+    TravelerPhotoDeleteResult:
+      type: object
+      properties:
+        deleted:
+          type: boolean
+      required: [deleted]
     ContentReportInput:
       type: object
       properties:

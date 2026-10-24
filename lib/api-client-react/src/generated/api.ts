@@ -61,6 +61,7 @@ import type {
   ReviewSummaryRequest,
   SharedTrip,
   TravelerPhoto,
+  TravelerPhotoDeleteResult,
   TravelerPhotoInput,
   TravelerPhotoLikeResult,
   TravelerPhotoList,
@@ -837,6 +838,80 @@ export const useCreateTravelerPhoto = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getCreateTravelerPhotoMutationOptions(options));
+    }
+
+export const getDeleteTravelerPhotoUrl = (photoKey: string,) => {
+
+
+
+
+  return `/api/traveler-photos/${photoKey}`
+}
+
+/**
+ * @summary Permanently delete an owned traveler memory photo
+ */
+export const deleteTravelerPhoto = async (photoKey: string, options?: Parameters<typeof customFetch>[1]): Promise<TravelerPhotoDeleteResult> => {
+
+  return customFetch<TravelerPhotoDeleteResult>(getDeleteTravelerPhotoUrl(photoKey),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteTravelerPhotoMutationKey = () => ['deleteTravelerPhoto'] as const;
+
+export const getDeleteTravelerPhotoMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTravelerPhoto>>, TError,DeleteTravelerPhotoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteTravelerPhoto>>, TError,DeleteTravelerPhotoMutationVariables, TContext> => {
+
+const mutationKey = getDeleteTravelerPhotoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteTravelerPhoto>>, DeleteTravelerPhotoMutationVariables> = (props) => {
+          const {photoKey} = props ?? {};
+
+          return  deleteTravelerPhoto(photoKey,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteTravelerPhotoMutationResult = NonNullable<Awaited<ReturnType<typeof deleteTravelerPhoto>>>
+
+    export type DeleteTravelerPhotoMutationError = ErrorType<void>
+    export type DeleteTravelerPhotoMutationVariables = {photoKey: string}
+
+    /**
+ * @summary Permanently delete an owned traveler memory photo
+ */
+export const useDeleteTravelerPhoto = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTravelerPhoto>>, TError,DeleteTravelerPhotoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteTravelerPhoto>>,
+        TError,
+        DeleteTravelerPhotoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteTravelerPhotoMutationOptions(options));
     }
 
 export const getToggleTravelerPhotoLikeUrl = (photoKey: string,) => {

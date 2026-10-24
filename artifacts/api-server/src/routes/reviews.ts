@@ -1,11 +1,13 @@
 import { and, avg, count, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
-import { getAuth } from "@clerk/express";
+import { clerkClient, getAuth } from "@clerk/express";
 import { Router, type IRouter } from "express";
 import {
   CreateTravelerPhotoBody,
   CreateTravelerPhotoResponse,
   CreateReviewBody,
   CreateReviewResponse,
+  DeleteTravelerPhotoParams,
+  DeleteTravelerPhotoResponse,
   DeleteReviewParams,
   DeleteReviewResponse,
   ListTravelerPhotosQueryParams,
@@ -28,11 +30,39 @@ import {
   travelerProfilesTable,
 } from "@workspace/db";
 import { requireAuth, requireUserId } from "../middlewares/auth";
-import { ObjectStorageService } from "../lib/objectStorage";
+import { ObjectNotFoundError, ObjectStorageService } from "../lib/objectStorage";
 
 const router: IRouter = Router();
 const objectStorage = new ObjectStorageService();
 const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+const photoUsernameCache = new Map<string, { username: string; expiresAt: number }>();
+
+async function getPublicPhotoUsername(
+  userId: string,
+  fallbackName?: string,
+): Promise<string> {
+  const cached = photoUsernameCache.get(userId);
+  if (cached && cached.expiresAt > Date.now()) return cached.username;
+
+  try {
+    const user = await clerkClient.users.getUser(userId);
+    const email = user.primaryEmailAddress?.emailAddress;
+    const atIndex = email?.lastIndexOf("@") ?? -1;
+    const username = atIndex > 0 ? email!.slice(0, atIndex).trim() : "";
+    if (username) {
+      photoUsernameCache.set(userId, {
+        username,
+        expiresAt: Date.now() + 15 * 60 * 1000,
+      });
+      return username;
+    }
+  } catch {
+    // Public photo browsing must still work if the identity service is temporarily unavailable.
+  }
+
+  const safeFallback = fallbackName?.trim();
+  return safeFallback ? safeFallback.split("@", 1)[0] : "Bangkok traveler";
+}
 
 router.get("/reviews/photos", async (req, res): Promise<void> => {
   const parsed = ListReviewPhotosQueryParams.safeParse(req.query);
@@ -107,6 +137,7 @@ router.get("/traveler-photos", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
+  const viewerUserId = getAuth(req).userId;
 
   const placeFilter = parsed.data.placeId
     ? eq(reviewsTable.placeId, parsed.data.placeId)
@@ -217,13 +248,13 @@ router.get("/traveler-photos", async (req, res): Promise<void> => {
           .where(inArray(travelerPhotoLikesTable.photoKey, photoKeys))
           .groupBy(travelerPhotoLikesTable.photoKey)
       : Promise.resolve([]),
-    getAuth(req).userId && photoKeys.length
+    viewerUserId && photoKeys.length
       ? db
           .select({ photoKey: travelerPhotoLikesTable.photoKey })
           .from(travelerPhotoLikesTable)
           .where(
             and(
-              eq(travelerPhotoLikesTable.userId, getAuth(req).userId!),
+              eq(travelerPhotoLikesTable.userId, viewerUserId),
               inArray(travelerPhotoLikesTable.photoKey, photoKeys),
             ),
           )
@@ -239,18 +270,22 @@ router.get("/traveler-photos", async (req, res): Promise<void> => {
 
   res.json(
     ListTravelerPhotosResponse.parse({
-      photos: page.map((photo) => ({
+      photos: await Promise.all(page.map(async (photo) => ({
         id: photo.id,
         source: photo.source,
         placeId: photo.placeId,
-        authorName: profileByUser.get(photo.userId) ?? "Bangkok traveler",
+        authorName: await getPublicPhotoUsername(
+          photo.userId,
+          profileByUser.get(photo.userId),
+        ),
         rating: photo.rating,
         body: photo.body,
         photoPath: photo.photoPath,
         createdAt: photo.createdAt,
         likesCount: likesByPhoto.get(photo.id) ?? 0,
         likedByMe: likedPhotoKeys.has(photo.id),
-      })),
+        isMine: photo.userId === viewerUserId,
+      }))),
       total: Number(reviewCount?.total ?? 0) + Number(memoryCount?.total ?? 0),
     }),
   );
@@ -368,16 +403,102 @@ router.post("/traveler-photos", requireAuth, async (req, res): Promise<void> => 
       id: `memory:${photo.id}`,
       source: "memory",
       placeId: photo.placeId,
-      authorName: profile?.displayName ?? "Bangkok traveler",
+      authorName: await getPublicPhotoUsername(userId, profile?.displayName),
       rating: null,
       body: photo.caption,
       photoPath: photo.photoPath,
       createdAt: photo.createdAt,
       likesCount: 0,
       likedByMe: false,
+      isMine: true,
     }),
   );
 });
+
+router.delete(
+  "/traveler-photos/:photoKey",
+  requireAuth,
+  async (req, res): Promise<void> => {
+    const userId = requireUserId(req);
+    const parsed = DeleteTravelerPhotoParams.safeParse(req.params);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+
+    const photoId = Number(parsed.data.photoKey.slice("memory:".length));
+    const [photo] = await db
+      .select({
+        id: travelerPhotosTable.id,
+        userId: travelerPhotosTable.userId,
+        photoPath: travelerPhotosTable.photoPath,
+      })
+      .from(travelerPhotosTable)
+      .where(
+        and(
+          eq(travelerPhotosTable.id, photoId),
+          eq(travelerPhotosTable.userId, userId),
+        ),
+      )
+      .limit(1);
+
+    if (!photo) {
+      res.status(404).json({ error: "Traveler photo not found." });
+      return;
+    }
+
+    // Remove the stored image first; keep the public listing intact if storage
+    // rejects deletion so the owner can retry without losing the record.
+    try {
+      await objectStorage.deleteObjectEntity(photo.photoPath);
+    } catch (error) {
+      if (!(error instanceof ObjectNotFoundError)) {
+        req.log.error({ err: error }, "Traveler photo storage deletion failed");
+        res.status(503).json({ error: "The stored photo could not be deleted. Please try again." });
+        return;
+      }
+    }
+
+    try {
+      const deleted = await db.transaction(async (tx) => {
+        const [removedPhoto] = await tx
+          .delete(travelerPhotosTable)
+          .where(
+            and(
+              eq(travelerPhotosTable.id, photo.id),
+              eq(travelerPhotosTable.userId, userId),
+            ),
+          )
+          .returning({ id: travelerPhotosTable.id });
+        if (!removedPhoto) return false;
+
+        await tx
+          .delete(travelerPhotoLikesTable)
+          .where(eq(travelerPhotoLikesTable.photoKey, parsed.data.photoKey));
+        await tx
+          .delete(photoUploadsTable)
+          .where(
+            and(
+              eq(photoUploadsTable.objectPath, photo.photoPath),
+              eq(photoUploadsTable.ownerId, userId),
+            ),
+          );
+        return true;
+      });
+
+      if (!deleted) {
+        res.status(404).json({ error: "Traveler photo not found." });
+        return;
+      }
+    } catch (error) {
+      req.log.error({ err: error }, "Traveler photo records could not be deleted");
+      res.status(500).json({ error: "The photo could not be deleted. Please try again." });
+      return;
+    }
+
+    res.json(DeleteTravelerPhotoResponse.parse({ deleted: true }));
+  },
+);
 
 router.post(
   "/traveler-photos/:photoKey/like",

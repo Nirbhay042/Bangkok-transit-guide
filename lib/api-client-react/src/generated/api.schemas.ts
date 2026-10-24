@@ -128,6 +128,7 @@ export interface TravelerPhoto {
   /** @minimum 0 */
   likesCount: number;
   likedByMe: boolean;
+  isMine: boolean;
 }
 
 export interface TravelerPhotoList {
@@ -155,6 +156,10 @@ export interface TravelerPhotoLikeResult {
   liked: boolean;
   /** @minimum 0 */
   likesCount: number;
+}
+
+export interface TravelerPhotoDeleteResult {
+  deleted: boolean;
 }
 
 export type ContentReportInputTargetType = typeof ContentReportInputTargetType[keyof typeof ContentReportInputTargetType];

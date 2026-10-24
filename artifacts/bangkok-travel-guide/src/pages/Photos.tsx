@@ -2,11 +2,12 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useAuth } from '@clerk/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
-import { ArrowLeft, ArrowRight, Camera, Heart, ImageOff, MapPin, Star, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Camera, Heart, ImageOff, MapPin, MoreHorizontal, Star, Trash2, X } from 'lucide-react';
 import {
   getGetReviewPhotoQueryKey,
   getListTravelerPhotosQueryKey,
   useCreateTravelerPhoto,
+  useDeleteTravelerPhoto,
   useGetReviewPhoto,
   useListTravelerPhotos,
   useRequestReviewPhotoUpload,
@@ -35,9 +36,14 @@ export default function Photos() {
   const [uploadError, setUploadError] = useState('');
   const [uploadMessage, setUploadMessage] = useState('');
   const [likeError, setLikeError] = useState(false);
+  const [openPhotoMenuId, setOpenPhotoMenuId] = useState<string | null>(null);
+  const [photoToDelete, setPhotoToDelete] = useState<TravelerPhoto | null>(null);
+  const [deletingPhotoId, setDeletingPhotoId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState('');
   const fileInput = useRef<HTMLInputElement>(null);
   const uploadUrl = useRequestReviewPhotoUpload({ request: { credentials: 'include' } });
   const createPhoto = useCreateTravelerPhoto({ request: { credentials: 'include' } });
+  const deletePhoto = useDeleteTravelerPhoto({ request: { credentials: 'include' } });
   const toggleLike = useToggleTravelerPhotoLike({ request: { credentials: 'include' } });
   const previewUrl = useMemo(() => file ? URL.createObjectURL(file) : null, [file]);
   useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
@@ -131,6 +137,23 @@ export default function Photos() {
     );
   }
 
+  async function confirmPhotoDelete() {
+    if (!photoToDelete || deletingPhotoId) return;
+    const target = photoToDelete;
+    setDeleteError('');
+    setDeletingPhotoId(target.id);
+    try {
+      await deletePhoto.mutateAsync({ photoKey: target.id });
+      await queryClient.invalidateQueries({ queryKey: getListTravelerPhotosQueryKey() });
+      if (selectedPhoto?.id === target.id) setSelectedPhoto(null);
+      setPhotoToDelete(null);
+    } catch {
+      setDeleteError('The photo could not be deleted. Please try again.');
+    } finally {
+      setDeletingPhotoId(null);
+    }
+  }
+
   return (
     <AppShell
       className="traveler-photos-page"
@@ -158,7 +181,7 @@ export default function Photos() {
               <span>PLACE</span>
               <select
                 value={placeId}
-                onChange={(event) => { setPlaceId(event.target.value); setOffset(0); }}
+                onChange={(event) => { setPlaceId(event.target.value); setOffset(0); setOpenPhotoMenuId(null); }}
                 aria-label="Filter photos by place"
                 data-testid="select-photo-place"
               >
@@ -256,8 +279,12 @@ export default function Photos() {
                   placeName={placeName(photo.placeId)}
                   isSignedIn={Boolean(isSignedIn)}
                   isLikePending={toggleLike.isPending && toggleLike.variables?.photoKey === photo.id}
+                  canDelete={photo.source === 'memory' && photo.isMine}
+                  isMenuOpen={openPhotoMenuId === photo.id}
                   onLike={() => handleLike(photo.id)}
-                  onOpen={() => setSelectedPhoto(photo)}
+                  onOpen={() => { setSelectedPhoto(photo); setOpenPhotoMenuId(null); }}
+                  onToggleMenu={() => setOpenPhotoMenuId((current) => current === photo.id ? null : photo.id)}
+                  onRequestDelete={() => { setOpenPhotoMenuId(null); setDeleteError(''); setPhotoToDelete(photo); }}
                 />
               ))}
             </div>
@@ -282,48 +309,116 @@ export default function Photos() {
           onClose={() => setSelectedPhoto(null)}
         />
       )}
+      {photoToDelete && (
+        <div
+          className="photo-delete-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !deletingPhotoId) setPhotoToDelete(null);
+          }}
+        >
+          <section
+            className="photo-delete-dialog"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="photo-delete-title"
+            aria-describedby="photo-delete-description"
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && !deletingPhotoId) setPhotoToDelete(null);
+            }}
+          >
+            <span className="mini-label">{placeName(photoToDelete.placeId)}</span>
+            <h2 id="photo-delete-title">Delete this photo?</h2>
+            <p id="photo-delete-description">This will permanently remove this photo, its likes, and its stored image.</p>
+            {deleteError && <p className="photo-delete-error" role="alert">{deleteError}</p>}
+            <div className="photo-delete-actions">
+              <button
+                type="button"
+                className="button-secondary"
+                disabled={Boolean(deletingPhotoId)}
+                onClick={() => setPhotoToDelete(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="photo-delete-confirm"
+                disabled={Boolean(deletingPhotoId)}
+                onClick={confirmPhotoDelete}
+              >
+                <Trash2 size={15} />
+                {deletingPhotoId ? 'Deleting…' : 'Delete permanently'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </AppShell>
   );
 }
 
-function LikeButton({ photo, isSignedIn, isPending, onLike }: { photo: TravelerPhoto; isSignedIn: boolean; isPending: boolean; onLike: () => void }) {
+function LikeButton({ photo, isSignedIn, isPending, onLike, overlay = false }: { photo: TravelerPhoto; isSignedIn: boolean; isPending: boolean; onLike: () => void; overlay?: boolean }) {
   return (
     <button
       type="button"
-      className={`photo-like-button${photo.likedByMe ? ' liked' : ''}`}
+      className={`photo-like-button${photo.likedByMe ? ' liked' : ''}${overlay ? ' photo-like-button-overlay' : ''}`}
       aria-pressed={photo.likedByMe}
-      aria-label={isSignedIn ? `${photo.likedByMe ? 'Unlike' : 'Like'} photo, ${photo.likesCount} likes` : 'Sign in to like this photo'}
+      aria-label={isSignedIn ? `${photo.likedByMe ? 'Unlike' : 'Like'} photo${photo.likedByMe ? `, ${photo.likesCount} likes` : ''}` : 'Sign in to like this photo'}
       onClick={onLike}
       disabled={isPending}
       data-testid={`button-like-photo-${photo.id}`}
     >
       <Heart size={16} fill={photo.likedByMe ? 'currentColor' : 'none'} />
-      <span>{photo.likesCount} <span>{photo.likesCount === 1 ? 'like' : 'likes'}</span></span>
-      {!isSignedIn && <small>Sign in to like</small>}
+      {photo.likedByMe && <span>{photo.likesCount}{!overlay && <> <span>{photo.likesCount === 1 ? 'like' : 'likes'}</span></>}</span>}
+      {!isSignedIn && !overlay && <small>Sign in to like</small>}
     </button>
   );
 }
 
-function PhotoCard({ photo, index, placeName, isSignedIn, isLikePending, onLike, onOpen }: { photo: TravelerPhoto; index: number; placeName: string; isSignedIn: boolean; isLikePending: boolean; onLike: () => void; onOpen: () => void }) {
-  const { locale } = useLanguage();
+function PhotoCard({ photo, index, placeName, isSignedIn, isLikePending, canDelete, isMenuOpen, onLike, onOpen, onToggleMenu, onRequestDelete }: { photo: TravelerPhoto; index: number; placeName: string; isSignedIn: boolean; isLikePending: boolean; canDelete: boolean; isMenuOpen: boolean; onLike: () => void; onOpen: () => void; onToggleMenu: () => void; onRequestDelete: () => void }) {
   const photoParams = { objectPath: photo.photoPath };
   const resolved = useGetReviewPhoto(photoParams, {
     query: { queryKey: getGetReviewPhotoQueryKey(photoParams) },
     request: { credentials: 'include' },
   });
-  const date = new Date(photo.createdAt);
   return (
-    <article className={`photo-card photo-card-${index % 5}`} data-testid={`photo-card-${photo.id}`}>
-      <button type="button" className="photo-image-button" onClick={onOpen} onContextMenu={(event) => event.preventDefault()} aria-label={`Open traveler photo from ${placeName}`} data-testid={`button-open-photo-${photo.id}`}>
-        {resolved.data?.photoUrl ? <img src={resolved.data.photoUrl} alt={`Traveler photo from ${placeName}`} loading={index > 3 ? 'lazy' : 'eager'} draggable={false} onDragStart={(event) => event.preventDefault()} /> : resolved.isError ? <span className="photo-unavailable"><ImageOff size={20} />Photo unavailable</span> : <span className="photo-image-loading" aria-label="Loading traveler photo" />}
-        <span className="photo-image-open">View photo <ArrowRight size={13} /></span>
-      </button>
+    <article className={`photo-card photo-card-${index % 5}${isMenuOpen ? ' photo-card-menu-open' : ''}`} data-testid={`photo-card-${photo.id}`}>
+      <div className="photo-image-wrap">
+        <button type="button" className="photo-image-button" onClick={onOpen} onContextMenu={(event) => event.preventDefault()} aria-label={`Open traveler photo from ${placeName}`} data-testid={`button-open-photo-${photo.id}`}>
+          {resolved.data?.photoUrl ? <img src={resolved.data.photoUrl} alt={`Traveler photo from ${placeName}`} loading={index > 3 ? 'lazy' : 'eager'} draggable={false} onDragStart={(event) => event.preventDefault()} /> : resolved.isError ? <span className="photo-unavailable"><ImageOff size={20} />Photo unavailable</span> : <span className="photo-image-loading" aria-label="Loading traveler photo" />}
+        </button>
+        <span className="photo-location-badge"><MapPin size={13} /><strong>{placeName}</strong></span>
+        <LikeButton photo={photo} isSignedIn={isSignedIn} isPending={isLikePending} onLike={onLike} overlay />
+        {canDelete && (
+          <>
+            <button
+              type="button"
+              className="photo-menu-trigger"
+              aria-label="More photo options"
+              aria-haspopup="menu"
+              aria-expanded={isMenuOpen}
+              onClick={onToggleMenu}
+              data-testid={`button-photo-menu-${photo.id}`}
+            >
+              <MoreHorizontal size={19} />
+            </button>
+            {isMenuOpen && (
+              <div className="photo-card-menu" role="menu">
+                <button type="button" role="menuitem" onClick={onRequestDelete} data-testid={`button-delete-photo-${photo.id}`}>
+                  <Trash2 size={15} />
+                  Delete photo
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
       <div className="photo-card-caption">
-        <div className="photo-place-line"><MapPin size={12} /><strong>{placeName}</strong></div>
-        {photo.rating !== null && <div className="photo-review-stars" aria-label={`${photo.rating} out of 5 stars`}>{Array.from({ length: 5 }, (_, star) => <Star key={star} size={11} fill={star < photo.rating! ? 'currentColor' : 'none'} />)}</div>}
+        <div className="photo-card-identity">
+          <span className="avatar-initial">{photo.authorName.slice(0, 1).toUpperCase()}</span>
+          <b translate="no">{photo.authorName}</b>
+        </div>
         {photo.body && <p translate="no">{photo.body}</p>}
-        <div className="photo-author-line"><span className="avatar-initial">{photo.authorName.slice(0, 1).toUpperCase()}</span><b translate="no">{photo.authorName}</b><time>{date.toLocaleDateString(locale, { month: 'short', year: 'numeric' })}</time></div>
-        <LikeButton photo={photo} isSignedIn={isSignedIn} isPending={isLikePending} onLike={onLike} />
       </div>
     </article>
   );
