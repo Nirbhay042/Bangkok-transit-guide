@@ -6,7 +6,7 @@ import type { GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
 import { createMapboxDashboardMapController, type DashboardMapController, type MapBounds, type MapPoint } from '../lib/dashboard-map-controller';
 import {
   HOTEL_DESTINATION_MARKER_SVG,
-  SAVED_MAP_LOCATION_MARKER_SVG,
+  PINNED_MAP_LOCATION_MARKER_SVG,
   SEARCH_RESULT_MARKER_SVG,
   TRACKING_START_MARKER_SVG,
 } from '../lib/map-marker-icons';
@@ -249,9 +249,9 @@ function selectedMarkerFeatures(props: RendererProps): FeatureCollectionOf<Point
     && props.clickedMapLocation.position[0] === props.selectedGeocodedLocation.position[0]
     && props.clickedMapLocation.position[1] === props.selectedGeocodedLocation.position[1],
   );
-  const selectedGeocodeIsSaved = Boolean(
+  const selectedGeocodeIsPinned = Boolean(
     props.selectedGeocodedLocation
-    && props.savedMapLocations.some((saved) => saved.locationId === props.selectedGeocodedLocation?.id),
+    && props.pinnedMapLocations.some((pin) => pin.locationId === props.selectedGeocodedLocation?.id),
   );
   const selectedGeocodeIsTrackingStart = Boolean(
     props.selectedGeocodedLocation
@@ -272,16 +272,16 @@ function selectedMarkerFeatures(props: RendererProps): FeatureCollectionOf<Point
     });
   }
 
-  for (const saved of props.savedMapLocations) {
-    const position: MapPoint = [saved.latitude, saved.longitude];
+  for (const pin of props.pinnedMapLocations) {
+    const position: MapPoint = [pin.latitude, pin.longitude];
     if (!isValidMapPoint(position)) continue;
     features.push({
       type: 'Feature',
       properties: {
-        kind: 'saved-location',
-        locationId: saved.locationId,
-        name: saved.name,
-        icon: 'bangkok-marker-saved-location',
+        kind: 'pinned-location',
+        locationId: pin.locationId,
+        name: pin.name,
+        icon: 'bangkok-marker-pinned-location',
       },
       geometry: { type: 'Point', coordinates: mapPoint(position) },
     });
@@ -343,7 +343,7 @@ function selectedMarkerFeatures(props: RendererProps): FeatureCollectionOf<Point
   }
 
   if (props.selectedGeocodedLocation && isValidMapPoint(props.selectedGeocodedLocation.position)
-    && !selectedGeocodeIsRouteOrigin && !selectedGeocodeIsSaved && !selectedGeocodeIsTrackingStart) {
+    && !selectedGeocodeIsRouteOrigin && !selectedGeocodeIsPinned && !selectedGeocodeIsTrackingStart) {
     const category = props.selectedGeocodedLocation.category as MapCategory;
     const validCategory = Object.prototype.hasOwnProperty.call(props.categoryColors, category);
     const isHotelDestination = props.selectedGeocodedLocation.id.startsWith('guide-destination:')
@@ -442,7 +442,7 @@ async function installIconImages(map: MapboxMap, props: RendererProps) {
     { id: 'bangkok-marker-user', color: '#ff315f', svg: userLocationFallbackSvg },
     { id: 'bangkok-marker-hotel-destination', color: '#ffab12', svg: HOTEL_DESTINATION_MARKER_SVG },
     { id: 'bangkok-marker-search-result', color: '#f00012', svg: SEARCH_RESULT_MARKER_SVG },
-    { id: 'bangkok-marker-saved-location', color: '#e33246', svg: SAVED_MAP_LOCATION_MARKER_SVG },
+    { id: 'bangkok-marker-pinned-location', color: '#e33246', svg: PINNED_MAP_LOCATION_MARKER_SVG },
     { id: 'bangkok-marker-tracking-start', color: '#e33246', svg: TRACKING_START_MARKER_SVG },
     { id: 'bangkok-marker-restaurant-destination', color: '#ffc333', svg: createMarkerSvg(undefined, '#ffc333', 'restaurant') },
     { id: 'bangkok-marker-destination', color: '#f20d26', svg: createMarkerSvg(undefined, '#f20d26', 'destination') },
@@ -732,9 +732,9 @@ async function installMapLayers(map: MapboxMap, props: RendererProps) {
     filter: ['all', ['!=', ['get', 'kind'], 'current-location'], ['!=', ['get', 'kind'], 'live-location'], ['!=', ['get', 'kind'], 'hotel-destination'], ['!=', ['get', 'kind'], 'restaurant-destination'], ['!=', ['get', 'kind'], 'destination']],
     layout: {
       'icon-image': ['get', 'icon'],
-      'icon-size': ['match', ['get', 'kind'], 'tracking-start', 1.08, 'saved-location', 0.92, 0.9],
+      'icon-size': ['match', ['get', 'kind'], 'tracking-start', 1.08, 'pinned-location', 0.92, 0.9],
       'icon-anchor': 'bottom',
-      'icon-offset': ['match', ['get', 'kind'], 'saved-location', [-12, 0], 'tracking-start', [12, 0], [0, 0]],
+      'icon-offset': ['match', ['get', 'kind'], 'pinned-location', [-12, 0], 'tracking-start', [12, 0], [0, 0]],
       'icon-allow-overlap': true,
       'icon-ignore-placement': true,
       'text-field': ['get', 'name'],
@@ -929,8 +929,8 @@ export default function MapboxGLCanvas(props: RendererProps) {
         const syncSearchMarker = () => {
           if (!map) return;
           const location = propsRef.current.selectedGeocodedLocation;
-          const replacedBySavedPin = Boolean(
-            location && propsRef.current.savedMapLocations.some((saved) => saved.locationId === location.id),
+          const replacedByPinnedLocation = Boolean(
+            location && propsRef.current.pinnedMapLocations.some((pin) => pin.locationId === location.id),
           );
           const replacedByTrackingStart = Boolean(
             location
@@ -938,7 +938,7 @@ export default function MapboxGLCanvas(props: RendererProps) {
             && location.position[0] === propsRef.current.trackingStartPoint[0]
             && location.position[1] === propsRef.current.trackingStartPoint[1],
           );
-          if (!location?.id.startsWith('osm-') || !isValidMapPoint(location.position) || replacedBySavedPin || replacedByTrackingStart) {
+          if (!location?.id.startsWith('osm-') || !isValidMapPoint(location.position) || replacedByPinnedLocation || replacedByTrackingStart) {
             searchMarkerRef.current?.remove();
             searchMarkerRef.current = null;
             return;
@@ -1014,12 +1014,12 @@ export default function MapboxGLCanvas(props: RendererProps) {
             if (place) propsRef.current.onSelectPlace(place);
             return;
           }
-          const savedLocationFeature = hits.find((feature) => feature.properties?.kind === 'saved-location');
-          if (savedLocationFeature?.properties?.locationId) {
-            const saved = propsRef.current.savedMapLocations.find(
-              (item) => item.locationId === String(savedLocationFeature.properties?.locationId),
+          const pinnedLocationFeature = hits.find((feature) => feature.properties?.kind === 'pinned-location');
+          if (pinnedLocationFeature?.properties?.locationId) {
+            const pin = propsRef.current.pinnedMapLocations.find(
+              (item) => item.locationId === String(pinnedLocationFeature.properties?.locationId),
             );
-            if (saved) propsRef.current.onSelectSavedLocation(saved);
+            if (pin) propsRef.current.onSelectPinnedLocation(pin);
             return;
           }
           if (hits.some((feature) => feature.layer?.id === specialMarkerLayerId || feature.layer?.id === userLocationMarkerLayerId || feature.layer?.id === hotelDestinationMarkerLayerId || feature.layer?.id === restaurantDestinationMarkerLayerId || feature.layer?.id === destinationMarkerLayerId)) return;
@@ -1092,7 +1092,7 @@ export default function MapboxGLCanvas(props: RendererProps) {
     syncSearchMarkerRef.current?.();
   }, [
     props.visiblePlaces,
-    props.savedMapLocations,
+    props.pinnedMapLocations,
     props.routeCoordinates,
     props.trackingTrailCoordinates,
     props.trackingStartPoint?.[0],

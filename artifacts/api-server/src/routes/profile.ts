@@ -4,12 +4,8 @@ import {
   GetPointsResponse,
   GetProfileResponse,
   ListFavoritesResponse,
-  ListMapSavedLocationsResponse,
   RemoveFavoriteParams,
   RemoveFavoriteResponse,
-  SaveMapSavedLocationBody,
-  SaveMapSavedLocationParams,
-  SaveMapSavedLocationResponse,
   SaveFavoriteParams,
   SaveFavoriteResponse,
   SaveProfileBody,
@@ -18,7 +14,6 @@ import {
 import {
   db,
   favoritesTable,
-  mapSavedLocationsTable,
   pointEventsTable,
   travelerProfilesTable,
 } from "@workspace/db";
@@ -139,60 +134,6 @@ router.delete(
         ),
       );
     res.json(RemoveFavoriteResponse.parse({ deleted: true }));
-  },
-);
-
-router.get("/map-saved-locations", requireAuth, async (req, res): Promise<void> => {
-  const userId = requireUserId(req);
-  const locations = await db
-    .select({
-      locationId: mapSavedLocationsTable.locationId,
-      name: mapSavedLocationsTable.name,
-      address: mapSavedLocationsTable.address,
-      category: mapSavedLocationsTable.category,
-      latitude: mapSavedLocationsTable.latitude,
-      longitude: mapSavedLocationsTable.longitude,
-      createdAt: mapSavedLocationsTable.createdAt,
-    })
-    .from(mapSavedLocationsTable)
-    .where(eq(mapSavedLocationsTable.userId, userId))
-    .orderBy(desc(mapSavedLocationsTable.createdAt));
-  res.json(ListMapSavedLocationsResponse.parse({ locations }));
-});
-
-router.put(
-  "/map-saved-locations/:locationId",
-  requireAuth,
-  async (req, res): Promise<void> => {
-    const userId = requireUserId(req);
-    const params = SaveMapSavedLocationParams.safeParse(req.params);
-    const body = SaveMapSavedLocationBody.safeParse(req.body);
-    if (!params.success || !body.success) {
-      res.status(400).json({ error: params.error?.message ?? body.error?.message ?? "Invalid map location." });
-      return;
-    }
-
-    const [location] = await db
-      .insert(mapSavedLocationsTable)
-      .values({
-        userId,
-        locationId: params.data.locationId,
-        ...body.data,
-      })
-      .onConflictDoUpdate({
-        target: [mapSavedLocationsTable.userId, mapSavedLocationsTable.locationId],
-        set: body.data,
-      })
-      .returning({
-        locationId: mapSavedLocationsTable.locationId,
-        name: mapSavedLocationsTable.name,
-        address: mapSavedLocationsTable.address,
-        category: mapSavedLocationsTable.category,
-        latitude: mapSavedLocationsTable.latitude,
-        longitude: mapSavedLocationsTable.longitude,
-        createdAt: mapSavedLocationsTable.createdAt,
-      });
-    res.json(SaveMapSavedLocationResponse.parse(location));
   },
 );
 

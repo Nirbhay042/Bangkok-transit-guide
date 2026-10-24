@@ -7,7 +7,7 @@ import type { GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
 import { createDashboardMapController, type DashboardMapController, type MapBounds, type MapPoint } from '../lib/dashboard-map-controller';
 import {
   HOTEL_DESTINATION_MARKER_SVG,
-  SAVED_MAP_LOCATION_MARKER_SVG,
+  PINNED_MAP_LOCATION_MARKER_SVG,
   SEARCH_RESULT_MARKER_SVG,
   TRACKING_START_MARKER_SVG,
 } from '../lib/map-marker-icons';
@@ -33,7 +33,7 @@ export type MapCanvasProps = {
   maxBounds: MapBounds;
   minZoom: number;
   visiblePlaces: BangkokMapPlace[];
-  savedMapLocations: MapSavedLocationMarker[];
+  pinnedMapLocations: PinnedMapLocationMarker[];
   routeCoordinates?: MapPoint[];
   trackingTrailCoordinates: MapPoint[];
   trackingStartPoint: MapPoint | null;
@@ -57,12 +57,12 @@ export type MapCanvasProps = {
   onViewportChange(bounds: { south: number; north: number; west: number; east: number }): void;
   onSelectPlace(place: BangkokMapPlace): void;
   onMapClick(point: MapPoint): void;
-  onSelectSavedLocation(location: MapSavedLocationMarker): void;
+  onSelectPinnedLocation(location: PinnedMapLocationMarker): void;
   onSetStartingPoint(point: MapPoint, label: string): void;
   onRequestDirections(point: MapPoint, name: string, category: string, address?: string): void;
 };
 
-export type MapSavedLocationMarker = {
+export type PinnedMapLocationMarker = {
   locationId: string;
   name: string;
   address: string;
@@ -327,8 +327,8 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
     () => makePinIcon('#d97706', props.routeOriginSymbol, 'origin'),
     [props.routeOriginSymbol],
   );
-  const savedMapLocationIcon = useMemo(
-    () => makeInlineMapMarkerIcon(SAVED_MAP_LOCATION_MARKER_SVG, 'bangkok-map__saved-location-marker', [40, 52]),
+  const pinnedMapLocationIcon = useMemo(
+    () => makeInlineMapMarkerIcon(PINNED_MAP_LOCATION_MARKER_SVG, 'bangkok-map__saved-location-marker', [40, 52]),
     [],
   );
   const trackingStartIcon = useMemo(
@@ -365,9 +365,9 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
     && props.selectedGeocodedLocation.position[0] === activeOrigin?.[0]
     && props.selectedGeocodedLocation.position[1] === activeOrigin?.[1],
   );
-  const selectedGeocodeIsSaved = Boolean(
+  const selectedGeocodeIsPinned = Boolean(
     props.selectedGeocodedLocation
-    && props.savedMapLocations.some((saved) => saved.locationId === props.selectedGeocodedLocation?.id),
+    && props.pinnedMapLocations.some((pin) => pin.locationId === props.selectedGeocodedLocation?.id),
   );
   const selectedGeocodeIsTrackingStart = Boolean(
     props.selectedGeocodedLocation
@@ -468,31 +468,31 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
       </Popup>
     </Marker>}
 
-    {props.savedMapLocations.map((saved) => <Marker
-      key={`saved-map-location-${saved.locationId}`}
-      position={[saved.latitude, saved.longitude]}
-      icon={savedMapLocationIcon}
-      title={`Saved location: ${saved.name}`}
-      eventHandlers={{ click: () => propsRef.current.onSelectSavedLocation(saved) }}
+    {props.pinnedMapLocations.map((pin) => <Marker
+      key={`pinned-map-location-${pin.locationId}`}
+      position={[pin.latitude, pin.longitude]}
+      icon={pinnedMapLocationIcon}
+      title={`Pinned location: ${pin.name}`}
+      eventHandlers={{ click: () => propsRef.current.onSelectPinnedLocation(pin) }}
       zIndexOffset={1200}
     >
-      <Tooltip direction="top" offset={[0, -12]} permanent>{saved.name}</Tooltip>
+      <Tooltip direction="top" offset={[0, -12]} permanent>{pin.name}</Tooltip>
       <Popup>
         <LocationPopup
-          category={saved.category}
-          name={saved.name}
-          address={saved.address}
+          category={pin.category}
+          name={pin.name}
+          address={pin.address}
           onRequestDirections={() => propsRef.current.onRequestDirections(
-            [saved.latitude, saved.longitude],
-            saved.name,
-            saved.category,
-            saved.address,
+            [pin.latitude, pin.longitude],
+            pin.name,
+            pin.category,
+            pin.address,
           )}
         />
       </Popup>
     </Marker>)}
 
-    {props.selectedGeocodedLocation && !selectedGeocodeIsRouteOrigin && !selectedGeocodeIsSaved && !selectedGeocodeIsTrackingStart && <Marker
+    {props.selectedGeocodedLocation && !selectedGeocodeIsRouteOrigin && !selectedGeocodeIsPinned && !selectedGeocodeIsTrackingStart && <Marker
       position={props.selectedGeocodedLocation.position}
       icon={props.destinationMarker?.id === props.selectedGeocodedLocation.id && !selectedGeocodeHasSpecificDestinationPin
         ? destinationIcon

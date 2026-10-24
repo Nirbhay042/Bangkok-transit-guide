@@ -328,45 +328,6 @@ export interface FavoriteList {
   favorites: Favorite[];
 }
 
-export interface MapSavedLocation {
-  locationId: string;
-  name: string;
-  address: string;
-  category: string;
-  latitude: number;
-  longitude: number;
-  createdAt: string;
-}
-
-export interface MapSavedLocationInput {
-  /**
-     * @minLength 1
-     * @maxLength 240
-     */
-  name: string;
-  /** @maxLength 1200 */
-  address: string;
-  /**
-     * @minLength 1
-     * @maxLength 80
-     */
-  category: string;
-  /**
-     * @minimum -90
-     * @maximum 90
-     */
-  latitude: number;
-  /**
-     * @minimum -180
-     * @maximum 180
-     */
-  longitude: number;
-}
-
-export interface MapSavedLocationList {
-  locations: MapSavedLocation[];
-}
-
 export interface TripStop {
   placeId: string;
   title: string;

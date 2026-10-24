@@ -18,7 +18,7 @@ export const SEARCH_RESULT_MARKER_SVG = `<svg xmlns="http://www.w3.org/2000/svg"
   <circle cx="36" cy="29" r="14" fill="#fff"/>
 </svg>`;
 
-export const SAVED_MAP_LOCATION_MARKER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="58" height="68" viewBox="0 0 72 84" aria-hidden="true">
+export const PINNED_MAP_LOCATION_MARKER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="58" height="68" viewBox="0 0 72 84" aria-hidden="true">
   <defs>
     <filter id="saved-flag-shadow" x="-30%" y="-20%" width="160%" height="150%">
       <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#59131a" flood-opacity=".3"/>
