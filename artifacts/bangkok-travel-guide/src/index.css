@@ -3926,21 +3926,14 @@ main[style*="min-height: 100dvh"] {
     border-radius:0;
     background:transparent !important;
     box-shadow:none !important;
-    scrollbar-width:thin;
-    scrollbar-color:#c43f91 transparent;
+    scrollbar-width:none;
     -webkit-overflow-scrolling:touch;
     overscroll-behavior-x:contain;
     white-space:nowrap;
   }
   .page-shell > .topbar .top-nav::-webkit-scrollbar,
   .planner-shell > .planner-topbar .planner-nav::-webkit-scrollbar,
-  .scroll-nav-fallback nav::-webkit-scrollbar { height:3px; }
-  .page-shell > .topbar .top-nav::-webkit-scrollbar-thumb,
-  .planner-shell > .planner-topbar .planner-nav::-webkit-scrollbar-thumb,
-  .scroll-nav-fallback nav::-webkit-scrollbar-thumb {
-    border-radius:999px;
-    background:#c43f91;
-  }
+  .scroll-nav-fallback nav::-webkit-scrollbar { display:none; }
   .page-shell > .topbar .top-nav > a {
     flex:none;
     width:auto;
@@ -4017,8 +4010,7 @@ main[style*="min-height: 100dvh"] {
     overflow-x:auto;
     overflow-y:hidden;
     padding:2px 1px 4px;
-    scrollbar-width:thin;
-    scrollbar-color:#c43f91 transparent;
+    scrollbar-width:none;
     -webkit-overflow-scrolling:touch;
     overscroll-behavior-x:contain;
     white-space:nowrap;
@@ -4071,8 +4063,7 @@ main[style*="min-height: 100dvh"] {
     overflow-x:auto;
     overflow-y:hidden;
     padding:2px 0 4px;
-    scrollbar-width:thin;
-    scrollbar-color:#c43f91 transparent;
+    scrollbar-width:none;
     -webkit-overflow-scrolling:touch;
     overscroll-behavior-x:contain;
     white-space:nowrap;
