@@ -21,7 +21,7 @@ import { useLanguage } from '../i18n/LanguageProvider';
 const PAGE_SIZE = 12;
 
 export default function Photos() {
-  const { isLoaded, isSignedIn } = useAuth();
+  const { isLoaded, isSignedIn, userId } = useAuth();
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
   const [placeId, setPlaceId] = useState('');
@@ -52,7 +52,11 @@ export default function Photos() {
     [placeId, offset],
   );
   const gallery = useListTravelerPhotos(params, {
-    query: { enabled: isLoaded, queryKey: getListTravelerPhotosQueryKey(params) },
+    query: {
+      enabled: isLoaded,
+      queryKey: [...getListTravelerPhotosQueryKey(params), userId ?? 'guest'],
+      refetchOnMount: 'always',
+    },
     request: { credentials: 'include' },
   });
   const photos = gallery.data?.photos ?? [];
