@@ -218,7 +218,13 @@ export default function Home() {
             <div className="hero-cta">
               {hasTravelerAccess ? (
                 <>
-                  <Link className="button-primary" href="/features">Explore features <ArrowRight size={15} /></Link>
+                  <a
+                    className="button-primary"
+                    href="#homepage-features"
+                    onClick={(event) => scrollToHomeTarget(event, 'homepage-features')}
+                  >
+                    Explore features <ArrowRight size={15} />
+                  </a>
                   <a className="button-quiet" href="#city-notes">Explore neighborhoods</a>
                 </>
               ) : (

@@ -1,9 +1,29 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { useAuth } from '@clerk/react';
 import { Link, useLocation } from 'wouter';
 import { LanguageMenu } from '../i18n/LanguageMenu';
 import { ProfileMenu } from './ProfileMenu';
 import { categories, type GuideCategory } from '../data/guide';
+
+function scrollToHomeFeatures() {
+  const target = document.getElementById('homepage-features');
+  if (!target) return false;
+
+  target.classList.add('motion-visible');
+  if (window.location.hash !== '#homepage-features') {
+    window.history.pushState(null, '', '#homepage-features');
+  }
+  const scrollNav = document.querySelector<HTMLElement>('.scroll-nav-fallback');
+  const topOffset = Math.max(80, (scrollNav?.offsetHeight ?? 0) + 20);
+  const targetTop = target.getBoundingClientRect().top + window.scrollY;
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({
+    top: Math.max(0, targetTop - topOffset),
+    left: 0,
+    behavior: prefersReducedMotion ? 'instant' : 'smooth',
+  });
+  return true;
+}
 
 const categoryIds: Record<GuideCategory, string> = {
   Hotels: 'hotels',
@@ -23,10 +43,11 @@ const categoryLabels: Record<GuideCategory, string> = {
 
 /** Shows one compact, shared navigation card after the traveler scrolls. */
 export function ScrollNavbar() {
-  const [pathname] = useLocation();
+  const [pathname, setLocation] = useLocation();
   const { isLoaded, isSignedIn } = useAuth();
   const currentPath = pathname.replace(/\/+$/, '') || '/';
   const [homeSection, setHomeSection] = useState<'home' | 'features'>('home');
+  const [pendingHomeFeatures, setPendingHomeFeatures] = useState(false);
   const currentCategory = categories.find((category) => {
     const categoryPath = `/guide/${categoryIds[category]}`;
     return currentPath === categoryPath || currentPath.startsWith(`${categoryPath}/`);
@@ -65,11 +86,42 @@ export function ScrollNavbar() {
     };
   }, [currentPath]);
 
+  useEffect(() => {
+    if (!pendingHomeFeatures || currentPath !== '/') return;
+
+    let attempts = 0;
+    let frame = 0;
+    const scrollWhenReady = () => {
+      if (scrollToHomeFeatures()) {
+        setPendingHomeFeatures(false);
+        return;
+      }
+      attempts += 1;
+      if (attempts < 120) {
+        frame = window.requestAnimationFrame(scrollWhenReady);
+      } else {
+        setPendingHomeFeatures(false);
+      }
+    };
+    frame = window.requestAnimationFrame(scrollWhenReady);
+    return () => window.cancelAnimationFrame(frame);
+  }, [currentPath, pendingHomeFeatures]);
+
+  const handleFeaturesClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    if (currentPath !== '/') {
+      setPendingHomeFeatures(true);
+      setLocation('/');
+      return;
+    }
+    scrollToHomeFeatures();
+  };
+
   return (
     <header className="scroll-nav-fallback" aria-label="Bangkok guide navigation">
       <nav aria-label="Main navigation">
         <Link href="/" aria-current={currentPath === '/' && homeSection === 'home' ? 'page' : undefined}>Home</Link>
-        <Link href="/features" aria-current={currentPath === '/features' || (currentPath === '/' && homeSection === 'features') ? 'page' : undefined}>Features</Link>
+        <a href="/#homepage-features" onClick={handleFeaturesClick} aria-current={currentPath === '/' && homeSection === 'features' ? 'page' : undefined}>Features</a>
         {isLoaded && isSignedIn ? (
           <>
             {currentCategory && (

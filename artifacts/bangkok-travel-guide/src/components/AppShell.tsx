@@ -51,7 +51,6 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
         <nav className="planner-nav" aria-label="Main navigation">
           {isLoaded && isSignedIn ? (
             <>
-              {currentPath === '/features' && <Link href="/features" aria-current="page" className="nav-current" data-testid="link-features">Features</Link>}
               <Link href="/dashboard" aria-current={currentPath === '/dashboard' ? 'page' : undefined} className={currentPath === '/dashboard' ? 'nav-current' : undefined} data-testid="link-dashboard">Dashboard</Link>
               {categories.map((category) => (
                 <Link
@@ -71,7 +70,6 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
             </>
           ) : (
             <>
-              {currentPath === '/features' && <Link href="/features" aria-current="page" className="nav-current" data-testid="link-features">Features</Link>}
               <LanguageMenu />
               <Link className="nav-signin" href={`/sign-in${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} data-testid="link-sign-in">Sign in</Link>
               <Link className="nav-signup" href={`/sign-up${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} data-testid="link-sign-up">Sign up</Link>
