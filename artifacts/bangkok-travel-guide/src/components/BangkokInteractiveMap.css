@@ -19,6 +19,8 @@
 }
 
 .bangkok-map__toolbar {
+  position: relative;
+  z-index: 1100;
   display: grid;
   grid-template-columns: minmax(180px, 1fr) auto;
   gap: 10px;
@@ -355,6 +357,10 @@
   overflow: visible;
 }
 .bangkok-map__search-result-pin {
+  display: block;
+  width: 45px;
+  height: 50px;
+  z-index: 20;
   border: 0 !important;
   background: transparent !important;
 }
@@ -385,14 +391,14 @@
 }
 .bangkok-map__symbol--user { color: #397cb2; }
 .bangkok-map__symbol--origin { color: #d97706; }
-.bangkok-map__suggestions { position: absolute; z-index: 900; top: 50px; left: 0; width: 100%; max-height: 220px; overflow: auto; border: 1px solid var(--map-line); background: var(--map-paper); box-shadow: 0 8px 20px #263c3522; }
+.bangkok-map__suggestions { position: absolute; z-index: 1200; top: calc(100% + 6px); left: 0; width: 100%; max-height: min(420px, calc(100dvh - 160px)); overflow-x: hidden; overflow-y: auto; border: 1px solid var(--map-line); background: var(--map-paper); box-shadow: 0 8px 20px #263c3522; }
 .bangkok-map__suggestions button { display: grid; width: 100%; gap: 3px; border: 0; border-bottom: 1px solid #e6dfd1; padding: 9px 12px; text-align: left; color: var(--map-ink); background: transparent; cursor: pointer; }
 .bangkok-map__suggestions button:hover { background: #eee9dc; }
 .bangkok-map__suggestions strong { font-size: 11px; font-weight: 500; }
 .bangkok-map__suggestions small { color: var(--map-muted); font-size: 9px; }
 .bangkok-map__suggestions .bangkok-map__suggestion-address { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bangkok-map__search-message { border-bottom: 1px solid #e6dfd1; padding: 10px 12px; color: var(--map-muted); background: var(--map-paper); font-size: 10px; line-height: 1.45; }
-.bangkok-map__toolbar-search-wrap { position: relative; min-width: 0; }
+.bangkok-map__toolbar-search-wrap { position: relative; z-index: 1201; min-width: 0; }
 .bangkok-map__search-selected { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid #b7d3cf; padding: 9px 12px; color: #244d47; background: #e5f2ef; font-size: 10px; line-height: 1.5; }
 .bangkok-map__search-selected > span { display: flex; min-width: 0; align-items: center; gap: 6px; }
 .bangkok-map__search-selected svg { flex: none; }

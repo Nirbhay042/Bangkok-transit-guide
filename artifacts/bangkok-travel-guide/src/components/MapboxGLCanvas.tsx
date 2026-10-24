@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { Map as MapboxMap } from 'mapbox-gl';
+import type { Map as MapboxMap, Marker as MapboxMarker } from 'mapbox-gl';
 import type { AppLocale } from '../i18n/LanguageProvider';
 import type { BangkokMapPlace, MapCategory } from '../data/bangkok-map';
 import type { GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
@@ -270,7 +270,11 @@ function selectedMarkerFeatures(props: RendererProps): FeatureCollectionOf<Point
     && props.selectedGeocodedLocation
     && destination.id === props.selectedGeocodedLocation.id,
   );
-  if (destination && isValidMapPoint(destination.position)) {
+  const selectedDestinationUsesDomPin = Boolean(
+    destination?.id.startsWith('osm-')
+    && destination.id === props.selectedGeocodedLocation?.id,
+  );
+  if (destination && isValidMapPoint(destination.position) && !selectedDestinationUsesDomPin) {
     const isHotelDestination = destination.id.startsWith('guide-destination:')
       && destination.category === 'Hotels';
     const isRestaurantDestination = destination.id.startsWith('food-map:')
@@ -303,7 +307,7 @@ function selectedMarkerFeatures(props: RendererProps): FeatureCollectionOf<Point
     const isRestaurantDestination = props.selectedGeocodedLocation.id.startsWith('food-map:')
       && props.selectedGeocodedLocation.category === 'Restaurants';
     const isWorldwideSearchResult = props.selectedGeocodedLocation.id.startsWith('osm-');
-    if (!selectedGeocodeIsDestination) features.push({
+    if (!selectedGeocodeIsDestination && !isWorldwideSearchResult) features.push({
       type: 'Feature',
       properties: {
         kind: isHotelDestination ? 'hotel-destination' : isRestaurantDestination ? 'restaurant-destination' : 'search-result',
@@ -789,6 +793,8 @@ function apply3DOptions(map: MapboxMap, props: RendererProps) {
 export default function MapboxGLCanvas(props: RendererProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapboxMap | null>(null);
+  const searchMarkerRef = useRef<MapboxMarker | null>(null);
+  const syncSearchMarkerRef = useRef<(() => void) | null>(null);
   const propsRef = useRef(props);
   propsRef.current = props;
   const styleUrlRef = useRef(props.styleUrl);
@@ -841,6 +847,32 @@ export default function MapboxGLCanvas(props: RendererProps) {
         });
         mapRef.current = map;
         map.addControl(new mapboxgl.NavigationControl({ showCompass: true, showZoom: true, visualizePitch: true }), 'bottom-right');
+
+        const syncSearchMarker = () => {
+          if (!map) return;
+          const location = propsRef.current.selectedGeocodedLocation;
+          if (!location?.id.startsWith('osm-') || !isValidMapPoint(location.position)) {
+            searchMarkerRef.current?.remove();
+            searchMarkerRef.current = null;
+            return;
+          }
+          const coordinates: [number, number] = [location.position[1], location.position[0]];
+          const existingMarker = searchMarkerRef.current;
+          if (existingMarker) {
+            existingMarker.setLngLat(coordinates);
+            existingMarker.getElement().setAttribute('aria-label', `Searched location: ${location.name}`);
+            return;
+          }
+          const element = document.createElement('div');
+          element.className = 'bangkok-map__search-result-pin bangkok-map__search-result-pin--mapbox';
+          element.setAttribute('role', 'img');
+          element.setAttribute('aria-label', `Searched location: ${location.name}`);
+          element.innerHTML = SEARCH_RESULT_MARKER_SVG;
+          searchMarkerRef.current = new mapboxgl.Marker({ element, anchor: 'bottom' })
+            .setLngLat(coordinates)
+            .addTo(map);
+        };
+        syncSearchMarkerRef.current = syncSearchMarker;
 
         const reportViewport = () => {
           if (!map) return;
@@ -911,6 +943,7 @@ export default function MapboxGLCanvas(props: RendererProps) {
         map.on('load', () => {
           if (!map || disposed) return;
           propsRef.current.mapRef.current = createMapboxDashboardMapController(map);
+          syncSearchMarker();
           propsRef.current.onEngineStatus('ready');
           reportViewport();
         });
@@ -949,6 +982,9 @@ export default function MapboxGLCanvas(props: RendererProps) {
       if (loadTimeout !== undefined) window.clearTimeout(loadTimeout);
       resizeObserver?.disconnect();
       if (propsRef.current.mapRef.current) propsRef.current.mapRef.current = null;
+      searchMarkerRef.current?.remove();
+      searchMarkerRef.current = null;
+      syncSearchMarkerRef.current = null;
       map?.remove();
       if (mapRef.current === map) mapRef.current = null;
     };
@@ -958,6 +994,7 @@ export default function MapboxGLCanvas(props: RendererProps) {
     const map = mapRef.current;
     if (!map) return;
     if (map.isStyleLoaded()) updateSourceData(map, props);
+    syncSearchMarkerRef.current?.();
   }, [
     props.visiblePlaces,
     props.routeCoordinates,
