@@ -157,7 +157,9 @@ router.get("/map-saved-locations", requireAuth, async (req, res): Promise<void> 
     .from(mapSavedLocationsTable)
     .where(eq(mapSavedLocationsTable.userId, userId))
     .orderBy(desc(mapSavedLocationsTable.createdAt));
-  res.json(ListMapSavedLocationsResponse.parse({ locations }));
+  res.json(ListMapSavedLocationsResponse.parse({
+    locations: locations.map((location) => ({ ...location, createdAt: location.createdAt.toISOString() })),
+  }));
 });
 
 router.put(
@@ -188,7 +190,10 @@ router.put(
         longitude: mapSavedLocationsTable.longitude,
         createdAt: mapSavedLocationsTable.createdAt,
       });
-    res.json(SaveMapSavedLocationResponse.parse(location));
+    res.json(SaveMapSavedLocationResponse.parse({
+      ...location,
+      createdAt: location.createdAt.toISOString(),
+    }));
   },
 );
 

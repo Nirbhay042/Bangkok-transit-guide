@@ -273,7 +273,7 @@ function selectedMarkerFeatures(props: RendererProps): FeatureCollectionOf<Point
   }
 
   for (const pin of props.pinnedMapLocations) {
-    if (props.selectedGeocodedLocation?.id === pin.locationId && pin.locationId.startsWith('osm-')) continue;
+    if (props.selectedGeocodedLocation?.id === pin.locationId) continue;
     const position: MapPoint = [pin.latitude, pin.longitude];
     if (!isValidMapPoint(position)) continue;
     features.push({
@@ -939,7 +939,8 @@ export default function MapboxGLCanvas(props: RendererProps) {
             && location.position[0] === propsRef.current.trackingStartPoint[0]
             && location.position[1] === propsRef.current.trackingStartPoint[1],
           );
-          if (!location?.id.startsWith('osm-') || !isValidMapPoint(location.position) || replacedByTrackingStart) {
+          const shouldRenderMarker = Boolean(location && (location.id.startsWith('osm-') || pinnedLocation));
+          if (!location || !shouldRenderMarker || !isValidMapPoint(location.position) || (replacedByTrackingStart && !pinnedLocation)) {
             searchMarkerRef.current?.remove();
             searchMarkerRef.current = null;
             return;

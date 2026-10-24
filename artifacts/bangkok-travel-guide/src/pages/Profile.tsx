@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useAuth, useClerk, useUser } from '@clerk/react';
-import { ArrowRight, Bookmark, Map, Medal, Settings2, Sparkles } from 'lucide-react';
-import { useGetPoints, useGetProfile, useListFavorites, useListTrips, useSaveProfile, getGetProfileQueryKey, getGetPointsQueryKey, getListFavoritesQueryKey, getListTripsQueryKey } from '@workspace/api-client-react';
+import { ArrowRight, Bookmark, Map, MapPin, Medal, Settings2, Sparkles } from 'lucide-react';
+import { useGetPoints, useGetProfile, useListFavorites, useListMapSavedLocations, useListTrips, useSaveProfile, getGetProfileQueryKey, getGetPointsQueryKey, getListFavoritesQueryKey, getListMapSavedLocationsQueryKey, getListTripsQueryKey } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { AppShell, ErrorPanel, LoadingPanel, SignInNudge } from '../components/AppShell';
 import { guideEntries } from '../data/guide';
@@ -26,6 +26,7 @@ export default function Profile({ showProfileSummary = true }: { showProfileSumm
   const profile = useGetProfile({ query: { enabled: !!isSignedIn, queryKey: getGetProfileQueryKey() }, request: { credentials: 'include' } });
   const points = useGetPoints({ query: { enabled: !!isSignedIn && showProfileSummary, queryKey: getGetPointsQueryKey() }, request: { credentials: 'include' } });
   const favorites = useListFavorites({ query: { enabled: !!isSignedIn, queryKey: getListFavoritesQueryKey() }, request: { credentials: 'include' } });
+  const savedMapLocations = useListMapSavedLocations({ query: { enabled: !!isSignedIn, queryKey: getListMapSavedLocationsQueryKey() }, request: { credentials: 'include' } });
   const trips = useListTrips({ query: { enabled: !!isSignedIn && !showProfileSummary, queryKey: getListTripsQueryKey() }, request: { credentials: 'include' } });
   const saveProfile = useSaveProfile({ request: { credentials: 'include' } });
   const [editing, setEditing] = useState(false);
@@ -84,15 +85,20 @@ export default function Profile({ showProfileSummary = true }: { showProfileSumm
         </>
       )}
       <div className="profile-section-head"><div><span className="mini-label">SAVED PLACES</span><h2>Your saved places</h2></div><Link href="/">Browse the guide <ArrowRight size={15} /></Link></div>
-      {favorites.isLoading
+      {favorites.isLoading || savedMapLocations.isLoading
         ? <LoadingPanel label="Loading saved places" />
-        : favorites.isError
-          ? <ErrorPanel message="Saved places did not load." retry={() => { void favorites.refetch(); }} />
-          : savedEntries.length
+        : favorites.isError || savedMapLocations.isError
+          ? <ErrorPanel message="Saved places did not load." retry={() => { void favorites.refetch(); void savedMapLocations.refetch(); }} />
+          : savedEntries.length || (savedMapLocations.data?.locations.length ?? 0) > 0
             ? <div className="saved-grid">
               {savedEntries.map((entry) => <Link className="saved-place" key={entry!.id} href="/"><Bookmark size={15} /><span><b>{entry!.name}</b><small>{entry!.location}</small></span><ArrowRight size={14} /></Link>)}
+              {(savedMapLocations.data?.locations ?? []).map((saved) => <Link className="saved-place" key={`map-${saved.locationId}`} href="/dashboard">
+                <MapPin size={15} />
+                <span><b>{saved.name}</b><small>{saved.address || saved.category}</small></span>
+                <ArrowRight size={14} />
+              </Link>)}
             </div>
-            : <div className="empty-panel"><Bookmark size={20} /><h3>No saved places yet.</h3><p>Save guide favorites here. Map pins stay on the map only.</p><Link className="button-secondary" href="/">Browse the guide <ArrowRight size={14} /></Link></div>}
+            : <div className="empty-panel"><Bookmark size={20} /><h3>No saved places yet.</h3><p>Save hotels, restaurants and map locations from the guide.</p><Link className="button-secondary" href="/">Browse the guide <ArrowRight size={14} /></Link></div>}
     </AppShell>
   );
 }
