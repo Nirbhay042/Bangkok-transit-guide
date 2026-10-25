@@ -1,6 +1,6 @@
 import './RouteComparisonPanel.css';
 
-export type RouteMode = 'driving' | 'walking' | 'cycling' | 'transit';
+export type RouteMode = 'driving' | 'walking' | 'transit';
 export type RouteStatus = 'idle' | 'loading' | 'ready' | 'error' | 'unavailable';
 
 export type RouteComparison = {
@@ -22,7 +22,6 @@ type Props = {
 const modes: Array<{ mode: RouteMode; label: string; short: string }> = [
   { mode: 'driving', label: 'Driving', short: 'CAR' },
   { mode: 'walking', label: 'Walking', short: 'FOOT' },
-  { mode: 'cycling', label: 'Cycling', short: 'BIKE' },
   { mode: 'transit', label: 'Transit', short: 'RAIL' },
 ];
 
@@ -43,8 +42,7 @@ function formatDuration(seconds?: number) {
 
 function RouteStatusText({ route }: { route?: RouteComparison }) {
   if (!route || route.status === 'idle') return <span className="route-compare__message">Choose a route to see an estimate.</span>;
-  if (route.mode === 'transit') return <span className="route-compare__message route-compare__message--quiet">Bus/train route options and estimated times open in Google Maps.</span>;
-  if (route.status === 'unavailable') return <span className="route-compare__message route-compare__message--quiet">Routing data unavailable for this mode.</span>;
+  if (route.status === 'unavailable') return <span className="route-compare__message route-compare__message--quiet">{route.mode === 'transit' ? 'In-map bus and train routing needs a transit data source.' : 'Routing data unavailable for this mode.'}</span>;
   if (route.status === 'loading') {
     return <span className="route-compare__message route-compare__message--loading" role="status">Finding a route estimate…</span>;
   }
@@ -110,7 +108,6 @@ export default function RouteComparisonPanel({
               <span className="route-compare__mode-mark" aria-hidden="true">
                 {mode === 'driving' && <svg viewBox="0 0 24 24"><path d="M5 16.5 3.8 14l1.7-6h13l1.7 6-1.2 2.5v3h-2v-2H7v2H5zM5.7 13h12.6l-1.1-3.8H6.8zM7 15.5a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4Zm10 0a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4Z" /></svg>}
                 {mode === 'walking' && <svg viewBox="0 0 24 24"><path d="M13 5.2a2.1 2.1 0 1 0 0-4.2 2.1 2.1 0 0 0 0 4.2ZM9.7 22l2.2-6.8-2-2-2.1 4.3-3.6-.8-.5 2 5.1 1.1 1.1-2.2-.9 4.4zm8.8-11.7-4.2-3.7a2 2 0 0 0-2.9.4l-2.8 4.2a2 2 0 0 0 .3 2.6l2.5 2.3 1.6 4.4 2-.7-1.8-4.9-2.3-2.2 1.7-2.5 2.8 2.4 3.7.6.3-2z" /></svg>}
-                {mode === 'cycling' && <svg viewBox="0 0 24 24"><path d="M6.5 18a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Zm11 0a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7ZM6.5 16a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm11 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM8 13l3-5h3l2 3h-2l-1-1-2 3h4l-2-4 2-1 3 5h-2l-1-2h-4l-1 2zM13 6a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" /></svg>}
                 {mode === 'transit' && <svg viewBox="0 0 24 24"><path d="M12 2c-4.4 0-7 1.2-7 4v10c0 1.2.8 2.2 2 2.7L5.5 21h2.2l1.4-2h5.8l1.4 2h2.2L17 18.7c1.2-.5 2-1.5 2-2.7V6c0-2.8-2.6-4-7-4Zm-5 4.5c0-.8 1.7-1.5 5-1.5s5 .7 5 1.5V13H7V6.5Zm1 9.8a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Zm8 0a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Z" /></svg>}
               </span>
               <span className="route-compare__mode-copy"><small>{short}</small><strong>{label}</strong></span>
@@ -123,7 +120,7 @@ export default function RouteComparisonPanel({
       <div className="route-compare__result" aria-live="polite">
         <div className="route-compare__result-heading">
           <span className="route-compare__result-label">SELECTED ROUTE</span>
-          <span className="route-compare__provider">{selectedMode === 'transit' ? 'GOOGLE MAPS · EXTERNAL' : 'OPENSTREETMAP ROUTING'}</span>
+          <span className="route-compare__provider">{selectedMode === 'transit' ? 'TRANSIT DATA SOURCE NEEDED' : 'OPENSTREETMAP ROUTING'}</span>
         </div>
         <RouteStatusText route={selectedRoute} />
       </div>

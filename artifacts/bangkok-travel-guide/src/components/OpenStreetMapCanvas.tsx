@@ -41,7 +41,7 @@ export type MapCanvasProps = {
   trackingStartPoint: MapPoint | null;
   trackingStartLabel: string;
   routeColor: string;
-  travelMode: 'walking' | 'driving' | 'cycling' | 'transit';
+  travelMode: 'walking' | 'driving' | 'transit';
   location: MapPoint | null;
   livePosition: MapPoint | null;
   liveHeading: number | null;

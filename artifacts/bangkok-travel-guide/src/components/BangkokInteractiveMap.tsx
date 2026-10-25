@@ -67,7 +67,6 @@ const categoryColors: Record<MapCategory, string> = {
 const routeColors: Record<Exclude<TravelMode, 'transit'>, string> = {
   driving: '#d950a7',
   walking: '#7045dc',
-  cycling: '#168fb0',
 };
 
 const WORLD_MAP_BOUNDS: [[number, number], [number, number]] = [
@@ -163,23 +162,11 @@ function flyToPlace(map: DashboardMapController | null, place: BangkokMapPlace) 
 }
 
 function directionsLink(origin: [number, number], destination: [number, number], mode: Exclude<TravelMode, 'transit'>) {
-  const travelMode = mode === 'cycling' ? 'bicycling' : mode;
   const params = new URLSearchParams({
     api: '1',
     origin: `${origin[0]},${origin[1]}`,
     destination: `${destination[0]},${destination[1]}`,
-    travelmode: travelMode,
-  });
-  return `https://www.google.com/maps/dir/?${params.toString()}`;
-}
-
-function googleMapsTransitLink(origin: [number, number], destination: [number, number], locale: string) {
-  const params = new URLSearchParams({
-    api: '1',
-    origin: `${origin[0]},${origin[1]}`,
-    destination: `${destination[0]},${destination[1]}`,
-    travelmode: 'transit',
-    hl: locale,
+    travelmode: mode,
   });
   return `https://www.google.com/maps/dir/?${params.toString()}`;
 }
@@ -285,7 +272,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const [routeResults, setRouteResults] = useState<RouteView[]>([
     { mode: 'walking', status: 'idle' },
     { mode: 'driving', status: 'idle' },
-    { mode: 'cycling', status: 'idle' },
     { mode: 'transit', status: 'unavailable' },
   ]);
   const [routeModeManuallySelected, setRouteModeManuallySelected] = useState(false);
@@ -600,7 +586,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       setRouteResults([
         { mode: 'walking', status: 'idle' },
         { mode: 'driving', status: 'idle' },
-        { mode: 'cycling', status: 'idle' },
         { mode: 'transit', status: 'unavailable' },
       ]);
       return;
@@ -609,7 +594,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     const controller = new AbortController();
     const origin = [...location] as [number, number];
     const destination = [...selectedDestination.position] as [number, number];
-    const modes: RouteMode[] = ['walking', 'driving', 'cycling'];
+    const modes: RouteMode[] = ['walking', 'driving'];
     setRouteResults([
       ...modes.map((mode) => ({ mode, status: 'loading' as const })),
       { mode: 'transit', status: 'unavailable' },
@@ -655,7 +640,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     const roadRoutes = routeResults.filter((route) => route.mode !== 'transit');
     if (roadRoutes.some((route) => route.status === 'loading')) return;
 
-    const preferredAvailableMode = (['walking', 'driving', 'cycling'] as const)
+    const preferredAvailableMode = (['walking', 'driving'] as const)
       .find((mode) => routeResults.find((route) => route.mode === mode)?.status === 'ready');
     if (preferredAvailableMode && routeResults.find((route) => route.mode === travelMode)?.status !== 'ready') {
       setTravelMode(preferredAvailableMode);
@@ -1529,18 +1514,11 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const routeHref = activeRouteOrigin && selectedDestination && travelMode !== 'transit'
     ? directionsLink(activeRouteOrigin, selectedDestination.position, travelMode)
     : undefined;
-  const transitDirectionsHref = activeRouteOrigin && selectedDestination
-    ? googleMapsTransitLink(activeRouteOrigin, selectedDestination.position, locale)
-    : undefined;
   const selectTravelMode = (mode: TravelMode) => {
     setRouteModeManuallySelected(true);
     setTravelMode(mode);
     if (mode === 'transit') {
-      if (transitDirectionsHref) {
-        window.open(transitDirectionsHref, '_blank', 'noopener,noreferrer');
-      } else {
-        setLocationStatus({ kind: 'error', message: 'Choose a destination and allow current-location access before opening public transport directions.' });
-      }
+      setLocationStatus({ kind: 'success', message: 'Bus and train directions will stay on this map when a transit routing source is connected.' });
     }
   };
 
@@ -2049,9 +2027,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           originLabel={originLabel || (location ? 'Starting point' : '')}
           destinationLabel={selectedDestination?.name}
         />
-        {travelMode === 'transit'
-          ? transitDirectionsHref && <a className="bangkok-map__button bangkok-map__button--primary" href={transitDirectionsHref} target="_blank" rel="noopener noreferrer" data-testid="link-open-transit-directions">Open bus/train directions in Google Maps</a>
-          : routeHref && <a className="bangkok-map__button bangkok-map__button--primary" href={routeHref} target="_blank" rel="noopener noreferrer" data-testid="link-open-directions">Open directions in Google Maps</a>}
+        {travelMode !== 'transit' && routeHref && <a className="bangkok-map__button bangkok-map__button--primary" href={routeHref} target="_blank" rel="noopener noreferrer" data-testid="link-open-directions">Open directions in Google Maps</a>}
         {selectedRoute?.status === 'ready' && selectedRoute.steps?.length ? <button
           className="bangkok-map__button"
           type="button"

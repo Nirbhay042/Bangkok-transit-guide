@@ -1,4 +1,4 @@
-export type RouteMode = 'driving' | 'walking' | 'cycling';
+export type RouteMode = 'driving' | 'walking';
 
 export type BangkokRoute = {
   mode: RouteMode;
@@ -26,7 +26,6 @@ type OsrmResponse = {
 const routeServices: Record<RouteMode, string> = {
   driving: 'https://router.project-osrm.org/route/v1/driving',
   walking: 'https://routing.openstreetmap.de/routed-foot/route/v1/driving',
-  cycling: 'https://routing.openstreetmap.de/routed-bike/route/v1/driving',
 };
 
 export async function fetchBangkokRoute(
