@@ -24,7 +24,8 @@ import { streetParts, streetPartById } from '../data/street-parts';
 import { popularPlaceParts, popularPlacePartById } from '../data/popular-place-parts';
 import { fetchBangkokHotels, fetchBangkokMapPlaces, getCachedBangkokHotels, getCachedBangkokMapPlaces } from '../lib/overpass-hotels';
 import { queueFoodMapFocus } from '../lib/food-map-handoff';
-import { queueHotelDestination, queueStreetDestination } from '../lib/hotel-map-handoff';
+import { queueHotelDestination } from '../lib/hotel-map-handoff';
+import { queueGuidePlaceMapFocus } from '../lib/guide-place-map-handoff';
 
 const categoryIntro: Record<GuideCategory, string> = {
   Hotels: 'Search Bangkok stays by name or area. Agoda prices are dated snapshots, not live availability.',
@@ -434,16 +435,17 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   }
 
   function findStreet(entry: GuideEntry) {
-    const position = guideCoordinates[entry.id];
-    if (!position) return;
-    const saved = queueStreetDestination({
+    const position = entry.position ?? guideCoordinates[entry.id];
+    const queued = queueGuidePlaceMapFocus({
       id: entry.id,
       name: entry.name,
       address: entry.location,
-      position,
-      description: entry.detail,
+      ...(position ? { position } : {}),
+      ...(entry.detail ? { description: entry.detail } : {}),
+      ...(entry.imageUrl ? { imageUrl: entry.imageUrl } : {}),
+      ...(entry.imageAlt ? { imageAlt: entry.imageAlt } : {}),
     });
-    if (!saved) {
+    if (!queued) {
       setStreetHandoffError(true);
       return;
     }
@@ -453,16 +455,16 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
 
   function findPopularPlace(entry: GuideEntry) {
     const position = entry.position ?? guideCoordinates[entry.id];
-    if (!position) return;
-    const saved = queueStreetDestination({
+    const queued = queueGuidePlaceMapFocus({
       id: entry.id,
       name: entry.name,
       address: entry.location,
-      position,
+      ...(position ? { position } : {}),
       ...(entry.imageUrl ? { imageUrl: entry.imageUrl } : {}),
-      description: entry.detail,
+      ...(entry.imageAlt ? { imageAlt: entry.imageAlt } : {}),
+      ...(entry.detail ? { description: entry.detail } : {}),
     });
-    if (!saved) {
+    if (!queued) {
       setPopularPlaceHandoffError(true);
       return;
     }

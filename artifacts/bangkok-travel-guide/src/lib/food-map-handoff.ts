@@ -1,4 +1,5 @@
 const PENDING_FOOD_MAP_FOCUS_KEY = 'bangkok-travel-guide:pending-food-map-focus';
+export const FOOD_MAP_FOCUS_EVENT = 'bangkok-food-map-focus';
 
 export type PendingFoodMapFocus = {
   id: string;
@@ -44,6 +45,7 @@ export function queueFoodMapFocus(focus: PendingFoodMapFocus) {
   if (typeof window === 'undefined' || !isValidFocus(focus)) return false;
   try {
     window.sessionStorage.setItem(PENDING_FOOD_MAP_FOCUS_KEY, JSON.stringify(focus));
+    window.dispatchEvent(new Event(FOOD_MAP_FOCUS_EVENT));
     return true;
   } catch {
     return false;
