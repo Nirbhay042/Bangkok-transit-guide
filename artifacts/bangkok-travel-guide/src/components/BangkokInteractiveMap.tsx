@@ -1538,14 +1538,58 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     const address = destination.address.trim();
     const locationHint = address && address.toLocaleLowerCase() !== 'location unavailable' ? address : '';
     const query = [destination.name, locationHint, 'Bangkok, Thailand'].filter(Boolean).join(', ');
-    submitSearchImmediately.current = true;
+    hotelLookupAttemptRef.current = 1;
     setGeocodedResults([]);
     setGeocodeStatus('idle');
-    setSearch(query);
-    setSearchOpen(true);
+    setSearchOpen(false);
     setLocationStatus({ kind: 'success', message: `Looking up ${destination.name} on the map.` });
-    setSearchRequestVersion((version) => version + 1);
-  }, [showHotelDestination]);
+    const controller = new AbortController();
+    let lookupIsCurrent = true;
+    let fallbackStarted = false;
+    const startSearchFallback = () => {
+      if (!lookupIsCurrent || fallbackStarted || pendingHotelDestinationRef.current?.id !== destination.id) return;
+      fallbackStarted = true;
+      hotelLookupAttemptRef.current = 2;
+      submitSearchImmediately.current = true;
+      setGeocodedResults([]);
+      setGeocodeStatus('idle');
+      setSearch(query);
+      setSearchOpen(false);
+      setSearchRequestVersion((version) => version + 1);
+    };
+    const timeout = window.setTimeout(() => {
+      controller.abort();
+      startSearchFallback();
+    }, 8_000);
+    const normalize = (value: string) => value.normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+    const targetName = normalize(destination.name);
+    searchBangkokHotelLocations(query, controller.signal, locale)
+      .then((results) => {
+        if (!lookupIsCurrent || controller.signal.aborted || pendingHotelDestinationRef.current?.id !== destination.id) return;
+        const match = results.find((candidate) => {
+          if (!isPointInBangkok(candidate.position)) return false;
+          const resultName = normalize(candidate.name);
+          const resultAddress = normalize(candidate.address);
+          return resultName === targetName
+            || resultName.includes(targetName)
+            || resultAddress.includes(targetName);
+        });
+        if (match) {
+          pendingHotelDestinationRef.current = null;
+          hotelLookupAttemptRef.current = 0;
+          showHotelDestination(destination, match.position, match);
+          return;
+        }
+        startSearchFallback();
+      })
+      .catch(() => startSearchFallback())
+      .finally(() => window.clearTimeout(timeout));
+    return () => {
+      lookupIsCurrent = false;
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [locale, showHotelDestination]);
 
   useEffect(() => {
     const destination = pendingHotelDestinationRef.current;
