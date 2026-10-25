@@ -4359,3 +4359,20 @@ main[style*="min-height: 100dvh"] {
 .planner-shell > .planner-topbar .planner-nav > a:not(.nav-signup) {
   font-weight: 400 !important;
 }
+
+/* Keep the map search focused state neutral instead of inheriting the global
+   purple input border; retain a theme-colored keyboard focus indicator. */
+.bangkok-map .bangkok-map__search:focus-within {
+  border-color: var(--map-line) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.bangkok-map .bangkok-map__search input:focus {
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+.bangkok-map .bangkok-map__search input:focus-visible {
+  outline: 2px solid #7045dc !important;
+  outline-offset: 2px;
+}
