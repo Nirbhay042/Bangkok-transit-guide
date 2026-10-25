@@ -347,6 +347,10 @@ function selectedMarkerFeatures(props: RendererProps): FeatureCollectionOf<Point
     destination?.id.startsWith('guide-destination:')
     && destination.category === 'Hotels'
     && destination.id === props.selectedGeocodedLocation?.id,
+  ) || Boolean(
+    destination?.id.startsWith('food-map:')
+    && destination.category === 'Restaurants'
+    && destination.id === props.selectedGeocodedLocation?.id,
   );
   if (destination && isValidMapPoint(destination.position) && !selectedDestinationUsesDomPin) {
     const isHotelDestination = destination.id.startsWith('guide-destination:')
@@ -979,7 +983,15 @@ export default function MapboxGLCanvas(props: RendererProps) {
             && propsRef.current.destinationMarker?.id === location.id
             && propsRef.current.destinationMarker.category === 'Hotels',
           );
-          const shouldRenderMarker = Boolean(location && (location.id.startsWith('osm-') || pinnedLocation || isHotelDestination));
+          const isRestaurantDestination = Boolean(
+            location
+            && location.id.startsWith('food-map:')
+            && propsRef.current.destinationMarker?.id === location.id
+            && propsRef.current.destinationMarker.category === 'Restaurants',
+          );
+          const shouldRenderMarker = Boolean(
+            location && (location.id.startsWith('osm-') || pinnedLocation || isHotelDestination || isRestaurantDestination),
+          );
           if (!location || !shouldRenderMarker || !isValidMapPoint(location.position) || (replacedByTrackingStart && !pinnedLocation)) {
             searchMarkerRef.current?.remove();
             searchMarkerRef.current = null;
@@ -989,10 +1001,12 @@ export default function MapboxGLCanvas(props: RendererProps) {
           const markerLabel = pinnedLocation
             ? `Pinned location: ${location.name}`
             : isHotelDestination ? `Hotel location: ${location.name}`
+            : isRestaurantDestination ? `Restaurant location: ${location.name}`
             : isRouteDestination ? `Destination: ${location.name}` : `Searched location: ${location.name}`;
           const markerSvg = pinnedLocation
             ? PINNED_MAP_LOCATION_MARKER_SVG
             : isHotelDestination ? HOTEL_DESTINATION_MARKER_SVG
+            : isRestaurantDestination ? createMarkerSvg(undefined, '#ffc333', 'restaurant')
             : isRouteDestination ? createMarkerSvg(undefined, '#f20d26', 'destination') : SEARCH_RESULT_MARKER_SVG;
           const existingMarker = searchMarkerRef.current;
           if (existingMarker) {
