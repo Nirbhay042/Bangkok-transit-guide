@@ -112,7 +112,7 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeAttraction, setActiveAttraction] = useState(0);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-  const [activeHomeSection, setActiveHomeSection] = useState<'home' | 'features'>('home');
+  const [activeHomeSection, setActiveHomeSection] = useState<'home' | 'features' | 'places'>('home');
   const currentAttraction = bangkokAttractions[activeAttraction];
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -135,10 +135,10 @@ export default function Home() {
   const favoriteIds = useMemo(() => new Set((favoriteQuery.data?.favorites ?? []).map((favorite) => favorite.placeId)), [favoriteQuery.data?.favorites]);
   const [pathname, navigate] = useLocation();
   const showMapPlace = (category: GuideCategory) => navigate(`/guide/${slugFor(category)}`);
-  const scrollToHomeTarget = (event: MouseEvent<HTMLAnchorElement>, targetId: 'top' | 'homepage-features') => {
+  const scrollToHomeTarget = (event: MouseEvent<HTMLAnchorElement>, targetId: 'top' | 'homepage-features' | 'bangkok-highlights') => {
     event.preventDefault();
     setMenuOpen(false);
-    setActiveHomeSection(targetId === 'top' ? 'home' : 'features');
+    setActiveHomeSection(targetId === 'top' ? 'home' : targetId === 'homepage-features' ? 'features' : 'places');
     if (window.location.hash !== `#${targetId}`) {
       window.history.pushState(null, '', `#${targetId}`);
     }
@@ -162,9 +162,16 @@ export default function Home() {
   useEffect(() => {
     const updateActiveHomeSection = () => {
       const features = document.getElementById('homepage-features');
-      if (!features) return;
-      const bounds = features.getBoundingClientRect();
-      setActiveHomeSection(bounds.top <= 150 && bounds.bottom > 150 ? 'features' : 'home');
+      const highlights = document.getElementById('bangkok-highlights');
+      const featureBounds = features?.getBoundingClientRect();
+      const highlightBounds = highlights?.getBoundingClientRect();
+      if (featureBounds && featureBounds.top <= 150 && featureBounds.bottom > 150) {
+        setActiveHomeSection('features');
+      } else if (highlightBounds && highlightBounds.top <= 150 && highlightBounds.bottom > 150) {
+        setActiveHomeSection('places');
+      } else {
+        setActiveHomeSection('home');
+      }
     };
     updateActiveHomeSection();
     window.addEventListener('scroll', updateActiveHomeSection, { passive: true });
@@ -190,6 +197,7 @@ export default function Home() {
             <>
               <a href="#top" onClick={(event) => scrollToHomeTarget(event, 'top')} aria-current={activeHomeSection === 'home' ? 'page' : undefined} data-testid="link-home">Home</a>
               <a href="#homepage-features" onClick={(event) => scrollToHomeTarget(event, 'homepage-features')} aria-current={activeHomeSection === 'features' ? 'page' : undefined} data-testid="link-features">Features</a>
+              <a href="#bangkok-highlights" onClick={(event) => scrollToHomeTarget(event, 'bangkok-highlights')} aria-current={activeHomeSection === 'places' ? 'page' : undefined} data-testid="link-popular-places">Popular places</a>
               <Link href="/dashboard" onClick={() => setMenuOpen(false)} data-testid="link-dashboard">Dashboard</Link>
               <Link href="/trips" onClick={() => setMenuOpen(false)} data-testid="link-plan-trip">Plan a trip</Link>
               <LanguageMenu />
@@ -199,6 +207,7 @@ export default function Home() {
             <>
               <a href="#top" onClick={(event) => scrollToHomeTarget(event, 'top')} aria-current={activeHomeSection === 'home' ? 'page' : undefined} data-testid="link-home">Home</a>
               <a href="#homepage-features" onClick={(event) => scrollToHomeTarget(event, 'homepage-features')} aria-current={activeHomeSection === 'features' ? 'page' : undefined} data-testid="link-features">Features</a>
+              <a href="#bangkok-highlights" onClick={(event) => scrollToHomeTarget(event, 'bangkok-highlights')} aria-current={activeHomeSection === 'places' ? 'page' : undefined} data-testid="link-popular-places">Popular places</a>
               <LanguageMenu />
             </>
           )}

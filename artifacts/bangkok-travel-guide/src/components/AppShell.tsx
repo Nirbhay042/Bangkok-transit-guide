@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useAuth } from '@clerk/react';
-import { ArrowUpRight, Compass, ShieldCheck } from 'lucide-react';
-import { getCheckModerationAccessQueryKey, useCheckModerationAccess, useHealthCheck } from '@workspace/api-client-react';
-import { categories, type GuideCategory } from '../data/guide';
+import { ArrowUpRight } from 'lucide-react';
+import { useHealthCheck } from '@workspace/api-client-react';
+import { travelerNavigationCategories, type GuideCategory } from '../data/guide';
 import { ProfileMenu } from './ProfileMenu';
 import { LanguageMenu } from '../i18n/LanguageMenu';
 import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
@@ -42,10 +42,6 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
     || currentPath.startsWith('/shared-trips/');
   const { isSignedIn, isLoaded } = useAuth();
   const health = useHealthCheck({ request: { credentials: 'include' } });
-  const moderationAccess = useCheckModerationAccess({
-    query: { enabled: Boolean(isLoaded && isSignedIn), queryKey: getCheckModerationAccessQueryKey() },
-    request: { credentials: 'include' },
-  });
   return (
     <div className={`planner-shell${className ? ` ${className}` : ''}`}>
       <header className="planner-topbar">
@@ -54,7 +50,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
           {isLoaded && isSignedIn ? (
             <>
               <Link href="/dashboard" aria-current={currentPath === '/dashboard' ? 'page' : undefined} className={currentPath === '/dashboard' ? 'nav-current' : undefined} data-testid="link-dashboard">Dashboard</Link>
-              {categories.map((category) => (
+              {travelerNavigationCategories.map((category) => (
                 <Link
                   key={category}
                   href={`/guide/${categoryIds[category]}`}
@@ -65,7 +61,6 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
                   {categoryLabel(category)}
                 </Link>
               ))}
-              {moderationAccess.data?.canModerate && <Link href="/moderation" aria-current={currentPath === '/moderation' ? 'page' : undefined} className={currentPath === '/moderation' ? 'nav-current' : undefined} data-testid="link-moderation"><ShieldCheck size={15} /> Moderation</Link>}
               <Link href="/trips" aria-current={isTripPath ? 'page' : undefined} className={isTripPath ? 'nav-current' : undefined} data-testid="link-plan-trip">Plan a trip</Link>
               <LanguageMenu />
               <ProfileMenu />

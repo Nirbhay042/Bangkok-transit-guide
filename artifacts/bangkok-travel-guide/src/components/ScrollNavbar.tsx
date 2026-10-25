@@ -3,15 +3,15 @@ import { useAuth } from '@clerk/react';
 import { Link, useLocation } from 'wouter';
 import { LanguageMenu } from '../i18n/LanguageMenu';
 import { ProfileMenu } from './ProfileMenu';
-import { categories, type GuideCategory } from '../data/guide';
+import { travelerNavigationCategories, type GuideCategory } from '../data/guide';
 
-function scrollToHomeFeatures() {
-  const target = document.getElementById('homepage-features');
+function scrollToHomeSection(targetId: 'homepage-features' | 'bangkok-highlights') {
+  const target = document.getElementById(targetId);
   if (!target) return false;
 
   target.classList.add('motion-visible');
-  if (window.location.hash !== '#homepage-features') {
-    window.history.pushState(null, '', '#homepage-features');
+  if (window.location.hash !== `#${targetId}`) {
+    window.history.pushState(null, '', `#${targetId}`);
   }
   const scrollNav = document.querySelector<HTMLElement>('.scroll-nav-fallback');
   const topOffset = Math.max(80, (scrollNav?.offsetHeight ?? 0) + 20);
@@ -23,6 +23,12 @@ function scrollToHomeFeatures() {
     behavior: prefersReducedMotion ? 'instant' : 'smooth',
   });
   return true;
+}
+
+function scrollHomeToTop() {
+  if (window.location.hash) window.history.replaceState(null, '', '/');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: 0, left: 0, behavior: prefersReducedMotion ? 'instant' : 'smooth' });
 }
 
 const categoryIds: Record<GuideCategory, string> = {
@@ -41,17 +47,13 @@ const categoryLabels: Record<GuideCategory, string> = {
   'Places to see': 'Popular places',
 };
 
-/** Shows one compact, shared navigation card after the traveler scrolls. */
+/** Shows the matching home or traveler navigation after the page is scrolled. */
 export function ScrollNavbar() {
-  const [pathname, setLocation] = useLocation();
+  const [pathname] = useLocation();
   const { isLoaded, isSignedIn } = useAuth();
   const currentPath = pathname.replace(/\/+$/, '') || '/';
-  const [homeSection, setHomeSection] = useState<'home' | 'features'>('home');
-  const [pendingHomeFeatures, setPendingHomeFeatures] = useState(false);
-  const currentCategory = categories.find((category) => {
-    const categoryPath = `/guide/${categoryIds[category]}`;
-    return currentPath === categoryPath || currentPath.startsWith(`${categoryPath}/`);
-  });
+  const [homeSection, setHomeSection] = useState<'home' | 'features' | 'places'>('home');
+  const isHomePage = currentPath === '/';
 
   useEffect(() => {
     const root = document.documentElement;
@@ -67,15 +69,20 @@ export function ScrollNavbar() {
   }, [pathname]);
 
   useEffect(() => {
-    if (currentPath !== '/') {
+    if (!isHomePage) {
       setHomeSection('home');
       return;
     }
     const updateHomeSection = () => {
-      const section = document.getElementById('homepage-features');
-      if (!section) return;
-      const bounds = section.getBoundingClientRect();
-      setHomeSection(bounds.top <= 150 && bounds.bottom > 150 ? 'features' : 'home');
+      const features = document.getElementById('homepage-features')?.getBoundingClientRect();
+      const highlights = document.getElementById('bangkok-highlights')?.getBoundingClientRect();
+      if (features && features.top <= 150 && features.bottom > 150) {
+        setHomeSection('features');
+      } else if (highlights && highlights.top <= 150 && highlights.bottom > 150) {
+        setHomeSection('places');
+      } else {
+        setHomeSection('home');
+      }
     };
     updateHomeSection();
     window.addEventListener('scroll', updateHomeSection, { passive: true });
@@ -84,55 +91,51 @@ export function ScrollNavbar() {
       window.removeEventListener('scroll', updateHomeSection);
       window.removeEventListener('resize', updateHomeSection);
     };
-  }, [currentPath]);
+  }, [isHomePage]);
 
-  useEffect(() => {
-    if (!pendingHomeFeatures || currentPath !== '/') return;
-
-    let attempts = 0;
-    let frame = 0;
-    const scrollWhenReady = () => {
-      if (scrollToHomeFeatures()) {
-        setPendingHomeFeatures(false);
-        return;
-      }
-      attempts += 1;
-      if (attempts < 120) {
-        frame = window.requestAnimationFrame(scrollWhenReady);
-      } else {
-        setPendingHomeFeatures(false);
-      }
-    };
-    frame = window.requestAnimationFrame(scrollWhenReady);
-    return () => window.cancelAnimationFrame(frame);
-  }, [currentPath, pendingHomeFeatures]);
-
-  const handleFeaturesClick = (event: MouseEvent<HTMLAnchorElement>) => {
+  const handleHomeSectionClick = (event: MouseEvent<HTMLAnchorElement>, targetId: 'homepage-features' | 'bangkok-highlights') => {
     event.preventDefault();
-    if (currentPath !== '/') {
-      setPendingHomeFeatures(true);
-      setLocation('/');
-      return;
-    }
-    scrollToHomeFeatures();
+    scrollToHomeSection(targetId);
+  };
+
+  const handleHomeClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    scrollHomeToTop();
   };
 
   return (
     <header className="scroll-nav-fallback" aria-label="Bangkok guide navigation">
       <nav aria-label="Main navigation">
-        <Link href="/" aria-current={currentPath === '/' && homeSection === 'home' ? 'page' : undefined}>Home</Link>
-        <a href="/#homepage-features" onClick={handleFeaturesClick} aria-current={currentPath === '/' && homeSection === 'features' ? 'page' : undefined}>Features</a>
-        {isLoaded && isSignedIn ? (
+        {isHomePage ? (
           <>
-            {currentCategory && (
-              <Link
-                href={`/guide/${categoryIds[currentCategory]}`}
-                aria-current="page"
-                data-testid={`link-scroll-category-${categoryIds[currentCategory]}`}
-              >{categoryLabels[currentCategory]}</Link>
+            <a href="/#top" onClick={handleHomeClick} aria-current={homeSection === 'home' ? 'page' : undefined}>Home</a>
+            <a href="/#homepage-features" onClick={(event) => handleHomeSectionClick(event, 'homepage-features')} aria-current={homeSection === 'features' ? 'page' : undefined}>Features</a>
+            <a href="/#bangkok-highlights" onClick={(event) => handleHomeSectionClick(event, 'bangkok-highlights')} aria-current={homeSection === 'places' ? 'page' : undefined}>Popular places</a>
+            {isLoaded && isSignedIn && (
+              <>
+                <Link href="/dashboard" data-testid="link-scroll-dashboard">Dashboard</Link>
+                <Link href="/trips" data-testid="link-scroll-plan-trip">Plan a trip</Link>
+              </>
             )}
-            {currentPath === '/moderation' && <Link href="/moderation" aria-current="page">Moderation</Link>}
+            <LanguageMenu />
+            {isLoaded && isSignedIn ? <ProfileMenu /> : isLoaded && (
+              <div className="scroll-nav-auth">
+                <Link href="/sign-in" data-testid="link-scroll-sign-in">Sign in</Link>
+                <Link className="scroll-nav-signup" href="/sign-up" data-testid="link-scroll-sign-up">Sign up</Link>
+              </div>
+            )}
+          </>
+        ) : isLoaded && isSignedIn ? (
+          <>
             <Link href="/dashboard" aria-current={currentPath === '/dashboard' ? 'page' : undefined} data-testid="link-scroll-dashboard">Dashboard</Link>
+            {travelerNavigationCategories.map((category) => (
+              <Link
+                key={category}
+                href={`/guide/${categoryIds[category]}`}
+                aria-current={currentPath === `/guide/${categoryIds[category]}` || currentPath.startsWith(`/guide/${categoryIds[category]}/`) ? 'page' : undefined}
+                data-testid={`link-scroll-category-${categoryIds[category]}`}
+              >{categoryLabels[category]}</Link>
+            ))}
             <Link href="/trips" aria-current={currentPath === '/trips' || currentPath.startsWith('/trips/') || currentPath.startsWith('/shared-trips/') ? 'page' : undefined} data-testid="link-scroll-plan-trip">Plan a trip</Link>
             <LanguageMenu />
             <ProfileMenu />
@@ -140,10 +143,10 @@ export function ScrollNavbar() {
         ) : (
           <>
             <LanguageMenu />
-            <div className="scroll-nav-auth">
+            {isLoaded && <div className="scroll-nav-auth">
               <Link href="/sign-in" data-testid="link-scroll-sign-in">Sign in</Link>
               <Link className="scroll-nav-signup" href="/sign-up" data-testid="link-scroll-sign-up">Sign up</Link>
-            </div>
+            </div>}
           </>
         )}
       </nav>

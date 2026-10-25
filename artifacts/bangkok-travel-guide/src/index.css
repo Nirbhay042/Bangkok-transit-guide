@@ -2923,9 +2923,15 @@ html[data-scroll-nav] .scroll-nav-fallback {
   display: flex !important;
   align-items: center;
   justify-content: center;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
   gap: 6px !important;
   white-space: nowrap;
+  scrollbar-width: none;
 }
+.scroll-nav-fallback nav::-webkit-scrollbar { display: none; }
 .scroll-nav-fallback nav > a,
 .scroll-nav-fallback .scroll-nav-auth > a {
   display: inline-flex;
@@ -2970,7 +2976,7 @@ html[data-scroll-nav] .scroll-nav-fallback {
     padding: 4px !important;
     border-radius: 15px !important;
   }
-  .scroll-nav-fallback nav { gap: 1px !important; }
+  .scroll-nav-fallback nav { justify-content: flex-start; gap: 1px !important; }
   .scroll-nav-fallback nav > a,
   .scroll-nav-fallback .scroll-nav-auth > a {
     min-height: 36px;
