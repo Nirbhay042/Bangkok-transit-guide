@@ -158,7 +158,6 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       {onToggleSaved && <button className={`save-place-button ${saved ? 'saved' : ''}`} onClick={onToggleSaved} aria-label={saved ? `Remove ${entry.name} from saved places` : `Save ${entry.name}`} data-testid={`button-save-${entry.id}`}><Bookmark size={15} fill={saved ? 'currentColor' : 'none'} />{saved ? 'Saved' : 'Save'}</button>}
       <h3 translate="no">{isHotel && hotelDetailsHref ? <Link href={hotelDetailsHref} aria-label={`View hotel details: ${entry.name}`} data-testid={`link-hotel-details-${entry.id}`}>{entry.name}</Link> : entry.name}</h3>
       {isHotel ? <div className="card-location hotel-directory-card__location"><MapPin size={14} /><span><small>Location</small><strong>{entry.location}</strong></span></div> : entry.locationLabel ? <div className="card-location card-location--labeled"><small>{entry.locationLabel}</small><strong translate="no">{entry.location}</strong></div> : entry.locationIsExact !== undefined ? <div className="card-location card-location--labeled"><small>{entry.locationIsExact ? 'Address' : 'Area only'}</small><strong translate="no">{entry.location}</strong></div> : <div className="card-location" translate="no">{entry.location}</div>}
-      {showEarlyReviewAction && <div className="traveler-note-card-action">{reviewToggle}{reviewsOpen && reviewPanel}</div>}
       {distanceLabel && <p className="street-distance-label"><MapPin size={13} />{distanceLabel}</p>}
       {isHotel && hotelRateSnapshot && <HotelRateSnapshotPanel snapshot={hotelRateSnapshot} compact />}
       {isHotel && !hotelRateSnapshot && <div className="hotel-directory-card__facts hotel-directory-card__facts--price-only">
@@ -195,7 +194,9 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       {entry.category === 'Food & drink' && onFindFood && <button type="button" className="button-primary street-card__find" onClick={() => onFindFood(entry)} aria-label={`Find ${entry.name} on the dashboard map`} data-testid={`button-find-food-${entry.id}`}><MapPin size={14} />Find my place</button>}
       {entry.station && <span className="station-pill"><Waves size={12} />{entry.station}</span>}
       {entry.link && <a className="card-link" href={entry.link} target="_blank" rel="noopener noreferrer" data-testid={`link-guide-${entry.id}`}>{entry.category === 'Hotels' ? `Official site · ${entry.officialSource ?? 'hotel information'}` : entry.category === 'Places to see' ? 'Check official visitor information' : 'Official / more details'} <ArrowUpRight size={13} /></a>}
-      {!showEarlyReviewAction && <>{reviewToggle}{reviewsOpen && reviewPanel}</>}
+      {showEarlyReviewAction
+        ? <div className="traveler-note-card-action">{reviewToggle}{reviewsOpen && reviewPanel}</div>
+        : <>{reviewToggle}{reviewsOpen && reviewPanel}</>}
     </>
   );
   const photoPlaceholderLabel = isHotel

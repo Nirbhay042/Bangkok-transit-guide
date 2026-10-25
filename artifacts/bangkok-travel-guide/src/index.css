@@ -3348,6 +3348,9 @@ main[style*="min-height: 100dvh"] {
   color: #28202f;
   font: 600 12px/1.35 var(--app-font-sans);
 }
+.guide-card--traveler-notes .traveler-note-card-action {
+  margin-top: auto;
+}
 .guide-card--traveler-notes .card-reviews-toggle--early span {
   color: #7045a3;
 }
