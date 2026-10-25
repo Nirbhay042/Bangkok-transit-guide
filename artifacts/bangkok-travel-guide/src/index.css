@@ -4360,19 +4360,20 @@ main[style*="min-height: 100dvh"] {
   font-weight: 400 !important;
 }
 
-/* Keep the map search focused state neutral instead of inheriting the global
-   purple input border; retain a theme-colored keyboard focus indicator. */
+/* Keep the map search border neutral in every focus state. */
+.bangkok-map .bangkok-map__search,
+.bangkok-map .bangkok-map__search:focus,
 .bangkok-map .bangkok-map__search:focus-within {
   border-color: var(--map-line) !important;
   box-shadow: none !important;
   outline: none !important;
 }
-.bangkok-map .bangkok-map__search input:focus {
+.bangkok-map .bangkok-map__search input,
+.bangkok-map .bangkok-map__search input:focus,
+.bangkok-map .bangkok-map__search input:focus-visible {
   border: 0 !important;
   outline: none !important;
   box-shadow: none !important;
-}
-.bangkok-map .bangkok-map__search input:focus-visible {
-  outline: 2px solid #7045dc !important;
-  outline-offset: 2px;
+  appearance: none;
+  -webkit-appearance: none;
 }
