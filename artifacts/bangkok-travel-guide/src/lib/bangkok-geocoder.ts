@@ -32,6 +32,8 @@ type NominatimResult = {
 const searchCache = new Map<string, GeocodedBangkokLocation[]>();
 const worldwideSearchCache = new Map<string, GeocodedBangkokLocation[]>();
 const MAX_CACHED_SEARCHES = 60;
+const MAPBOX_SEARCH_BOX_URL = 'https://api.mapbox.com/search/searchbox/v1/forward';
+const MAPBOX_ACCESS_TOKEN = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN || '';
 
 function isRecord(value: unknown): value is NominatimResult {
   return typeof value === 'object' && value !== null;
@@ -208,4 +210,60 @@ export async function searchWorldwideLocations(
     if (oldestKey) worldwideSearchCache.delete(oldestKey);
   }
   return results;
+}
+
+export async function searchBangkokHotelLocations(
+  query: string,
+  signal?: AbortSignal,
+  locale = 'en',
+): Promise<GeocodedBangkokLocation[]> {
+  const normalizedQuery = query.trim().replace(/\s+/g, ' ').slice(0, 256);
+  if (normalizedQuery.length < 3 || !MAPBOX_ACCESS_TOKEN) return [];
+
+  const params = new URLSearchParams({
+    q: normalizedQuery,
+    access_token: MAPBOX_ACCESS_TOKEN,
+    language: locale === 'en-GB' ? 'en' : locale,
+    country: 'TH',
+    types: 'poi',
+    limit: '10',
+    proximity: '100.5018,13.7563',
+  });
+  const response = await fetch(`${MAPBOX_SEARCH_BOX_URL}?${params}`, {
+    signal,
+    headers: { Accept: 'application/json' },
+  });
+  if (!response.ok) throw new Error(`Hotel map lookup failed with status ${response.status}.`);
+
+  const payload: unknown = await response.json();
+  if (!isRecord(payload) || !Array.isArray((payload as { features?: unknown }).features)) return [];
+  const features = (payload as {
+    features: Array<{
+      id?: string;
+      text?: string;
+      place_name?: string;
+      geometry?: { coordinates?: unknown };
+      properties?: { mapbox_id?: string; name?: string; full_address?: string };
+    }>;
+  }).features;
+
+  return features.flatMap((feature) => {
+    const coordinates = feature.geometry?.coordinates;
+    if (!Array.isArray(coordinates) || coordinates.length < 2) return [];
+    const longitude = Number(coordinates[0]);
+    const latitude = Number(coordinates[1]);
+    const position: [number, number] = [latitude, longitude];
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || !isPointInBangkok(position)) return [];
+    const name = feature.properties?.name?.trim()
+      || feature.text?.trim()
+      || feature.place_name?.split(',')[0]?.trim();
+    if (!name) return [];
+    return [{
+      id: `mapbox-hotel-${feature.properties?.mapbox_id ?? feature.id ?? `${latitude.toFixed(5)}-${longitude.toFixed(5)}`}`,
+      name,
+      address: feature.properties?.full_address?.trim() || feature.place_name?.trim() || name,
+      category: 'Hotels',
+      position,
+    }];
+  });
 }

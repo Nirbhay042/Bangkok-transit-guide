@@ -6,7 +6,11 @@ import MapboxDashboardCanvas, { type MapEngineStatus } from './MapboxDashboardCa
 import { BANGKOK_CITY_BOUNDS, bangkokMapPlaces, isPointInBangkok, mapCategories, type BangkokMapPlace, type MapCategory } from '../data/bangkok-map';
 import type { GuideCategory } from '../data/guide';
 import { fetchBangkokMapPlaces, getCachedBangkokMapPlaces, OverpassHotelsError } from '../lib/overpass-hotels';
-import { searchWorldwideLocations, type GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
+import {
+  searchBangkokHotelLocations,
+  searchWorldwideLocations,
+  type GeocodedBangkokLocation,
+} from '../lib/bangkok-geocoder';
 import { parseNearbySearchIntent, searchNearbyPlaces, type NearbySearchIntent } from '../lib/nearby-places';
 import { consumeFoodMapFocus, type PendingFoodMapFocus } from '../lib/food-map-handoff';
 import { consumeHotelDestination, type PendingHotelDestination } from '../lib/hotel-map-handoff';
@@ -1274,10 +1278,10 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     setClickedMapLocation({ id: result.id, position, name: result.name, address: result.address, loading: false });
     setSearch(destination.name);
     setSearchOpen(false);
+    startLiveTracking();
     hotelDestinationPositionRef.current = position;
     setFocusHotelRoute(true);
     focusMapAtLocation(position, lookup?.bounds);
-    startLiveTracking();
   }, [focusMapAtLocation, startLiveTracking]);
 
   const showFoodDestination = useCallback((
@@ -1502,7 +1506,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   useEffect(() => {
     const destination = pendingHotelDestinationRef.current;
     if (!destination || geocodeStatus === 'idle' || geocodeStatus === 'loading') return undefined;
-    if (geocodeStatus === 'error') {
+    if (geocodeStatus === 'error' && hotelLookupAttemptRef.current > 0) {
       setLocationStatus({ kind: 'error', message: `Could not find ${destination.name} automatically. Choose a matching map result or search again.` });
       setSearchOpen(true);
       return undefined;
@@ -1526,8 +1530,17 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     }
     if (hotelLookupAttemptRef.current === 0) {
       hotelLookupAttemptRef.current = 1;
-      const fallbackQuery = [destination.name, 'Bangkok, Thailand'].join(', ');
-      const timer = window.setTimeout(() => {
+      const controller = new AbortController();
+      let lookupIsCurrent = true;
+      let fallbackStarted = false;
+      const lookupQuery = [destination.name, destination.address, 'Bangkok, Thailand']
+        .filter((part) => part && part.toLocaleLowerCase() !== 'location unavailable')
+        .join(', ');
+      const retryBangkokSearch = () => {
+        if (!lookupIsCurrent || fallbackStarted || pendingHotelDestinationRef.current?.id !== destination.id) return;
+        fallbackStarted = true;
+        hotelLookupAttemptRef.current = 2;
+        const fallbackQuery = [destination.name, 'Bangkok, Thailand'].join(', ');
         submitSearchImmediately.current = true;
         setGeocodedResults([]);
         setGeocodeStatus('idle');
@@ -1535,13 +1548,46 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         setSearchOpen(true);
         setLocationStatus({ kind: 'success', message: `Checking another Bangkok map search for ${destination.name}.` });
         setSearchRequestVersion((version) => version + 1);
-      }, 1_100);
-      return () => window.clearTimeout(timer);
+      };
+      const timeout = window.setTimeout(() => {
+        controller.abort();
+        retryBangkokSearch();
+      }, 8_000);
+      searchBangkokHotelLocations(lookupQuery, controller.signal, locale)
+        .then((results) => {
+          if (controller.signal.aborted || pendingHotelDestinationRef.current?.id !== destination.id) return;
+          const mapboxMatch = results.find((candidate) => {
+            const resultName = normalize(candidate.name);
+            const resultAddress = normalize(candidate.address);
+            return resultName === targetName
+              || resultName.includes(targetName)
+              || resultAddress.includes(targetName);
+          });
+          if (mapboxMatch) {
+            pendingHotelDestinationRef.current = null;
+            hotelLookupAttemptRef.current = 0;
+            showHotelDestination(destination, mapboxMatch.position, mapboxMatch);
+            return;
+          }
+          if (results.length) {
+            setGeocodedResults(results);
+            setGeocodeStatus('ready');
+            return;
+          }
+          retryBangkokSearch();
+        })
+        .catch(() => retryBangkokSearch())
+        .finally(() => window.clearTimeout(timeout));
+      return () => {
+        lookupIsCurrent = false;
+        window.clearTimeout(timeout);
+        controller.abort();
+      };
     }
     setLocationStatus({ kind: 'error', message: `Choose the matching ${destination.name} result from the map search.` });
     setSearchOpen(true);
     return undefined;
-  }, [geocodeStatus, geocodedResults, showHotelDestination]);
+  }, [geocodeStatus, geocodedResults, locale, showHotelDestination]);
 
   useEffect(() => {
     if (!focusHotelRoute || !selectedGeocodedLocation) return;
