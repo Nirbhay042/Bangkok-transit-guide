@@ -286,6 +286,7 @@
     max-height: min(46%, 320px);
     grid-template-columns: minmax(100px, 32%) minmax(0, 1fr);
     overflow-y: auto;
+    scrollbar-width: none;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     border: 1px solid #e6e2ea;
@@ -293,6 +294,11 @@
     background: rgb(255 255 255 / 97%);
     box-shadow: 0 16px 36px rgb(35 28 49 / 20%);
     animation: dashboard-map-sheet-in 220ms ease-out both;
+  }
+
+  .planner-shell.dashboard-polish .bangkok-map__workspace.has-selection .bangkok-map__side-panel::-webkit-scrollbar {
+    display: none;
+    width: 0;
   }
 
   .planner-shell.dashboard-polish .bangkok-map__workspace.has-selection .bangkok-map__sheet-handle {
