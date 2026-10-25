@@ -36,6 +36,7 @@ function removeSectionById(html: string, id: string) {
 
 function buildCleanPreview(html: string) {
   let cleaned = html
+    .replace(/<header\b[^>]*>[\s\S]*?<\/header>/i, "")
     .replace(/<a\b(?=[^>]*href="#(?:calculator|live-board)")[\s\S]*?<\/a>/gi, "")
     .replace(/<span class="bg-emerald-100 text-emerald-800 font-semibold px-2 py-0\.5 rounded-full ml-1">Live Guide<\/span>/i, '<span class="text-xs text-slate-500 ml-1">Transit overview</span>')
     .replace(/<span>Updated 2026 Tourist & Resident Guide<\/span>/i, "<span>Bangkok rail overview</span>")
