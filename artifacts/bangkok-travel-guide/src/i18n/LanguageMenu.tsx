@@ -33,7 +33,7 @@ export function LanguageMenu() {
 
   return (
     <div
-      className="language-menu"
+      className={`language-menu${open ? ' is-open' : ''}`}
       ref={rootRef}
       onKeyDown={(event) => {
         if (event.key === 'Escape') setOpen(false);

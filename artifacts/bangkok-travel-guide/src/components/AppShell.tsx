@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useAuth } from '@clerk/react';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { ArrowUpRight, Camera, Menu, MessageCircle, UserRound, X } from 'lucide-react';
 import { travelerNavigationCategories, type GuideCategory } from '../data/guide';
 import { ProfileMenu } from './ProfileMenu';
 import { LanguageMenu } from '../i18n/LanguageMenu';
@@ -36,6 +36,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
   const [pathname] = useLocation();
   const { locale } = useLanguage();
   const currentPath = pathname.replace(/\/+$/, '') || '/';
+  const isTravelerHub = ['/profile', '/community', '/photos'].some((path) => currentPath === path || currentPath.startsWith(`${path}/`));
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const isTripPath = currentPath === '/trips'
     || currentPath.startsWith('/trips/')
@@ -97,11 +98,21 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
         </nav>
       </header>
       <main className="planner-main">
-        <div className="planner-heading">
-          <div><div className="eyebrow">{eyebrow}</div><h1 translate={preserveTitle ? 'no' : undefined}>{title}</h1>{intro && <p>{intro}</p>}</div>
-          {actions && <div className="planner-heading-actions">{actions}</div>}
+        <div className={isTravelerHub ? 'traveler-hub-layout' : undefined}>
+          {isTravelerHub && <nav className="traveler-hub-nav" aria-label={getStaticTranslation(locale, 'Traveler sections')}>
+            <span className="traveler-hub-nav__label">{getStaticTranslation(locale, 'YOUR BANGKOK')}</span>
+            <Link href="/profile" aria-current={currentPath === '/profile' ? 'page' : undefined} className={currentPath === '/profile' ? 'active' : ''} data-testid="link-hub-profile"><UserRound size={16} /><span>{getStaticTranslation(locale, 'Your Profile')}</span></Link>
+            <Link href="/community" aria-current={currentPath === '/community' ? 'page' : undefined} className={currentPath === '/community' ? 'active' : ''} data-testid="link-hub-community"><MessageCircle size={16} /><span>{getStaticTranslation(locale, 'Community')}</span></Link>
+            <Link href="/photos" aria-current={currentPath === '/photos' ? 'page' : undefined} className={currentPath === '/photos' ? 'active' : ''} data-testid="link-hub-photos"><Camera size={16} /><span>{getStaticTranslation(locale, 'Traveler Photos')}</span></Link>
+          </nav>}
+          <div className="traveler-hub-content">
+            <div className="planner-heading">
+              <div><div className="eyebrow">{eyebrow}</div><h1 translate={preserveTitle ? 'no' : undefined}>{title}</h1>{intro && <p>{intro}</p>}</div>
+              {actions && <div className="planner-heading-actions">{actions}</div>}
+            </div>
+            {children}
+          </div>
         </div>
-        {children}
       </main>
       <footer className="planner-footer">
         <div className="planner-footer__intro">

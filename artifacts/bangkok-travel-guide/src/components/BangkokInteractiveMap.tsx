@@ -1920,7 +1920,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
               onChange={(event) => { pendingHotelDestinationRef.current = null; clearNearbyPanel(); setSearch(event.target.value); setGeocodedResults([]); setGeocodeStatus('idle'); setSelectedGeocodedLocation(null); setSearchOpen(true); }}
               data-testid="input-map-search"
             />
-            {search && <button type="button" className="bangkok-map__search-clear" aria-label="Clear search" onMouseDown={(event) => event.preventDefault()} onClick={() => { pendingHotelDestinationRef.current = null; clearNearbyPanel(); setSearch(''); setGeocodedResults([]); setGeocodeStatus('idle'); setSelectedGeocodedLocation(null); setSearchOpen(false); }}><X size={14} /></button>}
             {enableAddressSearch && <button type="submit" className="bangkok-map__search-submit" aria-label="Search Bangkok map" title="Search Bangkok map" onMouseDown={(event) => event.preventDefault()}><Search size={15} /></button>}
           </form>
           {searchOpen && (matchingPlaces.length > 0 || geocodedResults.length > 0 || (enableAddressSearch && (geocodeStatus !== 'idle' || typedNearbyIntent))) && (

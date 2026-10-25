@@ -2,7 +2,8 @@ import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from 're
 import { createPortal } from 'react-dom';
 import { useClerk } from '@clerk/react';
 import { Link, useLocation } from 'wouter';
-import { Camera, ChevronDown, LogOut, MessageCircle, UserRound } from 'lucide-react';
+import { ChevronDown, LogOut, UserRound } from 'lucide-react';
+import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
 
 export function ProfileMenu() {
   const [open, setOpen] = useState(false);
@@ -14,13 +15,10 @@ export function ProfileMenu() {
   const menuRef = useRef<HTMLDivElement>(null);
   const { signOut } = useClerk();
   const [pathname, setLocation] = useLocation();
-  const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const { locale } = useLanguage();
   const currentPath = pathname.replace(/\/+$/, '') || '/';
+  const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
   const menuId = `profile-menu-${useId()}`;
-  const profileSectionActive = ['/profile', '/community', '/photos'].some((path) => (
-    currentPath === path || currentPath.startsWith(`${path}/`)
-  ));
-
   useLayoutEffect(() => {
     if (!open) return;
     const updatePosition = () => {
@@ -85,19 +83,26 @@ export function ProfileMenu() {
           if (event.key === 'Escape') setOpen(false);
         }}
       >
+        <Link
+          href="/profile"
+          className={`profile-menu-trigger profile-menu-page-link${currentPath === '/profile' ? ' nav-current' : ''}`}
+          aria-current={currentPath === '/profile' ? 'page' : undefined}
+          data-testid="link-profile"
+        >
+          <UserRound size={15} aria-hidden="true" />
+          <span>{getStaticTranslation(locale, 'Profile')}</span>
+        </Link>
         <button
           ref={triggerRef}
           type="button"
-          className="profile-menu-trigger"
+          className="profile-menu-trigger profile-menu-account-trigger"
+          aria-label="Open account menu"
           aria-expanded={open}
           aria-haspopup="menu"
-          aria-current={profileSectionActive ? 'page' : undefined}
           aria-controls={menuId}
           onClick={() => setOpen((value) => !value)}
           data-testid="button-profile-menu"
         >
-          <UserRound size={15} aria-hidden="true" />
-          <span>Profile</span>
           <ChevronDown size={13} aria-hidden="true" />
         </button>
       </div>
@@ -109,15 +114,6 @@ export function ProfileMenu() {
           role="menu"
           style={menuPosition}
         >
-          <Link href="/profile" role="menuitem" aria-current={currentPath === '/profile' ? 'page' : undefined} onClick={() => setOpen(false)} data-testid="link-your-profile">
-            <UserRound size={14} aria-hidden="true" /> Your profile
-          </Link>
-          <Link href="/community" role="menuitem" aria-current={currentPath === '/community' ? 'page' : undefined} onClick={() => setOpen(false)} data-testid="link-profile-community">
-            <MessageCircle size={14} aria-hidden="true" /> Community
-          </Link>
-          <Link href="/photos" role="menuitem" aria-current={currentPath === '/photos' ? 'page' : undefined} onClick={() => setOpen(false)} data-testid="link-profile-photos">
-            <Camera size={14} aria-hidden="true" /> Traveler photos
-          </Link>
           <button
             type="button"
             role="menuitem"

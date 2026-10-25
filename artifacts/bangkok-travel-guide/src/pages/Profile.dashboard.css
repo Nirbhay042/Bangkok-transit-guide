@@ -233,8 +233,7 @@
     font-size: 16px;
   }
 
-  .planner-shell.dashboard-polish .bangkok-map__search-submit,
-  .planner-shell.dashboard-polish .bangkok-map__search-clear {
+  .planner-shell.dashboard-polish .bangkok-map__search-submit {
     width: 40px;
     height: 40px;
   }

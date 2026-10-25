@@ -91,7 +91,7 @@
 .auth-link-sign-in { color:#52665f; padding:9px 2px; }
 .auth-link-sign-up { border:1px solid #28574f; border-radius:3px; background:#28574f; color:#f7f2e6; padding:10px 14px; }
 .auth-link-sign-up:hover { background:#19463e; color:#fff8e9; }
-.profile-menu { position:relative; z-index:1200; isolation:isolate; display:inline-flex; flex-shrink:0; }
+.profile-menu { position:relative; z-index:1200; isolation:isolate; display:inline-flex; flex-shrink:0; gap:4px; }
 .profile-menu-trigger { display:inline-flex; align-items:center; gap:6px; padding:6px 0; border:0; background:transparent; color:#52665f; font-size:12px; font-weight:600; white-space:nowrap; cursor:pointer; }
 .profile-menu-trigger:hover { color:#c36e4b; }
 .profile-menu-list { position:absolute; z-index:1201; top:calc(100% + 9px); right:0; display:grid; min-width:190px; padding:6px; border:1px solid #d8d2c3; border-radius:3px; background:#f8f4e9; box-shadow:0 12px 30px #193d3226; pointer-events:auto; }
@@ -99,10 +99,11 @@
 .profile-menu-list a:hover,.profile-menu-list button:hover { background:#ece7d9; color:#28574f; }
 .profile-menu-trigger:focus-visible,.profile-menu-list a:focus-visible,.profile-menu-list button:focus-visible,.auth-actions a:focus-visible { outline:2px solid #bd704e; outline-offset:3px; }
 .language-menu { position:relative; display:inline-flex; flex-shrink:0; }
+.language-menu.is-open { z-index:1305; }
 .language-menu-trigger { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:6px 0; border:0; background:transparent; color:#52665f; font-size:11px; font-weight:600; white-space:nowrap; cursor:pointer; }
 .language-menu-trigger:hover { color:#c36e4b; }
 .language-menu-current { color:#7b887e; font-size:10px; font-weight:500; }
-.language-menu-list { position:absolute; z-index:50; top:calc(100% + 9px); right:0; display:grid; min-width:220px; max-height:min(72vh, 460px); overflow:auto; padding:6px; border:1px solid #d8d2c3; border-radius:5px; background:#f8f4e9; box-shadow:0 14px 36px #193d3230; }
+.language-menu-list { position:absolute; z-index:1306; top:calc(100% + 9px); right:0; display:grid; min-width:220px; max-height:min(72vh, 460px); overflow:auto; padding:6px; border:1px solid #d8d2c3; border-radius:5px; background:#f8f4e9; box-shadow:0 14px 36px #193d3230; }
 .language-menu-option { display:flex; align-items:center; justify-content:space-between; gap:16px; width:100%; padding:9px 10px; border:0; border-radius:3px; background:transparent; color:#263c35; text-align:left; cursor:pointer; }
 .language-menu-option:hover,.language-menu-option[aria-selected="true"] { background:#ece7d9; }
 .language-menu-option span { display:grid; gap:2px; }
@@ -4445,8 +4446,11 @@ main[style*="min-height: 100dvh"] {
   border: 0 !important;
   outline: none !important;
   box-shadow: none !important;
-  appearance: none;
-  -webkit-appearance: none;
+}
+.bangkok-map .bangkok-map__search input[type="search"]::-webkit-search-cancel-button {
+  appearance: searchfield-cancel-button;
+  -webkit-appearance: searchfield-cancel-button;
+  cursor: pointer;
 }
 
 /* Keep the shared mobile planner menu opaque and readable on every route. */
@@ -4517,4 +4521,77 @@ main[style*="min-height: 100dvh"] {
     color: #17131a !important;
     opacity: 1 !important;
   }
+}
+
+/* A persistent traveler hub rail connects the private profile, community and gallery. */
+.traveler-hub-layout {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(28px, 4.2vw, 62px);
+}
+.traveler-hub-content { min-width: 0; }
+.traveler-hub-nav {
+  position: sticky;
+  top: 24px;
+  display: grid;
+  gap: 6px;
+  padding: 11px 15px 14px 0;
+  border-right: 1px solid var(--bkk-line);
+}
+.traveler-hub-nav__label {
+  margin: 0 0 10px 12px;
+  color: #8a7c87;
+  font: 500 9px var(--app-font-mono);
+  letter-spacing: .13em;
+}
+.traveler-hub-nav a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border-left: 2px solid transparent;
+  color: #665d68;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color .2s, background-color .2s, border-color .2s;
+}
+.traveler-hub-nav a svg { flex: none; color: #a17a83; }
+.traveler-hub-nav a:hover { background: #f3eef2; color: #28574f; }
+.traveler-hub-nav a.active {
+  border-left-color: #bd704e;
+  background: #f7f0e9;
+  color: #244b43;
+}
+.traveler-hub-nav a.active svg { color: #bd704e; }
+@media (max-width: 767px) {
+  .traveler-hub-layout { display: flex; flex-direction: column; gap: 0; }
+  .traveler-hub-nav {
+    position: static;
+    display: flex;
+    width: 100%;
+    gap: 5px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding: 0 0 13px;
+    border-right: 0;
+    border-bottom: 1px solid var(--bkk-line);
+    scrollbar-width: none;
+  }
+  .traveler-hub-nav::-webkit-scrollbar { display: none; }
+  .traveler-hub-nav__label { display: none; }
+  .traveler-hub-nav a {
+    min-width: max-content;
+    min-height: 42px;
+    gap: 8px;
+    padding: 9px 12px;
+    border: 1px solid #e4dce1;
+    border-radius: 3px;
+    background: #fbf8f4;
+    font-size: 11px;
+  }
+  .traveler-hub-nav a.active { border-color: #bd704e; }
+  .traveler-hub-content { width: 100%; padding-top: 23px; }
 }

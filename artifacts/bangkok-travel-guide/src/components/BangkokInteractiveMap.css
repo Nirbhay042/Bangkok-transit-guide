@@ -50,7 +50,7 @@
 }
 
 .bangkok-map__search input::placeholder { color: #879087; }
-.bangkok-map__search-clear, .bangkok-map__status-dismiss { display: grid; flex: none; width: 25px; height: 25px; place-items: center; border: 0; color: var(--map-muted); background: transparent; cursor: pointer; }
+.bangkok-map__status-dismiss { display: grid; flex: none; width: 25px; height: 25px; place-items: center; border: 0; color: var(--map-muted); background: transparent; cursor: pointer; }
 .bangkok-map__search-submit { display: grid; flex: none; width: 30px; height: 30px; place-items: center; border: 0; color: var(--map-ink); background: transparent; cursor: pointer; }
 .bangkok-map__tools { display: flex; flex-wrap: wrap; gap: 7px; }
 .bangkok-map__button {

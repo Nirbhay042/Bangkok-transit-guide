@@ -816,5 +816,10 @@
   "· Place:": "· สถานที่:",
   "· Rating:": "· คะแนน:",
   "· Report #": "· รายงาน #",
-  "Could not load the English Bangkok map labels; keeping the standard OSM map visible.": "โหลดป้ายชื่อแผนที่ภาษาอังกฤษไม่สำเร็จ แต่ยังคงแสดงแผนที่ OSM มาตรฐาน"
+  "Could not load the English Bangkok map labels; keeping the standard OSM map visible.": "โหลดป้ายชื่อแผนที่ภาษาอังกฤษไม่สำเร็จ แต่ยังคงแสดงแผนที่ OSM มาตรฐาน",
+  "Traveler sections": "ส่วนต่าง ๆ ของนักเดินทาง",
+  "YOUR BANGKOK": "กรุงเทพฯ ของคุณ",
+  "Your Profile": "โปรไฟล์ของคุณ",
+  "Traveler Photos": "ภาพถ่ายจากนักเดินทาง",
+  "Open account menu": "เปิดเมนูบัญชี"
 }
