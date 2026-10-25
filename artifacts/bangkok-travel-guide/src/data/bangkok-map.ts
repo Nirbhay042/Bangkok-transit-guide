@@ -16,7 +16,7 @@ export type BangkokMapPlace = {
   category: MapCategory;
   guideCategory?: GuideCategory;
   guideEntryId?: string;
-  coordinatesSource?: 'guide' | 'osm';
+  coordinatesSource?: 'guide' | 'osm' | 'mapbox';
   stars?: string;
   address?: string;
   addressIsExact?: boolean;
