@@ -10,6 +10,7 @@ import type { GuideCategory } from '../data/guide';
 import { guideCoordinates } from '../data/coordinates';
 import { queueSavedPlaceMapFocus } from '../lib/saved-place-map-handoff';
 import BangkokInteractiveMap from '../components/BangkokInteractiveMap';
+import './Profile.dashboard.css';
 
 const guideCategorySlugs: Record<GuideCategory, string> = {
   Hotels: 'hotels',
@@ -76,7 +77,7 @@ export default function Profile({ showProfileSummary = true }: { showProfileSumm
   };
 
   return (
-    <AppShell eyebrow="Your Bangkok, kept together" title={`Good to see you${profile.data?.displayName ? `, ${profile.data.displayName.split(' ')[0]}` : ''}.`} intro="Your saved corners, plans and community contributions live here.">
+    <AppShell eyebrow="Your Bangkok, kept together" title={`Good to see you${profile.data?.displayName ? `, ${profile.data.displayName.split(' ')[0]}` : ''}.`} intro="Your saved corners, plans and community contributions live here." className={!showProfileSummary ? 'dashboard-polish' : undefined}>
       {showProfileSummary && <div className="profile-layout">
         <section className="profile-card">
           <div className="profile-identity">

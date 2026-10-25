@@ -1,0 +1,20 @@
+{
+  "scanned": "2026-10-25",
+  "findings": {
+    "fonts": "DM Sans, Playfair Display, and DM Mono are declared via Google Fonts and app tokens (artifacts/bangkok-travel-guide/src/index.css:1,49-51).",
+    "palette": "Violet, lilac, and pink are named app tokens; the lavender dashboard surfaces are part of the existing identity (artifacts/bangkok-travel-guide/src/index.css:23-48).",
+    "motion": "Framer Motion is available, with existing CSS motion and reduced-motion handling (artifacts/bangkok-travel-guide/package.json; artifacts/bangkok-travel-guide/src/index.css:3170-3235).",
+    "spacing": "The dashboard uses a capped planner shell with responsive map and saved-place spacing (artifacts/bangkok-travel-guide/src/index.css:583,1188-1209).",
+    "framework": "React 19 with Vite and wouter routing; /dashboard renders the authenticated map dashboard (artifacts/bangkok-travel-guide/package.json; artifacts/bangkok-travel-guide/src/App.tsx:181-190)."
+  },
+  "preserve": [
+    "Existing violet/lilac/pink identity and DM Sans/Playfair Display typography.",
+    "Current desktop dashboard appearance and app shell/navigation.",
+    "Authentication, translations, routes, content, API hooks, handlers, ids, and data-testid values.",
+    "Map search, geolocation, live tracking, directions, layers, place details, save/pin, nearby results, and trip/saved-place actions."
+  ],
+  "introduce": [
+    "A dashboard-scoped mobile-first responsive polish.",
+    "More comfortable touch targets and clearer phone-width spacing without changing map behavior."
+  ]
+}
