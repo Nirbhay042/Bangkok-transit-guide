@@ -83,7 +83,22 @@ function buildCleanPreview(html: string) {
   cleaned = removeSectionById(cleaned, "calculator");
   cleaned = removeSectionById(cleaned, "live-board");
 
-  return cleaned.replace(/<\/body>/i, `${resizeBridge}</body>`);
+  const embedStyles = `
+    <style>
+      html, body {
+        width: 100%;
+        margin: 0 !important;
+        overflow: hidden !important;
+      }
+      body {
+        background: transparent !important;
+      }
+    </style>
+  `;
+
+  return cleaned
+    .replace(/<\/head>/i, `${embedStyles}</head>`)
+    .replace(/<\/body>/i, `${resizeBridge}</body>`);
 }
 
 export function MetroDesignPreview({ currentTimetable }: MetroDesignPreviewProps) {
@@ -106,7 +121,7 @@ export function MetroDesignPreview({ currentTimetable }: MetroDesignPreviewProps
         || !Number.isFinite(event.data.height)
       ) return;
 
-      setFrameHeight(Math.min(16_000, Math.max(720, Math.ceil(event.data.height))));
+      setFrameHeight(Math.min(24_000, Math.max(720, Math.ceil(event.data.height))));
     };
 
     window.addEventListener("message", handleResizeMessage);
@@ -116,14 +131,6 @@ export function MetroDesignPreview({ currentTimetable }: MetroDesignPreviewProps
   return (
     <section className="metro-design-preview" aria-label="Metro page redesign preview">
       <div className="metro-design-preview__toolbar">
-        <div className="metro-design-preview__copy">
-          <span className="metro-design-preview__badge">Preview only</span>
-          <p>
-            The sample calculator and simulated arrival board have been removed. The supplied
-            HTML contains no official map graphic; operator overview cards remain. Timetable data
-            is unchanged in the other tab.
-          </p>
-        </div>
         <div className="metro-design-preview__tabs" role="group" aria-label="Metro page view">
           <button
             type="button"
@@ -151,6 +158,7 @@ export function MetroDesignPreview({ currentTimetable }: MetroDesignPreviewProps
           title="Preview of the supplied Bangkok transit guide HTML"
           srcDoc={previewDocument}
           sandbox="allow-scripts"
+          scrolling="no"
           referrerPolicy="no-referrer"
           loading="lazy"
           style={{ height: `${frameHeight}px` }}

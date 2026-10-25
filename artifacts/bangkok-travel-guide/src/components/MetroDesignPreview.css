@@ -5,19 +5,12 @@
 }
 
 .metro-design-preview__toolbar {
-  position: sticky;
-  top: 8px;
-  z-index: 5;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 13px 15px;
-  border: 1px solid #e2dcef;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.97);
-  box-shadow: 0 8px 24px rgba(48, 28, 68, 0.1);
-  backdrop-filter: blur(12px);
+  padding: 0 0 12px;
+  border-bottom: 1px solid #e2dcef;
 }
 
 .metro-design-preview__copy {
@@ -77,10 +70,11 @@
   display: block;
   width: 100%;
   min-height: 720px;
-  border: 1px solid #e3e0e8;
-  border-radius: 18px;
-  background: #f8fafc;
-  box-shadow: 0 12px 34px rgba(35, 27, 45, 0.08);
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 @media (max-width: 720px) {
@@ -88,7 +82,7 @@
     align-items: stretch;
     flex-direction: column;
     gap: 10px;
-    padding: 12px;
+    padding: 0 0 10px;
   }
 
   .metro-design-preview__tabs {
@@ -103,6 +97,5 @@
 
   .metro-design-preview__frame {
     min-height: 700px;
-    border-radius: 12px;
   }
 }
