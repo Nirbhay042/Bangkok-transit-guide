@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useAuth, useClerk, useUser } from '@clerk/react';
-import { ArrowRight, Bookmark, Map, MapPin, Medal, Settings2, Sparkles, X } from 'lucide-react';
-import { useGetPoints, useGetProfile, useListFavorites, useListMapSavedLocations, useListTrips, useRemoveFavorite, useRemoveMapSavedLocation, useSaveProfile, getGetProfileQueryKey, getGetPointsQueryKey, getListFavoritesQueryKey, getListMapSavedLocationsQueryKey, getListTripsQueryKey } from '@workspace/api-client-react';
+import { ArrowRight, Bookmark, MapPin, Medal, Settings2, X } from 'lucide-react';
+import { useGetPoints, useGetProfile, useListFavorites, useListMapSavedLocations, useRemoveFavorite, useRemoveMapSavedLocation, useSaveProfile, getGetProfileQueryKey, getGetPointsQueryKey, getListFavoritesQueryKey, getListMapSavedLocationsQueryKey } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { AppShell, ErrorPanel, LoadingPanel, SignInNudge } from '../components/AppShell';
 import { guideEntries } from '../data/guide';
@@ -32,7 +32,6 @@ export default function Profile({ showProfileSummary = true }: { showProfileSumm
   const savedMapLocations = useListMapSavedLocations({ query: { enabled: !!isSignedIn, queryKey: getListMapSavedLocationsQueryKey() }, request: { credentials: 'include' } });
   const removeFavorite = useRemoveFavorite({ request: { credentials: 'include' } });
   const removeMapSavedLocation = useRemoveMapSavedLocation({ request: { credentials: 'include' } });
-  const trips = useListTrips({ query: { enabled: !!isSignedIn && !showProfileSummary, queryKey: getListTripsQueryKey() }, request: { credentials: 'include' } });
   const saveProfile = useSaveProfile({ request: { credentials: 'include' } });
   const [editing, setEditing] = useState(false);
   const [displayName, setDisplayName] = useState('');
@@ -98,23 +97,12 @@ export default function Profile({ showProfileSummary = true }: { showProfileSumm
         </section>
       </div>}
       {!showProfileSummary && (
-        <>
-          <section className="profile-map-section" aria-labelledby="dashboard-map-title">
-            <div className="profile-section-head profile-map-heading">
-              <div>
-                <span className="mini-label">BANGKOK MAP</span>
-                <h2 id="dashboard-map-title">Search a place, street or address</h2>
-                <p>Enter at least 3 characters for a place, street or address. Select an OpenStreetMap result to show its coordinates.</p>
-              </div>
-            </div>
-            <BangkokInteractiveMap
-              enableAddressSearch
-              onOpenGuideCategory={(category) => navigate(`/guide/${guideCategorySlugs[category]}`)}
-            />
-          </section>
-          <div className="profile-section-head"><div><span className="mini-label">YOUR TRIPS</span><h2>Your trips</h2></div><Link href="/trips">All trips <ArrowRight size={15} /></Link></div>
-          {trips.isLoading ? <LoadingPanel label="Loading your trip plans" /> : trips.isError ? <ErrorPanel message="Your trips are taking a moment to load." retry={() => trips.refetch()} /> : (trips.data?.trips.length ?? 0) > 0 ? <div className="trip-preview-list">{trips.data?.trips.slice(0, 2).map((trip) => <Link key={trip.id} href={`/trips/${trip.id}`}><Map size={17} /><span><b>{trip.title}</b><small>{trip.days.length} days · {trip.days.reduce((count, day) => count + day.stops.length, 0)} stops</small></span><ArrowRight size={15} /></Link>)}</div> : <div className="empty-panel compact"><Sparkles size={18} /><span>Create an itinerary from scratch or generate one from your interests.</span><Link href="/trips">Plan a trip <ArrowRight size={14} /></Link></div>}
-        </>
+        <section className="profile-map-section" aria-label="Bangkok map">
+          <BangkokInteractiveMap
+            enableAddressSearch
+            onOpenGuideCategory={(category) => navigate(`/guide/${guideCategorySlugs[category]}`)}
+          />
+        </section>
       )}
       <div className="profile-section-head"><div><span className="mini-label">SAVED PLACES</span><h2>Your saved places</h2></div><Link href="/">Browse the guide <ArrowRight size={15} /></Link></div>
       {favorites.isLoading || savedMapLocations.isLoading

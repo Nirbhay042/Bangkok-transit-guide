@@ -67,7 +67,8 @@
 
 @layer base {
   * { @apply border-border; }
-  html { scroll-behavior: smooth; scroll-padding-top: 90px; width:100%; max-width:100%; overflow-x:clip; }
+  html { scroll-behavior: smooth; scroll-padding-top: 90px; width:100%; max-width:100%; overflow-x:clip; scrollbar-width:none; -ms-overflow-style:none; }
+  html::-webkit-scrollbar { display:none; width:0; height:0; }
   body { @apply bg-background text-foreground antialiased; width:100%; max-width:100%; overflow-x:clip; margin: 0; font-family: var(--app-font-sans); }
   button, input { font: inherit; }
   ::selection { background: #7045dc; color: #fff; }
