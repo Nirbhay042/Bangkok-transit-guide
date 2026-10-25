@@ -390,12 +390,12 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
 
   const [destinationId, setDestinationId] = useState('');
   const [travelMode, setTravelMode] = useState<TravelMode>('walking');
-  const [focusHotelRoute, setFocusHotelRoute] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const mapWrapRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<DashboardMapController | null>(null);
   const pendingLocationFocusRef = useRef<{ point: [number, number]; bounds?: MapBounds } | null>(null);
   const pendingHotelDestinationRef = useRef<PendingHotelDestination | null>(null);
+  const hotelOnlyFocusRef = useRef(false);
   const focusMapAtLocation = useCallback((point: [number, number], bounds?: MapBounds) => {
     const map = mapRef.current;
     if (!map) {
@@ -872,6 +872,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   };
 
   const requestLocation = (forDirections = false, callbacks?: LocationRequestCallbacks) => {
+    hotelOnlyFocusRef.current = false;
     const previousOriginId = originPlaceId;
     hotelDestinationPositionRef.current = null;
     if (forDirections) {
@@ -901,6 +902,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     setLocationLoading(true);
     setLocationStatus(null);
     const showDevicePosition = (position: GeolocationPosition) => {
+      if (hotelOnlyFocusRef.current) return;
       const point: [number, number] = [position.coords.latitude, position.coords.longitude];
       const outsideBangkok = !isPointInBangkok(point);
       const accuracy = Number.isFinite(position.coords.accuracy) ? position.coords.accuracy : null;
@@ -932,6 +934,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     };
     let triedNetworkLocation = false;
     const handleLocationError = (error: GeolocationPositionError) => {
+      if (hotelOnlyFocusRef.current) return;
       if (!triedNetworkLocation && error.code !== error.PERMISSION_DENIED) {
         triedNetworkLocation = true;
         setLocationStatus({ kind: 'success', message: 'GPS did not respond quickly. Trying another location method from your device…' });
@@ -977,7 +980,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     setSearchOpen(false);
     setTravelMode('walking');
     setRouteModeManuallySelected(false);
-    setFocusHotelRoute(false);
     mapWrapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     requestLocation(true);
   };
@@ -996,6 +998,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   });
 
   const startLiveTracking = useCallback((options?: { preserveStartPoint?: boolean }) => {
+    hotelOnlyFocusRef.current = false;
     if (!navigator.geolocation) {
       setLocationStatus({ kind: 'error', message: 'Live location is not supported in this browser.' });
       return;
@@ -1019,6 +1022,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     setLocationStatus({ kind: 'success', message: 'Waiting for a location fix. Your live location stays in this browser session.' });
     trackingWatchIdRef.current = navigator.geolocation.watchPosition(
       (position) => {
+        if (hotelOnlyFocusRef.current) return;
         const point: [number, number] = [position.coords.latitude, position.coords.longitude];
         const outsideBangkok = !isPointInBangkok(point);
         const isFirstFix = !hasTrackedFixRef.current;
@@ -1091,6 +1095,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         }
       },
       (error) => {
+        if (hotelOnlyFocusRef.current) return;
         if (trackingWatchIdRef.current !== null) navigator.geolocation.clearWatch(trackingWatchIdRef.current);
         trackingWatchIdRef.current = null;
         stopDeviceHeadingListener();
@@ -1278,11 +1283,28 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     setClickedMapLocation({ id: result.id, position, name: result.name, address: result.address, loading: false });
     setSearch(destination.name);
     setSearchOpen(false);
-    startLiveTracking();
-    hotelDestinationPositionRef.current = position;
-    setFocusHotelRoute(true);
+    hotelOnlyFocusRef.current = true;
+    hotelDestinationPositionRef.current = null;
+    if (trackingWatchIdRef.current !== null) navigator.geolocation?.clearWatch(trackingWatchIdRef.current);
+    trackingWatchIdRef.current = null;
+    stopDeviceHeadingListener();
+    previousLivePositionRef.current = null;
+    trackingStartPointRef.current = null;
+    setTrackingEnabled(false);
+    setLocation(null);
+    setLivePosition(null);
+    setLiveHeading(null);
+    setLocationAccuracy(null);
+    setOriginLabel('');
+    setOriginPlaceId('');
+    setTrackingStartPoint(null);
+    setTrackingStartLabel('');
+    setTrackingTrailCoordinates([]);
+    setRouteResults([]);
+    setLocationLoading(false);
+    setLocationStatus(null);
     focusMapAtLocation(position, lookup?.bounds);
-  }, [focusMapAtLocation, startLiveTracking]);
+  }, [focusMapAtLocation, stopDeviceHeadingListener]);
 
   const showFoodDestination = useCallback((
     focus: PendingFoodMapFocus,
@@ -1588,15 +1610,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     setSearchOpen(true);
     return undefined;
   }, [geocodeStatus, geocodedResults, locale, showHotelDestination]);
-
-  useEffect(() => {
-    if (!focusHotelRoute || !selectedGeocodedLocation) return;
-    const origin = trackingEnabled && livePosition ? livePosition : location;
-    const map = mapRef.current;
-    if (!origin || !map) return;
-    map.fitBounds(padMapBounds(boundsForPoints(origin, selectedGeocodedLocation.position), 0.12), { maxZoom: 14 });
-    setFocusHotelRoute(false);
-  }, [focusHotelRoute, livePosition, location, selectedGeocodedLocation, trackingEnabled]);
 
   const clearNearbyPanel = () => {
     nearbySearchGenerationRef.current += 1;
