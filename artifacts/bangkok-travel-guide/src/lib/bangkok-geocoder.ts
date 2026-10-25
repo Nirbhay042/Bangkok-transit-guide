@@ -212,8 +212,9 @@ export async function searchWorldwideLocations(
   return results;
 }
 
-export async function searchBangkokHotelLocations(
+async function searchBangkokPoiLocations(
   query: string,
+  category: 'Hotels' | 'Restaurants',
   signal?: AbortSignal,
   locale = 'en',
 ): Promise<GeocodedBangkokLocation[]> {
@@ -259,11 +260,27 @@ export async function searchBangkokHotelLocations(
       || feature.place_name?.split(',')[0]?.trim();
     if (!name) return [];
     return [{
-      id: `mapbox-hotel-${feature.properties?.mapbox_id ?? feature.id ?? `${latitude.toFixed(5)}-${longitude.toFixed(5)}`}`,
+      id: `mapbox-${category === 'Hotels' ? 'hotel' : 'restaurant'}-${feature.properties?.mapbox_id ?? feature.id ?? `${latitude.toFixed(5)}-${longitude.toFixed(5)}`}`,
       name,
       address: feature.properties?.full_address?.trim() || feature.place_name?.trim() || name,
-      category: 'Hotels',
+      category,
       position,
     }];
   });
+}
+
+export function searchBangkokHotelLocations(
+  query: string,
+  signal?: AbortSignal,
+  locale = 'en',
+): Promise<GeocodedBangkokLocation[]> {
+  return searchBangkokPoiLocations(query, 'Hotels', signal, locale);
+}
+
+export function searchBangkokRestaurantLocations(
+  query: string,
+  signal?: AbortSignal,
+  locale = 'en',
+): Promise<GeocodedBangkokLocation[]> {
+  return searchBangkokPoiLocations(query, 'Restaurants', signal, locale);
 }

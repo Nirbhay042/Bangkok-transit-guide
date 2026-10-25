@@ -8,6 +8,7 @@ import type { GuideCategory } from '../data/guide';
 import { fetchBangkokMapPlaces, getCachedBangkokMapPlaces, OverpassHotelsError } from '../lib/overpass-hotels';
 import {
   searchBangkokHotelLocations,
+  searchBangkokRestaurantLocations,
   searchWorldwideLocations,
   type GeocodedBangkokLocation,
 } from '../lib/bangkok-geocoder';
@@ -465,7 +466,12 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         const message = error instanceof OverpassHotelsError
           ? error.message
           : 'Bangkok listings could not be loaded from OpenStreetMap. The base map is still available.';
-        setHotelError(message.includes('took too long') ? '' : message);
+        setHotelError(
+          message.includes('took too long')
+            || message.includes('The OpenStreetMap listings service is temporarily unavailable')
+            ? ''
+            : message,
+        );
       });
     return () => {
       active = false;
@@ -1274,10 +1280,13 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     hotelDestinationPositionRef.current = null;
     const result: GeocodedBangkokLocation = {
       ...match,
-      id: `food-map:${focus.id}:${match.id}`,
+      id: `food-map:${focus.id}`,
       name: focus.name,
       address: match.address || focus.address,
       category: 'Restaurants',
+      ...(focus.description ? { description: focus.description } : {}),
+      ...(focus.imageUrl ? { imageUrl: focus.imageUrl } : {}),
+      ...(focus.imageAlt ? { imageAlt: focus.imageAlt } : {}),
     };
     setSelectedGeocodedLocation(result);
     setManualDestination(result);
@@ -1421,23 +1430,61 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     mapWrapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
     if (focus.position) {
-      chooseGeocodedResult({
-        id: `food-map:${focus.id}`,
+      showFoodDestination(focus, {
+        id: focus.id,
         name: focus.name,
         address: focus.address,
         category: 'Restaurants',
         position: focus.position,
       });
-      setLocationStatus({ kind: 'success', message: `${focus.name} is shown on the map.` });
       return;
     }
 
     pendingFoodMapFocusRef.current = focus;
-    submitSearchImmediately.current = true;
-    setSearch(focus.searchQuery);
-    setSearchOpen(true);
-    setSearchRequestVersion((version) => version + 1);
-  }, [chooseGeocodedResult]);
+    const controller = new AbortController();
+    setGeocodedResults([]);
+    setGeocodeStatus('idle');
+    setLocationStatus({ kind: 'success', message: `Looking up ${focus.name} on the map.` });
+
+    const normalizeName = (value: string) => value.normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+    const targetName = normalizeName(focus.name);
+    const queries = [...new Set([focus.searchQuery, focus.fallbackQuery].filter((query): query is string => Boolean(query)))];
+    const searchRestaurant = async () => {
+      for (const query of queries) {
+        const results = await searchBangkokRestaurantLocations(query, controller.signal, locale);
+        if (controller.signal.aborted) return;
+        const match = results.find((candidate) => {
+          const candidateName = normalizeName(candidate.name);
+          return targetName.length > 0
+            && (candidateName === targetName || candidateName.includes(targetName));
+        });
+        if (match) {
+          showFoodDestination(focus, match);
+          return;
+        }
+      }
+
+      if (controller.signal.aborted) return;
+      submitSearchImmediately.current = true;
+      setGeocodedResults([]);
+      setGeocodeStatus('idle');
+      setSearch(focus.searchQuery);
+      setSearchOpen(true);
+      setSearchRequestVersion((version) => version + 1);
+    };
+
+    void searchRestaurant().catch(() => {
+      if (controller.signal.aborted) return;
+      submitSearchImmediately.current = true;
+      setGeocodedResults([]);
+      setGeocodeStatus('idle');
+      setSearch(focus.searchQuery);
+      setSearchOpen(true);
+      setSearchRequestVersion((version) => version + 1);
+    });
+
+    return () => controller.abort();
+  }, [locale, showFoodDestination]);
 
   useEffect(() => {
     const focus = pendingFoodMapFocusRef.current;

@@ -421,6 +421,9 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       searchQuery: [entry.name, locationQuery, 'Bangkok', 'Thailand'].filter(Boolean).join(', '),
       ...(fallbackLocation ? { fallbackQuery: `${fallbackLocation}, Bangkok, Thailand` } : {}),
       ...(position ? { position } : {}),
+      ...(entry.detail ? { description: entry.detail } : {}),
+      ...(entry.imageUrl ? { imageUrl: entry.imageUrl } : {}),
+      ...(entry.imageAlt ? { imageAlt: entry.imageAlt } : {}),
     });
     if (!queued) {
       setFoodMapHandoffError(true);

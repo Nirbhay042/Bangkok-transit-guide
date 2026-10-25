@@ -7,6 +7,9 @@ export type PendingFoodMapFocus = {
   searchQuery: string;
   fallbackQuery?: string;
   position?: [number, number];
+  description?: string;
+  imageUrl?: string;
+  imageAlt?: string;
 };
 
 function isValidPosition(value: unknown): value is [number, number] {
@@ -31,7 +34,10 @@ function isValidFocus(value: unknown): value is PendingFoodMapFocus {
     && typeof focus.searchQuery === 'string'
     && focus.searchQuery.trim().length >= 3
     && (focus.fallbackQuery === undefined || (typeof focus.fallbackQuery === 'string' && focus.fallbackQuery.trim().length >= 3))
-    && (focus.position === undefined || isValidPosition(focus.position));
+    && (focus.position === undefined || isValidPosition(focus.position))
+    && (focus.description === undefined || typeof focus.description === 'string')
+    && (focus.imageUrl === undefined || typeof focus.imageUrl === 'string')
+    && (focus.imageAlt === undefined || typeof focus.imageAlt === 'string');
 }
 
 export function queueFoodMapFocus(focus: PendingFoodMapFocus) {
