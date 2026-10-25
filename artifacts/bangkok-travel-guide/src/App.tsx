@@ -7,6 +7,7 @@ import { Link, Route, Router as WouterRouter, Switch, useLocation } from 'wouter
 const Home = lazy(() => import('./pages/Home'));
 const GuideCategoryPage = lazy(() => import('./pages/GuideCategoryPage'));
 const HotelDetailsPage = lazy(() => import('./pages/HotelDetailsPage'));
+const PhotoCreditsPage = lazy(() => import('./pages/PhotoCreditsPage'));
 const Profile = lazy(() => import('./pages/Profile'));
 const Trips = lazy(() => import('./pages/Trips'));
 const TripEditor = lazy(() => import('./pages/TripEditor'));
@@ -179,6 +180,7 @@ function AuthPages() {
         <Suspense fallback={<div className="route-loading" role="status"><span className="route-loading__spinner" />Loading Bangkok guide…</div>}>
           <Switch>
             <Route path="/"><Home /></Route>
+            <Route path="/photo-credits"><PhotoCreditsPage /></Route>
             <Route path="/guide/hotels"><FeatureAccessGate feature="Hotels"><GuideCategoryPage category="Hotels" /></FeatureAccessGate></Route>
             <Route path="/guide/hotels/:hotelId">{(params) => <FeatureAccessGate feature="Hotels"><HotelDetailsPage hotelId={decodeURIComponent(params.hotelId)} /></FeatureAccessGate>}</Route>
             <Route path="/guide/food"><FeatureAccessGate feature="Eat"><GuideCategoryPage category="Food & drink" /></FeatureAccessGate></Route>

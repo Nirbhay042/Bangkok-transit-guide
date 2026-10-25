@@ -114,9 +114,6 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
     <div className={photoGalleryClass}>
       <figure className="guide-card-photo">
         <img src={displayedPhoto.url} alt={displayedPhoto.alt} loading="lazy" decoding="async" data-testid={`image-guide-${entry.id}`} />
-        {displayedPhoto.credit && (displayedPhoto.source || entry.link
-          ? <figcaption><a href={displayedPhoto.source || entry.link} target="_blank" rel="noopener noreferrer">Photo: {displayedPhoto.credit}</a></figcaption>
-          : <figcaption>Photo: {displayedPhoto.credit}</figcaption>)}
         {galleryImages.length > 1 && <span className="guide-photo-position" aria-live="polite">{displayedPhotoIndex + 1} / {galleryImages.length}</span>}
       </figure>
       {galleryImages.length > 1 && <div className="guide-photo-thumbnails" role="group" aria-label={`Photos of ${entry.name}`}>

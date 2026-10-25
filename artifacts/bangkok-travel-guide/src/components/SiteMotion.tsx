@@ -38,7 +38,7 @@ const revealSelector = [
   '.trip-list',
 ].join(',');
 
-const directoryContentSelector = '.guide-grid, .hotel-directory-list, .guide-card, .photo-gallery-intro, .photo-state';
+const directoryContentSelector = '.guide-grid, .hotel-directory-list, .guide-card, .photo-gallery-intro, .photo-state, .photo-credits-list, .photo-credit-row';
 
 const routeSelector = '.page-shell, .planner-shell, .auth-page, main[style*="min-height: 100dvh"]';
 const tiltSelector = [

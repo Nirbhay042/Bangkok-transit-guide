@@ -340,6 +340,18 @@
 .bangkok-map__nearby-copy small { color: var(--map-muted); font-size: 8px; }
 .bangkok-map__nearby-distance { color: #9c634a; font: 9px var(--app-font-mono, monospace); white-space: nowrap; }
 .bangkok-map__nearby-empty, .bangkok-map__nearby-source { margin: 0; color: var(--map-muted); font-size: 9px; line-height: 1.5; }
+.bangkok-map__nearby > header { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
+.bangkok-map__nearby-close { display: grid; flex: none; width: 36px; height: 36px; place-items: center; border: 1px solid var(--map-line); border-radius: 50%; color: var(--map-ink); background: #fff; cursor: pointer; }
+.bangkok-map__nearby-state { margin: 0; color: var(--map-muted); font-size: 13px; line-height: 1.5; }
+.bangkok-map__nearby-state.is-error { color: #a53242; }
+.bangkok-map__nearby-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.bangkok-map__nearby-results .bangkok-map__nearby-place { grid-template-columns: 42px minmax(0, 1fr) auto; min-height: 62px; border: 1px solid var(--map-line); border-radius: 12px; padding: 8px; background: #fff; }
+.bangkok-map__nearby-results .bangkok-map__nearby-place:hover { border-color: var(--map-ink); background: #fbf9ff; }
+.bangkok-map__nearby-icon { display: grid !important; width: 38px; height: 38px; place-items: center; border: 1px solid var(--map-line); border-radius: 12px; background: #f5f2fc; }
+.bangkok-map__nearby-icon svg { width: 19px; height: 19px; }
+.bangkok-map__nearby-results .bangkok-map__nearby-copy strong { font-size: 12px; }
+.bangkok-map__nearby-results .bangkok-map__nearby-copy small { font-size: 10px; }
+.bangkok-map__nearby-results .bangkok-map__nearby-distance { font-size: 10px; }
 .bangkok-map__clicked-location { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; border: 1px solid var(--map-line); padding: 10px 12px; color: var(--map-muted); background: var(--map-paper); font-size: 10px; line-height: 1.5; }
 .bangkok-map__clicked-location strong { color: var(--map-ink); }
 .bangkok-map__clicked-image { width: 64px; height: 52px; flex: none; object-fit: cover; border: 1px solid var(--map-line); }
@@ -442,6 +454,7 @@
   .bangkok-map__place-detail { grid-template-columns: 1fr; }
   .bangkok-map__place-image, .bangkok-map__place-image-placeholder { min-height: 180px; max-height: 240px; }
   .bangkok-map__nearby-groups { grid-template-columns: 1fr; }
+  .bangkok-map__nearby-results { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {

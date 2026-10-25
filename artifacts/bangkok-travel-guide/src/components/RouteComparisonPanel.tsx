@@ -78,7 +78,7 @@ export default function RouteComparisonPanel({
           <p className="route-compare__eyebrow">MAP ROUTES <span aria-hidden="true">/</span> COMPARE</p>
           <h2>Choose how to get there</h2>
         </div>
-        <span className="route-compare__index" aria-hidden="true">01—04</span>
+        <span className="route-compare__index" aria-hidden="true">01—03</span>
       </header>
 
       <div className="route-compare__journey" aria-label="Route endpoints">
@@ -120,14 +120,16 @@ export default function RouteComparisonPanel({
       <div className="route-compare__result" aria-live="polite">
         <div className="route-compare__result-heading">
           <span className="route-compare__result-label">SELECTED ROUTE</span>
-          <span className="route-compare__provider">{selectedMode === 'transit' ? 'TRANSIT DATA SOURCE NEEDED' : 'OPENSTREETMAP ROUTING'}</span>
+          <span className="route-compare__provider">{selectedMode === 'transit' ? 'GOOGLE ROUTES API' : 'OPENSTREETMAP ROUTING'}</span>
         </div>
         <RouteStatusText route={selectedRoute} />
       </div>
 
-      {selectedMode !== 'transit' && <p className="route-compare__note" data-testid="route-estimate-note">
-        Estimates are from OpenStreetMap routing and do not include live traffic.
-      </p>}
+      <p className="route-compare__note" data-testid="route-estimate-note">
+        {selectedMode === 'transit'
+          ? 'Transit route and travel time are supplied by Google Routes; confirm service changes with the operator.'
+          : 'Estimates are from OpenStreetMap routing and do not include live traffic.'}
+      </p>
     </section>
   );
 }

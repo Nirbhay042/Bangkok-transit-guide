@@ -6,6 +6,7 @@ import { getCheckModerationAccessQueryKey, useCheckModerationAccess, useHealthCh
 import { categories, type GuideCategory } from '../data/guide';
 import { ProfileMenu } from './ProfileMenu';
 import { LanguageMenu } from '../i18n/LanguageMenu';
+import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
 
 const categoryIds: Record<GuideCategory, string> = {
   Hotels: 'hotels',
@@ -34,6 +35,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
   className?: string;
 }) {
   const [pathname] = useLocation();
+  const { locale } = useLanguage();
   const currentPath = pathname.replace(/\/+$/, '') || '/';
   const isTripPath = currentPath === '/trips'
     || currentPath.startsWith('/trips/')
@@ -84,7 +86,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
         </div>
         {children}
       </main>
-      <footer className="planner-footer"><span>Bangkok Travel Guide</span><span>Hotels, food, transit and places to visit.</span><span className={`service-status ${health.isError ? 'offline' : ''}`}><i />{health.isError ? 'Some guide details may be unavailable' : health.data?.status === 'ok' ? 'Guide services online' : 'Checking guide services'}</span><Link href="/">Back to the guide</Link></footer>
+      <footer className="planner-footer"><span>Bangkok Travel Guide</span><span>Hotels, food, transit and places to visit.</span><span className={`service-status ${health.isError ? 'offline' : ''}`}><i />{health.isError ? 'Some guide details may be unavailable' : health.data?.status === 'ok' ? 'Guide services online' : 'Checking guide services'}</span><Link href="/photo-credits">{getStaticTranslation(locale, 'Photo credits')}</Link><Link href="/">Back to the guide</Link></footer>
     </div>
   );
 }

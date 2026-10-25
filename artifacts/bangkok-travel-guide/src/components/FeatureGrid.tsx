@@ -77,19 +77,6 @@ export function FeatureGrid({
                     <ArrowRight size={18} />
                   </span>
                 </Link>
-                {artwork.imageCredit && artwork.imageSource && (
-                  <a
-                    className="home-feature-photo-credit"
-                    href={artwork.imageSource}
-                    target="_blank"
-                    rel="noreferrer"
-                    title={`Photo: ${artwork.imageCredit}`}
-                    aria-label={`Photo credit: ${artwork.imageCredit}. View source`}
-                    data-testid={`link-feature-credit-${feature.testId.replace('link-feature-', '')}`}
-                  >
-                    Photo: {artwork.imageCredit}
-                  </a>
-                )}
               </div>
             );
           })}

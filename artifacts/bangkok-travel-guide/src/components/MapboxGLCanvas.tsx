@@ -402,7 +402,7 @@ function specialMarkerFeatures(props: RendererProps): FeatureCollectionOf<PointF
 }
 
 function routeFeature(props: RendererProps): FeatureCollectionOf<LineFeature<RouteProperties>> {
-  if (!props.routeCoordinates || props.routeCoordinates.length < 2 || props.travelMode === 'transit') {
+  if (!props.routeCoordinates || props.routeCoordinates.length < 2) {
     return { type: 'FeatureCollection', features: [] };
   }
   return {
@@ -946,7 +946,6 @@ export default function MapboxGLCanvas(props: RendererProps) {
           dragRotate: true,
           touchZoomRotate: true,
           attributionControl: true,
-          customAttribution: '<a href="https://www.flaticon.com/free-icon/user-location_12536059" target="_blank" rel="noopener noreferrer">User location icon by Md Tanvirul Haque · Flaticon</a>',
           logoPosition: 'bottom-left',
           language: getMapLanguage(current.locale),
           fadeDuration: 0,

@@ -1,7 +1,7 @@
 import { guideCoordinates } from './coordinates';
 import { guideEntries, type GuideCategory } from './guide';
 
-export type MapCategory = 'Attractions' | 'Hotels' | 'Shopping' | 'Restaurants' | 'Parks' | 'Temples' | 'Metro stations';
+export type MapCategory = 'Attractions' | 'Hotels' | 'Shopping' | 'Restaurants' | 'Parks' | 'Temples' | 'Metro stations' | 'Hospitals' | 'Pharmacies';
 
 export const BANGKOK_CITY_BOUNDS: [[number, number], [number, number]] = [
   [13.49, 100.32],
@@ -108,6 +108,8 @@ export const mapCategories: MapCategory[] = [
   'Metro stations',
   'Parks',
   'Temples',
+  'Hospitals',
+  'Pharmacies',
 ];
 
 export function isPointInBangkok([latitude, longitude]: [number, number]) {

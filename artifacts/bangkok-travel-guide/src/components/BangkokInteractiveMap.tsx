@@ -7,6 +7,7 @@ import { BANGKOK_CITY_BOUNDS, bangkokMapPlaces, isPointInBangkok, mapCategories,
 import type { GuideCategory } from '../data/guide';
 import { fetchBangkokMapPlaces, getCachedBangkokMapPlaces, OverpassHotelsError } from '../lib/overpass-hotels';
 import { searchWorldwideLocations, type GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
+import { parseNearbySearchIntent, searchNearbyPlaces, type NearbySearchIntent } from '../lib/nearby-places';
 import { consumeFoodMapFocus, type PendingFoodMapFocus } from '../lib/food-map-handoff';
 import { consumeHotelDestination, type PendingHotelDestination } from '../lib/hotel-map-handoff';
 import { consumeSavedPlaceMapFocus, SAVED_PLACE_MAP_FOCUS_EVENT, type PendingSavedPlaceMapFocus } from '../lib/saved-place-map-handoff';
@@ -19,7 +20,7 @@ import {
   useListReviewSummaries,
   useSaveMapSavedLocation,
 } from '@workspace/api-client-react';
-import { fetchBangkokRoute, formatRouteDistance, formatRouteDuration, type BangkokRoute, type RouteMode } from '../lib/bangkok-routing';
+import { fetchBangkokRoute, fetchGoogleTransitRoute, formatRouteDistance, formatRouteDuration, type BangkokRoute, type RouteMode } from '../lib/bangkok-routing';
 import RouteComparisonPanel from './RouteComparisonPanel';
 import { getMapStyleUrl, isMapboxStyleUrl, normalizeMapboxStyleUrl, type MapTheme } from '../lib/mapbox-styles';
 import type { MapFeatureClickDetails, PinnedMapLocationMarker } from './OpenStreetMapCanvas';
@@ -28,6 +29,10 @@ type Props = { onOpenGuideCategory(category: GuideCategory): void; enableAddress
 type TravelMode = RouteMode | 'transit';
 type LocationStatus = { kind: 'success' | 'error'; message: string } | null;
 type ManualMode = 'map' | null;
+type LocationRequestCallbacks = {
+  onSuccess?(point: [number, number]): void;
+  onError?(message: string): void;
+};
 type RouteView = {
   mode: TravelMode;
   status: 'idle' | 'loading' | 'ready' | 'error' | 'unavailable';
@@ -62,6 +67,8 @@ const categoryColors: Record<MapCategory, string> = {
   Parks: '#22866b',
   Temples: '#5630bd',
   'Metro stations': '#168fb0',
+  Hospitals: '#d84053',
+  Pharmacies: '#3c7eb8',
 };
 
 const routeColors: Record<Exclude<TravelMode, 'transit'>, string> = {
@@ -130,6 +137,8 @@ const categorySymbols: Record<MapCategory, string> = {
   Parks: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 5 6h-3l5 6h-5v6h-4v-6H5l5-6H7l5-6Z"/></svg>',
   Temples: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5H3l9-5ZM4 10h16M6 11v6m4-6v6m4-6v6m4-6v6M3 19h18M2 21h20"/></svg>',
   'Metro stations': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="17" rx="4"/><path d="M8 7h8v5H8zM8 20l-2 2m10-2 2 2M8 15h.01M16 15h.01"/></svg>',
+  Hospitals: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>',
+  Pharmacies: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.2 3.7a5 5 0 0 1 7.1 0l5 5a5 5 0 0 1-7.1 7.1l-5-5a5 5 0 0 1 0-7.1ZM6.1 12.9l5-5"/></svg>',
 };
 const userLocationSymbol = 'https://cdn-icons-png.flaticon.com/512/12536/12536059.png';
 const routeOriginSymbol = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10l7-7 7 7v11M9 21v-7h6v7M9 10h.01M15 10h.01"/></svg>';
@@ -206,6 +215,13 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const [geocodedResults, setGeocodedResults] = useState<GeocodedBangkokLocation[]>([]);
   const [geocodeStatus, setGeocodeStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [selectedGeocodedLocation, setSelectedGeocodedLocation] = useState<GeocodedBangkokLocation | null>(null);
+  const [nearbyPanelOpen, setNearbyPanelOpen] = useState(false);
+  const [nearbySearchIntent, setNearbySearchIntent] = useState<NearbySearchIntent | null>(null);
+  const [nearbyPlaces, setNearbyPlaces] = useState<BangkokMapPlace[]>([]);
+  const [nearbySearchCenter, setNearbySearchCenter] = useState<[number, number] | null>(null);
+  const [nearbySearchStatus, setNearbySearchStatus] = useState<'idle' | 'locating' | 'loading' | 'ready' | 'empty' | 'error'>('idle');
+  const [nearbySearchError, setNearbySearchError] = useState('');
+  const nearbySearchGenerationRef = useRef(0);
   const [manualDestination, setManualDestination] = useState<GeocodedBangkokLocation | null>(null);
   const [searchRequestVersion, setSearchRequestVersion] = useState(0);
   const submitSearchImmediately = useRef(false);
@@ -286,6 +302,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     );
   }, [pinnedMapLocations, selectedGeocodedLocation]);
   const reverseLookupRef = useRef<AbortController | null>(null);
+  const nearbySearchControllerRef = useRef<AbortController | null>(null);
   const lastReverseLookupAtRef = useRef(0);
   const [voicePlaying, setVoicePlaying] = useState(false);
   const reviewSummaries = useListReviewSummaries({
@@ -412,6 +429,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     if (trackingWatchIdRef.current !== null) navigator.geolocation?.clearWatch(trackingWatchIdRef.current);
     stopDeviceHeadingListener();
     reverseLookupRef.current?.abort();
+    nearbySearchControllerRef.current?.abort();
     savedPlaceGeocodeControllerRef.current?.abort();
     window.speechSynthesis?.cancel();
   }, [stopDeviceHeadingListener]);
@@ -466,24 +484,16 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     return () => window.cancelAnimationFrame(frame);
   }, [selectedMapPlace?.id, selectedGeocodedLocation?.id, clickedMapLocation?.id]);
 
-  const allPlaces = useMemo(() => [...bangkokMapPlaces, ...hotels, ...osmGuidePlaces], [hotels, osmGuidePlaces]);
+  const allPlaces = useMemo(() => [...bangkokMapPlaces, ...hotels, ...osmGuidePlaces, ...nearbyPlaces], [hotels, nearbyPlaces, osmGuidePlaces]);
   const routePlaces = useMemo(() => [
     ...bangkokMapPlaces,
     ...allPlaces.filter((place) => place.category === 'Hotels' || place.category === 'Metro stations'),
   ], [allPlaces]);
-  const nearbyCenter: [number, number] = location && isPointInBangkok(location) ? location : [13.7563, 100.5018];
-  const nearbyGroups = useMemo(() => [
-    { category: 'Hotels' as MapCategory, title: 'Hotels' },
-    { category: 'Restaurants' as MapCategory, title: 'Restaurants & cafés' },
-    { category: 'Metro stations' as MapCategory, title: 'Metro stations' },
-  ].map((group) => ({
-    ...group,
-    places: allPlaces
-      .filter((place) => place.category === group.category)
-      .map((place) => ({ place, distance: straightLineDistance(nearbyCenter, place.position) }))
+  const nearbySearchResults = useMemo(() => nearbySearchCenter
+    ? nearbyPlaces
+      .map((place) => ({ place, distance: straightLineDistance(nearbySearchCenter, place.position) }))
       .sort((a, b) => a.distance - b.distance)
-      .slice(0, 4),
-  })), [allPlaces, nearbyCenter[0], nearbyCenter[1]]);
+    : [], [nearbyPlaces, nearbySearchCenter]);
   const availableCategories = useMemo(
     () => mapCategories.filter((category) => category === 'Hotels' || allPlaces.some((place) => place.category === category)),
     [allPlaces],
@@ -493,9 +503,10 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     if (term.length < 2) return [];
     return allPlaces.filter((place) => place.name.toLocaleLowerCase().includes(term)).slice(0, 7);
   }, [allPlaces, search]);
+  const typedNearbyIntent = parseNearbySearchIntent(search);
   useEffect(() => {
     const query = search.trim();
-    if (!enableAddressSearch || query.length < 3) {
+    if (!enableAddressSearch || query.length < 3 || parseNearbySearchIntent(query)) {
       setGeocodedResults([]);
       setGeocodeStatus('idle');
       return;
@@ -601,7 +612,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     ]);
     const routeTimeout = window.setTimeout(() => {
       controller.abort();
-      setRouteResults((current) => current.map((route) => route.status === 'loading'
+      setRouteResults((current) => current.map((route) => route.mode !== 'transit' && route.status === 'loading'
         ? { ...route, status: 'error', errorMessage: 'Routing took too long to respond. The map is still available.' }
         : route));
     }, 15_000);
@@ -626,7 +637,12 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       }
     })).then((results) => {
       window.clearTimeout(routeTimeout);
-      if (!controller.signal.aborted) setRouteResults([...results, { mode: 'transit', status: 'unavailable' }]);
+      if (!controller.signal.aborted) {
+        setRouteResults((current) => [
+          ...results,
+          current.find((route) => route.mode === 'transit') ?? { mode: 'transit', status: 'unavailable' },
+        ]);
+      }
     });
 
     return () => {
@@ -634,6 +650,62 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       controller.abort();
     };
   }, [location?.[0], location?.[1], trackingEnabled, selectedDestination?.id, selectedDestination?.position[0], selectedDestination?.position[1]]);
+
+  useEffect(() => {
+    if (travelMode !== 'transit') return;
+    if (!location || !selectedDestination) {
+      setRouteResults((current) => [
+        ...current.filter((route) => route.mode !== 'transit'),
+        { mode: 'transit', status: 'error', errorMessage: 'Choose a destination and set your starting location first.' },
+      ]);
+      return;
+    }
+
+    let currentRequest = true;
+    const origin = trackingEnabled && livePosition ? [...livePosition] as [number, number] : [...location] as [number, number];
+    const destination = [...selectedDestination.position] as [number, number];
+    const setTransitRoute = (route: RouteView) => {
+      setRouteResults((current) => [
+        ...current.filter((item) => item.mode !== 'transit'),
+        route,
+      ]);
+    };
+    setTransitRoute({ mode: 'transit', status: 'loading' });
+    const routeTimeout = window.setTimeout(() => {
+      currentRequest = false;
+      setTransitRoute({
+        mode: 'transit',
+        status: 'error',
+        errorMessage: 'Google transit directions took too long to respond. Try again shortly.',
+      });
+    }, 20_000);
+
+    void fetchGoogleTransitRoute(origin, destination).then((route) => {
+      if (!currentRequest) return;
+      window.clearTimeout(routeTimeout);
+      setTransitRoute({
+        mode: 'transit',
+        status: 'ready',
+        distanceMeters: route.distanceMeters,
+        durationSeconds: route.durationSeconds,
+        coordinates: route.coordinates,
+        steps: route.steps,
+      });
+    }).catch((error: unknown) => {
+      if (!currentRequest) return;
+      window.clearTimeout(routeTimeout);
+      setTransitRoute({
+        mode: 'transit',
+        status: 'error',
+        errorMessage: error instanceof Error ? error.message : 'Google transit directions could not be calculated.',
+      });
+    });
+
+    return () => {
+      currentRequest = false;
+      window.clearTimeout(routeTimeout);
+    };
+  }, [travelMode, location?.[0], location?.[1], trackingEnabled, selectedDestination?.id, selectedDestination?.position[0], selectedDestination?.position[1]]);
 
   useEffect(() => {
     if (!location || !selectedDestination || routeModeManuallySelected) return;
@@ -795,7 +867,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     mapWrapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
-  const requestLocation = (forDirections = false) => {
+  const requestLocation = (forDirections = false, callbacks?: LocationRequestCallbacks) => {
     const previousOriginId = originPlaceId;
     hotelDestinationPositionRef.current = null;
     if (forDirections) {
@@ -806,11 +878,15 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       setOriginPlaceId('');
     }
     if (!navigator.geolocation) {
-      setLocationStatus({ kind: 'error', message: 'Location sharing is not available in this browser. You can still browse the map.' });
+      const message = 'Location sharing is not available in this browser. You can still browse the map.';
+      setLocationStatus({ kind: 'error', message });
+      callbacks?.onError?.(message);
       return;
     }
     if (!window.isSecureContext) {
-      setLocationStatus({ kind: 'error', message: 'Current location needs a secure HTTPS page. Open this guide over HTTPS and allow location access.' });
+      const message = 'Current location needs a secure HTTPS page. Open this guide over HTTPS and allow location access.';
+      setLocationStatus({ kind: 'error', message });
+      callbacks?.onError?.(message);
       return;
     }
     if (trackingWatchIdRef.current !== null) navigator.geolocation.clearWatch(trackingWatchIdRef.current);
@@ -839,10 +915,16 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       const approximateNotice = accuracy !== null && accuracy > 2_000
         ? ' The device only provided an approximate fix; enable precise location in browser/device settings and retry.'
         : '';
+      const outsideBangkokNotice = outsideBangkok
+        ? callbacks?.onSuccess
+          ? ' Nearby search can include places around you outside Bangkok.'
+          : ' Bangkok guide listings remain Bangkok-only.'
+        : '';
       setLocationStatus({
         kind: 'success',
-        message: `Map centered on the location reported by your device (${coordinates}).${accuracyLabel}${approximateNotice}${outsideBangkok ? ' Bangkok guide listings remain Bangkok-only.' : ''}`,
+        message: `Map centered on the location reported by your device (${coordinates}).${accuracyLabel}${approximateNotice}${outsideBangkokNotice}`,
       });
+      callbacks?.onSuccess?.(point);
     };
     let triedNetworkLocation = false;
     const handleLocationError = (error: GeolocationPositionError) => {
@@ -871,6 +953,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       }
       setLocationLoading(false);
       setLocationStatus({ kind: 'error', message });
+      callbacks?.onError?.(message);
     };
     navigator.geolocation.getCurrentPosition(showDevicePosition, handleLocationError, {
       enableHighAccuracy: true,
@@ -1469,6 +1552,70 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     setFocusHotelRoute(false);
   }, [focusHotelRoute, livePosition, location, selectedGeocodedLocation, trackingEnabled]);
 
+  const clearNearbyPanel = () => {
+    nearbySearchGenerationRef.current += 1;
+    nearbySearchControllerRef.current?.abort();
+    nearbySearchControllerRef.current = null;
+    setNearbyPanelOpen(false);
+    setNearbySearchIntent(null);
+    setNearbyPlaces([]);
+    setNearbySearchCenter(null);
+    setNearbySearchStatus('idle');
+    setNearbySearchError('');
+  };
+
+  const loadNearbyPlaces = async (intent: NearbySearchIntent, center: [number, number]) => {
+    nearbySearchControllerRef.current?.abort();
+    const controller = new AbortController();
+    nearbySearchControllerRef.current = controller;
+    setNearbyPanelOpen(true);
+    setNearbySearchIntent(intent);
+    setNearbySearchCenter(center);
+    setNearbySearchStatus('loading');
+    setNearbySearchError('');
+    setNearbyPlaces([]);
+    try {
+      const places = await searchNearbyPlaces(center, intent.category, controller.signal);
+      if (controller.signal.aborted) return;
+      setNearbyPlaces(places);
+      setNearbySearchStatus(places.length ? 'ready' : 'empty');
+      focusMapAtLocation(center);
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      setNearbySearchStatus('error');
+      setNearbySearchError(error instanceof Error ? error.message : 'Nearby places could not be loaded. Please try again.');
+    }
+  };
+
+  const startNearbySearch = (intent: NearbySearchIntent) => {
+    clearNearbyPanel();
+    const generation = nearbySearchGenerationRef.current;
+    setNearbyPanelOpen(true);
+    setNearbySearchIntent(intent);
+    setNearbySearchStatus('locating');
+    setSearchOpen(false);
+    setSelectedMapPlace(null);
+    setSelectedGeocodedLocation(null);
+    setClickedMapLocation(null);
+    setManualDestination(null);
+    setDestinationId('');
+    setRouteModeManuallySelected(false);
+    if (trackingEnabled && livePosition) {
+      void loadNearbyPlaces(intent, livePosition);
+      return;
+    }
+    requestLocation(false, {
+      onSuccess: (point) => {
+        if (generation === nearbySearchGenerationRef.current) void loadNearbyPlaces(intent, point);
+      },
+      onError: (message) => {
+        if (generation !== nearbySearchGenerationRef.current) return;
+        setNearbySearchStatus('error');
+        setNearbySearchError(message);
+      },
+    });
+  };
+
   const chooseWorldwideOrigin = (result: GeocodedBangkokLocation) => {
     setOriginSearch('');
     setOriginSearchResults([]);
@@ -1484,6 +1631,11 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const submitSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSearchOpen(true);
+    if (enableAddressSearch && typedNearbyIntent) {
+      startNearbySearch(typedNearbyIntent);
+      return;
+    }
+    clearNearbyPanel();
     if (enableAddressSearch && geocodedResults[0]) {
       chooseGeocodedResult(geocodedResults[0]);
       return;
@@ -1517,8 +1669,8 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const selectTravelMode = (mode: TravelMode) => {
     setRouteModeManuallySelected(true);
     setTravelMode(mode);
-    if (mode === 'transit') {
-      setLocationStatus({ kind: 'success', message: 'Bus and train directions will stay on this map when a transit routing source is connected.' });
+    if (mode === 'transit' && (!location || !selectedDestination)) {
+      setLocationStatus({ kind: 'error', message: 'Choose a destination and set your starting location before requesting bus or train directions.' });
     }
   };
 
@@ -1536,18 +1688,22 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
               value={search}
               placeholder={enableAddressSearch ? 'Search a place, street or address' : 'Find a place in Bangkok'}
               aria-label={enableAddressSearch ? 'Search a place, street or address' : 'Search Bangkok places'}
-              aria-expanded={searchOpen && (matchingPlaces.length > 0 || geocodedResults.length > 0 || geocodeStatus !== 'idle')}
+              aria-expanded={searchOpen && (matchingPlaces.length > 0 || geocodedResults.length > 0 || geocodeStatus !== 'idle' || Boolean(enableAddressSearch && typedNearbyIntent))}
               aria-controls="bangkok-map-search-results"
               onFocus={() => setSearchOpen(true)}
               onBlur={() => window.setTimeout(() => setSearchOpen(false), 120)}
-              onChange={(event) => { pendingHotelDestinationRef.current = null; setSearch(event.target.value); setGeocodedResults([]); setGeocodeStatus('idle'); setSelectedGeocodedLocation(null); setSearchOpen(true); }}
+              onChange={(event) => { pendingHotelDestinationRef.current = null; clearNearbyPanel(); setSearch(event.target.value); setGeocodedResults([]); setGeocodeStatus('idle'); setSelectedGeocodedLocation(null); setSearchOpen(true); }}
               data-testid="input-map-search"
             />
-            {search && <button type="button" className="bangkok-map__search-clear" aria-label="Clear search" onMouseDown={(event) => event.preventDefault()} onClick={() => { pendingHotelDestinationRef.current = null; setSearch(''); setGeocodedResults([]); setGeocodeStatus('idle'); setSelectedGeocodedLocation(null); setSearchOpen(false); }}><X size={14} /></button>}
+            {search && <button type="button" className="bangkok-map__search-clear" aria-label="Clear search" onMouseDown={(event) => event.preventDefault()} onClick={() => { pendingHotelDestinationRef.current = null; clearNearbyPanel(); setSearch(''); setGeocodedResults([]); setGeocodeStatus('idle'); setSelectedGeocodedLocation(null); setSearchOpen(false); }}><X size={14} /></button>}
             {enableAddressSearch && <button type="submit" className="bangkok-map__search-submit" aria-label="Search Bangkok map" title="Search Bangkok map" onMouseDown={(event) => event.preventDefault()}><Search size={15} /></button>}
           </form>
-          {searchOpen && (matchingPlaces.length > 0 || geocodedResults.length > 0 || (enableAddressSearch && geocodeStatus !== 'idle')) && (
+          {searchOpen && (matchingPlaces.length > 0 || geocodedResults.length > 0 || (enableAddressSearch && (geocodeStatus !== 'idle' || typedNearbyIntent))) && (
             <div className="bangkok-map__suggestions" id="bangkok-map-search-results" role="listbox" aria-label="Bangkok map search results">
+              {enableAddressSearch && typedNearbyIntent && <button type="button" role="option" aria-selected="false" onMouseDown={(event) => event.preventDefault()} onClick={() => startNearbySearch(typedNearbyIntent)} data-testid="option-map-search-nearby">
+                <CategorySymbol category={typedNearbyIntent.category === 'all' ? 'Attractions' : typedNearbyIntent.category} className="bangkok-map__suggestion-symbol" />
+                <span><strong>Search {typedNearbyIntent.label.toLocaleLowerCase()} near me</strong><small>Use your device location</small></span>
+              </button>}
               {geocodedResults.map((result) => <button key={result.id} type="button" role="option" aria-selected={selectedGeocodedLocation?.id === result.id} onMouseDown={(event) => event.preventDefault()} onClick={() => chooseGeocodedResult(result)} data-testid={`option-map-search-osm-${result.id}`}>
                 <strong>{result.name}</strong><small>OpenStreetMap · {result.category}</small><small className="bangkok-map__suggestion-address">{result.address}</small>
               </button>)}
@@ -1629,11 +1785,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
                 {selectedMapPlace.operator && <span>Operator: {selectedMapPlace.operator}</span>}
                 {selectedMapPlace.phone && <span>Phone: {selectedMapPlace.phone}</span>}
               </div>
-              {selectedMapPlace.imageCredit && <small className="bangkok-map__photo-credit">
-                Photo: {selectedMapPlace.imageCredit}
-                {selectedMapPlace.imageLicense && selectedMapPlace.imageLicenseUrl && <> · <a href={selectedMapPlace.imageLicenseUrl} target="_blank" rel="noopener noreferrer">{selectedMapPlace.imageLicense}</a></>}
-                {selectedMapPlace.imageSource && <> · <a href={selectedMapPlace.imageSource} target="_blank" rel="noopener noreferrer">Source</a></>}
-              </small>}
               {(() => {
                 const id = selectedMapPlace.guideEntryId || (selectedMapPlace.id.startsWith('guide-') ? selectedMapPlace.id.slice('guide-'.length) : selectedMapPlace.id);
                 const rating = reviewSummariesByPlace.get(id);
@@ -1692,11 +1843,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
               <div className="bangkok-map__popup-facts">
                 <span>{selectedGeocodedLocation.position[0].toFixed(5)}, {selectedGeocodedLocation.position[1].toFixed(5)}</span>
               </div>
-              {selectedGeocodedLocation.imageCredit && <small className="bangkok-map__photo-credit">
-                Photo: {selectedGeocodedLocation.imageCredit}
-                {selectedGeocodedLocation.imageLicense && selectedGeocodedLocation.imageLicenseUrl && <> · <a href={selectedGeocodedLocation.imageLicenseUrl} target="_blank" rel="noopener noreferrer">{selectedGeocodedLocation.imageLicense}</a></>}
-                {selectedGeocodedLocation.imageSource && <> · <a href={selectedGeocodedLocation.imageSource} target="_blank" rel="noopener noreferrer">Source</a></>}
-              </small>}
               <div className="bangkok-map__popup-actions">
                 <button type="button" onClick={() => startDirections(selectedGeocodedLocation)} data-testid="button-geocoded-place-directions"><Navigation size={15} />Directions</button>
                 <button
@@ -1736,7 +1882,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
               <h2>{clickedMapLocation.name}</h2>
               {clickedMapLocation.address && <p>{clickedMapLocation.address}</p>}
               <div className="bangkok-map__popup-facts"><span>{clickedMapLocation.position[0].toFixed(5)}, {clickedMapLocation.position[1].toFixed(5)}</span></div>
-              {clickedMapLocation.imageCredit && <small className="bangkok-map__photo-credit">Photo: {clickedMapLocation.imageCredit}</small>}
               <div className="bangkok-map__popup-actions">
                 <button type="button" onClick={() => startDirectionsToPoint(clickedMapLocation.position, clickedMapLocation.name, 'Attractions', clickedMapLocation.address)} data-testid="button-clicked-place-directions">Directions</button>
               </div>
@@ -1829,9 +1974,9 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
             (location && !isPointInBangkok(location))
             || (selectedDestination && !isPointInBangkok(selectedDestination.position)),
           ) ? 2 : 11}
-          visiblePlaces={EMPTY_MAP_PLACES}
+          visiblePlaces={nearbyPanelOpen ? nearbyPlaces : EMPTY_MAP_PLACES}
           pinnedMapLocations={visiblePinnedMapLocations}
-          routeCoordinates={selectedRoute?.status === 'ready' && travelMode !== 'transit' ? selectedRoute.coordinates : undefined}
+          routeCoordinates={selectedRoute?.status === 'ready' ? selectedRoute.coordinates : undefined}
           trackingTrailCoordinates={trackingTrailCoordinates}
           trackingStartPoint={trackingStartPoint}
           trackingStartLabel={trackingStartLabel}
@@ -1894,36 +2039,41 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         </div>
       </div>
 
-      <section className="bangkok-map__nearby" aria-labelledby="map-nearby-title" data-testid="section-map-nearby">
+      {nearbyPanelOpen && nearbySearchIntent && <section className="bangkok-map__nearby" aria-labelledby="map-nearby-title" data-testid="section-map-nearby">
         <header>
           <div>
-            <span className="bangkok-map__popup-category">Bangkok listings</span>
-            <h2 id="map-nearby-title">Nearby places</h2>
-            <p>{location && isPointInBangkok(location) ? 'Closest to your current location.' : 'Closest to central Bangkok. Allow location access to sort around you.'} Distances are straight-line estimates.</p>
+            <span className="bangkok-map__popup-category">Around your location</span>
+            <h2 id="map-nearby-title">Nearby {nearbySearchIntent.label}</h2>
+            <p>Places within 5 km, sorted by straight-line distance.</p>
           </div>
+          <button type="button" className="bangkok-map__nearby-close" aria-label="Close nearby results" title="Close nearby results" onClick={clearNearbyPanel}><X size={18} /></button>
         </header>
-        <div className="bangkok-map__nearby-groups">
-          {nearbyGroups.map((group) => <section className="bangkok-map__nearby-group" key={group.category} aria-label={`Nearby ${group.title.toLowerCase()}`}>
-            <h3>{group.title}</h3>
-            {group.places.length ? group.places.map(({ place, distance }) => <button
-              className="bangkok-map__nearby-place"
-              type="button"
-              key={place.id}
-              onClick={() => {
-                setDestination(place);
-                selectMapPlace(place);
-                flyToPlace(mapRef.current, place);
-              }}
-              data-testid={`button-nearby-place-${place.id}`}
-            >
-              {place.imageUrl ? <img src={place.imageUrl} alt="" loading="lazy" /> : <span className="bangkok-map__nearby-image-fallback" aria-hidden="true">{place.category === 'Hotels' ? 'STAY' : place.category === 'Restaurants' ? 'EAT' : 'RAIL'}</span>}
-              <span className="bangkok-map__nearby-copy"><strong>{place.name}</strong><small>{place.propertyType || place.description || group.title}</small></span>
-              <span className="bangkok-map__nearby-distance">{distance < 1_000 ? `${Math.round(distance)} m` : `${(distance / 1_000).toFixed(1)} km`}</span>
-            </button>) : <p className="bangkok-map__nearby-empty">{hotelState === 'loading' ? 'Loading Bangkok listings…' : 'No matching OpenStreetMap listing is available here.'}</p>}
-          </section>)}
-        </div>
-        <small className="bangkok-map__nearby-source">OpenStreetMap listings are community-maintained; coverage and opening information can vary.</small>
-      </section>
+        {(nearbySearchStatus === 'locating' || nearbySearchStatus === 'loading') && <p className="bangkok-map__nearby-state" role="status">
+          {nearbySearchStatus === 'locating' ? 'Getting your device location…' : 'Searching nearby places…'}
+        </p>}
+        {nearbySearchStatus === 'error' && <p className="bangkok-map__nearby-state is-error" role="alert">{nearbySearchError}</p>}
+        {nearbySearchStatus === 'empty' && <p className="bangkok-map__nearby-state" role="status">No mapped {nearbySearchIntent.label.toLocaleLowerCase()} found within 5 km.</p>}
+        {nearbySearchStatus === 'ready' && <div className="bangkok-map__nearby-results">
+          {nearbySearchResults.map(({ place, distance }) => <button
+            className="bangkok-map__nearby-place"
+            type="button"
+            key={place.id}
+            onClick={() => {
+              setDestination(place);
+              selectMapPlace(place);
+              flyToPlace(mapRef.current, place);
+            }}
+            data-testid={`button-nearby-place-${place.id}`}
+          >
+            <CategorySymbol category={place.category} className="bangkok-map__nearby-icon" />
+            <span className="bangkok-map__nearby-copy">
+              <strong>{place.name}</strong>
+              <small>{place.address || place.propertyType || place.description || place.category}</small>
+            </span>
+            <span className="bangkok-map__nearby-distance">{distance < 1_000 ? `${Math.round(distance)} m` : `${(distance / 1_000).toFixed(1)} km`}</span>
+          </button>)}
+        </div>}
+      </section>}
 
       {hotelState === 'loading' && <div className="bangkok-map__status" role="status">
         <span className="bangkok-map__status-text">Hotel, restaurant and metro pins are loading separately; the base map is ready.</span>

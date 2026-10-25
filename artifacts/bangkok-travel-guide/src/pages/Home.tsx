@@ -7,6 +7,7 @@ import { FeatureGrid } from '../components/FeatureGrid';
 import { guideEntries, type GuideCategory } from '../data/guide';
 import { Link, useLocation } from 'wouter';
 import { getListFavoritesQueryKey, useGetPersonalizedRecommendations, useListFavorites } from '@workspace/api-client-react';
+import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
 
 const categoryIds: Record<GuideCategory, string> = {
   Hotels: 'hotels',
@@ -104,6 +105,7 @@ const bangkokAttractions: BangkokAttraction[] = ([
 
 export default function Home() {
   const { isLoaded, isSignedIn } = useAuth();
+  const { locale } = useLanguage();
   const hasTravelerAccess = Boolean(isLoaded && isSignedIn);
   const favoriteQuery = useListFavorites({ query: { enabled: hasTravelerAccess, queryKey: getListFavoritesQueryKey() }, request: { credentials: 'include' } });
   const recommendations = useGetPersonalizedRecommendations({ request: { credentials: 'include' } });
@@ -292,9 +294,6 @@ export default function Home() {
                     Find it in the guide <ArrowRight size={14} />
                   </button>
                 </div>
-                <a className="attraction-photo-credit" href={currentAttraction.photoSource} target="_blank" rel="noreferrer" aria-label={`Photo credit: ${currentAttraction.photoCredit}. View source`} data-testid="link-attraction-photo-credit">
-                  Photo: {currentAttraction.photoCredit}
-                </a>
               </>
             ) : (
               <div className="attraction-slide-copy guest-attraction-copy">
@@ -351,6 +350,7 @@ export default function Home() {
       <footer className="footer">
         <span>Bangkok Travel Guide · Hotels, food, transit and places to visit</span>
         <span>{hasTravelerAccess ? 'Details can change. Confirm hotel information, opening hours and fares with providers.' : 'Sign in to view the full Bangkok guide.'}</span>
+        <Link href="/photo-credits">{getStaticTranslation(locale, 'Photo credits')}</Link>
         <a href="#top">Back to top ↑</a>
       </footer>
     </div>

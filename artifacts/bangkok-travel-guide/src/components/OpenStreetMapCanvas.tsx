@@ -264,11 +264,6 @@ function PlacePopup({ place }: { place: BangkokMapPlace }) {
       {place.stars && <span className="bangkok-map__popup-rating">{place.stars} stars</span>}
       {place.openingHours && <span>{place.openingHours}</span>}
     </div>
-    {place.imageCredit && <small className="bangkok-map__photo-credit">
-      Photo: {place.imageCredit}
-      {place.imageLicense && place.imageLicenseUrl && <> · <a href={place.imageLicenseUrl} target="_blank" rel="noopener noreferrer">{place.imageLicense}</a></>}
-      {place.imageSource && <> · <a href={place.imageSource} target="_blank" rel="noopener noreferrer">Source</a></>}
-    </small>}
   </div>;
 }
 
@@ -299,27 +294,10 @@ function LocationPopup({
     <span className="bangkok-map__popup-category">{category}</span>
     <strong>{name}</strong>
     {address && <p>{address}</p>}
-    {imageCredit && <small className="bangkok-map__photo-credit">
-      Photo: {imageCredit}
-      {imageLicense && imageLicenseUrl && <> · <a href={imageLicenseUrl} target="_blank" rel="noopener noreferrer">{imageLicense}</a></>}
-      {imageSource && <> · <a href={imageSource} target="_blank" rel="noopener noreferrer">Source</a></>}
-    </small>}
     {onRequestDirections && <div className="bangkok-map__popup-actions">
       <button type="button" onClick={onRequestDirections}>Directions</button>
     </div>}
   </div>;
-}
-
-function UserLocationIconCredit() {
-  const map = useMap();
-  useEffect(() => {
-    const credit = '<a href="https://www.flaticon.com/free-icon/user-location_12536059" target="_blank" rel="noopener noreferrer">User location icon by Md Tanvirul Haque · Flaticon</a>';
-    map.attributionControl?.addAttribution(credit);
-    return () => {
-      map.attributionControl?.removeAttribution(credit);
-    };
-  }, [map]);
-  return null;
 }
 
 export default function OpenStreetMapCanvas(props: MapCanvasProps) {
@@ -424,7 +402,6 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
     style={{ width: '100%', height: '100%' }}
     data-testid="openstreetmap-canvas"
   >
-    <UserLocationIconCredit />
     <MapControls
       mapRef={props.mapRef}
       propsRef={propsRef}
@@ -610,7 +587,7 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
       <Polyline positions={props.trackingTrailCoordinates} pathOptions={{ color: '#08a8d5', opacity: 0.95, weight: 5, interactive: false }} />
     </>}
 
-    {props.routeCoordinates?.length && props.travelMode !== 'transit' && <>
+    {props.routeCoordinates?.length && <>
       <Polyline positions={props.routeCoordinates} pathOptions={{ color: '#111827', opacity: 0.92, weight: 11, interactive: false }} />
       <Polyline positions={props.routeCoordinates} pathOptions={{ color: '#fff', opacity: 1, weight: 7, interactive: false }} />
       <Polyline positions={props.routeCoordinates} pathOptions={{ color: props.routeColor, opacity: 1, weight: 4, interactive: false }} />

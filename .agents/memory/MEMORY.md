@@ -6,8 +6,8 @@
 - [Bangkok guide voice](bangkok-guide-voice.md) — prefer direct, specific copy over generic slogans; keep key text near-black and readable.
 - [Bangkok guide localization](language-localization.md) — support eleven locales while keeping traveler-written reviews, posts, trip details, and photo captions original.
 - [Autoplay destination videos](autoplay-destination-video.md) — use the exact 15-second YouTube clip; avoid extra links/controls and disclose preview anti-bot blocks.
-- [Hotel photo sourcing](hotel-video-photos.md) — use exact hotel-matched images with visible reuse license and source credit; don't substitute nearby properties.
-- [Street and place photo sourcing](place-photo-attribution.md) — use location-matched, credited photos; keep a clear placeholder when no exact licensed image is verified.
+- [Hotel photo sourcing](hotel-video-photos.md) — use exact licensed hotel photos; keep required attribution on Photo Credits, not beside images.
+- [Street and place photo sourcing](place-photo-attribution.md) — use matched licensed photos; keep required credits on Photo Credits and placeholders for unverified images.
 - [Spreadsheet directory placement](spreadsheet-directory-placement.md) — preserve Eat sheets and filters; show only real traveler ratings, without seeded scores or empty placeholders.
 - [Official metro timetable policy](metro-timetable-policy.md) — show operator-published Bangkok rail schedules only; never invent exact arrival times or label schedules live.
 - [Street guide filter taxonomy](street-guide-filter-taxonomy.md) — group street cards by their primary “why famous” theme, not geographic area.

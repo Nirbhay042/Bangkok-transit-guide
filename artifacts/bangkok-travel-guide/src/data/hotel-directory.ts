@@ -299,3 +299,12 @@ export function buildHotelDirectory(osmHotels: BangkokMapPlace[]): HotelDirector
     return a.name.localeCompare(b.name);
   });
 }
+
+export function getLicensedHotelPhotoCredits() {
+  return Object.entries(licensedHotelPhotos).map(([id, photo]) => ({
+    title: hotelRateSnapshots.find((snapshot) => snapshot.id === id)?.name ?? id,
+    credit: `${photo.creator} · ${photo.license}`,
+    sourceUrl: photo.source,
+    licenseUrl: photo.licenseUrl,
+  }));
+}

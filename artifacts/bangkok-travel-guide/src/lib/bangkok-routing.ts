@@ -8,6 +8,111 @@ export type BangkokRoute = {
   steps: string[];
 };
 
+type GoogleRoutePoint = {
+  lat: number | (() => number);
+  lng: number | (() => number);
+};
+
+type GoogleTransitRouteResult = {
+  distanceMeters?: number;
+  durationMillis?: number;
+  path?: GoogleRoutePoint[];
+};
+
+type GoogleRoutesLibrary = {
+  Route: {
+    computeRoutes(request: {
+      origin: { lat: number; lng: number };
+      destination: { lat: number; lng: number };
+      travelMode: 'TRANSIT';
+      fields: Array<'path' | 'distanceMeters' | 'durationMillis'>;
+    }): Promise<{ routes?: GoogleTransitRouteResult[] }>;
+  };
+};
+
+type GoogleMapsNamespace = {
+  maps?: {
+    importLibrary?: (name: 'routes') => Promise<GoogleRoutesLibrary>;
+  };
+};
+
+let googleRoutesLibraryPromise: Promise<GoogleRoutesLibrary> | null = null;
+const transitRouteCache = new Map<string, { expiresAt: number; route: Omit<BangkokRoute, 'mode'> }>();
+
+function loadGoogleRoutesLibrary(): Promise<GoogleRoutesLibrary> {
+  const existingGoogle = (window as Window & { google?: GoogleMapsNamespace }).google;
+  if (existingGoogle?.maps?.importLibrary) {
+    return existingGoogle.maps.importLibrary('routes');
+  }
+  if (googleRoutesLibraryPromise) return googleRoutesLibraryPromise;
+
+  const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+  if (!apiKey) {
+    return Promise.reject(new Error('Add a Google Maps JavaScript API key to enable in-map bus and train directions.'));
+  }
+
+  googleRoutesLibraryPromise = new Promise<void>((resolve, reject) => {
+    const script = document.createElement('script');
+    script.async = true;
+    script.dataset.bangkokGoogleRoutes = 'true';
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&v=weekly&loading=async`;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error('Google Routes could not load. Check the Maps JavaScript API key and allowed website domains.'));
+    document.head.appendChild(script);
+  }).then(async () => {
+    const google = (window as Window & { google?: GoogleMapsNamespace }).google;
+    if (!google?.maps?.importLibrary) {
+      throw new Error('Google Maps JavaScript API did not initialize.');
+    }
+    return google.maps.importLibrary('routes');
+  }).catch((error: unknown) => {
+    googleRoutesLibraryPromise = null;
+    throw error;
+  });
+
+  return googleRoutesLibraryPromise;
+}
+
+export async function fetchGoogleTransitRoute(
+  origin: [number, number],
+  destination: [number, number],
+): Promise<Omit<BangkokRoute, 'mode'>> {
+  const cacheKey = [...origin, ...destination].map((coordinate) => coordinate.toFixed(4)).join(':');
+  const cached = transitRouteCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) return cached.route;
+
+  const library = await loadGoogleRoutesLibrary();
+  const { routes } = await library.Route.computeRoutes({
+    origin: { lat: origin[0], lng: origin[1] },
+    destination: { lat: destination[0], lng: destination[1] },
+    travelMode: 'TRANSIT',
+    fields: ['path', 'distanceMeters', 'durationMillis'],
+  });
+  const route = routes?.[0];
+  const coordinates = route?.path?.map((point): [number, number] => [
+    typeof point.lat === 'function' ? point.lat() : point.lat,
+    typeof point.lng === 'function' ? point.lng() : point.lng,
+  ]).filter(([latitude, longitude]) => Number.isFinite(latitude) && Number.isFinite(longitude));
+
+  if (!route || !coordinates || coordinates.length < 2
+    || !Number.isFinite(route.distanceMeters) || !Number.isFinite(route.durationMillis)) {
+    throw new Error('Google Routes could not find a bus or train route between these locations.');
+  }
+
+  const result = {
+    distanceMeters: route.distanceMeters!,
+    durationSeconds: route.durationMillis! / 1000,
+    coordinates,
+    steps: [],
+  };
+  if (transitRouteCache.size >= 100) {
+    const oldestKey = transitRouteCache.keys().next().value;
+    if (oldestKey) transitRouteCache.delete(oldestKey);
+  }
+  transitRouteCache.set(cacheKey, { route: result, expiresAt: Date.now() + 60_000 });
+  return result;
+}
+
 type OsrmResponse = {
   code?: string;
   routes?: Array<{

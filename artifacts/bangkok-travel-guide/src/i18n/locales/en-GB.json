@@ -61,6 +61,11 @@
   "Traveler-submitted place note": "Traveller-submitted place note",
   "Your note is live. Thank you for helping the next traveler.": "Your note is live. Thank you for helping the next traveller.",
   "[out:json][timeout:10];(node[\"tourism\"=\"hotel\"]({{0}});way[\"tourism\"=\"hotel\"]({{1}});relation[\"tourism\"=\"hotel\"]({{2}}););out center tags;": "[out:json][timeout:10];(node[\"tourism\"=\"hotel\"]({{0}});way[\"tourism\"=\"hotel\"]({{1}});relation[\"tourism\"=\"hotel\"]({{2}}););out centre tags;",
+  "Image acknowledgements": "Image acknowledgements",
+  "Photo credits": "Photo credits",
+  "Sources and licensing for photos used in this guide.": "Sources and licensing for photos used in this guide.",
+  "License": "License",
+  "Source": "Source",
   "neighborhoods": "neighbourhoods",
   "traveler": "traveller"
 }
