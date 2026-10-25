@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Globe2, Check, ChevronDown } from 'lucide-react';
+import { Check, ChevronDown } from 'lucide-react';
 import { LANGUAGE_OPTIONS, useLanguage, type AppLocale } from './LanguageProvider';
 
 const countryNames: Record<AppLocale, string[]> = {
@@ -53,7 +53,6 @@ export function LanguageMenu() {
         }}
         data-testid="button-language-menu"
       >
-        <Globe2 size={15} aria-hidden="true" />
         <span>{languageLabel}</span>
         <span className="language-menu-current">{selected.nativeName}</span>
         <ChevronDown size={13} aria-hidden="true" />

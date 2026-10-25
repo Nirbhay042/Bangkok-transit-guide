@@ -4480,12 +4480,24 @@ main[style*="min-height: 100dvh"] {
   .planner-shell > .planner-topbar .planner-nav.open > a:not(.nav-signup),
   .planner-shell > .planner-topbar .planner-nav.open .language-menu-trigger,
   .planner-shell > .planner-topbar .planner-nav.open .profile-menu-trigger {
-    min-height: 44px;
+    min-height: 48px;
+    padding: 12px 14px !important;
     background: #fff !important;
     color: #17131a !important;
+    font-size: 16px !important;
+    line-height: 1.3 !important;
     opacity: 1 !important;
     visibility: visible !important;
     text-shadow: none !important;
+  }
+
+  .planner-shell > .planner-topbar .planner-nav.open > .nav-signup {
+    min-height: 48px;
+    font-size: 15px !important;
+  }
+
+  .planner-shell > .planner-topbar .planner-nav.open .language-menu-current {
+    font-size: 15px !important;
   }
 
   .planner-shell > .planner-topbar .planner-nav.open > a:not(.nav-signup) {
