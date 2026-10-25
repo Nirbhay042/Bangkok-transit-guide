@@ -54,7 +54,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
   return (
     <div className={`planner-shell${className ? ` ${className}` : ''}`}>
       <header className="planner-topbar">
-        <Link className="wordmark" href="/"><span className="mark">B</span><span><strong>Bangkok</strong><small>BANGKOK TRAVEL GUIDE</small></span></Link>
+        <Link className="wordmark" href="/" aria-label="Bangkok guide home"><span className="mark">B</span></Link>
         <nav className="planner-nav" aria-label="Main navigation">
           {isLoaded && isSignedIn ? (
             <>

@@ -215,7 +215,7 @@ function AuthPages() {
                 </video>
                 <div className="auth-intro">
                   <LanguageMenu />
-                  <Link href="/" className="wordmark"><span className="mark">B</span><span><strong>Bangkok Travel Guide</strong><small>HOTELS · FOOD · TRANSIT · SIGHTS</small></span></Link>
+                  <Link href="/" className="wordmark" aria-label="Bangkok guide home"><span className="mark">B</span></Link>
                   <p>Sign in to continue<br /><em>your Bangkok plans.</em></p>
                   <span>Access your saved places and trip itineraries.</span>
                 </div>
@@ -240,7 +240,7 @@ function AuthPages() {
                 </video>
                 <div className="auth-intro">
                   <LanguageMenu />
-                  <Link href="/" className="wordmark"><span className="mark">B</span><span><strong>Bangkok Travel Guide</strong><small>HOTELS · FOOD · TRANSIT · SIGHTS</small></span></Link>
+                  <Link href="/" className="wordmark" aria-label="Bangkok guide home"><span className="mark">B</span></Link>
                   <p>Create an account<br /><em>to plan your trip.</em></p>
                   <span>Save hotels, restaurants and sights, then add them to an itinerary.</span>
                 </div>

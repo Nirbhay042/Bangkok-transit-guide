@@ -187,7 +187,6 @@ export default function Home() {
       <header className="topbar">
         <a className="wordmark" href="#top" aria-label="Bangkok guide home">
           <span className="mark">B</span>
-          <span><strong>Bangkok</strong><small>BANGKOK TRAVEL GUIDE</small></span>
         </a>
         <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} data-testid="button-menu">
           {menuOpen ? <X size={22} /> : <Menu size={22} />}
