@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useAuth } from '@clerk/react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { travelerNavigationCategories, type GuideCategory } from '../data/guide';
 import { ProfileMenu } from './ProfileMenu';
 import { LanguageMenu } from '../i18n/LanguageMenu';
@@ -36,6 +36,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
   const [pathname] = useLocation();
   const { locale } = useLanguage();
   const currentPath = pathname.replace(/\/+$/, '') || '/';
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const isTripPath = currentPath === '/trips'
     || currentPath.startsWith('/trips/')
     || currentPath.startsWith('/shared-trips/');
@@ -55,14 +56,26 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
     <div className={`planner-shell${className ? ` ${className}` : ''}`}>
       <header className="planner-topbar">
         <Link className="wordmark" href="/" aria-label="Bangkok guide home"><span className="mark">B</span></Link>
-        <nav className="planner-nav" aria-label="Main navigation">
+        <button
+          type="button"
+          className="planner-menu-toggle"
+          aria-label={mobileNavOpen ? 'Close navigation' : 'Open navigation'}
+          aria-expanded={mobileNavOpen}
+          aria-controls="planner-main-navigation"
+          onClick={() => setMobileNavOpen((open) => !open)}
+          data-testid="button-planner-menu"
+        >
+          {mobileNavOpen ? <X size={21} /> : <Menu size={21} />}
+        </button>
+        <nav id="planner-main-navigation" className={`planner-nav${mobileNavOpen ? ' open' : ''}`} aria-label="Main navigation">
           {isLoaded && isSignedIn ? (
             <>
-              <Link href="/dashboard" aria-current={currentPath === '/dashboard' ? 'page' : undefined} className={currentPath === '/dashboard' ? 'nav-current' : undefined} data-testid="link-dashboard">Dashboard</Link>
+              <Link href="/dashboard" onClick={() => setMobileNavOpen(false)} aria-current={currentPath === '/dashboard' ? 'page' : undefined} className={currentPath === '/dashboard' ? 'nav-current' : undefined} data-testid="link-dashboard">Dashboard</Link>
               {travelerNavigationCategories.map((category) => (
                 <Link
                   key={category}
                   href={`/guide/${categoryIds[category]}`}
+                  onClick={() => setMobileNavOpen(false)}
                   aria-current={currentPath === `/guide/${categoryIds[category]}` || currentPath.startsWith(`/guide/${categoryIds[category]}/`) ? 'page' : undefined}
                   className={currentPath === `/guide/${categoryIds[category]}` || currentPath.startsWith(`/guide/${categoryIds[category]}/`) ? 'nav-current' : undefined}
                   data-testid={`link-category-${categoryIds[category]}`}
@@ -70,15 +83,15 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
                   {categoryLabel(category)}
                 </Link>
               ))}
-              <Link href="/trips" aria-current={isTripPath ? 'page' : undefined} className={isTripPath ? 'nav-current' : undefined} data-testid="link-plan-trip">Plan a trip</Link>
+              <Link href="/trips" onClick={() => setMobileNavOpen(false)} aria-current={isTripPath ? 'page' : undefined} className={isTripPath ? 'nav-current' : undefined} data-testid="link-plan-trip">Plan a trip</Link>
               <LanguageMenu />
               <ProfileMenu />
             </>
           ) : (
             <>
               <LanguageMenu />
-              <Link className="nav-signin" href={`/sign-in${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} data-testid="link-sign-in">Sign in</Link>
-              <Link className="nav-signup" href={`/sign-up${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} data-testid="link-sign-up">Sign up</Link>
+              <Link className="nav-signin" href={`/sign-in${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} onClick={() => setMobileNavOpen(false)} data-testid="link-sign-in">Sign in</Link>
+              <Link className="nav-signup" href={`/sign-up${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} onClick={() => setMobileNavOpen(false)} data-testid="link-sign-up">Sign up</Link>
             </>
           )}
         </nav>
