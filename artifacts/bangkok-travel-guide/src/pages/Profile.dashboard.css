@@ -267,23 +267,11 @@
     height: min(66svh, 560px);
     min-height: 350px;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 48px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
   }
 
-  .planner-shell.dashboard-polish .bangkok-map__rail {
-    gap: 4px;
-    padding: 2px 5px;
-  }
-
-  .planner-shell.dashboard-polish .bangkok-map__rail button {
-    min-width: 76px;
-    min-height: 44px;
-    gap: 6px;
-    padding: 4px 7px;
-  }
-
-  .planner-shell.dashboard-polish .bangkok-map__rail button span {
-    font-size: 11px;
+  .planner-shell.dashboard-polish .bangkok-map__workspace.has-selection {
+    grid-template-rows: minmax(220px, min(38svh, 300px)) minmax(0, 1fr);
   }
 
   .planner-shell.dashboard-polish .bangkok-map__workspace .bangkok-map__canvas {
