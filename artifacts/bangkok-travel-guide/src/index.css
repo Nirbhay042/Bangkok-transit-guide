@@ -4296,3 +4296,6 @@ main[style*="min-height: 100dvh"] {
 .scroll-nav-auth > a * {
   font-weight: inherit !important;
 }
+.planner-shell > .planner-topbar .planner-nav > a:not(.nav-signup) {
+  font-weight: 400 !important;
+}
