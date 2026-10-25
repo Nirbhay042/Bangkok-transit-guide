@@ -343,6 +343,10 @@ function selectedMarkerFeatures(props: RendererProps): FeatureCollectionOf<Point
   const selectedDestinationUsesDomPin = Boolean(
     destination?.id.startsWith('osm-')
     && destination.id === props.selectedGeocodedLocation?.id,
+  ) || Boolean(
+    destination?.id.startsWith('guide-destination:')
+    && destination.category === 'Hotels'
+    && destination.id === props.selectedGeocodedLocation?.id,
   );
   if (destination && isValidMapPoint(destination.position) && !selectedDestinationUsesDomPin) {
     const isHotelDestination = destination.id.startsWith('guide-destination:')
@@ -969,7 +973,13 @@ export default function MapboxGLCanvas(props: RendererProps) {
           const isRouteDestination = Boolean(
             location && propsRef.current.destinationMarker?.id === location.id,
           );
-          const shouldRenderMarker = Boolean(location && (location.id.startsWith('osm-') || pinnedLocation));
+          const isHotelDestination = Boolean(
+            location
+            && location.id.startsWith('guide-destination:')
+            && propsRef.current.destinationMarker?.id === location.id
+            && propsRef.current.destinationMarker.category === 'Hotels',
+          );
+          const shouldRenderMarker = Boolean(location && (location.id.startsWith('osm-') || pinnedLocation || isHotelDestination));
           if (!location || !shouldRenderMarker || !isValidMapPoint(location.position) || (replacedByTrackingStart && !pinnedLocation)) {
             searchMarkerRef.current?.remove();
             searchMarkerRef.current = null;
@@ -978,9 +988,11 @@ export default function MapboxGLCanvas(props: RendererProps) {
           const coordinates: [number, number] = [location.position[1], location.position[0]];
           const markerLabel = pinnedLocation
             ? `Pinned location: ${location.name}`
+            : isHotelDestination ? `Hotel location: ${location.name}`
             : isRouteDestination ? `Destination: ${location.name}` : `Searched location: ${location.name}`;
           const markerSvg = pinnedLocation
             ? PINNED_MAP_LOCATION_MARKER_SVG
+            : isHotelDestination ? HOTEL_DESTINATION_MARKER_SVG
             : isRouteDestination ? createMarkerSvg(undefined, '#f20d26', 'destination') : SEARCH_RESULT_MARKER_SVG;
           const existingMarker = searchMarkerRef.current;
           if (existingMarker) {
@@ -1076,6 +1088,8 @@ export default function MapboxGLCanvas(props: RendererProps) {
           void installMapLayers(map, currentProps).then(() => {
             if (!map || disposed || generation !== styleGenerationRef.current) return;
             updateSourceData(map, propsRef.current);
+              syncSearchMarkerRef.current?.();
+              syncUserLocationMarkerRef.current?.();
             apply3DOptions(map, propsRef.current);
             try {
               map.setLanguage(getMapLanguage(propsRef.current.locale));
