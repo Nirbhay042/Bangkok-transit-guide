@@ -2252,8 +2252,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           routes={routeResults}
           selectedMode={travelMode}
           onSelectMode={selectTravelMode}
-          originLabel={originLabel || (location ? 'Starting point' : '')}
-          destinationLabel={selectedDestination?.name}
         />
         {travelMode !== 'transit' && routeHref && <a className="bangkok-map__button bangkok-map__button--primary" href={routeHref} target="_blank" rel="noopener noreferrer" data-testid="link-open-directions">Open directions in Google Maps</a>}
         {selectedRoute?.status === 'ready' && selectedRoute.steps?.length ? <button

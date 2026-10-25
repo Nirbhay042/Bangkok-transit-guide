@@ -15,8 +15,6 @@ type Props = {
   routes: RouteComparison[];
   selectedMode: RouteMode;
   onSelectMode(mode: RouteMode): void;
-  originLabel?: string;
-  destinationLabel?: string;
 };
 
 const modes: Array<{ mode: RouteMode; label: string; short: string }> = [
@@ -65,34 +63,12 @@ export default function RouteComparisonPanel({
   routes,
   selectedMode,
   onSelectMode,
-  originLabel,
-  destinationLabel,
 }: Props) {
   const routeByMode = new Map(routes.map((route) => [route.mode, route]));
   const selectedRoute = routeByMode.get(selectedMode);
 
   return (
-    <section className="route-compare" aria-label="Compare route options">
-      <header className="route-compare__header">
-        <div>
-          <p className="route-compare__eyebrow">MAP ROUTES <span aria-hidden="true">/</span> COMPARE</p>
-          <h2>Choose how to get there</h2>
-        </div>
-        <span className="route-compare__index" aria-hidden="true">01—03</span>
-      </header>
-
-      <div className="route-compare__journey" aria-label="Route endpoints">
-        <span className="route-compare__endpoint">
-          <i aria-hidden="true" /><small>FROM</small>
-          <strong data-testid="route-origin">{originLabel?.trim() || 'Starting point'}</strong>
-        </span>
-        <span className="route-compare__journey-line" aria-hidden="true" />
-        <span className="route-compare__endpoint route-compare__endpoint--end">
-          <i aria-hidden="true" /><small>TO</small>
-          <strong data-testid="route-destination">{destinationLabel?.trim() || 'Choose a destination'}</strong>
-        </span>
-      </div>
-
+    <section className="route-compare" aria-label="Travel mode and route estimate">
       <div className="route-compare__options" role="group" aria-label="Travel mode">
         {modes.map(({ mode, label, short }) => {
           const active = selectedMode === mode;

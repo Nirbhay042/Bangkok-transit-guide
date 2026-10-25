@@ -177,7 +177,16 @@ function AuthPages() {
         <SiteMotion />
         <ClerkCacheInvalidator />
         <ScrollNavbar />
-        <Suspense fallback={<div className="route-loading" role="status"><span className="route-loading__spinner" />Loading Bangkok guide…</div>}>
+        <Suspense fallback={
+          <div className="route-loading" role="status" aria-label="Loading Bangkok guide">
+            <span className="route-loading__loader" aria-hidden="true">
+              <span className="route-loading__orbit" />
+              <span className="route-loading__orbit route-loading__orbit--inner" />
+              <span className="route-loading__pulse" />
+              <span className="route-loading__brand">B</span>
+            </span>
+          </div>
+        }>
           <Switch>
             <Route path="/"><Home /></Route>
             <Route path="/photo-credits"><PhotoCreditsPage /></Route>

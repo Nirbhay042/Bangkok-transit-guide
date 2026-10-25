@@ -3478,24 +3478,77 @@ main[style*="min-height: 100dvh"] {
 }
 
 .route-loading {
-  min-height: 45vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 11px;
-  padding: 24px;
-  color: #211d29;
-  font: 650 15px/1.4 var(--app-font-sans);
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  background: #f7eff8;
 }
-.route-loading__spinner {
-  width: 19px;
-  height: 19px;
-  border: 2px solid #e5d9f1;
+.route-loading__loader {
+  position: relative;
+  display: grid;
+  width: 96px;
+  height: 96px;
+  place-items: center;
+}
+.route-loading__orbit {
+  position: absolute;
+  inset: 3px;
+  border: 1.5px solid #d9c7eb;
   border-top-color: #7445d7;
+  border-right-color: #d84ca7;
   border-radius: 50%;
-  animation: route-loading-spin .7s linear infinite;
+  animation: route-loading-spin 1.6s linear infinite;
+}
+.route-loading__orbit::before {
+  position: absolute;
+  top: -3px;
+  left: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d84ca7;
+  content: "";
+}
+.route-loading__orbit--inner {
+  inset: 13px;
+  border-color: #e9dcec;
+  border-bottom-color: #a64ad1;
+  border-left-color: #d84ca7;
+  animation-direction: reverse;
+  animation-duration: 2.2s;
+}
+.route-loading__orbit--inner::before {
+  background: #7445d7;
+}
+.route-loading__pulse {
+  position: absolute;
+  width: 45px;
+  height: 45px;
+  border: 1px solid #d84ca7;
+  border-radius: 50%;
+  animation: route-loading-pulse 1.6s ease-out infinite;
+}
+.route-loading__brand {
+  z-index: 1;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid #d7c4e9;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fff, #f2e6f6);
+  box-shadow: 0 5px 18px rgb(116 69 215 / 16%);
+  color: #7445d7;
+  font: 500 24px/1 var(--app-font-serif);
 }
 @keyframes route-loading-spin { to { transform: rotate(360deg); } }
+@keyframes route-loading-pulse {
+  0% { opacity: .65; transform: scale(.78); }
+  100% { opacity: 0; transform: scale(1.65); }
+}
 
 @media (max-width: 640px) {
   .planner-main {
@@ -3590,7 +3643,8 @@ main[style*="min-height: 100dvh"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .route-loading__spinner { animation-duration: 2s; }
+  .route-loading__orbit,
+  .route-loading__pulse { animation: none; }
 }
 
 /* Keep the active route or visible home section obvious in every navigation bar. */
