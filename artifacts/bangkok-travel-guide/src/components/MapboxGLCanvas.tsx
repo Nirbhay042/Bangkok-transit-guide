@@ -989,8 +989,14 @@ export default function MapboxGLCanvas(props: RendererProps) {
             && propsRef.current.destinationMarker?.id === location.id
             && propsRef.current.destinationMarker.category === 'Restaurants',
           );
+          const isAttractionDestination = Boolean(
+            location
+            && location.id.startsWith('guide-destination:')
+            && propsRef.current.destinationMarker?.id === location.id
+            && propsRef.current.destinationMarker.category === 'Attractions',
+          );
           const shouldRenderMarker = Boolean(
-            location && (location.id.startsWith('osm-') || pinnedLocation || isHotelDestination || isRestaurantDestination),
+            location && (location.id.startsWith('osm-') || pinnedLocation || isHotelDestination || isRestaurantDestination || isAttractionDestination),
           );
           if (!location || !shouldRenderMarker || !isValidMapPoint(location.position) || (replacedByTrackingStart && !pinnedLocation)) {
             searchMarkerRef.current?.remove();
