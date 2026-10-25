@@ -23,6 +23,15 @@ type MapboxPoiFeature = {
   properties?: MapboxPoiProperties;
 };
 type MapboxPoiResponse = { features?: MapboxPoiFeature[] };
+type MapboxGeocodingFeature = {
+  id?: string;
+  text?: string;
+  place_name?: string;
+  center?: [number, number];
+  geometry?: { coordinates?: [number, number] };
+  properties?: { category?: string };
+};
+type MapboxGeocodingResponse = { features?: MapboxGeocodingFeature[] };
 type NearbyCacheEntry = { savedAt: number; places: BangkokMapPlace[] };
 
 const MAPBOX_SEARCH_URL = 'https://api.mapbox.com/search/searchbox/v1';
@@ -59,14 +68,6 @@ function normalized(value: string) {
   return value.toLocaleLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 }
 
-function findCategory(items: MapboxCategory[], ids: string[], terms: RegExp): string | null {
-  for (const id of ids) {
-    const match = items.find((item) => item.canonical_id === id);
-    if (match) return match.canonical_id;
-  }
-  return items.find((item) => terms.test(`${item.canonical_id} ${item.name}`.toLocaleLowerCase()))?.canonical_id ?? null;
-}
-
 function getCategoryIds(items: MapboxCategory[], category: MapCategory | 'all') {
   const candidates: Record<MapCategory, { ids: string[]; terms: RegExp }> = {
     Hotels: { ids: ['lodging', 'hotel'], terms: /\b(lodging|hotel|accommodation)\b/ },
@@ -82,9 +83,14 @@ function getCategoryIds(items: MapboxCategory[], category: MapCategory | 'all') 
   const categories = category === 'all'
     ? (['Hotels', 'Restaurants', 'Hospitals', 'Pharmacies', 'Shopping', 'Parks', 'Temples', 'Attractions'] as MapCategory[])
     : [category];
-  return [...new Set(categories
-    .map((item) => findCategory(items, candidates[item].ids, candidates[item].terms))
-    .filter((id): id is string => Boolean(id)))];
+  return [...new Set(categories.flatMap((item) => {
+    const exact = candidates[item].ids
+      .map((id) => items.find((entry) => entry.canonical_id === id)?.canonical_id)
+      .filter((id): id is string => Boolean(id));
+    if (exact.length) return exact;
+    const matched = items.find((entry) => candidates[item].terms.test(`${entry.canonical_id} ${entry.name}`.toLocaleLowerCase()));
+    return matched ? [matched.canonical_id] : [];
+  }))];
 }
 
 async function readJson<T>(url: string, signal?: AbortSignal, timeoutMs = REQUEST_TIMEOUT_MS): Promise<T> {
@@ -97,7 +103,7 @@ async function readJson<T>(url: string, signal?: AbortSignal, timeoutMs = REQUES
     const response = await fetch(url, { signal: controller.signal });
     if (!response.ok) {
       if (response.status === 401 || response.status === 403) {
-        throw new Error('Mapbox rejected the search token. The token must allow Mapbox Search Box requests.');
+        throw new Error('Mapbox rejected the access token for nearby search. Check the token restrictions and Maps/Search API access.');
       }
       throw new Error(`Nearby place search failed (HTTP ${response.status}). Please try again.`);
     }
@@ -157,11 +163,11 @@ function featureCategory(properties: MapboxPoiProperties, requested: MapCategory
   }
   if (/\b(hotel|lodging|hostel|motel|resort|guest house)\b/.test(categoryText)) return 'Hotels';
   if (/\b(pharmacy|chemist|drugstore|medicine)\b/.test(categoryText)) return 'Pharmacies';
-  if (/\b(hospital|clinic|doctor|medical|health service)\b/.test(categoryText)) return 'Hospitals';
+  if (/\b(hospitals?|clinics?|doctors?|medical|health service)\b/.test(categoryText)) return 'Hospitals';
   if (/\b(restaurant|food|cafe|coffee|dining)\b/.test(categoryText)) return 'Restaurants';
   if (/\b(shop|shopping|mall|market|store|supermarket)\b/.test(categoryText)) return 'Shopping';
-  if (/\b(park|garden|recreation)\b/.test(categoryText)) return 'Parks';
-  if (/\b(temple|worship|religious|church|mosque|shrine)\b/.test(categoryText)) return 'Temples';
+  if (/\b(parks?|gardens?|recreation)\b/.test(categoryText)) return 'Parks';
+  if (/\b(temples?|worship|religious|church|mosque|shrines?)\b/.test(categoryText)) return 'Temples';
   return 'Attractions';
 }
 
@@ -188,6 +194,82 @@ function toPlace(feature: MapboxPoiFeature, category: MapCategory | 'all', cente
   };
 }
 
+function fallbackTerms(category: MapCategory | 'all'): Array<{ query: string; category: MapCategory }> {
+  const terms: Record<MapCategory, string[]> = {
+    Hotels: ['hotel'],
+    Restaurants: ['restaurant'],
+    Hospitals: ['hospital'],
+    Pharmacies: ['pharmacy'],
+    Shopping: ['shopping mall'],
+    Parks: ['park', 'garden'],
+    Temples: ['temple'],
+    Attractions: ['tourist attraction'],
+    'Metro stations': ['metro station'],
+  };
+  const categories = category === 'all'
+    ? (['Hotels', 'Restaurants', 'Hospitals', 'Pharmacies', 'Shopping', 'Parks', 'Temples', 'Attractions'] as MapCategory[])
+    : [category];
+  return categories.flatMap((item) => terms[item].map((query) => ({ query, category: item })));
+}
+
+async function searchForward(query: string, center: [number, number], signal?: AbortSignal) {
+  const url = new URL(`${MAPBOX_SEARCH_URL}/forward`);
+  url.searchParams.set('q', query);
+  url.searchParams.set('access_token', MAPBOX_TOKEN);
+  url.searchParams.set('language', 'en');
+  url.searchParams.set('types', 'poi');
+  url.searchParams.set('limit', '10');
+  url.searchParams.set('proximity', `${center[1]},${center[0]}`);
+  url.searchParams.set('radius', String(SEARCH_RADIUS_DEGREES));
+  return readJson<MapboxPoiResponse>(url.toString(), signal);
+}
+
+async function searchGeocodingV5(query: string, center: [number, number], signal?: AbortSignal) {
+  const url = new URL(`https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(query)}.json`);
+  url.searchParams.set('access_token', MAPBOX_TOKEN);
+  url.searchParams.set('language', 'en');
+  url.searchParams.set('types', 'poi');
+  url.searchParams.set('limit', '10');
+  url.searchParams.set('proximity', `${center[1]},${center[0]}`);
+  return readJson<MapboxGeocodingResponse>(url.toString(), signal);
+}
+
+function toGeocodingPlace(
+  feature: MapboxGeocodingFeature,
+  category: MapCategory,
+  center: [number, number],
+): BangkokMapPlace | null {
+  const coordinates = feature.geometry?.coordinates ?? feature.center;
+  const name = feature.text?.trim();
+  if (!name || !coordinates || coordinates.length < 2 || !coordinates.every(Number.isFinite)) return null;
+  const position: [number, number] = [coordinates[1], coordinates[0]];
+  if (distanceMeters(center, position) > SEARCH_RADIUS_METERS) return null;
+  const placeCategory = featureCategory({
+    name,
+    poi_category: feature.properties?.category ? [feature.properties.category] : [],
+  }, category);
+  if (!placeCategory) return null;
+  return {
+    id: `mapbox-nearby-${feature.id || `${coordinates[0].toFixed(5)}-${coordinates[1].toFixed(5)}`}`,
+    name,
+    position,
+    category: placeCategory,
+    coordinatesSource: 'mapbox',
+    description: feature.properties?.category || placeCategory,
+    ...(feature.place_name ? { address: feature.place_name } : {}),
+  };
+}
+
+function uniquePlaces(places: BangkokMapPlace[]) {
+  const seen = new Set<string>();
+  return places.filter((place) => {
+    const key = `${normalized(place.name)}|${place.position[0].toFixed(5)}|${place.position[1].toFixed(5)}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 function cacheKey(center: [number, number], category: MapCategory | 'all') {
   return `${category}:${center[0].toFixed(3)}:${center[1].toFixed(3)}`;
 }
@@ -206,35 +288,74 @@ export async function searchNearbyPlaces(
   const cached = nearbyCache.get(key);
   if (cached && Date.now() - cached.savedAt < CACHE_TTL_MS) return cached.places;
 
-  const categoryIds = getCategoryIds(await getCategoryList(), category);
-  if (signal?.aborted) return [];
-  if (!categoryIds.length) throw new Error('Mapbox does not currently list a nearby category for this search.');
-  const results = await Promise.allSettled(categoryIds.map(async (categoryId) => {
-    const url = new URL(`${MAPBOX_SEARCH_URL}/category/${encodeURIComponent(categoryId)}`);
-    url.searchParams.set('access_token', MAPBOX_TOKEN);
-    url.searchParams.set('language', 'en');
-    url.searchParams.set('limit', String(MAX_RESULTS_PER_CATEGORY));
-    url.searchParams.set('proximity', `${longitude},${latitude}`);
-    url.searchParams.set('radius', String(SEARCH_RADIUS_DEGREES));
-    url.searchParams.set('exclude_fields', 'photos,reviews');
-    return readJson<MapboxPoiResponse>(url.toString(), signal);
-  }));
-  if (signal?.aborted) return [];
-  const failures = results.filter((result): result is PromiseRejectedResult => result.status === 'rejected');
-  const features = results.flatMap((result) => result.status === 'fulfilled' ? result.value.features ?? [] : []);
-  if (!features.length && failures.length === results.length) {
-    const firstError = failures[0]?.reason;
-    throw firstError instanceof Error ? firstError : new Error('Nearby places could not be loaded. Please try again.');
+  let primaryError: unknown;
+  try {
+    const categoryIds = getCategoryIds(await getCategoryList(), category);
+    if (signal?.aborted) return [];
+    const responses = await Promise.allSettled(categoryIds.map(async (categoryId) => {
+      const url = new URL(`${MAPBOX_SEARCH_URL}/category/${encodeURIComponent(categoryId)}`);
+      url.searchParams.set('access_token', MAPBOX_TOKEN);
+      url.searchParams.set('language', 'en');
+      url.searchParams.set('limit', String(MAX_RESULTS_PER_CATEGORY));
+      url.searchParams.set('proximity', `${longitude},${latitude}`);
+      url.searchParams.set('radius', String(SEARCH_RADIUS_DEGREES));
+      url.searchParams.set('exclude_fields', 'photos,reviews');
+      return readJson<MapboxPoiResponse>(url.toString(), signal);
+    }));
+    const failures = responses.filter((result): result is PromiseRejectedResult => result.status === 'rejected');
+    const features = responses.flatMap((result) => result.status === 'fulfilled' ? result.value.features ?? [] : []);
+    if (failures.length === responses.length && failures[0]) primaryError = failures[0].reason;
+    const places = uniquePlaces(features.flatMap((feature) => {
+      const place = toPlace(feature, category, center);
+      return place ? [place] : [];
+    }));
+    if (places.length) {
+      nearbyCache.set(key, { savedAt: Date.now(), places });
+      return places;
+    }
+  } catch (error) {
+    primaryError = error;
   }
-  const seen = new Set<string>();
-  const places = features.flatMap((feature) => {
-    const place = toPlace(feature, category, center);
-    if (!place) return [];
-    const key = `${normalized(place.name)}|${place.position[0].toFixed(5)}|${place.position[1].toFixed(5)}`;
-    if (seen.has(key)) return [];
-    seen.add(key);
-    return [place];
-  });
-  nearbyCache.set(key, { savedAt: Date.now(), places });
-  return places;
+  if (signal?.aborted) return [];
+
+  const terms = fallbackTerms(category);
+  const forwardResults = await Promise.allSettled(terms.map(async (term) => ({
+    category: term.category,
+    response: await searchForward(term.query, center, signal),
+  })));
+  if (signal?.aborted) return [];
+  const forwardFeatures = forwardResults.flatMap((result) => result.status === 'fulfilled'
+    ? result.value.response.features?.flatMap((feature) => {
+      const place = toPlace(feature, result.value.category, center);
+      return place ? [place] : [];
+    }) ?? []
+    : []);
+  const forwardPlaces = uniquePlaces(forwardFeatures);
+  if (forwardPlaces.length) {
+    nearbyCache.set(key, { savedAt: Date.now(), places: forwardPlaces });
+    return forwardPlaces;
+  }
+  const forwardFailures = forwardResults.filter((result): result is PromiseRejectedResult => result.status === 'rejected');
+  if (forwardFailures.length === forwardResults.length && forwardFailures[0]) primaryError ??= forwardFailures[0].reason;
+  if (signal?.aborted) return [];
+
+  const geocodingResults = await Promise.allSettled(terms.map(async (term) => ({
+    category: term.category,
+    response: await searchGeocodingV5(term.query, center, signal),
+  })));
+  if (signal?.aborted) return [];
+  const geocodingPlaces = uniquePlaces(geocodingResults.flatMap((result) => result.status === 'fulfilled'
+    ? result.value.response.features?.flatMap((feature) => {
+      const place = toGeocodingPlace(feature, result.value.category, center);
+      return place ? [place] : [];
+    }) ?? []
+    : []));
+  if (geocodingPlaces.length) {
+    nearbyCache.set(key, { savedAt: Date.now(), places: geocodingPlaces });
+    return geocodingPlaces;
+  }
+  const geocodingFailures = geocodingResults.filter((result): result is PromiseRejectedResult => result.status === 'rejected');
+  if (geocodingFailures.length === geocodingResults.length && geocodingFailures[0]) primaryError ??= geocodingFailures[0].reason;
+  if (primaryError) throw primaryError instanceof Error ? primaryError : new Error('Nearby places could not be loaded. Please try again.');
+  return [];
 }
