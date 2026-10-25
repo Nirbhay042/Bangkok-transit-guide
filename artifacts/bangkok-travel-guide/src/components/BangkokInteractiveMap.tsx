@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { AlertCircle, Bookmark, Check, Expand, Layers, LocateFixed, MapPin, Navigation, Search, Volume2, VolumeX, X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import './BangkokInteractiveMap.css';
@@ -293,6 +293,9 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const [routeModeManuallySelected, setRouteModeManuallySelected] = useState(false);
   const [selectedMapPlace, setSelectedMapPlace] = useState<BangkokMapPlace | null>(null);
   const [clickedMapLocation, setClickedMapLocation] = useState<ClickedMapLocation | null>(null);
+  const [mobileDetailPanelCollapsed, setMobileDetailPanelCollapsed] = useState(false);
+  const mobileDetailPanelPointerStart = useRef<number | null>(null);
+  const suppressMobileDetailPanelClick = useRef(false);
   const [pinnedMapLocations, setPinnedMapLocations] = useState<PinnedMapLocationMarker[]>(readPinnedMapLocations);
   const visiblePinnedMapLocations = useMemo(() => {
     if (!selectedGeocodedLocation?.id.startsWith('osm-saved-place:')) return pinnedMapLocations;
@@ -480,6 +483,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   }, []);
 
   useEffect(() => {
+    setMobileDetailPanelCollapsed(false);
     const frame = window.requestAnimationFrame(() => mapRef.current?.invalidateSize());
     return () => window.cancelAnimationFrame(frame);
   }, [selectedMapPlace?.id, selectedGeocodedLocation?.id, clickedMapLocation?.id]);
@@ -1758,10 +1762,42 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
 
       <div className={`bangkok-map__workspace${selectedMapPlace || selectedGeocodedLocation || clickedMapLocation ? ' has-selection' : ''}`} ref={mapWrapRef}>
         {(selectedMapPlace || selectedGeocodedLocation || clickedMapLocation) && <aside
-          className="bangkok-map__side-panel"
+          className={`bangkok-map__side-panel${mobileDetailPanelCollapsed ? ' is-collapsed' : ''}`}
           aria-label="Selected place details"
           data-testid={selectedMapPlace ? `card-map-place-${selectedMapPlace.id}` : selectedGeocodedLocation ? 'status-map-search-selected-details' : 'status-map-clicked-location'}
         >
+          <button
+            type="button"
+            className="bangkok-map__sheet-handle"
+            aria-label={mobileDetailPanelCollapsed ? 'Expand place details' : 'Collapse place details'}
+            aria-expanded={!mobileDetailPanelCollapsed}
+            onPointerDown={(event: ReactPointerEvent<HTMLButtonElement>) => {
+              mobileDetailPanelPointerStart.current = event.clientY;
+              suppressMobileDetailPanelClick.current = false;
+              event.currentTarget.setPointerCapture(event.pointerId);
+            }}
+            onPointerUp={(event: ReactPointerEvent<HTMLButtonElement>) => {
+              const startY = mobileDetailPanelPointerStart.current;
+              if (startY === null) return;
+              const distance = event.clientY - startY;
+              if (Math.abs(distance) >= 28) {
+                setMobileDetailPanelCollapsed(distance > 0);
+                suppressMobileDetailPanelClick.current = true;
+              }
+              mobileDetailPanelPointerStart.current = null;
+            }}
+            onPointerCancel={() => { mobileDetailPanelPointerStart.current = null; }}
+            onClick={() => {
+              if (suppressMobileDetailPanelClick.current) {
+                suppressMobileDetailPanelClick.current = false;
+                return;
+              }
+              setMobileDetailPanelCollapsed((collapsed) => !collapsed);
+            }}
+            data-testid="button-map-detail-sheet-toggle"
+          >
+            <span aria-hidden="true" />
+          </button>
           <button type="button" className="bangkok-map__side-close" aria-label="Close place details" onClick={() => { setSelectedMapPlace(null); setSelectedGeocodedLocation(null); setClickedMapLocation(null); }}>
             <X size={16} />
           </button>

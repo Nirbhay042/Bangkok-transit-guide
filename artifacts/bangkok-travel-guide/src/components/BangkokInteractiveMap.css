@@ -924,6 +924,7 @@
   border-right: 1px solid #e6e2ea;
   background: #fff;
 }
+.bangkok-map__sheet-handle { display: none; }
 .bangkok-map__side-close {
   position: absolute;
   z-index: 2;

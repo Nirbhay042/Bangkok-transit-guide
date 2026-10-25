@@ -271,7 +271,103 @@
   }
 
   .planner-shell.dashboard-polish .bangkok-map__workspace.has-selection {
-    grid-template-rows: minmax(220px, min(38svh, 300px)) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .planner-shell.dashboard-polish .bangkok-map__workspace.has-selection .bangkok-map__side-panel {
+    position: absolute;
+    z-index: 1200;
+    right: 8px;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    left: 8px;
+    display: grid;
+    width: auto;
+    min-height: 150px;
+    max-height: min(46%, 320px);
+    grid-template-columns: minmax(100px, 32%) minmax(0, 1fr);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid #e6e2ea;
+    border-radius: 14px;
+    background: rgb(255 255 255 / 97%);
+    box-shadow: 0 16px 36px rgb(35 28 49 / 20%);
+    animation: dashboard-map-sheet-in 220ms ease-out both;
+  }
+
+  .planner-shell.dashboard-polish .bangkok-map__workspace.has-selection .bangkok-map__sheet-handle {
+    position: absolute;
+    z-index: 5;
+    top: 5px;
+    left: 50%;
+    display: grid;
+    width: 52px;
+    height: 22px;
+    place-items: center;
+    transform: translateX(-50%);
+    border: 0;
+    border-radius: 999px;
+    padding: 0;
+    background: transparent;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .planner-shell.dashboard-polish .bangkok-map__workspace.has-selection .bangkok-map__sheet-handle span {
+    width: 34px;
+    height: 4px;
+    border-radius: 999px;
+    background: #b8b1c4;
+  }
+
+  .planner-shell.dashboard-polish .bangkok-map__workspace.has-selection .bangkok-map__side-panel.is-collapsed {
+    height: 88px;
+    min-height: 88px;
+    max-height: 88px;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  .planner-shell.dashboard-polish .bangkok-map__workspace.has-selection .bangkok-map__side-panel.is-collapsed .bangkok-map__side-image,
+  .planner-shell.dashboard-polish .bangkok-map__workspace.has-selection .bangkok-map__side-panel.is-collapsed .bangkok-map__side-image-placeholder,
+  .planner-shell.dashboard-polish .bangkok-map__workspace.has-selection .bangkok-map__side-panel.is-collapsed .bangkok-map__side-image-actions {
+    display: none;
+  }
+
+  .planner-shell.dashboard-polish .bangkok-map__workspace.has-selection .bangkok-map__side-panel.is-collapsed .bangkok-map__side-copy {
+    grid-column: 1;
+    grid-row: 1;
+    gap: 2px;
+    overflow: hidden;
+    padding: 22px 52px 7px 13px;
+  }
+
+  .planner-shell.dashboard-polish .bangkok-map__workspace.has-selection .bangkok-map__side-panel.is-collapsed .bangkok-map__side-copy h2 {
+    display: block;
+    overflow: hidden;
+    font-size: 16px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .planner-shell.dashboard-polish .bangkok-map__workspace.has-selection .bangkok-map__side-panel.is-collapsed .bangkok-map__side-copy > p,
+  .planner-shell.dashboard-polish .bangkok-map__workspace.has-selection .bangkok-map__side-panel.is-collapsed .bangkok-map__popup-facts,
+  .planner-shell.dashboard-polish .bangkok-map__workspace.has-selection .bangkok-map__side-panel.is-collapsed .bangkok-map__popup-rating,
+  .planner-shell.dashboard-polish .bangkok-map__workspace.has-selection .bangkok-map__side-panel.is-collapsed .bangkok-map__popup-actions {
+    display: none;
+  }
+
+  .planner-shell.dashboard-polish .bangkok-map__workspace.has-selection .bangkok-map__side-image,
+  .planner-shell.dashboard-polish .bangkok-map__workspace.has-selection .bangkok-map__side-image-placeholder {
+    height: clamp(132px, 24svh, 180px);
+    min-height: 132px;
+    max-height: 180px;
+  }
+
+  .planner-shell.dashboard-polish .bangkok-map__workspace.has-selection .bangkok-map__side-copy {
+    min-width: 0;
+    overflow: visible;
+    padding-top: 27px;
   }
 
   .planner-shell.dashboard-polish .bangkok-map__workspace .bangkok-map__canvas {
@@ -332,6 +428,17 @@
 
   .planner-shell.dashboard-polish :is(.planner-heading h1, .profile-map-heading h2, .profile-section-head h2) {
     text-wrap: balance;
+  }
+}
+
+@keyframes dashboard-map-sheet-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .planner-shell.dashboard-polish .bangkok-map__workspace.has-selection .bangkok-map__side-panel {
+    animation: none;
   }
 }
 
