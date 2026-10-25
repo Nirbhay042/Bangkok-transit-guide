@@ -288,6 +288,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     { mode: 'cycling', status: 'idle' },
     { mode: 'transit', status: 'unavailable' },
   ]);
+  const [routeModeManuallySelected, setRouteModeManuallySelected] = useState(false);
   const [selectedMapPlace, setSelectedMapPlace] = useState<BangkokMapPlace | null>(null);
   const [clickedMapLocation, setClickedMapLocation] = useState<ClickedMapLocation | null>(null);
   const [pinnedMapLocations, setPinnedMapLocations] = useState<PinnedMapLocationMarker[]>(readPinnedMapLocations);
@@ -650,6 +651,18 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   }, [location?.[0], location?.[1], trackingEnabled, selectedDestination?.id, selectedDestination?.position[0], selectedDestination?.position[1]]);
 
   useEffect(() => {
+    if (!location || !selectedDestination || routeModeManuallySelected) return;
+    const roadRoutes = routeResults.filter((route) => route.mode !== 'transit');
+    if (roadRoutes.some((route) => route.status === 'loading')) return;
+
+    const preferredAvailableMode = (['walking', 'driving', 'cycling'] as const)
+      .find((mode) => routeResults.find((route) => route.mode === mode)?.status === 'ready');
+    if (preferredAvailableMode && routeResults.find((route) => route.mode === travelMode)?.status !== 'ready') {
+      setTravelMode(preferredAvailableMode);
+    }
+  }, [location?.[0], location?.[1], selectedDestination?.id, routeResults, routeModeManuallySelected, travelMode]);
+
+  useEffect(() => {
     if (selectedRoute?.status !== 'ready' || !selectedRoute.coordinates?.length) return;
     const points = selectedRoute.coordinates;
     const map = mapRef.current;
@@ -891,6 +904,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     setSearch(destination.name);
     setSearchOpen(false);
     setTravelMode('walking');
+    setRouteModeManuallySelected(false);
     setFocusHotelRoute(false);
     mapWrapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     requestLocation(true);
@@ -1519,6 +1533,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     ? googleMapsTransitLink(activeRouteOrigin, selectedDestination.position, locale)
     : undefined;
   const selectTravelMode = (mode: TravelMode) => {
+    setRouteModeManuallySelected(true);
     setTravelMode(mode);
     if (mode === 'transit') {
       if (transitDirectionsHref) {
