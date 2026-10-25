@@ -137,7 +137,6 @@ export function ScrollNavbar() {
               >{categoryLabels[category]}</Link>
             ))}
             <Link href="/trips" aria-current={currentPath === '/trips' || currentPath.startsWith('/trips/') || currentPath.startsWith('/shared-trips/') ? 'page' : undefined} data-testid="link-scroll-plan-trip">Plan a trip</Link>
-            <LanguageMenu />
             <ProfileMenu />
           </>
         ) : (

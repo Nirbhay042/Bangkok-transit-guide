@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type MouseEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { useAuth } from '@clerk/react';
 import { ArrowRight, Clock3, Compass, Menu, TrainFront, X } from 'lucide-react';
 import { ProfileMenu } from '../components/ProfileMenu';
@@ -110,10 +110,21 @@ export default function Home() {
   const favoriteQuery = useListFavorites({ query: { enabled: hasTravelerAccess, queryKey: getListFavoritesQueryKey() }, request: { credentials: 'include' } });
   const recommendations = useGetPersonalizedRecommendations({ request: { credentials: 'include' } });
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   const [activeAttraction, setActiveAttraction] = useState(0);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [activeHomeSection, setActiveHomeSection] = useState<'home' | 'features' | 'places'>('home');
   const currentAttraction = bangkokAttractions[activeAttraction];
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnOutsidePress = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (!navRef.current?.contains(target) && !menuToggleRef.current?.contains(target)) setMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOnOutsidePress, true);
+    return () => document.removeEventListener('pointerdown', closeOnOutsidePress, true);
+  }, [menuOpen]);
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const updatePreference = () => setPrefersReducedMotion(preference.matches);
@@ -188,10 +199,10 @@ export default function Home() {
         <a className="wordmark" href="#top" aria-label="Bangkok guide home">
           <span className="mark">B</span>
         </a>
-        <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} data-testid="button-menu">
+        <button ref={menuToggleRef} className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} aria-controls="home-main-navigation" data-testid="button-menu">
           {menuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
-        <nav className={`top-nav ${menuOpen ? 'open' : ''}`} aria-label={isLoaded && isSignedIn ? 'Traveler navigation' : 'Public navigation'}>
+        <nav ref={navRef} id="home-main-navigation" className={`top-nav ${menuOpen ? 'open' : ''}`} aria-label={isLoaded && isSignedIn ? 'Traveler navigation' : 'Public navigation'}>
           {isLoaded && isSignedIn ? (
             <>
               <a href="#top" onClick={(event) => scrollToHomeTarget(event, 'top')} aria-current={activeHomeSection === 'home' ? 'page' : undefined} data-testid="link-home">Home</a>

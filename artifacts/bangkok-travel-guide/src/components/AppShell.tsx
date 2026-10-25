@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useAuth } from '@clerk/react';
 import { ArrowUpRight, Camera, Menu, MessageCircle, UserRound, X } from 'lucide-react';
@@ -38,6 +38,17 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
   const currentPath = pathname.replace(/\/+$/, '') || '/';
   const isTravelerHub = ['/profile', '/community', '/photos'].some((path) => currentPath === path || currentPath.startsWith(`${path}/`));
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const closeOnOutsidePress = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (!navRef.current?.contains(target) && !menuToggleRef.current?.contains(target)) setMobileNavOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOnOutsidePress, true);
+    return () => document.removeEventListener('pointerdown', closeOnOutsidePress, true);
+  }, [mobileNavOpen]);
   const isTripPath = currentPath === '/trips'
     || currentPath.startsWith('/trips/')
     || currentPath.startsWith('/shared-trips/');
@@ -58,6 +69,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
       <header className="planner-topbar">
         <Link className="wordmark" href="/" aria-label="Bangkok guide home"><span className="mark">B</span></Link>
         <button
+          ref={menuToggleRef}
           type="button"
           className="planner-menu-toggle"
           aria-label={mobileNavOpen ? 'Close navigation' : 'Open navigation'}
@@ -68,7 +80,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
         >
           {mobileNavOpen ? <X size={21} /> : <Menu size={21} />}
         </button>
-        <nav id="planner-main-navigation" className={`planner-nav${mobileNavOpen ? ' open' : ''}`} aria-label="Main navigation">
+        <nav ref={navRef} id="planner-main-navigation" className={`planner-nav${mobileNavOpen ? ' open' : ''}`} aria-label="Main navigation">
           {isLoaded && isSignedIn ? (
             <>
               <Link href="/dashboard" onClick={() => setMobileNavOpen(false)} aria-current={currentPath === '/dashboard' ? 'page' : undefined} className={currentPath === '/dashboard' ? 'nav-current' : undefined} data-testid="link-dashboard">Dashboard</Link>
@@ -85,7 +97,6 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
                 </Link>
               ))}
               <Link href="/trips" onClick={() => setMobileNavOpen(false)} aria-current={isTripPath ? 'page' : undefined} className={isTripPath ? 'nav-current' : undefined} data-testid="link-plan-trip">Plan a trip</Link>
-              <LanguageMenu />
               <ProfileMenu />
             </>
           ) : (
