@@ -8,19 +8,57 @@
   }
 
   .planner-shell.dashboard-polish > .planner-topbar {
+    position: relative;
+    z-index: 12010;
+    isolation: isolate;
+    overflow: visible;
     padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right));
   }
 
   .planner-shell.dashboard-polish > .planner-topbar .planner-nav {
-    max-width: calc(100% - 95px);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
+    position: absolute;
+    top: calc(100% + 7px);
+    right: 12px;
+    left: 12px;
+    z-index: 12020;
+    display: none !important;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    width: auto;
+    max-width: none;
+    max-height: calc(100dvh - 86px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 10px;
+    border: 1px solid #dfc9d8 !important;
+    border-radius: 14px;
+    background: #fff !important;
+    background-color: #fff !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    box-shadow: 0 18px 42px rgb(35 18 31 / 28%) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
 
-  .planner-shell.dashboard-polish > .planner-topbar .planner-nav::-webkit-scrollbar {
-    display: none;
+  .planner-shell.dashboard-polish > .planner-topbar .planner-nav.open {
+    display: flex !important;
+  }
+
+  .planner-shell.dashboard-polish > .planner-topbar .planner-nav > a,
+  .planner-shell.dashboard-polish > .planner-topbar .planner-nav .language-menu-trigger,
+  .planner-shell.dashboard-polish > .planner-topbar .planner-nav .profile-menu-trigger {
+    opacity: 1 !important;
+    color: #17131a !important;
+  }
+
+  .planner-shell.dashboard-polish > .planner-topbar .planner-nav > a:not(.nav-signup),
+  .planner-shell.dashboard-polish > .planner-topbar .planner-nav .language-menu-trigger,
+  .planner-shell.dashboard-polish > .planner-topbar .planner-nav .profile-menu-trigger {
+    background: #fff !important;
+    border-radius: 9px;
   }
 
   .planner-shell.dashboard-polish .planner-main {
