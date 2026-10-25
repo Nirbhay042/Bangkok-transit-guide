@@ -967,6 +967,9 @@ export default function MapboxGLCanvas(props: RendererProps) {
             && location.position[0] === propsRef.current.trackingStartPoint[0]
             && location.position[1] === propsRef.current.trackingStartPoint[1],
           );
+          const isRouteDestination = Boolean(
+            location && propsRef.current.destinationMarker?.id === location.id,
+          );
           const shouldRenderMarker = Boolean(location && (location.id.startsWith('osm-') || pinnedLocation));
           if (!location || !shouldRenderMarker || !isValidMapPoint(location.position) || (replacedByTrackingStart && !pinnedLocation)) {
             searchMarkerRef.current?.remove();
@@ -974,8 +977,12 @@ export default function MapboxGLCanvas(props: RendererProps) {
             return;
           }
           const coordinates: [number, number] = [location.position[1], location.position[0]];
-          const markerLabel = pinnedLocation ? `Pinned location: ${location.name}` : `Searched location: ${location.name}`;
-          const markerSvg = pinnedLocation ? PINNED_MAP_LOCATION_MARKER_SVG : SEARCH_RESULT_MARKER_SVG;
+          const markerLabel = pinnedLocation
+            ? `Pinned location: ${location.name}`
+            : isRouteDestination ? `Destination: ${location.name}` : `Searched location: ${location.name}`;
+          const markerSvg = pinnedLocation
+            ? PINNED_MAP_LOCATION_MARKER_SVG
+            : isRouteDestination ? createMarkerSvg(undefined, '#f20d26', 'destination') : SEARCH_RESULT_MARKER_SVG;
           const existingMarker = searchMarkerRef.current;
           if (existingMarker) {
             existingMarker.setLngLat(coordinates);

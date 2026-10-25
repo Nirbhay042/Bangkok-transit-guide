@@ -1650,7 +1650,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
               })()}
               {selectedGeocodedLocation?.id === `osm-guide-${selectedMapPlace.id}`
                 ? <div className="bangkok-map__popup-actions">
-                  <button type="button" disabled title="Button behavior will be configured in the next step." data-testid="button-geocoded-place-directions"><Navigation size={15} />Directions</button>
+                  <button type="button" onClick={() => selectedGeocodedLocation && startDirections(selectedGeocodedLocation)} data-testid="button-geocoded-place-directions"><Navigation size={15} />Directions</button>
                   <button
                     type="button"
                     onClick={() => selectedGeocodedLocation && togglePinnedMapLocation(selectedGeocodedLocation)}
@@ -1705,7 +1705,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
                 {selectedGeocodedLocation.imageSource && <> · <a href={selectedGeocodedLocation.imageSource} target="_blank" rel="noopener noreferrer">Source</a></>}
               </small>}
               <div className="bangkok-map__popup-actions">
-                <button type="button" disabled title="Button behavior will be configured in the next step." data-testid="button-geocoded-place-directions"><Navigation size={15} />Directions</button>
+                <button type="button" onClick={() => startDirections(selectedGeocodedLocation)} data-testid="button-geocoded-place-directions"><Navigation size={15} />Directions</button>
                 <button
                   type="button"
                   onClick={() => togglePinnedMapLocation(selectedGeocodedLocation)}
