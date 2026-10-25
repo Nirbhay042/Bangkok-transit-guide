@@ -347,12 +347,6 @@ export default function Home() {
         </>}
       </main>
 
-      <footer className="footer">
-        <span>Bangkok Travel Guide · Hotels, food, transit and places to visit</span>
-        <span>{hasTravelerAccess ? 'Details can change. Confirm hotel information, opening hours and fares with providers.' : 'Sign in to view the full Bangkok guide.'}</span>
-        <Link href="/photo-credits">{getStaticTranslation(locale, 'Photo credits')}</Link>
-        <a href="#top">Back to top ↑</a>
-      </footer>
     </div>
   );
 }
