@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useAuth } from '@clerk/react';
 import { ArrowUpRight } from 'lucide-react';
-import { useHealthCheck } from '@workspace/api-client-react';
 import { travelerNavigationCategories, type GuideCategory } from '../data/guide';
 import { ProfileMenu } from './ProfileMenu';
 import { LanguageMenu } from '../i18n/LanguageMenu';
@@ -41,7 +40,17 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
     || currentPath.startsWith('/trips/')
     || currentPath.startsWith('/shared-trips/');
   const { isSignedIn, isLoaded } = useAuth();
-  const health = useHealthCheck({ request: { credentials: 'include' } });
+  const footerFeatures = [
+    { href: '/dashboard', label: 'Dashboard' },
+    { href: '/guide/hotels', label: 'Hotels' },
+    { href: '/guide/food', label: 'Eat' },
+    { href: '/guide/metro', label: 'Metro' },
+    { href: '/guide/streets', label: 'Streets' },
+    { href: '/guide/places', label: 'Popular places' },
+    { href: '/trips', label: 'Plan a trip' },
+    { href: '/community', label: 'Community' },
+    { href: '/photos', label: 'Traveler photos' },
+  ];
   return (
     <div className={`planner-shell${className ? ` ${className}` : ''}`}>
       <header className="planner-topbar">
@@ -81,7 +90,17 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
         </div>
         {children}
       </main>
-      <footer className="planner-footer"><span>Bangkok Travel Guide</span><span>Hotels, food, transit and places to visit.</span><span className={`service-status ${health.isError ? 'offline' : ''}`}><i />{health.isError ? 'Some guide details may be unavailable' : health.data?.status === 'ok' ? 'Guide services online' : 'Checking guide services'}</span><Link href="/photo-credits">{getStaticTranslation(locale, 'Photo credits')}</Link><Link href="/">Back to the guide</Link></footer>
+      <footer className="planner-footer">
+        <div className="planner-footer__intro">
+          <strong>{getStaticTranslation(locale, 'Explore the guide')}</strong>
+          <span>{getStaticTranslation(locale, 'Search the map, save places, plan trips and browse traveler photos.')}</span>
+        </div>
+        <nav className="planner-footer__features" aria-label={getStaticTranslation(locale, 'Guide features')}>
+          {footerFeatures.map(({ href, label }) => (
+            <Link key={href} href={href}>{getStaticTranslation(locale, label)}</Link>
+          ))}
+        </nav>
+      </footer>
     </div>
   );
 }
