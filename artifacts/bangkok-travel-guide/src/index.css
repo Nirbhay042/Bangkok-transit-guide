@@ -4448,3 +4448,61 @@ main[style*="min-height: 100dvh"] {
   appearance: none;
   -webkit-appearance: none;
 }
+
+/* Keep the shared mobile planner menu opaque and readable on every route. */
+@media (max-width: 760px) {
+  .planner-shell > .planner-topbar {
+    position: relative;
+    z-index: 12000;
+    isolation: isolate;
+    overflow: visible;
+  }
+
+  .planner-shell > .planner-topbar .planner-nav,
+  .planner-shell > .planner-topbar .planner-nav.open {
+    z-index: 12020 !important;
+    background: #fff !important;
+    background-color: #fff !important;
+    background-image: none !important;
+    border: 1px solid #dfc9d8 !important;
+    box-shadow: 0 18px 42px rgb(35 18 31 / 28%) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    filter: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .planner-shell > .planner-topbar .planner-nav.open {
+    display: flex !important;
+  }
+
+  .planner-shell > .planner-topbar .planner-nav.open > a:not(.nav-signup),
+  .planner-shell > .planner-topbar .planner-nav.open .language-menu-trigger,
+  .planner-shell > .planner-topbar .planner-nav.open .profile-menu-trigger {
+    min-height: 44px;
+    background: #fff !important;
+    color: #17131a !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    text-shadow: none !important;
+  }
+
+  .planner-shell > .planner-topbar .planner-nav.open > a:not(.nav-signup) {
+    border-bottom: 1px solid #eee8ef;
+  }
+
+  .planner-shell > .planner-topbar .planner-nav.open > .language-menu,
+  .planner-shell > .planner-topbar .planner-nav.open > .profile-menu {
+    background: #fff !important;
+  }
+
+  .planner-shell > .planner-topbar .planner-nav.open .language-menu-list,
+  .planner-shell > .planner-topbar .planner-nav.open .profile-menu-list {
+    z-index: 12030 !important;
+    border: 1px solid #e5dce7 !important;
+    background: #fff !important;
+    color: #17131a !important;
+    opacity: 1 !important;
+  }
+}
