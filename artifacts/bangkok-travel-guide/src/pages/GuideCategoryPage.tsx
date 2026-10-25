@@ -14,6 +14,7 @@ import { AppShell } from '../components/AppShell';
 import { GuideCard } from '../components/GuideCard';
 import { HotelListingCard } from '../components/HotelListingCard';
 import { MetroTimetablePanel } from '../components/MetroTimetablePanel';
+import { MetroDesignPreview } from '../components/MetroDesignPreview';
 import { buildHotelDirectory, hasHotelRateSnapshot, type HotelDirectoryListing } from '../data/hotel-directory';
 import { buildFoodDirectory } from '../data/food-directory';
 import { isPointInBangkok, type BangkokMapPlace } from '../data/bangkok-map';
@@ -773,20 +774,26 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               <button type="button" className="eat-directory-filter__clear" onClick={clearFoodFilters}>Clear filters</button>
             </div>}
       </> : category === 'Metro & transit' ? <>
-        <MetroTimetablePanel />
-        <section className="guide-grid" aria-label={`${category} recommendations`}>
-          {shuffledEntries.map((entry, index) => (
-            <GuideCard
-              key={entry.id}
-              entry={entry}
-              index={index}
-              saved={favoriteIds.has(entry.id)}
-              ratingSummary={summariesByPlace.get(entry.id) ?? null}
-              onToggleSaved={() => toggleFavorite(entry.id)}
-                onFindFood={findFoodPlace}
-            />
-          ))}
-        </section>
+        <MetroDesignPreview
+          currentTimetable={
+            <>
+              <MetroTimetablePanel />
+              <section className="guide-grid" aria-label={`${category} recommendations`}>
+                {shuffledEntries.map((entry, index) => (
+                  <GuideCard
+                    key={entry.id}
+                    entry={entry}
+                    index={index}
+                    saved={favoriteIds.has(entry.id)}
+                    ratingSummary={summariesByPlace.get(entry.id) ?? null}
+                    onToggleSaved={() => toggleFavorite(entry.id)}
+                    onFindFood={findFoodPlace}
+                  />
+                ))}
+              </section>
+            </>
+          }
+        />
       </> : category === 'Streets & neighborhoods' ? <>
         <section className="eat-directory-toolbar" aria-label="Find a Bangkok street">
           <label className="eat-directory-search">
