@@ -5,6 +5,8 @@ description: The user's accuracy requirements for Bangkok rail schedules.
 
 Use operator-published timetable data only. Do not estimate or invent exact arrival times for a selected station-to-station trip; show them as unavailable when the official source does not publish them. Distinguish scheduled service information from live arrival tracking, and make the operator source and schedule date visible.
 
+For SRT national-rail data, show only timings for stations in Bangkok on the Bangkok guide; do not list the other province stops.
+
 When a requested timing is unavailable in the official data, tell the user which service, station, date, or time is missing. The user will check the official source and provide the missing information.
 
 When the user sends schedule data they checked on an operator site, add those values exactly as provided. Preserve the operator, route/station, service date or day type, and source URL when supplied; do not infer missing times or present user-provided entries as independently verified.
