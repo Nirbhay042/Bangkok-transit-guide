@@ -10,6 +10,7 @@
 - [Street and place photo sourcing](place-photo-attribution.md) — use matched licensed photos; keep required credits on Photo Credits and placeholders for unverified images.
 - [Spreadsheet directory placement](spreadsheet-directory-placement.md) — preserve Eat sheets and filters; show only real traveler ratings, without seeded scores or empty placeholders.
 - [Official metro timetable policy](metro-timetable-policy.md) — use official schedules only; flag missing times for the user to verify, never estimate them.
+- [Official Bangkok rail station data](bangkok-rail-station-data.md) — EBM’s station-list service covers five lines; check current operator counts and Pink Line branch stops.
 - [Street guide filter taxonomy](street-guide-filter-taxonomy.md) — group street cards by their primary “why famous” theme, not geographic area.
 - [Directory shuffle timing](directory-shuffle-timing.md) — keep card order stable across page visits; reshuffle only on a full browser refresh.
 - [Mobile-first guide UI](mobile-first-guide-ui.md) — this website is mainly for mobile; preserve the current design while improving responsive screens.
