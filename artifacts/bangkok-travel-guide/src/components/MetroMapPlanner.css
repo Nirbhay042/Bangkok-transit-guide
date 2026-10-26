@@ -104,21 +104,6 @@
   font: 500 11px/1.45 var(--app-font-mono, monospace);
 }
 
-.metro-map__legend {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin-top: 8px;
-  color: var(--map-copy);
-  font: 500 10px/1.2 var(--app-font-mono, monospace);
-}
-
-.metro-map__legend-line {
-  width: 28px;
-  height: 0;
-  border-top: 2px dashed var(--map-violet);
-}
-
 .metro-map-planner__zoom {
   display: flex;
   flex: 0 0 auto;
@@ -135,6 +120,7 @@
   background: var(--map-paper);
   color: var(--map-violet);
   cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
 }
 
 .metro-map-planner__zoom button:hover:not(:disabled) {
@@ -154,119 +140,38 @@
 }
 
 .metro-map-planner__viewport {
-  width: 100%;
-  height: min(74dvh, 860px);
-  min-height: 440px;
+  width: min(100%, 78dvh, 900px);
+  aspect-ratio: 1 / 1;
   min-width: 0;
+  margin-inline: auto;
   overflow: auto;
-  border-top: 1px solid var(--map-border);
-  border-bottom: 1px solid var(--map-border);
   overscroll-behavior: contain;
   touch-action: pan-x pan-y;
   -webkit-overflow-scrolling: touch;
-  background-color: var(--map-paper);
+  background: var(--map-paper);
   scrollbar-color: var(--map-violet) var(--bkk-surface-soft, #f0edfb);
   scrollbar-width: thin;
+  cursor: grab;
+  user-select: none;
 }
 
-.metro-map__svg {
+.metro-map-planner__viewport:active { cursor: grabbing; }
+.metro-map-planner__viewport:focus-visible { outline-offset: 4px; }
+
+.metro-map__stage {
+  display: grid;
+  aspect-ratio: 1 / 1;
+  place-items: center;
+}
+
+.metro-map__artwork {
   display: block;
   max-width: none;
-  background-color: var(--map-paper);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  -webkit-user-drag: none;
 }
-
-.metro-map__route-title,
-.metro-map__station-code,
-.metro-map__station-name,
-.metro-map__branch-title {
-  font-family: var(--app-font-sans, sans-serif);
-  paint-order: stroke;
-  stroke: var(--map-paper);
-  stroke-linejoin: round;
-}
-
-.metro-map__route-title {
-  font-size: 17px;
-  font-weight: 700;
-  stroke-width: 5px;
-}
-
-.metro-map__route-path {
-  fill: none;
-  stroke-width: 8px;
-  stroke-linecap: round;
-}
-
-.metro-map__transfers path:first-of-type {
-  fill: none;
-  stroke: var(--map-paper);
-  stroke-width: 10px;
-  stroke-linecap: round;
-}
-
-.metro-map__transfers .metro-map__transfer-core {
-  fill: none;
-  stroke: var(--map-violet);
-  stroke-width: 3px;
-  stroke-dasharray: 6 8;
-  stroke-linecap: round;
-}
-
-.metro-map__station-node {
-  fill: var(--map-paper);
-  stroke-width: 3px;
-}
-
-.metro-map__station.is-interchange .metro-map__station-node {
-  fill: var(--bkk-surface-lotus, #f7edf7);
-  stroke-width: 4px;
-}
-
-.metro-map__station-core {
-  fill: var(--map-pink);
-  stroke: none;
-}
-
-.metro-map__station-code {
-  fill: var(--map-violet);
-  font-family: var(--app-font-mono, monospace);
-  font-size: 9px;
-  font-weight: 600;
-  stroke-width: 3.5px;
-}
-
-.metro-map__station-name {
-  fill: var(--map-ink);
-  font-size: 11px;
-  font-weight: 550;
-  stroke-width: 4px;
-}
-
-.metro-map__branch path {
-  fill: none;
-  stroke: #dc4e9a;
-  stroke-width: 7px;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.metro-map__branch-title {
-  fill: #bd4088;
-  font-size: 12px;
-  font-weight: 700;
-  stroke-width: 4px;
-}
-
-.metro-map__sources {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px 14px;
-  padding: 10px 0 0;
-  color: var(--map-copy);
-  font: 500 10px/1.4 var(--app-font-mono, monospace);
-}
-
-.metro-map__sources > span:first-child { color: var(--map-violet); }
 
 @media (max-width: 760px) {
   .metro-map-planner {
@@ -299,13 +204,10 @@
   .metro-map__intro p { max-width: 290px; font-size: 10px; }
   .metro-map-planner__zoom { margin-left: auto; }
   .metro-map-planner__zoom button { width: 40px; height: 40px; }
-  .metro-map-planner__viewport {
-    height: 65dvh;
-    min-height: 390px;
-  }
+  .metro-map-planner__viewport { width: min(100%, 80dvh, 900px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .metro-map__svg { scroll-behavior: auto; }
+  .metro-map-planner__field input,
   .metro-map-planner__zoom button { transition: none; }
 }
