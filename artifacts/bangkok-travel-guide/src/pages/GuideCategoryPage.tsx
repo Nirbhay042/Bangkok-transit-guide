@@ -13,8 +13,7 @@ import {
 import { AppShell } from '../components/AppShell';
 import { GuideCard } from '../components/GuideCard';
 import { HotelListingCard } from '../components/HotelListingCard';
-import { MetroTimetablePanel } from '../components/MetroTimetablePanel';
-import { MetroDesignPreview } from '../components/MetroDesignPreview';
+import { MetroMapPlanner } from '../components/MetroMapPlanner';
 import { buildHotelDirectory, hasHotelRateSnapshot, type HotelDirectoryListing } from '../data/hotel-directory';
 import { buildFoodDirectory } from '../data/food-directory';
 import { isPointInBangkok, type BangkokMapPlace } from '../data/bangkok-map';
@@ -31,7 +30,7 @@ import { queueGuidePlaceMapFocus } from '../lib/guide-place-map-handoff';
 const categoryIntro: Record<GuideCategory, string> = {
   Hotels: 'Search Bangkok stays by name or area. Agoda prices are dated snapshots, not live availability.',
   'Food & drink': 'Find restaurants, street food and cafés across Bangkok.',
-  'Metro & transit': 'Check rail lines, stations and transfer information.',
+  'Metro & transit': 'Use the network map to find your bearings across Bangkok.',
   'Streets & neighborhoods': 'Compare Bangkok neighborhoods and nearby sights.',
   'Places to see': 'Browse temples, markets and Bangkok landmarks.',
 };
@@ -774,26 +773,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               <button type="button" className="eat-directory-filter__clear" onClick={clearFoodFilters}>Clear filters</button>
             </div>}
       </> : category === 'Metro & transit' ? <>
-        <MetroDesignPreview
-          currentTimetable={
-            <>
-              <MetroTimetablePanel />
-              <section className="guide-grid" aria-label={`${category} recommendations`}>
-                {shuffledEntries.map((entry, index) => (
-                  <GuideCard
-                    key={entry.id}
-                    entry={entry}
-                    index={index}
-                    saved={favoriteIds.has(entry.id)}
-                    ratingSummary={summariesByPlace.get(entry.id) ?? null}
-                    onToggleSaved={() => toggleFavorite(entry.id)}
-                    onFindFood={findFoodPlace}
-                  />
-                ))}
-              </section>
-            </>
-          }
-        />
+        <MetroMapPlanner />
       </> : category === 'Streets & neighborhoods' ? <>
         <section className="eat-directory-toolbar" aria-label="Find a Bangkok street">
           <label className="eat-directory-search">
