@@ -210,8 +210,241 @@ function escapeSvg(value: string) {
   }[character] ?? character));
 }
 
+type UpperReferenceLabel = {
+  name: string;
+  x: number;
+  y: number;
+  lines?: string[];
+};
+
+// Coordinates are read from the user's high-resolution upper-map reference
+// and aligned to the existing full-map screenshot.
+const UPPER_REFERENCE_LABELS: UpperReferenceLabel[] = [
+  { name: 'Yaek Pak Kret', x: 220, y: 273, lines: ['Yaek Pak Kret'] },
+  { name: 'Pak Kret Bypass', x: 341, y: 230, lines: ['Pak Kret', 'Bypass'] },
+  { name: 'Chaeng Watthana–Pak Kret 28', x: 410, y: 306, lines: ['Chaeng Watthana', 'Pak Kret 28'] },
+  { name: 'Si Rat', x: 473, y: 232 },
+  { name: 'Muang Thong Thani', x: 540, y: 300, lines: ['Muang Thong', 'Thani'] },
+  { name: 'Chaeng Watthana 14', x: 618, y: 236, lines: ['Chaeng Watthana', '14'] },
+  { name: 'Government Complex', x: 675, y: 306, lines: ['Government', 'Complex'] },
+  { name: 'National Telecom', x: 742, y: 230, lines: ['National', 'Telecom'] },
+  { name: 'Lak Si', x: 784, y: 300 },
+  { name: 'Rajabhat Phranakhon', x: 875, y: 305, lines: ['Rajabhat', 'Phranakhon'] },
+  { name: 'Wat Phra Sri Mahathat', x: 898, y: 230, lines: ['Wat Phra Sri', 'Mahathat'] },
+  { name: 'Ram Inthra 3', x: 1003, y: 230, lines: ['Ram Inthra', '3'] },
+  { name: 'Lat Pla Khao', x: 1058, y: 230, lines: ['Lat Pla', 'Khao'] },
+  { name: 'Ram Inthra Kor Mor 4', x: 1115, y: 305, lines: ['Ram Inthra', 'Kor Mor 4'] },
+  { name: 'Maiyalap', x: 1175, y: 241 },
+  { name: 'Ram Inthra Kor Mor 6', x: 1296, y: 230, lines: ['Ram Inthra', 'Kor Mor 6'] },
+  { name: 'Vacharaphol', x: 1233, y: 300 },
+  { name: 'Khu Bon', x: 1350, y: 305 },
+  { name: 'Ram Inthra Kor Mor 9', x: 1413, y: 230, lines: ['Ram Inthra', 'Kor Mor 9'] },
+  { name: 'Outer Ring Road–Ram Inthra', x: 1544, y: 249, lines: ['Outer Ring Road', 'Ram Inthra'] },
+  { name: 'Nopparat', x: 1458, y: 316 },
+  { name: 'Bang Chan', x: 1485, y: 358 },
+  { name: 'Setthabutbamphen', x: 1497, y: 400 },
+  { name: 'Min Buri Market', x: 1533, y: 448 },
+  { name: 'Min Buri', x: 1593, y: 490 },
+
+  { name: 'Rangsit', x: 846, y: 34 },
+  { name: 'Lak Hok', x: 848, y: 92 },
+  { name: 'Don Mueang', x: 855, y: 149 },
+  { name: 'Kan Kheha', x: 757, y: 198 },
+  { name: 'Thung Song Hong', x: 860, y: 350, lines: ['Thung Song', 'Hong'] },
+  { name: 'Bang Khen', x: 856, y: 449 },
+  { name: 'Wat Samian Nari', x: 854, y: 547, lines: ['Wat Samian', 'Nari'] },
+  { name: 'Chatuchak', x: 855, y: 640 },
+
+  { name: 'Royal Thai Air Force Museum', x: 1101, y: 49, lines: ['Royal Thai Air Force', 'Museum'] },
+  { name: 'Khu Khot', x: 1367, y: 48 },
+  { name: 'Yaek Kor Por Aor', x: 1260, y: 80, lines: ['Yaek Kor', 'Por Aor'] },
+  { name: 'Bhumibol Adulyadej Hospital', x: 1056, y: 83, lines: ['Bhumibol Adulyadej', 'Hospital'] },
+  { name: 'Saphan Mai', x: 1047, y: 116 },
+  { name: 'Sai Yud', x: 994, y: 148 },
+  { name: 'Phahon Yothin 59', x: 937, y: 180, lines: ['Phahon Yothin', '59'] },
+  { name: '11th Infantry Regiment', x: 988, y: 316, lines: ['11th Infantry', 'Regiment'] },
+  { name: 'Bang Bua', x: 988, y: 366 },
+  { name: 'Royal Forest Department', x: 1017, y: 416, lines: ['Royal Forest', 'Department'] },
+  { name: 'Kasetsart University', x: 1014, y: 466, lines: ['Kasetsart', 'University'] },
+  { name: 'Sena Nikhom', x: 993, y: 515 },
+  { name: 'Ratchayothin', x: 995, y: 566 },
+  { name: 'Phahon Yothin 24', x: 1017, y: 615, lines: ['Phahon Yothin', '24'] },
+  { name: 'Ha Yaek Lat Phrao', x: 1006, y: 657, lines: ['Ha Yaek Lat Phrao'] },
+
+  { name: 'Khlong Bang Phai', x: 163, y: 540, lines: ['Khlong', 'Bang Phai'] },
+  { name: 'Talad Bang Yai', x: 135, y: 607, lines: ['Talad', 'Bang Yai'] },
+  { name: 'Sam Yaek Bang Yai', x: 121, y: 657, lines: ['Sam Yaek', 'Bang Yai'] },
+  { name: 'Bang Phlu', x: 217, y: 702 },
+  { name: 'Bang Rak Yai', x: 263, y: 615, lines: ['Bang', 'Rak Yai'] },
+  { name: 'Bang Rak Noi Tha It', x: 333, y: 696, lines: ['Bang Rak', 'Noi Tha It'] },
+  { name: 'Sai Ma', x: 367, y: 623 },
+  { name: 'Phra Nangklao Bridge', x: 410, y: 699, lines: ['Phra Nangklao', 'Bridge'] },
+  { name: 'Yaek Nonthaburi 1', x: 480, y: 627, lines: ['Yaek Nonthaburi', '1'] },
+  { name: 'Bang Krasor', x: 517, y: 702 },
+  { name: 'Nonthaburi Civic Center', x: 614, y: 614, lines: ['Nonthaburi', 'Civic Center'] },
+  { name: 'Ministry of Public Health', x: 658, y: 664, lines: ['Ministry of', 'Public Health'] },
+  { name: 'Yaek Tiwanon', x: 689, y: 705, lines: ['Yaek', 'Tiwanon'] },
+  { name: 'Wong Sawang', x: 813, y: 690 },
+  { name: 'Bang Pho', x: 715, y: 730 },
+  { name: 'Bang Son', x: 790, y: 730 },
+];
+
+const MIDDLE_REFERENCE_LABELS: UpperReferenceLabel[] = [
+  { name: 'Bang Phlu', x: 195, y: 12 },
+  { name: 'Bang Rak Yai', x: 279, y: 12, lines: ['Bang Rak', 'Yai'] },
+  { name: 'Bang Rak Noi Tha It', x: 312, y: 12, lines: ['Bang Rak Noi', 'Tha It'] },
+  { name: 'Phra Nangklao Bridge', x: 410, y: 12, lines: ['Phra Nangklao', 'Bridge'] },
+  { name: 'Bang Krasor', x: 495, y: 12 },
+  { name: 'Yaek Tiwanon', x: 672, y: 20, lines: ['Yaek', 'Tiwanon'] },
+  { name: 'Wong Sawang', x: 715, y: 63, lines: ['Wong', 'Sawang'] },
+  { name: 'Chatuchak Park', x: 857, y: 37, lines: ['Chatuchak', 'Park'] },
+  { name: 'Kamphaeng Phet', x: 854, y: 88, lines: ['Kamphaeng', 'Phet'] },
+  { name: 'Mo Chit', x: 958, y: 80 },
+  { name: 'Ratchadaphisek', x: 1098, y: 141 },
+  { name: 'Lat Phrao 101', x: 1302, y: 140, lines: ['Lat Phrao 101'] },
+  { name: 'Bang Pho', x: 614, y: 131 },
+  { name: 'Bang Son', x: 676, y: 131 },
+  { name: 'Tao Poon', x: 704, y: 195, lines: ['Tao', 'Poon'] },
+  { name: 'Bang Sue', x: 787, y: 162, lines: ['Bang', 'Sue'] },
+  { name: 'Saphan Khwai', x: 917, y: 188, lines: ['Saphan', 'Khwai'] },
+  { name: 'Sutthisan', x: 1080, y: 197 },
+  { name: 'Bang Kapi', x: 1308, y: 206 },
+  { name: 'Taling Chan', x: 229, y: 181 },
+  { name: 'Bang Bamru', x: 460, y: 240 },
+  { name: 'Bang O', x: 605, y: 223 },
+  { name: 'Ari', x: 853, y: 239 },
+  { name: 'Sanam Pao', x: 734, y: 264 },
+  { name: 'Bang Phlat', x: 560, y: 273 },
+  { name: 'Huai Khwang', x: 1069, y: 265 },
+  { name: 'Yaek Lam Sali', x: 1321, y: 281, lines: ['Yaek Lam', 'Sali'] },
+  { name: 'Thailand Cultural Centre', x: 1067, y: 305, lines: ['Thailand Cultural', 'Centre'] },
+  { name: 'Victory Monument', x: 693, y: 313, lines: ['Victory', 'Monument'] },
+  { name: 'Sirindhorn', x: 499, y: 330 },
+  { name: 'Phra Ram 9', x: 982, y: 347 },
+  { name: 'Ratchaprarop', x: 796, y: 357 },
+  { name: 'Si Kritha', x: 1297, y: 355 },
+  { name: 'Bang Yi Khan', x: 452, y: 390 },
+  { name: 'Phaya Thai', x: 641, y: 390 },
+  { name: 'Phetchaburi', x: 970, y: 389 },
+  { name: 'Ban Thap Chang', x: 1435, y: 398, lines: ['Ban Thap', 'Chang'] },
+  { name: 'Hua Mak', x: 1303, y: 405 },
+  { name: 'Ramkhamhaeng', x: 1096, y: 406 },
+  { name: 'Lat Krabang', x: 1620, y: 389, lines: ['Lat', 'Krabang'] },
+  { name: 'Makkasan', x: 875, y: 430 },
+  { name: 'Bang Khun Non', x: 400, y: 448, lines: ['Bang Khun', 'Non'] },
+  { name: 'Ratchathewi', x: 636, y: 455 },
+  { name: 'Sukhumvit', x: 967, y: 472 },
+  { name: 'Siam', x: 720, y: 480 },
+  { name: 'Chit Lom', x: 770, y: 470, lines: ['Chit', 'Lom'] },
+  { name: 'Phloen Chit', x: 820, y: 470, lines: ['Phloen', 'Chit'] },
+  { name: 'Nana', x: 870, y: 480 },
+  { name: 'Asok', x: 951, y: 505 },
+  { name: 'Fai Chai', x: 316, y: 505 },
+  { name: 'Kalantan', x: 1295, y: 484 },
+  { name: 'National Stadium', x: 614, y: 528, lines: ['National', 'Stadium'] },
+  { name: 'Ratchadamri', x: 789, y: 539 },
+  { name: 'Si Nut', x: 1293, y: 539 },
+  { name: 'Phrom Phong', x: 1009, y: 540, lines: ['Phrom Phong'] },
+  { name: 'Charan 13', x: 266, y: 555 },
+  { name: 'Queen Sirikit National Convention Centre', x: 881, y: 556, lines: ['QSNCC'] },
+  { name: 'Suvarnabhumi Airport', x: 1620, y: 553, lines: ['Suvarnabhumi', '(Airport)'] },
+  { name: 'Tha Phra', x: 185, y: 580 },
+  { name: 'Sala Daeng', x: 716, y: 580, lines: ['Sala', 'Daeng'] },
+  { name: 'Thong Lo', x: 1035, y: 573 },
+  { name: 'Itsaraphap', x: 304, y: 590 },
+  { name: 'Hua Lamphong', x: 586, y: 590 },
+  { name: 'Lumphini', x: 820, y: 589 },
+  { name: 'Srinagarindra 38', x: 1316, y: 592, lines: ['Srinagarindra', '38'] },
+  { name: 'Sam Yot', x: 458, y: 610 },
+  { name: 'Sanam Chai', x: 382, y: 610 },
+  { name: 'Wat Mangkon', x: 518, y: 626 },
+  { name: 'Sam Yan', x: 640, y: 625 },
+  { name: 'Si Lom', x: 716, y: 642 },
+  { name: 'Khlong Toei', x: 930, y: 650, lines: ['Khlong', 'Toei'] },
+  { name: 'Ekkamai', x: 1040, y: 620 },
+  { name: 'Phra Khanong', x: 1095, y: 640, lines: ['Phra', 'Khanong'] },
+  { name: 'On Nut', x: 1123, y: 672 },
+  { name: 'Chong Nonsi', x: 694, y: 667, lines: ['Chong Nonsi'] },
+  { name: 'Saint Louis', x: 743, y: 739, lines: ['Saint Louis'] },
+  { name: 'Akhan Songkhro', x: 820, y: 700, lines: ['Akhan', 'Songkhro'] },
+  { name: 'Technic Krungthep', x: 885, y: 734, lines: ['Technic', 'Krungthep'] },
+  { name: 'Thanon Chan', x: 879, y: 780, lines: ['Thanon Chan'] },
+  { name: 'Ratchaphruek', x: 294, y: 773 },
+  { name: 'Bang Phai', x: 170, y: 640 },
+  { name: 'Pho Nimit', x: 378, y: 680, lines: ['Pho', 'Nimit'] },
+  { name: 'Talat Phlu', x: 304, y: 689 },
+  { name: 'Khlong San', x: 450, y: 680, lines: ['Khlong San'] },
+  { name: 'Charoen Nakhon', x: 570, y: 680, lines: ['Charoen', 'Nakhon'] },
+  { name: 'Surasak', x: 662, y: 697 },
+  { name: 'Bang Wa', x: 199, y: 706 },
+  { name: 'Bang Chak', x: 1168, y: 707 },
+  { name: 'Wutthakat', x: 229, y: 755 },
+  { name: 'Wongwian Yai', x: 453, y: 755, lines: ['Wongwian', 'Yai'] },
+  { name: 'Krung Thon Buri', x: 529, y: 762, lines: ['Krung', 'Thonburi'] },
+  { name: 'Saphan Taksin', x: 595, y: 760, lines: ['Saphan', 'Taksin'] },
+  { name: 'Phetkasem 48', x: 223, y: 789 },
+  { name: 'Punnawithi', x: 1073, y: 747 },
+  { name: 'Udom Suk', x: 1078, y: 789 },
+  { name: 'Si Udom', x: 1297, y: 689 },
+  { name: 'Si Iam', x: 1294, y: 739 },
+  { name: 'Si La Salle', x: 1312, y: 789 },
+  { name: 'Suan Luang Rama IX', x: 1310, y: 640, lines: ['Suan Luang', 'Rama IX'] },
+];
+
+// Coordinates are read from the user's lower-map crop. This crop is a
+// different zoom level, so it uses its own alignment to the same base image.
+const LOWER_REFERENCE_LABELS: UpperReferenceLabel[] = [
+  { name: 'Phasi Charoen', x: 224, y: 414, lines: ['Phasi Charoen'] },
+  { name: 'Bang Khae', x: 219, y: 459 },
+  { name: 'Lak Song', x: 214, y: 509 },
+  { name: 'Rama III Bridge', x: 330, y: 414, lines: ['Rama III Bridge'] },
+  { name: 'Charoen Rat', x: 433, y: 408 },
+  { name: 'Wat Dokmai', x: 554, y: 408 },
+  { name: 'Rama IX Bridge', x: 505, y: 453, lines: ['Rama IX Bridge'] },
+  { name: 'Wat Pariwat', x: 604, y: 456 },
+  { name: 'Nararam III', x: 714, y: 395 },
+  { name: 'Wat Dan', x: 714, y: 427 },
+  { name: 'Bang Na', x: 880, y: 403 },
+  { name: 'Bearing', x: 879, y: 434 },
+  { name: 'Samrong', x: 877, y: 465 },
+  { name: 'Pu Chao', x: 874, y: 492 },
+  { name: 'Chang Erawan', x: 864, y: 524 },
+  { name: 'Royal Thai Naval Academy', x: 969, y: 548, lines: ['Royal Thai Naval', 'Academy'] },
+  { name: 'Pak Nam', x: 989, y: 574 },
+  { name: 'Srinagarindra', x: 1012, y: 604 },
+  { name: 'Phraek Sa', x: 1054, y: 624 },
+  { name: 'Sai Luat', x: 1055, y: 655 },
+  { name: 'Kheha', x: 1084, y: 682 },
+  { name: 'Si Bearing', x: 1039, y: 403 },
+  { name: 'Si Dan', x: 1039, y: 434 },
+  { name: 'Thipphawan', x: 929, y: 453 },
+  { name: 'Si Thepha', x: 984, y: 490 },
+];
+
 function createBangkokMapSvg() {
   const colors: Record<StationLineKey, string> = { ...ROUTE_STROKE_COLORS };
+  const middleNames = new Set(MIDDLE_REFERENCE_LABELS.map((label) => label.name));
+  const lowerNames = new Set(LOWER_REFERENCE_LABELS.map((label) => label.name));
+  const referenceLabels = [
+    ...UPPER_REFERENCE_LABELS
+      .filter((label) => !middleNames.has(label.name) && !lowerNames.has(label.name))
+      .map((label) => ({ label, x: 294.8 + label.x * 0.245, y: 22 + label.y * 0.2443 })),
+    ...MIDDLE_REFERENCE_LABELS
+      .filter((label) => !lowerNames.has(label.name))
+      .map((label) => ({ label, x: 301.2 + label.x * 0.245, y: 189 + label.y * 0.2443 })),
+    ...LOWER_REFERENCE_LABELS
+      .map((label) => ({ label, x: 276.8 + label.x * 0.3309, y: 260.9 + label.y * 0.3299 })),
+  ];
+  const readableStationLabels = referenceLabels.map(({ label, x, y }) => {
+    const lines = label.lines ?? [label.name];
+    const width = Math.max(...lines.map((line) => line.length)) * 1.8 + 2.4;
+    const height = lines.length * 3.1 + 1.4;
+    const startDy = lines.length > 1 ? -1.5 : 0;
+    const tspans = lines.map((line, index) => (
+      `<tspan x="${x.toFixed(1)}" dy="${index === 0 ? startDy : 3}">${escapeSvg(line)}</tspan>`
+    )).join('');
+    return `<g class="reference-station-label" aria-label="${escapeSvg(label.name)}"><rect x="${(x - width / 2).toFixed(1)}" y="${(y - height / 2).toFixed(1)}" width="${width.toFixed(1)}" height="${height.toFixed(1)}" rx="1" fill="#f1f2ef" fill-opacity="1" stroke="#fff" stroke-width=".5"/><text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" class="station-label station-label--reference">${tspans}</text></g>`;
+  }).join('');
   const paths = STATION_CATALOG.map((line) => {
     const points = line.stations.map((_, index) => pointOnMapRoute(line, index));
     const d = points.map((point, index) => `${index ? 'L' : 'M'}${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(' ');
@@ -233,7 +466,7 @@ function createBangkokMapSvg() {
     const alias = station.aliases.map((name) => `<text x="${x.toFixed(1)}" y="${(y + 9).toFixed(1)}" text-anchor="${anchor}" class="station-label station-label--thai">${escapeSvg(name)}</text>`).join('');
     return `<g class="map-station" data-line="${line.key}"><circle cx="${point.x.toFixed(1)}" cy="${point.y.toFixed(1)}" r="4.1" fill="${colors[line.key]}" stroke="#fffdf8" stroke-width="1.6"/><text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" class="station-label">${escapeSvg(station.name)}</text>${alias}</g>`;
   }).join('')).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${MAP_REFERENCE_WIDTH}" height="${MAP_REFERENCE_HEIGHT}" viewBox="0 0 ${MAP_REFERENCE_WIDTH} ${MAP_REFERENCE_HEIGHT}" data-map-content="bangkok-rail-network"><image href="${metroMapReferenceUrl}" x="0" y="0" width="${MAP_REFERENCE_WIDTH}" height="${MAP_REFERENCE_HEIGHT}" preserveAspectRatio="none" pointer-events="none"/><g data-network-routes="" opacity="0" pointer-events="none">${paths}</g><g data-network-stations="" opacity="0" pointer-events="none">${stationArtwork}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${MAP_REFERENCE_WIDTH}" height="${MAP_REFERENCE_HEIGHT}" viewBox="0 0 ${MAP_REFERENCE_WIDTH} ${MAP_REFERENCE_HEIGHT}" data-map-content="bangkok-rail-network"><image href="${metroMapReferenceUrl}" x="0" y="0" width="${MAP_REFERENCE_WIDTH}" height="${MAP_REFERENCE_HEIGHT}" preserveAspectRatio="none" pointer-events="none"/><g data-readable-upper-station-labels="" pointer-events="none">${readableStationLabels}</g><g data-network-routes="" opacity="0" pointer-events="none">${paths}</g><g data-network-stations="" opacity="0" pointer-events="none">${stationArtwork}</g></svg>`;
 }
 
 const mapSourceMarkup = createBangkokMapSvg();

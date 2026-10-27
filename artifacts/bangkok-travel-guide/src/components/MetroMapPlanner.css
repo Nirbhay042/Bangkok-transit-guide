@@ -332,6 +332,10 @@
   image-rendering: pixelated;
 }
 
+.metro-map__artwork svg g[data-readable-upper-station-labels] {
+  opacity: 1;
+}
+
 .metro-map__artwork svg .station-label {
   fill: #343b40;
   stroke: #f1f1ed;
@@ -343,6 +347,17 @@
   font-weight: 600;
   letter-spacing: -0.08px;
   pointer-events: none;
+}
+
+.metro-map__artwork svg .station-label--reference {
+  fill: #20272c;
+  stroke: none;
+  stroke-width: 0;
+  paint-order: normal;
+  font-size: 3.2px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-rendering: geometricPrecision;
 }
 
 .metro-map__artwork svg .station-label--thai {
