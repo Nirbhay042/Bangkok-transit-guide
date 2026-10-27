@@ -26,3 +26,9 @@ Keep the existing Bangkok rail SVG, station labels, and route geometry when adap
 **Why:** The user clarified that the uploaded map was a style reference, not a replacement map.
 
 **How to apply:** Preserve the source map and route overlays; borrow only visual treatments such as the cloudy backdrop and palette.
+
+Populate both From/To suggestions from the full user-provided station catalog, preserve Thai station aliases for search, and color station and line labels with their line’s color.
+
+**Why:** The user supplied the station catalog and asked to see all locations with matching line colors in both controls.
+
+**How to apply:** Merge catalog stations with fetched line data, deduplicate interchanges, and retain each station’s associated line colors in the search results.

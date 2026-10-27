@@ -6,6 +6,7 @@ import {
   type GetMetroLinesQueryResult,
 } from '@workspace/api-client-react';
 import transitNetworkMapSvg from '../assets/bangkok-transit-routes.svg?raw';
+import metroStationCatalogText from '../data/metro-station-catalog.txt?raw';
 import { useLanguage, getStaticTranslation } from '../i18n/LanguageProvider';
 import { metroFieldTranslations } from '../i18n/metroFieldTranslations';
 import './MetroMapPlanner.css';
@@ -29,6 +30,8 @@ type RouteKey =
   | 'mrt-yellow'
   | 'mrt-pink';
 
+type StationLineKey = RouteKey | 'brt-bangkok';
+
 type PlannerLine = {
   key: RouteKey;
   name: string;
@@ -37,7 +40,8 @@ type PlannerLine = {
 
 type StationOption = {
   name: string;
-  lines: RouteKey[];
+  lines: StationLineKey[];
+  aliases: string[];
 };
 
 const METRO_LINES_CACHE_KEY = 'bangkok-guide.metro-lines.v1';
@@ -79,6 +83,69 @@ const ROUTE_STROKE_COLORS: Record<RouteKey, string> = {
   'mrt-yellow': '#fbdd03',
   'mrt-pink': '#f599b0',
 };
+
+const STATION_LINE_NAMES: Record<StationLineKey, string> = {
+  ...ROUTE_NAMES,
+  'brt-bangkok': 'BRT Bangkok',
+};
+
+const STATION_LINE_LABEL_COLORS: Record<StationLineKey, string> = {
+  'bts-sukhumvit': '#9bdc69',
+  'bts-silom': '#58c8c0',
+  arl: '#ffad67',
+  'mrt-purple': '#c88ade',
+  'mrt-blue': '#73beff',
+  'bts-gold': '#e8ca64',
+  'srt-dark-red': '#ff7381',
+  'srt-light-red': '#ff8585',
+  'mrt-yellow': '#fff16e',
+  'mrt-pink': '#ffb5cc',
+  'brt-bangkok': '#ff9375',
+};
+
+const CATALOG_LINE_KEYS: Record<string, StationLineKey> = {
+  'mrt pink line': 'mrt-pink',
+  'mrt purple line': 'mrt-purple',
+  'mrt blue line': 'mrt-blue',
+  'mrt yellow line': 'mrt-yellow',
+  'sukhumvit line': 'bts-sukhumvit',
+  'silom line': 'bts-silom',
+  'brt bangkok': 'brt-bangkok',
+  'airport city line': 'arl',
+  'srt light red line': 'srt-light-red',
+  'srt dark red line': 'srt-dark-red',
+  'apm gold line': 'bts-gold',
+};
+
+type StationCatalogLine = {
+  key: StationLineKey;
+  stations: Array<{ name: string; aliases: string[] }>;
+};
+
+function parseStationCatalog(text: string): StationCatalogLine[] {
+  const groups: StationCatalogLine[] = [];
+  let current: StationCatalogLine | undefined;
+  const rows = text.split(/\r?\n/).map((row) => row.trim()).filter(Boolean);
+
+  for (let index = 0; index < rows.length; index += 1) {
+    const row = rows[index]!;
+    const lineKey = CATALOG_LINE_KEYS[row.toLocaleLowerCase()];
+    if (lineKey) {
+      current = { key: lineKey, stations: [] };
+      groups.push(current);
+      continue;
+    }
+    if (!current) continue;
+
+    const nextRow = rows[index + 1];
+    const aliases = nextRow && /[\u0e00-\u0e7f]/.test(nextRow) ? [nextRow] : [];
+    current.stations.push({ name: row, aliases });
+    if (aliases.length) index += 1;
+  }
+  return groups;
+}
+
+const STATION_CATALOG = parseStationCatalog(metroStationCatalogText);
 
 const ROUTE_STROKE_WIDTHS = new Set(['4.252', '4.025', '6.038', '1.417', '2.013']);
 
@@ -522,21 +589,15 @@ function appendStationPopup(
   group.appendChild(popup);
 }
 
-const LOCAL_LINES: PlannerLine[] = [
-  {
-    key: 'arl',
-    name: ROUTE_NAMES.arl,
-    stations: [
-      'Phaya Thai', 'Ratchaprarop', 'Makkasan', 'Ramkhamhaeng', 'Hua Mak',
-      'Ban Thap Chang', 'Lat Krabang', 'Suvarnabhumi',
-    ],
-  },
-  {
-    key: 'srt-light-red',
-    name: ROUTE_NAMES['srt-light-red'],
-    stations: ['Krung Thep Aphiwat', 'Bang Son', 'Bang Bamru', 'Taling Chan'],
-  },
-];
+const LOCAL_LINES: PlannerLine[] = STATION_CATALOG.flatMap(({ key, stations }) => (
+  key === 'brt-bangkok'
+    ? []
+    : [{
+      key,
+      name: ROUTE_NAMES[key],
+      stations: stations.map((station) => station.name),
+    }]
+));
 
 function StationSearchField({
   field,
@@ -570,10 +631,15 @@ function StationSearchField({
   const listboxId = `metro-${field}-station-list`;
   const filteredOptions = useMemo(() => {
     const search = normalizeStationName(value);
-    if (!search) return options;
+    const rawSearch = value.trim().toLocaleLowerCase();
+    if (!search && !rawSearch) return options;
+    const matches = (candidate: string) => (
+      (search.length > 0 && normalizeStationName(candidate).includes(search))
+      || (rawSearch.length > 0 && candidate.toLocaleLowerCase().includes(rawSearch))
+    );
     return options.filter((option) =>
-      normalizeStationName(option.name).includes(search)
-      || option.lines.some((line) => normalizeStationName(ROUTE_NAMES[line]).includes(search)),
+      [option.name, ...option.aliases].some(matches)
+      || option.lines.some((line) => matches(STATION_LINE_NAMES[line])),
     );
   }, [options, value]);
 
@@ -702,8 +768,23 @@ function StationSearchField({
               onMouseEnter={() => setActiveIndex(index)}
               onClick={() => selectStation(option.name)}
             >
-              <span>{option.name}</span>
-              <small>{option.lines.map((line) => ROUTE_NAMES[line]).join(' · ')}</small>
+              <span
+                className="metro-map-planner__station-name"
+                style={{ color: STATION_LINE_LABEL_COLORS[option.lines[0] ?? 'mrt-blue'] }}
+              >
+                {option.name}
+              </span>
+              <small>
+                {option.lines.map((line) => (
+                  <span
+                    key={line}
+                    className="metro-map-planner__station-line"
+                    style={{ color: STATION_LINE_LABEL_COLORS[line] }}
+                  >
+                    {STATION_LINE_NAMES[line]}
+                  </span>
+                ))}
+              </small>
             </button>
           )) : (
             <div className="metro-map-planner__station-message" role="status">No matching stations.</div>
@@ -964,26 +1045,47 @@ export function MetroMapPlanner() {
       const key = routeKeyForLine(line.id, line.name);
       return key ? [{ key, name: ROUTE_NAMES[key], stations: line.stations.map((station) => station.name) }] : [];
     });
-    const dynamicKeys = new Set(dynamicLines.map((line) => line.key));
-    return [...dynamicLines, ...LOCAL_LINES.filter((line) => !dynamicKeys.has(line.key))];
+    const linesByKey = new Map<RouteKey, PlannerLine>();
+    LOCAL_LINES.forEach((line) => linesByKey.set(line.key, line));
+    dynamicLines.forEach((line) => {
+      const existing = linesByKey.get(line.key);
+      if (!existing) {
+        linesByKey.set(line.key, line);
+        return;
+      }
+      const knownStations = new Set(existing.stations.map(normalizeStationName));
+      const stations = [...existing.stations];
+      line.stations.forEach((station) => {
+        const normalized = normalizeStationName(station);
+        if (normalized && !knownStations.has(normalized)) {
+          knownStations.add(normalized);
+          stations.push(station);
+        }
+      });
+      linesByKey.set(line.key, { ...existing, stations });
+    });
+    return [...linesByKey.values()];
   }, [metroLinesQuery.data?.lines]);
 
   const stationOptions = useMemo(() => {
     const options = new Map<string, StationOption>();
-    mapLines.forEach((line) => line.stations.forEach((name) => {
+    const addOption = (name: string, line: StationLineKey, aliases: string[] = []) => {
       const key = normalizeStationName(name);
       if (!key) return;
-      const option = options.get(key) ?? { name, lines: [] };
-      if (!option.lines.includes(line.key)) option.lines.push(line.key);
+      const option = options.get(key) ?? { name, lines: [], aliases: [] };
+      if (!option.lines.includes(line)) option.lines.push(line);
       options.set(key, option);
-    }));
-    Object.entries(STATION_LINE_ALIASES).forEach(([name, lines]) => {
-      const key = normalizeStationName(name);
-      const option = options.get(key) ?? { name, lines: [] };
-      lines.forEach((line) => {
-        if (!option.lines.includes(line)) option.lines.push(line);
+      aliases.forEach((alias) => {
+        if (!option.aliases.includes(alias)) option.aliases.push(alias);
       });
-      options.set(key, option);
+    };
+
+    mapLines.forEach((line) => line.stations.forEach((name) => addOption(name, line.key)));
+    STATION_CATALOG.forEach((line) => line.stations.forEach((station) => (
+      addOption(station.name, line.key, station.aliases)
+    )));
+    Object.entries(STATION_LINE_ALIASES).forEach(([name, lines]) => {
+      lines.forEach((line) => addOption(name, line));
     });
     return [...options.values()].sort((left, right) => left.name.localeCompare(right.name));
   }, [mapLines]);

@@ -14,4 +14,4 @@
 - [Street guide filter taxonomy](street-guide-filter-taxonomy.md) — group street cards by their primary “why famous” theme, not geographic area.
 - [Directory shuffle timing](directory-shuffle-timing.md) — keep card order stable across page visits; reshuffle only on a full browser refresh.
 - [Mobile-first guide UI](mobile-first-guide-ui.md) — this website is mainly for mobile; preserve the current design while improving responsive screens.
-- [Metro route focus](metro-route-focus.md) — preserve the source rail SVG; use references for styling only, with selected-segment glow and endpoint labels.
+- [Metro route focus](metro-route-focus.md) — preserve source rail SVG; include all supplied stations and their line colors in From/To search.
