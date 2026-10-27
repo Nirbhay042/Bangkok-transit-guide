@@ -183,7 +183,7 @@ const MAP_WAYPOINT_STATIONS: Partial<Record<StationLineKey, number[]>> = {
   'bts-sukhumvit': [0, 6, 13, 20, 27, 34, 40, 46],
   'bts-silom': [0, 2, 4, 6, 8, 11, 13],
   'bts-gold': [0, 1, 2],
-  'srt-dark-red': [0, 2, 4, 6, 8],
+  'srt-dark-red': [0, 2, 4, 6, 9],
   'srt-light-red': [0, 1, 2, 3, 4],
   arl: [0, 2, 4, 6, 7],
   'brt-bangkok': [0, 2, 4, 6, 8, 10, 11],
@@ -440,6 +440,41 @@ function createBangkokMapSvg() {
     lines.add(line.key);
     stationLines.set(name, lines);
   }));
+  const middleNames = new Set(MIDDLE_REFERENCE_LABELS.map((label) => normalizeStationName(label.name)));
+  const lowerNames = new Set(LOWER_REFERENCE_LABELS.map((label) => normalizeStationName(label.name)));
+  const referenceLabels = [
+    ...UPPER_REFERENCE_LABELS
+      .filter((label) => !middleNames.has(normalizeStationName(label.name)) && !lowerNames.has(normalizeStationName(label.name)))
+      .map((label) => ({ label, x: 294.8 + label.x * 0.245, y: 22 + label.y * 0.2443 })),
+    ...MIDDLE_REFERENCE_LABELS
+      .filter((label) => !lowerNames.has(normalizeStationName(label.name)))
+      .map((label) => ({ label, x: 301.2 + label.x * 0.245, y: 189 + label.y * 0.2443 })),
+    ...LOWER_REFERENCE_LABELS
+      .map((label) => ({ label, x: 276.8 + label.x * 0.3309, y: 260.9 + label.y * 0.3299 })),
+  ];
+  const referenceStationName = (name: string) => {
+    switch (name) {
+      case 'Charoen Rat': return 'Charoenrat';
+      case 'Queen Sirikit National Convention Centre': return 'QSNCC';
+      case 'Ratchaphruek': return 'Ratchapruek';
+      case 'Ratchaprarop': return 'Ratcha-prarop';
+      case 'Tha Phra': return 'Tha Phra U';
+      default: return name;
+    }
+  };
+  const referenceLabelNames = new Set(
+    referenceLabels.map(({ label }) => normalizeStationName(referenceStationName(label.name))),
+  );
+  const referenceLabelMarkup = referenceLabels.map(({ label, x, y }) => {
+    const rows = label.lines ?? [label.name];
+    const lineHeight = 3.2;
+    const firstLineY = y - ((rows.length - 1) * lineHeight) / 2;
+    const tspans = rows.map((row, index) => (
+      `<tspan x="${x.toFixed(1)}" dy="${index === 0 ? 0 : lineHeight}">${escapeSvg(row)}</tspan>`
+    )).join('');
+    return `<text data-station-name="${escapeSvg(referenceStationName(label.name))}" x="${x.toFixed(1)}" y="${firstLineY.toFixed(1)}" text-anchor="middle" class="station-label station-label--reference">${tspans}</text>`;
+  }).join('');
+  const renderedFallbackLabels = new Set<string>();
   const paths = STATION_CATALOG.map((line) => {
     const points = line.stations.map((_, index) => pointOnMapRoute(line, index));
     const d = points.map((point, index) => `${index ? 'L' : 'M'}${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(' ');
@@ -460,13 +495,19 @@ function createBangkokMapSvg() {
     const y = point.y + dy + (dy > 0 ? 2 : -1);
     const normalizedName = normalizeStationName(station.name);
     const isPriority = interchangeNames.has(normalizedName) || (stationLines.get(normalizedName)?.size ?? 0) > 1;
-    return `<g class="map-station" data-line="${line.key}" data-station-name="${escapeSvg(station.name)}" data-label-priority="${isPriority}"><circle class="station-node" cx="${point.x.toFixed(1)}" cy="${point.y.toFixed(1)}" r="3.2" fill="${ROUTE_STROKE_COLORS[line.key]}" stroke="#fffdf8" stroke-width="1.4"/><text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" class="station-label">${escapeSvg(station.name)}</text></g>`;
+    const hasReferenceLabel = referenceLabelNames.has(normalizedName);
+    const shouldRenderFallback = !renderedFallbackLabels.has(normalizedName) && (!hasReferenceLabel || isPriority);
+    if (shouldRenderFallback) renderedFallbackLabels.add(normalizedName);
+    const fallbackLabel = shouldRenderFallback
+      ? `<text data-station-name="${escapeSvg(station.name)}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" class="station-label station-label--fallback">${escapeSvg(station.name)}</text>`
+      : '';
+    return `<g class="map-station" data-line="${line.key}" data-station-name="${escapeSvg(station.name)}" data-label-priority="${isPriority}" data-has-reference-label="${hasReferenceLabel}"><circle class="station-node" cx="${point.x.toFixed(1)}" cy="${point.y.toFixed(1)}" r="3.2" fill="${ROUTE_STROKE_COLORS[line.key]}" stroke="#fffdf8" stroke-width="1.4"/>${fallbackLabel}</g>`;
   }).join('')).join('');
   const legend = (Object.keys(ROUTE_NAMES) as RouteKey[]).map((key, index) => {
     const y = 16 + index * 13;
     return `<g class="map-legend-item" transform="translate(16 ${y})"><path d="M0 0h12" fill="none" stroke="${ROUTE_STROKE_COLORS[key]}" stroke-width="3" stroke-linecap="round"/><text x="17" y="2.7" class="legend-label">${escapeSvg(MAP_LEGEND_NAMES[key])}</text></g>`;
   }).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${MAP_REFERENCE_WIDTH}" height="${MAP_REFERENCE_HEIGHT}" viewBox="0 0 ${MAP_REFERENCE_WIDTH} ${MAP_REFERENCE_HEIGHT}" data-map-content="bangkok-rail-network"><rect class="map-paper" width="${MAP_REFERENCE_WIDTH}" height="${MAP_REFERENCE_HEIGHT}" rx="8"/><g data-network-routes="">${paths}</g><g data-network-stations="">${stationArtwork}</g><g data-map-legend="" aria-label="Transit line legend"><rect class="map-legend-surface" x="8" y="8" width="190" height="155" rx="7"/>${legend}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${MAP_REFERENCE_WIDTH}" height="${MAP_REFERENCE_HEIGHT}" viewBox="0 0 ${MAP_REFERENCE_WIDTH} ${MAP_REFERENCE_HEIGHT}" data-map-content="bangkok-rail-network"><rect class="map-paper" width="${MAP_REFERENCE_WIDTH}" height="${MAP_REFERENCE_HEIGHT}" rx="8"/><g data-network-routes="">${paths}</g><g data-network-stations="">${stationArtwork}</g><g data-reference-stations="">${referenceLabelMarkup}</g><g data-map-legend="" aria-label="Transit line legend"><rect class="map-legend-surface" x="8" y="8" width="190" height="155" rx="7"/>${legend}</g></svg>`;
 }
 
 const mapSourceMarkup = createBangkokMapSvg();
@@ -507,10 +548,15 @@ function findStationLabelPoints(svg: SVGSVGElement, stationName: string) {
   const matches: Array<{ point: SvgMapPoint; score: number }> = [];
 
   Array.from(svg.querySelectorAll('text')).forEach((textElement) => {
+    if (textElement.closest('[data-map-legend]')) return;
     const tspans = Array.from(textElement.querySelectorAll('tspan'));
-    const candidates: Element[] = tspans.length ? tspans : [textElement];
+    const candidates: Element[] = textElement.hasAttribute('data-station-name')
+      ? [textElement]
+      : tspans.length ? tspans : [textElement];
     candidates.forEach((candidate) => {
-      const label = normalizeStationName(candidate.textContent ?? '');
+      const label = normalizeStationName(
+        candidate.getAttribute('data-station-name') ?? candidate.textContent ?? '',
+      );
       const score = label === target
         ? 0
         : label.length >= 4 && label.includes(target)
