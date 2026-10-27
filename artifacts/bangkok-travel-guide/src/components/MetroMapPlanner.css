@@ -131,12 +131,10 @@
 }
 
 .metro-map-planner__station-options {
-  position: absolute;
+  position: fixed;
   z-index: 30;
-  top: calc(100% - 11px);
-  left: 0;
   display: grid;
-  width: min(360px, calc(100vw - 48px));
+  width: min(360px, calc(100vw - 24px));
   max-height: min(360px, 45vh);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -147,11 +145,6 @@
   box-shadow: 0 16px 36px rgba(5, 5, 16, 0.48);
   scrollbar-color: rgba(216, 210, 239, 0.42) transparent;
   scrollbar-width: thin;
-}
-
-.metro-map-planner__field--to .metro-map-planner__station-options {
-  right: 0;
-  left: auto;
 }
 
 .metro-map-planner__station-option {
@@ -368,7 +361,7 @@
   .metro-map-planner__field { gap: 7px; padding-bottom: 0; }
   .metro-map-planner__field-label { gap: 7px; font-size: 10px; }
   .metro-map-planner__field input { min-height: 46px; padding-inline: 9px; font-size: 13px; }
-  .metro-map-planner__station-options { top: calc(100% + 6px); max-height: 42dvh; }
+  .metro-map-planner__station-options { max-height: 42dvh; }
   .metro-map-planner__station-option { min-height: 45px; }
   .metro-map-planner__connector {
     width: auto;

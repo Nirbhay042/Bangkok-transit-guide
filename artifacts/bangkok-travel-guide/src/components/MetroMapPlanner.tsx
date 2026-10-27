@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { Minus, Plus, RotateCcw } from 'lucide-react';
 import {
   getGetMetroLinesQueryKey,
@@ -259,7 +259,9 @@ function StationSearchField({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const [dropdownLayout, setDropdownLayout] = useState<CSSProperties>();
   const inputRef = useRef<HTMLInputElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const listboxId = `metro-${field}-station-list`;
   const filteredOptions = useMemo(() => {
     const search = normalizeStationName(value);
@@ -269,6 +271,47 @@ function StationSearchField({
       || option.lines.some((line) => normalizeStationName(ROUTE_NAMES[line]).includes(search)),
     );
   }, [options, value]);
+
+  const updateDropdownLayout = useCallback(() => {
+    const input = inputRef.current;
+    if (!input) return;
+    const rect = input.getBoundingClientRect();
+    const edge = 12;
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const width = Math.max(160, Math.min(360, viewportWidth - edge * 2));
+    const left = Math.max(edge, Math.min(rect.left, viewportWidth - width - edge));
+    const preferredHeight = Math.min(360, Math.floor(viewportHeight * 0.45));
+    const spaceBelow = viewportHeight - rect.bottom - edge;
+    const spaceAbove = rect.top - edge;
+    const openBelow = spaceBelow >= Math.min(180, preferredHeight) || spaceBelow >= spaceAbove;
+    const availableSpace = openBelow ? spaceBelow : spaceAbove;
+    const maxHeight = Math.max(80, Math.min(preferredHeight, availableSpace));
+    let top = openBelow ? rect.bottom + 6 : rect.top - maxHeight - 6;
+    top = Math.max(edge, Math.min(top, viewportHeight - maxHeight - edge));
+
+    setDropdownLayout({ top, left, width, maxHeight });
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    updateDropdownLayout();
+    const handlePageScroll = (event: Event) => {
+      if (event.target instanceof Node && dropdownRef.current?.contains(event.target)) return;
+      updateDropdownLayout();
+    };
+    window.addEventListener('resize', updateDropdownLayout);
+    window.addEventListener('scroll', handlePageScroll, true);
+    return () => {
+      window.removeEventListener('resize', updateDropdownLayout);
+      window.removeEventListener('scroll', handlePageScroll, true);
+    };
+  }, [isOpen, updateDropdownLayout]);
+
+  function openDropdown() {
+    updateDropdownLayout();
+    setIsOpen(true);
+  }
 
   function selectStation(station: string) {
     onChange(station);
@@ -306,9 +349,9 @@ function StationSearchField({
         onChange={(event) => {
           onChange(event.target.value);
           setActiveIndex(-1);
-          setIsOpen(true);
+          openDropdown();
         }}
-        onFocus={() => setIsOpen(true)}
+        onFocus={openDropdown}
         onBlur={() => window.setTimeout(() => setIsOpen(false), 100)}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
@@ -322,7 +365,14 @@ function StationSearchField({
         data-testid={`input-metro-${field}`}
       />
       {isOpen && (
-        <div className="metro-map-planner__station-options" id={listboxId} role="listbox" aria-label={`${label} stations`}>
+        <div
+          ref={dropdownRef}
+          className="metro-map-planner__station-options"
+          id={listboxId}
+          role="listbox"
+          aria-label={`${label} stations`}
+          style={dropdownLayout}
+        >
           {loading ? (
             <div className="metro-map-planner__station-message" role="status">Loading Bangkok stations…</div>
           ) : unavailable ? (
