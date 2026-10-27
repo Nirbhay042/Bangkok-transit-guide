@@ -6,6 +6,7 @@ import {
   type GetMetroLinesQueryResult,
 } from '@workspace/api-client-react';
 import metroStationCatalogText from '../data/metro-station-catalog.txt?raw';
+import metroMapReferenceUrl from '../../../../attached_assets/Screenshot_2026-10-27_142218_1793121512019.png';
 import { useLanguage, getStaticTranslation } from '../i18n/LanguageProvider';
 import { metroFieldTranslations } from '../i18n/metroFieldTranslations';
 import './MetroMapPlanner.css';
@@ -150,6 +151,8 @@ const MAP_HORIZONTAL_SCALE = 0.42;
 const MAP_HORIZONTAL_OFFSET = 270;
 const MAP_VERTICAL_SCALE = 0.59;
 const MAP_VERTICAL_OFFSET = -20;
+const MAP_REFERENCE_WIDTH = 1024;
+const MAP_REFERENCE_HEIGHT = 518;
 
 type MapPoint = { x: number; y: number };
 
@@ -196,8 +199,8 @@ function pointOnMapRoute(line: StationCatalogLine, index: number): MapPoint {
   const span = right.stationIndex - left.stationIndex;
   const ratio = span ? (index - left.stationIndex) / span : 0;
   return {
-    x: MAP_HORIZONTAL_OFFSET + (left.point.x + (right.point.x - left.point.x) * ratio) * MAP_HORIZONTAL_SCALE,
-    y: MAP_VERTICAL_OFFSET + (left.point.y + (right.point.y - left.point.y) * ratio) * MAP_VERTICAL_SCALE,
+    x: (MAP_HORIZONTAL_OFFSET + (left.point.x + (right.point.x - left.point.x) * ratio) * MAP_HORIZONTAL_SCALE) * (MAP_REFERENCE_WIDTH / 1080),
+    y: (MAP_VERTICAL_OFFSET + (left.point.y + (right.point.y - left.point.y) * ratio) * MAP_VERTICAL_SCALE) * (MAP_REFERENCE_HEIGHT / 560),
   };
 }
 
@@ -209,11 +212,6 @@ function escapeSvg(value: string) {
 
 function createBangkokMapSvg() {
   const colors: Record<StationLineKey, string> = { ...ROUTE_STROKE_COLORS };
-  const primaryStationLabels = new Set([
-    'siam', 'asok', 'mo chit', 'chatuchak park', 'phaya thai', 'makkasan',
-    'tao poon', 'krung thon buri', 'nonthaburi civic center', 'samrong',
-    'suvarnabhumi', 'sathon',
-  ]);
   const paths = STATION_CATALOG.map((line) => {
     const points = line.stations.map((_, index) => pointOnMapRoute(line, index));
     const d = points.map((point, index) => `${index ? 'L' : 'M'}${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(' ');
@@ -232,49 +230,10 @@ function createBangkokMapSvg() {
     const anchor = dx > 5 ? 'start' : dx < -5 ? 'end' : 'middle';
     const x = point.x + dx;
     const y = point.y + dy + (dy > 0 ? 2 : -1);
-    const showLabelAtOverview = index % 5 === 0 || primaryStationLabels.has(normalizeStationName(station.name));
     const alias = station.aliases.map((name) => `<text x="${x.toFixed(1)}" y="${(y + 9).toFixed(1)}" text-anchor="${anchor}" class="station-label station-label--thai">${escapeSvg(name)}</text>`).join('');
-    return `<g class="map-station" data-line="${line.key}" data-label-priority="${showLabelAtOverview}"><circle cx="${point.x.toFixed(1)}" cy="${point.y.toFixed(1)}" r="4.1" fill="${colors[line.key]}" stroke="#fffdf8" stroke-width="1.6"/><text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" class="station-label">${escapeSvg(station.name)}</text>${alias}</g>`;
+    return `<g class="map-station" data-line="${line.key}"><circle cx="${point.x.toFixed(1)}" cy="${point.y.toFixed(1)}" r="4.1" fill="${colors[line.key]}" stroke="#fffdf8" stroke-width="1.6"/><text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" class="station-label">${escapeSvg(station.name)}</text>${alias}</g>`;
   }).join('')).join('');
-  const legendRows: Array<[string, string]> = [
-    ['MRT Pink Line', colors['mrt-pink']], ['MRT Purple Line', colors['mrt-purple']],
-    ['MRT Blue Line', colors['mrt-blue']], ['MRT Yellow Line', colors['mrt-yellow']],
-    ['Sukhumvit Line', colors['bts-sukhumvit']], ['Silom Line', colors['bts-silom']],
-    ['BRT Bangkok', colors['brt-bangkok']], ['Airport City Line', colors.arl],
-    ['SRT Light Red Line', colors['srt-light-red']], ['SRT Dark Red Line', colors['srt-dark-red']],
-    ['APM Gold Line', colors['bts-gold']],
-  ];
-  const legend = legendRows.map(([name, color], index) => {
-    const x = 382 + (index > 6 ? 174 : 0);
-    const y = 440 + (index > 6 ? index - 7 : index) * 12;
-    return `<g><path d="M${x} ${y}h24" stroke="${color}" stroke-width="5" stroke-linecap="round"/><text x="${x + 32}" y="${y + 3}" class="legend-label">${name}</text></g>`;
-  }).join('');
-  const cloudedPaper = `
-    <defs>
-      <linearGradient id="metro-paper" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#d9dce1"/>
-        <stop offset="48%" stop-color="#f1f2f3"/>
-        <stop offset="100%" stop-color="#d6d9dd"/>
-      </linearGradient>
-      <radialGradient id="metro-cloud">
-        <stop offset="0%" stop-color="#fbfbfb" stop-opacity=".92"/>
-        <stop offset="52%" stop-color="#cbd0d7" stop-opacity=".48"/>
-        <stop offset="100%" stop-color="#cbd0d7" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="metro-cloud-warm">
-        <stop offset="0%" stop-color="#f6f5f1" stop-opacity=".94"/>
-        <stop offset="54%" stop-color="#d7d8d8" stop-opacity=".5"/>
-        <stop offset="100%" stop-color="#d7d8d8" stop-opacity="0"/>
-      </radialGradient>
-    </defs>
-    <rect width="1080" height="560" fill="url(#metro-paper)"/>
-    <ellipse cx="165" cy="105" rx="315" ry="190" fill="url(#metro-cloud)"/>
-    <ellipse cx="840" cy="85" rx="330" ry="180" fill="url(#metro-cloud-warm)"/>
-    <ellipse cx="830" cy="440" rx="370" ry="210" fill="url(#metro-cloud)"/>
-    <ellipse cx="290" cy="455" rx="330" ry="185" fill="url(#metro-cloud-warm)"/>
-    <ellipse cx="540" cy="250" rx="310" ry="190" fill="url(#metro-cloud)"/>
-  `;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="560" viewBox="0 0 1080 560" data-map-content="bangkok-rail-network">${cloudedPaper}<g data-network-routes="">${paths}</g><g data-network-stations="">${stationArtwork}</g><g class="map-legend"><rect x="372" y="427" width="342" height="99" rx="7" fill="#f0f1f1" fill-opacity=".86"/>${legend}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${MAP_REFERENCE_WIDTH}" height="${MAP_REFERENCE_HEIGHT}" viewBox="0 0 ${MAP_REFERENCE_WIDTH} ${MAP_REFERENCE_HEIGHT}" data-map-content="bangkok-rail-network"><image href="${metroMapReferenceUrl}" x="0" y="0" width="${MAP_REFERENCE_WIDTH}" height="${MAP_REFERENCE_HEIGHT}" preserveAspectRatio="none" pointer-events="none"/><g data-network-routes="" opacity="0" pointer-events="none">${paths}</g><g data-network-stations="" opacity="0" pointer-events="none">${stationArtwork}</g></svg>`;
 }
 
 const mapSourceMarkup = createBangkokMapSvg();

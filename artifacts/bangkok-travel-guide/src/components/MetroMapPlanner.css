@@ -260,7 +260,7 @@
 .metro-map-planner__viewport {
   width: min(100%, 145dvh, 1280px);
   max-height: 78dvh;
-  aspect-ratio: 1080 / 560;
+  aspect-ratio: 1024 / 518;
   min-width: 0;
   margin-inline: auto;
   overflow: auto;
@@ -287,7 +287,7 @@
 
 .metro-map__stage {
   display: grid;
-  aspect-ratio: 1080 / 560;
+  aspect-ratio: 1024 / 518;
   place-items: center;
 }
 
@@ -295,7 +295,7 @@
   display: block;
   max-width: none;
   height: auto;
-  aspect-ratio: 1080 / 560;
+  aspect-ratio: 1024 / 518;
   overflow: visible;
 }
 
