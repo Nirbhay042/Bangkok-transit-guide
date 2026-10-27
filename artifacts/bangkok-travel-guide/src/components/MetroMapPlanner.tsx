@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { Minus, Plus, RotateCcw } from 'lucide-react';
-import { getGetMetroLinesQueryKey, useGetMetroLines } from '@workspace/api-client-react';
-import transitNetworkMapSvg from '../assets/bangkok-transit-network.svg?raw';
+import {
+  getGetMetroLinesQueryKey,
+  useGetMetroLines,
+  type GetMetroLinesQueryResult,
+} from '@workspace/api-client-react';
+import transitNetworkMapSvg from '../assets/bangkok-transit-routes.svg?raw';
 import { useLanguage, getStaticTranslation } from '../i18n/LanguageProvider';
 import { metroFieldTranslations } from '../i18n/metroFieldTranslations';
 import './MetroMapPlanner.css';
@@ -28,6 +32,25 @@ type PlannerLine = {
   name: string;
   stations: string[];
 };
+
+type StationOption = {
+  name: string;
+  lines: RouteKey[];
+};
+
+const METRO_LINES_CACHE_KEY = 'bangkok-guide.metro-lines.v1';
+
+function readCachedMetroLines(): GetMetroLinesQueryResult | undefined {
+  try {
+    const value = localStorage.getItem(METRO_LINES_CACHE_KEY);
+    if (!value) return undefined;
+    const cached = JSON.parse(value) as GetMetroLinesQueryResult;
+    if (!Array.isArray(cached.lines) || !Array.isArray(cached.warnings)) return undefined;
+    return cached;
+  } catch {
+    return undefined;
+  }
+}
 
 const ROUTE_NAMES: Record<RouteKey, string> = {
   'bts-sukhumvit': 'BTS Sukhumvit Line',
@@ -57,6 +80,122 @@ const LOCAL_LINES: PlannerLine[] = [
     stations: ['Krung Thep Aphiwat', 'Bang Son', 'Bang Bamru', 'Taling Chan'],
   },
 ];
+
+function StationSearchField({
+  field,
+  value,
+  label,
+  markerClass,
+  placeholder,
+  options,
+  loading,
+  unavailable,
+  onChange,
+}: {
+  field: 'from' | 'to';
+  value: string;
+  label: string;
+  markerClass: string;
+  placeholder: string;
+  options: StationOption[];
+  loading: boolean;
+  unavailable: boolean;
+  onChange: (value: string) => void;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listboxId = `metro-${field}-station-list`;
+  const filteredOptions = useMemo(() => {
+    const search = normalizeStationName(value);
+    if (!search) return options;
+    return options.filter((option) =>
+      normalizeStationName(option.name).includes(search)
+      || option.lines.some((line) => normalizeStationName(ROUTE_NAMES[line]).includes(search)),
+    );
+  }, [options, value]);
+
+  function selectStation(station: string) {
+    onChange(station);
+    setIsOpen(false);
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setIsOpen(true);
+      setActiveIndex((index) => Math.min(index + 1, filteredOptions.length - 1));
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setIsOpen(true);
+      setActiveIndex((index) => Math.max(index - 1, 0));
+    } else if (event.key === 'Enter' && isOpen && filteredOptions.length > 0) {
+      event.preventDefault();
+      selectStation(filteredOptions[Math.max(0, Math.min(activeIndex, filteredOptions.length - 1))]!.name);
+    } else if (event.key === 'Escape') {
+      setIsOpen(false);
+    }
+  }
+
+  return (
+    <div className={`metro-map-planner__field metro-map-planner__field--${field}${isOpen ? ' is-open' : ''}`}>
+      <label className="metro-map-planner__field-label" htmlFor={`metro-${field}-station`}>
+        <span className={`metro-map-planner__marker ${markerClass}`} aria-hidden="true" />
+        {label}
+      </label>
+      <input
+        ref={inputRef}
+        id={`metro-${field}-station`}
+        type="search"
+        value={value}
+        onChange={(event) => {
+          onChange(event.target.value);
+          setActiveIndex(-1);
+          setIsOpen(true);
+        }}
+        onFocus={() => setIsOpen(true)}
+        onBlur={() => window.setTimeout(() => setIsOpen(false), 100)}
+        onKeyDown={handleKeyDown}
+        placeholder={placeholder}
+        aria-label={label}
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={isOpen}
+        aria-controls={listboxId}
+        aria-activedescendant={isOpen && activeIndex >= 0 && filteredOptions.length ? `${listboxId}-${activeIndex}` : undefined}
+        autoComplete="off"
+        data-testid={`input-metro-${field}`}
+      />
+      {isOpen && (
+        <div className="metro-map-planner__station-options" id={listboxId} role="listbox" aria-label={`${label} stations`}>
+          {loading ? (
+            <div className="metro-map-planner__station-message" role="status">Loading Bangkok stations…</div>
+          ) : unavailable ? (
+            <div className="metro-map-planner__station-message" role="status">Station list is temporarily unavailable.</div>
+          ) : filteredOptions.length ? filteredOptions.map((option, index) => (
+            <button
+              key={normalizeStationName(option.name)}
+              id={`${listboxId}-${index}`}
+              className="metro-map-planner__station-option"
+              type="button"
+              role="option"
+              tabIndex={-1}
+              aria-selected={value === option.name}
+              onPointerDown={(event) => event.preventDefault()}
+              onMouseEnter={() => setActiveIndex(index)}
+              onClick={() => selectStation(option.name)}
+            >
+              <span>{option.name}</span>
+              <small>{option.lines.map((line) => ROUTE_NAMES[line]).join(' · ')}</small>
+            </button>
+          )) : (
+            <div className="metro-map-planner__station-message" role="status">No matching stations.</div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
 const STATION_LINE_ALIASES: Record<string, RouteKey[]> = {
   asok: ['bts-sukhumvit', 'mrt-blue'],
@@ -176,12 +315,29 @@ export function MetroMapPlanner() {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [zoom, setZoom] = useState(DEFAULT_ZOOM);
+  const cachedLineCatalog = useMemo(readCachedMetroLines, []);
   const metroLinesQuery = useGetMetroLines({
-    query: { queryKey: getGetMetroLinesQueryKey(), staleTime: 15 * 60 * 1000, retry: 1 },
+    query: {
+      queryKey: getGetMetroLinesQueryKey(),
+      initialData: cachedLineCatalog,
+      initialDataUpdatedAt: cachedLineCatalog ? 0 : undefined,
+      staleTime: 15 * 60 * 1000,
+      refetchOnMount: 'always',
+      retry: 1,
+    },
   });
   const viewportRef = useRef<HTMLDivElement>(null);
   const zoomAnchorRef = useRef<{ x: number; y: number } | null>(null);
   const dragRef = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
+
+  useEffect(() => {
+    if (!metroLinesQuery.data) return;
+    try {
+      localStorage.setItem(METRO_LINES_CACHE_KEY, JSON.stringify(metroLinesQuery.data));
+    } catch {
+      // Keep the fetched station list usable when browser storage is unavailable.
+    }
+  }, [metroLinesQuery.data]);
 
   const mapLines = useMemo(() => {
     const dynamicLines = (metroLinesQuery.data?.lines ?? []).flatMap((line): PlannerLine[] => {
@@ -192,10 +348,25 @@ export function MetroMapPlanner() {
     return [...dynamicLines, ...LOCAL_LINES.filter((line) => !dynamicKeys.has(line.key))];
   }, [metroLinesQuery.data?.lines]);
 
-  const stationOptions = useMemo(() => [...new Set([
-    ...mapLines.flatMap((line) => line.stations),
-    ...Object.keys(STATION_LINE_ALIASES),
-  ])].sort((left, right) => left.localeCompare(right)), [mapLines]);
+  const stationOptions = useMemo(() => {
+    const options = new Map<string, StationOption>();
+    mapLines.forEach((line) => line.stations.forEach((name) => {
+      const key = normalizeStationName(name);
+      if (!key) return;
+      const option = options.get(key) ?? { name, lines: [] };
+      if (!option.lines.includes(line.key)) option.lines.push(line.key);
+      options.set(key, option);
+    }));
+    Object.entries(STATION_LINE_ALIASES).forEach(([name, lines]) => {
+      const key = normalizeStationName(name);
+      const option = options.get(key) ?? { name, lines: [] };
+      lines.forEach((line) => {
+        if (!option.lines.includes(line)) option.lines.push(line);
+      });
+      options.set(key, option);
+    });
+    return [...options.values()].sort((left, right) => left.name.localeCompare(right.name));
+  }, [mapLines]);
 
   const highlightedRoutes = useMemo(() => {
     if (!from.trim() || !to.trim()) return [];
@@ -262,49 +433,35 @@ export function MetroMapPlanner() {
   return (
     <section className="metro-map-planner" aria-label={t('Bangkok rail network')}>
       <form className="metro-map-planner__search" onSubmit={(event) => event.preventDefault()}>
-        <label className="metro-map-planner__field">
-          <span className="metro-map-planner__field-label">
-            <span className="metro-map-planner__marker metro-map-planner__marker--from" aria-hidden="true" />
-            {t('From')}
-          </span>
-          <input
-            type="search"
-            value={from}
-            onChange={(event) => setFrom(event.target.value)}
-            placeholder={t('Search a station')}
-            aria-label={t('From')}
-            list="metro-station-options"
-            autoComplete="off"
-            data-testid="input-metro-from"
-          />
-        </label>
+        <StationSearchField
+          field="from"
+          value={from}
+          label={t('From')}
+          markerClass="metro-map-planner__marker--from"
+          placeholder={t('Search a station')}
+          options={stationOptions}
+          loading={metroLinesQuery.isPending && !metroLinesQuery.data}
+          unavailable={metroLinesQuery.isError && !metroLinesQuery.data}
+          onChange={setFrom}
+        />
         <div className="metro-map-planner__connector" aria-hidden="true" />
-        <label className="metro-map-planner__field">
-          <span className="metro-map-planner__field-label">
-            <span className="metro-map-planner__marker metro-map-planner__marker--to" aria-hidden="true" />
-            {t('To')}
-          </span>
-          <input
-            type="search"
-            value={to}
-            onChange={(event) => setTo(event.target.value)}
-            placeholder={t('Search a station')}
-            aria-label={t('To')}
-            list="metro-station-options"
-            autoComplete="off"
-            data-testid="input-metro-to"
-          />
-        </label>
-        <datalist id="metro-station-options">
-          {stationOptions.map((station) => <option key={station} value={station} />)}
-        </datalist>
+        <StationSearchField
+          field="to"
+          value={to}
+          label={t('To')}
+          markerClass="metro-map-planner__marker--to"
+          placeholder={t('Search a station')}
+          options={stationOptions}
+          loading={metroLinesQuery.isPending && !metroLinesQuery.data}
+          unavailable={metroLinesQuery.isError && !metroLinesQuery.data}
+          onChange={setTo}
+        />
       </form>
 
       <div className="metro-map-planner__map-area">
         <div className="metro-map__intro">
           <div className="metro-map__intro-copy">
             <h2>{t('Bangkok rail network')}</h2>
-            <p id="metro-map-description">{t('Use the network map to find your bearings across Bangkok.')}</p>
           </div>
           <div className="metro-map-planner__zoom" role="group" aria-label={t('Map zoom controls')}>
             <button
@@ -350,8 +507,7 @@ export function MetroMapPlanner() {
           ref={viewportRef}
           className="metro-map-planner__viewport"
           role="region"
-          aria-label={t("Bangkok Metropolitan Rapid Transit Network map, including rail lines, stations, and the map's original attribution.")}
-          aria-describedby="metro-map-description"
+          aria-label={t('Bangkok rail network map with color-coded lines and stations.')}
           tabIndex={0}
           onKeyDown={panWithKeyboard}
           onPointerDown={startMousePan}
@@ -365,7 +521,7 @@ export function MetroMapPlanner() {
               className="metro-map__artwork"
               style={{ width: imageWidth }}
               role="img"
-              aria-label={t("Bangkok Metropolitan Rapid Transit Network map, including rail lines, stations, and the map's original attribution.")}
+              aria-label={t('Bangkok rail network map with color-coded lines and stations.')}
               data-active-lines={highlightedRoutes.map((route) => route.key).join(' ')}
               data-no-translate="true"
               data-testid="image-bangkok-transit-network"
