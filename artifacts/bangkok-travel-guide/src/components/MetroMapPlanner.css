@@ -306,6 +306,19 @@
   overflow: visible;
 }
 
+.metro-map__artwork[data-active-lines]:not([data-active-lines=""]) svg path:is(
+  [stroke-width="4.252"],
+  [stroke-width="4.025"],
+  [stroke-width="6.038"],
+  [stroke-width="1.417"],
+  [stroke-width="2.013"]
+) {
+  opacity: 0.17;
+  filter: none;
+  animation: none;
+  transition: opacity 220ms ease, filter 220ms ease;
+}
+
 .metro-map__artwork[data-active-lines~="bts-sukhumvit"] svg path[stroke="#78bd43"]:is([stroke-width="4.252"], [stroke-width="4.025"], [stroke-width="6.038"]),
 .metro-map__artwork[data-active-lines~="bts-silom"] svg path[stroke="#097976"]:is([stroke-width="4.252"], [stroke-width="4.025"]),
 .metro-map__artwork[data-active-lines~="arl"] svg path[stroke="#f5821f"]:is([stroke-width="4.252"], [stroke-width="4.025"]),
@@ -320,6 +333,7 @@
     drop-shadow(0 0 2px #fff)
     drop-shadow(0 0 5px var(--route-glow))
     drop-shadow(0 0 10px var(--route-glow));
+  opacity: 1;
   animation: metro-route-glow 1.8s ease-in-out infinite alternate;
 }
 
