@@ -31,4 +31,4 @@ Populate both From/To suggestions from the full user-provided station catalog, p
 
 **Why:** The user supplied the station catalog and asked to see all locations with matching line colors in both controls.
 
-**How to apply:** Merge catalog stations with fetched line data, deduplicate interchanges, and retain each station’s associated line colors in the search results.
+**How to apply:** Merge catalog stations with fetched line data, preserve the catalog’s line/station order, deduplicate interchanges, and retain each station’s associated line colors in the search results.

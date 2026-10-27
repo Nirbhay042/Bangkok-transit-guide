@@ -1080,14 +1080,14 @@ export function MetroMapPlanner() {
       });
     };
 
-    mapLines.forEach((line) => line.stations.forEach((name) => addOption(name, line.key)));
     STATION_CATALOG.forEach((line) => line.stations.forEach((station) => (
       addOption(station.name, line.key, station.aliases)
     )));
+    mapLines.forEach((line) => line.stations.forEach((name) => addOption(name, line.key)));
     Object.entries(STATION_LINE_ALIASES).forEach(([name, lines]) => {
       lines.forEach((line) => addOption(name, line));
     });
-    return [...options.values()].sort((left, right) => left.name.localeCompare(right.name));
+    return [...options.values()];
   }, [mapLines]);
 
   const routeCandidates = useMemo(
