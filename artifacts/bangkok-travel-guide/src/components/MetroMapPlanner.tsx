@@ -848,6 +848,41 @@ function buildRouteLegs(routeKeys: RouteKey[], fromStation: string, toStation: s
   return legs.length === routeKeys.length ? legs : [];
 }
 
+export function __debugRenderSelectedRoute(
+  svg: SVGSVGElement,
+  fromStation: string,
+  toStation: string,
+  routeKeys: RouteKey[],
+) {
+  const routeLegs = buildRouteLegs(routeKeys, fromStation, toStation);
+  const legResults = routeLegs.map((leg) => ({
+    key: leg.key,
+    result: findRouteSegment(svg, leg.key, leg.fromStation, leg.toStation),
+  }));
+  if (!routeLegs.length || legResults.some(({ result }) => !result || !result.traversals.length)) {
+    return { routeLegs, rendered: false };
+  }
+
+  const routeGroup = svg.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'g');
+  routeGroup.setAttribute('data-selected-route-segments', 'true');
+  legResults.forEach(({ key, result }) => result!.traversals.forEach((traversal) =>
+    appendRouteSegment(svg, routeGroup, key, traversal),
+  ));
+  svg.appendChild(routeGroup);
+
+  const markerGroup = svg.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'g');
+  markerGroup.setAttribute('data-route-endpoint-markers', 'true');
+  appendStationPopup(svg, markerGroup, legResults[0]!.result!.start.point, fromStation, 'START', ROUTE_STROKE_COLORS[routeLegs[0]!.key]);
+  appendStationPopup(svg, markerGroup, legResults.at(-1)!.result!.end.point, toStation, 'END', ROUTE_STROKE_COLORS[routeLegs.at(-1)!.key]);
+  svg.appendChild(markerGroup);
+  return {
+    routeLegs: routeLegs.map((leg) => `${leg.key}: ${leg.fromStation} → ${leg.toStation}`),
+    rendered: true,
+    routePathCount: routeGroup.querySelectorAll('path').length,
+    endpointCount: markerGroup.querySelectorAll('[aria-label^="Starting"], [aria-label^="Ending"]').length,
+  };
+}
+
 function panWithKeyboard(event: KeyboardEvent<HTMLDivElement>) {
   const amount = event.shiftKey ? 150 : 65;
   const delta: Record<string, [number, number]> = {

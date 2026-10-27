@@ -1,0 +1,46 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Metro route render check</title>
+    <style>
+      body { margin: 0; padding: 16px; background: #171722; color: #f8f6ff; font: 16px sans-serif; }
+      .metro-map__artwork { width: min(100%, 900px); }
+      .metro-map__artwork svg { display: block; width: 100%; height: auto; overflow: visible; }
+    </style>
+  </head>
+  <body>
+    <div id="status">Rendering route…</div>
+    <div id="map" class="metro-map__artwork"></div>
+    <script type="module">
+      import RefreshRuntime from "/@react-refresh";
+      RefreshRuntime.injectIntoGlobalHook(window);
+      window.$RefreshReg$ = () => {};
+      window.$RefreshSig$ = () => (type) => type;
+      window.__vite_plugin_react_preamble_installed__ = true;
+    </script>
+    <script type="module">
+      const status = document.querySelector("#status");
+      try {
+        const [{ default: mapSvg }, { __debugRenderSelectedRoute }] = await Promise.all([
+          import("/src/assets/bangkok-transit-routes.svg?raw"),
+          import("/src/components/MetroMapPlanner.tsx"),
+        ]);
+        const map = document.querySelector("#map");
+        map.innerHTML = mapSvg;
+        const svg = map.querySelector("svg");
+        map.dataset.activeLines = "bts-sukhumvit mrt-blue";
+        const result = __debugRenderSelectedRoute(
+          svg,
+          "Ekkamai",
+          "Hua Lamphong",
+          ["bts-sukhumvit", "mrt-blue"],
+        );
+        status.textContent = JSON.stringify(result);
+      } catch (error) {
+        status.textContent = `Test error: ${error?.stack ?? error}`;
+      }
+    </script>
+  </body>
+</html>
