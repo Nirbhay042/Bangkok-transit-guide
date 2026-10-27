@@ -10,12 +10,7 @@ import { useLanguage, getStaticTranslation } from '../i18n/LanguageProvider';
 import { metroFieldTranslations } from '../i18n/metroFieldTranslations';
 import './MetroMapPlanner.css';
 
-const mapSourceMarkup = transitNetworkMapSvg
-  .replace('<svg ', '<svg preserveAspectRatio="none" ')
-  .replace(
-    /<rect x="0" y="0" width="841\.89" height="841\.89" fill="white" \/>/,
-    '',
-  );
+const mapSourceMarkup = transitNetworkMapSvg;
 
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 4;

@@ -280,29 +280,24 @@
 
 .metro-map__stage {
   display: grid;
-  position: relative;
-  aspect-ratio: 1577 / 800;
+  aspect-ratio: 1 / 1;
   place-items: center;
 }
 
 .metro-map__artwork {
-  position: relative;
   display: block;
   max-width: none;
   height: auto;
-  aspect-ratio: 1577 / 800;
+  aspect-ratio: 1 / 1;
   overflow: visible;
 }
 
 .metro-map__artwork svg {
   display: block;
-  position: absolute;
-  top: 5%;
-  left: 30%;
-  width: 40%;
-  height: 90%;
+  width: 100%;
+  height: auto;
   overflow: visible;
-  pointer-events: none;
+  mix-blend-mode: multiply;
 }
 
 .metro-map__artwork[data-active-lines]:not([data-active-lines=""]) svg path:is(
@@ -366,7 +361,7 @@
   .metro-map-planner__zoom { margin-left: auto; }
   .metro-map-planner__zoom button { width: 40px; height: 40px; }
   .metro-map-planner__viewport {
-    width: min(100%, 80dvh, 900px);
+    width: min(100%, 84dvh, 900px);
     aspect-ratio: 1 / 1;
   }
   .metro-map__stage,

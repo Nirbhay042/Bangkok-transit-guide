@@ -20,3 +20,9 @@ Keep selected-route paths and endpoint markers inside the SVG markup React rende
 **Why:** A later React render rewrites `dangerouslySetInnerHTML`, silently removing route nodes that were manually appended to the live SVG.
 
 **How to apply:** Calculate geometry from the attached SVG, serialize the selected overlays into the SVG markup state, and render that complete markup through React.
+
+Keep the existing Bangkok rail SVG, station labels, and route geometry when adapting a visual reference. Use the reference for styling only; do not replace the real network with its screenshot.
+
+**Why:** The user clarified that the uploaded map was a style reference, not a replacement map.
+
+**How to apply:** Preserve the source map and route overlays; borrow only visual treatments such as the cloudy backdrop and palette.
