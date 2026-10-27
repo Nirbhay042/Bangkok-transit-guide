@@ -7,4 +7,4 @@ Use the user's selected map screenshot as the exact visual base; do not redraw i
 
 **Why:** The user clarified that the intended result is the screenshot's exact cloudy background, map pattern, colors, labels, and legend. Earlier schematic redraws changed the line layout and were not what they wanted.
 
-**How to apply:** Keep the supplied screenshot intact as the map background. Validate route glow and endpoint overlays against its pixel positions; if exact interactive alignment needs source coordinates that are unavailable, explain that limitation rather than replacing the image with a new schematic map.
+**How to apply:** Keep the supplied screenshot intact as the map background. Use the user's zoomed reference crops to verify station names and improve legibility without inventing labels. Validate route glow and endpoint overlays against pixel positions; if exact alignment needs unavailable coordinates, explain that rather than replacing the map with a new schematic.

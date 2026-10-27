@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
-import { Minus, Plus, RotateCcw } from 'lucide-react';
+import { Minus, Plus, RotateCcw, ZoomIn } from 'lucide-react';
 import {
   getGetMetroLinesQueryKey,
   useGetMetroLines,
@@ -12,8 +12,8 @@ import { metroFieldTranslations } from '../i18n/metroFieldTranslations';
 import './MetroMapPlanner.css';
 
 const MIN_ZOOM = 0.5;
-const MAX_ZOOM = 4;
-const ZOOM_STEP = 0.25;
+const MAX_ZOOM = 6;
+const ZOOM_STEP = 0.5;
 const DEFAULT_ZOOM = 1;
 
 type RouteKey =
@@ -1343,6 +1343,20 @@ export function MetroMapPlanner() {
             >
               <Plus size={17} aria-hidden="true" />
             </button>
+            <button
+              type="button"
+              className="metro-map-planner__label-zoom"
+              aria-label={t('Read station labels')}
+              title={t('Read station labels')}
+              onClick={() => changeZoom(4)}
+              data-testid="button-metro-label-zoom"
+            >
+              <ZoomIn size={16} aria-hidden="true" />
+              <span>{t('Read station labels')}</span>
+            </button>
+            <output className="metro-map-planner__zoom-level" aria-live="polite">
+              {Math.round(zoom * 100)}%
+            </output>
             <button
               type="button"
               aria-label={t('Reset zoom')}
