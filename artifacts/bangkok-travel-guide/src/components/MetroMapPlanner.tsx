@@ -10,6 +10,11 @@ import { useLanguage, getStaticTranslation } from '../i18n/LanguageProvider';
 import { metroFieldTranslations } from '../i18n/metroFieldTranslations';
 import './MetroMapPlanner.css';
 
+const mapSourceMarkup = transitNetworkMapSvg.replace(
+  '<svg ',
+  '<svg preserveAspectRatio="none" ',
+);
+
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 4;
 const ZOOM_STEP = 0.25;
@@ -929,7 +934,7 @@ export function MetroMapPlanner() {
   const [selectedTo, setSelectedTo] = useState('');
   const [zoom, setZoom] = useState(DEFAULT_ZOOM);
   const [renderedMap, setRenderedMap] = useState(() => ({
-    svgMarkup: transitNetworkMapSvg,
+    svgMarkup: mapSourceMarkup,
     routeKeys: [] as RouteKey[],
   }));
   const cachedLineCatalog = useMemo(readCachedMetroLines, []);
@@ -997,7 +1002,7 @@ export function MetroMapPlanner() {
 
     svg.querySelector('g[data-selected-route-segments]')?.remove();
     svg.querySelector('g[data-route-endpoint-markers]')?.remove();
-    const source = transitNetworkMapSvg;
+    const source = mapSourceMarkup;
     const closingTag = source.toLowerCase().lastIndexOf('</svg>');
     const reset = () => setRenderedMap((current) => (
       current.svgMarkup === source && current.routeKeys.length === 0

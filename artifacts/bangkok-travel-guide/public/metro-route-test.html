@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Metro map visual check</title>
+    <style>
+      html, body, #root { min-height: 100%; margin: 0; }
+      body { background: #171620; color: #fff; padding: 16px; box-sizing: border-box; }
+      #test-results { margin: 0 0 14px; white-space: pre-wrap; font: 12px/1.4 monospace; }
+      .metro-map-planner { max-width: 1200px; margin: 0 auto; }
+    </style>
+  </head>
+  <body>
+    <pre id="test-results">Mounting metro planner…</pre>
+    <div id="root"></div>
+    <script type="module" src="/src/MetroRouteVisualTest.tsx"></script>
+  </body>
+</html>
