@@ -14,3 +14,9 @@ When a station pair resolves to multiple shared service lines, test each direct 
 **Why:** The rail data can combine branch services and station names can appear on more than one line; choosing the first common line can fail to produce either the route or endpoint markers.
 
 **How to apply:** Resolve all direct line candidates in priority order, render only the first geometrically valid route, and use that route’s colors for its segment and endpoint markers.
+
+Keep selected-route paths and endpoint markers inside the SVG markup React renders; do not append unmanaged SVG nodes after render.
+
+**Why:** A later React render rewrites `dangerouslySetInnerHTML`, silently removing route nodes that were manually appended to the live SVG.
+
+**How to apply:** Calculate geometry from the attached SVG, serialize the selected overlays into the SVG markup state, and render that complete markup through React.

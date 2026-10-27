@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { Minus, Plus, RotateCcw } from 'lucide-react';
 import {
   getGetMetroLinesQueryKey,
@@ -927,9 +927,11 @@ export function MetroMapPlanner() {
   const [to, setTo] = useState('');
   const [selectedFrom, setSelectedFrom] = useState('');
   const [selectedTo, setSelectedTo] = useState('');
-  const [routeDrawn, setRouteDrawn] = useState(false);
-  const [activeRouteKeys, setActiveRouteKeys] = useState<RouteKey[]>([]);
   const [zoom, setZoom] = useState(DEFAULT_ZOOM);
+  const [renderedMap, setRenderedMap] = useState(() => ({
+    svgMarkup: transitNetworkMapSvg,
+    routeKeys: [] as RouteKey[],
+  }));
   const cachedLineCatalog = useMemo(readCachedMetroLines, []);
   const metroLinesQuery = useGetMetroLines({
     query: {
@@ -989,50 +991,51 @@ export function MetroMapPlanner() {
     [mapLines, selectedFrom, selectedTo],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const svg = artworkRef.current?.querySelector('svg');
     if (!svg) return;
 
     svg.querySelector('g[data-selected-route-segments]')?.remove();
     svg.querySelector('g[data-route-endpoint-markers]')?.remove();
-    if (!selectedFrom.trim() || !selectedTo.trim() || !routeCandidates.length) {
-      setRouteDrawn(false);
-      setActiveRouteKeys([]);
+    const source = transitNetworkMapSvg;
+    const closingTag = source.toLowerCase().lastIndexOf('</svg>');
+    const reset = () => setRenderedMap((current) => (
+      current.svgMarkup === source && current.routeKeys.length === 0
+        ? current
+        : { svgMarkup: source, routeKeys: [] }
+    ));
+    if (!selectedFrom.trim() || !selectedTo.trim() || !routeCandidates.length || closingTag < 0) {
+      reset();
       return;
     }
 
     const selectedRoute = findRenderableRoute(svg, routeCandidates, selectedFrom, selectedTo);
     if (!selectedRoute) {
-      setRouteDrawn(false);
-      setActiveRouteKeys([]);
+      reset();
       return;
     }
-    const { keys, legs, results } = selectedRoute;
-    const plannedSegments = results.flatMap(({ key, result }) =>
-      result!.traversals.map((traversal) => ({ key, traversal })),
-    );
-    const startAnchor = results[0]!.result!.start;
-    const endAnchor = results[results.length - 1]!.result!.end;
 
     const routeGroup = svg.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'g');
     routeGroup.setAttribute('data-selected-route-segments', 'true');
     routeGroup.setAttribute('aria-label', `Selected route from ${selectedFrom} to ${selectedTo}`);
-    plannedSegments.forEach(({ key, traversal }) => appendRouteSegment(svg, routeGroup, key, traversal));
-    svg.appendChild(routeGroup);
+    selectedRoute.results.forEach(({ key, result }) => result.traversals.forEach((traversal) =>
+      appendRouteSegment(svg, routeGroup, key, traversal),
+    ));
 
     const markerGroup = svg.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'g');
     markerGroup.setAttribute('data-route-endpoint-markers', 'true');
     markerGroup.setAttribute('aria-label', `Route from ${selectedFrom} to ${selectedTo}`);
-    appendStationPopup(svg, markerGroup, startAnchor.point, selectedFrom, 'START', ROUTE_STROKE_COLORS[legs[0]!.key]);
-    appendStationPopup(svg, markerGroup, endAnchor.point, selectedTo, 'END', ROUTE_STROKE_COLORS[legs[legs.length - 1]!.key]);
-    svg.appendChild(markerGroup);
-    setActiveRouteKeys(keys);
-    setRouteDrawn(true);
+    const firstResult = selectedRoute.results[0]!;
+    const lastResult = selectedRoute.results[selectedRoute.results.length - 1]!;
+    appendStationPopup(svg, markerGroup, firstResult.result.start.point, selectedFrom, 'START', ROUTE_STROKE_COLORS[selectedRoute.legs[0]!.key]);
+    appendStationPopup(svg, markerGroup, lastResult.result.end.point, selectedTo, 'END', ROUTE_STROKE_COLORS[selectedRoute.legs[selectedRoute.legs.length - 1]!.key]);
 
-    return () => {
-      routeGroup.remove();
-      markerGroup.remove();
-    };
+    const serializer = new XMLSerializer();
+    const overlays = `${serializer.serializeToString(routeGroup)}${serializer.serializeToString(markerGroup)}`;
+    setRenderedMap({
+      svgMarkup: `${source.slice(0, closingTag)}${overlays}${source.slice(closingTag)}`,
+      routeKeys: selectedRoute.keys,
+    });
   }, [routeCandidates, selectedFrom, selectedTo]);
 
   const changeZoom = (nextZoom: number) => {
@@ -1157,8 +1160,8 @@ export function MetroMapPlanner() {
         </div>
         {from.trim() && to.trim() && (
           <p className="metro-map-planner__route-status" role="status" aria-live="polite" data-testid="status-metro-route">
-            {routeDrawn && activeRouteKeys.length
-              ? `${t('Highlighted rail route')}: ${activeRouteKeys.map((key) => ROUTE_NAMES[key]).join(' → ')}`
+            {renderedMap.routeKeys.length
+              ? `${t('Highlighted rail route')}: ${renderedMap.routeKeys.map((key) => ROUTE_NAMES[key]).join(' → ')}`
               : t('Choose station names from the suggestions to highlight a connected route.')}
           </p>
         )}
@@ -1182,12 +1185,12 @@ export function MetroMapPlanner() {
               style={{ width: imageWidth }}
               role="img"
               aria-label={t('Bangkok rail network map with color-coded lines and stations.')}
-              data-active-lines={routeDrawn
-                ? activeRouteKeys.join(' ')
+              data-active-lines={renderedMap.routeKeys.length
+                ? renderedMap.routeKeys.join(' ')
                 : undefined}
               data-no-translate="true"
               data-testid="image-bangkok-transit-network"
-              dangerouslySetInnerHTML={{ __html: transitNetworkMapSvg }}
+              dangerouslySetInnerHTML={{ __html: renderedMap.svgMarkup }}
             />
           </div>
         </div>
