@@ -81,12 +81,14 @@ const ROUTE_STROKE_COLORS: Record<RouteKey, string> = {
 const ROUTE_STROKE_WIDTHS = new Set(['4.252', '4.025', '6.038', '1.417', '2.013']);
 
 type SvgMapPoint = { x: number; y: number };
+type SvgRouteSample = { distanceAlong: number; point: SvgMapPoint };
 type SvgRoutePath = {
   path: SVGPathElement;
   matrix: DOMMatrix;
   length: number;
   start: SvgMapPoint;
   end: SvgMapPoint;
+  samples?: SvgRouteSample[];
   startNode?: string;
   endNode?: string;
 };
@@ -94,6 +96,7 @@ type SvgStationAnchor = {
   routePath: SvgRoutePath;
   distanceAlong: number;
   point: SvgMapPoint;
+  labelPoint: SvgMapPoint;
   labelScore: number;
   labelDistance: number;
 };
@@ -102,6 +105,8 @@ type RouteTraversal = {
   fromLength: number;
   toLength: number;
 };
+
+const ROUTE_PATH_CACHE = new WeakMap<SVGSVGElement, Map<RouteKey, SvgRoutePath[]>>();
 
 function findStationLabelPoints(svg: SVGSVGElement, stationName: string) {
   const target = normalizeStationName(stationName);
@@ -142,6 +147,21 @@ function findStationLabelPoints(svg: SVGSVGElement, stationName: string) {
 }
 
 function createRoutePaths(svg: SVGSVGElement, routeKey: RouteKey): SvgRoutePath[] {
+  const cachedByRoute = ROUTE_PATH_CACHE.get(svg);
+  const cached = cachedByRoute?.get(routeKey);
+  if (cached?.length && cached.every(({ path }) => path.isConnected)) {
+    cached.forEach((routePath) => {
+      const matrix = routePath.path.getCTM();
+      if (!matrix) return;
+      routePath.matrix = matrix;
+      const start = routePath.path.getPointAtLength(0).matrixTransform(matrix);
+      const end = routePath.path.getPointAtLength(routePath.length).matrixTransform(matrix);
+      routePath.start = { x: start.x, y: start.y };
+      routePath.end = { x: end.x, y: end.y };
+    });
+    return cached;
+  }
+
   const color = ROUTE_STROKE_COLORS[routeKey].toLowerCase();
   const uniquePaths = new Map<string, SvgRoutePath>();
 
@@ -152,13 +172,14 @@ function createRoutePaths(svg: SVGSVGElement, routeKey: RouteKey): SvgRoutePath[
 
     try {
       const matrix = path.getCTM();
-      const length = path.getTotalLength();
       const pathData = path.getAttribute('d');
-      if (!matrix || !length || !pathData) return;
+      if (!matrix || !pathData) return;
 
       const key = `${pathData}|${matrix.a},${matrix.b},${matrix.c},${matrix.d},${matrix.e},${matrix.f}`;
       if (uniquePaths.has(key)) return;
 
+      const length = path.getTotalLength();
+      if (!length) return;
       const startLocal = path.getPointAtLength(0);
       const endLocal = path.getPointAtLength(length);
       const startMapped = startLocal.matrixTransform(matrix);
@@ -175,7 +196,24 @@ function createRoutePaths(svg: SVGSVGElement, routeKey: RouteKey): SvgRoutePath[
     }
   });
 
-  return [...uniquePaths.values()];
+  const paths = [...uniquePaths.values()];
+  const cache = cachedByRoute ?? new Map<RouteKey, SvgRoutePath[]>();
+  cache.set(routeKey, paths);
+  if (!cachedByRoute) ROUTE_PATH_CACHE.set(svg, cache);
+  return paths;
+}
+
+function getRouteSamples(routePath: SvgRoutePath): SvgRouteSample[] {
+  if (routePath.samples) return routePath.samples;
+  const count = Math.min(240, Math.max(24, Math.ceil(routePath.length / 3)));
+  const samples: SvgRouteSample[] = [];
+  for (let index = 0; index <= count; index += 1) {
+    const distanceAlong = routePath.length * index / count;
+    const local = routePath.path.getPointAtLength(distanceAlong);
+    samples.push({ distanceAlong, point: { x: local.x, y: local.y } });
+  }
+  routePath.samples = samples;
+  return samples;
 }
 
 function nearestStationAnchor(
@@ -188,63 +226,60 @@ function nearestStationAnchor(
 
   for (const label of labels) {
     for (const routePath of routePaths) {
-      let nearestLength = 0;
-      let nearestPoint: SvgMapPoint | null = null;
-      let nearestDistance = Number.POSITIVE_INFINITY;
       try {
-        const samples = Math.min(800, Math.max(40, Math.ceil(routePath.length / 1.5)));
-        for (let index = 0; index <= samples; index += 1) {
-          const distanceAlong = routePath.length * index / samples;
-          const local = routePath.path.getPointAtLength(distanceAlong);
-          const mapped = local.matrixTransform(routePath.matrix);
-          const distance = Math.hypot(mapped.x - label.point.x, mapped.y - label.point.y);
-          if (distance < nearestDistance) {
-            nearestDistance = distance;
-            nearestLength = distanceAlong;
-            nearestPoint = { x: mapped.x, y: mapped.y };
+        const matrix = routePath.matrix;
+        for (const { distanceAlong, point } of getRouteSamples(routePath)) {
+          const x = point.x * matrix.a + point.y * matrix.c + matrix.e;
+          const y = point.x * matrix.b + point.y * matrix.d + matrix.f;
+          const distance = Math.hypot(x - label.point.x, y - label.point.y);
+          if (
+            !best
+            || label.score < best.labelScore
+            || (label.score === best.labelScore && distance < best.labelDistance)
+          ) {
+            best = {
+              routePath,
+              distanceAlong,
+              point: { x, y },
+              labelPoint: label.point,
+              labelScore: label.score,
+              labelDistance: distance,
+            };
           }
-        }
-
-        // Refine the sampled match so the endpoint lands on the station's line segment.
-        let radius = routePath.length / samples;
-        for (let pass = 0; pass < 4; pass += 1) {
-          const low = Math.max(0, nearestLength - radius);
-          const high = Math.min(routePath.length, nearestLength + radius);
-          for (let index = 0; index <= 12; index += 1) {
-            const distanceAlong = low + (high - low) * index / 12;
-            const local = routePath.path.getPointAtLength(distanceAlong);
-            const mapped = local.matrixTransform(routePath.matrix);
-            const distance = Math.hypot(mapped.x - label.point.x, mapped.y - label.point.y);
-            if (distance < nearestDistance) {
-              nearestDistance = distance;
-              nearestLength = distanceAlong;
-              nearestPoint = { x: mapped.x, y: mapped.y };
-            }
-          }
-          radius = (high - low) / 12;
         }
       } catch {
-        continue;
-      }
-
-      if (!nearestPoint) continue;
-      const candidate = {
-        routePath,
-        distanceAlong: nearestLength,
-        point: nearestPoint,
-        labelScore: label.score,
-        labelDistance: nearestDistance,
-      };
-      if (
-        !best
-        || candidate.labelScore < best.labelScore
-        || (candidate.labelScore === best.labelScore && candidate.labelDistance < best.labelDistance)
-      ) {
-        best = candidate;
+        // Skip paths whose geometry cannot be sampled in this browser.
       }
     }
   }
 
+  if (!best) return null;
+
+  let nearestLength = best.distanceAlong;
+  let nearestPoint = best.point;
+  let nearestDistance = best.labelDistance;
+  const samples = getRouteSamples(best.routePath);
+  let radius = best.routePath.length / (samples.length - 1);
+  for (let pass = 0; pass < 3; pass += 1) {
+    const low = Math.max(0, nearestLength - radius);
+    const high = Math.min(best.routePath.length, nearestLength + radius);
+    for (let index = 0; index <= 8; index += 1) {
+      const distanceAlong = low + (high - low) * index / 8;
+      const local = best.routePath.path.getPointAtLength(distanceAlong);
+      const mapped = local.matrixTransform(best.routePath.matrix);
+      const distance = Math.hypot(mapped.x - best.labelPoint.x, mapped.y - best.labelPoint.y);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearestLength = distanceAlong;
+        nearestPoint = { x: mapped.x, y: mapped.y };
+      }
+    }
+    radius = (high - low) / 8;
+  }
+
+  best.distanceAlong = nearestLength;
+  best.point = nearestPoint;
+  best.labelDistance = nearestDistance;
   return best;
 }
 
