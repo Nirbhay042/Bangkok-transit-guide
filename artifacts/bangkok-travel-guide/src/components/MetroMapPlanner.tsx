@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type WheelEvent } from 'react';
 import { Minus, Plus, RotateCcw, ZoomIn } from 'lucide-react';
 import {
   getGetMetroLinesQueryKey,
@@ -1121,8 +1121,10 @@ export function MetroMapPlanner() {
   });
   const viewportRef = useRef<HTMLDivElement>(null);
   const artworkRef = useRef<HTMLDivElement>(null);
-  const zoomAnchorRef = useRef<{ x: number; y: number } | null>(null);
-  const dragRef = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
+  const zoomAnchorRef = useRef<{ x: number; y: number; focusX: number; focusY: number } | null>(null);
+  const dragRef = useRef<{ pointerId: number; x: number; y: number; left: number; top: number } | null>(null);
+  const mapPointersRef = useRef(new Map<number, MapPoint>());
+  const pinchRef = useRef<{ distance: number; zoom: number } | null>(null);
 
   useEffect(() => {
     if (!metroLinesQuery.data) return;
@@ -1235,12 +1237,21 @@ export function MetroMapPlanner() {
     });
   }, [routeCandidates, selectedFrom, selectedTo]);
 
-  const changeZoom = (nextZoom: number) => {
+  const changeZoom = (nextZoom: number, focus?: { clientX: number; clientY: number }) => {
     const viewport = viewportRef.current;
     if (viewport) {
+      const rect = viewport.getBoundingClientRect();
+      const focusX = focus
+        ? Math.max(0, Math.min(viewport.clientWidth, focus.clientX - rect.left))
+        : viewport.clientWidth / 2;
+      const focusY = focus
+        ? Math.max(0, Math.min(viewport.clientHeight, focus.clientY - rect.top))
+        : viewport.clientHeight / 2;
       zoomAnchorRef.current = {
-        x: (viewport.scrollLeft + viewport.clientWidth / 2) / viewport.scrollWidth,
-        y: (viewport.scrollTop + viewport.clientHeight / 2) / viewport.scrollHeight,
+        x: (viewport.scrollLeft + focusX) / viewport.scrollWidth,
+        y: (viewport.scrollTop + focusY) / viewport.scrollHeight,
+        focusX,
+        focusY,
       };
     }
     setZoom(Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(nextZoom * 100) / 100)));
@@ -1252,35 +1263,102 @@ export function MetroMapPlanner() {
     if (!viewport || !anchor) return undefined;
 
     const frame = window.requestAnimationFrame(() => {
-      viewport.scrollLeft = anchor.x * viewport.scrollWidth - viewport.clientWidth / 2;
-      viewport.scrollTop = anchor.y * viewport.scrollHeight - viewport.clientHeight / 2;
+      viewport.scrollLeft = anchor.x * viewport.scrollWidth - anchor.focusX;
+      viewport.scrollTop = anchor.y * viewport.scrollHeight - anchor.focusY;
       zoomAnchorRef.current = null;
     });
     return () => window.cancelAnimationFrame(frame);
   }, [zoom]);
 
-  const startMousePan = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== 'mouse' || event.button !== 0) return;
-    dragRef.current = {
-      x: event.clientX,
-      y: event.clientY,
-      left: event.currentTarget.scrollLeft,
-      top: event.currentTarget.scrollTop,
-    };
-    event.currentTarget.setPointerCapture(event.pointerId);
+  const handleMapWheel = (event: WheelEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    const direction = event.deltaY < 0 ? 1 : -1;
+    changeZoom(zoom + direction * ZOOM_STEP, {
+      clientX: event.clientX,
+      clientY: event.clientY,
+    });
   };
 
-  const continueMousePan = (event: PointerEvent<HTMLDivElement>) => {
+  const startMapPointer = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    const viewport = event.currentTarget;
+    viewport.setPointerCapture(event.pointerId);
+    mapPointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+    if (mapPointersRef.current.size >= 2) {
+      const [first, second] = [...mapPointersRef.current.values()];
+      if (first && second) {
+        pinchRef.current = {
+          distance: Math.max(1, Math.hypot(second.x - first.x, second.y - first.y)),
+          zoom,
+        };
+      }
+      dragRef.current = null;
+      return;
+    }
+
+    dragRef.current = {
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      left: viewport.scrollLeft,
+      top: viewport.scrollTop,
+    };
+  };
+
+  const moveMapPointer = (event: PointerEvent<HTMLDivElement>) => {
+    const pointers = mapPointersRef.current;
+    if (!pointers.has(event.pointerId)) return;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+    if (pointers.size >= 2) {
+      const [first, second] = [...pointers.values()];
+      const pinch = pinchRef.current;
+      if (!first || !second || !pinch) return;
+      const distance = Math.max(1, Math.hypot(second.x - first.x, second.y - first.y));
+      changeZoom(pinch.zoom * (distance / pinch.distance), {
+        clientX: (first.x + second.x) / 2,
+        clientY: (first.y + second.y) / 2,
+      });
+      return;
+    }
+
     const drag = dragRef.current;
-    if (!drag) return;
+    if (!drag || drag.pointerId !== event.pointerId) return;
     event.currentTarget.scrollLeft = drag.left - (event.clientX - drag.x);
     event.currentTarget.scrollTop = drag.top - (event.clientY - drag.y);
   };
 
-  const endMousePan = (event: PointerEvent<HTMLDivElement>) => {
-    dragRef.current = null;
+  const endMapPointer = (event: PointerEvent<HTMLDivElement>) => {
+    const viewport = event.currentTarget;
+    mapPointersRef.current.delete(event.pointerId);
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
+      viewport.releasePointerCapture(event.pointerId);
+    }
+
+    const remaining = [...mapPointersRef.current.entries()];
+    if (remaining.length >= 2) {
+      const [first, second] = remaining.map(([, point]) => point);
+      if (first && second) {
+        pinchRef.current = {
+          distance: Math.max(1, Math.hypot(second.x - first.x, second.y - first.y)),
+          zoom,
+        };
+      }
+      dragRef.current = null;
+    } else if (remaining.length === 1) {
+      pinchRef.current = null;
+      const [pointerId, point] = remaining[0]!;
+      dragRef.current = {
+        pointerId,
+        x: point.x,
+        y: point.y,
+        left: viewport.scrollLeft,
+        top: viewport.scrollTop,
+      };
+    } else {
+      dragRef.current = null;
+      pinchRef.current = null;
     }
   };
 
@@ -1383,10 +1461,11 @@ export function MetroMapPlanner() {
           aria-label={t('Bangkok rail network map with color-coded lines and stations.')}
           tabIndex={0}
           onKeyDown={panWithKeyboard}
-          onPointerDown={startMousePan}
-          onPointerMove={continueMousePan}
-          onPointerUp={endMousePan}
-          onPointerCancel={endMousePan}
+          onWheel={handleMapWheel}
+          onPointerDown={startMapPointer}
+          onPointerMove={moveMapPointer}
+          onPointerUp={endMapPointer}
+          onPointerCancel={endMapPointer}
           data-testid="region-metro-map"
         >
           <div className="metro-map__stage" style={{ width: stageWidth }}>
@@ -1400,6 +1479,7 @@ export function MetroMapPlanner() {
                 ? renderedMap.routeKeys.join(' ')
                 : undefined}
               data-all-stations-visible={zoom >= 1.5 ? 'true' : 'false'}
+              data-zoom-large={zoom >= 2.5 ? 'true' : undefined}
               data-no-translate="true"
               data-testid="image-bangkok-transit-network"
               dangerouslySetInnerHTML={{ __html: renderedMap.svgMarkup }}

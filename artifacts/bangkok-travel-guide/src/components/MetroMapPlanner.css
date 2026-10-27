@@ -286,7 +286,7 @@
   margin-inline: auto;
   overflow: auto;
   overscroll-behavior: contain;
-  touch-action: pan-x pan-y;
+  touch-action: none;
   -webkit-overflow-scrolling: touch;
   border: 1px solid rgba(225, 222, 237, 0.5);
   border-radius: 12px;
@@ -326,6 +326,10 @@
   height: auto;
   overflow: visible;
   mix-blend-mode: normal;
+}
+
+.metro-map__artwork[data-zoom-large="true"] svg image {
+  image-rendering: pixelated;
 }
 
 .metro-map__artwork svg .station-label {
