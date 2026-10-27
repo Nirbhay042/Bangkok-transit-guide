@@ -3,8 +3,8 @@ name: Metro map reference fidelity
 description: How to handle station geometry when the Bangkok transit map reference is supplied as screenshots.
 ---
 
-Use the user's selected map screenshot as the exact visual base; do not redraw its appearance from interpolated station points. Keep route-selection metadata and highlights as a separate SVG overlay above that image.
+The user now wants the Bangkok rail map rendered natively on the page, not displayed as a screenshot. Treat supplied map screenshots as references for route layout, line colors, and station naming; the rendered map should be SVG routes, station nodes, labels, and legend.
 
-**Why:** The user clarified that the intended result is the screenshot's exact cloudy background, map pattern, colors, labels, and legend. Earlier schematic redraws changed the line layout and were not what they wanted.
+**Why:** The user explicitly changed direction from preserving the screenshot to recreating the map in the website and removing the screenshot.
 
-**How to apply:** Keep the supplied screenshot intact as the map background. Add readable label overlays only from station names visible in the user's zoomed crops, section by section; do not guess names for areas not yet supplied. The supplied vector PDF has a different layout; do not substitute it for this map. Keep wheel/pinch zoom scoped to the map viewport, never disable webpage zoom globally. Validate route glow and endpoint overlays against pixel positions; if exact alignment needs unavailable coordinates, explain that rather than replacing the map with a new schematic.
+**How to apply:** Use the station catalog and route colors already in the app, and preserve map zoom/pan, station search, route highlighting, and endpoint markers. Reconstruct station ordering and route bends from the user-provided screenshots; do not embed the screenshots or use the unrelated PDF map. Keep zoom scoped to the map viewport.
