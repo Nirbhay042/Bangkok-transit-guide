@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type WheelEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { Minus, Plus, RotateCcw, ZoomIn } from 'lucide-react';
 import {
   getGetMetroLinesQueryKey,
@@ -1270,14 +1270,38 @@ export function MetroMapPlanner() {
     return () => window.cancelAnimationFrame(frame);
   }, [zoom]);
 
-  const handleMapWheel = (event: WheelEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    const direction = event.deltaY < 0 ? 1 : -1;
-    changeZoom(zoom + direction * ZOOM_STEP, {
-      clientX: event.clientX,
-      clientY: event.clientY,
-    });
-  };
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return undefined;
+
+    const handleWheel = (event: globalThis.WheelEvent) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const direction = event.deltaY < 0 ? 1 : -1;
+      changeZoom(zoom + direction * ZOOM_STEP, {
+        clientX: event.clientX,
+        clientY: event.clientY,
+      });
+    };
+    const preventPinchPageZoom = (event: Event) => {
+      if (event.cancelable) event.preventDefault();
+      event.stopPropagation();
+    };
+    const preventMultiTouchPageZoom = (event: globalThis.TouchEvent) => {
+      if (event.touches.length > 1 && event.cancelable) event.preventDefault();
+    };
+
+    viewport.addEventListener('wheel', handleWheel, { passive: false });
+    viewport.addEventListener('touchmove', preventMultiTouchPageZoom, { passive: false });
+    viewport.addEventListener('gesturestart', preventPinchPageZoom, { passive: false });
+    viewport.addEventListener('gesturechange', preventPinchPageZoom, { passive: false });
+    return () => {
+      viewport.removeEventListener('wheel', handleWheel);
+      viewport.removeEventListener('touchmove', preventMultiTouchPageZoom);
+      viewport.removeEventListener('gesturestart', preventPinchPageZoom);
+      viewport.removeEventListener('gesturechange', preventPinchPageZoom);
+    };
+  }, [zoom]);
 
   const startMapPointer = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
@@ -1461,7 +1485,6 @@ export function MetroMapPlanner() {
           aria-label={t('Bangkok rail network map with color-coded lines and stations.')}
           tabIndex={0}
           onKeyDown={panWithKeyboard}
-          onWheel={handleMapWheel}
           onPointerDown={startMapPointer}
           onPointerMove={moveMapPointer}
           onPointerUp={endMapPointer}
