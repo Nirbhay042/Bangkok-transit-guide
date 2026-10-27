@@ -81,6 +81,27 @@ const ROUTE_STROKE_COLORS: Record<RouteKey, string> = {
 const ROUTE_STROKE_WIDTHS = new Set(['4.252', '4.025', '6.038', '1.417', '2.013']);
 
 type SvgMapPoint = { x: number; y: number };
+type SvgRoutePath = {
+  path: SVGPathElement;
+  matrix: DOMMatrix;
+  length: number;
+  start: SvgMapPoint;
+  end: SvgMapPoint;
+  startNode?: string;
+  endNode?: string;
+};
+type SvgStationAnchor = {
+  routePath: SvgRoutePath;
+  distanceAlong: number;
+  point: SvgMapPoint;
+  labelScore: number;
+  labelDistance: number;
+};
+type RouteTraversal = {
+  routePath: SvgRoutePath;
+  fromLength: number;
+  toLength: number;
+};
 
 function findStationLabelPoints(svg: SVGSVGElement, stationName: string) {
   const target = normalizeStationName(stationName);
@@ -120,104 +141,348 @@ function findStationLabelPoints(svg: SVGSVGElement, stationName: string) {
   return matches;
 }
 
-function nearestRoutePoint(
-  svg: SVGSVGElement,
-  labelPoint: SvgMapPoint,
-  routeKeys: RouteKey[],
-): { point: SvgMapPoint; distance: number } | null {
-  const colors = new Set(routeKeys.map((key) => ROUTE_STROKE_COLORS[key].toLowerCase()));
-  let closest: { point: SvgMapPoint; distance: number } | null = null;
+function createRoutePaths(svg: SVGSVGElement, routeKey: RouteKey): SvgRoutePath[] {
+  const color = ROUTE_STROKE_COLORS[routeKey].toLowerCase();
+  const uniquePaths = new Map<string, SvgRoutePath>();
 
-  Array.from(svg.querySelectorAll('path[stroke]')).forEach((pathElement) => {
-    const path = pathElement as SVGPathElement;
-    if (!colors.has((path.getAttribute('stroke') ?? '').toLowerCase())) return;
+  Array.from(svg.querySelectorAll('path[stroke]')).forEach((element) => {
+    const path = element as SVGPathElement;
+    if ((path.getAttribute('stroke') ?? '').toLowerCase() !== color) return;
     if (!ROUTE_STROKE_WIDTHS.has(path.getAttribute('stroke-width') ?? '')) return;
 
     try {
-      const totalLength = path.getTotalLength();
       const matrix = path.getCTM();
-      if (!matrix || !totalLength) return;
-      const samples = Math.min(700, Math.max(24, Math.ceil(totalLength / 1.5)));
-      for (let index = 0; index <= samples; index += 1) {
-        const point = path.getPointAtLength(totalLength * index / samples);
-        const mapped = point.matrixTransform(matrix);
-        const distance = Math.hypot(mapped.x - labelPoint.x, mapped.y - labelPoint.y);
-        if (!closest || distance < closest.distance) {
-          closest = { point: { x: mapped.x, y: mapped.y }, distance };
-        }
-      }
+      const length = path.getTotalLength();
+      const pathData = path.getAttribute('d');
+      if (!matrix || !length || !pathData) return;
+
+      const key = `${pathData}|${matrix.a},${matrix.b},${matrix.c},${matrix.d},${matrix.e},${matrix.f}`;
+      if (uniquePaths.has(key)) return;
+
+      const startLocal = path.getPointAtLength(0);
+      const endLocal = path.getPointAtLength(length);
+      const startMapped = startLocal.matrixTransform(matrix);
+      const endMapped = endLocal.matrixTransform(matrix);
+      uniquePaths.set(key, {
+        path,
+        matrix,
+        length,
+        start: { x: startMapped.x, y: startMapped.y },
+        end: { x: endMapped.x, y: endMapped.y },
+      });
     } catch {
-      // Skip malformed or not-yet-laid-out path geometry.
+      // Ignore paths whose SVG geometry is not available.
     }
   });
 
-  return closest;
+  return [...uniquePaths.values()];
 }
 
-function locateStationOnMap(svg: SVGSVGElement, stationName: string, routeKeys: RouteKey[]) {
-  const labelPoints = findStationLabelPoints(svg, stationName);
-  let best: { point: SvgMapPoint; score: number; distance: number } | null = null;
+function nearestStationAnchor(
+  svg: SVGSVGElement,
+  stationName: string,
+  routePaths: SvgRoutePath[],
+): SvgStationAnchor | null {
+  const labels = findStationLabelPoints(svg, stationName);
+  let best: SvgStationAnchor | null = null;
 
-  for (const { point, score } of labelPoints) {
-    const routePoint = nearestRoutePoint(svg, point, routeKeys);
-    const candidate = {
-      point: routePoint?.point ?? point,
-      score,
-      distance: routePoint?.distance ?? Number.POSITIVE_INFINITY,
-    };
-    if (
-      !best ||
-      candidate.score < best.score ||
-      (candidate.score === best.score && candidate.distance < best.distance)
-    ) {
-      best = candidate;
+  for (const label of labels) {
+    for (const routePath of routePaths) {
+      let nearestLength = 0;
+      let nearestPoint: SvgMapPoint | null = null;
+      let nearestDistance = Number.POSITIVE_INFINITY;
+      try {
+        const samples = Math.min(800, Math.max(40, Math.ceil(routePath.length / 1.5)));
+        for (let index = 0; index <= samples; index += 1) {
+          const distanceAlong = routePath.length * index / samples;
+          const local = routePath.path.getPointAtLength(distanceAlong);
+          const mapped = local.matrixTransform(routePath.matrix);
+          const distance = Math.hypot(mapped.x - label.point.x, mapped.y - label.point.y);
+          if (distance < nearestDistance) {
+            nearestDistance = distance;
+            nearestLength = distanceAlong;
+            nearestPoint = { x: mapped.x, y: mapped.y };
+          }
+        }
+
+        // Refine the sampled match so the endpoint lands on the station's line segment.
+        let radius = routePath.length / samples;
+        for (let pass = 0; pass < 4; pass += 1) {
+          const low = Math.max(0, nearestLength - radius);
+          const high = Math.min(routePath.length, nearestLength + radius);
+          for (let index = 0; index <= 12; index += 1) {
+            const distanceAlong = low + (high - low) * index / 12;
+            const local = routePath.path.getPointAtLength(distanceAlong);
+            const mapped = local.matrixTransform(routePath.matrix);
+            const distance = Math.hypot(mapped.x - label.point.x, mapped.y - label.point.y);
+            if (distance < nearestDistance) {
+              nearestDistance = distance;
+              nearestLength = distanceAlong;
+              nearestPoint = { x: mapped.x, y: mapped.y };
+            }
+          }
+          radius = (high - low) / 12;
+        }
+      } catch {
+        continue;
+      }
+
+      if (!nearestPoint) continue;
+      const candidate = {
+        routePath,
+        distanceAlong: nearestLength,
+        point: nearestPoint,
+        labelScore: label.score,
+        labelDistance: nearestDistance,
+      };
+      if (
+        !best
+        || candidate.labelScore < best.labelScore
+        || (candidate.labelScore === best.labelScore && candidate.labelDistance < best.labelDistance)
+      ) {
+        best = candidate;
+      }
     }
   }
 
-  return best?.point ?? null;
+  return best;
 }
 
-function appendStationMarker(
+function findRouteSegment(
+  svg: SVGSVGElement,
+  routeKey: RouteKey,
+  fromStation: string,
+  toStation: string,
+): { traversals: RouteTraversal[]; start: SvgStationAnchor; end: SvgStationAnchor } | null {
+  const routePaths = createRoutePaths(svg, routeKey);
+  const start = nearestStationAnchor(svg, fromStation, routePaths);
+  const end = nearestStationAnchor(svg, toStation, routePaths);
+  if (!start || !end) return null;
+
+  const nodes: Array<{ id: string; point: SvgMapPoint }> = [];
+  const nodeFor = (point: SvgMapPoint) => {
+    const existing = nodes.find((node) => Math.hypot(node.point.x - point.x, node.point.y - point.y) <= 4);
+    if (existing) return existing.id;
+    const id = `junction-${nodes.length}`;
+    nodes.push({ id, point });
+    return id;
+  };
+
+  routePaths.forEach((routePath) => {
+    routePath.startNode = nodeFor(routePath.start);
+    routePath.endNode = nodeFor(routePath.end);
+  });
+
+  const startId = 'route-start';
+  const endId = 'route-end';
+  const graph = new Map<string, Array<{ to: string; weight: number; traversal: RouteTraversal }>>();
+  const addEdge = (from: string, to: string, traversal: RouteTraversal) => {
+    const list = graph.get(from) ?? [];
+    list.push({
+      to,
+      weight: Math.abs(traversal.toLength - traversal.fromLength),
+      traversal,
+    });
+    graph.set(from, list);
+  };
+
+  routePaths.forEach((routePath) => {
+    const startNode = routePath.startNode!;
+    const endNode = routePath.endNode!;
+    addEdge(startNode, endNode, { routePath, fromLength: 0, toLength: routePath.length });
+    addEdge(endNode, startNode, { routePath, fromLength: routePath.length, toLength: 0 });
+  });
+
+  addEdge(startId, start.routePath.startNode!, {
+    routePath: start.routePath,
+    fromLength: start.distanceAlong,
+    toLength: 0,
+  });
+  addEdge(startId, start.routePath.endNode!, {
+    routePath: start.routePath,
+    fromLength: start.distanceAlong,
+    toLength: start.routePath.length,
+  });
+  addEdge(start.routePath.startNode!, endId, {
+    routePath: start.routePath,
+    fromLength: 0,
+    toLength: end.distanceAlong,
+  });
+  addEdge(start.routePath.endNode!, endId, {
+    routePath: start.routePath,
+    fromLength: start.routePath.length,
+    toLength: end.distanceAlong,
+  });
+  if (start.routePath === end.routePath) {
+    addEdge(startId, endId, {
+      routePath: start.routePath,
+      fromLength: start.distanceAlong,
+      toLength: end.distanceAlong,
+    });
+  }
+
+  const distances = new Map<string, number>([[startId, 0]]);
+  const previous = new Map<string, { from: string; traversal: RouteTraversal }>();
+  const pending = new Set<string>([...graph.keys(), startId, endId]);
+  while (pending.size) {
+    let current: string | null = null;
+    let currentDistance = Number.POSITIVE_INFINITY;
+    pending.forEach((id) => {
+      const distance = distances.get(id) ?? Number.POSITIVE_INFINITY;
+      if (distance < currentDistance) {
+        current = id;
+        currentDistance = distance;
+      }
+    });
+    if (!current || current === endId || currentDistance === Number.POSITIVE_INFINITY) break;
+    pending.delete(current);
+    (graph.get(current) ?? []).forEach((edge) => {
+      const nextDistance = currentDistance + edge.weight;
+      if (nextDistance < (distances.get(edge.to) ?? Number.POSITIVE_INFINITY)) {
+        distances.set(edge.to, nextDistance);
+        previous.set(edge.to, { from: current!, traversal: edge.traversal });
+      }
+    });
+  }
+
+  if (!previous.has(endId)) return null;
+  const traversals: RouteTraversal[] = [];
+  let cursor = endId;
+  while (cursor !== startId) {
+    const step = previous.get(cursor);
+    if (!step) return null;
+    traversals.push(step.traversal);
+    cursor = step.from;
+  }
+  return {
+    traversals: traversals.reverse().filter((item) => Math.abs(item.toLength - item.fromLength) > 0.5),
+    start,
+    end,
+  };
+}
+
+function appendRouteSegment(
+  svg: SVGSVGElement,
+  group: SVGGElement,
+  routeKey: RouteKey,
+  traversal: RouteTraversal,
+) {
+  const { routePath, fromLength, toLength } = traversal;
+  const start = Math.min(fromLength, toLength);
+  const end = Math.max(fromLength, toLength);
+  const visibleLength = end - start;
+  if (visibleLength <= 0.5) return;
+
+  const highlightedPath = routePath.path.cloneNode(false) as SVGPathElement;
+  highlightedPath.removeAttribute('id');
+  highlightedPath.removeAttribute('style');
+  highlightedPath.setAttribute(
+    'transform',
+    `matrix(${routePath.matrix.a} ${routePath.matrix.b} ${routePath.matrix.c} ${routePath.matrix.d} ${routePath.matrix.e} ${routePath.matrix.f})`,
+  );
+  highlightedPath.setAttribute('fill', 'none');
+  highlightedPath.setAttribute('stroke', ROUTE_STROKE_COLORS[routeKey]);
+  highlightedPath.setAttribute('stroke-width', '5.5');
+  highlightedPath.setAttribute('stroke-linecap', 'round');
+  highlightedPath.setAttribute('stroke-linejoin', 'round');
+  highlightedPath.setAttribute('opacity', '1');
+  highlightedPath.setAttribute('data-route-key', routeKey);
+  highlightedPath.style.setProperty('--route-glow', ROUTE_STROKE_COLORS[routeKey]);
+  if (visibleLength < routePath.length - 0.5) {
+    highlightedPath.setAttribute('stroke-dasharray', `${visibleLength} ${Math.max(0.1, routePath.length - visibleLength)}`);
+    highlightedPath.setAttribute('stroke-dashoffset', `${-start}`);
+  } else {
+    highlightedPath.removeAttribute('stroke-dasharray');
+    highlightedPath.removeAttribute('stroke-dashoffset');
+  }
+  group.appendChild(highlightedPath);
+}
+
+function appendStationPopup(
   svg: SVGSVGElement,
   group: SVGGElement,
   point: SvgMapPoint,
-  letter: string,
-  label: string,
+  stationName: string,
+  role: 'START' | 'END',
   color: string,
 ) {
   const namespace = 'http://www.w3.org/2000/svg';
-  const marker = svg.ownerDocument.createElementNS(namespace, 'g');
-  marker.setAttribute('transform', `translate(${point.x} ${point.y})`);
-  marker.setAttribute('pointer-events', 'none');
-  marker.setAttribute('aria-label', label);
+  const popup = svg.ownerDocument.createElementNS(namespace, 'g');
+  popup.setAttribute('pointer-events', 'none');
+  popup.setAttribute('aria-label', `${role === 'START' ? 'Starting' : 'Ending'} station: ${stationName}`);
 
   const title = svg.ownerDocument.createElementNS(namespace, 'title');
-  title.textContent = label;
-  marker.appendChild(title);
+  title.textContent = `${role === 'START' ? 'Starting' : 'Ending'} station: ${stationName}`;
+  popup.appendChild(title);
+
+  const viewBox = svg.viewBox.baseVal;
+  const width = Math.min(170, Math.max(84, stationName.length * 4.6 + 20));
+  const height = 31;
+  const side = role === 'START'
+    ? (point.x < viewBox.width * 0.58 ? 1 : -1)
+    : (point.x < viewBox.width * 0.58 ? -1 : 1);
+  let x = point.x + (side > 0 ? 12 : -width - 12);
+  let y = point.y + (role === 'START' ? -height - 9 : 9);
+  x = Math.max(4, Math.min(x, viewBox.width - width - 4));
+  y = Math.max(4, Math.min(y, viewBox.height - height - 4));
+
+  const connector = svg.ownerDocument.createElementNS(namespace, 'line');
+  connector.setAttribute('x1', `${point.x}`);
+  connector.setAttribute('y1', `${point.y}`);
+  connector.setAttribute('x2', `${Math.max(x, Math.min(point.x, x + width))}`);
+  connector.setAttribute('y2', `${Math.max(y, Math.min(point.y, y + height))}`);
+  connector.setAttribute('stroke', color);
+  connector.setAttribute('stroke-width', '1.7');
+  popup.appendChild(connector);
 
   const halo = svg.ownerDocument.createElementNS(namespace, 'circle');
-  halo.setAttribute('r', '10');
+  halo.setAttribute('cx', `${point.x}`);
+  halo.setAttribute('cy', `${point.y}`);
+  halo.setAttribute('r', '7');
   halo.setAttribute('fill', '#ffffff');
-  halo.setAttribute('opacity', '0.96');
-  marker.appendChild(halo);
+  halo.setAttribute('opacity', '0.98');
+  popup.appendChild(halo);
 
-  const circle = svg.ownerDocument.createElementNS(namespace, 'circle');
-  circle.setAttribute('r', '7.5');
-  circle.setAttribute('fill', color);
-  circle.setAttribute('stroke', '#ffffff');
-  circle.setAttribute('stroke-width', '1.6');
-  marker.appendChild(circle);
+  const dot = svg.ownerDocument.createElementNS(namespace, 'circle');
+  dot.setAttribute('cx', `${point.x}`);
+  dot.setAttribute('cy', `${point.y}`);
+  dot.setAttribute('r', '4.7');
+  dot.setAttribute('fill', color);
+  popup.appendChild(dot);
 
-  const text = svg.ownerDocument.createElementNS(namespace, 'text');
-  text.setAttribute('text-anchor', 'middle');
-  text.setAttribute('dominant-baseline', 'central');
-  text.setAttribute('font-family', 'Arial, sans-serif');
-  text.setAttribute('font-size', '8');
-  text.setAttribute('font-weight', '700');
-  text.setAttribute('fill', '#ffffff');
-  text.textContent = letter;
-  marker.appendChild(text);
-  group.appendChild(marker);
+  const card = svg.ownerDocument.createElementNS(namespace, 'rect');
+  card.setAttribute('x', `${x}`);
+  card.setAttribute('y', `${y}`);
+  card.setAttribute('width', `${width}`);
+  card.setAttribute('height', `${height}`);
+  card.setAttribute('rx', '5');
+  card.setAttribute('fill', '#fff');
+  card.setAttribute('stroke', color);
+  card.setAttribute('stroke-width', '1.4');
+  popup.appendChild(card);
+
+  const tag = svg.ownerDocument.createElementNS(namespace, 'text');
+  tag.setAttribute('x', `${x + 7}`);
+  tag.setAttribute('y', `${y + 10}`);
+  tag.setAttribute('font-family', 'Arial, sans-serif');
+  tag.setAttribute('font-size', '5.7');
+  tag.setAttribute('font-weight', '700');
+  tag.setAttribute('letter-spacing', '0.7');
+  tag.setAttribute('fill', color);
+  tag.textContent = role;
+  popup.appendChild(tag);
+
+  const name = svg.ownerDocument.createElementNS(namespace, 'text');
+  name.setAttribute('x', `${x + 7}`);
+  name.setAttribute('y', `${y + 23}`);
+  name.setAttribute('font-family', 'Arial, sans-serif');
+  name.setAttribute('font-size', '8.5');
+  name.setAttribute('font-weight', '700');
+  name.setAttribute('fill', '#20202a');
+  name.textContent = stationName;
+  popup.appendChild(name);
+
+  group.appendChild(popup);
 }
 
 const LOCAL_LINES: PlannerLine[] = [
@@ -246,6 +511,7 @@ function StationSearchField({
   loading,
   unavailable,
   onChange,
+  onSelect,
 }: {
   field: 'from' | 'to';
   value: string;
@@ -256,12 +522,14 @@ function StationSearchField({
   loading: boolean;
   unavailable: boolean;
   onChange: (value: string) => void;
+  onSelect: (value: string) => void;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [dropdownLayout, setDropdownLayout] = useState<CSSProperties>();
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const autoScrollAttemptedRef = useRef(false);
   const listboxId = `metro-${field}-station-list`;
   const filteredOptions = useMemo(() => {
     const search = normalizeStationName(value);
@@ -279,16 +547,18 @@ function StationSearchField({
     const edge = 12;
     const viewportWidth = window.innerWidth;
     const viewportHeight = window.innerHeight;
-    const width = Math.max(160, Math.min(360, viewportWidth - edge * 2));
+    const width = Math.max(120, Math.min(360, rect.width, viewportWidth - edge * 2));
     const left = Math.max(edge, Math.min(rect.left, viewportWidth - width - edge));
     const preferredHeight = Math.min(360, Math.floor(viewportHeight * 0.45));
-    const spaceBelow = viewportHeight - rect.bottom - edge;
-    const spaceAbove = rect.top - edge;
-    const openBelow = spaceBelow >= Math.min(180, preferredHeight) || spaceBelow >= spaceAbove;
-    const availableSpace = openBelow ? spaceBelow : spaceAbove;
-    const maxHeight = Math.max(80, Math.min(preferredHeight, availableSpace));
-    let top = openBelow ? rect.bottom + 6 : rect.top - maxHeight - 6;
-    top = Math.max(edge, Math.min(top, viewportHeight - maxHeight - edge));
+    const top = rect.bottom + 6;
+    const availableBelow = viewportHeight - top - edge;
+    if (availableBelow < Math.min(140, preferredHeight) && !autoScrollAttemptedRef.current) {
+      autoScrollAttemptedRef.current = true;
+      input.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      window.requestAnimationFrame(updateDropdownLayout);
+      return;
+    }
+    const maxHeight = Math.max(1, Math.min(preferredHeight, availableBelow));
 
     setDropdownLayout({ top, left, width, maxHeight });
   }, []);
@@ -315,6 +585,7 @@ function StationSearchField({
 
   function selectStation(station: string) {
     onChange(station);
+    onSelect(station);
     setIsOpen(false);
   }
 
@@ -348,10 +619,14 @@ function StationSearchField({
         value={value}
         onChange={(event) => {
           onChange(event.target.value);
+          onSelect('');
           setActiveIndex(-1);
+          if (!isOpen) openDropdown();
+        }}
+        onFocus={() => {
+          autoScrollAttemptedRef.current = false;
           openDropdown();
         }}
-        onFocus={openDropdown}
         onBlur={() => window.setTimeout(() => setIsOpen(false), 100)}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
@@ -427,20 +702,29 @@ const STATION_LINE_ALIASES: Record<string, RouteKey[]> = {
   'hua mak': ['arl', 'mrt-yellow'],
 };
 
-const ROUTE_TRANSFERS: Array<[RouteKey, RouteKey]> = [
-  ['bts-sukhumvit', 'bts-silom'],
-  ['bts-sukhumvit', 'mrt-blue'],
-  ['bts-silom', 'mrt-blue'],
-  ['bts-silom', 'bts-gold'],
-  ['bts-sukhumvit', 'arl'],
-  ['arl', 'mrt-blue'],
-  ['mrt-blue', 'mrt-purple'],
-  ['mrt-blue', 'mrt-yellow'],
-  ['bts-sukhumvit', 'mrt-yellow'],
-  ['bts-sukhumvit', 'mrt-pink'],
-  ['mrt-purple', 'mrt-pink'],
-  ['mrt-blue', 'srt-dark-red'],
-  ['srt-dark-red', 'srt-light-red'],
+type RouteTransfer = {
+  left: RouteKey;
+  right: RouteKey;
+  leftStation: string;
+  rightStation: string;
+};
+
+const ROUTE_TRANSFERS: RouteTransfer[] = [
+  { left: 'bts-sukhumvit', right: 'bts-silom', leftStation: 'Siam', rightStation: 'Siam' },
+  { left: 'bts-sukhumvit', right: 'mrt-blue', leftStation: 'Asok', rightStation: 'Sukhumvit' },
+  { left: 'bts-sukhumvit', right: 'mrt-blue', leftStation: 'Mo Chit', rightStation: 'Chatuchak Park' },
+  { left: 'bts-sukhumvit', right: 'mrt-blue', leftStation: 'Ha Yaek Lat Phrao', rightStation: 'Phahon Yothin' },
+  { left: 'bts-silom', right: 'mrt-blue', leftStation: 'Sala Daeng', rightStation: 'Si Lom' },
+  { left: 'bts-silom', right: 'bts-gold', leftStation: 'Krung Thon Buri', rightStation: 'Krung Thon Buri' },
+  { left: 'bts-sukhumvit', right: 'arl', leftStation: 'Phaya Thai', rightStation: 'Phaya Thai' },
+  { left: 'arl', right: 'mrt-blue', leftStation: 'Makkasan', rightStation: 'Phetchaburi' },
+  { left: 'mrt-blue', right: 'mrt-purple', leftStation: 'Tao Poon', rightStation: 'Tao Poon' },
+  { left: 'mrt-blue', right: 'mrt-yellow', leftStation: 'Lat Phrao', rightStation: 'Lat Phrao' },
+  { left: 'bts-sukhumvit', right: 'mrt-yellow', leftStation: 'Samrong', rightStation: 'Samrong' },
+  { left: 'bts-sukhumvit', right: 'mrt-pink', leftStation: 'Wat Phra Sri Mahathat', rightStation: 'Wat Phra Sri Mahathat' },
+  { left: 'mrt-purple', right: 'mrt-pink', leftStation: 'Nonthaburi Civic Center', rightStation: 'Nonthaburi Civic Center' },
+  { left: 'mrt-blue', right: 'srt-dark-red', leftStation: 'Bang Sue', rightStation: 'Krung Thep Aphiwat' },
+  { left: 'srt-dark-red', right: 'srt-light-red', leftStation: 'Krung Thep Aphiwat', rightStation: 'Krung Thep Aphiwat' },
 ];
 
 function translate(locale: string, source: string) {
@@ -488,12 +772,45 @@ function findLinePath(fromKeys: RouteKey[], toKeys: RouteKey[]): RouteKey[] {
     if (visited.has(current)) continue;
     visited.add(current);
 
-    for (const [left, right] of ROUTE_TRANSFERS) {
-      const next = left === current ? right : right === current ? left : null;
+    for (const transfer of ROUTE_TRANSFERS) {
+      const next = transfer.left === current
+        ? transfer.right
+        : transfer.right === current
+          ? transfer.left
+          : null;
       if (next && !visited.has(next) && !path.includes(next)) queue.push([...path, next]);
     }
   }
   return [];
+}
+
+type RouteLeg = { key: RouteKey; fromStation: string; toStation: string };
+
+function buildRouteLegs(routeKeys: RouteKey[], fromStation: string, toStation: string): RouteLeg[] {
+  if (!routeKeys.length) return [];
+  const legs: RouteLeg[] = [];
+  let currentStation = fromStation;
+
+  routeKeys.forEach((key, index) => {
+    if (index === routeKeys.length - 1) {
+      legs.push({ key, fromStation: currentStation, toStation });
+      return;
+    }
+
+    const nextKey = routeKeys[index + 1]!;
+    const transfer = ROUTE_TRANSFERS.find((candidate) =>
+      (candidate.left === key && candidate.right === nextKey)
+      || (candidate.left === nextKey && candidate.right === key),
+    );
+    if (!transfer) return;
+
+    const stationOnCurrentLine = transfer.left === key ? transfer.leftStation : transfer.rightStation;
+    currentStation = transfer.left === nextKey ? transfer.leftStation : transfer.rightStation;
+    legs.push({ key, fromStation: legs.length ? currentStation : fromStation, toStation: stationOnCurrentLine });
+    currentStation = transfer.left === nextKey ? transfer.leftStation : transfer.rightStation;
+  });
+
+  return legs.length === routeKeys.length ? legs : [];
 }
 
 function panWithKeyboard(event: KeyboardEvent<HTMLDivElement>) {
@@ -519,6 +836,9 @@ export function MetroMapPlanner() {
   const t = (source: string) => translate(locale, source);
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
+  const [selectedFrom, setSelectedFrom] = useState('');
+  const [selectedTo, setSelectedTo] = useState('');
+  const [routeDrawn, setRouteDrawn] = useState(false);
   const [zoom, setZoom] = useState(DEFAULT_ZOOM);
   const cachedLineCatalog = useMemo(readCachedMetroLines, []);
   const metroLinesQuery = useGetMetroLines({
@@ -575,66 +895,64 @@ export function MetroMapPlanner() {
   }, [mapLines]);
 
   const highlightedRoutes = useMemo(() => {
-    if (!from.trim() || !to.trim()) return [];
-    const fromLines = resolveStationLines(from, mapLines);
-    const toLines = resolveStationLines(to, mapLines);
+    if (!selectedFrom.trim() || !selectedTo.trim()) return [];
+    const fromLines = resolveStationLines(selectedFrom, mapLines);
+    const toLines = resolveStationLines(selectedTo, mapLines);
     if (!fromLines.length || !toLines.length) return [];
     const directLines = fromLines.filter((key) => toLines.includes(key));
-    const routeKeys = directLines.length ? directLines : findLinePath(fromLines, toLines);
+    const routeKeys = directLines.length ? [directLines[0]!] : findLinePath(fromLines, toLines);
     return routeKeys.map((key) => ({ key, name: ROUTE_NAMES[key] }));
-  }, [from, mapLines, to]);
+  }, [mapLines, selectedFrom, selectedTo]);
+
+  const routeLegs = useMemo(
+    () => buildRouteLegs(highlightedRoutes.map((route) => route.key), selectedFrom, selectedTo),
+    [highlightedRoutes, selectedFrom, selectedTo],
+  );
 
   useEffect(() => {
     const svg = artworkRef.current?.querySelector('svg');
     if (!svg) return;
 
+    svg.querySelector('g[data-selected-route-segments]')?.remove();
     svg.querySelector('g[data-route-endpoint-markers]')?.remove();
-    if (!from.trim() || !to.trim() || !highlightedRoutes.length) return;
-
-    const routeKeys = highlightedRoutes.map((route) => route.key);
-    const fromLines = resolveStationLines(from, mapLines);
-    const toLines = resolveStationLines(to, mapLines);
-    const startPoint = locateStationOnMap(
-      svg,
-      from,
-      routeKeys.filter((key) => fromLines.includes(key)),
-    ) ?? locateStationOnMap(svg, from, routeKeys);
-    const endPoint = locateStationOnMap(
-      svg,
-      to,
-      routeKeys.filter((key) => toLines.includes(key)),
-    ) ?? locateStationOnMap(svg, to, routeKeys);
-
-    if (!startPoint || !endPoint) return;
-
-    const group = svg.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'g');
-    group.setAttribute('data-route-endpoint-markers', 'true');
-    group.setAttribute('aria-label', `Route from ${from} to ${to}`);
-    svg.appendChild(group);
-
-    if (Math.hypot(startPoint.x - endPoint.x, startPoint.y - endPoint.y) < 20) {
-      appendStationMarker(
-        svg,
-        group,
-        { x: startPoint.x - 7, y: startPoint.y },
-        'S',
-        `Starting station: ${from}`,
-        '#087f5b',
-      );
-      appendStationMarker(
-        svg,
-        group,
-        { x: endPoint.x + 7, y: endPoint.y },
-        'E',
-        `Ending station: ${to}`,
-        '#cf3e62',
-      );
+    if (!selectedFrom.trim() || !selectedTo.trim() || !routeLegs.length) {
+      setRouteDrawn(false);
       return;
     }
 
-    appendStationMarker(svg, group, startPoint, 'S', `Starting station: ${from}`, '#087f5b');
-    appendStationMarker(svg, group, endPoint, 'E', `Ending station: ${to}`, '#cf3e62');
-  }, [from, highlightedRoutes, mapLines, to]);
+    const legResults = routeLegs.map((leg) => ({
+      key: leg.key,
+      result: findRouteSegment(svg, leg.key, leg.fromStation, leg.toStation),
+    }));
+    if (legResults.some(({ result }) => !result || !result.traversals.length)) {
+      setRouteDrawn(false);
+      return;
+    }
+    const plannedSegments = legResults.flatMap(({ key, result }) =>
+      result!.traversals.map((traversal) => ({ key, traversal })),
+    );
+    const startAnchor = legResults[0]!.result!.start;
+    const endAnchor = legResults[legResults.length - 1]!.result!.end;
+
+    const routeGroup = svg.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'g');
+    routeGroup.setAttribute('data-selected-route-segments', 'true');
+    routeGroup.setAttribute('aria-label', `Selected route from ${selectedFrom} to ${selectedTo}`);
+    plannedSegments.forEach(({ key, traversal }) => appendRouteSegment(svg, routeGroup, key, traversal));
+    svg.appendChild(routeGroup);
+
+    const markerGroup = svg.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'g');
+    markerGroup.setAttribute('data-route-endpoint-markers', 'true');
+    markerGroup.setAttribute('aria-label', `Route from ${selectedFrom} to ${selectedTo}`);
+    appendStationPopup(svg, markerGroup, startAnchor.point, selectedFrom, 'START', ROUTE_STROKE_COLORS[routeLegs[0]!.key]);
+    appendStationPopup(svg, markerGroup, endAnchor.point, selectedTo, 'END', ROUTE_STROKE_COLORS[routeLegs[routeLegs.length - 1]!.key]);
+    svg.appendChild(markerGroup);
+    setRouteDrawn(true);
+
+    return () => {
+      routeGroup.remove();
+      markerGroup.remove();
+    };
+  }, [routeLegs, selectedFrom, selectedTo]);
 
   const changeZoom = (nextZoom: number) => {
     const viewport = viewportRef.current;
@@ -701,6 +1019,7 @@ export function MetroMapPlanner() {
           loading={metroLinesQuery.isPending && !metroLinesQuery.data}
           unavailable={metroLinesQuery.isError && !metroLinesQuery.data}
           onChange={setFrom}
+          onSelect={setSelectedFrom}
         />
         <div className="metro-map-planner__connector" aria-hidden="true" />
         <StationSearchField
@@ -713,6 +1032,7 @@ export function MetroMapPlanner() {
           loading={metroLinesQuery.isPending && !metroLinesQuery.data}
           unavailable={metroLinesQuery.isError && !metroLinesQuery.data}
           onChange={setTo}
+          onSelect={setSelectedTo}
         />
       </form>
 
@@ -781,7 +1101,7 @@ export function MetroMapPlanner() {
               style={{ width: imageWidth }}
               role="img"
               aria-label={t('Bangkok rail network map with color-coded lines and stations.')}
-              data-active-lines={highlightedRoutes.length
+              data-active-lines={routeDrawn
                 ? highlightedRoutes.map((route) => route.key).join(' ')
                 : undefined}
               data-no-translate="true"

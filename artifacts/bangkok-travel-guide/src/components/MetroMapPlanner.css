@@ -312,16 +312,7 @@
   transition: opacity 220ms ease, filter 220ms ease;
 }
 
-.metro-map__artwork[data-active-lines~="bts-sukhumvit"] svg path[stroke="#78bd43"]:is([stroke-width="4.252"], [stroke-width="4.025"], [stroke-width="6.038"]),
-.metro-map__artwork[data-active-lines~="bts-silom"] svg path[stroke="#097976"]:is([stroke-width="4.252"], [stroke-width="4.025"]),
-.metro-map__artwork[data-active-lines~="arl"] svg path[stroke="#f5821f"]:is([stroke-width="4.252"], [stroke-width="4.025"]),
-.metro-map__artwork[data-active-lines~="mrt-purple"] svg path[stroke="#813d97"]:is([stroke-width="4.252"], [stroke-width="4.025"]),
-.metro-map__artwork[data-active-lines~="mrt-blue"] svg path[stroke="#0064a8"]:is([stroke-width="4.252"], [stroke-width="4.025"]),
-.metro-map__artwork[data-active-lines~="bts-gold"] svg path[stroke="#c3a030"]:is([stroke-width="4.252"], [stroke-width="4.025"]),
-.metro-map__artwork[data-active-lines~="srt-dark-red"] svg path[stroke="#f0493e"]:is([stroke-width="4.252"], [stroke-width="4.025"]),
-.metro-map__artwork[data-active-lines~="srt-light-red"] svg path[stroke="#a41e2b"]:is([stroke-width="1.417"], [stroke-width="2.013"]),
-.metro-map__artwork[data-active-lines~="mrt-yellow"] svg path[stroke="#fbdd03"]:is([stroke-width="4.252"], [stroke-width="4.025"]),
-.metro-map__artwork[data-active-lines~="mrt-pink"] svg path[stroke="#f599b0"]:is([stroke-width="4.252"], [stroke-width="4.025"]) {
+.metro-map__artwork[data-active-lines]:not([data-active-lines=""]) svg g[data-selected-route-segments] path {
   filter:
     drop-shadow(0 0 2px #fff)
     drop-shadow(0 0 5px var(--route-glow))
@@ -329,17 +320,6 @@
   opacity: 1;
   animation: metro-route-glow 1.8s ease-in-out infinite alternate;
 }
-
-.metro-map__artwork[data-active-lines~="bts-sukhumvit"] svg path[stroke="#78bd43"] { --route-glow: #78bd43; }
-.metro-map__artwork[data-active-lines~="bts-silom"] svg path[stroke="#097976"] { --route-glow: #097976; }
-.metro-map__artwork[data-active-lines~="arl"] svg path[stroke="#f5821f"] { --route-glow: #f5821f; }
-.metro-map__artwork[data-active-lines~="mrt-purple"] svg path[stroke="#813d97"] { --route-glow: #813d97; }
-.metro-map__artwork[data-active-lines~="mrt-blue"] svg path[stroke="#0064a8"] { --route-glow: #0064a8; }
-.metro-map__artwork[data-active-lines~="bts-gold"] svg path[stroke="#c3a030"] { --route-glow: #c3a030; }
-.metro-map__artwork[data-active-lines~="srt-dark-red"] svg path[stroke="#f0493e"] { --route-glow: #f0493e; }
-.metro-map__artwork[data-active-lines~="srt-light-red"] svg path[stroke="#a41e2b"] { --route-glow: #a41e2b; }
-.metro-map__artwork[data-active-lines~="mrt-yellow"] svg path[stroke="#fbdd03"] { --route-glow: #d9b900; }
-.metro-map__artwork[data-active-lines~="mrt-pink"] svg path[stroke="#f599b0"] { --route-glow: #ea5e8c; }
 
 @keyframes metro-route-glow {
   from { opacity: 0.82; }
