@@ -5,13 +5,10 @@ import {
   useGetMetroLines,
   type GetMetroLinesQueryResult,
 } from '@workspace/api-client-react';
-import transitNetworkMapSvg from '../assets/bangkok-transit-routes.svg?raw';
 import metroStationCatalogText from '../data/metro-station-catalog.txt?raw';
 import { useLanguage, getStaticTranslation } from '../i18n/LanguageProvider';
 import { metroFieldTranslations } from '../i18n/metroFieldTranslations';
 import './MetroMapPlanner.css';
-
-const mapSourceMarkup = transitNetworkMapSvg;
 
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 4;
@@ -21,6 +18,7 @@ const DEFAULT_ZOOM = 1;
 type RouteKey =
   | 'bts-sukhumvit'
   | 'bts-silom'
+  | 'brt-bangkok'
   | 'arl'
   | 'mrt-purple'
   | 'mrt-blue'
@@ -30,7 +28,7 @@ type RouteKey =
   | 'mrt-yellow'
   | 'mrt-pink';
 
-type StationLineKey = RouteKey | 'brt-bangkok';
+type StationLineKey = RouteKey;
 
 type PlannerLine = {
   key: RouteKey;
@@ -61,6 +59,7 @@ function readCachedMetroLines(): GetMetroLinesQueryResult | undefined {
 const ROUTE_NAMES: Record<RouteKey, string> = {
   'bts-sukhumvit': 'BTS Sukhumvit Line',
   'bts-silom': 'BTS Silom Line',
+  'brt-bangkok': 'BRT Bangkok',
   arl: 'Airport Rail Link',
   'mrt-purple': 'MRT Purple Line',
   'mrt-blue': 'MRT Blue Line',
@@ -72,16 +71,17 @@ const ROUTE_NAMES: Record<RouteKey, string> = {
 };
 
 const ROUTE_STROKE_COLORS: Record<RouteKey, string> = {
-  'bts-sukhumvit': '#78bd43',
-  'bts-silom': '#097976',
-  arl: '#f5821f',
-  'mrt-purple': '#813d97',
-  'mrt-blue': '#0064a8',
-  'bts-gold': '#c3a030',
-  'srt-dark-red': '#f0493e',
-  'srt-light-red': '#a41e2b',
-  'mrt-yellow': '#fbdd03',
-  'mrt-pink': '#f599b0',
+  'bts-sukhumvit': '#80bf46',
+  'bts-silom': '#197638',
+  'brt-bangkok': '#fab600',
+  arl: '#b52836',
+  'mrt-purple': '#790098',
+  'mrt-blue': '#2639cf',
+  'bts-gold': '#b39b1c',
+  'srt-dark-red': '#d51f28',
+  'srt-light-red': '#ed5c62',
+  'mrt-yellow': '#f0d200',
+  'mrt-pink': '#c7558b',
 };
 
 const STATION_LINE_NAMES: Record<StationLineKey, string> = {
@@ -90,17 +90,17 @@ const STATION_LINE_NAMES: Record<StationLineKey, string> = {
 };
 
 const STATION_LINE_LABEL_COLORS: Record<StationLineKey, string> = {
-  'bts-sukhumvit': '#9bdc69',
-  'bts-silom': '#58c8c0',
-  arl: '#ffad67',
-  'mrt-purple': '#c88ade',
-  'mrt-blue': '#73beff',
-  'bts-gold': '#e8ca64',
-  'srt-dark-red': '#ff7381',
-  'srt-light-red': '#ff8585',
-  'mrt-yellow': '#fff16e',
-  'mrt-pink': '#ffb5cc',
-  'brt-bangkok': '#ff9375',
+  'bts-sukhumvit': '#7bc447',
+  'bts-silom': '#116314',
+  'brt-bangkok': '#fab600',
+  arl: '#be2d2c',
+  'mrt-purple': '#800080',
+  'mrt-blue': '#2522e3',
+  'bts-gold': '#a58704',
+  'srt-dark-red': '#e10506',
+  'srt-light-red': '#fd5353',
+  'mrt-yellow': '#c4aa00',
+  'mrt-pink': '#ce5981',
 };
 
 const CATALOG_LINE_KEYS: Record<string, StationLineKey> = {
@@ -146,8 +146,140 @@ function parseStationCatalog(text: string): StationCatalogLine[] {
 }
 
 const STATION_CATALOG = parseStationCatalog(metroStationCatalogText);
+const MAP_HORIZONTAL_SCALE = 0.42;
+const MAP_HORIZONTAL_OFFSET = 270;
+const MAP_VERTICAL_SCALE = 0.59;
+const MAP_VERTICAL_OFFSET = -20;
 
-const ROUTE_STROKE_WIDTHS = new Set(['4.252', '4.025', '6.038', '1.417', '2.013']);
+type MapPoint = { x: number; y: number };
+
+const MAP_GEOMETRY: Record<StationLineKey, MapPoint[]> = {
+  'mrt-pink': [{ x: 195, y: 185 }, { x: 360, y: 185 }, { x: 520, y: 185 }, { x: 700, y: 185 }, { x: 850, y: 190 }, { x: 960, y: 225 }, { x: 1030, y: 305 }],
+  'mrt-purple': [{ x: 160, y: 500 }, { x: 160, y: 575 }, { x: 280, y: 575 }, { x: 410, y: 575 }, { x: 505, y: 650 }],
+  'mrt-blue': [{ x: 160, y: 770 }, { x: 160, y: 650 }, { x: 365, y: 485 }, { x: 300, y: 405 }, { x: 385, y: 365 }, { x: 510, y: 365 }, { x: 615, y: 330 }, { x: 710, y: 330 }, { x: 725, y: 430 }, { x: 690, y: 515 }, { x: 625, y: 555 }, { x: 570, y: 520 }, { x: 570, y: 610 }, { x: 500, y: 675 }, { x: 410, y: 750 }, { x: 325, y: 770 }],
+  'mrt-yellow': [{ x: 675, y: 315 }, { x: 810, y: 315 }, { x: 810, y: 420 }, { x: 810, y: 555 }, { x: 810, y: 660 }, { x: 760, y: 700 }],
+  'bts-sukhumvit': [{ x: 850, y: 85 }, { x: 710, y: 145 }, { x: 605, y: 285 }, { x: 555, y: 375 }, { x: 650, y: 470 }, { x: 755, y: 575 }, { x: 845, y: 675 }, { x: 845, y: 770 }],
+  'bts-silom': [{ x: 555, y: 390 }, { x: 555, y: 445 }, { x: 545, y: 500 }, { x: 535, y: 565 }, { x: 570, y: 610 }, { x: 520, y: 665 }, { x: 160, y: 690 }],
+  'bts-gold': [{ x: 540, y: 610 }, { x: 580, y: 650 }, { x: 610, y: 690 }],
+  'srt-dark-red': [{ x: 530, y: 85 }, { x: 530, y: 185 }, { x: 530, y: 300 }, { x: 530, y: 350 }, { x: 530, y: 410 }],
+  'srt-light-red': [{ x: 205, y: 440 }, { x: 360, y: 440 }, { x: 530, y: 415 }, { x: 400, y: 400 }, { x: 285, y: 400 }],
+  arl: [{ x: 1020, y: 530 }, { x: 890, y: 530 }, { x: 760, y: 530 }, { x: 650, y: 530 }, { x: 565, y: 530 }],
+  'brt-bangkok': [{ x: 445, y: 600 }, { x: 510, y: 630 }, { x: 510, y: 680 }, { x: 460, y: 730 }, { x: 360, y: 760 }, { x: 300, y: 720 }, { x: 260, y: 675 }],
+};
+
+const MAP_WAYPOINT_STATIONS: Partial<Record<StationLineKey, number[]>> = {
+  'mrt-pink': [0, 3, 7, 12, 17, 23, 29],
+  'mrt-purple': [0, 3, 7, 11, 15],
+  'mrt-blue': [0, 2, 4, 6, 9, 12, 15, 18, 20, 22, 25, 28, 31, 34, 36, 38],
+  'mrt-yellow': [0, 4, 8, 12, 16, 22],
+  'bts-sukhumvit': [0, 6, 13, 20, 27, 34, 40, 46],
+  'bts-silom': [0, 2, 4, 6, 8, 11, 13],
+  'bts-gold': [0, 1, 2],
+  'srt-dark-red': [0, 2, 4, 6, 8],
+  'srt-light-red': [0, 1, 2, 3, 4],
+  arl: [0, 2, 4, 6, 7],
+  'brt-bangkok': [0, 2, 4, 6, 8, 10, 11],
+};
+
+function pointOnMapRoute(line: StationCatalogLine, index: number): MapPoint {
+  const anchors = MAP_GEOMETRY[line.key];
+  const stops = MAP_WAYPOINT_STATIONS[line.key] ?? [];
+  const lastStop = line.stations.length - 1;
+  const pairs = anchors.map((point, anchorIndex) => ({
+    point,
+    stationIndex: Math.max(0, Math.min(lastStop, stops[anchorIndex] ?? Math.round(anchorIndex * lastStop / Math.max(1, anchors.length - 1)))),
+  }));
+  let rightIndex = pairs.findIndex((pair) => pair.stationIndex >= index);
+  if (rightIndex < 0) rightIndex = pairs.length - 1;
+  const right = pairs[rightIndex]!;
+  const left = pairs[Math.max(0, rightIndex - 1)]!;
+  const span = right.stationIndex - left.stationIndex;
+  const ratio = span ? (index - left.stationIndex) / span : 0;
+  return {
+    x: MAP_HORIZONTAL_OFFSET + (left.point.x + (right.point.x - left.point.x) * ratio) * MAP_HORIZONTAL_SCALE,
+    y: MAP_VERTICAL_OFFSET + (left.point.y + (right.point.y - left.point.y) * ratio) * MAP_VERTICAL_SCALE,
+  };
+}
+
+function escapeSvg(value: string) {
+  return value.replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;',
+  }[character] ?? character));
+}
+
+function createBangkokMapSvg() {
+  const colors: Record<StationLineKey, string> = { ...ROUTE_STROKE_COLORS };
+  const primaryStationLabels = new Set([
+    'siam', 'asok', 'mo chit', 'chatuchak park', 'phaya thai', 'makkasan',
+    'tao poon', 'krung thon buri', 'nonthaburi civic center', 'samrong',
+    'suvarnabhumi', 'sathon',
+  ]);
+  const paths = STATION_CATALOG.map((line) => {
+    const points = line.stations.map((_, index) => pointOnMapRoute(line, index));
+    const d = points.map((point, index) => `${index ? 'L' : 'M'}${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(' ');
+    return `<path data-route-key="${line.key}" d="${d}" fill="none" stroke="${colors[line.key]}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }).join('');
+  const stationArtwork = STATION_CATALOG.map((line) => line.stations.map((station, index) => {
+    const point = pointOnMapRoute(line, index);
+    const previous = pointOnMapRoute(line, Math.max(0, index - 1));
+    const next = pointOnMapRoute(line, Math.min(line.stations.length - 1, index + 1));
+    const tangentX = next.x - previous.x;
+    const tangentY = next.y - previous.y;
+    const tangentLength = Math.max(1, Math.hypot(tangentX, tangentY));
+    const side = index % 2 ? 1 : -1;
+    const dx = -tangentY / tangentLength * 13 * side;
+    const dy = tangentX / tangentLength * 13 * side;
+    const anchor = dx > 5 ? 'start' : dx < -5 ? 'end' : 'middle';
+    const x = point.x + dx;
+    const y = point.y + dy + (dy > 0 ? 2 : -1);
+    const showLabelAtOverview = index % 5 === 0 || primaryStationLabels.has(normalizeStationName(station.name));
+    const alias = station.aliases.map((name) => `<text x="${x.toFixed(1)}" y="${(y + 9).toFixed(1)}" text-anchor="${anchor}" class="station-label station-label--thai">${escapeSvg(name)}</text>`).join('');
+    return `<g class="map-station" data-line="${line.key}" data-label-priority="${showLabelAtOverview}"><circle cx="${point.x.toFixed(1)}" cy="${point.y.toFixed(1)}" r="4.1" fill="${colors[line.key]}" stroke="#fffdf8" stroke-width="1.6"/><text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" class="station-label">${escapeSvg(station.name)}</text>${alias}</g>`;
+  }).join('')).join('');
+  const legendRows: Array<[string, string]> = [
+    ['MRT Pink Line', colors['mrt-pink']], ['MRT Purple Line', colors['mrt-purple']],
+    ['MRT Blue Line', colors['mrt-blue']], ['MRT Yellow Line', colors['mrt-yellow']],
+    ['Sukhumvit Line', colors['bts-sukhumvit']], ['Silom Line', colors['bts-silom']],
+    ['BRT Bangkok', colors['brt-bangkok']], ['Airport City Line', colors.arl],
+    ['SRT Light Red Line', colors['srt-light-red']], ['SRT Dark Red Line', colors['srt-dark-red']],
+    ['APM Gold Line', colors['bts-gold']],
+  ];
+  const legend = legendRows.map(([name, color], index) => {
+    const x = 382 + (index > 6 ? 174 : 0);
+    const y = 440 + (index > 6 ? index - 7 : index) * 12;
+    return `<g><path d="M${x} ${y}h24" stroke="${color}" stroke-width="5" stroke-linecap="round"/><text x="${x + 32}" y="${y + 3}" class="legend-label">${name}</text></g>`;
+  }).join('');
+  const cloudedPaper = `
+    <defs>
+      <linearGradient id="metro-paper" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#d9dce1"/>
+        <stop offset="48%" stop-color="#f1f2f3"/>
+        <stop offset="100%" stop-color="#d6d9dd"/>
+      </linearGradient>
+      <radialGradient id="metro-cloud">
+        <stop offset="0%" stop-color="#fbfbfb" stop-opacity=".92"/>
+        <stop offset="52%" stop-color="#cbd0d7" stop-opacity=".48"/>
+        <stop offset="100%" stop-color="#cbd0d7" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="metro-cloud-warm">
+        <stop offset="0%" stop-color="#f6f5f1" stop-opacity=".94"/>
+        <stop offset="54%" stop-color="#d7d8d8" stop-opacity=".5"/>
+        <stop offset="100%" stop-color="#d7d8d8" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="1080" height="560" fill="url(#metro-paper)"/>
+    <ellipse cx="165" cy="105" rx="315" ry="190" fill="url(#metro-cloud)"/>
+    <ellipse cx="840" cy="85" rx="330" ry="180" fill="url(#metro-cloud-warm)"/>
+    <ellipse cx="830" cy="440" rx="370" ry="210" fill="url(#metro-cloud)"/>
+    <ellipse cx="290" cy="455" rx="330" ry="185" fill="url(#metro-cloud-warm)"/>
+    <ellipse cx="540" cy="250" rx="310" ry="190" fill="url(#metro-cloud)"/>
+  `;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="560" viewBox="0 0 1080 560" data-map-content="bangkok-rail-network">${cloudedPaper}<g data-network-routes="">${paths}</g><g data-network-stations="">${stationArtwork}</g><g class="map-legend"><rect x="372" y="427" width="342" height="99" rx="7" fill="#f0f1f1" fill-opacity=".86"/>${legend}</g></svg>`;
+}
+
+const mapSourceMarkup = createBangkokMapSvg();
+
+const ROUTE_STROKE_WIDTHS = new Set(['5', '4.5', '4.252', '4.025', '6.038', '1.417', '2.013']);
 
 type SvgMapPoint = { x: number; y: number };
 type SvgRouteSample = { distanceAlong: number; point: SvgMapPoint };
@@ -236,6 +368,7 @@ function createRoutePaths(svg: SVGSVGElement, routeKey: RouteKey): SvgRoutePath[
 
   Array.from(svg.querySelectorAll('path[stroke]')).forEach((element) => {
     const path = element as SVGPathElement;
+    if (path.getAttribute('data-route-key') !== routeKey) return;
     if ((path.getAttribute('stroke') ?? '').toLowerCase() !== color) return;
     if (!ROUTE_STROKE_WIDTHS.has(path.getAttribute('stroke-width') ?? '')) return;
 
@@ -568,7 +701,7 @@ function appendStationPopup(
   const tag = svg.ownerDocument.createElementNS(namespace, 'text');
   tag.setAttribute('x', `${x + 7}`);
   tag.setAttribute('y', `${y + 10}`);
-  tag.setAttribute('font-family', 'Arial, sans-serif');
+  tag.setAttribute('font-family', 'DM Sans, sans-serif');
   tag.setAttribute('font-size', '5.7');
   tag.setAttribute('font-weight', '700');
   tag.setAttribute('letter-spacing', '0.7');
@@ -579,7 +712,7 @@ function appendStationPopup(
   const name = svg.ownerDocument.createElementNS(namespace, 'text');
   name.setAttribute('x', `${x + 7}`);
   name.setAttribute('y', `${y + 23}`);
-  name.setAttribute('font-family', 'Arial, sans-serif');
+  name.setAttribute('font-family', 'DM Sans, sans-serif');
   name.setAttribute('font-size', '8.5');
   name.setAttribute('font-weight', '700');
   name.setAttribute('fill', '#20202a');
@@ -590,13 +723,11 @@ function appendStationPopup(
 }
 
 const LOCAL_LINES: PlannerLine[] = STATION_CATALOG.flatMap(({ key, stations }) => (
-  key === 'brt-bangkok'
-    ? []
-    : [{
-      key,
-      name: ROUTE_NAMES[key],
-      stations: stations.map((station) => station.name),
-    }]
+  [{
+    key,
+    name: ROUTE_NAMES[key],
+    stations: stations.map((station) => station.name),
+  }]
 ));
 
 function StationSearchField({
@@ -818,6 +949,7 @@ const STATION_LINE_ALIASES: Record<string, RouteKey[]> = {
   'krung thep aphiwat central terminal': ['mrt-blue', 'srt-dark-red', 'srt-light-red'],
   'bang sue': ['mrt-blue', 'srt-dark-red', 'srt-light-red'],
   'hua mak': ['arl', 'mrt-yellow'],
+  sathon: ['brt-bangkok', 'bts-silom'],
 };
 
 type RouteTransfer = {
@@ -834,6 +966,7 @@ const ROUTE_TRANSFERS: RouteTransfer[] = [
   { left: 'bts-sukhumvit', right: 'mrt-blue', leftStation: 'Ha Yaek Lat Phrao', rightStation: 'Phahon Yothin' },
   { left: 'bts-silom', right: 'mrt-blue', leftStation: 'Sala Daeng', rightStation: 'Si Lom' },
   { left: 'bts-silom', right: 'bts-gold', leftStation: 'Krung Thon Buri', rightStation: 'Krung Thon Buri' },
+  { left: 'bts-silom', right: 'brt-bangkok', leftStation: 'Chong Nonsi', rightStation: 'Sathon' },
   { left: 'bts-sukhumvit', right: 'arl', leftStation: 'Phaya Thai', rightStation: 'Phaya Thai' },
   { left: 'arl', right: 'mrt-blue', leftStation: 'Makkasan', rightStation: 'Phetchaburi' },
   { left: 'mrt-blue', right: 'mrt-purple', leftStation: 'Tao Poon', rightStation: 'Tao Poon' },
@@ -858,6 +991,7 @@ function routeKeyForLine(id: string, name: string): RouteKey | null {
   const normalized = `${id} ${name}`.toLowerCase();
   if (id === 'bts-1' || /sukhumvit/.test(normalized)) return 'bts-sukhumvit';
   if (id === 'bts-2' || /silom/.test(normalized)) return 'bts-silom';
+  if (/brt/.test(normalized)) return 'brt-bangkok';
   if (id === 'bts-3' || /gold/.test(normalized)) return 'bts-gold';
   if (id === 'bts-4' || /yellow/.test(normalized)) return 'mrt-yellow';
   if (id === 'bts-5' || /pink/.test(normalized)) return 'mrt-pink';
@@ -1292,6 +1426,7 @@ export function MetroMapPlanner() {
               data-active-lines={renderedMap.routeKeys.length
                 ? renderedMap.routeKeys.join(' ')
                 : undefined}
+              data-all-stations-visible={zoom >= 1.5 ? 'true' : 'false'}
               data-no-translate="true"
               data-testid="image-bangkok-transit-network"
               dangerouslySetInnerHTML={{ __html: renderedMap.svgMarkup }}

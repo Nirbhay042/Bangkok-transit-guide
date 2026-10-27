@@ -15,3 +15,4 @@
 - [Directory shuffle timing](directory-shuffle-timing.md) — keep card order stable across page visits; reshuffle only on a full browser refresh.
 - [Mobile-first guide UI](mobile-first-guide-ui.md) — this website is mainly for mobile; preserve the current design while improving responsive screens.
 - [Metro route focus](metro-route-focus.md) — preserve source SVG; keep station suggestions in supplied line order with matching colors.
+- [Metro map reference fidelity](metro-map-reference-fidelity.md) — raster screenshots guide style, but exact station geometry needs vector/source data; disclose schematic redraws.

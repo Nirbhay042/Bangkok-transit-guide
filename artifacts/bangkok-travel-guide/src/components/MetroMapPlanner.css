@@ -258,8 +258,9 @@
 }
 
 .metro-map-planner__viewport {
-  width: min(100%, 78dvh, 900px);
-  aspect-ratio: 1 / 1;
+  width: min(100%, 145dvh, 1280px);
+  max-height: 78dvh;
+  aspect-ratio: 1080 / 560;
   min-width: 0;
   margin-inline: auto;
   overflow: auto;
@@ -269,10 +270,11 @@
   border: 1px solid rgba(225, 222, 237, 0.5);
   border-radius: 12px;
   background:
-    radial-gradient(ellipse at 18% 20%, rgba(197, 203, 213, 0.7), transparent 38%),
-    radial-gradient(ellipse at 82% 16%, rgba(225, 228, 234, 0.82), transparent 42%),
-    radial-gradient(ellipse at 68% 82%, rgba(205, 210, 218, 0.64), transparent 46%),
-    linear-gradient(135deg, #eff1f4 0%, #d9dde4 48%, #f3f4f6 100%);
+    radial-gradient(ellipse at 17% 18%, rgba(199, 203, 208, 0.78), transparent 36%),
+    radial-gradient(ellipse at 74% 14%, rgba(230, 230, 228, 0.88), transparent 42%),
+    radial-gradient(ellipse at 80% 72%, rgba(198, 205, 210, 0.7), transparent 38%),
+    radial-gradient(ellipse at 27% 81%, rgba(226, 225, 220, 0.82), transparent 42%),
+    linear-gradient(136deg, #e8e9e9 0%, #d7dce0 48%, #eff0ed 100%);
   box-shadow: 0 10px 32px rgba(5, 5, 16, 0.24);
   scrollbar-color: var(--map-violet) var(--bkk-surface-soft, #f0edfb);
   scrollbar-width: thin;
@@ -285,7 +287,7 @@
 
 .metro-map__stage {
   display: grid;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 1080 / 560;
   place-items: center;
 }
 
@@ -293,7 +295,7 @@
   display: block;
   max-width: none;
   height: auto;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 1080 / 560;
   overflow: visible;
 }
 
@@ -302,7 +304,40 @@
   width: 100%;
   height: auto;
   overflow: visible;
-  mix-blend-mode: multiply;
+  mix-blend-mode: normal;
+}
+
+.metro-map__artwork svg .station-label {
+  fill: #343b40;
+  stroke: #f1f1ed;
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  font-family: var(--app-font-sans, sans-serif);
+  font-size: 6.8px;
+  font-weight: 600;
+  letter-spacing: -0.08px;
+  pointer-events: none;
+}
+
+.metro-map__artwork svg .station-label--thai {
+  fill: #5a6266;
+  font-size: 4.8px;
+  font-weight: 400;
+}
+
+.metro-map__artwork:not([data-all-stations-visible="true"]) svg .map-station[data-label-priority="false"] .station-label {
+  opacity: 0;
+}
+
+.metro-map__artwork svg .legend-label {
+  fill: #30383d;
+  stroke: #f1f1ed;
+  stroke-width: 2px;
+  paint-order: stroke fill;
+  font-family: var(--app-font-sans, sans-serif);
+  font-size: 8px;
+  font-weight: 600;
 }
 
 .metro-map__artwork[data-active-lines]:not([data-active-lines=""]) svg path:is(
@@ -316,6 +351,11 @@
   filter: none;
   animation: none;
   transition: opacity 220ms ease, filter 220ms ease;
+}
+
+.metro-map__artwork[data-active-lines]:not([data-active-lines=""]) svg path[data-route-key] {
+  opacity: 0.17;
+  transition: opacity 220ms ease;
 }
 
 .metro-map__artwork[data-active-lines]:not([data-active-lines=""]) svg g[data-selected-route-segments] path {
@@ -366,17 +406,12 @@
   .metro-map-planner__zoom { margin-left: auto; }
   .metro-map-planner__zoom button { width: 40px; height: 40px; }
   .metro-map-planner__viewport {
-    width: min(100%, 84dvh, 900px);
-    aspect-ratio: 1 / 1;
+    width: min(100%, 110dvh, 900px);
+    max-height: 62dvh;
+    aspect-ratio: 1.75 / 1;
   }
   .metro-map__stage,
-  .metro-map__artwork { aspect-ratio: 1 / 1; }
-  .metro-map__artwork svg {
-    top: 5%;
-    left: 10%;
-    width: 80%;
-    height: 90%;
-  }
+  .metro-map__artwork { aspect-ratio: 1080 / 560; }
 }
 
 @media (prefers-reduced-motion: reduce) {
