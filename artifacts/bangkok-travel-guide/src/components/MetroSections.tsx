@@ -1,8 +1,20 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ClipboardEvent as ReactClipboardEvent,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import { Link } from 'wouter';
 import { AppShell } from './AppShell';
 import stationCatalog from '../data/metro-station-catalog.txt?raw';
 import transitMapUrl from '../assets/bangkok-transit-network.svg';
+import mapCopyTextSvgUrl from '../assets/bangkok-transit-map-copy-text.svg';
+import pinkLineHighlightUrl from '../assets/bangkok-pink-line-highlight.svg';
 import './MetroSections.css';
 
 type MetroSection = 'timings' | 'info';
@@ -155,7 +167,241 @@ function StationPicker({ direction }: { direction: 'from' | 'to' }) {
   );
 }
 
+function isMapCopySelection(selection: Selection | null): boolean {
+  if (!selection || selection.isCollapsed) return false;
+  const isMapLabelNode = (node: Node | null) => {
+    if (!node) return false;
+    const element = node.nodeType === Node.ELEMENT_NODE ? node as Element : node.parentElement;
+    return Boolean(element?.closest('[data-map-copy]'));
+  };
+  return isMapLabelNode(selection.anchorNode) && isMapLabelNode(selection.focusNode);
+}
+
+function isMapStationCode(text: string): boolean {
+  const label = text.trim();
+  return /^(?:\d{1,3}|[A-Z]{1,3}\s?\d{1,3}|BTS|MRT|SRT|ARL|BRT|APM|CEN|GY|BR|BL|RN|RW|RE|RS|LB|SV)$/.test(label);
+}
+
 export function MetroSections({ section }: { section: MetroSection }) {
+  const mapViewportRef = useRef<HTMLDivElement>(null);
+  const mapCanvasRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    scrollLeft: number;
+    scrollTop: number;
+    moved: boolean;
+  } | null>(null);
+  const suppressMapClickRef = useRef(false);
+  const previousZoomRef = useRef(1);
+  const [mapZoom, setMapZoom] = useState(1);
+  const [isMapDragging, setIsMapDragging] = useState(false);
+  const [mapCopyTextSvg, setMapCopyTextSvg] = useState('');
+  const [mapCopyStatus, setMapCopyStatus] = useState('');
+  const [mapLocationPopup, setMapLocationPopup] = useState<{
+    text: string;
+    xPercent: number;
+    yPercent: number;
+    align: 'left' | 'center' | 'right';
+    placement: 'above' | 'below';
+  } | null>(null);
+
+  useLayoutEffect(() => {
+    const viewport = mapViewportRef.current;
+    const previousZoom = previousZoomRef.current;
+    if (viewport && mapZoom !== previousZoom) {
+      const ratio = mapZoom / previousZoom;
+      const centerX = viewport.clientWidth / 2;
+      const centerY = viewport.clientHeight / 2;
+      viewport.scrollLeft = (viewport.scrollLeft + centerX) * ratio - centerX;
+      viewport.scrollTop = (viewport.scrollTop + centerY) * ratio - centerY;
+    }
+    previousZoomRef.current = mapZoom;
+  }, [mapZoom]);
+
+  useEffect(() => {
+    if (section !== 'timings') return;
+    let active = true;
+    fetch(mapCopyTextSvgUrl)
+      .then((response) => {
+        if (!response.ok) throw new Error('Map text overlay failed to load');
+        return response.text();
+      })
+      .then((svg) => {
+        if (active) setMapCopyTextSvg(svg);
+      })
+      .catch(() => {
+        if (active) setMapCopyStatus('Map labels could not be loaded.');
+      });
+    return () => {
+      active = false;
+    };
+  }, [section]);
+
+  useEffect(() => {
+    if (section !== 'timings') return;
+    const viewport = mapViewportRef.current;
+    const wheelTarget = viewport?.parentElement;
+    if (!viewport || !wheelTarget) return;
+    const zoomWithTrackpad = (event: WheelEvent) => {
+      if (!event.ctrlKey && !event.metaKey) return;
+      event.preventDefault();
+      setMapZoom((current) => Math.max(1, Math.min(6, current + (event.deltaY < 0 ? 0.15 : -0.15))));
+    };
+    wheelTarget.addEventListener('wheel', zoomWithTrackpad, { passive: false });
+    return () => wheelTarget.removeEventListener('wheel', zoomWithTrackpad);
+  }, [section]);
+
+  function zoomMapBy(amount: number) {
+    setMapZoom((current) => Math.max(1, Math.min(6, Number((current + amount).toFixed(2)))));
+  }
+
+  async function copyMapText(text: string) {
+    let copied = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+
+    if (!copied) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      copied = document.execCommand('copy');
+      textarea.remove();
+    }
+
+    setMapCopyStatus(copied ? `Copied: ${text}` : 'Copy failed. Select the location text to copy it.');
+    window.setTimeout(() => setMapCopyStatus(''), 2200);
+  }
+
+  function handleMapCopy(event: ReactClipboardEvent<HTMLDivElement>) {
+    const selectedText = window.getSelection()?.toString().replace(/\s+/g, ' ').trim();
+    if (!selectedText) return;
+    event.clipboardData.setData('text/plain', selectedText);
+    event.preventDefault();
+    setMapCopyStatus(`Copied: ${selectedText}`);
+    window.setTimeout(() => setMapCopyStatus(''), 2200);
+  }
+
+  function handleMapClick(event: MouseEvent<HTMLDivElement>) {
+    if (suppressMapClickRef.current) {
+      suppressMapClickRef.current = false;
+      return;
+    }
+    const clickedTarget = event.target instanceof Element
+      ? event.target.closest<SVGTextElement>('[data-map-copy]')
+      : null;
+    const selection = window.getSelection();
+    if (isMapCopySelection(selection)) return;
+    if (selection && !selection.isCollapsed && clickedTarget) selection.removeAllRanges();
+
+    const canvas = mapCanvasRef.current;
+    const bounds = canvas?.getBoundingClientRect();
+    if (!canvas || !bounds?.width || !bounds.height) return;
+    const viewX = ((event.clientX - bounds.left) / bounds.width) * 841.89;
+    const viewY = ((event.clientY - bounds.top) / bounds.height) * 841.89;
+    const clickedText = clickedTarget?.getAttribute('data-map-copy') ?? '';
+    const clickedIsCode = isMapStationCode(clickedText);
+    let text = clickedText && !clickedIsCode ? clickedText : '';
+
+    if (!text) {
+      let nearestDistance = Number.POSITIVE_INFINITY;
+      for (const label of canvas.querySelectorAll<SVGTextElement>('[data-map-copy]')) {
+        const labelText = label.getAttribute('data-map-copy') ?? '';
+        if (!labelText || isMapStationCode(labelText)) continue;
+        const x0 = Number(label.getAttribute('data-map-x0'));
+        const y0 = Number(label.getAttribute('data-map-y0'));
+        const x1 = Number(label.getAttribute('data-map-x1'));
+        const y1 = Number(label.getAttribute('data-map-y1'));
+        const dx = Math.max(x0 - viewX, 0, viewX - x1) * bounds.width / 841.89;
+        const dy = Math.max(y0 - viewY, 0, viewY - y1) * bounds.height / 841.89;
+        const distance = Math.hypot(dx, dy);
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          text = labelText;
+        }
+      }
+      const maxDistance = clickedIsCode ? Math.max(28, mapZoom * 12) : Math.max(16, mapZoom * 8);
+      if (!text || nearestDistance > maxDistance) {
+        setMapLocationPopup(null);
+        return;
+      }
+    }
+
+    if (!text) return;
+    const xPercent = Math.max(0, Math.min(100, ((event.clientX - bounds.left) / bounds.width) * 100));
+    const yPercent = Math.max(0, Math.min(100, ((event.clientY - bounds.top) / bounds.height) * 100));
+    setMapLocationPopup({
+      text,
+      xPercent,
+      yPercent,
+      align: xPercent < 18 ? 'left' : xPercent > 82 ? 'right' : 'center',
+      placement: yPercent < 18 ? 'below' : 'above',
+    });
+    void copyMapText(text);
+  }
+
+  function handleMapPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    const copyTarget = event.target instanceof Element
+      ? event.target.closest('[data-map-copy]')
+      : null;
+    if (copyTarget && event.button === 0) {
+      const selection = window.getSelection();
+      if (isMapCopySelection(selection)) selection?.removeAllRanges();
+      return;
+    }
+    if (event.button !== 0 || mapZoom <= 1) return;
+    const viewport = mapViewportRef.current;
+    if (!viewport) return;
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      scrollLeft: viewport.scrollLeft,
+      scrollTop: viewport.scrollTop,
+      moved: false,
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function handleMapPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+    const drag = dragRef.current;
+    const viewport = mapViewportRef.current;
+    if (!drag || drag.pointerId !== event.pointerId || !viewport) return;
+    const deltaX = event.clientX - drag.startX;
+    const deltaY = event.clientY - drag.startY;
+    if (Math.abs(deltaX) + Math.abs(deltaY) > 4) {
+      drag.moved = true;
+      setIsMapDragging(true);
+    }
+    if (drag.moved) {
+      viewport.scrollLeft = drag.scrollLeft - deltaX;
+      viewport.scrollTop = drag.scrollTop - deltaY;
+    }
+  }
+
+  function handleMapPointerEnd(event: ReactPointerEvent<HTMLDivElement>) {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    if (drag.moved) {
+      suppressMapClickRef.current = true;
+      window.setTimeout(() => {
+        suppressMapClickRef.current = false;
+      }, 0);
+    }
+    dragRef.current = null;
+    setIsMapDragging(false);
+  }
+
   return (
     <AppShell
       eyebrow=""
@@ -186,12 +432,73 @@ export function MetroSections({ section }: { section: MetroSection }) {
             <span className="metro-timings-search__connector" aria-hidden="true" />
             <StationPicker direction="to" />
           </section>
-          <img
-            className="metro-timings-map"
-            src={transitMapUrl}
-            alt="Bangkok rail and transit network map"
-            draggable={false}
-          />
+          <div className="metro-timings-map-wrap">
+            <div className="metro-timings-map-frame">
+              <div
+                className={`metro-timings-map-viewport${mapZoom > 1 ? ' is-zoomed' : ''}${isMapDragging ? ' is-dragging' : ''}`}
+                ref={mapViewportRef}
+                onClick={handleMapClick}
+                onCopy={handleMapCopy}
+                onPointerDown={handleMapPointerDown}
+                onPointerMove={handleMapPointerMove}
+                onPointerUp={handleMapPointerEnd}
+                onPointerCancel={handleMapPointerEnd}
+                role="region"
+                aria-label="Bangkok transit map. Click a location to show its name. Select labels to copy, and use the controls to zoom."
+              >
+                <div
+                  className="metro-timings-map-canvas"
+                  ref={mapCanvasRef}
+                  style={{ width: `${mapZoom * 100}%` }}
+                >
+                  <img
+                    className="metro-timings-map"
+                    src={transitMapUrl}
+                    alt="Bangkok rail and transit network map"
+                    draggable={false}
+                  />
+                  <img
+                    className="metro-timings-route-highlight"
+                    src={pinkLineHighlightUrl}
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                  />
+                  <div
+                    className="metro-timings-map-overlay"
+                    role="group"
+                    aria-label="Clickable and selectable map location names"
+                    dangerouslySetInnerHTML={{ __html: mapCopyTextSvg }}
+                  />
+                  {mapLocationPopup && (
+                    <div
+                      className={`metro-map-location-popup is-${mapLocationPopup.align} is-${mapLocationPopup.placement}`}
+                      style={{
+                        left: `${mapLocationPopup.xPercent}%`,
+                        top: `${mapLocationPopup.yPercent}%`,
+                      }}
+                      aria-live="polite"
+                    >
+                      {mapLocationPopup.text}
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div className="metro-map-zoom-controls" role="group" aria-label="Map zoom controls">
+                <button type="button" onClick={() => zoomMapBy(-0.5)} disabled={mapZoom <= 1} aria-label="Zoom map out">
+                  −
+                </button>
+                <span aria-live="polite">{Math.round(mapZoom * 100)}%</span>
+                <button type="button" onClick={() => zoomMapBy(0.5)} disabled={mapZoom >= 6} aria-label="Zoom in to read map labels">
+                  +
+                </button>
+                <button type="button" onClick={() => setMapZoom(1)} disabled={mapZoom === 1} aria-label="Reset map zoom">
+                  ↺
+                </button>
+              </div>
+            </div>
+            <div className="metro-map-copy-status" aria-live="polite">{mapCopyStatus}</div>
+          </div>
         </div>
       )}
     </AppShell>

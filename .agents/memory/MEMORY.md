@@ -16,3 +16,4 @@
 - [Mobile-first guide UI](mobile-first-guide-ui.md) — this website is mainly for mobile; preserve the current design while improving responsive screens.
 - [Metro route focus](metro-route-focus.md) — preserve source SVG; keep station suggestions in supplied line order with matching colors.
 - [Metro map reference fidelity](metro-map-reference-fidelity.md) — build the map as native SVG; use screenshots as route-and-label references, not embedded artwork.
+- [Transit PDF redactions](metro-pdf-redaction.md) — capture Pink Line geometry before redacting corner panels; redaction removes its original path.
