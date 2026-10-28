@@ -16,7 +16,6 @@ import transitMapUrl from '../assets/bangkok-transit-network.svg';
 import mapCopyTextSvgUrl from '../assets/bangkok-transit-map-copy-text.svg';
 import pinkLineHighlightUrl from '../assets/bangkok-pink-line-highlight.svg';
 import { buildMetroRouteHighlightMarkup } from '../lib/metro-route-highlight';
-import { cleanTransitMapMarkup } from '../lib/metro-map-cleanup';
 import './MetroSections.css';
 
 type MetroSection = 'timings' | 'info';
@@ -255,10 +254,9 @@ export function MetroSections({ section }: { section: MetroSection }) {
       }),
     ])
       .then(([copyTextSvg, mapSvg]) => {
-        const cleaned = cleanTransitMapMarkup(mapSvg, copyTextSvg);
         if (!active) return;
-        setMapCopyTextSvg(cleaned.copyTextSvg);
-        setRouteGeometrySvg(cleaned.mapSvg);
+        setMapCopyTextSvg(copyTextSvg);
+        setRouteGeometrySvg(mapSvg);
       })
       .catch(() => {
         if (active) setMapCopyStatus('The transit map could not be prepared.');
