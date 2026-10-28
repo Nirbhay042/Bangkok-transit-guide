@@ -510,11 +510,11 @@ export function MetroSections({ section }: { section: MetroSection }) {
                     <div
                       className="metro-timings-map"
                       role="img"
-                      aria-label="Bangkok transit map with selected transit routes and river paths removed"
+                      aria-label="Bangkok transit map with route lines and station names"
                       dangerouslySetInnerHTML={{ __html: routeGeometrySvg }}
                     />
                   )}
-                  {!selectedFrom && !selectedTo && (
+                  {(!selectedFrom || !selectedTo || !routeHighlightMarkup) && (
                     <img
                       className="metro-timings-route-highlight"
                       src={pinkLineHighlightUrl}
