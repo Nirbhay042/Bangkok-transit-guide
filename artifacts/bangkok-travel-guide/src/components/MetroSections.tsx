@@ -523,14 +523,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
                     >
                       {route.map((edge, index) => (
                         <polyline
-                          key={`g${index}`}
-                          className="metro-route-glow"
-                          points={edge.points.map((p) => `${p.x},${p.y}`).join(' ')}
-                          stroke={edge.color}
-                        />
-                      ))}
-                      {route.map((edge, index) => (
-                        <polyline
                           key={`l${index}`}
                           className={`metro-route-line${edge.line === 'transfer' ? ' is-transfer' : ''}`}
                           points={edge.points.map((p) => `${p.x},${p.y}`).join(' ')}

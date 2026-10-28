@@ -498,8 +498,7 @@ img.metro-timings-map { pointer-events: none; user-select: none; -webkit-user-dr
   white-space: nowrap;
 }
 .metro-timings-map-overlay .metro-map-copy-target::selection { color: #211a2c; background: #b9d8ff; }
-.metro-route-glow, .metro-route-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.metro-route-glow { stroke-width: 26; opacity: 0.32; }
+.metro-route-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .metro-route-line { stroke-width: 11; }
 .metro-route-line.is-transfer { stroke-dasharray: 2 14; stroke-width: 9; }
 .metro-map-endpoint { z-index: 4; }
