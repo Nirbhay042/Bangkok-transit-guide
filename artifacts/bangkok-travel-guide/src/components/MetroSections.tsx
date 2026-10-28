@@ -514,15 +514,13 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       dangerouslySetInnerHTML={{ __html: routeGeometrySvg }}
                     />
                   )}
-                  {(!selectedFrom || !selectedTo || !routeHighlightMarkup) && (
-                    <img
-                      className="metro-timings-route-highlight"
-                      src={pinkLineHighlightUrl}
-                      alt=""
-                      aria-hidden="true"
-                      draggable={false}
-                    />
-                  )}
+                  <img
+                    className="metro-timings-route-highlight"
+                    src={pinkLineHighlightUrl}
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                  />
                   <div
                     className="metro-timings-map-overlay"
                     role="group"
