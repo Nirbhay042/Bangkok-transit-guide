@@ -19,6 +19,7 @@ import {
   getStationAnchor,
   isStationOnStitchedMap,
   listStationAnchors,
+  type RouteEdge,
 } from '../lib/stitched-map-route';
 import './MetroSections.css';
 
@@ -68,6 +69,20 @@ function buildStationList(catalog: string): Station[] {
 }
 
 const STATIONS = buildStationList(stationCatalog);
+
+type VerticalRouteLeg = { line: string; color: string };
+
+function getVerticalRouteLegs(route: RouteEdge[] | null): VerticalRouteLeg[] {
+  if (!route) return [];
+  const legs: VerticalRouteLeg[] = [];
+  for (const edge of route) {
+    if (edge.line === 'transfer') continue;
+    const lastLeg = legs[legs.length - 1];
+    if (lastLeg?.line === edge.line) continue;
+    legs.push({ line: edge.line, color: edge.color });
+  }
+  return legs.reverse();
+}
 
 function StationPicker({
   direction,
@@ -246,6 +261,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
     () => (selectedFrom && selectedTo ? findStitchedRoute(selectedFrom.name, selectedTo.name) : null),
     [selectedFrom, selectedTo],
   );
+  const verticalRouteLegs = useMemo(() => getVerticalRouteLegs(route), [route]);
   const unavailable = [selectedFrom, selectedTo]
     .filter((station): station is Station => Boolean(station && !isStationOnStitchedMap(station.name)))
     .map((station) => station.name);
@@ -479,11 +495,54 @@ export function MetroSections({ section }: { section: MetroSection }) {
       </nav>
       {section === 'timings' && (
         <div className="metro-timings-layout">
-          <section className="metro-timings-search" aria-label="Metro station search">
-            <StationPicker direction="from" onSelect={setSelectedFrom} />
-            <span className="metro-timings-search__connector" aria-hidden="true" />
-            <StationPicker direction="to" onSelect={setSelectedTo} />
-          </section>
+          <div className="metro-timings-search-column">
+            <section className="metro-timings-search" aria-label="Metro station search">
+              <StationPicker direction="from" onSelect={setSelectedFrom} />
+              <span className="metro-timings-search__connector" aria-hidden="true" />
+              <StationPicker direction="to" onSelect={setSelectedTo} />
+            </section>
+            {route && selectedFrom && selectedTo && verticalRouteLegs.length > 0 && (
+              <section
+                className="metro-route-summary"
+                aria-label={`Route from ${selectedFrom.name} to ${selectedTo.name}`}
+                data-testid="route-summary"
+              >
+                <div className="metro-route-summary__heading">Selected route</div>
+                <div className="metro-route-summary__timeline">
+                  <div className="metro-route-summary__row is-endpoint">
+                    <span
+                      className="metro-route-summary__marker"
+                      style={{ backgroundColor: verticalRouteLegs[0]!.color }}
+                      aria-hidden="true"
+                    />
+                    <span className="metro-route-summary__station">
+                      <small>To</small>
+                      <strong>{selectedTo.name}</strong>
+                    </span>
+                  </div>
+                  {verticalRouteLegs.map((leg, index) => (
+                    <div className="metro-route-summary__row is-line" key={`${leg.line}-${index}`}>
+                      <span className="metro-route-summary__line" style={{ backgroundColor: leg.color }} aria-hidden="true" />
+                      <span className="metro-route-summary__line-name">
+                        {LINE_DETAILS[leg.line]?.name ?? leg.line}
+                      </span>
+                    </div>
+                  ))}
+                  <div className="metro-route-summary__row is-endpoint">
+                    <span
+                      className="metro-route-summary__marker"
+                      style={{ backgroundColor: verticalRouteLegs[verticalRouteLegs.length - 1]!.color }}
+                      aria-hidden="true"
+                    />
+                    <span className="metro-route-summary__station">
+                      <small>From</small>
+                      <strong>{selectedFrom.name}</strong>
+                    </span>
+                  </div>
+                </div>
+              </section>
+            )}
+          </div>
           <div className="metro-timings-map-wrap">
             <div className="metro-timings-map-frame">
               <div

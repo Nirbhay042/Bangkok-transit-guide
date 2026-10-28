@@ -27,6 +27,12 @@ Keep selected routes visually continuous across fragmented SVG paths and line tr
 
 **How to apply:** Follow traversal order and connect adjacent segment endpoints where their map coordinates differ, while retaining each transit line’s own color.
 
+Show a vertical route summary beneath the station selectors, with To at the top, From at the bottom, and each route leg colored by its actual transit line.
+
+**Why:** The user wants a compact route overview alongside the map, with its colors matching the selected route.
+
+**How to apply:** Derive the summary from the same resolved route edges as the map highlight; never infer or invent line colors.
+
 When replacing the map source, recalibrate station points and route bends to that source while preserving the station-search and route-focus behavior.
 
 **Why:** The user later explicitly requested their stitched map as the replacement, with all existing map functions retained.
