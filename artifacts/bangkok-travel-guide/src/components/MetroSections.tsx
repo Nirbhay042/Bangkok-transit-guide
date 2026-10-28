@@ -21,6 +21,7 @@ import {
   listStationAnchors,
   type RouteEdge,
 } from '../lib/stitched-map-route';
+import { calculateOfficialAdultFare } from '../lib/metro-fares';
 import './MetroSections.css';
 
 type MetroSection = 'timings' | 'info';
@@ -262,6 +263,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
     [selectedFrom, selectedTo],
   );
   const verticalRouteLegs = useMemo(() => getVerticalRouteLegs(route), [route]);
+  const officialFare = useMemo(() => calculateOfficialAdultFare(route), [route]);
   const unavailable = [selectedFrom, selectedTo]
     .filter((station): station is Station => Boolean(station && !isStationOnStitchedMap(station.name)))
     .map((station) => station.name);
@@ -540,6 +542,34 @@ export function MetroSections({ section }: { section: MetroSection }) {
                     </span>
                   </div>
                 </div>
+                {officialFare && (
+                  <div className="metro-route-fare" data-testid="metro-route-fare">
+                    <div className="metro-route-fare__heading">Adult one-way fare</div>
+                    {officialFare.status === 'available' ? (
+                      <>
+                        <strong className="metro-route-fare__total">฿{officialFare.total}</strong>
+                        {officialFare.legs.length > 1 && (
+                          <ul className="metro-route-fare__breakdown">
+                            {officialFare.legs.map((leg, index) => (
+                              <li key={`${leg.label}-${index}`}>
+                                <span>{leg.label}</span>
+                                <span>฿{leg.fare}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        <strong className="metro-route-fare__unavailable">Unavailable</strong>
+                        <p>
+                          Official fare data is not verified for{' '}
+                          {officialFare.lines.map((line) => LINE_DETAILS[line]?.name ?? line).join(', ')}.
+                        </p>
+                      </>
+                    )}
+                  </div>
+                )}
               </section>
             )}
           </div>

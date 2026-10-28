@@ -1,0 +1,135 @@
+import type { RouteEdge } from './stitched-map-route';
+
+export type OfficialFareLeg = {
+  label: string;
+  fare: number;
+};
+
+export type OfficialFareResult =
+  | { status: 'available'; total: number; legs: OfficialFareLeg[] }
+  | { status: 'unavailable'; lines: string[] };
+
+type FareProduct = {
+  key: string;
+  label: string;
+};
+
+type FareSegment = FareProduct & {
+  from: string;
+  to: string;
+  hops: number;
+};
+
+const BLUE_LINE_FARE_BY_HOPS = [17, 20, 22, 25, 27, 29, 32, 34, 37, 39, 42, 44] as const;
+
+const SRT_RED_STATIONS = [
+  'Taling Chan',
+  'Bang Bumru',
+  'Bang Son',
+  'Krung Thep Aphiwat',
+  'Chatuchak',
+  'Wat Samian Nari',
+  'Bang Khen',
+  'Thung Song Hong',
+  'Lak Si',
+  'Kan Kheha',
+  'Don Mueang',
+  'Lak Hok',
+  'Rangsit',
+] as const;
+
+const SRT_RED_ADULT_FARES = [
+  [12, 18, 29, 35, 38, 41, 42, 42, 42, 42, 42, 42, 42],
+  [18, 12, 23, 29, 32, 35, 37, 39, 42, 42, 42, 42, 42],
+  [29, 23, 12, 18, 22, 25, 26, 29, 33, 36, 39, 42, 42],
+  [35, 29, 18, 12, 16, 19, 20, 23, 27, 30, 33, 42, 42],
+  [38, 32, 22, 16, 12, 15, 17, 19, 23, 26, 29, 38, 42],
+  [41, 35, 25, 19, 15, 12, 14, 16, 20, 23, 26, 35, 40],
+  [42, 37, 26, 20, 17, 14, 12, 14, 19, 22, 25, 34, 38],
+  [42, 39, 29, 23, 19, 16, 14, 12, 17, 20, 23, 32, 36],
+  [42, 42, 33, 27, 23, 20, 19, 17, 12, 15, 18, 27, 32],
+  [42, 42, 36, 30, 26, 23, 22, 20, 15, 12, 15, 24, 29],
+  [42, 42, 39, 33, 29, 26, 25, 23, 18, 15, 12, 21, 26],
+  [42, 42, 42, 42, 38, 35, 34, 32, 27, 24, 21, 12, 17],
+  [42, 42, 42, 42, 42, 40, 38, 36, 32, 29, 26, 17, 12],
+] as const;
+
+const normalizeSrtStation = (name: string) => {
+  const normalized = name.trim().toLocaleLowerCase();
+  if (normalized === 'bang sue' || normalized === 'bang sue junction') return 'Krung Thep Aphiwat';
+  if (normalized === 'bang bamru' || normalized === 'bang bumru') return 'Bang Bumru';
+  return SRT_RED_STATIONS.find((station) => station.toLocaleLowerCase() === normalized) ?? null;
+};
+
+function getFareProduct(line: string): FareProduct {
+  if (line === 'MRT Blue Line') return { key: 'mrt-blue', label: 'MRT Blue Line' };
+  if (line === 'SRT Light Red Line' || line === 'SRT Dark Red Line') {
+    return { key: 'srt-red', label: 'SRT Red Lines' };
+  }
+  if (line === 'APM Gold Line') return { key: 'gold', label: 'Gold Line' };
+  return { key: `unverified:${line}`, label: line };
+}
+
+function getFare(segment: FareSegment): number | null {
+  if (segment.key === 'mrt-blue') {
+    if (segment.hops < 1) return null;
+    return BLUE_LINE_FARE_BY_HOPS[Math.min(segment.hops, BLUE_LINE_FARE_BY_HOPS.length) - 1]!;
+  }
+
+  if (segment.key === 'srt-red') {
+    const from = normalizeSrtStation(segment.from);
+    const to = normalizeSrtStation(segment.to);
+    if (!from || !to) return null;
+    const fromIndex = SRT_RED_STATIONS.indexOf(from as (typeof SRT_RED_STATIONS)[number]);
+    const toIndex = SRT_RED_STATIONS.indexOf(to as (typeof SRT_RED_STATIONS)[number]);
+    return SRT_RED_ADULT_FARES[fromIndex]?.[toIndex] ?? null;
+  }
+
+  if (segment.key === 'gold') return segment.hops > 0 ? 15 : null;
+  return null;
+}
+
+/**
+ * Uses only published adult one-way fares:
+ * - MRT Blue Line: MRTA regulation effective 3 July 2026.
+ * - SRT Red Lines: SRTET adult fare table dated 29 October 2026.
+ * - Gold Line: BTS official profile, flat fare.
+ * Other operators are deliberately unavailable until an official adult fare
+ * source is added; fares are never inferred from distance or station count.
+ */
+export function calculateOfficialAdultFare(route: RouteEdge[] | null): OfficialFareResult | null {
+  if (!route?.length) return null;
+
+  const segments: FareSegment[] = [];
+  for (const edge of route) {
+    if (edge.line === 'transfer') continue;
+    const product = getFareProduct(edge.line);
+    const current = segments[segments.length - 1];
+    if (current?.key === product.key) {
+      current.to = edge.to;
+      current.hops += 1;
+    } else {
+      segments.push({
+        ...product,
+        from: edge.from,
+        to: edge.to,
+        hops: 1,
+      });
+    }
+  }
+
+  const priced: OfficialFareLeg[] = [];
+  const unavailable = new Set<string>();
+  for (const segment of segments) {
+    const fare = getFare(segment);
+    if (fare === null) unavailable.add(segment.label);
+    else priced.push({ label: segment.label, fare });
+  }
+
+  if (unavailable.size) return { status: 'unavailable', lines: [...unavailable] };
+  return {
+    status: 'available',
+    total: priced.reduce((sum, leg) => sum + leg.fare, 0),
+    legs: priced,
+  };
+}
