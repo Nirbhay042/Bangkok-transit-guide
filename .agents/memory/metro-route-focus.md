@@ -3,11 +3,11 @@ name: Metro route focus
 description: Expected route highlight and station-search behavior for the Bangkok metro map.
 ---
 
-For the Bangkok transit planner, glow only the map segment between the selected From and To stations, not the full line. Show the names of both endpoint stations in map popups. Each station suggestion list must stay directly below its own search input. Run route geometry only after a station is selected, not on every query keystroke.
+For the Bangkok transit planner, glow only the map segment between the selected From and To stations, not the full line. Show both endpoints with pin markers whose tips land on the exact mapped station points, plus station-name callouts. Each station suggestion list must stay directly below its own search input. Run route geometry only after a station is selected, not on every query keystroke.
 
 **Why:** The user corrected whole-line glow and misplaced suggestions, then reported the page freezing during station search; route geometry work must not block typing.
 
-**How to apply:** Preserve these interaction expectations when changing the transit map, station search, or route planner.
+**How to apply:** Preserve these interaction expectations when changing the transit map, station search, or route planner. Derive the pin-tip positions from the selected route geometry anchors and keep labels visually connected to each pin.
 
 When a station pair resolves to multiple shared service lines, test each direct line candidate until its SVG geometry produces a connected route. Do not assume the first shared line key matches the branch drawn on the map.
 

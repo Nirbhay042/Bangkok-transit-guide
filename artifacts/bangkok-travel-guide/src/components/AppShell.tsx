@@ -119,7 +119,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
           </nav>}
           <div className="traveler-hub-content">
             <div className="planner-heading">
-              <div><div className="eyebrow">{eyebrow}</div><h1 translate={preserveTitle ? 'no' : undefined}>{title}</h1>{intro && <p>{intro}</p>}</div>
+              <div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h1 translate={preserveTitle ? 'no' : undefined}>{title}</h1>{intro && <p>{intro}</p>}</div>
               {actions && <div className="planner-heading-actions">{actions}</div>}
             </div>
             {children}

@@ -532,12 +532,11 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
 
   return (
     <AppShell
-      eyebrow="Bangkok field guide"
+      eyebrow=""
       title={category}
       intro={categoryIntro[category]}
       className={category === 'Metro & transit' ? 'planner-shell--metro' : undefined}
     >
-      {favoriteQuery.isError && <p className="form-error" role="alert">Saved places are temporarily unavailable. You can still browse this guide.</p>}
       {reviewSummaries.isError && <p className="rating-load-note" role="status">Traveler ratings are temporarily unavailable.</p>}
       {category === 'Hotels' ? <>
         <section className="hotel-search-panel" aria-label="Hotel search">

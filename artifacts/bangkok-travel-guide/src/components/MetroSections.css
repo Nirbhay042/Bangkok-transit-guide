@@ -262,6 +262,7 @@
 }
 
 .metro-map-zoom-controls {
+  display: none;
   position: absolute;
   z-index: 4;
   top: 12px;

@@ -112,7 +112,7 @@ export default function Trips() {
 
   return (
     <AppShell
-      eyebrow="Plan your trip"
+      eyebrow=""
       title="Plan your Bangkok trip."
       intro="Choose the number of days, your pace, budget and interests. Generate an editable itinerary from guide places, then save or share it."
       actions={<button className="button-primary" type="button" onClick={() => setShowCreate((value) => !value)} aria-expanded={showCreate} aria-controls="trip-create-panel" data-testid="button-toggle-trip-planner">{showCreate ? <><X size={15} /> Close planner</> : <><Plus size={15} /> New trip</>}</button>}

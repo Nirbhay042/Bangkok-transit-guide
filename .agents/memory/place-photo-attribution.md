@@ -3,8 +3,8 @@ name: Street and place photo sourcing
 description: Photo matching and attribution rules for Bangkok street and popular-place listings.
 ---
 
-Use a photo only when its source identifies the specific street or place. Prefer openly licensed images and list required creator, license, and source details on the dedicated Photo Credits page, not beside the image. If no exact, usable photo is verified, keep a clear photo placeholder instead of substituting a generic Bangkok image.
+The user requests that sources for images we add are not mentioned anywhere in the website. Only add images whose terms do not require visible attribution, such as CC0/public-domain assets or generated images. For Streets & neighborhoods and Food & drink cards, the user permits a representative Thailand photo when the exact photo is missing, broken, or too low-resolution; mark generic images as representative in alt text. For Places to see, do not use generic substitutes unless asked. Do not remove legally required attribution from existing assets; replace those images if the user wants source-free display.
 
-**Why:** the user chose matched, credited photos for the Streets and Popular Places pages; a misleading photo can misrepresent a destination.
+**Why:** the user wants no source mentions in the website but also requested representative fallback photos for missing Streets and Eat images; image reuse terms still must be respected.
 
-**How to apply:** when adding or replacing listing photos, verify the source title/location and license before associating it with a card, then add required attribution to Photo Credits.
+**How to apply:** use exact images where possible; for missing/unusable Streets or Eat photos, use a representative fallback only when its terms do not require visible credit. Never hide mandatory attribution to satisfy a no-source display request.

@@ -475,6 +475,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         setHotelError(
           message.includes('took too long')
             || message.includes('The OpenStreetMap listings service is temporarily unavailable')
+            || message.includes('Could not reach the OpenStreetMap listings service')
             ? ''
             : message,
         );

@@ -33,6 +33,7 @@ import {
 } from '@workspace/api-client-react';
 import type { GuideEntry } from '../data/guide';
 import type { HotelRateSnapshot } from '../data/hotel-rate-snapshot';
+import { getCategoryPhotoFallback } from '../data/category-photo-fallbacks';
 import { SignInNudge } from './AppShell';
 import { ReportControl } from './ReportControl';
 import { HotelRateSnapshotPanel } from './HotelRateSnapshot';
@@ -49,6 +50,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
   const { locale } = useLanguage();
   const Icon = categoryIcons[entry.category];
   const isHotel = entry.category === 'Hotels';
+  const isStreetCard = entry.category === 'Streets & neighborhoods';
   const isHorizontalPhotoCard = isHotel || entry.category === 'Streets & neighborhoods' || entry.category === 'Places to see' || Boolean(entry.directoryMetadata);
   const showEarlyReviewAction = entry.category === 'Food & drink'
     || entry.category === 'Streets & neighborhoods'
@@ -63,6 +65,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
   const [uploading, setUploading] = useState(false);
   const [uploadMessage, setUploadMessage] = useState('');
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+  const [unavailablePhotoUrls, setUnavailablePhotoUrls] = useState<Set<string>>(() => new Set());
   const params = { placeId: entry.id, limit: 12 };
   const reviews = useListReviews(params, { query: { enabled: reviewsOpen, queryKey: getListReviewsQueryKey(params) }, request: { credentials: 'include' } });
   const createReview = useCreateReview({ request: { credentials: 'include' } });
@@ -79,6 +82,12 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
   const isPopularPlaceCard = entry.category === 'Places to see';
   const displayedPhotoIndex = Math.min(activePhotoIndex, Math.max(galleryImages.length - 1, 0));
   const displayedPhoto = galleryImages[displayedPhotoIndex];
+  const selectedPhoto = displayedPhoto && !unavailablePhotoUrls.has(displayedPhoto.url) ? displayedPhoto : undefined;
+  const representativePhoto = selectedPhoto
+    ? undefined
+    : getCategoryPhotoFallback(entry.category, entry.id, entry.name, unavailablePhotoUrls);
+  const photoToRender = selectedPhoto ?? representativePhoto;
+  const hasCardPhoto = Boolean(photoToRender);
   const photoGalleryClass = isHotel
     ? 'guide-card-gallery hotel-directory-card__gallery'
     : isHorizontalPhotoCard
@@ -113,14 +122,38 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       onSuccess: () => { cache.invalidateQueries({ queryKey: getListReviewsQueryKey(params) }); cache.invalidateQueries({ queryKey: getListReviewSummariesQueryKey() }); cache.invalidateQueries({ queryKey: getGetPointsQueryKey() }); setReviewBody(''); setPhotoPath(null); setUploadMessage('Your note is live. Thank you for helping the next traveler.'); },
     });
   }
-  const photoGallery = displayedPhoto && (
+  function markPhotoUnavailable(url: string) {
+    setUnavailablePhotoUrls((current) => {
+      if (current.has(url)) return current;
+      const next = new Set(current);
+      next.add(url);
+      return next;
+    });
+  }
+  function validatePhotoResolution(image: HTMLImageElement, url: string) {
+    if (
+      (entry.category === 'Streets & neighborhoods' || entry.category === 'Food & drink')
+      && (image.naturalWidth < 700 || image.naturalHeight < 450)
+    ) {
+      markPhotoUnavailable(url);
+    }
+  }
+  const photoGallery = photoToRender && (
     <div className={photoGalleryClass}>
       <figure className="guide-card-photo">
-        <img src={displayedPhoto.url} alt={displayedPhoto.alt} loading="lazy" decoding="async" data-testid={`image-guide-${entry.id}`} />
-        {galleryImages.length > 1 && <span className="guide-photo-position" aria-live="polite">{displayedPhotoIndex + 1} / {galleryImages.length}</span>}
+        <img
+          src={photoToRender.url}
+          alt={photoToRender.alt}
+          loading="lazy"
+          decoding="async"
+          onError={() => markPhotoUnavailable(photoToRender.url)}
+          onLoad={(event) => validatePhotoResolution(event.currentTarget, photoToRender.url)}
+          data-testid={`image-guide-${entry.id}`}
+        />
+        {selectedPhoto && galleryImages.length > 1 && <span className="guide-photo-position" aria-live="polite">{displayedPhotoIndex + 1} / {galleryImages.length}</span>}
       </figure>
       {galleryImages.length > 1 && <div className="guide-photo-thumbnails" role="group" aria-label={`Photos of ${entry.name}`}>
-        {galleryImages.map((photo, photoIndex) => <button key={photo.source} type="button" className={`guide-photo-thumb${displayedPhotoIndex === photoIndex ? ' is-active' : ''}`} aria-label={`Show photo ${photoIndex + 1} of ${galleryImages.length} of ${entry.name}`} aria-pressed={displayedPhotoIndex === photoIndex} onClick={() => setActivePhotoIndex(photoIndex)} data-testid={`button-photo-${entry.id}-${photoIndex + 1}`}><img src={photo.url} alt="" loading="lazy" decoding="async" /></button>)}
+        {galleryImages.map((photo, photoIndex) => <button key={photo.source} type="button" className={`guide-photo-thumb${displayedPhotoIndex === photoIndex ? ' is-active' : ''}`} aria-label={`Show photo ${photoIndex + 1} of ${galleryImages.length} of ${entry.name}`} aria-pressed={displayedPhotoIndex === photoIndex} onClick={() => setActivePhotoIndex(photoIndex)} data-testid={`button-photo-${entry.id}-${photoIndex + 1}`}><img src={photo.url} alt="" loading="lazy" decoding="async" onError={() => markPhotoUnavailable(photo.url)} onLoad={(event) => validatePhotoResolution(event.currentTarget, photo.url)} /></button>)}
       </div>}
     </div>
   );
@@ -207,7 +240,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       ? 'No verified street photo yet'
       : 'No verified place photo yet';
   return (
-    <article className={`guide-card ${entry.imageUrl ? 'guide-card-with-photo' : ''}${isHotel ? ' hotel-directory-card' : isHorizontalPhotoCard ? ' guide-card--horizontal' : ''}${useHotelCardSizing ? ' guide-card--hotel-sizing' : ''}${isPopularPlaceCard ? ' guide-card--popular-place' : ''}${showEarlyReviewAction ? ' guide-card--traveler-notes' : ''}${showEarlyReviewAction && reviewsOpen ? ' guide-card--reviews-open' : ''}`} style={{ animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-guide-${entry.id}`}>
+    <article className={`guide-card ${hasCardPhoto ? 'guide-card-with-photo' : ''}${isHotel ? ' hotel-directory-card' : isHorizontalPhotoCard ? ' guide-card--horizontal' : ''}${useHotelCardSizing ? ' guide-card--hotel-sizing' : ''}${isStreetCard ? ' guide-card--street' : ''}${isPopularPlaceCard ? ' guide-card--popular-place' : ''}${showEarlyReviewAction ? ' guide-card--traveler-notes' : ''}${showEarlyReviewAction && reviewsOpen ? ' guide-card--reviews-open' : ''}`} style={{ animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-guide-${entry.id}`}>
       {isHorizontalPhotoCard ? <>
         <div className={isHotel ? 'hotel-directory-card__content' : 'guide-card--horizontal__content'}>
           {cardContent}

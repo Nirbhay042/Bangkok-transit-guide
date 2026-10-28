@@ -2,7 +2,6 @@ import type { BangkokMapPlace } from './bangkok-map';
 import { guideCoordinates } from './coordinates';
 import { guideEntries, type GuideEntry } from './guide';
 import { formatSnapshotPrice, hotelRateSnapshots, type HotelRateSnapshot } from './hotel-rate-snapshot';
-import thumbnailIds from './agoda-hotel-thumbnails.json';
 
 export type HotelDirectoryListing = {
   id: string;
@@ -100,7 +99,6 @@ const licensedHotelPhotos: Record<string, {
 };
 
 const rateSnapshotByName = new Map(hotelRateSnapshots.map((snapshot) => [normalizeName(snapshot.name), snapshot]));
-const hotelThumbnailIds = new Set(thumbnailIds as string[]);
 const rateSnapshotAliases = new Map([
   ['sundayharbourviewsukhumvit50hotel', 'sukhumvit50hotel'],
 ]);
@@ -109,12 +107,6 @@ function rateSnapshotFor(name: string) {
   const normalized = normalizeName(name);
   return rateSnapshotByName.get(normalized)
     ?? rateSnapshotByName.get(rateSnapshotAliases.get(normalized) ?? '');
-}
-
-function rateSnapshotImageUrl(snapshot?: HotelRateSnapshot) {
-  return snapshot && hotelThumbnailIds.has(snapshot.id)
-    ? `${import.meta.env.BASE_URL}hotel-snapshot/${snapshot.id}.jpg`
-    : undefined;
 }
 
 export function hasHotelRateSnapshot(listing: HotelDirectoryListing) {
@@ -144,23 +136,21 @@ function hotelListing(place: BangkokMapPlace, guideEntry?: GuideEntry): HotelDir
   const osmObject = place.id.match(/^osm-hotel-(node|way|relation)-(\d+)$/);
   const rateSnapshot = rateSnapshotFor(guideEntry?.name ?? place.name) ?? rateSnapshotFor(place.name);
   const licensedPhoto = rateSnapshot ? licensedHotelPhotos[rateSnapshot.id] : undefined;
-  const snapshotImageUrl = licensedPhoto
-    ? `${import.meta.env.BASE_URL}${licensedPhoto.file}`
-    : rateSnapshotImageUrl(rateSnapshot);
+  const verifiedHotelPhotoUrl = licensedPhoto ? `${import.meta.env.BASE_URL}${licensedPhoto.file}` : undefined;
   const resolvedGuideEntry = guideEntry ? {
     ...guideEntry,
     position,
-    ...(snapshotImageUrl ? {
-      imageUrl: snapshotImageUrl,
-      imageAlt: `Hotel photo for ${guideEntry.name}`,
-      imageCredit: licensedPhoto ? `${licensedPhoto.creator} · ${licensedPhoto.license}` : 'Agoda listing snapshot',
-      imageSource: licensedPhoto?.source ?? '',
+    ...(licensedPhoto && verifiedHotelPhotoUrl ? {
+      imageUrl: verifiedHotelPhotoUrl,
+      imageAlt: licensedPhoto.alt,
+      imageCredit: `${licensedPhoto.creator} · ${licensedPhoto.license}`,
+      imageSource: licensedPhoto.source,
       galleryImages: [
         {
-          url: snapshotImageUrl,
-          alt: `Hotel photo for ${guideEntry.name}`,
-          credit: licensedPhoto ? `${licensedPhoto.creator} · ${licensedPhoto.license}` : 'Agoda listing snapshot',
-          source: licensedPhoto?.source ?? '',
+          url: verifiedHotelPhotoUrl,
+          alt: licensedPhoto.alt,
+          credit: `${licensedPhoto.creator} · ${licensedPhoto.license}`,
+          source: licensedPhoto.source,
         },
         ...(guideEntry.galleryImages ?? []),
       ],
@@ -185,13 +175,11 @@ function hotelListing(place: BangkokMapPlace, guideEntry?: GuideEntry): HotelDir
     singleBed: guideEntry?.singleBed ?? (rateSnapshot ? 'Not listed' : 'Check with hotel'),
     doubleBed: guideEntry?.doubleBed ?? (rateSnapshot ? 'Not listed' : 'Check with hotel'),
     position,
-    imageUrl: snapshotImageUrl ?? place.imageUrl ?? guideEntry?.imageUrl,
-    imageAlt: licensedPhoto?.alt ?? (snapshotImageUrl
-      ? `Hotel photo for ${guideEntry?.name ?? place.name}`
-      : place.imageAlt ?? guideEntry?.imageAlt ?? `Photo of ${place.name}`),
+    imageUrl: verifiedHotelPhotoUrl ?? place.imageUrl ?? guideEntry?.imageUrl,
+    imageAlt: licensedPhoto?.alt ?? place.imageAlt ?? guideEntry?.imageAlt ?? `Photo of ${place.name}`,
     imageCredit: licensedPhoto
       ? `${licensedPhoto.creator} · ${licensedPhoto.license}`
-      : snapshotImageUrl ? 'Agoda listing snapshot' : place.imageCredit ?? guideEntry?.imageCredit,
+      : place.imageCredit ?? guideEntry?.imageCredit,
     imageSource: licensedPhoto?.source ?? place.imageSource ?? guideEntry?.imageSource,
     ...(licensedPhoto ? { imageLicense: licensedPhoto.license, imageLicenseUrl: licensedPhoto.licenseUrl } : {}),
     website: place.website ?? guideEntry?.link,
@@ -271,18 +259,14 @@ export function buildHotelDirectory(osmHotels: BangkokMapPlace[]): HotelDirector
       doubleBed: 'Not listed',
       sourceName: 'Agoda listing',
       rateSnapshot: snapshot,
-      ...(licensedPhoto ? {
-        imageUrl: `${import.meta.env.BASE_URL}${licensedPhoto.file}`,
-        imageCredit: `${licensedPhoto.creator} · ${licensedPhoto.license}`,
-        imageSource: licensedPhoto.source,
-        imageLicense: licensedPhoto.license,
-        imageLicenseUrl: licensedPhoto.licenseUrl,
-        imageAlt: licensedPhoto.alt,
-      } : rateSnapshotImageUrl(snapshot) ? {
-        imageUrl: rateSnapshotImageUrl(snapshot),
-        imageCredit: 'Agoda listing snapshot',
-        imageAlt: `Hotel image for ${snapshot.name}`,
-      } : {}),
+    ...(licensedPhoto ? {
+      imageUrl: `${import.meta.env.BASE_URL}${licensedPhoto.file}`,
+      imageCredit: `${licensedPhoto.creator} · ${licensedPhoto.license}`,
+      imageSource: licensedPhoto.source,
+      imageLicense: licensedPhoto.license,
+      imageLicenseUrl: licensedPhoto.licenseUrl,
+      imageAlt: licensedPhoto.alt,
+    } : {}),
     });
   }
 

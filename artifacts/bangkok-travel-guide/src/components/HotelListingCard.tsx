@@ -41,15 +41,19 @@ export function HotelListingCard({ listing, index, saved, onToggleSaved, onFindH
         </div>
       </div>
       <aside className="hotel-directory-card__media">
-        {listing.imageUrl
-          ? <img
-              className={listing.imageCredit === 'Agoda listing snapshot' ? 'hotel-snapshot-image' : undefined}
-              src={listing.imageUrl}
-              alt={listing.imageAlt ?? `Photo of ${listing.name}`}
-              loading="lazy"
-              decoding="async"
-            />
-          : <div className="hotel-directory-card__photo-placeholder"><Building2 size={34} /><span>Hotel photo not listed</span></div>}
+        {listing.imageUrl && <img
+          src={listing.imageUrl}
+          alt={listing.imageAlt ?? `Photo of ${listing.name}`}
+          loading="lazy"
+          decoding="async"
+          onLoad={(event) => {
+            const image = event.currentTarget;
+            if (image.naturalWidth < 700 || image.naturalHeight < 450) image.style.display = 'none';
+          }}
+          onError={(event) => {
+            event.currentTarget.style.display = 'none';
+          }}
+        />}
       </aside>
     </article>
   );

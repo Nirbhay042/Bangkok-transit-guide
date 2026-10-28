@@ -501,6 +501,7 @@ function stationPopup(
 ): string {
   const width = Math.min(170, Math.max(86, stationName.length * 4.6 + 20));
   const height = 33;
+  const pinHeight = 29;
   const side = role === 'START'
     ? (point.x < MAP_WIDTH * 0.58 ? 1 : -1)
     : (point.x < MAP_WIDTH * 0.58 ? -1 : 1);
@@ -508,19 +509,28 @@ function stationPopup(
     point.x + (side > 0 ? 12 : -width - 12),
     MAP_WIDTH - width - 4,
   ));
-  const y = Math.max(4, Math.min(
-    point.y + (role === 'START' ? -height - 9 : 9),
-    MAP_HEIGHT - height - 4,
-  ));
+  const preferAbove = role === 'START';
+  const placeAbove = preferAbove
+    ? point.y > height + pinHeight + 12
+    : point.y > MAP_HEIGHT - height - pinHeight - 12;
+  const y = placeAbove
+    ? Math.max(4, point.y - height - pinHeight - 5)
+    : Math.min(MAP_HEIGHT - height - 4, point.y + 9);
   const safeName = escapeXml(stationName);
+  const labelOnRight = x > point.x;
+  const labelAnchorX = labelOnRight ? x : x + width;
+  const labelAnchorY = placeAbove ? y + height : y;
+  const pinTopY = point.y - pinHeight;
   return `
-    <g pointer-events="none" aria-label="${role === 'START' ? 'Starting' : 'Ending'} station: ${safeName}">
+    <g pointer-events="none" data-route-endpoint="${role.toLowerCase()}" aria-label="${role === 'START' ? 'Starting' : 'Ending'} station: ${safeName}">
       <title>${role === 'START' ? 'Starting' : 'Ending'} station: ${safeName}</title>
-      <circle cx="${point.x}" cy="${point.y}" r="8" fill="#fff" opacity=".98"/>
-      <circle cx="${point.x}" cy="${point.y}" r="5" fill="${color}"/>
-      <rect x="${x}" y="${y}" width="${width}" height="${height}" rx="5" fill="#fff" stroke="${color}" stroke-width="1.5"/>
+      <path d="M ${labelAnchorX} ${labelAnchorY} L ${point.x} ${pinTopY}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+      <path d="M ${labelAnchorX} ${labelAnchorY} L ${point.x} ${pinTopY}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round"/>
+      <rect x="${x}" y="${y}" width="${width}" height="${height}" rx="5" fill="#fff" stroke="${color}" stroke-width="1.5" style="filter:drop-shadow(0 1px 2px rgba(0,0,0,.22))"/>
       <text x="${x + 7}" y="${y + 11}" font-family="DM Sans, sans-serif" font-size="5.8" font-weight="700" letter-spacing=".6" fill="${color}">${role}</text>
       <text x="${x + 7}" y="${y + 24}" font-family="DM Sans, sans-serif" font-size="8.5" font-weight="700" fill="#20202a">${safeName}</text>
+      <path d="M 0 0 C -2.6 -5 -10 -12 -10 -19 A 10 10 0 0 1 10 -19 C 10 -12 2.6 -5 0 0 Z" transform="translate(${point.x} ${point.y})" fill="${color}" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" style="filter:drop-shadow(0 1.5px 2px rgba(0,0,0,.36))"/>
+      <circle cx="${point.x}" cy="${point.y - 19}" r="3.2" fill="#fff"/>
     </g>
   `;
 }

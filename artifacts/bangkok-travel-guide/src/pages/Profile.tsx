@@ -76,7 +76,7 @@ export default function Profile({ showProfileSummary = true }: { showProfileSumm
   };
 
   return (
-    <AppShell eyebrow="Your Bangkok, kept together" title={`Good to see you${profile.data?.displayName ? `, ${profile.data.displayName.split(' ')[0]}` : ''}.`} intro="Your saved corners, plans and community contributions live here." className={!showProfileSummary ? 'dashboard-polish' : undefined}>
+    <AppShell eyebrow="" title={`Good to see you${profile.data?.displayName ? `, ${profile.data.displayName.split(' ')[0]}` : ''}.`} intro="Your saved corners, plans and community contributions live here." className={!showProfileSummary ? 'dashboard-polish' : undefined}>
       {showProfileSummary && <div className="profile-layout">
         <section className="profile-card">
           <div className="profile-identity">

@@ -15,6 +15,7 @@ import stationCatalog from '../data/metro-station-catalog.txt?raw';
 import transitMapUrl from '../assets/bangkok-transit-network.svg';
 import mapCopyTextSvgUrl from '../assets/bangkok-transit-map-copy-text.svg';
 import pinkLineHighlightSvg from '../assets/bangkok-pink-line-highlight.svg?raw';
+import { prepareMetroMapWithoutExcludedFeatures } from '../lib/metro-map-exclusions';
 import { buildMetroRouteHighlightMarkup } from '../lib/metro-route-highlight';
 import './MetroSections.css';
 
@@ -205,6 +206,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const suppressMapClickRef = useRef(false);
   const previousZoomRef = useRef(1);
   const [mapZoom, setMapZoom] = useState(1);
+  const mapZoomRef = useRef(mapZoom);
   const [isMapDragging, setIsMapDragging] = useState(false);
   const [mapCopyTextSvg, setMapCopyTextSvg] = useState('');
   const [routeGeometrySvg, setRouteGeometrySvg] = useState('');
@@ -223,6 +225,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
   useLayoutEffect(() => {
     const viewport = mapViewportRef.current;
     const previousZoom = previousZoomRef.current;
+    mapZoomRef.current = mapZoom;
     if (viewport && mapZoom !== previousZoom) {
       const ratio = mapZoom / previousZoom;
       const centerX = viewport.clientWidth / 2;
@@ -248,8 +251,9 @@ export function MetroSections({ section }: { section: MetroSection }) {
     ])
       .then(([copyTextSvg, mapSvg]) => {
         if (!active) return;
-        setMapCopyTextSvg(copyTextSvg);
-        setRouteGeometrySvg(mapSvg);
+        const cleanedMap = prepareMetroMapWithoutExcludedFeatures(mapSvg, copyTextSvg);
+        setMapCopyTextSvg(cleanedMap.copyTextSvg);
+        setRouteGeometrySvg(cleanedMap.mapSvg);
       })
       .catch(() => {
         if (active) setMapCopyStatus('The transit map could not be prepared.');
@@ -306,7 +310,49 @@ export function MetroSections({ section }: { section: MetroSection }) {
       setMapZoom((current) => Math.max(1, Math.min(6, current + (event.deltaY < 0 ? 0.15 : -0.15))));
     };
     wheelTarget.addEventListener('wheel', zoomWithTrackpad, { passive: false });
-    return () => wheelTarget.removeEventListener('wheel', zoomWithTrackpad);
+
+    let pinchStart: { distance: number; zoom: number } | null = null;
+    let pendingZoom: number | null = null;
+    let zoomFrame: number | null = null;
+    const touchDistance = (touches: TouchList) => {
+      const first = touches[0];
+      const second = touches[1];
+      if (!first || !second) return 0;
+      return Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY);
+    };
+    const startMapPinch = (event: TouchEvent) => {
+      if (event.touches.length !== 2) return;
+      const distance = touchDistance(event.touches);
+      if (distance > 0) pinchStart = { distance, zoom: mapZoomRef.current };
+    };
+    const zoomMapWithPinch = (event: TouchEvent) => {
+      if (event.touches.length !== 2 || !pinchStart) return;
+      if (event.cancelable) event.preventDefault();
+      const distance = touchDistance(event.touches);
+      if (!distance || !pinchStart.distance) return;
+      pendingZoom = Math.max(1, Math.min(6, pinchStart.zoom * distance / pinchStart.distance));
+      if (zoomFrame !== null) return;
+      zoomFrame = window.requestAnimationFrame(() => {
+        zoomFrame = null;
+        if (pendingZoom !== null) setMapZoom(Number(pendingZoom.toFixed(2)));
+      });
+    };
+    const endMapPinch = (event: TouchEvent) => {
+      if (event.touches.length < 2) pinchStart = null;
+    };
+    viewport.addEventListener('touchstart', startMapPinch, { passive: true });
+    viewport.addEventListener('touchmove', zoomMapWithPinch, { passive: false });
+    viewport.addEventListener('touchend', endMapPinch, { passive: true });
+    viewport.addEventListener('touchcancel', endMapPinch, { passive: true });
+
+    return () => {
+      wheelTarget.removeEventListener('wheel', zoomWithTrackpad);
+      viewport.removeEventListener('touchstart', startMapPinch);
+      viewport.removeEventListener('touchmove', zoomMapWithPinch);
+      viewport.removeEventListener('touchend', endMapPinch);
+      viewport.removeEventListener('touchcancel', endMapPinch);
+      if (zoomFrame !== null) window.cancelAnimationFrame(zoomFrame);
+    };
   }, [section]);
 
   function zoomMapBy(amount: number) {
@@ -407,6 +453,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
   }
 
   function handleMapPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    if (event.pointerType === 'touch') return;
     const copyTarget = event.target instanceof Element
       ? event.target.closest('[data-map-copy]')
       : null;
@@ -500,7 +547,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 onPointerUp={handleMapPointerEnd}
                 onPointerCancel={handleMapPointerEnd}
                 role="region"
-                aria-label="Bangkok transit map. Click a location to show its name. Select labels to copy, and use the controls to zoom."
+                aria-label="Bangkok transit map. Click a location to show its name. Select labels to copy. Pinch to zoom on touchscreens, or hold Control or Command while scrolling."
               >
                 <div
                   className={`metro-timings-map-canvas${routeHighlightMarkup ? ' has-active-route' : ''}`}

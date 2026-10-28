@@ -248,7 +248,7 @@ function AuthPages() {
                     <span className="mark">B</span>
                     <span className="auth-brand-name">Bangkok Travel Guide</span>
                   </Link>
-                  <p>Create an account<br /><em>to plan your trip.</em></p>
+                  <p>Create an account to continue.</p>
                   <span>Save hotels, restaurants and sights, then add them to an itinerary.</span>
                 </div>
                 <SignUp routing="path" path={`${basePath}/sign-up`} forceRedirectUrl={redirectUrl} signInUrl={`${basePath}/sign-in${redirectQuery}`} />
