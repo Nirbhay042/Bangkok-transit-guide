@@ -1,4 +1,4 @@
-const RIVER_LABEL_PATTERN = /(?:chao\s+phraya|tha\s+chin)\s+river/i;
+const RIVER_LABEL_PATTERN = /(?:(?:chao\s+phraya|tha\s+chin)\s+river|\bkhlong\s+(?:phadung|saen\s+saep)|\bkrung\s+kasem|คลองผดุงกรุงเกษม|คลองแสนแสบ)/i;
 const NETWORK_TITLE_LABEL = 'bangkok metropolitan rapid transit network';
 const RIVER_STROKE = '#bae6fa';
 const SOUTHERN_PURPLE_BRANCH = {

@@ -9,11 +9,11 @@ The user now wants the Bangkok rail map rendered natively on the page, not displ
 
 **How to apply:** Use the station catalog and route colors already in the app, and preserve map zoom/pan, station search, route highlighting, and endpoint markers. Reconstruct station ordering and route bends from the user-provided screenshots; use their cropped station-label positions when available and the catalog for the remaining names. Do not embed the screenshots or use the unrelated PDF map. Keep zoom scoped to the map viewport.
 
-The metro map intentionally omits the Chao Phraya and Tha Chin river strokes and labels; keep transit routes and station labels intact. Remove every `#bae6fa` stroke regardless of width and the matching map glyphs, not just the selectable label overlay.
+The metro map omits pale sky-blue waterway strokes and labels, including Chao Phraya, Tha Chin, Khlong Phadung/Krung Kasem, and Khlong Saen Saep; keep transit routes and station labels intact.
 
-**Why:** The user asked to remove both rivers and their labels from the transit map.
+**Why:** The user asked to remove the sky-blue waterways and their labels.
 
-**How to apply:** The source reuses this pale blue for thin strokes too, so a width cutoff leaves visible residue. Remove the river-specific strokes and matching overdraws, selectable labels, and visible map glyphs regardless of fill, but retain rail lines and stations.
+**How to apply:** Remove every `#bae6fa` stroke regardless of width and its matching overdraws; remove only named waterway labels and their visible glyphs by label bounds. Do not filter station labels just because they contain “Khlong.”
 
 The Parliament House–Khru Nai southern Purple branch is omitted, while Sam Yot and its interchange remain visible.
 
