@@ -47,7 +47,7 @@
 }
 
 .metro-timings-search {
-  width: min(100%, 280px);
+  width: min(100%, 240px);
   padding: 13px;
   border: 1px solid var(--bkk-line, #e2ddef);
   border-radius: 15px;
