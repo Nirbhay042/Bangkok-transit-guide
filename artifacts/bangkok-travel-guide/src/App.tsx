@@ -17,6 +17,7 @@ const Moderation = lazy(() => import('./pages/Moderation'));
 const Photos = lazy(() => import('./pages/Photos'));
 import { SiteMotion } from './components/SiteMotion';
 import { FeatureAccessGate } from './components/FeatureAccessGate';
+import { MetroSections } from './components/MetroSections';
 import { getStaticTranslation, LanguageProvider, useLanguage, type AppLocale } from './i18n/LanguageProvider';
 import { LanguageMenu } from './i18n/LanguageMenu';
 
@@ -191,7 +192,9 @@ function AuthPages() {
             <Route path="/guide/hotels"><FeatureAccessGate feature="Hotels"><GuideCategoryPage category="Hotels" /></FeatureAccessGate></Route>
             <Route path="/guide/hotels/:hotelId">{(params) => <FeatureAccessGate feature="Hotels"><HotelDetailsPage hotelId={decodeURIComponent(params.hotelId)} /></FeatureAccessGate>}</Route>
             <Route path="/guide/food"><FeatureAccessGate feature="Eat"><GuideCategoryPage category="Food & drink" /></FeatureAccessGate></Route>
-            <Route path="/guide/metro"><FeatureAccessGate feature="Metro"><GuideCategoryPage category="Metro & transit" /></FeatureAccessGate></Route>
+            <Route path="/guide/metro"><FeatureAccessGate feature="Metro"><MetroSections section="timings" /></FeatureAccessGate></Route>
+            <Route path="/guide/metro/timings"><FeatureAccessGate feature="Metro"><MetroSections section="timings" /></FeatureAccessGate></Route>
+            <Route path="/guide/metro/info"><FeatureAccessGate feature="Metro"><MetroSections section="info" /></FeatureAccessGate></Route>
             <Route path="/guide/streets"><FeatureAccessGate feature="Streets"><GuideCategoryPage category="Streets & neighborhoods" /></FeatureAccessGate></Route>
             <Route path="/guide/places"><FeatureAccessGate feature="Popular places"><GuideCategoryPage category="Places to see" /></FeatureAccessGate></Route>
             <Route path="/dashboard"><FeatureAccessGate feature="Dashboard"><Profile showProfileSummary={false} /></FeatureAccessGate></Route>

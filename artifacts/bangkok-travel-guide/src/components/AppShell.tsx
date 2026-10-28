@@ -23,7 +23,7 @@ function categoryLabel(category: GuideCategory) {
   return category;
 }
 
-export function AppShell({ children, eyebrow, title, intro, actions, authRedirectTo, preserveTitle = false, className }: {
+export function AppShell({ children, eyebrow, title, intro, actions, authRedirectTo, preserveTitle = false, className, hideFooter = false }: {
   children: ReactNode;
   eyebrow: string;
   title: string;
@@ -32,6 +32,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
   authRedirectTo?: string;
   preserveTitle?: boolean;
   className?: string;
+  hideFooter?: boolean;
 }) {
   const [pathname] = useLocation();
   const { locale } = useLanguage();
@@ -125,7 +126,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
           </div>
         </div>
       </main>
-      <footer className="planner-footer">
+      {!hideFooter && <footer className="planner-footer">
         <div className="planner-footer__intro">
           <strong>{getStaticTranslation(locale, 'Explore the guide')}</strong>
           <span>{getStaticTranslation(locale, 'Search the map, save places, plan trips and browse traveler photos.')}</span>
@@ -135,7 +136,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
             <Link key={href} href={href}>{getStaticTranslation(locale, label)}</Link>
           ))}
         </nav>
-      </footer>
+      </footer>}
     </div>
   );
 }

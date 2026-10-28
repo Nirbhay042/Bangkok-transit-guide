@@ -1,0 +1,44 @@
+.planner-shell--metro .planner-footer {
+  display: none;
+}
+
+.metro-sections {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  gap: 8px;
+  margin: 0 auto;
+  padding: 10px;
+  border: 1px solid rgba(215, 201, 255, 0.16);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.metro-sections a {
+  min-width: 112px;
+  padding: 11px 18px;
+  border-radius: 9px;
+  color: #d2cede;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.metro-sections a:hover,
+.metro-sections a.is-active {
+  background: #333044;
+  color: #fff;
+}
+
+@media (max-width: 480px) {
+  .metro-sections {
+    width: 100%;
+  }
+
+  .metro-sections a {
+    flex: 1;
+    min-width: 0;
+  }
+}
