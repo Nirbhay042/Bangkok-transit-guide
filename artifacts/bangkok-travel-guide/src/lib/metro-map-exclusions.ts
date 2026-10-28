@@ -56,6 +56,32 @@ const ORANGE_LINE_LABELS = new Set([
   'Yaek Rom Klao',
   'แยกร่มเกล้า',
 ].map((label) => label.toLocaleLowerCase()));
+const SOUTHERN_PURPLE_EXTENSION_LABELS = new Set([
+  'ดาวคะนอง',
+  'Dao Khanong',
+  'บางปะแก้ว',
+  'Bang Pakaeo',
+  'บางปะกอก',
+  'Bang Pakok',
+  'แยกประชาอุทิศ',
+  'Yaek Pracha-Uthit',
+  'ราษฎร์บูรณะ',
+  'Rat Burana',
+  'พระประแดง',
+  'Phra Pradaeng',
+  'ครุใน',
+  'Khru Nai',
+].map((label) => label.toLocaleLowerCase()));
+const SOUTHERN_PURPLE_EXTENSION_BADGE_LABELS = new Set([
+  'pp',
+  '27',
+  '28',
+  '29',
+  '30',
+  '31',
+  '32',
+  '33',
+]);
 
 type LabelBounds = {
   x0: number;
@@ -137,6 +163,18 @@ function isOrangeLineStationMarker(path: Element) {
     && (path.getAttribute('d') ?? '').length >= 140;
 }
 
+function isSouthernPurpleExtensionStationMarker(
+  path: Element,
+  badgeCenters: Array<{ x: number; y: number }>,
+) {
+  if ((path.getAttribute('fill') ?? '').toLowerCase() !== SOUTHERN_PURPLE_BRANCH.stroke) return false;
+  if ((path.getAttribute('d') ?? '').length < 140) return false;
+  const origin = transformOrigin(path);
+  return origin !== null && badgeCenters.some(
+    (center) => Math.hypot(origin.x - center.x, origin.y - center.y) <= 12,
+  );
+}
+
 export function prepareMetroMapWithoutExcludedFeatures(
   mapSvgSource: string,
   copyTextSvgSource: string,
@@ -159,6 +197,33 @@ export function prepareMetroMapWithoutExcludedFeatures(
   networkTitleLabels.forEach((label) => label.remove());
 
   const copyLabels = Array.from(copyTextDocument.querySelectorAll('[data-map-copy]'));
+  const southernPurpleStationNameLabels = copyLabels.filter((element) =>
+    SOUTHERN_PURPLE_EXTENSION_LABELS.has(normalizeMapLabel(element.getAttribute('data-map-copy') ?? '')),
+  );
+  const southernPurpleStationCenters = southernPurpleStationNameLabels
+    .map(labelBounds)
+    .filter((bounds): bounds is LabelBounds => bounds !== null)
+    .map(labelCenter);
+  const southernPurpleBadgeLabels = copyLabels.filter((element) => {
+    const label = normalizeMapLabel(element.getAttribute('data-map-copy') ?? '');
+    if (!SOUTHERN_PURPLE_EXTENSION_BADGE_LABELS.has(label)) return false;
+    const bounds = labelBounds(element);
+    if (!bounds) return false;
+    const center = labelCenter(bounds);
+    return southernPurpleStationCenters.some(
+      (point) => Math.hypot(point.x - center.x, point.y - center.y) <= 24,
+    );
+  });
+  const southernPurpleStationLabels = [...southernPurpleStationNameLabels, ...southernPurpleBadgeLabels];
+  const southernPurpleLabelBounds = southernPurpleStationLabels
+    .map(labelBounds)
+    .filter((bounds): bounds is LabelBounds => bounds !== null);
+  const southernPurpleBadgeCenters = southernPurpleBadgeLabels
+    .map(labelBounds)
+    .filter((bounds): bounds is LabelBounds => bounds !== null)
+    .map(labelCenter);
+  southernPurpleStationLabels.forEach((label) => label.remove());
+
   const orangeCodeLabels = copyLabels.filter(
     (element) => normalizeMapLabel(element.getAttribute('data-map-copy') ?? '') === 'or',
   );
@@ -188,14 +253,20 @@ export function prepareMetroMapWithoutExcludedFeatures(
       .filter((path) => isRiverStroke(path)
         || isParliamentToKhruNaiBranch(path)
         || isOrangeLinePath(path)
-        || isOrangeLineStationMarker(path))
+        || isOrangeLineStationMarker(path)
+        || isSouthernPurpleExtensionStationMarker(path, southernPurpleBadgeCenters))
       .map(pathGeometryKey),
   );
   mapPaths.forEach((path) => {
     if (excludedPathGeometry.has(pathGeometryKey(path))) path.remove();
   });
 
-  const excludedLabelBounds = [...riverLabelBounds, ...networkTitleBounds, ...orangeLabelBounds];
+  const excludedLabelBounds = [
+    ...riverLabelBounds,
+    ...networkTitleBounds,
+    ...southernPurpleLabelBounds,
+    ...orangeLabelBounds,
+  ];
   mapDocument.querySelectorAll('use[data-text]').forEach((glyph) => {
     const point = transformOrigin(glyph);
     if (point && excludedLabelBounds.some((bounds) => isInsideBounds(point, bounds))) glyph.remove();
