@@ -15,6 +15,8 @@ import stationCatalog from '../data/metro-station-catalog.txt?raw';
 import transitMapUrl from '../assets/bangkok-transit-network.svg';
 import mapCopyTextSvgUrl from '../assets/bangkok-transit-map-copy-text.svg';
 import pinkLineHighlightUrl from '../assets/bangkok-pink-line-highlight.svg';
+import { buildMetroRouteHighlightMarkup } from '../lib/metro-route-highlight';
+import { cleanTransitMapMarkup } from '../lib/metro-map-cleanup';
 import './MetroSections.css';
 
 type MetroSection = 'timings' | 'info';
@@ -35,6 +37,12 @@ const LINE_DETAILS: Record<string, TransitLine> = {
   'APM Gold Line': { name: 'APM Gold Line', color: '#a58704' },
 };
 
+const REMOVED_TRANSIT_ROUTE_NAMES = new Set([
+  'SRT Light Red Line',
+  'SRT Dark Red Line',
+  'MRT Yellow Line',
+]);
+
 function buildStationList(catalog: string): Station[] {
   const stations = new Map<string, Station>();
   let activeLine: TransitLine | undefined;
@@ -49,7 +57,7 @@ function buildStationList(catalog: string): Station[] {
     }
 
     const stationLine = activeLine;
-    if (!stationLine) continue;
+    if (!stationLine || REMOVED_TRANSIT_ROUTE_NAMES.has(stationLine.name)) continue;
     const nextRow = rows[index + 1];
     const aliases = nextRow && /[\u0e00-\u0e7f]/.test(nextRow) ? [nextRow] : [];
     const key = row.toLocaleLowerCase();
@@ -64,7 +72,13 @@ function buildStationList(catalog: string): Station[] {
 
 const STATIONS = buildStationList(stationCatalog);
 
-function StationPicker({ direction }: { direction: 'from' | 'to' }) {
+function StationPicker({
+  direction,
+  onSelect,
+}: {
+  direction: 'from' | 'to';
+  onSelect: (station: Station | null) => void;
+}) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -93,6 +107,7 @@ function StationPicker({ direction }: { direction: 'from' | 'to' }) {
   function choose(station: Station) {
     setQuery(station.name);
     setOpen(false);
+    onSelect(station);
     inputRef.current?.blur();
   }
 
@@ -133,6 +148,7 @@ function StationPicker({ direction }: { direction: 'from' | 'to' }) {
         aria-activedescendant={open && activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined}
         onFocus={() => setOpen(true)}
         onChange={(event) => {
+          onSelect(null);
           setQuery(event.target.value);
           setActiveIndex(-1);
           setOpen(true);
@@ -185,6 +201,7 @@ function isMapStationCode(text: string): boolean {
 export function MetroSections({ section }: { section: MetroSection }) {
   const mapViewportRef = useRef<HTMLDivElement>(null);
   const mapCanvasRef = useRef<HTMLDivElement>(null);
+  const routeGeometryRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
@@ -198,6 +215,10 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const [mapZoom, setMapZoom] = useState(1);
   const [isMapDragging, setIsMapDragging] = useState(false);
   const [mapCopyTextSvg, setMapCopyTextSvg] = useState('');
+  const [routeGeometrySvg, setRouteGeometrySvg] = useState('');
+  const [selectedFrom, setSelectedFrom] = useState<Station | null>(null);
+  const [selectedTo, setSelectedTo] = useState<Station | null>(null);
+  const [routeHighlightMarkup, setRouteHighlightMarkup] = useState('');
   const [mapCopyStatus, setMapCopyStatus] = useState('');
   const [mapLocationPopup, setMapLocationPopup] = useState<{
     text: string;
@@ -223,21 +244,57 @@ export function MetroSections({ section }: { section: MetroSection }) {
   useEffect(() => {
     if (section !== 'timings') return;
     let active = true;
-    fetch(mapCopyTextSvgUrl)
-      .then((response) => {
+    Promise.all([
+      fetch(mapCopyTextSvgUrl).then((response) => {
         if (!response.ok) throw new Error('Map text overlay failed to load');
         return response.text();
-      })
-      .then((svg) => {
-        if (active) setMapCopyTextSvg(svg);
+      }),
+      fetch(transitMapUrl).then((response) => {
+        if (!response.ok) throw new Error('Map route geometry failed to load');
+        return response.text();
+      }),
+    ])
+      .then(([copyTextSvg, mapSvg]) => {
+        const cleaned = cleanTransitMapMarkup(mapSvg, copyTextSvg);
+        if (!active) return;
+        setMapCopyTextSvg(cleaned.copyTextSvg);
+        setRouteGeometrySvg(cleaned.mapSvg);
       })
       .catch(() => {
-        if (active) setMapCopyStatus('Map labels could not be loaded.');
+        if (active) setMapCopyStatus('The transit map could not be prepared.');
       });
     return () => {
       active = false;
     };
   }, [section]);
+
+  useEffect(() => {
+    if (section !== 'timings' || !selectedFrom || !selectedTo) {
+      setRouteHighlightMarkup('');
+      return;
+    }
+    if (selectedFrom.name === selectedTo.name) {
+      setRouteHighlightMarkup('');
+      return;
+    }
+
+    const geometry = routeGeometryRef.current?.querySelector('svg');
+    const labels = mapCanvasRef.current?.querySelector<SVGSVGElement>('.metro-timings-map-overlay > svg');
+    if (!geometry || !labels) {
+      setRouteHighlightMarkup('');
+      return;
+    }
+
+    let active = true;
+    const frame = window.requestAnimationFrame(() => {
+      const markup = buildMetroRouteHighlightMarkup(geometry, labels, STATIONS, selectedFrom, selectedTo);
+      if (active) setRouteHighlightMarkup(markup ?? '');
+    });
+    return () => {
+      active = false;
+      window.cancelAnimationFrame(frame);
+    };
+  }, [section, routeGeometrySvg, mapCopyTextSvg, selectedFrom, selectedTo]);
 
   useEffect(() => {
     if (section !== 'timings') return;
@@ -428,9 +485,9 @@ export function MetroSections({ section }: { section: MetroSection }) {
       {section === 'timings' && (
         <div className="metro-timings-layout">
           <section className="metro-timings-search" aria-label="Metro station search">
-            <StationPicker direction="from" />
+            <StationPicker direction="from" onSelect={setSelectedFrom} />
             <span className="metro-timings-search__connector" aria-hidden="true" />
-            <StationPicker direction="to" />
+            <StationPicker direction="to" onSelect={setSelectedTo} />
           </section>
           <div className="metro-timings-map-wrap">
             <div className="metro-timings-map-frame">
@@ -451,25 +508,40 @@ export function MetroSections({ section }: { section: MetroSection }) {
                   ref={mapCanvasRef}
                   style={{ width: `${mapZoom * 100}%` }}
                 >
-                  <img
-                    className="metro-timings-map"
-                    src={transitMapUrl}
-                    alt="Bangkok rail and transit network map"
-                    draggable={false}
-                  />
-                  <img
-                    className="metro-timings-route-highlight"
-                    src={pinkLineHighlightUrl}
-                    alt=""
-                    aria-hidden="true"
-                    draggable={false}
-                  />
+                  {routeGeometrySvg && (
+                    <div
+                      className="metro-timings-map"
+                      role="img"
+                      aria-label="Bangkok transit map with selected transit routes and river paths removed"
+                      dangerouslySetInnerHTML={{ __html: routeGeometrySvg }}
+                    />
+                  )}
+                  {!selectedFrom && !selectedTo && (
+                    <img
+                      className="metro-timings-route-highlight"
+                      src={pinkLineHighlightUrl}
+                      alt=""
+                      aria-hidden="true"
+                      draggable={false}
+                    />
+                  )}
                   <div
                     className="metro-timings-map-overlay"
                     role="group"
                     aria-label="Clickable and selectable map location names"
                     dangerouslySetInnerHTML={{ __html: mapCopyTextSvg }}
                   />
+                  {routeHighlightMarkup && (
+                    <svg
+                      className="metro-timings-route-highlight-dynamic"
+                      viewBox="0 0 841.89 841.89"
+                      preserveAspectRatio="none"
+                      aria-label={`Selected route from ${selectedFrom?.name} to ${selectedTo?.name}`}
+                      role="img"
+                    >
+                      <g dangerouslySetInnerHTML={{ __html: routeHighlightMarkup }} />
+                    </svg>
+                  )}
                   {mapLocationPopup && (
                     <div
                       className={`metro-map-location-popup is-${mapLocationPopup.align} is-${mapLocationPopup.placement}`}
@@ -484,6 +556,12 @@ export function MetroSections({ section }: { section: MetroSection }) {
                   )}
                 </div>
               </div>
+              <div
+                className="metro-route-geometry-source"
+                ref={routeGeometryRef}
+                aria-hidden="true"
+                dangerouslySetInnerHTML={{ __html: routeGeometrySvg }}
+              />
               <div className="metro-map-zoom-controls" role="group" aria-label="Map zoom controls">
                 <button type="button" onClick={() => zoomMapBy(-0.5)} disabled={mapZoom <= 1} aria-label="Zoom map out">
                   −
