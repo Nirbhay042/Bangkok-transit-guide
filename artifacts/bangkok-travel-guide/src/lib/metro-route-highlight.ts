@@ -79,7 +79,7 @@ const SOURCE_STROKE_COLORS: Record<RouteKey, string[]> = {
   'srt-dark-red': ['#f0493e', '#961a4b'],
   'srt-light-red': ['#f16278'],
   'mrt-yellow': ['#fbdd03'],
-  'mrt-pink': ['#f599b0'],
+  'mrt-pink': ['#e91e82'],
 };
 
 const SOURCE_ROUTE_COLOR_SET = new Set(Object.values(SOURCE_STROKE_COLORS).flat());
@@ -531,8 +531,10 @@ function routeSegmentForLine(
   key: RouteKey,
   from: MetroRouteStation,
   to: MetroRouteStation,
+  pinkLineSvg?: SVGSVGElement,
 ) {
-  const paths = SOURCE_STROKE_COLORS[key].flatMap((color) => routePathsForColor(svg, color));
+  const routeSvg = key === 'mrt-pink' && pinkLineSvg ? pinkLineSvg : svg;
+  const paths = SOURCE_STROKE_COLORS[key].flatMap((color) => routePathsForColor(routeSvg, color));
   const result = findRouteSegment(labels, from, to, paths);
   if (result?.traversals.length) return { color: result.start.routePath.color, result };
   return null;
@@ -544,6 +546,7 @@ export function buildMetroRouteHighlightMarkup(
   stations: MetroRouteStation[],
   from: MetroRouteStation,
   to: MetroRouteStation,
+  pinkLineSvg?: SVGSVGElement,
 ): string | null {
   if (normalizeName(from.name) === normalizeName(to.name)) return null;
   const candidates = findRouteCandidates(routeKeysForStation(from), routeKeysForStation(to));
@@ -559,7 +562,7 @@ export function buildMetroRouteHighlightMarkup(
         ? to
         : stations.find((station) => normalizeName(station.name) === normalizeName(leg.toStation));
       if (!routeFrom || !routeTo) return null;
-      const found = routeSegmentForLine(svg, labels, leg.key, routeFrom, routeTo);
+      const found = routeSegmentForLine(svg, labels, leg.key, routeFrom, routeTo, pinkLineSvg);
       return found ? { ...found, leg } : null;
     });
     if (results.some((result) => !result)) continue;

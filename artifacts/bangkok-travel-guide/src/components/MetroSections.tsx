@@ -14,7 +14,7 @@ import { AppShell } from './AppShell';
 import stationCatalog from '../data/metro-station-catalog.txt?raw';
 import transitMapUrl from '../assets/bangkok-transit-network.svg';
 import mapCopyTextSvgUrl from '../assets/bangkok-transit-map-copy-text.svg';
-import pinkLineHighlightUrl from '../assets/bangkok-pink-line-highlight.svg';
+import pinkLineHighlightSvg from '../assets/bangkok-pink-line-highlight.svg?raw';
 import { buildMetroRouteHighlightMarkup } from '../lib/metro-route-highlight';
 import './MetroSections.css';
 
@@ -271,14 +271,22 @@ export function MetroSections({ section }: { section: MetroSection }) {
 
     const geometry = mapCanvasRef.current?.querySelector<SVGSVGElement>('.metro-timings-map > svg');
     const labels = mapCanvasRef.current?.querySelector<SVGSVGElement>('.metro-timings-map-overlay > svg');
-    if (!geometry || !labels) {
+    const pinkLineGeometry = mapCanvasRef.current?.querySelector<SVGSVGElement>('.metro-timings-route-highlight > svg');
+    if (!geometry || !labels || !pinkLineGeometry) {
       setRouteHighlightMarkup('');
       return;
     }
 
     let active = true;
     const frame = window.requestAnimationFrame(() => {
-      const markup = buildMetroRouteHighlightMarkup(geometry, labels, STATIONS, selectedFrom, selectedTo);
+      const markup = buildMetroRouteHighlightMarkup(
+        geometry,
+        labels,
+        STATIONS,
+        selectedFrom,
+        selectedTo,
+        pinkLineGeometry,
+      );
       if (active) setRouteHighlightMarkup(markup ?? '');
     });
     return () => {
@@ -507,15 +515,11 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       dangerouslySetInnerHTML={{ __html: routeGeometrySvg }}
                     />
                   )}
-                  {!(selectedFrom && selectedTo) && (
-                    <img
-                      className="metro-timings-route-highlight"
-                      src={pinkLineHighlightUrl}
-                      alt=""
-                      aria-hidden="true"
-                      draggable={false}
-                    />
-                  )}
+                  <div
+                    className={`metro-timings-route-highlight${routeHighlightMarkup ? ' is-obscured' : ''}`}
+                    aria-hidden="true"
+                    dangerouslySetInnerHTML={{ __html: pinkLineHighlightSvg }}
+                  />
                   <div
                     className="metro-timings-map-overlay"
                     role="group"
