@@ -495,7 +495,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 aria-label="Bangkok transit map. Click a location to show its name. Select labels to copy, and use the controls to zoom."
               >
                 <div
-                  className="metro-timings-map-canvas"
+                  className={`metro-timings-map-canvas${routeHighlightMarkup ? ' has-active-route' : ''}`}
                   ref={mapCanvasRef}
                   style={{ width: `${mapZoom * 100}%` }}
                 >
@@ -507,13 +507,15 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       dangerouslySetInnerHTML={{ __html: routeGeometrySvg }}
                     />
                   )}
-                  <img
-                    className="metro-timings-route-highlight"
-                    src={pinkLineHighlightUrl}
-                    alt=""
-                    aria-hidden="true"
-                    draggable={false}
-                  />
+                  {!(selectedFrom && selectedTo) && (
+                    <img
+                      className="metro-timings-route-highlight"
+                      src={pinkLineHighlightUrl}
+                      alt=""
+                      aria-hidden="true"
+                      draggable={false}
+                    />
+                  )}
                   <div
                     className="metro-timings-map-overlay"
                     role="group"
