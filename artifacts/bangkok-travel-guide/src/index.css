@@ -632,6 +632,7 @@
 .auth-page { min-height:100dvh; display:grid; grid-template-columns:1fr minmax(380px,.86fr); align-items:center; gap:4vw; padding:48px max(7vw, calc((100vw - 1160px)/2)); background:#e9e5d8; }
 .auth-intro { max-width:520px; padding:30px 0; }
 .auth-intro .wordmark { margin-bottom:70px; }
+.auth-intro .auth-brand-name { color:#28574f; font:600 14px/1.2 var(--app-font-sans); letter-spacing:.01em; }
 .auth-intro > p { font:500 clamp(42px,6vw,76px)/1.02 var(--app-font-serif); letter-spacing:-.04em; color:#28574f; }
 .auth-intro > p em { color:#bd704e; font-weight:500; }
 .auth-intro > span { color:#687970; font-size:13px; }

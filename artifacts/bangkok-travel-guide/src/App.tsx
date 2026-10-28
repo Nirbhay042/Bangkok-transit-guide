@@ -96,7 +96,7 @@ const clerkAppearance = {
   options: {
     logoPlacement: 'inside' as const,
     logoLinkUrl: basePath || '/',
-    logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
+    logoImageUrl: `${window.location.origin}${basePath}/auth-brand.svg`,
   },
   variables: {
     colorPrimary: '#7045dc',
@@ -216,7 +216,10 @@ function AuthPages() {
                 </video>
                 <div className="auth-intro">
                   <LanguageMenu />
-                  <Link href="/" className="wordmark" aria-label="Bangkok guide home"><span className="mark">B</span></Link>
+                  <Link href="/" className="wordmark auth-brand-wordmark" aria-label="Bangkok Travel Guide home">
+                    <span className="mark">B</span>
+                    <span className="auth-brand-name">Bangkok Travel Guide</span>
+                  </Link>
                   <p>Sign in to continue<br /><em>your Bangkok plans.</em></p>
                   <span>Access your saved places and trip itineraries.</span>
                 </div>
@@ -241,7 +244,10 @@ function AuthPages() {
                 </video>
                 <div className="auth-intro">
                   <LanguageMenu />
-                  <Link href="/" className="wordmark" aria-label="Bangkok guide home"><span className="mark">B</span></Link>
+                  <Link href="/" className="wordmark auth-brand-wordmark" aria-label="Bangkok Travel Guide home">
+                    <span className="mark">B</span>
+                    <span className="auth-brand-name">Bangkok Travel Guide</span>
+                  </Link>
                   <p>Create an account<br /><em>to plan your trip.</em></p>
                   <span>Save hotels, restaurants and sights, then add them to an itinerary.</span>
                 </div>
