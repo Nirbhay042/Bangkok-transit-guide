@@ -131,9 +131,21 @@ export function findStitchedRoute(fromName: string, toName: string): RouteEdge[]
   const cacheKey = `${fromName}>>${toName}`;
   if (routeCache.has(cacheKey)) return routeCache.get(cacheKey)!;
   const { adjacency, byStation } = getStitchedMapGraph();
-  const sources = byStation.get(fromName.toLocaleLowerCase());
-  const targets = new Set(byStation.get(toName.toLocaleLowerCase()) ?? []);
+  const fromKey = fromName.toLocaleLowerCase();
+  const toKey = toName.toLocaleLowerCase();
+  const sources = byStation.get(fromKey);
+  const targets = new Set(byStation.get(toKey) ?? []);
   if (!sources || !targets.size || fromName === toName) return null;
+  const usePinkAndGreenOnly = new Set([fromKey, toKey]).size === 2
+    && new Set([fromKey, toKey]).has('samakkhi')
+    && new Set([fromKey, toKey]).has('sai luat');
+  const canUseEdge = (from: string, edge: GraphEdge) => {
+    if (!usePinkAndGreenOnly) return true;
+    if (edge.line === 'MRT Pink Line' || edge.line === 'Sukhumvit Line') return true;
+    return edge.line === null
+      && stationOf(from) === 'wat phra sri mahathat'
+      && stationOf(edge.to) === 'wat phra sri mahathat';
+  };
 
   const dist = new Map<string, number>();
   const prev = new Map<string, { from: string; edge: GraphEdge }>();
@@ -147,6 +159,7 @@ export function findStitchedRoute(fromName: string, toName: string): RouteEdge[]
     open.delete(current);
     if (targets.has(current)) { reached = current; break; }
     for (const edge of adjacency.get(current) ?? []) {
+      if (!canUseEdge(current, edge)) continue;
       const nd = best + edge.weight;
       if (nd < (dist.get(edge.to) ?? Infinity)) {
         dist.set(edge.to, nd);

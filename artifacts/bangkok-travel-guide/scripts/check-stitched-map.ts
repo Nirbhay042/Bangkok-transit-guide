@@ -61,6 +61,15 @@ assert(blueInterchange.length < 8, 'Tha Phra platform interchange must not circl
 assert(blueInterchange.some((edge) => edge.line === 'transfer'));
 checkRoute('Khlong San', 'Mo Chit');
 checkRoute('Min Buri', 'Suvarnabhumi (Airport)');
+for (const [from, to] of [['Samakkhi', 'Sai Luat'], ['Sai Luat', 'Samakkhi']]) {
+  const pinkAndGreen = checkRoute(from!, to!);
+  assert(pinkAndGreen.every((edge) => ['MRT Pink Line', 'Sukhumvit Line', 'transfer'].includes(edge.line)),
+    `${from} → ${to} must stay on Pink and Green Lines`);
+  const transferEdges = pinkAndGreen.filter((edge) => edge.line === 'transfer');
+  assert.equal(transferEdges.length, 1, `${from} → ${to} must transfer only at the shared interchange`);
+  assert.equal(transferEdges[0]!.from, 'wat phra sri mahathat');
+  assert.equal(transferEdges[0]!.to, 'wat phra sri mahathat');
+}
 assert.equal(findStitchedRoute('Siam', 'Siam'), null);
 assert.equal(findStitchedRoute('Unknown station', 'Siam'), null);
 console.log(`Stitched map: ${stationNames.length} picker stations, all connected; partial routes, transfers and continuous geometry passed.`);
