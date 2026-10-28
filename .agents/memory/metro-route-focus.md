@@ -27,11 +27,11 @@ Keep selected routes visually continuous across fragmented SVG paths and line tr
 
 **How to apply:** Follow traversal order and connect adjacent segment endpoints where their map coordinates differ, while retaining each transit line’s own color.
 
-Keep the existing Bangkok rail SVG, station labels, and route geometry when adapting a visual reference. Use the reference for styling only; do not replace the real network with its screenshot.
+When replacing the map source, recalibrate station points and route bends to that source while preserving the station-search and route-focus behavior.
 
-**Why:** The user clarified that the uploaded map was a style reference, not a replacement map.
+**Why:** The user later explicitly requested their stitched map as the replacement, with all existing map functions retained.
 
-**How to apply:** Preserve the source map and route overlays; borrow only visual treatments such as the cloudy backdrop and palette.
+**How to apply:** Follow the latest map-source direction in metro-map-reference-fidelity.md; do not carry over geometry from a different map layout.
 
 Populate both From/To suggestions from the full user-provided station catalog, preserve Thai station aliases for search, and color station and line labels with their line’s color.
 

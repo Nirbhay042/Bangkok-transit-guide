@@ -1,0 +1,171 @@
+import {
+  STITCHED_MAP_ABSENT_STATIONS,
+  STITCHED_MAP_ALIAS_LINKS,
+  STITCHED_MAP_LINES,
+} from '../data/stitched-map-geometry';
+import { STITCHED_MAP_LABEL_BOXES } from '../data/stitched-map-labels';
+import { STITCHED_MAP_MANUAL_LABEL_BOXES } from '../data/stitched-map-label-adjustments';
+
+export type Point = { x: number; y: number };
+export type RouteEdge = { line: string; color: string; from: string; to: string; points: Point[] };
+type GraphEdge = { to: string; weight: number; line: string | null; color: string; points: Point[] };
+
+const key = (line: string, name: string) => `${line}::${name.toLocaleLowerCase()}`;
+const stationOf = (nodeId: string) => nodeId.split('::')[1]!;
+
+let cached: {
+  adjacency: Map<string, GraphEdge[]>;
+  byStation: Map<string, string[]>;
+  anchors: Map<string, Point>;
+  displayNames: Map<string, string>;
+} | null = null;
+
+export function getStitchedMapGraph() {
+  if (cached) return cached;
+  const adjacency = new Map<string, GraphEdge[]>();
+  const byStation = new Map<string, string[]>();
+  const anchors = new Map<string, Point>();
+  const displayNames = new Map<string, string>();
+  const positions = new Map<string, Point>();
+  const add = (a: string, edge: GraphEdge) => {
+    const list = adjacency.get(a) ?? [];
+    list.push(edge);
+    adjacency.set(a, list);
+  };
+
+  for (const line of STITCHED_MAP_LINES) {
+    let prev: string | null = null;
+    let path: Point[] = [];
+    for (const node of line.nodes) {
+      path.push({ x: node.x, y: node.y });
+      if (!node.name) continue;
+      const id = key(line.key, node.name);
+      const lower = node.name.toLocaleLowerCase();
+      positions.set(id, { x: node.x, y: node.y });
+      if (!anchors.has(lower)) anchors.set(lower, { x: node.x, y: node.y });
+      displayNames.set(lower, node.name);
+      const ids = byStation.get(lower) ?? [];
+      if (!ids.includes(id)) ids.push(id);
+      byStation.set(lower, ids);
+      if (prev) {
+        let length = 0;
+        for (let i = 1; i < path.length; i += 1) {
+          length += Math.hypot(path[i]!.x - path[i - 1]!.x, path[i]!.y - path[i - 1]!.y);
+        }
+        add(prev, { to: id, weight: length, line: line.key, color: line.color, points: path });
+        add(id, { to: prev, weight: length, line: line.key, color: line.color, points: [...path].reverse() });
+      }
+      prev = id;
+      path = [{ x: node.x, y: node.y }];
+    }
+  }
+
+  const TRANSFER = 120;
+  const link = (a: string, b: string) => {
+    const pa = positions.get(a)!;
+    const pb = positions.get(b)!;
+    const pts = [pa, pb];
+    add(a, { to: b, weight: TRANSFER, line: null, color: '#5b4b72', points: pts });
+    add(b, { to: a, weight: TRANSFER, line: null, color: '#5b4b72', points: [pb, pa] });
+  };
+  for (const ids of byStation.values()) {
+    for (let i = 0; i < ids.length; i += 1) for (let j = i + 1; j < ids.length; j += 1) link(ids[i]!, ids[j]!);
+  }
+  for (const [a, b] of STITCHED_MAP_ALIAS_LINKS) {
+    for (const ia of byStation.get(a.toLocaleLowerCase()) ?? []) {
+      for (const ib of byStation.get(b.toLocaleLowerCase()) ?? []) link(ia, ib);
+    }
+  }
+  cached = { adjacency, byStation, anchors, displayNames };
+  return cached;
+}
+
+export function getStationAnchor(name: string): Point | null {
+  return getStitchedMapGraph().anchors.get(name.toLocaleLowerCase()) ?? null;
+}
+
+export function isStationOnStitchedMap(name: string): boolean {
+  return !STITCHED_MAP_ABSENT_STATIONS.includes(name) && getStationAnchor(name) !== null;
+}
+
+/** Catalog names not represented in the stitched-map dataset. */
+export function findMissingStations(names: string[]): string[] {
+  return names.filter((name) => !isStationOnStitchedMap(name));
+}
+
+export type StationAnchor = {
+  name: string;
+  /** station node centre, source pixels */
+  x: number;
+  y: number;
+  /** printed English label centre, source pixels (falls back to node when unmeasured) */
+  labelX: number;
+  labelY: number;
+  /** label box [x, y, w, h] in source pixels, null when not OCR-measured */
+  labelBox: [number, number, number, number] | null;
+};
+
+let anchorList: StationAnchor[] | null = null;
+
+/** All anchors (one per station name) for click hit-testing / text overlay. */
+export function listStationAnchors(): StationAnchor[] {
+  if (anchorList) return anchorList;
+  const graph = getStitchedMapGraph();
+  anchorList = [...graph.anchors.entries()].map(([lower, p]) => {
+    const name = graph.displayNames.get(lower)!;
+    const box = STITCHED_MAP_LABEL_BOXES[name] ?? STITCHED_MAP_MANUAL_LABEL_BOXES[name] ?? null;
+    return {
+      name, x: p.x, y: p.y,
+      labelX: box ? box[0] + box[2] / 2 : p.x,
+      labelY: box ? box[1] + box[3] / 2 : p.y,
+      labelBox: box,
+    };
+  });
+  return anchorList;
+}
+
+const routeCache = new Map<string, RouteEdge[] | null>();
+
+/** Ordered route edges (line segments + transfer hops) between two stations. */
+export function findStitchedRoute(fromName: string, toName: string): RouteEdge[] | null {
+  const cacheKey = `${fromName}>>${toName}`;
+  if (routeCache.has(cacheKey)) return routeCache.get(cacheKey)!;
+  const { adjacency, byStation } = getStitchedMapGraph();
+  const sources = byStation.get(fromName.toLocaleLowerCase());
+  const targets = new Set(byStation.get(toName.toLocaleLowerCase()) ?? []);
+  if (!sources || !targets.size || fromName === toName) return null;
+
+  const dist = new Map<string, number>();
+  const prev = new Map<string, { from: string; edge: GraphEdge }>();
+  const open = new Set<string>();
+  for (const s of sources) { dist.set(s, 0); open.add(s); }
+  let reached: string | null = null;
+  while (open.size) {
+    let current = '';
+    let best = Infinity;
+    for (const id of open) { const d = dist.get(id)!; if (d < best) { best = d; current = id; } }
+    open.delete(current);
+    if (targets.has(current)) { reached = current; break; }
+    for (const edge of adjacency.get(current) ?? []) {
+      const nd = best + edge.weight;
+      if (nd < (dist.get(edge.to) ?? Infinity)) {
+        dist.set(edge.to, nd);
+        prev.set(edge.to, { from: current, edge });
+        open.add(edge.to);
+      }
+    }
+  }
+  if (!reached) { routeCache.set(cacheKey, null); return null; }
+  const edges: RouteEdge[] = [];
+  let cursor = reached;
+  while (prev.has(cursor)) {
+    const step = prev.get(cursor)!;
+    edges.unshift({
+      line: step.edge.line ?? 'transfer', color: step.edge.color,
+      from: stationOf(step.from), to: stationOf(cursor), points: step.edge.points,
+    });
+    cursor = step.from;
+  }
+  routeCache.set(cacheKey, edges);
+  return edges;
+}

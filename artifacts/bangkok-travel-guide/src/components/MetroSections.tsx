@@ -12,11 +12,14 @@ import {
 import { Link } from 'wouter';
 import { AppShell } from './AppShell';
 import stationCatalog from '../data/metro-station-catalog.txt?raw';
-import transitMapUrl from '../assets/bangkok-transit-network.svg';
-import mapCopyTextSvgUrl from '../assets/bangkok-transit-map-copy-text.svg';
-import pinkLineHighlightSvg from '../assets/bangkok-pink-line-highlight.svg?raw';
-import { prepareMetroMapWithoutExcludedFeatures } from '../lib/metro-map-exclusions';
-import { buildMetroRouteHighlightMarkup } from '../lib/metro-route-highlight';
+import stitchedMapUrl from '../assets/bangkok-stitched-map-transparent.png';
+import { STITCHED_MAP_HEIGHT, STITCHED_MAP_WIDTH } from '../data/stitched-map-geometry';
+import {
+  findStitchedRoute,
+  getStationAnchor,
+  isStationOnStitchedMap,
+  listStationAnchors,
+} from '../lib/stitched-map-route';
 import './MetroSections.css';
 
 type MetroSection = 'timings' | 'info';
@@ -187,9 +190,36 @@ function isMapCopySelection(selection: Selection | null): boolean {
   return isMapLabelNode(selection.anchorNode) && isMapLabelNode(selection.focusNode);
 }
 
-function isMapStationCode(text: string): boolean {
-  const label = text.trim();
-  return /^(?:\d{1,3}|[A-Z]{1,3}\s?\d{1,3}|BTS|MRT|SRT|ARL|BRT|APM|CEN|GY|BR|BL|RN|RW|RE|RS|LB|SV)$/.test(label);
+const MAP_ANCHORS = listStationAnchors();
+const pct = (x: number, y: number) => ({ left: `${(x / STITCHED_MAP_WIDTH) * 100}%`, top: `${(y / STITCHED_MAP_HEIGHT) * 100}%` });
+function popupPlacement(x: number, y: number) {
+  const xp = (x / STITCHED_MAP_WIDTH) * 100;
+  const yp = (y / STITCHED_MAP_HEIGHT) * 100;
+  return `is-${xp < 18 ? 'left' : xp > 82 ? 'right' : 'center'} is-${yp < 12 ? 'below' : 'above'}`;
+}
+
+function mapLabelRows(name: string, height: number): string[] {
+  const words = name.split(' ');
+  const rowCount = Math.min(words.length, 3, Math.max(1, Math.round(height / 14)));
+  const rows: string[] = [];
+  while (words.length && rows.length < rowCount) {
+    const wordsThisRow = Math.ceil(words.length / (rowCount - rows.length));
+    rows.push(words.splice(0, wordsThisRow).join(' '));
+  }
+  return rows;
+}
+
+function endpointPopupPlacement(
+  point: { x: number; y: number },
+  other: { x: number; y: number } | null | undefined,
+  isFrom = false,
+) {
+  const placement = popupPlacement(point.x, point.y);
+  if (!other || Math.min(point.y, other.y) < STITCHED_MAP_HEIGHT * 0.12
+    || Math.abs(point.x - other.x) > 450 || Math.abs(point.y - other.y) > 180) return placement;
+  // Nearby endpoint names sit on opposite sides of the route, not on each other.
+  const below = point.y > other.y || (point.y === other.y && isFrom);
+  return placement.replace(/is-(above|below)/, below ? 'is-below' : 'is-above');
 }
 
 export function MetroSections({ section }: { section: MetroSection }) {
@@ -208,19 +238,22 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const [mapZoom, setMapZoom] = useState(1);
   const mapZoomRef = useRef(mapZoom);
   const [isMapDragging, setIsMapDragging] = useState(false);
-  const [mapCopyTextSvg, setMapCopyTextSvg] = useState('');
-  const [routeGeometrySvg, setRouteGeometrySvg] = useState('');
   const [selectedFrom, setSelectedFrom] = useState<Station | null>(null);
   const [selectedTo, setSelectedTo] = useState<Station | null>(null);
-  const [routeHighlightMarkup, setRouteHighlightMarkup] = useState('');
   const [mapCopyStatus, setMapCopyStatus] = useState('');
-  const [mapLocationPopup, setMapLocationPopup] = useState<{
-    text: string;
-    xPercent: number;
-    yPercent: number;
-    align: 'left' | 'center' | 'right';
-    placement: 'above' | 'below';
-  } | null>(null);
+  const [mapLocationPopup, setMapLocationPopup] = useState<{ text: string; x: number; y: number } | null>(null);
+  const route = useMemo(
+    () => (selectedFrom && selectedTo ? findStitchedRoute(selectedFrom.name, selectedTo.name) : null),
+    [selectedFrom, selectedTo],
+  );
+  const unavailable = [selectedFrom, selectedTo]
+    .filter((station): station is Station => Boolean(station && !isStationOnStitchedMap(station.name)))
+    .map((station) => station.name);
+  const firstRoutePoint = route?.[0]?.points[0];
+  const lastRoutePoints = route?.[route.length - 1]?.points;
+  const lastRoutePoint = lastRoutePoints?.[lastRoutePoints.length - 1];
+  const fromAnchor = firstRoutePoint ?? (selectedFrom ? getStationAnchor(selectedFrom.name) : null);
+  const toAnchor = lastRoutePoint ?? (selectedTo ? getStationAnchor(selectedTo.name) : null);
 
   useLayoutEffect(() => {
     const viewport = mapViewportRef.current;
@@ -235,69 +268,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
     }
     previousZoomRef.current = mapZoom;
   }, [mapZoom]);
-
-  useEffect(() => {
-    if (section !== 'timings') return;
-    let active = true;
-    Promise.all([
-      fetch(mapCopyTextSvgUrl).then((response) => {
-        if (!response.ok) throw new Error('Map text overlay failed to load');
-        return response.text();
-      }),
-      fetch(transitMapUrl).then((response) => {
-        if (!response.ok) throw new Error('Map route geometry failed to load');
-        return response.text();
-      }),
-    ])
-      .then(([copyTextSvg, mapSvg]) => {
-        if (!active) return;
-        const cleanedMap = prepareMetroMapWithoutExcludedFeatures(mapSvg, copyTextSvg);
-        setMapCopyTextSvg(cleanedMap.copyTextSvg);
-        setRouteGeometrySvg(cleanedMap.mapSvg);
-      })
-      .catch(() => {
-        if (active) setMapCopyStatus('The transit map could not be prepared.');
-      });
-    return () => {
-      active = false;
-    };
-  }, [section]);
-
-  useEffect(() => {
-    if (section !== 'timings' || !selectedFrom || !selectedTo) {
-      setRouteHighlightMarkup('');
-      return;
-    }
-    if (selectedFrom.name === selectedTo.name) {
-      setRouteHighlightMarkup('');
-      return;
-    }
-
-    const geometry = mapCanvasRef.current?.querySelector<SVGSVGElement>('.metro-timings-map > svg');
-    const labels = mapCanvasRef.current?.querySelector<SVGSVGElement>('.metro-timings-map-overlay > svg');
-    const pinkLineGeometry = mapCanvasRef.current?.querySelector<SVGSVGElement>('.metro-timings-route-highlight > svg');
-    if (!geometry || !labels || !pinkLineGeometry) {
-      setRouteHighlightMarkup('');
-      return;
-    }
-
-    let active = true;
-    const frame = window.requestAnimationFrame(() => {
-      const markup = buildMetroRouteHighlightMarkup(
-        geometry,
-        labels,
-        STATIONS,
-        selectedFrom,
-        selectedTo,
-        pinkLineGeometry,
-      );
-      if (active) setRouteHighlightMarkup(markup ?? '');
-    });
-    return () => {
-      active = false;
-      window.cancelAnimationFrame(frame);
-    };
-  }, [section, routeGeometrySvg, mapCopyTextSvg, selectedFrom, selectedTo]);
 
   useEffect(() => {
     if (section !== 'timings') return;
@@ -400,7 +370,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
       return;
     }
     const clickedTarget = event.target instanceof Element
-      ? event.target.closest<SVGTextElement>('[data-map-copy]')
+      ? event.target.closest<HTMLElement>('[data-map-copy]')
       : null;
     const selection = window.getSelection();
     if (isMapCopySelection(selection)) return;
@@ -409,47 +379,24 @@ export function MetroSections({ section }: { section: MetroSection }) {
     const canvas = mapCanvasRef.current;
     const bounds = canvas?.getBoundingClientRect();
     if (!canvas || !bounds?.width || !bounds.height) return;
-    const viewX = ((event.clientX - bounds.left) / bounds.width) * 841.89;
-    const viewY = ((event.clientY - bounds.top) / bounds.height) * 841.89;
-    const clickedText = clickedTarget?.getAttribute('data-map-copy') ?? '';
-    const clickedIsCode = isMapStationCode(clickedText);
-    let text = clickedText && !clickedIsCode ? clickedText : '';
-
-    if (!text) {
-      let nearestDistance = Number.POSITIVE_INFINITY;
-      for (const label of canvas.querySelectorAll<SVGTextElement>('[data-map-copy]')) {
-        const labelText = label.getAttribute('data-map-copy') ?? '';
-        if (!labelText || isMapStationCode(labelText)) continue;
-        const x0 = Number(label.getAttribute('data-map-x0'));
-        const y0 = Number(label.getAttribute('data-map-y0'));
-        const x1 = Number(label.getAttribute('data-map-x1'));
-        const y1 = Number(label.getAttribute('data-map-y1'));
-        const dx = Math.max(x0 - viewX, 0, viewX - x1) * bounds.width / 841.89;
-        const dy = Math.max(y0 - viewY, 0, viewY - y1) * bounds.height / 841.89;
-        const distance = Math.hypot(dx, dy);
-        if (distance < nearestDistance) {
-          nearestDistance = distance;
-          text = labelText;
-        }
-      }
-      const maxDistance = clickedIsCode ? Math.max(28, mapZoom * 12) : Math.max(16, mapZoom * 8);
-      if (!text || nearestDistance > maxDistance) {
-        setMapLocationPopup(null);
-        return;
-      }
+    const scale = bounds.width / STITCHED_MAP_WIDTH;
+    const ix = (event.clientX - bounds.left) / scale;
+    const iy = (event.clientY - bounds.top) / scale;
+    let best: (typeof MAP_ANCHORS)[number] | null = null;
+    let bestDistance = Infinity;
+    for (const anchor of MAP_ANCHORS) {
+      const d = Math.hypot(anchor.x - ix, anchor.y - iy) * scale;
+      if (d < bestDistance) { bestDistance = d; best = anchor; }
     }
-
-    if (!text) return;
-    const xPercent = Math.max(0, Math.min(100, ((event.clientX - bounds.left) / bounds.width) * 100));
-    const yPercent = Math.max(0, Math.min(100, ((event.clientY - bounds.top) / bounds.height) * 100));
-    setMapLocationPopup({
-      text,
-      xPercent,
-      yPercent,
-      align: xPercent < 18 ? 'left' : xPercent > 82 ? 'right' : 'center',
-      placement: yPercent < 18 ? 'below' : 'above',
-    });
-    void copyMapText(text);
+    const clickedText = clickedTarget?.getAttribute('data-map-copy');
+    if (clickedText) best = MAP_ANCHORS.find((anchor) => anchor.name === clickedText) ?? best;
+    else if (!best || bestDistance > Math.max(22, 30 * scale)) {
+      setMapLocationPopup(null);
+      return;
+    }
+    if (!best) return;
+    setMapLocationPopup({ text: best.name, x: best.x, y: best.y });
+    void copyMapText(best.name);
   }
 
   function handleMapPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
@@ -465,6 +412,8 @@ export function MetroSections({ section }: { section: MetroSection }) {
     if (event.button !== 0 || mapZoom <= 1) return;
     const viewport = mapViewportRef.current;
     if (!viewport) return;
+    event.preventDefault();
+    window.getSelection()?.removeAllRanges();
     dragRef.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
@@ -550,47 +499,81 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 aria-label="Bangkok transit map. Click a location to show its name. Select labels to copy. Pinch to zoom on touchscreens, or hold Control or Command while scrolling."
               >
                 <div
-                  className={`metro-timings-map-canvas${routeHighlightMarkup ? ' has-active-route' : ''}`}
+                  className={`metro-timings-map-canvas${route ? ' has-active-route' : ''}`}
                   ref={mapCanvasRef}
                   style={{ width: `${mapZoom * 100}%` }}
                 >
-                  {routeGeometrySvg && (
-                    <div
-                      className="metro-timings-map"
-                      role="img"
-                      aria-label="Bangkok transit map with route lines and station names"
-                      dangerouslySetInnerHTML={{ __html: routeGeometrySvg }}
-                    />
-                  )}
-                  <div
-                    className={`metro-timings-route-highlight${routeHighlightMarkup ? ' is-obscured' : ''}`}
-                    aria-hidden="true"
-                    dangerouslySetInnerHTML={{ __html: pinkLineHighlightSvg }}
+                  <img
+                    className="metro-timings-map"
+                    src={stitchedMapUrl}
+                    width={STITCHED_MAP_WIDTH}
+                    height={STITCHED_MAP_HEIGHT}
+                    alt="Bangkok transit map with route lines and station names"
+                    draggable={false}
+                    decoding="async"
                   />
-                  <div
-                    className="metro-timings-map-overlay"
-                    role="group"
-                    aria-label="Clickable and selectable map location names"
-                    dangerouslySetInnerHTML={{ __html: mapCopyTextSvg }}
-                  />
-                  {routeHighlightMarkup && (
+                  {route && (
                     <svg
                       className="metro-timings-route-highlight-dynamic"
-                      viewBox="0 0 841.89 841.89"
+                      viewBox={`0 0 ${STITCHED_MAP_WIDTH} ${STITCHED_MAP_HEIGHT}`}
                       preserveAspectRatio="none"
                       aria-label={`Selected route from ${selectedFrom?.name} to ${selectedTo?.name}`}
                       role="img"
+                      data-testid="map-route-highlight"
                     >
-                      <g dangerouslySetInnerHTML={{ __html: routeHighlightMarkup }} />
+                      {route.map((edge, index) => (
+                        <polyline
+                          key={`g${index}`}
+                          className="metro-route-glow"
+                          points={edge.points.map((p) => `${p.x},${p.y}`).join(' ')}
+                          stroke={edge.color}
+                        />
+                      ))}
+                      {route.map((edge, index) => (
+                        <polyline
+                          key={`l${index}`}
+                          className={`metro-route-line${edge.line === 'transfer' ? ' is-transfer' : ''}`}
+                          points={edge.points.map((p) => `${p.x},${p.y}`).join(' ')}
+                          stroke={edge.color}
+                        />
+                      ))}
                     </svg>
+                  )}
+                  <div className="metro-timings-map-overlay" role="group" aria-label="Clickable and selectable map location names">
+                    <svg viewBox={`0 0 ${STITCHED_MAP_WIDTH} ${STITCHED_MAP_HEIGHT}`} preserveAspectRatio="none">
+                      {MAP_ANCHORS.map((anchor) => {
+                        const [x, y, width, height] = anchor.labelBox
+                          ?? [anchor.labelX - 35, anchor.labelY - 7, 70, 14];
+                        const rows = mapLabelRows(anchor.name, height);
+                        const rowHeight = height / rows.length;
+                        return (
+                          <text key={anchor.name} className="metro-map-copy-target" data-map-copy={anchor.name}
+                            fontSize={Math.min(13, rowHeight)} textAnchor="middle">
+                            {rows.map((row, index) => (
+                              <tspan key={index} x={x + width / 2} y={y + rowHeight * (index + 0.8)}
+                                textLength={width} lengthAdjust="spacingAndGlyphs">
+                                {row}{index < rows.length - 1 ? ' ' : ''}
+                              </tspan>
+                            ))}
+                          </text>
+                        );
+                      })}
+                    </svg>
+                  </div>
+                  {fromAnchor && selectedFrom && (
+                    <div className={`metro-map-location-popup metro-map-endpoint is-from ${endpointPopupPlacement(fromAnchor, toAnchor, true)}`} style={pct(fromAnchor.x, fromAnchor.y)} data-testid="text-route-from">
+                      {selectedFrom.name}
+                    </div>
+                  )}
+                  {toAnchor && selectedTo && selectedTo.name !== selectedFrom?.name && (
+                    <div className={`metro-map-location-popup metro-map-endpoint is-to ${endpointPopupPlacement(toAnchor, fromAnchor)}`} style={pct(toAnchor.x, toAnchor.y)} data-testid="text-route-to">
+                      {selectedTo.name}
+                    </div>
                   )}
                   {mapLocationPopup && (
                     <div
-                      className={`metro-map-location-popup is-${mapLocationPopup.align} is-${mapLocationPopup.placement}`}
-                      style={{
-                        left: `${mapLocationPopup.xPercent}%`,
-                        top: `${mapLocationPopup.yPercent}%`,
-                      }}
+                      className={`metro-map-location-popup ${popupPlacement(mapLocationPopup.x, mapLocationPopup.y)}`}
+                      style={pct(mapLocationPopup.x, mapLocationPopup.y)}
                       aria-live="polite"
                     >
                       {mapLocationPopup.text}
@@ -611,7 +594,13 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 </button>
               </div>
             </div>
-            <div className="metro-map-copy-status" aria-live="polite">{mapCopyStatus}</div>
+            <div className="metro-map-copy-status" aria-live="polite" data-testid="status-map">
+              {unavailable.length
+                ? `${unavailable.join(' and ')} ${unavailable.length > 1 ? 'are' : 'is'} not shown on this map.`
+                : selectedFrom && selectedTo && selectedFrom.name !== selectedTo.name && !route
+                  ? 'No connected route is available between these stations on this map.'
+                  : mapCopyStatus}
+            </div>
           </div>
         </div>
       )}

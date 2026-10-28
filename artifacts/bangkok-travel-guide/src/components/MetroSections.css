@@ -48,6 +48,8 @@
 }
 
 .metro-timings-search {
+  position: relative;
+  z-index: 5;
   box-sizing: border-box;
   width: 100%;
   padding: 13px;
@@ -80,9 +82,13 @@
   position: relative;
 }
 
+.metro-timings-map-wrap {
+  z-index: 0;
+}
+
 .metro-timings-map-frame {
   width: 100%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 1860 / 1915;
   overflow: hidden;
   line-height: 0;
 }
@@ -116,7 +122,7 @@
 .metro-timings-map-canvas {
   position: relative;
   flex: 0 0 auto;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 1860 / 1915;
 }
 
 .metro-timings-map-canvas.has-active-route .metro-timings-map {
@@ -217,15 +223,15 @@
 }
 
 .metro-map-location-popup.is-left {
-  transform: translateY(calc(-100% - 12px));
+  transform: translate(-18px, calc(-100% - 7px));
 }
 
 .metro-map-location-popup.is-center {
-  transform: translate(-50%, calc(-100% - 12px));
+  transform: translate(-50%, calc(-100% - 7px));
 }
 
 .metro-map-location-popup.is-right {
-  transform: translate(-100%, calc(-100% - 12px));
+  transform: translate(calc(-100% + 18px), calc(-100% - 7px));
 }
 
 .metro-map-location-popup.is-left::after {
@@ -233,20 +239,20 @@
 }
 
 .metro-map-location-popup.is-right::after {
-  right: 11px;
-  left: auto;
+  right: auto;
+  left: calc(100% - 18px);
 }
 
 .metro-map-location-popup.is-below.is-left {
-  transform: translateY(12px);
+  transform: translate(-18px, 7px);
 }
 
 .metro-map-location-popup.is-below.is-center {
-  transform: translate(-50%, 12px);
+  transform: translate(-50%, 7px);
 }
 
 .metro-map-location-popup.is-below.is-right {
-  transform: translate(-100%, 12px);
+  transform: translate(calc(-100% + 18px), 7px);
 }
 
 .metro-map-location-popup.is-below::after {
@@ -262,7 +268,7 @@
 }
 
 .metro-map-zoom-controls {
-  display: none;
+  display: none !important;
   position: absolute;
   z-index: 4;
   top: 12px;
@@ -482,3 +488,22 @@
     max-width: 260px;
   }
 }
+
+img.metro-timings-map { pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.metro-timings-map-overlay .metro-map-copy-target {
+  fill: transparent;
+  color: transparent;
+  font-family: var(--app-font-sans, sans-serif);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.metro-timings-map-overlay .metro-map-copy-target::selection { color: #211a2c; background: #b9d8ff; }
+.metro-route-glow, .metro-route-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.metro-route-glow { stroke-width: 26; opacity: 0.32; }
+.metro-route-line { stroke-width: 11; }
+.metro-route-line.is-transfer { stroke-dasharray: 2 14; stroke-width: 9; }
+.metro-map-endpoint { z-index: 4; }
+.metro-map-endpoint.is-from { background: #5a35c4; }
+.metro-map-endpoint.is-to { background: #b8337f; }
+.metro-map-endpoint.is-from::after { border-top-color: #5a35c4; border-bottom-color: #5a35c4; }
+.metro-map-endpoint.is-to::after { border-top-color: #b8337f; border-bottom-color: #b8337f; }
