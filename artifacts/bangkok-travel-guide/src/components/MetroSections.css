@@ -141,24 +141,6 @@
   pointer-events: none;
 }
 
-.metro-route-geometry-source {
-  position: fixed;
-  z-index: -1;
-  top: 0;
-  left: -10000px;
-  width: 841.89px;
-  height: 841.89px;
-  overflow: hidden;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.metro-route-geometry-source > svg {
-  display: block;
-  width: 841.89px;
-  height: 841.89px;
-}
-
 .metro-timings-map-overlay {
   position: absolute;
   z-index: 2;
@@ -410,6 +392,8 @@
 
 .metro-station-field__option {
   display: grid;
+  content-visibility: auto;
+  contain-intrinsic-size: 54px;
   gap: 3px;
   width: 100%;
   min-height: 45px;

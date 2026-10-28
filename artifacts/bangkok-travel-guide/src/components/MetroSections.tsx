@@ -36,12 +36,6 @@ const LINE_DETAILS: Record<string, TransitLine> = {
   'APM Gold Line': { name: 'APM Gold Line', color: '#a58704' },
 };
 
-const REMOVED_TRANSIT_ROUTE_NAMES = new Set([
-  'SRT Light Red Line',
-  'SRT Dark Red Line',
-  'MRT Yellow Line',
-]);
-
 function buildStationList(catalog: string): Station[] {
   const stations = new Map<string, Station>();
   let activeLine: TransitLine | undefined;
@@ -56,7 +50,7 @@ function buildStationList(catalog: string): Station[] {
     }
 
     const stationLine = activeLine;
-    if (!stationLine || REMOVED_TRANSIT_ROUTE_NAMES.has(stationLine.name)) continue;
+    if (!stationLine) continue;
     const nextRow = rows[index + 1];
     const aliases = nextRow && /[\u0e00-\u0e7f]/.test(nextRow) ? [nextRow] : [];
     const key = row.toLocaleLowerCase();
@@ -200,7 +194,6 @@ function isMapStationCode(text: string): boolean {
 export function MetroSections({ section }: { section: MetroSection }) {
   const mapViewportRef = useRef<HTMLDivElement>(null);
   const mapCanvasRef = useRef<HTMLDivElement>(null);
-  const routeGeometryRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
@@ -276,7 +269,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
       return;
     }
 
-    const geometry = routeGeometryRef.current?.querySelector('svg');
+    const geometry = mapCanvasRef.current?.querySelector<SVGSVGElement>('.metro-timings-map > svg');
     const labels = mapCanvasRef.current?.querySelector<SVGSVGElement>('.metro-timings-map-overlay > svg');
     if (!geometry || !labels) {
       setRouteHighlightMarkup('');
@@ -552,12 +545,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
                   )}
                 </div>
               </div>
-              <div
-                className="metro-route-geometry-source"
-                ref={routeGeometryRef}
-                aria-hidden="true"
-                dangerouslySetInnerHTML={{ __html: routeGeometrySvg }}
-              />
               <div className="metro-map-zoom-controls" role="group" aria-label="Map zoom controls">
                 <button type="button" onClick={() => zoomMapBy(-0.5)} disabled={mapZoom <= 1} aria-label="Zoom map out">
                   −

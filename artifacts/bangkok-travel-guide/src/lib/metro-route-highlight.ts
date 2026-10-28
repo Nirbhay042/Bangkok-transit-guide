@@ -22,6 +22,7 @@ type RoutePath = {
   path: SVGPathElement;
   matrix: DOMMatrix;
   length: number;
+  color: string;
   start: MapPoint;
   end: MapPoint;
   samples?: Array<{ distanceAlong: number; point: MapPoint }>;
@@ -81,6 +82,8 @@ const SOURCE_STROKE_COLORS: Record<RouteKey, string[]> = {
   'mrt-pink': ['#f599b0'],
 };
 
+const SOURCE_ROUTE_COLOR_SET = new Set(Object.values(SOURCE_STROKE_COLORS).flat());
+
 const ROUTE_TRANSFERS: RouteTransfer[] = [
   { left: 'bts-sukhumvit', right: 'bts-silom', leftStation: 'Siam', rightStation: 'Siam' },
   { left: 'bts-sukhumvit', right: 'mrt-blue', leftStation: 'Asok', rightStation: 'Sukhumvit' },
@@ -101,7 +104,7 @@ const ROUTE_TRANSFERS: RouteTransfer[] = [
 ];
 
 const ROUTE_PATH_GROUPS_CACHE = new WeakMap<SVGSVGElement, Map<string, RoutePath[]>>();
-const ROUTE_COLOR_CACHE = new WeakMap<SVGSVGElement, Map<RouteKey, string[]>>();
+const LABEL_POINTS_CACHE = new WeakMap<SVGSVGElement, Map<string, Array<{ point: MapPoint; score: number }>>>();
 const MAX_STATION_LABEL_DISTANCE = 48;
 const MAP_WIDTH = 841.89;
 const MAP_HEIGHT = 841.89;
@@ -197,28 +200,23 @@ function buildRouteLegs(keys: RouteKey[], from: string, to: string): RouteLeg[] 
   return legs.length === keys.length ? legs : [];
 }
 
-function strokeColor(path: SVGPathElement): string {
-  const value = getComputedStyle(path).stroke.trim().toLowerCase();
-  if (value.startsWith('#')) return value;
-  const rgb = value.match(/^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/);
-  if (!rgb) return value;
-  return `#${rgb.slice(1, 4).map((part) => Number(part).toString(16).padStart(2, '0')).join('')}`;
-}
-
 function routePathGroups(svg: SVGSVGElement): Map<string, RoutePath[]> {
   const cached = ROUTE_PATH_GROUPS_CACHE.get(svg);
   if (cached) return cached;
   const groups = new Map<string, RoutePath[]>();
-  svg.querySelectorAll<SVGPathElement>('path').forEach((path) => {
+  const rootToScreen = svg.getScreenCTM();
+  if (!rootToScreen) return groups;
+  const screenToRoot = rootToScreen.inverse();
+  svg.querySelectorAll<SVGPathElement>('path[stroke][stroke-width]').forEach((path) => {
     if (path.closest('defs,clipPath,mask,symbol')) return;
-    const style = getComputedStyle(path);
-    if (style.display === 'none') return;
-    const color = strokeColor(path);
-    if (!color.startsWith('#')) return;
-    const width = Number.parseFloat(style.strokeWidth);
+    const color = (path.getAttribute('stroke') ?? '').trim().toLowerCase();
+    if (!SOURCE_ROUTE_COLOR_SET.has(color)) return;
+    const width = Number.parseFloat(path.getAttribute('stroke-width') ?? '0');
     if (!Number.isFinite(width) || width < 1.2 || width > 6.2) return;
     try {
-      const matrix = path.getCTM();
+      const pathToScreen = path.getScreenCTM();
+      if (!pathToScreen) return;
+      const matrix = screenToRoot.multiply(pathToScreen);
       const length = path.getTotalLength();
       if (!matrix || !Number.isFinite(length) || length < 8) return;
       const start = path.getPointAtLength(0).matrixTransform(matrix);
@@ -228,6 +226,7 @@ function routePathGroups(svg: SVGSVGElement): Map<string, RoutePath[]> {
         path,
         matrix,
         length,
+        color,
         start: { x: start.x, y: start.y },
         end: { x: end.x, y: end.y },
       });
@@ -245,6 +244,11 @@ function routePathsForColor(svg: SVGSVGElement, color: string): RoutePath[] {
 }
 
 function labelPoints(labelSvg: SVGSVGElement, station: MetroRouteStation) {
+  const cacheKey = `${normalizeName(station.name)}|${station.aliases.map(normalizeName).join('|')}`;
+  const cachedByStation = LABEL_POINTS_CACHE.get(labelSvg);
+  const cached = cachedByStation?.get(cacheKey);
+  if (cached) return cached;
+
   const normalizedStationName = normalizeName(station.name);
   const targets = [
     station.name,
@@ -285,6 +289,9 @@ function labelPoints(labelSvg: SVGSVGElement, station: MetroRouteStation) {
     if (![x0, y0, x1, y1].every(Number.isFinite)) return;
     results.push({ point: { x: (x0 + x1) / 2, y: (y0 + y1) / 2 }, score });
   });
+  const nextCache = cachedByStation ?? new Map<string, Array<{ point: MapPoint; score: number }>>();
+  nextCache.set(cacheKey, results);
+  LABEL_POINTS_CACHE.set(labelSvg, nextCache);
   return results;
 }
 
@@ -300,13 +307,11 @@ function routeSamples(routePath: RoutePath) {
 }
 
 function mappedPoint(routePath: RoutePath, point: MapPoint): MapPoint {
-  const source = routePath.path.ownerSVGElement;
-  const svgPoint = source?.createSVGPoint();
-  if (!svgPoint) return point;
-  svgPoint.x = point.x;
-  svgPoint.y = point.y;
-  const mapped = svgPoint.matrixTransform(routePath.matrix);
-  return { x: mapped.x, y: mapped.y };
+  const { a, b, c, d, e, f } = routePath.matrix;
+  return {
+    x: a * point.x + c * point.y + e,
+    y: b * point.x + d * point.y + f,
+  };
 }
 
 function nearestStationAnchor(
@@ -468,8 +473,9 @@ function escapeXml(value: string): string {
   })[character]!);
 }
 
-function pathMarkup(traversal: RouteTraversal, color: string): string {
+function pathMarkup(traversal: RouteTraversal): string {
   const { routePath, fromLength, toLength } = traversal;
+  const color = routePath.color;
   const start = Math.min(fromLength, toLength);
   const end = Math.max(fromLength, toLength);
   const visibleLength = end - start;
@@ -519,74 +525,16 @@ function stationPopup(
   `;
 }
 
-function lineColor(svg: SVGSVGElement, labels: SVGSVGElement, key: RouteKey, stations: MetroRouteStation[]): string[] {
-  const cachedByLine = ROUTE_COLOR_CACHE.get(svg) ?? new Map<RouteKey, string[]>();
-  const cached = cachedByLine.get(key);
-  if (cached) return cached;
-
-  const lineName = Object.entries(LINE_ROUTE_KEYS).find(([, routeKey]) => routeKey === key)?.[0];
-  const lineStations = stations.filter((station) =>
-    station.lines.some((line) => LINE_ROUTE_KEYS[line.name.toLocaleLowerCase()] === key),
-  );
-  let selected = SOURCE_STROKE_COLORS[key];
-  if (lineName && lineStations.length >= 3) {
-    let bestColor = '';
-    let bestScore = Number.POSITIVE_INFINITY;
-    routePathGroups(svg).forEach((paths, color) => {
-      if (!paths.length) return;
-      let distanceSum = 0;
-      let matchedStations = 0;
-      lineStations.forEach((station) => {
-        const labelsForStation = labelPoints(labels, station);
-        if (!labelsForStation.length) return;
-        let stationDistance = Number.POSITIVE_INFINITY;
-        labelsForStation.forEach((label) => {
-          paths.forEach((routePath) => {
-            routeSamples(routePath).forEach(({ point }) => {
-              const mapped = mappedPoint(routePath, point);
-              stationDistance = Math.min(
-                stationDistance,
-                Math.hypot(mapped.x - label.point.x, mapped.y - label.point.y),
-              );
-            });
-          });
-        });
-        if (Number.isFinite(stationDistance) && stationDistance <= MAX_STATION_LABEL_DISTANCE) {
-          matchedStations += 1;
-          distanceSum += stationDistance;
-        }
-      });
-      const coverage = matchedStations / lineStations.length;
-      if (matchedStations < 3 || coverage < 0.25) return;
-      const score = distanceSum / matchedStations;
-      if (score < bestScore) {
-        bestScore = score;
-        bestColor = color;
-      }
-    });
-    if (bestColor) {
-      selected = [bestColor, ...selected.filter((color) => color !== bestColor)];
-    }
-  }
-
-  cachedByLine.set(key, selected);
-  ROUTE_COLOR_CACHE.set(svg, cachedByLine);
-  return selected;
-}
-
 function routeSegmentForLine(
   svg: SVGSVGElement,
   labels: SVGSVGElement,
   key: RouteKey,
   from: MetroRouteStation,
   to: MetroRouteStation,
-  stations: MetroRouteStation[],
 ) {
-  for (const color of lineColor(svg, labels, key, stations)) {
-    const paths = routePathsForColor(svg, color);
-    const result = findRouteSegment(labels, from, to, paths);
-    if (result?.traversals.length) return { color, result };
-  }
+  const paths = SOURCE_STROKE_COLORS[key].flatMap((color) => routePathsForColor(svg, color));
+  const result = findRouteSegment(labels, from, to, paths);
+  if (result?.traversals.length) return { color: result.start.routePath.color, result };
   return null;
 }
 
@@ -611,7 +559,7 @@ export function buildMetroRouteHighlightMarkup(
         ? to
         : stations.find((station) => normalizeName(station.name) === normalizeName(leg.toStation));
       if (!routeFrom || !routeTo) return null;
-      const found = routeSegmentForLine(svg, labels, leg.key, routeFrom, routeTo, stations);
+      const found = routeSegmentForLine(svg, labels, leg.key, routeFrom, routeTo);
       return found ? { ...found, leg } : null;
     });
     if (results.some((result) => !result)) continue;
@@ -619,8 +567,8 @@ export function buildMetroRouteHighlightMarkup(
     const complete = results as Array<NonNullable<(typeof results)[number]>>;
     const first = complete[0]!;
     const last = complete[complete.length - 1]!;
-    const paths = complete.flatMap(({ color, result }) =>
-      result.traversals.map((traversal) => pathMarkup(traversal, color)),
+    const paths = complete.flatMap(({ result }) =>
+      result.traversals.map((traversal) => pathMarkup(traversal)),
     ).join('');
     const startColor = first.color;
     const endColor = last.color;
