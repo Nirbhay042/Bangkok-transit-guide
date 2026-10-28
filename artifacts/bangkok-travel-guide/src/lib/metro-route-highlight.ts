@@ -493,6 +493,35 @@ function pathMarkup(traversal: RouteTraversal): string {
   `;
 }
 
+function traversalPoint(traversal: RouteTraversal, distanceAlong: number): MapPoint {
+  const local = traversal.routePath.path.getPointAtLength(distanceAlong);
+  return mappedPoint(traversal.routePath, { x: local.x, y: local.y });
+}
+
+function connectorMarkup(
+  from: MapPoint,
+  to: MapPoint,
+  fromColor: string,
+  toColor: string,
+  index: number,
+): string {
+  if (Math.hypot(to.x - from.x, to.y - from.y) <= 0.75) return '';
+  const gradientId = `metro-route-connector-${index}`;
+  const stroke = fromColor === toColor ? toColor : `url(#${gradientId})`;
+  const gradient = fromColor === toColor
+    ? ''
+    : `<defs><linearGradient id="${gradientId}" gradientUnits="userSpaceOnUse" x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}"><stop offset="0" stop-color="${fromColor}"/><stop offset="1" stop-color="${toColor}"/></linearGradient></defs>`;
+  const d = `M ${from.x} ${from.y} L ${to.x} ${to.y}`;
+  return `
+    <g aria-hidden="true" pointer-events="none">
+      ${gradient}
+      <path d="${d}" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity=".88"/>
+      <path d="${d}" fill="none" stroke="${stroke}" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" opacity=".62" style="filter:drop-shadow(0 0 5px ${toColor})"/>
+      <path d="${d}" fill="none" stroke="${stroke}" stroke-width="5.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  `;
+}
+
 function stationPopup(
   point: MapPoint,
   stationName: string,
@@ -580,9 +609,28 @@ export function buildMetroRouteHighlightMarkup(
     const complete = results as Array<NonNullable<(typeof results)[number]>>;
     const first = complete[0]!;
     const last = complete[complete.length - 1]!;
-    const paths = complete.flatMap(({ result }) =>
-      result.traversals.map((traversal) => pathMarkup(traversal)),
-    ).join('');
+    const routeParts: string[] = [];
+    let previous: { point: MapPoint; color: string } | null = null;
+    let connectorIndex = 0;
+    complete.forEach(({ result }) => {
+      result.traversals.forEach((traversal) => {
+        const start = traversalPoint(traversal, traversal.fromLength);
+        const end = traversalPoint(traversal, traversal.toLength);
+        if (previous) {
+          routeParts.push(connectorMarkup(
+            previous.point,
+            start,
+            previous.color,
+            traversal.routePath.color,
+            connectorIndex,
+          ));
+          connectorIndex += 1;
+        }
+        routeParts.push(pathMarkup(traversal));
+        previous = { point: end, color: traversal.routePath.color };
+      });
+    });
+    const paths = routeParts.join('');
     const startColor = first.color;
     const endColor = last.color;
     return `${paths}${stationPopup(first.result.start.point, from.name, 'START', startColor)}${stationPopup(last.result.end.point, to.name, 'END', endColor)}`;

@@ -1,4 +1,5 @@
 const RIVER_LABEL_PATTERN = /(?:chao\s+phraya|tha\s+chin)\s+river/i;
+const NETWORK_TITLE_LABEL = 'bangkok metropolitan rapid transit network';
 const RIVER_STROKE = '#bae6fa';
 const SOUTHERN_PURPLE_BRANCH = {
   stroke: '#813d97',
@@ -150,6 +151,13 @@ export function prepareMetroMapWithoutExcludedFeatures(
 
   riverLabels.forEach((label) => label.remove());
 
+  const networkTitleLabels = Array.from(copyTextDocument.querySelectorAll('[data-map-copy]'))
+    .filter((element) => normalizeMapLabel(element.getAttribute('data-map-copy') ?? '') === NETWORK_TITLE_LABEL);
+  const networkTitleBounds = networkTitleLabels
+    .map(labelBounds)
+    .filter((bounds): bounds is LabelBounds => bounds !== null);
+  networkTitleLabels.forEach((label) => label.remove());
+
   const copyLabels = Array.from(copyTextDocument.querySelectorAll('[data-map-copy]'));
   const orangeCodeLabels = copyLabels.filter(
     (element) => normalizeMapLabel(element.getAttribute('data-map-copy') ?? '') === 'or',
@@ -187,13 +195,10 @@ export function prepareMetroMapWithoutExcludedFeatures(
     if (excludedPathGeometry.has(pathGeometryKey(path))) path.remove();
   });
 
+  const excludedLabelBounds = [...riverLabelBounds, ...networkTitleBounds, ...orangeLabelBounds];
   mapDocument.querySelectorAll('use[data-text]').forEach((glyph) => {
     const point = transformOrigin(glyph);
-    if (point && riverLabelBounds.some((bounds) => isInsideBounds(point, bounds))) glyph.remove();
-  });
-  mapDocument.querySelectorAll('use[data-text]').forEach((glyph) => {
-    const point = transformOrigin(glyph);
-    if (point && orangeLabelBounds.some((bounds) => isInsideBounds(point, bounds))) glyph.remove();
+    if (point && excludedLabelBounds.some((bounds) => isInsideBounds(point, bounds))) glyph.remove();
   });
 
   return {

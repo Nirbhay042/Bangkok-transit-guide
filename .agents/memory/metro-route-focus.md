@@ -21,6 +21,12 @@ Keep selected-route paths and endpoint markers inside the SVG markup React rende
 
 **How to apply:** Calculate geometry from the attached SVG, serialize the selected overlays into the SVG markup state, and render that complete markup through React.
 
+Keep selected routes visually continuous across fragmented SVG paths and line transfers.
+
+**Why:** Separate route segments and interchange platforms can have slightly different coordinates, making a valid multi-leg selection look broken.
+
+**How to apply:** Follow traversal order and connect adjacent segment endpoints where their map coordinates differ, while retaining each transit line’s own color.
+
 Keep the existing Bangkok rail SVG, station labels, and route geometry when adapting a visual reference. Use the reference for styling only; do not replace the real network with its screenshot.
 
 **Why:** The user clarified that the uploaded map was a style reference, not a replacement map.
