@@ -1071,6 +1071,327 @@
   }
 }
 
+/* Final signed-in map overrides: match the attached homepage palette while
+   keeping the map itself open, expansive and visually primary. */
+.planner-shell.dashboard-polish {
+  --dashboard-ink: #0f172a;
+  --dashboard-copy: #475569;
+  --dashboard-muted: #64748b;
+  --dashboard-line: #e2e8f0;
+  --dashboard-surface: #f8fafc;
+  --dashboard-canvas: #f8fafc;
+  --dashboard-blue: #2563eb;
+  --dashboard-pink: #ec4899;
+  --dashboard-purple: #9333ea;
+  --dashboard-gold: #eab308;
+  color: var(--dashboard-ink) !important;
+  background: var(--dashboard-canvas) !important;
+  font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+.planner-shell.dashboard-polish .planner-main {
+  width: min(100%, 1600px);
+  padding: 18px clamp(14px, 3.2vw, 48px) 62px;
+}
+
 .planner-shell.dashboard-polish .planner-heading {
   display: none !important;
+}
+
+.planner-shell.dashboard-polish .traveler-hub-layout,
+.planner-shell.dashboard-polish .traveler-hub-content {
+  width: 100%;
+  min-width: 0;
+}
+
+.planner-shell.dashboard-polish .profile-map-section {
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 clamp(32px, 5vw, 58px);
+}
+
+.planner-shell.dashboard-polish .bangkok-map {
+  --map-ink: #0f172a;
+  --map-muted: #64748b;
+  --map-paper: #f8fafc;
+  --map-line: #e2e8f0;
+  --map-rust: #2563eb;
+  width: 100%;
+  color: var(--dashboard-ink);
+  font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+.planner-shell.dashboard-polish .bangkok-map__search,
+.planner-shell.dashboard-polish .bangkok-map__button,
+.planner-shell.dashboard-polish .bangkok-map__filter,
+.planner-shell.dashboard-polish .bangkok-map__legend,
+.planner-shell.dashboard-polish .bangkok-map__route,
+.planner-shell.dashboard-polish .bangkok-map__place-detail,
+.planner-shell.dashboard-polish .bangkok-map__nearby,
+.planner-shell.dashboard-polish .bangkok-map__clicked-location {
+  border-color: #e2e8f0;
+  background-color: #f8fafc;
+  color: #334155;
+}
+
+.planner-shell.dashboard-polish .bangkok-map__search {
+  min-height: 48px;
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
+}
+
+.planner-shell.dashboard-polish .bangkok-map__search input {
+  color: #0f172a;
+  font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+}
+
+.planner-shell.dashboard-polish .bangkok-map__search input::placeholder {
+  color: #94a3b8;
+}
+
+.planner-shell.dashboard-polish .bangkok-map__button {
+  min-height: 42px;
+  border-radius: 4px;
+  color: #334155;
+  font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  font-size: 11px !important;
+}
+
+.planner-shell.dashboard-polish .bangkok-map__button:hover:not(:disabled) {
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+  background: #eff6ff;
+}
+
+.planner-shell.dashboard-polish .bangkok-map__button--primary {
+  border-color: #2563eb;
+  color: #fff;
+  background: #2563eb;
+  box-shadow: 0 5px 12px rgb(37 99 235 / 16%);
+}
+
+.planner-shell.dashboard-polish .bangkok-map__button--primary:hover:not(:disabled) {
+  border-color: #1d4ed8;
+  color: #fff;
+  background: #1d4ed8;
+}
+
+.planner-shell.dashboard-polish .bangkok-map__filter-panel {
+  border-color: #e2e8f0;
+  border-radius: 12px;
+  background: #f1f5f9;
+}
+
+.planner-shell.dashboard-polish .bangkok-map__filter-heading {
+  color: #64748b;
+  font: 10px 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.planner-shell.dashboard-polish .bangkok-map__filter {
+  font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  font-size: 10px !important;
+}
+
+.planner-shell.dashboard-polish .bangkok-map__filter[aria-pressed="true"] {
+  border-color: #93c5fd;
+  color: #1d4ed8;
+  background: #eff6ff;
+}
+
+.planner-shell.dashboard-polish .bangkok-map__workspace,
+.planner-shell.dashboard-polish .bangkok-map__workspace.has-selection {
+  width: 100%;
+  min-width: 0;
+  height: min(80svh, 880px);
+  min-height: 580px;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  background: #e8edf3;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 8%);
+}
+
+.planner-shell.dashboard-polish .bangkok-map__canvas {
+  border: 0;
+  background: #e8edf3;
+}
+
+.planner-shell.dashboard-polish .bangkok-map__view-toggle,
+.planner-shell.dashboard-polish .bangkok-map__fullscreen {
+  border-color: #e2e8f0;
+  border-radius: 10px;
+  color: #1e293b;
+  background: #f8fafc;
+  box-shadow: 0 4px 12px rgb(15 23 42 / 13%);
+}
+
+.planner-shell.dashboard-polish .bangkok-map__view-toggle:hover,
+.planner-shell.dashboard-polish .bangkok-map__fullscreen:hover {
+  color: #1d4ed8;
+  background: #eff6ff;
+}
+
+.planner-shell.dashboard-polish .profile-section-head {
+  align-items: end;
+  gap: 18px;
+  margin: 0 0 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.planner-shell.dashboard-polish .mini-label {
+  color: #2563eb;
+  font: 10px 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: .12em;
+}
+
+.planner-shell.dashboard-polish .profile-section-head h2 {
+  margin: 8px 0 0;
+  color: #0f172a;
+  font: 800 clamp(27px, 3.2vw, 42px)/1.07 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -.035em;
+}
+
+.planner-shell.dashboard-polish .profile-section-head > a {
+  min-height: 42px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding-inline: 14px;
+  color: #2563eb;
+  background: transparent;
+  font: 10px 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  text-decoration: none;
+}
+
+.planner-shell.dashboard-polish .profile-section-head > a:hover {
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+  background: #eff6ff;
+}
+
+.planner-shell.dashboard-polish .saved-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.planner-shell.dashboard-polish .saved-place {
+  min-height: 72px;
+  border-color: #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+  box-shadow: 0 2px 6px rgb(15 23 42 / 3%);
+}
+
+.planner-shell.dashboard-polish .saved-place:hover {
+  border-color: #bfdbfe;
+  box-shadow: 0 8px 18px rgb(15 23 42 / 7%);
+}
+
+.planner-shell.dashboard-polish .saved-place__open {
+  color: #2563eb;
+}
+
+.planner-shell.dashboard-polish .saved-place__open > svg {
+  border-radius: 3px;
+  color: #2563eb;
+  background: #eff6ff;
+}
+
+.planner-shell.dashboard-polish .saved-place__open b {
+  color: #0f172a;
+}
+
+.planner-shell.dashboard-polish .saved-place__open small {
+  color: #738096;
+}
+
+.planner-shell.dashboard-polish .saved-place__remove:hover {
+  border-color: #fbcfe8;
+  color: #db2777;
+  background: #fdf2f8;
+}
+
+.planner-shell.dashboard-polish .loading-panel,
+.planner-shell.dashboard-polish .error-panel,
+.planner-shell.dashboard-polish .empty-panel {
+  border-color: #e2e8f0;
+  border-radius: 14px;
+  background: #f8fafc;
+  box-shadow: 0 4px 14px rgb(15 23 42 / 4%);
+}
+
+.planner-shell.dashboard-polish .empty-panel > svg {
+  color: #2563eb;
+}
+
+.planner-shell.dashboard-polish .empty-panel h3 {
+  color: #0f172a;
+  font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+.planner-shell.dashboard-polish .empty-panel .button-secondary,
+.planner-shell.dashboard-polish .error-panel .button-secondary {
+  border-color: #bfdbfe;
+  border-radius: 10px;
+  color: #1d4ed8;
+  background: #eff6ff;
+  font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+.planner-shell.dashboard-polish .planner-footer {
+  border-color: #e2e8f0;
+  background: #f8fafc;
+  color: #64748b;
+  font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+.planner-shell.dashboard-polish :is(a, button, input, select):focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .planner-shell.dashboard-polish .planner-main {
+    padding: 18px max(14px, env(safe-area-inset-left)) calc(48px + env(safe-area-inset-bottom));
+  }
+
+  .planner-shell.dashboard-polish .profile-map-section {
+    margin-bottom: 34px;
+  }
+
+  .planner-shell.dashboard-polish .bangkok-map__workspace,
+  .planner-shell.dashboard-polish .bangkok-map__workspace.has-selection {
+    height: min(67svh, 650px);
+    min-height: 390px;
+    border-radius: 3px;
+    box-shadow: 0 2px 6px rgb(15 23 42 / 5%);
+  }
+
+  .planner-shell.dashboard-polish .saved-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+
+@media (max-width: 520px) {
+  .planner-shell.dashboard-polish .profile-section-head {
+    align-items: flex-start;
+  }
+
+  .planner-shell.dashboard-polish .profile-section-head > a {
+    border: 0;
+    padding-inline: 4px;
+    color: #2563eb;
+    background: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .planner-shell.dashboard-polish .saved-place,
+  .planner-shell.dashboard-polish .bangkok-map__button,
+  .planner-shell.dashboard-polish .profile-section-head > a {
+    transition: none;
+  }
 }

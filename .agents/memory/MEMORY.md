@@ -13,7 +13,7 @@
 - [Official Bangkok rail station data](bangkok-rail-station-data.md) — EBM’s station-list service covers five lines; check current operator counts and Pink Line branch stops.
 - [Street guide filter taxonomy](street-guide-filter-taxonomy.md) — group street cards by their primary “why famous” theme, not geographic area.
 - [Directory shuffle timing](directory-shuffle-timing.md) — keep card order stable across page visits; reshuffle only on a full browser refresh.
-- [Mobile-first guide UI](mobile-first-guide-ui.md) — this website is mainly for mobile; preserve the current design while improving responsive screens.
+- [Mobile-first guide UI](mobile-first-guide-ui.md) — prioritize phones; keep the Map page aligned with the homepage without restoring its removed intro card.
 - [Metro route focus](metro-route-focus.md) — highlight only the selected journey; keep station suggestions in supplied line order with matching colors.
 - [Metro fare policy](metro-fare-policy.md) — use official adult one-way fares only; never guess missing fares.
 - [Metro map reference fidelity](metro-map-reference-fidelity.md) — use the latest stitched map with background removed; align every interaction to its station positions.
