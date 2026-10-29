@@ -1,82 +1,100 @@
-import type { PlannedRouteSegment } from '../lib/stitched-map-route';
+import type { PlannedRouteLineGroups } from '../lib/stitched-map-route';
 
-export type ProvidedRouteOption = {
+export type ProvidedRouteOption = PlannedRouteLineGroups & {
   id: 'primary' | 'alternate';
   label: 'Primary route' | 'Alternate route';
   fareTHB: number;
-  segments: PlannedRouteSegment[];
 };
 
 export type ProvidedRouteOptions = {
   primary: ProvidedRouteOption;
-  alternate: ProvidedRouteOption;
+  alternate: ProvidedRouteOption | null;
 };
 
-type RoutePairData = {
-  from: string;
-  to: string;
-  options: ProvidedRouteOptions;
+type RouteMatrixPattern = PlannedRouteLineGroups;
+type RouteMatrixRecord = [number, number, number, number, number, number];
+type RouteMatrixData = {
+  stations: string[];
+  patterns: RouteMatrixPattern[];
+  routes: RouteMatrixRecord[];
+};
+type RouteMatrixIndex = {
+  stationIds: Map<string, number>;
+  patterns: RouteMatrixPattern[];
+  records: Map<string, RouteMatrixRecord>;
 };
 
-// Route 1 from the supplied Bangkok_Sample_New_Format workbook.
-const PROVIDED_ROUTE_PAIRS: RoutePairData[] = [
-  {
-    from: 'Yaek Pak Kret',
-    to: 'Sutthisan',
-    options: {
-      primary: {
-        id: 'primary',
-        label: 'Primary route',
-        fareTHB: 59,
-        segments: [
-          { line: 'MRT Pink Line', from: 'Yaek Pak Kret', to: 'Nonthaburi Civic Center' },
-          { line: 'MRT Purple Line', from: 'Nonthaburi Civic Center', to: 'Tao Poon' },
-          { line: 'MRT Blue Line', from: 'Tao Poon', to: 'Sutthisan' },
-        ],
-      },
-      alternate: {
-        id: 'alternate',
-        label: 'Alternate route',
-        fareTHB: 62,
-        segments: [
-          { line: 'MRT Pink Line', from: 'Yaek Pak Kret', to: 'Wat Phra Sri Mahathat' },
-          { line: 'Sukhumvit Line', from: 'Wat Phra Sri Mahathat', to: 'Ha Yaek Lat Phrao' },
-          { line: 'MRT Blue Line', from: 'Ha Yaek Lat Phrao', to: 'Sutthisan' },
-        ],
-      },
-    },
-  },
-];
+let matrixIndexPromise: Promise<RouteMatrixIndex> | null = null;
+
+function loadRouteMatrixIndex(): Promise<RouteMatrixIndex> {
+  if (!matrixIndexPromise) {
+    matrixIndexPromise = import('./metro-route-matrix.json').then(({ default: data }) => {
+      const matrix = data as RouteMatrixData;
+      const stationIds = new Map(
+        matrix.stations.map((station, index) => [station.toLocaleLowerCase(), index]),
+      );
+      const records = new Map<string, RouteMatrixRecord>();
+      matrix.routes.forEach((record) => {
+        records.set(`${record[0]}>>${record[1]}`, record);
+      });
+      return { stationIds, patterns: matrix.patterns, records };
+    });
+  }
+  return matrixIndexPromise;
+}
+
+function makeOption(
+  matrix: RouteMatrixIndex,
+  id: ProvidedRouteOption['id'],
+  patternId: number,
+  fareTHB: number,
+): ProvidedRouteOption | null {
+  const pattern = matrix.patterns[patternId];
+  if (!pattern || fareTHB < 0) return null;
+  return {
+    id,
+    label: id === 'primary' ? 'Primary route' : 'Alternate route',
+    fareTHB,
+    lineGroups: pattern.lineGroups.map((group) => [...group]),
+    transferStations: [...pattern.transferStations],
+  };
+}
 
 function reverseOption(option: ProvidedRouteOption): ProvidedRouteOption {
   return {
     ...option,
-    segments: [...option.segments].reverse().map((segment) => ({
-      ...segment,
-      from: segment.to,
-      to: segment.from,
-    })),
+    lineGroups: [...option.lineGroups].reverse().map((group) => [...group]),
+    transferStations: [...option.transferStations].reverse(),
   };
 }
 
-/** Returns spreadsheet-provided options for a matching pair, including the reverse direction. */
-export function getProvidedRouteOptions(from: string, to: string): ProvidedRouteOptions | null {
-  const normalizedFrom = from.trim().toLocaleLowerCase();
-  const normalizedTo = to.trim().toLocaleLowerCase();
-  const pair = PROVIDED_ROUTE_PAIRS.find((item) => (
-    item.from.toLocaleLowerCase() === normalizedFrom
-    && item.to.toLocaleLowerCase() === normalizedTo
-  ));
-  if (pair) return pair.options;
+/** Looks up exact spreadsheet fares and listed line groups, including reverse journeys. */
+export async function getProvidedRouteOptions(
+  from: string,
+  to: string,
+): Promise<ProvidedRouteOptions | null> {
+  const matrix = await loadRouteMatrixIndex();
+  const fromId = matrix.stationIds.get(from.trim().toLocaleLowerCase());
+  const toId = matrix.stationIds.get(to.trim().toLocaleLowerCase());
+  if (fromId === undefined || toId === undefined || fromId === toId) return null;
 
-  const reversePair = PROVIDED_ROUTE_PAIRS.find((item) => (
-    item.from.toLocaleLowerCase() === normalizedTo
-    && item.to.toLocaleLowerCase() === normalizedFrom
-  ));
-  if (!reversePair) return null;
+  const direct = matrix.records.get(`${fromId}>>${toId}`);
+  if (direct) {
+    const primary = makeOption(matrix, 'primary', direct[2], direct[3]);
+    if (!primary) return null;
+    return {
+      primary,
+      alternate: makeOption(matrix, 'alternate', direct[4], direct[5]),
+    };
+  }
 
+  const reverse = matrix.records.get(`${toId}>>${fromId}`);
+  if (!reverse) return null;
+  const primary = makeOption(matrix, 'primary', reverse[2], reverse[3]);
+  if (!primary) return null;
+  const alternate = makeOption(matrix, 'alternate', reverse[4], reverse[5]);
   return {
-    primary: reverseOption(reversePair.options.primary),
-    alternate: reverseOption(reversePair.options.alternate),
+    primary: reverseOption(primary),
+    alternate: alternate ? reverseOption(alternate) : null,
   };
 }

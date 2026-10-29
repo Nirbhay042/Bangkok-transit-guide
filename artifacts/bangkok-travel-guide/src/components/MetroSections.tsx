@@ -14,16 +14,17 @@ import { AppShell } from './AppShell';
 import stationCatalog from '../data/metro-station-catalog.txt?raw';
 import stitchedMapUrl from '../assets/bangkok-stitched-map-transparent.png';
 import { STITCHED_MAP_HEIGHT, STITCHED_MAP_WIDTH } from '../data/stitched-map-geometry';
-import { getProvidedRouteOptions } from '../data/metro-route-options';
 import {
-  findStitchedRoute,
-  findStitchedRouteBySegments,
+  getProvidedRouteOptions,
+  type ProvidedRouteOptions,
+} from '../data/metro-route-options';
+import {
+  findStitchedRouteByLineGroups,
   getStationAnchor,
   isStationOnStitchedMap,
   listStationAnchors,
   type RouteEdge,
 } from '../lib/stitched-map-route';
-import { calculateOfficialAdultFare } from '../lib/metro-fares';
 import './MetroSections.css';
 
 type MetroSection = 'timings' | 'info';
@@ -73,7 +74,12 @@ function buildStationList(catalog: string): Station[] {
 
 const STATIONS = buildStationList(stationCatalog);
 
-type VerticalRouteLeg = { line: string; color: string };
+type VerticalRouteLeg = {
+  line: string;
+  color: string;
+  displayName?: string;
+  colors?: string[];
+};
 
 function getVerticalRouteLegs(route: RouteEdge[] | null): VerticalRouteLeg[] {
   if (!route) return [];
@@ -304,24 +310,24 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const [isMapDragging, setIsMapDragging] = useState(false);
   const [selectedFrom, setSelectedFrom] = useState<Station | null>(null);
   const [selectedTo, setSelectedTo] = useState<Station | null>(null);
+  const [providedRouteOptions, setProvidedRouteOptions] = useState<ProvidedRouteOptions | null>(null);
+  const [routeDataLoading, setRouteDataLoading] = useState(false);
+  const [routeDataFailed, setRouteDataFailed] = useState(false);
   const [routeChoice, setRouteChoice] = useState<{ pairKey: string; choice: 'primary' | 'alternate' } | null>(null);
   const [mapCopyStatus, setMapCopyStatus] = useState('');
   const [mapLocationPopup, setMapLocationPopup] = useState<{ text: string; x: number; y: number } | null>(null);
   const routePairKey = selectedFrom && selectedTo
     ? `${selectedFrom.name.toLocaleLowerCase()}>>${selectedTo.name.toLocaleLowerCase()}`
     : '';
-  const providedRouteOptions = useMemo(
-    () => (selectedFrom && selectedTo ? getProvidedRouteOptions(selectedFrom.name, selectedTo.name) : null),
-    [selectedFrom, selectedTo],
-  );
   const selectedProvidedRoute = providedRouteOptions
-    ? providedRouteOptions[routeChoice?.pairKey === routePairKey ? routeChoice.choice : 'primary']
+    ? routeChoice?.pairKey === routePairKey && routeChoice.choice === 'alternate'
+      ? providedRouteOptions.alternate ?? providedRouteOptions.primary
+      : providedRouteOptions.primary
     : null;
   const route = useMemo(
-    () => {
-      if (selectedProvidedRoute) return findStitchedRouteBySegments(selectedProvidedRoute.segments);
-      return selectedFrom && selectedTo ? findStitchedRoute(selectedFrom.name, selectedTo.name) : null;
-    },
+    () => selectedFrom && selectedTo && selectedProvidedRoute
+      ? findStitchedRouteByLineGroups(selectedFrom.name, selectedTo.name, selectedProvidedRoute)
+      : null,
     [selectedFrom, selectedTo, selectedProvidedRoute],
   );
   const routeStationNames = useMemo(() => {
@@ -335,12 +341,51 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const routeOverlaySegments = useMemo(() => getRouteOverlaySegments(route), [route]);
   const routeOverlayStations = useMemo(() => getRouteOverlayStations(route), [route]);
   const verticalRouteLegs = useMemo(() => getVerticalRouteLegs(route), [route]);
+  const displayedRouteLegs = useMemo(() => {
+    if (route) return verticalRouteLegs;
+    return (selectedProvidedRoute?.lineGroups ?? []).slice().reverse().map((group) => {
+      const colors = group.map((line) => LINE_DETAILS[line]?.color ?? '#776b82');
+      return {
+        line: group[0] ?? '',
+        color: colors[0] ?? '#776b82',
+        colors,
+        displayName: group.map((line) => LINE_DETAILS[line]?.name ?? line).join(' / '),
+      };
+    });
+  }, [route, verticalRouteLegs, selectedProvidedRoute]);
   const selectedFare = useMemo(
     () => selectedProvidedRoute
       ? { status: 'available' as const, total: selectedProvidedRoute.fareTHB, legs: [] }
-      : calculateOfficialAdultFare(route),
-    [selectedProvidedRoute, route],
+      : null,
+    [selectedProvidedRoute],
   );
+
+  useEffect(() => {
+    let active = true;
+    if (!selectedFrom || !selectedTo || selectedFrom.name === selectedTo.name) {
+      setProvidedRouteOptions(null);
+      setRouteDataLoading(false);
+      setRouteDataFailed(false);
+      return () => { active = false; };
+    }
+
+    setProvidedRouteOptions(null);
+    setRouteDataLoading(true);
+    setRouteDataFailed(false);
+    getProvidedRouteOptions(selectedFrom.name, selectedTo.name)
+      .then((options) => {
+        if (!active) return;
+        setProvidedRouteOptions(options);
+        setRouteDataLoading(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setProvidedRouteOptions(null);
+        setRouteDataLoading(false);
+        setRouteDataFailed(true);
+      });
+    return () => { active = false; };
+  }, [selectedFrom, selectedTo]);
   function selectFromStation(station: Station | null) {
     setSelectedFrom(station);
     setRouteChoice(null);

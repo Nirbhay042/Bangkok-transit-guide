@@ -9,6 +9,12 @@ import { STITCHED_MAP_MANUAL_LABEL_BOXES } from '../data/stitched-map-label-adju
 export type Point = { x: number; y: number };
 export type RouteEdge = { line: string; color: string; from: string; to: string; points: Point[] };
 export type PlannedRouteSegment = { line: string; from: string; to: string };
+export type PlannedRouteLineGroups = {
+  /** Each group lists the spreadsheet-approved line choice(s) for that route leg. */
+  lineGroups: string[][];
+  /** A station name restricts that leg boundary; null permits any valid interchange. */
+  transferStations: (string | null)[];
+};
 type GraphEdge = { to: string; weight: number; line: string | null; color: string; points: Point[] };
 
 const key = (line: string, name: string) => `${line}::${name.toLocaleLowerCase()}`;
@@ -334,5 +340,146 @@ export function findStitchedRouteBySegments(segments: PlannedRouteSegment[]): Ro
     previousSegment = segment;
   }
 
+  return route;
+}
+
+const groupedRouteCache = new Map<string, RouteEdge[] | null>();
+
+function findRouteForLineSequence(
+  fromName: string,
+  toName: string,
+  lineSequence: string[],
+  transferStations: (string | null)[],
+): { route: RouteEdge[]; weight: number } | null {
+  const { adjacency } = getStitchedMapGraph();
+  const sources = stationIdsOnLine(fromName, lineSequence[0]!);
+  const targets = new Set(stationIdsOnLine(toName, lineSequence[lineSequence.length - 1]!));
+  if (!sources.length || !targets.size) return null;
+
+  type SearchState = { node: string; groupIndex: number };
+  type SearchStep = { previous: string; edge: GraphEdge };
+  const stateKey = (node: string, groupIndex: number) => `${groupIndex}|${node}`;
+  const states = new Map<string, SearchState>();
+  const distance = new Map<string, number>();
+  const previous = new Map<string, SearchStep>();
+  const open = new Set<string>();
+
+  for (const source of sources) {
+    const id = stateKey(source, 0);
+    states.set(id, { node: source, groupIndex: 0 });
+    distance.set(id, 0);
+    open.add(id);
+  }
+
+  let reached: string | null = null;
+  while (open.size) {
+    let current = '';
+    let best = Infinity;
+    for (const stateId of open) {
+      const candidateDistance = distance.get(stateId)!;
+      if (candidateDistance < best) {
+        best = candidateDistance;
+        current = stateId;
+      }
+    }
+    open.delete(current);
+    const state = states.get(current)!;
+    const lastGroup = state.groupIndex === lineSequence.length - 1;
+    if (lastGroup && targets.has(state.node)) {
+      reached = current;
+      break;
+    }
+
+    for (const edge of adjacency.get(state.node) ?? []) {
+      let nextGroup = state.groupIndex;
+      if (edge.line === lineSequence[state.groupIndex]) {
+        // Continue along the line explicitly named for this route leg.
+      } else if (
+        edge.line === null
+        && !lastGroup
+        && edge.to.startsWith(`${lineSequence[state.groupIndex + 1]}::`)
+      ) {
+        const requiredStation = transferStations[state.groupIndex];
+        if (requiredStation) {
+          const allowedNames = namesConnectedByAlias(requiredStation);
+          const currentName = stationOf(state.node).toLocaleLowerCase();
+          const nextName = stationOf(edge.to).toLocaleLowerCase();
+          if (!allowedNames.has(currentName) && !allowedNames.has(nextName)) continue;
+        }
+        nextGroup += 1;
+      } else {
+        continue;
+      }
+
+      const nextId = stateKey(edge.to, nextGroup);
+      const nextDistance = best + edge.weight;
+      if (nextDistance >= (distance.get(nextId) ?? Infinity)) continue;
+      states.set(nextId, { node: edge.to, groupIndex: nextGroup });
+      distance.set(nextId, nextDistance);
+      previous.set(nextId, { previous: current, edge });
+      open.add(nextId);
+    }
+  }
+
+  if (!reached) return null;
+  const route: RouteEdge[] = [];
+  let cursor = reached;
+  while (previous.has(cursor)) {
+    const step = previous.get(cursor)!;
+    const previousState = states.get(step.previous)!;
+    const currentState = states.get(cursor)!;
+    route.unshift({
+      line: step.edge.line ?? 'transfer',
+      color: step.edge.color,
+      from: stationOf(previousState.node),
+      to: stationOf(currentState.node),
+      points: step.edge.points,
+    });
+    cursor = step.previous;
+  }
+  return { route, weight: distance.get(reached)! };
+}
+
+/** Finds the shortest connected map path without leaving the route's listed line groups. */
+export function findStitchedRouteByLineGroups(
+  fromName: string,
+  toName: string,
+  pattern: PlannedRouteLineGroups,
+): RouteEdge[] | null {
+  const fromKey = fromName.trim().toLocaleLowerCase();
+  const toKey = toName.trim().toLocaleLowerCase();
+  if (!pattern.lineGroups.length || fromKey === toKey) return null;
+  const cacheKey = `${fromKey}>>${toKey}::${JSON.stringify(pattern)}`;
+  if (groupedRouteCache.has(cacheKey)) return groupedRouteCache.get(cacheKey)!;
+
+  const choices = pattern.lineGroups.map((group) => [...new Set(group)]);
+  if (choices.some((group) => group.length === 0)) {
+    groupedRouteCache.set(cacheKey, null);
+    return null;
+  }
+
+  let best: { route: RouteEdge[]; weight: number } | null = null;
+  const selected: string[] = [];
+  const visit = (groupIndex: number) => {
+    if (groupIndex === choices.length) {
+      const candidate = findRouteForLineSequence(
+        fromName,
+        toName,
+        selected,
+        pattern.transferStations,
+      );
+      if (candidate && (!best || candidate.weight < best.weight)) best = candidate;
+      return;
+    }
+    for (const line of choices[groupIndex]!) {
+      selected.push(line);
+      visit(groupIndex + 1);
+      selected.pop();
+    }
+  };
+  visit(0);
+
+  const route = best?.route ?? null;
+  groupedRouteCache.set(cacheKey, route);
   return route;
 }
