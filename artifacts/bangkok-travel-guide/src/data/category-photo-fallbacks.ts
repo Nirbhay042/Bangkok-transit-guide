@@ -1,4 +1,8 @@
 import type { GuideCategory } from './guide';
+import {
+  generalThaiFoodImageFiles,
+  vegetarianThaiFoodImageFiles,
+} from './food-photo-assets';
 
 export type CategoryPhotoFallback = {
   url: string;
@@ -16,7 +20,7 @@ const streetPhotoPool: CategoryPhotoFallback[] = [
   },
 ];
 
-const foodPhotoPool: CategoryPhotoFallback[] = [
+const legacyFoodPhotoPool: CategoryPhotoFallback[] = [
   {
     url: new URL('../assets/category-fallbacks/thai-food-spread.jpg', import.meta.url).href,
     alt: 'Representative Thai food spread',
@@ -51,6 +55,52 @@ const foodPhotoPool: CategoryPhotoFallback[] = [
   },
 ];
 
+const storedFoodImageBase = '/api/storage/public-objects/bangkok-food';
+
+function getFilenameLabel(fileName: string) {
+  return fileName
+    .replace(/\.jpg$/i, '')
+    .replace(/^thai-(?:veg|general)-card-\d+-/, '')
+    .replace(/-/g, ' ');
+}
+
+function getStoredPhotoPool(
+  fileNames: readonly string[],
+  description: string,
+): CategoryPhotoFallback[] {
+  return fileNames.map((fileName) => ({
+    url: `${storedFoodImageBase}/${fileName}`,
+    alt: `${description}: ${getFilenameLabel(fileName)}`,
+  }));
+}
+
+const vegetarianFoodPhotoPool = getStoredPhotoPool(
+  vegetarianThaiFoodImageFiles,
+  'Representative plant-based Thai food photo',
+);
+
+const generatedGeneralFoodPhotoPool: CategoryPhotoFallback[] = Object.entries(
+  import.meta.glob<string>('../assets/category-fallbacks/thai-food-card-*.jpg', {
+    eager: true,
+    import: 'default',
+    query: '?url',
+  }),
+)
+  .sort(([left], [right]) => left.localeCompare(right))
+  .map(([filePath, url]) => ({
+    url,
+    alt: `Representative Thai food photo: ${getFilenameLabel(filePath.split('/').at(-1) ?? '')}`,
+  }));
+
+const generalFoodPhotoPool: CategoryPhotoFallback[] = [
+  ...legacyFoodPhotoPool,
+  ...generatedGeneralFoodPhotoPool,
+  ...getStoredPhotoPool(
+    generalThaiFoodImageFiles,
+    'Representative Bangkok food or restaurant photo',
+  ),
+];
+
 export type FoodCardPhotoPlan = {
   hideSourcePhoto: boolean;
   fallbackPhoto: CategoryPhotoFallback | null;
@@ -58,9 +108,25 @@ export type FoodCardPhotoPlan = {
 
 type FoodPhotoEntry = {
   id: string;
+  name: string;
   imageUrl?: string;
   galleryImages?: readonly { url: string }[];
+  directoryMetadata?: {
+    foodPreference?: string;
+    mainCategory?: string;
+    subcategory?: string;
+  };
 };
+
+function needsPlantBasedPhoto(entry: FoodPhotoEntry) {
+  const foodDetails = [
+    entry.name,
+    entry.directoryMetadata?.foodPreference,
+    entry.directoryMetadata?.mainCategory,
+    entry.directoryMetadata?.subcategory,
+  ].filter(Boolean).join(' ').toLocaleLowerCase();
+  return /\bveg(?:an|etarian)?\b|plant[- ]based|pure veg/.test(foodDetails);
+}
 
 export function planFoodCardPhotos(
   entries: readonly FoodPhotoEntry[],
@@ -68,35 +134,51 @@ export function planFoodCardPhotos(
 ): Map<string, FoodCardPhotoPlan> {
   const usage = new Map<string, number>();
   const plans = new Map<string, FoodCardPhotoPlan>();
-  let nextFallbackIndex = 0;
+  let nextVegetarianFallbackIndex = 0;
+  let nextGeneralFallbackIndex = 0;
 
   const recordUse = (url: string) => {
     usage.set(url, (usage.get(url) ?? 0) + 1);
   };
 
-  const nextFallback = () => {
-    for (let offset = 0; offset < foodPhotoPool.length; offset += 1) {
-      const index = (nextFallbackIndex + offset) % foodPhotoPool.length;
-      const photo = foodPhotoPool[index];
+  const nextFallback = (pool: CategoryPhotoFallback[], vegetarian: boolean) => {
+    let cursor = vegetarian ? nextVegetarianFallbackIndex : nextGeneralFallbackIndex;
+    for (let offset = 0; offset < pool.length; offset += 1) {
+      const index = (cursor + offset) % pool.length;
+      const photo = pool[index];
       if ((usage.get(photo.url) ?? 0) >= maxUsesPerImage) continue;
       recordUse(photo.url);
-      nextFallbackIndex = (index + 1) % foodPhotoPool.length;
+      cursor = (index + 1) % pool.length;
+      if (vegetarian) nextVegetarianFallbackIndex = cursor;
+      else nextGeneralFallbackIndex = cursor;
       return photo;
     }
     return null;
   };
 
   for (const entry of entries) {
-    const sourcePhotoUrl = entry.galleryImages?.[0]?.url ?? entry.imageUrl;
-    if (sourcePhotoUrl && (usage.get(sourcePhotoUrl) ?? 0) < maxUsesPerImage) {
-      recordUse(sourcePhotoUrl);
-      plans.set(entry.id, { hideSourcePhoto: false, fallbackPhoto: null });
-      continue;
-    }
+    const requiresPlantBasedPhoto = needsPlantBasedPhoto(entry);
+    const sourcePhotoUrls = [...new Set(
+      entry.galleryImages?.length
+        ? entry.galleryImages.map((photo) => photo.url)
+        : entry.imageUrl
+          ? [entry.imageUrl]
+          : [],
+    )];
+    const canUseSourcePhotos = !requiresPlantBasedPhoto
+      && sourcePhotoUrls.length > 0
+      && sourcePhotoUrls.every((url) => (usage.get(url) ?? 0) < maxUsesPerImage);
+    if (canUseSourcePhotos) sourcePhotoUrls.forEach(recordUse);
 
     plans.set(entry.id, {
-      hideSourcePhoto: Boolean(sourcePhotoUrl),
-      fallbackPhoto: nextFallback(),
+      hideSourcePhoto: requiresPlantBasedPhoto
+        || (sourcePhotoUrls.length > 0 && !canUseSourcePhotos),
+      // Reserve one fallback per card as a local image-failure backup. This
+      // keeps the five-use ceiling even if an external source photo later fails.
+      fallbackPhoto: nextFallback(
+        requiresPlantBasedPhoto ? vegetarianFoodPhotoPool : generalFoodPhotoPool,
+        requiresPlantBasedPhoto,
+      ),
     });
   }
 
@@ -120,7 +202,7 @@ export function getCategoryPhotoFallback(
   const pool = category === 'Streets & neighborhoods'
     ? streetPhotoPool
     : category === 'Food & drink'
-      ? foodPhotoPool
+      ? generalFoodPhotoPool
       : [];
   if (!pool.length) return undefined;
 
