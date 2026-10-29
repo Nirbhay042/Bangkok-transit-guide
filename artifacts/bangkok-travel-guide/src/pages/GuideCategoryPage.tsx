@@ -28,7 +28,7 @@ import { queueHotelDestination } from '../lib/hotel-map-handoff';
 import { queueGuidePlaceMapFocus } from '../lib/guide-place-map-handoff';
 
 const categoryIntro: Record<GuideCategory, string> = {
-  Hotels: 'Search Bangkok stays by name or area. Agoda prices are dated snapshots, not live availability.',
+  Hotels: '',
   'Food & drink': 'Find restaurants, street food and cafés across Bangkok.',
   'Metro & transit': '',
   'Streets & neighborhoods': 'Compare Bangkok neighborhoods and nearby sights.',
