@@ -21,6 +21,26 @@ const embeddedHomeHtml = sourceHtml
     '',
   )
   .replace(
+    '<div class="text-xs text-slate-400 mt-1 font-medium">Fare Accuracy</div>\n                    </div>',
+    `<div class="text-xs text-slate-400 mt-1 font-medium">Fare Accuracy</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-extrabold text-bkk-pink">20+</div>
+                        <div class="text-xs text-slate-400 mt-1 font-medium">Popular Places</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-extrabold text-bkk-accent">1,000+</div>
+                        <div class="text-xs text-slate-400 mt-1 font-medium">Hotels</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-extrabold text-bkk-gold">3D</div>
+                        <div class="text-xs text-slate-400 mt-1 font-medium">Interactive Map</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-extrabold text-emerald-400">Private</div>
+                        <div class="text-xs text-slate-400 mt-1 font-medium">User Privacy</div>`,
+  )
+  .replace(
     '</body>',
     `<script>
       (() => {
