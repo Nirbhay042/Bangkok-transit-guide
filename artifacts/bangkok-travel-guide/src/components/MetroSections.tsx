@@ -87,6 +87,52 @@ function getVerticalRouteLegs(route: RouteEdge[] | null): VerticalRouteLeg[] {
   return legs.reverse();
 }
 
+type RouteOverlaySegment = { key: string; color: string; points: RouteEdge['points'] };
+type RouteOverlayStation = { key: string; color: string; point: NonNullable<RouteEdge['points'][number]> };
+
+function getRouteOverlaySegments(route: RouteEdge[] | null): RouteOverlaySegment[] {
+  if (!route) return [];
+  const segments: RouteOverlaySegment[] = [];
+  route.forEach((edge, index) => {
+    if (edge.line !== 'transfer') {
+      segments.push({ key: `line-${index}`, color: edge.color, points: edge.points });
+      return;
+    }
+
+    const start = edge.points[0];
+    const end = edge.points[edge.points.length - 1];
+    if (!start || !end) return;
+    const midpoint = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 };
+    const previous = route[index - 1];
+    const next = route[index + 1];
+    if (previous && previous.line !== 'transfer') {
+      segments.push({ key: `transfer-from-${index}`, color: previous.color, points: [start, midpoint] });
+    }
+    if (next && next.line !== 'transfer') {
+      segments.push({ key: `transfer-to-${index}`, color: next.color, points: [midpoint, end] });
+    }
+  });
+  return segments;
+}
+
+function getRouteOverlayStations(route: RouteEdge[] | null): RouteOverlayStation[] {
+  if (!route) return [];
+  const stations = new Map<string, RouteOverlayStation>();
+  route.forEach((edge) => {
+    if (edge.line === 'transfer') return;
+    const endpoints = [
+      { name: edge.from, point: edge.points[0] },
+      { name: edge.to, point: edge.points[edge.points.length - 1] },
+    ];
+    endpoints.forEach(({ name, point }) => {
+      if (!point) return;
+      const key = `${name.toLocaleLowerCase()}::${point.x.toFixed(2)}::${point.y.toFixed(2)}`;
+      if (!stations.has(key)) stations.set(key, { key, color: edge.color, point });
+    });
+  });
+  return [...stations.values()];
+}
+
 function StationPicker({
   direction,
   onSelect,
@@ -278,6 +324,16 @@ export function MetroSections({ section }: { section: MetroSection }) {
     },
     [selectedFrom, selectedTo, selectedProvidedRoute],
   );
+  const routeStationNames = useMemo(() => {
+    const names = new Set<string>();
+    route?.forEach((edge) => {
+      names.add(edge.from.toLocaleLowerCase());
+      names.add(edge.to.toLocaleLowerCase());
+    });
+    return names;
+  }, [route]);
+  const routeOverlaySegments = useMemo(() => getRouteOverlaySegments(route), [route]);
+  const routeOverlayStations = useMemo(() => getRouteOverlayStations(route), [route]);
   const verticalRouteLegs = useMemo(() => getVerticalRouteLegs(route), [route]);
   const selectedFare = useMemo(
     () => selectedProvidedRoute
@@ -663,12 +719,22 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       preserveAspectRatio="none"
                       aria-hidden="true"
                     >
-                      {route.filter((edge) => edge.line !== 'transfer').map((edge, index) => (
+                      {routeOverlaySegments.map((segment) => (
                         <polyline
-                          key={`route-${index}`}
+                          key={segment.key}
                           className="metro-route-line"
-                          points={edge.points.map((point) => `${point.x},${point.y}`).join(' ')}
-                          stroke={edge.color}
+                          points={segment.points.map((point) => `${point.x},${point.y}`).join(' ')}
+                          stroke={segment.color}
+                        />
+                      ))}
+                      {routeOverlayStations.map((station) => (
+                        <circle
+                          key={station.key}
+                          className="metro-route-station"
+                          cx={station.point.x}
+                          cy={station.point.y}
+                          r="6"
+                          fill={station.color}
                         />
                       ))}
                     </svg>
@@ -681,7 +747,10 @@ export function MetroSections({ section }: { section: MetroSection }) {
                         const rows = mapLabelRows(anchor.name, height);
                         const rowHeight = height / rows.length;
                         return (
-                          <text key={anchor.name} className="metro-map-copy-target" data-map-copy={anchor.name}
+                          <text
+                            key={anchor.name}
+                            className={`metro-map-copy-target${routeStationNames.has(anchor.name.toLocaleLowerCase()) ? ' is-route-station' : ''}`}
+                            data-map-copy={anchor.name}
                             fontSize={Math.min(13, rowHeight)} textAnchor="middle">
                             {rows.map((row, index) => (
                               <tspan key={index} x={x + width / 2} y={y + rowHeight * (index + 0.8)}

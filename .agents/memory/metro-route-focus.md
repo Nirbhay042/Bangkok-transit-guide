@@ -7,13 +7,13 @@ When a route is selected, dim the base map and draw only the selected transit-li
 
 **Why:** A broad image reveal made neighboring lines appear bright at interchanges. The user wants only the selected lines bright and all unrelated route pixels dimmed.
 
-**How to apply:** Fade the whole raster map, then draw narrow, unglowed polylines only for non-transfer route edges using each edge’s original line color. Do not reveal a wide corridor from the raster image.
+**How to apply:** Fade the raster map, draw route polylines at the source line width, bridge interchange gaps using the adjacent selected line colors, and keep every selected-route station label and station dot at full brightness. Do not reveal wide image corridors.
 
 When a station pair resolves to multiple shared service lines, test each direct line candidate until its SVG geometry produces a connected route. Do not assume the first shared line key matches the branch drawn on the map.
 
 **Why:** The rail data can combine branch services and station names can appear on more than one line; choosing the first common line can fail to produce either the route or endpoint markers.
 
-**How to apply:** Resolve all direct line candidates in priority order and use route edges for selected-line strokes, summaries, fares, and endpoint locations; omit transfer hops from the drawn route.
+**How to apply:** Resolve all direct line candidates in priority order and use route edges for aligned route strokes, interchange connectors, visible station labels/dots, summaries, fares, and endpoint locations.
 
 Show a vertical route summary beneath the station selectors, with To at the top, From at the bottom, and each route leg colored by its actual transit line.
 

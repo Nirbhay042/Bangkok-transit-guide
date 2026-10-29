@@ -311,9 +311,13 @@
 
 .metro-timings-map-route-overlay > .metro-route-line {
   fill: none;
-  stroke-width: 9;
+  stroke-width: 7;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.metro-timings-map-route-overlay > .metro-route-station {
+  stroke: none;
 }
 
 .metro-timings-map-overlay {
@@ -650,6 +654,15 @@ img.metro-timings-map { pointer-events: none; user-select: none; -webkit-user-dr
   font-family: var(--app-font-sans, sans-serif);
   font-weight: 500;
   white-space: nowrap;
+}
+.metro-timings-map-overlay .metro-map-copy-target.is-route-station {
+  fill: #211a2c;
+  color: #211a2c;
+  stroke: #fff;
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font-weight: 700;
 }
 .metro-timings-map-overlay .metro-map-copy-target::selection { color: #211a2c; background: #b9d8ff; }
 .metro-map-endpoint { z-index: 4; }
