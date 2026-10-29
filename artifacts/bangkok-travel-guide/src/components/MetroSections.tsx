@@ -635,7 +635,21 @@ export function MetroSections({ section }: { section: MetroSection }) {
               <span className="metro-timings-search__connector" aria-hidden="true" />
               <StationPicker direction="to" onSelect={selectToStation} />
             </section>
-            {route && selectedFrom && selectedTo && verticalRouteLegs.length > 0 && (
+            {routeDataLoading && (
+              <p className="metro-route-data-status" role="status">Looking up the supplied route and fare…</p>
+            )}
+            {routeDataFailed && (
+              <p className="metro-route-data-status is-error" role="alert">
+                Route data could not be loaded. Please select the stations again.
+              </p>
+            )}
+            {selectedFrom && selectedTo && selectedFrom.name !== selectedTo.name
+              && !routeDataLoading && !routeDataFailed && !providedRouteOptions && (
+                <p className="metro-route-data-status" role="status">
+                  No route entry was found for this station pair in the supplied route sheets.
+                </p>
+              )}
+            {selectedFrom && selectedTo && selectedProvidedRoute && displayedRouteLegs.length > 0 && (
               <section
                 className="metro-route-summary"
                 aria-label={`Route from ${selectedFrom.name} to ${selectedTo.name}`}
@@ -643,9 +657,9 @@ export function MetroSections({ section }: { section: MetroSection }) {
               >
                 <div className="metro-route-summary__heading-row">
                   <div className="metro-route-summary__heading">
-                    {selectedProvidedRoute?.label ?? 'Selected route'}
+                    {selectedProvidedRoute.label}
                   </div>
-                  {providedRouteOptions && selectedProvidedRoute && (
+                  {providedRouteOptions?.alternate && (
                     <button
                       type="button"
                       className="metro-route-summary__alternate"
@@ -670,7 +684,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                   <div className="metro-route-summary__row is-endpoint">
                     <span
                       className="metro-route-summary__marker"
-                      style={{ backgroundColor: verticalRouteLegs[0]!.color }}
+                      style={{ backgroundColor: displayedRouteLegs[0]!.color }}
                       aria-hidden="true"
                     />
                     <span className="metro-route-summary__station">
@@ -678,18 +692,24 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       <strong>{selectedTo.name}</strong>
                     </span>
                   </div>
-                  {verticalRouteLegs.map((leg, index) => (
+                  {displayedRouteLegs.map((leg, index) => (
                     <div className="metro-route-summary__row is-line" key={`${leg.line}-${index}`}>
-                      <span className="metro-route-summary__line" style={{ backgroundColor: leg.color }} aria-hidden="true" />
+                      <span
+                        className="metro-route-summary__line"
+                        style={leg.colors && leg.colors.length > 1
+                          ? { background: `linear-gradient(to bottom, ${leg.colors.join(', ')})` }
+                          : { backgroundColor: leg.color }}
+                        aria-hidden="true"
+                      />
                       <span className="metro-route-summary__line-name">
-                        {LINE_DETAILS[leg.line]?.name ?? leg.line}
+                        {leg.displayName ?? LINE_DETAILS[leg.line]?.name ?? leg.line}
                       </span>
                     </div>
                   ))}
                   <div className="metro-route-summary__row is-endpoint">
                     <span
                       className="metro-route-summary__marker"
-                      style={{ backgroundColor: verticalRouteLegs[verticalRouteLegs.length - 1]!.color }}
+                      style={{ backgroundColor: displayedRouteLegs[displayedRouteLegs.length - 1]!.color }}
                       aria-hidden="true"
                     />
                     <span className="metro-route-summary__station">
@@ -698,34 +718,15 @@ export function MetroSections({ section }: { section: MetroSection }) {
                     </span>
                   </div>
                 </div>
-                {selectedFare && (
-                  <div className="metro-route-fare" data-testid="metro-route-fare">
-                    <div className="metro-route-fare__heading">Adult one-way fare</div>
-                    {selectedFare.status === 'available' ? (
-                      <>
-                        <strong className="metro-route-fare__total">฿{selectedFare.total}</strong>
-                        {selectedFare.legs.length > 1 && (
-                          <ul className="metro-route-fare__breakdown">
-                            {selectedFare.legs.map((leg, index) => (
-                              <li key={`${leg.label}-${index}`}>
-                                <span>{leg.label}</span>
-                                <span>฿{leg.fare}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </>
-                    ) : (
-                      <>
-                        <strong className="metro-route-fare__unavailable">Unavailable</strong>
-                        <p>
-                          Official fare data is not verified for{' '}
-                          {selectedFare.lines.map((line) => LINE_DETAILS[line]?.name ?? line).join(', ')}.
-                        </p>
-                      </>
-                    )}
-                  </div>
+                {!route && (
+                  <p className="metro-route-data-status is-warning" role="status">
+                    The supplied line sequence and fare are shown, but this route does not connect on the current map, so no substitute path is drawn.
+                  </p>
                 )}
+                <div className="metro-route-fare" data-testid="metro-route-fare">
+                  <div className="metro-route-fare__heading">Adult one-way fare</div>
+                  <strong className="metro-route-fare__total">฿{selectedProvidedRoute.fareTHB}</strong>
+                </div>
               </section>
             )}
           </div>

@@ -33,8 +33,8 @@ Populate both From/To suggestions from the full user-provided station catalog, p
 
 **How to apply:** Merge catalog stations with fetched line data, preserve the catalog’s line/station order, deduplicate interchanges, and retain each station’s associated line colors in the search results.
 
-When user-provided route options exist for a station pair, show that pair’s primary route first and let travelers switch to the supplied alternate; use each route’s supplied fare.
+The user-provided route matrix is authoritative for station-pair routes and fares. Show its primary first, expose an alternate only when supplied, and use the exact adult one-way fare from that row. Resolve map paths only across the row’s listed lines and any named transfer station; if map topology cannot connect them, do not invent a substitute path, keep the supplied fare visible, and explain the map mismatch.
 
-**Why:** The user provided route-specific primary and alternate paths with fares and asked for the primary to appear by default.
+**Why:** The user supplied complete route-and-fare spreadsheets and explicitly rejected random or inferred routes.
 
-**How to apply:** Follow the listed line segments for map highlighting and route summaries; do not substitute a graph-shortest route for a supplied option.
+**How to apply:** Use the spreadsheet as the only source for route choice and price. Load the route matrix after both stations are selected, resolve only listed line groups via the existing map graph, and preserve supplied fares even when the map geometry needs correction.

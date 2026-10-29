@@ -29,7 +29,7 @@ let matrixIndexPromise: Promise<RouteMatrixIndex> | null = null;
 function loadRouteMatrixIndex(): Promise<RouteMatrixIndex> {
   if (!matrixIndexPromise) {
     matrixIndexPromise = import('./metro-route-matrix.json').then(({ default: data }) => {
-      const matrix = data as RouteMatrixData;
+      const matrix = data as unknown as RouteMatrixData;
       const stationIds = new Map(
         matrix.stations.map((station, index) => [station.toLocaleLowerCase(), index]),
       );

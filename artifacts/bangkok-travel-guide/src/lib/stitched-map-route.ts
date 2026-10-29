@@ -16,9 +16,44 @@ export type PlannedRouteLineGroups = {
   transferStations: (string | null)[];
 };
 type GraphEdge = { to: string; weight: number; line: string | null; color: string; points: Point[] };
+type RouteQueueItem = { id: string; distance: number };
 
 const key = (line: string, name: string) => `${line}::${name.toLocaleLowerCase()}`;
 const stationOf = (nodeId: string) => nodeId.split('::')[1]!;
+
+function pushRouteQueue(heap: RouteQueueItem[], item: RouteQueueItem) {
+  heap.push(item);
+  let index = heap.length - 1;
+  while (index > 0) {
+    const parent = Math.floor((index - 1) / 2);
+    if (heap[parent]!.distance <= item.distance) break;
+    heap[index] = heap[parent]!;
+    index = parent;
+  }
+  heap[index] = item;
+}
+
+function popRouteQueue(heap: RouteQueueItem[]): RouteQueueItem | undefined {
+  if (!heap.length) return undefined;
+  const first = heap[0]!;
+  const last = heap.pop()!;
+  if (heap.length) {
+    let index = 0;
+    while (true) {
+      const left = index * 2 + 1;
+      const right = left + 1;
+      if (left >= heap.length) break;
+      const child = right < heap.length && heap[right]!.distance < heap[left]!.distance
+        ? right
+        : left;
+      if (heap[child]!.distance >= last.distance) break;
+      heap[index] = heap[child]!;
+      index = child;
+    }
+    heap[index] = last;
+  }
+  return first;
+}
 
 let cached: {
   adjacency: Map<string, GraphEdge[]>;
@@ -362,27 +397,21 @@ function findRouteForLineSequence(
   const states = new Map<string, SearchState>();
   const distance = new Map<string, number>();
   const previous = new Map<string, SearchStep>();
-  const open = new Set<string>();
+  const open: RouteQueueItem[] = [];
 
   for (const source of sources) {
     const id = stateKey(source, 0);
     states.set(id, { node: source, groupIndex: 0 });
     distance.set(id, 0);
-    open.add(id);
+    pushRouteQueue(open, { id, distance: 0 });
   }
 
   let reached: string | null = null;
-  while (open.size) {
-    let current = '';
-    let best = Infinity;
-    for (const stateId of open) {
-      const candidateDistance = distance.get(stateId)!;
-      if (candidateDistance < best) {
-        best = candidateDistance;
-        current = stateId;
-      }
-    }
-    open.delete(current);
+  while (open.length) {
+    const currentItem = popRouteQueue(open);
+    if (!currentItem || currentItem.distance !== distance.get(currentItem.id)) continue;
+    const current = currentItem.id;
+    const best = currentItem.distance;
     const state = states.get(current)!;
     const lastGroup = state.groupIndex === lineSequence.length - 1;
     if (lastGroup && targets.has(state.node)) {
@@ -417,7 +446,7 @@ function findRouteForLineSequence(
       states.set(nextId, { node: edge.to, groupIndex: nextGroup });
       distance.set(nextId, nextDistance);
       previous.set(nextId, { previous: current, edge });
-      open.add(nextId);
+      pushRouteQueue(open, { id: nextId, distance: nextDistance });
     }
   }
 
@@ -458,7 +487,7 @@ export function findStitchedRouteByLineGroups(
     return null;
   }
 
-  let best: { route: RouteEdge[]; weight: number } | null = null;
+  const best: { candidate: { route: RouteEdge[]; weight: number } | null } = { candidate: null };
   const selected: string[] = [];
   const visit = (groupIndex: number) => {
     if (groupIndex === choices.length) {
@@ -468,7 +497,9 @@ export function findStitchedRouteByLineGroups(
         selected,
         pattern.transferStations,
       );
-      if (candidate && (!best || candidate.weight < best.weight)) best = candidate;
+      if (candidate && (!best.candidate || candidate.weight < best.candidate.weight)) {
+        best.candidate = candidate;
+      }
       return;
     }
     for (const line of choices[groupIndex]!) {
@@ -479,7 +510,7 @@ export function findStitchedRouteByLineGroups(
   };
   visit(0);
 
-  const route = best?.route ?? null;
+  const route = best.candidate?.route ?? null;
   groupedRouteCache.set(cacheKey, route);
   return route;
 }
