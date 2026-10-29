@@ -4,7 +4,6 @@ import { useLocation } from 'wouter';
 const revealSelector = [
   'main > section',
   'main section',
-  '.planner-main > *',
   'main > .quick-facts',
   'main > .guide-section',
   '.guide-card',
