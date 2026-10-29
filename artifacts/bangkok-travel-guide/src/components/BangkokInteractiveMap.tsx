@@ -1942,9 +1942,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           )}
         </div>
         <div className="bangkok-map__tools">
-          <button className="bangkok-map__button" type="button" onClick={() => requestLocation()} disabled={locationLoading} data-testid="button-map-location">
-            <LocateFixed size={14} />{locationLoading ? 'Finding location…' : location ? 'Refresh location' : 'Use my location'}
-          </button>
           <button className="bangkok-map__button" type="button" onClick={() => {
             if (trackingEnabled) {
               stopLiveTracking();
@@ -1952,8 +1949,8 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
               hotelDestinationPositionRef.current = null;
               startLiveTracking();
             }
-          }} data-testid="button-map-live-tracking" aria-pressed={trackingEnabled}>
-            <LocateFixed size={14} />{trackingEnabled ? 'Stop live tracking' : 'Start live tracking'}
+          }} disabled={locationLoading} data-testid="button-map-location" aria-pressed={trackingEnabled}>
+            <LocateFixed size={14} />{trackingEnabled ? 'Stop live tracking' : locationLoading ? 'Finding location…' : 'Use my location'}
           </button>
         </div>
       </div>

@@ -83,6 +83,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
   const useHotelCardSizing = !isHotel
     && (entry.category === 'Streets & neighborhoods' || entry.category === 'Places to see');
   const isPopularPlaceCard = entry.category === 'Places to see';
+  const prioritizeDirectoryPhoto = (isHotel || isFoodCard) && index < 2;
   const displayedPhotoIndex = Math.min(activePhotoIndex, Math.max(galleryImages.length - 1, 0));
   const displayedPhoto = galleryImages[displayedPhotoIndex];
   const selectedPhoto = displayedPhoto && !unavailablePhotoUrls.has(displayedPhoto.url) ? displayedPhoto : undefined;
@@ -149,7 +150,8 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
         <img
           src={photoToRender.url}
           alt={photoToRender.alt}
-          loading="lazy"
+          loading={prioritizeDirectoryPhoto ? 'eager' : 'lazy'}
+          fetchPriority={prioritizeDirectoryPhoto && index === 0 ? 'high' : 'auto'}
           decoding="async"
           onError={() => markPhotoUnavailable(photoToRender.url)}
           onLoad={(event) => validatePhotoResolution(event.currentTarget, photoToRender.url)}

@@ -147,7 +147,36 @@ router.get(
         res.status(404).json({ error: "File not found." });
         return;
       }
-      const response = await objectStorage.downloadObject(file);
+
+      const imageContentTypeByExtension: Record<string, string> = {
+        ".avif": "image/avif",
+        ".gif": "image/gif",
+        ".jpeg": "image/jpeg",
+        ".jpg": "image/jpeg",
+        ".png": "image/png",
+        ".svg": "image/svg+xml",
+        ".webp": "image/webp",
+      };
+      const imageExtension = filePath.slice(filePath.lastIndexOf(".")).toLowerCase();
+      const imageContentType = imageContentTypeByExtension[imageExtension];
+
+      if (imageContentType) {
+        res.setHeader("Content-Type", imageContentType);
+        res.setHeader("Cache-Control", "public, max-age=86400");
+        const stream = file.createReadStream();
+        stream.on("error", (error) => {
+          req.log.error({ err: error }, "Could not stream public image");
+          if (res.headersSent) {
+            res.destroy(error);
+            return;
+          }
+          res.status(500).json({ error: "Unable to load public image." });
+        });
+        stream.pipe(res);
+        return;
+      }
+
+      const response = await objectStorage.downloadObject(file, 86_400);
       response.headers.forEach((value, key) => res.setHeader(key, value));
       res.status(response.status);
       if (response.body) {

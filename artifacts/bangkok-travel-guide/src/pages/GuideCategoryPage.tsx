@@ -105,6 +105,20 @@ function getShuffleSeedForDocument() {
   return seed;
 }
 
+function scheduleWhenIdle(callback: () => void) {
+  const idleWindow = window as unknown as {
+    requestIdleCallback?: (idleCallback: () => void, options?: { timeout?: number }) => number;
+    cancelIdleCallback?: (handle: number) => void;
+  };
+  if (idleWindow.requestIdleCallback) {
+    const handle = idleWindow.requestIdleCallback(callback, { timeout: 3_500 });
+    return () => idleWindow.cancelIdleCallback?.(handle);
+  }
+
+  const handle = window.setTimeout(callback, 2_500);
+  return () => window.clearTimeout(handle);
+}
+
 export default function GuideCategoryPage({ category }: { category: GuideCategory }) {
   const [, navigate] = useLocation();
   const cache = useQueryClient();
@@ -142,8 +156,8 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [streetHandoffError, setStreetHandoffError] = useState(false);
   const [popularPlaceHandoffError, setPopularPlaceHandoffError] = useState(false);
   const [foodMapHandoffError, setFoodMapHandoffError] = useState(false);
-  const [hotelResultLimit, setHotelResultLimit] = useState(24);
-  const [foodResultLimit, setFoodResultLimit] = useState(24);
+  const [hotelResultLimit, setHotelResultLimit] = useState(12);
+  const [foodResultLimit, setFoodResultLimit] = useState(12);
   const [streetResultLimit, setStreetResultLimit] = useState(24);
   const [popularPlaceResultLimit, setPopularPlaceResultLimit] = useState(24);
   const [hotelHandoffError, setHotelHandoffError] = useState(false);
@@ -172,9 +186,9 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           if (!controller.signal.aborted) setHotelLoading(false);
         });
     };
-    const timer = window.setTimeout(loadSupplementaryPlaces, cached ? 2500 : 1200);
+    const cancelScheduledLoad = scheduleWhenIdle(loadSupplementaryPlaces);
     return () => {
-      window.clearTimeout(timer);
+      cancelScheduledLoad();
       controller.abort();
     };
   }, [category, hasTravelerAccess]);
@@ -183,14 +197,14 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     const controller = new AbortController();
     const cached = getCachedBangkokMapPlaces();
     if (cached) setOsmFoodPlaces(cached.places.filter((place) => place.category === 'Restaurants'));
-    const timer = window.setTimeout(() => {
+    const cancelScheduledLoad = scheduleWhenIdle(() => {
       if (controller.signal.aborted) return;
       fetchBangkokMapPlaces({ requireFoodAddressPrecision: true, signal: controller.signal })
         .then((places) => setOsmFoodPlaces(places.filter((place) => place.category === 'Restaurants')))
         .catch(() => undefined);
-    }, cached ? 2500 : 1200);
+    });
     return () => {
-      window.clearTimeout(timer);
+      cancelScheduledLoad();
       controller.abort();
     };
   }, [category, hasTravelerAccess]);
@@ -686,7 +700,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             />
           ))}
           </section>
-          {displayedHotelListings.length > hotelResultLimit && <button className="hotel-show-more" type="button" onClick={() => setHotelResultLimit((limit) => limit + 24)} data-testid="button-show-more-hotels">Show more hotels</button>}
+          {displayedHotelListings.length > hotelResultLimit && <button className="hotel-show-more" type="button" onClick={() => setHotelResultLimit((limit) => limit + 12)} data-testid="button-show-more-hotels">Show more hotels</button>}
         </> : (
           <div className="hotel-directory-empty">
             <strong>{hotelSavedOnly
@@ -781,7 +795,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               );
             })}
           </section>
-          {filteredFoodListings.length > foodResultLimit && <button className="hotel-show-more" type="button" onClick={() => setFoodResultLimit((limit) => limit + 24)}>Show more directory records</button>}
+          {filteredFoodListings.length > foodResultLimit && <button className="hotel-show-more" type="button" onClick={() => setFoodResultLimit((limit) => limit + 12)}>Show more directory records</button>}
         </> : <div className="hotel-directory-empty">
               <strong>No places match these filters.</strong>
               <button type="button" className="eat-directory-filter__clear" onClick={clearFoodFilters}>Clear filters</button>

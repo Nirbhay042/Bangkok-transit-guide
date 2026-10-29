@@ -44,7 +44,8 @@ export function HotelListingCard({ listing, index, saved, onToggleSaved, onFindH
         {listing.imageUrl && <img
           src={listing.imageUrl}
           alt={listing.imageAlt ?? `Photo of ${listing.name}`}
-          loading="lazy"
+          loading={index < 2 ? 'eager' : 'lazy'}
+          fetchPriority={index === 0 ? 'high' : 'auto'}
           decoding="async"
           onLoad={(event) => {
             const image = event.currentTarget;
