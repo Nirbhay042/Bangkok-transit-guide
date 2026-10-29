@@ -1,0 +1,661 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  --app-font-sans: 'Plus Jakarta Sans', sans-serif;
+  --app-font-serif: Georgia, serif;
+  --app-font-mono: 'DM Mono', monospace;
+  --background: 258 42% 98%;
+  --foreground: 252 17% 9%;
+  --border: 252 24% 87%;
+  --primary: 263 67% 52%;
+  --primary-foreground: 0 0% 100%;
+  --muted: 255 38% 95%;
+  --muted-foreground: 251 11% 38%;
+  --bkk-ink: #17151d;
+  --bkk-copy: #25222c;
+  --bkk-copy-soft: #514b5b;
+  --bkk-violet: #7045dc;
+  --bkk-pink: #d950a7;
+  --bkk-gradient: linear-gradient(105deg, #7045dc 0%, #a544d3 52%, #dc55a3 100%);
+  --dashboard-navy: #171b3b;
+  --dashboard-indigo: #433b8f;
+  --dashboard-plum: #57315f;
+  --dashboard-blue: #4388d2;
+  --dashboard-pink: #d950a7;
+}
+
+.dashboard-current,
+.dashboard-current * {
+  box-sizing: border-box;
+}
+
+.dashboard-current {
+  min-height: 100vh;
+  background: #f8f6fd;
+  color: var(--bkk-ink);
+  font-family: var(--app-font-sans);
+}
+
+.dashboard-current .planner-shell {
+  min-height: 100vh;
+  background: #f8f6fd;
+  color: var(--bkk-ink);
+}
+
+.dashboard-current .planner-topbar {
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 12px max(5.2vw, calc((100vw - 1180px) / 2));
+  border-bottom: 1px solid #e2ddef;
+  background: #fff;
+}
+
+.dashboard-current .wordmark {
+  display: flex;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+.dashboard-current .mark {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #7045dc;
+  border-radius: 50%;
+  color: #7045dc;
+  font: 500 17px Georgia, serif;
+}
+
+.dashboard-current .planner-nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.dashboard-current .planner-nav a {
+  color: #514b5b;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dashboard-current .planner-nav a.nav-current {
+  color: #5630bd;
+}
+
+.dashboard-current .planner-main {
+  width: 89.6%;
+  max-width: 1160px;
+  min-height: calc(100vh - 136px);
+  margin: 0 auto;
+  padding: 60px 0 90px;
+}
+
+.dashboard-current .traveler-hub-content {
+  min-width: 0;
+}
+
+.dashboard-current .planner-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 38px;
+}
+
+.dashboard-current .planner-heading h1 {
+  max-width: 780px;
+  margin: 16px 0 12px;
+  color: var(--bkk-ink);
+  font: 500 clamp(42px, 5.4vw, 67px) / 1.04 Georgia, serif;
+  letter-spacing: -.045em;
+}
+
+.dashboard-current .planner-heading p {
+  max-width: 620px;
+  margin: 0;
+  color: #5a5364;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.dashboard-current .mini-label {
+  color: #7045dc;
+  font: 9px var(--app-font-mono);
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+.dashboard-current .profile-map-section {
+  margin: 0 0 52px;
+}
+
+.dashboard-current .bangkok-map {
+  --map-ink: #211d29;
+  --map-muted: #5e5669;
+  --map-paper: #fcfbff;
+  --map-line: #e0daeb;
+  --map-rust: #7045dc;
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  color: var(--map-ink);
+  font-family: var(--app-font-sans);
+}
+
+.dashboard-current .profile-map-heading {
+  margin: 40px 0 16px;
+}
+
+.dashboard-current .profile-map-heading h2,
+.dashboard-current .profile-section-head h2 {
+  margin: 7px 0 0;
+  color: var(--bkk-ink);
+  font: 500 30px / 1.15 Georgia, serif;
+}
+
+.dashboard-current .profile-map-heading p {
+  max-width: 620px;
+  margin: 8px 0 0;
+  color: var(--bkk-copy);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.dashboard-current .bangkok-map__toolbar {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.dashboard-current .bangkok-map__search {
+  display: flex;
+  min-width: 0;
+  min-height: 42px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  border: 1px solid var(--map-line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--map-muted);
+}
+
+.dashboard-current .bangkok-map__search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--map-ink);
+  font: inherit;
+  font-size: 12px;
+}
+
+.dashboard-current .bangkok-map__search-submit {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--map-ink);
+  cursor: pointer;
+}
+
+.dashboard-current .bangkok-map__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.dashboard-current .bangkok-map__button {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--map-line);
+  border-radius: 8px;
+  padding: 8px 11px;
+  background: #fff;
+  color: var(--map-ink);
+  font: 500 11px var(--app-font-sans);
+  white-space: nowrap;
+}
+
+.dashboard-current .bangkok-map__filter-panel {
+  display: grid;
+  gap: 9px;
+  padding: 13px 15px;
+  border: 1px solid #e2deea;
+  border-radius: 12px;
+  background: #f7f6fa;
+}
+
+.dashboard-current .bangkok-map__filter-heading {
+  display: flex;
+  justify-content: space-between;
+  color: #777182;
+  font: 9px var(--app-font-mono);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.dashboard-current .bangkok-map__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dashboard-current .bangkok-map__filter {
+  min-height: 34px;
+  border: 1px solid #e4e1e9;
+  border-radius: 999px;
+  padding: 6px 12px 6px 9px;
+  background: #fff;
+  color: #514b5b;
+  font: 500 10px var(--app-font-sans);
+}
+
+.dashboard-current .bangkok-map__filter[aria-pressed='true'] {
+  border-color: #d8cbed;
+  background: #f0eafb;
+  color: #4d337f;
+}
+
+.dashboard-current .bangkok-map__workspace {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: min(68vh, 600px);
+  min-height: 450px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid #ddd9e4;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(48 39 61 / 8%);
+}
+
+.dashboard-current .bangkok-map__canvas {
+  position: relative;
+  min-height: 430px;
+  overflow: hidden;
+  border: 1px solid #d8d5df;
+  border-radius: 14px;
+  isolation: isolate;
+  background-color: #e5f1e8;
+  background-image:
+    linear-gradient(35deg, transparent 46%, #fff 46.3%, #fff 47.2%, transparent 47.5%),
+    linear-gradient(120deg, transparent 38%, #fff 38.4%, #fff 39.1%, transparent 39.5%),
+    linear-gradient(165deg, transparent 59%, #fff 59.3%, #fff 60%, transparent 60.3%),
+    repeating-linear-gradient(0deg, transparent 0 52px, rgb(140 162 148 / 18%) 53px 54px),
+    repeating-linear-gradient(90deg, transparent 0 70px, rgb(140 162 148 / 18%) 71px 72px);
+}
+
+.dashboard-current .bangkok-map__route {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid #e0daeb;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.dashboard-current .bangkok-map__route-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #5630bd;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dashboard-current .bangkok-map__route-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dashboard-current .bangkok-map__route-fields label {
+  display: grid;
+  gap: 7px;
+  color: #625b6d;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.dashboard-current .bangkok-map__route-fields select {
+  min-width: 0;
+  min-height: 42px;
+  border: 1px solid #e0daeb;
+  border-radius: 8px;
+  padding: 0 10px;
+  background: #fff;
+  color: #25222c;
+  font: 12px var(--app-font-sans);
+}
+
+.dashboard-current .map-preview-waterway {
+  position: absolute;
+  top: -10%;
+  left: 47%;
+  width: 17%;
+  height: 125%;
+  border-radius: 50%;
+  background: #9bcbd0;
+  opacity: .76;
+  transform: rotate(20deg);
+}
+
+.dashboard-current .map-preview-district {
+  position: absolute;
+  color: #718076;
+  font: 500 10px var(--app-font-mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.dashboard-current .map-preview-district--oldtown { top: 25%; left: 19%; }
+.dashboard-current .map-preview-district--silom { top: 58%; left: 63%; }
+.dashboard-current .map-preview-district--sukhumvit { top: 35%; left: 70%; }
+
+.dashboard-current .map-preview-pin {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50% 50% 50% 4px;
+  background: #7045dc;
+  color: #fff;
+  box-shadow: 0 3px 10px rgb(39 25 64 / 24%);
+  transform: rotate(-45deg);
+}
+
+.dashboard-current .map-preview-pin svg {
+  transform: rotate(45deg);
+}
+
+.dashboard-current .map-preview-pin--palace { top: 33%; left: 33%; }
+.dashboard-current .map-preview-pin--market { top: 57%; left: 69%; background: #d950a7; }
+
+.dashboard-current .map-preview-label {
+  position: absolute;
+  z-index: 2;
+  top: 34%;
+  left: calc(33% + 36px);
+  border: 1px solid #e2ddef;
+  border-radius: 6px;
+  padding: 6px 9px;
+  background: #fff;
+  color: #25222c;
+  font-size: 10px;
+  box-shadow: 0 2px 8px rgb(39 25 64 / 12%);
+}
+
+.dashboard-current .map-preview-note {
+  position: absolute;
+  z-index: 3;
+  right: 12px;
+  bottom: 12px;
+  max-width: min(360px, calc(100% - 24px));
+  margin: 0;
+  border: 1px solid #e0daeb;
+  border-radius: 8px;
+  padding: 8px 11px;
+  background: rgb(255 255 255 / 94%);
+  color: #514b5b;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.dashboard-current .profile-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 40px 0 15px;
+}
+
+.dashboard-current .profile-section-head > a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #5630bd;
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.dashboard-current .saved-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.dashboard-current .saved-place {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 13px;
+  padding: 15px;
+  border: 1px solid #e2ddef;
+  border-radius: 8px;
+  background: #fff;
+  color: #25222c;
+}
+
+.dashboard-current .saved-place__open {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 13px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+}
+
+.dashboard-current .saved-place__open > span {
+  min-width: 0;
+  flex: 1;
+}
+
+.dashboard-current .saved-place__open b {
+  display: block;
+  font: 600 14px var(--app-font-sans);
+}
+
+.dashboard-current .saved-place__open small {
+  display: block;
+  margin-top: 4px;
+  color: #625b6d;
+  font-size: 10px;
+}
+
+.dashboard-current .saved-place__remove {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  border: 1px solid #e2ddef;
+  border-radius: 50%;
+  padding: 0;
+  background: #fff;
+  color: #625b6d;
+  cursor: pointer;
+}
+
+.dashboard-current .empty-panel {
+  display: flex;
+  min-height: 220px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 32px;
+  border: 1px dashed #c9c1d7;
+  background: #fff;
+  color: #514b5b;
+}
+
+.dashboard-current .empty-panel h3 {
+  margin: 9px 0 6px;
+  color: #211d29;
+  font: 500 27px Georgia, serif;
+}
+
+.dashboard-current .empty-panel p {
+  max-width: 480px;
+  margin: 0 0 17px;
+  color: #625b6d;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.dashboard-current .button-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #c9c1d7;
+  border-radius: 6px;
+  padding: 10px 13px;
+  color: #5630bd;
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.dashboard-current .planner-footer {
+  display: grid;
+  grid-template-columns: minmax(190px, .85fr) minmax(0, 2fr);
+  gap: 18px 28px;
+  padding: 22px max(5.2vw, calc((100vw - 1180px) / 2));
+  border-top: 1px solid #e2ddef;
+  background: #fff;
+  color: #211d29;
+}
+
+.dashboard-current .planner-footer__intro {
+  display: grid;
+  gap: 6px;
+}
+
+.dashboard-current .planner-footer__intro strong {
+  font-size: 13px;
+}
+
+.dashboard-current .planner-footer__intro span {
+  color: #625b6d;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.dashboard-current .planner-footer__features {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 17px;
+}
+
+.dashboard-current .planner-footer__features a {
+  color: #211d29;
+  font-size: 11px;
+  text-decoration: none;
+}
+
+@media (max-width: 760px) {
+  .dashboard-current .planner-topbar {
+    padding-inline: 18px;
+  }
+
+  .dashboard-current .planner-nav {
+    gap: 10px;
+  }
+
+  .dashboard-current .planner-nav a {
+    font-size: 10px;
+  }
+
+  .dashboard-current .planner-main {
+    width: auto;
+    padding: 34px 20px 58px;
+  }
+
+  .dashboard-current .planner-heading {
+    display: block;
+    margin-bottom: 30px;
+  }
+
+  .dashboard-current .planner-heading h1 {
+    margin-top: 10px;
+    font-size: clamp(36px, 9vw, 52px);
+  }
+
+  .dashboard-current .profile-section-head h2,
+  .dashboard-current .profile-map-heading h2 {
+    font-size: 26px;
+  }
+
+  .dashboard-current .bangkok-map__toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-current .bangkok-map__tools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-current .bangkok-map__button {
+    min-width: 0;
+    white-space: normal;
+  }
+
+  .dashboard-current .bangkok-map__workspace {
+    height: 58vh;
+    min-height: 390px;
+  }
+
+  .dashboard-current .bangkok-map__route-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-current .saved-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-current .planner-footer {
+    grid-template-columns: 1fr;
+    padding-inline: 20px;
+  }
+}
+
+@media (max-width: 460px) {
+  .dashboard-current .planner-nav a:nth-child(n + 3) {
+    display: none;
+  }
+
+  .dashboard-current .profile-section-head {
+    align-items: flex-start;
+  }
+
+  .dashboard-current .profile-section-head > a {
+    max-width: 42%;
+    justify-content: flex-end;
+    text-align: right;
+  }
+}
