@@ -335,30 +335,31 @@
 }
 
 .metro-map__artwork svg .station-label {
-  fill: #28343a;
-  stroke: #f2efe6;
-  stroke-width: 2.2px;
+  fill: #17272a;
+  stroke: #fffdf7;
+  stroke-width: 2px;
   stroke-linejoin: round;
   paint-order: stroke fill;
   font-family: var(--app-font-sans, sans-serif);
-  font-size: 7.4px;
-  font-weight: 650;
-  letter-spacing: -0.04px;
+  font-size: 8.4px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-rendering: geometricPrecision;
   pointer-events: none;
 }
 
 .metro-map__artwork svg .station-label--reference,
 .metro-map__artwork svg .station-label--fallback {
-  font-size: 3.6px;
-  font-weight: 700;
+  font-size: 5.4px;
+  font-weight: 750;
   letter-spacing: 0;
-  stroke-width: 1.3px;
+  stroke-width: 1.4px;
 }
 
 .metro-map__artwork svg .map-station[data-label-priority="true"] .station-label {
-  fill: #17272a;
-  font-weight: 750;
-  stroke-width: 2.8px;
+  fill: #101f22;
+  font-weight: 800;
+  stroke-width: 2.2px;
 }
 
 .metro-map__artwork svg [data-reference-stations] {
@@ -375,7 +376,7 @@
 }
 
 .metro-map__artwork:not([data-zoom-large="true"]) svg .map-station[data-label-priority="true"] .station-label--fallback {
-  font-size: 7.4px;
+  font-size: 8.4px;
 }
 
 .metro-map__artwork:not([data-all-stations-visible="true"]) svg .map-station[data-label-priority="false"] .station-label {
