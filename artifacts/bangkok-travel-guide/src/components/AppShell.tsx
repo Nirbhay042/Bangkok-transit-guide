@@ -55,7 +55,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
     || currentPath.startsWith('/shared-trips/');
   const { isSignedIn, isLoaded } = useAuth();
   const footerFeatures = [
-    { href: '/dashboard', label: 'Dashboard' },
+    { href: '/dashboard', label: 'Map' },
     { href: '/guide/hotels', label: 'Hotels' },
     { href: '/guide/food', label: 'Eat' },
     { href: '/guide/metro', label: 'Metro' },
@@ -84,7 +84,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
         <nav ref={navRef} id="planner-main-navigation" className={`planner-nav${mobileNavOpen ? ' open' : ''}`} aria-label="Main navigation">
           {isLoaded && isSignedIn ? (
             <>
-              <Link href="/dashboard" onClick={() => setMobileNavOpen(false)} aria-current={currentPath === '/dashboard' ? 'page' : undefined} className={currentPath === '/dashboard' ? 'nav-current' : undefined} data-testid="link-dashboard">Dashboard</Link>
+              <Link href="/dashboard" onClick={() => setMobileNavOpen(false)} aria-current={currentPath === '/dashboard' ? 'page' : undefined} className={currentPath === '/dashboard' ? 'nav-current' : undefined} data-testid="link-dashboard">Map</Link>
               {travelerNavigationCategories.map((category) => (
                 <Link
                   key={category}

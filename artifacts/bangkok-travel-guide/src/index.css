@@ -4763,3 +4763,23 @@ main[style*="min-height: 100dvh"] {
     max-height: 140px;
   }
 }
+
+#home-main-navigation > a,
+#home-main-navigation .language-menu-trigger,
+#home-main-navigation .language-menu-current,
+#home-main-navigation .profile-menu-trigger,
+#top .topbar .auth-link-sign-in,
+#top .topbar .language-menu-option,
+#top .topbar .profile-menu-list a,
+#top .topbar .profile-menu-list button {
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+  opacity: 1 !important;
+}
+
+#home-main-navigation > a *,
+#home-main-navigation .language-menu-trigger *,
+#home-main-navigation .profile-menu-trigger * {
+  color: inherit !important;
+  -webkit-text-fill-color: inherit !important;
+}

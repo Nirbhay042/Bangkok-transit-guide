@@ -1070,3 +1070,7 @@
     padding: 25px 18px;
   }
 }
+
+.planner-shell.dashboard-polish .planner-heading {
+  display: none !important;
+}
