@@ -3,17 +3,17 @@ name: Metro route focus
 description: Expected route highlight and station-search behavior for the Bangkok metro map.
 ---
 
-Do not draw the selected From-To route as a glowing or colored overlay on the map. Keep route geometry available for the route summary, fare, and endpoint locations. Each station suggestion list must stay directly below its own search input. Run route geometry only after a station is selected, not on every query keystroke.
+Do not draw the selected From-To route as a glowing or colored overlay on the map. When a route is selected, keep the surrounding map’s existing faded/dim treatment. Keep route geometry available for the route summary, fare, and endpoint locations. Each station suggestion list must stay directly below its own search input. Run route geometry only after a station is selected, not on every query keystroke.
 
 **Why:** The user later asked to remove the From-To map highlight while keeping all other route features unchanged; earlier they also reported freezing during station search.
 
-**How to apply:** Preserve the map’s normal appearance when stations are selected. Keep route-derived endpoint markers, vertical summary, and fare behavior, but do not render a dynamic route path over the map.
+**How to apply:** Fade the map image when a valid route is selected, but do not render a dynamic colored route path over it. Keep route-derived endpoint markers, vertical summary, and fare behavior.
 
 When a station pair resolves to multiple shared service lines, test each direct line candidate until its SVG geometry produces a connected route. Do not assume the first shared line key matches the branch drawn on the map.
 
 **Why:** The rail data can combine branch services and station names can appear on more than one line; choosing the first common line can fail to produce either the route or endpoint markers.
 
-**How to apply:** Resolve all direct line candidates in priority order, render only the first geometrically valid route, and use that route’s colors for its segment and endpoint markers.
+**How to apply:** Resolve all direct line candidates in priority order and keep route edges for summaries, fares, and endpoint locations, without drawing a route overlay on the map.
 
 Show a vertical route summary beneath the station selectors, with To at the top, From at the bottom, and each route leg colored by its actual transit line.
 

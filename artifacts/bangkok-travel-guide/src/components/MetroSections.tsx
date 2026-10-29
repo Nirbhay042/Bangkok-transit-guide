@@ -643,7 +643,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 aria-label="Bangkok transit map. Click a location to show its name. Select labels to copy. Pinch to zoom on touchscreens, or hold Control or Command while scrolling."
               >
                 <div
-                  className="metro-timings-map-canvas"
+                  className={`metro-timings-map-canvas${route ? ' has-active-route' : ''}`}
                   ref={mapCanvasRef}
                   style={{ width: `${mapZoom * 100}%` }}
                 >
