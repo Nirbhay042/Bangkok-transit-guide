@@ -44,3 +44,9 @@ Populate both From/To suggestions from the full user-provided station catalog, p
 **Why:** The user supplied the station catalog and asked to see all locations with matching line colors in both controls.
 
 **How to apply:** Merge catalog stations with fetched line data, preserve the catalog’s line/station order, deduplicate interchanges, and retain each station’s associated line colors in the search results.
+
+When user-provided route options exist for a station pair, show that pair’s primary route first and let travelers switch to the supplied alternate; use each route’s supplied fare.
+
+**Why:** The user provided route-specific primary and alternate paths with fares and asked for the primary to appear by default.
+
+**How to apply:** Follow the listed line segments for map highlighting and route summaries; do not substitute a graph-shortest route for a supplied option.
