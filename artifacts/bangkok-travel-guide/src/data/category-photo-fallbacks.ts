@@ -25,7 +25,83 @@ const foodPhotoPool: CategoryPhotoFallback[] = [
     url: new URL('../assets/category-fallbacks/thai-street-food.jpg', import.meta.url).href,
     alt: 'Representative Thai street-food stall',
   },
+  {
+    url: new URL('../assets/category-fallbacks/thai-food-pad-thai.jpg', import.meta.url).href,
+    alt: 'Representative Bangkok pad thai dish',
+  },
+  {
+    url: new URL('../assets/category-fallbacks/thai-food-mango-sticky-rice.jpg', import.meta.url).href,
+    alt: 'Representative Thai mango sticky rice',
+  },
+  {
+    url: new URL('../assets/category-fallbacks/thai-food-som-tam-grilled-chicken.jpg', import.meta.url).href,
+    alt: 'Representative Thai papaya salad and grilled chicken',
+  },
+  {
+    url: new URL('../assets/category-fallbacks/thai-food-green-curry.jpg', import.meta.url).href,
+    alt: 'Representative Thai green curry',
+  },
+  {
+    url: new URL('../assets/category-fallbacks/thai-food-thai-seafood.jpg', import.meta.url).href,
+    alt: 'Representative Thai seafood meal',
+  },
+  {
+    url: new URL('../assets/category-fallbacks/thai-food-bangkok-night-market.jpg', import.meta.url).href,
+    alt: 'Representative Bangkok night-market food stall',
+  },
 ];
+
+export type FoodCardPhotoPlan = {
+  hideSourcePhoto: boolean;
+  fallbackPhoto: CategoryPhotoFallback | null;
+};
+
+type FoodPhotoEntry = {
+  id: string;
+  imageUrl?: string;
+  galleryImages?: readonly { url: string }[];
+};
+
+export function planFoodCardPhotos(
+  entries: readonly FoodPhotoEntry[],
+  maxUsesPerImage = 5,
+): Map<string, FoodCardPhotoPlan> {
+  const usage = new Map<string, number>();
+  const plans = new Map<string, FoodCardPhotoPlan>();
+  let nextFallbackIndex = 0;
+
+  const recordUse = (url: string) => {
+    usage.set(url, (usage.get(url) ?? 0) + 1);
+  };
+
+  const nextFallback = () => {
+    for (let offset = 0; offset < foodPhotoPool.length; offset += 1) {
+      const index = (nextFallbackIndex + offset) % foodPhotoPool.length;
+      const photo = foodPhotoPool[index];
+      if ((usage.get(photo.url) ?? 0) >= maxUsesPerImage) continue;
+      recordUse(photo.url);
+      nextFallbackIndex = (index + 1) % foodPhotoPool.length;
+      return photo;
+    }
+    return null;
+  };
+
+  for (const entry of entries) {
+    const sourcePhotoUrl = entry.galleryImages?.[0]?.url ?? entry.imageUrl;
+    if (sourcePhotoUrl && (usage.get(sourcePhotoUrl) ?? 0) < maxUsesPerImage) {
+      recordUse(sourcePhotoUrl);
+      plans.set(entry.id, { hideSourcePhoto: false, fallbackPhoto: null });
+      continue;
+    }
+
+    plans.set(entry.id, {
+      hideSourcePhoto: Boolean(sourcePhotoUrl),
+      fallbackPhoto: nextFallback(),
+    });
+  }
+
+  return plans;
+}
 
 function stablePhotoIndex(id: string, count: number) {
   let hash = 2166136261;

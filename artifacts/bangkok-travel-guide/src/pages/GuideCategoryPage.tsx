@@ -18,6 +18,7 @@ import { buildHotelDirectory, hasHotelRateSnapshot, type HotelDirectoryListing }
 import { buildFoodDirectory } from '../data/food-directory';
 import { isPointInBangkok, type BangkokMapPlace } from '../data/bangkok-map';
 import { guideEntries, type GuideCategory, type GuideEntry } from '../data/guide';
+import { planFoodCardPhotos } from '../data/category-photo-fallbacks';
 import { curatedPlacePhotos } from '../data/place-photos';
 import { guideCoordinates } from '../data/coordinates';
 import { streetParts, streetPartById } from '../data/street-parts';
@@ -300,6 +301,10 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       return distanceA - distanceB || shuffleKey(a.id, refreshShuffleSeed) - shuffleKey(b.id, refreshShuffleSeed);
     });
   }, [foodListings, foodCategoryFilter, foodAreaFilter, foodPreferenceFilter, foodSearch, nearbyActive, nearbyPosition, refreshShuffleSeed]);
+  const foodCardPhotoPlans = useMemo(
+    () => planFoodCardPhotos(shuffleForRefresh(foodListings, refreshShuffleSeed)),
+    [foodListings, refreshShuffleSeed],
+  );
   const streetListings = useMemo(() => {
     const query = streetSearch.trim().toLocaleLowerCase();
     const withPositions = entries
@@ -759,17 +764,22 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         {foodMapHandoffError && <p className="form-error" role="alert">Could not open this place on the dashboard map. Please try again.</p>}
         {filteredFoodListings.length ? <>
           <section className="guide-grid guide-grid--horizontal" aria-label="Bangkok establishment directory from the spreadsheet and map listings">
-            {filteredFoodListings.slice(0, foodResultLimit).map((entry, index) => (
-              <GuideCard
-                key={entry.id}
-                entry={entry}
-                index={index}
-                saved={favoriteIds.has(entry.id)}
-                ratingSummary={summariesByPlace.get(entry.id) ?? null}
-                onToggleSaved={() => toggleFavorite(entry.id)}
-                onFindFood={findFoodPlace}
-              />
-            ))}
+            {filteredFoodListings.slice(0, foodResultLimit).map((entry, index) => {
+              const photoPlan = foodCardPhotoPlans.get(entry.id);
+              return (
+                <GuideCard
+                  key={entry.id}
+                  entry={entry}
+                  index={index}
+                  saved={favoriteIds.has(entry.id)}
+                  ratingSummary={summariesByPlace.get(entry.id) ?? null}
+                  onToggleSaved={() => toggleFavorite(entry.id)}
+                  onFindFood={findFoodPlace}
+                  foodFallbackPhoto={photoPlan?.fallbackPhoto ?? null}
+                  hideFoodSourcePhoto={photoPlan?.hideSourcePhoto}
+                />
+              );
+            })}
           </section>
           {filteredFoodListings.length > foodResultLimit && <button className="hotel-show-more" type="button" onClick={() => setFoodResultLimit((limit) => limit + 24)}>Show more directory records</button>}
         </> : <div className="hotel-directory-empty">
