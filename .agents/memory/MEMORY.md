@@ -7,7 +7,7 @@
 - [Bangkok guide localization](language-localization.md) — support eleven locales while keeping traveler-written reviews, posts, trip details, and photo captions original.
 - [Autoplay destination videos](autoplay-destination-video.md) — use the exact 15-second YouTube clip; avoid extra links/controls and disclose preview anti-bot blocks.
 - [Hotel photo sourcing](hotel-video-photos.md) — use exact licensed hotel photos; keep required attribution on Photo Credits, not beside images.
-- [Guide photo sourcing](place-photo-attribution.md) — use source-safe representative food/street photos; cap food-image reuse at five cards each.
+- [Guide photo sourcing](place-photo-attribution.md) — use source-safe representative photos, plant-based visuals for veg-tagged cards, and cap food-photo reuse at five cards.
 - [Spreadsheet directory placement](spreadsheet-directory-placement.md) — preserve Eat sheets and filters; show only real traveler ratings, without seeded scores or empty placeholders.
 - [Official metro timetable policy](metro-timetable-policy.md) — use official schedules only; flag missing times for the user to verify, never estimate them.
 - [Official Bangkok rail station data](bangkok-rail-station-data.md) — EBM’s station-list service covers five lines; check current operator counts and Pink Line branch stops.
