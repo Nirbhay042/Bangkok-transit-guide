@@ -3,29 +3,17 @@ name: Metro route focus
 description: Expected route highlight and station-search behavior for the Bangkok metro map.
 ---
 
-For the Bangkok transit planner, glow only the map segment between the selected From and To stations, not the full line. Show both endpoints with pin markers whose tips land on the exact mapped station points, plus station-name callouts. Each station suggestion list must stay directly below its own search input. Run route geometry only after a station is selected, not on every query keystroke.
+Do not draw the selected From-To route as a glowing or colored overlay on the map. Keep route geometry available for the route summary, fare, and endpoint locations. Each station suggestion list must stay directly below its own search input. Run route geometry only after a station is selected, not on every query keystroke.
 
-**Why:** The user corrected whole-line glow and misplaced suggestions, then reported the page freezing during station search; route geometry work must not block typing.
+**Why:** The user later asked to remove the From-To map highlight while keeping all other route features unchanged; earlier they also reported freezing during station search.
 
-**How to apply:** Preserve these interaction expectations when changing the transit map, station search, or route planner. Derive the pin-tip positions from the selected route geometry anchors and keep labels visually connected to each pin.
+**How to apply:** Preserve the map’s normal appearance when stations are selected. Keep route-derived endpoint markers, vertical summary, and fare behavior, but do not render a dynamic route path over the map.
 
 When a station pair resolves to multiple shared service lines, test each direct line candidate until its SVG geometry produces a connected route. Do not assume the first shared line key matches the branch drawn on the map.
 
 **Why:** The rail data can combine branch services and station names can appear on more than one line; choosing the first common line can fail to produce either the route or endpoint markers.
 
 **How to apply:** Resolve all direct line candidates in priority order, render only the first geometrically valid route, and use that route’s colors for its segment and endpoint markers.
-
-Keep selected-route paths and endpoint markers inside the SVG markup React renders; do not append unmanaged SVG nodes after render.
-
-**Why:** A later React render rewrites `dangerouslySetInnerHTML`, silently removing route nodes that were manually appended to the live SVG.
-
-**How to apply:** Calculate geometry from the attached SVG, serialize the selected overlays into the SVG markup state, and render that complete markup through React.
-
-Keep selected routes visually continuous across fragmented SVG paths and line transfers.
-
-**Why:** Separate route segments and interchange platforms can have slightly different coordinates, making a valid multi-leg selection look broken.
-
-**How to apply:** Follow traversal order and connect adjacent segment endpoints where their map coordinates differ, while retaining each transit line’s own color.
 
 Show a vertical route summary beneath the station selectors, with To at the top, From at the bottom, and each route leg colored by its actual transit line.
 

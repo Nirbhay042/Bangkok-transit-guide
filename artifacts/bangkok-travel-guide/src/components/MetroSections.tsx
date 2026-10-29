@@ -643,7 +643,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 aria-label="Bangkok transit map. Click a location to show its name. Select labels to copy. Pinch to zoom on touchscreens, or hold Control or Command while scrolling."
               >
                 <div
-                  className={`metro-timings-map-canvas${route ? ' has-active-route' : ''}`}
+                  className="metro-timings-map-canvas"
                   ref={mapCanvasRef}
                   style={{ width: `${mapZoom * 100}%` }}
                 >
@@ -656,25 +656,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
                     draggable={false}
                     decoding="async"
                   />
-                  {route && (
-                    <svg
-                      className="metro-timings-route-highlight-dynamic"
-                      viewBox={`0 0 ${STITCHED_MAP_WIDTH} ${STITCHED_MAP_HEIGHT}`}
-                      preserveAspectRatio="none"
-                      aria-label={`Selected route from ${selectedFrom?.name} to ${selectedTo?.name}`}
-                      role="img"
-                      data-testid="map-route-highlight"
-                    >
-                      {route.map((edge, index) => (
-                        <polyline
-                          key={`l${index}`}
-                          className={`metro-route-line${edge.line === 'transfer' ? ' is-transfer' : ''}`}
-                          points={edge.points.map((p) => `${p.x},${p.y}`).join(' ')}
-                          stroke={edge.color}
-                        />
-                      ))}
-                    </svg>
-                  )}
                   <div className="metro-timings-map-overlay" role="group" aria-label="Clickable and selectable map location names">
                     <svg viewBox={`0 0 ${STITCHED_MAP_WIDTH} ${STITCHED_MAP_HEIGHT}`} preserveAspectRatio="none">
                       {MAP_ANCHORS.map((anchor) => {
