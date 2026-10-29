@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @layer theme, base, clerk, components, utilities;
 @import 'tailwindcss';
 @import '@clerk/themes/shadcn.css';
@@ -21,48 +21,48 @@
 }
 
 :root {
-  --background: 258 42% 98%;
-  --foreground: 252 17% 9%;
-  --border: 252 24% 87%;
-  --primary: 263 67% 52%;
+  --background: 230 45% 98%;
+  --foreground: 224 43% 13%;
+  --border: 228 30% 88%;
+  --primary: 217 91% 55%;
   --primary-foreground: 0 0% 100%;
-  --muted: 255 38% 95%;
-  --muted-foreground: 251 11% 38%;
-  --bkk-jade: #6d42d8;
-  --bkk-jade-deep: #5630bd;
-  --bkk-ink: #17151d;
-  --bkk-copy: #25222c;
-  --bkk-copy-soft: #514b5b;
-  --bkk-lotus: #ba4eaa;
-  --bkk-marigold: #a967d1;
-  --bkk-surface: #fbfaff;
-  --bkk-surface-soft: #f0edfb;
-  --bkk-surface-warm: #f7f3fc;
-  --bkk-surface-peach: #f8eff8;
-  --bkk-surface-marigold: #f4f0fc;
-  --bkk-surface-aqua: #f0eefb;
-  --bkk-surface-lotus: #f7edf7;
-  --bkk-line: #ded8eb;
-  --bkk-violet: #7045dc;
-  --bkk-pink: #d950a7;
-  --bkk-gradient: linear-gradient(105deg, #7045dc 0%, #a544d3 52%, #dc55a3 100%);
-  --app-font-sans: 'DM Sans', sans-serif;
-  --app-font-serif: 'Playfair Display', Georgia, serif;
+  --muted: 228 44% 95%;
+  --muted-foreground: 224 18% 39%;
+  --bkk-jade: #2563eb;
+  --bkk-jade-deep: #1d4ed8;
+  --bkk-ink: #111b36;
+  --bkk-copy: #26334f;
+  --bkk-copy-soft: #58657f;
+  --bkk-lotus: #ec4899;
+  --bkk-marigold: #eab308;
+  --bkk-surface: #ffffff;
+  --bkk-surface-soft: #f0f4ff;
+  --bkk-surface-warm: #f4f1ff;
+  --bkk-surface-peach: #fff1f7;
+  --bkk-surface-marigold: #fff9e7;
+  --bkk-surface-aqua: #eef5ff;
+  --bkk-surface-lotus: #fff0f7;
+  --bkk-line: #dfe4f1;
+  --bkk-violet: #9333ea;
+  --bkk-pink: #ec4899;
+  --bkk-gradient: linear-gradient(110deg, #2563eb 0%, #9333ea 56%, #ec4899 100%);
+  --app-font-sans: 'Plus Jakarta Sans', sans-serif;
+  --app-font-serif: 'Plus Jakarta Sans', sans-serif;
   --app-font-mono: 'DM Mono', monospace;
   --radius: 0.75rem;
 }
 
 .dark {
-  --background: 258 24% 12%;
-  --foreground: 255 35% 96%;
-  --border: 255 18% 28%;
-  --primary: 263 74% 68%;
+  --background: 230 34% 12%;
+  --foreground: 225 40% 96%;
+  --border: 228 20% 28%;
+  --primary: 217 91% 64%;
   --primary-foreground: 255 30% 10%;
-  --muted: 255 18% 20%;
-  --muted-foreground: 255 15% 72%;
-  --bkk-ink: #f7f4fc;
-  --bkk-copy: #ece8f3;
-  --bkk-copy-soft: #c9c2d4;
+  --muted: 228 22% 20%;
+  --muted-foreground: 225 16% 72%;
+  --bkk-ink: #f5f7ff;
+  --bkk-copy: #e7ecfb;
+  --bkk-copy-soft: #c4cee4;
 }
 
 @layer base {
@@ -4782,4 +4782,426 @@ main[style*="min-height: 100dvh"] {
 #home-main-navigation .profile-menu-trigger * {
   color: inherit !important;
   -webkit-text-fill-color: inherit !important;
+}
+
+/* Field-guide theme: the cool lilac header and ink-blue/purple homepage hero
+   become the shared visual language on every route outside the embedded home. */
+:root {
+  --guide-canvas: #f3f5fc;
+  --guide-lilac: #f0ebff;
+  --guide-ink: #111b36;
+  --guide-copy: #52617c;
+  --guide-line: #dfe4f1;
+  --guide-blue: #2563eb;
+  --guide-purple: #9333ea;
+  --guide-pink: #ec4899;
+  --guide-gold: #eab308;
+  --guide-hero: linear-gradient(128deg, #0f172a 0%, #1e1b4b 55%, #311042 100%);
+}
+
+@layer base {
+  body { background: var(--guide-canvas); color: var(--guide-ink); font-family: var(--app-font-sans); }
+  :is(button, input, select, textarea, a):focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 3px;
+  }
+}
+
+.topbar,
+.planner-topbar {
+  position: relative;
+  z-index: 1300;
+  border-bottom: 1px solid #e1daf4;
+  background: rgb(240 235 255 / 96%);
+  color: var(--guide-ink);
+  backdrop-filter: blur(14px);
+}
+.wordmark { color: var(--guide-ink); }
+.mark {
+  border: 0;
+  color: #fff;
+  background: var(--guide-hero);
+  font-family: var(--app-font-sans);
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgb(37 99 235 / 20%);
+}
+.wordmark strong { color: var(--guide-ink); font-family: var(--app-font-sans); }
+.wordmark small { color: #68738f; }
+.planner-nav { gap: clamp(10px, 1.5vw, 22px); }
+.planner-nav > a,
+.planner-nav .profile-menu-trigger,
+.planner-nav .language-menu-trigger,
+.top-nav > a {
+  color: #45516c;
+  font-family: var(--app-font-sans);
+  font-size: 12px;
+  font-weight: 700;
+}
+.planner-nav > a:hover,
+.planner-nav > a.nav-current,
+.planner-nav .profile-menu-trigger:hover,
+.planner-nav .language-menu-trigger:hover,
+.top-nav > a:hover { color: var(--guide-blue); }
+.planner-nav .nav-signup,
+.auth-link-sign-up {
+  border: 0;
+  border-radius: 11px;
+  background: var(--guide-blue);
+  color: #fff;
+  box-shadow: 0 5px 13px rgb(37 99 235 / 18%);
+}
+.planner-nav .nav-signup:hover,
+.auth-link-sign-up:hover { background: #1d4ed8; color: #fff; }
+.menu-toggle,
+.planner-menu-toggle { color: #35415f; }
+.profile-menu-list,
+.language-menu-list {
+  border-color: var(--guide-line);
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 16px 42px rgb(32 38 72 / 15%);
+}
+.profile-menu-list a:hover,
+.profile-menu-list button:hover,
+.language-menu-option:hover,
+.language-menu-option[aria-selected="true"] { background: #f0f4ff; color: #1d4ed8; }
+.profile-menu-trigger:focus-visible,
+.profile-menu-list :is(a, button):focus-visible,
+.language-menu :is(button, a):focus-visible,
+.auth-actions a:focus-visible { outline-color: var(--guide-blue); }
+
+.planner-shell {
+  min-height: 100dvh;
+  background: var(--guide-canvas);
+  color: var(--guide-ink);
+  font-family: var(--app-font-sans);
+}
+.planner-main {
+  max-width: 1280px;
+  width: min(100% - 48px, 1180px);
+  padding: clamp(28px, 4vw, 54px) 0 76px;
+}
+.planner-heading {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  overflow: hidden;
+  margin: 0 0 30px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 24px;
+  padding: clamp(28px, 5vw, 58px);
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 88% 15%, rgb(37 99 235 / 29%), transparent 36%),
+    radial-gradient(ellipse at 92% 100%, rgb(236 72 153 / 22%), transparent 36%),
+    var(--guide-hero);
+  box-shadow: 0 18px 45px rgb(30 27 75 / 14%);
+}
+.planner-heading::after {
+  position: absolute;
+  z-index: -1;
+  right: -80px;
+  bottom: -220px;
+  width: 410px;
+  height: 410px;
+  border: 1px solid rgb(255 255 255 / 13%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 36px rgb(255 255 255 / 3%), 0 0 0 78px rgb(255 255 255 / 2%);
+  content: "";
+  pointer-events: none;
+}
+.planner-heading > div { position: relative; z-index: 1; max-width: 780px; }
+.planner-heading .eyebrow,
+.planner-heading .eyebrow:before { color: #f3c65b; background-color: #f3c65b; }
+.planner-heading .eyebrow { background: none; }
+.planner-heading h1 {
+  max-width: 20ch;
+  margin: 0 0 12px;
+  color: #fff;
+  font-family: var(--app-font-sans);
+  font-size: clamp(34px, 5vw, 60px);
+  font-weight: 800;
+  letter-spacing: -.05em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+.planner-heading p {
+  max-width: 58ch;
+  color: #d3d9ea;
+  font-size: clamp(14px, 1.25vw, 17px);
+  line-height: 1.7;
+}
+.planner-heading-actions { position: relative; z-index: 2; margin-top: 20px; }
+.planner-footer {
+  border-color: var(--guide-line);
+  background: #e9e5f6;
+  color: #46516b;
+  font-family: var(--app-font-sans);
+}
+.planner-footer__intro strong,
+.planner-footer__features a { color: #202c49; font-family: var(--app-font-sans); }
+.planner-footer__features a:hover { color: var(--guide-blue); }
+.traveler-hub-nav {
+  border-color: var(--guide-line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgb(35 47 84 / 5%);
+}
+.traveler-hub-nav__label,
+.traveler-hub-nav a { color: #53617c; }
+.traveler-hub-nav a.active { color: #1d4ed8; background: #edf3ff; }
+
+.button-primary,
+.button-secondary,
+.button-danger {
+  min-height: 42px;
+  border-radius: 11px;
+  padding: 11px 16px;
+  font-family: var(--app-font-sans);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.button-primary {
+  border: 1px solid #2563eb;
+  background: #2563eb;
+  color: #fff;
+  box-shadow: 0 6px 15px rgb(37 99 235 / 17%);
+}
+.button-primary:hover { border-color: #1d4ed8; background: #1d4ed8; }
+.button-secondary {
+  border: 1px solid #d8def0;
+  background: #fff;
+  color: #33415f;
+}
+.button-secondary:hover { border-color: #a9c4ff; background: #f0f5ff; color: #1d4ed8; }
+.button-danger { border: 1px solid #e4a2bd; background: #fff1f6; color: #9f2857; }
+.button-quiet,
+.text-button { color: #3158a5; font-family: var(--app-font-sans); font-weight: 700; }
+.button-primary:focus-visible,
+.button-secondary:focus-visible,
+.button-danger:focus-visible { outline-color: #1d4ed8; }
+
+.guide-card,
+.hotel-detail-layout,
+.hotel-detail-overview,
+.profile-card,
+.points-card,
+.create-trip-panel,
+.create-option,
+.trip-list-card,
+.day-card,
+.share-panel,
+.shared-day,
+.discussion-card,
+.moderation-card,
+.moderation-history-list,
+.photo-delete-dialog,
+.photo-lightbox-panel,
+.photo-credit-row,
+.feature-overview-card,
+.hotel-search-panel,
+.metro-schedule {
+  border-color: var(--guide-line);
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgb(30 43 77 / 5%);
+}
+.guide-card {
+  color: var(--guide-ink);
+  box-shadow: 0 4px 16px rgb(30 43 77 / 6%);
+}
+.guide-card h3,
+.hotel-detail-overview h2,
+.trip-list-heading h2,
+.moderation-content h2,
+.moderation-history-heading h2 { color: var(--guide-ink); font-family: var(--app-font-sans); font-weight: 800; }
+.guide-card h3 { font-size: 20px; letter-spacing: -.03em; }
+.guide-card .card-detail,
+.guide-card .card-advice,
+.hotel-detail-about,
+.trip-card-copy p,
+.discussion-card p { color: #53617b; }
+.category-label,
+.mini-label,
+.eyebrow { color: var(--guide-blue); font-family: var(--app-font-sans); font-weight: 800; }
+.price-tag,
+.directory-type-badge { border-radius: 999px; background: #fff7dc; color: #816000; }
+.save-place-button,
+.card-reviews-toggle,
+.hotel-detail-link {
+  border-radius: 9px;
+  color: #2154b5;
+}
+.hotel-search-panel,
+.explore-bar,
+.photo-gallery-intro,
+.community-intro,
+.moderation-summary,
+.share-panel,
+.trip-usecase-step,
+.planner-trust-note {
+  border-color: var(--guide-line);
+  border-radius: 16px;
+  background: #edf1fc;
+  color: #394765;
+}
+.search-box,
+.eat-directory-search,
+.hotel-search-panel__field,
+.hotel-filter-panel__field select,
+.form-row select,
+.trip-planner-form input,
+.trip-planner-form select,
+.trip-title-field input,
+.day-fields input,
+.stop-form input,
+.stop-form select,
+.add-stop-row select,
+.memory-upload-form :is(input, select, textarea),
+.post-composer :is(input, select, textarea),
+.reply-form input,
+.review-form textarea,
+.inline-edit input,
+.shared-stop-detail :is(input, textarea) {
+  border: 1px solid #d8deec;
+  border-radius: 10px;
+  background: #fbfcff;
+  color: #17213b;
+  font-family: var(--app-font-sans);
+}
+:is(input, select, textarea)::placeholder { color: #737f98; opacity: 1; }
+:is(input, select, textarea):focus {
+  border-color: #6c9cff;
+  box-shadow: 0 0 0 3px rgb(37 99 235 / 12%);
+  outline: none;
+}
+.filter-panel,
+.hotel-filter-panel,
+.eat-directory-filter__panel,
+.topic-sidebar,
+.post-composer,
+.memory-upload-form,
+.inline-edit,
+.replies-panel {
+  border-color: var(--guide-line);
+  border-radius: 15px;
+  background: #fff;
+}
+.empty-panel,
+.loading-panel,
+.error-panel,
+.photo-state,
+.hotel-detail-status,
+.moderation-gate {
+  border: 1px solid var(--guide-line);
+  border-radius: 17px;
+  background: #fff;
+  color: #53617b;
+  box-shadow: 0 4px 16px rgb(30 43 77 / 4%);
+}
+.empty-panel h2,
+.empty-panel h3,
+.photo-state h2,
+.moderation-gate h2 { color: var(--guide-ink); font-family: var(--app-font-sans); font-weight: 800; }
+.empty-panel > svg,
+.photo-state > svg { color: var(--guide-purple); }
+.skeleton-bar { background: linear-gradient(90deg, #e5e9f3, #f5f7fc, #e5e9f3); }
+.form-error,
+.trip-field-error { color: #a52d59; }
+.notice-bar,
+.photo-upload-success,
+.moderation-feedback { border-color: #b8d0ff; border-radius: 11px; background: #eff5ff; color: #244f9c; }
+
+.auth-page {
+  background:
+    radial-gradient(ellipse at 8% 12%, rgb(147 51 234 / 14%), transparent 30%),
+    var(--guide-canvas);
+}
+.auth-page .cl-card,
+.auth-page .cl-cardBox {
+  border-color: var(--guide-line);
+  border-radius: 20px;
+}
+.auth-intro .auth-brand-wordmark .mark { background: var(--guide-hero); }
+.auth-intro p { color: #fff; }
+.auth-intro p em { color: #edb8ff; }
+.route-loading { background: var(--guide-canvas); }
+.route-loading__brand { background: var(--guide-hero); }
+
+/* Metro has a detailed, branded map. Only its page chrome and panel surfaces
+   are harmonized; line colours, station coordinates and SVG geometry remain intact. */
+.planner-shell.planner-shell--metro,
+.planner-shell.planner-shell--metro > .planner-topbar,
+.planner-shell.planner-shell--metro > .planner-main,
+.planner-shell.planner-shell--metro > .planner-footer {
+  background: var(--guide-canvas) !important;
+  color: var(--guide-ink) !important;
+}
+.planner-shell.planner-shell--metro > .planner-topbar { border-color: #e1daf4; }
+.planner-shell.planner-shell--metro > .planner-topbar .planner-nav > a:not(.nav-signup),
+.planner-shell.planner-shell--metro > .planner-topbar .planner-nav .profile-menu-trigger,
+.planner-shell.planner-shell--metro > .planner-topbar .planner-nav .language-menu-trigger,
+.planner-shell.planner-shell--metro > .planner-topbar .planner-menu-toggle { color: #45516c !important; }
+.planner-shell.planner-shell--metro .planner-footer,
+.planner-shell.planner-shell--metro .planner-footer a { color: #46516b !important; }
+.planner-shell.planner-shell--metro .metro-map-planner {
+  border-color: var(--guide-line);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgb(30 43 77 / 7%);
+  --map-ink: #17213b;
+  --map-copy: #596781;
+  --map-border: #dfe4f1;
+}
+.planner-shell.planner-shell--metro .metro-map__intro h2 { color: #17213b; font-family: var(--app-font-sans); font-weight: 800; }
+.planner-shell.planner-shell--metro .metro-map__intro p { color: #596781; font-family: var(--app-font-sans); }
+.planner-shell.planner-shell--metro .metro-map-planner__field input { background: #fbfcff; color: #17213b; }
+.planner-shell.planner-shell--metro .metro-map-planner__station-options { border-color: var(--guide-line); background: #fff; }
+.planner-shell.planner-shell--metro .metro-map-planner__station-option { color: #17213b; }
+.planner-shell.planner-shell--metro .metro-map-planner__station-option small { color: #58657f; }
+.planner-shell--metro-sections .metro-timings-search { border-color: var(--guide-line); border-radius: 16px; box-shadow: 0 7px 20px rgb(30 43 77 / 6%); }
+.planner-shell--metro-sections .metro-timings-map-frame { border: 1px solid var(--guide-line); border-radius: 16px; background: #fff; box-shadow: 0 7px 20px rgb(30 43 77 / 6%); }
+.planner-shell--metro-sections .metro-schedule { border-color: var(--guide-line); }
+
+.planner-shell.dashboard-polish {
+  --dashboard-ink: #111b36;
+  --dashboard-copy: #52617c;
+  --dashboard-muted: #687590;
+  --dashboard-line: #dfe4f1;
+  --dashboard-surface: #fff;
+  --dashboard-canvas: #f3f5fc;
+  background: var(--guide-canvas) !important;
+  color: var(--guide-ink) !important;
+  font-family: var(--app-font-sans);
+}
+.planner-shell.dashboard-polish .planner-topbar { background: rgb(240 235 255 / 96%) !important; }
+.planner-shell.dashboard-polish .planner-heading { background: var(--guide-hero); }
+.planner-shell.dashboard-polish .planner-heading h1,
+.planner-shell.dashboard-polish .planner-heading p { font-family: var(--app-font-sans); }
+.planner-shell.dashboard-polish .profile-section-head h2,
+.planner-shell.dashboard-polish .saved-place__open b { color: var(--guide-ink); font-family: var(--app-font-sans); }
+.planner-shell.dashboard-polish .profile-section-head > a { border-radius: 10px; color: var(--guide-blue); }
+.planner-shell.dashboard-polish .bangkok-map__button--primary { background: var(--guide-blue); border-color: var(--guide-blue); }
+.planner-shell.dashboard-polish .planner-footer { background: #e9e5f6; }
+
+.provided-homepage-frame { background: #f8fafc; }
+.not-found-page {
+  background: var(--guide-canvas);
+  color: var(--guide-ink);
+}
+
+@media (max-width: 760px) {
+  .planner-main { width: min(100% - 28px, 1180px); padding-top: 22px; }
+  .planner-heading { border-radius: 18px; padding: 26px 22px; margin-bottom: 24px; }
+  .planner-heading h1 { font-size: clamp(32px, 9vw, 46px); }
+  .planner-heading p { font-size: 14px; line-height: 1.6; }
+  .planner-heading-actions { margin-top: 17px; }
+  .planner-footer { grid-template-columns: 1fr; }
+  .planner-nav.open { border: 1px solid var(--guide-line); border-radius: 14px; background: #fff !important; box-shadow: 0 18px 40px rgb(30 43 77 / 13%); }
+  .planner-nav.open > a:not(.nav-signup),
+  .planner-nav.open .profile-menu-trigger,
+  .planner-nav.open .language-menu-trigger { color: #35415f !important; }
+  .planner-shell--metro-sections .metro-timings-map-frame { border-radius: 12px; }
 }

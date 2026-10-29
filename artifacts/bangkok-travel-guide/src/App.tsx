@@ -107,7 +107,7 @@ const clerkAppearance = {
     colorInput: '#fbfaff',
     colorInputForeground: '#17151d',
     colorNeutral: '#e2ddef',
-    fontFamily: 'DM Sans, sans-serif',
+    fontFamily: 'Plus Jakarta Sans, sans-serif',
     borderRadius: '0.75rem',
   },
   elements: {
@@ -286,11 +286,11 @@ function ClerkCacheInvalidator() {
 
 function NotFound() {
   return (
-    <main style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', padding: 24, background: '#f8f6fd', color: '#17151d', textAlign: 'center' }}>
+    <main className="not-found-page" style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', padding: 24, textAlign: 'center' }}>
       <div>
-        <p style={{ font: '11px var(--app-font-mono)', letterSpacing: '.12em', color: '#7045dc' }}>A WRONG TURN</p>
-        <h1 style={{ font: '500 42px var(--app-font-serif)' }}>This page isn’t on the map.</h1>
-        <Link href="/" style={{ color: '#5630bd' }}>Back to the Bangkok guide</Link>
+        <p style={{ font: '800 11px var(--app-font-sans)', letterSpacing: '.12em', color: '#2563eb' }}>A WRONG TURN</p>
+        <h1 style={{ font: '800 42px var(--app-font-sans)', letterSpacing: '-.04em' }}>This page isn’t on the map.</h1>
+        <Link href="/" style={{ color: '#1d4ed8', fontWeight: 700 }}>Back to the Bangkok guide</Link>
       </div>
     </main>
   );
