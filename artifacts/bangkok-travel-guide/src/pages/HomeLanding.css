@@ -1,8 +1,18 @@
 .transit-home {
   min-height: 100vh;
-  background: #f5f7fb;
+  background: #fff !important;
   color: #162033;
   font-family: "Plus Jakarta Sans", "DM Sans", sans-serif;
+}
+
+.page-shell.transit-home {
+  background: #fff !important;
+}
+
+.page-shell.transit-home > .topbar,
+html[data-scroll-nav] .page-shell.transit-home > .topbar {
+  background: rgb(255 255 255 / 97%) !important;
+  border-color: #e2e8f0 !important;
 }
 
 .transit-home__main {
