@@ -1,91 +1,85 @@
-import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { useAuth } from '@clerk/react';
-import {
-  ArrowRight,
-  Building2,
-  CalendarDays,
-  Compass,
-  Hotel,
-  MapPin,
-  Menu,
-  Route,
-  TrainFront,
-  Utensils,
-  X,
-} from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import { ProfileMenu } from '../components/ProfileMenu';
 import { LanguageMenu } from '../i18n/LanguageMenu';
-import { guideEntries } from '../data/guide';
-import './HomeLanding.css';
+import sourceHtml from '../../../../attached_assets/bangkok_travel_transit_planner_1793294615829.html?raw';
 
-const homeFeatures: {
-  label: string;
-  description: string;
-  href: string;
-  icon: ReactNode;
-  tone: string;
-}[] = [
-  {
-    label: 'Metro',
-    description: 'Explore transit lines, station information and route options.',
-    href: '/guide/metro',
-    icon: <TrainFront />,
-    tone: 'pink',
-  },
-  {
-    label: 'Popular places',
-    description: 'Browse Bangkok landmarks, temples and markets.',
-    href: '/guide/places',
-    icon: <Building2 />,
-    tone: 'blue',
-  },
-  {
-    label: 'Eat',
-    description: 'Find food and restaurant listings around the city.',
-    href: '/guide/food',
-    icon: <Utensils />,
-    tone: 'amber',
-  },
-  {
-    label: 'Streets',
-    description: 'Explore neighborhoods, streets and local markets.',
-    href: '/guide/streets',
-    icon: <Compass />,
-    tone: 'green',
-  },
-  {
-    label: 'Hotels',
-    description: 'Browse stays by name and area.',
-    href: '/guide/hotels',
-    icon: <Hotel />,
-    tone: 'purple',
-  },
-  {
-    label: 'Plan a trip',
-    description: 'Collect places and organize a Bangkok itinerary.',
-    href: '/trips',
-    icon: <CalendarDays />,
-    tone: 'navy',
-  },
-];
+type EmbeddedMessage =
+  | { type: 'bkk-home-size'; height: number; sections: Record<string, number> }
+  | { type: 'bkk-home-scroll'; id: string; top: number };
 
-function homeHref(href: string, hasTravelerAccess: boolean) {
-  return hasTravelerAccess ? href : `/sign-in?redirect_url=${encodeURIComponent(href)}`;
-}
+const embeddedHomeHtml = sourceHtml
+  .replace(/<header\b[\s\S]*?<\/header>/i, '')
+  .replace(
+    '<section class="py-20 bg-slate-100/70 border-b border-slate-200">',
+    '<section id="homepage-features" class="py-20 bg-slate-100/70 border-b border-slate-200">',
+  )
+  .replace(
+    /\/\/ Mobile Navigation Toggle[\s\S]*?(?=\/\/ Mock Route Dataset for Dynamic Demo)/,
+    '',
+  )
+  .replace(
+    '</body>',
+    `<script>
+      (() => {
+        const sectionIds = ["home", "homepage-features", "attractions"];
+        const sendSize = () => {
+          const height = Math.ceil(Math.max(document.body.scrollHeight, document.documentElement.scrollHeight));
+          const sections = {};
+          sectionIds.forEach((id) => {
+            const element = document.getElementById(id);
+            if (element) sections[id] = element.getBoundingClientRect().top + window.scrollY;
+          });
+          parent.postMessage({ type: "bkk-home-size", height, sections }, "*");
+        };
+        const requestParentScroll = (element) => {
+          parent.postMessage({
+            type: "bkk-home-scroll",
+            id: element.id,
+            top: element.getBoundingClientRect().top + window.scrollY
+          }, "*");
+        };
+        const nativeScrollIntoView = Element.prototype.scrollIntoView;
+        Element.prototype.scrollIntoView = function(options) {
+          if (this.id) requestParentScroll(this);
+          else nativeScrollIntoView.call(this, options);
+        };
+        document.addEventListener("click", (event) => {
+          const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
+          if (!link) return;
+          const id = decodeURIComponent(link.getAttribute("href").slice(1));
+          const target = document.getElementById(id);
+          if (!target) return;
+          event.preventDefault();
+          requestParentScroll(target);
+        }, true);
+        window.addEventListener("message", (event) => {
+          if (event.data?.type !== "bkk-home-goto") return;
+          const target = document.getElementById(event.data.id);
+          if (target) requestParentScroll(target);
+        });
+        new ResizeObserver(sendSize).observe(document.body);
+        window.addEventListener("load", sendSize);
+        window.addEventListener("resize", sendSize);
+        [0, 250, 1000, 2500].forEach((delay) => setTimeout(sendSize, delay));
+      })();
+    </script>
+    </body>`,
+  );
 
 export default function Home() {
   const { isLoaded, isSignedIn } = useAuth();
-  const hasTravelerAccess = Boolean(isLoaded && isSignedIn);
   const [menuOpen, setMenuOpen] = useState(false);
-  const menuToggleRef = useRef<HTMLButtonElement>(null);
-  const navRef = useRef<HTMLElement>(null);
   const [activeSection, setActiveSection] = useState<'home' | 'features' | 'places'>('home');
   const [pathname] = useLocation();
-  const highlights = useMemo(
-    () => guideEntries.filter((entry) => entry.category === 'Places to see' && entry.imageUrl).slice(0, 3),
-    [],
-  );
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const sectionOffsets = useRef<Record<string, number>>({});
+
+  const isTraveler = Boolean(isLoaded && isSignedIn);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -98,48 +92,86 @@ export default function Home() {
   }, [menuOpen]);
 
   useEffect(() => {
-    const updateSection = () => {
-      const features = document.getElementById('homepage-features')?.getBoundingClientRect();
-      const places = document.getElementById('bangkok-highlights')?.getBoundingClientRect();
-      if (features && features.top <= 150 && features.bottom > 150) setActiveSection('features');
-      else if (places && places.top <= 150 && places.bottom > 150) setActiveSection('places');
-      else setActiveSection('home');
+    const onEmbeddedMessage = (event: MessageEvent<EmbeddedMessage>) => {
+      if (event.source !== frameRef.current?.contentWindow || !event.data) return;
+      if (event.data.type === 'bkk-home-size') {
+        if (Number.isFinite(event.data.height) && event.data.height > 0) {
+          frameRef.current.style.height = `${Math.ceil(event.data.height)}px`;
+        }
+        sectionOffsets.current = event.data.sections;
+        return;
+      }
+
+      if (event.data.type === 'bkk-home-scroll') {
+        const frame = frameRef.current;
+        if (!frame || !Number.isFinite(event.data.top)) return;
+        const frameTop = frame.getBoundingClientRect().top + window.scrollY;
+        const stickyNavHeight = document.querySelector<HTMLElement>('.scroll-nav-fallback')?.offsetHeight ?? 0;
+        window.scrollTo({
+          top: Math.max(0, frameTop + event.data.top - Math.max(80, stickyNavHeight + 20)),
+          left: 0,
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        });
+        if (event.data.id === 'homepage-features') setActiveSection('features');
+        else if (event.data.id === 'attractions') setActiveSection('places');
+        else setActiveSection('home');
+      }
     };
-    updateSection();
-    window.addEventListener('scroll', updateSection, { passive: true });
-    window.addEventListener('resize', updateSection);
+
+    const updateActiveSection = () => {
+      const frame = frameRef.current;
+      if (!frame) return;
+      const frameTop = frame.getBoundingClientRect().top + window.scrollY;
+      const currentPosition = window.scrollY + 150 - frameTop;
+      const offsets = sectionOffsets.current;
+      if (offsets.attractions !== undefined && currentPosition >= offsets.attractions) {
+        setActiveSection('places');
+      } else if (offsets['homepage-features'] !== undefined && currentPosition >= offsets['homepage-features']) {
+        setActiveSection('features');
+      } else {
+        setActiveSection('home');
+      }
+    };
+
+    window.addEventListener('message', onEmbeddedMessage);
+    window.addEventListener('scroll', updateActiveSection, { passive: true });
+    window.addEventListener('resize', updateActiveSection);
     return () => {
-      window.removeEventListener('scroll', updateSection);
-      window.removeEventListener('resize', updateSection);
+      window.removeEventListener('message', onEmbeddedMessage);
+      window.removeEventListener('scroll', updateActiveSection);
+      window.removeEventListener('resize', updateActiveSection);
     };
-  }, [pathname]);
+  }, []);
 
   const scrollToTarget = (
     event: MouseEvent<HTMLAnchorElement>,
-    targetId: 'top' | 'homepage-features' | 'bangkok-highlights',
+    section: 'home' | 'homepage-features' | 'attractions',
   ) => {
     event.preventDefault();
     setMenuOpen(false);
-    setActiveSection(targetId === 'top' ? 'home' : targetId === 'homepage-features' ? 'features' : 'places');
-    if (targetId === 'top') {
-      window.history.pushState(null, '', '#top');
+    setActiveSection(section === 'home' ? 'home' : section === 'homepage-features' ? 'features' : 'places');
+
+    if (section === 'home') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
       window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
       return;
     }
-    window.history.pushState(null, '', `#${targetId}`);
-    window.requestAnimationFrame(() => {
-      const target = document.getElementById(targetId);
-      if (!target) return;
-      const navHeight = document.querySelector<HTMLElement>('.scroll-nav-fallback')?.offsetHeight ?? 0;
-      const top = target.getBoundingClientRect().top + window.scrollY - Math.max(80, navHeight + 20);
-      window.scrollTo({ top: Math.max(0, top), left: 0, behavior: 'smooth' });
-    });
+
+    window.history.replaceState(null, '', `#${section}`);
+    frameRef.current?.contentWindow?.postMessage({ type: 'bkk-home-goto', id: section }, '*');
   };
 
+  const frameKey = useMemo(() => pathname, [pathname]);
+
   return (
-    <div className="page-shell transit-home" id="top">
+    <div className="page-shell" id="top">
       <header className="topbar">
-        <a className="wordmark" href="#top" onClick={(event) => scrollToTarget(event, 'top')} aria-label="Bangkok guide home">
+        <a
+          className="wordmark"
+          href="#top"
+          onClick={(event) => scrollToTarget(event, 'home')}
+          aria-label="Bangkok guide home"
+        >
           <span className="mark">B</span>
         </a>
         <button
@@ -157,19 +189,19 @@ export default function Home() {
           ref={navRef}
           id="home-main-navigation"
           className={`top-nav ${menuOpen ? 'open' : ''}`}
-          aria-label={isLoaded && isSignedIn ? 'Traveler navigation' : 'Public navigation'}
+          aria-label={isTraveler ? 'Traveler navigation' : 'Public navigation'}
         >
-          <a href="#top" onClick={(event) => scrollToTarget(event, 'top')} aria-current={activeSection === 'home' ? 'page' : undefined} data-testid="link-home">Home</a>
+          <a href="#top" onClick={(event) => scrollToTarget(event, 'home')} aria-current={activeSection === 'home' ? 'page' : undefined} data-testid="link-home">Home</a>
           <a href="#homepage-features" onClick={(event) => scrollToTarget(event, 'homepage-features')} aria-current={activeSection === 'features' ? 'page' : undefined} data-testid="link-features">Features</a>
-          <a href="#bangkok-highlights" onClick={(event) => scrollToTarget(event, 'bangkok-highlights')} aria-current={activeSection === 'places' ? 'page' : undefined} data-testid="link-popular-places">Popular places</a>
-          {hasTravelerAccess && (
+          <a href="#attractions" onClick={(event) => scrollToTarget(event, 'attractions')} aria-current={activeSection === 'places' ? 'page' : undefined} data-testid="link-popular-places">Popular places</a>
+          {isTraveler && (
             <>
               <Link href="/dashboard" onClick={() => setMenuOpen(false)} data-testid="link-dashboard">Dashboard</Link>
               <Link href="/trips" onClick={() => setMenuOpen(false)} data-testid="link-plan-trip">Plan a trip</Link>
             </>
           )}
           <LanguageMenu />
-          {hasTravelerAccess && <ProfileMenu />}
+          {isTraveler && <ProfileMenu />}
         </nav>
         {isLoaded && !isSignedIn && (
           <div className="auth-actions" aria-label="Account">
@@ -178,196 +210,18 @@ export default function Home() {
           </div>
         )}
       </header>
-
-      <main className="transit-home__main">
-        <section className="transit-hero" aria-labelledby="transit-hero-title">
-          <div className="transit-hero__glow transit-hero__glow--blue" aria-hidden="true" />
-          <div className="transit-hero__glow transit-hero__glow--pink" aria-hidden="true" />
-          <div className="transit-hero__content">
-            <span className="transit-hero__badge"><span /> Bangkok travel & transit guide</span>
-            <h1 id="transit-hero-title">
-              Bangkok Travel &amp;
-              <span>Transit Planner</span>
-            </h1>
-            <p>
-              Find your way around Bangkok with transit information, places to visit, food, streets and stays in one guide.
-            </p>
-            <div className="transit-hero__actions">
-              <Link className="transit-button transit-button--light" href={homeHref('/guide/metro', hasTravelerAccess)}>
-                <Route size={17} /> Open Metro guide <ArrowRight size={16} />
-              </Link>
-              <a className="transit-button transit-button--outline" href="#homepage-features" onClick={(event) => scrollToTarget(event, 'homepage-features')}>
-                Browse features
-              </a>
-            </div>
-            <div className="transit-hero__network" aria-hidden="true">
-              <span className="transit-hero__network-line transit-hero__network-line--pink" />
-              <span className="transit-hero__network-line transit-hero__network-line--blue" />
-              <i className="transit-hero__station transit-hero__station--one" />
-              <i className="transit-hero__station transit-hero__station--two" />
-              <i className="transit-hero__station transit-hero__station--three" />
-              <span className="transit-hero__network-label">BANGKOK TRANSIT</span>
-            </div>
-          </div>
-          <div className="transit-hero__bottom">
-            <span><TrainFront size={15} /> BTS &amp; MRT information</span>
-            <span><MapPin size={15} /> Bangkok places and neighborhoods</span>
-            <span><Compass size={15} /> Plan at your own pace</span>
-          </div>
-        </section>
-
-        <section className="transit-features" id="homepage-features" aria-labelledby="transit-features-title">
-          <div className="transit-section-heading">
-            <span className="transit-section-heading__eyebrow">Explore Bangkok</span>
-            <h2 id="transit-features-title">Your guide to the city</h2>
-            <p>Open a guide to see the information and tools available for each part of your trip.</p>
-          </div>
-          <div className="transit-feature-grid">
-            {homeFeatures.map((feature) => (
-              <Link
-                key={feature.href}
-                className="transit-feature-card"
-                href={homeHref(feature.href, hasTravelerAccess)}
-                data-testid={`home-feature-${feature.label.toLowerCase().replace(/ /g, '-')}`}
-              >
-                <span className={`transit-feature-card__icon transit-feature-card__icon--${feature.tone}`}>{feature.icon}</span>
-                <span className="transit-feature-card__title">{feature.label}</span>
-                {hasTravelerAccess && <span className="transit-feature-card__description">{feature.description}</span>}
-                <span className="transit-feature-card__link">{feature.label === 'Plan a trip' ? 'Start planning' : 'Explore'} <ArrowRight size={15} /></span>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        <section className="transit-route-section" aria-labelledby="transit-route-title">
-          <div className="transit-route-section__copy">
-            <span className="transit-section-heading__eyebrow">Bangkok rail network</span>
-            <h2 id="transit-route-title">Plan a route across the city</h2>
-            <p>
-              Open the Metro guide to choose your stations and view available route details. Route and fare information stays in the Metro section.
-            </p>
-            <Link className="transit-button transit-button--blue" href={homeHref('/guide/metro', hasTravelerAccess)}>
-              Go to Metro <ArrowRight size={16} />
-            </Link>
-          </div>
-          <div className="transit-route-preview" aria-label="Bangkok transit route preview">
-            <div className="transit-route-preview__topline">
-              <span><span className="transit-route-preview__live-dot" /> Transit guide</span>
-              <span className="transit-route-preview__tag">BANGKOK</span>
-            </div>
-            <div className="transit-route-preview__journey">
-              <span className="transit-route-preview__pin transit-route-preview__pin--start"><MapPin size={18} /></span>
-              <div className="transit-route-preview__journey-copy">
-                <strong>Choose a starting station</strong>
-                <small>Search in the Metro guide</small>
-              </div>
-            </div>
-            <div className="transit-route-preview__line">
-              <span className="transit-route-preview__line-pink" />
-              <span className="transit-route-preview__line-purple" />
-              <span className="transit-route-preview__line-blue" />
-            </div>
-            <div className="transit-route-preview__journey">
-              <span className="transit-route-preview__pin transit-route-preview__pin--end"><MapPin size={18} /></span>
-              <div className="transit-route-preview__journey-copy">
-                <strong>Choose your destination</strong>
-                <small>Compare route details and fare</small>
-              </div>
-            </div>
-            <Link className="transit-route-preview__open" href={homeHref('/guide/metro', hasTravelerAccess)}>
-              Open route planner <ArrowRight size={16} />
-            </Link>
-          </div>
-        </section>
-
-        <section className="transit-highlights" id="bangkok-highlights" aria-labelledby="transit-highlights-title">
-          <div className="transit-section-heading transit-section-heading--row">
-            <div>
-              <span className="transit-section-heading__eyebrow">Explore Bangkok</span>
-              <h2 id="transit-highlights-title">Popular places</h2>
-            </div>
-            <Link className="transit-text-link" href={homeHref('/guide/places', hasTravelerAccess)}>
-              View the guide <ArrowRight size={16} />
-            </Link>
-          </div>
-          {hasTravelerAccess ? (
-            <div className="transit-place-grid">
-              {highlights.map((place) => (
-                <Link
-                  key={place.id}
-                  className="transit-place-card"
-                  href="/guide/places"
-                  data-testid={`home-place-${place.id}`}
-                >
-                  <div className="transit-place-card__image">
-                    <img src={place.imageUrl} alt={place.imageAlt || place.name} loading="lazy" decoding="async" />
-                    <span>{place.location}</span>
-                  </div>
-                  <div className="transit-place-card__copy">
-                    <h3>{place.name}</h3>
-                    <p>{place.detail}</p>
-                    <span>View place guide <ArrowRight size={14} /></span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <div className="transit-highlights__guest">
-              <span className="transit-feature-card__icon transit-feature-card__icon--blue"><Building2 /></span>
-              <div>
-                <strong>Explore Bangkok places</strong>
-                <p>Sign in to browse place details and save locations to your trip.</p>
-              </div>
-              <Link className="transit-button transit-button--blue" href="/sign-in?redirect_url=%2Fguide%2Fplaces">Sign in <ArrowRight size={15} /></Link>
-            </div>
-          )}
-        </section>
-
-        <section className="transit-local-section" id="city-notes" aria-labelledby="transit-local-title">
-          <div className="transit-local-section__copy">
-            <span className="transit-section-heading__eyebrow">Food, streets &amp; stays</span>
-            <h2 id="transit-local-title">Make time for the neighborhoods</h2>
-            <p>Browse the dedicated guides for Bangkok food, streets and places to stay.</p>
-            <div className="transit-local-links">
-              <Link href={homeHref('/guide/food', hasTravelerAccess)}><Utensils size={17} /> Eat &amp; drink <ArrowRight size={14} /></Link>
-              <Link href={homeHref('/guide/streets', hasTravelerAccess)}><Compass size={17} /> Streets &amp; markets <ArrowRight size={14} /></Link>
-              <Link href={homeHref('/guide/hotels', hasTravelerAccess)}><Hotel size={17} /> Hotels &amp; stays <ArrowRight size={14} /></Link>
-            </div>
-          </div>
-          <div className="transit-local-art" aria-hidden="true">
-            <div className="transit-local-art__sun" />
-            <div className="transit-local-art__building transit-local-art__building--one" />
-            <div className="transit-local-art__building transit-local-art__building--two" />
-            <div className="transit-local-art__building transit-local-art__building--three" />
-            <div className="transit-local-art__river" />
-            <span>EXPLORE THE CITY</span>
-          </div>
-        </section>
-
-        <section className="transit-about">
-          <div className="transit-about__mark"><Compass size={26} /></div>
-          <span className="transit-section-heading__eyebrow">Bangkok travel guide</span>
-          <h2>Plan your days around what you want to see.</h2>
-          <p>Use the city guides to explore transit, food, stays and places. Save places and build an itinerary when you sign in.</p>
-          <Link className="transit-button transit-button--light" href={hasTravelerAccess ? '/trips' : '/sign-up'}>
-            {hasTravelerAccess ? 'Plan a trip' : 'Create an account'} <ArrowRight size={16} />
-          </Link>
-        </section>
+      <main>
+        <iframe
+          key={frameKey}
+          ref={frameRef}
+          className="provided-homepage-frame"
+          title="Bangkok Travel and Transit Planner homepage"
+          srcDoc={embeddedHomeHtml}
+          sandbox="allow-scripts allow-forms allow-popups"
+          referrerPolicy="strict-origin-when-cross-origin"
+          style={{ display: 'block', width: '100%', height: '900px', border: 0 }}
+        />
       </main>
-
-      <footer className="transit-footer">
-        <div className="transit-footer__brand">
-          <span className="transit-footer__logo"><TrainFront size={18} /></span>
-          <div><strong>Bangkok Travel Guide</strong><small>Transit, places and city guides</small></div>
-        </div>
-        <div className="transit-footer__links">
-          <Link href={homeHref('/guide/metro', hasTravelerAccess)}>Metro</Link>
-          <Link href={homeHref('/guide/places', hasTravelerAccess)}>Popular places</Link>
-          <Link href={homeHref('/guide/food', hasTravelerAccess)}>Eat</Link>
-          <Link href={homeHref('/guide/hotels', hasTravelerAccess)}>Hotels</Link>
-        </div>
-        <span className="transit-footer__copyright">Bangkok Travel Guide</span>
-      </footer>
     </div>
   );
 }
