@@ -3372,47 +3372,50 @@ main[style*="min-height: 100dvh"] {
 }
 
 .guide-card.guide-card--street {
-  height: auto;
-  min-height: 400px;
-  overflow: visible;
+  height: 340px;
+  min-height: 340px;
+  overflow: hidden;
 }
 .guide-card--street .guide-card--horizontal__content {
   min-height: 0;
-  overflow: visible;
+  overflow: hidden;
 }
 .guide-card--street .card-detail,
 .guide-card--street .card-advice {
-  display: block;
-  overflow: visible;
+  display: -webkit-box;
+  overflow: hidden;
   overflow-wrap: anywhere;
-  -webkit-line-clamp: unset;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 @media (max-width: 900px) {
   .guide-card.guide-card--street.guide-card--hotel-sizing {
-    height: auto;
-    min-height: 0;
+    height: 500px;
+    min-height: 500px;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 180px auto;
-    overflow: visible;
+    grid-template-rows: 140px minmax(0, 1fr);
+    overflow: hidden;
   }
   .guide-card--street .guide-card--horizontal__media {
     grid-column: 1;
     grid-row: 1;
-    height: 180px;
-    max-height: 180px;
-    min-height: 180px;
+    height: 140px;
+    max-height: 140px;
+    min-height: 140px;
   }
   .guide-card--street .guide-card--horizontal__content {
     grid-column: 1;
     grid-row: 2;
+    min-height: 0;
+    overflow: hidden;
   }
   .guide-card--street .guide-card--horizontal__gallery,
   .guide-card--street .guide-card--horizontal__gallery .guide-card-photo,
   .guide-card--street .guide-card--horizontal__media > .guide-card-photo,
   .guide-card--street .guide-card--horizontal__photo-placeholder {
-    height: 180px;
-    max-height: 180px;
-    min-height: 180px;
+    height: 140px;
+    max-height: 140px;
+    min-height: 140px;
   }
 }
 
