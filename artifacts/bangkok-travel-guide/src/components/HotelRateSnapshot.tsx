@@ -15,17 +15,17 @@ export function HotelRateSnapshotPanel({ snapshot, compact = false }: { snapshot
           {rating ? <strong><Star size={15} fill="currentColor" />{rating}</strong> : <strong>Not shown</strong>}
           {snapshot.reviewCount && <span>{snapshot.reviewCount} reviews</span>}
         </div>
-        <div className="hotel-rate-snapshot__item">
-          <small>Price shown · {snapshot.guests} guests</small>
-          {price ? (
+        {price && (
+          <div className="hotel-rate-snapshot__item">
+            <small>Price shown · {snapshot.guests} guests</small>
             <strong>
               {price}
               {originalPrice && originalPrice !== price && <del>{originalPrice}</del>}
             </strong>
-          ) : <strong>Not readable</strong>}
-          <span>per night</span>
-          {snapshot.discount && <span className="hotel-rate-snapshot__discount">Discount shown: {snapshot.discount}</span>}
-        </div>
+            <span>per night</span>
+            {snapshot.discount && <span className="hotel-rate-snapshot__discount">Discount shown: {snapshot.discount}</span>}
+          </div>
+        )}
       </div>
       {snapshot.transit && <div className="hotel-rate-snapshot__transit"><MapPin size={14} /><span>Nearby transit in Agoda: {snapshot.transit}</span></div>}
     </section>
