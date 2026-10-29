@@ -3,17 +3,17 @@ name: Metro route focus
 description: Expected route highlight and station-search behavior for the Bangkok metro map.
 ---
 
-Do not draw the selected From-To route as a glowing or colored line overlay. When a route is selected, dim the rest of the map but reveal the route at its original brightness and colors. Keep route geometry available for the route summary, fare, and endpoint locations. Each station suggestion list must stay directly below its own search input. Run route geometry only after a station is selected, not on every query keystroke.
+When a route is selected, dim the base map and draw only the selected transit-line segments at their line colors; never glow the route or brighten nearby unrelated lines. Keep route geometry available for the route summary, fare, and endpoint locations. Each station suggestion list must stay directly below its own search input. Run route geometry only after a station is selected, not on every query keystroke.
 
-**Why:** The user clarified that the route itself must not be dimmed, while the surrounding map stays faded; they asked to remove the colored/glowing line, not the route’s visibility.
+**Why:** A broad image reveal made neighboring lines appear bright at interchanges. The user wants only the selected lines bright and all unrelated route pixels dimmed.
 
-**How to apply:** Fade the base map on route selection and reveal the original map pixels along the route without adding a colored or glowing stroke. Keep route-derived endpoint markers, vertical summary, and fare behavior.
+**How to apply:** Fade the whole raster map, then draw narrow, unglowed polylines only for non-transfer route edges using each edge’s original line color. Do not reveal a wide corridor from the raster image.
 
 When a station pair resolves to multiple shared service lines, test each direct line candidate until its SVG geometry produces a connected route. Do not assume the first shared line key matches the branch drawn on the map.
 
 **Why:** The rail data can combine branch services and station names can appear on more than one line; choosing the first common line can fail to produce either the route or endpoint markers.
 
-**How to apply:** Resolve all direct line candidates in priority order and use route edges for the original-image reveal, summaries, fares, and endpoint locations; never add a colored route stroke.
+**How to apply:** Resolve all direct line candidates in priority order and use route edges for selected-line strokes, summaries, fares, and endpoint locations; omit transfer hops from the drawn route.
 
 Show a vertical route summary beneath the station selectors, with To at the top, From at the bottom, and each route leg colored by its actual transit line.
 

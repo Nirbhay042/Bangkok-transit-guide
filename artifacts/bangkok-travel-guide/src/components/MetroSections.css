@@ -299,7 +299,7 @@
   transition: filter 180ms ease, opacity 180ms ease;
 }
 
-.metro-timings-map-route-reveal {
+.metro-timings-map-route-overlay {
   position: absolute;
   z-index: 1;
   inset: 0;
@@ -307,6 +307,13 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
+}
+
+.metro-timings-map-route-overlay > .metro-route-line {
+  fill: none;
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .metro-timings-map-overlay {

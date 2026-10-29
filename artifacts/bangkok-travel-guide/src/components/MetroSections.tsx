@@ -658,43 +658,19 @@ export function MetroSections({ section }: { section: MetroSection }) {
                   />
                   {route && (
                     <svg
-                      className="metro-timings-map-route-reveal"
+                      className="metro-timings-map-route-overlay"
                       viewBox={`0 0 ${STITCHED_MAP_WIDTH} ${STITCHED_MAP_HEIGHT}`}
                       preserveAspectRatio="none"
                       aria-hidden="true"
                     >
-                      <defs>
-                        <mask
-                          id="metro-selected-route-reveal-mask"
-                          maskUnits="userSpaceOnUse"
-                          x="0"
-                          y="0"
-                          width={STITCHED_MAP_WIDTH}
-                          height={STITCHED_MAP_HEIGHT}
-                        >
-                          <rect width={STITCHED_MAP_WIDTH} height={STITCHED_MAP_HEIGHT} fill="black" />
-                          {route.map((edge, index) => (
-                            <polyline
-                              key={`reveal-${index}`}
-                              points={edge.points.map((point) => `${point.x},${point.y}`).join(' ')}
-                              fill="none"
-                              stroke="white"
-                              strokeWidth="40"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          ))}
-                        </mask>
-                      </defs>
-                      <image
-                        href={stitchedMapUrl}
-                        x="0"
-                        y="0"
-                        width={STITCHED_MAP_WIDTH}
-                        height={STITCHED_MAP_HEIGHT}
-                        preserveAspectRatio="none"
-                        mask="url(#metro-selected-route-reveal-mask)"
-                      />
+                      {route.filter((edge) => edge.line !== 'transfer').map((edge, index) => (
+                        <polyline
+                          key={`route-${index}`}
+                          className="metro-route-line"
+                          points={edge.points.map((point) => `${point.x},${point.y}`).join(' ')}
+                          stroke={edge.color}
+                        />
+                      ))}
                     </svg>
                   )}
                   <div className="metro-timings-map-overlay" role="group" aria-label="Clickable and selectable map location names">
