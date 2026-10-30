@@ -13,15 +13,15 @@
   "theme_color": "#f3efdf",
   "icons": [
     {
-      "src": "pwa-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "bangkok-transit-guide-app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "pwa-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "bangkok-transit-guide-app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

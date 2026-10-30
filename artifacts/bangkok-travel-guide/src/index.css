@@ -80,7 +80,16 @@
 .topbar { height: 72px; display:flex; align-items:center; justify-content:space-between; gap:16px; max-width:1280px; padding:0 5.2vw; margin:auto; }
 .wordmark { display:flex; gap:11px; align-items:center; text-decoration:none; color:inherit; }
 .mark { width:34px; height:34px; border:1px solid #28574f; border-radius:50%; display:grid; place-items:center; color:#28574f; font:500 17px var(--app-font-serif); }
-.transit-brand-mark { display:block; width:100%; height:100%; }
+.transit-brand-mark { display:block; width:100%; height:100%; object-fit:contain; }
+.brand-logo-mark {
+  width:38px !important;
+  height:42px !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  color:transparent !important;
+  overflow:visible;
+}
 .wordmark strong { font:600 13px var(--app-font-mono); letter-spacing:.07em; text-transform:uppercase; }
 .wordmark small { display:block; font:400 9px var(--app-font-mono); letter-spacing:.12em; color:#6e7e72; margin-top:3px; }
 .top-nav { display:flex; align-items:center; gap:20px; margin-left:auto; }
@@ -3564,15 +3573,16 @@ main[style*="min-height: 100dvh"] {
 .route-loading__brand {
   z-index: 1;
   display: grid;
-  width: 42px;
-  height: 42px;
+  width: 46px;
+  height: 52px;
   place-items: center;
-  border: 1px solid #d7c4e9;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #fff, #f2e6f6);
-  box-shadow: 0 5px 18px rgb(116 69 215 / 16%);
-  color: #7445d7;
-  font: 500 24px/1 var(--app-font-serif);
+  background: transparent;
+}
+.route-loading__brand img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
 }
 @keyframes route-loading-spin { to { transform: rotate(360deg); } }
 @keyframes route-loading-pulse {
@@ -5172,6 +5182,16 @@ main[style*="min-height: 100dvh"] {
   border-radius: 20px;
 }
 .auth-intro .auth-brand-wordmark .mark { background: var(--guide-hero); }
+.brand-logo-mark .transit-brand-mark { width:100%; height:100%; }
+.auth-intro .auth-brand-wordmark { display:block; }
+.auth-intro .auth-brand-full-logo {
+  display:block;
+  width:min(230px, 72%);
+  height:auto;
+  max-height:210px;
+  object-fit:contain;
+  margin-bottom:70px;
+}
 .auth-intro p { color: #fff; }
 .auth-intro p em { color: #edb8ff; }
 .route-loading { background: var(--guide-canvas); }

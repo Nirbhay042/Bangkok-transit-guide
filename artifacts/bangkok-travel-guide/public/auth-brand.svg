@@ -1,11 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 52" fill="none">
-  <circle cx="26" cy="26" r="23" fill="#F8F6EF" stroke="#302D4D" stroke-width="2"/>
-  <path d="M18 39V13h10.4a6.5 6.5 0 0 1 0 13H18h11.5a6.5 6.5 0 0 1 0 13H18" stroke="#302D4D" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M18 13h10.4" stroke="#D84F91" stroke-width="3.8" stroke-linecap="round"/>
-  <path d="M18 26h11.5" stroke="#3866D8" stroke-width="3.8" stroke-linecap="round"/>
-  <path d="M18 39h11.5" stroke="#65A84D" stroke-width="3.8" stroke-linecap="round"/>
-  <circle cx="28.4" cy="13" r="2.8" fill="#D84F91"/>
-  <circle cx="29.5" cy="26" r="2.8" fill="#3866D8"/>
-  <circle cx="29.5" cy="39" r="2.8" fill="#65A84D"/>
-  <text x="62" y="33" fill="#302D4D" font-family="DM Sans, Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.5">Bangkok Transit Guide</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 594 534">
+  <title>Bangkok Transit Guide</title>
+  <image href="bangkok-transit-guide-logo.png" width="594" height="534"/>
 </svg>

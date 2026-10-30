@@ -18,7 +18,6 @@ const Photos = lazy(() => import('./pages/Photos'));
 import { SiteMotion } from './components/SiteMotion';
 import { FeatureAccessGate } from './components/FeatureAccessGate';
 import { MetroSections } from './components/MetroSections';
-import { TransitBrandMark } from './components/TransitBrandMark';
 import { getStaticTranslation, LanguageProvider, useLanguage, type AppLocale } from './i18n/LanguageProvider';
 import { LanguageMenu } from './i18n/LanguageMenu';
 
@@ -183,7 +182,9 @@ function AuthPages() {
               <span className="route-loading__orbit" />
               <span className="route-loading__orbit route-loading__orbit--inner" />
               <span className="route-loading__pulse" />
-              <span className="route-loading__brand">B</span>
+              <span className="route-loading__brand">
+                <img src={`${import.meta.env.BASE_URL}bangkok-transit-guide-symbol.png`} alt="" />
+              </span>
             </span>
           </div>
         }>
@@ -218,8 +219,11 @@ function AuthPages() {
                 <div className="auth-intro">
                   <LanguageMenu />
                   <Link href="/" className="wordmark auth-brand-wordmark" aria-label="Bangkok Transit Guide home">
-                    <span className="mark"><TransitBrandMark /></span>
-                    <span className="auth-brand-name">Bangkok Transit Guide</span>
+                    <img
+                      className="auth-brand-full-logo"
+                      src={`${import.meta.env.BASE_URL}bangkok-transit-guide-logo.png`}
+                      alt="Bangkok Transit Guide"
+                    />
                   </Link>
                   <p>Sign in to continue<br /><em>your Bangkok plans.</em></p>
                   <span>Access your saved places and trip itineraries.</span>
@@ -246,8 +250,11 @@ function AuthPages() {
                 <div className="auth-intro">
                   <LanguageMenu />
                   <Link href="/" className="wordmark auth-brand-wordmark" aria-label="Bangkok Transit Guide home">
-                    <span className="mark"><TransitBrandMark /></span>
-                    <span className="auth-brand-name">Bangkok Transit Guide</span>
+                    <img
+                      className="auth-brand-full-logo"
+                      src={`${import.meta.env.BASE_URL}bangkok-transit-guide-logo.png`}
+                      alt="Bangkok Transit Guide"
+                    />
                   </Link>
                   <p>Create an account to continue.</p>
                   <span>Save hotels, restaurants and sights, then add them to an itinerary.</span>

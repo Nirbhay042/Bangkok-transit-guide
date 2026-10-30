@@ -23,6 +23,10 @@ const embeddedHomeHtml = sourceHtml
   .replaceAll('BangkokTransit', 'Bangkok Transit Guide')
   .replaceAll('Bangkok Travel & Transit Planner', 'Bangkok Transit Guide')
   .replaceAll('Complete Bangkok Travel Ecosystem', 'Explore more of Bangkok')
+  .replace(
+    '<div class="w-8 h-8 rounded-lg bg-bkk-accent flex items-center justify-center text-white text-base font-bold">\n                            <i class="fa-solid fa-train"></i>\n                        </div>',
+    `<img src="${import.meta.env.BASE_URL}bangkok-transit-guide-symbol.png" alt="" class="w-8 h-8 object-contain" />`,
+  )
   .replace(/<header\b[\s\S]*?<\/header>/i, '')
   .replace(
     '<section class="py-20 bg-slate-100/70 border-b border-slate-200">',
@@ -278,7 +282,7 @@ export default function Home() {
           onClick={(event) => scrollToTarget(event, 'home')}
           aria-label="Bangkok Transit Guide home"
         >
-          <span className="mark"><TransitBrandMark /></span>
+          <span className="mark brand-logo-mark"><TransitBrandMark /></span>
         </a>
         <button
           ref={menuToggleRef}
