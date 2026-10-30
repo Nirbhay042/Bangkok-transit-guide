@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bangkok-transit-guide-shell-v3';
+const CACHE_NAME = 'bangkok-transit-guide-shell-v4';
 const APP_SCOPE = new URL(self.registration.scope);
 const APP_SHELL_URL = new URL('index.html', APP_SCOPE).href;
 const ASSETS_PATH = new URL('assets/', APP_SCOPE).pathname;
