@@ -210,14 +210,14 @@ const routeCache = new Map<string, RouteEdge[] | null>();
 
 /** Ordered route edges (line segments + transfer hops) between two stations. */
 export function findStitchedRoute(fromName: string, toName: string): RouteEdge[] | null {
-  const cacheKey = `${fromName}>>${toName}`;
+  const fromKey = fromName.trim().toLocaleLowerCase();
+  const toKey = toName.trim().toLocaleLowerCase();
+  const cacheKey = `${fromKey}>>${toKey}`;
   if (routeCache.has(cacheKey)) return routeCache.get(cacheKey)!;
   const { adjacency, byStation } = getStitchedMapGraph();
-  const fromKey = fromName.toLocaleLowerCase();
-  const toKey = toName.toLocaleLowerCase();
   const sources = byStation.get(fromKey);
   const targets = new Set(byStation.get(toKey) ?? []);
-  if (!sources || !targets.size || fromName === toName) return null;
+  if (!sources || !targets.size || fromKey === toKey) return null;
   const usePinkAndGreenOnly = new Set([fromKey, toKey]).size === 2
     && new Set([fromKey, toKey]).has('samakkhi')
     && new Set([fromKey, toKey]).has('sai luat');
@@ -231,14 +231,17 @@ export function findStitchedRoute(fromName: string, toName: string): RouteEdge[]
 
   const dist = new Map<string, number>();
   const prev = new Map<string, { from: string; edge: GraphEdge }>();
-  const open = new Set<string>();
-  for (const s of sources) { dist.set(s, 0); open.add(s); }
+  const open: RouteQueueItem[] = [];
+  for (const s of sources) {
+    dist.set(s, 0);
+    pushRouteQueue(open, { id: s, distance: 0 });
+  }
   let reached: string | null = null;
-  while (open.size) {
-    let current = '';
-    let best = Infinity;
-    for (const id of open) { const d = dist.get(id)!; if (d < best) { best = d; current = id; } }
-    open.delete(current);
+  while (open.length) {
+    const item = popRouteQueue(open);
+    if (!item || item.distance !== dist.get(item.id)) continue;
+    const current = item.id;
+    const best = item.distance;
     if (targets.has(current)) { reached = current; break; }
     for (const edge of adjacency.get(current) ?? []) {
       if (!canUseEdge(current, edge)) continue;
@@ -246,7 +249,7 @@ export function findStitchedRoute(fromName: string, toName: string): RouteEdge[]
       if (nd < (dist.get(edge.to) ?? Infinity)) {
         dist.set(edge.to, nd);
         prev.set(edge.to, { from: current, edge });
-        open.add(edge.to);
+        pushRouteQueue(open, { id: edge.to, distance: nd });
       }
     }
   }

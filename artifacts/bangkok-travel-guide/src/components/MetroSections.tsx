@@ -22,7 +22,7 @@ import {
   type ProvidedRouteOptions,
 } from '../data/metro-route-options';
 import {
-  findStitchedRouteByLineGroups,
+  findStitchedRoute,
   getStationAnchor,
   isStationOnStitchedMap,
   listStationAnchors,
@@ -330,7 +330,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
     : null;
   const route = useMemo(
     () => selectedFrom && selectedTo && selectedProvidedRoute
-      ? findStitchedRouteByLineGroups(selectedFrom.name, selectedTo.name, selectedProvidedRoute)
+      ? findStitchedRoute(selectedFrom.name, selectedTo.name)
       : null,
     [selectedFrom, selectedTo, selectedProvidedRoute],
   );
@@ -800,12 +800,18 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       aria-hidden="true"
                     >
                       {routeOverlaySegments.map((segment) => (
-                        <polyline
-                          key={segment.key}
-                          className="metro-route-line"
-                          points={segment.points.map((point) => `${point.x},${point.y}`).join(' ')}
-                          stroke={segment.color}
-                        />
+                        <g key={segment.key}>
+                          <polyline
+                            className="metro-route-line-halo"
+                            points={segment.points.map((point) => `${point.x},${point.y}`).join(' ')}
+                          />
+                          <polyline
+                            className="metro-route-line"
+                            points={segment.points.map((point) => `${point.x},${point.y}`).join(' ')}
+                            stroke={segment.color}
+                            style={{ filter: `drop-shadow(0 0 4px ${segment.color})` }}
+                          />
+                        </g>
                       ))}
                       {routeOverlayStations.map((station) => (
                         <circle

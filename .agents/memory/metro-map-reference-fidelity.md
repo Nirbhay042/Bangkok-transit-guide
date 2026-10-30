@@ -20,3 +20,9 @@ OCR label-box centers are not station-dot coordinates. Using them directly as ro
 **Why:** The station names are often offset from their dots; an overlay built from label centers visibly crossed unrelated map areas.
 
 **How to apply:** Use OCR to identify names only. Calibrate route nodes to the visible station dots and verify each route-color overlay on the supplied raster before enabling it.
+
+Spreadsheet route descriptions may be generic and omit every transit-line name; draw the shortest connected path from the calibrated map graph, while taking fare, distance, and time only from the supplied route record.
+
+**Why:** 833 supplied route descriptions do not identify a line, even though their fare, distance, and time are present. Route text parsing alone therefore leaves valid map routes blank.
+
+**How to apply:** For selected From/To stations, compute map geometry from the map graph and show the matching spreadsheet metrics; do not invent missing metric values.
