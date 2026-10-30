@@ -69,7 +69,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
   return (
     <div className={`planner-shell${className ? ` ${className}` : ''}`}>
       <header className="planner-topbar">
-        <Link className="wordmark" href="/" aria-label="Bangkok Transit Guide home"><span className="mark brand-logo-mark"><TransitBrandMark /></span></Link>
+        <Link className="wordmark" href="/" aria-label="Bangkok Transit Guide home"><span className="brand-logo-mark"><TransitBrandMark /></span></Link>
         <button
           ref={menuToggleRef}
           type="button"

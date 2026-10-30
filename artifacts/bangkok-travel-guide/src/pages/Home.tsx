@@ -282,7 +282,7 @@ export default function Home() {
           onClick={(event) => scrollToTarget(event, 'home')}
           aria-label="Bangkok Transit Guide home"
         >
-          <span className="mark brand-logo-mark"><TransitBrandMark /></span>
+          <span className="brand-logo-mark"><TransitBrandMark /></span>
         </a>
         <button
           ref={menuToggleRef}
