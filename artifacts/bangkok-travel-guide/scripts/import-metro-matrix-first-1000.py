@@ -286,6 +286,24 @@ def main() -> None:
             row[7],
         ])
 
+    detail_pairs = {(record[0], record[1]) for record in details}
+    for record in list(details):
+        reverse_pair = (record[1], record[0])
+        if reverse_pair in detail_pairs:
+            continue
+        details.append([
+            record[1],
+            record[0],
+            record[2],
+            record[3],
+            record[4],
+            record[5],
+            "",
+            "",
+        ])
+        detail_pairs.add(reverse_pair)
+    details.sort(key=lambda record: (record[0], record[1]))
+
     output_matrix = {
         "schemaVersion": 2,
         "source": INPUT_PATH.name,
@@ -298,6 +316,7 @@ def main() -> None:
         "source": INPUT_PATH.name,
         "sourceRowCount": len(rows),
         "routeCount": len(routes),
+        "metricDetailCount": len(details),
         "skippedUnmatchedStationPairCount": skipped_unmatched_pairs,
         "skippedConflictingPairCount": skipped_conflicting_pairs,
         "routes": details,
