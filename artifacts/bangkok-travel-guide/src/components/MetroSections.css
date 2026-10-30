@@ -306,8 +306,13 @@
 }
 
 .metro-timings-map-frame {
-  width: 100%;
+  width: min(61.5vh, 562px);
+  width: min(61.5svh, 562px);
+  max-width: 100%;
+  height: min(70vh, 640px);
+  height: min(70svh, 640px);
   aspect-ratio: 2109 / 2400;
+  margin-inline: auto;
   overflow: hidden;
   line-height: 0;
 }
@@ -695,6 +700,13 @@
 
   .metro-timings-search-column {
     max-width: 260px;
+  }
+
+  .metro-timings-map-frame {
+    width: min(36.9vh, 316px);
+    width: min(36.9svh, 316px);
+    height: min(42vh, 360px);
+    height: min(42svh, 360px);
   }
 }
 
