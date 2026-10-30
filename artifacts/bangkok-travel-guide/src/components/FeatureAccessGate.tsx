@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
-import { useAuth } from '@clerk/react';
+import { useAuth } from '../lib/auth-client';
 import { useLocation } from 'wouter';
 import { LoadingPanel } from './AppShell';
 

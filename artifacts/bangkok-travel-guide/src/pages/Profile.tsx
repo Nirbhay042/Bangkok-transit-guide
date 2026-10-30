@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'wouter';
-import { useAuth, useClerk, useUser } from '@clerk/react';
+import { useAuth, useUser } from '../lib/auth-client';
 import { ArrowRight, Bookmark, MapPin, Medal, Settings2, X } from 'lucide-react';
 import { useGetPoints, useGetProfile, useListFavorites, useListMapSavedLocations, useRemoveFavorite, useRemoveMapSavedLocation, useSaveProfile, getGetProfileQueryKey, getGetPointsQueryKey, getListFavoritesQueryKey, getListMapSavedLocationsQueryKey } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -23,7 +23,6 @@ const guideCategorySlugs: Record<GuideCategory, string> = {
 export default function Profile({ showProfileSummary = true }: { showProfileSummary?: boolean }) {
   const { isLoaded, isSignedIn } = useAuth();
   const { user } = useUser();
-  const { openUserProfile } = useClerk();
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
   const profile = useGetProfile({ query: { enabled: !!isSignedIn, queryKey: getGetProfileQueryKey() }, request: { credentials: 'include' } });
@@ -70,7 +69,7 @@ export default function Profile({ showProfileSummary = true }: { showProfileSumm
   if (profile.isLoading) return <AppShell eyebrow="Your corner of the city" title="Welcome back."><LoadingPanel /></AppShell>;
   const saveName = () => {
     if (!displayName.trim()) return;
-    saveProfile.mutate({ data: { displayName: displayName.trim(), avatarUrl: profile.data?.avatarUrl ?? null } }, {
+    saveProfile.mutate({ data: { displayName: displayName.trim(), avatarUrl: profile.data?.avatarUrl ?? undefined } }, {
       onSuccess: (data) => { queryClient.setQueryData(getGetProfileQueryKey(), data); setEditing(false); },
     });
   };
@@ -80,14 +79,14 @@ export default function Profile({ showProfileSummary = true }: { showProfileSumm
       {showProfileSummary && <div className="profile-layout">
         <section className="profile-card">
           <div className="profile-identity">
-            {profile.data?.avatarUrl || user?.imageUrl ? <img className="profile-avatar" src={profile.data?.avatarUrl || user?.imageUrl} alt="" /> : <div className="profile-avatar initials">{(profile.data?.displayName || user?.firstName || 'B').slice(0, 1)}</div>}
+            {profile.data?.avatarUrl || user?.imageUrl ? <img className="profile-avatar" src={profile.data?.avatarUrl || user?.imageUrl || undefined} alt="" /> : <div className="profile-avatar initials">{(profile.data?.displayName || user?.firstName || 'B').slice(0, 1)}</div>}
             <div><span className="mini-label">TRAVELER PROFILE</span><h2 translate={profile.data?.displayName || user?.fullName ? 'no' : undefined}>{profile.data?.displayName || user?.fullName || 'Bangkok traveler'}</h2><p>{user?.primaryEmailAddress?.emailAddress}</p></div>
             {!editing && <button className="icon-button" aria-label="Edit profile" onClick={() => { setDisplayName(profile.data?.displayName || user?.fullName || ''); setEditing(true); }}><Settings2 size={17} /></button>}
           </div>
           {editing && <div className="inline-edit"><label>Display name<input value={displayName} maxLength={50} onChange={(event) => setDisplayName(event.target.value)} /></label><button className="button-primary" onClick={saveName} disabled={saveProfile.isPending}>{saveProfile.isPending ? 'Saving…' : 'Save profile'}</button><button className="text-button" onClick={() => setEditing(false)}>Cancel</button></div>}
           {saveProfile.isError && <p className="form-error">Your profile could not be saved. Please try again.</p>}
           {profile.isError && <ErrorPanel message="Your profile is not available right now." retry={() => profile.refetch()} />}
-          <button className="text-button account-link" onClick={() => openUserProfile()}>Account & security settings <ArrowRight size={14} /></button>
+          <button className="text-button account-link" onClick={() => navigate('/reset-password')}>Change password <ArrowRight size={14} /></button>
         </section>
         <section className="points-card">
           <div className="points-top"><div className="points-icon"><Medal size={20} /></div><span className="mini-label">TRAVELER POINTS</span></div>

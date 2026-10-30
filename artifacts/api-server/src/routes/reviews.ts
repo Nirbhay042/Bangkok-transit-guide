@@ -1,5 +1,4 @@
 import { and, avg, count, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
-import { clerkClient, getAuth } from "@clerk/express";
 import { Router, type IRouter } from "express";
 import {
   CreateTravelerPhotoBody,
@@ -22,6 +21,7 @@ import {
 } from "@workspace/api-zod";
 import {
   db,
+  authUsersTable,
   photoUploadsTable,
   pointEventsTable,
   reviewsTable,
@@ -29,7 +29,7 @@ import {
   travelerPhotosTable,
   travelerProfilesTable,
 } from "@workspace/db";
-import { requireAuth, requireUserId } from "../middlewares/auth";
+import { optionalAuth, requireAuth, requireUserId } from "../middlewares/auth";
 import { ObjectNotFoundError, ObjectStorageService } from "../lib/objectStorage";
 
 const router: IRouter = Router();
@@ -45,8 +45,11 @@ async function getPublicPhotoUsername(
   if (cached && cached.expiresAt > Date.now()) return cached.username;
 
   try {
-    const user = await clerkClient.users.getUser(userId);
-    const email = user.primaryEmailAddress?.emailAddress;
+    const [user] = await db.select({ email: authUsersTable.email })
+      .from(authUsersTable)
+      .where(eq(authUsersTable.id, userId))
+      .limit(1);
+    const email = user?.email;
     const atIndex = email?.lastIndexOf("@") ?? -1;
     const username = atIndex > 0 ? email!.slice(0, atIndex).trim() : "";
     if (username) {
@@ -131,13 +134,13 @@ router.get("/reviews/photos", async (req, res): Promise<void> => {
   );
 });
 
-router.get("/traveler-photos", async (req, res): Promise<void> => {
+router.get("/traveler-photos", optionalAuth, async (req, res): Promise<void> => {
   const parsed = ListTravelerPhotosQueryParams.safeParse(req.query);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  const viewerUserId = getAuth(req).userId;
+  const viewerUserId = req.userId;
 
   const placeFilter = parsed.data.placeId
     ? eq(reviewsTable.placeId, parsed.data.placeId)

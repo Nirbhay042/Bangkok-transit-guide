@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { useClerk } from '@clerk/react';
+import { useClerk } from '../lib/auth-client';
 import { Link, useLocation } from 'wouter';
 import { ChevronDown, LogOut, UserRound } from 'lucide-react';
 import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
@@ -63,7 +63,7 @@ export function ProfileMenu({ iconOnly = false }: { iconOnly?: boolean } = {}) {
     setSigningOut(true);
     setSignOutError('');
     try {
-      await signOut({ redirectUrl: basePath || '/' });
+      await signOut();
       setOpen(false);
       // Keep navigation deterministic if the SDK clears the session without
       // performing a full-page redirect in the current browser context.

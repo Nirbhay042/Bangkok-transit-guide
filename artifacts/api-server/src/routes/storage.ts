@@ -1,5 +1,4 @@
 import { Readable } from "node:stream";
-import { getAuth } from "@clerk/express";
 import { Router, type IRouter } from "express";
 import {
   GetReviewPhotoQueryParams,
@@ -8,7 +7,7 @@ import {
   RequestReviewPhotoUploadResponse,
 } from "@workspace/api-zod";
 import { db, photoUploadsTable } from "@workspace/db";
-import { requireAuth, requireUserId } from "../middlewares/auth";
+import { optionalAuth, requireAuth, requireUserId } from "../middlewares/auth";
 import { ObjectPermission } from "../lib/objectAcl";
 import { ObjectNotFoundError, ObjectStorageService } from "../lib/objectStorage";
 
@@ -51,7 +50,7 @@ router.post(
   },
 );
 
-router.get("/storage/objects", async (req, res): Promise<void> => {
+router.get("/storage/objects", optionalAuth, async (req, res): Promise<void> => {
   const parsed = GetReviewPhotoQueryParams.safeParse(req.query);
   if (
     !parsed.success ||
@@ -65,7 +64,7 @@ router.get("/storage/objects", async (req, res): Promise<void> => {
 
   try {
     const file = await objectStorage.getObjectEntityFile(parsed.data.objectPath);
-    const userId = getAuth(req).userId ?? undefined;
+    const userId = req.userId;
     const canRead = await objectStorage.canAccessObjectEntity({
       userId,
       objectFile: file,
@@ -91,7 +90,7 @@ router.get("/storage/objects", async (req, res): Promise<void> => {
   }
 });
 
-router.get("/storage/objects/content", async (req, res): Promise<void> => {
+router.get("/storage/objects/content", optionalAuth, async (req, res): Promise<void> => {
   const parsed = GetReviewPhotoQueryParams.safeParse(req.query);
   if (
     !parsed.success ||
@@ -105,7 +104,7 @@ router.get("/storage/objects/content", async (req, res): Promise<void> => {
 
   try {
     const file = await objectStorage.getObjectEntityFile(parsed.data.objectPath);
-    const userId = getAuth(req).userId ?? undefined;
+    const userId = req.userId;
     const canRead = await objectStorage.canAccessObjectEntity({
       userId,
       objectFile: file,

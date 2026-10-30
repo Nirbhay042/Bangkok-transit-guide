@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
-import { useAuth } from '@clerk/react';
+import { useAuth } from '../lib/auth-client';
 import { Menu, X } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import { ProfileMenu } from '../components/ProfileMenu';

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { useAuth } from '@clerk/react';
+import { useAuth } from '../lib/auth-client';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import { ArrowLeft, ArrowRight, Camera, Heart, ImageOff, MapPin, MoreHorizontal, Star, Trash2, X } from 'lucide-react';

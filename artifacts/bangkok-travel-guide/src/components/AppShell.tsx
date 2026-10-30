@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
-import { useAuth } from '@clerk/react';
+import { useAuth } from '../lib/auth-client';
 import { ArrowUpRight, Camera, Menu, MessageCircle, UserRound, X } from 'lucide-react';
 import { travelerNavigationCategories, type GuideCategory } from '../data/guide';
 import { ProfileMenu } from './ProfileMenu';
