@@ -3530,69 +3530,33 @@ main[style*="min-height: 100dvh"] {
   background: #f7eff8;
 }
 .route-loading__loader {
-  position: relative;
-  display: grid;
-  width: 96px;
-  height: 96px;
-  place-items: center;
-}
-.route-loading__orbit {
-  position: absolute;
-  inset: 3px;
-  border: 1.5px solid #d9c7eb;
-  border-top-color: #7445d7;
-  border-right-color: #d84ca7;
-  border-radius: 50%;
-  animation: route-loading-spin 1.6s linear infinite;
-}
-.route-loading__orbit::before {
-  position: absolute;
-  top: -3px;
-  left: calc(50% - 3px);
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #d84ca7;
-  content: "";
-}
-.route-loading__orbit--inner {
-  inset: 13px;
-  border-color: #e9dcec;
-  border-bottom-color: #a64ad1;
-  border-left-color: #d84ca7;
-  animation-direction: reverse;
-  animation-duration: 2.2s;
-}
-.route-loading__orbit--inner::before {
-  background: #7445d7;
-}
-.route-loading__pulse {
-  position: absolute;
-  width: 45px;
-  height: 45px;
-  border: 1px solid #d84ca7;
-  border-radius: 50%;
-  animation: route-loading-pulse 1.6s ease-out infinite;
+  display: flex;
+  width: min(196px, 58vw);
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
 }
 .route-loading__brand {
-  z-index: 1;
-  display: grid;
-  width: 46px;
-  height: 52px;
-  place-items: center;
+  display: block;
+  width: 100%;
   background: transparent;
 }
 .route-loading__brand img {
-  display:block;
-  width:100%;
-  height:100%;
-  object-fit:contain;
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.route-loading__spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid #d9c7eb;
+  border-top-color: #7445d7;
+  border-right-color: #d84ca7;
+  border-radius: 50%;
+  animation: route-loading-spin 1s linear infinite;
 }
 @keyframes route-loading-spin { to { transform: rotate(360deg); } }
-@keyframes route-loading-pulse {
-  0% { opacity: .65; transform: scale(.78); }
-  100% { opacity: 0; transform: scale(1.65); }
-}
 
 @media (max-width: 640px) {
   .planner-main {
@@ -3687,8 +3651,7 @@ main[style*="min-height: 100dvh"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .route-loading__orbit,
-  .route-loading__pulse { animation: none; }
+  .route-loading__spinner { animation: none; }
 }
 
 /* Keep the active route or visible home section obvious in every navigation bar. */
@@ -3737,6 +3700,10 @@ main[style*="min-height: 100dvh"] {
   line-height: 1 !important;
   letter-spacing: 0 !important;
   font-variant-numeric: tabular-nums;
+  color: #17151d !important;
+  -webkit-text-fill-color: #17151d !important;
+  caret-color: #17151d !important;
+  opacity: 1 !important;
 }
 
 /* Improve readability across the traveler community without changing its layout. */
@@ -5199,7 +5166,7 @@ main[style*="min-height: 100dvh"] {
 .auth-intro p { color: #fff; }
 .auth-intro p em { color: #edb8ff; }
 .route-loading { background: var(--guide-canvas); }
-.route-loading__brand { background: var(--guide-hero); }
+.route-loading__brand { background: transparent; }
 
 /* Metro has a detailed, branded map. Only its page chrome and panel surfaces
    are harmonized; line colours, station coordinates and SVG geometry remain intact. */

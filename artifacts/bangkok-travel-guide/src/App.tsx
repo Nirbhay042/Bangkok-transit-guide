@@ -133,7 +133,7 @@ const clerkAppearance = {
     footerAction: 'border-t border-[#eeeaf5]',
     dividerLine: 'bg-[#e2ddef]',
     alert: 'bg-[#fff5fa] border-[#e5bfd5]',
-    otpCodeFieldInput: 'w-10 h-12 !m-0 !p-0 text-center text-xl leading-none tracking-normal tabular-nums bg-[#fbfaff] border-[#e2ddef]',
+    otpCodeFieldInput: 'w-10 h-12 !m-0 !p-0 text-center text-xl leading-none tracking-normal tabular-nums text-[#17151d] caret-[#17151d] bg-[#fbfaff] border-[#e2ddef]',
     formFieldRow: 'mb-4',
     main: 'text-[#17151d]',
   },
@@ -179,12 +179,10 @@ function AuthPages() {
         <Suspense fallback={
           <div className="route-loading" role="status" aria-label="Loading Bangkok Transit Guide">
             <span className="route-loading__loader" aria-hidden="true">
-              <span className="route-loading__orbit" />
-              <span className="route-loading__orbit route-loading__orbit--inner" />
-              <span className="route-loading__pulse" />
               <span className="route-loading__brand">
-                <img src={`${import.meta.env.BASE_URL}bangkok-transit-guide-symbol.png`} alt="" />
+                <img src={`${import.meta.env.BASE_URL}bangkok-transit-guide-logo.png`} alt="" />
               </span>
+              <span className="route-loading__spinner" />
             </span>
           </div>
         }>
