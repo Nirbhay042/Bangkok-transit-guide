@@ -38,3 +38,9 @@ The user-provided route matrix is authoritative for station-pair routes and fare
 **Why:** The user supplied complete route-and-fare spreadsheets and explicitly rejected random or inferred routes.
 
 **How to apply:** Use the spreadsheet as the only source for route choice and price. Load the route matrix after both stations are selected, resolve only listed line groups via the existing map graph, and preserve supplied fares even when the map geometry needs correction.
+
+When a workbook lists a station pair in only one direction, reuse that row’s supplied fare, distance, and time for reverse-direction lookup. Do not fabricate a reversed route description or map connection.
+
+**Why:** The route selector supports both directions, but uploaded matrices may contain a single directional row; otherwise a valid reverse search can incorrectly show “Not provided.”
+
+**How to apply:** Add reverse metric lookup during import, preserve any explicit reverse row when present, and keep the map-mismatch warning when listed lines and transfers do not connect.
