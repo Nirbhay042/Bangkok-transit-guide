@@ -5284,3 +5284,34 @@ main[style*="min-height: 100dvh"] {
   opacity: 1 !important;
   box-shadow: 0 16px 42px rgb(32 38 72 / 15%) !important;
 }
+
+@media (max-width: 760px) {
+  .auth-page.auth-page--video {
+    align-content: start;
+    gap: 4px;
+    padding: 12px 5vw 20px;
+  }
+  .auth-intro {
+    padding: 0;
+  }
+  .auth-intro .auth-brand-wordmark {
+    margin-bottom: 8px;
+  }
+  .auth-intro .auth-brand-full-logo {
+    width: min(160px, 48vw);
+    max-height: 124px;
+    margin-bottom: 10px;
+  }
+  .auth-intro > p {
+    margin: 8px 0 5px;
+    font-size: clamp(29px, 8vw, 36px);
+    line-height: 1.04;
+  }
+  .auth-intro > span {
+    font-size: 11px;
+    line-height: 1.45;
+  }
+  .auth-page .cl-rootBox {
+    padding-top: 4px;
+  }
+}
