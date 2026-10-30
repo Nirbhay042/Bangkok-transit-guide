@@ -14,10 +14,10 @@ type EmbeddedMessage =
   | { type: 'bkk-home-scroll'; id: string; top: number };
 
 const embeddedHomeHtml = sourceHtml
-  .replace(/<title>[\s\S]*?<\/title>/i, '<title>Bangkok Transit Guide</title>')
+  .replace(/<title>[\s\S]*?<\/title>/i, '<title>Bangkok Travel & Transit Planner</title>')
   .replace(
     /Bangkok Travel\s*&\s*<br[^>]*\/>\s*<span[^>]*>Transit Planner<\/span>/,
-    'Bangkok Transit Guide',
+    'Bangkok Travel & <br class="hidden sm:inline"/><span class="bg-gradient-to-r from-blue-400 via-pink-400 to-purple-400 bg-clip-text text-transparent">Transit Planner</span>',
   )
   .replaceAll('About Bangkok Transit Planner', 'About Bangkok Transit Guide')
   .replaceAll('BangkokTransit', 'Bangkok Transit Guide')
@@ -325,7 +325,7 @@ export default function Home() {
           key={frameKey}
           ref={frameRef}
           className="provided-homepage-frame"
-          title="Bangkok Transit Guide homepage"
+          title="Bangkok Travel and Transit Planner homepage"
           srcDoc={buildHomeDocument(locale)}
           sandbox="allow-scripts allow-forms allow-popups"
           referrerPolicy="strict-origin-when-cross-origin"
