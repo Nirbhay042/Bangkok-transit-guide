@@ -313,8 +313,8 @@
 
 .metro-timings-map-frame {
   width: 100%;
-  height: min(70vh, 640px);
-  height: min(70svh, 640px);
+  height: min(80vh, 680px);
+  height: min(80svh, 680px);
   aspect-ratio: auto;
   overflow: hidden;
   line-height: 0;
@@ -335,8 +335,8 @@
 
 .metro-timings-map-fit {
   position: relative;
-  width: min(100%, 61.5vh, 562px);
-  width: min(100%, 61.5svh, 562px);
+  width: min(100%, 70vh, 598px);
+  width: min(100%, 70svh, 598px);
   height: 100%;
   margin-inline: auto;
 }
