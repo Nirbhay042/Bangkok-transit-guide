@@ -67,7 +67,7 @@
 
 @media (min-width: 761px) {
   .metro-timings-search-column {
-    transform: translateX(-18px);
+    transform: translateX(max(-36px, min(-24px, calc(590px - 50vw))));
   }
 }
 
