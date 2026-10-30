@@ -22,6 +22,7 @@ import {
   type ProvidedRouteOptions,
 } from '../data/metro-route-options';
 import {
+  findStitchedRoute,
   findStitchedRouteByLineGroups,
   getStationAnchor,
   isStationOnStitchedMap,
@@ -317,21 +318,17 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const [providedRouteOptions, setProvidedRouteOptions] = useState<ProvidedRouteOptions | null>(null);
   const [routeDataLoading, setRouteDataLoading] = useState(false);
   const [routeDataFailed, setRouteDataFailed] = useState(false);
-  const [routeChoice, setRouteChoice] = useState<{ pairKey: string; choice: 'primary' | 'alternate' } | null>(null);
   const [mapCopyStatus, setMapCopyStatus] = useState('');
   const [mapLocationPopup, setMapLocationPopup] = useState<{ text: string; x: number; y: number } | null>(null);
-  const routePairKey = selectedFrom && selectedTo
-    ? `${selectedFrom.name.toLocaleLowerCase()}>>${selectedTo.name.toLocaleLowerCase()}`
-    : '';
-  const selectedProvidedRoute = providedRouteOptions
-    ? routeChoice?.pairKey === routePairKey && routeChoice.choice === 'alternate'
-      ? providedRouteOptions.alternate ?? providedRouteOptions.primary
-      : providedRouteOptions.primary
-    : null;
+  const selectedProvidedRoute = providedRouteOptions?.primary ?? null;
   const route = useMemo(
-    () => selectedFrom && selectedTo && selectedProvidedRoute
-      ? findStitchedRouteByLineGroups(selectedFrom.name, selectedTo.name, selectedProvidedRoute)
-      : null,
+    () => {
+      if (!selectedFrom || !selectedTo || !selectedProvidedRoute) return null;
+      if (selectedProvidedRoute.lineGroups.length) {
+        return findStitchedRouteByLineGroups(selectedFrom.name, selectedTo.name, selectedProvidedRoute);
+      }
+      return findStitchedRoute(selectedFrom.name, selectedTo.name);
+    },
     [selectedFrom, selectedTo, selectedProvidedRoute],
   );
   const routeStationNames = useMemo(() => {
@@ -397,12 +394,10 @@ export function MetroSections({ section }: { section: MetroSection }) {
   }, [selectedFrom, selectedTo]);
   function selectFromStation(station: Station | null) {
     setSelectedFrom(station);
-    setRouteChoice(null);
   }
 
   function selectToStation(station: Station | null) {
     setSelectedTo(station);
-    setRouteChoice(null);
   }
 
   const unavailable = [selectedFrom, selectedTo]
@@ -668,26 +663,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
                   <div className="metro-route-summary__heading">
                     {selectedProvidedRoute.label}
                   </div>
-                  {providedRouteOptions?.alternate && (
-                    <button
-                      type="button"
-                      className="metro-route-summary__alternate"
-                      data-testid="alternate-route-toggle"
-                      aria-label={
-                        selectedProvidedRoute.id === 'primary'
-                          ? `Show alternate route, ${providedRouteOptions.alternate.fareTHB} baht`
-                          : `Show primary route, ${providedRouteOptions.primary.fareTHB} baht`
-                      }
-                      onClick={() => setRouteChoice({
-                        pairKey: routePairKey,
-                        choice: selectedProvidedRoute.id === 'primary' ? 'alternate' : 'primary',
-                      })}
-                    >
-                      {selectedProvidedRoute.id === 'primary'
-                        ? `Show alternate · ฿${providedRouteOptions.alternate.fareTHB}`
-                        : `Show primary · ฿${providedRouteOptions.primary.fareTHB}`}
-                    </button>
-                  )}
                 </div>
                 {displayedRouteLegs.length > 0 && (
                   <div className="metro-route-summary__timeline">

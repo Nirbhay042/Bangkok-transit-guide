@@ -33,11 +33,11 @@ Populate both From/To suggestions from the full user-provided station catalog, p
 
 **How to apply:** Merge catalog stations with fetched line data, preserve the catalog’s line/station order, deduplicate interchanges, and retain each station’s associated line colors in the search results.
 
-The user-provided route matrix is authoritative for station-pair routes and fares. Show its primary first, expose an alternate only when supplied, and use the exact adult one-way fare from that row. Resolve map paths only across the row’s listed lines and any named transfer station; if map topology cannot connect them, do not invent a substitute path, keep the supplied fare visible, and explain the map mismatch.
+The user's latest route sheets are authoritative. For each station pair, show one option only: the candidate with the smallest supplied distance, and use that same candidate's exact fare and time. Do not show an alternate-route control.
 
-**Why:** The user supplied complete route-and-fare spreadsheets and explicitly rejected random or inferred routes.
+**Why:** The user requested the shortest-distance route from the supplied route data and asked to remove the alternate-route option.
 
-**How to apply:** Use the spreadsheet as the only source for route choice and price. Load the route matrix after both stations are selected, resolve only listed line groups via the existing map graph, and preserve supplied fares even when the map geometry needs correction.
+**How to apply:** Compare the supplied primary/alternate candidates and duplicate records by distance, keep the matching fare/time from the selected record, and resolve its listed line groups against the current map. If the sheet has no explicit line names, use the map graph's shortest path; do not invent a substitute when an explicit listed route cannot connect.
 
 When a workbook lists a station pair in only one direction, reuse that row’s supplied fare, distance, and time for reverse-direction lookup. Do not fabricate a reversed route description or map connection.
 
