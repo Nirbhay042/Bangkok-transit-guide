@@ -18,6 +18,7 @@ const Photos = lazy(() => import('./pages/Photos'));
 import { SiteMotion } from './components/SiteMotion';
 import { FeatureAccessGate } from './components/FeatureAccessGate';
 import { MetroSections } from './components/MetroSections';
+import { TransitBrandMark } from './components/TransitBrandMark';
 import { getStaticTranslation, LanguageProvider, useLanguage, type AppLocale } from './i18n/LanguageProvider';
 import { LanguageMenu } from './i18n/LanguageMenu';
 
@@ -177,7 +178,7 @@ function AuthPages() {
         <SiteMotion />
         <ClerkCacheInvalidator />
         <Suspense fallback={
-          <div className="route-loading" role="status" aria-label="Loading Bangkok guide">
+          <div className="route-loading" role="status" aria-label="Loading Bangkok Transit Guide">
             <span className="route-loading__loader" aria-hidden="true">
               <span className="route-loading__orbit" />
               <span className="route-loading__orbit route-loading__orbit--inner" />
@@ -216,9 +217,9 @@ function AuthPages() {
                 </video>
                 <div className="auth-intro">
                   <LanguageMenu />
-                  <Link href="/" className="wordmark auth-brand-wordmark" aria-label="Bangkok Travel Guide home">
-                    <span className="mark">B</span>
-                    <span className="auth-brand-name">Bangkok Travel Guide</span>
+                  <Link href="/" className="wordmark auth-brand-wordmark" aria-label="Bangkok Transit Guide home">
+                    <span className="mark"><TransitBrandMark /></span>
+                    <span className="auth-brand-name">Bangkok Transit Guide</span>
                   </Link>
                   <p>Sign in to continue<br /><em>your Bangkok plans.</em></p>
                   <span>Access your saved places and trip itineraries.</span>
@@ -244,9 +245,9 @@ function AuthPages() {
                 </video>
                 <div className="auth-intro">
                   <LanguageMenu />
-                  <Link href="/" className="wordmark auth-brand-wordmark" aria-label="Bangkok Travel Guide home">
-                    <span className="mark">B</span>
-                    <span className="auth-brand-name">Bangkok Travel Guide</span>
+                  <Link href="/" className="wordmark auth-brand-wordmark" aria-label="Bangkok Transit Guide home">
+                    <span className="mark"><TransitBrandMark /></span>
+                    <span className="auth-brand-name">Bangkok Transit Guide</span>
                   </Link>
                   <p>Create an account to continue.</p>
                   <span>Save hotels, restaurants and sights, then add them to an itinerary.</span>
@@ -290,7 +291,7 @@ function NotFound() {
       <div>
         <p style={{ font: '800 11px var(--app-font-sans)', letterSpacing: '.12em', color: '#2563eb' }}>A WRONG TURN</p>
         <h1 style={{ font: '800 42px var(--app-font-sans)', letterSpacing: '-.04em' }}>This page isn’t on the map.</h1>
-        <Link href="/" style={{ color: '#1d4ed8', fontWeight: 700 }}>Back to the Bangkok guide</Link>
+        <Link href="/" style={{ color: '#1d4ed8', fontWeight: 700 }}>Back to Bangkok Transit Guide</Link>
       </div>
     </main>
   );

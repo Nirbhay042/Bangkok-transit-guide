@@ -10,7 +10,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     const baseUrl = import.meta.env.BASE_URL;
     navigator.serviceWorker.register(`${baseUrl}service-worker.js`, { scope: baseUrl })
       .catch((error: unknown) => {
-        console.error('Could not register the Bangkok Guide service worker.', error);
+        console.error('Could not register the Bangkok Transit Guide service worker.', error);
       });
   });
 }

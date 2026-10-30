@@ -4,6 +4,7 @@ import { useAuth } from '@clerk/react';
 import { ArrowUpRight, Camera, Menu, MessageCircle, UserRound, X } from 'lucide-react';
 import { travelerNavigationCategories, type GuideCategory } from '../data/guide';
 import { ProfileMenu } from './ProfileMenu';
+import { TransitBrandMark } from './TransitBrandMark';
 import { LanguageMenu } from '../i18n/LanguageMenu';
 import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
 
@@ -68,7 +69,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
   return (
     <div className={`planner-shell${className ? ` ${className}` : ''}`}>
       <header className="planner-topbar">
-        <Link className="wordmark" href="/" aria-label="Bangkok guide home"><span className="mark">B</span></Link>
+        <Link className="wordmark" href="/" aria-label="Bangkok Transit Guide home"><span className="mark"><TransitBrandMark /></span></Link>
         <button
           ref={menuToggleRef}
           type="button"
@@ -145,7 +146,7 @@ export function SignInNudge({ children = 'Sign in to save this for your trip.' }
   return <div className="signin-nudge"><span>{children}</span><Link href="/sign-in">Sign in <ArrowUpRight size={14} /></Link></div>;
 }
 
-export function LoadingPanel({ label = 'Loading Bangkok guide' }: { label?: string }) {
+export function LoadingPanel({ label = 'Loading Bangkok Transit Guide' }: { label?: string }) {
   return <div className="loading-panel" role="status"><span className="skeleton-bar" /><span className="skeleton-bar short" /><span className="skeleton-bar" /><small>{label}</small></div>;
 }
 

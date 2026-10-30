@@ -22,6 +22,7 @@ import {
   type ProvidedRouteOptions,
 } from '../data/metro-route-options';
 import {
+  findStitchedRouteByLineGroups,
   findStitchedRoute,
   getStationAnchor,
   isStationOnStitchedMap,
@@ -330,7 +331,8 @@ export function MetroSections({ section }: { section: MetroSection }) {
     : null;
   const route = useMemo(
     () => selectedFrom && selectedTo && selectedProvidedRoute
-      ? findStitchedRoute(selectedFrom.name, selectedTo.name)
+      ? findStitchedRouteByLineGroups(selectedFrom.name, selectedTo.name, selectedProvidedRoute)
+        ?? findStitchedRoute(selectedFrom.name, selectedTo.name)
       : null,
     [selectedFrom, selectedTo, selectedProvidedRoute],
   );

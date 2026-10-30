@@ -38,11 +38,11 @@ export function FeatureGrid({
     <section
       id={isHome ? 'homepage-features' : undefined}
       className={`feature-overview ${isHome ? 'home-feature-overview' : 'features-page'}`}
-      aria-label="Bangkok guide features"
+      aria-label="Bangkok Transit Guide features"
     >
       {isHome && (
         <>
-          <div className="eyebrow">Your Bangkok guide</div>
+          <div className="eyebrow">Bangkok Transit Guide</div>
           <h2 id="homepage-features-title">Features</h2>
           <p className="feature-overview-intro">
             Choose a feature to open its own page.

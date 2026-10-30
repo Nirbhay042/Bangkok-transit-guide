@@ -185,7 +185,7 @@ function hotelListing(place: BangkokMapPlace, guideEntry?: GuideEntry): HotelDir
     website: place.website ?? guideEntry?.link,
     sourceName: place.coordinatesSource === 'osm'
       ? 'OpenStreetMap'
-      : guideEntry?.officialSource ?? 'Bangkok Travel Guide',
+      : guideEntry?.officialSource ?? 'Bangkok Transit Guide',
     ...(place.coordinatesSource === 'osm'
       ? {
           sourceUrl: osmObject

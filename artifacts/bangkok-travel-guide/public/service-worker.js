@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bangkok-guide-shell-v1';
+const CACHE_NAME = 'bangkok-transit-guide-shell-v2';
 const APP_SCOPE = new URL(self.registration.scope);
 const APP_SHELL_URL = new URL('index.html', APP_SCOPE).href;
 const ASSETS_PATH = new URL('assets/', APP_SCOPE).pathname;
@@ -6,10 +6,7 @@ const PUBLIC_SHELL_ASSETS = new Set([
   new URL('favicon.svg', APP_SCOPE).pathname,
   new URL('logo.svg', APP_SCOPE).pathname,
   new URL('auth-brand.svg', APP_SCOPE).pathname,
-  new URL('pwa-192.png', APP_SCOPE).pathname,
-  new URL('pwa-512.png', APP_SCOPE).pathname,
-  new URL('pwa-maskable-512.png', APP_SCOPE).pathname,
-  new URL('apple-touch-icon.png', APP_SCOPE).pathname,
+  new URL('pwa-icon.svg', APP_SCOPE).pathname,
 ]);
 
 self.addEventListener('install', (event) => {
@@ -26,7 +23,8 @@ self.addEventListener('activate', (event) => {
     caches.keys()
       .then((keys) => Promise.all(
         keys
-          .filter((key) => key.startsWith('bangkok-guide-shell-') && key !== CACHE_NAME)
+          .filter((key) => key.startsWith('bangkok-guide-shell-') || key.startsWith('bangkok-transit-guide-shell-'))
+          .filter((key) => key !== CACHE_NAME)
           .map((key) => caches.delete(key)),
       ))
       .then(() => self.clients.claim()),

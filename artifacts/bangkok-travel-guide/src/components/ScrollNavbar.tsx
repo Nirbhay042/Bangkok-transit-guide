@@ -104,7 +104,7 @@ export function ScrollNavbar() {
   };
 
   return (
-    <header className={`scroll-nav-fallback${isHomePage ? ' scroll-nav-fallback--home' : ' scroll-nav-fallback--planner'}`} aria-label="Bangkok guide navigation">
+    <header className={`scroll-nav-fallback${isHomePage ? ' scroll-nav-fallback--home' : ' scroll-nav-fallback--planner'}`} aria-label="Bangkok Transit Guide navigation">
       <nav aria-label="Main navigation">
         {isHomePage ? (
           <>

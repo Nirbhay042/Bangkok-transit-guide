@@ -3,6 +3,7 @@ import { useAuth } from '@clerk/react';
 import { Menu, X } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import { ProfileMenu } from '../components/ProfileMenu';
+import { TransitBrandMark } from '../components/TransitBrandMark';
 import { LanguageMenu } from '../i18n/LanguageMenu';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { homePricingTranslations } from '../i18n/homePricingTranslations';
@@ -13,6 +14,15 @@ type EmbeddedMessage =
   | { type: 'bkk-home-scroll'; id: string; top: number };
 
 const embeddedHomeHtml = sourceHtml
+  .replace(/<title>[\s\S]*?<\/title>/i, '<title>Bangkok Transit Guide</title>')
+  .replace(
+    /Bangkok Travel\s*&\s*<br[^>]*\/>\s*<span[^>]*>Transit Planner<\/span>/,
+    'Bangkok Transit Guide',
+  )
+  .replaceAll('About Bangkok Transit Planner', 'About Bangkok Transit Guide')
+  .replaceAll('BangkokTransit', 'Bangkok Transit Guide')
+  .replaceAll('Bangkok Travel & Transit Planner', 'Bangkok Transit Guide')
+  .replaceAll('Complete Bangkok Travel Ecosystem', 'Explore more of Bangkok')
   .replace(/<header\b[\s\S]*?<\/header>/i, '')
   .replace(
     '<section class="py-20 bg-slate-100/70 border-b border-slate-200">',
@@ -266,9 +276,9 @@ export default function Home() {
           className="wordmark"
           href="#top"
           onClick={(event) => scrollToTarget(event, 'home')}
-          aria-label="Bangkok guide home"
+          aria-label="Bangkok Transit Guide home"
         >
-          <span className="mark">B</span>
+          <span className="mark"><TransitBrandMark /></span>
         </a>
         <button
           ref={menuToggleRef}
@@ -315,7 +325,7 @@ export default function Home() {
           key={frameKey}
           ref={frameRef}
           className="provided-homepage-frame"
-          title="Bangkok Travel and Transit Planner homepage"
+          title="Bangkok Transit Guide homepage"
           srcDoc={buildHomeDocument(locale)}
           sandbox="allow-scripts allow-forms allow-popups"
           referrerPolicy="strict-origin-when-cross-origin"

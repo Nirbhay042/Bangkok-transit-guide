@@ -80,6 +80,7 @@
 .topbar { height: 72px; display:flex; align-items:center; justify-content:space-between; gap:16px; max-width:1280px; padding:0 5.2vw; margin:auto; }
 .wordmark { display:flex; gap:11px; align-items:center; text-decoration:none; color:inherit; }
 .mark { width:34px; height:34px; border:1px solid #28574f; border-radius:50%; display:grid; place-items:center; color:#28574f; font:500 17px var(--app-font-serif); }
+.transit-brand-mark { display:block; width:100%; height:100%; }
 .wordmark strong { font:600 13px var(--app-font-mono); letter-spacing:.07em; text-transform:uppercase; }
 .wordmark small { display:block; font:400 9px var(--app-font-mono); letter-spacing:.12em; color:#6e7e72; margin-top:3px; }
 .top-nav { display:flex; align-items:center; gap:20px; margin-left:auto; }
