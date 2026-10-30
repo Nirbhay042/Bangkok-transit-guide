@@ -18,8 +18,8 @@ const categoryIds: Record<GuideCategory, string> = {
 function categoryLabel(category: GuideCategory) {
   if (category === 'Food & drink') return 'Eat';
   if (category === 'Metro & transit') return 'Metro';
-  if (category === 'Streets & neighborhoods') return 'Streets';
-  if (category === 'Places to see') return 'Popular places';
+  if (category === 'Streets & neighborhoods') return 'Markets';
+  if (category === 'Places to see') return 'Attractions';
   return category;
 }
 
@@ -59,7 +59,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
     { href: '/guide/hotels', label: 'Hotels' },
     { href: '/guide/food', label: 'Eat' },
     { href: '/guide/metro', label: 'Metro' },
-    { href: '/guide/streets', label: 'Streets' },
+    { href: '/guide/streets', label: 'Markets' },
     { href: '/guide/places', label: 'Popular places' },
     { href: '/trips', label: 'Plan a trip' },
     { href: '/community', label: 'Community' },

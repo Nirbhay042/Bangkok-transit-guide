@@ -3133,21 +3133,17 @@ html[data-scroll-nav] .scroll-nav-fallback {
   }
 }
 
-/* The entire page background shifts from violet toward rose as the traveler
-   scrolls. Keep it on the page surface rather than overlaying text or controls. */
+/* Keep all page chrome on the same cool canvas as the homepage. */
 body,
 .page-shell,
 .planner-shell,
-.auth-page,
 main[style*="min-height: 100dvh"] {
-  background-color: hsl(var(--scene-hue, 278) 42% 95%) !important;
-  transition: background-color 680ms cubic-bezier(.2,.7,.2,1);
+  background-color: var(--guide-canvas, #f3f5fc) !important;
 }
 .page-shell,
 .planner-shell,
-.auth-page,
 main[style*="min-height: 100dvh"] {
-  background: hsl(var(--scene-hue, 278) 42% 95%) !important;
+  background: var(--guide-canvas, #f3f5fc) !important;
 }
 
 .motion-enabled [data-motion-reveal] {
@@ -4784,6 +4780,53 @@ main[style*="min-height: 100dvh"] {
   -webkit-text-fill-color: inherit !important;
 }
 
+#top > .home-topbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+#top > .home-topbar .wordmark { justify-self: start; margin-right: 0; }
+#top > .home-topbar .menu-toggle { display: none; }
+#top > .home-topbar #home-main-navigation {
+  justify-self: center;
+  margin-left: 0;
+  gap: clamp(14px, 2vw, 26px);
+}
+#top > .home-topbar .home-nav-actions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  min-width: 0;
+}
+#top > .home-topbar .home-nav-actions .auth-actions { margin-left: 0; }
+#top > .home-topbar .profile-menu-icon-only {
+  display: inline-grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #d9deeb;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 74%);
+  color: #111827 !important;
+}
+#top > .home-topbar .profile-menu-icon-only:hover {
+  background: #fff;
+  color: var(--guide-blue) !important;
+}
+#top > .home-topbar .profile-menu-icon-only:focus-visible { outline-offset: 3px; }
+
+@media (max-width: 650px) {
+  #top > .home-topbar {
+    display: flex;
+    justify-content: flex-end;
+  }
+  #top > .home-topbar .wordmark { margin-right: auto; }
+  #top > .home-topbar .menu-toggle { display: block; }
+  #top > .home-topbar #home-main-navigation { justify-self: auto; margin-left: 0; }
+  #top > .home-topbar .home-nav-actions { justify-self: auto; flex: none; }
+  #top > .home-topbar .profile-menu-icon-only { width: 36px; height: 36px; }
+}
+
 /* Field-guide theme: the cool lilac header and ink-blue/purple homepage hero
    become the shared visual language on every route outside the embedded home. */
 :root {
@@ -5207,4 +5250,12 @@ main[style*="min-height: 100dvh"] {
   .planner-nav.open .profile-menu-trigger,
   .planner-nav.open .language-menu-trigger { color: #35415f !important; }
   .planner-shell--metro-sections .metro-timings-map-frame { border-radius: 12px; }
+}
+
+#top > .home-topbar #home-main-navigation .language-menu-list {
+  z-index: 1310;
+  border-color: var(--guide-line) !important;
+  background: #fff !important;
+  opacity: 1 !important;
+  box-shadow: 0 16px 42px rgb(32 38 72 / 15%) !important;
 }

@@ -27,8 +27,13 @@ export function LanguageMenu() {
     const closeOnOutsidePress = (event: PointerEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
+    const closeWhenWindowLosesFocus = () => setOpen(false);
     document.addEventListener('pointerdown', closeOnOutsidePress, true);
-    return () => document.removeEventListener('pointerdown', closeOnOutsidePress, true);
+    window.addEventListener('blur', closeWhenWindowLosesFocus);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsidePress, true);
+      window.removeEventListener('blur', closeWhenWindowLosesFocus);
+    };
   }, [open]);
 
   return (

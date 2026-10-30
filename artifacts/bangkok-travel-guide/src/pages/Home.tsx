@@ -185,7 +185,7 @@ export default function Home() {
 
   return (
     <div className="page-shell" id="top">
-      <header className="topbar">
+      <header className="topbar home-topbar">
         <a
           className="wordmark"
           href="#top"
@@ -213,20 +213,22 @@ export default function Home() {
         >
           <a href="#top" onClick={(event) => scrollToTarget(event, 'home')} aria-current={activeSection === 'home' ? 'page' : undefined} data-testid="link-home">Home</a>
           <a href="#homepage-features" onClick={(event) => scrollToTarget(event, 'homepage-features')} aria-current={activeSection === 'features' ? 'page' : undefined} data-testid="link-features">Features</a>
-          <a href="#attractions" onClick={(event) => scrollToTarget(event, 'attractions')} aria-current={activeSection === 'places' ? 'page' : undefined} data-testid="link-popular-places">Popular places</a>
+          <a href="#attractions" onClick={(event) => scrollToTarget(event, 'attractions')} aria-current={activeSection === 'places' ? 'page' : undefined} data-testid="link-attractions">Attractions</a>
           {isTraveler && (
-            <>
-              <Link href="/dashboard" onClick={() => setMenuOpen(false)} data-testid="link-dashboard">Map</Link>
-              <Link href="/trips" onClick={() => setMenuOpen(false)} data-testid="link-plan-trip">Plan a trip</Link>
-            </>
+            <Link href="/dashboard" onClick={() => setMenuOpen(false)} data-testid="link-dashboard">Map</Link>
           )}
           <LanguageMenu />
-          {isTraveler && <ProfileMenu />}
         </nav>
-        {isLoaded && !isSignedIn && (
-          <div className="auth-actions" aria-label="Account">
-            <Link className="auth-link-sign-in" href="/sign-in" data-testid="link-sign-in">Sign in</Link>
-            <Link className="auth-link-sign-up" href="/sign-up" data-testid="link-sign-up">Sign up</Link>
+        {isTraveler ? (
+          <div className="home-nav-actions">
+            <ProfileMenu iconOnly />
+          </div>
+        ) : isLoaded && !isSignedIn && (
+          <div className="home-nav-actions">
+            <div className="auth-actions" aria-label="Account">
+              <Link className="auth-link-sign-in" href="/sign-in" data-testid="link-sign-in">Sign in</Link>
+              <Link className="auth-link-sign-up" href="/sign-up" data-testid="link-sign-up">Sign up</Link>
+            </div>
           </div>
         )}
       </header>

@@ -5,7 +5,7 @@ import { Link, useLocation } from 'wouter';
 import { ChevronDown, LogOut, UserRound } from 'lucide-react';
 import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
 
-export function ProfileMenu() {
+export function ProfileMenu({ iconOnly = false }: { iconOnly?: boolean } = {}) {
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState('');
@@ -83,28 +83,47 @@ export function ProfileMenu() {
           if (event.key === 'Escape') setOpen(false);
         }}
       >
-        <Link
-          href="/profile"
-          className={`profile-menu-trigger profile-menu-page-link${currentPath === '/profile' ? ' nav-current' : ''}`}
-          aria-current={currentPath === '/profile' ? 'page' : undefined}
-          data-testid="link-profile"
-        >
-          <UserRound size={15} aria-hidden="true" />
-          <span>{getStaticTranslation(locale, 'Profile')}</span>
-        </Link>
-        <button
-          ref={triggerRef}
-          type="button"
-          className="profile-menu-trigger profile-menu-account-trigger"
-          aria-label="Open account menu"
-          aria-expanded={open}
-          aria-haspopup="menu"
-          aria-controls={menuId}
-          onClick={() => setOpen((value) => !value)}
-          data-testid="button-profile-menu"
-        >
-          <ChevronDown size={13} aria-hidden="true" />
-        </button>
+        {iconOnly ? (
+          <button
+            ref={triggerRef}
+            type="button"
+            className="profile-menu-trigger profile-menu-account-trigger profile-menu-icon-only"
+            aria-label={getStaticTranslation(locale, 'Profile')}
+            title={getStaticTranslation(locale, 'Profile')}
+            aria-expanded={open}
+            aria-haspopup="menu"
+            aria-controls={menuId}
+            onClick={() => setOpen((value) => !value)}
+            data-testid="button-profile-menu"
+          >
+            <UserRound size={18} aria-hidden="true" />
+          </button>
+        ) : (
+          <>
+            <Link
+              href="/profile"
+              className={`profile-menu-trigger profile-menu-page-link${currentPath === '/profile' ? ' nav-current' : ''}`}
+              aria-current={currentPath === '/profile' ? 'page' : undefined}
+              data-testid="link-profile"
+            >
+              <UserRound size={15} aria-hidden="true" />
+              <span>{getStaticTranslation(locale, 'Profile')}</span>
+            </Link>
+            <button
+              ref={triggerRef}
+              type="button"
+              className="profile-menu-trigger profile-menu-account-trigger"
+              aria-label="Open account menu"
+              aria-expanded={open}
+              aria-haspopup="menu"
+              aria-controls={menuId}
+              onClick={() => setOpen((value) => !value)}
+              data-testid="button-profile-menu"
+            >
+              <ChevronDown size={13} aria-hidden="true" />
+            </button>
+          </>
+        )}
       </div>
       {open && createPortal(
         <div
@@ -114,6 +133,16 @@ export function ProfileMenu() {
           role="menu"
           style={menuPosition}
         >
+          {iconOnly && (
+            <Link
+              href="/profile"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              data-testid="link-profile-menu-item"
+            >
+              <UserRound size={14} aria-hidden="true" /> {getStaticTranslation(locale, 'Profile')}
+            </Link>
+          )}
           <button
             type="button"
             role="menuitem"

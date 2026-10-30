@@ -85,7 +85,6 @@ export function SiteMotion() {
     let revealObserver: IntersectionObserver | undefined;
     let mutationObserver: MutationObserver | undefined;
     let observedRoute: HTMLElement | null = null;
-    let sceneFrame = 0;
     let tiltFrame = 0;
     let pendingPointer: PointerEvent | null = null;
     let activeTiltTarget: HTMLElement | null = null;
@@ -135,21 +134,6 @@ export function SiteMotion() {
         ? event.relatedTarget.closest<HTMLElement>(tiltSelector)
         : null;
       if (leaving && leaving !== entering && leaving === activeTiltTarget) clearActiveTilt();
-    };
-
-    const updateScene = () => {
-      sceneFrame = 0;
-      const scrollingElement = document.scrollingElement;
-      const maxScroll = Math.max(1, (scrollingElement?.scrollHeight ?? 1) - window.innerHeight);
-      const progress = Math.min(1, Math.max(0, (scrollingElement?.scrollTop ?? window.scrollY) / maxScroll));
-      // The palette drifts through the site's existing violet / rose identity.
-      const hue = 278 + progress * 66;
-      root.style.setProperty('--scene-hue', hue.toFixed(2));
-      root.style.setProperty('--scene-progress', progress.toFixed(3));
-    };
-
-    const requestSceneUpdate = () => {
-      if (!sceneFrame) sceneFrame = window.requestAnimationFrame(updateScene);
     };
 
     const setRoute = () => {
@@ -223,9 +207,6 @@ export function SiteMotion() {
     }, { threshold: 0.02, rootMargin: '0px 0px 100px 0px' });
 
     root.classList.add('motion-enabled');
-    updateScene();
-    window.addEventListener('scroll', requestSceneUpdate, { passive: true });
-    window.addEventListener('resize', requestSceneUpdate, { passive: true });
     document.addEventListener('pointermove', handlePointerMove, { passive: true });
     document.addEventListener('pointerout', handlePointerOut);
     prepare(document);
@@ -241,15 +222,10 @@ export function SiteMotion() {
     return () => {
       mutationObserver?.disconnect();
       revealObserver?.disconnect();
-      window.removeEventListener('scroll', requestSceneUpdate);
-      window.removeEventListener('resize', requestSceneUpdate);
       document.removeEventListener('pointermove', handlePointerMove);
       document.removeEventListener('pointerout', handlePointerOut);
-      if (sceneFrame) window.cancelAnimationFrame(sceneFrame);
       if (tiltFrame) window.cancelAnimationFrame(tiltFrame);
       clearActiveTilt();
-      root.style.removeProperty('--scene-hue');
-      root.style.removeProperty('--scene-progress');
       root.classList.remove('motion-enabled');
     };
   }, [pathname]);

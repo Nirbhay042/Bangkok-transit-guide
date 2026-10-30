@@ -43,8 +43,8 @@ const categoryLabels: Record<GuideCategory, string> = {
   Hotels: 'Hotels',
   'Food & drink': 'Eat',
   'Metro & transit': 'Metro',
-  'Streets & neighborhoods': 'Streets',
-  'Places to see': 'Popular places',
+  'Streets & neighborhoods': 'Markets',
+  'Places to see': 'Attractions',
 };
 
 /** Shows the matching home or traveler navigation after the page is scrolled. */
