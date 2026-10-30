@@ -299,6 +299,7 @@ function endpointPopupPlacement(
 export function MetroSections({ section }: { section: MetroSection }) {
   const { locale } = useLanguage();
   const mapViewportRef = useRef<HTMLDivElement>(null);
+  const mapFitRef = useRef<HTMLDivElement>(null);
   const mapCanvasRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{
     pointerId: number;
@@ -411,14 +412,22 @@ export function MetroSections({ section }: { section: MetroSection }) {
 
   useLayoutEffect(() => {
     const viewport = mapViewportRef.current;
+    const mapFit = mapFitRef.current;
     const previousZoom = previousZoomRef.current;
     mapZoomRef.current = mapZoom;
-    if (viewport && mapZoom !== previousZoom) {
-      const ratio = mapZoom / previousZoom;
-      const centerX = viewport.clientWidth / 2;
-      const centerY = viewport.clientHeight / 2;
-      viewport.scrollLeft = (viewport.scrollLeft + centerX) * ratio - centerX;
-      viewport.scrollTop = (viewport.scrollTop + centerY) * ratio - centerY;
+    if (viewport && mapFit && mapZoom !== previousZoom) {
+      const viewportBounds = viewport.getBoundingClientRect();
+      const fitBounds = mapFit.getBoundingClientRect();
+      const fitLeft = fitBounds.left - viewportBounds.left + viewport.scrollLeft;
+      const fitTop = fitBounds.top - viewportBounds.top + viewport.scrollTop;
+      viewport.scrollLeft = Math.max(
+        0,
+        fitLeft + (mapFit.clientWidth * mapZoom) / 2 - viewport.clientWidth / 2,
+      );
+      viewport.scrollTop = Math.max(
+        0,
+        fitTop + (mapFit.clientHeight * mapZoom) / 2 - viewport.clientHeight / 2,
+      );
     }
     previousZoomRef.current = mapZoom;
   }, [mapZoom]);
@@ -762,11 +771,12 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 role="region"
                 aria-label="Bangkok transit map. Click a location to show its name. Select labels to copy. Pinch to zoom on touchscreens, or hold Control or Command while scrolling."
               >
-                <div
-                  className={`metro-timings-map-canvas${route ? ' has-active-route' : ''}`}
-                  ref={mapCanvasRef}
-                  style={{ width: `${mapZoom * 100}%` }}
-                >
+                <div className="metro-timings-map-fit" ref={mapFitRef}>
+                  <div
+                    className={`metro-timings-map-canvas${route ? ' has-active-route' : ''}`}
+                    ref={mapCanvasRef}
+                    style={{ width: `${mapZoom * 100}%` }}
+                  >
                   <img
                     className="metro-timings-map"
                     src={stitchedMapUrl}
@@ -846,6 +856,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       {mapLocationPopup.text}
                     </div>
                   )}
+                  </div>
                 </div>
               </div>
               <div className="metro-map-zoom-controls" role="group" aria-label="Map zoom controls">
