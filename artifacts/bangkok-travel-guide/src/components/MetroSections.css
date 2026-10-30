@@ -307,7 +307,7 @@
 
 .metro-timings-map-frame {
   width: 100%;
-  aspect-ratio: 1860 / 1915;
+  aspect-ratio: 1704 / 923;
   overflow: hidden;
   line-height: 0;
 }
@@ -341,7 +341,7 @@
 .metro-timings-map-canvas {
   position: relative;
   flex: 0 0 auto;
-  aspect-ratio: 1860 / 1915;
+  aspect-ratio: 1704 / 923;
 }
 
 .metro-timings-map-canvas.has-active-route .metro-timings-map {

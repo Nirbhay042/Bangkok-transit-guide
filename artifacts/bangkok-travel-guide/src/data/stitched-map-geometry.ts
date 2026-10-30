@@ -1,8 +1,8 @@
-// Coordinates calibrated to attached_assets/Bangkok_Transit_Map_Stitched (1860x1915).
-// Values are authored on a 995px-wide reference and scaled to image pixels.
-export const STITCHED_MAP_WIDTH = 1860;
-export const STITCHED_MAP_HEIGHT = 1915;
-const S = STITCHED_MAP_WIDTH / 995;
+// Coordinates currently scale the legacy station layout to the replacement image canvas.
+export const STITCHED_MAP_WIDTH = 1704;
+export const STITCHED_MAP_HEIGHT = 923;
+const SX = STITCHED_MAP_WIDTH / 995;
+const SY = STITCHED_MAP_HEIGHT / 1020;
 
 /** [stationName | null (bend vertex), x, y] in reference units */
 type RawNode = [string | null, number, number];
@@ -261,7 +261,11 @@ const RAW: { key: string; color: string; nodes: RawNode[] }[] = [
 export const STITCHED_MAP_LINES: MapLine[] = RAW.map((line) => ({
   key: line.key,
   color: line.color,
-  nodes: line.nodes.map(([name, x, y]) => ({ name, x: Math.round(x * S * 10) / 10, y: Math.round(y * S * 10) / 10 })),
+  nodes: line.nodes.map(([name, x, y]) => ({
+    name,
+    x: Math.round(x * SX * 10) / 10,
+    y: Math.round(y * SY * 10) / 10,
+  })),
 }));
 
 /** Explicit interchange links between differently named stations. */
