@@ -1,7 +1,10 @@
 import {
   STITCHED_MAP_ABSENT_STATIONS,
   STITCHED_MAP_ALIAS_LINKS,
+  STITCHED_MAP_HEIGHT,
+  STITCHED_MAP_LINE_CALIBRATIONS,
   STITCHED_MAP_LINES,
+  STITCHED_MAP_WIDTH,
 } from '../data/stitched-map-geometry';
 import { STITCHED_MAP_LABEL_BOXES } from '../data/stitched-map-labels';
 import { STITCHED_MAP_MANUAL_LABEL_BOXES } from '../data/stitched-map-label-adjustments';
@@ -69,6 +72,7 @@ export function getStitchedMapGraph() {
   const anchors = new Map<string, Point>();
   const displayNames = new Map<string, string>();
   const positions = new Map<string, Point>();
+  const anchorPoints = new Map<string, Point[]>();
   const add = (a: string, edge: GraphEdge) => {
     const list = adjacency.get(a) ?? [];
     list.push(edge);
@@ -84,7 +88,9 @@ export function getStitchedMapGraph() {
       const id = key(line.key, node.name);
       const lower = node.name.toLocaleLowerCase();
       positions.set(id, { x: node.x, y: node.y });
-      if (!anchors.has(lower)) anchors.set(lower, { x: node.x, y: node.y });
+      const stationAnchors = anchorPoints.get(lower) ?? [];
+      stationAnchors.push({ x: node.x, y: node.y });
+      anchorPoints.set(lower, stationAnchors);
       displayNames.set(lower, node.name);
       const ids = byStation.get(lower) ?? [];
       if (!ids.includes(id)) ids.push(id);
@@ -100,6 +106,13 @@ export function getStitchedMapGraph() {
       prev = id;
       path = [{ x: node.x, y: node.y }];
     }
+  }
+
+  for (const [name, points] of anchorPoints) {
+    anchors.set(name, {
+      x: points.reduce((sum, point) => sum + point.x, 0) / points.length,
+      y: points.reduce((sum, point) => sum + point.y, 0) / points.length,
+    });
   }
 
   const TRANSFER = 120;
@@ -147,6 +160,9 @@ export type StationAnchor = {
   labelBox: [number, number, number, number] | null;
 };
 
+const LABEL_SOURCE_WIDTH = 1860;
+const LABEL_SOURCE_HEIGHT = 1915;
+
 let anchorList: StationAnchor[] | null = null;
 
 /** All anchors (one per station name) for click hit-testing / text overlay. */
@@ -155,7 +171,31 @@ export function listStationAnchors(): StationAnchor[] {
   const graph = getStitchedMapGraph();
   anchorList = [...graph.anchors.entries()].map(([lower, p]) => {
     const name = graph.displayNames.get(lower)!;
-    const box = STITCHED_MAP_LABEL_BOXES[name] ?? STITCHED_MAP_MANUAL_LABEL_BOXES[name] ?? null;
+    const stationLine = STITCHED_MAP_LINES.find((line) =>
+      line.nodes.some((node) => node.name?.toLocaleLowerCase() === lower));
+    const calibration = stationLine
+      ? STITCHED_MAP_LINE_CALIBRATIONS[stationLine.key]
+      : null;
+    const sourceBox = STITCHED_MAP_LABEL_BOXES[name] ?? STITCHED_MAP_MANUAL_LABEL_BOXES[name] ?? null;
+    let box: [number, number, number, number] | null = null;
+    if (sourceBox) {
+      const sourceX = sourceBox[0] * STITCHED_MAP_WIDTH / LABEL_SOURCE_WIDTH;
+      const sourceY = sourceBox[1] * STITCHED_MAP_HEIGHT / LABEL_SOURCE_HEIGHT;
+      const sourceWidth = sourceBox[2] * STITCHED_MAP_WIDTH / LABEL_SOURCE_WIDTH;
+      const sourceHeight = sourceBox[3] * STITCHED_MAP_HEIGHT / LABEL_SOURCE_HEIGHT;
+      const scaleX = calibration?.scaleX ?? 1;
+      const scaleY = calibration?.scaleY ?? 1;
+      const centerX = (sourceX + sourceWidth / 2 - STITCHED_MAP_WIDTH / 2) * scaleX
+        + STITCHED_MAP_WIDTH / 2 + (calibration?.offsetX ?? 0);
+      const centerY = (sourceY + sourceHeight / 2 - STITCHED_MAP_HEIGHT / 2) * scaleY
+        + STITCHED_MAP_HEIGHT / 2 + (calibration?.offsetY ?? 0);
+      box = [
+        centerX - sourceWidth * scaleX / 2,
+        centerY - sourceHeight * scaleY / 2,
+        sourceWidth * scaleX,
+        sourceHeight * scaleY,
+      ];
+    }
     return {
       name, x: p.x, y: p.y,
       labelX: box ? box[0] + box[2] / 2 : p.x,

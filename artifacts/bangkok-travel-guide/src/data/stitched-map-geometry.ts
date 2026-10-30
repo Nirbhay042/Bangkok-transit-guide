@@ -1,4 +1,4 @@
-// Coordinates currently scale the legacy station layout to the replacement image canvas.
+// The reference station layout is scaled to the currently supplied transparent map image.
 export const STITCHED_MAP_WIDTH = 2109;
 export const STITCHED_MAP_HEIGHT = 2400;
 const SX = STITCHED_MAP_WIDTH / 995;
@@ -8,6 +8,26 @@ const SY = STITCHED_MAP_HEIGHT / 1020;
 type RawNode = [string | null, number, number];
 export type MapNode = { name: string | null; x: number; y: number };
 export type MapLine = { key: string; color: string; nodes: MapNode[] };
+type LineCalibration = { scaleX: number; scaleY: number; offsetX: number; offsetY: number };
+
+/**
+ * Per-line corrections measured against the latest transparent map raster.
+ * They preserve the source route shape while aligning its station dots and
+ * segments to the replacement image.
+ */
+export const STITCHED_MAP_LINE_CALIBRATIONS: Record<string, LineCalibration> = {
+  'MRT Pink Line': { scaleX: 1.08, scaleY: 0.98, offsetX: 8, offsetY: -20 },
+  'MRT Purple Line': { scaleX: 1.07, scaleY: 1, offsetX: 8, offsetY: -16 },
+  'MRT Blue Line': { scaleX: 1.08, scaleY: 0.97, offsetX: 16, offsetY: -16 },
+  'MRT Yellow Line': { scaleX: 1.02, scaleY: 0.97, offsetX: 40, offsetY: -20 },
+  'Sukhumvit Line': { scaleX: 1.06, scaleY: 1, offsetX: 24, offsetY: -32 },
+  'Silom Line': { scaleX: 0.94, scaleY: 0.96, offsetX: -4, offsetY: -8 },
+  'BRT Bangkok': { scaleX: 1.07, scaleY: 1.04, offsetX: 12, offsetY: -60 },
+  'Airport City Line': { scaleX: 1.07, scaleY: 1.03, offsetX: 24, offsetY: -24 },
+  'SRT Light Red Line': { scaleX: 1.04, scaleY: 1.04, offsetX: 4, offsetY: -8 },
+  'SRT Dark Red Line': { scaleX: 0.91, scaleY: 0.97, offsetX: 4, offsetY: -20 },
+  'APM Gold Line': { scaleX: 0.94, scaleY: 1.01, offsetX: -32, offsetY: -28 },
+};
 
 const RAW: { key: string; color: string; nodes: RawNode[] }[] = [
   { key: 'MRT Pink Line', color: '#ce5981', nodes: [
@@ -261,11 +281,18 @@ const RAW: { key: string; color: string; nodes: RawNode[] }[] = [
 export const STITCHED_MAP_LINES: MapLine[] = RAW.map((line) => ({
   key: line.key,
   color: line.color,
-  nodes: line.nodes.map(([name, x, y]) => ({
-    name,
-    x: Math.round(x * SX * 10) / 10,
-    y: Math.round(y * SY * 10) / 10,
-  })),
+  nodes: line.nodes.map(([name, x, y]) => {
+    const calibration = STITCHED_MAP_LINE_CALIBRATIONS[line.key]!;
+    const sourceX = x * SX;
+    const sourceY = y * SY;
+    return {
+      name,
+      x: Math.round(((sourceX - STITCHED_MAP_WIDTH / 2) * calibration.scaleX
+        + STITCHED_MAP_WIDTH / 2 + calibration.offsetX) * 10) / 10,
+      y: Math.round(((sourceY - STITCHED_MAP_HEIGHT / 2) * calibration.scaleY
+        + STITCHED_MAP_HEIGHT / 2 + calibration.offsetY) * 10) / 10,
+    };
+  }),
 }));
 
 /** Explicit interchange links between differently named stations. */

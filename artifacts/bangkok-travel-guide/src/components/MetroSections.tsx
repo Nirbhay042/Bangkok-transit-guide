@@ -290,7 +290,7 @@ function endpointPopupPlacement(
 ) {
   const placement = popupPlacement(point.x, point.y);
   if (!other || Math.min(point.y, other.y) < STITCHED_MAP_HEIGHT * 0.12
-    || Math.abs(point.x - other.x) > 450 || Math.abs(point.y - other.y) > 180) return placement;
+    || Math.abs(point.x - other.x) > 557 || Math.abs(point.y - other.y) > 468) return placement;
   // Nearby endpoint names sit on opposite sides of the route, not on each other.
   const below = point.y > other.y || (point.y === other.y && isFrom);
   return placement.replace(/is-(above|below)/, below ? 'is-below' : 'is-above');
@@ -542,9 +542,18 @@ export function MetroSections({ section }: { section: MetroSection }) {
       const d = Math.hypot(anchor.x - ix, anchor.y - iy) * scale;
       if (d < bestDistance) { bestDistance = d; best = anchor; }
     }
+    const mapClickRadius = Math.max(22, 60 * scale);
     const clickedText = clickedTarget?.getAttribute('data-map-copy');
-    if (clickedText) best = MAP_ANCHORS.find((anchor) => anchor.name === clickedText) ?? best;
-    else if (!best || bestDistance > Math.max(22, 30 * scale)) {
+    const textAnchor = clickedText
+      ? MAP_ANCHORS.find((anchor) => anchor.name === clickedText)
+      : null;
+    const textAnchorDistance = textAnchor
+      ? Math.hypot(textAnchor.x - ix, textAnchor.y - iy) * scale
+      : Infinity;
+    if (textAnchor && textAnchorDistance <= Math.max(22, 130 * scale)
+      && textAnchorDistance <= bestDistance + 35 * scale) {
+      best = textAnchor;
+    } else if (!best || bestDistance > mapClickRadius) {
       setMapLocationPopup(null);
       return;
     }

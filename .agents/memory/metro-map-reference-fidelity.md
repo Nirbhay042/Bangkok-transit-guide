@@ -7,7 +7,7 @@ Use the user's latest stitched transit-map image as the visible map, with its ba
 
 **Why:** The user explicitly asked to replace the previous map with their newly uploaded stitched map and impose all existing functions on it. This supersedes earlier instructions to redraw screenshots natively and the old PDF-specific exclusions.
 
-**How to apply:** Calibrate station positions and route bends to the latest image itself. Do not reuse coordinate overlays from another map or reapply old PDF-specific removals automatically. Keep zoom scoped to the map viewport.
+**How to apply:** Calibrate each line's station positions and bends against the latest raster; a single proportional resize may not align every line. Verify the route-color overlays and endpoint dots on the supplied image. Do not reuse coordinates from another map or reapply old PDF-specific removals automatically. Keep zoom scoped to the map viewport.
 
 Sparse small station labels need special care during background removal. General image cutouts can erase most labels even when they retain colored routes; a single global brightness threshold also loses faded labels.
 
