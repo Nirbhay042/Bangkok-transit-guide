@@ -11,6 +11,9 @@ import {
 } from 'react';
 import { Link } from 'wouter';
 import { AppShell } from './AppShell';
+import { useLanguage } from '../i18n/LanguageProvider';
+import { mapUiTranslations } from '../i18n/templateTranslations';
+import { metroFieldTranslations } from '../i18n/metroFieldTranslations';
 import stationCatalog from '../data/metro-station-catalog.txt?raw';
 import stitchedMapUrl from '../assets/bangkok-stitched-map-transparent.png';
 import { STITCHED_MAP_HEIGHT, STITCHED_MAP_WIDTH } from '../data/stitched-map-geometry';
@@ -293,6 +296,7 @@ function endpointPopupPlacement(
 }
 
 export function MetroSections({ section }: { section: MetroSection }) {
+  const { locale } = useLanguage();
   const mapViewportRef = useRef<HTMLDivElement>(null);
   const mapCanvasRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{
@@ -359,6 +363,11 @@ export function MetroSections({ section }: { section: MetroSection }) {
       : null,
     [selectedProvidedRoute],
   );
+  const routeMetricLabels = {
+    distance: mapUiTranslations[locale].Distance ?? 'Distance',
+    time: mapUiTranslations[locale]['Estimated time'] ?? 'Estimated time',
+    unavailable: metroFieldTranslations[locale]['Not provided'] ?? 'Not provided',
+  };
 
   useEffect(() => {
     let active = true;
@@ -723,6 +732,24 @@ export function MetroSections({ section }: { section: MetroSection }) {
                     The supplied line sequence and fare are shown, but this route does not connect on the current map, so no substitute path is drawn.
                   </p>
                 )}
+                <dl className="metro-route-metrics" data-testid="metro-route-metrics">
+                  <div className="metro-route-metric">
+                    <dt>{routeMetricLabels.distance}</dt>
+                    <dd data-testid="metro-route-distance">
+                      {selectedProvidedRoute.distanceKm === undefined
+                        ? routeMetricLabels.unavailable
+                        : `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(selectedProvidedRoute.distanceKm)} km`}
+                    </dd>
+                  </div>
+                  <div className="metro-route-metric">
+                    <dt>{routeMetricLabels.time}</dt>
+                    <dd data-testid="metro-route-time">
+                      {selectedProvidedRoute.timeMinutes === undefined
+                        ? routeMetricLabels.unavailable
+                        : `${new Intl.NumberFormat(locale).format(selectedProvidedRoute.timeMinutes)} min`}
+                    </dd>
+                  </div>
+                </dl>
                 <div className="metro-route-fare" data-testid="metro-route-fare">
                   <div className="metro-route-fare__heading">Adult one-way fare</div>
                   <strong className="metro-route-fare__total">฿{selectedProvidedRoute.fareTHB}</strong>

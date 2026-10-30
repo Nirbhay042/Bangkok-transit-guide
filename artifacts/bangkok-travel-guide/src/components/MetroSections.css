@@ -192,6 +192,36 @@
   font: 500 10px/1.3 var(--app-font-sans, sans-serif);
 }
 
+.metro-route-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 0 23px;
+}
+
+.metro-route-metric {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  padding: 8px 9px;
+  border: 1px solid var(--bkk-line, #e2ddef);
+  border-radius: 9px;
+  background: #faf9fc;
+}
+
+.metro-route-metric dt {
+  color: var(--bkk-copy-soft, #514b5b);
+  font: 500 9px/1.3 var(--app-font-mono, monospace);
+  letter-spacing: 0.04em;
+}
+
+.metro-route-metric dd {
+  margin: 0;
+  color: var(--bkk-ink, #17151d);
+  font: 650 12px/1.3 var(--app-font-sans, sans-serif);
+  overflow-wrap: anywhere;
+}
+
 .metro-route-fare {
   margin: 12px 0 0 23px;
   padding-top: 10px;
