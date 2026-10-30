@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'wouter';
-import { useAuth, useUser } from '../lib/auth-client';
+import { useAuth, useClerk, useUser } from '@clerk/react';
 import { ArrowRight, Bookmark, MapPin, Medal, Settings2, X } from 'lucide-react';
 import { useGetPoints, useGetProfile, useListFavorites, useListMapSavedLocations, useRemoveFavorite, useRemoveMapSavedLocation, useSaveProfile, getGetProfileQueryKey, getGetPointsQueryKey, getListFavoritesQueryKey, getListMapSavedLocationsQueryKey } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -23,6 +23,7 @@ const guideCategorySlugs: Record<GuideCategory, string> = {
 export default function Profile({ showProfileSummary = true }: { showProfileSummary?: boolean }) {
   const { isLoaded, isSignedIn } = useAuth();
   const { user } = useUser();
+  const { openUserProfile } = useClerk();
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
   const profile = useGetProfile({ query: { enabled: !!isSignedIn, queryKey: getGetProfileQueryKey() }, request: { credentials: 'include' } });
@@ -86,7 +87,7 @@ export default function Profile({ showProfileSummary = true }: { showProfileSumm
           {editing && <div className="inline-edit"><label>Display name<input value={displayName} maxLength={50} onChange={(event) => setDisplayName(event.target.value)} /></label><button className="button-primary" onClick={saveName} disabled={saveProfile.isPending}>{saveProfile.isPending ? 'Saving…' : 'Save profile'}</button><button className="text-button" onClick={() => setEditing(false)}>Cancel</button></div>}
           {saveProfile.isError && <p className="form-error">Your profile could not be saved. Please try again.</p>}
           {profile.isError && <ErrorPanel message="Your profile is not available right now." retry={() => profile.refetch()} />}
-          <button className="text-button account-link" onClick={() => navigate('/reset-password')}>Change password <ArrowRight size={14} /></button>
+          <button className="text-button account-link" onClick={() => openUserProfile()}>Change password <ArrowRight size={14} /></button>
         </section>
         <section className="points-card">
           <div className="points-top"><div className="points-icon"><Medal size={20} /></div><span className="mini-label">TRAVELER POINTS</span></div>

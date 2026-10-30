@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useParams } from 'wouter';
-import { useAuth } from '../lib/auth-client';
+import { useAuth } from '@clerk/react';
 import { ArrowRight, MapPin, PencilLine, TrainFront } from 'lucide-react';
 import { useGetSharedTrip, useUpdateSharedTrip, getGetSharedTripQueryKey } from '@workspace/api-client-react';
 import type { TripDay } from '@workspace/api-client-react';

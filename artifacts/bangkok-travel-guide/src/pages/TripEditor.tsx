@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link, useLocation } from 'wouter';
-import { useAuth } from '../lib/auth-client';
+import { useAuth } from '@clerk/react';
 import { ArrowLeft, ArrowUpRight, Check, Copy, Plus, Share2, Trash2 } from 'lucide-react';
 import { useDeleteTrip, useGetTrip, useRevokeTripShare, useShareTrip, useUpdateTrip, getGetTripQueryKey, getListTripsQueryKey } from '@workspace/api-client-react';
 import type { TripDay, TripStop } from '@workspace/api-client-react';

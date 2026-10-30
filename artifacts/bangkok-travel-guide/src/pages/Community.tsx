@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react';
 import { useState } from 'react';
-import { useAuth } from '../lib/auth-client';
+import { useAuth } from '@clerk/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowUpRight, MessageCircle, Plus, Send, Users } from 'lucide-react';
 import { getListForumCommentsQueryKey, getListForumPostsQueryKey, getGetPointsQueryKey, useCreateForumComment, useCreateForumPost, useListForumComments, useListForumPosts } from '@workspace/api-client-react';

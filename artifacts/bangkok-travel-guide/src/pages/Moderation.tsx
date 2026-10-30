@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useAuth } from '../lib/auth-client';
+import { useAuth } from '@clerk/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Check, CircleAlert, ShieldCheck, Trash2 } from 'lucide-react';
 import { Link } from 'wouter';

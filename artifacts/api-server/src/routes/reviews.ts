@@ -1,5 +1,6 @@
 import { and, avg, count, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { Router, type IRouter } from "express";
+import { clerkClient } from "@clerk/express";
 import {
   CreateTravelerPhotoBody,
   CreateTravelerPhotoResponse,
@@ -21,7 +22,6 @@ import {
 } from "@workspace/api-zod";
 import {
   db,
-  authUsersTable,
   photoUploadsTable,
   pointEventsTable,
   reviewsTable,
@@ -45,11 +45,10 @@ async function getPublicPhotoUsername(
   if (cached && cached.expiresAt > Date.now()) return cached.username;
 
   try {
-    const [user] = await db.select({ email: authUsersTable.email })
-      .from(authUsersTable)
-      .where(eq(authUsersTable.id, userId))
-      .limit(1);
-    const email = user?.email;
+    const user = await clerkClient.users.getUser(userId);
+    const email = user.emailAddresses
+      .find((address) => address.id === user.primaryEmailAddressId)
+      ?.emailAddress;
     const atIndex = email?.lastIndexOf("@") ?? -1;
     const username = atIndex > 0 ? email!.slice(0, atIndex).trim() : "";
     if (username) {

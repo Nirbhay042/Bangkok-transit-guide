@@ -1,6 +1,9 @@
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
-import { Link, Route, Router as WouterRouter, Switch } from 'wouter';
+import { Link, Route, Router as WouterRouter, Switch, useLocation } from 'wouter';
+import { ClerkProvider, SignIn, SignUp, useAuth, useClerk } from '@clerk/react';
+import { publishableKeyFromHost } from '@clerk/react/internal';
+import { shadcn } from '@clerk/themes';
 const Home = lazy(() => import('./pages/Home'));
 const GuideCategoryPage = lazy(() => import('./pages/GuideCategoryPage'));
 const HotelDetailsPage = lazy(() => import('./pages/HotelDetailsPage'));
@@ -16,13 +19,62 @@ import { SiteMotion } from './components/SiteMotion';
 import { FeatureAccessGate } from './components/FeatureAccessGate';
 import { MetroSections } from './components/MetroSections';
 import { LanguageProvider } from './i18n/LanguageProvider';
-import { AuthPage } from './components/AuthPage';
-import { AuthProvider, useAuth } from './lib/auth-client';
+import { LanguageMenu } from './i18n/LanguageMenu';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+const clerkPubKey = publishableKeyFromHost(
+  window.location.hostname,
+  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
+);
+const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000, refetchOnWindowFocus: false } },
 });
+
+if (!clerkPubKey) {
+  throw new Error('Missing VITE_CLERK_PUBLISHABLE_KEY.');
+}
+
+const clerkAppearance = {
+  theme: shadcn,
+  cssLayerName: 'clerk',
+  options: {
+    logoPlacement: 'inside' as const,
+    logoLinkUrl: basePath || '/',
+    logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
+    socialButtonsPlacement: 'top' as const,
+    socialButtonsVariant: 'blockButton' as const,
+  },
+  variables: {
+    colorPrimary: '#1d4ed8',
+    colorForeground: '#111b36',
+    colorMutedForeground: '#58657f',
+    colorDanger: '#dc2626',
+    colorBackground: '#ffffff',
+    colorInput: '#ffffff',
+    colorInputForeground: '#111b36',
+    colorNeutral: '#d8dfed',
+    fontFamily: "'Plus Jakarta Sans', sans-serif",
+    borderRadius: '1rem',
+  },
+  elements: {
+    rootBox: 'w-full flex justify-center',
+    cardBox: 'bg-white rounded-[24px] w-[440px] max-w-full overflow-hidden shadow-xl',
+    card: '!shadow-none !border-0 !bg-transparent !rounded-none',
+    footer: '!shadow-none !border-0 !bg-transparent !rounded-none',
+    headerTitle: 'text-slate-900',
+    headerSubtitle: 'text-slate-600',
+    socialButtonsBlockButtonText: 'text-slate-800',
+    formFieldLabel: 'text-slate-800',
+    footerActionLink: 'text-blue-700',
+    footerActionText: 'text-slate-600',
+    dividerText: 'text-slate-500',
+    formFieldInput: '!bg-white !border-slate-200 !text-slate-900',
+    formButtonPrimary: '!bg-blue-700 hover:!bg-blue-800',
+    alertText: 'text-slate-800',
+    formFieldSuccessText: 'text-emerald-700',
+  },
+};
 
 function stripBase(path: string) {
   return basePath && path.startsWith(basePath) ? path.slice(basePath.length) || '/' : path;
@@ -43,15 +95,73 @@ function getAuthRedirectUrl() {
   }
 }
 
-function AuthPages() {
+function AuthLayout({ children }: { children: ReactNode }) {
+  return (
+    <div className="auth-page auth-page--video">
+      <video
+        className="auth-page-background-video"
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        controls={false}
+        tabIndex={-1}
+        aria-hidden="true"
+        poster={`${import.meta.env.BASE_URL}media/bangkok-signin-poster.jpg`}
+      >
+        <source src={`${import.meta.env.BASE_URL}media/bangkok-signin-background.mp4`} type="video/mp4" />
+      </video>
+      <div className="auth-intro">
+        <LanguageMenu />
+        <Link href="/" className="wordmark auth-brand-wordmark" aria-label="Bangkok Transit Guide home">
+          <img
+            className="auth-brand-full-logo"
+            src={`${import.meta.env.BASE_URL}bangkok-transit-guide-logo.png`}
+            alt="Bangkok Transit Guide"
+          />
+        </Link>
+        <p>Sign in to continue<br /><em>your Bangkok plans.</em></p>
+        <span>Access your saved places and trip itineraries.</span>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function SignInPage() {
   const redirectUrl = getAuthRedirectUrl();
-  const redirectQuery = `?redirect_url=${encodeURIComponent(redirectUrl)}`;
-  const signInUrl = `${basePath}/sign-in${redirectQuery}` || '/sign-in';
-  const signUpUrl = `${basePath}/sign-up${redirectQuery}` || '/sign-up';
+  return (
+    <AuthLayout>
+      <SignIn
+        routing="path"
+        path={`${basePath}/sign-in`}
+        signUpUrl={`${basePath}/sign-up?redirect_url=${encodeURIComponent(redirectUrl)}`}
+        forceRedirectUrl={redirectUrl}
+      />
+    </AuthLayout>
+  );
+}
+
+function SignUpPage() {
+  const redirectUrl = getAuthRedirectUrl();
+  return (
+    <AuthLayout>
+      <SignUp
+        routing="path"
+        path={`${basePath}/sign-up`}
+        signInUrl={`${basePath}/sign-in?redirect_url=${encodeURIComponent(redirectUrl)}`}
+        forceRedirectUrl={redirectUrl}
+      />
+    </AuthLayout>
+  );
+}
+
+function AuthPages() {
   return (
     <QueryClientProvider client={queryClient}>
       <SiteMotion />
-      <AuthCacheInvalidator />
+      <ClerkQueryClientCacheInvalidator />
       <Suspense fallback={
         <div className="route-loading" role="status" aria-label="Loading Bangkok Transit Guide">
           <span className="route-loading__loader" aria-hidden="true">
@@ -74,18 +184,8 @@ function AuthPages() {
           <Route path="/guide/streets"><FeatureAccessGate feature="Streets"><GuideCategoryPage category="Streets & neighborhoods" /></FeatureAccessGate></Route>
           <Route path="/guide/places"><FeatureAccessGate feature="Popular places"><GuideCategoryPage category="Places to see" /></FeatureAccessGate></Route>
           <Route path="/dashboard"><FeatureAccessGate feature="Dashboard"><Profile showProfileSummary={false} /></FeatureAccessGate></Route>
-          <Route path="/sign-in/*?">
-            <AuthPage key="sign-in" mode="sign-in" redirectUrl={redirectUrl} signInUrl={signInUrl} signUpUrl={signUpUrl} />
-          </Route>
-          <Route path="/sign-up/*?">
-            <AuthPage key="sign-up" mode="sign-up" redirectUrl={redirectUrl} signInUrl={signInUrl} signUpUrl={signUpUrl} />
-          </Route>
-          <Route path="/forgot-password">
-            <AuthPage key="forgot-password" mode="forgot-password" redirectUrl={redirectUrl} signInUrl={signInUrl} signUpUrl={signUpUrl} />
-          </Route>
-          <Route path="/reset-password">
-            <AuthPage key="reset-password" mode="reset-password" redirectUrl={redirectUrl} signInUrl={signInUrl} signUpUrl={signUpUrl} />
-          </Route>
+          <Route path="/sign-in/*?" component={SignInPage} />
+          <Route path="/sign-up/*?" component={SignUpPage} />
           <Route path="/profile"><FeatureAccessGate feature="Profile"><Profile /></FeatureAccessGate></Route>
           <Route path="/trips"><FeatureAccessGate feature="Plan a trip"><Trips /></FeatureAccessGate></Route>
           <Route path="/trips/:id"><FeatureAccessGate feature="Trip plan"><TripEditor /></FeatureAccessGate></Route>
@@ -100,15 +200,42 @@ function AuthPages() {
   );
 }
 
-function AuthCacheInvalidator() {
-  const { userId } = useAuth();
+function ClerkQueryClientCacheInvalidator() {
+  const { addListener } = useClerk();
   const cache = useQueryClient();
   const priorUser = useRef<string | null | undefined>(undefined);
   useEffect(() => {
-    if (priorUser.current !== undefined && priorUser.current !== userId) cache.clear();
-    priorUser.current = userId;
-  }, [cache, userId]);
+    const unsubscribe = addListener(({ user }) => {
+      const userId = user?.id ?? null;
+      if (priorUser.current !== undefined && priorUser.current !== userId) {
+        cache.clear();
+      }
+      priorUser.current = userId;
+    });
+    return unsubscribe;
+  }, [addListener, cache]);
   return null;
+}
+
+function ClerkProviderWithRoutes() {
+  const [, setLocation] = useLocation();
+  return (
+    <ClerkProvider
+      publishableKey={clerkPubKey}
+      proxyUrl={clerkProxyUrl}
+      appearance={clerkAppearance}
+      signInUrl={`${basePath}/sign-in`}
+      signUpUrl={`${basePath}/sign-up`}
+      localization={{
+        signIn: { start: { title: 'Welcome back', subtitle: 'Sign in to access your Bangkok guide.' } },
+        signUp: { start: { title: 'Create your account', subtitle: 'Save places and plan your Bangkok trip.' } },
+      }}
+      routerPush={(to) => setLocation(stripBase(to))}
+      routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
+    >
+      <AuthPages />
+    </ClerkProvider>
+  );
 }
 
 function NotFound() {
@@ -127,9 +254,7 @@ function App() {
   return (
     <LanguageProvider>
       <WouterRouter base={basePath}>
-        <AuthProvider>
-          <AuthPages />
-        </AuthProvider>
+        <ClerkProviderWithRoutes />
       </WouterRouter>
     </LanguageProvider>
   );
