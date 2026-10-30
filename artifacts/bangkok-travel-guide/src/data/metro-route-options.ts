@@ -6,6 +6,7 @@ export type ProvidedRouteOption = PlannedRouteLineGroups & {
   fareTHB: number;
   distanceKm?: number;
   timeMinutes?: number;
+  routeDescription?: string;
 };
 
 export type ProvidedRouteOptions = {
@@ -27,8 +28,8 @@ type RouteDetailsRecord = [
   number,
   number,
   number,
-  number,
-  string[][],
+  string,
+  string,
 ];
 type RouteDetailsData = {
   routes: RouteDetailsRecord[];
@@ -77,38 +78,8 @@ function getRouteMetrics(
   if (!details) return {};
   const distanceKm = details[id === 'primary' ? 2 : 4];
   const timeMinutes = details[id === 'primary' ? 3 : 5];
-  return { distanceKm, timeMinutes };
-}
-
-function makeSupplementalAlternate(
-  matrix: RouteMatrixIndex,
-  fromId: number,
-  toId: number,
-  primaryPatternId: number,
-): ProvidedRouteOption | null {
-  const details = matrix.routeDetails.get(`${fromId}>>${toId}`);
-  const lineGroups = details?.[7];
-  const fareTHB = details?.[6];
-  const primaryPattern = matrix.patterns[primaryPatternId];
-  if (!details || !lineGroups?.length || !primaryPattern || fareTHB === undefined || fareTHB < 0) {
-    return null;
-  }
-
-  const duplicatesPrimary = lineGroups.length === primaryPattern.lineGroups.length
-    && lineGroups.every((group, index) => {
-      const existing = primaryPattern.lineGroups[index] ?? [];
-      return group.length === existing.length && group.every((line, lineIndex) => line === existing[lineIndex]);
-    });
-  if (duplicatesPrimary) return null;
-
-  return {
-    id: 'alternate',
-    label: 'Alternate route',
-    fareTHB,
-    ...getRouteMetrics(matrix, fromId, toId, 'alternate'),
-    lineGroups: lineGroups.map((group) => [...group]),
-    transferStations: Array.from({ length: lineGroups.length - 1 }, () => null),
-  };
+  const routeDescription = details[id === 'primary' ? 6 : 7];
+  return { distanceKm, timeMinutes, routeDescription };
 }
 
 function makeOption(
@@ -155,8 +126,7 @@ export async function getProvidedRouteOptions(
     if (!primary) return null;
     return {
       primary,
-      alternate: makeOption(matrix, 'alternate', direct[4], direct[5], fromId, toId)
-        ?? makeSupplementalAlternate(matrix, fromId, toId, direct[2]),
+      alternate: makeOption(matrix, 'alternate', direct[4], direct[5], fromId, toId),
     };
   }
 
@@ -167,6 +137,6 @@ export async function getProvidedRouteOptions(
   const alternate = makeOption(matrix, 'alternate', reverse[4], reverse[5], fromId, toId);
   return {
     primary: reverseOption(primary),
-    alternate: alternate ? reverseOption(alternate) : makeSupplementalAlternate(matrix, fromId, toId, reverse[2]),
+    alternate: alternate ? reverseOption(alternate) : null,
   };
 }

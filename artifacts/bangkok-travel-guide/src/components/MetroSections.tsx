@@ -658,7 +658,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                   No route entry was found for this station pair in the supplied route sheets.
                 </p>
               )}
-            {selectedFrom && selectedTo && selectedProvidedRoute && displayedRouteLegs.length > 0 && (
+            {selectedFrom && selectedTo && selectedProvidedRoute && (
               <section
                 className="metro-route-summary"
                 aria-label={`Route from ${selectedFrom.name} to ${selectedTo.name}`}
@@ -689,47 +689,54 @@ export function MetroSections({ section }: { section: MetroSection }) {
                     </button>
                   )}
                 </div>
-                <div className="metro-route-summary__timeline">
-                  <div className="metro-route-summary__row is-endpoint">
-                    <span
-                      className="metro-route-summary__marker"
-                      style={{ backgroundColor: displayedRouteLegs[0]!.color }}
-                      aria-hidden="true"
-                    />
-                    <span className="metro-route-summary__station">
-                      <small>To</small>
-                      <strong>{selectedTo.name}</strong>
-                    </span>
-                  </div>
-                  {displayedRouteLegs.map((leg, index) => (
-                    <div className="metro-route-summary__row is-line" key={`${leg.line}-${index}`}>
+                {displayedRouteLegs.length > 0 && (
+                  <div className="metro-route-summary__timeline">
+                    <div className="metro-route-summary__row is-endpoint">
                       <span
-                        className="metro-route-summary__line"
-                        style={leg.colors && leg.colors.length > 1
-                          ? { background: `linear-gradient(to bottom, ${leg.colors.join(', ')})` }
-                          : { backgroundColor: leg.color }}
+                        className="metro-route-summary__marker"
+                        style={{ backgroundColor: displayedRouteLegs[0]!.color }}
                         aria-hidden="true"
                       />
-                      <span className="metro-route-summary__line-name">
-                        {leg.displayName ?? LINE_DETAILS[leg.line]?.name ?? leg.line}
+                      <span className="metro-route-summary__station">
+                        <small>To</small>
+                        <strong>{selectedTo.name}</strong>
                       </span>
                     </div>
-                  ))}
-                  <div className="metro-route-summary__row is-endpoint">
-                    <span
-                      className="metro-route-summary__marker"
-                      style={{ backgroundColor: displayedRouteLegs[displayedRouteLegs.length - 1]!.color }}
-                      aria-hidden="true"
-                    />
-                    <span className="metro-route-summary__station">
-                      <small>From</small>
-                      <strong>{selectedFrom.name}</strong>
-                    </span>
+                    {displayedRouteLegs.map((leg, index) => (
+                      <div className="metro-route-summary__row is-line" key={`${leg.line}-${index}`}>
+                        <span
+                          className="metro-route-summary__line"
+                          style={leg.colors && leg.colors.length > 1
+                            ? { background: `linear-gradient(to bottom, ${leg.colors.join(', ')})` }
+                            : { backgroundColor: leg.color }}
+                          aria-hidden="true"
+                        />
+                        <span className="metro-route-summary__line-name">
+                          {leg.displayName ?? LINE_DETAILS[leg.line]?.name ?? leg.line}
+                        </span>
+                      </div>
+                    ))}
+                    <div className="metro-route-summary__row is-endpoint">
+                      <span
+                        className="metro-route-summary__marker"
+                        style={{ backgroundColor: displayedRouteLegs[displayedRouteLegs.length - 1]!.color }}
+                        aria-hidden="true"
+                      />
+                      <span className="metro-route-summary__station">
+                        <small>From</small>
+                        <strong>{selectedFrom.name}</strong>
+                      </span>
+                    </div>
                   </div>
-                </div>
+                )}
                 {!route && (
                   <p className="metro-route-data-status is-warning" role="status">
-                    The supplied line sequence and fare are shown, but this route does not connect on the current map, so no substitute path is drawn.
+                    The supplied route details are shown, but this route cannot be drawn on the current rail map. No substitute path is drawn.
+                  </p>
+                )}
+                {!route && selectedProvidedRoute.routeDescription && (
+                  <p className="metro-route-source-description">
+                    {selectedProvidedRoute.routeDescription}
                   </p>
                 )}
                 <dl className="metro-route-metrics" data-testid="metro-route-metrics">

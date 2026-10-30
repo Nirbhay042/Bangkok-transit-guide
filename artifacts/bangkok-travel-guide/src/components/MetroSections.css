@@ -222,6 +222,13 @@
   overflow-wrap: anywhere;
 }
 
+.metro-route-source-description {
+  margin: 10px 0 0 23px;
+  color: var(--bkk-copy-soft, #514b5b);
+  font: 500 10px/1.5 var(--app-font-sans, sans-serif);
+  overflow-wrap: anywhere;
+}
+
 .metro-route-fare {
   margin: 12px 0 0 23px;
   padding-top: 10px;
