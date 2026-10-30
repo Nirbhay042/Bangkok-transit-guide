@@ -22,7 +22,6 @@ import {
   type ProvidedRouteOptions,
 } from '../data/metro-route-options';
 import {
-  findStitchedRoute,
   findStitchedRouteByLineGroups,
   getStationAnchor,
   isStationOnStitchedMap,
@@ -290,7 +289,7 @@ function endpointPopupPlacement(
 ) {
   const placement = popupPlacement(point.x, point.y);
   if (!other || Math.min(point.y, other.y) < STITCHED_MAP_HEIGHT * 0.12
-    || Math.abs(point.x - other.x) > 557 || Math.abs(point.y - other.y) > 468) return placement;
+    || Math.abs(point.x - other.x) > 450 || Math.abs(point.y - other.y) > 180) return placement;
   // Nearby endpoint names sit on opposite sides of the route, not on each other.
   const below = point.y > other.y || (point.y === other.y && isFrom);
   return placement.replace(/is-(above|below)/, below ? 'is-below' : 'is-above');
@@ -299,7 +298,6 @@ function endpointPopupPlacement(
 export function MetroSections({ section }: { section: MetroSection }) {
   const { locale } = useLanguage();
   const mapViewportRef = useRef<HTMLDivElement>(null);
-  const mapFitRef = useRef<HTMLDivElement>(null);
   const mapCanvasRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{
     pointerId: number;
@@ -319,17 +317,21 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const [providedRouteOptions, setProvidedRouteOptions] = useState<ProvidedRouteOptions | null>(null);
   const [routeDataLoading, setRouteDataLoading] = useState(false);
   const [routeDataFailed, setRouteDataFailed] = useState(false);
+  const [routeChoice, setRouteChoice] = useState<{ pairKey: string; choice: 'primary' | 'alternate' } | null>(null);
   const [mapCopyStatus, setMapCopyStatus] = useState('');
   const [mapLocationPopup, setMapLocationPopup] = useState<{ text: string; x: number; y: number } | null>(null);
-  const selectedProvidedRoute = providedRouteOptions?.primary ?? null;
+  const routePairKey = selectedFrom && selectedTo
+    ? `${selectedFrom.name.toLocaleLowerCase()}>>${selectedTo.name.toLocaleLowerCase()}`
+    : '';
+  const selectedProvidedRoute = providedRouteOptions
+    ? routeChoice?.pairKey === routePairKey && routeChoice.choice === 'alternate'
+      ? providedRouteOptions.alternate ?? providedRouteOptions.primary
+      : providedRouteOptions.primary
+    : null;
   const route = useMemo(
-    () => {
-      if (!selectedFrom || !selectedTo || !selectedProvidedRoute) return null;
-      if (selectedProvidedRoute.lineGroups.length) {
-        return findStitchedRouteByLineGroups(selectedFrom.name, selectedTo.name, selectedProvidedRoute);
-      }
-      return findStitchedRoute(selectedFrom.name, selectedTo.name);
-    },
+    () => selectedFrom && selectedTo && selectedProvidedRoute
+      ? findStitchedRouteByLineGroups(selectedFrom.name, selectedTo.name, selectedProvidedRoute)
+      : null,
     [selectedFrom, selectedTo, selectedProvidedRoute],
   );
   const routeStationNames = useMemo(() => {
@@ -395,10 +397,12 @@ export function MetroSections({ section }: { section: MetroSection }) {
   }, [selectedFrom, selectedTo]);
   function selectFromStation(station: Station | null) {
     setSelectedFrom(station);
+    setRouteChoice(null);
   }
 
   function selectToStation(station: Station | null) {
     setSelectedTo(station);
+    setRouteChoice(null);
   }
 
   const unavailable = [selectedFrom, selectedTo]
@@ -412,22 +416,14 @@ export function MetroSections({ section }: { section: MetroSection }) {
 
   useLayoutEffect(() => {
     const viewport = mapViewportRef.current;
-    const mapFit = mapFitRef.current;
     const previousZoom = previousZoomRef.current;
     mapZoomRef.current = mapZoom;
-    if (viewport && mapFit && mapZoom !== previousZoom) {
-      const viewportBounds = viewport.getBoundingClientRect();
-      const fitBounds = mapFit.getBoundingClientRect();
-      const fitLeft = fitBounds.left - viewportBounds.left + viewport.scrollLeft;
-      const fitTop = fitBounds.top - viewportBounds.top + viewport.scrollTop;
-      viewport.scrollLeft = Math.max(
-        0,
-        fitLeft + (mapFit.clientWidth * mapZoom) / 2 - viewport.clientWidth / 2,
-      );
-      viewport.scrollTop = Math.max(
-        0,
-        fitTop + (mapFit.clientHeight * mapZoom) / 2 - viewport.clientHeight / 2,
-      );
+    if (viewport && mapZoom !== previousZoom) {
+      const ratio = mapZoom / previousZoom;
+      const centerX = viewport.clientWidth / 2;
+      const centerY = viewport.clientHeight / 2;
+      viewport.scrollLeft = (viewport.scrollLeft + centerX) * ratio - centerX;
+      viewport.scrollTop = (viewport.scrollTop + centerY) * ratio - centerY;
     }
     previousZoomRef.current = mapZoom;
   }, [mapZoom]);
@@ -551,18 +547,9 @@ export function MetroSections({ section }: { section: MetroSection }) {
       const d = Math.hypot(anchor.x - ix, anchor.y - iy) * scale;
       if (d < bestDistance) { bestDistance = d; best = anchor; }
     }
-    const mapClickRadius = Math.max(22, 60 * scale);
     const clickedText = clickedTarget?.getAttribute('data-map-copy');
-    const textAnchor = clickedText
-      ? MAP_ANCHORS.find((anchor) => anchor.name === clickedText)
-      : null;
-    const textAnchorDistance = textAnchor
-      ? Math.hypot(textAnchor.x - ix, textAnchor.y - iy) * scale
-      : Infinity;
-    if (textAnchor && textAnchorDistance <= Math.max(22, 130 * scale)
-      && textAnchorDistance <= bestDistance + 35 * scale) {
-      best = textAnchor;
-    } else if (!best || bestDistance > mapClickRadius) {
+    if (clickedText) best = MAP_ANCHORS.find((anchor) => anchor.name === clickedText) ?? best;
+    else if (!best || bestDistance > Math.max(22, 30 * scale)) {
       setMapLocationPopup(null);
       return;
     }
@@ -681,6 +668,26 @@ export function MetroSections({ section }: { section: MetroSection }) {
                   <div className="metro-route-summary__heading">
                     {selectedProvidedRoute.label}
                   </div>
+                  {providedRouteOptions?.alternate && (
+                    <button
+                      type="button"
+                      className="metro-route-summary__alternate"
+                      data-testid="alternate-route-toggle"
+                      aria-label={
+                        selectedProvidedRoute.id === 'primary'
+                          ? `Show alternate route, ${providedRouteOptions.alternate.fareTHB} baht`
+                          : `Show primary route, ${providedRouteOptions.primary.fareTHB} baht`
+                      }
+                      onClick={() => setRouteChoice({
+                        pairKey: routePairKey,
+                        choice: selectedProvidedRoute.id === 'primary' ? 'alternate' : 'primary',
+                      })}
+                    >
+                      {selectedProvidedRoute.id === 'primary'
+                        ? `Show alternate · ฿${providedRouteOptions.alternate.fareTHB}`
+                        : `Show primary · ฿${providedRouteOptions.primary.fareTHB}`}
+                    </button>
+                  )}
                 </div>
                 {displayedRouteLegs.length > 0 && (
                   <div className="metro-route-summary__timeline">
@@ -771,12 +778,11 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 role="region"
                 aria-label="Bangkok transit map. Click a location to show its name. Select labels to copy. Pinch to zoom on touchscreens, or hold Control or Command while scrolling."
               >
-                <div className="metro-timings-map-fit" ref={mapFitRef}>
-                  <div
-                    className={`metro-timings-map-canvas${route ? ' has-active-route' : ''}`}
-                    ref={mapCanvasRef}
-                    style={{ width: `${mapZoom * 100}%` }}
-                  >
+                <div
+                  className={`metro-timings-map-canvas${route ? ' has-active-route' : ''}`}
+                  ref={mapCanvasRef}
+                  style={{ width: `${mapZoom * 100}%` }}
+                >
                   <img
                     className="metro-timings-map"
                     src={stitchedMapUrl}
@@ -856,7 +862,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       {mapLocationPopup.text}
                     </div>
                   )}
-                  </div>
                 </div>
               </div>
               <div className="metro-map-zoom-controls" role="group" aria-label="Map zoom controls">
