@@ -14,3 +14,9 @@ Sparse small station labels need special care during background removal. General
 **Why:** Both approaches lost labels on the stitched map; separating local background contrast preserved them. Changing image dimensions would also invalidate station calibration.
 
 **How to apply:** Inspect the processed map composited on the page background, including faint lower-map labels. Preserve the original image dimensions and use local contrast as well as route color when separating foreground from background.
+
+OCR label-box centers are not station-dot coordinates. Using them directly as route nodes makes path overlays drift away from the colored tracks.
+
+**Why:** The station names are often offset from their dots; an overlay built from label centers visibly crossed unrelated map areas.
+
+**How to apply:** Use OCR to identify names only. Calibrate route nodes to the visible station dots and verify each route-color overlay on the supplied raster before enabling it.

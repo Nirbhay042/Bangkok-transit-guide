@@ -1,6 +1,6 @@
 // Coordinates currently scale the legacy station layout to the replacement image canvas.
-export const STITCHED_MAP_WIDTH = 1704;
-export const STITCHED_MAP_HEIGHT = 923;
+export const STITCHED_MAP_WIDTH = 2109;
+export const STITCHED_MAP_HEIGHT = 2400;
 const SX = STITCHED_MAP_WIDTH / 995;
 const SY = STITCHED_MAP_HEIGHT / 1020;
 
