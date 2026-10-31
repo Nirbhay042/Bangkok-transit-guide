@@ -282,6 +282,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const routeMaskId = `metro-route-reveal-${useId().replace(/:/g, '')}`;
   const mapViewportRef = useRef<HTMLDivElement>(null);
   const mapCanvasRef = useRef<HTMLDivElement>(null);
+  const [mapBaseWidth, setMapBaseWidth] = useState(0);
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
@@ -337,6 +338,15 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const lastRoutePoint = lastRoutePoints?.[lastRoutePoints.length - 1];
   const fromAnchor = firstRoutePoint ?? (selectedFrom ? getStationAnchor(selectedFrom.name) : null);
   const toAnchor = lastRoutePoint ?? (selectedTo ? getStationAnchor(selectedTo.name) : null);
+
+  useLayoutEffect(() => {
+    const plannerMain = mapViewportRef.current?.closest('.planner-main') as HTMLElement | null;
+    if (!plannerMain) return;
+    const updateBaseWidth = () => setMapBaseWidth(plannerMain.clientWidth);
+    updateBaseWidth();
+    window.addEventListener('resize', updateBaseWidth);
+    return () => window.removeEventListener('resize', updateBaseWidth);
+  }, []);
 
   useLayoutEffect(() => {
     const viewport = mapViewportRef.current;
@@ -676,7 +686,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 <div
                   className={`metro-timings-map-canvas${route ? ' has-active-route' : ''}`}
                   ref={mapCanvasRef}
-                  style={{ width: `${mapZoom * 100}%` }}
+                  style={{ width: `${mapBaseWidth * mapZoom}px` }}
                 >
                   <img
                     className="metro-timings-map"
