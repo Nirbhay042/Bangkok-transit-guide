@@ -15,6 +15,8 @@ const SharedTripPage = lazy(() => import('./pages/SharedTrip'));
 const Community = lazy(() => import('./pages/Community'));
 const Moderation = lazy(() => import('./pages/Moderation'));
 const Photos = lazy(() => import('./pages/Photos'));
+const NotificationsPage = lazy(() => import('./pages/Notifications'));
+const SettingsPage = lazy(() => import('./pages/Settings'));
 import { SiteMotion } from './components/SiteMotion';
 import { FeatureAccessGate } from './components/FeatureAccessGate';
 import { MetroSections } from './components/MetroSections';
@@ -187,6 +189,8 @@ function AuthPages() {
           <Route path="/sign-in/*?" component={SignInPage} />
           <Route path="/sign-up/*?" component={SignUpPage} />
           <Route path="/profile"><FeatureAccessGate feature="Profile"><Profile /></FeatureAccessGate></Route>
+          <Route path="/notifications"><FeatureAccessGate feature="Notifications"><NotificationsPage /></FeatureAccessGate></Route>
+          <Route path="/settings"><FeatureAccessGate feature="Settings"><SettingsPage /></FeatureAccessGate></Route>
           <Route path="/trips"><FeatureAccessGate feature="Plan a trip"><Trips /></FeatureAccessGate></Route>
           <Route path="/trips/:id"><FeatureAccessGate feature="Trip plan"><TripEditor /></FeatureAccessGate></Route>
           <Route path="/shared-trips/:token"><FeatureAccessGate feature="Shared trip"><SharedTripPage /></FeatureAccessGate></Route>

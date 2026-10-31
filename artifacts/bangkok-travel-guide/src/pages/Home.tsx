@@ -1,17 +1,29 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { useAuth } from '@clerk/react';
-import { Menu, X } from 'lucide-react';
+import { Bell, Menu, Settings, X } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
+import { getGetMetroLinesQueryKey, useGetMetroLines } from '@workspace/api-client-react';
 import { ProfileMenu } from '../components/ProfileMenu';
 import { TransitBrandMark } from '../components/TransitBrandMark';
 import { LanguageMenu } from '../i18n/LanguageMenu';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { homePricingTranslations } from '../i18n/homePricingTranslations';
+import {
+  buildMetroPlannerLines,
+  buildMetroStationOptions,
+  STATION_LINE_LABEL_COLORS,
+  STATION_LINE_NAMES,
+} from '../data/metro-station-options';
 import sourceHtml from '../../../../attached_assets/bangkok_travel_transit_planner_1793294615829.html?raw';
 
 type EmbeddedMessage =
   | { type: 'bkk-home-size'; height: number; sections: Record<string, number> }
-  | { type: 'bkk-home-scroll'; id: string; top: number };
+  | { type: 'bkk-home-scroll'; id: string; top: number }
+  | { type: 'bkk-home-route-search'; from: string; to: string }
+  | {
+      type: 'bkk-home-feature-navigation';
+      path: '/guide/metro' | '/guide/places' | '/guide/streets' | '/guide/hotels';
+    };
 
 const embeddedHomeHtml = sourceHtml
   .replace(/<title>[\s\S]*?<\/title>/i, '<title>Bangkok Travel & Transit Planner</title>')
@@ -58,7 +70,39 @@ const embeddedHomeHtml = sourceHtml
   )
   .replace(
     '</body>',
-    `<script>
+    `<style>
+      .home-station-picker { position: relative; width: 100%; }
+      .home-station-picker .home-station-native { display: none !important; }
+      .home-station-picker .home-station-combobox {
+        display: block; box-sizing: border-box; width: 100%; min-width: 0;
+        padding: 14px 40px 14px 44px; border: 1px solid #e2e8f0; border-radius: 12px;
+        background: #f8fafc; color: #1e293b; font-family: inherit; font-size: 16px;
+        font-weight: 600; line-height: 1.25; outline: none; text-overflow: ellipsis;
+        transition: background .18s, border-color .18s, box-shadow .18s;
+      }
+      .home-station-picker .home-station-combobox::placeholder { color: #1e293b; opacity: 1; }
+      .home-station-picker .home-station-combobox:focus {
+        border-color: #3b82f6; background: #fff; box-shadow: 0 0 0 2px rgb(59 130 246 / 20%);
+      }
+      .home-station-options {
+        position: fixed; z-index: 10000;
+        box-sizing: border-box; width: 100%; max-height: min(320px, 42vh); overflow: auto;
+        display: none; padding: 5px; border: 1px solid #dbe3f0; border-radius: 12px;
+        background: #fff; box-shadow: 0 14px 34px rgb(15 23 42 / 18%);
+      }
+      .home-station-options.is-open { display: block; }
+      .home-station-option {
+        display: block; width: 100%; padding: 10px 12px; border: 0; border-radius: 8px;
+        background: #fff; text-align: left; font-family: inherit; font-size: 14px;
+        font-weight: 600; line-height: 1.35; cursor: pointer;
+      }
+      .home-station-option:hover, .home-station-option:focus-visible { background: #eff6ff; outline: none; }
+      .home-station-no-results { padding: 12px; color: #64748b; font-size: 13px; }
+      @media (max-width: 640px) {
+        .home-station-options { max-height: min(260px, 36vh); }
+      }
+    </style>
+    <script>
       (() => {
         const sectionIds = ["home", "homepage-features", "attractions"];
         const sendSize = () => {
@@ -82,7 +126,29 @@ const embeddedHomeHtml = sourceHtml
           if (this.id) requestParentScroll(this);
           else nativeScrollIntoView.call(this, options);
         };
+        const featureDestinations = {
+          "#planner": "/guide/metro",
+          "#matrix": "/guide/metro",
+          "#attractions": "/guide/places",
+          "#streets": "/guide/streets",
+          "#hotels": "/guide/hotels"
+        };
+        document.querySelectorAll('#homepage-features a[href^="#"], footer a[href^="#"]').forEach((link) => {
+          const path = featureDestinations[link.getAttribute("href")];
+          if (path) link.dataset.bkkFeaturePath = path;
+        });
         document.addEventListener("click", (event) => {
+          const featureLink = event.target instanceof Element
+            ? event.target.closest("a[data-bkk-feature-path]")
+            : null;
+          if (featureLink) {
+            event.preventDefault();
+            parent.postMessage({
+              type: "bkk-home-feature-navigation",
+              path: featureLink.dataset.bkkFeaturePath
+            }, "*");
+            return;
+          }
           const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
           if (!link) return;
           const id = decodeURIComponent(link.getAttribute("href").slice(1));
@@ -91,7 +157,180 @@ const embeddedHomeHtml = sourceHtml
           event.preventDefault();
           requestParentScroll(target);
         }, true);
+        window.calculateRoute = (event) => {
+          event.preventDefault();
+          const from = document.getElementById("from-station")?.value;
+          const to = document.getElementById("to-station")?.value;
+          if (!from || !to) return;
+          parent.postMessage({ type: "bkk-home-route-search", from, to }, "*");
+        };
+        const initializeStationPicker = (select) => {
+          const picker = select.parentElement;
+          if (!picker) return;
+          picker.classList.add("home-station-picker");
+          select.classList.add("home-station-native");
+          select.required = false;
+          select.setAttribute("aria-hidden", "true");
+          select.tabIndex = -1;
+
+          let input = picker.querySelector(".home-station-combobox");
+          let list = document.getElementById(select.id + "-options");
+          if (!input) {
+            input = document.createElement("input");
+            input.type = "text";
+            input.className = "home-station-combobox";
+            input.placeholder = "Choose a station";
+            input.autocomplete = "off";
+            input.required = true;
+            input.setAttribute("role", "combobox");
+            input.setAttribute("aria-autocomplete", "list");
+            input.setAttribute("aria-expanded", "false");
+            input.setAttribute("aria-label", select.id === "from-station" ? "From station" : "To station");
+            input.setAttribute("aria-controls", select.id + "-options");
+            select.insertAdjacentElement("afterend", input);
+          }
+          if (!list) {
+            list = document.createElement("div");
+            list.id = select.id + "-options";
+            list.className = "home-station-options";
+            list.setAttribute("role", "listbox");
+            document.body.appendChild(list);
+          }
+
+          const inputElement = input;
+          const listElement = list;
+          const syncListPosition = () => {
+            const bounds = inputElement.getBoundingClientRect();
+            listElement.style.left = bounds.left + "px";
+            listElement.style.top = bounds.bottom + 6 + "px";
+            listElement.style.width = bounds.width + "px";
+            listElement.style.maxHeight = Math.max(64, Math.min(320, window.innerHeight - bounds.bottom - 12)) + "px";
+          };
+          const closeList = () => {
+            listElement.classList.remove("is-open");
+            inputElement.setAttribute("aria-expanded", "false");
+          };
+          const chooseOption = (option) => {
+            select.value = option.value;
+            inputElement.value = option.textContent || option.value;
+            inputElement.setCustomValidity("");
+            closeList();
+          };
+          const renderOptions = () => {
+            const query = inputElement.value.trim().toLocaleLowerCase();
+            const matches = Array.from(select.options).filter((option) =>
+              option.value && (!query || (option.textContent || "").toLocaleLowerCase().includes(query))
+            );
+            listElement.replaceChildren();
+            if (!matches.length) {
+              const empty = document.createElement("div");
+              empty.className = "home-station-no-results";
+              empty.textContent = "No matching stations";
+              listElement.appendChild(empty);
+              return;
+            }
+            matches.forEach((option) => {
+              const button = document.createElement("button");
+              button.type = "button";
+              button.className = "home-station-option";
+              button.setAttribute("role", "option");
+              button.setAttribute("aria-selected", String(select.value === option.value));
+              button.textContent = option.textContent || option.value;
+              if (option.style.color) button.style.color = option.style.color;
+              button.addEventListener("click", () => chooseOption(option));
+              button.addEventListener("keydown", (event) => {
+                if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+                event.preventDefault();
+                const options = Array.from(listElement.querySelectorAll("button"));
+                const currentIndex = options.indexOf(button);
+                const nextIndex = event.key === "ArrowDown"
+                  ? Math.min(currentIndex + 1, options.length - 1)
+                  : Math.max(currentIndex - 1, 0);
+                options[nextIndex]?.focus();
+              });
+              listElement.appendChild(button);
+            });
+          };
+          const openList = () => {
+            renderOptions();
+            syncListPosition();
+            listElement.classList.add("is-open");
+            inputElement.setAttribute("aria-expanded", "true");
+          };
+
+          const selectedOption = Array.from(select.options).find((option) => option.value && option.value === select.value);
+          inputElement.value = selectedOption?.textContent || "";
+          inputElement.setCustomValidity(select.value ? "" : "Choose a station from the suggestions.");
+
+          if (inputElement.dataset.pickerInitialized !== "true") {
+            inputElement.addEventListener("focus", openList);
+            inputElement.addEventListener("click", openList);
+            inputElement.addEventListener("input", () => {
+              select.value = "";
+              inputElement.setCustomValidity("Choose a station from the suggestions.");
+              openList();
+            });
+            inputElement.addEventListener("keydown", (event) => {
+              if (event.key === "Escape") {
+                closeList();
+                return;
+              }
+              if (event.key === "ArrowDown") {
+                event.preventDefault();
+                openList();
+                listElement.querySelector("button")?.focus();
+              }
+              if (event.key === "Enter" && listElement.classList.contains("is-open")) {
+                const firstMatch = listElement.querySelector("button");
+                if (firstMatch) {
+                  event.preventDefault();
+                  firstMatch.click();
+                }
+              }
+            });
+            document.addEventListener("pointerdown", (event) => {
+              if (!picker.contains(event.target) && !listElement.contains(event.target)) closeList();
+            }, true);
+            window.addEventListener("resize", () => {
+              if (listElement.classList.contains("is-open")) syncListPosition();
+            });
+            window.addEventListener("scroll", () => {
+              if (listElement.classList.contains("is-open")) syncListPosition();
+            }, true);
+            inputElement.dataset.pickerInitialized = "true";
+          }
+        };
         window.addEventListener("message", (event) => {
+          if (event.source !== parent) return;
+          if (event.data?.type === "bkk-home-stations" && Array.isArray(event.data.options)) {
+            ["from-station", "to-station"].forEach((id) => {
+              const select = document.getElementById(id);
+              if (!(select instanceof HTMLSelectElement)) return;
+              const previousValue = select.dataset.stationOptionsLoaded === "true" ? select.value : "";
+              const placeholder = document.createElement("option");
+              placeholder.value = "";
+              placeholder.textContent = "Choose a station";
+              placeholder.disabled = true;
+              select.replaceChildren(placeholder);
+              event.data.options.forEach((station) => {
+                if (typeof station?.name !== "string" || !station.name.trim()) return;
+                const option = document.createElement("option");
+                option.value = station.name;
+                const lines = Array.isArray(station.lines) ? station.lines : [];
+                const lineNames = lines.map((line) => line?.name).filter((name) => typeof name === "string");
+                option.textContent = lineNames.length
+                  ? station.name + " (" + lineNames.join(" / ") + ")"
+                  : station.name;
+                if (typeof lines[0]?.color === "string") option.style.color = lines[0].color;
+                select.appendChild(option);
+              });
+              select.required = true;
+              select.dataset.stationOptionsLoaded = "true";
+              select.value = previousValue;
+              initializeStationPicker(select);
+            });
+            return;
+          }
           if (event.data?.type !== "bkk-home-goto") return;
           const target = document.getElementById(event.data.id);
           if (target) requestParentScroll(target);
@@ -170,9 +409,26 @@ export default function Home() {
   const { isLoaded, isSignedIn } = useAuth();
   const { locale } = useLanguage();
   const copy = homePricingTranslations[locale];
+  const metroLinesQuery = useGetMetroLines({
+    query: {
+      queryKey: getGetMetroLinesQueryKey(),
+      staleTime: 15 * 60 * 1000,
+      retry: 1,
+    },
+  });
+  const homeStationOptions = useMemo(() => {
+    const mapLines = buildMetroPlannerLines(metroLinesQuery.data?.lines ?? []);
+    return buildMetroStationOptions(mapLines).map((option) => ({
+      name: option.name,
+      lines: option.lines.map((line) => ({
+        name: STATION_LINE_NAMES[line],
+        color: STATION_LINE_LABEL_COLORS[line],
+      })),
+    }));
+  }, [metroLinesQuery.data?.lines]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<'home' | 'features' | 'places' | 'pricing' | 'about'>('home');
-  const [pathname] = useLocation();
+  const [pathname, setLocation] = useLocation();
   const menuToggleRef = useRef<HTMLButtonElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -198,6 +454,24 @@ export default function Home() {
           frameRef.current.style.height = `${Math.ceil(event.data.height)}px`;
         }
         sectionOffsets.current = event.data.sections;
+        return;
+      }
+
+      if (event.data.type === 'bkk-home-route-search') {
+        const from = event.data.from.trim();
+        const to = event.data.to.trim();
+        if (!from || !to) return;
+        const params = new URLSearchParams({ from, to });
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        setLocation(`/guide/metro?${params.toString()}`);
+        return;
+      }
+
+      if (event.data.type === 'bkk-home-feature-navigation') {
+        const allowedPaths = ['/guide/metro', '/guide/places', '/guide/streets', '/guide/hotels'];
+        if (!allowedPaths.includes(event.data.path)) return;
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        setLocation(event.data.path);
         return;
       }
 
@@ -246,7 +520,18 @@ export default function Home() {
       window.removeEventListener('scroll', updateActiveSection);
       window.removeEventListener('resize', updateActiveSection);
     };
-  }, []);
+  }, [setLocation]);
+
+  const sendHomeStationOptions = () => {
+    frameRef.current?.contentWindow?.postMessage({
+      type: 'bkk-home-stations',
+      options: homeStationOptions,
+    }, '*');
+  };
+
+  useEffect(() => {
+    sendHomeStationOptions();
+  }, [homeStationOptions]);
 
   const scrollToTarget = (
     event: MouseEvent<HTMLAnchorElement>,
@@ -313,10 +598,22 @@ export default function Home() {
         </nav>
         {isTraveler ? (
           <div className="home-nav-actions">
+            <Link className="home-icon-action" href="/notifications" aria-label="Notifications" title="Notifications" data-testid="link-home-notifications">
+              <Bell size={18} aria-hidden="true" />
+            </Link>
+            <Link className="home-icon-action" href="/settings" aria-label="Settings" title="Settings" data-testid="link-home-settings">
+              <Settings size={18} aria-hidden="true" />
+            </Link>
             <ProfileMenu iconOnly />
           </div>
         ) : isLoaded && !isSignedIn && (
           <div className="home-nav-actions">
+            <Link className="home-icon-action" href="/notifications" aria-label="Notifications" title="Notifications" data-testid="link-home-notifications">
+              <Bell size={18} aria-hidden="true" />
+            </Link>
+            <Link className="home-icon-action" href="/settings" aria-label="Settings" title="Settings" data-testid="link-home-settings">
+              <Settings size={18} aria-hidden="true" />
+            </Link>
             <div className="auth-actions" aria-label="Account">
               <Link className="auth-link-sign-in" href="/sign-in" data-testid="link-sign-in">Sign in</Link>
               <Link className="auth-link-sign-up" href="/sign-up" data-testid="link-sign-up">Sign up</Link>
@@ -331,6 +628,7 @@ export default function Home() {
           className="provided-homepage-frame"
           title="Bangkok Travel and Transit Planner homepage"
           srcDoc={buildHomeDocument(locale)}
+          onLoad={sendHomeStationOptions}
           sandbox="allow-scripts allow-forms allow-popups"
           referrerPolicy="strict-origin-when-cross-origin"
           style={{ display: 'block', width: '100%', height: '900px', border: 0 }}

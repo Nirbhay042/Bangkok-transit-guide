@@ -4868,6 +4868,31 @@ main[style*="min-height: 100dvh"] {
   #top > .home-topbar .profile-menu-icon-only { width: 36px; height: 36px; }
 }
 
+#top > .home-topbar .home-nav-actions { gap: 8px; }
+#top > .home-topbar .home-icon-action {
+  display: inline-grid;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid #d9deeb;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 74%);
+  color: #111827;
+  text-decoration: none;
+  transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+#top > .home-topbar .home-icon-action:hover {
+  border-color: #bfdbfe;
+  background: #fff;
+  color: var(--guide-blue);
+}
+#top > .home-topbar .home-icon-action:focus-visible {
+  outline: 2px solid var(--guide-blue);
+  outline-offset: 3px;
+}
+#top > .home-topbar .auth-actions { margin-left: 0; }
+
 /* Field-guide theme: the cool lilac header and ink-blue/purple homepage hero
    become the shared visual language on every route outside the embedded home. */
 :root {
