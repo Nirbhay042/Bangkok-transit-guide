@@ -7,7 +7,7 @@
     display: none !important;
   }
 
-  .planner-shell--map-page .planner-topbar .planner-nav > a[data-nav-category] {
+  .planner-shell--map-page > .planner-topbar {
     display: none !important;
   }
 
@@ -51,6 +51,17 @@
   .mobile-guide-nav a.is-active {
     color: #1d4ed8;
     background: #eff6ff;
+  }
+
+  .mobile-guide-nav a[aria-current="page"] {
+    color: #fff;
+    background: #1d4ed8;
+    box-shadow: 0 4px 12px rgb(29 78 216 / 24%);
+  }
+
+  .mobile-guide-nav a[aria-current="page"]:hover {
+    color: #fff;
+    background: #1e40af;
   }
 
   .mobile-guide-nav a:active {

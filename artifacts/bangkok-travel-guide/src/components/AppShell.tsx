@@ -112,7 +112,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
                   {categoryLabel(category)}
                 </Link>
               ))}
-              <Link href="/trips" onClick={() => setMobileNavOpen(false)} aria-current={isTripPath ? 'page' : undefined} className={isTripPath ? 'nav-current' : undefined} data-testid="link-plan-trip">Plan a trip</Link>
+              <Link href="/trips" onClick={() => setMobileNavOpen(false)} aria-current={isTripPath ? 'page' : undefined} className={isTripPath ? 'nav-current' : undefined} data-testid="link-plan-trip" data-nav-plan-trip="true">Plan a trip</Link>
               <ProfileMenu />
             </>
           ) : (

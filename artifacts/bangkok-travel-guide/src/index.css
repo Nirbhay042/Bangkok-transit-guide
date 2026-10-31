@@ -4583,6 +4583,18 @@ main[style*="min-height: 100dvh"] {
     color: #17131a !important;
     opacity: 1 !important;
   }
+
+  .planner-shell.planner-shell--map-page > .planner-topbar #planner-main-navigation > a[data-nav-category] {
+    display: none !important;
+  }
+
+  .planner-shell.planner-shell--map-page > .planner-topbar #planner-main-navigation > .profile-menu {
+    display: none !important;
+  }
+
+  .planner-shell.planner-shell--map-page > .planner-topbar #planner-main-navigation > a[data-nav-plan-trip] {
+    display: none !important;
+  }
 }
 
 /* A persistent traveler hub rail connects the private profile, community and gallery. */
@@ -4844,6 +4856,7 @@ main[style*="min-height: 100dvh"] {
   min-width: 0;
 }
 #top > .home-topbar .home-nav-actions .auth-actions { margin-left: 0; }
+#top > .home-topbar .home-mobile-menu-link { display: none; }
 #top > .home-topbar .profile-menu-icon-only {
   display: inline-grid;
   width: 40px;
@@ -4871,6 +4884,15 @@ main[style*="min-height: 100dvh"] {
   #top > .home-topbar #home-main-navigation { justify-self: auto; margin-left: 0; }
   #top > .home-topbar .home-nav-actions { justify-self: auto; flex: none; }
   #top > .home-topbar .profile-menu-icon-only { width: 36px; height: 36px; }
+  #top > .home-topbar #home-main-navigation > .home-mobile-menu-link {
+    display: flex !important;
+    align-items: center;
+    gap: 10px;
+  }
+  #top > .home-topbar .home-nav-actions > .home-icon-action[href="/settings"],
+  #top > .home-topbar .home-nav-actions > .profile-menu {
+    display: none !important;
+  }
 }
 
 #top > .home-topbar .home-nav-actions { gap: 8px; }

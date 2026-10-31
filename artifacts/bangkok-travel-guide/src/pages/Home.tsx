@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { useAuth } from '@clerk/react';
-import { Bell, Menu, Settings, X } from 'lucide-react';
+import { Bell, Menu, Settings, UserRound, X } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import { getGetMetroLinesQueryKey, useGetMetroLines } from '@workspace/api-client-react';
 import { ProfileMenu } from '../components/ProfileMenu';
@@ -602,6 +602,19 @@ export default function Home() {
           {isTraveler && (
             <Link href="/dashboard" onClick={() => setMenuOpen(false)} data-testid="link-dashboard">Map</Link>
           )}
+          {isTraveler && (
+            <Link className="home-mobile-menu-link" href="/trips" onClick={() => setMenuOpen(false)} data-testid="link-home-mobile-plan-trip">
+              Plan a trip
+            </Link>
+          )}
+          {isTraveler && (
+            <Link className="home-mobile-menu-link" href="/profile" onClick={() => setMenuOpen(false)} data-testid="link-home-mobile-profile">
+              <UserRound size={16} aria-hidden="true" /> Profile
+            </Link>
+          )}
+          <Link className="home-mobile-menu-link" href="/settings" onClick={() => setMenuOpen(false)} data-testid="link-home-mobile-settings">
+            <Settings size={16} aria-hidden="true" /> Settings
+          </Link>
           <LanguageMenu />
         </nav>
         {isTraveler ? (
