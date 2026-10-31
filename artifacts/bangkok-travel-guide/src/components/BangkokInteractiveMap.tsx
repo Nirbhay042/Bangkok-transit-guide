@@ -1889,6 +1889,15 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   };
 
   const activeRouteOrigin = trackingEnabled && livePosition ? livePosition : location;
+  const locationButtonLabel = trackingEnabled ? 'Stop live tracking' : locationLoading ? 'Finding location…' : 'Use my location';
+  const toggleLiveLocation = () => {
+    if (trackingEnabled) {
+      stopLiveTracking();
+    } else {
+      hotelDestinationPositionRef.current = null;
+      startLiveTracking();
+    }
+  };
   const routeHref = activeRouteOrigin && selectedDestination && travelMode !== 'transit'
     ? directionsLink(activeRouteOrigin, selectedDestination.position, travelMode)
     : undefined;
@@ -1942,15 +1951,8 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           )}
         </div>
         <div className="bangkok-map__tools">
-          <button className="bangkok-map__button" type="button" onClick={() => {
-            if (trackingEnabled) {
-              stopLiveTracking();
-            } else {
-              hotelDestinationPositionRef.current = null;
-              startLiveTracking();
-            }
-          }} disabled={locationLoading} data-testid="button-map-location" aria-pressed={trackingEnabled}>
-            <LocateFixed size={14} />{trackingEnabled ? 'Stop live tracking' : locationLoading ? 'Finding location…' : 'Use my location'}
+          <button className="bangkok-map__button bangkok-map__location-desktop" type="button" onClick={toggleLiveLocation} disabled={locationLoading} data-testid="button-map-location" aria-pressed={trackingEnabled}>
+            <LocateFixed size={14} />{locationButtonLabel}
           </button>
         </div>
       </div>
@@ -2145,6 +2147,18 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         >
           <Layers size={15} aria-hidden="true" />
           <span>Layers</span>
+        </button>
+        <button
+          className="bangkok-map__button bangkok-map__location-mobile"
+          type="button"
+          onClick={toggleLiveLocation}
+          disabled={locationLoading}
+          aria-label={locationButtonLabel}
+          title={locationButtonLabel}
+          aria-pressed={trackingEnabled}
+          data-testid="button-map-location-mobile"
+        >
+          <LocateFixed size={16} aria-hidden="true" />
         </button>
         {mapLayerMenuOpen && <section ref={mapLayerMenuRef} className="bangkok-map__layers-menu" id="bangkok-map-layer-menu" aria-label="Map styles and layers">
           <header>

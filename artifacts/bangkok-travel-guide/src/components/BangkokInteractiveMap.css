@@ -70,6 +70,7 @@
 .bangkok-map__button:hover:not(:disabled) { transform: translateY(-1px); }
 .bangkok-map__button:disabled { cursor: not-allowed; opacity: .55; }
 .bangkok-map__button--primary { border-color: var(--map-ink); color: var(--map-paper); background: var(--map-ink); }
+.bangkok-map__location-mobile { display: none; }
 
 .bangkok-map__filter-panel { display:grid; gap:8px; }
 .bangkok-map__filter-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; color:var(--map-muted); font:9px var(--app-font-mono,monospace); letter-spacing:.05em; text-transform:uppercase; }
@@ -1243,5 +1244,43 @@
     padding:5px;
     white-space:normal;
     overflow-wrap:anywhere;
+  }
+}
+
+@media (max-width: 767px) {
+  .bangkok-map__tools .bangkok-map__location-desktop {
+    display: none !important;
+  }
+
+  .bangkok-map__view-toggle {
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    gap: 0;
+    padding: 0;
+  }
+
+  .bangkok-map__view-toggle span {
+    display: none;
+  }
+
+  .bangkok-map__location-mobile {
+    position: absolute;
+    z-index: 850;
+    top: 10px;
+    right: 96px;
+    display: grid;
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    place-items: center;
+    padding: 0;
+  }
+
+  .bangkok-map__workspace .bangkok-map__location-mobile {
+    top: auto;
+    right: auto;
+    bottom: 12px;
+    left: 54px;
   }
 }
