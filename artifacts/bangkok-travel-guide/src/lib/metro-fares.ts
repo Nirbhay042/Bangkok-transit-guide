@@ -75,7 +75,8 @@ function getFareProduct(line: string): FareProduct {
 
 function getFare(segment: FareSegment): number | null {
   if (segment.key === 'bts') {
-    return calculateBTSFare(segment.hops + 1);
+    // Count station-to-station hops from zero; do not add the origin station.
+    return calculateBTSFare(segment.hops);
   }
 
   if (segment.key === 'mrt-blue') {
@@ -96,7 +97,7 @@ function getFare(segment: FareSegment): number | null {
   return null;
 }
 
-/** Fare formula supplied for BTS Sukhumvit and Silom Line journeys. */
+/** Fare formula supplied for BTS Sukhumvit and Silom Line hops counted from zero. */
 export function calculateBTSFare(stationCount: number): number {
   if (stationCount <= 1) return 17;
   if (stationCount === 2) return 25;

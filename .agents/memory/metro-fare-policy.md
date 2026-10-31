@@ -7,4 +7,4 @@ Use fare values supplied by the user for an exact route option, or operator-publ
 
 **Why:** The user selected adult one-way fares and provided explicit fares for a primary and alternate route; the guide must not present guessed prices as supplied or official.
 
-**How to apply:** Prefer an exact user-supplied route fare when available. Apply the supplied BTS formula to the combined Sukhumvit/Silom station count. Otherwise, keep fare tables and effective dates tied to operator sources, refresh them when rates change, and add new lines only after verifying their official fare source.
+**How to apply:** Prefer an exact user-supplied route fare when available. Apply the supplied BTS formula to the combined Sukhumvit/Silom hop count without adding the origin station; a single-hop Kheha–Sai Luat ride is ฿17. Otherwise, keep fare tables and effective dates tied to operator sources, refresh them when rates change, and add new lines only after verifying their official fare source.
