@@ -18,6 +18,7 @@ const Photos = lazy(() => import('./pages/Photos'));
 const NotificationsPage = lazy(() => import('./pages/Notifications'));
 const SettingsPage = lazy(() => import('./pages/Settings'));
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicy'));
+const AboutPage = lazy(() => import('./pages/AboutPage'));
 import { SiteMotion } from './components/SiteMotion';
 import { FeatureAccessGate } from './components/FeatureAccessGate';
 import { MetroSections } from './components/MetroSections';
@@ -179,6 +180,7 @@ function AuthPages() {
           <Route path="/"><Home /></Route>
           <Route path="/photo-credits"><PhotoCreditsPage /></Route>
           <Route path="/privacy-policy"><PrivacyPolicyPage /></Route>
+          <Route path="/about"><AboutPage /></Route>
           <Route path="/guide/hotels"><FeatureAccessGate feature="Hotels"><GuideCategoryPage category="Hotels" /></FeatureAccessGate></Route>
           <Route path="/guide/hotels/:hotelId">{(params) => <FeatureAccessGate feature="Hotels"><HotelDetailsPage hotelId={decodeURIComponent(params.hotelId)} /></FeatureAccessGate>}</Route>
           <Route path="/guide/food"><FeatureAccessGate feature="Eat"><GuideCategoryPage category="Food & drink" /></FeatureAccessGate></Route>

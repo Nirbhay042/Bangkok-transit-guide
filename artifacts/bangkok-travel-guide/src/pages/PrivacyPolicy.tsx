@@ -69,7 +69,7 @@ export default function PrivacyPolicyPage() {
           <h2>8. Contact Us</h2>
           <p>If you have any questions, concerns, or requests regarding this Privacy Policy, please contact us at:</p>
           <p><strong>Website:</strong> Bangkok Transit Guide</p>
-          <p><strong>Email:</strong> support@bangkoktransitguide.com (Replace with your actual email)</p>
+          <p><strong>Email:</strong> bangkoktransitguide06@gmail.com</p>
         </section>
       </article>
     </AppShell>

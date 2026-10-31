@@ -720,7 +720,18 @@
   }
 
   .metro-timings-search-column {
-    max-width: 260px;
+    max-width: none;
+  }
+
+  .metro-timings-search {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 10px;
+  }
+
+  .metro-timings-search__connector {
+    display: none;
   }
 
   .metro-timings-map-frame {
