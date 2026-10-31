@@ -31,7 +31,7 @@ import './MetroSections.css';
 type MetroSection = 'timings' | 'info';
 type TransitLine = { name: string; color: string };
 type Station = { name: string; aliases: string[]; lines: TransitLine[] };
-const MIN_MAP_ZOOM = 0.5;
+const MIN_MAP_ZOOM = 0.2;
 const MAX_MAP_ZOOM = 6;
 
 const LINE_DETAILS: Record<string, TransitLine> = {
