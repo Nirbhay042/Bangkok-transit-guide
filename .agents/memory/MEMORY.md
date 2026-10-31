@@ -16,6 +16,7 @@
 - [Directory shuffle timing](directory-shuffle-timing.md) — keep card order stable across page visits; reshuffle only on a full browser refresh.
 - [Mobile-first guide UI](mobile-first-guide-ui.md) — prioritize phones; keep the Map page aligned with the homepage without restoring its removed intro card.
 - [Metro route focus](metro-route-focus.md) — highlight only the selected journey; keep station suggestions in supplied line order with matching colors.
-- [Metro fare policy](metro-fare-policy.md) — use official adult one-way fares only; never guess missing fares.
+- [Metro fare policy](metro-fare-policy.md) — use user-supplied formulas or verified operator fares; never infer missing fares.
+- [Metro route data source](metro-route-data-source.md) — use the map graph and new user-supplied data; don't use the prior Excel route matrix.
 - [Metro map reference fidelity](metro-map-reference-fidelity.md) — use the latest stitched map with background removed; align every interaction to its station positions.
 - [Transit PDF redactions](metro-pdf-redaction.md) — capture Pink Line geometry before redacting corner panels; redaction removes its original path.

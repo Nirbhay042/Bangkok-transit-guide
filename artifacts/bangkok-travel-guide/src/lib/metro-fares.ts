@@ -62,6 +62,9 @@ const normalizeSrtStation = (name: string) => {
 };
 
 function getFareProduct(line: string): FareProduct {
+  if (line === 'Sukhumvit Line' || line === 'Silom Line') {
+    return { key: 'bts', label: 'BTS Sukhumvit / Silom Lines' };
+  }
   if (line === 'MRT Blue Line') return { key: 'mrt-blue', label: 'MRT Blue Line' };
   if (line === 'SRT Light Red Line' || line === 'SRT Dark Red Line') {
     return { key: 'srt-red', label: 'SRT Red Lines' };
@@ -71,6 +74,10 @@ function getFareProduct(line: string): FareProduct {
 }
 
 function getFare(segment: FareSegment): number | null {
+  if (segment.key === 'bts') {
+    return calculateBTSFare(segment.hops + 1);
+  }
+
   if (segment.key === 'mrt-blue') {
     if (segment.hops < 1) return null;
     return BLUE_LINE_FARE_BY_HOPS[Math.min(segment.hops, BLUE_LINE_FARE_BY_HOPS.length) - 1]!;
@@ -89,8 +96,22 @@ function getFare(segment: FareSegment): number | null {
   return null;
 }
 
+/** Fare formula supplied for BTS Sukhumvit and Silom Line journeys. */
+export function calculateBTSFare(stationCount: number): number {
+  if (stationCount <= 1) return 17;
+  if (stationCount === 2) return 25;
+  if (stationCount === 3) return 28;
+  if (stationCount === 4) return 32;
+  if (stationCount === 5) return 35;
+  if (stationCount === 6) return 40;
+  if (stationCount === 7) return 43;
+  if (stationCount >= 8 && stationCount <= 12) return 47;
+  return 62;
+}
+
 /**
- * Uses only published adult one-way fares:
+ * Uses the user-supplied BTS fare formula and published adult one-way fares:
+ * - BTS Sukhumvit and Silom Lines: station-count formula supplied by the user.
  * - MRT Blue Line: MRTA regulation effective 3 July 2026.
  * - SRT Red Lines: SRTET adult fare table dated 29 October 2026.
  * - Gold Line: BTS official profile, flat fare.
