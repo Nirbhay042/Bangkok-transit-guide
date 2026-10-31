@@ -21,8 +21,6 @@ type FareSegment = FareProduct & {
   lines: Set<string>;
 };
 
-const BLUE_LINE_FARE_BY_HOPS = [17, 20, 22, 25, 27, 29, 32, 34, 37, 39, 42, 44] as const;
-
 const SRT_RED_STATIONS = [
   'Taling Chan',
   'Bang Bumru',
@@ -66,7 +64,9 @@ function getFareProduct(line: string): FareProduct {
   if (line === 'Sukhumvit Line' || line === 'Silom Line') {
     return { key: 'bts', label: 'BTS Sukhumvit / Silom Lines' };
   }
-  if (line === 'MRT Blue Line') return { key: 'mrt-blue', label: 'MRT Blue Line' };
+  if (line === 'MRT Blue Line' || line === 'MRT Purple Line') {
+    return { key: 'mrt-blue-purple', label: 'MRT Blue / Purple Lines' };
+  }
   if (line === 'SRT Light Red Line' || line === 'SRT Dark Red Line') {
     return { key: 'srt-red', label: 'SRT Red Lines' };
   }
@@ -82,9 +82,10 @@ function getFare(segment: FareSegment): number | null {
     return usesBothBtsLines && fare === 62 ? 68 : fare;
   }
 
-  if (segment.key === 'mrt-blue') {
-    if (segment.hops < 1) return null;
-    return BLUE_LINE_FARE_BY_HOPS[Math.min(segment.hops, BLUE_LINE_FARE_BY_HOPS.length) - 1]!;
+  if (segment.key === 'mrt-blue-purple') {
+    const usesBothMrtLines =
+      segment.lines.has('MRT Blue Line') && segment.lines.has('MRT Purple Line');
+    return calculateMRTFare(segment.hops, usesBothMrtLines);
   }
 
   if (segment.key === 'srt-red') {
@@ -113,10 +114,18 @@ export function calculateBTSFare(stationCount: number): number {
   return 62;
 }
 
+/** Fare formula supplied for MRT Blue/Purple hops, with a higher cross-line cap. */
+export function calculateMRTFare(stationCount: number, isCrossLineTransfer = false): number {
+  if (stationCount <= 1) return 17;
+
+  const fare = 17 + Math.floor((stationCount - 1) * 2.45);
+  return Math.min(fare, isCrossLineTransfer ? 71 : 45);
+}
+
 /**
- * Uses the user-supplied BTS fare formula and published adult one-way fares:
+ * Uses user-supplied fare formulas and published adult one-way fares:
  * - BTS Sukhumvit and Silom Lines: station-count formula supplied by the user.
- * - MRT Blue Line: MRTA regulation effective 3 July 2026.
+ * - MRT Blue and Purple Lines: station-count formula supplied by the user.
  * - SRT Red Lines: SRTET adult fare table dated 29 October 2026.
  * - Gold Line: BTS official profile, flat fare.
  * Other operators are deliberately unavailable until an official adult fare
