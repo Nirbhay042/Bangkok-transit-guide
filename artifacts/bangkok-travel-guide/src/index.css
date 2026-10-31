@@ -1,5 +1,5 @@
 @layer theme, base, clerk, components, utilities;
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Lora:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
 @import '@clerk/themes/shadcn.css';
 @import 'tw-animate-css';
@@ -5312,6 +5312,179 @@ main[style*="min-height: 100dvh"] {
 .not-found-page {
   background: var(--guide-canvas);
   color: var(--guide-ink);
+}
+
+/* Editorial card typography shared by Hotels, Eat, Attractions and Markets. */
+.guide-card {
+  color: #17151d;
+  border-color: #e4dfed;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgb(42 25 75 / 6%);
+  transform: none;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+.guide-card:hover,
+.guide-card:focus-within {
+  border-color: #cfc3ed;
+  box-shadow: 0 10px 24px rgb(42 25 75 / 10%);
+  transform: translateY(-2px);
+}
+.guide-card h3,
+.guide-card--horizontal h3,
+.hotel-directory-card h3 {
+  color: #17151d !important;
+  font-family: 'Lora', Georgia, serif;
+  font-size: clamp(18px, 1.7vw, 22px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  text-wrap: pretty;
+}
+.guide-card h3 a { color: inherit; text-decoration: none; }
+.guide-card h3 a:hover { color: #5630bd; text-decoration: underline; text-underline-offset: 3px; }
+.guide-card .category-label {
+  width: fit-content;
+  padding: 4px 8px;
+  border: 1px solid #e6e0f0;
+  border-radius: 999px;
+  background: #f5f2fb;
+  color: #463b5a !important;
+  font: 600 10px/1.2 var(--app-font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.guide-card .price-tag {
+  color: #2f2a38;
+  font: 600 11px/1.35 var(--app-font-sans);
+}
+.guide-card .card-location {
+  color: #34303c;
+  font: 500 12px/1.5 var(--app-font-sans);
+  letter-spacing: 0;
+}
+.guide-card .card-location--labeled small,
+.guide-card .hotel-directory-card__location small,
+.guide-card .hotel-directory-card__facts small {
+  color: #514b5b;
+  font: 600 11px/1.35 var(--app-font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.guide-card .card-location--labeled strong,
+.guide-card .hotel-directory-card__location strong {
+  color: #25222c;
+  font: 600 13px/1.45 var(--app-font-sans);
+}
+.guide-card .card-detail,
+.guide-card--horizontal .card-detail,
+.hotel-directory-card .card-detail {
+  color: #292632 !important;
+  font: 400 13px/1.58 var(--app-font-sans);
+}
+.guide-card .card-advice,
+.guide-card--horizontal .card-advice {
+  padding: 8px 10px;
+  border-left: 2px solid #8061c9;
+  border-radius: 0 8px 8px 0;
+  background: #f7f4fc;
+  color: #34303c;
+  font: 400 12px/1.5 var(--app-font-sans);
+}
+.guide-card .mini-label {
+  color: #514b5b;
+  font: 600 11px/1.35 var(--app-font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.guide-card .card-link,
+.guide-card .establishment-directory-meta a {
+  color: #5630bd;
+}
+.guide-card .establishment-directory-meta,
+.guide-card .establishment-directory-meta > p,
+.guide-card .establishment-directory-meta__extra > p {
+  color: #34303c;
+  font-family: var(--app-font-sans);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.guide-card .establishment-directory-meta strong { color: #211d27; font-weight: 700; }
+.guide-card .establishment-directory-meta summary {
+  color: #463b5a;
+  font: 600 12px/1.4 var(--app-font-sans);
+}
+.guide-card .card-reviews-toggle {
+  color: #25222c;
+  font: 600 12px/1.4 var(--app-font-sans);
+}
+.guide-card .card-reviews-toggle span { color: #5630bd; }
+
+/* Metro route details stay in their existing panel; this only improves legibility. */
+.planner-shell--metro-sections .metro-route-summary__heading {
+  color: #25222c;
+  font: 600 13px/1.35 'Lora', Georgia, serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.planner-shell--metro-sections .metro-route-summary__alternate {
+  color: #25222c;
+  font: 600 11px/1.3 var(--app-font-sans);
+}
+.planner-shell--metro-sections .metro-route-summary__station small,
+.planner-shell--metro-sections .metro-route-metric dt,
+.planner-shell--metro-sections .metro-route-fare__heading {
+  color: #514b5b;
+  font: 600 11px/1.35 var(--app-font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.planner-shell--metro-sections .metro-route-summary__station strong {
+  color: #17151d;
+  font: 600 14px/1.4 var(--app-font-sans);
+}
+.planner-shell--metro-sections .metro-route-summary__line-name,
+.planner-shell--metro-sections .metro-route-source-description,
+.planner-shell--metro-sections .metro-route-fare p,
+.planner-shell--metro-sections .metro-route-fare__breakdown,
+.planner-shell--metro-sections .metro-route-data-status {
+  color: #34303c;
+  font: 400 12px/1.5 var(--app-font-sans);
+}
+.planner-shell--metro-sections .metro-route-metric dd {
+  color: #17151d;
+  font: 700 13px/1.35 var(--app-font-sans);
+}
+.planner-shell--metro-sections .metro-route-fare__total {
+  color: #17151d;
+  font: 700 20px/1.2 var(--app-font-sans);
+}
+.metro-map-planner .metro-map-planner__field-label {
+  color: #25222c;
+  font: 600 12px/1.35 var(--app-font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.metro-map-planner .metro-map-planner__route-status {
+  color: #34303c;
+  font: 500 12px/1.5 var(--app-font-sans);
+}
+.metro-map-planner .metro-map-planner__station-option {
+  color: #17151d;
+  font: 500 13px/1.4 var(--app-font-sans);
+}
+.metro-map-planner .metro-map-planner__station-option small {
+  color: #514b5b;
+  font: 400 11px/1.4 var(--app-font-sans);
+}
+
+@media (max-width: 760px) {
+  .guide-card h3,
+  .guide-card--horizontal h3,
+  .hotel-directory-card h3 { font-size: 19px; }
+  .guide-card .card-detail,
+  .guide-card--horizontal .card-detail,
+  .hotel-directory-card .card-detail { font-size: 13px; }
 }
 
 @media (max-width: 760px) {

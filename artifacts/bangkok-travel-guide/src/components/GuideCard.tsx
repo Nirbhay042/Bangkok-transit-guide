@@ -204,7 +204,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
         <span><small>Price per night</small><strong>{entry.nightlyPrice ?? entry.price ?? 'Not listed'}</strong></span>
       </div>}
       {ratingSummary?.total ? <div className="card-rating-summary" aria-label={`${ratingSummary.averageRating?.toFixed(1) ?? 'Rated'} from ${ratingSummary.total} traveler ${ratingSummary.total === 1 ? 'review' : 'reviews'}`}><Star size={13} fill="currentColor" /><strong>{ratingSummary.averageRating?.toFixed(1) ?? 'Rated'}</strong><span>{ratingSummary.total} traveler {ratingSummary.total === 1 ? 'review' : 'reviews'}</span></div> : null}
-      {isHotel && <span className="mini-label hotel-directory-card__about-label">ABOUT</span>}
+      {isHotel && <span className="mini-label hotel-directory-card__about-label">About this stay</span>}
       {entry.detail && <p className="card-detail">{entry.detail}</p>}
       {entry.advice && <p className="card-advice">{entry.advice}</p>}
       {entry.directoryMetadata && <div className="establishment-directory-meta">
@@ -212,7 +212,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
         {entry.directoryMetadata.areaDistrict && entry.locationLabel !== 'Area / district' && <p><strong>Area:</strong> {entry.directoryMetadata.areaDistrict}</p>}
         {entry.directoryMetadata.foodPreference && <p><strong>Food preference:</strong> {entry.directoryMetadata.foodPreference}</p>}
         {entry.directoryMetadata.openingHours && <p><strong>Hours:</strong> {entry.directoryMetadata.openingHours}</p>}
-        {entry.directoryMetadata.rating && <p><strong>Directory rating:</strong> {entry.directoryMetadata.rating}{entry.directoryMetadata.reviewCount ? ` (${entry.directoryMetadata.reviewCount} reviews)` : ''}</p>}
+        {entry.directoryMetadata.rating && <p><strong>Listing rating:</strong> {entry.directoryMetadata.rating}{entry.directoryMetadata.reviewCount ? ` (${entry.directoryMetadata.reviewCount} reviews)` : ''}</p>}
         {(entry.directoryMetadata.serialNumber !== undefined
           || entry.directoryMetadata.servicesNotes
           || entry.directoryMetadata.phoneNumber
@@ -223,9 +223,9 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
           || entry.directoryMetadata.dataSource
           || entry.directoryMetadata.verificationDate
           || entry.directoryMetadata.verificationNote) && <details className="establishment-directory-meta__more">
-          <summary>More details</summary>
+          <summary>Contact and listing details</summary>
           <div className="establishment-directory-meta__extra">
-            {entry.directoryMetadata.serialNumber !== undefined && <p><strong>Directory no.:</strong> {entry.directoryMetadata.serialNumber}</p>}
+            {entry.directoryMetadata.serialNumber !== undefined && <p><strong>Listing number:</strong> {entry.directoryMetadata.serialNumber}</p>}
             {entry.directoryMetadata.servicesNotes && <p><strong>Notes:</strong> {entry.directoryMetadata.servicesNotes}</p>}
             {entry.directoryMetadata.phoneNumber && <p><strong>Phone:</strong> <a href={`tel:${entry.directoryMetadata.phoneNumber}`}>{entry.directoryMetadata.phoneNumber}</a></p>}
             {entry.directoryMetadata.postalCode && <p><strong>Postal code:</strong> {entry.directoryMetadata.postalCode}</p>}
@@ -247,7 +247,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       {!isHotel && entry.category === 'Places to see' && onFindPlace && <button type="button" className="button-primary street-card__find" onClick={() => onFindPlace(entry)} disabled={!entry.position} data-testid={`button-find-place-${entry.id}`}><MapPin size={14} />Find my place</button>}
       {entry.category === 'Food & drink' && onFindFood && <button type="button" className="button-primary street-card__find" onClick={() => onFindFood(entry)} aria-label={`Find ${entry.name} on the dashboard map`} data-testid={`button-find-food-${entry.id}`}><MapPin size={14} />Find my place</button>}
       {entry.station && <span className="station-pill"><Waves size={12} />{entry.station}</span>}
-      {entry.link && <a className="card-link" href={entry.link} target="_blank" rel="noopener noreferrer" data-testid={`link-guide-${entry.id}`}>{entry.category === 'Hotels' ? `Official site · ${entry.officialSource ?? 'hotel information'}` : entry.category === 'Places to see' ? 'Check official visitor information' : 'Official / more details'} <ArrowUpRight size={13} /></a>}
+      {entry.link && <a className="card-link" href={entry.link} target="_blank" rel="noopener noreferrer" data-testid={`link-guide-${entry.id}`}>{entry.category === 'Hotels' ? `Official site · ${entry.officialSource ?? 'hotel information'}` : entry.category === 'Places to see' ? 'Check official visitor information' : 'More information'} <ArrowUpRight size={13} /></a>}
       {showEarlyReviewAction
         ? <div className="traveler-note-card-action">{reviewToggle}{reviewsOpen && reviewPanel}</div>
         : <>{reviewToggle}{reviewsOpen && reviewPanel}</>}

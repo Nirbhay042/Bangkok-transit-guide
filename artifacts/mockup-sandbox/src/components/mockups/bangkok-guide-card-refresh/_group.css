@@ -1,0 +1,79 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Lora:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --guide-ink: #17151d;
+  --guide-muted: #514b5b;
+  --guide-line: #e2ddef;
+  --guide-violet: #7045dc;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; color: var(--guide-ink); }
+
+.guide-card-showcase {
+  min-height: 100vh;
+  padding: 24px;
+  background: #fcfbff;
+}
+.showcase-heading { margin: 0 0 18px; }
+.showcase-heading small { color: #655d70; font-size: 11px; font-weight: 700; }
+.showcase-heading h1 { margin: 4px 0; font-size: 23px; line-height: 1.25; letter-spacing: -.035em; }
+.showcase-heading p { margin: 0; color: #514b5b; font-size: 12px; line-height: 1.5; }
+.showcase-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.guide-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 220px;
+  flex-direction: column;
+  gap: 0;
+  padding: 16px;
+  border: 1px solid #dfd9cb;
+  border-radius: 4px;
+  background: #f8f4e9;
+  color: #244b43;
+  box-shadow: 0 2px 0 #e4ddcd, 0 5px 12px #354c4010;
+}
+.guide-card h3 { margin: 0 0 5px; color: #244b43; font: 500 19px/1.2 'Plus Jakarta Sans', sans-serif; }
+.card-top { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 12px; }
+.category-label { display: flex; align-items: center; gap: 5px; color: #bc6949; font: 9px 'DM Mono', monospace; text-transform: uppercase; letter-spacing: .08em; }
+.price-tag { color: #687970; font: 9px 'DM Mono', monospace; }
+.card-location { color: #758078; font: 10px/1.45 'DM Mono', monospace; }
+.card-detail { margin: 9px 0 10px; color: #566960; font-size: 11px; line-height: 1.55; }
+.card-advice { margin-top: auto; padding-left: 8px; border-left: 2px solid #c87955; color: #a65f43; font-size: 10px; line-height: 1.45; }
+.card-link { display: inline-flex; align-items: center; gap: 4px; margin-top: 9px; color: #3158a5; font-size: 10px; font-weight: 700; }
+.route-card { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; gap: 10px 16px; padding: 15px; border: 1px solid #e2ddef; border-radius: 12px; background: white; }
+.route-card h2 { margin: 0; font-size: 15px; }
+.route-card p { margin: 2px 0 0; color: #514b5b; font-size: 11px; }
+.route-card__metrics { display: flex; gap: 12px; align-items: center; font-size: 11px; font-weight: 700; }
+.route-card__metrics span { white-space: nowrap; }
+.route-card__line { grid-column: 1 / -1; padding-top: 8px; border-top: 1px solid #e2ddef; color: #514b5b; font-size: 11px; }
+
+.guide-card-showcase--refined .guide-card {
+  min-height: 224px;
+  padding: 16px;
+  border-color: #e4dfed;
+  border-radius: 14px;
+  background: #fff;
+  color: #17151d;
+  box-shadow: 0 5px 18px rgb(42 25 75 / 6%);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.guide-card-showcase--refined .guide-card:hover { transform: translateY(-2px); border-color: #cfc3ed; box-shadow: 0 10px 24px rgb(42 25 75 / 10%); }
+.guide-card-showcase--refined .guide-card h3 { color: #17151d; font: 600 18px/1.25 'Lora', Georgia, serif; letter-spacing: -.015em; }
+.guide-card-showcase--refined .category-label { width: fit-content; padding: 4px 7px; border: 1px solid #e6e0f0; border-radius: 999px; background: #f5f2fb; color: #463b5a; font: 600 10px/1.2 'Plus Jakarta Sans', sans-serif; letter-spacing: 0; text-transform: none; }
+.guide-card-showcase--refined .price-tag { color: #2f2a38; font: 600 10px/1.4 'Plus Jakarta Sans', sans-serif; }
+.guide-card-showcase--refined .card-location { color: #34303c; font: 500 11px/1.5 'Plus Jakarta Sans', sans-serif; }
+.guide-card-showcase--refined .card-detail { margin: 9px 0; color: #292632; font-size: 12px; line-height: 1.55; }
+.guide-card-showcase--refined .card-advice { padding: 7px 9px; border-left: 2px solid #8061c9; border-radius: 0 7px 7px 0; background: #f7f4fc; color: #34303c; font-size: 10px; line-height: 1.5; }
+.guide-card-showcase--refined .card-link { color: #5630bd; font-size: 10px; }
+.guide-card-showcase--refined .route-card { border-color: #e2ddef; border-radius: 14px; box-shadow: 0 5px 18px rgb(42 25 75 / 6%); }
+.guide-card-showcase--refined .route-card h2 { color: #17151d; font: 600 16px/1.25 'Lora', Georgia, serif; }
+.guide-card-showcase--refined .route-card p,
+.guide-card-showcase--refined .route-card__line { color: #34303c; font-size: 11px; }
+.guide-card-showcase--refined .route-card__metrics { color: #17151d; font-size: 12px; }
+
+@media (max-width: 560px) {
+  .guide-card-showcase { padding: 16px; }
+  .showcase-grid { grid-template-columns: 1fr; }
+}
