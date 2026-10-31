@@ -22,7 +22,7 @@ type EmbeddedMessage =
   | { type: 'bkk-home-route-search'; from: string; to: string }
   | {
       type: 'bkk-home-feature-navigation';
-      path: '/guide/metro' | '/guide/places' | '/guide/streets' | '/guide/hotels';
+      path: '/guide/metro' | '/guide/places' | '/guide/streets' | '/guide/hotels' | '/privacy-policy';
     };
 
 const embeddedHomeHtml = sourceHtml
@@ -131,7 +131,8 @@ const embeddedHomeHtml = sourceHtml
           "#matrix": "/guide/metro",
           "#attractions": "/guide/places",
           "#streets": "/guide/streets",
-          "#hotels": "/guide/hotels"
+          "#hotels": "/guide/hotels",
+          "#privacy-policy": "/privacy-policy"
         };
         document.querySelectorAll('#homepage-features a[href^="#"], footer a[href^="#"]').forEach((link) => {
           const path = featureDestinations[link.getAttribute("href")];
@@ -400,6 +401,10 @@ function buildHomeDocument(locale: keyof typeof homePricingTranslations) {
   return embeddedHomeHtml
     .replace('    <!-- About Us Section -->', `${buildPricingSection(locale)}\n    <!-- About Us Section -->`)
     .replace(
+      '<li><a href="#streets" class="hover:text-white transition">Night Markets</a></li>',
+      '<li><a href="#streets" class="hover:text-white transition">Night Markets</a></li>\n                        <li><a href="#privacy-policy" class="hover:text-white transition">Privacy Policy</a></li>',
+    )
+    .replace(
       'const sectionIds = ["home", "homepage-features", "attractions"];',
       'const sectionIds = ["home", "homepage-features", "attractions", "pricing", "about"];',
     );
@@ -468,7 +473,7 @@ export default function Home() {
       }
 
       if (event.data.type === 'bkk-home-feature-navigation') {
-        const allowedPaths = ['/guide/metro', '/guide/places', '/guide/streets', '/guide/hotels'];
+        const allowedPaths = ['/guide/metro', '/guide/places', '/guide/streets', '/guide/hotels', '/privacy-policy'];
         if (!allowedPaths.includes(event.data.path)) return;
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
         setLocation(event.data.path);

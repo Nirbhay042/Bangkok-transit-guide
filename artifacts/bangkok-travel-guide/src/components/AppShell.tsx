@@ -65,6 +65,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
     { href: '/trips', label: 'Plan a trip' },
     { href: '/community', label: 'Community' },
     { href: '/photos', label: 'Traveler photos' },
+    { href: '/privacy-policy', label: 'Privacy Policy' },
   ];
   return (
     <div className={`planner-shell${className ? ` ${className}` : ''}`}>
