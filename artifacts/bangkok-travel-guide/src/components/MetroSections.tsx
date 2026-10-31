@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -98,8 +99,6 @@ function getVerticalRouteLegs(route: RouteEdge[] | null): VerticalRouteLeg[] {
 }
 
 type RouteOverlaySegment = { key: string; color: string; points: RouteEdge['points'] };
-type RouteOverlayStation = { key: string; color: string; point: NonNullable<RouteEdge['points'][number]> };
-
 function getRouteOverlaySegments(route: RouteEdge[] | null): RouteOverlaySegment[] {
   if (!route) return [];
   const segments: RouteOverlaySegment[] = [];
@@ -123,24 +122,6 @@ function getRouteOverlaySegments(route: RouteEdge[] | null): RouteOverlaySegment
     }
   });
   return segments;
-}
-
-function getRouteOverlayStations(route: RouteEdge[] | null): RouteOverlayStation[] {
-  if (!route) return [];
-  const stations = new Map<string, RouteOverlayStation>();
-  route.forEach((edge) => {
-    if (edge.line === 'transfer') return;
-    const endpoints = [
-      { name: edge.from, point: edge.points[0] },
-      { name: edge.to, point: edge.points[edge.points.length - 1] },
-    ];
-    endpoints.forEach(({ name, point }) => {
-      if (!point) return;
-      const key = `${name.toLocaleLowerCase()}::${point.x.toFixed(2)}::${point.y.toFixed(2)}`;
-      if (!stations.has(key)) stations.set(key, { key, color: edge.color, point });
-    });
-  });
-  return [...stations.values()];
 }
 
 function StationPicker({
@@ -298,6 +279,7 @@ function endpointPopupPlacement(
 
 export function MetroSections({ section }: { section: MetroSection }) {
   const { locale } = useLanguage();
+  const routeMaskId = `metro-route-reveal-${useId().replace(/:/g, '')}`;
   const mapViewportRef = useRef<HTMLDivElement>(null);
   const mapCanvasRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{
@@ -350,7 +332,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
     return names;
   }, [route]);
   const routeOverlaySegments = useMemo(() => getRouteOverlaySegments(route), [route]);
-  const routeOverlayStations = useMemo(() => getRouteOverlayStations(route), [route]);
   const verticalRouteLegs = useMemo(() => getVerticalRouteLegs(route), [route]);
   const displayedRouteLegs = useMemo(() => {
     if (route) return verticalRouteLegs;
@@ -806,30 +787,45 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       preserveAspectRatio="none"
                       aria-hidden="true"
                     >
-                      {routeOverlaySegments.map((segment) => (
-                        <g key={segment.key}>
-                          <polyline
-                            className="metro-route-line-halo"
-                            points={segment.points.map((point) => `${point.x},${point.y}`).join(' ')}
+                      <defs>
+                        <mask
+                          id={routeMaskId}
+                          x="0"
+                          y="0"
+                          width={STITCHED_MAP_WIDTH}
+                          height={STITCHED_MAP_HEIGHT}
+                          maskUnits="userSpaceOnUse"
+                          maskContentUnits="userSpaceOnUse"
+                        >
+                          <rect
+                            x="0"
+                            y="0"
+                            width={STITCHED_MAP_WIDTH}
+                            height={STITCHED_MAP_HEIGHT}
+                            fill="black"
                           />
-                          <polyline
-                            className="metro-route-line"
-                            points={segment.points.map((point) => `${point.x},${point.y}`).join(' ')}
-                            stroke={segment.color}
-                            style={{ filter: `drop-shadow(0 0 4px ${segment.color})` }}
-                          />
-                        </g>
-                      ))}
-                      {routeOverlayStations.map((station) => (
-                        <circle
-                          key={station.key}
-                          className="metro-route-station"
-                          cx={station.point.x}
-                          cy={station.point.y}
-                          r="6"
-                          fill={station.color}
-                        />
-                      ))}
+                          {routeOverlaySegments.map((segment) => (
+                            <polyline
+                              key={segment.key}
+                              points={segment.points.map((point) => `${point.x},${point.y}`).join(' ')}
+                              fill="none"
+                              stroke="white"
+                              strokeWidth="36"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          ))}
+                        </mask>
+                      </defs>
+                      <image
+                        href={stitchedMapUrl}
+                        x="0"
+                        y="0"
+                        width={STITCHED_MAP_WIDTH}
+                        height={STITCHED_MAP_HEIGHT}
+                        preserveAspectRatio="none"
+                        mask={`url(#${routeMaskId})`}
+                      />
                     </svg>
                   )}
                   <div className="metro-timings-map-overlay" role="group" aria-label="Clickable and selectable map location names">

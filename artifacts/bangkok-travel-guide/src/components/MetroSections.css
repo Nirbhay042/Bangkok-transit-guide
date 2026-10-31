@@ -376,27 +376,6 @@
   pointer-events: none;
 }
 
-.metro-timings-map-route-overlay > .metro-route-line {
-  fill: none;
-  stroke-width: 10;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.metro-timings-map-route-overlay > .metro-route-line-halo {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 19;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.96;
-}
-
-.metro-timings-map-route-overlay > .metro-route-station {
-  stroke: #fff;
-  stroke-width: 2.5;
-}
-
 .metro-timings-map-overlay {
   position: absolute;
   z-index: 2;
