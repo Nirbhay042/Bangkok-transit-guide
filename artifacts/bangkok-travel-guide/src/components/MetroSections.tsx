@@ -11,6 +11,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { Link } from 'wouter';
+import { ChevronDown, Flag, MapPin } from 'lucide-react';
 import { AppShell } from './AppShell';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { mapUiTranslations } from '../i18n/templateTranslations';
@@ -135,7 +136,7 @@ function StationPicker({
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = `metro-${direction}-stations`;
-  const label = direction === 'from' ? 'From' : 'To';
+  const label = direction === 'from' ? 'From Station' : 'To Station';
   const filteredStations = useMemo(() => {
     const term = query.trim().toLocaleLowerCase();
     return STATIONS.filter((station) => !term
@@ -179,30 +180,35 @@ function StationPicker({
   return (
     <div className={`metro-station-field metro-station-field--${direction}`} ref={containerRef}>
       <label className="metro-station-field__label" htmlFor={`metro-${direction}-station`}>
-        <span className={`metro-station-field__marker metro-station-field__marker--${direction}`} aria-hidden="true" />
         {label}
       </label>
-      <input
-        ref={inputRef}
-        id={`metro-${direction}-station`}
-        type="search"
-        value={query}
-        placeholder="Search or choose a station"
-        autoComplete="off"
-        role="combobox"
-        aria-autocomplete="list"
-        aria-expanded={open}
-        aria-controls={listId}
-        aria-activedescendant={open && activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined}
-        onFocus={() => setOpen(true)}
-        onChange={(event) => {
-          onSelect(null);
-          setQuery(event.target.value);
-          setActiveIndex(-1);
-          setOpen(true);
-        }}
-        onKeyDown={handleKeyDown}
-      />
+      <div className="metro-station-field__input-wrap">
+        <span className="metro-station-field__icon" aria-hidden="true">
+          {direction === 'from' ? <MapPin size={17} /> : <Flag size={17} />}
+        </span>
+        <input
+          ref={inputRef}
+          id={`metro-${direction}-station`}
+          type="text"
+          value={query}
+          placeholder="Choose a station"
+          autoComplete="off"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={open}
+          aria-controls={listId}
+          aria-activedescendant={open && activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined}
+          onFocus={() => setOpen(true)}
+          onChange={(event) => {
+            onSelect(null);
+            setQuery(event.target.value);
+            setActiveIndex(-1);
+            setOpen(true);
+          }}
+          onKeyDown={handleKeyDown}
+        />
+        <ChevronDown className="metro-station-field__chevron" size={15} aria-hidden="true" />
+      </div>
       {open && (
         <div className="metro-station-field__options" id={listId} role="listbox" aria-label={`${label} stations`}>
           {filteredStations.length ? filteredStations.map((station, index) => (
