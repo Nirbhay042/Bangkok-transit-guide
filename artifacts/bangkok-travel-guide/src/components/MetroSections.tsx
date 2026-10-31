@@ -329,13 +329,18 @@ export function MetroSections({ section }: { section: MetroSection }) {
       ? providedRouteOptions.alternate ?? providedRouteOptions.primary
       : providedRouteOptions.primary
     : null;
-  const route = useMemo(
-    () => selectedFrom && selectedTo && selectedProvidedRoute
-      ? findStitchedRouteByLineGroups(selectedFrom.name, selectedTo.name, selectedProvidedRoute)
-        ?? findStitchedRoute(selectedFrom.name, selectedTo.name)
-      : null,
-    [selectedFrom, selectedTo, selectedProvidedRoute],
-  );
+  const route = useMemo(() => {
+    if (!selectedFrom || !selectedTo || selectedFrom.name === selectedTo.name) return null;
+    if (selectedProvidedRoute) {
+      const suppliedPath = findStitchedRouteByLineGroups(
+        selectedFrom.name,
+        selectedTo.name,
+        selectedProvidedRoute,
+      );
+      if (suppliedPath) return suppliedPath;
+    }
+    return findStitchedRoute(selectedFrom.name, selectedTo.name);
+  }, [selectedFrom, selectedTo, selectedProvidedRoute]);
   const routeStationNames = useMemo(() => {
     const names = new Set<string>();
     route?.forEach((edge) => {
