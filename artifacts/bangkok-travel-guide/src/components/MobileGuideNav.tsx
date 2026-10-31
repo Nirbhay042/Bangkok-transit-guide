@@ -1,4 +1,5 @@
 import { BedDouble, Landmark, Store, TrainFront, Utensils } from 'lucide-react';
+import { createPortal } from 'react-dom';
 import { Link } from 'wouter';
 import './MobileGuideNav.css';
 
@@ -11,7 +12,9 @@ const guideLinks = [
 ];
 
 export function MobileGuideNav({ currentPath }: { currentPath: string }) {
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <nav className="mobile-guide-nav" aria-label="Bangkok guide shortcuts">
       {guideLinks.map(({ href, label, Icon }) => {
         const isActive = currentPath === href || currentPath.startsWith(`${href}/`);
@@ -29,6 +32,7 @@ export function MobileGuideNav({ currentPath }: { currentPath: string }) {
           </Link>
         );
       })}
-    </nav>
+    </nav>,
+    document.body,
   );
 }

@@ -63,7 +63,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
     'planner-shell',
     currentPath === '/dashboard' ? 'planner-shell--map-page' : '',
     isGuideCategoryPage ? 'planner-shell--category-page' : '',
-    hasMobileGuideNav && isLoaded && isSignedIn ? 'planner-shell--mobile-guide-nav' : '',
+    hasMobileGuideNav ? 'planner-shell--mobile-guide-nav' : '',
     className ?? '',
   ].filter(Boolean).join(' ');
   const footerFeatures = [
@@ -141,7 +141,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
           </div>
         </div>
       </main>
-      {hasMobileGuideNav && isLoaded && isSignedIn && <MobileGuideNav currentPath={currentPath} />}
+      {hasMobileGuideNav && <MobileGuideNav currentPath={currentPath} />}
       {!hideFooter && <footer className="planner-footer">
         <div className="planner-footer__intro">
           <Link className="planner-footer__brand" href="/" aria-label="Bangkok Transit Guide home">
