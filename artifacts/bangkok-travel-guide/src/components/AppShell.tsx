@@ -69,7 +69,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
     { href: '/privacy-policy', label: 'Privacy Policy' },
   ];
   return (
-    <div className={`planner-shell${className ? ` ${className}` : ''}`}>
+    <div className={`planner-shell${currentPath === '/dashboard' ? ' planner-shell--map-page' : ''}${className ? ` ${className}` : ''}`}>
       <header className="planner-topbar">
         <Link className="wordmark" href="/" aria-label="Bangkok Transit Guide home"><span className="brand-logo-mark"><TransitBrandMark /></span></Link>
         <button
@@ -96,6 +96,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
                   aria-current={currentPath === `/guide/${categoryIds[category]}` || currentPath.startsWith(`/guide/${categoryIds[category]}/`) ? 'page' : undefined}
                   className={currentPath === `/guide/${categoryIds[category]}` || currentPath.startsWith(`/guide/${categoryIds[category]}/`) ? 'nav-current' : undefined}
                   data-testid={`link-category-${categoryIds[category]}`}
+                  data-nav-category={categoryIds[category]}
                 >
                   {categoryLabel(category)}
                 </Link>

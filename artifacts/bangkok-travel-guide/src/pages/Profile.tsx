@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useAuth, useClerk, useUser } from '@clerk/react';
-import { ArrowRight, Bookmark, MapPin, Medal, Settings2, X } from 'lucide-react';
+import { ArrowRight, BedDouble, Bookmark, Landmark, MapPin, Medal, Store, TrainFront, Utensils, Settings2, X } from 'lucide-react';
 import { useGetPoints, useGetProfile, useListFavorites, useListMapSavedLocations, useRemoveFavorite, useRemoveMapSavedLocation, useSaveProfile, getGetProfileQueryKey, getGetPointsQueryKey, getListFavoritesQueryKey, getListMapSavedLocationsQueryKey } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { AppShell, ErrorPanel, LoadingPanel, SignInNudge } from '../components/AppShell';
@@ -20,11 +20,20 @@ const guideCategorySlugs: Record<GuideCategory, string> = {
   'Places to see': 'places',
 };
 
+const mapCategoryShortcuts = [
+  { href: '/guide/hotels', label: 'Hotels', Icon: BedDouble },
+  { href: '/guide/metro', label: 'Metro', Icon: TrainFront },
+  { href: '/guide/food', label: 'Eat', Icon: Utensils },
+  { href: '/guide/places', label: 'Attractions', Icon: Landmark },
+  { href: '/guide/streets', label: 'Markets', Icon: Store },
+];
+
 export default function Profile({ showProfileSummary = true }: { showProfileSummary?: boolean }) {
   const { isLoaded, isSignedIn } = useAuth();
   const { user } = useUser();
   const { openUserProfile } = useClerk();
-  const [, navigate] = useLocation();
+  const [pathname, navigate] = useLocation();
+  const currentPath = pathname.replace(/\/+$/, '') || '/';
   const queryClient = useQueryClient();
   const profile = useGetProfile({ query: { enabled: !!isSignedIn, queryKey: getGetProfileQueryKey() }, request: { credentials: 'include' } });
   const points = useGetPoints({ query: { enabled: !!isSignedIn && showProfileSummary, queryKey: getGetPointsQueryKey() }, request: { credentials: 'include' } });
@@ -102,6 +111,24 @@ export default function Profile({ showProfileSummary = true }: { showProfileSumm
             enableAddressSearch
             onOpenGuideCategory={(category) => navigate(`/guide/${guideCategorySlugs[category]}`)}
           />
+          <nav className="dashboard-mobile-category-nav" aria-label="Bangkok guide shortcuts">
+            {mapCategoryShortcuts.map(({ href, label, Icon }) => {
+              const isActive = currentPath === href || currentPath.startsWith(`${href}/`);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className={isActive ? 'is-active' : undefined}
+                  aria-label={label}
+                  aria-current={isActive ? 'page' : undefined}
+                  title={label}
+                  data-testid={`link-map-shortcut-${label.toLowerCase()}`}
+                >
+                  <Icon size={21} aria-hidden="true" />
+                </Link>
+              );
+            })}
+          </nav>
         </section>
       )}
       <div className="profile-section-head"><div><span className="mini-label">SAVED PLACES</span><h2>Your saved places</h2></div><Link href="/">Browse the guide <ArrowRight size={15} /></Link></div>
