@@ -131,6 +131,10 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
       </main>
       {!hideFooter && <footer className="planner-footer">
         <div className="planner-footer__intro">
+          <Link className="planner-footer__brand" href="/" aria-label="Bangkok Transit Guide home">
+            <span className="brand-logo-mark"><TransitBrandMark /></span>
+            <strong>Bangkok Transit Guide</strong>
+          </Link>
           <strong>{getStaticTranslation(locale, 'Explore the guide')}</strong>
           <span>{getStaticTranslation(locale, 'Search the map, save places, plan trips and browse traveler photos.')}</span>
         </div>
