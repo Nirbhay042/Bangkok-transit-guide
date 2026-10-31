@@ -735,13 +735,15 @@
   }
 
   .metro-timings-map-frame {
-    height: min(42vh, 360px);
-    height: min(42svh, 360px);
+    height: auto;
+    aspect-ratio: 0.879;
+    max-height: min(62vh, 520px);
+    max-height: min(62svh, 520px);
   }
 
   .metro-timings-map-fit {
-    width: min(100%, 36.9vh, 316px);
-    width: min(100%, 36.9svh, 316px);
+    width: min(100%, 54vh, 456px);
+    width: min(100%, 54svh, 456px);
   }
 }
 
