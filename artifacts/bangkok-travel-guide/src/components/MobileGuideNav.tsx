@@ -1,12 +1,12 @@
-import { BedDouble, Landmark, Store, TrainFront, Utensils } from 'lucide-react';
+import { Hotel, Landmark, Store, TrainFront, UtensilsCrossed } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { Link } from 'wouter';
 import './MobileGuideNav.css';
 
 const guideLinks = [
-  { href: '/guide/hotels', label: 'Hotels', Icon: BedDouble },
+  { href: '/guide/hotels', label: 'Hotels', Icon: Hotel },
   { href: '/guide/metro', label: 'Metro', Icon: TrainFront },
-  { href: '/guide/food', label: 'Eat', Icon: Utensils },
+  { href: '/guide/food', label: 'Eat', Icon: UtensilsCrossed },
   { href: '/guide/places', label: 'Attractions', Icon: Landmark },
   { href: '/guide/streets', label: 'Markets', Icon: Store },
 ];
@@ -28,7 +28,8 @@ export function MobileGuideNav({ currentPath }: { currentPath: string }) {
             title={label}
             data-testid={`link-mobile-guide-${label.toLowerCase()}`}
           >
-            <Icon size={21} aria-hidden="true" />
+            <Icon size={19} strokeWidth={2.1} aria-hidden="true" />
+            <span className="mobile-guide-nav__label">{label}</span>
           </Link>
         );
       })}

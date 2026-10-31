@@ -18,33 +18,48 @@
   .mobile-guide-nav {
     position: fixed;
     z-index: 12005;
-    right: max(12px, env(safe-area-inset-right));
-    bottom: calc(10px + env(safe-area-inset-bottom));
-    left: max(12px, env(safe-area-inset-left));
+    right: 0;
+    bottom: 0;
+    left: 0;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 5px;
-    width: auto;
-    max-width: 440px;
-    margin-inline: auto;
-    padding: 7px;
+    gap: 3px;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 6px max(7px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(7px, env(safe-area-inset-left));
     border: 1px solid #e2e8f0;
-    border-radius: 16px;
+    border-bottom: 0;
+    border-radius: 16px 16px 0 0;
     background: rgb(255 255 255 / 97%);
-    box-shadow: 0 8px 28px rgb(15 23 42 / 16%);
+    box-shadow: 0 -8px 28px rgb(15 23 42 / 16%);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
   }
 
   .mobile-guide-nav a {
-    display: grid;
+    display: flex;
+    flex-direction: column;
     min-width: 0;
-    min-height: 48px;
-    place-items: center;
+    min-height: 56px;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
     border-radius: 11px;
     color: #475569;
     transition: color 150ms ease, background-color 150ms ease, transform 150ms ease;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  .mobile-guide-nav__label {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 9px;
+    font-weight: 650;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .mobile-guide-nav a:hover,
