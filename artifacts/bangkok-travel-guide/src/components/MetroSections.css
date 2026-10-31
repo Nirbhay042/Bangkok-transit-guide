@@ -738,14 +738,14 @@
     width: calc(100% + 28px);
     margin-inline: -14px;
     height: auto;
-    aspect-ratio: 0.879;
-    max-height: min(68vh, 580px);
-    max-height: min(68svh, 580px);
+    aspect-ratio: 0.74;
+    max-height: min(74vh, 620px);
+    max-height: min(74svh, 620px);
   }
 
   .metro-timings-map-fit {
-    width: min(100%, 60vh, 510px);
-    width: min(100%, 60svh, 510px);
+    width: min(100%, 68vh, 570px);
+    width: min(100%, 68svh, 570px);
   }
 }
 
