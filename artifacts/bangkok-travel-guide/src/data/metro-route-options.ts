@@ -35,6 +35,7 @@ type RouteDetailsData = {
   routes: RouteDetailsRecord[];
 };
 type RouteMatrixIndex = {
+  stations: string[];
   stationIds: Map<string, number>;
   patterns: RouteMatrixPattern[];
   records: Map<string, RouteMatrixRecord>;
@@ -45,7 +46,7 @@ const ROUTE_STATION_ALIASES: Record<string, string[]> = {
   suvarnabhumi: ['Suvarnabhumi (Airport)', 'Suvarnabhumi Airport'],
 };
 
-function normalizeStationKey(name: string): string {
+export function normalizeRouteStationName(name: string): string {
   return name.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
@@ -61,9 +62,9 @@ function loadRouteMatrixIndex(): Promise<RouteMatrixIndex> {
       const routeDetailsData = details as unknown as RouteDetailsData;
       const stationIds = new Map(
         matrix.stations.flatMap((station, index) => [
-          [normalizeStationKey(station), index] as const,
+          [normalizeRouteStationName(station), index] as const,
           ...(ROUTE_STATION_ALIASES[station.toLocaleLowerCase()] ?? [])
-            .map((alias) => [normalizeStationKey(alias), index] as const),
+            .map((alias) => [normalizeRouteStationName(alias), index] as const),
         ]),
       );
       const records = new Map<string, RouteMatrixRecord>();
@@ -74,10 +75,39 @@ function loadRouteMatrixIndex(): Promise<RouteMatrixIndex> {
       routeDetailsData.routes.forEach((record) => {
         routeDetails.set(`${record[0]}>>${record[1]}`, record);
       });
-      return { stationIds, patterns: matrix.patterns, records, routeDetails };
+      return { stations: matrix.stations, stationIds, patterns: matrix.patterns, records, routeDetails };
     });
   }
   return matrixIndexPromise;
+}
+
+/**
+ * Returns only stations that have a supplied route record, optionally paired
+ * with the selected station. This keeps unsupported pairs out of the selectors.
+ */
+export async function getSupportedRouteStations(connectedStation?: string): Promise<string[]> {
+  const matrix = await loadRouteMatrixIndex();
+  const connectedId = connectedStation
+    ? matrix.stationIds.get(normalizeRouteStationName(connectedStation.trim()))
+    : undefined;
+  if (connectedStation && connectedId === undefined) return [];
+
+  const supportedIds = new Set<number>();
+  matrix.records.forEach((record) => {
+    if (connectedId === undefined) {
+      supportedIds.add(record[0]);
+      supportedIds.add(record[1]);
+    } else if (record[0] === connectedId) {
+      supportedIds.add(record[1]);
+    } else if (record[1] === connectedId) {
+      supportedIds.add(record[0]);
+    }
+  });
+
+  return [...supportedIds]
+    .sort((left, right) => left - right)
+    .map((stationId) => matrix.stations[stationId])
+    .filter((station): station is string => Boolean(station));
 }
 
 function getRouteMetrics(
@@ -170,8 +200,8 @@ export async function getProvidedRouteOptions(
   to: string,
 ): Promise<ProvidedRouteOptions | null> {
   const matrix = await loadRouteMatrixIndex();
-  const fromId = matrix.stationIds.get(normalizeStationKey(from.trim()));
-  const toId = matrix.stationIds.get(normalizeStationKey(to.trim()));
+  const fromId = matrix.stationIds.get(normalizeRouteStationName(from.trim()));
+  const toId = matrix.stationIds.get(normalizeRouteStationName(to.trim()));
   if (fromId === undefined || toId === undefined || fromId === toId) return null;
 
   const direct = matrix.records.get(`${fromId}>>${toId}`);

@@ -19,7 +19,9 @@ import stationCatalog from '../data/metro-station-catalog.txt?raw';
 import stitchedMapUrl from '../assets/bangkok-stitched-map-transparent.png';
 import { STITCHED_MAP_HEIGHT, STITCHED_MAP_WIDTH } from '../data/stitched-map-geometry';
 import {
+  getSupportedRouteStations,
   getProvidedRouteOptions,
+  normalizeRouteStationName,
   type ProvidedRouteOptions,
 } from '../data/metro-route-options';
 import {
@@ -126,26 +128,50 @@ function getRouteOverlaySegments(route: RouteEdge[] | null): RouteOverlaySegment
 
 function StationPicker({
   direction,
+  pairedStationName,
   onSelect,
 }: {
   direction: 'from' | 'to';
+  pairedStationName?: string;
   onSelect: (station: Station | null) => void;
 }) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const [supportedStations, setSupportedStations] = useState<string[] | null>(null);
+  const [stationListFailed, setStationListFailed] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = `metro-${direction}-stations`;
   const label = direction === 'from' ? 'From' : 'To';
+  const supportedStationKeys = useMemo(
+    () => new Set((supportedStations ?? []).map(normalizeRouteStationName)),
+    [supportedStations],
+  );
   const filteredStations = useMemo(() => {
+    if (supportedStations === null || stationListFailed) return [];
     const term = query.trim().toLocaleLowerCase();
-    if (!term) return STATIONS;
-    return STATIONS.filter((station) =>
-      [station.name, ...station.aliases, ...station.lines.map((line) => line.name)]
-        .some((item) => item.toLocaleLowerCase().includes(term)),
-    );
-  }, [query]);
+    return STATIONS.filter((station) => supportedStationKeys.has(normalizeRouteStationName(station.name)))
+      .filter((station) => !term
+        || [station.name, ...station.aliases, ...station.lines.map((line) => line.name)]
+          .some((item) => item.toLocaleLowerCase().includes(term)));
+  }, [query, stationListFailed, supportedStationKeys, supportedStations]);
+
+  useEffect(() => {
+    let active = true;
+    setSupportedStations(null);
+    setStationListFailed(false);
+    getSupportedRouteStations(pairedStationName)
+      .then((stations) => {
+        if (active) setSupportedStations(stations);
+      })
+      .catch(() => {
+        if (!active) return;
+        setSupportedStations([]);
+        setStationListFailed(true);
+      });
+    return () => { active = false; };
+  }, [pairedStationName]);
 
   useEffect(() => {
     if (!open) return;
@@ -228,7 +254,15 @@ function StationPicker({
                 {station.lines.map((line) => <span key={line.name} style={{ color: line.color }}>{line.name}</span>)}
               </small>
             </button>
-          )) : <div className="metro-station-field__empty" role="status">No matching stations.</div>}
+          )) : (
+            <div className="metro-station-field__empty" role="status">
+              {supportedStations === null
+                ? 'Loading route options…'
+                : stationListFailed
+                  ? 'Route options could not be loaded.'
+                  : 'No matching stations in the supplied route sheets.'}
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -628,9 +662,17 @@ export function MetroSections({ section }: { section: MetroSection }) {
         <div className="metro-timings-layout">
           <div className="metro-timings-search-column">
             <section className="metro-timings-search" aria-label="Metro station search">
-              <StationPicker direction="from" onSelect={selectFromStation} />
+              <StationPicker
+                direction="from"
+                pairedStationName={selectedTo?.name}
+                onSelect={selectFromStation}
+              />
               <span className="metro-timings-search__connector" aria-hidden="true" />
-              <StationPicker direction="to" onSelect={selectToStation} />
+              <StationPicker
+                direction="to"
+                pairedStationName={selectedFrom?.name}
+                onSelect={selectToStation}
+              />
             </section>
             {routeDataLoading && (
               <p className="metro-route-data-status" role="status">Looking up the supplied route and fare…</p>

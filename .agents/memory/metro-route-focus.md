@@ -27,11 +27,11 @@ When replacing the map source, recalibrate station points and route bends to tha
 
 **How to apply:** Follow the latest map-source direction in metro-map-reference-fidelity.md; do not carry over geometry from a different map layout.
 
-Populate both From/To suggestions from the full user-provided station catalog, preserve Thai station aliases for search, and color station and line labels with their line’s color.
+Filter From/To suggestions to station pairs present in the supplied route sheets; after choosing one endpoint, only show its supported counterpart stations. Preserve Thai aliases for searching supported stations and color station and line labels with their line’s color.
 
-**Why:** The user supplied the station catalog and asked to see all locations with matching line colors in both controls.
+**Why:** The route sheets cover fewer stations and pairs than the full map catalog, and the user chose to avoid selections that cannot return workbook fare, distance, and time.
 
-**How to apply:** Merge catalog stations with fetched line data, preserve the catalog’s line/station order, deduplicate interchanges, and retain each station’s associated line colors in the search results.
+**How to apply:** Build available station/pair choices from the route matrix, intersect them with the station catalog, preserve catalog order and Thai aliases, and never fabricate metrics for unsupported pairs.
 
 The 37 user-provided route workbooks are authoritative for fare, distance, and time. For each station pair, use the candidate with the smallest supplied distance and retain that candidate's exact fare and time. Do not show an alternate-route control.
 
