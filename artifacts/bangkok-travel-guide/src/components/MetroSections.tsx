@@ -719,7 +719,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 )}
                 {!route && (
                   <p className="metro-route-data-status is-warning" role="status">
-                    The supplied route details are shown, but this route cannot be drawn on the current rail map. No substitute path is drawn.
+                    The supplied fare, distance, and time are shown, but no connected path is available on the current map.
                   </p>
                 )}
                 {!route && selectedProvidedRoute.routeDescription && (

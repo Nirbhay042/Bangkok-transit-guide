@@ -3,11 +3,11 @@ name: Metro route focus
 description: Expected route highlight and station-search behavior for the Bangkok metro map.
 ---
 
-When a route is selected, dim the base map and draw only the selected transit-line segments at their line colors; never glow the route or brighten nearby unrelated lines. Keep route geometry available for the route summary, fare, and endpoint locations. Each station suggestion list must stay directly below its own search input. Run route geometry only after a station is selected, not on every query keystroke.
+When a route is selected, keep the original map route artwork and reveal only the connected path between the selected stations at full brightness; dim the rest of the map. Do not draw a separate colored route over the map or brighten neighboring unrelated lines. Keep route geometry available for the route summary and endpoint locations. Each station suggestion list must stay directly below its own search input. Run route geometry only after a station is selected, not on every query keystroke.
 
-**Why:** A broad image reveal made neighboring lines appear bright at interchanges. The user wants only the selected lines bright and all unrelated route pixels dimmed.
+**Why:** The user wants the route to remain part of the original map artwork, with unrelated map content dimmed rather than a separate route line drawn over it.
 
-**How to apply:** Fade the raster map, draw route polylines at the source line width, bridge interchange gaps using the adjacent selected line colors, and keep every selected-route station label and station dot at full brightness. Do not reveal wide image corridors.
+**How to apply:** Use the map's route geometry to reveal only the selected path and its station labels; keep unrelated paths dim, especially at interchanges.
 
 When a station pair resolves to multiple shared service lines, test each direct line candidate until its SVG geometry produces a connected route. Do not assume the first shared line key matches the branch drawn on the map.
 
@@ -33,14 +33,14 @@ Populate both From/To suggestions from the full user-provided station catalog, p
 
 **How to apply:** Merge catalog stations with fetched line data, preserve the catalog’s line/station order, deduplicate interchanges, and retain each station’s associated line colors in the search results.
 
-The user's latest route sheets are authoritative. For each station pair, show one option only: the candidate with the smallest supplied distance, and use that same candidate's exact fare and time. Do not show an alternate-route control.
+The 37 user-provided route workbooks are authoritative for fare, distance, and time. For each station pair, use the candidate with the smallest supplied distance and retain that candidate's exact fare and time. Do not show an alternate-route control.
 
-**Why:** The user requested the shortest-distance route from the supplied route data and asked to remove the alternate-route option.
+**Why:** The user supplied the route matrix and expects those exact values, not estimates based on the map.
 
-**How to apply:** Compare the supplied primary/alternate candidates and duplicate records by distance, keep the matching fare/time from the selected record, and resolve its listed line groups against the current map. If the sheet has no explicit line names, use the map graph's shortest path; do not invent a substitute when an explicit listed route cannot connect.
+**How to apply:** Compare duplicate and primary/alternate candidates by supplied distance, keep the matching fare/time from the selected record, and try to resolve its listed route on the map. If the listed path cannot align with the map, show the map graph's shortest connected path while continuing to show the workbook's fare, distance, and time. Never calculate or estimate these values from map geometry.
 
 When a workbook lists a station pair in only one direction, reuse that row’s supplied fare, distance, and time for reverse-direction lookup. Do not fabricate a reversed route description or map connection.
 
 **Why:** The route selector supports both directions, but uploaded matrices may contain a single directional row; otherwise a valid reverse search can incorrectly show “Not provided.”
 
-**How to apply:** Add reverse metric lookup during import, preserve any explicit reverse row when present, and keep the map-mismatch warning when listed lines and transfers do not connect.
+**How to apply:** Add reverse metric lookup during import and preserve any explicit reverse row when present. If no map path can be resolved after the map-shortest fallback, say so without replacing workbook values.
