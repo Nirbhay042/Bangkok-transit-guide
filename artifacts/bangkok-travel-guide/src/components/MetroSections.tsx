@@ -31,6 +31,8 @@ import './MetroSections.css';
 type MetroSection = 'timings' | 'info';
 type TransitLine = { name: string; color: string };
 type Station = { name: string; aliases: string[]; lines: TransitLine[] };
+const MIN_MAP_ZOOM = 0.5;
+const MAX_MAP_ZOOM = 6;
 
 const LINE_DETAILS: Record<string, TransitLine> = {
   'MRT Pink Line': { name: 'MRT Pink Line', color: '#ce5981' },
@@ -358,7 +360,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
     const zoomWithTrackpad = (event: WheelEvent) => {
       if (!event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
-      setMapZoom((current) => Math.max(1, Math.min(6, current + (event.deltaY < 0 ? 0.15 : -0.15))));
+      setMapZoom((current) => Math.max(MIN_MAP_ZOOM, Math.min(MAX_MAP_ZOOM, current + (event.deltaY < 0 ? 0.15 : -0.15))));
     };
     wheelTarget.addEventListener('wheel', zoomWithTrackpad, { passive: false });
 
@@ -381,7 +383,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
       if (event.cancelable) event.preventDefault();
       const distance = touchDistance(event.touches);
       if (!distance || !pinchStart.distance) return;
-      pendingZoom = Math.max(1, Math.min(6, pinchStart.zoom * distance / pinchStart.distance));
+      pendingZoom = Math.max(MIN_MAP_ZOOM, Math.min(MAX_MAP_ZOOM, pinchStart.zoom * distance / pinchStart.distance));
       if (zoomFrame !== null) return;
       zoomFrame = window.requestAnimationFrame(() => {
         zoomFrame = null;
@@ -407,7 +409,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
   }, [section]);
 
   function zoomMapBy(amount: number) {
-    setMapZoom((current) => Math.max(1, Math.min(6, Number((current + amount).toFixed(2)))));
+    setMapZoom((current) => Math.max(MIN_MAP_ZOOM, Math.min(MAX_MAP_ZOOM, Number((current + amount).toFixed(2)))));
   }
 
   async function copyMapText(text: string) {
@@ -660,7 +662,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
           <div className="metro-timings-map-wrap">
             <div className="metro-timings-map-frame">
               <div
-                className={`metro-timings-map-viewport${mapZoom > 1 ? ' is-zoomed' : ''}${isMapDragging ? ' is-dragging' : ''}`}
+                className={`metro-timings-map-viewport${mapZoom > 1 ? ' is-zoomed' : ''}${mapZoom < 1 ? ' is-zoomed-out' : ''}${isMapDragging ? ' is-dragging' : ''}`}
                 ref={mapViewportRef}
                 onClick={handleMapClick}
                 onCopy={handleMapCopy}
@@ -779,11 +781,11 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 </div>
               </div>
               <div className="metro-map-zoom-controls" role="group" aria-label="Map zoom controls">
-                <button type="button" onClick={() => zoomMapBy(-0.5)} disabled={mapZoom <= 1} aria-label="Zoom map out">
+                <button type="button" onClick={() => zoomMapBy(-0.5)} disabled={mapZoom <= MIN_MAP_ZOOM} aria-label="Zoom map out">
                   −
                 </button>
                 <span aria-live="polite">{Math.round(mapZoom * 100)}%</span>
-                <button type="button" onClick={() => zoomMapBy(0.5)} disabled={mapZoom >= 6} aria-label="Zoom in to read map labels">
+                <button type="button" onClick={() => zoomMapBy(0.5)} disabled={mapZoom >= MAX_MAP_ZOOM} aria-label="Zoom in to read map labels">
                   +
                 </button>
                 <button type="button" onClick={() => setMapZoom(1)} disabled={mapZoom === 1} aria-label="Reset map zoom">

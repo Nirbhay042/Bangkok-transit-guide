@@ -346,6 +346,12 @@
   cursor: grab;
 }
 
+.metro-timings-map-viewport.is-zoomed-out {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .metro-timings-map-viewport.is-zoomed .metro-timings-map {
   touch-action: none;
 }
