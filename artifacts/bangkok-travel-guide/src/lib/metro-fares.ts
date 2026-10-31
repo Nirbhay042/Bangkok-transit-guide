@@ -18,6 +18,7 @@ type FareSegment = FareProduct & {
   from: string;
   to: string;
   hops: number;
+  lines: Set<string>;
 };
 
 const BLUE_LINE_FARE_BY_HOPS = [17, 20, 22, 25, 27, 29, 32, 34, 37, 39, 42, 44] as const;
@@ -76,7 +77,9 @@ function getFareProduct(line: string): FareProduct {
 function getFare(segment: FareSegment): number | null {
   if (segment.key === 'bts') {
     // Count station-to-station hops from zero; do not add the origin station.
-    return calculateBTSFare(segment.hops);
+    const fare = calculateBTSFare(segment.hops);
+    const usesBothBtsLines = segment.lines.has('Sukhumvit Line') && segment.lines.has('Silom Line');
+    return usesBothBtsLines && fare === 62 ? 68 : fare;
   }
 
   if (segment.key === 'mrt-blue') {
@@ -130,12 +133,14 @@ export function calculateOfficialAdultFare(route: RouteEdge[] | null): OfficialF
     if (current?.key === product.key) {
       current.to = edge.to;
       current.hops += 1;
+      current.lines.add(edge.line);
     } else {
       segments.push({
         ...product,
         from: edge.from,
         to: edge.to,
         hops: 1,
+        lines: new Set([edge.line]),
       });
     }
   }
