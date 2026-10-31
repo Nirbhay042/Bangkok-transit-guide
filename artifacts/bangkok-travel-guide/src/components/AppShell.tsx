@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useAuth } from '@clerk/react';
-import { ArrowUpRight, Camera, Menu, MessageCircle, UserRound, X } from 'lucide-react';
+import { ArrowUpRight, Bell, Camera, Menu, MessageCircle, Settings, UserRound, X } from 'lucide-react';
 import { travelerNavigationCategories, type GuideCategory } from '../data/guide';
 import { ProfileMenu } from './ProfileMenu';
 import { TransitBrandMark } from './TransitBrandMark';
@@ -16,6 +16,87 @@ const categoryIds: Record<GuideCategory, string> = {
   'Streets & neighborhoods': 'streets',
   'Places to see': 'places',
 };
+
+function HomeStyleMobileNavbar({ isTraveler, currentPath }: { isTraveler: boolean; currentPath: string }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [, setLocation] = useLocation();
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnOutsidePress = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (!navRef.current?.contains(target) && !toggleRef.current?.contains(target)) setMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOnOutsidePress, true);
+    return () => document.removeEventListener('pointerdown', closeOnOutsidePress, true);
+  }, [menuOpen]);
+
+  const goToHomeSection = (section: 'homepage-features' | 'attractions' | 'pricing') => {
+    setMenuOpen(false);
+    setLocation(`/#${section}`);
+  };
+
+  return (
+    <header className="topbar home-topbar">
+      <Link className="wordmark" href="/" aria-label="Bangkok Transit Guide home" onClick={() => setMenuOpen(false)}>
+        <span className="brand-logo-mark"><TransitBrandMark /></span>
+      </Link>
+      <button
+        ref={toggleRef}
+        className="menu-toggle"
+        type="button"
+        onClick={() => setMenuOpen((open) => !open)}
+        aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+        aria-expanded={menuOpen}
+        aria-controls="home-main-navigation"
+        data-testid="button-home-style-mobile-menu"
+      >
+        {menuOpen ? <X size={22} /> : <Menu size={22} />}
+      </button>
+      <nav
+        ref={navRef}
+        id="home-main-navigation"
+        className={`top-nav${menuOpen ? ' open' : ''}`}
+        aria-label={isTraveler ? 'Traveler navigation' : 'Public navigation'}
+      >
+        <Link href="/" onClick={() => setMenuOpen(false)}>Home</Link>
+        <a href="/#homepage-features" onClick={(event) => { event.preventDefault(); goToHomeSection('homepage-features'); }}>Features</a>
+        <a href="/#attractions" onClick={(event) => { event.preventDefault(); goToHomeSection('attractions'); }}>Attractions</a>
+        <a href="/#pricing" onClick={(event) => { event.preventDefault(); goToHomeSection('pricing'); }}>Pricing</a>
+        <Link href="/about" onClick={() => setMenuOpen(false)} aria-current={currentPath === '/about' ? 'page' : undefined}>About</Link>
+        {isTraveler && <Link href="/dashboard" onClick={() => setMenuOpen(false)}>Map</Link>}
+        {isTraveler && <Link className="home-mobile-menu-link" href="/trips" onClick={() => setMenuOpen(false)}>Plan a trip</Link>}
+        {isTraveler && (
+          <Link className="home-mobile-menu-link" href="/profile" onClick={() => setMenuOpen(false)}>
+            <UserRound size={16} aria-hidden="true" /> Profile
+          </Link>
+        )}
+        <Link
+          className="home-mobile-menu-link"
+          href="/settings"
+          onClick={() => setMenuOpen(false)}
+          aria-current={currentPath === '/settings' ? 'page' : undefined}
+        >
+          <Settings size={16} aria-hidden="true" /> Settings
+        </Link>
+        <LanguageMenu />
+      </nav>
+      <div className="home-nav-actions">
+        <Link className="home-icon-action" href="/notifications" aria-label="Notifications" title="Notifications">
+          <Bell size={18} aria-hidden="true" />
+        </Link>
+        {!isTraveler && (
+          <div className="auth-actions" aria-label="Account">
+            <Link className="auth-link-sign-in" href="/sign-in">Sign in</Link>
+            <Link className="auth-link-sign-up" href="/sign-up">Sign up</Link>
+          </div>
+        )}
+      </div>
+    </header>
+  );
+}
 
 function categoryLabel(category: GuideCategory) {
   if (category === 'Food & drink') return 'Eat';
@@ -43,6 +124,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
   const guideCategoryPaths = ['/guide/hotels', '/guide/metro', '/guide/food', '/guide/places', '/guide/streets'];
   const isGuideCategoryPage = guideCategoryPaths.some((path) => currentPath === path || currentPath.startsWith(`${path}/`));
   const hasMobileGuideNav = currentPath === '/dashboard' || isGuideCategoryPage;
+  const useHomeStyleMobileNav = currentPath === '/about' || currentPath === '/settings';
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -64,6 +146,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
     currentPath === '/dashboard' ? 'planner-shell--map-page' : '',
     isGuideCategoryPage ? 'planner-shell--category-page' : '',
     hasMobileGuideNav ? 'planner-shell--mobile-guide-nav' : '',
+    useHomeStyleMobileNav ? 'planner-shell--home-mobile-nav' : '',
     className ?? '',
   ].filter(Boolean).join(' ');
   const footerFeatures = [
@@ -81,6 +164,11 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
   ];
   return (
       <div className={shellClasses}>
+      {useHomeStyleMobileNav && (
+        <div className="home-mobile-nav-shell" id="top">
+          <HomeStyleMobileNavbar isTraveler={Boolean(isLoaded && isSignedIn)} currentPath={currentPath} />
+        </div>
+      )}
       <header className="planner-topbar">
         <Link className="wordmark" href="/" aria-label="Bangkok Transit Guide home"><span className="brand-logo-mark"><TransitBrandMark /></span></Link>
         <button

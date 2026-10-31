@@ -443,6 +443,12 @@ export default function Home() {
   const menuToggleRef = useRef<HTMLButtonElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
+  const pendingHomeSectionRef = useRef<string | null>(
+    typeof window !== 'undefined'
+      && ['homepage-features', 'attractions', 'pricing'].includes(window.location.hash.slice(1))
+      ? window.location.hash.slice(1)
+      : null,
+  );
   const sectionOffsets = useRef<Record<string, number>>({});
 
   const isTraveler = Boolean(isLoaded && isSignedIn);
@@ -535,6 +541,15 @@ export default function Home() {
       type: 'bkk-home-stations',
       options: homeStationOptions,
     }, '*');
+  };
+
+  const handleHomeFrameLoad = () => {
+    sendHomeStationOptions();
+    const section = pendingHomeSectionRef.current;
+    if (!section) return;
+    frameRef.current?.contentWindow?.postMessage({ type: 'bkk-home-goto', id: section }, '*');
+    pendingHomeSectionRef.current = null;
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
   };
 
   useEffect(() => {
@@ -649,7 +664,7 @@ export default function Home() {
           className="provided-homepage-frame"
           title="Bangkok Travel and Transit Planner homepage"
           srcDoc={buildHomeDocument(locale)}
-          onLoad={sendHomeStationOptions}
+          onLoad={handleHomeFrameLoad}
           sandbox="allow-scripts allow-forms allow-popups"
           referrerPolicy="strict-origin-when-cross-origin"
           style={{ display: 'block', width: '100%', height: '900px', border: 0 }}
