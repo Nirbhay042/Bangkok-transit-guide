@@ -400,6 +400,7 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
 function buildHomeDocument(locale: keyof typeof homePricingTranslations) {
   return embeddedHomeHtml
     .replace('    <!-- About Us Section -->', `${buildPricingSection(locale)}\n    <!-- About Us Section -->`)
+    .replace(/<section id="about"[\s\S]*?<\/section>/, buildAboutSection())
     .replace(
       '<li><a href="#streets" class="hover:text-white transition">Night Markets</a></li>',
       '<li><a href="#streets" class="hover:text-white transition">Night Markets</a></li>\n                        <li><a href="#privacy-policy" class="hover:text-white transition">Privacy Policy</a></li>',
@@ -408,6 +409,99 @@ function buildHomeDocument(locale: keyof typeof homePricingTranslations) {
       'const sectionIds = ["home", "homepage-features", "attractions"];',
       'const sectionIds = ["home", "homepage-features", "attractions", "pricing", "about"];',
     );
+}
+
+function buildAboutSection() {
+  return `
+    <section id="about" class="py-16 sm:py-20 homepage-dark-section relative overflow-hidden">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
+        <article class="about-card mx-auto max-w-6xl rounded-3xl border border-white/30 bg-white/95 p-6 text-slate-700 shadow-2xl sm:p-10">
+          <header class="mx-auto mb-10 max-w-3xl text-center">
+            <div class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-blue-200 bg-blue-50 text-2xl text-blue-700" aria-hidden="true">
+              <i class="fa-solid fa-compass"></i>
+            </div>
+            <p class="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-blue-700">About Project</p>
+            <h2 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">About Bangkok Transit Guide</h2>
+            <p class="mt-5 text-base leading-7 text-slate-600 sm:text-lg">
+              Welcome to Bangkok Transit Guide — your all-in-one digital companion for navigating, exploring, and experiencing the vibrant city of Bangkok.
+            </p>
+            <p class="mt-4 text-sm leading-7 text-slate-600 sm:text-base">
+              Whether you are a daily commuter planning your route or an international traveler visiting the “City of Angels” for the first time, our platform simplifies your journey by integrating transit information, curated travel guides, and visual tools.
+            </p>
+          </header>
+
+          <div class="space-y-10">
+            <section class="border-t border-slate-200 pt-8">
+              <h3 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Our Mission</h3>
+              <p class="mt-3 max-w-4xl text-sm leading-7 text-slate-600 sm:text-base">
+                Bangkok boasts one of the most modern and expanding mass transit systems in Southeast Asia. However, navigating across multiple operators—including the BTS Skytrain, MRT Subway, Airport Rail Link (ARL), SRT Red Lines, BRT, Gold Line, and the Pink &amp; Yellow Monorails—can often feel overwhelming.
+              </p>
+              <p class="mt-3 max-w-4xl text-sm leading-7 text-slate-600 sm:text-base">
+                Our mission is to empower travelers with accurate, structured transit information paired with a rich city guide, helping you save time, plan travel costs, and discover the best of Bangkok.
+              </p>
+            </section>
+
+            <section class="border-t border-slate-200 pt-8">
+              <h3 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Key Features &amp; Ecosystem</h3>
+              <div class="mt-5 grid gap-4 md:grid-cols-2">
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                  <h4 class="font-bold text-slate-900">🚆 Comprehensive Transit Matrix &amp; Route Planner</h4>
+                  <p class="mt-2 text-sm leading-6 text-slate-600"><strong>Multi-operator integration:</strong> Explore routes across Bangkok’s transit lines with station-by-station details.</p>
+                  <p class="mt-2 text-sm leading-6 text-slate-600"><strong>Route choices:</strong> Review available route details and connections for your selected stations.</p>
+                  <p class="mt-2 text-sm leading-6 text-slate-600"><strong>Fare and trip details:</strong> View available fare, distance, and journey-time information to help plan your trip.</p>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                  <h4 class="font-bold text-slate-900">🗺️ Interactive City &amp; Transit Map</h4>
+                  <p class="mt-2 text-sm leading-6 text-slate-600"><strong>Visual city navigation:</strong> Explore transit lines and key locations across Bangkok.</p>
+                  <p class="mt-2 text-sm leading-6 text-slate-600"><strong>Station and line layers:</strong> Locate stations, platforms, and interchange hubs on the map.</p>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                  <h4 class="font-bold text-slate-900">🏨 Transit-Linked Hotels &amp; Stays</h4>
+                  <p class="mt-2 text-sm leading-6 text-slate-600"><strong>Location-based recommendations:</strong> Browse stays and consider their proximity to BTS and MRT stations.</p>
+                  <p class="mt-2 text-sm leading-6 text-slate-600"><strong>Nearby transit details:</strong> Use station information to plan connections from your stay.</p>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                  <h4 class="font-bold text-slate-900">🎡 Sightseeing &amp; Attractions Guide</h4>
+                  <p class="mt-2 text-sm leading-6 text-slate-600"><strong>Landmark directory:</strong> Find guides to places such as Wat Arun, the Grand Palace, ICONSIAM, and Asiatique.</p>
+                  <p class="mt-2 text-sm leading-6 text-slate-600"><strong>Getting around:</strong> Check transit and river-ferry connections where provided on attraction pages.</p>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 md:col-span-2">
+                  <h4 class="font-bold text-slate-900">🛍️ Night Markets &amp; Shopping Hubs</h4>
+                  <p class="mt-2 text-sm leading-6 text-slate-600"><strong>Markets to malls:</strong> Discover night markets, floating markets, and shopping destinations such as Jodd Fairs, Srinakarin Train Market, Siam Paragon, and EmQuartier.</p>
+                  <p class="mt-2 text-sm leading-6 text-slate-600"><strong>Visit planning:</strong> Find station, exit, and operating-hours information when available.</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="grid gap-8 border-t border-slate-200 pt-8 md:grid-cols-2">
+              <div>
+                <h3 class="text-xl font-bold tracking-tight text-slate-900">Data-Driven Transit Information</h3>
+                <p class="mt-3 text-sm leading-7 text-slate-600">
+                  Bangkok Transit Guide uses a structured station-to-station network to present routes and connection details. Interchange hubs such as Siam, Tao Poon, Asok / Sukhumvit, Wat Phra Sri Mahathat, and Nonthaburi Civic Center help travelers understand where lines connect.
+                </p>
+              </div>
+              <div>
+                <h3 class="text-xl font-bold tracking-tight text-slate-900">Who Is This For?</h3>
+                <ul class="mt-3 space-y-3 text-sm leading-6 text-slate-600">
+                  <li><strong class="text-slate-800">Daily commuters:</strong> Compare transit options, understand connections, and plan around fares.</li>
+                  <li><strong class="text-slate-800">Tourists and travelers:</strong> Plan journeys from Suvarnabhumi or Don Mueang airports to stays, landmarks, and markets.</li>
+                  <li><strong class="text-slate-800">Urban and data enthusiasts:</strong> Explore Bangkok’s interconnected transit network.</li>
+                </ul>
+              </div>
+            </section>
+
+            <section class="border-t border-slate-200 pt-8">
+              <h3 class="text-xl font-bold tracking-tight text-slate-900">Contact &amp; Feedback</h3>
+              <p class="mt-3 text-sm leading-7 text-slate-600">
+                We are continuously expanding the guide as transit lines and urban attractions develop across the Bangkok Metropolitan Region.
+              </p>
+              <p class="mt-2 text-sm text-slate-600"><strong class="text-slate-800">Website:</strong> Bangkok Transit Guide</p>
+              <p class="mt-2 text-sm text-slate-600"><strong class="text-slate-800">Support email:</strong> <a class="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900" href="mailto:support@bangkoktransitguide.com">support@bangkoktransitguide.com</a></p>
+            </section>
+          </div>
+        </article>
+      </div>
+    </section>`;
 }
 
 export default function Home() {
