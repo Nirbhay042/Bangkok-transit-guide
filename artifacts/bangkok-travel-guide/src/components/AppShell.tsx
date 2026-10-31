@@ -5,6 +5,7 @@ import { ArrowUpRight, Camera, Menu, MessageCircle, UserRound, X } from 'lucide-
 import { travelerNavigationCategories, type GuideCategory } from '../data/guide';
 import { ProfileMenu } from './ProfileMenu';
 import { TransitBrandMark } from './TransitBrandMark';
+import { MobileGuideNav } from './MobileGuideNav';
 import { LanguageMenu } from '../i18n/LanguageMenu';
 import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
 
@@ -39,6 +40,9 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
   const { locale } = useLanguage();
   const currentPath = pathname.replace(/\/+$/, '') || '/';
   const isTravelerHub = ['/profile', '/community', '/photos'].some((path) => currentPath === path || currentPath.startsWith(`${path}/`));
+  const guideCategoryPaths = ['/guide/hotels', '/guide/metro', '/guide/food', '/guide/places', '/guide/streets'];
+  const isGuideCategoryPage = guideCategoryPaths.some((path) => currentPath === path || currentPath.startsWith(`${path}/`));
+  const hasMobileGuideNav = currentPath === '/dashboard' || isGuideCategoryPage;
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -55,6 +59,13 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
     || currentPath.startsWith('/trips/')
     || currentPath.startsWith('/shared-trips/');
   const { isSignedIn, isLoaded } = useAuth();
+  const shellClasses = [
+    'planner-shell',
+    currentPath === '/dashboard' ? 'planner-shell--map-page' : '',
+    isGuideCategoryPage ? 'planner-shell--category-page' : '',
+    hasMobileGuideNav && isLoaded && isSignedIn ? 'planner-shell--mobile-guide-nav' : '',
+    className ?? '',
+  ].filter(Boolean).join(' ');
   const footerFeatures = [
     { href: '/dashboard', label: 'Map' },
     { href: '/guide/hotels', label: 'Hotels' },
@@ -69,7 +80,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
     { href: '/privacy-policy', label: 'Privacy Policy' },
   ];
   return (
-    <div className={`planner-shell${currentPath === '/dashboard' ? ' planner-shell--map-page' : ''}${className ? ` ${className}` : ''}`}>
+      <div className={shellClasses}>
       <header className="planner-topbar">
         <Link className="wordmark" href="/" aria-label="Bangkok Transit Guide home"><span className="brand-logo-mark"><TransitBrandMark /></span></Link>
         <button
@@ -130,6 +141,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
           </div>
         </div>
       </main>
+      {hasMobileGuideNav && isLoaded && isSignedIn && <MobileGuideNav currentPath={currentPath} />}
       {!hideFooter && <footer className="planner-footer">
         <div className="planner-footer__intro">
           <Link className="planner-footer__brand" href="/" aria-label="Bangkok Transit Guide home">
