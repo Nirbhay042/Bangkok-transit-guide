@@ -303,7 +303,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
     moved: boolean;
   } | null>(null);
   const suppressMapClickRef = useRef(false);
-  const previousZoomRef = useRef(1);
+  const mapZoomAnchorRef = useRef<{ x: number; y: number } | null>(null);
   const [mapZoom, setMapZoom] = useState(1);
   const mapZoomRef = useRef(mapZoom);
   const [isMapDragging, setIsMapDragging] = useState(false);
@@ -350,6 +350,27 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const fromAnchor = firstRoutePoint ?? (selectedFrom ? getStationAnchor(selectedFrom.name) : null);
   const toAnchor = lastRoutePoint ?? (selectedTo ? getStationAnchor(selectedTo.name) : null);
 
+  function captureMapZoomAnchor() {
+    const viewport = mapViewportRef.current;
+    const canvas = mapCanvasRef.current;
+    const currentZoom = mapZoomRef.current;
+    if (!viewport || !canvas || currentZoom <= 0) return;
+    const viewportRect = viewport.getBoundingClientRect();
+    const canvasRect = canvas.getBoundingClientRect();
+    mapZoomAnchorRef.current = {
+      x: (viewportRect.left + viewport.clientWidth / 2 - canvasRect.left) / currentZoom,
+      y: (viewportRect.top + viewport.clientHeight / 2 - canvasRect.top) / currentZoom,
+    };
+  }
+
+  function changeMapZoom(nextZoom: number | ((current: number) => number)) {
+    captureMapZoomAnchor();
+    setMapZoom((current) => {
+      const requestedZoom = typeof nextZoom === 'function' ? nextZoom(current) : nextZoom;
+      return Math.max(MIN_MAP_ZOOM, Math.min(MAX_MAP_ZOOM, Number(requestedZoom.toFixed(2))));
+    });
+  }
+
   useLayoutEffect(() => {
     const plannerMain = mapViewportRef.current?.closest('.planner-main') as HTMLElement | null;
     if (!plannerMain) return;
@@ -361,16 +382,31 @@ export function MetroSections({ section }: { section: MetroSection }) {
 
   useLayoutEffect(() => {
     const viewport = mapViewportRef.current;
-    const previousZoom = previousZoomRef.current;
     mapZoomRef.current = mapZoom;
-    if (viewport && mapZoom !== previousZoom) {
-      const ratio = mapZoom / previousZoom;
-      const centerX = viewport.clientWidth / 2;
-      const centerY = viewport.clientHeight / 2;
-      viewport.scrollLeft = (viewport.scrollLeft + centerX) * ratio - centerX;
-      viewport.scrollTop = (viewport.scrollTop + centerY) * ratio - centerY;
+    const canvas = mapCanvasRef.current;
+    const anchor = mapZoomAnchorRef.current;
+    if (viewport && canvas && anchor) {
+      const viewportRect = viewport.getBoundingClientRect();
+      const canvasRect = canvas.getBoundingClientRect();
+      const targetDeltaX = canvasRect.left - viewportRect.left
+        + anchor.x * mapZoom - viewport.clientWidth / 2;
+      const targetDeltaY = canvasRect.top - viewportRect.top
+        + anchor.y * mapZoom - viewport.clientHeight / 2;
+      const previousScrollLeft = viewport.scrollLeft;
+      const previousScrollTop = viewport.scrollTop;
+      viewport.scrollLeft += targetDeltaX;
+      viewport.scrollTop += targetDeltaY;
+      const remainingX = targetDeltaX - (viewport.scrollLeft - previousScrollLeft);
+      const remainingY = targetDeltaY - (viewport.scrollTop - previousScrollTop);
+      if (Math.abs(remainingX) > 0.5 || Math.abs(remainingY) > 0.5) {
+        const panX = mapPanRef.current.x - remainingX;
+        const panY = mapPanRef.current.y - remainingY;
+        mapPanRef.current = { x: panX, y: panY };
+        canvas.style.setProperty('--map-pan-x', `${panX}px`);
+        canvas.style.setProperty('--map-pan-y', `${panY}px`);
+      }
+      mapZoomAnchorRef.current = null;
     }
-    previousZoomRef.current = mapZoom;
   }, [mapZoom]);
 
   useEffect(() => {
@@ -381,7 +417,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
     const zoomWithTrackpad = (event: WheelEvent) => {
       if (!event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
-      setMapZoom((current) => Math.max(MIN_MAP_ZOOM, Math.min(MAX_MAP_ZOOM, current + (event.deltaY < 0 ? 0.15 : -0.15))));
+      changeMapZoom((current) => current + (event.deltaY < 0 ? 0.15 : -0.15));
     };
     wheelTarget.addEventListener('wheel', zoomWithTrackpad, { passive: false });
 
@@ -408,7 +444,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
       if (zoomFrame !== null) return;
       zoomFrame = window.requestAnimationFrame(() => {
         zoomFrame = null;
-        if (pendingZoom !== null) setMapZoom(Number(pendingZoom.toFixed(2)));
+        if (pendingZoom !== null) changeMapZoom(Number(pendingZoom.toFixed(2)));
       });
     };
     const endMapPinch = (event: TouchEvent) => {
@@ -430,7 +466,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
   }, [section]);
 
   function zoomMapBy(amount: number) {
-    setMapZoom((current) => Math.max(MIN_MAP_ZOOM, Math.min(MAX_MAP_ZOOM, Number((current + amount).toFixed(2)))));
+    changeMapZoom((current) => current + amount);
   }
 
   async function copyMapText(text: string) {
@@ -835,7 +871,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 <button type="button" onClick={() => zoomMapBy(0.5)} disabled={mapZoom >= MAX_MAP_ZOOM} aria-label="Zoom in to read map labels">
                   +
                 </button>
-                <button type="button" onClick={() => setMapZoom(1)} disabled={mapZoom === 1} aria-label="Reset map zoom">
+                <button type="button" onClick={() => changeMapZoom(1)} disabled={mapZoom === 1} aria-label="Reset map zoom">
                   ↺
                 </button>
               </div>
