@@ -373,6 +373,7 @@
   flex: 0 0 auto;
   margin-inline: auto;
   aspect-ratio: 2109 / 2400;
+  transform: translate3d(var(--map-pan-x, 0px), var(--map-pan-y, 0px), 0);
 }
 
 .metro-timings-map-canvas.has-active-route .metro-timings-map {
@@ -732,7 +733,10 @@
     justify-content: center;
     box-sizing: border-box;
     padding-top: 56px;
+    touch-action: none;
   }
+
+  .metro-timings-map-viewport.is-zoomed { touch-action: none; }
 
   .metro-timings-layout {
     display: block;

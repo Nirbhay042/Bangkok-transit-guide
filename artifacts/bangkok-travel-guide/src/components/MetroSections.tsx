@@ -289,12 +289,17 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const mapViewportRef = useRef<HTMLDivElement>(null);
   const mapCanvasRef = useRef<HTMLDivElement>(null);
   const [mapBaseWidth, setMapBaseWidth] = useState(0);
+  const mapPanRef = useRef({ x: 0, y: 0 });
+  const activeTouchPointersRef = useRef(new Set<number>());
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
     startY: number;
     scrollLeft: number;
     scrollTop: number;
+    panX: number;
+    panY: number;
+    panMode: 'scroll' | 'translate';
     moved: boolean;
   } | null>(null);
   const suppressMapClickRef = useRef(false);
@@ -499,7 +504,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
   }
 
   function handleMapPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
-    if (event.pointerType === 'touch') return;
     const copyTarget = event.target instanceof Element
       ? event.target.closest('[data-map-copy]')
       : null;
@@ -508,7 +512,18 @@ export function MetroSections({ section }: { section: MetroSection }) {
       if (isMapCopySelection(selection)) selection?.removeAllRanges();
       return;
     }
-    if (event.button !== 0 || mapZoom <= 1) return;
+    if (event.button !== 0) return;
+    const isTouch = event.pointerType === 'touch';
+    if (isTouch) {
+      activeTouchPointersRef.current.add(event.pointerId);
+      if (activeTouchPointersRef.current.size > 1) {
+        dragRef.current = null;
+        setIsMapDragging(false);
+        return;
+      }
+    } else if (mapZoom <= 1) {
+      return;
+    }
     const viewport = mapViewportRef.current;
     if (!viewport) return;
     event.preventDefault();
@@ -519,6 +534,9 @@ export function MetroSections({ section }: { section: MetroSection }) {
       startY: event.clientY,
       scrollLeft: viewport.scrollLeft,
       scrollTop: viewport.scrollTop,
+      panX: mapPanRef.current.x,
+      panY: mapPanRef.current.y,
+      panMode: mapZoom <= 1 ? 'translate' : 'scroll',
       moved: false,
     };
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -535,12 +553,25 @@ export function MetroSections({ section }: { section: MetroSection }) {
       setIsMapDragging(true);
     }
     if (drag.moved) {
-      viewport.scrollLeft = drag.scrollLeft - deltaX;
-      viewport.scrollTop = drag.scrollTop - deltaY;
+      if (drag.panMode === 'translate') {
+        const canvas = mapCanvasRef.current;
+        if (!canvas) return;
+        const maxX = Math.max(0, (viewport.clientWidth + canvas.offsetWidth) / 2 - 48);
+        const maxY = Math.max(0, (viewport.clientHeight + canvas.offsetHeight) / 2 - 48);
+        const panX = Math.max(-maxX, Math.min(maxX, drag.panX + deltaX));
+        const panY = Math.max(-maxY, Math.min(maxY, drag.panY + deltaY));
+        mapPanRef.current = { x: panX, y: panY };
+        canvas.style.setProperty('--map-pan-x', `${panX}px`);
+        canvas.style.setProperty('--map-pan-y', `${panY}px`);
+      } else {
+        viewport.scrollLeft = drag.scrollLeft - deltaX;
+        viewport.scrollTop = drag.scrollTop - deltaY;
+      }
     }
   }
 
   function handleMapPointerEnd(event: ReactPointerEvent<HTMLDivElement>) {
+    if (event.pointerType === 'touch') activeTouchPointersRef.current.delete(event.pointerId);
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
     if (drag.moved) {
