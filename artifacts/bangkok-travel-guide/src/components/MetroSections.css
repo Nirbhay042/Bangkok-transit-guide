@@ -726,6 +726,14 @@
     padding-top: 8px !important;
   }
 
+  .metro-timings-map-viewport:not(.is-zoomed) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding-top: 56px;
+  }
+
   .metro-timings-layout {
     display: block;
     height: max(360px, calc(100svh - 190px));
