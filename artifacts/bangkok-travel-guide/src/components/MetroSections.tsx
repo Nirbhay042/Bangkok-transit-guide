@@ -354,10 +354,8 @@ export function MetroSections({ section }: { section: MetroSection }) {
     });
   }, [route, verticalRouteLegs, selectedProvidedRoute]);
   const selectedFare = useMemo(
-    () => selectedProvidedRoute
-      ? { status: 'available' as const, total: selectedProvidedRoute.fareTHB, legs: [] }
-      : null,
-    [selectedProvidedRoute],
+    () => calculateOfficialAdultFare(route),
+    [route],
   );
   const routeMetricLabels = {
     distance: mapUiTranslations[locale].Distance ?? 'Distance',
@@ -722,7 +720,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                   No route entry was found for this station pair in the supplied route sheets.
                 </p>
               )}
-            {selectedFrom && selectedTo && selectedProvidedRoute && (
+            {selectedFrom && selectedTo && !routeDataLoading && (selectedProvidedRoute || route) && (
               <section
                 className="metro-route-summary"
                 aria-label={`Route from ${selectedFrom.name} to ${selectedTo.name}`}
@@ -730,17 +728,17 @@ export function MetroSections({ section }: { section: MetroSection }) {
               >
                 <div className="metro-route-summary__heading-row">
                   <div className="metro-route-summary__heading">
-                    {selectedProvidedRoute.label}
+                    {selectedProvidedRoute?.label ?? 'Shortest map route'}
                   </div>
-                  {providedRouteOptions?.alternate && (
+                  {selectedProvidedRoute && providedRouteOptions?.alternate && (
                     <button
                       type="button"
                       className="metro-route-summary__alternate"
                       data-testid="alternate-route-toggle"
                       aria-label={
                         selectedProvidedRoute.id === 'primary'
-                          ? `Show alternate route, ${providedRouteOptions.alternate.fareTHB} baht`
-                          : `Show primary route, ${providedRouteOptions.primary.fareTHB} baht`
+                          ? 'Show alternate route'
+                          : 'Show primary route'
                       }
                       onClick={() => setRouteChoice({
                         pairKey: routePairKey,
@@ -748,8 +746,8 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       })}
                     >
                       {selectedProvidedRoute.id === 'primary'
-                        ? `Show alternate · ฿${providedRouteOptions.alternate.fareTHB}`
-                        : `Show primary · ฿${providedRouteOptions.primary.fareTHB}`}
+                        ? 'Show alternate route'
+                        : 'Show primary route'}
                     </button>
                   )}
                 </div>
@@ -795,10 +793,10 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 )}
                 {!route && (
                   <p className="metro-route-data-status is-warning" role="status">
-                    The supplied fare, distance, and time are shown, but no connected path is available on the current map.
+                    No connected map path is available, so the formula-based fare cannot be calculated.
                   </p>
                 )}
-                {!route && selectedProvidedRoute.routeDescription && (
+                {!route && selectedProvidedRoute?.routeDescription && (
                   <p className="metro-route-source-description">
                     {selectedProvidedRoute.routeDescription}
                   </p>
@@ -807,7 +805,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                   <div className="metro-route-metric">
                     <dt>{routeMetricLabels.distance}</dt>
                     <dd data-testid="metro-route-distance">
-                      {selectedProvidedRoute.distanceKm === undefined
+                      {selectedProvidedRoute?.distanceKm === undefined
                         ? routeMetricLabels.unavailable
                         : `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(selectedProvidedRoute.distanceKm)} km`}
                     </dd>
@@ -815,7 +813,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                   <div className="metro-route-metric">
                     <dt>{routeMetricLabels.time}</dt>
                     <dd data-testid="metro-route-time">
-                      {selectedProvidedRoute.timeMinutes === undefined
+                      {selectedProvidedRoute?.timeMinutes === undefined
                         ? routeMetricLabels.unavailable
                         : `${new Intl.NumberFormat(locale).format(selectedProvidedRoute.timeMinutes)} min`}
                     </dd>
@@ -823,7 +821,15 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 </dl>
                 <div className="metro-route-fare" data-testid="metro-route-fare">
                   <div className="metro-route-fare__heading">Adult one-way fare</div>
-                  <strong className="metro-route-fare__total">฿{selectedProvidedRoute.fareTHB}</strong>
+                  {selectedFare?.status === 'available' ? (
+                    <strong className="metro-route-fare__total">฿{selectedFare.total}</strong>
+                  ) : (
+                    <span className="metro-route-fare__unavailable">
+                      {selectedFare?.status === 'unavailable'
+                        ? `Fare formula unavailable for: ${selectedFare.lines.join(', ')}`
+                        : 'Fare unavailable'}
+                    </span>
+                  )}
                 </div>
               </section>
             )}
