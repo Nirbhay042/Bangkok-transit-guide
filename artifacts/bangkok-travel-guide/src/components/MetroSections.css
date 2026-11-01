@@ -337,6 +337,11 @@
   touch-action: pan-x pan-y;
 }
 
+.metro-timings-map-viewport.is-movable {
+  cursor: grab;
+  touch-action: none;
+}
+
 .metro-timings-map-viewport::-webkit-scrollbar {
   display: none;
 }
@@ -638,12 +643,9 @@
 }
 
 .metro-station-field__options {
-  position: absolute;
   z-index: 10000;
-  top: calc(100% + 6px);
-  left: 0;
-  display: grid;
-  width: 100%;
+  box-sizing: border-box;
+  display: block;
   max-height: min(320px, 42vh);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -657,12 +659,10 @@
 }
 
 .metro-station-field__option {
-  display: grid;
+  display: block;
   content-visibility: auto;
-  contain-intrinsic-size: 54px;
-  gap: 3px;
+  contain-intrinsic-size: 40px;
   width: 100%;
-  min-height: 48px;
   padding: 10px 12px;
   border: 0;
   border-radius: 8px;
@@ -678,13 +678,6 @@
 .metro-station-field__option[aria-selected="true"] {
   outline: none;
   background: #eff6ff;
-}
-
-.metro-station-field__option small {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 8px;
-  font: 400 10px/1.35 var(--app-font-sans, sans-serif);
 }
 
 .metro-station-field__empty {
