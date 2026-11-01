@@ -6,14 +6,11 @@ import {
   useRef,
   useState,
   type ClipboardEvent as ReactClipboardEvent,
-  type CSSProperties,
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { Link } from 'wouter';
-import { ChevronDown, Flag, MapPin } from 'lucide-react';
-import { createPortal } from 'react-dom';
 import { AppShell } from './AppShell';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { mapUiTranslations } from '../i18n/templateTranslations';
@@ -23,13 +20,11 @@ import stitchedMapUrl from '../assets/bangkok-stitched-map-transparent.png';
 import { STITCHED_MAP_HEIGHT, STITCHED_MAP_WIDTH } from '../data/stitched-map-geometry';
 import {
   findStitchedRoute,
-  findStitchedRouteByLineGroups,
   getStationAnchor,
   isStationOnStitchedMap,
   listStationAnchors,
   type RouteEdge,
 } from '../lib/stitched-map-route';
-import { getProvidedRouteOptions, type ProvidedRouteOptions } from '../data/metro-route-options';
 import { calculateOfficialAdultFare } from '../lib/metro-fares';
 import './MetroSections.css';
 
@@ -133,17 +128,14 @@ function StationPicker({
 }: {
   direction: 'from' | 'to';
   onSelect: (station: Station | null) => void;
-  pairedStationName?: string;
 }) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const [dropdownLayout, setDropdownLayout] = useState<CSSProperties>();
   const listId = `metro-${direction}-stations`;
-  const label = direction === 'from' ? 'From Station' : 'To Station';
+  const label = direction === 'from' ? 'From' : 'To';
   const filteredStations = useMemo(() => {
     const term = query.trim().toLocaleLowerCase();
     return STATIONS.filter((station) => !term
@@ -151,45 +143,14 @@ function StationPicker({
         .some((item) => item.toLocaleLowerCase().includes(term)));
   }, [query]);
 
-  function updateDropdownLayout() {
-    const input = inputRef.current;
-    if (!input) return;
-    const bounds = input.getBoundingClientRect();
-    const edge = 12;
-    const width = Math.max(120, Math.min(360, bounds.width, window.innerWidth - edge * 2));
-    const left = Math.max(edge, Math.min(bounds.left, window.innerWidth - width - edge));
-    const top = bounds.bottom + 6;
-    const maxHeight = Math.max(1, Math.min(
-      window.innerWidth <= 640 ? 260 : 320,
-      Math.floor(window.innerHeight * (window.innerWidth <= 640 ? 0.36 : 0.42)),
-      window.innerHeight - top - edge,
-    ));
-    setDropdownLayout({ position: 'fixed', top, left, width, maxHeight });
-  }
-
   useEffect(() => {
     if (!open) return;
-    updateDropdownLayout();
     const closeOutside = (event: PointerEvent) => {
-      if (!(event.target instanceof Node)) return;
-      if (!containerRef.current?.contains(event.target) && !dropdownRef.current?.contains(event.target)) {
-        setOpen(false);
-      }
+      if (event.target instanceof Node && !containerRef.current?.contains(event.target)) setOpen(false);
     };
     document.addEventListener('pointerdown', closeOutside);
-    window.addEventListener('resize', updateDropdownLayout);
-    window.addEventListener('scroll', updateDropdownLayout, true);
-    return () => {
-      document.removeEventListener('pointerdown', closeOutside);
-      window.removeEventListener('resize', updateDropdownLayout);
-      window.removeEventListener('scroll', updateDropdownLayout, true);
-    };
+    return () => document.removeEventListener('pointerdown', closeOutside);
   }, [open]);
-
-  function openDropdown() {
-    updateDropdownLayout();
-    setOpen(true);
-  }
 
   function choose(station: Station) {
     setQuery(station.name);
@@ -218,45 +179,32 @@ function StationPicker({
   return (
     <div className={`metro-station-field metro-station-field--${direction}`} ref={containerRef}>
       <label className="metro-station-field__label" htmlFor={`metro-${direction}-station`}>
+        <span className={`metro-station-field__marker metro-station-field__marker--${direction}`} aria-hidden="true" />
         {label}
       </label>
-      <div className="metro-station-field__input-wrap">
-        <span className="metro-station-field__icon" aria-hidden="true">
-          {direction === 'from' ? <MapPin size={17} /> : <Flag size={17} />}
-        </span>
-        <input
-          ref={inputRef}
-          id={`metro-${direction}-station`}
-          type="text"
-          value={query}
-          placeholder="Choose a station"
-          autoComplete="off"
-          role="combobox"
-          aria-autocomplete="list"
-          aria-expanded={open}
-          aria-controls={listId}
-          aria-activedescendant={open && activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined}
-          onFocus={openDropdown}
-          onClick={openDropdown}
-          onChange={(event) => {
-            onSelect(null);
-            setQuery(event.target.value);
-            setActiveIndex(-1);
-            openDropdown();
-          }}
-          onKeyDown={handleKeyDown}
-        />
-        <ChevronDown className="metro-station-field__chevron" size={15} aria-hidden="true" />
-      </div>
-      {open && typeof document !== 'undefined' && createPortal(
-        <div
-          ref={dropdownRef}
-          className="metro-station-field__options"
-          id={listId}
-          role="listbox"
-          aria-label={`${label} stations`}
-          style={dropdownLayout}
-        >
+      <input
+        ref={inputRef}
+        id={`metro-${direction}-station`}
+        type="search"
+        value={query}
+        placeholder="Search or choose a station"
+        autoComplete="off"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-activedescendant={open && activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined}
+        onFocus={() => setOpen(true)}
+        onChange={(event) => {
+          onSelect(null);
+          setQuery(event.target.value);
+          setActiveIndex(-1);
+          setOpen(true);
+        }}
+        onKeyDown={handleKeyDown}
+      />
+      {open && (
+        <div className="metro-station-field__options" id={listId} role="listbox" aria-label={`${label} stations`}>
           {filteredStations.length ? filteredStations.map((station, index) => (
             <button
               key={station.name}
@@ -271,16 +219,18 @@ function StationPicker({
             >
               <span className="metro-station-field__station-name" style={{ color: station.lines[0]?.color }}>
                 {station.name}
-                {station.lines.length > 0 && ` (${station.lines.map((line) => line.name).join(' / ')})`}
               </span>
+              <small>
+                {station.lines.map((line) => <span key={line.name} style={{ color: line.color }}>{line.name}</span>)}
+              </small>
             </button>
           )) : (
             <div className="metro-station-field__empty" role="status">
-              No matching stations
+              No matching stations on the map.
             </div>
           )}
         </div>
-      , document.body)}
+      )}
     </div>
   );
 }
@@ -878,7 +828,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
           <div className="metro-timings-map-wrap">
             <div className="metro-timings-map-frame">
               <div
-                className={`metro-timings-map-viewport is-movable${mapZoom > 1 ? ' is-zoomed' : ''}${mapZoom < 1 ? ' is-zoomed-out' : ''}${isMapDragging ? ' is-dragging' : ''}`}
+                className={`metro-timings-map-viewport${mapZoom > 1 ? ' is-zoomed' : ''}${mapZoom < 1 ? ' is-zoomed-out' : ''}${isMapDragging ? ' is-dragging' : ''}`}
                 ref={mapViewportRef}
                 onClick={handleMapClick}
                 onCopy={handleMapCopy}
@@ -1004,7 +954,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 <button type="button" onClick={() => zoomMapBy(0.5)} disabled={mapZoom >= MAX_MAP_ZOOM} aria-label="Zoom in to read map labels">
                   +
                 </button>
-                <button type="button" onClick={() => changeMapZoom(1)} disabled={mapZoom === 1} aria-label="Reset map zoom">
+                <button type="button" onClick={() => setMapZoom(1)} disabled={mapZoom === 1} aria-label="Reset map zoom">
                   ↺
                 </button>
               </div>
