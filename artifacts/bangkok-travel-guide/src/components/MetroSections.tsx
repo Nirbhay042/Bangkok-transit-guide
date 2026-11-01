@@ -282,7 +282,7 @@ function endpointPopupPlacement(
 
 export function MetroSections({ section }: { section: MetroSection }) {
   const { locale } = useLanguage();
-  const routeOverlayId = `metro-route-overlay-${useId().replace(/:/g, '')}`;
+  const routeMaskId = `metro-route-reveal-${useId().replace(/:/g, '')}`;
   const mapViewportRef = useRef<HTMLDivElement>(null);
   const mapCanvasRef = useRef<HTMLDivElement>(null);
   const mapPanRef = useRef({ x: 0, y: 0 });
@@ -859,7 +859,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
                   {route && (
                     <svg
                       className="metro-timings-map-route-overlay"
-                      id={routeOverlayId}
                       viewBox={`0 0 ${STITCHED_MAP_WIDTH} ${STITCHED_MAP_HEIGHT}`}
                       preserveAspectRatio="none"
                       aria-hidden="true"
