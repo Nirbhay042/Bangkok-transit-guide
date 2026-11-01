@@ -36,8 +36,9 @@ const embeddedHomeHtml = sourceHtml
   .replaceAll('Bangkok Travel & Transit Planner', 'Bangkok Transit Guide')
   .replaceAll('Complete Bangkok Travel Ecosystem', 'Explore more of Bangkok')
   .replace(
-    '<div class="w-8 h-8 rounded-lg bg-bkk-accent flex items-center justify-center text-white text-base font-bold">\n                            <i class="fa-solid fa-train"></i>\n                        </div>',
-    `<img src="${import.meta.env.BASE_URL}bangkok-transit-guide-symbol.png" alt="" class="w-8 h-8 object-contain" />`,
+    /(<footer\b[\s\S]*?<div class="flex items-center gap-3 mb-4">\s*)<div class="w-8 h-8 rounded-lg bg-bkk-accent flex items-center justify-center text-white text-base font-bold">\s*<i class="fa-solid fa-train"><\/i>\s*<\/div>/,
+    (_match, footerBrand: string) =>
+      `${footerBrand}<img src="${import.meta.env.BASE_URL}bangkok-transit-guide-symbol.png" alt="" class="w-8 h-8 rounded-lg bg-white p-0.5 object-contain" />`,
   )
   .replace(/<header\b[\s\S]*?<\/header>/i, '')
   .replace(
