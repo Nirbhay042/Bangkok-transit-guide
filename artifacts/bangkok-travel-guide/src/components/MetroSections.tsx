@@ -1,6 +1,5 @@
 import {
   useEffect,
-  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -279,7 +278,6 @@ function endpointPopupPlacement(
 
 export function MetroSections({ section }: { section: MetroSection }) {
   const { locale } = useLanguage();
-  const routeMaskId = `metro-route-reveal-${useId().replace(/:/g, '')}`;
   const mapViewportRef = useRef<HTMLDivElement>(null);
   const mapCanvasRef = useRef<HTMLDivElement>(null);
   const mapPanRef = useRef({ x: 0, y: 0 });
@@ -860,45 +858,16 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       preserveAspectRatio="none"
                       aria-hidden="true"
                     >
-                      <defs>
-                        <mask
-                          id={routeMaskId}
-                          x="0"
-                          y="0"
-                          width={STITCHED_MAP_WIDTH}
-                          height={STITCHED_MAP_HEIGHT}
-                          maskUnits="userSpaceOnUse"
-                          maskContentUnits="userSpaceOnUse"
-                        >
-                          <rect
-                            x="0"
-                            y="0"
-                            width={STITCHED_MAP_WIDTH}
-                            height={STITCHED_MAP_HEIGHT}
-                            fill="black"
-                          />
-                          {routeOverlaySegments.map((segment) => (
-                            <polyline
-                              key={segment.key}
-                              points={segment.points.map((point) => `${point.x},${point.y}`).join(' ')}
-                              fill="none"
-                              stroke="white"
-                              strokeWidth="36"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          ))}
-                        </mask>
-                      </defs>
-                      <image
-                        href={stitchedMapUrl}
-                        x="0"
-                        y="0"
-                        width={STITCHED_MAP_WIDTH}
-                        height={STITCHED_MAP_HEIGHT}
-                        preserveAspectRatio="none"
-                        mask={`url(#${routeMaskId})`}
-                      />
+                        {routeOverlaySegments.map((segment) => {
+                          const points = segment.points.map((point) => `${point.x},${point.y}`).join(' ');
+                          return (
+                            <g key={segment.key} fill="none" strokeLinecap="round" strokeLinejoin="round">
+                              <polyline points={points} stroke="#fff" strokeWidth="20" />
+                              <polyline points={points} stroke={segment.color} strokeWidth="13" />
+                              <polyline points={points} stroke={segment.color} strokeWidth="8" />
+                            </g>
+                          );
+                        })}
                     </svg>
                   )}
                   <div className="metro-timings-map-overlay" role="group" aria-label="Clickable and selectable map location names">
