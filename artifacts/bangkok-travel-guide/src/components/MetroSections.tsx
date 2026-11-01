@@ -16,10 +16,12 @@ import { useLanguage } from '../i18n/LanguageProvider';
 import { mapUiTranslations } from '../i18n/templateTranslations';
 import { metroFieldTranslations } from '../i18n/metroFieldTranslations';
 import stationCatalog from '../data/metro-station-catalog.txt?raw';
+import { getProvidedRouteOptions, type ProvidedRouteOptions } from '../data/metro-route-options';
 import stitchedMapUrl from '../assets/bangkok-stitched-map-transparent.png';
 import { STITCHED_MAP_HEIGHT, STITCHED_MAP_WIDTH } from '../data/stitched-map-geometry';
 import {
   findStitchedRoute,
+  findStitchedRouteByLineGroups,
   getStationAnchor,
   isStationOnStitchedMap,
   listStationAnchors,
@@ -127,6 +129,7 @@ function StationPicker({
   onSelect,
 }: {
   direction: 'from' | 'to';
+  pairedStationName?: string;
   onSelect: (station: Station | null) => void;
 }) {
   const [query, setQuery] = useState('');
