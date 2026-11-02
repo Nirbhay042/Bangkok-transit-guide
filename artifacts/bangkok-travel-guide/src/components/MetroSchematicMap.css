@@ -53,7 +53,6 @@
   margin: 0 auto;
   overflow: hidden;
   border-radius: 10px;
-  background: var(--bkk-surface, #fff);
   box-shadow: 0 10px 28px rgb(31 35 48 / 7%);
 }
 
@@ -71,10 +70,6 @@
 .metro-schematic__frame.is-dragging .metro-schematic__svg {
   cursor: grabbing;
   user-select: none;
-}
-
-.metro-schematic__paper {
-  fill: var(--bkk-surface, #fff);
 }
 
 .metro-schematic__station-halo {
@@ -159,13 +154,6 @@
 .metro-schematic__embedded-legend {
   pointer-events: visiblePainted;
   user-select: none;
-}
-
-.metro-schematic__embedded-legend > rect {
-  fill: var(--bkk-surface, #fff);
-  fill-opacity: 0.94;
-  stroke: var(--bkk-line, #e2ddef);
-  stroke-width: 2px;
 }
 
 .metro-schematic__embedded-legend line {

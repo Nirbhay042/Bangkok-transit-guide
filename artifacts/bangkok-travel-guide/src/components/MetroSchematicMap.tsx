@@ -430,7 +430,6 @@ export function MetroSchematicMap({
           style={embedded ? undefined : { touchAction: view.zoom > 1 ? 'none' : 'pan-y' }}
           data-testid="map-vector-schematic"
         >
-          <rect className="metro-schematic__paper" x="0" y="0" width={STITCHED_MAP_WIDTH} height={STITCHED_MAP_HEIGHT} />
           <g className="metro-schematic__routes">
             {MAP_SEGMENTS.map((segment, index) => {
               const active = selectedSegments.has(segmentKey(segment.line, segment.from, segment.to));
@@ -524,7 +523,6 @@ export function MetroSchematicMap({
               aria-label="Transit line legend"
             >
               <title>Transit line legend</title>
-              <rect width="630" height="235" rx="16" />
               {STITCHED_MAP_LINES.map((line, index) => {
                 const column = index >= 6 ? 1 : 0;
                 const row = index % 6;
