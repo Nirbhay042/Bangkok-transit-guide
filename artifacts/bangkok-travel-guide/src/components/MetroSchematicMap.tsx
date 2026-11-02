@@ -46,6 +46,16 @@ type MapStationMark = {
   colors: string[];
 };
 
+type MapInterchangeConnector = {
+  key: string;
+  fromName: string;
+  toName: string;
+  from: MapNode;
+  to: MapNode;
+  fromColor: string;
+  toColor: string;
+};
+
 type SchematicLabel = {
   name: string;
   aliases: string[];
@@ -55,44 +65,32 @@ type SchematicLabel = {
   y: number;
   width: number;
   height: number;
-  stationX?: number;
-  stationY?: number;
 };
 
-const INFO_INTERCHANGE_PAIRS: Array<[string, string, string, string]> = [
-  ['Silom Line', 'Siam', 'Sukhumvit Line', 'Siam'],
+const INTERCHANGE_STATIONS: Array<[string, string, string, string]> = [
   ['Silom Line', 'Sala Daeng', 'MRT Blue Line', 'Si Lom'],
-  ['Sukhumvit Line', 'Asok', 'MRT Blue Line', 'Sukhumvit'],
-  ['Sukhumvit Line', 'Mo Chit', 'MRT Blue Line', 'Chatuchak Park'],
-  ['Sukhumvit Line', 'Ha Yaek Lat Phrao', 'MRT Blue Line', 'Phahon Yothin'],
+  ['Silom Line', 'Siam', 'Sukhumvit Line', 'Siam'],
 ];
 
-function snapInfoInterchanges(lines: MapLine[]): MapLine[] {
-  const overrides = new Map<string, { x: number; y: number }>();
-  for (const [firstLine, firstName, secondLine, secondName] of INFO_INTERCHANGE_PAIRS) {
-    const first = lines.find((line) => line.key === firstLine)?.nodes.find(
-      (node) => node.name && normalizeStationName(node.name) === normalizeStationName(firstName),
-    );
-    const second = lines.find((line) => line.key === secondLine)?.nodes.find(
-      (node) => node.name && normalizeStationName(node.name) === normalizeStationName(secondName),
-    );
-    if (!first || !second) continue;
-    const shared = {
-      x: Math.round(((first.x + second.x) / 2) * 10) / 10,
-      y: Math.round(((first.y + second.y) / 2) * 10) / 10,
-    };
-    overrides.set(`${firstLine}::${normalizeStationName(firstName)}`, shared);
-    overrides.set(`${secondLine}::${normalizeStationName(secondName)}`, shared);
-  }
-
-  return lines.map((line) => ({
-    ...line,
-    nodes: line.nodes.map((node) => {
-      if (!node.name) return node;
-      const point = overrides.get(`${line.key}::${normalizeStationName(node.name)}`);
-      return point ? { ...node, ...point } : node;
-    }),
-  }));
+function buildInterchangeConnectors(): MapInterchangeConnector[] {
+  return INTERCHANGE_STATIONS.flatMap(([fromLineName, fromName, toLineName, toName]) => {
+    const fromLine = STITCHED_MAP_LINES.find((line) => line.key === fromLineName);
+    const toLine = STITCHED_MAP_LINES.find((line) => line.key === toLineName);
+    const from = fromLine?.nodes.find((node) => node.name
+      && normalizeStationName(node.name) === normalizeStationName(fromName));
+    const to = toLine?.nodes.find((node) => node.name
+      && normalizeStationName(node.name) === normalizeStationName(toName));
+    if (!from || !to || !fromLine || !toLine) return [];
+    return [{
+      key: `${fromLineName}::${normalizeStationName(fromName)}::${toLineName}::${normalizeStationName(toName)}`,
+      fromName,
+      toName,
+      from,
+      to,
+      fromColor: fromLine.color,
+      toColor: toLine.color,
+    }];
+  });
 }
 
 function buildLineSegments(line: MapLine): MapSegment[] {
@@ -138,9 +136,9 @@ function buildStationMarks(lines: MapLine[]): MapStationMark[] {
   return [...marks.values()];
 }
 
-const INFO_MAP_LINES = snapInfoInterchanges(STITCHED_MAP_LINES);
-const MAP_SEGMENTS = INFO_MAP_LINES.flatMap(buildLineSegments);
-const MAP_STATIONS = buildStationMarks(INFO_MAP_LINES);
+const MAP_SEGMENTS = STITCHED_MAP_LINES.flatMap(buildLineSegments);
+const MAP_STATIONS = buildStationMarks(STITCHED_MAP_LINES);
+const INTERCHANGE_CONNECTORS = buildInterchangeConnectors();
 const MAP_ANCHORS = listStationAnchors();
 const STATION_OPTIONS = buildMetroStationOptions(buildMetroPlannerLines());
 const STATION_ALIASES = new Map(
@@ -155,8 +153,13 @@ const segmentKey = (line: string, from: string, to: string) => {
   return `${line.toLocaleLowerCase()}::${first}::${second}`;
 };
 
+const transferKey = (from: string, to: string) => {
+  const [first, second] = [normalizeStationName(from), normalizeStationName(to)].sort();
+  return `${first}::${second}`;
+};
+
 function wrapEnglishLabel(name: string, width: number): string[] {
-  const maxCharacters = Math.max(7, Math.floor(width / 9));
+  const maxCharacters = Math.max(7, Math.floor(width / 8));
   const words = name.split(/\s+/);
   const rows: string[] = [];
   let row = '';
@@ -179,13 +182,11 @@ function layoutSchematicLabels(): SchematicLabel[] {
       const [,, sourceWidth] = anchor.labelBox ?? [anchor.labelX - 35, anchor.labelY - 7, 70, 14];
       const rows = wrapEnglishLabel(anchor.name, sourceWidth);
       const thai = STATION_ALIASES.get(normalizeStationName(anchor.name)) ?? '';
-      const point = MAP_STATIONS.find((station) =>
-        station.names.some((name) => normalizeStationName(name) === normalizeStationName(anchor.name)));
       const width = Math.max(
         sourceWidth,
-        ...rows.map((row) => row.length * 9),
-        Array.from(thai).length * 8,
-      );
+        ...rows.map((row) => row.length * 7.5),
+        Array.from(thai).length * 7,
+      ) + 4;
       return {
         name: anchor.name,
         aliases: anchor.name === 'Krung Thon Buri' ? ['Krung Thonburi'] : [],
@@ -194,9 +195,7 @@ function layoutSchematicLabels(): SchematicLabel[] {
         x: anchor.labelX,
         y: anchor.labelY,
         width,
-        height: rows.length * 20 + (thai ? 18 : 0) + 4,
-        stationX: point?.x,
-        stationY: point?.y,
+        height: rows.length * 16 + (thai ? 14 : 0) + 4,
       };
     });
   const ordered = [...labels].sort((first, second) =>
@@ -206,7 +205,7 @@ function layoutSchematicLabels(): SchematicLabel[] {
 
   ordered.forEach((label) => {
     const offsets = [{ x: 0, y: 0 }];
-    for (const radius of [16, 28, 40, 52, 64, 76, 88, 100, 120, 140]) {
+    for (const radius of [8, 14, 20, 28, 36, 44, 52, 60, 68]) {
       directions.forEach((angle) => offsets.push({
         x: Math.cos(angle) * radius,
         y: Math.sin(angle) * radius,
@@ -263,6 +262,11 @@ export function MetroSchematicMap({ route }: { route: RouteEdge[] | null }) {
     (route ?? [])
       .filter((edge) => edge.line !== 'transfer')
       .map((edge) => segmentKey(edge.line, edge.from, edge.to)),
+  ), [route]);
+  const selectedTransfers = useMemo(() => new Set(
+    (route ?? [])
+      .filter((edge) => edge.line === 'transfer')
+      .map((edge) => transferKey(edge.from, edge.to)),
   ), [route]);
   const selectedStations = useMemo(() => new Set(
     (route ?? []).flatMap((edge) => [normalizeStationName(edge.from), normalizeStationName(edge.to)]),
@@ -367,6 +371,49 @@ export function MetroSchematicMap({ route }: { route: RouteEdge[] | null }) {
                 />
               );
             })}
+            {INTERCHANGE_CONNECTORS.map((connector) => {
+              const active = selectedTransfers.has(transferKey(connector.fromName, connector.toName));
+              const midX = (connector.from.x + connector.to.x) / 2;
+              const midY = (connector.from.y + connector.to.y) / 2;
+              const opacity = activeRoute ? (active ? 1 : 0.16) : 0.92;
+              const strokeWidth = activeRoute && active ? 11 : 9;
+              return (
+                <g
+                  key={connector.key}
+                  opacity={opacity}
+                  data-transfer={connector.key}
+                  data-route-active={active ? 'true' : 'false'}
+                >
+                  <line
+                    x1={connector.from.x}
+                    y1={connector.from.y}
+                    x2={connector.to.x}
+                    y2={connector.to.y}
+                    stroke="var(--bkk-surface, #fff)"
+                    strokeWidth={strokeWidth + 3}
+                    strokeLinecap="round"
+                  />
+                  <line
+                    x1={connector.from.x}
+                    y1={connector.from.y}
+                    x2={midX}
+                    y2={midY}
+                    stroke={connector.fromColor}
+                    strokeWidth={strokeWidth}
+                    strokeLinecap="round"
+                  />
+                  <line
+                    x1={midX}
+                    y1={midY}
+                    x2={connector.to.x}
+                    y2={connector.to.y}
+                    stroke={connector.toColor}
+                    strokeWidth={strokeWidth}
+                    strokeLinecap="round"
+                  />
+                </g>
+              );
+            })}
           </g>
           <g className="metro-schematic__stations">
             {MAP_STATIONS.map((station) => {
@@ -387,32 +434,10 @@ export function MetroSchematicMap({ route }: { route: RouteEdge[] | null }) {
               );
             })}
           </g>
-          <g className="metro-schematic__label-leaders" aria-hidden="true">
-            {MAP_LABELS.map((label) => {
-              if (label.stationX === undefined || label.stationY === undefined
-                || Math.hypot(label.x - label.stationX, label.y - label.stationY) < 40) return null;
-              const dx = label.x - label.stationX;
-              const dy = label.y - label.stationY;
-              const scale = 1 / Math.max(Math.abs(dx) / (label.width / 2), Math.abs(dy) / (label.height / 2));
-              const active = [label.name, ...label.aliases]
-                .some((name) => selectedStations.has(normalizeStationName(name)));
-              return (
-                <line
-                  key={`${label.name}-leader`}
-                  className="metro-schematic__label-leader"
-                  x1={label.stationX}
-                  y1={label.stationY}
-                  x2={label.x - dx * scale}
-                  y2={label.y - dy * scale}
-                  opacity={activeRoute ? (active ? 0.42 : 0.12) : 0.28}
-                />
-              );
-            })}
-          </g>
           <g className="metro-schematic__labels">
             {MAP_LABELS.map((label) => {
-              const blockHeight = label.rows.length * 20 + (label.thai ? 18 : 0);
-              const firstY = label.y - blockHeight / 2 + 14;
+              const blockHeight = label.rows.length * 16 + (label.thai ? 14 : 0);
+              const firstY = label.y - blockHeight / 2 + 11;
               const active = [label.name, ...label.aliases]
                 .some((name) => selectedStations.has(normalizeStationName(name)));
               return (
@@ -427,15 +452,15 @@ export function MetroSchematicMap({ route }: { route: RouteEdge[] | null }) {
                     <tspan
                       key={`${label.name}-en-${index}`}
                       x={label.x}
-                      y={firstY + index * 20}
-                      textLength={row.length * 9 > label.width ? label.width : undefined}
+                      y={firstY + index * 16}
+                      textLength={row.length * 7.5 > label.width ? label.width : undefined}
                       lengthAdjust="spacingAndGlyphs"
                     >
                       {row}
                     </tspan>
                   ))}
                   {label.thai && (
-                    <tspan className="metro-schematic__label-thai" x={label.x} y={firstY + label.rows.length * 20 + 1}>
+                    <tspan className="metro-schematic__label-thai" x={label.x} y={firstY + label.rows.length * 16 + 1}>
                       {label.thai}
                     </tspan>
                   )}
@@ -446,7 +471,7 @@ export function MetroSchematicMap({ route }: { route: RouteEdge[] | null }) {
         </svg>
       </div>
       <div className="metro-schematic__legend" aria-label="Transit line legend">
-        {INFO_MAP_LINES.map((line) => (
+        {STITCHED_MAP_LINES.map((line) => (
           <div className="metro-schematic__legend-item" key={line.key}>
             <span className="metro-schematic__legend-line" style={{ backgroundColor: line.color }} aria-hidden="true" />
             <span>{LINE_NAMES[line.key] ?? line.key}</span>

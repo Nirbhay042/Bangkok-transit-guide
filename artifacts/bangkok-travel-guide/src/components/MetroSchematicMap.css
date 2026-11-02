@@ -83,15 +83,9 @@
   stroke-width: 2px;
 }
 
-.metro-schematic__label-leader {
-  stroke: #7b8794;
-  stroke-width: 2px;
-  pointer-events: none;
-}
-
 .metro-schematic__label {
   fill: var(--bkk-copy, #211d27);
-  font: 600 18px/1 var(--app-font-sans, sans-serif);
+  font: 600 15px/1 var(--app-font-sans, sans-serif);
   paint-order: stroke;
   stroke: var(--bkk-surface, #fff);
   stroke-linejoin: round;
@@ -101,7 +95,7 @@
 
 .metro-schematic__label-thai {
   fill: var(--bkk-copy-soft, #514b5b);
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 500;
 }
 
