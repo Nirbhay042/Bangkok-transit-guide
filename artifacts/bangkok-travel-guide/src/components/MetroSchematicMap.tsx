@@ -94,6 +94,27 @@ function buildInterchangeConnectors(): MapInterchangeConnector[] {
   });
 }
 
+function buildRouteInterchangeConnectors(route: RouteEdge[] | null): MapInterchangeConnector[] {
+  if (!route) return [];
+  return route.flatMap((edge, index) => {
+    if (edge.line !== 'transfer') return [];
+    const previous = route[index - 1];
+    const next = route[index + 1];
+    const start = edge.points[0];
+    const end = edge.points[edge.points.length - 1];
+    if (!previous || !next || previous.line === 'transfer' || next.line === 'transfer' || !start || !end) return [];
+    return [{
+      key: `route-transfer-${index}-${transferKey(edge.from, edge.to)}`,
+      fromName: edge.from,
+      toName: edge.to,
+      from: { name: edge.from, x: start.x, y: start.y },
+      to: { name: edge.to, x: end.x, y: end.y },
+      fromColor: previous.color,
+      toColor: next.color,
+    }];
+  });
+}
+
 function buildLineSegments(line: MapLine): MapSegment[] {
   const segments: MapSegment[] = [];
   let previousStation: string | null = null;
@@ -252,7 +273,13 @@ type DragStart = {
   viewY: number;
 };
 
-export function MetroSchematicMap({ route }: { route: RouteEdge[] | null }) {
+export function MetroSchematicMap({
+  route,
+  embedded = false,
+}: {
+  route: RouteEdge[] | null;
+  embedded?: boolean;
+}) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragStart | null>(null);
   const [view, setView] = useState({ zoom: 1, x: 0, y: 0 });
@@ -269,13 +296,16 @@ export function MetroSchematicMap({ route }: { route: RouteEdge[] | null }) {
       .filter((edge) => edge.line === 'transfer')
       .map((edge) => transferKey(edge.from, edge.to)),
   ), [route]);
+  const routeConnectors = useMemo(() => buildRouteInterchangeConnectors(route), [route]);
   const selectedStations = useMemo(() => new Set(
     (route ?? []).flatMap((edge) => [normalizeStationName(edge.from), normalizeStationName(edge.to)]),
   ), [route]);
 
   const viewWidth = STITCHED_MAP_WIDTH / view.zoom;
   const viewHeight = STITCHED_MAP_HEIGHT / view.zoom;
-  const viewBox = `${view.x} ${view.y} ${viewWidth} ${viewHeight}`;
+  const viewBox = embedded
+    ? `0 0 ${STITCHED_MAP_WIDTH} ${STITCHED_MAP_HEIGHT}`
+    : `${view.x} ${view.y} ${viewWidth} ${viewHeight}`;
 
   const zoomBy = (amount: number) => {
     setView((current) => {
@@ -328,26 +358,76 @@ export function MetroSchematicMap({ route }: { route: RouteEdge[] | null }) {
     setDragging(false);
   };
 
+  const renderConnector = (connector: MapInterchangeConnector, active: boolean) => {
+    const midX = (connector.from.x + connector.to.x) / 2;
+    const midY = (connector.from.y + connector.to.y) / 2;
+    const opacity = activeRoute ? (active ? 1 : 0.16) : 0.92;
+    const strokeWidth = activeRoute && active ? 11 : 9;
+    return (
+      <g
+        key={connector.key}
+        opacity={opacity}
+        data-transfer={connector.key}
+        data-route-active={active ? 'true' : 'false'}
+      >
+        <line
+          x1={connector.from.x}
+          y1={connector.from.y}
+          x2={connector.to.x}
+          y2={connector.to.y}
+          stroke="var(--bkk-surface, #fff)"
+          strokeWidth={strokeWidth + 3}
+          strokeLinecap="round"
+        />
+        <line
+          x1={connector.from.x}
+          y1={connector.from.y}
+          x2={midX}
+          y2={midY}
+          stroke={connector.fromColor}
+          strokeWidth={strokeWidth}
+          strokeLinecap="round"
+        />
+        <line
+          x1={midX}
+          y1={midY}
+          x2={connector.to.x}
+          y2={connector.to.y}
+          stroke={connector.toColor}
+          strokeWidth={strokeWidth}
+          strokeLinecap="round"
+        />
+      </g>
+    );
+  };
+
   return (
-    <section className="metro-schematic" aria-label="Bangkok rail network schematic">
-      <div className="metro-schematic__controls" role="group" aria-label="Schematic zoom controls">
-        <button type="button" onClick={() => zoomBy(-0.5)} disabled={view.zoom <= MIN_ZOOM} aria-label="Zoom schematic out" data-testid="button-schematic-zoom-out">−</button>
-        <span aria-live="polite">{Math.round(view.zoom * 100)}%</span>
-        <button type="button" onClick={() => zoomBy(0.5)} disabled={view.zoom >= MAX_ZOOM} aria-label="Zoom schematic in" data-testid="button-schematic-zoom-in">+</button>
-        <button type="button" onClick={resetZoom} disabled={view.zoom === 1} aria-label="Reset schematic zoom" data-testid="button-schematic-reset">↺</button>
-      </div>
-      <div className={`metro-schematic__frame${dragging ? ' is-dragging' : ''}`} ref={viewportRef}>
+    <section className={`metro-schematic${embedded ? ' metro-schematic--embedded' : ''}`} aria-label="Bangkok rail network schematic">
+      {!embedded && (
+        <div className="metro-schematic__controls" role="group" aria-label="Schematic zoom controls">
+          <button type="button" onClick={() => zoomBy(-0.5)} disabled={view.zoom <= MIN_ZOOM} aria-label="Zoom schematic out" data-testid="button-schematic-zoom-out">−</button>
+          <span aria-live="polite">{Math.round(view.zoom * 100)}%</span>
+          <button type="button" onClick={() => zoomBy(0.5)} disabled={view.zoom >= MAX_ZOOM} aria-label="Zoom schematic in" data-testid="button-schematic-zoom-in">+</button>
+          <button type="button" onClick={resetZoom} disabled={view.zoom === 1} aria-label="Reset schematic zoom" data-testid="button-schematic-reset">↺</button>
+        </div>
+      )}
+      <div
+        className={embedded
+          ? 'metro-schematic__embedded-frame'
+          : `metro-schematic__frame${dragging ? ' is-dragging' : ''}`}
+        ref={embedded ? undefined : viewportRef}
+      >
         <svg
-          className="metro-schematic__svg"
+          className={`metro-schematic__svg${embedded ? ' metro-schematic__svg--embedded' : ''}`}
           viewBox={viewBox}
           preserveAspectRatio="xMidYMid meet"
           role="img"
           aria-label="Vector schematic of Bangkok transit lines with English and Thai station names"
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerEnd}
-          onPointerCancel={handlePointerEnd}
-          style={{ touchAction: view.zoom > 1 ? 'none' : 'pan-y' }}
+          onPointerDown={embedded ? undefined : handlePointerDown}
+          onPointerMove={embedded ? undefined : handlePointerMove}
+          onPointerUp={embedded ? undefined : handlePointerEnd}
+          onPointerCancel={embedded ? undefined : handlePointerEnd}
+          style={embedded ? undefined : { touchAction: view.zoom > 1 ? 'none' : 'pan-y' }}
           data-testid="map-vector-schematic"
         >
           <rect className="metro-schematic__paper" x="0" y="0" width={STITCHED_MAP_WIDTH} height={STITCHED_MAP_HEIGHT} />
@@ -372,49 +452,15 @@ export function MetroSchematicMap({ route }: { route: RouteEdge[] | null }) {
                 />
               );
             })}
-            {INTERCHANGE_CONNECTORS.map((connector) => {
-              const active = selectedTransfers.has(transferKey(connector.fromName, connector.toName));
-              const midX = (connector.from.x + connector.to.x) / 2;
-              const midY = (connector.from.y + connector.to.y) / 2;
-              const opacity = activeRoute ? (active ? 1 : 0.16) : 0.92;
-              const strokeWidth = activeRoute && active ? 11 : 9;
-              return (
-                <g
-                  key={connector.key}
-                  opacity={opacity}
-                  data-transfer={connector.key}
-                  data-route-active={active ? 'true' : 'false'}
-                >
-                  <line
-                    x1={connector.from.x}
-                    y1={connector.from.y}
-                    x2={connector.to.x}
-                    y2={connector.to.y}
-                    stroke="var(--bkk-surface, #fff)"
-                    strokeWidth={strokeWidth + 3}
-                    strokeLinecap="round"
-                  />
-                  <line
-                    x1={connector.from.x}
-                    y1={connector.from.y}
-                    x2={midX}
-                    y2={midY}
-                    stroke={connector.fromColor}
-                    strokeWidth={strokeWidth}
-                    strokeLinecap="round"
-                  />
-                  <line
-                    x1={midX}
-                    y1={midY}
-                    x2={connector.to.x}
-                    y2={connector.to.y}
-                    stroke={connector.toColor}
-                    strokeWidth={strokeWidth}
-                    strokeLinecap="round"
-                  />
-                </g>
-              );
-            })}
+            {INTERCHANGE_CONNECTORS
+              .filter((connector) => !routeConnectors.some((routeConnector) =>
+                transferKey(routeConnector.fromName, routeConnector.toName)
+                  === transferKey(connector.fromName, connector.toName)))
+              .map((connector) => renderConnector(
+                connector,
+                selectedTransfers.has(transferKey(connector.fromName, connector.toName)),
+              ))}
+            {routeConnectors.map((connector) => renderConnector(connector, true))}
           </g>
           <g className="metro-schematic__stations">
             {MAP_STATIONS.map((station) => {
@@ -448,6 +494,7 @@ export function MetroSchematicMap({ route }: { route: RouteEdge[] | null }) {
                   textAnchor="middle"
                   opacity={activeRoute ? (active ? 1 : 0.2) : 0.96}
                   data-station-label={label.name}
+                  data-map-copy={label.name}
                 >
                   {label.rows.map((row, index) => (
                     <tspan
@@ -469,17 +516,46 @@ export function MetroSchematicMap({ route }: { route: RouteEdge[] | null }) {
               );
             })}
           </g>
+          {embedded && (
+            <g
+              className="metro-schematic__embedded-legend"
+              transform="translate(445 2040)"
+              data-map-legend
+              aria-label="Transit line legend"
+            >
+              <title>Transit line legend</title>
+              <rect width="630" height="235" rx="16" />
+              {STITCHED_MAP_LINES.map((line, index) => {
+                const column = index >= 6 ? 1 : 0;
+                const row = index % 6;
+                const x = 14 + column * 302;
+                const y = 25 + row * 36;
+                return (
+                  <g key={line.key}>
+                    <line x1={x} y1={y} x2={x + 40} y2={y} stroke={line.color} />
+                    <text x={x + 51} y={y + 7}>
+                      {LINE_NAMES[line.key] ?? line.key}
+                    </text>
+                  </g>
+                );
+              })}
+            </g>
+          )}
         </svg>
       </div>
-      <div className="metro-schematic__legend" aria-label="Transit line legend">
-        {STITCHED_MAP_LINES.map((line) => (
-          <div className="metro-schematic__legend-item" key={line.key}>
-            <span className="metro-schematic__legend-line" style={{ backgroundColor: line.color }} aria-hidden="true" />
-            <span>{LINE_NAMES[line.key] ?? line.key}</span>
+      {!embedded && (
+        <>
+          <div className="metro-schematic__legend" aria-label="Transit line legend">
+            {STITCHED_MAP_LINES.map((line) => (
+              <div className="metro-schematic__legend-item" key={line.key}>
+                <span className="metro-schematic__legend-line" style={{ backgroundColor: line.color }} aria-hidden="true" />
+                <span>{LINE_NAMES[line.key] ?? line.key}</span>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-      <p className="metro-schematic__hint">Zoom to read station names; drag the map after zooming.</p>
+          <p className="metro-schematic__hint">Zoom to read station names; drag the map after zooming.</p>
+        </>
+      )}
     </section>
   );
 }
