@@ -16,7 +16,11 @@ import { useLanguage } from '../i18n/LanguageProvider';
 import { mapUiTranslations } from '../i18n/templateTranslations';
 import { metroFieldTranslations } from '../i18n/metroFieldTranslations';
 import stationCatalog from '../data/metro-station-catalog.txt?raw';
-import { getProvidedRouteOptions, type ProvidedRouteOptions } from '../data/metro-route-options';
+import {
+  getProvidedRouteOptions,
+  type ProvidedRouteOption,
+  type ProvidedRouteOptions,
+} from '../data/metro-route-options';
 import stitchedMapUrl from '../assets/bangkok-stitched-map-transparent.png';
 import { STITCHED_MAP_HEIGHT, STITCHED_MAP_WIDTH } from '../data/stitched-map-geometry';
 import {
@@ -96,6 +100,18 @@ function getVerticalRouteLegs(route: RouteEdge[] | null): VerticalRouteLeg[] {
     legs.push({ line: edge.line, color: edge.color });
   }
   return legs.reverse();
+}
+
+function getMapRouteForOption(
+  from: string,
+  to: string,
+  option?: ProvidedRouteOption | null,
+): RouteEdge[] | null {
+  if (option) {
+    const suppliedPath = findStitchedRouteByLineGroups(from, to, option);
+    if (suppliedPath) return suppliedPath;
+  }
+  return findStitchedRoute(from, to);
 }
 
 type RouteOverlaySegment = { key: string; color: string; points: RouteEdge['points'] };
@@ -321,16 +337,16 @@ export function MetroSections({ section }: { section: MetroSection }) {
     : null;
   const route = useMemo(() => {
     if (!selectedFrom || !selectedTo || selectedFrom.name === selectedTo.name) return null;
-    if (selectedProvidedRoute) {
-      const suppliedPath = findStitchedRouteByLineGroups(
-        selectedFrom.name,
-        selectedTo.name,
-        selectedProvidedRoute,
-      );
-      if (suppliedPath) return suppliedPath;
-    }
-    return findStitchedRoute(selectedFrom.name, selectedTo.name);
+    return getMapRouteForOption(selectedFrom.name, selectedTo.name, selectedProvidedRoute);
   }, [selectedFrom, selectedTo, selectedProvidedRoute]);
+  const primaryMapRoute = useMemo(() => {
+    if (!selectedFrom || !selectedTo || selectedFrom.name === selectedTo.name) return null;
+    return getMapRouteForOption(selectedFrom.name, selectedTo.name, providedRouteOptions?.primary);
+  }, [selectedFrom, selectedTo, providedRouteOptions]);
+  const alternateMapRoute = useMemo(() => {
+    if (!selectedFrom || !selectedTo || selectedFrom.name === selectedTo.name || !providedRouteOptions?.alternate) return null;
+    return getMapRouteForOption(selectedFrom.name, selectedTo.name, providedRouteOptions.alternate);
+  }, [selectedFrom, selectedTo, providedRouteOptions]);
   const routeStationNames = useMemo(() => {
     const names = new Set<string>();
     route?.forEach((edge) => {
@@ -356,6 +372,14 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const selectedFare = useMemo(
     () => calculateOfficialAdultFare(route),
     [route],
+  );
+  const primaryFare = useMemo(
+    () => calculateOfficialAdultFare(primaryMapRoute),
+    [primaryMapRoute],
+  );
+  const alternateFare = useMemo(
+    () => calculateOfficialAdultFare(alternateMapRoute),
+    [alternateMapRoute],
   );
   const routeMetricLabels = {
     distance: mapUiTranslations[locale].Distance ?? 'Distance',
@@ -737,8 +761,8 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       data-testid="alternate-route-toggle"
                       aria-label={
                         selectedProvidedRoute.id === 'primary'
-                          ? `Show alternate route, ${providedRouteOptions.alternate.fareTHB} baht`
-                          : `Show primary route, ${providedRouteOptions.primary.fareTHB} baht`
+                          ? `Show alternate route, ${alternateFare?.status === 'available' ? `${alternateFare.total} baht` : 'fare unavailable'}`
+                          : `Show primary route, ${primaryFare?.status === 'available' ? `${primaryFare.total} baht` : 'fare unavailable'}`
                       }
                       onClick={() => setRouteChoice({
                         pairKey: routePairKey,
@@ -746,8 +770,8 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       })}
                     >
                       {selectedProvidedRoute.id === 'primary'
-                        ? `Show alternate · ฿${providedRouteOptions.alternate.fareTHB}`
-                        : `Show primary · ฿${providedRouteOptions.primary.fareTHB}`}
+                        ? `Show alternate · ${alternateFare?.status === 'available' ? `฿${alternateFare.total}` : 'Fare unavailable'}`
+                        : `Show primary · ${primaryFare?.status === 'available' ? `฿${primaryFare.total}` : 'Fare unavailable'}`}
                     </button>
                   )}
                 </div>
