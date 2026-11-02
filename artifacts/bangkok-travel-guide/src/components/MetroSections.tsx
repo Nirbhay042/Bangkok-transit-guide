@@ -38,6 +38,7 @@ import {
 } from '../lib/stitched-map-route';
 import { calculateOfficialAdultFare } from '../lib/metro-fares';
 import './MetroSections.css';
+import { MetroSchematicMap } from './MetroSchematicMap';
 
 type MetroSection = 'timings' | 'info';
 type TransitLine = { name: string; color: string };
@@ -1033,6 +1034,26 @@ export function MetroSections({ section }: { section: MetroSection }) {
                   : mapCopyStatus}
             </div>
           </div>
+        </div>
+      )}
+      {section === 'info' && (
+        <div className="metro-info-page">
+          <section className="metro-timings-search metro-info-search" aria-label="Choose stations to highlight a route">
+            <StationPicker
+              direction="from"
+              selectedStation={selectedFrom}
+              pairedStationName={selectedTo?.name}
+              onSelect={selectFromStation}
+            />
+            <span className="metro-timings-search__connector" aria-hidden="true" />
+            <StationPicker
+              direction="to"
+              selectedStation={selectedTo}
+              pairedStationName={selectedFrom?.name}
+              onSelect={selectToStation}
+            />
+          </section>
+          <MetroSchematicMap route={route} />
         </div>
       )}
     </AppShell>
