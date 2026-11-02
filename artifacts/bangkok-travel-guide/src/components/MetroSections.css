@@ -747,12 +747,29 @@
   }
 
   .metro-timings-search-column {
-    top: 10px;
-    left: 14px;
-    right: 56px;
+    top: 3px;
+    left: 10px;
+    right: 10px;
     width: auto;
     max-width: none;
     transform: none;
+  }
+
+  .metro-timings-search-column > .metro-timings-search {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+    padding: 8px 0 0;
+  }
+
+  .metro-timings-search-column .metro-station-field {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .metro-timings-search-column .metro-station-field input {
+    min-height: 48px;
+    padding: 12px 18px 12px 10px;
+    font-size: 16px;
   }
 
   .metro-timings-search {
