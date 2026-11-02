@@ -38,6 +38,63 @@ type MapSegment = {
   points: MapNode[];
 };
 
+type MapStationMark = {
+  key: string;
+  x: number;
+  y: number;
+  names: string[];
+  colors: string[];
+};
+
+type SchematicLabel = {
+  name: string;
+  aliases: string[];
+  rows: string[];
+  thai: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  stationX?: number;
+  stationY?: number;
+};
+
+const INFO_INTERCHANGE_PAIRS: Array<[string, string, string, string]> = [
+  ['Silom Line', 'Siam', 'Sukhumvit Line', 'Siam'],
+  ['Silom Line', 'Sala Daeng', 'MRT Blue Line', 'Si Lom'],
+  ['Sukhumvit Line', 'Asok', 'MRT Blue Line', 'Sukhumvit'],
+  ['Sukhumvit Line', 'Mo Chit', 'MRT Blue Line', 'Chatuchak Park'],
+  ['Sukhumvit Line', 'Ha Yaek Lat Phrao', 'MRT Blue Line', 'Phahon Yothin'],
+];
+
+function snapInfoInterchanges(lines: MapLine[]): MapLine[] {
+  const overrides = new Map<string, { x: number; y: number }>();
+  for (const [firstLine, firstName, secondLine, secondName] of INFO_INTERCHANGE_PAIRS) {
+    const first = lines.find((line) => line.key === firstLine)?.nodes.find(
+      (node) => node.name && normalizeStationName(node.name) === normalizeStationName(firstName),
+    );
+    const second = lines.find((line) => line.key === secondLine)?.nodes.find(
+      (node) => node.name && normalizeStationName(node.name) === normalizeStationName(secondName),
+    );
+    if (!first || !second) continue;
+    const shared = {
+      x: Math.round(((first.x + second.x) / 2) * 10) / 10,
+      y: Math.round(((first.y + second.y) / 2) * 10) / 10,
+    };
+    overrides.set(`${firstLine}::${normalizeStationName(firstName)}`, shared);
+    overrides.set(`${secondLine}::${normalizeStationName(secondName)}`, shared);
+  }
+
+  return lines.map((line) => ({
+    ...line,
+    nodes: line.nodes.map((node) => {
+      if (!node.name) return node;
+      const point = overrides.get(`${line.key}::${normalizeStationName(node.name)}`);
+      return point ? { ...node, ...point } : node;
+    }),
+  }));
+}
+
 function buildLineSegments(line: MapLine): MapSegment[] {
   const segments: MapSegment[] = [];
   let previousStation: string | null = null;
@@ -62,11 +119,28 @@ function buildLineSegments(line: MapLine): MapSegment[] {
   return segments;
 }
 
-const MAP_SEGMENTS = STITCHED_MAP_LINES.flatMap(buildLineSegments);
-const MAP_STATIONS = STITCHED_MAP_LINES.flatMap((line) =>
-  line.nodes.flatMap((node, index) => node.name
-    ? [{ line: line.key, color: line.color, name: node.name, x: node.x, y: node.y, key: `${line.key}-${index}` }]
-    : []));
+function buildStationMarks(lines: MapLine[]): MapStationMark[] {
+  const marks = new Map<string, MapStationMark>();
+  lines.forEach((line) => line.nodes.forEach((node, index) => {
+    if (!node.name) return;
+    const key = `${node.x.toFixed(1)}:${node.y.toFixed(1)}`;
+    const mark = marks.get(key) ?? {
+      key: `station-${index}-${key}`,
+      x: node.x,
+      y: node.y,
+      names: [],
+      colors: [],
+    };
+    if (!mark.names.includes(node.name)) mark.names.push(node.name);
+    if (!mark.colors.includes(line.color)) mark.colors.push(line.color);
+    marks.set(key, mark);
+  }));
+  return [...marks.values()];
+}
+
+const INFO_MAP_LINES = snapInfoInterchanges(STITCHED_MAP_LINES);
+const MAP_SEGMENTS = INFO_MAP_LINES.flatMap(buildLineSegments);
+const MAP_STATIONS = buildStationMarks(INFO_MAP_LINES);
 const MAP_ANCHORS = listStationAnchors();
 const STATION_OPTIONS = buildMetroStationOptions(buildMetroPlannerLines());
 const STATION_ALIASES = new Map(
@@ -82,7 +156,7 @@ const segmentKey = (line: string, from: string, to: string) => {
 };
 
 function wrapEnglishLabel(name: string, width: number): string[] {
-  const maxCharacters = Math.max(7, Math.floor(width / 10));
+  const maxCharacters = Math.max(7, Math.floor(width / 9));
   const words = name.split(/\s+/);
   const rows: string[] = [];
   let row = '';
@@ -97,6 +171,78 @@ function wrapEnglishLabel(name: string, width: number): string[] {
   if (row) rows.push(row);
   return rows;
 }
+
+function layoutSchematicLabels(): SchematicLabel[] {
+  const labels = MAP_ANCHORS
+    .filter((anchor) => anchor.name !== 'Krung Thonburi')
+    .map((anchor) => {
+      const [,, sourceWidth] = anchor.labelBox ?? [anchor.labelX - 35, anchor.labelY - 7, 70, 14];
+      const rows = wrapEnglishLabel(anchor.name, sourceWidth);
+      const thai = STATION_ALIASES.get(normalizeStationName(anchor.name)) ?? '';
+      const point = MAP_STATIONS.find((station) =>
+        station.names.some((name) => normalizeStationName(name) === normalizeStationName(anchor.name)));
+      const width = Math.max(
+        sourceWidth,
+        ...rows.map((row) => row.length * 9),
+        Array.from(thai).length * 8,
+      );
+      return {
+        name: anchor.name,
+        aliases: anchor.name === 'Krung Thon Buri' ? ['Krung Thonburi'] : [],
+        rows,
+        thai,
+        x: anchor.labelX,
+        y: anchor.labelY,
+        width,
+        height: rows.length * 20 + (thai ? 18 : 0) + 4,
+        stationX: point?.x,
+        stationY: point?.y,
+      };
+    });
+  const ordered = [...labels].sort((first, second) =>
+    (second.width * second.height) - (first.width * first.height));
+  const placed: SchematicLabel[] = [];
+  const directions = Array.from({ length: 24 }, (_, index) => (index * Math.PI) / 12);
+
+  ordered.forEach((label) => {
+    const offsets = [{ x: 0, y: 0 }];
+    for (const radius of [16, 28, 40, 52, 64, 76, 88, 100, 120, 140]) {
+      directions.forEach((angle) => offsets.push({
+        x: Math.cos(angle) * radius,
+        y: Math.sin(angle) * radius,
+      }));
+    }
+
+    let best = label;
+    let bestScore = Number.POSITIVE_INFINITY;
+    for (const offset of offsets) {
+      const candidate = {
+        ...label,
+        x: Math.max(label.width / 2, Math.min(STITCHED_MAP_WIDTH - label.width / 2, label.x + offset.x)),
+        y: Math.max(label.height / 2, Math.min(STITCHED_MAP_HEIGHT - label.height / 2, label.y + offset.y)),
+      };
+      const overlapArea = placed.reduce((area, previous) => {
+        const width = Math.max(0, Math.min(candidate.x + candidate.width / 2, previous.x + previous.width / 2)
+          - Math.max(candidate.x - candidate.width / 2, previous.x - previous.width / 2));
+        const height = Math.max(0, Math.min(candidate.y + candidate.height / 2, previous.y + previous.height / 2)
+          - Math.max(candidate.y - candidate.height / 2, previous.y - previous.height / 2));
+        return area + width * height;
+      }, 0);
+      const distance = Math.hypot(candidate.x - label.x, candidate.y - label.y);
+      const score = overlapArea * 1000 + distance;
+      if (score < bestScore) {
+        best = candidate;
+        bestScore = score;
+      }
+      if (overlapArea === 0) break;
+    }
+    placed.push(best);
+  });
+
+  return placed;
+}
+
+const MAP_LABELS = layoutSchematicLabels();
 
 type DragStart = {
   pointerId: number;
@@ -224,46 +370,73 @@ export function MetroSchematicMap({ route }: { route: RouteEdge[] | null }) {
           </g>
           <g className="metro-schematic__stations">
             {MAP_STATIONS.map((station) => {
-              const active = selectedStations.has(normalizeStationName(station.name));
+              const active = station.names.some((name) => selectedStations.has(normalizeStationName(name)));
               const opacity = activeRoute ? (active ? 1 : 0.2) : 0.95;
               return (
-                <g key={station.key} opacity={opacity} data-station={station.name}>
-                  <circle cx={station.x} cy={station.y} r="7" className="metro-schematic__station-halo" />
-                  <circle cx={station.x} cy={station.y} r="4.6" fill={station.color} />
+                <g key={station.key} opacity={opacity} data-station={station.names.join('|')}>
+                  <circle cx={station.x} cy={station.y} r="9.5" className="metro-schematic__station-halo" />
+                  <circle
+                    cx={station.x}
+                    cy={station.y}
+                    r={station.colors.length > 1 ? '6.8' : '6.1'}
+                    fill={station.colors[0]}
+                    stroke={station.colors.length > 1 ? station.colors[1] : 'none'}
+                    strokeWidth={station.colors.length > 1 ? '2.8' : '0'}
+                  />
                 </g>
               );
             })}
           </g>
+          <g className="metro-schematic__label-leaders" aria-hidden="true">
+            {MAP_LABELS.map((label) => {
+              if (label.stationX === undefined || label.stationY === undefined
+                || Math.hypot(label.x - label.stationX, label.y - label.stationY) < 40) return null;
+              const dx = label.x - label.stationX;
+              const dy = label.y - label.stationY;
+              const scale = 1 / Math.max(Math.abs(dx) / (label.width / 2), Math.abs(dy) / (label.height / 2));
+              const active = [label.name, ...label.aliases]
+                .some((name) => selectedStations.has(normalizeStationName(name)));
+              return (
+                <line
+                  key={`${label.name}-leader`}
+                  className="metro-schematic__label-leader"
+                  x1={label.stationX}
+                  y1={label.stationY}
+                  x2={label.x - dx * scale}
+                  y2={label.y - dy * scale}
+                  opacity={activeRoute ? (active ? 0.42 : 0.12) : 0.28}
+                />
+              );
+            })}
+          </g>
           <g className="metro-schematic__labels">
-            {MAP_ANCHORS.map((anchor) => {
-              const [,, width, height] = anchor.labelBox ?? [anchor.labelX - 35, anchor.labelY - 7, 70, 14];
-              const rows = wrapEnglishLabel(anchor.name, width);
-              const lineHeight = Math.max(18, Math.min(22, height / Math.max(1, rows.length)));
-              const firstY = anchor.labelY - ((rows.length - 1) * lineHeight) / 2;
-              const thai = STATION_ALIASES.get(normalizeStationName(anchor.name));
-              const active = selectedStations.has(normalizeStationName(anchor.name));
+            {MAP_LABELS.map((label) => {
+              const blockHeight = label.rows.length * 20 + (label.thai ? 18 : 0);
+              const firstY = label.y - blockHeight / 2 + 14;
+              const active = [label.name, ...label.aliases]
+                .some((name) => selectedStations.has(normalizeStationName(name)));
               return (
                 <text
-                  key={anchor.name}
+                  key={label.name}
                   className="metro-schematic__label"
                   textAnchor="middle"
                   opacity={activeRoute ? (active ? 1 : 0.2) : 0.96}
-                  data-station-label={anchor.name}
+                  data-station-label={label.name}
                 >
-                  {rows.map((row, index) => (
+                  {label.rows.map((row, index) => (
                     <tspan
-                      key={`${anchor.name}-en-${index}`}
-                      x={anchor.labelX}
-                      y={firstY + index * lineHeight}
-                      textLength={row.length > Math.floor(width / 10) ? width : undefined}
+                      key={`${label.name}-en-${index}`}
+                      x={label.x}
+                      y={firstY + index * 20}
+                      textLength={row.length * 9 > label.width ? label.width : undefined}
                       lengthAdjust="spacingAndGlyphs"
                     >
                       {row}
                     </tspan>
                   ))}
-                  {thai && (
-                    <tspan className="metro-schematic__label-thai" x={anchor.labelX} y={firstY + rows.length * lineHeight + 1}>
-                      {thai}
+                  {label.thai && (
+                    <tspan className="metro-schematic__label-thai" x={label.x} y={firstY + label.rows.length * 20 + 1}>
+                      {label.thai}
                     </tspan>
                   )}
                 </text>
@@ -273,7 +446,7 @@ export function MetroSchematicMap({ route }: { route: RouteEdge[] | null }) {
         </svg>
       </div>
       <div className="metro-schematic__legend" aria-label="Transit line legend">
-        {STITCHED_MAP_LINES.map((line) => (
+        {INFO_MAP_LINES.map((line) => (
           <div className="metro-schematic__legend-item" key={line.key}>
             <span className="metro-schematic__legend-line" style={{ backgroundColor: line.color }} aria-hidden="true" />
             <span>{LINE_NAMES[line.key] ?? line.key}</span>
