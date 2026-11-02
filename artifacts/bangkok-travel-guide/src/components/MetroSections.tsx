@@ -15,12 +15,17 @@ import { AppShell } from './AppShell';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { mapUiTranslations } from '../i18n/templateTranslations';
 import { metroFieldTranslations } from '../i18n/metroFieldTranslations';
-import stationCatalog from '../data/metro-station-catalog.txt?raw';
 import {
   getProvidedRouteOptions,
   type ProvidedRouteOption,
   type ProvidedRouteOptions,
 } from '../data/metro-route-options';
+import {
+  buildMetroPlannerLines,
+  buildMetroStationOptions,
+  STATION_LINE_LABEL_COLORS,
+  STATION_LINE_NAMES,
+} from '../data/metro-station-options';
 import stitchedMapUrl from '../assets/bangkok-stitched-map-transparent.png';
 import { STITCHED_MAP_HEIGHT, STITCHED_MAP_WIDTH } from '../data/stitched-map-geometry';
 import {
@@ -54,34 +59,21 @@ const LINE_DETAILS: Record<string, TransitLine> = {
   'APM Gold Line': { name: 'APM Gold Line', color: '#a58704' },
 };
 
-function buildStationList(catalog: string): Station[] {
-  const stations = new Map<string, Station>();
-  let activeLine: TransitLine | undefined;
-  const rows = catalog.split(/\r?\n/).map((row) => row.trim()).filter(Boolean);
+const STATIONS: Station[] = buildMetroStationOptions(buildMetroPlannerLines()).map((option) => ({
+  name: option.name,
+  aliases: option.aliases,
+  lines: option.lines.map((line) => ({
+    name: STATION_LINE_NAMES[line],
+    color: STATION_LINE_LABEL_COLORS[line],
+  })),
+}));
 
-  for (let index = 0; index < rows.length; index += 1) {
-    const row = rows[index]!;
-    const line = LINE_DETAILS[row];
-    if (line) {
-      activeLine = line;
-      continue;
-    }
-
-    const stationLine = activeLine;
-    if (!stationLine) continue;
-    const nextRow = rows[index + 1];
-    const aliases = nextRow && /[\u0e00-\u0e7f]/.test(nextRow) ? [nextRow] : [];
-    const key = row.toLocaleLowerCase();
-    const station = stations.get(key) ?? { name: row, aliases: [], lines: [] };
-    station.aliases.push(...aliases);
-    if (!station.lines.some((item) => item.name === stationLine.name)) station.lines.push(stationLine);
-    stations.set(key, station);
-    if (aliases.length) index += 1;
-  }
-  return [...stations.values()];
+function resolveStationName(value: string | null): Station | null {
+  const query = value?.trim().toLocaleLowerCase();
+  if (!query) return null;
+  return STATIONS.find((station) => station.name.toLocaleLowerCase() === query
+    || station.aliases.some((alias) => alias.toLocaleLowerCase() === query)) ?? null;
 }
-
-const STATIONS = buildStationList(stationCatalog);
 
 type VerticalRouteLeg = {
   line: string;
@@ -142,13 +134,15 @@ function getRouteOverlaySegments(route: RouteEdge[] | null): RouteOverlaySegment
 
 function StationPicker({
   direction,
+  selectedStation,
   onSelect,
 }: {
   direction: 'from' | 'to';
+  selectedStation: Station | null;
   pairedStationName?: string;
   onSelect: (station: Station | null) => void;
 }) {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(selectedStation?.name ?? '');
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -161,6 +155,10 @@ function StationPicker({
       || [station.name, ...station.aliases, ...station.lines.map((line) => line.name)]
         .some((item) => item.toLocaleLowerCase().includes(term)));
   }, [query]);
+
+  useEffect(() => {
+    if (selectedStation) setQuery(selectedStation.name);
+  }, [selectedStation?.name]);
 
   useEffect(() => {
     if (!open) return;
@@ -319,8 +317,16 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const [mapZoom, setMapZoom] = useState(1);
   const mapZoomRef = useRef(mapZoom);
   const [isMapDragging, setIsMapDragging] = useState(false);
-  const [selectedFrom, setSelectedFrom] = useState<Station | null>(null);
-  const [selectedTo, setSelectedTo] = useState<Station | null>(null);
+  const [selectedFrom, setSelectedFrom] = useState<Station | null>(() => (
+    typeof window === 'undefined'
+      ? null
+      : resolveStationName(new URLSearchParams(window.location.search).get('from'))
+  ));
+  const [selectedTo, setSelectedTo] = useState<Station | null>(() => (
+    typeof window === 'undefined'
+      ? null
+      : resolveStationName(new URLSearchParams(window.location.search).get('to'))
+  ));
   const [providedRouteOptions, setProvidedRouteOptions] = useState<ProvidedRouteOptions | null>(null);
   const [routeDataLoading, setRouteDataLoading] = useState(false);
   const [routeDataFailed, setRouteDataFailed] = useState(false);
@@ -720,12 +726,14 @@ export function MetroSections({ section }: { section: MetroSection }) {
             <section className="metro-timings-search" aria-label="Metro station search">
               <StationPicker
                 direction="from"
+                selectedStation={selectedFrom}
                 pairedStationName={selectedTo?.name}
                 onSelect={selectFromStation}
               />
               <span className="metro-timings-search__connector" aria-hidden="true" />
               <StationPicker
                 direction="to"
+                selectedStation={selectedTo}
                 pairedStationName={selectedFrom?.name}
                 onSelect={selectToStation}
               />

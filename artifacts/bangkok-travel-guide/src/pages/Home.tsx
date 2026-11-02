@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { useAuth } from '@clerk/react';
 import { Bell, Menu, Settings, UserRound, X } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
-import { getGetMetroLinesQueryKey, useGetMetroLines } from '@workspace/api-client-react';
 import { ProfileMenu } from '../components/ProfileMenu';
 import { TransitBrandMark } from '../components/TransitBrandMark';
 import { LanguageMenu } from '../i18n/LanguageMenu';
@@ -421,23 +420,15 @@ export default function Home() {
   const { isLoaded, isSignedIn } = useAuth();
   const { locale } = useLanguage();
   const copy = homePricingTranslations[locale];
-  const metroLinesQuery = useGetMetroLines({
-    query: {
-      queryKey: getGetMetroLinesQueryKey(),
-      staleTime: 15 * 60 * 1000,
-      retry: 1,
-    },
-  });
   const homeStationOptions = useMemo(() => {
-    const mapLines = buildMetroPlannerLines(metroLinesQuery.data?.lines ?? []);
-    return buildMetroStationOptions(mapLines).map((option) => ({
+    return buildMetroStationOptions(buildMetroPlannerLines()).map((option) => ({
       name: option.name,
       lines: option.lines.map((line) => ({
         name: STATION_LINE_NAMES[line],
         color: STATION_LINE_LABEL_COLORS[line],
       })),
     }));
-  }, [metroLinesQuery.data?.lines]);
+  }, []);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<'home' | 'features' | 'places' | 'pricing'>('home');
   const [pathname, setLocation] = useLocation();
