@@ -353,14 +353,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
     if (!selectedFrom || !selectedTo || selectedFrom.name === selectedTo.name || !providedRouteOptions?.alternate) return null;
     return getMapRouteForOption(selectedFrom.name, selectedTo.name, providedRouteOptions.alternate);
   }, [selectedFrom, selectedTo, providedRouteOptions]);
-  const routeStationNames = useMemo(() => {
-    const names = new Set<string>();
-    route?.forEach((edge) => {
-      names.add(edge.from.toLocaleLowerCase());
-      names.add(edge.to.toLocaleLowerCase());
-    });
-    return names;
-  }, [route]);
   const routeOverlaySegments = useMemo(() => getRouteOverlaySegments(route), [route]);
   const verticalRouteLegs = useMemo(() => getVerticalRouteLegs(route), [route]);
   const displayedRouteLegs = useMemo(() => {
@@ -923,7 +915,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                         return (
                           <text
                             key={anchor.name}
-                            className={`metro-map-copy-target${routeStationNames.has(anchor.name.toLocaleLowerCase()) ? ' is-route-station' : ''}`}
+                            className="metro-map-copy-target"
                             data-map-copy={anchor.name}
                             fontSize={Math.min(13, rowHeight)} textAnchor="middle">
                             {rows.map((row, index) => (
