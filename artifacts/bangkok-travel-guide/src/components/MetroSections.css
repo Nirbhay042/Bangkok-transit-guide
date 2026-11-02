@@ -95,6 +95,14 @@
   color: var(--bkk-ink, #17151d);
 }
 
+.metro-route-sheet__toggle {
+  display: none;
+}
+
+.metro-route-sheet__body {
+  display: block;
+}
+
 .metro-route-summary__heading {
   margin-bottom: 7px;
   color: var(--bkk-copy-soft, #514b5b);
@@ -772,6 +780,223 @@
     font-size: 16px;
   }
 
+  .metro-route-sheet {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    left: 0;
+    z-index: 6;
+    display: flex;
+    max-height: min(72svh, 560px);
+    flex-direction: column;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+    border: 1px solid rgb(226 221 239 / 94%);
+    border-radius: 16px;
+    background: rgb(255 255 255 / 98%);
+    box-shadow: 0 12px 32px rgb(35 26 49 / 18%);
+    transition: max-height 300ms ease, box-shadow 180ms ease;
+  }
+
+  .metro-route-sheet.is-expanded {
+    max-height: min(72svh, 560px);
+    box-shadow: 0 18px 42px rgb(35 26 49 / 24%);
+  }
+
+  .metro-route-sheet__toggle {
+    display: grid;
+    min-height: 88px;
+    flex: 0 0 auto;
+    grid-template-columns: minmax(0, 1fr) 28px;
+    grid-template-rows: 6px auto auto;
+    align-items: center;
+    gap: 6px 8px;
+    padding: 9px 12px 10px;
+    border: 0;
+    background: transparent;
+    color: var(--bkk-ink, #17151d);
+    cursor: grab;
+    text-align: left;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .metro-route-sheet__toggle:active {
+    cursor: grabbing;
+  }
+
+  .metro-route-sheet__toggle:focus-visible {
+    outline: 2px solid var(--bkk-accent, #7660a5);
+    outline-offset: -3px;
+  }
+
+  .metro-route-sheet__grabber {
+    width: 36px;
+    height: 4px;
+    grid-column: 1 / -1;
+    justify-self: center;
+    border-radius: 999px;
+    background: #c9bfd8;
+  }
+
+  .metro-route-sheet__stations {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 7px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .metro-route-sheet__stations strong {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--bkk-ink, #17151d);
+    font: 650 12px/1.3 var(--app-font-sans, sans-serif);
+    text-overflow: ellipsis;
+  }
+
+  .metro-route-sheet__stations > span {
+    flex: 0 0 auto;
+    color: var(--bkk-accent, #7660a5);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .metro-route-sheet__preview-metrics {
+    display: grid;
+    min-width: 0;
+    grid-column: 1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .metro-route-sheet__preview-metrics > span {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    gap: 4px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .metro-route-sheet__preview-metrics small {
+    flex: 0 0 auto;
+    color: var(--bkk-copy-soft, #514b5b);
+    font: 500 8px/1.3 var(--app-font-mono, monospace);
+  }
+
+  .metro-route-sheet__preview-metrics strong {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--bkk-ink, #17151d);
+    font: 650 10px/1.3 var(--app-font-sans, sans-serif);
+    text-overflow: ellipsis;
+  }
+
+  .metro-route-sheet__arrow {
+    display: grid;
+    width: 28px;
+    height: 36px;
+    grid-column: 2;
+    grid-row: 2 / 4;
+    place-items: center;
+    border-radius: 10px;
+    color: var(--bkk-accent, #7660a5);
+    font: 700 22px/1 var(--app-font-sans, sans-serif);
+    animation: metro-route-sheet-arrow 1.15s ease-in-out infinite;
+  }
+
+  .metro-route-sheet.is-expanded .metro-route-sheet__arrow {
+    animation: none;
+  }
+
+  .metro-route-sheet__content {
+    box-sizing: border-box;
+    max-height: 0;
+    flex: 0 1 auto;
+    overflow: hidden;
+    padding: 0 12px;
+    opacity: 0;
+    visibility: hidden;
+    transition: max-height 300ms ease, opacity 180ms ease, padding 300ms ease, visibility 0s linear 300ms;
+  }
+
+  .metro-route-sheet.is-expanded .metro-route-sheet__content {
+    max-height: min(calc(72svh - 96px), 464px);
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 12px 12px;
+    opacity: 1;
+    visibility: visible;
+    transition: max-height 300ms ease, opacity 180ms ease, padding 300ms ease, visibility 0s;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .metro-route-sheet__body.has-route-legs {
+    display: grid;
+    grid-template-areas:
+      "timeline heading"
+      "timeline details";
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+    gap: 8px 10px;
+  }
+
+  .metro-route-sheet__body.has-route-legs > .metro-route-summary__heading-row {
+    grid-area: heading;
+  }
+
+  .metro-route-sheet__body.has-route-legs > .metro-route-summary__timeline {
+    grid-area: timeline;
+  }
+
+  .metro-route-sheet__body.has-route-legs > .metro-route-sheet__details {
+    grid-area: details;
+  }
+
+  .metro-route-sheet__details {
+    min-width: 0;
+  }
+
+  .metro-route-sheet__details .metro-route-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin: 0;
+  }
+
+  .metro-route-sheet__details .metro-route-metric {
+    padding: 7px;
+  }
+
+  .metro-route-sheet__details .metro-route-metric dt {
+    font-size: 8px;
+  }
+
+  .metro-route-sheet__details .metro-route-metric dd {
+    font-size: 11px;
+  }
+
+  .metro-route-sheet__details .metro-route-source-description,
+  .metro-route-sheet__details .metro-route-data-status.is-warning,
+  .metro-route-sheet__details .metro-route-fare {
+    margin-right: 0;
+    margin-left: 0;
+  }
+
+  .metro-route-sheet__details .metro-route-fare {
+    margin-top: 9px;
+    padding-top: 8px;
+  }
+
+  .metro-route-sheet__details .metro-route-fare__total {
+    font-size: 17px;
+  }
+
   .metro-timings-search {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -798,9 +1023,36 @@
   }
 }
 
+@keyframes metro-route-sheet-arrow {
+  0%, 100% { opacity: 0.58; transform: translateY(-2px); }
+  50% { opacity: 1; transform: translateY(3px); }
+}
+
+@media (max-width: 380px) {
+  .metro-route-sheet__body.has-route-legs {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 8px;
+  }
+
+  .metro-route-sheet__details .metro-route-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 640px) {
   .metro-station-field__options {
     max-height: min(260px, 36vh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .metro-route-sheet,
+  .metro-route-sheet__content {
+    transition-duration: 0.01ms;
+  }
+
+  .metro-route-sheet__arrow {
+    animation: none;
   }
 }
 
