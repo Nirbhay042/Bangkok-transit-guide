@@ -737,8 +737,8 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       data-testid="alternate-route-toggle"
                       aria-label={
                         selectedProvidedRoute.id === 'primary'
-                          ? 'Show alternate route'
-                          : 'Show primary route'
+                          ? `Show alternate route, ${providedRouteOptions.alternate.fareTHB} baht`
+                          : `Show primary route, ${providedRouteOptions.primary.fareTHB} baht`
                       }
                       onClick={() => setRouteChoice({
                         pairKey: routePairKey,
@@ -746,8 +746,8 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       })}
                     >
                       {selectedProvidedRoute.id === 'primary'
-                        ? 'Show alternate route'
-                        : 'Show primary route'}
+                        ? `Show alternate · ฿${providedRouteOptions.alternate.fareTHB}`
+                        : `Show primary · ฿${providedRouteOptions.primary.fareTHB}`}
                     </button>
                   )}
                 </div>
@@ -791,7 +791,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                     </div>
                   </div>
                 )}
-                {!route && (
+                {!route && selectedProvidedRoute && (
                   <p className="metro-route-data-status is-warning" role="status">
                     No connected map path is available, so the formula-based fare cannot be calculated.
                   </p>
