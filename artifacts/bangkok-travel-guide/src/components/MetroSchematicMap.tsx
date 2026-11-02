@@ -70,6 +70,7 @@ type SchematicLabel = {
 const INTERCHANGE_STATIONS: Array<[string, string, string, string]> = [
   ['Silom Line', 'Sala Daeng', 'MRT Blue Line', 'Si Lom'],
   ['Silom Line', 'Siam', 'Sukhumvit Line', 'Siam'],
+  ['Silom Line', 'Bang Wa', 'MRT Blue Line', 'Bang Wa'],
 ];
 
 function buildInterchangeConnectors(): MapInterchangeConnector[] {
