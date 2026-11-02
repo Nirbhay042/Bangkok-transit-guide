@@ -85,7 +85,7 @@
 
 .metro-schematic__label {
   fill: var(--bkk-copy, #211d27);
-  font: 600 15px/1 var(--app-font-sans, sans-serif);
+  font: 700 15px/1 var(--app-font-sans, sans-serif);
   paint-order: stroke;
   stroke: var(--bkk-surface, #fff);
   stroke-linejoin: round;
