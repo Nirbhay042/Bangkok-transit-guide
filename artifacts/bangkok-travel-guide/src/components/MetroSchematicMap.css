@@ -78,6 +78,11 @@
   stroke-width: 2px;
 }
 
+.metro-schematic__routes [data-route-active="true"] {
+  filter: brightness(1.35) saturate(1.25);
+  transition: filter 180ms ease;
+}
+
 .metro-schematic__label {
   fill: var(--bkk-copy, #211d27);
   font: 700 15px/1 var(--app-font-sans, sans-serif);
