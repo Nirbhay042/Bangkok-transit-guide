@@ -353,6 +353,18 @@ export function MetroSections({ section }: { section: MetroSection }) {
     if (!selectedFrom || !selectedTo || selectedFrom.name === selectedTo.name || !providedRouteOptions?.alternate) return null;
     return getMapRouteForOption(selectedFrom.name, selectedTo.name, providedRouteOptions.alternate);
   }, [selectedFrom, selectedTo, providedRouteOptions]);
+  const routeStationNames = useMemo(() => {
+    const names = new Set<string>();
+    route?.forEach((edge) => {
+      names.add(edge.from.toLocaleLowerCase());
+      names.add(edge.to.toLocaleLowerCase());
+    });
+    return names;
+  }, [route]);
+  const routeLabelAnchors = useMemo(
+    () => MAP_ANCHORS.filter((anchor) => routeStationNames.has(anchor.name.toLocaleLowerCase())),
+    [routeStationNames],
+  );
   const routeOverlaySegments = useMemo(() => getRouteOverlaySegments(route), [route]);
   const verticalRouteLegs = useMemo(() => getVerticalRouteLegs(route), [route]);
   const displayedRouteLegs = useMemo(() => {
@@ -886,6 +898,55 @@ export function MetroSections({ section }: { section: MetroSection }) {
                     draggable={false}
                     decoding="async"
                   />
+                  {route && (
+                    <svg
+                      className="metro-timings-map-label-reveal"
+                      viewBox={`0 0 ${STITCHED_MAP_WIDTH} ${STITCHED_MAP_HEIGHT}`}
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                    >
+                      <defs>
+                        <mask
+                          id={routeMaskId}
+                          x="0"
+                          y="0"
+                          width={STITCHED_MAP_WIDTH}
+                          height={STITCHED_MAP_HEIGHT}
+                          maskUnits="userSpaceOnUse"
+                          maskContentUnits="userSpaceOnUse"
+                        >
+                          <rect width={STITCHED_MAP_WIDTH} height={STITCHED_MAP_HEIGHT} fill="black" />
+                          {routeLabelAnchors.map((anchor) => {
+                            const [labelX, labelY, labelWidth, labelHeight] = anchor.labelBox
+                              ?? [anchor.labelX - 35, anchor.labelY - 7, 70, 14];
+                            const x = Math.max(0, labelX - 3);
+                            const y = Math.max(0, labelY - 2);
+                            const right = Math.min(STITCHED_MAP_WIDTH, labelX + labelWidth + 3);
+                            const bottom = Math.min(STITCHED_MAP_HEIGHT, labelY + labelHeight + 2);
+                            return (
+                              <rect
+                                key={anchor.name}
+                                x={x}
+                                y={y}
+                                width={Math.max(0, right - x)}
+                                height={Math.max(0, bottom - y)}
+                                fill="white"
+                              />
+                            );
+                          })}
+                        </mask>
+                      </defs>
+                      <image
+                        href={stitchedMapUrl}
+                        x="0"
+                        y="0"
+                        width={STITCHED_MAP_WIDTH}
+                        height={STITCHED_MAP_HEIGHT}
+                        preserveAspectRatio="none"
+                        mask={`url(#${routeMaskId})`}
+                      />
+                    </svg>
+                  )}
                   {route && (
                     <svg
                       className="metro-timings-map-route-overlay"

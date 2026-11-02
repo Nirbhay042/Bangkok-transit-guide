@@ -3,11 +3,11 @@ name: Metro route focus
 description: Expected route highlight and station-search behavior for the Bangkok metro map.
 ---
 
-When a route is selected, keep the original map route artwork and reveal only the connected path between the selected stations at full brightness; dim the rest of the map. Do not draw a separate colored route over the map or brighten neighboring unrelated lines. Keep route geometry available for the route summary and endpoint locations. Each station suggestion list must stay directly below its own search input. Run route geometry only after a station is selected, not on every query keystroke.
+When a route is selected, keep the original map route artwork and reveal only the connected path between the selected stations at full brightness; dim the rest of the map. Keep every station label along that path readable by revealing its original map pixels, not by redrawing a restyled text copy. Do not brighten neighboring unrelated lines. Keep route geometry available for the route summary and endpoint locations. Each station suggestion list must stay directly below its own search input. Run route geometry only after a station is selected, not on every query keystroke.
 
-**Why:** The user wants the route to remain part of the original map artwork, with unrelated map content dimmed rather than a separate route line drawn over it.
+**Why:** The user wants the route and labels to remain part of the original map artwork, with unrelated map content dimmed rather than separate route and label redraws.
 
-**How to apply:** Use the map's route geometry to reveal only the selected path and its station labels; keep unrelated paths dim, especially at interchanges.
+**How to apply:** Use map route geometry to reveal the selected path and masked source-image pixels for its station labels; keep unrelated paths and labels dim, especially at interchanges.
 
 When a station pair resolves to multiple shared service lines, test each direct line candidate until its SVG geometry produces a connected route. Do not assume the first shared line key matches the branch drawn on the map.
 
