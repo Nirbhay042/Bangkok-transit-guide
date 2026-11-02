@@ -922,7 +922,8 @@ export function MetroSections({ section }: { section: MetroSection }) {
                             const x = Math.max(0, labelX - 3);
                             const y = Math.max(0, labelY - 2);
                             const right = Math.min(STITCHED_MAP_WIDTH, labelX + labelWidth + 3);
-                            const bottom = Math.min(STITCHED_MAP_HEIGHT, labelY + labelHeight + 2);
+                            // OCR boxes cover English; reveal the Thai text directly beneath it too.
+                            const bottom = Math.min(STITCHED_MAP_HEIGHT, labelY + labelHeight + 18);
                             return (
                               <rect
                                 key={anchor.name}
