@@ -313,6 +313,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const routeSheetExpandedRef = useRef(false);
   const routeSheetGestureRef = useRef<{ pointerId: number; startY: number; moved: boolean } | null>(null);
   const suppressRouteSheetClickRef = useRef(false);
+  const routeSheetClickResetRef = useRef<number | null>(null);
   const [mapCopyStatus, setMapCopyStatus] = useState('');
   const [mapLocationPopup, setMapLocationPopup] = useState<{ text: string; x: number; y: number } | null>(null);
   const routePairKey = selectedFrom && selectedTo
@@ -354,7 +355,13 @@ export function MetroSections({ section }: { section: MetroSection }) {
     if (!gesture || gesture.pointerId !== event.pointerId) return;
     if (gesture.moved) {
       suppressRouteSheetClickRef.current = true;
-      window.setTimeout(() => { suppressRouteSheetClickRef.current = false; }, 0);
+      if (routeSheetClickResetRef.current !== null) {
+        window.clearTimeout(routeSheetClickResetRef.current);
+      }
+      routeSheetClickResetRef.current = window.setTimeout(() => {
+        suppressRouteSheetClickRef.current = false;
+        routeSheetClickResetRef.current = null;
+      }, 300);
     }
     routeSheetGestureRef.current = null;
   }
@@ -362,6 +369,10 @@ export function MetroSections({ section }: { section: MetroSection }) {
   function toggleRouteSheet() {
     if (suppressRouteSheetClickRef.current) {
       suppressRouteSheetClickRef.current = false;
+      if (routeSheetClickResetRef.current !== null) {
+        window.clearTimeout(routeSheetClickResetRef.current);
+        routeSheetClickResetRef.current = null;
+      }
       return;
     }
     setRouteSheetExpanded(!routeSheetExpandedRef.current);
@@ -430,6 +441,9 @@ export function MetroSections({ section }: { section: MetroSection }) {
     : `${new Intl.NumberFormat(locale).format(selectedProvidedRoute.timeMinutes)} min`;
   const compactRouteFare = selectedFare?.status === 'available' ? `฿${selectedFare.total}` : '—';
   const routeLegsFromStart = displayedRouteLegs.slice().reverse();
+  const showRouteSheet = Boolean(
+    selectedFrom && selectedTo && !routeDataLoading && (selectedProvidedRoute || route),
+  );
 
   useEffect(() => {
     let active = true;
@@ -760,7 +774,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
       </nav>
       {section === 'timings' && (
         <div className="metro-timings-layout">
-          <div className="metro-timings-search-column">
+          <div className={`metro-timings-search-column${showRouteSheet ? ' has-route-sheet' : ''}`}>
             <section className="metro-timings-search" aria-label="Metro station search">
               <StationPicker
                 direction="from"
