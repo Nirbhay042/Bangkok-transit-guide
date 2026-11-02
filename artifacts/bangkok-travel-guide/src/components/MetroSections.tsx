@@ -919,11 +919,11 @@ export function MetroSections({ section }: { section: MetroSection }) {
                           {routeLabelAnchors.map((anchor) => {
                             const [labelX, labelY, labelWidth, labelHeight] = anchor.labelBox
                               ?? [anchor.labelX - 35, anchor.labelY - 7, 70, 14];
-                            const x = Math.max(0, labelX - 3);
-                            const y = Math.max(0, labelY - 2);
-                            const right = Math.min(STITCHED_MAP_WIDTH, labelX + labelWidth + 3);
-                            // OCR boxes cover English; reveal the Thai text directly beneath it too.
-                            const bottom = Math.min(STITCHED_MAP_HEIGHT, labelY + labelHeight + 18);
+                            const x = Math.max(0, labelX - 12);
+                            const y = Math.max(0, labelY - 4);
+                            const right = Math.min(STITCHED_MAP_WIDTH, labelX + labelWidth + 12);
+                            // OCR boxes cover English; include the complete Thai line beneath it.
+                            const bottom = Math.min(STITCHED_MAP_HEIGHT, labelY + labelHeight + 36);
                             return (
                               <rect
                                 key={anchor.name}
