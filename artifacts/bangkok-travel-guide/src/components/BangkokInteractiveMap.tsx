@@ -950,7 +950,12 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     setTravelMode('walking');
     setRouteModeManuallySelected(false);
     mapWrapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    requestLocation(true);
+    setLocation(null);
+    setLivePosition(null);
+    setLocationAccuracy(null);
+    setOriginLabel('');
+    setOriginPlaceId('');
+    startLiveTracking();
   };
 
   const startDirectionsToPoint = (
