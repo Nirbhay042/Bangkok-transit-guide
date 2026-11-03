@@ -767,7 +767,10 @@
     height: 100%;
     max-width: none;
     transform: none;
+    pointer-events: none;
   }
+
+  .metro-timings-search-column > * { pointer-events: auto; }
 
   .metro-timings-search-column > .metro-timings-search {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
