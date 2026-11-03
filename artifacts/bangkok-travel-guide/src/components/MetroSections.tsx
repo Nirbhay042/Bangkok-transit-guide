@@ -366,8 +366,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
     if (Math.abs(deltaY) > 8) gesture.moved = true;
     if (!gesture.startedExpanded && Math.abs(deltaY) > 36) {
       setRouteSheetExpanded(true);
-    } else if (gesture.startedExpanded && deltaY < -36) {
-      setRouteSheetExpanded(false);
     }
   }
 
