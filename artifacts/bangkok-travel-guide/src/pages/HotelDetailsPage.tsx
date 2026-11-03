@@ -6,6 +6,7 @@ import { buildHotelDirectory, type HotelDirectoryListing } from '../data/hotel-d
 import { fetchBangkokHotels, getCachedBangkokHotels } from '../lib/overpass-hotels';
 import { queueHotelDestination } from '../lib/hotel-map-handoff';
 import { HotelRateSnapshotPanel } from '../components/HotelRateSnapshot';
+import { formatSnapshotPrice } from '../data/hotel-rate-snapshot';
 
 function websiteHost(website: string) {
   try {
@@ -135,7 +136,16 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
                 ? <a href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{listing.sourceName}<ArrowUpRight size={14} /></a>
                 : <strong>{listing.sourceName}</strong>}
             </div>
-            {listing.rateSnapshot && <div className="hotel-detail-source"><span>Rate source</span><strong>Agoda price snapshot</strong></div>}
+            {listing.rateSnapshot && <div className="hotel-detail-source">
+              <span>Rate source</span>
+              <strong>
+                {formatSnapshotPrice(listing.rateSnapshot.currentPrice)
+                  ? 'Agoda price snapshot'
+                  : listing.rateSnapshot.publicPriceEstimate
+                    ? `${listing.rateSnapshot.publicPriceEstimate.sourceName} public estimate`
+                    : 'No reliable public rate found'}
+              </strong>
+            </div>}
 
             <div className="hotel-detail-actions">
               {bookingUrl && (

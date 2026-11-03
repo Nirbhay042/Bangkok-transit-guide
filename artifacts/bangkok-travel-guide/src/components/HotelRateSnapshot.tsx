@@ -6,9 +6,16 @@ export function HotelRateSnapshotPanel({ snapshot, compact = false }: { snapshot
   const price = formatSnapshotPrice(snapshot.currentPrice);
   const originalPrice = formatSnapshotPrice(snapshot.originalPrice);
   const rating = cleanSnapshotRating(snapshot.rating);
+  const estimate = !price ? snapshot.publicPriceEstimate : undefined;
+  const estimatedPrice = estimate
+    ? `₹${new Intl.NumberFormat('en-IN').format(estimate.amountInr)}`
+    : '';
+  const sourcePrice = estimate
+    ? `${estimate.sourceCurrency} ${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(estimate.sourceAmount)}`
+    : '';
 
   return (
-    <section className={`hotel-rate-snapshot${compact ? ' hotel-rate-snapshot--compact' : ''}`} aria-label="Agoda rate snapshot">
+    <section className={`hotel-rate-snapshot${compact ? ' hotel-rate-snapshot--compact' : ''}`} aria-label={price ? 'Agoda rate snapshot' : 'Hotel rate information'}>
       <div className="hotel-rate-snapshot__grid">
         <div className="hotel-rate-snapshot__item">
           <small>Agoda guest rating</small>
@@ -24,6 +31,29 @@ export function HotelRateSnapshotPanel({ snapshot, compact = false }: { snapshot
             </strong>
             <span>per night</span>
             {snapshot.discount && <span className="hotel-rate-snapshot__discount">Discount shown: {snapshot.discount}</span>}
+          </div>
+        )}
+        {estimate && (
+          <div className="hotel-rate-snapshot__item hotel-rate-snapshot__estimate">
+            <small>Estimated nightly price · public listing</small>
+            <strong>{estimatedPrice}</strong>
+            <span>Estimate only · not a live or date-specific quote</span>
+            <details>
+              <summary>Rate source and date</summary>
+              <p>{estimate.sourceName} listed {sourcePrice} per night. {estimate.basis}</p>
+              {estimate.fxRateToInr && estimate.fxRateDate && (
+                <p>Converted using 1 {estimate.sourceCurrency} = ₹{estimate.fxRateToInr.toLocaleString('en-IN')} on {estimate.fxRateDate}.</p>
+              )}
+              <a href={estimate.sourceUrl} target="_blank" rel="noreferrer">Open rate source</a>
+              {estimate.fxRateSourceUrl && <a href={estimate.fxRateSourceUrl} target="_blank" rel="noreferrer">Exchange-rate source</a>}
+            </details>
+          </div>
+        )}
+        {!price && !estimate && (
+          <div className="hotel-rate-snapshot__item">
+            <small>Price per night</small>
+            <strong>Not listed</strong>
+            <span>No reliable public rate was found.</span>
           </div>
         )}
       </div>
