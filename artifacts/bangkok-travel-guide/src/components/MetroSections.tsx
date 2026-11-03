@@ -425,6 +425,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
     const gesture = routeSheetTouchGestureRef.current;
     const touch = event.touches[0];
     if (!gesture || !touch) return;
+    if (event.cancelable) event.preventDefault();
     const deltaY = touch.clientY - gesture.startY;
     if (Math.abs(deltaY) > 8) gesture.moved = true;
     if (!gesture.startedExpanded && deltaY > 36) {
