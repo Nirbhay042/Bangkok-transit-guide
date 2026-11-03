@@ -454,7 +454,7 @@
 
   .metro-map-planner__field { gap: 7px; padding-bottom: 0; }
   .metro-map-planner__field-label { gap: 7px; font-size: 11px; }
-  .metro-map-planner__field input { min-height: 52px; padding-inline: 11px; font-size: 14px; }
+  .metro-map-planner__field input { min-height: 52px; padding-inline: 11px; font-size: 16px; }
   .metro-map-planner__station-options { max-height: 42dvh; }
   .metro-map-planner__station-option { min-height: 45px; }
   .metro-map-planner__connector {

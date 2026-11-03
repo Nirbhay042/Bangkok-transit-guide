@@ -9,7 +9,6 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent as ReactPointerEvent,
-  type TouchEvent as ReactTouchEvent,
 } from 'react';
 import { Link } from 'wouter';
 import { AppShell } from './AppShell';
@@ -17,12 +16,12 @@ import { useLanguage } from '../i18n/LanguageProvider';
 import { mapUiTranslations } from '../i18n/templateTranslations';
 import { metroFieldTranslations } from '../i18n/metroFieldTranslations';
 import stationCatalog from '../data/metro-station-catalog.txt?raw';
-import { normalizeStationName } from '../data/metro-station-options';
+import { getProvidedRouteOptions, type ProvidedRouteOptions } from '../data/metro-route-options';
 import { STITCHED_MAP_HEIGHT, STITCHED_MAP_WIDTH } from '../data/stitched-map-geometry';
 import { MetroSchematicMap } from './MetroSchematicMap';
 import {
   findStitchedRoute,
-  findSecondShortestStitchedRoute,
+  findStitchedRouteByLineGroups,
   getStationAnchor,
   isStationOnStitchedMap,
   listStationAnchors,
@@ -87,57 +86,6 @@ type VerticalRouteLeg = {
   colors?: string[];
 };
 
-type RouteDetailStep =
-  | { kind: 'station'; name: string; thaiName: string; lineName: string; color: string }
-  | { kind: 'transfer'; station: string; fromLine: string; toLine: string; color: string };
-
-function getRouteDetailSteps(route: RouteEdge[] | null): RouteDetailStep[] {
-  if (!route?.length) return [];
-  const steps: RouteDetailStep[] = [];
-  const appendStation = (name: string, line: string, color: string) => {
-    const previous = steps[steps.length - 1];
-    if (previous?.kind === 'station' && normalizeStationName(previous.name) === normalizeStationName(name)) return;
-    const station = STATIONS.find((item) =>
-      normalizeStationName(item.name) === normalizeStationName(name)
-      || item.aliases.some((alias) => normalizeStationName(alias) === normalizeStationName(name)));
-    steps.push({
-      kind: 'station',
-      name,
-      thaiName: station?.aliases.find((alias) => /[\u0e00-\u0e7f]/.test(alias)) ?? '',
-      lineName: LINE_DETAILS[line]?.name ?? line,
-      color,
-    });
-  };
-
-  route.forEach((edge, index) => {
-    if (edge.line === 'transfer') {
-      const previousLine = route[index - 1];
-      const nextLine = route[index + 1];
-      if (previousLine && nextLine && previousLine.line !== 'transfer' && nextLine.line !== 'transfer') {
-        steps.push({
-          kind: 'transfer',
-          station: edge.to,
-          fromLine: LINE_DETAILS[previousLine.line]?.name ?? previousLine.line,
-          toLine: LINE_DETAILS[nextLine.line]?.name ?? nextLine.line,
-          color: nextLine.color,
-        });
-        appendStation(edge.to, nextLine.line, nextLine.color);
-      }
-      return;
-    }
-    if (!steps.length) appendStation(edge.from, edge.line, edge.color);
-    else {
-      const lastStation = [...steps].reverse().find((step) => step.kind === 'station');
-      if (lastStation?.kind === 'station'
-        && normalizeStationName(lastStation.name) !== normalizeStationName(edge.from)) {
-        appendStation(edge.from, edge.line, edge.color);
-      }
-    }
-    appendStation(edge.to, edge.line, edge.color);
-  });
-  return steps;
-}
-
 function getVerticalRouteLegs(route: RouteEdge[] | null): VerticalRouteLeg[] {
   if (!route) return [];
   const legs: VerticalRouteLeg[] = [];
@@ -148,6 +96,32 @@ function getVerticalRouteLegs(route: RouteEdge[] | null): VerticalRouteLeg[] {
     legs.push({ line: edge.line, color: edge.color });
   }
   return legs.reverse();
+}
+
+type RouteOverlaySegment = { key: string; color: string; points: RouteEdge['points'] };
+function getRouteOverlaySegments(route: RouteEdge[] | null): RouteOverlaySegment[] {
+  if (!route) return [];
+  const segments: RouteOverlaySegment[] = [];
+  route.forEach((edge, index) => {
+    if (edge.line !== 'transfer') {
+      segments.push({ key: `line-${index}`, color: edge.color, points: edge.points });
+      return;
+    }
+
+    const start = edge.points[0];
+    const end = edge.points[edge.points.length - 1];
+    if (!start || !end) return;
+    const midpoint = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 };
+    const previous = route[index - 1];
+    const next = route[index + 1];
+    if (previous && previous.line !== 'transfer') {
+      segments.push({ key: `transfer-from-${index}`, color: previous.color, points: [start, midpoint] });
+    }
+    if (next && next.line !== 'transfer') {
+      segments.push({ key: `transfer-to-${index}`, color: next.color, points: [midpoint, end] });
+    }
+  });
+  return segments;
 }
 
 function StationPicker({
@@ -282,6 +256,17 @@ function popupPlacement(x: number, y: number) {
   return `is-${xp < 18 ? 'left' : xp > 82 ? 'right' : 'center'} is-${yp < 12 ? 'below' : 'above'}`;
 }
 
+function mapLabelRows(name: string, height: number): string[] {
+  const words = name.split(' ');
+  const rowCount = Math.min(words.length, 3, Math.max(1, Math.round(height / 14)));
+  const rows: string[] = [];
+  while (words.length && rows.length < rowCount) {
+    const wordsThisRow = Math.ceil(words.length / (rowCount - rows.length));
+    rows.push(words.splice(0, wordsThisRow).join(' '));
+  }
+  return rows;
+}
+
 function endpointPopupPlacement(
   point: { x: number; y: number },
   other: { x: number; y: number } | null | undefined,
@@ -320,20 +305,13 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const [isMapDragging, setIsMapDragging] = useState(false);
   const [selectedFrom, setSelectedFrom] = useState<Station | null>(null);
   const [selectedTo, setSelectedTo] = useState<Station | null>(null);
+  const [providedRouteOptions, setProvidedRouteOptions] = useState<ProvidedRouteOptions | null>(null);
+  const [routeDataLoading, setRouteDataLoading] = useState(false);
+  const [routeDataFailed, setRouteDataFailed] = useState(false);
   const [routeChoice, setRouteChoice] = useState<{ pairKey: string; choice: 'primary' | 'alternate' } | null>(null);
   const [isRouteSheetExpanded, setIsRouteSheetExpanded] = useState(false);
   const routeSheetExpandedRef = useRef(false);
-  const routeSheetGestureRef = useRef<{
-    pointerId: number;
-    startY: number;
-    moved: boolean;
-    startedExpanded: boolean;
-  } | null>(null);
-  const routeSheetTouchGestureRef = useRef<{
-    startY: number;
-    moved: boolean;
-    startedExpanded: boolean;
-  } | null>(null);
+  const routeSheetGestureRef = useRef<{ pointerId: number; startY: number; moved: boolean } | null>(null);
   const suppressRouteSheetClickRef = useRef(false);
   const routeSheetClickResetRef = useRef<number | null>(null);
   const [mapCopyStatus, setMapCopyStatus] = useState('');
@@ -351,17 +329,11 @@ export function MetroSections({ section }: { section: MetroSection }) {
   }, [routePairKey]);
 
   function handleRouteSheetPointerDown(event: ReactPointerEvent<HTMLButtonElement>) {
-    if (event.pointerType === 'touch' || (event.pointerType === 'mouse' && event.button !== 0)) return;
-    if (routeSheetClickResetRef.current !== null) {
-      window.clearTimeout(routeSheetClickResetRef.current);
-      routeSheetClickResetRef.current = null;
-    }
-    suppressRouteSheetClickRef.current = false;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
     routeSheetGestureRef.current = {
       pointerId: event.pointerId,
       startY: event.clientY,
       moved: false,
-      startedExpanded: routeSheetExpandedRef.current,
     };
     event.currentTarget.setPointerCapture(event.pointerId);
   }
@@ -371,73 +343,16 @@ export function MetroSections({ section }: { section: MetroSection }) {
     if (!gesture || gesture.pointerId !== event.pointerId) return;
     const deltaY = event.clientY - gesture.startY;
     if (Math.abs(deltaY) > 8) gesture.moved = true;
-    if (!gesture.startedExpanded && Math.abs(deltaY) > 36) {
+    if (deltaY > 36 && !routeSheetExpandedRef.current) {
       setRouteSheetExpanded(true);
+    } else if (deltaY < -36 && routeSheetExpandedRef.current) {
+      setRouteSheetExpanded(false);
     }
   }
 
   function handleRouteSheetPointerEnd(event: ReactPointerEvent<HTMLButtonElement>) {
     const gesture = routeSheetGestureRef.current;
     if (!gesture || gesture.pointerId !== event.pointerId) return;
-    const finalDeltaY = event.clientY - gesture.startY;
-    if (Math.abs(finalDeltaY) > 8) gesture.moved = true;
-    const draggedEnoughToExpand = !gesture.startedExpanded && Math.abs(finalDeltaY) > 36;
-    if (draggedEnoughToExpand) {
-      setRouteSheetExpanded(true);
-    }
-    if (event.type === 'pointerup' && !gesture.moved) {
-      setRouteSheetExpanded(!gesture.startedExpanded);
-    }
-    if (gesture.moved || event.type === 'pointerup') {
-      suppressRouteSheetClickRef.current = true;
-      if (routeSheetClickResetRef.current !== null) {
-        window.clearTimeout(routeSheetClickResetRef.current);
-      }
-      routeSheetClickResetRef.current = window.setTimeout(() => {
-        suppressRouteSheetClickRef.current = false;
-        routeSheetClickResetRef.current = null;
-      }, 700);
-    }
-    routeSheetGestureRef.current = null;
-  }
-
-  function handleRouteSheetTouchStart(event: ReactTouchEvent<HTMLButtonElement>) {
-    const touch = event.touches[0];
-    if (!touch) return;
-    if (routeSheetClickResetRef.current !== null) {
-      window.clearTimeout(routeSheetClickResetRef.current);
-      routeSheetClickResetRef.current = null;
-    }
-    suppressRouteSheetClickRef.current = false;
-    routeSheetTouchGestureRef.current = {
-      startY: touch.clientY,
-      moved: false,
-      startedExpanded: routeSheetExpandedRef.current,
-    };
-  }
-
-  function handleRouteSheetTouchMove(event: ReactTouchEvent<HTMLButtonElement>) {
-    const gesture = routeSheetTouchGestureRef.current;
-    const touch = event.touches[0];
-    if (!gesture || !touch) return;
-    const deltaY = touch.clientY - gesture.startY;
-    if (Math.abs(deltaY) > 8) gesture.moved = true;
-    if (!gesture.startedExpanded && deltaY > 36) {
-      setRouteSheetExpanded(true);
-    }
-  }
-
-  function handleRouteSheetTouchEnd(event: ReactTouchEvent<HTMLButtonElement>) {
-    const gesture = routeSheetTouchGestureRef.current;
-    if (!gesture) return;
-    const touch = event.changedTouches[0];
-    if (touch) {
-      const deltaY = touch.clientY - gesture.startY;
-      if (Math.abs(deltaY) > 8) gesture.moved = true;
-      if (!gesture.startedExpanded && deltaY > 36) {
-        setRouteSheetExpanded(true);
-      }
-    }
     if (gesture.moved) {
       suppressRouteSheetClickRef.current = true;
       if (routeSheetClickResetRef.current !== null) {
@@ -446,9 +361,9 @@ export function MetroSections({ section }: { section: MetroSection }) {
       routeSheetClickResetRef.current = window.setTimeout(() => {
         suppressRouteSheetClickRef.current = false;
         routeSheetClickResetRef.current = null;
-      }, 700);
+      }, 300);
     }
-    routeSheetTouchGestureRef.current = null;
+    routeSheetGestureRef.current = null;
   }
 
   function toggleRouteSheet() {
@@ -463,38 +378,49 @@ export function MetroSections({ section }: { section: MetroSection }) {
     setRouteSheetExpanded(!routeSheetExpandedRef.current);
   }
 
-  const shortestMapRoute = useMemo(() => {
+  const selectedProvidedRoute = providedRouteOptions
+    ? routeChoice?.pairKey === routePairKey && routeChoice.choice === 'alternate'
+      ? providedRouteOptions.alternate ?? providedRouteOptions.primary
+      : providedRouteOptions.primary
+    : null;
+  const route = useMemo(() => {
     if (!selectedFrom || !selectedTo || selectedFrom.name === selectedTo.name) return null;
+    if (selectedProvidedRoute) {
+      const suppliedPath = findStitchedRouteByLineGroups(
+        selectedFrom.name,
+        selectedTo.name,
+        selectedProvidedRoute,
+      );
+      if (suppliedPath) return suppliedPath;
+    }
     return findStitchedRoute(selectedFrom.name, selectedTo.name);
-  }, [selectedFrom, selectedTo]);
-  const secondShortestMapRoute = useMemo(() => {
-    if (!selectedFrom || !selectedTo || selectedFrom.name === selectedTo.name) return null;
-    return findSecondShortestStitchedRoute(selectedFrom.name, selectedTo.name);
-  }, [selectedFrom, selectedTo]);
-  const isAlternateSelected = routeChoice?.pairKey === routePairKey
-    && routeChoice.choice === 'alternate'
-    && Boolean(secondShortestMapRoute);
-  const route = isAlternateSelected ? secondShortestMapRoute : shortestMapRoute;
+  }, [selectedFrom, selectedTo, selectedProvidedRoute]);
+  const routeStationNames = useMemo(() => {
+    const names = new Set<string>();
+    route?.forEach((edge) => {
+      names.add(edge.from.toLocaleLowerCase());
+      names.add(edge.to.toLocaleLowerCase());
+    });
+    return names;
+  }, [route]);
+  const routeOverlaySegments = useMemo(() => getRouteOverlaySegments(route), [route]);
   const verticalRouteLegs = useMemo(() => getVerticalRouteLegs(route), [route]);
-  const routeDetailSteps = useMemo(() => getRouteDetailSteps(route), [route]);
   const displayedRouteLegs = useMemo(() => {
     if (route) return verticalRouteLegs;
-    return [];
-  }, [route, verticalRouteLegs]);
+    return (selectedProvidedRoute?.lineGroups ?? []).slice().reverse().map((group) => {
+      const colors = group.map((line) => LINE_DETAILS[line]?.color ?? '#776b82');
+      return {
+        line: group[0] ?? '',
+        color: colors[0] ?? '#776b82',
+        colors,
+        displayName: group.map((line) => LINE_DETAILS[line]?.name ?? line).join(' / '),
+      };
+    });
+  }, [route, verticalRouteLegs, selectedProvidedRoute]);
   const selectedFare = useMemo(
     () => calculateOfficialAdultFare(route),
     [route],
   );
-  const shortestFare = useMemo(
-    () => calculateOfficialAdultFare(shortestMapRoute),
-    [shortestMapRoute],
-  );
-  const secondShortestFare = useMemo(
-    () => calculateOfficialAdultFare(secondShortestMapRoute),
-    [secondShortestMapRoute],
-  );
-  const fareLabel = (fare: ReturnType<typeof calculateOfficialAdultFare>) =>
-    fare?.status === 'available' ? `฿${fare.total}` : 'Fare unavailable';
   const routeMetricLabels = {
     distance: mapUiTranslations[locale].Distance ?? 'Distance',
     time: mapUiTranslations[locale]['Estimated time'] ?? 'Estimated time',
@@ -507,14 +433,44 @@ export function MetroSections({ section }: { section: MetroSection }) {
     expand: mapUiTranslations[locale]['Expand route details'] ?? 'Expand route details',
     collapse: mapUiTranslations[locale]['Collapse route details'] ?? 'Collapse route details',
   };
-  const compactRouteDistance = routeMetricLabels.unavailable;
-  const compactRouteTime = routeMetricLabels.unavailable;
+  const compactRouteDistance = selectedProvidedRoute?.distanceKm === undefined
+    ? routeMetricLabels.unavailable
+    : `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(selectedProvidedRoute.distanceKm)} km`;
+  const compactRouteTime = selectedProvidedRoute?.timeMinutes === undefined
+    ? routeMetricLabels.unavailable
+    : `${new Intl.NumberFormat(locale).format(selectedProvidedRoute.timeMinutes)} min`;
   const compactRouteFare = selectedFare?.status === 'available' ? `฿${selectedFare.total}` : '—';
   const routeLegsFromStart = displayedRouteLegs.slice().reverse();
   const showRouteSheet = Boolean(
-    selectedFrom && selectedTo && selectedFrom.name !== selectedTo.name,
+    selectedFrom && selectedTo && !routeDataLoading && (selectedProvidedRoute || route),
   );
 
+  useEffect(() => {
+    let active = true;
+    if (!selectedFrom || !selectedTo || selectedFrom.name === selectedTo.name) {
+      setProvidedRouteOptions(null);
+      setRouteDataLoading(false);
+      setRouteDataFailed(false);
+      return () => { active = false; };
+    }
+
+    setProvidedRouteOptions(null);
+    setRouteDataLoading(true);
+    setRouteDataFailed(false);
+    getProvidedRouteOptions(selectedFrom.name, selectedTo.name)
+      .then((options) => {
+        if (!active) return;
+        setProvidedRouteOptions(options);
+        setRouteDataLoading(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setProvidedRouteOptions(null);
+        setRouteDataLoading(false);
+        setRouteDataFailed(true);
+      });
+    return () => { active = false; };
+  }, [selectedFrom, selectedTo]);
   function selectFromStation(station: Station | null) {
     setSelectedFrom(station);
     setRouteChoice(null);
@@ -832,7 +788,21 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 onSelect={selectToStation}
               />
             </section>
-            {showRouteSheet && selectedFrom && selectedTo && (
+            {routeDataLoading && (
+              <p className="metro-route-data-status" role="status">Looking up the supplied route and fare…</p>
+            )}
+            {routeDataFailed && (
+              <p className="metro-route-data-status is-error" role="alert">
+                Route data could not be loaded. Please select the stations again.
+              </p>
+            )}
+            {selectedFrom && selectedTo && selectedFrom.name !== selectedTo.name
+              && !routeDataLoading && !routeDataFailed && !providedRouteOptions && (
+                <p className="metro-route-data-status" role="status">
+                  No route entry was found for this station pair in the supplied route sheets.
+                </p>
+              )}
+            {selectedFrom && selectedTo && !routeDataLoading && (selectedProvidedRoute || route) && (
               <section
                 className={`metro-route-summary metro-route-sheet${isRouteSheetExpanded ? ' is-expanded' : ''}`}
                 aria-label={`Route from ${selectedFrom.name} to ${selectedTo.name}`}
@@ -849,28 +819,8 @@ export function MetroSections({ section }: { section: MetroSection }) {
                   onPointerMove={handleRouteSheetPointerMove}
                   onPointerUp={handleRouteSheetPointerEnd}
                   onPointerCancel={handleRouteSheetPointerEnd}
-                  onTouchStart={handleRouteSheetTouchStart}
-                  onTouchMove={handleRouteSheetTouchMove}
-                  onTouchEnd={handleRouteSheetTouchEnd}
-                  onTouchCancel={handleRouteSheetTouchEnd}
                 >
-                  <span className="metro-route-sheet__route-line" aria-hidden="true">
-                    {routeLegsFromStart[0] && (
-                      <span
-                        className="metro-route-sheet__route-start"
-                        style={{ backgroundColor: routeLegsFromStart[0].color }}
-                      />
-                    )}
-                    {routeLegsFromStart.map((leg, index) => (
-                      <span
-                        className="metro-route-sheet__route-segment"
-                        key={`${leg.line}-${index}`}
-                        style={{ background: leg.colors?.length ? `linear-gradient(90deg, ${leg.colors.join(', ')})` : leg.color }}
-                      >
-                        <span style={{ backgroundColor: leg.colors?.[leg.colors.length - 1] ?? leg.color }} />
-                      </span>
-                    ))}
-                  </span>
+                  <span className="metro-route-sheet__grabber" aria-hidden="true" />
                   <span className="metro-route-sheet__stations">
                     <strong>{selectedFrom.name}</strong>
                     <span aria-hidden="true">→</span>
@@ -892,61 +842,29 @@ export function MetroSections({ section }: { section: MetroSection }) {
                   <div className={`metro-route-sheet__body${displayedRouteLegs.length ? ' has-route-legs' : ''}`}>
                     <div className="metro-route-summary__heading-row">
                       <div className="metro-route-summary__heading">
-                        {isAlternateSelected ? 'Second-shortest map route' : 'Shortest map route'}
+                        {selectedProvidedRoute?.label ?? 'Shortest map route'}
                       </div>
-                      {secondShortestMapRoute && (
+                      {selectedProvidedRoute && providedRouteOptions?.alternate && (
                         <button
                           type="button"
                           className="metro-route-summary__alternate"
                           data-testid="alternate-route-toggle"
                           aria-label={
-                            isAlternateSelected
-                              ? `Show shortest route, ${fareLabel(shortestFare)}`
-                              : `Show second-shortest route, ${fareLabel(secondShortestFare)}`
+                            selectedProvidedRoute.id === 'primary'
+                              ? `Show alternate route, ${providedRouteOptions.alternate.fareTHB} baht`
+                              : `Show primary route, ${providedRouteOptions.primary.fareTHB} baht`
                           }
                           onClick={() => setRouteChoice({
                             pairKey: routePairKey,
-                            choice: isAlternateSelected ? 'primary' : 'alternate',
+                            choice: selectedProvidedRoute.id === 'primary' ? 'alternate' : 'primary',
                           })}
                         >
-                          {isAlternateSelected
-                            ? `Show shortest · ${fareLabel(shortestFare)}`
-                            : `Show 2nd shortest · ${fareLabel(secondShortestFare)}`}
+                          {selectedProvidedRoute.id === 'primary'
+                            ? `Show alternate · ฿${providedRouteOptions.alternate.fareTHB}`
+                            : `Show primary · ฿${providedRouteOptions.primary.fareTHB}`}
                         </button>
                       )}
                     </div>
-                    {!route && (
-                      <p className="metro-route-data-status" role="status">
-                        No connected map path is available for this station pair.
-                      </p>
-                    )}
-                    {routeDetailSteps.length > 0 && (
-                      <ol className="metro-route-detail-list" aria-label="Detailed station-by-station route">
-                        {routeDetailSteps.map((step, index) => step.kind === 'transfer' ? (
-                          <li className="metro-route-detail-list__transfer" key={`transfer-${index}`}>
-                            <span className="metro-route-detail-list__transfer-mark" aria-hidden="true">↳</span>
-                            <span>
-                              <strong>Change at {step.station}</strong>
-                              <small>{step.fromLine} → {step.toLine}</small>
-                            </span>
-                          </li>
-                        ) : (
-                          <li
-                            className={`metro-route-detail-list__station${index === 0 ? ' is-origin' : ''}${index === routeDetailSteps.length - 1 ? ' is-destination' : ''}`}
-                            key={`station-${index}`}
-                          >
-                            <span className="metro-route-detail-list__station-line" style={{ backgroundColor: step.color }} aria-hidden="true" />
-                            <span className="metro-route-detail-list__station-copy">
-                              <strong>{step.name}</strong>
-                              {step.thaiName && <small lang="th">{step.thaiName}</small>}
-                            </span>
-                            <small className="metro-route-detail-list__line-name">
-                              {index === 0 ? 'From' : index === routeDetailSteps.length - 1 ? 'To' : step.lineName}
-                            </small>
-                          </li>
-                        ))}
-                      </ol>
-                    )}
                     {routeLegsFromStart.length > 0 && (
                       <div className="metro-route-summary__timeline">
                         <div className="metro-route-summary__row is-endpoint">
@@ -988,6 +906,16 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       </div>
                     )}
                     <div className="metro-route-sheet__details">
+                      {!route && selectedProvidedRoute && (
+                        <p className="metro-route-data-status is-warning" role="status">
+                          No connected map path is available, so the formula-based fare cannot be calculated.
+                        </p>
+                      )}
+                      {!route && selectedProvidedRoute?.routeDescription && (
+                        <p className="metro-route-source-description">
+                          {selectedProvidedRoute.routeDescription}
+                        </p>
+                      )}
                       <dl className="metro-route-metrics" data-testid="metro-route-metrics">
                         <div className="metro-route-metric">
                           <dt>{routeMetricLabels.distance}</dt>
@@ -1010,18 +938,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
                           </span>
                         )}
                       </div>
-                    </div>
-                    <div className="metro-route-sheet__actions">
-                      <button type="button" onClick={() => setRouteSheetExpanded(false)}>Back to map</button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          selectFromStation(null);
-                          selectToStation(null);
-                        }}
-                      >
-                        Clear route
-                      </button>
                     </div>
                   </div>
                 </div>
