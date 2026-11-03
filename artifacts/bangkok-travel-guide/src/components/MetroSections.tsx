@@ -15,8 +15,14 @@ import { AppShell } from './AppShell';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { mapUiTranslations } from '../i18n/templateTranslations';
 import { metroFieldTranslations } from '../i18n/metroFieldTranslations';
-import stationCatalog from '../data/metro-station-catalog.txt?raw';
 import { getProvidedRouteOptions, type ProvidedRouteOptions } from '../data/metro-route-options';
+import {
+  buildMetroPlannerLines,
+  buildMetroStationOptions,
+  normalizeStationName,
+  STATION_LINE_LABEL_COLORS,
+  STATION_LINE_NAMES,
+} from '../data/metro-station-options';
 import { STITCHED_MAP_HEIGHT, STITCHED_MAP_WIDTH } from '../data/stitched-map-geometry';
 import { MetroSchematicMap } from './MetroSchematicMap';
 import {
@@ -50,34 +56,29 @@ const LINE_DETAILS: Record<string, TransitLine> = {
   'APM Gold Line': { name: 'APM Gold Line', color: '#a58704' },
 };
 
-function buildStationList(catalog: string): Station[] {
-  const stations = new Map<string, Station>();
-  let activeLine: TransitLine | undefined;
-  const rows = catalog.split(/\r?\n/).map((row) => row.trim()).filter(Boolean);
+const STATIONS: Station[] = buildMetroStationOptions(buildMetroPlannerLines()).map((station) => ({
+  name: station.name,
+  aliases: station.aliases,
+  lines: station.lines.map((key) => ({
+    name: STATION_LINE_NAMES[key],
+    color: STATION_LINE_LABEL_COLORS[key],
+  })),
+}));
 
-  for (let index = 0; index < rows.length; index += 1) {
-    const row = rows[index]!;
-    const line = LINE_DETAILS[row];
-    if (line) {
-      activeLine = line;
-      continue;
-    }
-
-    const stationLine = activeLine;
-    if (!stationLine) continue;
-    const nextRow = rows[index + 1];
-    const aliases = nextRow && /[\u0e00-\u0e7f]/.test(nextRow) ? [nextRow] : [];
-    const key = row.toLocaleLowerCase();
-    const station = stations.get(key) ?? { name: row, aliases: [], lines: [] };
-    station.aliases.push(...aliases);
-    if (!station.lines.some((item) => item.name === stationLine.name)) station.lines.push(stationLine);
-    stations.set(key, station);
-    if (aliases.length) index += 1;
-  }
-  return [...stations.values()];
+function findStationByQueryName(value: string | null): Station | null {
+  if (!value) return null;
+  const normalized = normalizeStationName(value);
+  if (!normalized) return null;
+  return STATIONS.find((station) => (
+    normalizeStationName(station.name) === normalized
+    || station.aliases.some((alias) => normalizeStationName(alias) === normalized)
+  )) ?? null;
 }
 
-const STATIONS = buildStationList(stationCatalog);
+function getInitialStationFromQuery(param: 'from' | 'to'): Station | null {
+  if (typeof window === 'undefined') return null;
+  return findStationByQueryName(new URLSearchParams(window.location.search).get(param));
+}
 
 type VerticalRouteLeg = {
   line: string;
@@ -126,19 +127,23 @@ function getRouteOverlaySegments(route: RouteEdge[] | null): RouteOverlaySegment
 
 function StationPicker({
   direction,
+  selectedStation,
   onSelect,
 }: {
   direction: 'from' | 'to';
-  pairedStationName?: string;
+  selectedStation: Station | null;
   onSelect: (station: Station | null) => void;
 }) {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(selectedStation?.name ?? '');
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = `metro-${direction}-stations`;
   const label = direction === 'from' ? 'From' : 'To';
+  useEffect(() => {
+    if (selectedStation) setQuery(selectedStation.name);
+  }, [selectedStation?.name]);
   const filteredStations = useMemo(() => {
     const term = query.trim().toLocaleLowerCase();
     return STATIONS.filter((station) => !term
@@ -286,10 +291,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const mapViewportRef = useRef<HTMLDivElement>(null);
   const mapCanvasRef = useRef<HTMLDivElement>(null);
   const mapPanRef = useRef({ x: 0, y: 0 });
-  const activeTouchPointersRef = useRef(new Map<number, { x: number; y: number }>());
-  const pinchGestureRef = useRef<{ distance: number; zoom: number } | null>(null);
-  const pendingPinchZoomRef = useRef<number | null>(null);
-  const pinchZoomFrameRef = useRef<number | null>(null);
+  const activeTouchPointersRef = useRef(new Set<number>());
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
@@ -306,8 +308,8 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const [mapZoom, setMapZoom] = useState(1);
   const mapZoomRef = useRef(mapZoom);
   const [isMapDragging, setIsMapDragging] = useState(false);
-  const [selectedFrom, setSelectedFrom] = useState<Station | null>(null);
-  const [selectedTo, setSelectedTo] = useState<Station | null>(null);
+  const [selectedFrom, setSelectedFrom] = useState<Station | null>(() => getInitialStationFromQuery('from'));
+  const [selectedTo, setSelectedTo] = useState<Station | null>(() => getInitialStationFromQuery('to'));
   const [providedRouteOptions, setProvidedRouteOptions] = useState<ProvidedRouteOptions | null>(null);
   const [routeDataLoading, setRouteDataLoading] = useState(false);
   const [routeDataFailed, setRouteDataFailed] = useState(false);
@@ -554,7 +556,49 @@ export function MetroSections({ section }: { section: MetroSection }) {
       changeMapZoom((current) => current + (event.deltaY < 0 ? 0.15 : -0.15));
     };
     wheelTarget.addEventListener('wheel', zoomWithTrackpad, { passive: false });
-    return () => wheelTarget.removeEventListener('wheel', zoomWithTrackpad);
+
+    let pinchStart: { distance: number; zoom: number } | null = null;
+    let pendingZoom: number | null = null;
+    let zoomFrame: number | null = null;
+    const touchDistance = (touches: TouchList) => {
+      const first = touches[0];
+      const second = touches[1];
+      if (!first || !second) return 0;
+      return Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY);
+    };
+    const startMapPinch = (event: TouchEvent) => {
+      if (event.touches.length !== 2) return;
+      const distance = touchDistance(event.touches);
+      if (distance > 0) pinchStart = { distance, zoom: mapZoomRef.current };
+    };
+    const zoomMapWithPinch = (event: TouchEvent) => {
+      if (event.touches.length !== 2 || !pinchStart) return;
+      if (event.cancelable) event.preventDefault();
+      const distance = touchDistance(event.touches);
+      if (!distance || !pinchStart.distance) return;
+      pendingZoom = Math.max(MIN_MAP_ZOOM, Math.min(MAX_MAP_ZOOM, pinchStart.zoom * distance / pinchStart.distance));
+      if (zoomFrame !== null) return;
+      zoomFrame = window.requestAnimationFrame(() => {
+        zoomFrame = null;
+        if (pendingZoom !== null) changeMapZoom(Number(pendingZoom.toFixed(2)));
+      });
+    };
+    const endMapPinch = (event: TouchEvent) => {
+      if (event.touches.length < 2) pinchStart = null;
+    };
+    viewport.addEventListener('touchstart', startMapPinch, { passive: true });
+    viewport.addEventListener('touchmove', zoomMapWithPinch, { passive: false });
+    viewport.addEventListener('touchend', endMapPinch, { passive: true });
+    viewport.addEventListener('touchcancel', endMapPinch, { passive: true });
+
+    return () => {
+      wheelTarget.removeEventListener('wheel', zoomWithTrackpad);
+      viewport.removeEventListener('touchstart', startMapPinch);
+      viewport.removeEventListener('touchmove', zoomMapWithPinch);
+      viewport.removeEventListener('touchend', endMapPinch);
+      viewport.removeEventListener('touchcancel', endMapPinch);
+      if (zoomFrame !== null) window.cancelAnimationFrame(zoomFrame);
+    };
   }, [section]);
 
   function zoomMapBy(amount: number) {
@@ -632,35 +676,27 @@ export function MetroSections({ section }: { section: MetroSection }) {
   }
 
   function handleMapPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    const copyTarget = event.target instanceof Element
+      ? event.target.closest('[data-map-copy]')
+      : null;
+    if (copyTarget && event.button === 0) {
+      const selection = window.getSelection();
+      if (isMapCopySelection(selection)) selection?.removeAllRanges();
+      return;
+    }
+    if (event.button !== 0) return;
     const isTouch = event.pointerType === 'touch';
     if (isTouch) {
-      const pointers = activeTouchPointersRef.current;
-      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-      event.currentTarget.setPointerCapture(event.pointerId);
-      if (pointers.size >= 2) {
-        const [first, second] = Array.from(pointers.values());
-        pinchGestureRef.current = {
-          distance: Math.hypot(first!.x - second!.x, first!.y - second!.y),
-          zoom: mapZoomRef.current,
-        };
+      activeTouchPointersRef.current.add(event.pointerId);
+      if (activeTouchPointersRef.current.size > 1) {
         dragRef.current = null;
         setIsMapDragging(false);
         return;
       }
     }
-
-    const copyTarget = event.target instanceof Element
-      ? event.target.closest('[data-map-copy]')
-      : null;
-    if (!isTouch && copyTarget && event.button === 0) {
-      const selection = window.getSelection();
-      if (isMapCopySelection(selection)) selection?.removeAllRanges();
-      return;
-    }
-    if (!isTouch && event.button !== 0) return;
     const viewport = mapViewportRef.current;
     if (!viewport) return;
-    if (!isTouch) event.preventDefault();
+    event.preventDefault();
     window.getSelection()?.removeAllRanges();
     dragRef.current = {
       pointerId: event.pointerId,
@@ -673,34 +709,10 @@ export function MetroSections({ section }: { section: MetroSection }) {
       panMode: mapZoom <= 1 ? 'translate' : 'scroll',
       moved: false,
     };
-    if (!isTouch) event.currentTarget.setPointerCapture(event.pointerId);
+    event.currentTarget.setPointerCapture(event.pointerId);
   }
 
   function handleMapPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
-    const touchPointers = activeTouchPointersRef.current;
-    if (event.pointerType === 'touch' && touchPointers.has(event.pointerId)) {
-      touchPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-      const points = Array.from(touchPointers.values());
-      const pinch = pinchGestureRef.current;
-      if (points.length >= 2 && pinch && pinch.distance > 0) {
-        event.preventDefault();
-        const distance = Math.hypot(points[0]!.x - points[1]!.x, points[0]!.y - points[1]!.y);
-        pendingPinchZoomRef.current = Math.max(
-          MIN_MAP_ZOOM,
-          Math.min(MAX_MAP_ZOOM, pinch.zoom * distance / pinch.distance),
-        );
-        if (pinchZoomFrameRef.current === null) {
-          pinchZoomFrameRef.current = window.requestAnimationFrame(() => {
-            pinchZoomFrameRef.current = null;
-            const nextZoom = pendingPinchZoomRef.current;
-            pendingPinchZoomRef.current = null;
-            if (nextZoom !== null) changeMapZoom(Number(nextZoom.toFixed(2)));
-          });
-        }
-        return;
-      }
-    }
-
     const drag = dragRef.current;
     const viewport = mapViewportRef.current;
     if (!drag || drag.pointerId !== event.pointerId || !viewport) return;
@@ -729,28 +741,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
   }
 
   function handleMapPointerEnd(event: ReactPointerEvent<HTMLDivElement>) {
-    if (event.pointerType === 'touch') {
-      const pointers = activeTouchPointersRef.current;
-      pointers.delete(event.pointerId);
-      if (pointers.size < 2) {
-        pinchGestureRef.current = null;
-        const remainingPointerId = pointers.keys().next().value;
-        const remainingPoint = remainingPointerId === undefined ? undefined : pointers.get(remainingPointerId);
-        if (remainingPointerId !== undefined && remainingPoint) {
-          dragRef.current = {
-            pointerId: remainingPointerId,
-            startX: remainingPoint.x,
-            startY: remainingPoint.y,
-            scrollLeft: mapViewportRef.current?.scrollLeft ?? 0,
-            scrollTop: mapViewportRef.current?.scrollTop ?? 0,
-            panX: mapPanRef.current.x,
-            panY: mapPanRef.current.y,
-            panMode: mapZoomRef.current <= 1 ? 'translate' : 'scroll',
-            moved: false,
-          };
-        }
-      }
-    }
+    if (event.pointerType === 'touch') activeTouchPointersRef.current.delete(event.pointerId);
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
     if (drag.moved) {
@@ -792,13 +783,13 @@ export function MetroSections({ section }: { section: MetroSection }) {
             <section className="metro-timings-search" aria-label="Metro station search">
               <StationPicker
                 direction="from"
-                pairedStationName={selectedTo?.name}
+                selectedStation={selectedFrom}
                 onSelect={selectFromStation}
               />
               <span className="metro-timings-search__connector" aria-hidden="true" />
               <StationPicker
                 direction="to"
-                pairedStationName={selectedFrom?.name}
+                selectedStation={selectedTo}
                 onSelect={selectToStation}
               />
             </section>

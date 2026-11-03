@@ -401,6 +401,7 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
 function buildHomeDocument(locale: keyof typeof homePricingTranslations) {
   return embeddedHomeHtml
     .replace('    <!-- About Us Section -->', `${buildPricingSection(locale)}\n    <!-- About Us Section -->`)
+    .replace(/<li><a href="#planner" class="hover:text-white transition">Route Planner<\/a><\/li>\s*/, '')
     .replace(/<section id="about"[\s\S]*?<\/section>/, '')
     .replace(
       '<li><a href="#about" class="hover:text-white transition">About Project</a></li>',

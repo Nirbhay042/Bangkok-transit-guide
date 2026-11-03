@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useAuth, useClerk, useUser } from '@clerk/react';
-import { ArrowRight, Bookmark, MapPin, Medal, Settings2, X } from 'lucide-react';
+import { ArrowRight, Bookmark, LogOut, MapPin, Medal, Settings2, X } from 'lucide-react';
 import { useGetPoints, useGetProfile, useListFavorites, useListMapSavedLocations, useRemoveFavorite, useRemoveMapSavedLocation, useSaveProfile, getGetProfileQueryKey, getGetPointsQueryKey, getListFavoritesQueryKey, getListMapSavedLocationsQueryKey } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { AppShell, ErrorPanel, LoadingPanel, SignInNudge } from '../components/AppShell';
@@ -23,7 +23,7 @@ const guideCategorySlugs: Record<GuideCategory, string> = {
 export default function Profile({ showProfileSummary = true }: { showProfileSummary?: boolean }) {
   const { isLoaded, isSignedIn } = useAuth();
   const { user } = useUser();
-  const { openUserProfile } = useClerk();
+  const { openUserProfile, signOut } = useClerk();
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
   const profile = useGetProfile({ query: { enabled: !!isSignedIn, queryKey: getGetProfileQueryKey() }, request: { credentials: 'include' } });
@@ -35,8 +35,23 @@ export default function Profile({ showProfileSummary = true }: { showProfileSumm
   const saveProfile = useSaveProfile({ request: { credentials: 'include' } });
   const [editing, setEditing] = useState(false);
   const [displayName, setDisplayName] = useState('');
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState('');
   const savedIds = favorites.data?.favorites ?? [];
   const savedEntries = savedIds.map((favorite) => guideEntries.find((entry) => entry.id === favorite.placeId)).filter(Boolean);
+  const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    setSignOutError('');
+    try {
+      await signOut({ redirectUrl: basePath || '/' });
+      navigate('/');
+    } catch {
+      setSignOutError('Could not sign out. Please try again.');
+      setSigningOut(false);
+    }
+  }
 
   function openGuideFavoriteOnMap(entry: NonNullable<(typeof savedEntries)[number]>) {
     const position = entry.position ?? guideCoordinates[entry.id];
@@ -141,6 +156,26 @@ export default function Profile({ showProfileSummary = true }: { showProfileSumm
               </div>)}
             </div>
             : <div className="empty-panel"><Bookmark size={20} /><h3>No saved places yet.</h3><p>Save hotels, restaurants and map locations from the guide.</p><Link className="button-secondary" href="/">Browse the guide <ArrowRight size={14} /></Link></div>}
+      {showProfileSummary && (
+        <section className="profile-signout-section" aria-label="Account">
+          <div>
+            <h2>Account</h2>
+            <p>Sign out of your Bangkok Transit Guide account on this device.</p>
+          </div>
+          <button
+            className="profile-signout-button"
+            type="button"
+            onClick={() => void handleSignOut()}
+            disabled={signingOut}
+            aria-busy={signingOut}
+            data-testid="button-profile-sign-out"
+          >
+            <LogOut size={16} aria-hidden="true" />
+            {signingOut ? 'Signing out…' : 'Sign out'}
+          </button>
+          {signOutError && <p className="form-error" role="alert">{signOutError}</p>}
+        </section>
+      )}
     </AppShell>
   );
 }
