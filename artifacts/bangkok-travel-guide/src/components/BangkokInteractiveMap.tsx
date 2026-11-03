@@ -1138,26 +1138,16 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     });
   }, [queryClient, saveMapLocation, savedMapLocations]);
 
-  const startTrackingFromPlace = useCallback((place: GeocodedBangkokLocation) => {
-    if (!navigator.geolocation) {
-      setLocationStatus({ kind: 'error', message: 'Live location is not supported in this browser.' });
-      return;
-    }
-    if (!window.isSecureContext) {
-      setLocationStatus({ kind: 'error', message: 'Live tracking needs a secure HTTPS connection.' });
-      return;
-    }
-    trackingStartPointRef.current = place.position;
-    setTrackingStartPoint(place.position);
-    setTrackingStartLabel(place.name);
-    setTrackingTrailCoordinates([place.position]);
-    setLocation(place.position);
-    setLocationAccuracy(null);
+  const setPlaceAsStartingPoint = useCallback((place: GeocodedBangkokLocation) => {
     setSelectedMapPlace(null);
     setClickedMapLocation(null);
-    focusMapAtLocation(place.position);
-    startLiveTracking({ preserveStartPoint: true });
-  }, [focusMapAtLocation, startLiveTracking]);
+    setStartingPoint(
+      place.position,
+      place.name,
+      `Route start set to ${place.name}.`,
+      place.id,
+    );
+  }, [setStartingPoint]);
 
   const selectPinnedMapLocation = useCallback((pinned: PinnedMapLocationMarker) => {
     const position: [number, number] = [pinned.latitude, pinned.longitude];
@@ -2051,8 +2041,8 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
                   </button>
                   <button
                     type="button"
-                    onClick={() => selectedGeocodedLocation && startTrackingFromPlace(selectedGeocodedLocation)}
-                    aria-pressed={Boolean(trackingStartPoint && selectedGeocodedLocation?.position[0] === trackingStartPoint[0] && selectedGeocodedLocation?.position[1] === trackingStartPoint[1])}
+                    onClick={() => selectedGeocodedLocation && setPlaceAsStartingPoint(selectedGeocodedLocation)}
+                    aria-pressed={originPlaceId === selectedGeocodedLocation?.id}
                     data-testid="button-geocoded-place-start"
                   ><LocateFixed size={15} />Use as starting point</button>
                 </div>
@@ -2100,8 +2090,8 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
                 </button>
                 <button
                   type="button"
-                  onClick={() => startTrackingFromPlace(selectedGeocodedLocation)}
-                  aria-pressed={Boolean(trackingStartPoint && selectedGeocodedLocation.position[0] === trackingStartPoint[0] && selectedGeocodedLocation.position[1] === trackingStartPoint[1])}
+                  onClick={() => setPlaceAsStartingPoint(selectedGeocodedLocation)}
+                  aria-pressed={originPlaceId === selectedGeocodedLocation.id}
                   data-testid="button-geocoded-place-start"
                 ><LocateFixed size={15} />Use as starting point</button>
               </div>
