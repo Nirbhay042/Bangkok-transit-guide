@@ -91,7 +91,7 @@ const WORLD_MAP_BOUNDS: [[number, number], [number, number]] = [
   [85.0511, 180],
 ];
 
-const BANGKOK_MAP_MIN_ZOOM = 8;
+const BANGKOK_MAP_MIN_ZOOM = 3;
 
 const MAP_THEME_STORAGE_KEY = 'bangkok-guide-map-theme';
 const MAP_CUSTOM_STYLE_STORAGE_KEY = 'bangkok-guide-mapbox-studio-style';
