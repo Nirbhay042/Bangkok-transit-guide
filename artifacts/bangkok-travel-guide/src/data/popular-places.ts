@@ -23,7 +23,7 @@ export const additionalPopularPlaceEntries: GuideEntry[] = [
     name: 'The Giant Swing (Sao Ching Cha)',
     location: 'Phra Nakhon District · opposite Wat Suthat',
     locationIsExact: false,
-    detail: 'This tall red teak structure was once used in royal ceremonies and stands in front of Wat Suthat.',
+    detail: 'A red teak landmark outside Wat Suthat, once used in royal ceremonies.',
   },
   {
     id: 'siam-paragon',
@@ -31,7 +31,7 @@ export const additionalPopularPlaceEntries: GuideEntry[] = [
     name: 'Siam Paragon',
     location: 'Pathum Wan District',
     locationIsExact: false,
-    detail: 'A major luxury mall with international brands and SEA LIFE Bangkok Ocean World in its basement.',
+    detail: 'A central luxury mall with international brands, dining and SEA LIFE aquarium.',
   },
   {
     id: 'mbk-center',
@@ -95,7 +95,7 @@ export const additionalPopularPlaceEntries: GuideEntry[] = [
     name: 'SEA LIFE Bangkok Ocean World',
     location: 'Siam Paragon basement · Pathum Wan',
     locationIsExact: false,
-    detail: 'A large aquarium with marine-life exhibits and a walk-through underwater tunnel.',
+    detail: 'An aquarium with marine exhibits and an underwater tunnel at Siam Paragon.',
   },
   {
     id: 'madame-tussauds-bangkok',
@@ -103,7 +103,7 @@ export const additionalPopularPlaceEntries: GuideEntry[] = [
     name: 'Madame Tussauds Bangkok',
     location: 'Siam Discovery · Pathum Wan',
     locationIsExact: false,
-    detail: 'An interactive wax museum where visitors can take photos with figures of public figures and entertainers.',
+    detail: 'An interactive wax museum featuring public figures and entertainers.',
   },
   {
     id: 'safari-world',
@@ -127,7 +127,7 @@ export const additionalPopularPlaceEntries: GuideEntry[] = [
     name: 'National Museum Bangkok',
     location: 'Phra Nakhon · near Sanam Luang',
     locationIsExact: false,
-    detail: 'A major collection of Thai art, royal objects and historical artifacts near Sanam Luang.',
+    detail: 'Explore Thai art, royal objects and historic artifacts near Sanam Luang.',
   },
   {
     id: 'jim-thompson-house',

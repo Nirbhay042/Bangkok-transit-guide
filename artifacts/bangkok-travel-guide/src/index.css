@@ -3390,6 +3390,9 @@ main[style*="min-height: 100dvh"] {
   -webkit-box-orient: initial;
   -webkit-line-clamp: unset;
 }
+.guide-card--popular-place .card-detail {
+  margin-bottom: 6px;
+}
 
 @media (max-width: 900px) {
   .guide-card.guide-card--popular-place {
