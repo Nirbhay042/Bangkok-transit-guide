@@ -9,6 +9,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent as ReactPointerEvent,
+  type TouchEvent as ReactTouchEvent,
 } from 'react';
 import { Link } from 'wouter';
 import { AppShell } from './AppShell';
@@ -332,6 +333,11 @@ export function MetroSections({ section }: { section: MetroSection }) {
     moved: boolean;
     startedExpanded: boolean;
   } | null>(null);
+  const routeSheetTouchGestureRef = useRef<{
+    startY: number;
+    moved: boolean;
+    startedExpanded: boolean;
+  } | null>(null);
   const suppressRouteSheetClickRef = useRef(false);
   const routeSheetClickResetRef = useRef<number | null>(null);
   const [mapCopyStatus, setMapCopyStatus] = useState('');
@@ -349,7 +355,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
   }, [routePairKey]);
 
   function handleRouteSheetPointerDown(event: ReactPointerEvent<HTMLButtonElement>) {
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (event.pointerType === 'touch' || (event.pointerType === 'mouse' && event.button !== 0)) return;
     if (routeSheetClickResetRef.current !== null) {
       window.clearTimeout(routeSheetClickResetRef.current);
       routeSheetClickResetRef.current = null;
@@ -397,6 +403,56 @@ export function MetroSections({ section }: { section: MetroSection }) {
       }, 700);
     }
     routeSheetGestureRef.current = null;
+  }
+
+  function handleRouteSheetTouchStart(event: ReactTouchEvent<HTMLButtonElement>) {
+    const touch = event.touches[0];
+    if (!touch) return;
+    if (routeSheetClickResetRef.current !== null) {
+      window.clearTimeout(routeSheetClickResetRef.current);
+      routeSheetClickResetRef.current = null;
+    }
+    suppressRouteSheetClickRef.current = false;
+    routeSheetTouchGestureRef.current = {
+      startY: touch.clientY,
+      moved: false,
+      startedExpanded: routeSheetExpandedRef.current,
+    };
+  }
+
+  function handleRouteSheetTouchMove(event: ReactTouchEvent<HTMLButtonElement>) {
+    const gesture = routeSheetTouchGestureRef.current;
+    const touch = event.touches[0];
+    if (!gesture || !touch) return;
+    const deltaY = touch.clientY - gesture.startY;
+    if (Math.abs(deltaY) > 8) gesture.moved = true;
+    if (!gesture.startedExpanded && deltaY > 36) {
+      setRouteSheetExpanded(true);
+    }
+  }
+
+  function handleRouteSheetTouchEnd(event: ReactTouchEvent<HTMLButtonElement>) {
+    const gesture = routeSheetTouchGestureRef.current;
+    if (!gesture) return;
+    const touch = event.changedTouches[0];
+    if (touch) {
+      const deltaY = touch.clientY - gesture.startY;
+      if (Math.abs(deltaY) > 8) gesture.moved = true;
+      if (!gesture.startedExpanded && deltaY > 36) {
+        setRouteSheetExpanded(true);
+      }
+    }
+    if (gesture.moved) {
+      suppressRouteSheetClickRef.current = true;
+      if (routeSheetClickResetRef.current !== null) {
+        window.clearTimeout(routeSheetClickResetRef.current);
+      }
+      routeSheetClickResetRef.current = window.setTimeout(() => {
+        suppressRouteSheetClickRef.current = false;
+        routeSheetClickResetRef.current = null;
+      }, 700);
+    }
+    routeSheetTouchGestureRef.current = null;
   }
 
   function toggleRouteSheet() {
@@ -844,6 +900,10 @@ export function MetroSections({ section }: { section: MetroSection }) {
                   onPointerMove={handleRouteSheetPointerMove}
                   onPointerUp={handleRouteSheetPointerEnd}
                   onPointerCancel={handleRouteSheetPointerEnd}
+                  onTouchStart={handleRouteSheetTouchStart}
+                  onTouchMove={handleRouteSheetTouchMove}
+                  onTouchEnd={handleRouteSheetTouchEnd}
+                  onTouchCancel={handleRouteSheetTouchEnd}
                 >
                   <span className="metro-route-sheet__route-line" aria-hidden="true">
                     {routeLegsFromStart[0] && (
