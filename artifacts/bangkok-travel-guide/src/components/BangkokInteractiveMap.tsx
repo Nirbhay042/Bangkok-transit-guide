@@ -91,6 +91,8 @@ const WORLD_MAP_BOUNDS: [[number, number], [number, number]] = [
   [85.0511, 180],
 ];
 
+const BANGKOK_MAP_MIN_ZOOM = 8;
+
 const MAP_THEME_STORAGE_KEY = 'bangkok-guide-map-theme';
 const MAP_CUSTOM_STYLE_STORAGE_KEY = 'bangkok-guide-mapbox-studio-style';
 const PINNED_MAP_LOCATIONS_SESSION_KEY = 'bangkok-guide-map-pins';
@@ -410,7 +412,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     pendingLocationFocusRef.current = null;
     const outsideBangkok = !isPointInBangkok(point);
     map.setMaxBounds(outsideBangkok ? WORLD_MAP_BOUNDS : BANGKOK_CITY_BOUNDS);
-    map.setMinZoom(outsideBangkok ? 2 : 11);
+    map.setMinZoom(outsideBangkok ? 2 : BANGKOK_MAP_MIN_ZOOM);
     if (bounds) map.fitBounds(padMapBounds(bounds, 0.04), { maxZoom: 16 });
     else map.flyTo(point, 16);
   }, []);
@@ -708,7 +710,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       || (selectedDestination && !isPointInBangkok(selectedDestination.position)),
     );
     map.setMaxBounds(routeCrossesBangkokBounds ? WORLD_MAP_BOUNDS : BANGKOK_CITY_BOUNDS);
-    map.setMinZoom(routeCrossesBangkokBounds ? 2 : 11);
+    map.setMinZoom(routeCrossesBangkokBounds ? 2 : BANGKOK_MAP_MIN_ZOOM);
     map.fitBounds(
       padMapBounds(boundsForPoints(...points), 0.08),
       { maxZoom: 15 },
@@ -1037,7 +1039,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           if (map && trackingStart) {
             const showWorld = !isPointInBangkok(point) || !isPointInBangkok(trackingStart);
             map.setMaxBounds(showWorld ? WORLD_MAP_BOUNDS : BANGKOK_CITY_BOUNDS);
-            map.setMinZoom(showWorld ? 2 : 11);
+            map.setMinZoom(showWorld ? 2 : BANGKOK_MAP_MIN_ZOOM);
             map.fitBounds(
               padMapBounds(boundsForPoints(trackingStart, point), 0.12),
               { maxZoom: 14 },
@@ -1045,7 +1047,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           } else if (map && hotelDestination) {
             const routeLeavesBangkok = !isPointInBangkok(point);
             map.setMaxBounds(routeLeavesBangkok ? WORLD_MAP_BOUNDS : BANGKOK_CITY_BOUNDS);
-            map.setMinZoom(routeLeavesBangkok ? 2 : 11);
+            map.setMinZoom(routeLeavesBangkok ? 2 : BANGKOK_MAP_MIN_ZOOM);
             map.fitBounds(
               padMapBounds(boundsForPoints(point, hotelDestination), 0.12),
               { maxZoom: 14 },
@@ -1057,7 +1059,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           const trackedStart = trackingStartPointRef.current;
           const showWorld = outsideBangkok || Boolean(trackedStart && !isPointInBangkok(trackedStart));
           map.setMaxBounds(showWorld ? WORLD_MAP_BOUNDS : BANGKOK_CITY_BOUNDS);
-          map.setMinZoom(showWorld ? 2 : 11);
+          map.setMinZoom(showWorld ? 2 : BANGKOK_MAP_MIN_ZOOM);
           if (trackedStart) {
             map.fitBounds(
               padMapBounds(boundsForPoints(trackedStart, point), 0.12),
@@ -2225,7 +2227,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           minZoom={Boolean(
             (location && !isPointInBangkok(location))
             || (selectedDestination && !isPointInBangkok(selectedDestination.position)),
-          ) ? 2 : 11}
+          ) ? 2 : BANGKOK_MAP_MIN_ZOOM}
           visiblePlaces={nearbyPanelOpen ? nearbyPlaces : EMPTY_MAP_PLACES}
           pinnedMapLocations={visiblePinnedMapLocations}
           routeCoordinates={selectedRoute?.status === 'ready' ? selectedRoute.coordinates : undefined}
