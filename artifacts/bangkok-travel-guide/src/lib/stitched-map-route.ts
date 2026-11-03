@@ -207,21 +207,36 @@ export function listStationAnchors(): StationAnchor[] {
 }
 
 const routeCache = new Map<string, RouteEdge[] | null>();
+const secondRouteCache = new Map<string, RouteEdge[] | null>();
 
-/** Ordered route edges (line segments + transfer hops) between two stations. */
-export function findStitchedRoute(fromName: string, toName: string): RouteEdge[] | null {
+type GraphPathResult = {
+  route: RouteEdge[];
+  edgeKeys: string[];
+  weight: number;
+};
+
+function physicalEdgeKey(from: string, edge: GraphEdge): string {
+  const [first, second] = from < edge.to ? [from, edge.to] : [edge.to, from];
+  return `${edge.line ?? 'transfer'}::${first}<->${second}`;
+}
+
+function findShortestGraphPath(
+  fromName: string,
+  toName: string,
+  excludedEdgeKey?: string,
+): GraphPathResult | null {
   const fromKey = fromName.trim().toLocaleLowerCase();
   const toKey = toName.trim().toLocaleLowerCase();
-  const cacheKey = `${fromKey}>>${toKey}`;
-  if (routeCache.has(cacheKey)) return routeCache.get(cacheKey)!;
-  const { adjacency, byStation } = getStitchedMapGraph();
+  const { adjacency, byStation, displayNames } = getStitchedMapGraph();
   const sources = byStation.get(fromKey);
   const targets = new Set(byStation.get(toKey) ?? []);
   if (!sources || !targets.size || fromKey === toKey) return null;
+
   const usePinkAndGreenOnly = new Set([fromKey, toKey]).size === 2
     && new Set([fromKey, toKey]).has('samakkhi')
     && new Set([fromKey, toKey]).has('sai luat');
   const canUseEdge = (from: string, edge: GraphEdge) => {
+    if (excludedEdgeKey && physicalEdgeKey(from, edge) === excludedEdgeKey) return false;
     if (!usePinkAndGreenOnly) return true;
     if (edge.line === 'MRT Pink Line' || edge.line === 'Sukhumvit Line') return true;
     return edge.line === null
@@ -232,40 +247,93 @@ export function findStitchedRoute(fromName: string, toName: string): RouteEdge[]
   const dist = new Map<string, number>();
   const prev = new Map<string, { from: string; edge: GraphEdge }>();
   const open: RouteQueueItem[] = [];
-  for (const s of sources) {
-    dist.set(s, 0);
-    pushRouteQueue(open, { id: s, distance: 0 });
+  for (const source of sources) {
+    dist.set(source, 0);
+    pushRouteQueue(open, { id: source, distance: 0 });
   }
   let reached: string | null = null;
   while (open.length) {
     const item = popRouteQueue(open);
     if (!item || item.distance !== dist.get(item.id)) continue;
-    const current = item.id;
-    const best = item.distance;
-    if (targets.has(current)) { reached = current; break; }
-    for (const edge of adjacency.get(current) ?? []) {
-      if (!canUseEdge(current, edge)) continue;
-      const nd = best + edge.weight;
-      if (nd < (dist.get(edge.to) ?? Infinity)) {
-        dist.set(edge.to, nd);
-        prev.set(edge.to, { from: current, edge });
-        pushRouteQueue(open, { id: edge.to, distance: nd });
-      }
+    if (targets.has(item.id)) {
+      reached = item.id;
+      break;
+    }
+    for (const edge of adjacency.get(item.id) ?? []) {
+      if (!canUseEdge(item.id, edge)) continue;
+      const nextDistance = item.distance + edge.weight;
+      if (nextDistance >= (dist.get(edge.to) ?? Infinity)) continue;
+      dist.set(edge.to, nextDistance);
+      prev.set(edge.to, { from: item.id, edge });
+      pushRouteQueue(open, { id: edge.to, distance: nextDistance });
     }
   }
-  if (!reached) { routeCache.set(cacheKey, null); return null; }
-  const edges: RouteEdge[] = [];
+  if (!reached) return null;
+
+  const path: Array<{ from: string; to: string; edge: GraphEdge }> = [];
   let cursor = reached;
   while (prev.has(cursor)) {
     const step = prev.get(cursor)!;
-    edges.unshift({
-      line: step.edge.line ?? 'transfer', color: step.edge.color,
-      from: stationOf(step.from), to: stationOf(cursor), points: step.edge.points,
-    });
+    path.unshift({ from: step.from, to: cursor, edge: step.edge });
     cursor = step.from;
   }
-  routeCache.set(cacheKey, edges);
-  return edges;
+  const displayStationName = (nodeId: string) => {
+    const name = stationOf(nodeId);
+    return displayNames.get(name.toLocaleLowerCase()) ?? name;
+  };
+  return {
+    route: path.map(({ from, to, edge }) => ({
+      line: edge.line ?? 'transfer',
+      color: edge.color,
+      from: displayStationName(from),
+      to: displayStationName(to),
+      points: edge.points,
+    })),
+    edgeKeys: path.map(({ from, edge }) => physicalEdgeKey(from, edge)),
+    weight: dist.get(reached)!,
+  };
+}
+
+/** Ordered route edges (line segments + transfer hops) between two stations. */
+export function findStitchedRoute(fromName: string, toName: string): RouteEdge[] | null {
+  const fromKey = fromName.trim().toLocaleLowerCase();
+  const toKey = toName.trim().toLocaleLowerCase();
+  const cacheKey = `${fromKey}>>${toKey}`;
+  if (routeCache.has(cacheKey)) return routeCache.get(cacheKey)!;
+  const route = findShortestGraphPath(fromName, toName)?.route ?? null;
+  routeCache.set(cacheKey, route);
+  return route;
+}
+
+/**
+ * Returns the next distinct simple route after the shortest one, measured by
+ * the same map-geometry and transfer weights as the primary route.
+ */
+export function findSecondShortestStitchedRoute(fromName: string, toName: string): RouteEdge[] | null {
+  const fromKey = fromName.trim().toLocaleLowerCase();
+  const toKey = toName.trim().toLocaleLowerCase();
+  const cacheKey = `${fromKey}>>${toKey}`;
+  if (secondRouteCache.has(cacheKey)) return secondRouteCache.get(cacheKey)!;
+
+  const shortest = findShortestGraphPath(fromName, toName);
+  if (!shortest?.route.length) {
+    secondRouteCache.set(cacheKey, null);
+    return null;
+  }
+
+  let best: GraphPathResult | null = null;
+  const seen = new Set<string>([shortest.edgeKeys.join('|')]);
+  for (const edgeKey of new Set(shortest.edgeKeys)) {
+    const candidate = findShortestGraphPath(fromName, toName, edgeKey);
+    if (!candidate?.route.length) continue;
+    const signature = candidate.edgeKeys.join('|');
+    if (seen.has(signature)) continue;
+    seen.add(signature);
+    if (!best || candidate.weight < best.weight) best = candidate;
+  }
+  const route = best?.route ?? null;
+  secondRouteCache.set(cacheKey, route);
+  return route;
 }
 
 const lineRouteCache = new Map<string, RouteEdge[] | null>();
