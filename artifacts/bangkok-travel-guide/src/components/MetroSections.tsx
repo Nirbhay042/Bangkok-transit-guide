@@ -372,6 +372,11 @@ export function MetroSections({ section }: { section: MetroSection }) {
   function handleRouteSheetPointerEnd(event: ReactPointerEvent<HTMLButtonElement>) {
     const gesture = routeSheetGestureRef.current;
     if (!gesture || gesture.pointerId !== event.pointerId) return;
+    const finalDeltaY = event.clientY - gesture.startY;
+    if (Math.abs(finalDeltaY) > 8) gesture.moved = true;
+    if (event.type === 'pointerup' && !gesture.startedExpanded && Math.abs(finalDeltaY) > 36) {
+      setRouteSheetExpanded(true);
+    }
     if (gesture.moved) {
       suppressRouteSheetClickRef.current = true;
       if (routeSheetClickResetRef.current !== null) {
@@ -380,7 +385,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
       routeSheetClickResetRef.current = window.setTimeout(() => {
         suppressRouteSheetClickRef.current = false;
         routeSheetClickResetRef.current = null;
-      }, 300);
+      }, 700);
     }
     routeSheetGestureRef.current = null;
   }
