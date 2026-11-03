@@ -350,6 +350,11 @@ export function MetroSections({ section }: { section: MetroSection }) {
 
   function handleRouteSheetPointerDown(event: ReactPointerEvent<HTMLButtonElement>) {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (routeSheetClickResetRef.current !== null) {
+      window.clearTimeout(routeSheetClickResetRef.current);
+      routeSheetClickResetRef.current = null;
+    }
+    suppressRouteSheetClickRef.current = false;
     routeSheetGestureRef.current = {
       pointerId: event.pointerId,
       startY: event.clientY,
@@ -374,10 +379,14 @@ export function MetroSections({ section }: { section: MetroSection }) {
     if (!gesture || gesture.pointerId !== event.pointerId) return;
     const finalDeltaY = event.clientY - gesture.startY;
     if (Math.abs(finalDeltaY) > 8) gesture.moved = true;
-    if (event.type === 'pointerup' && !gesture.startedExpanded && Math.abs(finalDeltaY) > 36) {
+    const draggedEnoughToExpand = !gesture.startedExpanded && Math.abs(finalDeltaY) > 36;
+    if (draggedEnoughToExpand) {
       setRouteSheetExpanded(true);
     }
-    if (gesture.moved) {
+    if (event.type === 'pointerup' && !gesture.moved) {
+      setRouteSheetExpanded(!gesture.startedExpanded);
+    }
+    if (gesture.moved || event.type === 'pointerup') {
       suppressRouteSheetClickRef.current = true;
       if (routeSheetClickResetRef.current !== null) {
         window.clearTimeout(routeSheetClickResetRef.current);
