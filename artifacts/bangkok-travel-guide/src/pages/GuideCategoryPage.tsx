@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'wouter';
+import { useAuth } from '@clerk/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Bookmark, Building2, LocateFixed, LoaderCircle, MapPin, Search, SlidersHorizontal, X } from 'lucide-react';
 import {
@@ -21,6 +22,7 @@ import { guideEntries, type GuideCategory, type GuideEntry } from '../data/guide
 import { planFoodCardPhotos } from '../data/category-photo-fallbacks';
 import { curatedPlacePhotos } from '../data/place-photos';
 import { guideCoordinates } from '../data/coordinates';
+import { getGuideDetailPath } from '../lib/seo';
 import { streetParts, streetPartById } from '../data/street-parts';
 import { popularPlaceParts, popularPlacePartById } from '../data/popular-place-parts';
 import { fetchBangkokHotels, fetchBangkokMapPlaces, getCachedBangkokHotels, getCachedBangkokMapPlaces } from '../lib/overpass-hotels';
@@ -121,9 +123,9 @@ function scheduleWhenIdle(callback: () => void) {
 
 export default function GuideCategoryPage({ category }: { category: GuideCategory }) {
   const [, navigate] = useLocation();
+  const { isSignedIn } = useAuth();
   const cache = useQueryClient();
-  // Every guide category route is wrapped in FeatureAccessGate. Once this
-  // component mounts, the route has already granted traveler access.
+  // Read-only directory data is public; traveler-specific controls are checked separately.
   const hasTravelerAccess = true;
   const [osmHotels, setOsmHotels] = useState<BangkokMapPlace[]>([]);
   const [osmFoodPlaces, setOsmFoodPlaces] = useState<BangkokMapPlace[]>([]);
@@ -162,7 +164,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [popularPlaceResultLimit, setPopularPlaceResultLimit] = useState(24);
   const [hotelHandoffError, setHotelHandoffError] = useState(false);
   const favoriteQuery = useListFavorites({
-    query: { enabled: hasTravelerAccess, queryKey: getListFavoritesQueryKey() },
+    query: { enabled: isSignedIn === true, queryKey: getListFavoritesQueryKey() },
     request: { credentials: 'include' },
   });
   const reviewSummaries = useListReviewSummaries({
@@ -394,10 +396,25 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   );
 
   function toggleFavorite(placeId: string) {
+    if (!isSignedIn) {
+      const redirectUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      navigate(`/sign-in?redirect_url=${encodeURIComponent(redirectUrl)}`);
+      return;
+    }
     const mutation = favoriteIds.has(placeId) ? removeFavorite : saveFavorite;
     mutation.mutate({ placeId }, {
       onSuccess: () => cache.invalidateQueries({ queryKey: getListFavoritesQueryKey() }),
     });
+  }
+
+  function openSavedHotels() {
+    if (!isSignedIn) {
+      const redirectUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      navigate(`/sign-in?redirect_url=${encodeURIComponent(redirectUrl)}`);
+      return;
+    }
+    setHotelSavedOnly(true);
+    setHotelResultLimit(24);
   }
 
   function findHotel(listing: HotelDirectoryListing) {
@@ -573,7 +590,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
                 type="button"
                 className={`hotel-search-panel__view-tab${hotelSavedOnly ? ' is-active' : ''}`}
                 aria-pressed={hotelSavedOnly}
-                onClick={() => { setHotelSavedOnly(true); setHotelResultLimit(24); }}
+                onClick={openSavedHotels}
               >
                 <Bookmark size={15} />Saved hotels
               </button>
@@ -684,6 +701,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               ratingSummary={summariesByPlace.get(listing.id) ?? null}
               onToggleSaved={() => toggleFavorite(listing.id)}
               onFindHotel={() => findHotel(listing)}
+              detailHref={getGuideDetailPath(listing.guideEntry)}
               hotelDetailsHref={`/guide/hotels/${encodeURIComponent(listing.id)}`}
               hotelSourceName={listing.sourceName}
               hotelSourceUrl={listing.sourceUrl}
@@ -785,6 +803,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
                   key={entry.id}
                   entry={entry}
                   index={index}
+                  detailHref={getGuideDetailPath(entry)}
                   saved={favoriteIds.has(entry.id)}
                   ratingSummary={summariesByPlace.get(entry.id) ?? null}
                   onToggleSaved={() => toggleFavorite(entry.id)}
@@ -869,6 +888,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               key={entry.id}
               entry={entry}
               index={index}
+              detailHref={getGuideDetailPath(entry)}
               saved={favoriteIds.has(entry.id)}
               ratingSummary={summariesByPlace.get(entry.id) ?? null}
               onToggleSaved={() => toggleFavorite(entry.id)}
@@ -950,6 +970,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               key={entry.id}
               entry={entry}
               index={index}
+              detailHref={getGuideDetailPath(entry)}
               saved={favoriteIds.has(entry.id)}
               ratingSummary={summariesByPlace.get(entry.id) ?? null}
               onToggleSaved={() => toggleFavorite(entry.id)}
@@ -970,6 +991,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             key={entry.id}
             entry={entry}
             index={index}
+            detailHref={getGuideDetailPath(entry)}
             saved={favoriteIds.has(entry.id)}
             ratingSummary={summariesByPlace.get(entry.id) ?? null}
             onToggleSaved={() => toggleFavorite(entry.id)}

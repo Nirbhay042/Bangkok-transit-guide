@@ -19,10 +19,12 @@ const NotificationsPage = lazy(() => import('./pages/Notifications'));
 const SettingsPage = lazy(() => import('./pages/Settings'));
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicy'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
+const GuideEntryDetailsPage = lazy(() => import('./pages/GuideEntryDetailsPage').then((module) => ({ default: module.GuideEntryDetailsPage })));
 import { SiteMotion } from './components/SiteMotion';
 import { FeatureAccessGate } from './components/FeatureAccessGate';
 import { MetroSections } from './components/MetroSections';
 import { PwaInstallPrompt } from './components/PwaInstallPrompt';
+import { SeoManager } from './components/SeoManager';
 import { LanguageProvider } from './i18n/LanguageProvider';
 import { LanguageMenu } from './i18n/LanguageMenu';
 
@@ -168,6 +170,7 @@ function AuthPages() {
       <SiteMotion />
       <ClerkQueryClientCacheInvalidator />
       <PwaInstallPrompt />
+      <SeoManager />
       <Suspense fallback={
         <div className="route-loading" role="status" aria-label="Loading Bangkok Transit Guide">
           <span className="route-loading__loader" aria-hidden="true">
@@ -183,14 +186,16 @@ function AuthPages() {
           <Route path="/photo-credits"><PhotoCreditsPage /></Route>
           <Route path="/privacy-policy"><PrivacyPolicyPage /></Route>
           <Route path="/about"><AboutPage /></Route>
-          <Route path="/guide/hotels"><FeatureAccessGate feature="Hotels"><GuideCategoryPage category="Hotels" /></FeatureAccessGate></Route>
-          <Route path="/guide/hotels/:hotelId">{(params) => <FeatureAccessGate feature="Hotels"><HotelDetailsPage hotelId={decodeURIComponent(params.hotelId)} /></FeatureAccessGate>}</Route>
-          <Route path="/guide/food"><FeatureAccessGate feature="Eat"><GuideCategoryPage category="Food & drink" /></FeatureAccessGate></Route>
-          <Route path="/guide/metro"><FeatureAccessGate feature="Metro"><MetroSections section="timings" /></FeatureAccessGate></Route>
-          <Route path="/guide/metro/timings"><FeatureAccessGate feature="Metro"><MetroSections section="timings" /></FeatureAccessGate></Route>
-          <Route path="/guide/metro/info"><FeatureAccessGate feature="Metro"><MetroSections section="info" /></FeatureAccessGate></Route>
-          <Route path="/guide/streets"><FeatureAccessGate feature="Streets"><GuideCategoryPage category="Streets & neighborhoods" /></FeatureAccessGate></Route>
-          <Route path="/guide/places"><FeatureAccessGate feature="Popular places"><GuideCategoryPage category="Places to see" /></FeatureAccessGate></Route>
+          <Route path="/guide/hotels"><GuideCategoryPage category="Hotels" /></Route>
+          <Route path="/guide/hotels/:hotelId">{(params) => <HotelDetailsPage hotelId={decodeURIComponent(params.hotelId)} />}</Route>
+          <Route path="/guide/food"><GuideCategoryPage category="Food & drink" /></Route>
+          <Route path="/guide/food/:entryId">{(params) => <GuideEntryDetailsPage category="Food & drink" entryId={decodeURIComponent(params.entryId)} />}</Route>
+          <Route path="/guide/metro"><MetroSections section="timings" /></Route>
+          <Route path="/guide/metro/timings"><MetroSections section="timings" /></Route>
+          <Route path="/guide/metro/info"><MetroSections section="info" /></Route>
+          <Route path="/guide/streets"><GuideCategoryPage category="Streets & neighborhoods" /></Route>
+          <Route path="/guide/places/:entryId">{(params) => <GuideEntryDetailsPage category="Places to see" entryId={decodeURIComponent(params.entryId)} />}</Route>
+          <Route path="/guide/places"><GuideCategoryPage category="Places to see" /></Route>
           <Route path="/dashboard"><FeatureAccessGate feature="Dashboard"><Profile showProfileSummary={false} /></FeatureAccessGate></Route>
           <Route path="/sign-in/*?" component={SignInPage} />
           <Route path="/sign-up/*?" component={SignUpPage} />

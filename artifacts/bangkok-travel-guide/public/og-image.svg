@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Bangkok Transit Guide</title>
+  <desc id="desc">Plan Bangkok journeys and explore the city.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7f9fc"/>
+      <stop offset="1" stop-color="#eaf1f7"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" rx="34" fill="url(#bg)"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".9">
+    <path d="M710 630 850 490 850 365 1025 190 1200 190" stroke="#28a745" stroke-width="18"/>
+    <path d="M760 630 760 420 930 250 1200 250" stroke="#1e4fd8" stroke-width="18"/>
+    <path d="M660 0 660 145 790 270 1070 270 1200 400" stroke="#d34b83" stroke-width="18"/>
+    <path d="M770 0 770 225 930 385 1200 385" stroke="#e2bf00" stroke-width="15"/>
+  </g>
+  <g fill="#fff" stroke="#19476a" stroke-width="8">
+    <circle cx="850" cy="365" r="15"/><circle cx="760" cy="420" r="15"/><circle cx="790" cy="270" r="15"/><circle cx="930" cy="385" r="15"/>
+  </g>
+  <g fill="#163f63">
+    <path d="M103 168h48l14-25 15 25h48l12 12-12 12h-48l-15 25-14-25h-48l-12-12z"/>
+    <circle cx="168" cy="180" r="54" fill="none" stroke="#163f63" stroke-width="10"/>
+    <path d="M138 192v-24c0-9 6-15 15-15h26c9 0 15 6 15 15v24h-10v-8h-36v8zm10-18h36v-6c0-4-3-7-7-7h-22c-4 0-7 3-7 7z" fill="#64b843"/>
+    <text x="270" y="181" font-family="Arial,Helvetica,sans-serif" font-size="61" font-weight="800" letter-spacing="-1">BANGKOK</text>
+    <text x="270" y="239" font-family="Arial,Helvetica,sans-serif" font-size="37" font-weight="700" letter-spacing="4">TRANSIT GUIDE</text>
+    <text x="105" y="355" font-family="Arial,Helvetica,sans-serif" font-size="32" font-weight="600" fill="#38536a">Plan journeys. Find your way around the city.</text>
+  </g>
+</svg>

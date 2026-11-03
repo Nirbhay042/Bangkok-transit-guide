@@ -3,7 +3,7 @@
 - [PWA install visibility](pwa-install-behavior.md) — show a guest-accessible install option; hide it based on device-local install state, not account.
 - [WebGL preview fallback](webgl-preview.md) — the screenshot preview cannot create WebGL contexts; keep a visible non-WebGL scene fallback.
 - [Site-wide motion scope](sitewide-motion-scope.md) — “3D website” means scroll and interaction motion across routes, not only a 3D hero model.
-- [Public vs signed-in guide content](guest-content-access.md) — guests see feature names only; detailed Bangkok recommendations require sign-in.
+- [Public vs signed-in guide content](guest-content-access.md) — guests can read Bangkok guides; sign-in protects saving, trip, profile, and contribution actions.
 - [Bangkok guide voice](bangkok-guide-voice.md) — prefer direct, specific copy over generic slogans; keep key text near-black and readable.
 - [Guide page theme](guide-page-theme.md) — keep all route canvases fixed to the homepage's cool palette; don't shift page backgrounds toward pink.
 - [Bangkok guide localization](language-localization.md) — support eleven locales while keeping traveler-written reviews, posts, trip details, and photo captions original.

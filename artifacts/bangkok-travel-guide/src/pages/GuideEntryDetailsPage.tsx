@@ -1,0 +1,47 @@
+import { Link } from 'wouter';
+import { ArrowLeft, ArrowUpRight, MapPin, TrainFront } from 'lucide-react';
+import { AppShell } from '../components/AppShell';
+import { curatedPlacePhotos } from '../data/place-photos';
+import { guideEntries } from '../data/guide';
+import { isProgrammaticGuideEntry } from '../lib/seo';
+import './GuideEntryDetailsPage.css';
+
+export function GuideEntryDetailsPage({ category, entryId }: { category: 'Food & drink' | 'Places to see'; entryId: string }) {
+  const entry = guideEntries.find((item) => item.id === entryId && item.category === category);
+  if (!entry || !isProgrammaticGuideEntry(entry)) {
+    return (
+      <AppShell eyebrow="Bangkok guide" title="Guide not found" intro="This guide entry is not available.">
+        <Link className="button-secondary" href={category === 'Food & drink' ? '/guide/food' : '/guide/places'}>Back to the guide</Link>
+      </AppShell>
+    );
+  }
+
+  const categoryPath = category === 'Food & drink' ? '/guide/food' : '/guide/places';
+  const curatedPhoto = curatedPlacePhotos[entry.id];
+  const photoUrl = entry.imageUrl ?? curatedPhoto?.imageUrl;
+  const photoAlt = entry.imageAlt ?? curatedPhoto?.imageAlt ?? entry.name;
+
+  return (
+    <AppShell
+      eyebrow={category === 'Food & drink' ? 'Bangkok food guide' : 'Bangkok attractions'}
+      title={entry.name}
+      intro={entry.detail}
+      className="guide-entry-detail-page"
+    >
+      <article className="guide-entry-detail">
+        {photoUrl && <img className="guide-entry-detail__image" src={photoUrl} alt={photoAlt} loading="eager" decoding="async" />}
+        <div className="guide-entry-detail__facts">
+          <div><MapPin size={17} aria-hidden="true" /><span><small>Area</small><strong>{entry.location}</strong></span></div>
+          {entry.station && <div><TrainFront size={17} aria-hidden="true" /><span><small>Nearby transit</small><strong>{entry.station}</strong></span></div>}
+          {entry.price && <div><span aria-hidden="true">฿</span><span><small>Price information</small><strong>{entry.price}</strong></span></div>}
+        </div>
+        {entry.advice && <section className="guide-entry-detail__note"><h2>Planning note</h2><p>{entry.advice}</p></section>}
+        {entry.officialSource && entry.link && <p className="guide-entry-detail__source"><a href={entry.link} target="_blank" rel="noreferrer">{entry.officialSource} <ArrowUpRight size={14} aria-hidden="true" /></a></p>}
+        <div className="guide-entry-detail__actions">
+          <Link className="button-secondary" href={categoryPath}><ArrowLeft size={15} aria-hidden="true" /> Back to {category === 'Food & drink' ? 'food' : 'attractions'}</Link>
+          <Link className="button-primary" href="/dashboard">Find on map <MapPin size={15} aria-hidden="true" /></Link>
+        </div>
+      </article>
+    </AppShell>
+  );
+}
