@@ -944,7 +944,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           Showing {popularPlaceListings.length} of {entries.filter((entry) => entry.category === 'Places to see').length} Bangkok popular places
           {nearbyActive ? ' · nearest first' : ''}
         </p>
-        {popularPlaceListings.length ? <section className="guide-grid guide-grid--horizontal" aria-label="Popular places in Bangkok">
+        {popularPlaceListings.length ? <section className="guide-grid guide-grid--horizontal guide-grid--popular-places" aria-label="Popular places in Bangkok">
           {popularPlaceListings.slice(0, popularPlaceResultLimit).map((entry, index) => (
             <GuideCard
               key={entry.id}

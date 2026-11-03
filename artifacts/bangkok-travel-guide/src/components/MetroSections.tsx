@@ -425,7 +425,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
     const gesture = routeSheetTouchGestureRef.current;
     const touch = event.touches[0];
     if (!gesture || !touch) return;
-    if (event.cancelable) event.preventDefault();
     const deltaY = touch.clientY - gesture.startY;
     if (Math.abs(deltaY) > 8) gesture.moved = true;
     if (!gesture.startedExpanded && deltaY > 36) {
@@ -771,7 +770,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
       return;
     }
     if (event.button !== 0) return;
-    if (routeSheetExpandedRef.current) setRouteSheetExpanded(false);
     const isTouch = event.pointerType === 'touch';
     if (isTouch) {
       activeTouchPointersRef.current.add(event.pointerId);

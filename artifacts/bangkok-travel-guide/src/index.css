@@ -3368,22 +3368,54 @@ main[style*="min-height: 100dvh"] {
   }
 }
 
+.guide-grid--popular-places {
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+}
 .guide-card.guide-card--popular-place {
-  height: 300px;
-  min-height: 300px;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
   grid-template-rows: minmax(0, 1fr);
 }
 .guide-card--popular-place .guide-card--horizontal__content {
   min-height: 0;
-  overflow: hidden;
+  overflow: visible;
+}
+.guide-card--popular-place .card-detail,
+.guide-card--popular-place .card-advice {
+  display: block;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: initial;
+  -webkit-line-clamp: unset;
 }
 
 @media (max-width: 900px) {
   .guide-card.guide-card--popular-place {
-    height: 460px;
-    min-height: 460px;
+    height: auto;
+    min-height: 0;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 160px minmax(0, 1fr);
+    grid-template-rows: 190px minmax(0, 1fr);
+  }
+  .guide-card--popular-place .guide-card--horizontal__media {
+    grid-column: 1;
+    grid-row: 1;
+    height: 190px;
+    max-height: 190px;
+    min-height: 190px;
+  }
+  .guide-card--popular-place .guide-card--horizontal__content {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .guide-card--popular-place .guide-card--horizontal__gallery,
+  .guide-card--popular-place .guide-card--horizontal__gallery .guide-card-photo,
+  .guide-card--popular-place .guide-card--horizontal__media > .guide-card-photo,
+  .guide-card--popular-place .guide-card--horizontal__photo-placeholder {
+    height: 190px;
+    max-height: 190px;
+    min-height: 190px;
   }
 }
 
