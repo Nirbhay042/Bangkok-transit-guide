@@ -767,6 +767,12 @@
     height: 100%;
     max-width: none;
     transform: none;
+    pointer-events: none;
+  }
+
+  .metro-timings-search-column > .metro-timings-search,
+  .metro-timings-search-column > .metro-route-sheet {
+    pointer-events: auto;
   }
 
   .metro-timings-search-column > .metro-timings-search {

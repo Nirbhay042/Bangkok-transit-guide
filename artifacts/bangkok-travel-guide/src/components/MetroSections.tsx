@@ -771,6 +771,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
       return;
     }
     if (event.button !== 0) return;
+    if (routeSheetExpandedRef.current) setRouteSheetExpanded(false);
     const isTouch = event.pointerType === 'touch';
     if (isTouch) {
       activeTouchPointersRef.current.add(event.pointerId);
