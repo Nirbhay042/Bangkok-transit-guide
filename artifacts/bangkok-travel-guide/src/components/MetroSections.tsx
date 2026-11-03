@@ -326,7 +326,12 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const [routeChoice, setRouteChoice] = useState<{ pairKey: string; choice: 'primary' | 'alternate' } | null>(null);
   const [isRouteSheetExpanded, setIsRouteSheetExpanded] = useState(false);
   const routeSheetExpandedRef = useRef(false);
-  const routeSheetGestureRef = useRef<{ pointerId: number; startY: number; moved: boolean } | null>(null);
+  const routeSheetGestureRef = useRef<{
+    pointerId: number;
+    startY: number;
+    moved: boolean;
+    startedExpanded: boolean;
+  } | null>(null);
   const suppressRouteSheetClickRef = useRef(false);
   const routeSheetClickResetRef = useRef<number | null>(null);
   const [mapCopyStatus, setMapCopyStatus] = useState('');
@@ -349,6 +354,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
       pointerId: event.pointerId,
       startY: event.clientY,
       moved: false,
+      startedExpanded: routeSheetExpandedRef.current,
     };
     event.currentTarget.setPointerCapture(event.pointerId);
   }
@@ -358,9 +364,9 @@ export function MetroSections({ section }: { section: MetroSection }) {
     if (!gesture || gesture.pointerId !== event.pointerId) return;
     const deltaY = event.clientY - gesture.startY;
     if (Math.abs(deltaY) > 8) gesture.moved = true;
-    if (deltaY > 36 && !routeSheetExpandedRef.current) {
+    if (!gesture.startedExpanded && Math.abs(deltaY) > 36) {
       setRouteSheetExpanded(true);
-    } else if (deltaY < -36 && routeSheetExpandedRef.current) {
+    } else if (gesture.startedExpanded && deltaY < -36) {
       setRouteSheetExpanded(false);
     }
   }
