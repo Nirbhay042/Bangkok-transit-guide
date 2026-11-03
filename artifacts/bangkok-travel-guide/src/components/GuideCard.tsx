@@ -53,6 +53,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
   const isFoodCard = entry.category === 'Food & drink';
   const isStreetCard = entry.category === 'Streets & neighborhoods';
   const isHorizontalPhotoCard = isHotel || isFoodCard || entry.category === 'Streets & neighborhoods' || entry.category === 'Places to see' || Boolean(entry.directoryMetadata);
+  const isCompactPlacePhoto = entry.category === 'Places to see' && entry.compactPlacePhoto;
   const showEarlyReviewAction = entry.category === 'Food & drink'
     || entry.category === 'Streets & neighborhoods'
     || entry.category === 'Places to see';
@@ -261,7 +262,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       ? 'No verified street photo yet'
       : 'No verified place photo yet';
   return (
-    <article className={`guide-card ${hasCardPhoto ? 'guide-card-with-photo' : ''}${isHotel ? ' hotel-directory-card' : isHorizontalPhotoCard ? ' guide-card--horizontal' : ''}${isFoodCard ? ' guide-card--food' : ''}${useHotelCardSizing ? ' guide-card--hotel-sizing' : ''}${isStreetCard ? ' guide-card--street' : ''}${isPopularPlaceCard ? ' guide-card--popular-place' : ''}${showEarlyReviewAction ? ' guide-card--traveler-notes' : ''}${showEarlyReviewAction && reviewsOpen ? ' guide-card--reviews-open' : ''}`} style={{ animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-guide-${entry.id}`}>
+    <article className={`guide-card ${hasCardPhoto ? 'guide-card-with-photo' : ''}${isHotel ? ' hotel-directory-card' : isHorizontalPhotoCard ? ' guide-card--horizontal' : ''}${isFoodCard ? ' guide-card--food' : ''}${useHotelCardSizing ? ' guide-card--hotel-sizing' : ''}${isStreetCard ? ' guide-card--street' : ''}${isPopularPlaceCard ? ' guide-card--popular-place' : ''}${isCompactPlacePhoto ? ' guide-card--compact-place-photo' : ''}${showEarlyReviewAction ? ' guide-card--traveler-notes' : ''}${showEarlyReviewAction && reviewsOpen ? ' guide-card--reviews-open' : ''}`} style={{ animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-guide-${entry.id}`}>
       {isHorizontalPhotoCard ? <>
         <div className={isHotel ? 'hotel-directory-card__content' : 'guide-card--horizontal__content'}>
           {cardContent}

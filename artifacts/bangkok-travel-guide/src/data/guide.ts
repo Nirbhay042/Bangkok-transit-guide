@@ -38,6 +38,7 @@ export type GuideEntry = {
   locationIsExact?: boolean;
   locationLabel?: string;
   hidePlaceMapAction?: boolean;
+  compactPlacePhoto?: boolean;
   directoryMetadata?: EstablishmentDirectoryMetadata;
   price?: string;
   station?: string;
@@ -883,6 +884,7 @@ export const guideEntries: GuideEntry[] = [
     location: 'Phra Nakhon · near the Grand Palace',
     locationIsExact: false,
     detail: 'See the 46-metre Reclining Buddha and learn about traditional Thai massage.',
+    compactPlacePhoto: true,
     station: 'MRT Sanam Chai',
     link: 'https://www.watpho.com/en',
     officialSource: 'Wat Pho',

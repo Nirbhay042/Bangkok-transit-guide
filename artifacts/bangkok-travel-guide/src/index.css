@@ -3393,6 +3393,15 @@ main[style*="min-height: 100dvh"] {
 .guide-card--popular-place .card-detail {
   margin-bottom: 6px;
 }
+.guide-card--compact-place-photo .guide-card--horizontal__media,
+.guide-card--compact-place-photo .guide-card--horizontal__gallery,
+.guide-card--compact-place-photo .guide-card--horizontal__gallery .guide-card-photo,
+.guide-card--compact-place-photo .guide-card--horizontal__media > .guide-card-photo,
+.guide-card--compact-place-photo .guide-card--horizontal__photo-placeholder {
+  height: 190px;
+  max-height: 190px;
+  min-height: 190px;
+}
 
 @media (max-width: 900px) {
   .guide-card.guide-card--popular-place {
@@ -3419,6 +3428,18 @@ main[style*="min-height: 100dvh"] {
     height: 190px;
     max-height: 190px;
     min-height: 190px;
+  }
+  .guide-card.guide-card--compact-place-photo {
+    grid-template-rows: 150px auto;
+  }
+  .guide-card--compact-place-photo .guide-card--horizontal__media,
+  .guide-card--compact-place-photo .guide-card--horizontal__gallery,
+  .guide-card--compact-place-photo .guide-card--horizontal__gallery .guide-card-photo,
+  .guide-card--compact-place-photo .guide-card--horizontal__media > .guide-card-photo,
+  .guide-card--compact-place-photo .guide-card--horizontal__photo-placeholder {
+    height: 150px;
+    max-height: 150px;
+    min-height: 150px;
   }
 }
 

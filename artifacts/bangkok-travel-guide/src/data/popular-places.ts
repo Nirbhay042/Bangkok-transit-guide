@@ -24,6 +24,7 @@ export const additionalPopularPlaceEntries: GuideEntry[] = [
     location: 'Phra Nakhon District · opposite Wat Suthat',
     locationIsExact: false,
     detail: 'A red teak landmark outside Wat Suthat, once used in royal ceremonies.',
+    compactPlacePhoto: true,
   },
   {
     id: 'siam-paragon',
@@ -32,6 +33,7 @@ export const additionalPopularPlaceEntries: GuideEntry[] = [
     location: 'Pathum Wan District',
     locationIsExact: false,
     detail: 'A central luxury mall with international brands, dining and SEA LIFE aquarium.',
+    compactPlacePhoto: true,
   },
   {
     id: 'mbk-center',
@@ -96,6 +98,7 @@ export const additionalPopularPlaceEntries: GuideEntry[] = [
     location: 'Siam Paragon basement · Pathum Wan',
     locationIsExact: false,
     detail: 'An aquarium with marine exhibits and an underwater tunnel at Siam Paragon.',
+    compactPlacePhoto: true,
   },
   {
     id: 'madame-tussauds-bangkok',
@@ -104,6 +107,7 @@ export const additionalPopularPlaceEntries: GuideEntry[] = [
     location: 'Siam Discovery · Pathum Wan',
     locationIsExact: false,
     detail: 'An interactive wax museum featuring public figures and entertainers.',
+    compactPlacePhoto: true,
   },
   {
     id: 'safari-world',
@@ -128,6 +132,7 @@ export const additionalPopularPlaceEntries: GuideEntry[] = [
     location: 'Phra Nakhon · near Sanam Luang',
     locationIsExact: false,
     detail: 'Explore Thai art, royal objects and historic artifacts near Sanam Luang.',
+    compactPlacePhoto: true,
   },
   {
     id: 'jim-thompson-house',
