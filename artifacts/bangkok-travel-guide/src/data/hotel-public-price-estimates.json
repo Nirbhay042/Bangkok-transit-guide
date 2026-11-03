@@ -451,5 +451,89 @@
     "fxRateToInr": 94.91,
     "fxRateDate": "2026-11-03",
     "fxRateSourceUrl": "https://exchangeratetool.com/usd-to-inr"
+  },
+  "agoda-gohotelbangkok": {
+    "amountInr": 2942,
+    "sourceAmount": 31,
+    "sourceCurrency": "USD",
+    "sourceName": "Trip.com",
+    "sourceUrl": "https://www.trip.com/hotels/bangkok-hotel-detail-132002672/go-hotel-bangkok-suvarnabhumi-airport?adult=2&checkin=2026-11-06&checkout=2026-11-07&city=359",
+    "basis": "Trip.com showed US$31 per night for 2 adults on 6–7 Nov 2026; US$36 total including taxes and fees. The requested 4–5 Nov dates had no availability.",
+    "checkedAt": "2026-11-04",
+    "fxRateToInr": 94.91,
+    "fxRateDate": "2026-11-03",
+    "fxRateSourceUrl": "https://exchangeratetool.com/usd-to-inr"
+  },
+  "agoda-hofthotelramkhamhaeng24": {
+    "amountInr": 2278,
+    "sourceAmount": 24,
+    "sourceCurrency": "USD",
+    "sourceName": "Booking.com",
+    "sourceUrl": "https://www.booking.com/hotel/th/thehotelh.html?checkin=2026-11-04&checkout=2026-11-05&group_adults=2&no_rooms=1&group_children=0",
+    "basis": "Standard Queen Room, 2 adults, 4–5 Nov 2026; US$24 per night before 7% VAT and 10% city tax.",
+    "checkedAt": "2026-11-04",
+    "fxRateToInr": 94.91,
+    "fxRateDate": "2026-11-03",
+    "fxRateSourceUrl": "https://exchangeratetool.com/usd-to-inr"
+  },
+  "agoda-lilybethhotelpratunam": {
+    "amountInr": 4746,
+    "sourceAmount": 50,
+    "sourceCurrency": "USD",
+    "sourceName": "Trip.com",
+    "sourceUrl": "https://www.trip.com/hotels/bangkok-hotel-detail-133326968/lilybeth-hotel-pratunam?adult=2&checkin=2026-11-04&checkout=2026-11-05&city=359",
+    "basis": "2 adults, 4–5 Nov 2026; US$50 nightly room rate and US$59 total including taxes and fees.",
+    "checkedAt": "2026-11-04",
+    "fxRateToInr": 94.91,
+    "fxRateDate": "2026-11-03",
+    "fxRateSourceUrl": "https://exchangeratetool.com/usd-to-inr"
+  },
+  "agoda-palettebangkoknaturalresortandspa": {
+    "amountInr": 1519,
+    "sourceAmount": 16,
+    "sourceCurrency": "USD",
+    "sourceName": "Trip.com",
+    "sourceUrl": "https://www.trip.com/hotels/bangkok-hotel-detail-23510175/palette-bangkok-natural-resort-and-spa?adult=2&checkin=2026-11-04&checkout=2026-11-05&city=359",
+    "basis": "2 adults, 4–5 Nov 2026; US$16 nightly room rate and US$19 total including taxes and fees.",
+    "checkedAt": "2026-11-04",
+    "fxRateToInr": 94.91,
+    "fxRateDate": "2026-11-03",
+    "fxRateSourceUrl": "https://exchangeratetool.com/usd-to-inr"
+  },
+  "agoda-restratchadahotel": {
+    "amountInr": 1519,
+    "sourceAmount": 16,
+    "sourceCurrency": "USD",
+    "sourceName": "Trip.com",
+    "sourceUrl": "https://www.trip.com/hotels/bangkok-hotel-detail-72876827/rest-at-ratchada-hotel?adult=2&checkin=2026-11-09&checkout=2026-11-10&city=359",
+    "basis": "Standard Double Room for 2 adults on 9–10 Nov 2026; US$16 nightly room rate and US$19 total including taxes and fees. Requested 6–7 Nov dates had no availability.",
+    "checkedAt": "2026-11-04",
+    "fxRateToInr": 94.91,
+    "fxRateDate": "2026-11-03",
+    "fxRateSourceUrl": "https://exchangeratetool.com/usd-to-inr"
+  },
+  "agoda-togaytherhostelblack": {
+    "amountInr": 2088,
+    "sourceAmount": 22,
+    "sourceCurrency": "USD",
+    "sourceName": "Trip.com",
+    "sourceUrl": "https://www.trip.com/hotels/bangkok-hotel-detail-130375523/togayther-hostel-black?adult=2&checkin=2026-11-04&checkout=2026-11-05&city=359",
+    "basis": "2 adults, 4–5 Nov 2026; total US$22 for 2 beds × 1 night, including taxes and fees.",
+    "checkedAt": "2026-11-04",
+    "fxRateToInr": 94.91,
+    "fxRateDate": "2026-11-03",
+    "fxRateSourceUrl": "https://exchangeratetool.com/usd-to-inr"
+  },
+  "agoda-twentyoneplace": {
+    "amountInr": 2175,
+    "sourceAmount": 32,
+    "sourceCurrency": "CAD",
+    "sourceName": "Booking.com",
+    "sourceUrl": "https://www.booking.com/hotel/th/twenty-one-place.html?checkin=2026-11-13&checkout=2026-11-14&group_adults=2&no_rooms=1&group_children=0",
+    "basis": "Booking.com showed CAD32 total including taxes for 2 adults on 13–14 Nov 2026; there was no availability for the requested 4–5 Nov dates.",
+    "checkedAt": "2026-11-04",
+    "fxRateToInr": 67.982,
+    "fxRateDate": "2026-11-02",
+    "fxRateSourceUrl": "https://exchangeratetool.com/historical/cad-inr"
   }
 }
