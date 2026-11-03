@@ -17,6 +17,7 @@ import { mapUiTranslations } from '../i18n/templateTranslations';
 import { metroFieldTranslations } from '../i18n/metroFieldTranslations';
 import stationCatalog from '../data/metro-station-catalog.txt?raw';
 import { getProvidedRouteOptions, type ProvidedRouteOptions } from '../data/metro-route-options';
+import { normalizeStationName } from '../data/metro-station-options';
 import { STITCHED_MAP_HEIGHT, STITCHED_MAP_WIDTH } from '../data/stitched-map-geometry';
 import { MetroSchematicMap } from './MetroSchematicMap';
 import {
@@ -85,6 +86,57 @@ type VerticalRouteLeg = {
   displayName?: string;
   colors?: string[];
 };
+
+type RouteDetailStep =
+  | { kind: 'station'; name: string; thaiName: string; lineName: string; color: string }
+  | { kind: 'transfer'; station: string; fromLine: string; toLine: string; color: string };
+
+function getRouteDetailSteps(route: RouteEdge[] | null): RouteDetailStep[] {
+  if (!route?.length) return [];
+  const steps: RouteDetailStep[] = [];
+  const appendStation = (name: string, line: string, color: string) => {
+    const previous = steps[steps.length - 1];
+    if (previous?.kind === 'station' && normalizeStationName(previous.name) === normalizeStationName(name)) return;
+    const station = STATIONS.find((item) =>
+      normalizeStationName(item.name) === normalizeStationName(name)
+      || item.aliases.some((alias) => normalizeStationName(alias) === normalizeStationName(name)));
+    steps.push({
+      kind: 'station',
+      name,
+      thaiName: station?.aliases.find((alias) => /[\u0e00-\u0e7f]/.test(alias)) ?? '',
+      lineName: LINE_DETAILS[line]?.name ?? line,
+      color,
+    });
+  };
+
+  route.forEach((edge, index) => {
+    if (edge.line === 'transfer') {
+      const previousLine = route[index - 1];
+      const nextLine = route[index + 1];
+      if (previousLine && nextLine && previousLine.line !== 'transfer' && nextLine.line !== 'transfer') {
+        steps.push({
+          kind: 'transfer',
+          station: edge.to,
+          fromLine: LINE_DETAILS[previousLine.line]?.name ?? previousLine.line,
+          toLine: LINE_DETAILS[nextLine.line]?.name ?? nextLine.line,
+          color: nextLine.color,
+        });
+        appendStation(edge.to, nextLine.line, nextLine.color);
+      }
+      return;
+    }
+    if (!steps.length) appendStation(edge.from, edge.line, edge.color);
+    else {
+      const lastStation = [...steps].reverse().find((step) => step.kind === 'station');
+      if (lastStation?.kind === 'station'
+        && normalizeStationName(lastStation.name) !== normalizeStationName(edge.from)) {
+        appendStation(edge.from, edge.line, edge.color);
+      }
+    }
+    appendStation(edge.to, edge.line, edge.color);
+  });
+  return steps;
+}
 
 function getVerticalRouteLegs(route: RouteEdge[] | null): VerticalRouteLeg[] {
   if (!route) return [];
@@ -359,6 +411,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
     return findStitchedRoute(selectedFrom.name, selectedTo.name);
   }, [selectedFrom, selectedTo, selectedProvidedRoute]);
   const verticalRouteLegs = useMemo(() => getVerticalRouteLegs(route), [route]);
+  const routeDetailSteps = useMemo(() => getRouteDetailSteps(route), [route]);
   const displayedRouteLegs = useMemo(() => {
     if (route) return verticalRouteLegs;
     return (selectedProvidedRoute?.lineGroups ?? []).slice().reverse().map((group) => {
@@ -774,7 +827,23 @@ export function MetroSections({ section }: { section: MetroSection }) {
                   onPointerUp={handleRouteSheetPointerEnd}
                   onPointerCancel={handleRouteSheetPointerEnd}
                 >
-                  <span className="metro-route-sheet__grabber" aria-hidden="true" />
+                  <span className="metro-route-sheet__route-line" aria-hidden="true">
+                    {routeLegsFromStart[0] && (
+                      <span
+                        className="metro-route-sheet__route-start"
+                        style={{ backgroundColor: routeLegsFromStart[0].color }}
+                      />
+                    )}
+                    {routeLegsFromStart.map((leg, index) => (
+                      <span
+                        className="metro-route-sheet__route-segment"
+                        key={`${leg.line}-${index}`}
+                        style={{ background: leg.colors?.length ? `linear-gradient(90deg, ${leg.colors.join(', ')})` : leg.color }}
+                      >
+                        <span style={{ backgroundColor: leg.colors?.[leg.colors.length - 1] ?? leg.color }} />
+                      </span>
+                    ))}
+                  </span>
                   <span className="metro-route-sheet__stations">
                     <strong>{selectedFrom.name}</strong>
                     <span aria-hidden="true">→</span>
@@ -819,6 +888,33 @@ export function MetroSections({ section }: { section: MetroSection }) {
                         </button>
                       )}
                     </div>
+                    {routeDetailSteps.length > 0 && (
+                      <ol className="metro-route-detail-list" aria-label="Detailed station-by-station route">
+                        {routeDetailSteps.map((step, index) => step.kind === 'transfer' ? (
+                          <li className="metro-route-detail-list__transfer" key={`transfer-${index}`}>
+                            <span className="metro-route-detail-list__transfer-mark" aria-hidden="true">↳</span>
+                            <span>
+                              <strong>Change at {step.station}</strong>
+                              <small>{step.fromLine} → {step.toLine}</small>
+                            </span>
+                          </li>
+                        ) : (
+                          <li
+                            className={`metro-route-detail-list__station${index === 0 ? ' is-origin' : ''}${index === routeDetailSteps.length - 1 ? ' is-destination' : ''}`}
+                            key={`station-${index}`}
+                          >
+                            <span className="metro-route-detail-list__station-line" style={{ backgroundColor: step.color }} aria-hidden="true" />
+                            <span className="metro-route-detail-list__station-copy">
+                              <strong>{step.name}</strong>
+                              {step.thaiName && <small lang="th">{step.thaiName}</small>}
+                            </span>
+                            <small className="metro-route-detail-list__line-name">
+                              {index === 0 ? 'From' : index === routeDetailSteps.length - 1 ? 'To' : step.lineName}
+                            </small>
+                          </li>
+                        ))}
+                      </ol>
+                    )}
                     {routeLegsFromStart.length > 0 && (
                       <div className="metro-route-summary__timeline">
                         <div className="metro-route-summary__row is-endpoint">
@@ -892,6 +988,18 @@ export function MetroSections({ section }: { section: MetroSection }) {
                           </span>
                         )}
                       </div>
+                    </div>
+                    <div className="metro-route-sheet__actions">
+                      <button type="button" onClick={() => setRouteSheetExpanded(false)}>Back to map</button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          selectFromStation(null);
+                          selectToStation(null);
+                        }}
+                      >
+                        Clear route
+                      </button>
                     </div>
                   </div>
                 </div>
