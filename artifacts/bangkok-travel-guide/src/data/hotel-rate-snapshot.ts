@@ -1,4 +1,5 @@
 import snapshotData from './agoda-hotel-snapshot.json';
+import snapshotEnrichmentData from './hotel-snapshot-enrichment.json';
 
 export type HotelRateSnapshot = {
   id: string;
@@ -21,7 +22,12 @@ export type HotelRateSnapshot = {
   evidence: string[];
 };
 
-export const hotelRateSnapshots = snapshotData as HotelRateSnapshot[];
+const snapshotEnrichment = snapshotEnrichmentData as Record<string, Partial<HotelRateSnapshot>>;
+
+export const hotelRateSnapshots: HotelRateSnapshot[] = (snapshotData as HotelRateSnapshot[]).map((snapshot) => ({
+  ...snapshot,
+  ...snapshotEnrichment[snapshot.id],
+}));
 
 export function formatSnapshotPrice(value: string) {
   const match = value.trim().match(/^(?:rs\.?\s*|₹\s*)?(\d{1,3}(?:,\d{3})+|\d+)$/i);

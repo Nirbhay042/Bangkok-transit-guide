@@ -1,0 +1,464 @@
+{
+  "agoda-14avenue": {
+    "currentPrice": "Rs. 1668",
+    "originalPrice": "Rs. 1712"
+  },
+  "agoda-14resort": {
+    "area": "Thonburi / Chom Thong"
+  },
+  "agoda-18residence": {
+    "area": "Bang Khen",
+    "originalPrice": "Rs. 7808"
+  },
+  "agoda-aimhousebangkokhotel": {
+    "area": "Thonburi / Khlong San"
+  },
+  "agoda-airabangkoksukhumvit11bykingstonhotels": {
+    "area": "Sukhumvit"
+  },
+  "agoda-akarahotelbangkok": {
+    "currentPrice": "Rs. 6803"
+  },
+  "agoda-almashotelbangkok": {
+    "area": "Ramkhamhaeng / Suan Luang",
+    "originalPrice": "Rs. 6293"
+  },
+  "agoda-amarantahotel": {
+    "area": "Ratchada"
+  },
+  "agoda-amberinn": {
+    "area": "Sukhumvit"
+  },
+  "agoda-anyananasukhumvitbangkok": {
+    "area": "Sukhumvit"
+  },
+  "agoda-aowmanahotel": {
+    "currentPrice": "rs 2455",
+    "originalPrice": "RS. 4477"
+  },
+  "agoda-arawanaregencypark": {
+    "currentPrice": "Rs.3539",
+    "originalPrice": "Rs.14033"
+  },
+  "agoda-arckhotel": {
+    "area": "Siam / Phaya Thai"
+  },
+  "agoda-arnomagrand": {
+    "area": "Siam / Chid Lom"
+  },
+  "agoda-asiahotelbangkok": {
+    "area": "Siam / Phaya Thai",
+    "originalPrice": "Rs. 13396"
+  },
+  "agoda-baansukhumvitsoi20": {
+    "area": "Sukhumvit",
+    "currentPrice": "Rs. 3394"
+  },
+  "agoda-baiyokeboutiquehotel": {
+    "area": "Pratunam",
+    "originalPrice": "Rs. 9823"
+  },
+  "agoda-baiyokeskyhotel": {
+    "area": "Pratunam"
+  },
+  "agoda-baiyokesuitehotel": {
+    "area": "Pratunam",
+    "originalPrice": "Rs. 11008"
+  },
+  "agoda-bangkok68": {
+    "area": "Ratchada"
+  },
+  "agoda-bangkokcityhotel": {
+    "area": "Siam / Phaya Thai"
+  },
+  "agoda-bangkokcityinnhotel": {
+    "area": "Pratunam"
+  },
+  "agoda-bangkokcitylinkhotel": {
+    "area": "Ratchaprarop / Pratunam"
+  },
+  "agoda-bangkokpalacehotel": {
+    "area": "Pratunam"
+  },
+  "agoda-bbglasshousepattanakrn": {
+    "area": "Suan Luang / Phattanakarn"
+  },
+  "agoda-bestcomfortbangkokhotel": {
+    "area": "Sukhumvit"
+  },
+  "agoda-bestwesternchatuchak": {
+    "area": "Chatuchak"
+  },
+  "agoda-bosshotel": {
+    "area": "Sukhumvit / Phra Khanong"
+  },
+  "agoda-bosssuitesnana": {
+    "area": "Sukhumvit"
+  },
+  "agoda-boutiquepooyaileebpplace": {
+    "area": "Chatuchak"
+  },
+  "agoda-brightonhotelbangkok": {
+    "area": "Bang Na"
+  },
+  "agoda-canalissuvarnabhumiairporthotel": {
+    "area": "Suvarnabhumi Airport / Lat Krabang"
+  },
+  "agoda-capital075451podstelhostelbangkok": {
+    "area": "Ratchada"
+  },
+  "agoda-cascadehotelbangkok": {
+    "area": "Thonburi / Khlong San"
+  },
+  "agoda-centaragrandatcentralplazaladpraobangkok": {
+    "area": "Chatuchak / Ratchadaphisek"
+  },
+  "agoda-centrepointhotelchidlombangkok": {
+    "area": "Siam / Chid Lom"
+  },
+  "agoda-centricplacehotel": {
+    "area": "Ratchada"
+  },
+  "agoda-centuryparkhotelbangkok": {
+    "area": "Ratchaprarop / Victory Monument"
+  },
+  "agoda-chillinnbangkok": {
+    "area": "Khao San / Banglamphu"
+  },
+  "agoda-citrussuitessukhumvit6bycompasshospitality": {
+    "area": "Sukhumvit"
+  },
+  "agoda-citylodgebangkok": {
+    "area": "Sukhumvit"
+  },
+  "agoda-clefhotelbangkok": {
+    "area": "Bang Na"
+  },
+  "agoda-cloudninelodgehotel": {
+    "area": "Sukhumvit"
+  },
+  "agoda-clubmahindramacboutiquehotel": {
+    "area": "Sukhumvit"
+  },
+  "agoda-collectionopratunam19hotel": {
+    "area": "Pratunam"
+  },
+  "agoda-collectionothespadeshostel": {
+    "area": "Siam / Ratchathewi"
+  },
+  "agoda-convenientparkbangkokhotel": {
+    "area": "Sukhumvit / Sukhumvit 64"
+  },
+  "agoda-cozydonmueanghotel": {
+    "area": "Don Mueang Airport"
+  },
+  "agoda-crownbtsnanahotel": {
+    "area": "Sukhumvit"
+  },
+  "agoda-diamondbangkokhotel": {
+    "area": "Siam / Ratchathewi"
+  },
+  "agoda-dynastygrandehotel": {
+    "area": "Sukhumvit"
+  },
+  "agoda-easyplanetbangkokasoke": {
+    "area": "Sukhumvit / Asoke"
+  },
+  "agoda-evergreenplacesiam": {
+    "area": "Siam / Ratchathewi"
+  },
+  "agoda-exoresidencetheheartofchinatown": {
+    "area": "Chinatown"
+  },
+  "agoda-firsthousehotel": {
+    "area": "Pratunam"
+  },
+  "agoda-furamasilomhotelbangkok": {
+    "area": "Silom"
+  },
+  "agoda-fxhotelmetrolinkmakkasan": {
+    "area": "Ratchada / Makkasan"
+  },
+  "agoda-galleria10hotelbangkok": {
+    "area": "Sukhumvit"
+  },
+  "agoda-gatewayhotelpratunam": {
+    "area": "Pratunam"
+  },
+  "agoda-goldenempire": {
+    "area": "Chinatown"
+  },
+  "agoda-goldenjadesuvarnabhumi": {
+    "area": "Suvarnabhumi Airport / Lat Krabang"
+  },
+  "agoda-graceatfivebygracehotelbangkok": {
+    "area": "Sukhumvit"
+  },
+  "agoda-gracehotelbangkok": {
+    "area": "Sukhumvit"
+  },
+  "agoda-grandalpinehotel": {
+    "area": "Pratunam"
+  },
+  "agoda-granddiamondsuiteshotel": {
+    "area": "Pratunam"
+  },
+  "agoda-grandmercurebangkokatrium": {
+    "area": "Phetchaburi / Sukhumvit"
+  },
+  "agoda-grandwatergatehotel": {
+    "area": "Pratunam"
+  },
+  "agoda-grooveatsiam": {
+    "area": "Siam"
+  },
+  "agoda-gustopratunamhotel": {
+    "area": "Pratunam"
+  },
+  "agoda-holidayinnbangkokbyihg": {
+    "area": "Siam / Chid Lom"
+  },
+  "agoda-holidayinnbangkoksukhumvitbyihg": {
+    "area": "Sukhumvit"
+  },
+  "agoda-hoteldebangkok": {
+    "area": "Ratchaprarop / Pratunam"
+  },
+  "agoda-hotelmusebangkokautographcollection": {
+    "area": "Siam / Langsuan"
+  },
+  "agoda-hotelordinarybangkok": {
+    "area": "Pratunam"
+  },
+  "agoda-hotelsolosukhumvit2": {
+    "area": "Sukhumvit"
+  },
+  "agoda-ibisbangkoksiam": {
+    "area": "Siam"
+  },
+  "agoda-ibisstylesbangkoksukhumvitphrakhanong": {
+    "area": "Sukhumvit / Phra Khanong"
+  },
+  "agoda-icheckinnnanabyaspira": {
+    "area": "Sukhumvit"
+  },
+  "agoda-indraregenthotel": {
+    "area": "Pratunam"
+  },
+  "agoda-jasminegranderesidencesuitebangkok": {
+    "area": "Sukhumvit / Phra Khanong"
+  },
+  "agoda-jonobangkoksukhumvit16": {
+    "area": "Sukhumvit / Asoke"
+  },
+  "agoda-klubhotelbangkok": {
+    "area": "Pratunam"
+  },
+  "agoda-lapetitesalilsukhumvit11": {
+    "area": "Sukhumvit"
+  },
+  "agoda-lamurrsukhumvit41hostel": {
+    "area": "Sukhumvit / Phrom Phong"
+  },
+  "agoda-lebuaatstatetower": {
+    "area": "Silom / Riverside"
+  },
+  "agoda-loftbangkokhotel": {
+    "area": "Siam / Ratchathewi"
+  },
+  "agoda-lohasresidencessukhumvit": {
+    "area": "Sukhumvit"
+  },
+  "agoda-lubdbangkokchinatown": {
+    "area": "Chinatown"
+  },
+  "agoda-maisonhotelbangkok": {
+    "area": "Sukhumvit"
+  },
+  "agoda-manhattanhotel": {
+    "area": "Sukhumvit"
+  },
+  "agoda-maplehotel": {
+    "area": "Bang Na"
+  },
+  "agoda-mercurebangkoksukhumvit11": {
+    "area": "Sukhumvit"
+  },
+  "agoda-myhotelpratunam": {
+    "area": "Pratunam"
+  },
+  "agoda-nanahotelbangkok": {
+    "area": "Sukhumvit"
+  },
+  "agoda-naphotelbangkok": {
+    "area": "Pratunam"
+  },
+  "agoda-nicepalacehotel": {
+    "area": "Chatuchak / Phaholyothin"
+  },
+  "agoda-nidhra": {
+    "area": "Siam / Ratchathewi"
+  },
+  "agoda-novotelbangkokonsiamsquarehotel": {
+    "area": "Siam"
+  },
+  "agoda-novotelbangkoksukhumvit": {
+    "area": "Sukhumvit"
+  },
+  "agoda-ostayasokebangkok": {
+    "area": "Sukhumvit / Asoke"
+  },
+  "agoda-pascherhoteldebangkok": {
+    "area": "Silom / Bang Rak"
+  },
+  "agoda-patraboutiquehotel": {
+    "area": "Pratunam"
+  },
+  "agoda-picnichotelbangkok": {
+    "area": "Ratchaprarop / Victory Monument"
+  },
+  "agoda-primesleepbymiraclebookedonhourlybasis": {
+    "area": "Don Mueang Airport"
+  },
+  "agoda-pullmanbangkokhotelg": {
+    "area": "Silom"
+  },
+  "agoda-radissonbluplazabangkok": {
+    "area": "Sukhumvit / Asoke"
+  },
+  "agoda-ramagardenshotel": {
+    "area": "Don Mueang Airport / Laksi"
+  },
+  "agoda-ramadadmabangkokhotel": {
+    "area": "Pratunam"
+  },
+  "agoda-rembrandthotelbangkok": {
+    "area": "Sukhumvit / Asoke"
+  },
+  "agoda-restratchadahotel": {
+    "area": "Ratchada"
+  },
+  "agoda-retro39hotel": {
+    "area": "Sukhumvit / Phrom Phong"
+  },
+  "agoda-romancehotelsukhumvit": {
+    "area": "Sukhumvit / Udom Suk"
+  },
+  "agoda-rosehotel": {
+    "area": "Silom"
+  },
+  "agoda-royalbenjahotel": {
+    "area": "Sukhumvit"
+  },
+  "agoda-royalivorysukhumvitnana": {
+    "area": "Sukhumvit"
+  },
+  "agoda-samranplacehotel": {
+    "area": "Siam / Ratchathewi"
+  },
+  "agoda-seoul3hotelandslowbarcafe": {
+    "area": "Don Mueang Airport"
+  },
+  "agoda-skylinesuitessukhumvit11": {
+    "area": "Sukhumvit"
+  },
+  "agoda-sleepwithmebangkokbtsphrakhanong": {
+    "area": "Sukhumvit / Phra Khanong"
+  },
+  "agoda-solitairebangkoksukhumvit11": {
+    "area": "Sukhumvit"
+  },
+  "agoda-spittzehotelpratunam": {
+    "area": "Pratunam"
+  },
+  "agoda-sukhonhotel": {
+    "area": "Siam / Phaya Thai"
+  },
+  "agoda-sukhothairesidenceruamruedi": {
+    "area": "Wireless / Ploenchit"
+  },
+  "agoda-tangovibrantlivinghotel": {
+    "area": "Pratunam"
+  },
+  "agoda-tenstarshotelpratunam": {
+    "area": "Pratunam"
+  },
+  "agoda-the93hotel": {
+    "area": "Pratunam"
+  },
+  "agoda-thebangkokmajorsuite": {
+    "area": "Chatuchak"
+  },
+  "agoda-thedawinhotel": {
+    "area": "Sukhumvit"
+  },
+  "agoda-theembassysathorn": {
+    "area": "Sathorn"
+  },
+  "agoda-theemeraldhotelbangkok": {
+    "area": "Ratchada"
+  },
+  "agoda-thefiglobbybangkok": {
+    "area": "Klong Toey / Rama 4"
+  },
+  "agoda-thefusionsuiteshotel": {
+    "area": "Sukhumvit / Asoke"
+  },
+  "agoda-thegrandfourwingsconventionhotel": {
+    "area": "Bangkapi / Suvarnabhumi"
+  },
+  "agoda-thekrungkasemsrikrungthaihotel": {
+    "area": "Chinatown / Hua Lamphong"
+  },
+  "agoda-themercersukhumvit4": {
+    "area": "Sukhumvit"
+  },
+  "agoda-thephoenixhotelbangkok": {
+    "area": "Don Mueang Airport"
+  },
+  "agoda-thepromenadebangkok": {
+    "area": "Sukhumvit"
+  },
+  "agoda-thequartruamrudeebyuhg": {
+    "area": "Wireless / Ploenchit"
+  },
+  "agoda-thequarteraribyuhg": {
+    "area": "Ari"
+  },
+  "agoda-thequarterchaophrayabyuhg": {
+    "area": "Riverside / Thonburi"
+  },
+  "agoda-thequarterhualamphongbyuhg": {
+    "area": "Chinatown / Hua Lamphong"
+  },
+  "agoda-thequarterladpraobyuhg": {
+    "area": "Ratchada / Ladprao"
+  },
+  "agoda-thequarterploenchitbyuhg": {
+    "area": "Ploenchit"
+  },
+  "agoda-thequarterratchayothin": {
+    "area": "Ratchayothin / Chatuchak"
+  },
+  "agoda-thequartersilombyuhg": {
+    "area": "Silom"
+  },
+  "agoda-thevictorybangkokhotel": {
+    "area": "Victory Monument"
+  },
+  "agoda-tophighairportlinkhotel": {
+    "area": "Phaya Thai / Pratunam"
+  },
+  "agoda-tranghotelbangkok": {
+    "area": "Khao San / Banglamphu"
+  },
+  "agoda-travelierhostel": {
+    "area": "Siam / Ratchathewi"
+  },
+  "agoda-travelodgesukhumvit11": {
+    "area": "Sukhumvit"
+  },
+  "agoda-wallstreetinnhotel": {
+    "area": "Silom"
+  }
+}
