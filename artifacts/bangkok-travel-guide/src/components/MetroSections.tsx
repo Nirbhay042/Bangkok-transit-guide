@@ -322,6 +322,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const [selectedFrom, setSelectedFrom] = useState<Station | null>(null);
   const [selectedTo, setSelectedTo] = useState<Station | null>(null);
   const [providedRouteOptions, setProvidedRouteOptions] = useState<ProvidedRouteOptions | null>(null);
+  const [providedRoutePairKey, setProvidedRoutePairKey] = useState('');
   const [routeDataLoading, setRouteDataLoading] = useState(false);
   const [routeDataFailed, setRouteDataFailed] = useState(false);
   const [routeChoice, setRouteChoice] = useState<{ pairKey: string; choice: 'primary' | 'alternate' } | null>(null);
@@ -467,10 +468,13 @@ export function MetroSections({ section }: { section: MetroSection }) {
     setRouteSheetExpanded(!routeSheetExpandedRef.current);
   }
 
-  const selectedProvidedRoute = providedRouteOptions
+  const currentProvidedRouteOptions = providedRoutePairKey === routePairKey
+    ? providedRouteOptions
+    : null;
+  const selectedProvidedRoute = currentProvidedRouteOptions
     ? routeChoice?.pairKey === routePairKey && routeChoice.choice === 'alternate'
-      ? providedRouteOptions.alternate ?? providedRouteOptions.primary
-      : providedRouteOptions.primary
+      ? currentProvidedRouteOptions.alternate ?? currentProvidedRouteOptions.primary
+      : currentProvidedRouteOptions.primary
     : null;
   const route = useMemo(() => {
     if (!selectedFrom || !selectedTo || selectedFrom.name === selectedTo.name) return null;
@@ -523,30 +527,35 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const compactRouteFare = selectedFare?.status === 'available' ? `฿${selectedFare.total}` : '—';
   const routeLegsFromStart = displayedRouteLegs.slice().reverse();
   const showRouteSheet = Boolean(
-    selectedFrom && selectedTo && !routeDataLoading && (selectedProvidedRoute || route),
+    selectedFrom && selectedTo && selectedFrom.name !== selectedTo.name && (selectedProvidedRoute || route),
   );
 
   useEffect(() => {
     let active = true;
     if (!selectedFrom || !selectedTo || selectedFrom.name === selectedTo.name) {
       setProvidedRouteOptions(null);
+      setProvidedRoutePairKey('');
       setRouteDataLoading(false);
       setRouteDataFailed(false);
       return () => { active = false; };
     }
 
     setProvidedRouteOptions(null);
+    setProvidedRoutePairKey('');
     setRouteDataLoading(true);
     setRouteDataFailed(false);
+    const lookupPairKey = `${selectedFrom.name.toLocaleLowerCase()}>>${selectedTo.name.toLocaleLowerCase()}`;
     getProvidedRouteOptions(selectedFrom.name, selectedTo.name)
       .then((options) => {
         if (!active) return;
         setProvidedRouteOptions(options);
+        setProvidedRoutePairKey(lookupPairKey);
         setRouteDataLoading(false);
       })
       .catch(() => {
         if (!active) return;
         setProvidedRouteOptions(null);
+        setProvidedRoutePairKey(lookupPairKey);
         setRouteDataLoading(false);
         setRouteDataFailed(true);
       });
@@ -869,21 +878,21 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 onSelect={selectToStation}
               />
             </section>
-            {routeDataLoading && (
+            {routeDataLoading && !route && (
               <p className="metro-route-data-status" role="status">Looking up the supplied route and fare…</p>
             )}
-            {routeDataFailed && (
+            {routeDataFailed && !route && (
               <p className="metro-route-data-status is-error" role="alert">
                 Route data could not be loaded. Please select the stations again.
               </p>
             )}
             {selectedFrom && selectedTo && selectedFrom.name !== selectedTo.name
-              && !routeDataLoading && !routeDataFailed && !providedRouteOptions && (
+              && !routeDataLoading && !routeDataFailed && !currentProvidedRouteOptions && !route && (
                 <p className="metro-route-data-status" role="status">
                   No route entry was found for this station pair in the supplied route sheets.
                 </p>
               )}
-            {selectedFrom && selectedTo && !routeDataLoading && (selectedProvidedRoute || route) && (
+            {showRouteSheet && selectedFrom && selectedTo && (
               <section
                 className={`metro-route-summary metro-route-sheet${isRouteSheetExpanded ? ' is-expanded' : ''}`}
                 aria-label={`Route from ${selectedFrom.name} to ${selectedTo.name}`}
@@ -945,15 +954,15 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       <div className="metro-route-summary__heading">
                         {selectedProvidedRoute?.label ?? 'Shortest map route'}
                       </div>
-                      {selectedProvidedRoute && providedRouteOptions?.alternate && (
+                      {selectedProvidedRoute && currentProvidedRouteOptions?.alternate && (
                         <button
                           type="button"
                           className="metro-route-summary__alternate"
                           data-testid="alternate-route-toggle"
                           aria-label={
                             selectedProvidedRoute.id === 'primary'
-                              ? `Show alternate route, ${providedRouteOptions.alternate.fareTHB} baht`
-                              : `Show primary route, ${providedRouteOptions.primary.fareTHB} baht`
+                              ? `Show alternate route, ${currentProvidedRouteOptions.alternate.fareTHB} baht`
+                              : `Show primary route, ${currentProvidedRouteOptions.primary.fareTHB} baht`
                           }
                           onClick={() => setRouteChoice({
                             pairKey: routePairKey,
@@ -961,8 +970,8 @@ export function MetroSections({ section }: { section: MetroSection }) {
                           })}
                         >
                           {selectedProvidedRoute.id === 'primary'
-                            ? `Show alternate · ฿${providedRouteOptions.alternate.fareTHB}`
-                            : `Show primary · ฿${providedRouteOptions.primary.fareTHB}`}
+                             ? `Show alternate · ฿${currentProvidedRouteOptions.alternate.fareTHB}`
+                             : `Show primary · ฿${currentProvidedRouteOptions.primary.fareTHB}`}
                         </button>
                       )}
                     </div>
