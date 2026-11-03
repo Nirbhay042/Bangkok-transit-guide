@@ -246,8 +246,8 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       {!isHotel && entry.category === 'Streets & neighborhoods' && onFindStreet && <button type="button" className="button-primary street-card__find" onClick={() => onFindStreet(entry)} disabled={!entry.position} data-testid={`button-find-street-${entry.id}`}><MapPin size={14} />Find my street</button>}
       {!isHotel && entry.category === 'Places to see' && !entry.hidePlaceMapAction && onFindPlace && <button type="button" className="button-primary street-card__find" onClick={() => onFindPlace(entry)} disabled={!entry.position} data-testid={`button-find-place-${entry.id}`}><MapPin size={14} />Find my place</button>}
       {entry.category === 'Food & drink' && onFindFood && <button type="button" className="button-primary street-card__find" onClick={() => onFindFood(entry)} aria-label={`Find ${entry.name} on the dashboard map`} data-testid={`button-find-food-${entry.id}`}><MapPin size={14} />Find my place</button>}
-      {entry.station && <span className="station-pill"><Waves size={12} />{entry.station}</span>}
-      {entry.link && <a className="card-link" href={entry.link} target="_blank" rel="noopener noreferrer" data-testid={`link-guide-${entry.id}`}>{entry.category === 'Hotels' ? `Official site · ${entry.officialSource ?? 'hotel information'}` : entry.category === 'Places to see' ? 'Check official visitor information' : 'More information'} <ArrowUpRight size={13} /></a>}
+      {entry.category !== 'Places to see' && entry.station && <span className="station-pill"><Waves size={12} />{entry.station}</span>}
+      {entry.category !== 'Places to see' && entry.link && <a className="card-link" href={entry.link} target="_blank" rel="noopener noreferrer" data-testid={`link-guide-${entry.id}`}>{entry.category === 'Hotels' ? `Official site · ${entry.officialSource ?? 'hotel information'}` : 'More information'} <ArrowUpRight size={13} /></a>}
       {showEarlyReviewAction
         ? <div className="traveler-note-card-action">{reviewToggle}{reviewsOpen && reviewPanel}</div>
         : <>{reviewToggle}{reviewsOpen && reviewPanel}</>}
