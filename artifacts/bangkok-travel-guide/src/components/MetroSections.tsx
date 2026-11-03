@@ -527,7 +527,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const compactRouteFare = selectedFare?.status === 'available' ? `฿${selectedFare.total}` : '—';
   const routeLegsFromStart = displayedRouteLegs.slice().reverse();
   const showRouteSheet = Boolean(
-    selectedFrom && selectedTo && selectedFrom.name !== selectedTo.name && (selectedProvidedRoute || route),
+    selectedFrom && selectedTo && selectedFrom.name !== selectedTo.name,
   );
 
   useEffect(() => {
@@ -878,20 +878,14 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 onSelect={selectToStation}
               />
             </section>
-            {routeDataLoading && !route && (
+            {routeDataLoading && !route && !showRouteSheet && (
               <p className="metro-route-data-status" role="status">Looking up the supplied route and fare…</p>
             )}
-            {routeDataFailed && !route && (
+            {routeDataFailed && !route && !showRouteSheet && (
               <p className="metro-route-data-status is-error" role="alert">
                 Route data could not be loaded. Please select the stations again.
               </p>
             )}
-            {selectedFrom && selectedTo && selectedFrom.name !== selectedTo.name
-              && !routeDataLoading && !routeDataFailed && !currentProvidedRouteOptions && !route && (
-                <p className="metro-route-data-status" role="status">
-                  No route entry was found for this station pair in the supplied route sheets.
-                </p>
-              )}
             {showRouteSheet && selectedFrom && selectedTo && (
               <section
                 className={`metro-route-summary metro-route-sheet${isRouteSheetExpanded ? ' is-expanded' : ''}`}
@@ -975,6 +969,13 @@ export function MetroSections({ section }: { section: MetroSection }) {
                         </button>
                       )}
                     </div>
+                    {!route && !selectedProvidedRoute && !routeDataLoading && (
+                      <p className={`metro-route-data-status${routeDataFailed ? ' is-error' : ''}`} role={routeDataFailed ? 'alert' : 'status'}>
+                        {routeDataFailed
+                          ? 'Route data could not be loaded. Please select the stations again.'
+                          : 'No route entry or map path is available for this station pair.'}
+                      </p>
+                    )}
                     {routeDetailSteps.length > 0 && (
                       <ol className="metro-route-detail-list" aria-label="Detailed station-by-station route">
                         {routeDetailSteps.map((step, index) => step.kind === 'transfer' ? (
