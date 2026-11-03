@@ -2,6 +2,7 @@ import type { BangkokMapPlace } from './bangkok-map';
 import { guideCoordinates } from './coordinates';
 import { guideEntries, type GuideEntry } from './guide';
 import { formatSnapshotPrice, hotelRateSnapshots, type HotelRateSnapshot } from './hotel-rate-snapshot';
+import hotelMapLocationData from './hotel-map-location-overrides.json';
 
 export type HotelDirectoryListing = {
   id: string;
@@ -99,6 +100,10 @@ const licensedHotelPhotos: Record<string, {
 };
 
 const rateSnapshotByName = new Map(hotelRateSnapshots.map((snapshot) => [normalizeName(snapshot.name), snapshot]));
+const hotelMapLocations = hotelMapLocationData.locations as unknown as Record<string, {
+  position: [number, number];
+  address?: string;
+}>;
 const rateSnapshotAliases = new Map([
   ['sundayharbourviewsukhumvit50hotel', 'sukhumvit50hotel'],
 ]);
@@ -234,7 +239,12 @@ export function buildHotelDirectory(osmHotels: BangkokMapPlace[]): HotelDirector
 
   for (const snapshot of hotelRateSnapshots) {
     const existing = listings.find((listing) => normalizeName(listing.name) === normalizeName(snapshot.name));
+    const locationOverride = hotelMapLocations[snapshot.id];
     if (existing) {
+      if (!existing.position && locationOverride) {
+        existing.position = locationOverride.position;
+        if (locationOverride.address) existing.address ??= locationOverride.address;
+      }
       existing.rateSnapshot = snapshot;
       existing.nightlyPrice = formatSnapshotPrice(snapshot.currentPrice) || existing.nightlyPrice;
       if (existing.guideEntry) {
@@ -253,6 +263,10 @@ export function buildHotelDirectory(osmHotels: BangkokMapPlace[]): HotelDirector
       id: snapshot.id,
       name: snapshot.name,
       location: snapshot.area || 'Location unavailable',
+      ...(locationOverride ? {
+        position: locationOverride.position,
+        ...(locationOverride.address ? { address: locationOverride.address } : {}),
+      } : {}),
       about: 'Agoda listing.',
       nightlyPrice: formatSnapshotPrice(snapshot.currentPrice) || 'Not listed',
       singleBed: 'Not listed',

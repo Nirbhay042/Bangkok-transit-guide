@@ -1,0 +1,1171 @@
+{
+  "_source": "OpenStreetMap contributors, Geofabrik Thailand extract dated 2026-11-02; ODbL. Map attribution is rendered by the map basemap.",
+  "locations": {
+    "agoda-amarantahotel": {
+      "name": "Amaranta Hotel",
+      "matchedOsmName": "Amaranta hotel",
+      "matchType": "exact",
+      "position": [
+        13.7789757,
+        100.5763105
+      ],
+      "osmObject": "n3718445441",
+      "sourceUrl": "https://www.openstreetmap.org/node/3718445441"
+    },
+    "agoda-ambassadorhotelbangkok": {
+      "name": "Ambassador Hotel Bangkok",
+      "matchedOsmName": "Ambassador Hotel Bangkok",
+      "matchType": "exact",
+      "position": [
+        13.7419716,
+        100.5571853
+      ],
+      "osmObject": "a342701184",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7419716&mlon=100.5571853#map=18/13.7419716/100.5571853",
+      "address": "171, Soi Sukhumvit 11"
+    },
+    "agoda-arckhotel": {
+      "name": "Arck Hotel",
+      "matchedOsmName": "Arck Hotel",
+      "matchType": "exact",
+      "position": [
+        13.7517849,
+        100.5389615
+      ],
+      "osmObject": "n13682418626",
+      "sourceUrl": "https://www.openstreetmap.org/node/13682418626",
+      "address": "4, ซอยเพชรบุรี 19"
+    },
+    "agoda-asiahotelbangkok": {
+      "name": "Asia Hotel Bangkok",
+      "matchedOsmName": "Asia Hotel Bangkok",
+      "matchType": "exact",
+      "position": [
+        13.7513618,
+        100.5308346
+      ],
+      "osmObject": "a5879655",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7513618&mlon=100.5308346#map=18/13.7513618/100.5308346"
+    },
+    "agoda-atresidencesuvarnabhumi": {
+      "name": "At Residence Suvarnabhumi",
+      "matchedOsmName": "At Residence Suvarnabhumi",
+      "matchType": "exact",
+      "position": [
+        13.7211885,
+        100.7332101
+      ],
+      "osmObject": "n5112503252",
+      "sourceUrl": "https://www.openstreetmap.org/node/5112503252",
+      "address": "458/4-8, Soi Lat Krabang 24/1, Lat Krabang Road, Bangkok, Lat Krabang, 10520, Thailand"
+    },
+    "agoda-avanabangkokhotel": {
+      "name": "Avana Bangkok Hotel",
+      "matchedOsmName": "AVANA Bangkok Hotel",
+      "matchType": "exact",
+      "position": [
+        13.6678432,
+        100.6204529
+      ],
+      "osmObject": "n9515504254",
+      "sourceUrl": "https://www.openstreetmap.org/node/9515504254",
+      "address": "900, บางนา-ตราด 12/1"
+    },
+    "agoda-baiyokeskyhotel": {
+      "name": "Baiyoke Sky Hotel",
+      "matchedOsmName": "Baiyoke Sky Hotel",
+      "matchType": "exact",
+      "position": [
+        13.754572,
+        100.5405437
+      ],
+      "osmObject": "a886982970",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.754572&mlon=100.5405437#map=18/13.754572/100.5405437",
+      "address": "222"
+    },
+    "agoda-baiyokesuitehotel": {
+      "name": "Baiyoke Suite Hotel",
+      "matchedOsmName": "Baiyoke Suite Hotel",
+      "matchType": "exact",
+      "position": [
+        13.7528942,
+        100.5396364
+      ],
+      "osmObject": "n2340521136",
+      "sourceUrl": "https://www.openstreetmap.org/node/2340521136"
+    },
+    "agoda-bangkok68": {
+      "name": "Bangkok 68",
+      "matchedOsmName": "bangkok 68",
+      "matchType": "exact",
+      "position": [
+        13.7860561,
+        100.5694018
+      ],
+      "osmObject": "n4370542690",
+      "sourceUrl": "https://www.openstreetmap.org/node/4370542690"
+    },
+    "agoda-bangkokcityhotel": {
+      "name": "Bangkok City Hotel",
+      "matchedOsmName": "Bangkok City Hotel",
+      "matchType": "exact",
+      "position": [
+        13.753993,
+        100.5287493
+      ],
+      "osmObject": "a666355966",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.753993&mlon=100.5287493#map=18/13.753993/100.5287493",
+      "address": "268"
+    },
+    "agoda-bangkokcitysuite": {
+      "name": "Bangkok City Suite",
+      "matchedOsmName": "Bangkok City Suite",
+      "matchType": "exact",
+      "position": [
+        13.7571598,
+        100.5218859
+      ],
+      "osmObject": "n317957633",
+      "sourceUrl": "https://www.openstreetmap.org/node/317957633",
+      "address": "1, Petchburi Soi 1"
+    },
+    "agoda-bangkokpalacehotel": {
+      "name": "Bangkok Palace Hotel",
+      "matchedOsmName": "Bangkok Palace Hotel",
+      "matchType": "exact",
+      "position": [
+        13.752627,
+        100.5473644
+      ],
+      "osmObject": "a1564354678",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.752627&mlon=100.5473644#map=18/13.752627/100.5473644",
+      "address": "1091 /336, New Petchburi Rd"
+    },
+    "agoda-bestwesternchatuchak": {
+      "name": "Best Western Chatuchak",
+      "matchedOsmName": "Best Western Chatuchak",
+      "matchType": "exact",
+      "position": [
+        13.7978784,
+        100.5466263
+      ],
+      "osmObject": "n11680171970",
+      "sourceUrl": "https://www.openstreetmap.org/node/11680171970"
+    },
+    "agoda-bigbirdpalace": {
+      "name": "Big Bird Palace",
+      "matchedOsmName": "Big Bird Palace",
+      "matchType": "exact",
+      "position": [
+        13.8086553,
+        100.6061339
+      ],
+      "osmObject": "n10245741621",
+      "sourceUrl": "https://www.openstreetmap.org/node/10245741621",
+      "address": "100/38-39"
+    },
+    "agoda-buddyboutiqueinn": {
+      "name": "Buddy Boutique Inn",
+      "matchedOsmName": "Buddy Boutique Inn",
+      "matchType": "exact",
+      "position": [
+        13.7592129,
+        100.4952996
+      ],
+      "osmObject": "a468732152",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7592129&mlon=100.4952996#map=18/13.7592129/100.4952996"
+    },
+    "agoda-canalissuvarnabhumiairporthotel": {
+      "name": "Canalis Suvarnabhumi Airport Hotel",
+      "matchedOsmName": "Canalis Suvarnabhumi Airport Hotel",
+      "matchType": "exact",
+      "position": [
+        13.7223799,
+        100.7749131
+      ],
+      "osmObject": "n13955259701",
+      "sourceUrl": "https://www.openstreetmap.org/node/13955259701"
+    },
+    "agoda-citadinessukhumvit8": {
+      "name": "Citadines Sukhumvit 8",
+      "matchedOsmName": "Citadines Sukhumvit 8",
+      "matchType": "exact",
+      "position": [
+        13.7356857,
+        100.5561587
+      ],
+      "osmObject": "a660507428",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7356857&mlon=100.5561587#map=18/13.7356857/100.5561587",
+      "address": "4/7, ซอยสุขุมวิท 8"
+    },
+    "agoda-courtyardbymarriottbangkoksuvarnabhumiairport": {
+      "name": "Courtyard by Marriott Bangkok Suvarnabhumi Airport",
+      "matchedOsmName": "Courtyard by Marriott Bangkok Suvarnabhumi Airport",
+      "matchType": "exact",
+      "position": [
+        13.7230911,
+        100.7271522
+      ],
+      "osmObject": "a1212502212",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7230911&mlon=100.7271522#map=18/13.7230911/100.7271522"
+    },
+    "agoda-crownbtsnanahotel": {
+      "name": "Crown Bts Nana Hotel",
+      "matchedOsmName": "Crown BTS Nana Hotel",
+      "matchType": "exact",
+      "position": [
+        13.7393985,
+        100.5554409
+      ],
+      "osmObject": "a684018236",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7393985&mlon=100.5554409#map=18/13.7393985/100.5554409",
+      "address": "7, ซอยสุขุมวิท 6"
+    },
+    "agoda-diamondcityhotel": {
+      "name": "Diamond City Hotel",
+      "matchedOsmName": "Diamond City Hotel",
+      "matchType": "exact",
+      "position": [
+        13.7523283,
+        100.5265345
+      ],
+      "osmObject": "n2365836782",
+      "sourceUrl": "https://www.openstreetmap.org/node/2365836782"
+    },
+    "agoda-dwellasuvarnabhumihotel": {
+      "name": "Dwella Suvarnabhumi Hotel",
+      "matchedOsmName": "Dwella Suvarnabhumi Hotel",
+      "matchType": "exact",
+      "position": [
+        13.7115478,
+        100.7348372
+      ],
+      "osmObject": "n4215255390",
+      "sourceUrl": "https://www.openstreetmap.org/node/4215255390"
+    },
+    "agoda-easyplanetbangkokasoke": {
+      "name": "Easy Planet Bangkok Asoke",
+      "matchedOsmName": "Easy Planet Bangkok Asoke",
+      "matchType": "exact",
+      "position": [
+        13.7354461,
+        100.5601522
+      ],
+      "osmObject": "a768996082",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7354461&mlon=100.5601522#map=18/13.7354461/100.5601522",
+      "address": "7, ซอยสุขุมวิท 14"
+    },
+    "agoda-fxhotelmetrolinkmakkasan": {
+      "name": "FX HOTEL METROLINK MAKKASAN",
+      "matchedOsmName": "FX Hotel Metrolink Makkasan",
+      "matchType": "exact",
+      "position": [
+        13.7495004,
+        100.5628127
+      ],
+      "osmObject": "a901525850",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7495004&mlon=100.5628127#map=18/13.7495004/100.5628127"
+    },
+    "agoda-firsthousehotel": {
+      "name": "First House Hotel",
+      "matchedOsmName": "First House Hotel",
+      "matchType": "exact",
+      "position": [
+        13.7521394,
+        100.5388984
+      ],
+      "osmObject": "n4072391009",
+      "sourceUrl": "https://www.openstreetmap.org/node/4072391009",
+      "address": "14/20-29, ถนนเพชรบุรี ซอย19"
+    },
+    "agoda-gate43airporthotel": {
+      "name": "Gate43 airport hotel",
+      "matchedOsmName": "Gate43 Airport Hotel",
+      "matchType": "exact",
+      "position": [
+        13.7098643,
+        100.7300007
+      ],
+      "osmObject": "n13240098089",
+      "sourceUrl": "https://www.openstreetmap.org/node/13240098089"
+    },
+    "agoda-goldairportsuites": {
+      "name": "Gold Airport Suites",
+      "matchedOsmName": "Gold Airport Suites",
+      "matchType": "exact",
+      "position": [
+        13.7189511,
+        100.7640073
+      ],
+      "osmObject": "n6051103586",
+      "sourceUrl": "https://www.openstreetmap.org/node/6051103586"
+    },
+    "agoda-goodyhotel": {
+      "name": "Goody Hotel",
+      "matchedOsmName": "Goody hotel",
+      "matchType": "exact",
+      "position": [
+        13.7572012,
+        100.6390434
+      ],
+      "osmObject": "n11292539970",
+      "sourceUrl": "https://www.openstreetmap.org/node/11292539970"
+    },
+    "agoda-grandbusinessinn": {
+      "name": "Grand Business Inn",
+      "matchedOsmName": "Grand Business Inn",
+      "matchType": "exact",
+      "position": [
+        13.7403052,
+        100.556517
+      ],
+      "osmObject": "n3860313778",
+      "sourceUrl": "https://www.openstreetmap.org/node/3860313778"
+    },
+    "agoda-granddiamondsuiteshotel": {
+      "name": "Grand Diamond Suites Hotel",
+      "matchedOsmName": "Grand Diamond Suites Hotel",
+      "matchType": "exact",
+      "position": [
+        13.7501744,
+        100.5384143
+      ],
+      "osmObject": "a459941548",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7501744&mlon=100.5384143#map=18/13.7501744/100.5384143"
+    },
+    "agoda-grandtowerinnramavi": {
+      "name": "Grand Tower Inn Rama VI",
+      "matchedOsmName": "Grand Tower Inn Rama VI",
+      "matchType": "exact",
+      "position": [
+        13.7893936,
+        100.5378087
+      ],
+      "osmObject": "a478634252",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7893936&mlon=100.5378087#map=18/13.7893936/100.5378087"
+    },
+    "agoda-heaven4": {
+      "name": "Heaven@4",
+      "matchedOsmName": "Heaven@4",
+      "matchType": "exact",
+      "position": [
+        13.7389924,
+        100.5529328
+      ],
+      "osmObject": "a2593242940",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7389924&mlon=100.5529328#map=18/13.7389924/100.5529328",
+      "address": "20/3-4, ซอยสุขุมวิท 4"
+    },
+    "agoda-hoteldebangkok": {
+      "name": "Hotel De Bangkok",
+      "matchedOsmName": "Hotel de Bangkok",
+      "matchType": "exact",
+      "position": [
+        13.7571711,
+        100.5428283
+      ],
+      "osmObject": "a2044423010",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7571711&mlon=100.5428283#map=18/13.7571711/100.5428283"
+    },
+    "agoda-hotelordinarybangkok": {
+      "name": "Hotel Ordinary Bangkok",
+      "matchedOsmName": "Hotel Ordinary Bangkok",
+      "matchType": "exact",
+      "position": [
+        13.7560416,
+        100.5433197
+      ],
+      "osmObject": "a2044422980",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7560416&mlon=100.5433197#map=18/13.7560416/100.5433197"
+    },
+    "agoda-ibisbangkokriverside": {
+      "name": "Ibis Bangkok Riverside",
+      "matchedOsmName": "Ibis Bangkok Riverside",
+      "matchType": "exact",
+      "position": [
+        13.7176646,
+        100.5094376
+      ],
+      "osmObject": "a685158426",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7176646&mlon=100.5094376#map=18/13.7176646/100.5094376"
+    },
+    "agoda-indraregenthotel": {
+      "name": "Indra Regent Hotel",
+      "matchedOsmName": "Indra Regent Hotel",
+      "matchType": "exact",
+      "position": [
+        13.7532784,
+        100.5415159
+      ],
+      "osmObject": "a461720530",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7532784&mlon=100.5415159#map=18/13.7532784/100.5415159",
+      "address": "120/126, ถนนราชปรารภ"
+    },
+    "agoda-khaosanarthotel": {
+      "name": "Khaosan Art Hotel",
+      "matchedOsmName": "Khaosan Art Hotel",
+      "matchType": "exact",
+      "position": [
+        13.7621537,
+        100.4940209
+      ],
+      "osmObject": "n7006031586",
+      "sourceUrl": "https://www.openstreetmap.org/node/7006031586"
+    },
+    "agoda-lapetitesalilsukhumvit11": {
+      "name": "La Petite Salil Sukhumvit 11",
+      "matchedOsmName": "La Petite Salil Sukhumvit 11",
+      "matchType": "exact",
+      "position": [
+        13.7439186,
+        100.5566443
+      ],
+      "osmObject": "n10595665686",
+      "sourceUrl": "https://www.openstreetmap.org/node/10595665686",
+      "address": "21/4, ซอยสุขุมวิท 11, แขวงคลองเตยเหนือ"
+    },
+    "agoda-leelaorchidhotel": {
+      "name": "Leela Orchid Hotel",
+      "matchedOsmName": "Leela Orchid Hotel",
+      "matchType": "exact",
+      "position": [
+        13.7514089,
+        100.5375233
+      ],
+      "osmObject": "n5899745285",
+      "sourceUrl": "https://www.openstreetmap.org/node/5899745285"
+    },
+    "agoda-maisonhotelbangkok": {
+      "name": "Maison Hotel Bangkok",
+      "matchedOsmName": "Maison Hotel Bangkok",
+      "matchType": "exact",
+      "position": [
+        13.739993,
+        100.5525488
+      ],
+      "osmObject": "a2580810044",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.739993&mlon=100.5525488#map=18/13.739993/100.5525488"
+    },
+    "agoda-maplehotel": {
+      "name": "Maple Hotel",
+      "matchedOsmName": "Maple Hotel",
+      "matchType": "exact",
+      "position": [
+        13.6683058,
+        100.6470646
+      ],
+      "osmObject": "n4484491446",
+      "sourceUrl": "https://www.openstreetmap.org/node/4484491446"
+    },
+    "agoda-myhotelpratunam": {
+      "name": "My Hotel Pratunam",
+      "matchedOsmName": "My Hotel Pratunam",
+      "matchType": "exact",
+      "position": [
+        13.7550939,
+        100.5384434
+      ],
+      "osmObject": "a666355894",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7550939&mlon=100.5384434#map=18/13.7550939/100.5384434"
+    },
+    "agoda-naphotelbangkok": {
+      "name": "Nap Hotel Bangkok",
+      "matchedOsmName": "NAP Hotel Bangkok",
+      "matchType": "exact",
+      "position": [
+        13.7533917,
+        100.5362045
+      ],
+      "osmObject": "n4336602589",
+      "sourceUrl": "https://www.openstreetmap.org/node/4336602589",
+      "address": "22, ซอยเพชรบุรี 13"
+    },
+    "agoda-nicepalacehotel": {
+      "name": "Nice Palace Hotel",
+      "matchedOsmName": "Nice Palace Hotel",
+      "matchType": "exact",
+      "position": [
+        13.7898498,
+        100.5518895
+      ],
+      "osmObject": "n12635393278",
+      "sourceUrl": "https://www.openstreetmap.org/node/12635393278"
+    },
+    "agoda-oakwoodhotelandresidencebangkok": {
+      "name": "Oakwood Hotel & Residence Bangkok",
+      "matchedOsmName": "Oakwood Hotel & Residence Bangkok",
+      "matchType": "exact",
+      "position": [
+        13.7178473,
+        100.5164637
+      ],
+      "osmObject": "n2122149474",
+      "sourceUrl": "https://www.openstreetmap.org/node/2122149474"
+    },
+    "agoda-orchidresort": {
+      "name": "Orchid Resort",
+      "matchedOsmName": "Orchid Resort",
+      "matchType": "exact",
+      "position": [
+        13.7195389,
+        100.7776203
+      ],
+      "osmObject": "n1620287270",
+      "sourceUrl": "https://www.openstreetmap.org/node/1620287270"
+    },
+    "agoda-ployhostel": {
+      "name": "PLOY Hostel",
+      "matchedOsmName": "PLOY Hostel",
+      "matchType": "exact",
+      "position": [
+        13.7627086,
+        100.5017003
+      ],
+      "osmObject": "n12200929201",
+      "sourceUrl": "https://www.openstreetmap.org/node/12200929201"
+    },
+    "agoda-pullmanbangkokhotelg": {
+      "name": "Pullman Bangkok Hotel G",
+      "matchedOsmName": "Pullman Bangkok Hotel G",
+      "matchType": "exact",
+      "position": [
+        13.7260089,
+        100.5257937
+      ],
+      "osmObject": "a462810394",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7260089&mlon=100.5257937#map=18/13.7260089/100.5257937",
+      "address": "188, 188 silom road"
+    },
+    "agoda-restratchadahotel": {
+      "name": "Rest@Ratchada hotel",
+      "matchedOsmName": "Rest Ratchada Hotel",
+      "matchType": "exact",
+      "position": [
+        13.7850853,
+        100.5759154
+      ],
+      "osmObject": "n9667217217",
+      "sourceUrl": "https://www.openstreetmap.org/node/9667217217"
+    },
+    "agoda-royalbenjahotel": {
+      "name": "Royal Benja Hotel",
+      "matchedOsmName": "Royal Benja Hotel",
+      "matchType": "exact",
+      "position": [
+        13.7450704,
+        100.5546662
+      ],
+      "osmObject": "a660489094",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7450704&mlon=100.5546662#map=18/13.7450704/100.5546662"
+    },
+    "agoda-royalrattanakosinhotel": {
+      "name": "Royal Rattanakosin Hotel",
+      "matchedOsmName": "Royal Rattanakosin Hotel",
+      "matchType": "exact",
+      "position": [
+        13.7570683,
+        100.495842
+      ],
+      "osmObject": "a2575904426",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7570683&mlon=100.495842#map=18/13.7570683/100.495842"
+    },
+    "agoda-samsenstreethotel": {
+      "name": "Samsen Street Hotel",
+      "matchedOsmName": "Samsen Street Hotel",
+      "matchType": "exact",
+      "position": [
+        13.7636418,
+        100.5010048
+      ],
+      "osmObject": "n9555549317",
+      "sourceUrl": "https://www.openstreetmap.org/node/9555549317",
+      "address": "66, สานเสน 6"
+    },
+    "agoda-simplestaychatuchaksurestaycollectionbybestwestern": {
+      "name": "SimpleStay Chatuchak, SureStay Collection by Best Western",
+      "matchedOsmName": "SimpleStay Chatuchak, SureStay Collection by Best Western",
+      "matchType": "exact",
+      "position": [
+        13.7989074,
+        100.5468732
+      ],
+      "osmObject": "n13472484181",
+      "sourceUrl": "https://www.openstreetmap.org/node/13472484181"
+    },
+    "agoda-sinsuvarnairportsuite": {
+      "name": "Sinsuvarn Airport Suite",
+      "matchedOsmName": "Sinsuvarn Airport Suite",
+      "matchType": "exact",
+      "position": [
+        13.7206298,
+        100.7374236
+      ],
+      "osmObject": "a704504076",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7206298&mlon=100.7374236#map=18/13.7206298/100.7374236"
+    },
+    "agoda-suvarnabhumivilleairporthotel": {
+      "name": "Suvarnabhumi Ville Airport Hotel",
+      "matchedOsmName": "Suvarnabhumi Ville Airport Hotel",
+      "matchType": "exact",
+      "position": [
+        13.7128307,
+        100.7399081
+      ],
+      "osmObject": "a25202191",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7128307&mlon=100.7399081#map=18/13.7128307/100.7399081"
+    },
+    "agoda-tribelivingbangkoksukhumvit39byaccorhotels": {
+      "name": "TRIBE Living Bangkok Sukhumvit 39 by AccorHotels",
+      "matchedOsmName": "TRIBE Living Bangkok Sukhumvit 39 by AccorHotels",
+      "matchType": "exact",
+      "position": [
+        13.7371826,
+        100.5709945
+      ],
+      "osmObject": "n12339777401",
+      "sourceUrl": "https://www.openstreetmap.org/node/12339777401",
+      "address": "122, ซอยสุขุมวิท 39"
+    },
+    "agoda-thealex": {
+      "name": "The Alex",
+      "matchedOsmName": "The Alex",
+      "matchType": "exact",
+      "position": [
+        13.9231801,
+        100.6015144
+      ],
+      "osmObject": "n12580297601",
+      "sourceUrl": "https://www.openstreetmap.org/node/12580297601"
+    },
+    "agoda-thebedroomladprao101": {
+      "name": "The Bedroom Ladprao 101",
+      "matchedOsmName": "The bedroom Ladprao 101",
+      "matchType": "exact",
+      "position": [
+        13.7875391,
+        100.6311557
+      ],
+      "osmObject": "a1390030226",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7875391&mlon=100.6311557#map=18/13.7875391/100.6311557",
+      "address": "99/1, Soi Ladprao 101 Yak 38"
+    },
+    "agoda-thedawinhotel": {
+      "name": "The Dawin Hotel",
+      "matchedOsmName": "The Dawin Hotel",
+      "matchType": "exact",
+      "position": [
+        13.7384062,
+        100.5532385
+      ],
+      "osmObject": "a660507580",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7384062&mlon=100.5532385#map=18/13.7384062/100.5532385"
+    },
+    "agoda-thejourneyhotelbangna": {
+      "name": "The Journey Hotel Bangna",
+      "matchedOsmName": "The Journey Hotel Bangna",
+      "matchType": "exact",
+      "position": [
+        13.6632553,
+        100.6597492
+      ],
+      "osmObject": "a2740560654",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.6632553&mlon=100.6597492#map=18/13.6632553/100.6597492"
+    },
+    "agoda-thelegacyhotelnana": {
+      "name": "The Legacy Hotel Nana",
+      "matchedOsmName": "The Legacy Hotel Nana",
+      "matchType": "exact",
+      "position": [
+        13.7430922,
+        100.5511294
+      ],
+      "osmObject": "a660489142",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7430922&mlon=100.5511294#map=18/13.7430922/100.5511294",
+      "address": "29, ซอยสุขุมวิท 1"
+    },
+    "agoda-thequartruamrudeebyuhg": {
+      "name": "The Quart Ruamrudee by UHG",
+      "matchedOsmName": "The Quart Ruamrudee by UHG",
+      "matchType": "exact",
+      "position": [
+        13.7364825,
+        100.5485896
+      ],
+      "osmObject": "n9550936517",
+      "sourceUrl": "https://www.openstreetmap.org/node/9550936517"
+    },
+    "agoda-thequarteraribyuhg": {
+      "name": "The Quarter Ari by UHG",
+      "matchedOsmName": "The Quarter Ari by UHG",
+      "matchType": "exact",
+      "position": [
+        13.7844645,
+        100.5470473
+      ],
+      "osmObject": "n12159916002",
+      "sourceUrl": "https://www.openstreetmap.org/node/12159916002"
+    },
+    "agoda-thequarterladpraobyuhg": {
+      "name": "The Quarter Ladprao by UHG",
+      "matchedOsmName": "The Quarter Ladprao by UHG",
+      "matchType": "exact",
+      "position": [
+        13.8119977,
+        100.5617932
+      ],
+      "osmObject": "n6634320786",
+      "sourceUrl": "https://www.openstreetmap.org/node/6634320786"
+    },
+    "agoda-thequarterramkhamhaengbyuhg": {
+      "name": "The Quarter Ramkhamhaeng by UHG",
+      "matchedOsmName": "The Quarter Ramkhamhaeng by UHG",
+      "matchType": "exact",
+      "position": [
+        13.7538673,
+        100.6100552
+      ],
+      "osmObject": "a781277616",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7538673&mlon=100.6100552#map=18/13.7538673/100.6100552",
+      "address": "73, ถนนรามคำแหง"
+    },
+    "agoda-theresidencerajtaeveehotel": {
+      "name": "The Residence Rajtaevee Hotel",
+      "matchedOsmName": "The Residence Rajtaevee Hotel",
+      "matchType": "exact",
+      "position": [
+        13.7512805,
+        100.5354576
+      ],
+      "osmObject": "n4130483202",
+      "sourceUrl": "https://www.openstreetmap.org/node/4130483202",
+      "address": "588/1, Petchburi Road"
+    },
+    "agoda-therichyplace": {
+      "name": "The Richy Place",
+      "matchedOsmName": "The Richy Place",
+      "matchType": "exact",
+      "position": [
+        13.7526608,
+        100.5393679
+      ],
+      "osmObject": "n4790887824",
+      "sourceUrl": "https://www.openstreetmap.org/node/4790887824"
+    },
+    "agoda-thetivolihotel": {
+      "name": "The Tivoli Hotel",
+      "matchedOsmName": "The Tivoli Hotel",
+      "matchType": "exact",
+      "position": [
+        13.718995,
+        100.5495785
+      ],
+      "osmObject": "n12056333690",
+      "sourceUrl": "https://www.openstreetmap.org/node/12056333690",
+      "address": "71/2-3, ซอยศรีบำเพ็ญ"
+    },
+    "agoda-thevictorybangkokhotel": {
+      "name": "The Victory Bangkok Hotel",
+      "matchedOsmName": "The Victory Bangkok Hotel",
+      "matchType": "exact",
+      "position": [
+        13.7600961,
+        100.5370916
+      ],
+      "osmObject": "n4187656800",
+      "sourceUrl": "https://www.openstreetmap.org/node/4187656800",
+      "address": "ถนนพญาไท"
+    },
+    "agoda-thongtaresort": {
+      "name": "Thong Ta Resort",
+      "matchedOsmName": "Thong Ta Resort",
+      "matchType": "exact",
+      "position": [
+        13.7198236,
+        100.7756999
+      ],
+      "osmObject": "n4217097393",
+      "sourceUrl": "https://www.openstreetmap.org/node/4217097393"
+    },
+    "agoda-tophighairportlinkhotel": {
+      "name": "Top High Airport Link Hotel",
+      "matchedOsmName": "Top High Airport Link Hotel",
+      "matchType": "exact",
+      "position": [
+        13.7560029,
+        100.5365196
+      ],
+      "osmObject": "n5508674123",
+      "sourceUrl": "https://www.openstreetmap.org/node/5508674123",
+      "address": "33, Phetchaburi 11"
+    },
+    "agoda-travelodgesukhumvit11": {
+      "name": "Travelodge Sukhumvit 11",
+      "matchedOsmName": "Travelodge Sukhumvit 11",
+      "matchType": "exact",
+      "position": [
+        13.7449456,
+        100.557351
+      ],
+      "osmObject": "n6801406755",
+      "sourceUrl": "https://www.openstreetmap.org/node/6801406755"
+    },
+    "agoda-twintowershotel": {
+      "name": "Twin Towers Hotel",
+      "matchedOsmName": "Twin Towers Hotel",
+      "matchType": "exact",
+      "position": [
+        13.7456331,
+        100.519515
+      ],
+      "osmObject": "n1725736667",
+      "sourceUrl": "https://www.openstreetmap.org/node/1725736667"
+    },
+    "agoda-woodlandsinn": {
+      "name": "Woodlands Inn",
+      "matchedOsmName": "Woodlands Inn",
+      "matchType": "exact",
+      "position": [
+        13.7280232,
+        100.5155617
+      ],
+      "osmObject": "a2631375054",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7280232&mlon=100.5155617#map=18/13.7280232/100.5155617",
+      "address": "1158/4-7, ถนนเจริญกรุง"
+    },
+    "agoda-zirconhotel": {
+      "name": "Zircon Hotel",
+      "matchedOsmName": "Zircon Hotel",
+      "matchType": "exact",
+      "position": [
+        13.7595141,
+        100.6390324
+      ],
+      "osmObject": "n10235243417",
+      "sourceUrl": "https://www.openstreetmap.org/node/10235243417"
+    },
+    "agoda-icheckinnthapra": {
+      "name": "iCheck inn Thapra",
+      "matchedOsmName": "iCheck inn Thapra",
+      "matchType": "exact",
+      "position": [
+        13.7119634,
+        100.4747154
+      ],
+      "osmObject": "n13394704701",
+      "sourceUrl": "https://www.openstreetmap.org/node/13394704701"
+    },
+    "agoda-ibisbangkoksukhumvit4": {
+      "name": "ibis Bangkok Sukhumvit 4",
+      "matchedOsmName": "Ibis Bangkok Sukhumvit 4",
+      "matchType": "exact",
+      "position": [
+        13.7379805,
+        100.5535438
+      ],
+      "osmObject": "a683105332",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7379805&mlon=100.5535438#map=18/13.7379805/100.5535438",
+      "address": "41, ซอยสุขุมวิท 4"
+    },
+    "agoda-lebuaatstatetower": {
+      "name": "lebua at State Tower",
+      "matchedOsmName": "lebua at State Tower",
+      "matchType": "exact",
+      "position": [
+        13.7215136,
+        100.516885
+      ],
+      "osmObject": "n257066461",
+      "sourceUrl": "https://www.openstreetmap.org/node/257066461",
+      "address": "1055 State Tower, ถนนสีลม, แขวงสุริยวงศ์"
+    },
+    "agoda-amaridonmuangairportbangkokhotel": {
+      "name": "Amari Don Muang Airport Bangkok Hotel",
+      "matchedOsmName": "Amari Don Muang Airport Hotel",
+      "matchType": "verified-name-variant",
+      "position": [
+        13.9209075,
+        100.6001448
+      ],
+      "osmObject": "a389752948",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.9209075&mlon=100.6001448#map=18/13.9209075/100.6001448"
+    },
+    "agoda-cassiarama9bangkok": {
+      "name": "Cassia Rama 9 Bangkok",
+      "matchedOsmName": "Cassia Rama 9 Bangkok Hotel",
+      "matchType": "verified-name-variant",
+      "position": [
+        13.7555859,
+        100.5835592
+      ],
+      "osmObject": "n12343316413",
+      "sourceUrl": "https://www.openstreetmap.org/node/12343316413",
+      "address": "395/1063, ถนนพระราม 9"
+    },
+    "agoda-centrepointhotelchidlombangkok": {
+      "name": "Centre Point Hotel Chidlom Bangkok",
+      "matchedOsmName": "Centre Point Hotel Chidlom",
+      "matchType": "verified-name-variant",
+      "position": [
+        13.7389349,
+        100.5432938
+      ],
+      "osmObject": "a663935520",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7389349&mlon=100.5432938#map=18/13.7389349/100.5432938"
+    },
+    "agoda-clubmahindramacboutiquehotel": {
+      "name": "Club Mahindra Mac Boutique Hotel",
+      "matchedOsmName": "Club Mahindra Mac Boutique",
+      "matchType": "verified-name-variant",
+      "position": [
+        13.7435747,
+        100.5554892
+      ],
+      "osmObject": "a660489088",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7435747&mlon=100.5554892#map=18/13.7435747/100.5554892",
+      "address": "20, ซอยสุขุมวิท 7"
+    },
+    "agoda-elevenbangkoksukhumvit11": {
+      "name": "Eleven Bangkok Sukhumvit 11",
+      "matchedOsmName": "Eleven Hotel Bangkok Sukhumvit 11",
+      "matchType": "verified-name-variant",
+      "position": [
+        13.7427013,
+        100.5561221
+      ],
+      "osmObject": "a342701190",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7427013&mlon=100.5561221#map=18/13.7427013/100.5561221"
+    },
+    "agoda-evergreenplacesiam": {
+      "name": "Evergreen Place Siam",
+      "matchedOsmName": "Evergreen Place Siam by UHG",
+      "matchType": "verified-name-variant",
+      "position": [
+        13.7508859,
+        100.5304933
+      ],
+      "osmObject": "a627970634",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7508859&mlon=100.5304933#map=18/13.7508859/100.5304933",
+      "address": "318, Phayathai Road"
+    },
+    "agoda-grandecentrepointsurawongbangkok": {
+      "name": "Grande Centre Point Surawong Bangkok",
+      "matchedOsmName": "Grande Centre Point Surawong",
+      "matchType": "verified-name-variant",
+      "position": [
+        13.7258555,
+        100.5193842
+      ],
+      "osmObject": "a2679651026",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7258555&mlon=100.5193842#map=18/13.7258555/100.5193842",
+      "address": "299, ถนนสุรวงศ์"
+    },
+    "agoda-greatresidence": {
+      "name": "Great Residence",
+      "matchedOsmName": "The Great Residence",
+      "matchType": "verified-name-variant",
+      "position": [
+        13.7166337,
+        100.7760127
+      ],
+      "osmObject": "a843161320",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7166337&mlon=100.7760127#map=18/13.7166337/100.7760127"
+    },
+    "agoda-hiltongardeninnbangkok": {
+      "name": "Hilton Garden Inn Bangkok",
+      "matchedOsmName": "Hilton Garden Inn Bangkok Silom",
+      "matchType": "verified-name-variant",
+      "position": [
+        13.7231807,
+        100.5185033
+      ],
+      "osmObject": "a664448452",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7231807&mlon=100.5185033#map=18/13.7231807/100.5185033",
+      "address": "320, ถนนสีลม"
+    },
+    "agoda-holidayinnbangkokbyihg": {
+      "name": "Holiday Inn Bangkok By IHG",
+      "matchedOsmName": "Holiday Inn Bangkok",
+      "matchType": "verified-name-variant",
+      "position": [
+        13.745018,
+        100.5419009
+      ],
+      "osmObject": "a483767154",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.745018&mlon=100.5419009#map=18/13.745018/100.5419009"
+    },
+    "agoda-holidayinnbangkoksukhumvitbyihg": {
+      "name": "Holiday Inn Bangkok Sukhumvit By IHG",
+      "matchedOsmName": "Holiday Inn Bangkok Sukhumvit",
+      "matchType": "verified-name-variant",
+      "position": [
+        13.7329437,
+        100.5654898
+      ],
+      "osmObject": "a417386192",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7329437&mlon=100.5654898#map=18/13.7329437/100.5654898",
+      "address": "1, Sukhumvit 22"
+    },
+    "agoda-holidayinnexpressbangkoksoisoonvijaibyihg": {
+      "name": "Holiday Inn Express Bangkok Soi Soonvijai By IHG",
+      "matchedOsmName": "Holiday Inn Express Bangkok Soi Soonvijai, an IHG Hotel",
+      "matchType": "verified-name-variant",
+      "position": [
+        13.7475015,
+        100.5844676
+      ],
+      "osmObject": "a2250592348",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7475015&mlon=100.5844676#map=18/13.7475015/100.5844676"
+    },
+    "agoda-kevinsathornbangkokhotel": {
+      "name": "KEVIN SATHORN BANGKOK HOTEL",
+      "matchedOsmName": "JC Kevin Sathorn Bangkok Hotel",
+      "matchType": "verified-name-variant",
+      "position": [
+        13.716309,
+        100.5315203
+      ],
+      "osmObject": "n10281602107",
+      "sourceUrl": "https://www.openstreetmap.org/node/10281602107",
+      "address": "36, Narathiwat"
+    },
+    "agoda-miraclesuvarnabhumiairport": {
+      "name": "Miracle Suvarnabhumi Airport",
+      "matchedOsmName": "Miracle Suvarnabhumi Airport hotel",
+      "matchType": "verified-name-variant",
+      "position": [
+        13.6765304,
+        100.7262287
+      ],
+      "osmObject": "n4249866390",
+      "sourceUrl": "https://www.openstreetmap.org/node/4249866390",
+      "address": "King Kaev road"
+    },
+    "agoda-nanahotelbangkok": {
+      "name": "NANA Hotel Bangkok",
+      "matchedOsmName": "Nana Hotel",
+      "matchType": "verified-name-variant",
+      "position": [
+        13.7412842,
+        100.5525967
+      ],
+      "osmObject": "a2584889506",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7412842&mlon=100.5525967#map=18/13.7412842/100.5525967",
+      "address": "4, Sukhumvit Road"
+    },
+    "agoda-rambuttrivillagehotel": {
+      "name": "Rambuttri Village Hotel",
+      "matchedOsmName": "Rambuttri Village",
+      "matchType": "verified-name-variant",
+      "position": [
+        13.7613274,
+        100.4961018
+      ],
+      "osmObject": "n4505784422",
+      "sourceUrl": "https://www.openstreetmap.org/node/4505784422"
+    },
+    "agoda-retro39hotel": {
+      "name": "Retro 39 Hotel",
+      "matchedOsmName": "Retro Hotel",
+      "matchType": "verified-name-variant",
+      "position": [
+        13.733907,
+        100.5649877
+      ],
+      "osmObject": "n4107060889",
+      "sourceUrl": "https://www.openstreetmap.org/node/4107060889"
+    },
+    "agoda-richyplace": {
+      "name": "Richy Place",
+      "matchedOsmName": "The Richy Place",
+      "matchType": "verified-name-variant",
+      "position": [
+        13.7526608,
+        100.5393679
+      ],
+      "osmObject": "n4790887824",
+      "sourceUrl": "https://www.openstreetmap.org/node/4790887824"
+    },
+    "agoda-solarianishitetsuhotel": {
+      "name": "Solaria Nishitetsu Hotel",
+      "matchedOsmName": "Solaria Nishitetsu Hotel Bangkok",
+      "matchType": "verified-name-variant",
+      "position": [
+        13.7366486,
+        100.5603158
+      ],
+      "osmObject": "a1658163184",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7366486&mlon=100.5603158#map=18/13.7366486/100.5603158",
+      "address": "1, ซอยสุขุมวิท 14"
+    },
+    "agoda-suvarnabhumisuitehotel": {
+      "name": "Suvarnabhumi Suite Hotel",
+      "matchedOsmName": "Suvarnabhumi Suite",
+      "matchType": "verified-name-variant",
+      "position": [
+        13.722973,
+        100.7746451
+      ],
+      "osmObject": "a580209364",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.722973&mlon=100.7746451#map=18/13.722973/100.7746451",
+      "address": "1675/1, Soi Latkrabang 11/13"
+    },
+    "agoda-thekrungkasemsrikrungthaihotel": {
+      "name": "The Krungkasem Srikrung THAI Hotel",
+      "matchedOsmName": "The Krungkasem Srikrung Hotel",
+      "matchType": "verified-name-variant",
+      "position": [
+        13.7389422,
+        100.5153219
+      ],
+      "osmObject": "n4460300490",
+      "sourceUrl": "https://www.openstreetmap.org/node/4460300490"
+    },
+    "agoda-thequarterhualamphongbyuhg": {
+      "name": "The Quarter Hualamphong by UHG",
+      "matchedOsmName": "The Quarter Hualamphong",
+      "matchType": "verified-name-variant",
+      "position": [
+        13.7374202,
+        100.5151593
+      ],
+      "osmObject": "a989277390",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7374202&mlon=100.5151593#map=18/13.7374202/100.5151593",
+      "address": "23/34-35, ถนนมิตรภาพไทย-จีน"
+    },
+    "agoda-thequarterploenchitbyuhg": {
+      "name": "The Quarter Ploenchit by UHG",
+      "matchedOsmName": "The Quarter Ploenchit",
+      "matchType": "verified-name-variant",
+      "position": [
+        13.7388041,
+        100.5494657
+      ],
+      "osmObject": "a1078480674",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7388041&mlon=100.5494657#map=18/13.7388041/100.5494657",
+      "address": "2, ซอยร่วมฤดี 2"
+    },
+    "agoda-vismayahotelsuvarnabhumi": {
+      "name": "Vismaya Hotel Suvarnabhumi",
+      "matchedOsmName": "Vismaya Suvarnabhumi",
+      "matchType": "verified-name-variant",
+      "position": [
+        13.70999,
+        100.7321969
+      ],
+      "osmObject": "n5521607458",
+      "sourceUrl": "https://www.openstreetmap.org/node/5521607458"
+    },
+    "agoda-ibisstylesbangkoksukhumvit4": {
+      "name": "ibis Styles Bangkok Sukhumvit 4",
+      "matchedOsmName": "Ibis Bangkok Sukhumvit 4",
+      "matchType": "verified-name-variant",
+      "position": [
+        13.7379805,
+        100.5535438
+      ],
+      "osmObject": "a683105332",
+      "sourceUrl": "https://www.openstreetmap.org/?mlat=13.7379805&mlon=100.5535438#map=18/13.7379805/100.5535438",
+      "address": "41, ซอยสุขุมวิท 4"
+    }
+  }
+}
