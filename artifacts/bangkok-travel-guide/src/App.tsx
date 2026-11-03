@@ -22,6 +22,7 @@ const AboutPage = lazy(() => import('./pages/AboutPage'));
 import { SiteMotion } from './components/SiteMotion';
 import { FeatureAccessGate } from './components/FeatureAccessGate';
 import { MetroSections } from './components/MetroSections';
+import { PwaInstallPrompt } from './components/PwaInstallPrompt';
 import { LanguageProvider } from './i18n/LanguageProvider';
 import { LanguageMenu } from './i18n/LanguageMenu';
 
@@ -166,6 +167,7 @@ function AuthPages() {
     <QueryClientProvider client={queryClient}>
       <SiteMotion />
       <ClerkQueryClientCacheInvalidator />
+      <PwaInstallPrompt />
       <Suspense fallback={
         <div className="route-loading" role="status" aria-label="Loading Bangkok Transit Guide">
           <span className="route-loading__loader" aria-hidden="true">

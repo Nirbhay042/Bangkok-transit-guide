@@ -18,6 +18,7 @@ import { streetPartTranslations } from './streetPartTranslations';
 import { popularPlacePartTranslations } from './popularPlacePartTranslations';
 import { metroFieldTranslations } from './metroFieldTranslations';
 import { travelerPhotoTranslations } from './travelerPhotoTranslations';
+import { pwaInstallTranslations } from './pwaInstallTranslations';
 
 export const LANGUAGE_OPTIONS = [
   { locale: 'zh-CN', country: 'China', nativeName: '简体中文' },
@@ -105,7 +106,7 @@ function escapeRegExp(value: string) {
 }
 
 function createTranslator(dictionary: Dictionary, locale: AppLocale) {
-  const completeDictionary = { ...templateTranslations[locale], ...travelerPhotoTranslations[locale], ...hotelPageTranslations[locale], ...foodPageTranslations[locale], ...streetPageTranslations[locale], ...streetPartTranslations[locale], ...popularPlacePartTranslations[locale], ...mapUiTranslations[locale], ...metroFieldTranslations[locale], ...dictionary };
+  const completeDictionary: Dictionary = { ...templateTranslations[locale], ...travelerPhotoTranslations[locale], ...hotelPageTranslations[locale], ...foodPageTranslations[locale], ...streetPageTranslations[locale], ...streetPartTranslations[locale], ...popularPlacePartTranslations[locale], ...mapUiTranslations[locale], ...metroFieldTranslations[locale], ...pwaInstallTranslations[locale], ...dictionary };
   const templateEntries = Object.entries(completeDictionary)
     .filter(([source]) => /\{\{\d+\}\}/.test(source))
     .map(([source, translated]) => {

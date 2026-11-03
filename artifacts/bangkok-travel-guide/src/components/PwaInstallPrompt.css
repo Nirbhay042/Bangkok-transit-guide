@@ -1,0 +1,213 @@
+.pwa-install-banner {
+  position: fixed;
+  z-index: 1500;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto 32px;
+  align-items: center;
+  gap: 12px;
+  width: min(520px, calc(100vw - 36px));
+  padding: 13px 12px 13px 14px;
+  border: 1px solid #d9e1f2;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .97);
+  box-shadow: 0 18px 55px rgba(17, 27, 54, .2);
+  color: #111b36;
+  backdrop-filter: blur(14px);
+}
+
+.pwa-install-banner__icon,
+.pwa-install-dialog__icon {
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+}
+
+.pwa-install-banner__icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+}
+
+.pwa-install-banner__copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.pwa-install-banner__copy strong {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.pwa-install-banner__copy span {
+  color: #58657f;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.pwa-install-banner__primary,
+.pwa-install-dialog__done {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #1d4ed8;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.pwa-install-banner__primary:hover,
+.pwa-install-dialog__done:hover {
+  background: #1e40af;
+}
+
+.pwa-install-banner__primary:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+
+.pwa-install-banner__dismiss,
+.pwa-install-dialog__close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #58657f;
+  cursor: pointer;
+}
+
+.pwa-install-banner__dismiss:hover,
+.pwa-install-dialog__close:hover {
+  background: #eef2fb;
+  color: #111b36;
+}
+
+.pwa-install-banner button:focus-visible,
+.pwa-install-dialog button:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.pwa-install-dialog-backdrop {
+  position: fixed;
+  z-index: 1600;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(10, 18, 37, .5);
+  backdrop-filter: blur(5px);
+}
+
+.pwa-install-dialog {
+  position: relative;
+  width: min(100%, 420px);
+  padding: 28px;
+  border: 1px solid #d9e1f2;
+  border-radius: 22px;
+  background: #fff;
+  color: #111b36;
+  box-shadow: 0 24px 80px rgba(10, 18, 37, .28);
+}
+
+.pwa-install-dialog__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.pwa-install-dialog__icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+}
+
+.pwa-install-dialog h2 {
+  margin: 17px 0 8px;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -.03em;
+}
+
+.pwa-install-dialog p {
+  margin: 0;
+  color: #36425d;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.pwa-install-dialog small {
+  display: block;
+  margin-top: 10px;
+  color: #6b7690;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.pwa-install-dialog__done {
+  width: 100%;
+  margin-top: 22px;
+}
+
+@media (max-width: 640px) {
+  .pwa-install-banner {
+    right: max(10px, env(safe-area-inset-right));
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    display: flex;
+    gap: 8px;
+    width: auto;
+    max-width: calc(100vw - 20px);
+    padding: 7px 8px;
+    border-radius: 13px;
+  }
+
+  .pwa-install-banner--above-mobile-nav {
+    bottom: calc(82px + env(safe-area-inset-bottom));
+  }
+
+  .pwa-install-banner__icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .pwa-install-banner__copy {
+    display: none;
+  }
+
+  .pwa-install-banner__primary {
+    min-height: 38px;
+    padding: 0 12px;
+  }
+
+  .pwa-install-dialog-backdrop {
+    align-items: end;
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .pwa-install-dialog {
+    padding: 24px;
+    border-radius: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pwa-install-banner,
+  .pwa-install-dialog {
+    animation: pwa-install-enter .24s ease-out both;
+  }
+
+  @keyframes pwa-install-enter {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
