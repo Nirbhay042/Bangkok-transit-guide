@@ -37,6 +37,7 @@ export type GuideEntry = {
   advice?: string;
   locationIsExact?: boolean;
   locationLabel?: string;
+  hidePlaceMapAction?: boolean;
   directoryMetadata?: EstablishmentDirectoryMetadata;
   price?: string;
   station?: string;
@@ -899,9 +900,7 @@ export const guideEntries: GuideEntry[] = [
     locationIsExact: false,
     detail: 'This riverside temple is known for its porcelain-decorated central prang, which catches the morning light.',
     advice: 'The steep steps are not for everyone; check current visitor access and cover shoulders and knees.',
-    station: 'MRT Itsaraphap + ferry',
-    link: 'https://www.tourismthailand.org/Attraction/wat-arun',
-    officialSource: 'Tourism Authority of Thailand',
+    hidePlaceMapAction: true,
     imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Templo_Wat_Arun%2C_Bangkok%2C_Tailandia%2C_2013-08-22%2C_DD_30.jpg/1280px-Templo_Wat_Arun%2C_Bangkok%2C_Tailandia%2C_2013-08-22%2C_DD_30.jpg',
     imageAlt: 'Wat Arun temple beside the Chao Phraya River',
     imageCredit: 'Diego Delso · CC BY-SA 3.0 via Wikimedia Commons',
