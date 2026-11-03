@@ -10,7 +10,7 @@ type InstallPromptEvent = Event & {
 };
 type StandaloneNavigator = Navigator & { standalone?: boolean };
 
-const DISMISSED_UNTIL_KEY = 'bkk-guide-install-dismissed-until';
+const DISMISSED_UNTIL_KEY = 'bkk-guide-install-dismissed-until-v2';
 const INSTALLED_ON_DEVICE_KEY = 'bkk-guide-installed-on-device';
 const DISMISS_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 
