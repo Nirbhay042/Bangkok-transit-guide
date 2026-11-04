@@ -3,8 +3,8 @@ type ModuleMap = Record<string, () => Promise<Record<string, unknown>>>;
 export const modules: ModuleMap = {
   "./components/mockups/bangkok-guide-card-refresh/Current.tsx": () => import("../components/mockups/bangkok-guide-card-refresh/Current.tsx"),
   "./components/mockups/bangkok-guide-card-refresh/Refined.tsx": () => import("../components/mockups/bangkok-guide-card-refresh/Refined.tsx"),
-  "./components/mockups/dashboard-redesign/Current.tsx": () => import("../components/mockups/dashboard-redesign/Current.tsx"),
-  "./components/mockups/dashboard-redesign/HomeTheme.tsx": () => import("../components/mockups/dashboard-redesign/HomeTheme.tsx"),
   "./components/mockups/bangkok-home-features/Current.tsx": () => import("../components/mockups/bangkok-home-features/Current.tsx"),
-  "./components/mockups/bangkok-home-features/FeatureRefresh.tsx": () => import("../components/mockups/bangkok-home-features/FeatureRefresh.tsx")
+  "./components/mockups/bangkok-home-features/FeatureRefresh.tsx": () => import("../components/mockups/bangkok-home-features/FeatureRefresh.tsx"),
+  "./components/mockups/dashboard-redesign/Current.tsx": () => import("../components/mockups/dashboard-redesign/Current.tsx"),
+  "./components/mockups/dashboard-redesign/HomeTheme.tsx": () => import("../components/mockups/dashboard-redesign/HomeTheme.tsx")
 };
