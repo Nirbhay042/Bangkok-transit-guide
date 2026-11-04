@@ -15,6 +15,7 @@ import { AppShell } from '../components/AppShell';
 import { GuideCard } from '../components/GuideCard';
 import { HotelListingCard } from '../components/HotelListingCard';
 import { MetroMapPlanner } from '../components/MetroMapPlanner';
+import { SeoFaqSection } from '../components/SeoFaqSection';
 import { buildHotelDirectory, hasHotelRateSnapshot, type HotelDirectoryListing } from '../data/hotel-directory';
 import { buildFoodDirectory } from '../data/food-directory';
 import { isPointInBangkok, type BangkokMapPlace } from '../data/bangkok-map';
@@ -127,6 +128,13 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const cache = useQueryClient();
   // Read-only directory data is public; traveler-specific controls are checked separately.
   const hasTravelerAccess = true;
+  const faqPath = {
+    Hotels: '/guide/hotels',
+    'Food & drink': '/guide/food',
+    'Metro & transit': '/guide/metro',
+    'Streets & neighborhoods': '/guide/streets',
+    'Places to see': '/guide/places',
+  }[category];
   const [osmHotels, setOsmHotels] = useState<BangkokMapPlace[]>([]);
   const [osmFoodPlaces, setOsmFoodPlaces] = useState<BangkokMapPlace[]>([]);
   const [hotelLoading, setHotelLoading] = useState(false);
@@ -998,6 +1006,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           />
         ))}
       </section>}
+      <SeoFaqSection path={faqPath} />
     </AppShell>
   );
 }

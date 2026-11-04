@@ -1,24 +1,4 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import de from './locales/de.json';
-import enGB from './locales/en-GB.json';
-import hi from './locales/hi.json';
-import id from './locales/id.json';
-import ja from './locales/ja.json';
-import ko from './locales/ko.json';
-import ru from './locales/ru.json';
-import th from './locales/th.json';
-import vi from './locales/vi.json';
-import zhCN from './locales/zh-CN.json';
-import zhTW from './locales/zh-TW.json';
-import { mapUiTranslations, templateTranslations } from './templateTranslations';
-import { hotelPageTranslations } from './hotelPageTranslations';
-import { foodPageTranslations } from './foodPageTranslations';
-import { streetPageTranslations } from './streetPageTranslations';
-import { streetPartTranslations } from './streetPartTranslations';
-import { popularPlacePartTranslations } from './popularPlacePartTranslations';
-import { metroFieldTranslations } from './metroFieldTranslations';
-import { travelerPhotoTranslations } from './travelerPhotoTranslations';
-import { pwaInstallTranslations } from './pwaInstallTranslations';
 
 export const LANGUAGE_OPTIONS = [
   { locale: 'zh-CN', country: 'China', nativeName: '简体中文' },
@@ -52,19 +32,57 @@ const languageLabels: Record<AppLocale, string> = {
   th: 'ภาษา',
 };
 
-const dictionaries: Record<AppLocale, Dictionary> = {
-  'zh-CN': zhCN,
-  hi,
-  ru,
-  vi,
-  ko,
-  'zh-TW': zhTW,
-  id,
-  ja,
-  'en-GB': enGB,
-  de,
-  th,
-};
+const localeDictionaryModules = import.meta.glob<Dictionary>('./locales/*.json', {
+  import: 'default',
+});
+
+async function loadDictionary(locale: AppLocale): Promise<Dictionary> {
+  if (locale === 'en-GB') return {};
+
+  const localeDictionaryLoader = localeDictionaryModules[`./locales/${locale}.json`];
+  if (!localeDictionaryLoader) throw new Error(`Missing translation dictionary for ${locale}.`);
+
+  const [
+    dictionary,
+    { templateTranslations, mapUiTranslations },
+    { hotelPageTranslations },
+    { foodPageTranslations },
+    { streetPageTranslations },
+    { streetPartTranslations },
+    { popularPlacePartTranslations },
+    { metroFieldTranslations },
+    { travelerPhotoTranslations },
+    { pwaInstallTranslations },
+    { seoFaqTranslations },
+  ] = await Promise.all([
+    localeDictionaryLoader(),
+    import('./templateTranslations'),
+    import('./hotelPageTranslations'),
+    import('./foodPageTranslations'),
+    import('./streetPageTranslations'),
+    import('./streetPartTranslations'),
+    import('./popularPlacePartTranslations'),
+    import('./metroFieldTranslations'),
+    import('./travelerPhotoTranslations'),
+    import('./pwaInstallTranslations'),
+    import('./seoFaqTranslations'),
+  ]);
+
+  return {
+    ...templateTranslations[locale],
+    ...travelerPhotoTranslations[locale],
+    ...hotelPageTranslations[locale],
+    ...foodPageTranslations[locale],
+    ...streetPageTranslations[locale],
+    ...streetPartTranslations[locale],
+    ...popularPlacePartTranslations[locale],
+    ...mapUiTranslations[locale],
+    ...metroFieldTranslations[locale],
+    ...pwaInstallTranslations[locale],
+    ...seoFaqTranslations[locale],
+    ...dictionary,
+  };
+}
 
 type LanguageContextValue = {
   locale: AppLocale;
@@ -105,9 +123,8 @@ function escapeRegExp(value: string) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function createTranslator(dictionary: Dictionary, locale: AppLocale) {
-  const completeDictionary: Dictionary = { ...templateTranslations[locale], ...travelerPhotoTranslations[locale], ...hotelPageTranslations[locale], ...foodPageTranslations[locale], ...streetPageTranslations[locale], ...streetPartTranslations[locale], ...popularPlacePartTranslations[locale], ...mapUiTranslations[locale], ...metroFieldTranslations[locale], ...pwaInstallTranslations[locale], ...dictionary };
-  const templateEntries = Object.entries(completeDictionary)
+function createTranslator(dictionary: Dictionary) {
+  const templateEntries = Object.entries(dictionary)
     .filter(([source]) => /\{\{\d+\}\}/.test(source))
     .map(([source, translated]) => {
       const pieces = source.split(/(\{\{\d+\}\})/g);
@@ -212,28 +229,41 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = locale;
     document.documentElement.dir = 'ltr';
-    const translate = createTranslator(dictionaries[locale], locale);
-    if (!document.body) return;
-    const originalTitle = document.documentElement.dataset.localeBaseTitle ?? document.title;
-    document.documentElement.dataset.localeBaseTitle = originalTitle;
-    document.title = translate(originalTitle);
+    let isActive = true;
+    let observer: MutationObserver | undefined;
 
-    applyTranslations(document.body, translate);
-    const observer = new MutationObserver((records) => {
-      for (const record of records) {
-        if (record.type === 'characterData') applyTranslations(record.target, translate);
-        if (record.type === 'attributes') applyTranslations(record.target, translate);
-        record.addedNodes.forEach((node) => applyTranslations(node, translate));
-      }
-    });
-    observer.observe(document.body, {
-      subtree: true,
-      childList: true,
-      characterData: true,
-      attributes: true,
-      attributeFilter: translatableAttributes,
-    });
-    return () => observer.disconnect();
+    void loadDictionary(locale)
+      .then((dictionary) => {
+        if (!isActive || !document.body) return;
+        const translate = createTranslator(dictionary);
+        const originalTitle = document.documentElement.dataset.localeBaseTitle ?? document.title;
+        document.documentElement.dataset.localeBaseTitle = originalTitle;
+        document.title = translate(originalTitle);
+
+        applyTranslations(document.body, translate);
+        observer = new MutationObserver((records) => {
+          for (const record of records) {
+            if (record.type === 'characterData') applyTranslations(record.target, translate);
+            if (record.type === 'attributes') applyTranslations(record.target, translate);
+            record.addedNodes.forEach((node) => applyTranslations(node, translate));
+          }
+        });
+        observer.observe(document.body, {
+          subtree: true,
+          childList: true,
+          characterData: true,
+          attributes: true,
+          attributeFilter: translatableAttributes,
+        });
+      })
+      .catch((error: unknown) => {
+        if (isActive) console.error(`Could not load the ${locale} translation dictionary.`, error);
+      });
+
+    return () => {
+      isActive = false;
+      observer?.disconnect();
+    };
   }, [locale]);
 
   const value = useMemo(() => ({

@@ -33,6 +33,17 @@ for (const url of urls) {
   if (canonical !== url) throw new Error(`Canonical mismatch on ${parsed.pathname}: ${canonical}`);
   if (h1Count !== 1) throw new Error(`Expected one prerendered H1 on ${parsed.pathname}; found ${h1Count}`);
   if (!html.includes('application/ld+json')) throw new Error(`Missing structured data on ${parsed.pathname}`);
+  const structuredDataText = html.match(/<script id="route-structured-data" type="application\/ld\+json">([\s\S]*?)<\/script>/i)?.[1];
+  if (!structuredDataText) throw new Error(`Missing route structured data on ${parsed.pathname}`);
+  const structuredData = JSON.parse(structuredDataText);
+  const faqNode = structuredData['@graph']?.find((node) => node['@type'] === 'FAQPage');
+  const renderedFaqCount = (html.match(/class="seo-faq-section__grid"/g) ?? []).length
+    ? (html.match(/<article><h3>/g) ?? []).length
+    : 0;
+  const structuredFaqCount = faqNode?.mainEntity?.length ?? 0;
+  if (renderedFaqCount !== structuredFaqCount) {
+    throw new Error(`FAQ content and structured data do not match on ${parsed.pathname}.`);
+  }
   if (ogImage !== 'https://BangkokTransitGuide.replit.app/og-image.png' || twitterImage !== ogImage || ogImageType !== 'image/png') {
     throw new Error(`Missing or inconsistent PNG social image tags on ${parsed.pathname}`);
   }
@@ -62,4 +73,4 @@ for (const route of ['/sign-in', '/sign-up', '/dashboard', '/profile', '/setting
   }
 }
 
-console.log(`SEO audit passed: ${urls.length} unique public pages with metadata, structured data, internal links, and valid 1200×630 PNG social preview.`);
+console.log(`SEO audit passed: ${urls.length} unique public pages with metadata, FAQ parity, structured data, internal links, and valid 1200×630 PNG social preview.`);

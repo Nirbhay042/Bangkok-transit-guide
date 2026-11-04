@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { Link } from 'wouter';
 import { AppShell } from './AppShell';
+import { SeoFaqSection } from './SeoFaqSection';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { mapUiTranslations } from '../i18n/templateTranslations';
 import { metroFieldTranslations } from '../i18n/metroFieldTranslations';
@@ -761,6 +762,9 @@ export function MetroSections({ section }: { section: MetroSection }) {
       className="planner-shell--metro-sections"
       hideFooter
     >
+      <h1 className="sr-only">
+        {section === 'info' ? 'Bangkok Transit Lines and Station Map' : 'Bangkok Metro Route Planner'}
+      </h1>
       <nav className="metro-sections" aria-label="Metro pages">
         <Link
           href="/guide/metro"
@@ -1013,6 +1017,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
           </div>
         </div>
       )}
+      <SeoFaqSection path={section === 'info' ? '/guide/metro/info' : '/guide/metro'} />
     </AppShell>
   );
 }

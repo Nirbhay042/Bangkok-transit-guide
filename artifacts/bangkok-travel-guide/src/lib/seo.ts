@@ -3,6 +3,11 @@ import { guideEntries, type GuideEntry } from '../data/guide';
 export const SITE_ORIGIN = 'https://BangkokTransitGuide.replit.app';
 export const DEFAULT_SOCIAL_IMAGE = `${SITE_ORIGIN}/og-image.png`;
 
+export type SeoFaq = {
+  question: string;
+  answer: string;
+};
+
 export function canonicalUrlForPath(pathname: string) {
   const path = normalizedPath(pathname);
   return `${SITE_ORIGIN}${path === '/' ? '/' : `${path}/`}`;
@@ -14,6 +19,7 @@ export type SeoPageDefinition = {
   description: string;
   heading: string;
   intro: string;
+  faqs?: SeoFaq[];
   indexable?: boolean;
 };
 
@@ -21,72 +27,112 @@ export const SEO_PAGES: SeoPageDefinition[] = [
   {
     path: '/',
     title: 'Bangkok Travel & Transit Planner | Bangkok Transit Guide',
-    description: 'Plan Bangkok journeys, compare transit routes, and browse practical guides to hotels, food, markets, and attractions.',
+    description: 'Plan Bangkok journeys, compare station-to-station transit routes, and browse practical guides to hotels, food, markets, and attractions.',
     heading: 'Bangkok Travel & Transit Planner',
     intro: 'Use Bangkok Transit Guide to plan journeys and explore practical city guides. Browse attractions, food, markets, hotel areas, and Bangkok transit information without creating an account.',
   },
   {
     path: '/about',
     title: 'About Bangkok Transit Guide',
-    description: 'Learn about Bangkok Transit Guide, a traveler-focused guide to getting around and exploring Bangkok.',
+    description: 'Meet Bangkok Transit Guide, a traveler-focused resource for planning rail journeys and finding practical information about hotels, food, markets, and attractions.',
     heading: 'About Bangkok Transit Guide',
     intro: 'Bangkok Transit Guide brings transit planning and city discovery together, with practical information for exploring Bangkok.',
   },
   {
     path: '/privacy-policy',
     title: 'Privacy Policy | Bangkok Transit Guide',
-    description: 'Read how Bangkok Transit Guide handles account information, saved places, trip details, and site usage.',
+    description: 'Read how Bangkok Transit Guide handles account details, saved places, trip plans, uploaded photos, and information collected when you use the website.',
     heading: 'Privacy Policy',
     intro: 'This page explains how account and trip information is handled when you use Bangkok Transit Guide.',
   },
   {
     path: '/photo-credits',
     title: 'Photo Credits | Bangkok Transit Guide',
-    description: 'Review image credits and photo information for Bangkok Transit Guide.',
+    description: 'See image credits and usage information for photographs and illustrations displayed across Bangkok Transit Guide and its public destination guides.',
     heading: 'Photo Credits',
     intro: 'Image credits and usage details for photos shown in Bangkok Transit Guide.',
   },
   {
     path: '/guide/hotels',
     title: 'Bangkok Hotels by Area | Bangkok Transit Guide',
-    description: 'Browse Bangkok hotel stays by neighborhood and transit access, with location details and traveler-focused notes.',
+    description: 'Browse Bangkok hotels by neighborhood and nearby transit, with practical location notes. Prices are estimates or dated snapshots, not live booking rates.',
     heading: 'Hotels in Bangkok',
     intro: 'Compare places to stay across Bangkok neighborhoods. Hotel listings show the location information available for each stay; any displayed price is an estimate or dated snapshot, not a live booking quote.',
+    faqs: [
+      {
+        question: 'Are hotel prices live, and how can I compare Bangkok listings?',
+        answer: 'Prices are labeled estimates or dated snapshots, not live availability or guaranteed booking rates. Search hotels by name, area, or locality, then confirm the current rate with the booking provider.',
+      },
+    ],
   },
   {
     path: '/guide/food',
     title: 'Bangkok Food Guide: Restaurants & Street Food',
-    description: 'Explore Bangkok restaurants, cafés, and street food, with location and food-preference details where available.',
+    description: 'Explore Bangkok restaurants, cafés, and street food by area and available food preferences. Dietary labels appear only when a listing provides them.',
     heading: 'Food in Bangkok',
     intro: 'Browse Bangkok food and drink listings by location and preference. Check each listing for its own details; dietary labels are shown only when the listing provides them.',
+    faqs: [
+      {
+        question: 'Can I filter Bangkok food places by dietary preference?',
+        answer: 'Yes. Use the food-preference filter. Preference labels appear only when a listing includes that information; a missing label does not confirm that a dish meets a dietary requirement.',
+      },
+    ],
   },
   {
     path: '/guide/metro',
     title: 'Bangkok Metro & Rail Route Planner',
-    description: 'Choose Bangkok transit stations to view route options, transfers, distance, estimated time, and calculated fare.',
+    description: 'Plan Bangkok rail journeys between stations and view map routes, transfers, distance, estimated travel time, and line-based fare calculations.',
     heading: 'Bangkok Metro Route Planner',
     intro: 'Choose a starting station and destination to see a route on the Bangkok transit map, along with the route details available in the planner.',
+    faqs: [
+      {
+        question: 'How do I plan a route between Bangkok transit stations?',
+        answer: 'Choose a From station and a To station. The planner draws a connected map route and shows the distance, estimated journey time, fare, and transfer details available for that pair.',
+      },
+      {
+        question: 'Are the journey time and fare live operator information?',
+        answer: 'No. Journey time is an estimate, not a live departure or arrival prediction. The THB fare uses the planner’s configured line-specific rules and transfer calculations, not a live operator quote.',
+      },
+    ],
   },
   {
     path: '/guide/metro/info',
     title: 'Bangkok Transit Lines & Station Map',
-    description: 'Explore Bangkok transit lines, station names, and interchange points on the schematic rail map.',
+    description: 'Explore Bangkok rail lines, station labels, and interchange points on the schematic map, then open the route planner to choose stations.',
     heading: 'Bangkok Transit Lines',
     intro: 'Use the schematic map to orient yourself among Bangkok’s rail lines and station interchanges. The route planner is available on the timings page.',
+    faqs: [
+      {
+        question: 'What does the Bangkok schematic map show, and how do I plan a journey?',
+        answer: 'The map shows rail lines, station labels, and interchange points represented in this guide. Open the Timings page to choose starting and destination stations and see available route details.',
+      },
+    ],
   },
   {
     path: '/guide/streets',
     title: 'Bangkok Markets & Neighborhoods',
-    description: 'Discover Bangkok markets, streets, and neighborhoods with practical area notes and nearby transit information.',
+    description: 'Explore Bangkok markets and neighborhoods by name, area, or what they are known for, with practical notes and nearby transit details where available.',
     heading: 'Bangkok Markets & Neighborhoods',
     intro: 'Explore Bangkok markets and neighborhoods by area, with practical notes to help plan a visit.',
+    faqs: [
+      {
+        question: 'How can I search Bangkok markets and neighborhoods?',
+        answer: 'Search by market or street name, area, or what a place is known for, then use the category and location filters to narrow the listings.',
+      },
+    ],
   },
   {
     path: '/guide/places',
     title: 'Bangkok Attractions & Places to Visit',
-    description: 'Browse Bangkok temples, parks, markets, museums, and other places to visit with location and transit notes.',
+    description: 'Discover Bangkok temples, parks, museums, and other attractions, with location details and nearby transit notes where available.',
     heading: 'Bangkok Attractions',
     intro: 'Browse Bangkok attractions by place, area, and available transit information. Each guide includes the practical details currently available for that location.',
+    faqs: [
+      {
+        question: 'How can I find Bangkok attractions and verify visitor details?',
+        answer: 'Choose Nearby me and allow browser location access to sort available listings by distance. Details vary by attraction; check any official venue link shown for current hours, access, and visitor notices.',
+      },
+    ],
   },
   {
     path: '/guide/metro/timings',
@@ -150,6 +196,7 @@ export type ResolvedSeoPage = {
   description: string;
   heading: string;
   intro: string;
+  faqs?: SeoFaq[];
   indexable: boolean;
   entry?: GuideEntry;
 };
@@ -245,6 +292,20 @@ export function buildStructuredData(page: ResolvedSeoPage) {
           item: canonicalUrlForPath(item.path),
         })),
       },
+      ...(page.faqs?.length
+        ? [{
+            '@type': 'FAQPage',
+            '@id': `${pageUrl}#faq`,
+            mainEntity: page.faqs.map((faq) => ({
+              '@type': 'Question',
+              name: faq.question,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: faq.answer,
+              },
+            })),
+          }]
+        : []),
     ],
   };
 }

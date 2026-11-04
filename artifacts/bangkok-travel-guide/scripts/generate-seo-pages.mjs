@@ -75,13 +75,18 @@ function bodyForPage(page, guideEntries, getGuideDetailPath) {
       ? `<section><h2>Use the line map with the route planner</h2><p>Review the schematic line layout, then open the route planner to select stations and see journey details.</p>${link('/guide/metro', 'Open the route planner')}</section>`
       : '';
 
-  return `<main id="seo-prerender" class="seo-prerender"><p>Bangkok Transit Guide</p><h1>${escapeHtml(page.heading)}</h1><p>${escapeHtml(page.intro)}</p>${pageSpecific}${entryList}${navigation}</main>`;
+  const faqSection = page.faqs?.length
+    ? `<section class="seo-faq-section" aria-labelledby="seo-faq-heading"><h2 id="seo-faq-heading">Common questions</h2><div class="seo-faq-section__grid">${page.faqs.map((faq) => `<article><h3>${escapeHtml(faq.question)}</h3><p>${escapeHtml(faq.answer)}</p></article>`).join('')}</div></section>`
+    : '';
+
+  return `<main id="seo-prerender" class="seo-prerender"><p>Bangkok Transit Guide</p><h1>${escapeHtml(page.heading)}</h1><p>${escapeHtml(page.intro)}</p>${pageSpecific}${entryList}${faqSection}${navigation}</main>`;
 }
 
 try {
-  const [{ SEO_PAGES, PROGRAMMATIC_GUIDE_ENTRIES, SITE_ORIGIN, buildStructuredData, canonicalUrlForPath, getGuideDetailPath, getSeoPage }, { guideEntries }] = await Promise.all([
+  const [{ SEO_PAGES, PROGRAMMATIC_GUIDE_ENTRIES, SITE_ORIGIN, buildStructuredData, canonicalUrlForPath, getGuideDetailPath, getSeoPage }, { guideEntries }, { seoFaqTranslations }] = await Promise.all([
     vite.ssrLoadModule('/src/lib/seo.ts'),
     vite.ssrLoadModule('/src/data/guide.ts'),
+    vite.ssrLoadModule('/src/i18n/seoFaqTranslations.ts'),
   ]);
 
   const indexablePages = SEO_PAGES
@@ -89,6 +94,15 @@ try {
     .map((page) => getSeoPage(page.path));
   const programmaticPages = PROGRAMMATIC_GUIDE_ENTRIES.map((entry) => getSeoPage(getGuideDetailPath(entry)));
   const pages = [...indexablePages, ...programmaticPages];
+  for (const [locale, dictionary] of Object.entries(seoFaqTranslations)) {
+    for (const page of indexablePages) {
+      for (const faq of page.faqs ?? []) {
+        if (!dictionary[faq.question] || !dictionary[faq.answer]) {
+          throw new Error(`Missing localized GEO answer text for ${locale} on ${page.path}.`);
+        }
+      }
+    }
+  }
   const privatePaths = ['/sign-in', '/sign-up', '/dashboard', '/profile', '/settings', '/trips', '/notifications', '/moderation', '/community', '/photos', '/shared-trips'];
 
   for (const page of pages) {
