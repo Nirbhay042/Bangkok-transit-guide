@@ -103,7 +103,7 @@ try {
       }
     }
   }
-  const privatePaths = ['/sign-in', '/sign-up', '/dashboard', '/profile', '/settings', '/trips', '/notifications', '/moderation', '/community', '/photos', '/shared-trips'];
+  const privatePaths = ['/sign-in', '/sign-up', '/dashboard', '/profile', '/settings', '/trips', '/notifications', '/moderation', '/admin', '/community', '/photos', '/shared-trips'];
 
   for (const page of pages) {
     const canonicalUrl = canonicalUrlForPath(page.canonicalPath);

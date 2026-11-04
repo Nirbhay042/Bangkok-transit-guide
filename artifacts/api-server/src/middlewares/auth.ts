@@ -41,17 +41,30 @@ export function requireUserId(req: Request): string {
 }
 
 export async function hasModeratorAccess(userId: string): Promise<boolean> {
-  const allowedEmails = (process.env.MODERATOR_EMAILS ?? "")
-    .split(",")
-    .map((email) => email.trim().toLowerCase())
-    .filter(Boolean);
-  if (allowedEmails.length === 0) return false;
-
+  const allowedEmails = getConfiguredEmails("MODERATOR_EMAILS");
   const user = await clerkClient.users.getUser(userId);
   const primaryEmail = user.emailAddresses
     .find((address) => address.id === user.primaryEmailAddressId)
     ?.emailAddress.trim().toLowerCase();
-  return primaryEmail ? allowedEmails.includes(primaryEmail) : false;
+  if (!primaryEmail) return false;
+  return allowedEmails.has(primaryEmail) || getConfiguredEmails("ADMIN_EMAILS").has(primaryEmail);
+}
+
+function getConfiguredEmails(key: "ADMIN_EMAILS" | "MODERATOR_EMAILS"): Set<string> {
+  return new Set((process.env[key] ?? "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean));
+}
+
+export async function hasAdminAccess(userId: string): Promise<boolean> {
+  const allowedEmails = getConfiguredEmails("ADMIN_EMAILS");
+  if (allowedEmails.size === 0) return false;
+  const user = await clerkClient.users.getUser(userId);
+  const primaryEmail = user.emailAddresses
+    .find((address) => address.id === user.primaryEmailAddressId)
+    ?.emailAddress.trim().toLowerCase();
+  return primaryEmail ? allowedEmails.has(primaryEmail) : false;
 }
 
 export async function requireModerator(
@@ -68,5 +81,22 @@ export async function requireModerator(
   } catch (error) {
     req.log.warn({ err: error }, "Moderator access check failed");
     res.status(503).json({ error: "Moderator access could not be checked right now." });
+  }
+}
+
+export async function requireAdmin(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    if (!(await hasAdminAccess(requireUserId(req)))) {
+      res.status(403).json({ error: "Admin access required" });
+      return;
+    }
+    next();
+  } catch (error) {
+    req.log.error({ err: error }, "Admin access check failed");
+    res.status(503).json({ error: "Admin access could not be checked right now." });
   }
 }

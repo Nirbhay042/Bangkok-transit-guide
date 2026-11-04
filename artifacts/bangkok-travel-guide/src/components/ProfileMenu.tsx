@@ -1,15 +1,44 @@
 import { Link, useLocation } from 'wouter';
-import { UserRound } from 'lucide-react';
+import { useAuth } from '@clerk/react';
+import { useQuery } from '@tanstack/react-query';
+import { ShieldCheck, UserRound } from 'lucide-react';
 import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
+
+async function checkAdminAccess(): Promise<{ canAdmin: boolean }> {
+  const response = await fetch('/api/admin/access', { credentials: 'include' });
+  if (response.status === 403) return { canAdmin: false };
+  if (!response.ok) throw new Error('Admin access check failed');
+  const result = await response.json() as { canAdmin?: boolean };
+  return { canAdmin: result.canAdmin === true };
+}
 
 export function ProfileMenu({ iconOnly = false }: { iconOnly?: boolean } = {}) {
   const [pathname] = useLocation();
+  const { isLoaded, isSignedIn } = useAuth();
   const { locale } = useLanguage();
   const currentPath = pathname.replace(/\/+$/, '') || '/';
   const active = currentPath === '/profile';
+  const adminAccess = useQuery({
+    queryKey: ['admin-access'],
+    queryFn: checkAdminAccess,
+    enabled: Boolean(isLoaded && isSignedIn),
+    retry: false,
+    staleTime: 60_000,
+  });
 
   return (
     <div className="profile-menu">
+      {adminAccess.data?.canAdmin && (
+        <Link
+          href="/admin"
+          className={`profile-menu-trigger profile-menu-page-link${currentPath === '/admin' ? ' nav-current' : ''}`}
+          aria-current={currentPath === '/admin' ? 'page' : undefined}
+          data-testid="link-admin"
+        >
+          <ShieldCheck size={15} aria-hidden="true" />
+          <span>Admin</span>
+        </Link>
+      )}
       <Link
         href="/profile"
         className={`profile-menu-trigger ${iconOnly ? 'profile-menu-account-trigger profile-menu-icon-only' : 'profile-menu-page-link'}${active ? ' nav-current' : ''}`}

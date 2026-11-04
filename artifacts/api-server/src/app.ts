@@ -8,6 +8,7 @@ import pinoHttp from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
 import { isAllowedOrigin } from "./lib/originPolicy";
+import { recordApiError } from "./lib/errorMonitoring";
 import { apiWriteRateLimit } from "./middlewares/apiWriteRateLimit";
 import {
   CLERK_PROXY_PATH,
@@ -89,6 +90,24 @@ app.use(
   }),
 );
 app.set("trust proxy", 1);
+app.use((req, res, next) => {
+  const isApiRequest = req.path.startsWith("/api/");
+  res.once("finish", () => {
+    if (!isApiRequest || res.statusCode < 500) return;
+    const routePattern = req.route?.path
+      ? `${req.baseUrl}${req.route.path}`
+      : "/api/unmatched";
+    void recordApiError({
+      method: req.method,
+      route: routePattern,
+      statusCode: res.statusCode,
+      requestId: String(req.id ?? ""),
+    }).catch((error: unknown) => {
+      req.log.error({ err: error }, "Could not persist API error event");
+    });
+  });
+  next();
+});
 app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
 
 app.use(cors({

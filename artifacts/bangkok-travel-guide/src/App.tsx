@@ -15,6 +15,7 @@ const TripEditor = lazy(() => import('./pages/TripEditor'));
 const SharedTripPage = lazy(() => import('./pages/SharedTrip'));
 const Community = lazy(() => import('./pages/Community'));
 const Moderation = lazy(() => import('./pages/Moderation'));
+const Admin = lazy(() => import('./pages/Admin'));
 const Photos = lazy(() => import('./pages/Photos'));
 const NotificationsPage = lazy(() => import('./pages/Notifications'));
 const SettingsPage = lazy(() => import('./pages/Settings'));
@@ -208,6 +209,7 @@ function AuthPages() {
           <Route path="/community"><FeatureAccessGate feature="Community"><Community /></FeatureAccessGate></Route>
           <Route path="/photos"><Photos /></Route>
           <Route path="/moderation"><FeatureAccessGate feature="Moderation"><Moderation /></FeatureAccessGate></Route>
+          <Route path="/admin"><FeatureAccessGate feature="Admin"><Admin /></FeatureAccessGate></Route>
           <Route component={NotFound} />
         </Switch>
       </Suspense>

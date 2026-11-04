@@ -28,3 +28,5 @@ export * from "./contentReports";
 export * from "./travelerPhotos";
 export * from "./mapSavedLocations";
 export * from "./auth";
+export * from "./systemErrorEvents";
+export * from "./adminAuditEvents";

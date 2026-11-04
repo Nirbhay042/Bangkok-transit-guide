@@ -58,6 +58,7 @@ timeoutMs = 20000
 
 [userenv.shared]
 MODERATOR_EMAILS = "manthanborse0011@gmail.com"
+ADMIN_EMAILS = "nirbhaykumar79749@gmail.com"
 
 [nix]
 channel = "stable-25_05"

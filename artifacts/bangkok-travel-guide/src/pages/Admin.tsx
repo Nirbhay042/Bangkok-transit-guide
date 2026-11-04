@@ -1,0 +1,315 @@
+import { useMemo, useState } from "react";
+import { useAuth } from "@clerk/react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  Activity,
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  Database,
+  FileClock,
+  Flag,
+  RefreshCw,
+  Search,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
+import { Link } from "wouter";
+import { AppShell, ErrorPanel, LoadingPanel } from "../components/AppShell";
+
+type AdminAccess = { canAdmin: boolean };
+type AdminOverview = {
+  users: number;
+  travelerProfiles: number;
+  tripPlans: number;
+  publishedReviews: number;
+  discussions: number;
+  travelerPhotos: number;
+  pendingReports: number;
+  activeErrors: number;
+  errorsLast24Hours: number;
+  system: {
+    database: "healthy" | "unavailable";
+    uptimeSeconds: number;
+    heapUsedBytes: number;
+    emailAlertsConfigured: boolean;
+  };
+};
+type AdminUser = {
+  id: string;
+  email: string | null;
+  name: string;
+  createdAt: number;
+  lastSignInAt: number | null;
+  banned: boolean;
+};
+type UserList = { users: AdminUser[]; total: number; page: number; pageSize: number };
+type ErrorEvent = {
+  id: number;
+  method: string;
+  route: string;
+  statusCode: number;
+  requestId: string | null;
+  occurrenceCount: number;
+  firstSeenAt: string;
+  lastSeenAt: string;
+  lastAlertAt: string | null;
+  alertStatus: string;
+  resolvedAt: string | null;
+  resolvedByUserId: string | null;
+};
+type AuditEvent = {
+  id: number;
+  actorUserId: string;
+  action: string;
+  subjectUserId: string | null;
+  createdAt: string;
+};
+type ErrorList = { events: ErrorEvent[] };
+type AuditList = { events: AuditEvent[] };
+type AdminTab = "overview" | "users" | "alerts" | "audit";
+
+async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(url, {
+    ...init,
+    credentials: "include",
+    headers: { Accept: "application/json", ...(init?.headers ?? {}) },
+  });
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({})) as { error?: string };
+    throw new Error(body.error || `Request failed (${response.status})`);
+  }
+  return response.json() as Promise<T>;
+}
+
+function formatDate(value: string | number | null | undefined): string {
+  if (!value) return "—";
+  return new Date(value).toLocaleString(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
+function formatDuration(seconds: number): string {
+  const days = Math.floor(seconds / 86_400);
+  const hours = Math.floor((seconds % 86_400) / 3_600);
+  const minutes = Math.floor((seconds % 3_600) / 60);
+  return days ? `${days}d ${hours}h` : hours ? `${hours}h ${minutes}m` : `${minutes}m`;
+}
+
+export default function Admin() {
+  const { isLoaded, isSignedIn } = useAuth();
+  const cache = useQueryClient();
+  const [tab, setTab] = useState<AdminTab>("overview");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(0);
+  const [feedback, setFeedback] = useState("");
+
+  const access = useQuery({
+    queryKey: ["admin-access"],
+    queryFn: () => requestJson<AdminAccess>("/api/admin/access"),
+    enabled: Boolean(isLoaded && isSignedIn),
+    retry: false,
+    staleTime: 60_000,
+  });
+  const allowed = access.data?.canAdmin === true;
+  const overview = useQuery({
+    queryKey: ["admin-overview"],
+    queryFn: () => requestJson<AdminOverview>("/api/admin/overview"),
+    enabled: allowed,
+    refetchInterval: 30_000,
+  });
+  const users = useQuery({
+    queryKey: ["admin-users", search, page],
+    queryFn: () => requestJson<UserList>(`/api/admin/users?page=${page}&q=${encodeURIComponent(search)}`),
+    enabled: allowed && tab === "users",
+    placeholderData: (previous) => previous,
+  });
+  const errorEvents = useQuery({
+    queryKey: ["admin-errors"],
+    queryFn: () => requestJson<ErrorList>("/api/admin/errors"),
+    enabled: allowed && tab === "alerts",
+    refetchInterval: 30_000,
+  });
+  const audit = useQuery({
+    queryKey: ["admin-audit"],
+    queryFn: () => requestJson<AuditList>("/api/admin/audit"),
+    enabled: allowed && tab === "audit",
+  });
+
+  const userAction = useMutation({
+    mutationFn: ({ id, action }: { id: string; action: "ban" | "unban" }) =>
+      requestJson<{ success: boolean }>(`/api/admin/users/${encodeURIComponent(id)}/${action}`, { method: "POST" }),
+    onSuccess: (_result, variables) => {
+      setFeedback(variables.action === "ban" ? "Account suspended." : "Account restored.");
+      void cache.invalidateQueries({ queryKey: ["admin-users"] });
+      void cache.invalidateQueries({ queryKey: ["admin-audit"] });
+    },
+  });
+  const resolveEvent = useMutation({
+    mutationFn: (id: number) =>
+      requestJson<{ success: boolean }>(`/api/admin/errors/${id}/resolve`, { method: "POST" }),
+    onSuccess: () => {
+      setFeedback("Incident marked resolved.");
+      void cache.invalidateQueries({ queryKey: ["admin-errors"] });
+      void cache.invalidateQueries({ queryKey: ["admin-overview"] });
+      void cache.invalidateQueries({ queryKey: ["admin-audit"] });
+    },
+  });
+
+  const tabs = useMemo(() => [
+    { id: "overview" as const, label: "Overview", Icon: Activity },
+    { id: "users" as const, label: "Users", Icon: Users },
+    { id: "alerts" as const, label: "Errors & alerts", Icon: AlertTriangle },
+    { id: "audit" as const, label: "Admin activity", Icon: FileClock },
+  ], []);
+
+  if (!isLoaded || (isSignedIn && access.isLoading)) {
+    return <AppShell eyebrow="Admin console" title="Checking access"><LoadingPanel label="Checking admin access" /></AppShell>;
+  }
+  if (!isSignedIn) {
+    return <AppShell eyebrow="Admin console" title="Sign in to continue"><p className="admin-notice">Sign in with an authorized administrator account to open this console.</p><Link href="/sign-in">Sign in <ArrowRight size={15} /></Link></AppShell>;
+  }
+  if (access.isError) {
+    return <AppShell eyebrow="Admin console" title="Access check unavailable"><ErrorPanel message="Admin permissions could not be checked." retry={() => access.refetch()} /></AppShell>;
+  }
+  if (!allowed) {
+    return <AppShell eyebrow="Admin console" title="Administrator access required"><div className="admin-notice"><ShieldCheck size={20} /><p>This area is restricted to designated administrators.</p></div></AppShell>;
+  }
+
+  const summary = overview.data;
+  const metrics = [
+    { label: "Registered accounts", value: summary?.users, Icon: Users },
+    { label: "Saved traveler profiles", value: summary?.travelerProfiles, Icon: ShieldCheck },
+    { label: "Trip plans", value: summary?.tripPlans, Icon: Activity },
+    { label: "Open content reports", value: summary?.pendingReports, Icon: Flag },
+    { label: "Open server incidents", value: summary?.activeErrors, Icon: AlertTriangle },
+    { label: "Errors in 24 hours", value: summary?.errorsLast24Hours, Icon: FileClock },
+  ];
+
+  return (
+    <AppShell eyebrow="Bangkok Transit Guide · Admin" title="Admin console" intro="Review site activity, manage accounts and monitor server incidents.">
+      <div className="admin-console">
+        <nav className="admin-tabs" aria-label="Admin sections">
+          {tabs.map(({ id, label, Icon }) => (
+            <button className={tab === id ? "is-active" : ""} type="button" key={id} onClick={() => { setTab(id); setFeedback(""); }}>
+              <Icon size={16} aria-hidden="true" />{label}
+            </button>
+          ))}
+          <button className="admin-refresh" type="button" onClick={() => {
+            void cache.invalidateQueries({ queryKey: ["admin-overview"] });
+            void cache.invalidateQueries({ queryKey: ["admin-errors"] });
+            void cache.invalidateQueries({ queryKey: ["admin-users"] });
+          }} aria-label="Refresh admin data" title="Refresh">
+            <RefreshCw size={15} />
+          </button>
+        </nav>
+        {feedback && <p className="admin-feedback" role="status">{feedback}</p>}
+
+        {tab === "overview" && (
+          <section className="admin-section" aria-label="Site overview">
+            {overview.isLoading ? <LoadingPanel label="Loading site activity" /> : overview.isError ? <ErrorPanel message="The site overview could not be loaded." retry={() => overview.refetch()} /> : (
+              <>
+                <div className="admin-metrics">
+                  {metrics.map(({ label, value, Icon }) => (
+                    <article className="admin-metric" key={label}>
+                      <span><Icon size={17} aria-hidden="true" />{label}</span>
+                      <strong>{(value ?? 0).toLocaleString()}</strong>
+                    </article>
+                  ))}
+                </div>
+                <div className="admin-system-grid">
+                  <article className="admin-system-card">
+                    <span className="admin-system-icon"><Database size={18} /></span>
+                    <div><strong>Database</strong><span className={`admin-status is-${summary?.system.database}`}>{summary?.system.database}</span></div>
+                    <small>PostgreSQL connection health</small>
+                  </article>
+                  <article className="admin-system-card">
+                    <span className="admin-system-icon"><Activity size={18} /></span>
+                    <div><strong>API process</strong><span className="admin-status is-healthy">running</span></div>
+                    <small>Uptime {formatDuration(summary?.system.uptimeSeconds ?? 0)} · Heap {(summary?.system.heapUsedBytes ?? 0) / 1024 / 1024 | 0} MB</small>
+                  </article>
+                  <article className="admin-system-card">
+                    <span className="admin-system-icon"><AlertTriangle size={18} /></span>
+                    <div><strong>Email error alerts</strong><span className={`admin-status ${summary?.system.emailAlertsConfigured ? "is-healthy" : "is-unavailable"}`}>{summary?.system.emailAlertsConfigured ? "configured" : "not configured"}</span></div>
+                    <small>{summary?.system.emailAlertsConfigured ? "Resend alerts are enabled in production." : "Incidents are saved here; a verified sender is required for email."}</small>
+                  </article>
+                </div>
+                <div className="admin-shortcuts">
+                  <Link href="/moderation"><Flag size={16} /> Open content moderation <ArrowRight size={15} /></Link>
+                  <Link href="/guide/metro"><Activity size={16} /> View public guide <ArrowRight size={15} /></Link>
+                </div>
+              </>
+            )}
+          </section>
+        )}
+
+        {tab === "users" && (
+          <section className="admin-section" aria-label="User directory">
+            <div className="admin-section-heading"><div><span className="mini-label">ACCOUNT MANAGEMENT</span><h2>Traveler accounts</h2></div><span>{users.data?.total ?? 0} total</span></div>
+            <label className="admin-search"><Search size={16} /><input value={search} onChange={(event) => { setSearch(event.target.value); setPage(0); }} placeholder="Search name or email" aria-label="Search user accounts" /></label>
+            {users.isLoading ? <LoadingPanel label="Loading accounts" /> : users.isError ? <ErrorPanel message="User accounts could not be loaded." retry={() => users.refetch()} /> : (
+              <>
+                <div className="admin-table-wrap">
+                  <table className="admin-table">
+                    <thead><tr><th>Traveler</th><th>Joined</th><th>Last sign-in</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody>{users.data?.users.map((user) => (
+                      <tr key={user.id}>
+                        <td><strong>{user.name}</strong><span>{user.email ?? "No email address"}</span></td>
+                        <td>{formatDate(user.createdAt)}</td>
+                        <td>{formatDate(user.lastSignInAt)}</td>
+                        <td><span className={`admin-status ${user.banned ? "is-unavailable" : "is-healthy"}`}>{user.banned ? "suspended" : "active"}</span></td>
+                        <td><button className={user.banned ? "admin-action" : "admin-action is-danger"} type="button" disabled={userAction.isPending} onClick={() => {
+                          const action = user.banned ? "unban" : "ban";
+                          const confirmed = window.confirm(user.banned ? "Restore this traveler account?" : "Suspend this traveler account? The traveler will lose sign-in access until restored.");
+                          if (confirmed) userAction.mutate({ id: user.id, action });
+                        }}>{user.banned ? "Restore" : "Suspend"}</button></td>
+                      </tr>
+                    ))}</tbody>
+                  </table>
+                  {users.data?.users.length === 0 && <p className="admin-empty">No accounts match that search.</p>}
+                </div>
+                <div className="admin-pagination">
+                  <button type="button" disabled={page === 0} onClick={() => setPage((value) => Math.max(0, value - 1))}>Previous</button>
+                  <span>Page {page + 1} of {Math.max(1, Math.ceil((users.data?.total ?? 0) / (users.data?.pageSize ?? 30)))}</span>
+                  <button type="button" disabled={(page + 1) * (users.data?.pageSize ?? 30) >= (users.data?.total ?? 0)} onClick={() => setPage((value) => value + 1)}>Next</button>
+                </div>
+                {userAction.isError && <p className="admin-error" role="alert">{userAction.error.message}</p>}
+              </>
+            )}
+          </section>
+        )}
+
+        {tab === "alerts" && (
+          <section className="admin-section" aria-label="Server errors and alerts">
+            <div className="admin-section-heading"><div><span className="mini-label">SERVER MONITORING</span><h2>Error incidents</h2></div><span>Refreshes every 30 seconds</span></div>
+            {errorEvents.isLoading ? <LoadingPanel label="Loading server incidents" /> : errorEvents.isError ? <ErrorPanel message="Server incidents could not be loaded." retry={() => errorEvents.refetch()} /> : (errorEvents.data?.events.length ?? 0) === 0 ? (
+              <div className="admin-empty"><CheckCircle2 size={20} />No server errors have been recorded.</div>
+            ) : (
+              <div className="admin-error-list">{errorEvents.data?.events.map((event) => (
+                <article className={`admin-error-card${event.resolvedAt ? " is-resolved" : ""}`} key={event.id}>
+                  <div className="admin-error-card-heading"><span className={`admin-status ${event.resolvedAt ? "is-healthy" : "is-unavailable"}`}>{event.resolvedAt ? "resolved" : "open"}</span><span>HTTP {event.statusCode} · {event.occurrenceCount} occurrence{event.occurrenceCount === 1 ? "" : "s"}</span><time>{formatDate(event.lastSeenAt)}</time></div>
+                  <code>{event.method} {event.route}</code>
+                  <div className="admin-error-meta"><span>First seen {formatDate(event.firstSeenAt)}</span><span>Email alert: {event.alertStatus}</span>{event.requestId && <span>Request {event.requestId}</span>}</div>
+                  {!event.resolvedAt && <button type="button" className="admin-action" disabled={resolveEvent.isPending} onClick={() => resolveEvent.mutate(event.id)}>Mark resolved</button>}
+                </article>
+              ))}</div>
+            )}
+            {resolveEvent.isError && <p className="admin-error" role="alert">{resolveEvent.error.message}</p>}
+          </section>
+        )}
+
+        {tab === "audit" && (
+          <section className="admin-section" aria-label="Admin activity audit">
+            <div className="admin-section-heading"><div><span className="mini-label">AUDIT TRAIL</span><h2>Administrator actions</h2></div><span>Latest 100 events</span></div>
+            {audit.isLoading ? <LoadingPanel label="Loading admin activity" /> : audit.isError ? <ErrorPanel message="Admin activity could not be loaded." retry={() => audit.refetch()} /> : (audit.data?.events.length ?? 0) === 0 ? <p className="admin-empty">No administrator actions have been recorded.</p> : (
+              <div className="admin-audit-list">{audit.data?.events.map((event) => (
+                <article key={event.id}><span><strong>{event.action}</strong><small>Admin {event.actorUserId}</small></span><span>{event.subjectUserId ? `Target ${event.subjectUserId}` : "System event"}<time>{formatDate(event.createdAt)}</time></span></article>
+              ))}</div>
+            )}
+          </section>
+        )}
+      </div>
+    </AppShell>
+  );
+}
