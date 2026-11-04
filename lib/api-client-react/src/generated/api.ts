@@ -20,6 +20,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AdminFeedbackPage,
   ContentReport,
   ContentReportInput,
   ContentReportResolutionInput,
@@ -36,6 +37,7 @@ import type {
   GetMetroTimetableParams,
   GetReviewPhotoParams,
   HealthStatus,
+  ListAdminFeedbackParams,
   ListForumPostsParams,
   ListModerationReportsParams,
   ListReviewPhotosParams,
@@ -434,6 +436,90 @@ export const useSubmitSiteFeedback = <TError = ErrorType<void>,
       > => {
       return useMutation(getSubmitSiteFeedbackMutationOptions(options));
     }
+
+export const getListAdminFeedbackUrl = (params?: ListAdminFeedbackParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/feedback?${stringifiedParams}` : `/api/admin/feedback`
+}
+
+/**
+ * @summary List visitor feedback for administrators
+ */
+export const listAdminFeedback = async (params?: ListAdminFeedbackParams, options?: Parameters<typeof customFetch>[1]): Promise<AdminFeedbackPage> => {
+
+  return customFetch<AdminFeedbackPage>(getListAdminFeedbackUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdminFeedbackQueryKey = (params?: ListAdminFeedbackParams,) => {
+    return [
+    `/api/admin/feedback`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListAdminFeedbackQueryOptions = <TData = Awaited<ReturnType<typeof listAdminFeedback>>, TError = ErrorType<void>>(params?: ListAdminFeedbackParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminFeedback>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminFeedbackQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminFeedback>>> = ({ signal }) => listAdminFeedback(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminFeedback>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAdminFeedbackQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminFeedback>>>
+export type ListAdminFeedbackQueryError = ErrorType<void>
+
+
+/**
+ * @summary List visitor feedback for administrators
+ */
+
+export function useListAdminFeedback<TData = Awaited<ReturnType<typeof listAdminFeedback>>, TError = ErrorType<void>>(
+ params?: ListAdminFeedbackParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminFeedback>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAdminFeedbackQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetProfileUrl = () => {
 

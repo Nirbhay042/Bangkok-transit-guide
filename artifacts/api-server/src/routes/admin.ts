@@ -5,6 +5,7 @@ import {
   db,
   forumPostsTable,
   reviewsTable,
+  siteFeedbackTable,
   travelerPhotosTable,
   travelerProfilesTable,
   tripsTable,
@@ -45,6 +46,45 @@ router.get("/admin/access", requireAuth, async (req, res): Promise<void> => {
   } catch (error) {
     req.log.error({ err: error }, "Admin access check failed");
     res.status(503).json({ error: "Admin access could not be checked right now." });
+  }
+});
+
+router.get("/admin/feedback", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  const rawPage = Number(req.query.page ?? 0);
+  const page = Number.isSafeInteger(rawPage) ? Math.max(0, Math.min(rawPage, 100_000)) : 0;
+  const pageSize = 30;
+
+  try {
+    const [entries, [summary]] = await Promise.all([
+      db.select({
+        id: siteFeedbackTable.id,
+        rating: siteFeedbackTable.rating,
+        comment: siteFeedbackTable.comment,
+        createdAt: siteFeedbackTable.createdAt,
+      })
+        .from(siteFeedbackTable)
+        .orderBy(desc(siteFeedbackTable.createdAt), desc(siteFeedbackTable.id))
+        .limit(pageSize)
+        .offset(page * pageSize),
+      db.select({
+        total: count(),
+        ratedCount: sql<number>`count(${siteFeedbackTable.rating})`,
+        averageRating: sql<string | null>`avg(${siteFeedbackTable.rating})`,
+      }).from(siteFeedbackTable),
+    ]);
+
+    const ratedCount = Number(summary?.ratedCount ?? 0);
+    res.json({
+      entries,
+      total: Number(summary?.total ?? 0),
+      page,
+      pageSize,
+      ratedCount,
+      averageRating: ratedCount ? Number(summary.averageRating) : null,
+    });
+  } catch (error) {
+    req.log.error({ err: error }, "Admin feedback list could not be loaded");
+    res.status(503).json({ error: "Visitor feedback is temporarily unavailable." });
   }
 });
 

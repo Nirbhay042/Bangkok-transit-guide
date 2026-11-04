@@ -9,13 +9,16 @@ import {
   Database,
   FileClock,
   Flag,
+  MessageSquare,
   RefreshCw,
   Search,
   ShieldCheck,
+  Star,
   Users,
 } from "lucide-react";
 import { Link } from "wouter";
 import { AppShell, ErrorPanel, LoadingPanel } from "../components/AppShell";
+import "./AdminFeedback.css";
 
 type AdminAccess = { canAdmin: boolean };
 type AdminOverview = {
@@ -65,9 +68,23 @@ type AuditEvent = {
   subjectUserId: string | null;
   createdAt: string;
 };
+type AdminFeedbackEntry = {
+  id: number;
+  rating: number | null;
+  comment: string | null;
+  createdAt: string;
+};
+type AdminFeedbackPage = {
+  entries: AdminFeedbackEntry[];
+  total: number;
+  page: number;
+  pageSize: number;
+  ratedCount: number;
+  averageRating: number | null;
+};
 type ErrorList = { events: ErrorEvent[] };
 type AuditList = { events: AuditEvent[] };
-type AdminTab = "overview" | "users" | "alerts" | "audit";
+type AdminTab = "overview" | "users" | "alerts" | "audit" | "feedback";
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
@@ -136,6 +153,12 @@ export default function Admin() {
     queryFn: () => requestJson<AuditList>("/api/admin/audit"),
     enabled: allowed && tab === "audit",
   });
+  const visitorFeedback = useQuery({
+    queryKey: ["admin-feedback", page],
+    queryFn: () => requestJson<AdminFeedbackPage>(`/api/admin/feedback?page=${page}`),
+    enabled: allowed && tab === "feedback",
+    placeholderData: (previous) => previous,
+  });
 
   const userAction = useMutation({
     mutationFn: ({ id, action }: { id: string; action: "ban" | "unban" }) =>
@@ -162,6 +185,7 @@ export default function Admin() {
     { id: "users" as const, label: "Users", Icon: Users },
     { id: "alerts" as const, label: "Errors & alerts", Icon: AlertTriangle },
     { id: "audit" as const, label: "Admin activity", Icon: FileClock },
+    { id: "feedback" as const, label: "Feedback", Icon: MessageSquare },
   ], []);
 
   if (!isLoaded || (isSignedIn && access.isLoading)) {
@@ -192,7 +216,7 @@ export default function Admin() {
       <div className="admin-console">
         <nav className="admin-tabs" aria-label="Admin sections">
           {tabs.map(({ id, label, Icon }) => (
-            <button className={tab === id ? "is-active" : ""} type="button" key={id} onClick={() => { setTab(id); setFeedback(""); }}>
+            <button className={tab === id ? "is-active" : ""} type="button" key={id} onClick={() => { setTab(id); setFeedback(""); setPage(0); }}>
               <Icon size={16} aria-hidden="true" />{label}
             </button>
           ))}
@@ -200,6 +224,7 @@ export default function Admin() {
             void cache.invalidateQueries({ queryKey: ["admin-overview"] });
             void cache.invalidateQueries({ queryKey: ["admin-errors"] });
             void cache.invalidateQueries({ queryKey: ["admin-users"] });
+            void cache.invalidateQueries({ queryKey: ["admin-feedback"] });
           }} aria-label="Refresh admin data" title="Refresh">
             <RefreshCw size={15} />
           </button>
@@ -306,6 +331,52 @@ export default function Admin() {
               <div className="admin-audit-list">{audit.data?.events.map((event) => (
                 <article key={event.id}><span><strong>{event.action}</strong><small>Admin {event.actorUserId}</small></span><span>{event.subjectUserId ? `Target ${event.subjectUserId}` : "System event"}<time>{formatDate(event.createdAt)}</time></span></article>
               ))}</div>
+            )}
+          </section>
+        )}
+
+        {tab === "feedback" && (
+          <section className="admin-section" aria-label="Visitor feedback">
+            <div className="admin-section-heading">
+              <div><span className="mini-label">PRIVATE ADMIN INBOX</span><h2>Visitor feedback</h2></div>
+              <span>{visitorFeedback.data?.total ?? 0} submissions</span>
+            </div>
+            {visitorFeedback.isLoading ? <LoadingPanel label="Loading visitor feedback" /> : visitorFeedback.isError ? (
+              <ErrorPanel message="Visitor feedback could not be loaded." retry={() => visitorFeedback.refetch()} />
+            ) : (
+              <>
+                <div className="admin-feedback-summary">
+                  <article><span>Average rating</span><strong>{visitorFeedback.data?.averageRating?.toFixed(1) ?? "—"} <small>/ 5</small></strong></article>
+                  <article><span>Rated submissions</span><strong>{(visitorFeedback.data?.ratedCount ?? 0).toLocaleString()}</strong></article>
+                </div>
+                {(visitorFeedback.data?.entries.length ?? 0) === 0 ? (
+                  <p className="admin-empty">No feedback has been submitted yet.</p>
+                ) : (
+                  <div className="admin-feedback-list">
+                    {visitorFeedback.data?.entries.map((entry) => (
+                      <article className="admin-feedback-entry" key={entry.id}>
+                        <div className="admin-feedback-entry-heading">
+                          {entry.rating === null ? <span className="admin-feedback-no-rating">Comment only</span> : (
+                            <span className="admin-feedback-stars" aria-label={`${entry.rating} out of 5 stars`}>
+                              {Array.from({ length: 5 }, (_, index) => (
+                                <Star key={index} size={15} fill={index < entry.rating! ? "currentColor" : "none"} aria-hidden="true" />
+                              ))}
+                              <strong>{entry.rating}/5</strong>
+                            </span>
+                          )}
+                          <time dateTime={entry.createdAt}>{formatDate(entry.createdAt)}</time>
+                        </div>
+                        {entry.comment ? <p>{entry.comment}</p> : <p className="admin-feedback-no-comment">No written comment.</p>}
+                      </article>
+                    ))}
+                  </div>
+                )}
+                <div className="admin-pagination">
+                  <button type="button" disabled={(visitorFeedback.data?.page ?? page) === 0} onClick={() => setPage((value) => Math.max(0, value - 1))}>Previous</button>
+                  <span>Page {page + 1} of {Math.max(1, Math.ceil((visitorFeedback.data?.total ?? 0) / (visitorFeedback.data?.pageSize ?? 30)))}</span>
+                  <button type="button" disabled={(page + 1) * (visitorFeedback.data?.pageSize ?? 30) >= (visitorFeedback.data?.total ?? 0)} onClick={() => setPage((value) => value + 1)}>Next</button>
+                </div>
+              </>
             )}
           </section>
         )}

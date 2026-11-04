@@ -206,6 +206,29 @@ export interface SiteFeedbackReceipt {
   createdAt: string;
 }
 
+export interface AdminFeedbackEntry {
+  id: number;
+  /**
+     * @minimum 1
+     * @maximum 5
+     * @nullable
+     */
+  rating: number | null;
+  /** @nullable */
+  comment: string | null;
+  createdAt: string;
+}
+
+export interface AdminFeedbackPage {
+  entries: AdminFeedbackEntry[];
+  total: number;
+  page: number;
+  pageSize: number;
+  ratedCount: number;
+  /** @nullable */
+  averageRating: number | null;
+}
+
 export type ContentReportTargetType = typeof ContentReportTargetType[keyof typeof ContentReportTargetType];
 
 
@@ -723,6 +746,13 @@ departureStationId: string;
 arrivalStationId: string;
 date: string;
 publicHoliday?: boolean;
+};
+
+export type ListAdminFeedbackParams = {
+/**
+ * @minimum 0
+ */
+page?: number;
 };
 
 export type ListReviewPhotosParams = {

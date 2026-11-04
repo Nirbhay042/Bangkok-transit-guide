@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './adminFeedbackEntry';
+export * from './adminFeedbackPage';
 export * from './contentReport';
 export * from './contentReportInput';
 export * from './contentReportInputReason';
@@ -29,6 +31,7 @@ export * from './forumPostList';
 export * from './getMetroTimetableParams';
 export * from './getReviewPhotoParams';
 export * from './healthStatus';
+export * from './listAdminFeedbackParams';
 export * from './listForumPostsParams';
 export * from './listModerationReportsParams';
 export * from './listModerationReportsStatus';

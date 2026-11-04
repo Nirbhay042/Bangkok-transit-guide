@@ -125,6 +125,37 @@ export const SubmitSiteFeedbackResponse = zod.object({
 
 
 /**
+ * @summary List visitor feedback for administrators
+ */
+export const listAdminFeedbackQueryPageDefault = 0;
+export const listAdminFeedbackQueryPageMin = 0;
+
+
+
+export const ListAdminFeedbackQueryParams = zod.object({
+  "page": zod.coerce.number().int().min(listAdminFeedbackQueryPageMin).default(listAdminFeedbackQueryPageDefault)
+})
+
+export const listAdminFeedbackResponseEntriesItemRatingMax = 5;
+
+
+
+export const ListAdminFeedbackResponse = zod.object({
+  "entries": zod.array(zod.object({
+  "id": zod.number().int(),
+  "rating": zod.number().int().min(1).max(listAdminFeedbackResponseEntriesItemRatingMax).nullable(),
+  "comment": zod.string().nullable(),
+  "createdAt": zod.coerce.date()
+})),
+  "total": zod.number().int(),
+  "page": zod.number().int(),
+  "pageSize": zod.number().int(),
+  "ratedCount": zod.number().int(),
+  "averageRating": zod.number().nullable()
+})
+
+
+/**
  * @summary Get the signed-in traveler's profile
  */
 export const GetProfileResponse = zod.object({

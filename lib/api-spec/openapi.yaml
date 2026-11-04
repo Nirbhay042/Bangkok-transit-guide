@@ -124,6 +124,30 @@ paths:
           description: Rating or comment is invalid
         "429":
           description: Too many feedback submissions
+  /admin/feedback:
+    get:
+      operationId: listAdminFeedback
+      tags: [feedback]
+      summary: List visitor feedback for administrators
+      parameters:
+        - in: query
+          name: page
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        "200":
+          description: A page of visitor feedback and rating summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminFeedbackPage"
+        "401":
+          description: Sign-in required
+        "403":
+          description: Administrator access required
   /profile:
     get:
       operationId: getProfile
@@ -1154,6 +1178,39 @@ components:
           type: string
           format: date-time
       required: [id, createdAt]
+    AdminFeedbackEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        rating:
+          type: ["integer", "null"]
+          minimum: 1
+          maximum: 5
+        comment:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, rating, comment, createdAt]
+    AdminFeedbackPage:
+      type: object
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminFeedbackEntry"
+        total:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        ratedCount:
+          type: integer
+        averageRating:
+          type: ["number", "null"]
+      required: [entries, total, page, pageSize, ratedCount, averageRating]
     ContentReport:
       type: object
       properties:
