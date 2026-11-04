@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, count, desc, eq, inArray } from "drizzle-orm";
 import { Router, type IRouter } from "express";
 import {
   CheckModerationAccessResponse,
@@ -16,11 +16,58 @@ import {
   forumCommentsTable,
   forumPostsTable,
   reviewsTable,
+  tripsTable,
   travelerProfilesTable,
+  travelerPhotosTable,
 } from "@workspace/db";
 import { hasModeratorAccess, requireAuth, requireModerator, requireUserId } from "../middlewares/auth";
 
 const router: IRouter = Router();
+
+router.get(
+  "/moderation/overview",
+  requireAuth,
+  requireModerator,
+  async (req, res): Promise<void> => {
+    try {
+      const [
+        [profiles],
+        [trips],
+        [reviews],
+        [discussions],
+        [photos],
+        [pendingReports],
+      ] = await Promise.all([
+        db.select({ total: count() }).from(travelerProfilesTable),
+        db.select({ total: count() }).from(tripsTable),
+        db
+          .select({ total: count() })
+          .from(reviewsTable)
+          .where(eq(reviewsTable.isHidden, false)),
+        db
+          .select({ total: count() })
+          .from(forumPostsTable)
+          .where(eq(forumPostsTable.isHidden, false)),
+        db.select({ total: count() }).from(travelerPhotosTable),
+        db
+          .select({ total: count() })
+          .from(contentReportsTable)
+          .where(eq(contentReportsTable.status, "pending")),
+      ]);
+      res.json({
+        travelerProfiles: Number(profiles?.total ?? 0),
+        tripPlans: Number(trips?.total ?? 0),
+        publishedReviews: Number(reviews?.total ?? 0),
+        discussions: Number(discussions?.total ?? 0),
+        travelerPhotos: Number(photos?.total ?? 0),
+        pendingReports: Number(pendingReports?.total ?? 0),
+      });
+    } catch (error) {
+      req.log.error({ err: error }, "Could not load moderator overview");
+      res.status(500).json({ error: "The moderator overview is temporarily unavailable." });
+    }
+  },
+);
 
 router.post("/reports", requireAuth, async (req, res): Promise<void> => {
   const userId = requireUserId(req);

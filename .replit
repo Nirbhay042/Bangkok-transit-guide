@@ -4,6 +4,41 @@ modules = ["nodejs-24", "python-base-3.13", "postgresql-16"]
 router = "application"
 deploymentTarget = "autoscale"
 
+[[deployment.responseHeaders]]
+path = "/*"
+name = "X-Content-Type-Options"
+value = "nosniff"
+
+[[deployment.responseHeaders]]
+path = "/*"
+name = "X-Frame-Options"
+value = "SAMEORIGIN"
+
+[[deployment.responseHeaders]]
+path = "/*"
+name = "Referrer-Policy"
+value = "strict-origin-when-cross-origin"
+
+[[deployment.responseHeaders]]
+path = "/*"
+name = "Permissions-Policy"
+value = "camera=(), microphone=(), geolocation=(self), payment=()"
+
+[[deployment.responseHeaders]]
+path = "/*"
+name = "Cross-Origin-Opener-Policy"
+value = "same-origin-allow-popups"
+
+[[deployment.responseHeaders]]
+path = "/*"
+name = "Strict-Transport-Security"
+value = "max-age=31536000"
+
+[[deployment.responseHeaders]]
+path = "/*"
+name = "Content-Security-Policy-Report-Only"
+value = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com https://*.clerk.accounts.dev https://*.clerk.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://api.mapbox.com https://events.mapbox.com https://maps.googleapis.com https://*.googleapis.com https://*.clerk.accounts.dev https://*.clerk.com https://frontend-api.clerk.dev https://storage.googleapis.com wss:; frame-src 'self' https://*.clerk.accounts.dev https://*.clerk.com https://accounts.google.com; worker-src 'self' blob:; media-src 'self' blob: https:"
+
 [deployment.postBuild]
 args = ["pnpm", "store", "prune"]
 env = { "CI" = "true" }

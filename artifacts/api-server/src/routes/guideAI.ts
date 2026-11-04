@@ -12,23 +12,14 @@ import { db, reviewsTable } from "@workspace/db";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { requireAuth, requireUserId } from "../middlewares/auth";
 import { catalogById, guideCatalog } from "../lib/guideCatalog";
+import { takeRateLimit } from "../lib/authSecurity";
 
 const router: IRouter = Router();
-const recentRequests = new Map<string, number[]>();
 const model = "gpt-5.6-luna";
 
-function allowAiRequest(userId: string): boolean {
-  const now = Date.now();
-  const recent = (recentRequests.get(userId) ?? []).filter(
-    (timestamp) => now - timestamp < 60_000,
-  );
-  if (recent.length >= 5) {
-    recentRequests.set(userId, recent);
-    return false;
-  }
-  recent.push(now);
-  recentRequests.set(userId, recent);
-  return true;
+async function allowAiRequest(userId: string): Promise<boolean> {
+  const limit = await takeRateLimit("guide-ai:user", userId, 5, 60_000);
+  return limit.allowed;
 }
 
 function readJsonContent(content: string | null | undefined): unknown {
@@ -81,8 +72,8 @@ router.post(
       const validated = GenerateTripPlanResponse.parse(result);
       const allowed = new Set(guideCatalog.map((place) => place.id));
       if (
-        validated.days.some((day) =>
-          day.stops.some((stop) => !allowed.has(stop.placeId)),
+        validated.days.some((day: { stops: Array<{ placeId: string }> }) =>
+          day.stops.some((stop: { placeId: string }) => !allowed.has(stop.placeId)),
         )
       ) {
         res.status(502).json({ error: "The itinerary contained an unknown guide place. Please try again." });
@@ -132,7 +123,7 @@ router.post(
       const validated = GetPersonalizedRecommendationsResponse.parse(result);
       const allowed = new Set(candidates.map((place) => place.id));
       res.json({
-        recommendations: validated.recommendations.filter((entry) =>
+        recommendations: validated.recommendations.filter((entry: { placeId: string }) =>
           allowed.has(entry.placeId),
         ),
       });

@@ -594,6 +594,7 @@ router.get("/reviews/summary", async (_req, res): Promise<void> => {
     .groupBy(reviewsTable.placeId)
     .orderBy(reviewsTable.placeId);
 
+  res.setHeader("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
   res.json(
     ListReviewSummariesResponse.parse({
       summaries: summaries.map((summary) => ({

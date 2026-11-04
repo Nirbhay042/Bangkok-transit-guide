@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '@clerk/react';
-import { useQueryClient } from '@tanstack/react-query';
-import { Check, CircleAlert, ShieldCheck, Trash2 } from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Check, CircleAlert, Flag, Image, Map, MessageSquare, ShieldCheck, Star, Trash2, Users } from 'lucide-react';
 import { Link } from 'wouter';
 import {
   getCheckModerationAccessQueryKey,
@@ -24,6 +24,21 @@ const targetLabels: Record<string, string> = {
   forum_post: 'Discussion',
   forum_comment: 'Reply',
 };
+
+type ModeratorOverview = {
+  travelerProfiles: number;
+  tripPlans: number;
+  publishedReviews: number;
+  discussions: number;
+  travelerPhotos: number;
+  pendingReports: number;
+};
+
+async function loadModeratorOverview(): Promise<ModeratorOverview> {
+  const response = await fetch('/api/moderation/overview', { credentials: 'include' });
+  if (!response.ok) throw new Error('Overview request failed');
+  return response.json() as Promise<ModeratorOverview>;
+}
 
 export default function Moderation() {
   const { isLoaded, isSignedIn } = useAuth();
@@ -48,6 +63,11 @@ export default function Moderation() {
     },
     request: { credentials: 'include' },
   });
+  const overview = useQuery({
+    queryKey: ['/api/moderation/overview'],
+    queryFn: loadModeratorOverview,
+    enabled: Boolean(isLoaded && isSignedIn && access.data?.canModerate),
+  });
   const resolve = useResolveContentReport({ request: { credentials: 'include' } });
   const [confirmRemove, setConfirmRemove] = useState<number | null>(null);
   const [feedback, setFeedback] = useState('');
@@ -59,6 +79,7 @@ export default function Moderation() {
         setFeedback(action === 'hide' ? 'Content hidden and report resolved.' : 'Report dismissed.');
         cache.invalidateQueries({ queryKey: getListModerationReportsQueryKey({ status: 'pending' }) });
         cache.invalidateQueries({ queryKey: getListModerationReportsQueryKey({ status: 'resolved' }) });
+        cache.invalidateQueries({ queryKey: ['/api/moderation/overview'] });
       },
     });
   }
@@ -70,6 +91,23 @@ export default function Moderation() {
 
   return <AppShell eyebrow="Community care" title="Moderator desk" intro="Review traveler flags with context. Dismiss reports that do not need action, or hide content that violates the community guidelines.">
     <div className="moderation-summary"><span><ShieldCheck size={17} /> Designated moderator view</span><b data-testid="text-report-count">{queue.data?.reports.length ?? 0} pending {queue.data?.reports.length === 1 ? 'report' : 'reports'}</b></div>
+    <section className="moderation-overview" aria-label="Guide operations overview">
+      <div className="moderation-overview-heading"><div><span className="mini-label">OPERATIONS SNAPSHOT</span><h2>Guide activity</h2></div>{overview.isError && <button className="text-button" type="button" onClick={() => overview.refetch()}>Retry</button>}</div>
+      <div className="moderation-overview-grid">
+        {[
+          { label: 'Traveler profiles', value: overview.data?.travelerProfiles, Icon: Users },
+          { label: 'Trip plans', value: overview.data?.tripPlans, Icon: Map },
+          { label: 'Published reviews', value: overview.data?.publishedReviews, Icon: Star },
+          { label: 'Discussions', value: overview.data?.discussions, Icon: MessageSquare },
+          { label: 'Traveler photos', value: overview.data?.travelerPhotos, Icon: Image },
+          { label: 'Pending reports', value: overview.data?.pendingReports, Icon: Flag },
+        ].map(({ label, value, Icon }) => <article className="moderation-overview-card" key={label}>
+          <span className="moderation-overview-icon"><Icon size={17} aria-hidden="true" /></span>
+          <strong>{overview.isLoading ? '—' : overview.isError ? '—' : (value ?? 0).toLocaleString()}</strong>
+          <span>{label}</span>
+        </article>)}
+      </div>
+    </section>
     {feedback && <p className="moderation-feedback" role="status" data-testid="status-moderation">{feedback}</p>}
     {queue.isLoading ? <LoadingPanel label="Loading reports" /> : queue.isError ? <ErrorPanel message="The report queue could not be loaded." retry={() => queue.refetch()} /> : (queue.data?.reports.length ?? 0) === 0 ? <div className="empty-panel moderation-empty"><ShieldCheck size={25} /><span className="mini-label">NO PENDING REPORTS</span><h2>No reports are waiting.</h2><p>New traveler reports will appear here for review.</p></div> : <section className="moderation-queue" aria-label="Pending content reports">
       {queue.data?.reports.map((item) => <article className="moderation-card" key={item.id} data-testid={`card-report-${item.id}`}>

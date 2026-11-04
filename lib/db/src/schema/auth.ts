@@ -50,4 +50,6 @@ export const authRateLimitsTable = pgTable("auth_rate_limits", {
   bucketKey: text("bucket_key").primaryKey(),
   hitCount: integer("hit_count").notNull().default(0),
   windowEndsAt: timestamp("window_ends_at", { withTimezone: true }).notNull(),
-});
+}, (table) => [
+  index("auth_rate_limits_window_ends_idx").on(table.windowEndsAt),
+]);
