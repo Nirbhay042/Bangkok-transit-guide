@@ -1,5 +1,6 @@
 .feedback-page .feedback-card {
   width: min(100%, 720px);
+  margin-inline: auto;
   padding: clamp(22px, 5vw, 38px);
   border: 1px solid #d9e2f1;
   border-radius: 24px;
