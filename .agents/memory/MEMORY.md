@@ -22,3 +22,4 @@
 - [Metro route data source](metro-route-data-source.md) — use the map graph and new user-supplied data; don't use the prior Excel route matrix.
 - [Metro map reference fidelity](metro-map-reference-fidelity.md) — use the latest stitched map with background removed; align every interaction to its station positions.
 - [Transit PDF redactions](metro-pdf-redaction.md) — capture Pink Line geometry before redacting corner panels; redaction removes its original path.
+- [Load-test environment](load-test-environment.md) — Replit Preview is not a rigorous load-test target; use a separate isolated deployment/project for staging load tests.

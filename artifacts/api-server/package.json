@@ -8,6 +8,7 @@
     "build": "node ./build.mjs",
     "start": "node --enable-source-maps ./dist/index.mjs",
     "loadtest:safe": "node scripts/controlled-load-test.mjs",
+    "loadtest:staging": "node scripts/staging-load-test.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
