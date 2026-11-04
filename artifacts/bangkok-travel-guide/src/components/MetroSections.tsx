@@ -1046,7 +1046,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
           </div>
         </div>
       )}
-      <SeoFaqSection path={section === 'info' ? '/guide/metro/info' : '/guide/metro'} />
+      {section === 'info' && <SeoFaqSection path="/guide/metro/info" />}
     </AppShell>
   );
 }
