@@ -436,10 +436,10 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const routeMetricLabels = {
     distance: mapUiTranslations[locale].Distance ?? 'Distance',
     time: mapUiTranslations[locale]['Estimated time'] ?? 'Estimated time',
-    unavailable: metroFieldTranslations[locale].Unavailable ?? 'Unavailable',
+    unavailable: metroFieldTranslations[locale]['Not provided'] ?? 'Not provided',
   };
   const routeSheetLabels = {
-    time: mapUiTranslations[locale]['Estimated time'] ?? 'Estimated time',
+    time: mapUiTranslations[locale].Time ?? 'Time',
     fare: mapUiTranslations[locale].Fare ?? 'Fare',
     adultFare: mapUiTranslations[locale]['Adult one-way fare'] ?? 'Adult one-way fare',
     expand: mapUiTranslations[locale]['Expand route details'] ?? 'Expand route details',
@@ -452,12 +452,12 @@ export function MetroSections({ section }: { section: MetroSection }) {
       ? googleMetrics.distanceMeters >= 1_000
         ? `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(googleMetrics.distanceMeters / 1_000)} km`
         : `${new Intl.NumberFormat(locale).format(Math.round(googleMetrics.distanceMeters))} m`
-      : '—';
+      : routeMetricLabels.unavailable;
   const compactRouteTime = googleMetricsState.status === 'loading'
     ? '…'
     : googleMetrics
       ? `${new Intl.NumberFormat(locale).format(Math.max(1, Math.round(googleMetrics.durationMillis / 60_000)))} min`
-      : '—';
+      : routeMetricLabels.unavailable;
   const compactRouteFare = selectedFare?.status === 'available' ? `฿${selectedFare.total}` : '—';
   const routeLegsFromStart = displayedRouteLegs.slice().reverse();
   const showRouteSheet = Boolean(
@@ -827,7 +827,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
               />
             </section>
             {routeDataLoading && (
-              <p className="metro-route-data-status" role="status">Loading route details…</p>
+              <p className="metro-route-data-status" role="status">Looking up the supplied route and fare…</p>
             )}
             {routeDataFailed && (
               <p className="metro-route-data-status is-error" role="alert">
@@ -866,12 +866,11 @@ export function MetroSections({ section }: { section: MetroSection }) {
                   </span>
                   <span
                     className="metro-route-sheet__preview-metrics"
-                    aria-label={`${routeMetricLabels.distance} ${googleMetrics ? compactRouteDistance : routeMetricLabels.unavailable}, ${routeMetricLabels.time} ${googleMetrics ? compactRouteTime : routeMetricLabels.unavailable}, ${routeSheetLabels.fare} ${compactRouteFare}`}
+                    aria-label={`${routeMetricLabels.distance} ${compactRouteDistance}, ${routeSheetLabels.time} ${compactRouteTime}, ${routeSheetLabels.fare} ${compactRouteFare}`}
                   >
                     <span><small>{routeMetricLabels.distance}</small><strong>{compactRouteDistance}</strong></span>
                     <span><small>{routeSheetLabels.time}</small><strong>{compactRouteTime}</strong></span>
                     <span><small>{routeSheetLabels.fare}</small><strong>{compactRouteFare}</strong></span>
-                    <span className="metro-route-google-attribution" translate="no">Google Maps</span>
                   </span>
                   <span className="metro-route-sheet__arrow" aria-hidden="true">
                     {isRouteSheetExpanded ? '↑' : '↓'}
@@ -958,33 +957,13 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       <dl className="metro-route-metrics" data-testid="metro-route-metrics">
                         <div className="metro-route-metric">
                           <dt>{routeMetricLabels.distance}</dt>
-                          <dd
-                            data-testid="metro-route-distance"
-                            aria-label={googleMetrics ? compactRouteDistance : routeMetricLabels.unavailable}
-                          >
-                            {compactRouteDistance}
-                          </dd>
+                          <dd data-testid="metro-route-distance">{compactRouteDistance}</dd>
                         </div>
                         <div className="metro-route-metric">
                           <dt>{routeMetricLabels.time}</dt>
-                          <dd
-                            data-testid="metro-route-time"
-                            aria-label={googleMetrics ? compactRouteTime : routeMetricLabels.unavailable}
-                          >
-                            {compactRouteTime}
-                          </dd>
+                          <dd data-testid="metro-route-time">{compactRouteTime}</dd>
                         </div>
                       </dl>
-                      <div className="metro-route-google-source">
-                        <span className="metro-route-google-attribution" translate="no">Google Maps</span>
-                        <span className="metro-route-google-note" role="status">
-                          {googleMetricsState.status === 'loading'
-                            ? 'Calculating transit estimate…'
-                            : googleMetricsState.status === 'error'
-                              ? 'Transit estimate unavailable. Check the Maps/Routes API settings and website-key restrictions.'
-                              : 'Transit estimate may include waiting, transfers, and walking; it is not a live train timetable.'}
-                        </span>
-                      </div>
                       <div className="metro-route-fare" data-testid="metro-route-fare">
                         <div className="metro-route-fare__heading">{routeSheetLabels.adultFare}</div>
                         {selectedFare?.status === 'available' ? (
