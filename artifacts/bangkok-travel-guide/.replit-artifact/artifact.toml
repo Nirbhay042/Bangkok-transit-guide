@@ -19,10 +19,315 @@ build = [ "pnpm", "--filter", "@workspace/bangkok-travel-guide", "run", "build" 
 serve = "static"
 publicDir = "artifacts/bangkok-travel-guide/dist/public"
 
-[[services.production.rewrites]]
-from = "/*"
-to = "/index.html"
 
 [services.env]
 PORT = "25833"
 BASE_PATH = "/"
+
+[[services.production.rewrites]]
+from = "/guide/hotels/anantara-riverside-bangkok"
+to = "/guide/hotels/anantara-riverside-bangkok/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/hotels/anantara-riverside-bangkok/"
+to = "/guide/hotels/anantara-riverside-bangkok/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/hotels/the-peninsula-bangkok"
+to = "/guide/hotels/the-peninsula-bangkok/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/hotels/the-peninsula-bangkok/"
+to = "/guide/hotels/the-peninsula-bangkok/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/hotels/banyan-tree-bangkok"
+to = "/guide/hotels/banyan-tree-bangkok/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/hotels/banyan-tree-bangkok/"
+to = "/guide/hotels/banyan-tree-bangkok/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/hotels/mandarin-oriental"
+to = "/guide/hotels/mandarin-oriental/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/hotels/mandarin-oriental/"
+to = "/guide/hotels/mandarin-oriental/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/hotels/sala-rattanakosin"
+to = "/guide/hotels/sala-rattanakosin/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/hotels/sala-rattanakosin/"
+to = "/guide/hotels/sala-rattanakosin/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/hotels/kimpton-maa-lai"
+to = "/guide/hotels/kimpton-maa-lai/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/hotels/kimpton-maa-lai/"
+to = "/guide/hotels/kimpton-maa-lai/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/hotels/the-sukhothai"
+to = "/guide/hotels/the-sukhothai/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/hotels/the-sukhothai/"
+to = "/guide/hotels/the-sukhothai/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/places/grand-palace"
+to = "/guide/places/grand-palace/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/places/grand-palace/"
+to = "/guide/places/grand-palace/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/food/yaowarat-food"
+to = "/guide/food/yaowarat-food/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/food/yaowarat-food/"
+to = "/guide/food/yaowarat-food/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/places/chatuchak"
+to = "/guide/places/chatuchak/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/places/chatuchak/"
+to = "/guide/places/chatuchak/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/food/nang-loeng"
+to = "/guide/food/nang-loeng/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/food/nang-loeng/"
+to = "/guide/food/nang-loeng/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/food/somtum-der"
+to = "/guide/food/somtum-der/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/food/somtum-der/"
+to = "/guide/food/somtum-der/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/food/thip-samai"
+to = "/guide/food/thip-samai/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/food/thip-samai/"
+to = "/guide/food/thip-samai/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/hotels/the-siam"
+to = "/guide/hotels/the-siam/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/hotels/the-siam/"
+to = "/guide/hotels/the-siam/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/places/lumphini"
+to = "/guide/places/lumphini/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/places/lumphini/"
+to = "/guide/places/lumphini/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/hotels/ad-lib"
+to = "/guide/hotels/ad-lib/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/hotels/ad-lib/"
+to = "/guide/hotels/ad-lib/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/food/jay-fai"
+to = "/guide/food/jay-fai/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/food/jay-fai/"
+to = "/guide/food/jay-fai/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/food/bo-lan"
+to = "/guide/food/bo-lan/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/food/bo-lan/"
+to = "/guide/food/bo-lan/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/metro/info"
+to = "/guide/metro/info/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/metro/info/"
+to = "/guide/metro/info/index.html"
+
+[[services.production.rewrites]]
+from = "/privacy-policy"
+to = "/privacy-policy/index.html"
+
+[[services.production.rewrites]]
+from = "/privacy-policy/"
+to = "/privacy-policy/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/streets"
+to = "/guide/streets/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/streets/"
+to = "/guide/streets/index.html"
+
+[[services.production.rewrites]]
+from = "/notifications"
+to = "/notifications/index.html"
+
+[[services.production.rewrites]]
+from = "/notifications/"
+to = "/notifications/index.html"
+
+[[services.production.rewrites]]
+from = "/photo-credits"
+to = "/photo-credits/index.html"
+
+[[services.production.rewrites]]
+from = "/photo-credits/"
+to = "/photo-credits/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/hotels"
+to = "/guide/hotels/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/hotels/"
+to = "/guide/hotels/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/places"
+to = "/guide/places/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/places/"
+to = "/guide/places/index.html"
+
+[[services.production.rewrites]]
+from = "/shared-trips"
+to = "/shared-trips/index.html"
+
+[[services.production.rewrites]]
+from = "/shared-trips/"
+to = "/shared-trips/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/metro"
+to = "/guide/metro/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/metro/"
+to = "/guide/metro/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/food"
+to = "/guide/food/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/food/"
+to = "/guide/food/index.html"
+
+[[services.production.rewrites]]
+from = "/moderation"
+to = "/moderation/index.html"
+
+[[services.production.rewrites]]
+from = "/moderation/"
+to = "/moderation/index.html"
+
+[[services.production.rewrites]]
+from = "/community"
+to = "/community/index.html"
+
+[[services.production.rewrites]]
+from = "/community/"
+to = "/community/index.html"
+
+[[services.production.rewrites]]
+from = "/dashboard"
+to = "/dashboard/index.html"
+
+[[services.production.rewrites]]
+from = "/dashboard/"
+to = "/dashboard/index.html"
+
+[[services.production.rewrites]]
+from = "/settings"
+to = "/settings/index.html"
+
+[[services.production.rewrites]]
+from = "/settings/"
+to = "/settings/index.html"
+
+[[services.production.rewrites]]
+from = "/profile"
+to = "/profile/index.html"
+
+[[services.production.rewrites]]
+from = "/profile/"
+to = "/profile/index.html"
+
+[[services.production.rewrites]]
+from = "/sign-in"
+to = "/sign-in/index.html"
+
+[[services.production.rewrites]]
+from = "/sign-in/"
+to = "/sign-in/index.html"
+
+[[services.production.rewrites]]
+from = "/sign-up"
+to = "/sign-up/index.html"
+
+[[services.production.rewrites]]
+from = "/sign-up/"
+to = "/sign-up/index.html"
+
+[[services.production.rewrites]]
+from = "/photos"
+to = "/photos/index.html"
+
+[[services.production.rewrites]]
+from = "/photos/"
+to = "/photos/index.html"
+
+[[services.production.rewrites]]
+from = "/about"
+to = "/about/index.html"
+
+[[services.production.rewrites]]
+from = "/about/"
+to = "/about/index.html"
+
+[[services.production.rewrites]]
+from = "/trips"
+to = "/trips/index.html"
+
+[[services.production.rewrites]]
+from = "/trips/"
+to = "/trips/index.html"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
