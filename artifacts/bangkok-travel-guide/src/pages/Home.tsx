@@ -21,7 +21,7 @@ type EmbeddedMessage =
   | { type: 'bkk-home-route-search'; from: string; to: string }
   | {
       type: 'bkk-home-feature-navigation';
-      path: '/guide/metro' | '/guide/places' | '/guide/streets' | '/guide/hotels' | '/about' | '/privacy-policy';
+      path: '/guide/metro' | '/guide/places' | '/guide/streets' | '/guide/hotels' | '/about' | '/privacy-policy' | '/feedback';
     };
 
 const embeddedHomeHtml = sourceHtml
@@ -38,6 +38,10 @@ const embeddedHomeHtml = sourceHtml
     /(<footer\b[\s\S]*?<div class="flex items-center gap-3 mb-4">\s*)<div class="w-8 h-8 rounded-lg bg-bkk-accent flex items-center justify-center text-white text-base font-bold">\s*<i class="fa-solid fa-train"><\/i>\s*<\/div>/,
     (_match, footerBrand: string) =>
       `${footerBrand}<img src="${import.meta.env.BASE_URL}bangkok-transit-guide-symbol.png" alt="" class="w-8 h-8 rounded-lg bg-white p-0.5 object-contain" />`,
+  )
+  .replace(
+    '<li><span class="text-slate-400">Official Fare Matrix Integrated</span></li>',
+    '<li><span class="text-slate-400">Official Fare Matrix Integrated</span></li>\n                        <li><a href="#rate-us" class="hover:text-white transition">Rate us</a></li>',
   )
   .replace(/<header\b[\s\S]*?<\/header>/i, '')
   .replace(
@@ -133,7 +137,8 @@ const embeddedHomeHtml = sourceHtml
           "#streets": "/guide/streets",
           "#hotels": "/guide/hotels",
           "#about": "/about",
-          "#privacy-policy": "/privacy-policy"
+          "#privacy-policy": "/privacy-policy",
+          "#rate-us": "/feedback"
         };
         document.querySelectorAll('#homepage-features a[href^="#"], footer a[href^="#"]').forEach((link) => {
           const path = featureDestinations[link.getAttribute("href")];
@@ -478,7 +483,7 @@ export default function Home() {
       }
 
       if (event.data.type === 'bkk-home-feature-navigation') {
-        const allowedPaths = ['/guide/metro', '/guide/places', '/guide/streets', '/guide/hotels', '/about', '/privacy-policy'];
+        const allowedPaths = ['/guide/metro', '/guide/places', '/guide/streets', '/guide/hotels', '/about', '/privacy-policy', '/feedback'];
         if (!allowedPaths.includes(event.data.path)) return;
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
         setLocation(event.data.path);

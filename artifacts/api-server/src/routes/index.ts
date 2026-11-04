@@ -9,6 +9,7 @@ import storageRouter from "./storage";
 import moderationRouter from "./moderation";
 import metroRouter from "./metro";
 import adminRouter from "./admin";
+import feedbackRouter from "./feedback";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use(storageRouter);
 router.use(moderationRouter);
 router.use(metroRouter);
 router.use(adminRouter);
+router.use(feedbackRouter);
 
 export default router;

@@ -191,6 +191,21 @@ export interface ContentReportInput {
   note?: string;
 }
 
+export interface SiteFeedbackInput {
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  rating?: number;
+  /** @maxLength 1000 */
+  comment?: string;
+}
+
+export interface SiteFeedbackReceipt {
+  id: number;
+  createdAt: string;
+}
+
 export type ContentReportTargetType = typeof ContentReportTargetType[keyof typeof ContentReportTargetType];
 
 

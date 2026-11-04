@@ -74,6 +74,8 @@ export * from './reviewPhotoUrl';
 export * from './reviewSummary';
 export * from './reviewSummaryRequest';
 export * from './sharedTrip';
+export * from './siteFeedbackInput';
+export * from './siteFeedbackReceipt';
 export * from './travelerPhoto';
 export * from './travelerPhotoDeleteResult';
 export * from './travelerPhotoInput';

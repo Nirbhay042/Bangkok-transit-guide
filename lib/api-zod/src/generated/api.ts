@@ -105,6 +105,26 @@ export const GetMetroTimetableResponse = zod.object({
 
 
 /**
+ * @summary Submit a site rating or comment
+ */
+export const submitSiteFeedbackBodyRatingMax = 5;
+
+export const submitSiteFeedbackBodyCommentMax = 1000;
+
+
+
+export const SubmitSiteFeedbackBody = zod.object({
+  "rating": zod.number().int().min(1).max(submitSiteFeedbackBodyRatingMax).optional(),
+  "comment": zod.string().max(submitSiteFeedbackBodyCommentMax).optional()
+})
+
+export const SubmitSiteFeedbackResponse = zod.object({
+  "id": zod.number().int(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
  * @summary Get the signed-in traveler's profile
  */
 export const GetProfileResponse = zod.object({

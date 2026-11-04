@@ -28,6 +28,8 @@ tags:
     description: Traveler review photos
   - name: metro
     description: Official Bangkok rail timetables
+  - name: feedback
+    description: Visitor feedback about Bangkok Transit Guide
 paths:
   /healthz:
     get:
@@ -100,6 +102,28 @@ paths:
           description: Invalid date, line, or station pair
         "502":
           description: An official timetable source is temporarily unavailable
+  /feedback:
+    post:
+      operationId: submitSiteFeedback
+      tags: [feedback]
+      summary: Submit a site rating or comment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SiteFeedbackInput"
+      responses:
+        "201":
+          description: Feedback received
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteFeedbackReceipt"
+        "400":
+          description: Rating or comment is invalid
+        "429":
+          description: Too many feedback submissions
   /profile:
     get:
       operationId: getProfile
@@ -1111,6 +1135,25 @@ components:
           type: string
           maxLength: 1000
       required: [targetType, targetId, reason]
+    SiteFeedbackInput:
+      type: object
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+          maxLength: 1000
+    SiteFeedbackReceipt:
+      type: object
+      properties:
+        id:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, createdAt]
     ContentReport:
       type: object
       properties:
