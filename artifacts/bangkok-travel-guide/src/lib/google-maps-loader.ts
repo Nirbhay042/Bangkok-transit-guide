@@ -6,8 +6,12 @@ declare global {
   }
 }
 
-export function ensureGoogleMapsLoaded(): Promise<void> {
-  if (typeof google !== 'undefined' && google.maps?.importLibrary) return Promise.resolve();
+export function ensureGoogleMapsLoaded(language = 'en'): Promise<void> {
+  const isReady = () => {
+    const googleRuntime = Reflect.get(globalThis, 'google') as { maps?: { importLibrary?: unknown } } | undefined;
+    return typeof googleRuntime?.maps?.importLibrary === 'function';
+  };
+  if (isReady()) return Promise.resolve();
   if (googleMapsPromise) return googleMapsPromise;
 
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim();
@@ -21,7 +25,7 @@ export function ensureGoogleMapsLoaded(): Promise<void> {
     script.async = true;
     script.defer = true;
     script.dataset.bangkokGoogleMaps = 'true';
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&v=weekly&loading=async&callback=${callbackName}`;
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&v=weekly&loading=async&language=${encodeURIComponent(language)}&region=TH&callback=${callbackName}`;
 
     const cleanup = () => {
       delete window[callbackName];
@@ -29,7 +33,7 @@ export function ensureGoogleMapsLoaded(): Promise<void> {
       script.onload = null;
     };
     const finish = () => {
-      if (typeof google === 'undefined' || !google.maps?.importLibrary) {
+      if (!isReady()) {
         cleanup();
         reject(new Error('Google Maps JavaScript API did not initialize.'));
         return;

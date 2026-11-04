@@ -1,5 +1,5 @@
 - [Bangkok guide product model](booking-and-rewards.md) — traveler-focused; bookings stay with providers; guide points are non-cash.
-- [Bangkok map provider](osm-map-provider.md) — Mapbox renders the map; Bangkok guide data uses OSM, and nearby results require an explicit device-location search.
+- [Bangkok map provider](osm-map-provider.md) — Google Maps renders the Dashboard; OSM/Mapbox remain data/search sources, and Metro keeps its schematic.
 - [PWA install visibility](pwa-install-behavior.md) — show a guest-accessible install option; hide it based on device-local install state, not account.
 - [WebGL preview fallback](webgl-preview.md) — the screenshot preview cannot create WebGL contexts; keep a visible non-WebGL scene fallback.
 - [Site-wide motion scope](sitewide-motion-scope.md) — “3D website” means scroll and interaction motion across routes, not only a 3D hero model.

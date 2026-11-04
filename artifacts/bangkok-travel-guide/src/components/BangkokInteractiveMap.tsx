@@ -2131,7 +2131,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
             >{label}</button>)}
           </div>
           {mapFeatureNotice && <p className="bangkok-map__layers-note" role="status">{mapFeatureNotice}</p>}
-          {mapEngineStatus === 'error' && <p className="bangkok-map__layers-error" role="alert">Google Maps could not load. Check the Maps JavaScript API, billing, and allowed website domains.</p>}
           <p className="bangkok-map__layers-note">Places automatically group into clusters while zoomed out. Click a cluster to zoom into its places.</p>
         </section>}
         <GoogleMapsDashboardCanvas

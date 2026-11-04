@@ -184,6 +184,28 @@
   pointer-events: none;
   transform: translate(-50%, -100%);
 }
+.bangkok-map__google-status {
+  position: absolute;
+  z-index: 8;
+  top: 50%;
+  left: 50%;
+  max-width: min(360px, calc(100% - 36px));
+  padding: 12px 16px;
+  border: 1px solid rgb(255 255 255 / 72%);
+  border-radius: 14px;
+  color: #26354a;
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 8px 26px rgb(17 35 60 / 18%);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+.bangkok-map__google-status.is-error {
+  border-color: #e6b1b1;
+  color: #8b2929;
+  background: #fff7f7;
+}
 .bangkok-map__map-loading {
   position: absolute;
   inset: 0;

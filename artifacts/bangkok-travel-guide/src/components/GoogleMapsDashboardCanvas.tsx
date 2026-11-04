@@ -1,5 +1,5 @@
 import { MarkerClusterer } from '@googlemaps/markerclusterer';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { AppLocale } from '../i18n/LanguageProvider';
 import type { MapCategory } from '../data/bangkok-map';
 import {
@@ -22,6 +22,19 @@ type Props = MapCanvasProps & {
 export type GoogleMapsEngineStatus = 'loading' | 'ready' | 'error';
 
 const BANGKOK_CENTER: MapPoint = [13.7563, 100.5018];
+const GOOGLE_MAP_LANGUAGE: Partial<Record<AppLocale, string>> = {
+  th: 'th',
+  'zh-CN': 'zh-CN',
+  hi: 'hi',
+  ru: 'ru',
+  vi: 'vi',
+  ko: 'ko',
+  'zh-TW': 'zh-TW',
+  id: 'id',
+  ja: 'ja',
+  'en-GB': 'en',
+  de: 'de',
+};
 
 function validPoint(point: MapPoint | null | undefined): point is MapPoint {
   return Boolean(point
@@ -45,9 +58,9 @@ function toBounds(bounds: MapBounds): google.maps.LatLngBoundsLiteral {
 }
 
 function mapTypeForTheme(theme: MapTheme): google.maps.MapTypeId {
-  if (theme === 'satellite') return 'hybrid';
-  if (theme === 'custom') return 'terrain';
-  return 'roadmap';
+  if (theme === 'satellite') return google.maps.MapTypeId.HYBRID;
+  if (theme === 'custom') return google.maps.MapTypeId.TERRAIN;
+  return google.maps.MapTypeId.ROADMAP;
 }
 
 function stylesForTheme(theme: MapTheme): google.maps.MapTypeStyle[] | undefined {
@@ -130,6 +143,10 @@ function makeInfoContent(options: {
   address?: string;
   description?: string;
   imageUrl?: string;
+  imageCredit?: string;
+  imageSource?: string;
+  imageLicense?: string;
+  imageLicenseUrl?: string;
   onDirections?: () => void;
 }): HTMLElement {
   const root = document.createElement('div');
@@ -142,6 +159,23 @@ function makeInfoContent(options: {
     image.alt = options.name;
     image.loading = 'lazy';
     root.appendChild(image);
+  }
+  const attribution = [options.imageCredit, options.imageSource, options.imageLicense].filter(Boolean).join(' · ');
+  if (attribution) {
+    const credit = document.createElement('small');
+    credit.className = 'bangkok-map__popup-attribution';
+    const licenseUrl = safeImageUrl(options.imageLicenseUrl);
+    if (licenseUrl) {
+      const link = document.createElement('a');
+      link.href = licenseUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = attribution;
+      credit.appendChild(link);
+    } else {
+      credit.textContent = attribution;
+    }
+    root.appendChild(credit);
   }
   const category = document.createElement('span');
   category.className = 'bangkok-map__popup-category';
@@ -232,6 +266,7 @@ function createHtmlOverlayClass() {
 
 export default function GoogleMapsDashboardCanvas(props: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [canvasStatus, setCanvasStatus] = useState<GoogleMapsEngineStatus>('loading');
   const mapRef = useRef<google.maps.Map | null>(null);
   const mapsRef = useRef<typeof google.maps | null>(null);
   const propsRef = useRef(props);
@@ -339,14 +374,24 @@ export default function GoogleMapsDashboardCanvas(props: Props) {
         address?: string;
         description?: string;
         imageUrl?: string;
+        imageCredit?: string;
+        imageSource?: string;
+        imageLicense?: string;
+        imageLicenseUrl?: string;
         directionPoint?: MapPoint;
+        directionCategory?: string;
       },
     ) => {
       if (!marker) return;
       infoWindowRef.current?.setContent(makeInfoContent({
         ...details,
         onDirections: details.directionPoint
-          ? () => propsRef.current.onRequestDirections(details.directionPoint!, details.name, details.category, details.address)
+          ? () => propsRef.current.onRequestDirections(
+            details.directionPoint!,
+            details.name,
+            details.directionCategory ?? details.category,
+            details.address,
+          )
           : undefined,
       }));
       infoWindowRef.current?.open({ map, anchor: marker });
@@ -438,6 +483,10 @@ export default function GoogleMapsDashboardCanvas(props: Props) {
     const selectedIsRestaurant = Boolean(selectedLocation?.id.startsWith('food-map:')
       && selectedLocation.category === 'Restaurants');
     const selectedIsWorldwide = Boolean(selectedLocation?.id.startsWith('osm-'));
+    const destination = current.destinationMarker;
+    const selectedIsDestination = Boolean(destination && selectedLocation?.id === destination.id);
+    const destinationHasSpecialSelectedPin = Boolean(destination && selectedLocation?.id === destination.id
+      && (selectedIsWorldwide || selectedIsHotel || selectedIsRestaurant));
 
     if (current.clickedMapLocation && validPoint(current.clickedMapLocation.position)
       && !(selectedLocation
@@ -447,11 +496,12 @@ export default function GoogleMapsDashboardCanvas(props: Props) {
       const marker = addMarker(current.clickedMapLocation.position, current.clickedMapLocation.name,
         svgIcon(maps, SEARCH_RESULT_MARKER_SVG), 1800,
         (activeMarker) => showLocationInfo(activeMarker, {
-          category: 'Map location',
+          category: 'OpenStreetMap location',
           name: current.clickedMapLocation!.name,
           address: current.clickedMapLocation!.address,
           imageUrl: current.clickedMapLocation!.imageUrl,
           directionPoint: current.clickedMapLocation!.position,
+          directionCategory: 'Attractions',
         }));
       void marker;
     }
@@ -461,23 +511,24 @@ export default function GoogleMapsDashboardCanvas(props: Props) {
       const iconSvg = selectedIsHotel ? HOTEL_DESTINATION_MARKER_SVG
         : selectedIsWorldwide ? SEARCH_RESULT_MARKER_SVG
           : selectedIsRestaurant ? markerSvg('#ffc333', current.categorySymbols.Restaurants)
-            : markerSvg(current.categoryColors[selectedLocation.category as MapCategory] || '#db2777',
-              current.categorySymbols[selectedLocation.category as MapCategory]);
+            : selectedIsDestination && !destinationHasSpecialSelectedPin ? TRACKING_START_MARKER_SVG
+              : markerSvg(current.categoryColors[selectedLocation.category as MapCategory] || '#db2777',
+                current.categorySymbols[selectedLocation.category as MapCategory]);
       const marker = addMarker(selectedLocation.position, selectedLocation.name, svgIcon(maps, iconSvg), 2000,
         (activeMarker) => showLocationInfo(activeMarker, {
           category: selectedLocation.category,
           name: selectedLocation.name,
           address: selectedLocation.description || selectedLocation.address,
           imageUrl: selectedLocation.imageUrl,
+          imageCredit: selectedLocation.imageCredit,
+          imageSource: selectedLocation.imageSource,
+          imageLicense: selectedLocation.imageLicense,
+          imageLicenseUrl: selectedLocation.imageLicenseUrl,
           directionPoint: selectedLocation.position,
         }));
       void marker;
     }
 
-    const destination = current.destinationMarker;
-    const selectedIsDestination = Boolean(destination && selectedLocation?.id === destination.id);
-    const destinationHasSpecialSelectedPin = Boolean(destination && selectedLocation?.id === destination.id
-      && (selectedIsWorldwide || selectedIsHotel || selectedIsRestaurant));
     if (destination && validPoint(destination.position) && !selectedIsDestination && !destinationHasSpecialSelectedPin) {
       const marker = addMarker(destination.position, destination.name, svgIcon(maps, TRACKING_START_MARKER_SVG), 2200,
         (activeMarker) => showLocationInfo(activeMarker, {
@@ -551,14 +602,16 @@ export default function GoogleMapsDashboardCanvas(props: Props) {
     const ready = () => {
       if (disposed) return;
       window.clearTimeout(readyTimeout);
+      setCanvasStatus('ready');
       propsRef.current.onEngineStatus('ready');
       propsRef.current.onFeatureNotice('');
     };
 
+    setCanvasStatus('loading');
     propsRef.current.onEngineStatus('loading');
     void (async () => {
       try {
-        await ensureGoogleMapsLoaded();
+        await ensureGoogleMapsLoaded(GOOGLE_MAP_LANGUAGE[propsRef.current.locale] ?? 'en');
         await google.maps.importLibrary('maps');
         if (disposed) return;
         const maps = google.maps;
@@ -584,22 +637,23 @@ export default function GoogleMapsDashboardCanvas(props: Props) {
         infoWindowRef.current = new maps.InfoWindow();
         initial.mapRef.current = createGoogleMapsDashboardMapController(map);
         mapClickListener = map.addListener('click', (event: google.maps.MapMouseEvent) => {
+          const placeEvent = event as google.maps.MapMouseEvent & { placeId?: string };
           if (propsRef.current.manualPick) {
             if (event.latLng) propsRef.current.onSetStartingPoint([event.latLng.lat(), event.latLng.lng()], 'Selected map point');
             return;
           }
           if (!event.latLng) return;
-          if (event.placeId) {
+          if (placeEvent.placeId) {
             event.stop();
             const geocoder = new maps.Geocoder();
-            void geocoder.geocode({ placeId: event.placeId }).then(({ results }) => {
+            void geocoder.geocode({ placeId: placeEvent.placeId }).then(({ results }) => {
               if (disposed) return;
               const result = results[0];
               const point = result?.geometry.location;
               if (!result || !point) return;
               const category = result.types?.[0]?.replaceAll('_', ' ');
               propsRef.current.onMapClick([point.lat(), point.lng()], {
-                name: result.name || result.formatted_address || 'Selected place',
+                name: result.formatted_address || 'Selected place',
                 category,
               });
             }).catch(() => {
@@ -637,6 +691,7 @@ export default function GoogleMapsDashboardCanvas(props: Props) {
       } catch (error) {
         if (disposed) return;
         console.error('Google Maps could not initialize.', error);
+        setCanvasStatus('error');
         propsRef.current.onEngineStatus('error');
         propsRef.current.onFeatureNotice('Check that Maps JavaScript API is enabled and this website domain is allowed for the key.');
       }
@@ -713,11 +768,18 @@ export default function GoogleMapsDashboardCanvas(props: Props) {
     props.routeOriginSymbol,
   ]);
 
-  return <div
-    ref={containerRef}
-    className={`bangkok-map__google${props.manualPick ? ' bangkok-map__pick-mode' : ''}`}
-    role="application"
-    aria-label={`Google map${props.locale === 'th' ? ' Bangkok' : ' of Bangkok'}`}
-    data-testid="google-maps-canvas"
-  />;
+  return <>
+    <div
+      ref={containerRef}
+      className={`bangkok-map__google${props.manualPick ? ' bangkok-map__pick-mode' : ''}`}
+      role="application"
+      aria-label={`Google map${props.locale === 'th' ? ' Bangkok' : ' of Bangkok'}`}
+      data-testid="google-maps-canvas"
+    />
+    {canvasStatus !== 'ready' && <div className={`bangkok-map__google-status${canvasStatus === 'error' ? ' is-error' : ''}`} role={canvasStatus === 'error' ? 'alert' : 'status'}>
+      {canvasStatus === 'error'
+        ? 'Google Maps could not load. Check the Maps JavaScript API, billing, and allowed website domains.'
+        : 'Loading Google Maps…'}
+    </div>}
+  </>;
 }
