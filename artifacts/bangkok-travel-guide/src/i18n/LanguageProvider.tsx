@@ -97,6 +97,7 @@ const originalText = new WeakMap<Text, string>();
 const renderedText = new WeakMap<Text, string>();
 const originalAttributes = new WeakMap<Element, Map<string, string>>();
 const renderedAttributes = new WeakMap<Element, Map<string, string>>();
+const loadedDictionaries = new Map<AppLocale, Dictionary>();
 
 function getStoredLocale(): AppLocale {
   try {
@@ -141,7 +142,7 @@ function createTranslator(dictionary: Dictionary) {
     .sort((a, b) => b.regex.source.length - a.regex.source.length);
 
   const translate = (source: string): string => {
-    const exact = completeDictionary[source];
+    const exact = dictionary[source];
     if (typeof exact === 'string') return exact;
     for (const entry of templateEntries) {
       const match = source.match(entry.regex);
@@ -235,6 +236,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     void loadDictionary(locale)
       .then((dictionary) => {
         if (!isActive || !document.body) return;
+        loadedDictionaries.set(locale, dictionary);
         const translate = createTranslator(dictionary);
         const originalTitle = document.documentElement.dataset.localeBaseTitle ?? document.title;
         document.documentElement.dataset.localeBaseTitle = originalTitle;
@@ -282,5 +284,5 @@ export function useLanguage() {
 }
 
 export function getStaticTranslation(locale: AppLocale, source: string) {
-  return dictionaries[locale][source] ?? source;
+  return loadedDictionaries.get(locale)?.[source] ?? source;
 }

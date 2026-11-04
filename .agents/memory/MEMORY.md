@@ -23,3 +23,4 @@
 - [Metro map reference fidelity](metro-map-reference-fidelity.md) — use the latest stitched map with background removed; align every interaction to its station positions.
 - [Transit PDF redactions](metro-pdf-redaction.md) — capture Pink Line geometry before redacting corner panels; redaction removes its original path.
 - [Load-test environment](load-test-environment.md) — Replit Preview is not a rigorous load-test target; use a separate isolated deployment/project for staging load tests.
+- [Mobile performance measurement](mobile-performance-measurement.md) — PageSpeed quota is separate from Search Console; report browser lab results as lab data, not field metrics.
