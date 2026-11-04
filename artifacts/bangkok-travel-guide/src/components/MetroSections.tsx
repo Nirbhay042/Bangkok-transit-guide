@@ -26,6 +26,7 @@ import {
 } from '../data/metro-station-options';
 import { STITCHED_MAP_HEIGHT, STITCHED_MAP_WIDTH } from '../data/stitched-map-geometry';
 import { MetroSchematicMap } from './MetroSchematicMap';
+import { fetchGoogleTransitMetrics, type GoogleTransitMetrics } from '../lib/bangkok-routing';
 import {
   findStitchedRoute,
   findStitchedRouteByLineGroups,
@@ -314,6 +315,10 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const [providedRouteOptions, setProvidedRouteOptions] = useState<ProvidedRouteOptions | null>(null);
   const [routeDataLoading, setRouteDataLoading] = useState(false);
   const [routeDataFailed, setRouteDataFailed] = useState(false);
+  const [googleMetricsState, setGoogleMetricsState] = useState<{
+    status: 'idle' | 'loading' | 'ready' | 'error';
+    metrics: GoogleTransitMetrics | null;
+  }>({ status: 'idle', metrics: null });
   const [routeChoice, setRouteChoice] = useState<{ pairKey: string; choice: 'primary' | 'alternate' } | null>(null);
   const [isRouteSheetExpanded, setIsRouteSheetExpanded] = useState(false);
   const routeSheetExpandedRef = useRef(false);
@@ -401,6 +406,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
     }
     return findStitchedRoute(selectedFrom.name, selectedTo.name);
   }, [selectedFrom, selectedTo, selectedProvidedRoute]);
+  const hasConnectedMapRoute = Boolean(route);
   const routeStationNames = useMemo(() => {
     const names = new Set<string>();
     route?.forEach((edge) => {
@@ -430,21 +436,28 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const routeMetricLabels = {
     distance: mapUiTranslations[locale].Distance ?? 'Distance',
     time: mapUiTranslations[locale]['Estimated time'] ?? 'Estimated time',
-    unavailable: metroFieldTranslations[locale]['Not provided'] ?? 'Not provided',
+    unavailable: metroFieldTranslations[locale].Unavailable ?? 'Unavailable',
   };
   const routeSheetLabels = {
-    time: mapUiTranslations[locale].Time ?? 'Time',
+    time: mapUiTranslations[locale]['Estimated time'] ?? 'Estimated time',
     fare: mapUiTranslations[locale].Fare ?? 'Fare',
     adultFare: mapUiTranslations[locale]['Adult one-way fare'] ?? 'Adult one-way fare',
     expand: mapUiTranslations[locale]['Expand route details'] ?? 'Expand route details',
     collapse: mapUiTranslations[locale]['Collapse route details'] ?? 'Collapse route details',
   };
-  const compactRouteDistance = selectedProvidedRoute?.distanceKm === undefined
-    ? routeMetricLabels.unavailable
-    : `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(selectedProvidedRoute.distanceKm)} km`;
-  const compactRouteTime = selectedProvidedRoute?.timeMinutes === undefined
-    ? routeMetricLabels.unavailable
-    : `${new Intl.NumberFormat(locale).format(selectedProvidedRoute.timeMinutes)} min`;
+  const googleMetrics = googleMetricsState.metrics;
+  const compactRouteDistance = googleMetricsState.status === 'loading'
+    ? '…'
+    : googleMetrics
+      ? googleMetrics.distanceMeters >= 1_000
+        ? `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(googleMetrics.distanceMeters / 1_000)} km`
+        : `${new Intl.NumberFormat(locale).format(Math.round(googleMetrics.distanceMeters))} m`
+      : '—';
+  const compactRouteTime = googleMetricsState.status === 'loading'
+    ? '…'
+    : googleMetrics
+      ? `${new Intl.NumberFormat(locale).format(Math.max(1, Math.round(googleMetrics.durationMillis / 60_000)))} min`
+      : '—';
   const compactRouteFare = selectedFare?.status === 'available' ? `฿${selectedFare.total}` : '—';
   const routeLegsFromStart = displayedRouteLegs.slice().reverse();
   const showRouteSheet = Boolean(
@@ -477,6 +490,22 @@ export function MetroSections({ section }: { section: MetroSection }) {
       });
     return () => { active = false; };
   }, [selectedFrom, selectedTo]);
+
+  useEffect(() => {
+    let active = true;
+    if (!selectedFrom || !selectedTo || selectedFrom.name === selectedTo.name || !hasConnectedMapRoute) {
+      setGoogleMetricsState({ status: 'idle', metrics: null });
+      return () => { active = false; };
+    }
+
+    setGoogleMetricsState({ status: 'loading', metrics: null });
+    void fetchGoogleTransitMetrics(selectedFrom.name, selectedTo.name).then((metrics) => {
+      if (active) setGoogleMetricsState({ status: 'ready', metrics });
+    }).catch(() => {
+      if (active) setGoogleMetricsState({ status: 'error', metrics: null });
+    });
+    return () => { active = false; };
+  }, [selectedFrom?.name, selectedTo?.name, hasConnectedMapRoute]);
   function selectFromStation(station: Station | null) {
     setSelectedFrom(station);
     setRouteChoice(null);
@@ -798,7 +827,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
               />
             </section>
             {routeDataLoading && (
-              <p className="metro-route-data-status" role="status">Looking up the supplied route and fare…</p>
+              <p className="metro-route-data-status" role="status">Loading route details…</p>
             )}
             {routeDataFailed && (
               <p className="metro-route-data-status is-error" role="alert">
@@ -837,11 +866,12 @@ export function MetroSections({ section }: { section: MetroSection }) {
                   </span>
                   <span
                     className="metro-route-sheet__preview-metrics"
-                    aria-label={`${routeMetricLabels.distance} ${compactRouteDistance}, ${routeSheetLabels.time} ${compactRouteTime}, ${routeSheetLabels.fare} ${compactRouteFare}`}
+                    aria-label={`${routeMetricLabels.distance} ${googleMetrics ? compactRouteDistance : routeMetricLabels.unavailable}, ${routeMetricLabels.time} ${googleMetrics ? compactRouteTime : routeMetricLabels.unavailable}, ${routeSheetLabels.fare} ${compactRouteFare}`}
                   >
                     <span><small>{routeMetricLabels.distance}</small><strong>{compactRouteDistance}</strong></span>
                     <span><small>{routeSheetLabels.time}</small><strong>{compactRouteTime}</strong></span>
                     <span><small>{routeSheetLabels.fare}</small><strong>{compactRouteFare}</strong></span>
+                    <span className="metro-route-google-attribution" translate="no">Google Maps</span>
                   </span>
                   <span className="metro-route-sheet__arrow" aria-hidden="true">
                     {isRouteSheetExpanded ? '↑' : '↓'}
@@ -928,13 +958,33 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       <dl className="metro-route-metrics" data-testid="metro-route-metrics">
                         <div className="metro-route-metric">
                           <dt>{routeMetricLabels.distance}</dt>
-                          <dd data-testid="metro-route-distance">{compactRouteDistance}</dd>
+                          <dd
+                            data-testid="metro-route-distance"
+                            aria-label={googleMetrics ? compactRouteDistance : routeMetricLabels.unavailable}
+                          >
+                            {compactRouteDistance}
+                          </dd>
                         </div>
                         <div className="metro-route-metric">
                           <dt>{routeMetricLabels.time}</dt>
-                          <dd data-testid="metro-route-time">{compactRouteTime}</dd>
+                          <dd
+                            data-testid="metro-route-time"
+                            aria-label={googleMetrics ? compactRouteTime : routeMetricLabels.unavailable}
+                          >
+                            {compactRouteTime}
+                          </dd>
                         </div>
                       </dl>
+                      <div className="metro-route-google-source">
+                        <span className="metro-route-google-attribution" translate="no">Google Maps</span>
+                        <span className="metro-route-google-note" role="status">
+                          {googleMetricsState.status === 'loading'
+                            ? 'Calculating transit estimate…'
+                            : googleMetricsState.status === 'error'
+                              ? 'Transit estimate unavailable. Check the Maps/Routes API settings and website-key restrictions.'
+                              : 'Transit estimate may include waiting, transfers, and walking; it is not a live train timetable.'}
+                        </span>
+                      </div>
                       <div className="metro-route-fare" data-testid="metro-route-fare">
                         <div className="metro-route-fare__heading">{routeSheetLabels.adultFare}</div>
                         {selectedFare?.status === 'available' ? (

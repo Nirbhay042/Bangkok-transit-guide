@@ -3,6 +3,7 @@ import type { AppLocale } from './LanguageProvider';
 export const metroFieldTranslations: Record<AppLocale, Record<string, string>> = {
   'zh-CN': {
     'Not provided': '未提供',
+    Unavailable: '不可用',
     From: '出发地',
     To: '目的地',
     'Search a station': '搜索车站',
@@ -24,6 +25,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
   },
   hi: {
     'Not provided': 'उपलब्ध नहीं',
+    Unavailable: 'उपलब्ध नहीं',
     From: 'यहाँ से',
     To: 'यहाँ तक',
     'Search a station': 'स्टेशन खोजें',
@@ -45,6 +47,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
   },
   ru: {
     'Not provided': 'Не указано',
+    Unavailable: 'Недоступно',
     From: 'Откуда',
     To: 'Куда',
     'Search a station': 'Найти станцию',
@@ -66,6 +69,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
   },
   vi: {
     'Not provided': 'Chưa được cung cấp',
+    Unavailable: 'Không khả dụng',
     From: 'Điểm đi',
     To: 'Điểm đến',
     'Search a station': 'Tìm nhà ga',
@@ -87,6 +91,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
   },
   ko: {
     'Not provided': '제공되지 않음',
+    Unavailable: '사용할 수 없음',
     From: '출발',
     To: '도착',
     'Search a station': '역 검색',
@@ -108,6 +113,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
   },
   'zh-TW': {
     'Not provided': '未提供',
+    Unavailable: '無法使用',
     From: '出發地',
     To: '目的地',
     'Search a station': '搜尋車站',
@@ -129,6 +135,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
   },
   id: {
     'Not provided': 'Tidak tersedia',
+    Unavailable: 'Tidak tersedia',
     From: 'Dari',
     To: 'Ke',
     'Search a station': 'Cari stasiun',
@@ -150,6 +157,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
   },
   ja: {
     'Not provided': '未提供',
+    Unavailable: '利用できません',
     From: '出発',
     To: '到着',
     'Search a station': '駅を検索',
@@ -171,6 +179,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
   },
   'en-GB': {
     'Not provided': 'Not provided',
+    Unavailable: 'Unavailable',
     From: 'From',
     To: 'To',
     'Search a station': 'Search a station',
@@ -192,6 +201,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
   },
   de: {
     'Not provided': 'Nicht angegeben',
+    Unavailable: 'Nicht verfügbar',
     From: 'Von',
     To: 'Nach',
     'Search a station': 'Station suchen',
@@ -213,6 +223,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
   },
   th: {
     'Not provided': 'ไม่มีข้อมูล',
+    Unavailable: 'ไม่พร้อมใช้งาน',
     From: 'จาก',
     To: 'ถึง',
     'Search a station': 'ค้นหาสถานี',

@@ -19,11 +19,18 @@ type GoogleTransitRouteResult = {
   path?: GoogleRoutePoint[];
 };
 
+export type GoogleTransitMetrics = {
+  distanceMeters: number;
+  durationMillis: number;
+};
+
+type GoogleRouteLocation = { lat: number; lng: number } | string;
+
 type GoogleRoutesLibrary = {
   Route: {
     computeRoutes(request: {
-      origin: { lat: number; lng: number };
-      destination: { lat: number; lng: number };
+      origin: GoogleRouteLocation;
+      destination: GoogleRouteLocation;
       travelMode: 'TRANSIT';
       fields: Array<'path' | 'distanceMeters' | 'durationMillis'>;
     }): Promise<{ routes?: GoogleTransitRouteResult[] }>;
@@ -38,6 +45,7 @@ type GoogleMapsNamespace = {
 
 let googleRoutesLibraryPromise: Promise<GoogleRoutesLibrary> | null = null;
 const transitRouteCache = new Map<string, { expiresAt: number; route: Omit<BangkokRoute, 'mode'> }>();
+const transitMetricsInFlight = new Map<string, Promise<GoogleTransitMetrics>>();
 
 function loadGoogleRoutesLibrary(): Promise<GoogleRoutesLibrary> {
   const existingGoogle = (window as Window & { google?: GoogleMapsNamespace }).google;
@@ -111,6 +119,46 @@ export async function fetchGoogleTransitRoute(
   }
   transitRouteCache.set(cacheKey, { route: result, expiresAt: Date.now() + 60_000 });
   return result;
+}
+
+/**
+ * Gets Google's current public-transit distance and total journey duration for
+ * two named Bangkok stations. Results are not cached; only simultaneous
+ * requests for the same pair share one billable lookup.
+ */
+export function fetchGoogleTransitMetrics(
+  originStation: string,
+  destinationStation: string,
+): Promise<GoogleTransitMetrics> {
+  const origin = `${originStation} station, Bangkok, Thailand`;
+  const destination = `${destinationStation} station, Bangkok, Thailand`;
+  const key = `${origin.toLocaleLowerCase()}>>${destination.toLocaleLowerCase()}`;
+  const currentRequest = transitMetricsInFlight.get(key);
+  if (currentRequest) return currentRequest;
+
+  const request = loadGoogleRoutesLibrary().then(async (library) => {
+    const { routes } = await library.Route.computeRoutes({
+      origin,
+      destination,
+      travelMode: 'TRANSIT',
+      fields: ['distanceMeters', 'durationMillis'],
+    });
+    const route = routes?.[0];
+    if (!route || !Number.isFinite(route.distanceMeters) || !Number.isFinite(route.durationMillis)) {
+      throw new Error('Google Maps could not estimate a transit journey for these stations.');
+    }
+    return {
+      distanceMeters: route.distanceMeters!,
+      durationMillis: route.durationMillis!,
+    };
+  });
+
+  transitMetricsInFlight.set(key, request);
+  const clearInFlightRequest = () => {
+    if (transitMetricsInFlight.get(key) === request) transitMetricsInFlight.delete(key);
+  };
+  void request.then(clearInFlightRequest, clearInFlightRequest);
+  return request;
 }
 
 type OsrmResponse = {

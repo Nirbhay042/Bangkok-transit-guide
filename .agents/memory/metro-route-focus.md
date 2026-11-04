@@ -33,14 +33,8 @@ Filter From/To suggestions to station pairs present in the supplied route sheets
 
 **How to apply:** Build available station/pair choices from the route matrix, intersect them with the station catalog, preserve catalog order and Thai aliases, and never fabricate metrics for unsupported pairs.
 
-The 37 user-provided route workbooks are authoritative for fare, distance, and time. For each station pair, use the candidate with the smallest supplied distance and retain that candidate's exact fare and time. Do not show an alternate-route control.
+Google Maps transit estimates are the source for distance and total journey duration for a selected station pair. Do not show spreadsheet distance/time values. Treat the duration as a transit estimate, not a live train timetable; it may include waiting, transfers, and walking. Keep fares strictly on the user's supplied line formulas.
 
-**Why:** The user supplied the route matrix and expects those exact values, not estimates based on the map.
+**Why:** The user explicitly asked to replace the existing distance/time display with Google Maps values while leaving the fare formula unchanged.
 
-**How to apply:** Compare duplicate and primary/alternate candidates by supplied distance, keep the matching fare/time from the selected record, and try to resolve its listed route on the map. If the listed path cannot align with the map, show the map graph's shortest connected path while continuing to show the workbook's fare, distance, and time. Never calculate or estimate these values from map geometry.
-
-When a workbook lists a station pair in only one direction, reuse that row’s supplied fare, distance, and time for reverse-direction lookup. Do not fabricate a reversed route description or map connection.
-
-**Why:** The route selector supports both directions, but uploaded matrices may contain a single directional row; otherwise a valid reverse search can incorrectly show “Not provided.”
-
-**How to apply:** Add reverse metric lookup during import and preserve any explicit reverse row when present. If no map path can be resolved after the map-shortest fallback, say so without replacing workbook values.
+**How to apply:** Request Google estimates only after both stations are selected, visibly attribute the values to Google Maps, and show them as unavailable if Google cannot return them. Never fall back to spreadsheet metrics or alter fare calculations.

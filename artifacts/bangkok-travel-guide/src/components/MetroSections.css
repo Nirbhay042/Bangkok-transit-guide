@@ -251,6 +251,33 @@
   overflow-wrap: anywhere;
 }
 
+.metro-route-google-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 8px 0 0 23px;
+}
+
+.metro-route-google-attribution {
+  display: inline-flex;
+  min-height: 22px;
+  align-items: center;
+  padding: 3px 7px;
+  border: 1px solid #d6d6d6;
+  border-radius: 4px;
+  background: #fff;
+  color: #5e5e5e;
+  font: 400 12px/1.25 Roboto, var(--app-font-sans, sans-serif);
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+
+.metro-route-google-note {
+  color: var(--bkk-copy-soft, #514b5b);
+  font: 400 10px/1.4 var(--app-font-sans, sans-serif);
+}
+
 .metro-route-fare {
   margin: 12px 0 0 23px;
   padding-top: 10px;
@@ -951,6 +978,17 @@
     text-overflow: ellipsis;
   }
 
+  .metro-route-sheet__preview-metrics > .metro-route-google-attribution {
+    display: inline-flex;
+    min-height: 22px;
+    grid-column: 1 / -1;
+    align-items: center;
+    flex-direction: row;
+    justify-self: start;
+    padding: 3px 7px;
+    font: 400 12px/1.25 Roboto, var(--app-font-sans, sans-serif);
+  }
+
   .metro-route-sheet__arrow {
     display: grid;
     width: 28px;
@@ -1130,6 +1168,15 @@
   .metro-route-sheet__details .metro-route-fare {
     margin-right: 0;
     margin-left: 0;
+  }
+
+  .metro-route-sheet__details .metro-route-google-source {
+    margin-right: 0;
+    margin-left: 0;
+  }
+
+  .metro-route-sheet__details .metro-route-google-note {
+    font-size: 10px;
   }
 
   .metro-route-sheet__details .metro-route-fare {
