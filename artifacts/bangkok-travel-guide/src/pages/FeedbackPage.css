@@ -35,7 +35,7 @@
   border: 1px solid #d8e1ee;
   border-radius: 14px;
   background: #f8faff;
-  color: #91a0b5;
+  color: #e0a000;
   cursor: pointer;
   transition: color 140ms ease, background 140ms ease, border-color 140ms ease, transform 140ms ease;
 }
