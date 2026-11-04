@@ -1,7 +1,7 @@
 import { guideEntries, type GuideEntry } from '../data/guide';
 
 export const SITE_ORIGIN = 'https://BangkokTransitGuide.replit.app';
-export const DEFAULT_SOCIAL_IMAGE = `${SITE_ORIGIN}/og-image.svg`;
+export const DEFAULT_SOCIAL_IMAGE = `${SITE_ORIGIN}/og-image.png`;
 
 export function canonicalUrlForPath(pathname: string) {
   const path = normalizedPath(pathname);

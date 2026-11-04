@@ -4,10 +4,15 @@ import path from 'node:path';
 const outputRoot = path.join(process.cwd(), 'dist/public');
 const sitemap = await readFile(path.join(outputRoot, 'sitemap.xml'), 'utf8');
 const robots = await readFile(path.join(outputRoot, 'robots.txt'), 'utf8');
+const socialImage = await readFile(path.join(outputRoot, 'og-image.png'));
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 if (urls.length < 20) throw new Error(`Expected at least 20 useful public URLs in sitemap; found ${urls.length}.`);
 if (new Set(urls).size !== urls.length) throw new Error('Sitemap contains duplicate canonical URLs.');
 if (!robots.includes('https://BangkokTransitGuide.replit.app/sitemap.xml')) throw new Error('robots.txt does not declare the production sitemap.');
+if (socialImage.toString('ascii', 1, 4) !== 'PNG') throw new Error('Open Graph image is not a PNG file.');
+if (socialImage.readUInt32BE(16) !== 1200 || socialImage.readUInt32BE(20) !== 630) {
+  throw new Error('Open Graph image must be 1200×630 pixels.');
+}
 
 const titles = new Set();
 for (const url of urls) {
@@ -18,6 +23,9 @@ for (const url of urls) {
   const title = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1]?.trim();
   const description = html.match(/<meta name="description" content="([^"]*)"/i)?.[1];
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/i)?.[1];
+  const ogImage = html.match(/<meta property="og:image" content="([^"]+)"/i)?.[1];
+  const twitterImage = html.match(/<meta name="twitter:image" content="([^"]+)"/i)?.[1];
+  const ogImageType = html.match(/<meta property="og:image:type" content="([^"]+)"/i)?.[1];
   const h1Count = (html.match(/<h1\b/gi) ?? []).length;
   if (!title || !description || !canonical) throw new Error(`Missing title, description, or canonical on ${parsed.pathname}`);
   if (titles.has(title)) throw new Error(`Duplicate title in sitemap: ${title}`);
@@ -25,6 +33,23 @@ for (const url of urls) {
   if (canonical !== url) throw new Error(`Canonical mismatch on ${parsed.pathname}: ${canonical}`);
   if (h1Count !== 1) throw new Error(`Expected one prerendered H1 on ${parsed.pathname}; found ${h1Count}`);
   if (!html.includes('application/ld+json')) throw new Error(`Missing structured data on ${parsed.pathname}`);
+  if (ogImage !== 'https://BangkokTransitGuide.replit.app/og-image.png' || twitterImage !== ogImage || ogImageType !== 'image/png') {
+    throw new Error(`Missing or inconsistent PNG social image tags on ${parsed.pathname}`);
+  }
+
+  for (const match of html.matchAll(/<a\b[^>]*href="([^"]+)"/gi)) {
+    const href = match[1];
+    if (!href.startsWith('/') || href.startsWith('//')) continue;
+    const route = decodeURIComponent(href.split(/[?#]/, 1)[0] || '/').replace(/^\/+|\/+$/g, '');
+    const target = route && path.extname(route)
+      ? path.join(outputRoot, route)
+      : path.join(outputRoot, route, ...(route ? ['index.html'] : ['index.html']));
+    try {
+      await readFile(target);
+    } catch {
+      throw new Error(`Broken internal link on ${parsed.pathname}: ${href} -> ${target}`);
+    }
+  }
 }
 
 for (const route of ['/sign-in', '/sign-up', '/dashboard', '/profile', '/settings', '/trips', '/notifications', '/moderation', '/community', '/photos', '/shared-trips']) {
@@ -37,4 +62,4 @@ for (const route of ['/sign-in', '/sign-up', '/dashboard', '/profile', '/setting
   }
 }
 
-console.log(`SEO audit passed: ${urls.length} unique public pages, each with a unique title, description, canonical URL, one H1, structured data, and sitemap entry.`);
+console.log(`SEO audit passed: ${urls.length} unique public pages with metadata, structured data, internal links, and valid 1200×630 PNG social preview.`);

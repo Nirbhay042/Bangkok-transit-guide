@@ -102,10 +102,11 @@ try {
     html = replaceMeta(html, ['property', 'og:description'], page.description);
     html = replaceMeta(html, ['property', 'og:type'], page.entry ? 'article' : 'website');
     html = replaceMeta(html, ['property', 'og:url'], canonicalUrl);
-    html = replaceMeta(html, ['property', 'og:image'], `${SITE_ORIGIN}/og-image.svg`);
+    html = replaceMeta(html, ['property', 'og:image'], `${SITE_ORIGIN}/og-image.png`);
+    html = replaceMeta(html, ['property', 'og:image:type'], 'image/png');
     html = replaceMeta(html, ['name', 'twitter:title'], page.title);
     html = replaceMeta(html, ['name', 'twitter:description'], page.description);
-    html = replaceMeta(html, ['name', 'twitter:image'], `${SITE_ORIGIN}/og-image.svg`);
+    html = replaceMeta(html, ['name', 'twitter:image'], `${SITE_ORIGIN}/og-image.png`);
     html = html.replace(/<link rel="canonical" href="[^"]*" \/>/i, `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`);
     html = html.replace(/<script id="route-structured-data" type="application\/ld\+json">[\s\S]*?<\/script>/i, `<script id="route-structured-data" type="application/ld+json">${escapeJsonForHtml(buildStructuredData(page))}</script>`);
     const outputPath = routeFilePath(page.path);
