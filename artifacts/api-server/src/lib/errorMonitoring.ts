@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
 import { ReplitConnectors } from "@replit/connectors-sdk";
 import { eq } from "drizzle-orm";
-import { adminAuditEventsTable, db, systemErrorEventsTable } from "@workspace/db";
+import { db } from "@workspace/db";
+import { adminAuditEventsTable } from "@workspace/db/schema/adminAuditEvents";
+import { systemErrorEventsTable } from "@workspace/db/schema/systemErrorEvents";
 import { logger } from "./logger";
 
 const connectors = new ReplitConnectors();

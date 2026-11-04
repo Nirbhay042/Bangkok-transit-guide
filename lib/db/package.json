@@ -5,7 +5,9 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./schema": "./src/schema/index.ts"
+    "./schema": "./src/schema/index.ts",
+    "./schema/systemErrorEvents": "./src/schema/systemErrorEvents.ts",
+    "./schema/adminAuditEvents": "./src/schema/adminAuditEvents.ts"
   },
   "scripts": {
     "push": "drizzle-kit push --config ./drizzle.config.ts",

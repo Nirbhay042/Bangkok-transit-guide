@@ -92,11 +92,19 @@ app.use(
 app.set("trust proxy", 1);
 app.use((req, res, next) => {
   const isApiRequest = req.path.startsWith("/api/");
+  const initialPath = req.path;
   res.once("finish", () => {
     if (!isApiRequest || res.statusCode < 500) return;
     const routePattern = req.route?.path
       ? `${req.baseUrl}${req.route.path}`
-      : "/api/unmatched";
+      : initialPath.split("/").map((segment) => (
+        segment.includes("@")
+          || segment.length > 64
+          || /^\d{4,}$/.test(segment)
+          || /^[\da-f]{8}-[\da-f-]{27,}$/i.test(segment)
+          ? ":param"
+          : segment
+      )).join("/");
     void recordApiError({
       method: req.method,
       route: routePattern,

@@ -1,22 +1,37 @@
 import { count, desc, eq, gte, isNull, sql } from "drizzle-orm";
 import { Router, type IRouter } from "express";
 import {
-  adminAuditEventsTable,
   contentReportsTable,
   db,
   forumPostsTable,
   reviewsTable,
-  systemErrorEventsTable,
   travelerPhotosTable,
   travelerProfilesTable,
   tripsTable,
 } from "@workspace/db";
+import { adminAuditEventsTable } from "@workspace/db/schema/adminAuditEvents";
+import { systemErrorEventsTable } from "@workspace/db/schema/systemErrorEvents";
 import { clerkClient } from "@clerk/express";
 import { hasAdminAccess, requireAdmin, requireAuth, requireUserId } from "../middlewares/auth";
 import { writeAdminAuditEvent } from "../lib/errorMonitoring";
+import { isAllowedOrigin } from "../lib/originPolicy";
 
 const router: IRouter = Router();
 const USER_PAGE_SIZE = 30;
+
+function requireSameOriginAdminMutation(
+  req: import("express").Request,
+  res: import("express").Response,
+  next: import("express").NextFunction,
+): void {
+  const origin = req.get("origin");
+  if ((origin && (origin === "null" || !isAllowedOrigin(origin)))
+    || req.get("sec-fetch-site") === "cross-site") {
+    res.status(403).json({ error: "Request origin is not allowed." });
+    return;
+  }
+  next();
+}
 
 function primaryEmail(user: Awaited<ReturnType<typeof clerkClient.users.getUser>>): string | null {
   return user.emailAddresses
@@ -115,8 +130,11 @@ router.get("/admin/users", requireAuth, requireAdmin, async (req, res): Promise<
   }
 });
 
-router.post("/admin/users/:userId/:action", requireAuth, requireAdmin, async (req, res): Promise<void> => {
-  const { userId, action } = req.params;
+router.post("/admin/users/:userId/:action", requireAuth, requireAdmin, requireSameOriginAdminMutation, async (req, res): Promise<void> => {
+  const rawUserId = req.params.userId;
+  const rawAction = req.params.action;
+  const userId = Array.isArray(rawUserId) ? rawUserId[0] : rawUserId;
+  const action = Array.isArray(rawAction) ? rawAction[0] : rawAction;
   if (!userId || !/^(ban|unban)$/.test(action ?? "")) {
     res.status(400).json({ error: "Invalid user action." });
     return;
@@ -153,7 +171,7 @@ router.get("/admin/errors", requireAuth, requireAdmin, async (_req, res): Promis
   res.json({ events });
 });
 
-router.post("/admin/errors/:id/resolve", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+router.post("/admin/errors/:id/resolve", requireAuth, requireAdmin, requireSameOriginAdminMutation, async (req, res): Promise<void> => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id < 1) {
     res.status(400).json({ error: "Invalid error event." });
