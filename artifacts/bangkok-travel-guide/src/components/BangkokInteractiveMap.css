@@ -159,6 +159,31 @@
 .bangkok-map__mapbox-gl .mapboxgl-ctrl-logo { margin: 0 0 8px 8px; }
 .bangkok-map__mapbox-gl.bangkok-map__pick-mode,
 .bangkok-map__mapbox-gl.bangkok-map__pick-mode .mapboxgl-canvas { cursor: crosshair; }
+.bangkok-map__google {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--map-ink);
+  background: #e6edf0;
+  font-family: var(--app-font-sans, "DM Sans", sans-serif);
+}
+.bangkok-map__google .gm-style { font-family: var(--app-font-sans, "DM Sans", sans-serif); }
+.bangkok-map__google .gmnoprint .gm-bundled-control {
+  overflow: hidden;
+  border-radius: 9px;
+  box-shadow: 0 2px 9px rgb(31 29 37 / 14%);
+}
+.bangkok-map__google.bangkok-map__pick-mode,
+.bangkok-map__google.bangkok-map__pick-mode .gm-style { cursor: crosshair; }
+.bangkok-map__google-user-overlay {
+  position: absolute;
+  display: block;
+  width: 54px;
+  height: 62px;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+}
 .bangkok-map__map-loading {
   position: absolute;
   inset: 0;

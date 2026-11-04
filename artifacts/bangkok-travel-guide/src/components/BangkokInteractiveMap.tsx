@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import { AlertCircle, Bookmark, Check, Expand, Layers, LocateFixed, MapPin, Navigation, Search, Volume2, VolumeX, X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import './BangkokInteractiveMap.css';
-import MapboxDashboardCanvas, { type MapEngineStatus } from './MapboxDashboardCanvas';
+import GoogleMapsDashboardCanvas, { type GoogleMapsEngineStatus } from './GoogleMapsDashboardCanvas';
 import { BANGKOK_CITY_BOUNDS, bangkokMapPlaces, isPointInBangkok, mapCategories, type BangkokMapPlace, type MapCategory } from '../data/bangkok-map';
 import type { GuideCategory } from '../data/guide';
 import { fetchBangkokMapPlaces, getCachedBangkokMapPlaces, OverpassHotelsError } from '../lib/overpass-hotels';
@@ -32,7 +32,7 @@ import {
 } from '@workspace/api-client-react';
 import { fetchBangkokRoute, fetchGoogleTransitRoute, formatRouteDistance, formatRouteDuration, type BangkokRoute, type RouteMode } from '../lib/bangkok-routing';
 import RouteComparisonPanel from './RouteComparisonPanel';
-import { getMapStyleUrl, isMapboxStyleUrl, normalizeMapboxStyleUrl, type MapTheme } from '../lib/mapbox-styles';
+import type { MapTheme } from '../lib/mapbox-styles';
 import type { MapFeatureClickDetails, PinnedMapLocationMarker } from './OpenStreetMapCanvas';
 
 type Props = { onOpenGuideCategory(category: GuideCategory): void; enableAddressSearch?: boolean };
@@ -94,29 +94,21 @@ const WORLD_MAP_BOUNDS: [[number, number], [number, number]] = [
 const MAP_MIN_ZOOM = 0;
 
 const MAP_THEME_STORAGE_KEY = 'bangkok-guide-map-theme';
-const MAP_CUSTOM_STYLE_STORAGE_KEY = 'bangkok-guide-mapbox-studio-style';
 const PINNED_MAP_LOCATIONS_SESSION_KEY = 'bangkok-guide-map-pins';
 const MAP_THEME_OPTIONS: { theme: MapTheme; label: string }[] = [
   { theme: 'streets', label: 'Streets' },
   { theme: 'light', label: 'Light' },
   { theme: 'dark', label: 'Dark' },
   { theme: 'satellite', label: 'Satellite' },
-  { theme: 'custom', label: 'Studio' },
+  { theme: 'custom', label: 'Terrain' },
 ];
 
 function readStoredMapTheme(): MapTheme {
   if (typeof window === 'undefined') return 'streets';
   const saved = window.localStorage.getItem(MAP_THEME_STORAGE_KEY);
-  if (saved === 'custom' && !readStoredStudioStyle()) return 'streets';
   return saved === 'streets' || saved === 'light' || saved === 'dark' || saved === 'satellite' || saved === 'custom'
     ? saved
     : 'streets';
-}
-
-function readStoredStudioStyle(): string {
-  if (typeof window === 'undefined') return '';
-  const saved = window.localStorage.getItem(MAP_CUSTOM_STYLE_STORAGE_KEY) ?? '';
-  return isMapboxStyleUrl(saved) ? saved : '';
 }
 
 function readPinnedMapLocations(): PinnedMapLocationMarker[] {
@@ -327,20 +319,11 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const savedMapLocations = savedMapLocationsQuery.data?.locations ?? [];
   const saveMapLocation = useSaveMapSavedLocation({ request: { credentials: 'include' } });
   const [mapTheme, setMapTheme] = useState<MapTheme>(readStoredMapTheme);
-  const [customStudioStyleUrl, setCustomStudioStyleUrl] = useState(readStoredStudioStyle);
-  const [studioStyleDraft, setStudioStyleDraft] = useState(readStoredStudioStyle);
   const [mapLayerMenuOpen, setMapLayerMenuOpen] = useState(false);
   const mapLayerMenuRef = useRef<HTMLElement | null>(null);
   const mapLayerToggleRef = useRef<HTMLButtonElement | null>(null);
-  const [show3DBuildings, setShow3DBuildings] = useState(false);
-  const [show3DTerrain, setShow3DTerrain] = useState(false);
-  const [mapEngineStatus, setMapEngineStatus] = useState<MapEngineStatus>('loading');
+  const [mapEngineStatus, setMapEngineStatus] = useState<GoogleMapsEngineStatus>('loading');
   const [mapFeatureNotice, setMapFeatureNotice] = useState('');
-  const [mapStyleError, setMapStyleError] = useState('');
-  const mapStyleUrl = useMemo(
-    () => getMapStyleUrl(mapTheme, customStudioStyleUrl || getMapStyleUrl('streets')),
-    [mapTheme, customStudioStyleUrl],
-  );
   useEffect(() => {
     try {
       if (pinnedMapLocations.length) {
@@ -352,29 +335,12 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       // Pins still work for the current page if browser storage is unavailable.
     }
   }, [pinnedMapLocations]);
-  const updateMapEngineStatus = useCallback((status: MapEngineStatus) => setMapEngineStatus(status), []);
+  const updateMapEngineStatus = useCallback((status: GoogleMapsEngineStatus) => setMapEngineStatus(status), []);
   const updateMapFeatureNotice = useCallback((message: string) => setMapFeatureNotice(message), []);
   const chooseMapTheme = useCallback((theme: MapTheme) => {
-    if (theme === 'custom' && !customStudioStyleUrl) {
-      setMapStyleError('Add a valid public Mapbox Studio style URL first.');
-      return;
-    }
     setMapTheme(theme);
     window.localStorage.setItem(MAP_THEME_STORAGE_KEY, theme);
-    setMapStyleError('');
-  }, [customStudioStyleUrl]);
-  const applyStudioStyle = useCallback(() => {
-    const styleUrl = normalizeMapboxStyleUrl(studioStyleDraft);
-    if (!styleUrl || !isMapboxStyleUrl(styleUrl)) {
-      setMapStyleError('Use a public Mapbox style URL, such as mapbox://styles/username/style-id.');
-      return;
-    }
-    window.localStorage.setItem(MAP_CUSTOM_STYLE_STORAGE_KEY, styleUrl);
-    window.localStorage.setItem(MAP_THEME_STORAGE_KEY, 'custom');
-    setCustomStudioStyleUrl(styleUrl);
-    setMapTheme('custom');
-    setMapStyleError('');
-  }, [studioStyleDraft]);
+  }, []);
 
   useEffect(() => {
     if (!mapLayerMenuOpen) return;
@@ -2127,7 +2093,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           className="bangkok-map__view-toggle"
           ref={mapLayerToggleRef}
           type="button"
-          aria-label="Open map styles and 3D layers"
+          aria-label="Open Google Maps styles and layers"
           title="Map styles and layers"
           aria-expanded={mapLayerMenuOpen}
           aria-controls="bangkok-map-layer-menu"
@@ -2154,8 +2120,8 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
             <strong>Map appearance</strong>
             <button type="button" onClick={() => setMapLayerMenuOpen(false)} aria-label="Close map layers">×</button>
           </header>
-          <span className="bangkok-map__layers-label">Map style</span>
-          <div className="bangkok-map__style-options" role="group" aria-label="Map style">
+          <span className="bangkok-map__layers-label">Google Maps style</span>
+          <div className="bangkok-map__style-options" role="group" aria-label="Google Maps style">
             {MAP_THEME_OPTIONS.map(({ theme, label }) => <button
               type="button"
               key={theme}
@@ -2164,54 +2130,15 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
               onClick={() => chooseMapTheme(theme)}
             >{label}</button>)}
           </div>
-          <label className="bangkok-map__layer-switch">
-            <span><strong>3D buildings</strong><small>Bangkok building shapes and height</small></span>
-            <input
-              type="checkbox"
-              checked={show3DBuildings}
-              disabled={mapEngineStatus !== 'ready'}
-              onChange={(event) => setShow3DBuildings(event.target.checked)}
-              data-testid="toggle-map-3d-buildings"
-            />
-          </label>
-          <label className="bangkok-map__layer-switch">
-            <span><strong>3D terrain</strong><small>Elevation shading and terrain depth</small></span>
-            <input
-              type="checkbox"
-              checked={show3DTerrain}
-              disabled={mapEngineStatus !== 'ready'}
-              onChange={(event) => setShow3DTerrain(event.target.checked)}
-              data-testid="toggle-map-3d-terrain"
-            />
-          </label>
-          {mapEngineStatus === 'raster' && <p className="bangkok-map__layers-note">This browser is using the Mapbox raster fallback. 3D and marker clustering need WebGL.</p>}
-          <div className="bangkok-map__studio-style">
-            <label htmlFor="bangkok-map-studio-url">Mapbox Studio style URL</label>
-            <input
-              id="bangkok-map-studio-url"
-              type="url"
-              value={studioStyleDraft}
-              onChange={(event) => setStudioStyleDraft(event.target.value)}
-              placeholder="mapbox://styles/username/style-id"
-              autoComplete="off"
-            />
-            <button type="button" onClick={applyStudioStyle} data-testid="button-map-apply-studio-style">Apply custom style</button>
-            {customStudioStyleUrl && <button type="button" className="bangkok-map__studio-clear" onClick={() => {
-              window.localStorage.removeItem(MAP_CUSTOM_STYLE_STORAGE_KEY);
-              setCustomStudioStyleUrl('');
-              setStudioStyleDraft('');
-              if (mapTheme === 'custom') chooseMapTheme('streets');
-            }}>Clear saved style</button>}
-          </div>
-          {mapStyleError && <p className="bangkok-map__layers-error" role="alert">{mapStyleError}</p>}
           {mapFeatureNotice && <p className="bangkok-map__layers-note" role="status">{mapFeatureNotice}</p>}
+          {mapEngineStatus === 'error' && <p className="bangkok-map__layers-error" role="alert">Google Maps could not load. Check the Maps JavaScript API, billing, and allowed website domains.</p>}
           <p className="bangkok-map__layers-note">Places automatically group into clusters while zoomed out. Click a cluster to zoom into its places.</p>
         </section>}
-        <MapboxDashboardCanvas
+        <GoogleMapsDashboardCanvas
           mapRef={mapRef}
           locale={locale}
           mapView={mapTheme === 'satellite' ? 'satellite' : 'street'}
-          styleUrl={mapStyleUrl}
+          theme={mapTheme}
           maxBounds={WORLD_MAP_BOUNDS}
           minZoom={MAP_MIN_ZOOM}
           visiblePlaces={nearbyPanelOpen ? nearbyPlaces : EMPTY_MAP_PLACES}
@@ -2263,9 +2190,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           }}
           onSetStartingPoint={(point, label) => setStartingPoint(point, label, 'Route start set from the selected map location.', 'map-selected')}
           onRequestDirections={startDirectionsToPoint}
-          theme={mapTheme}
-          show3DBuildings={show3DBuildings}
-          show3DTerrain={show3DTerrain}
           onEngineStatus={updateMapEngineStatus}
           onFeatureNotice={updateMapFeatureNotice}
         />

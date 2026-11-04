@@ -86,3 +86,40 @@ export function createMapboxDashboardMapController(map: import('mapbox-gl').Map)
     invalidateSize: () => map.resize(),
   };
 }
+
+export function createGoogleMapsDashboardMapController(map: google.maps.Map): DashboardMapController {
+  const toGoogleBounds = (bounds: MapBounds): google.maps.LatLngBoundsLiteral => ({
+    south: bounds[0][0],
+    west: bounds[0][1],
+    north: bounds[1][0],
+    east: bounds[1][1],
+  });
+  const fit = (bounds: MapBounds, options: MapViewportOptions = {}) => {
+    map.fitBounds(toGoogleBounds(bounds), options.padding ?? 32);
+    if (options.maxZoom !== undefined) {
+      google.maps.event.addListenerOnce(map, 'idle', () => {
+        if ((map.getZoom() ?? options.maxZoom!) > options.maxZoom!) map.setZoom(options.maxZoom!);
+      });
+    }
+  };
+
+  return {
+    getZoom: () => map.getZoom() ?? 0,
+    setMinZoom: (zoom) => map.setOptions({ minZoom: zoom }),
+    setMaxBounds: (bounds) => map.setOptions({
+      restriction: { latLngBounds: toGoogleBounds(bounds), strictBounds: true },
+    }),
+    flyTo: (point, zoom) => {
+      map.panTo({ lat: point[0], lng: point[1] });
+      map.setZoom(zoom);
+    },
+    flyToBounds: fit,
+    panTo: (point) => map.panTo({ lat: point[0], lng: point[1] }),
+    fitBounds: fit,
+    invalidateSize: () => {
+      const center = map.getCenter();
+      google.maps.event.trigger(map, 'resize');
+      if (center) map.setCenter(center);
+    },
+  };
+}

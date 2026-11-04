@@ -1,3 +1,5 @@
+import { ensureGoogleMapsLoaded } from './google-maps-loader';
+
 export type RouteMode = 'driving' | 'walking';
 
 export type BangkokRoute = {
@@ -37,43 +39,16 @@ type GoogleRoutesLibrary = {
   };
 };
 
-type GoogleMapsNamespace = {
-  maps?: {
-    importLibrary?: (name: 'routes') => Promise<GoogleRoutesLibrary>;
-  };
-};
-
 let googleRoutesLibraryPromise: Promise<GoogleRoutesLibrary> | null = null;
 const transitRouteCache = new Map<string, { expiresAt: number; route: Omit<BangkokRoute, 'mode'> }>();
 const transitMetricsInFlight = new Map<string, Promise<GoogleTransitMetrics>>();
 
 function loadGoogleRoutesLibrary(): Promise<GoogleRoutesLibrary> {
-  const existingGoogle = (window as Window & { google?: GoogleMapsNamespace }).google;
-  if (existingGoogle?.maps?.importLibrary) {
-    return existingGoogle.maps.importLibrary('routes');
-  }
   if (googleRoutesLibraryPromise) return googleRoutesLibraryPromise;
 
-  const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
-  if (!apiKey) {
-    return Promise.reject(new Error('Add a Google Maps JavaScript API key to enable in-map bus and train directions.'));
-  }
-
-  googleRoutesLibraryPromise = new Promise<void>((resolve, reject) => {
-    const script = document.createElement('script');
-    script.async = true;
-    script.dataset.bangkokGoogleRoutes = 'true';
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&v=weekly&loading=async`;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error('Google Routes could not load. Check the Maps JavaScript API key and allowed website domains.'));
-    document.head.appendChild(script);
-  }).then(async () => {
-    const google = (window as Window & { google?: GoogleMapsNamespace }).google;
-    if (!google?.maps?.importLibrary) {
-      throw new Error('Google Maps JavaScript API did not initialize.');
-    }
-    return google.maps.importLibrary('routes');
-  }).catch((error: unknown) => {
+  googleRoutesLibraryPromise = ensureGoogleMapsLoaded()
+    .then(() => google.maps.importLibrary('routes') as Promise<GoogleRoutesLibrary>)
+    .catch((error: unknown) => {
     googleRoutesLibraryPromise = null;
     throw error;
   });
