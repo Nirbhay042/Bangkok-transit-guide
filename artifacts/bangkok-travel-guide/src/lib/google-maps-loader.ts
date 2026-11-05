@@ -1,8 +1,12 @@
 let googleMapsPromise: Promise<void> | null = null;
 
+export const GOOGLE_MAPS_AUTH_FAILURE_EVENT = 'bangkok-google-maps-auth-failure';
+
 declare global {
   interface Window {
     __bangkokTransitGuideGoogleMapsReady?: () => void;
+    __bangkokTransitGuideGoogleMapsAuthFailed?: boolean;
+    gm_authFailure?: () => void;
   }
 }
 
@@ -21,6 +25,11 @@ export function ensureGoogleMapsLoaded(language = 'en'): Promise<void> {
 
   googleMapsPromise = new Promise<void>((resolve, reject) => {
     const callbackName = '__bangkokTransitGuideGoogleMapsReady';
+    window.__bangkokTransitGuideGoogleMapsAuthFailed = false;
+    window.gm_authFailure = () => {
+      window.__bangkokTransitGuideGoogleMapsAuthFailed = true;
+      window.dispatchEvent(new Event(GOOGLE_MAPS_AUTH_FAILURE_EVENT));
+    };
     const script = document.createElement('script');
     script.async = true;
     script.defer = true;
@@ -46,7 +55,7 @@ export function ensureGoogleMapsLoaded(language = 'en'): Promise<void> {
     script.onload = finish;
     script.onerror = () => {
       cleanup();
-      reject(new Error('Google Maps could not load. Check the API key and allowed website domains.'));
+      reject(new Error('Google Maps JavaScript failed to download. Check the key, allowed website domains, enabled APIs, and network access.'));
     };
     document.head.appendChild(script);
   }).catch((error: unknown) => {

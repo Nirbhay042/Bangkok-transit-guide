@@ -9,7 +9,7 @@ import {
   TRACKING_START_MARKER_SVG,
 } from '../lib/map-marker-icons';
 import { createGoogleMapsDashboardMapController, type DashboardMapController, type MapBounds, type MapPoint } from '../lib/dashboard-map-controller';
-import { ensureGoogleMapsLoaded } from '../lib/google-maps-loader';
+import { ensureGoogleMapsLoaded, GOOGLE_MAPS_AUTH_FAILURE_EVENT } from '../lib/google-maps-loader';
 import type { MapCanvasProps } from './OpenStreetMapCanvas';
 import type { MapTheme } from '../lib/mapbox-styles';
 
@@ -267,6 +267,7 @@ function createHtmlOverlayClass() {
 export default function GoogleMapsDashboardCanvas(props: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [canvasStatus, setCanvasStatus] = useState<GoogleMapsEngineStatus>('loading');
+  const [canvasErrorMessage, setCanvasErrorMessage] = useState('');
   const mapRef = useRef<google.maps.Map | null>(null);
   const mapsRef = useRef<typeof google.maps | null>(null);
   const propsRef = useRef(props);
@@ -597,17 +598,33 @@ export default function GoogleMapsDashboardCanvas(props: Props) {
     let disposed = false;
     let resizeObserver: ResizeObserver | null = null;
     let readyTimeout = 0;
+    let authFailed = false;
     let mapClickListener: google.maps.MapsEventListener | null = null;
     let viewportListener: google.maps.MapsEventListener | null = null;
-    const ready = () => {
+    const showError = (message: string) => {
       if (disposed) return;
+      setCanvasErrorMessage(message);
+      setCanvasStatus('error');
+      propsRef.current.onEngineStatus('error');
+      propsRef.current.onFeatureNotice(message);
+    };
+    const handleAuthFailure = () => {
+      authFailed = true;
+      showError('Google rejected this API key. Check that the app uses the key you restricted, Maps JavaScript API is enabled, billing is active, and this site’s referrer is allowed.');
+    };
+    window.addEventListener(GOOGLE_MAPS_AUTH_FAILURE_EVENT, handleAuthFailure);
+    if (window.__bangkokTransitGuideGoogleMapsAuthFailed) handleAuthFailure();
+    const ready = () => {
+      if (disposed || authFailed) return;
       window.clearTimeout(readyTimeout);
+      setCanvasErrorMessage('');
       setCanvasStatus('ready');
       propsRef.current.onEngineStatus('ready');
       propsRef.current.onFeatureNotice('');
     };
 
     setCanvasStatus('loading');
+    setCanvasErrorMessage('');
     propsRef.current.onEngineStatus('loading');
     void (async () => {
       try {
@@ -691,15 +708,21 @@ export default function GoogleMapsDashboardCanvas(props: Props) {
       } catch (error) {
         if (disposed) return;
         console.error('Google Maps could not initialize.', error);
-        setCanvasStatus('error');
-        propsRef.current.onEngineStatus('error');
-        propsRef.current.onFeatureNotice('Check that Maps JavaScript API is enabled and this website domain is allowed for the key.');
+        const message = error instanceof Error ? error.message : '';
+        if (message.includes('API key is not configured')) {
+          showError('Google Maps API key is missing from this app environment. Set VITE_GOOGLE_MAPS_API_KEY in Replit Secrets, then restart the web workflow.');
+        } else {
+          showError(message.includes('failed to download')
+            ? message
+            : 'Google Maps loaded unsuccessfully. Check the restricted key selected for this app, Maps JavaScript API, billing, and allowed website domains.');
+        }
       }
     })();
 
     return () => {
       disposed = true;
       window.clearTimeout(readyTimeout);
+      window.removeEventListener(GOOGLE_MAPS_AUTH_FAILURE_EVENT, handleAuthFailure);
       resizeObserver?.disconnect();
       mapClickListener?.remove();
       viewportListener?.remove();
@@ -778,7 +801,7 @@ export default function GoogleMapsDashboardCanvas(props: Props) {
     />
     {canvasStatus !== 'ready' && <div className={`bangkok-map__google-status${canvasStatus === 'error' ? ' is-error' : ''}`} role={canvasStatus === 'error' ? 'alert' : 'status'}>
       {canvasStatus === 'error'
-        ? 'Google Maps could not load. Check the Maps JavaScript API, billing, and allowed website domains.'
+        ? canvasErrorMessage
         : 'Loading Google Maps…'}
     </div>}
   </>;
