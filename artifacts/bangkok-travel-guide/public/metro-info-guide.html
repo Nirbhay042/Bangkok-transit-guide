@@ -327,7 +327,7 @@
                                 <i class="fa-solid fa-circle-dot text-emerald-600 mr-1.5"></i> Departure Station
                             </label>
                             <select id="originSelect" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all">
-                                <!-- Populated dynamically -->
+                                <option value="">Choose a station</option>
                             </select>
                         </div>
 
@@ -344,7 +344,7 @@
                                 <i class="fa-solid fa-location-dot text-rose-600 mr-1.5"></i> Destination Station
                             </label>
                             <select id="destinationSelect" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all">
-                                <!-- Populated dynamically -->
+                                <option value="">Choose a station</option>
                             </select>
                         </div>
 
@@ -367,10 +367,10 @@
                             <div class="flex items-center justify-between border-b border-slate-200 pb-4">
                                 <div>
                                     <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Calculated Route</span>
-                                    <h4 id="routeTitle" class="text-xl font-bold text-slate-900">Siam ➔ Asok</h4>
+                                    <h4 id="routeTitle" class="text-xl font-bold text-slate-900">Select departure and destination stations</h4>
                                 </div>
                                 <span id="transferBadge" class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full">
-                                    Direct Line
+                                    Choose stations
                                 </span>
                             </div>
 
@@ -378,15 +378,15 @@
                             <div class="grid grid-cols-3 gap-3">
                                 <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-center shadow-xs">
                                     <div class="text-xs text-slate-500 font-medium mb-0.5">Estimated Fare</div>
-                                    <div id="calcFare" class="text-xl sm:text-2xl font-black text-emerald-600">33 THB</div>
+                                    <div id="calcFare" class="text-xl sm:text-2xl font-black text-emerald-600">—</div>
                                 </div>
                                 <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-center shadow-xs">
                                     <div class="text-xs text-slate-500 font-medium mb-0.5">Est. Travel Time</div>
-                                    <div id="calcTime" class="text-xl sm:text-2xl font-black text-slate-800">10 Mins</div>
+                                    <div id="calcTime" class="text-xl sm:text-2xl font-black text-slate-800">—</div>
                                 </div>
                                 <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-center shadow-xs">
-                                    <div class="text-xs text-slate-500 font-medium mb-0.5">Stops</div>
-                                    <div id="calcStops" class="text-xl sm:text-2xl font-black text-slate-800">4 Stations</div>
+                                    <div class="text-xs text-slate-500 font-medium mb-0.5">Distance</div>
+                                    <div id="calcDistance" class="text-xl sm:text-2xl font-black text-slate-800">—</div>
                                 </div>
                             </div>
 
@@ -394,7 +394,9 @@
                             <div class="space-y-3">
                                 <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Step-By-Step Journey</div>
                                 <div id="stepsContainer" class="space-y-3 text-xs sm:text-sm">
-                                    <!-- Dynamic step list populated by JS -->
+                                    <div class="p-4 bg-white rounded-xl border border-slate-200 text-slate-500 text-center">
+                                        Choose a departure and destination station to see the route and fare.
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -547,41 +549,8 @@
     <!-- JAVASCRIPT LOGIC -->
     <script>
         // --- 1. TRANSIT DATA MATRIX ---
-        const stations = [
-            { id: "siam", name: "Siam (BTS Central Hub)", line: "BTS", system: "BTS Sukhumvit / Silom" },
-            { id: "asok", name: "Asok (BTS Sukhumvit)", line: "BTS", system: "BTS Sukhumvit" },
-            { id: "sukhumvit", name: "Sukhumvit (MRT Interchange)", line: "MRT", system: "MRT Blue Line" },
-            { id: "phayathai", name: "Phaya Thai (BTS / ARL)", line: "BTS", system: "BTS Sukhumvit / ARL" },
-            { id: "makkasan", name: "Makkasan (ARL / MRT Hub)", line: "ARL", system: "Airport Rail Link" },
-            { id: "silom", name: "Silom (MRT Blue Line)", line: "MRT", system: "MRT Blue Line" },
-            { id: "sala_daeng", name: "Sala Daeng (BTS Silom)", line: "BTS", system: "BTS Silom Line" },
-            { id: "bangsue", name: "Krung Thep Aphiwat / Bang Sue", line: "SRT", system: "SRT / MRT Hub" },
-            { id: "bkk_airport", name: "Suvarnabhumi Airport (BKK)", line: "ARL", system: "Airport Rail Link" },
-            { id: "dmk_airport", name: "Don Mueang Airport (DMK)", line: "SRT", system: "SRT Red Line" },
-            { id: "mo_chit", name: "Mo Chit (BTS Chatuchak)", line: "BTS", system: "BTS Sukhumvit" }
-        ];
-
-        // Sample static route mapping calculation logic
-        const routeData = {
-            "siam_asok": { fare: 33, time: 8, stops: 4, type: "direct", steps: [
-                { title: "Board BTS Sukhumvit Line", desc: "Take train towards Kheha at Siam Station (Platform 2).", line: "BTS", color: "bg-btsSukhumvit" },
-                { title: "Arrive at Asok Station", desc: "Exit directly to Terminal 21 Mall or walk across skywalk.", line: "DEST", color: "bg-slate-700" }
-            ]},
-            "siam_sukhumvit": { fare: 33, time: 10, stops: 4, type: "transfer", steps: [
-                { title: "Board BTS Sukhumvit Line", desc: "Ride 4 stops from Siam to Asok Station.", line: "BTS", color: "bg-btsSukhumvit" },
-                { title: "Walk to MRT Interchange", desc: "Use Skywalk down to MRT Sukhumvit Station.", line: "WALK", color: "bg-amber-500" },
-                { title: "Arrive at MRT Sukhumvit", desc: "Tap EMV Card or Token to enter MRT line.", line: "MRT", color: "bg-mrtBlue" }
-            ]},
-            "phayathai_bkk_airport": { fare: 45, time: 26, stops: 7, type: "direct", steps: [
-                { title: "Board Airport Rail Link (ARL)", desc: "Take train towards Suvarnabhumi Airport at Phaya Thai.", line: "ARL", color: "bg-arlRed" },
-                { title: "Arrive at Airport Station", desc: "Direct elevator access to Departure Terminal.", line: "DEST", color: "bg-slate-700" }
-            ]},
-            "siam_bkk_airport": { fare: 78, time: 38, stops: 9, type: "transfer", steps: [
-                { title: "Board BTS Sukhumvit Line", desc: "Ride 2 stops from Siam to Phaya Thai Station.", line: "BTS", color: "bg-btsSukhumvit" },
-                { title: "Transfer to Airport Rail Link", desc: "Follow signs to ARL Phaya Thai Station.", line: "WALK", color: "bg-amber-500" },
-                { title: "Board ARL Train", desc: "Ride ARL Express line to Suvarnabhumi BKK Airport.", line: "ARL", color: "bg-arlRed" }
-            ]}
-        };
+        let metroStationOptions = [];
+        let currentPlannerState = null;
 
         // --- 2. LIVE DEPARTURES DATA MATRIX ---
         const liveDepartures = {
@@ -610,15 +579,13 @@
 
         // --- 3. DOM INIT & POPULATION ---
         document.addEventListener("DOMContentLoaded", () => {
-            populateStationSelects();
-            calculateRoute();
             renderDepartureBoard(selectedStation);
             startLiveClock();
             startCountdownLoop();
 
             // Event Listeners
-            document.getElementById("originSelect").addEventListener("change", calculateRoute);
-            document.getElementById("destinationSelect").addEventListener("change", calculateRoute);
+            document.getElementById("originSelect").addEventListener("change", sendStationSelection);
+            document.getElementById("destinationSelect").addEventListener("change", sendStationSelection);
             document.getElementById("swapStationsBtn").addEventListener("click", swapStations);
 
             // Tab listeners for departures
@@ -644,26 +611,25 @@
                     icon.classList.toggle("rotate-180");
                 });
             });
+            window.parent.postMessage({ type: "metro-info-guide-ready" }, "*");
         });
 
-        // Populate dropdown options
-        function populateStationSelects() {
+        function populateStationSelects(stationOptions) {
             const originSel = document.getElementById("originSelect");
             const destSel = document.getElementById("destinationSelect");
+            const options = Array.isArray(stationOptions) ? stationOptions : [];
+            const currentOptions = Array.from(originSel.options).map((option) => option.value);
+            const nextOptions = ["", ...options.map((station) => station.name)];
+            if (currentOptions.length === nextOptions.length
+                && currentOptions.every((value, index) => value === nextOptions[index])) return;
 
-            originSel.innerHTML = "";
-            destSel.innerHTML = "";
-
-            stations.forEach((st, idx) => {
-                const opt1 = new Option(`${st.name} [${st.line}]`, st.id);
-                const opt2 = new Option(`${st.name} [${st.line}]`, st.id);
-                originSel.add(opt1);
-                destSel.add(opt2);
+            originSel.replaceChildren(new Option("Choose a station", ""));
+            destSel.replaceChildren(new Option("Choose a station", ""));
+            options.forEach((station) => {
+                const label = `${station.name} [${station.lines.join(" / ")}]`;
+                originSel.add(new Option(label, station.name));
+                destSel.add(new Option(label, station.name));
             });
-
-            // Set default selections
-            originSel.value = "siam";
-            destSel.value = "asok";
         }
 
         function swapStations() {
@@ -672,99 +638,144 @@
             const temp = originSel.value;
             originSel.value = destSel.value;
             destSel.value = temp;
-            calculateRoute();
+            sendStationSelection();
         }
 
-        // Calculation logic handler
-        function calculateRoute() {
-            const orig = document.getElementById("originSelect").value;
-            const dest = document.getElementById("destinationSelect").value;
-            const origObj = stations.find(s => s.id === orig);
-            const destObj = stations.find(s => s.id === dest);
+        function sendStationSelection() {
+            window.parent.postMessage({
+                type: "metro-info-guide-select",
+                fromName: document.getElementById("originSelect").value,
+                toName: document.getElementById("destinationSelect").value
+            }, "*");
+        }
 
-            document.getElementById("routeTitle").innerText = `${origObj.name.split(' ')[0]} ➔ ${destObj.name.split(' ')[0]}`;
+        function escapeHtml(value) {
+            const element = document.createElement("span");
+            element.textContent = String(value ?? "");
+            return element.innerHTML;
+        }
 
-            if (orig === dest) {
-                document.getElementById("calcFare").innerText = "0 THB";
-                document.getElementById("calcTime").innerText = "0 Mins";
-                document.getElementById("calcStops").innerText = "0";
-                document.getElementById("transferBadge").innerText = "Same Station";
-                document.getElementById("transferBadge").className = "bg-slate-200 text-slate-800 text-xs font-bold px-3 py-1 rounded-full";
-                document.getElementById("stepsContainer").innerHTML = `
-                    <div class="p-4 bg-white rounded-xl border border-slate-200 text-slate-500 text-center">
-                        You have selected the same departure and destination station.
-                    </div>
-                `;
-                return;
-            }
+        function renderRouteSteps(routeEdges) {
+            const steps = [];
+            routeEdges.forEach((edge) => {
+                if (edge.line === "transfer") {
+                    steps.push({ type: "transfer", from: edge.from, to: edge.to });
+                    return;
+                }
+                const previous = steps[steps.length - 1];
+                if (previous?.type === "ride" && previous.line === edge.line) {
+                    previous.to = edge.to;
+                    previous.hops += 1;
+                } else {
+                    steps.push({
+                        type: "ride",
+                        line: edge.line,
+                        color: edge.color,
+                        from: edge.from,
+                        to: edge.to,
+                        hops: 1
+                    });
+                }
+            });
 
-            const key1 = `${orig}_${dest}`;
-            const key2 = `${dest}_${orig}`;
-            const data = routeData[key1] || routeData[key2];
-
-            if (data) {
-                document.getElementById("calcFare").innerText = `${data.fare} THB`;
-                document.getElementById("calcTime").innerText = `${data.time} Mins`;
-                document.getElementById("calcStops").innerText = `${data.stops} Stops`;
-                document.getElementById("transferBadge").innerText = data.type === "direct" ? "Direct Line" : "1 Transfer Required";
-                document.getElementById("transferBadge").className = data.type === "direct" 
-                    ? "bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full" 
-                    : "bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full";
-
-                let stepsHTML = "";
-                data.steps.forEach(st => {
-                    stepsHTML += `
-                        <div class="flex items-start space-x-3 bg-white p-3 rounded-xl border border-slate-200 shadow-xs">
-                            <span class="${st.color} text-white text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">${st.line}</span>
+            return steps.map((step) => {
+                if (step.type === "transfer") {
+                    const location = step.from === step.to ? step.from : `${step.from} / ${step.to}`;
+                    return `
+                        <div class="flex items-start space-x-3 bg-white p-3 rounded-xl border border-slate-200">
+                            <span class="bg-amber-500 text-white text-[10px] font-bold px-2 py-1 rounded uppercase">Transfer</span>
                             <div>
-                                <div class="font-bold text-slate-800">${st.title}</div>
-                                <div class="text-slate-500 text-xs mt-0.5">${st.desc}</div>
+                                <div class="font-bold text-slate-800">Change trains at ${escapeHtml(location)}</div>
+                                <div class="text-slate-500 text-xs">Follow the station signs for the connecting line.</div>
                             </div>
                         </div>
                     `;
-                });
-                document.getElementById("stepsContainer").innerHTML = stepsHTML;
-            } else {
-                // Generic Fallback calculation algorithm for unmapped pairs
-                const isCrossSystem = origObj.line !== destObj.line;
-                const estimatedFare = isCrossSystem ? 47 : 35;
-                const estimatedTime = isCrossSystem ? 22 : 14;
-
-                document.getElementById("calcFare").innerText = `~${estimatedFare} THB`;
-                document.getElementById("calcTime").innerText = `~${estimatedTime} Mins`;
-                document.getElementById("calcStops").innerText = `5 - 7 Stops`;
-                document.getElementById("transferBadge").innerText = isCrossSystem ? "System Transfer" : "Direct Transit";
-                document.getElementById("transferBadge").className = isCrossSystem 
-                    ? "bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full"
-                    : "bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full";
-
-                document.getElementById("stepsContainer").innerHTML = `
-                    <div class="flex items-start space-x-3 bg-white p-3 rounded-xl border border-slate-200">
-                        <span class="bg-slate-800 text-white text-[10px] font-bold px-2 py-1 rounded uppercase">${origObj.line}</span>
+                }
+                return `
+                    <div class="flex items-start space-x-3 bg-white p-3 rounded-xl border border-slate-200 shadow-xs">
+                        <span style="background-color:${escapeHtml(step.color)}" class="text-white text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">${escapeHtml(step.line)}</span>
                         <div>
-                            <div class="font-bold text-slate-800">Board train at ${origObj.name}</div>
-                            <div class="text-slate-500 text-xs">Follow directional overhead signs towards central connection hub.</div>
-                        </div>
-                    </div>
-                    ${isCrossSystem ? `
-                    <div class="flex items-start space-x-3 bg-white p-3 rounded-xl border border-slate-200">
-                        <span class="bg-amber-500 text-white text-[10px] font-bold px-2 py-1 rounded uppercase">TRANSFER</span>
-                        <div>
-                            <div class="font-bold text-slate-800">Interchange Hub Walk</div>
-                            <div class="text-slate-500 text-xs">Exit gates and walk across skywalk to ${destObj.line} gantry.</div>
-                        </div>
-                    </div>
-                    ` : ''}
-                    <div class="flex items-start space-x-3 bg-white p-3 rounded-xl border border-slate-200">
-                        <span class="bg-slate-700 text-white text-[10px] font-bold px-2 py-1 rounded uppercase">ARRIVE</span>
-                        <div>
-                            <div class="font-bold text-slate-800">Arrive at ${destObj.name}</div>
-                            <div class="text-slate-500 text-xs">Exit station via gate turnstiles.</div>
+                            <div class="font-bold text-slate-800">Ride ${escapeHtml(step.line)} from ${escapeHtml(step.from)} to ${escapeHtml(step.to)}</div>
+                            <div class="text-slate-500 text-xs mt-0.5">${step.hops} ${step.hops === 1 ? "stop" : "stops"}</div>
                         </div>
                     </div>
                 `;
+            }).join("");
+        }
+
+        function renderPlannerState(state) {
+            if (!state || !Array.isArray(state.stations)) return;
+            currentPlannerState = state;
+            metroStationOptions = state.stations;
+            populateStationSelects(metroStationOptions);
+
+            const originSelect = document.getElementById("originSelect");
+            const destinationSelect = document.getElementById("destinationSelect");
+            originSelect.value = state.fromName || "";
+            destinationSelect.value = state.toName || "";
+
+            const routeTitle = document.getElementById("routeTitle");
+            const transferBadge = document.getElementById("transferBadge");
+            const fareValue = document.getElementById("calcFare");
+            const timeValue = document.getElementById("calcTime");
+            const distanceValue = document.getElementById("calcDistance");
+            const stepsContainer = document.getElementById("stepsContainer");
+            const route = Array.isArray(state.route) ? state.route : [];
+            const fromName = state.fromName || "";
+            const toName = state.toName || "";
+            const hasPair = Boolean(fromName && toName);
+            const sameStation = hasPair && fromName === toName;
+            const hasRoute = route.length > 0;
+            const transferCount = route.filter((edge) => edge.line === "transfer").length;
+            const rideCount = route.filter((edge) => edge.line !== "transfer").length;
+
+            if (!hasPair) {
+                routeTitle.textContent = "Select departure and destination stations";
+                transferBadge.textContent = "Choose stations";
+                transferBadge.className = "bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full";
+                fareValue.textContent = "—";
+                timeValue.textContent = "—";
+                distanceValue.textContent = "—";
+                stepsContainer.innerHTML = '<div class="p-4 bg-white rounded-xl border border-slate-200 text-slate-500 text-center">Choose a departure and destination station to see the route and fare.</div>';
+                return;
+            }
+
+            routeTitle.textContent = `${fromName} ➔ ${toName}`;
+            if (sameStation) {
+                transferBadge.textContent = "Same Station";
+                transferBadge.className = "bg-slate-200 text-slate-800 text-xs font-bold px-3 py-1 rounded-full";
+                fareValue.textContent = "0 THB";
+                timeValue.textContent = "0 min";
+                distanceValue.textContent = "0";
+                stepsContainer.innerHTML = '<div class="p-4 bg-white rounded-xl border border-slate-200 text-slate-500 text-center">You have selected the same departure and destination station.</div>';
+                return;
+            }
+
+            transferBadge.textContent = hasRoute
+                ? (transferCount ? `${transferCount} ${transferCount === 1 ? "Transfer" : "Transfers"}` : "Direct Route")
+                : "No connected route";
+            transferBadge.className = hasRoute
+                ? (transferCount ? "bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full" : "bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full")
+                : "bg-slate-200 text-slate-800 text-xs font-bold px-3 py-1 rounded-full";
+            fareValue.textContent = state.fare?.status === "available"
+                ? `฿${state.fare.total}`
+                : "Fare unavailable";
+            timeValue.textContent = state.time ?? "—";
+            distanceValue.textContent = state.distance ?? "—";
+            stepsContainer.innerHTML = hasRoute
+                ? renderRouteSteps(route)
+                : '<div class="p-4 bg-white rounded-xl border border-slate-200 text-slate-500 text-center">No connected route is available between these stations.</div>';
+            if (rideCount > 0 && state.fare?.status === "unavailable") {
+                fareValue.title = `Fare formula unavailable for: ${state.fare.lines.join(", ")}`;
+            } else {
+                fareValue.removeAttribute("title");
             }
         }
+
+        window.addEventListener("message", (event) => {
+            if (event.source !== window.parent || event.data?.type !== "metro-info-guide-planner-state") return;
+            renderPlannerState(event.data);
+        });
 
         // Live Departure Board Render Function
         function renderDepartureBoard(stationName) {
@@ -835,8 +846,22 @@
             window.addEventListener("message", (event) => {
                 if (event.data?.type === "metro-info-guide-request-height") reportHeight();
             });
-            new ResizeObserver(reportHeight).observe(document.documentElement);
-            window.addEventListener("load", reportHeight);
+            const heightObserver = new ResizeObserver(reportHeight);
+            heightObserver.observe(document.documentElement);
+            if (document.body) heightObserver.observe(document.body);
+            const contentObserver = new MutationObserver(() => requestAnimationFrame(reportHeight));
+            contentObserver.observe(document.documentElement, {
+                childList: true,
+                subtree: true,
+                attributes: true,
+                characterData: true
+            });
+            window.addEventListener("load", () => {
+                reportHeight();
+                requestAnimationFrame(reportHeight);
+                window.setTimeout(reportHeight, 250);
+                window.setTimeout(reportHeight, 800);
+            });
             window.addEventListener("resize", reportHeight);
             reportHeight();
         })();
