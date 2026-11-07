@@ -13,6 +13,7 @@ type DirectoryAutocompleteProps = {
   value: string;
   onChange(value: string): void;
   onSelect(suggestion: DirectorySearchSuggestion): void;
+  onSubmitSearch(value: string, firstSuggestion?: DirectorySearchSuggestion): void;
   suggestions: DirectorySearchSuggestion[];
   placeholder: string;
   ariaLabel: string;
@@ -25,6 +26,7 @@ export function DirectoryAutocomplete({
   value,
   onChange,
   onSelect,
+  onSubmitSearch,
   suggestions,
   placeholder,
   ariaLabel,
@@ -72,8 +74,7 @@ export function DirectoryAutocomplete({
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const firstSuggestion = visibleSuggestions[0];
-    if (firstSuggestion) onSelect(firstSuggestion);
+    onSubmitSearch(value.trim(), visibleSuggestions[0]);
     setIsOpen(false);
   }
 

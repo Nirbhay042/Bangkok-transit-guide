@@ -174,8 +174,10 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [foodCategoryFilter, setFoodCategoryFilter] = useState('all');
   const [foodAreaFilter, setFoodAreaFilter] = useState('all');
   const [foodPreferenceFilter, setFoodPreferenceFilter] = useState('all');
+  const [foodSearchInput, setFoodSearchInput] = useState('');
   const [foodSearch, setFoodSearch] = useState('');
   const [selectedFoodSearchId, setSelectedFoodSearchId] = useState<string | null>(null);
+  const [hotelSearchInput, setHotelSearchInput] = useState('');
   const [hotelSearch, setHotelSearch] = useState('');
   const [selectedHotelSearchId, setSelectedHotelSearchId] = useState<string | null>(null);
   const [hotelSavedOnly, setHotelSavedOnly] = useState(false);
@@ -188,6 +190,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [streetFiltersOpen, setStreetFiltersOpen] = useState(false);
   const [selectedStreetPart, setSelectedStreetPart] = useState('all');
   const [streetAreaFilter, setStreetAreaFilter] = useState('all');
+  const [popularPlaceSearchInput, setPopularPlaceSearchInput] = useState('');
   const [popularPlaceSearch, setPopularPlaceSearch] = useState('');
   const [selectedPopularPlaceSearchId, setSelectedPopularPlaceSearchId] = useState<string | null>(null);
   const [popularPlaceFiltersOpen, setPopularPlaceFiltersOpen] = useState(false);
@@ -282,25 +285,11 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       .sort((a, b) => a.localeCompare(b)),
     [hotelListings],
   );
-  const filteredHotelListings = useMemo(() => {
-    const query = hotelSearch.trim().toLocaleLowerCase();
+  const hotelFacetListings = useMemo(() => {
     const minimumRating = hotelMinimumRating === 'all' ? null : Number(hotelMinimumRating);
     const minimumPrice = hotelMinimumPrice === '' ? null : Number(hotelMinimumPrice);
     const maximumPrice = hotelMaximumPrice === '' ? null : Number(hotelMaximumPrice);
-    return shuffleForRefresh(hotelListings.filter((hotel) => {
-      const searchableValues = [
-        hotel.name,
-        hotel.location,
-        hotel.address ?? '',
-        hotel.rateSnapshot?.area ?? '',
-        hotel.rateSnapshot?.transit ?? '',
-        hotel.about,
-        hotel.propertyType ?? '',
-        hotel.website ?? '',
-        hotel.sourceName,
-      ];
-      if (query && !searchableValues.some((value) => value.toLocaleLowerCase().includes(query))) return false;
-
+    return hotelListings.filter((hotel) => {
       const area = hotel.rateSnapshot?.area.trim() || hotel.location.trim();
       if (hotelAreaFilter !== 'all' && area !== hotelAreaFilter) return false;
 
@@ -313,8 +302,23 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       if (minimumPrice !== null && (price === null || price < minimumPrice)) return false;
       if (maximumPrice !== null && (price === null || price > maximumPrice)) return false;
       return true;
-    }), refreshShuffleSeed);
-  }, [hotelAreaFilter, hotelListings, hotelMaximumPrice, hotelMinimumPrice, hotelMinimumRating, hotelSearch, refreshShuffleSeed]);
+    });
+  }, [hotelAreaFilter, hotelListings, hotelMaximumPrice, hotelMinimumPrice, hotelMinimumRating]);
+  const filteredHotelListings = useMemo(() => {
+    const query = hotelSearch.trim().toLocaleLowerCase();
+    return shuffleForRefresh(hotelFacetListings.filter((hotel) => !query || [
+      hotel.name,
+      hotel.location,
+      hotel.address ?? '',
+      hotel.rateSnapshot?.area ?? '',
+      hotel.rateSnapshot?.transit ?? '',
+      hotel.about,
+      hotel.propertyType ?? '',
+      hotel.website ?? '',
+      hotel.sourceName,
+      hotel.stars ?? '',
+    ].some((value) => value.toLocaleLowerCase().includes(query))), refreshShuffleSeed);
+  }, [hotelFacetListings, hotelSearch, refreshShuffleSeed]);
   const foodListings = useMemo(() => buildFoodDirectory(osmFoodPlaces), [osmFoodPlaces]);
   const foodFilterOptions = useMemo(() => {
     const categories = new Set<string>();
@@ -333,26 +337,28 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       preferences: [...preferences].sort((a, b) => a.localeCompare(b)),
     };
   }, [foodListings]);
-  const filteredFoodListings = useMemo(() => {
-    const query = foodSearch.trim().toLocaleLowerCase();
-    const filtered = foodListings.filter((entry) => {
+  const foodFacetListings = useMemo(
+    () => foodListings.filter((entry) => {
       const metadata = entry.directoryMetadata;
       const area = metadata?.areaDistrict ?? (entry.locationLabel === 'Area / district' ? entry.location : undefined);
-      const matchesSearch = !query || [
-        entry.name,
-        entry.location,
-        entry.detail,
-        metadata?.mainCategory ?? '',
-        metadata?.areaDistrict ?? '',
-        metadata?.foodPreference ?? '',
-        metadata?.subcategory ?? '',
-        metadata?.serialNumber === undefined ? '' : String(metadata.serialNumber),
-      ].some((value) => value.toLocaleLowerCase().includes(query));
-      return matchesSearch
-        && (foodCategoryFilter === 'all' || metadata?.mainCategory === foodCategoryFilter)
+      return (foodCategoryFilter === 'all' || metadata?.mainCategory === foodCategoryFilter)
         && (foodAreaFilter === 'all' || area === foodAreaFilter)
         && (foodPreferenceFilter === 'all' || metadata?.foodPreference === foodPreferenceFilter);
-    });
+    }),
+    [foodListings, foodCategoryFilter, foodAreaFilter, foodPreferenceFilter],
+  );
+  const filteredFoodListings = useMemo(() => {
+    const query = foodSearch.trim().toLocaleLowerCase();
+    const filtered = foodFacetListings.filter((entry) => !query || [
+      entry.name,
+      entry.location,
+      entry.detail,
+      entry.directoryMetadata?.mainCategory ?? '',
+      entry.directoryMetadata?.areaDistrict ?? '',
+      entry.directoryMetadata?.foodPreference ?? '',
+      entry.directoryMetadata?.subcategory ?? '',
+      entry.directoryMetadata?.serialNumber === undefined ? '' : String(entry.directoryMetadata.serialNumber),
+    ].some((value) => value.toLocaleLowerCase().includes(query)));
     const ordered = !nearbyActive || !nearbyPosition
       ? shuffleForRefresh(filtered, refreshShuffleSeed)
       : filtered.sort((a, b) => {
@@ -361,7 +367,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       return distanceA - distanceB || shuffleKey(a.id, refreshShuffleSeed) - shuffleKey(b.id, refreshShuffleSeed);
     });
     return prioritizeSelected(ordered, selectedFoodSearchId);
-  }, [foodListings, foodCategoryFilter, foodAreaFilter, foodPreferenceFilter, foodSearch, nearbyActive, nearbyPosition, refreshShuffleSeed, selectedFoodSearchId]);
+  }, [foodFacetListings, foodSearch, nearbyActive, nearbyPosition, refreshShuffleSeed, selectedFoodSearchId]);
   const foodCardPhotoPlans = useMemo(
     () => planFoodCardPhotos(shuffleForRefresh(foodListings, refreshShuffleSeed)),
     [foodListings, refreshShuffleSeed],
@@ -391,9 +397,8 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       return distanceA - distanceB || shuffleKey(a.id, refreshShuffleSeed) - shuffleKey(b.id, refreshShuffleSeed);
     });
   }, [entries, nearbyActive, nearbyPosition, refreshShuffleSeed, selectedStreetPart, streetAreaFilter, streetSearch]);
-  const popularPlaceListings = useMemo(() => {
-    const query = popularPlaceSearch.trim().toLocaleLowerCase();
-    const places = entries
+  const popularPlaceCandidateListings = useMemo(
+    () => entries
       .filter((entry) => entry.category === 'Places to see')
       .filter((entry) => selectedPopularPlacePart === 'all' || popularPlacePartById[entry.id] === selectedPopularPlacePart)
       .filter((entry) => popularPlaceAreaFilter === 'all' || entry.location === popularPlaceAreaFilter)
@@ -401,8 +406,12 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         ...entry,
         ...(!entry.imageUrl && !entry.galleryImages?.length ? curatedPlacePhotos[entry.id] : {}),
         position: guideCoordinates[entry.id] ?? entry.position,
-      }))
-      .filter((entry) => !query || [
+      })),
+    [entries, popularPlaceAreaFilter, selectedPopularPlacePart],
+  );
+  const popularPlaceListings = useMemo(() => {
+    const query = popularPlaceSearch.trim().toLocaleLowerCase();
+    const places = popularPlaceCandidateListings.filter((entry) => !query || [
         entry.name,
         entry.location,
         entry.detail,
@@ -417,10 +426,16 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       return distanceA - distanceB || shuffleKey(a.id, refreshShuffleSeed) - shuffleKey(b.id, refreshShuffleSeed);
     });
     return prioritizeSelected(ordered, selectedPopularPlaceSearchId);
-  }, [entries, nearbyActive, nearbyPosition, popularPlaceAreaFilter, popularPlaceSearch, refreshShuffleSeed, selectedPopularPlacePart, selectedPopularPlaceSearchId]);
+  }, [nearbyActive, nearbyPosition, popularPlaceCandidateListings, popularPlaceSearch, refreshShuffleSeed, selectedPopularPlaceSearchId]);
   const favoriteIds = useMemo(
     () => new Set((favoriteQuery.data?.favorites ?? []).map((favorite) => favorite.placeId)),
     [favoriteQuery.data?.favorites],
+  );
+  const hotelSearchCandidates = useMemo(
+    () => hotelSavedOnly
+      ? hotelFacetListings.filter((listing) => favoriteIds.has(listing.id))
+      : hotelFacetListings,
+    [favoriteIds, hotelFacetListings, hotelSavedOnly],
   );
   const displayedHotelListings = useMemo(() => {
     const listings = hotelSavedOnly
@@ -437,8 +452,8 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   }, [favoriteIds, filteredHotelListings, hotelSavedOnly, nearbyActive, nearbyPosition, refreshShuffleSeed, selectedHotelSearchId]);
   const hotelSearchSuggestions = useMemo(
     () => rankSearchSuggestions(
-      displayedHotelListings,
-      hotelSearch,
+      hotelSearchCandidates,
+      hotelSearchInput,
       (listing) => ({
         id: listing.id,
         name: listing.name,
@@ -457,12 +472,12 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         listing.stars ?? '',
       ],
     ),
-    [displayedHotelListings, hotelSearch],
+    [hotelSearchCandidates, hotelSearchInput],
   );
   const foodSearchSuggestions = useMemo(
     () => rankSearchSuggestions(
-      filteredFoodListings,
-      foodSearch,
+      foodFacetListings,
+      foodSearchInput,
       (entry) => ({
         id: entry.id,
         name: entry.name,
@@ -479,12 +494,12 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         entry.directoryMetadata?.serialNumber === undefined ? '' : String(entry.directoryMetadata.serialNumber),
       ],
     ),
-    [filteredFoodListings, foodSearch],
+    [foodFacetListings, foodSearchInput],
   );
   const popularPlaceSearchSuggestions = useMemo(
     () => rankSearchSuggestions(
-      popularPlaceListings,
-      popularPlaceSearch,
+      popularPlaceCandidateListings,
+      popularPlaceSearchInput,
       (entry) => ({
         id: entry.id,
         name: entry.name,
@@ -498,7 +513,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         popularPlaceParts.find((part) => part.id === popularPlacePartById[entry.id])?.label ?? '',
       ],
     ),
-    [popularPlaceListings, popularPlaceSearch],
+    [popularPlaceCandidateListings, popularPlaceSearchInput],
   );
   const shuffledEntries = useMemo(() => shuffleForRefresh(entries, refreshShuffleSeed), [entries, refreshShuffleSeed]);
   const hotelFiltersActive = hotelAreaFilter !== 'all'
@@ -533,20 +548,44 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   }
 
   function selectHotelSearch(suggestion: DirectorySearchSuggestion) {
+    setHotelSearchInput(suggestion.name);
     setHotelSearch(suggestion.name);
     setSelectedHotelSearchId(suggestion.id);
     setHotelResultLimit(24);
   }
 
+  function submitHotelSearch(value: string, firstSuggestion?: DirectorySearchSuggestion) {
+    setHotelSearchInput(value);
+    setHotelSearch(value);
+    setSelectedHotelSearchId(firstSuggestion?.id ?? null);
+    setHotelResultLimit(24);
+  }
+
   function selectFoodSearch(suggestion: DirectorySearchSuggestion) {
+    setFoodSearchInput(suggestion.name);
     setFoodSearch(suggestion.name);
     setSelectedFoodSearchId(suggestion.id);
     setFoodResultLimit(12);
   }
 
+  function submitFoodSearch(value: string, firstSuggestion?: DirectorySearchSuggestion) {
+    setFoodSearchInput(value);
+    setFoodSearch(value);
+    setSelectedFoodSearchId(firstSuggestion?.id ?? null);
+    setFoodResultLimit(12);
+  }
+
   function selectPopularPlaceSearch(suggestion: DirectorySearchSuggestion) {
+    setPopularPlaceSearchInput(suggestion.name);
     setPopularPlaceSearch(suggestion.name);
     setSelectedPopularPlaceSearchId(suggestion.id);
+    setPopularPlaceResultLimit(24);
+  }
+
+  function submitPopularPlaceSearch(value: string, firstSuggestion?: DirectorySearchSuggestion) {
+    setPopularPlaceSearchInput(value);
+    setPopularPlaceSearch(value);
+    setSelectedPopularPlaceSearchId(firstSuggestion?.id ?? null);
     setPopularPlaceResultLimit(24);
   }
 
@@ -732,9 +771,10 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           </div>
           <div className="hotel-search-panel__form eat-directory-toolbar">
             <DirectoryAutocomplete
-              value={hotelSearch}
-              onChange={(value) => { setHotelSearch(value); setSelectedHotelSearchId(null); setHotelResultLimit(24); }}
+              value={hotelSearchInput}
+              onChange={setHotelSearchInput}
               onSelect={selectHotelSearch}
+              onSubmitSearch={submitHotelSearch}
               suggestions={hotelSearchSuggestions}
               placeholder="Search hotel, area or locality"
               ariaLabel="Search by hotel name, area or locality"
@@ -865,9 +905,10 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       </> : category === 'Food & drink' ? <>
         <div className="eat-directory-toolbar">
           <DirectoryAutocomplete
-            value={foodSearch}
-            onChange={(value) => { setFoodSearch(value); setSelectedFoodSearchId(null); }}
+            value={foodSearchInput}
+            onChange={setFoodSearchInput}
             onSelect={selectFoodSearch}
+            onSubmitSearch={submitFoodSearch}
             suggestions={foodSearchSuggestions}
             placeholder="Search by name, category, area or food"
             ariaLabel="Search Eat listings by name, category, area or food preference"
@@ -1038,9 +1079,10 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       </> : category === 'Places to see' ? <>
         <section className="eat-directory-toolbar" aria-label="Find a Bangkok popular place">
           <DirectoryAutocomplete
-            value={popularPlaceSearch}
-            onChange={(value) => { setPopularPlaceSearch(value); setSelectedPopularPlaceSearchId(null); }}
+            value={popularPlaceSearchInput}
+            onChange={setPopularPlaceSearchInput}
             onSelect={selectPopularPlaceSearch}
+            onSubmitSearch={submitPopularPlaceSearch}
             suggestions={popularPlaceSearchSuggestions}
             placeholder="Search places by name, area or what they are known for"
             ariaLabel="Search popular places by name, area or highlights"
