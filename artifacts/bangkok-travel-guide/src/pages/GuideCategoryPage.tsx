@@ -987,7 +987,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               );
             })}
           </section>
-          {filteredFoodListings.length > foodResultLimit && <button className="hotel-show-more" type="button" onClick={() => setFoodResultLimit((limit) => limit + 12)}>Show more directory records</button>}
+          {filteredFoodListings.length > foodResultLimit && <button className="hotel-show-more" type="button" onClick={() => setFoodResultLimit((limit) => limit + 12)}>Show more</button>}
         </> : <div className="hotel-directory-empty">
               <strong>No places match these filters.</strong>
               <button type="button" className="eat-directory-filter__clear" onClick={clearFoodFilters}>Clear filters</button>
