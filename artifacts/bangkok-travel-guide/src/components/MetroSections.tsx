@@ -507,7 +507,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
       type: 'metro-info-guide-planner-state',
       stations: STATIONS.map((station) => ({
         name: station.name,
-        lines: station.lines.map((line) => line.name),
+        lines: station.lines.map((line) => ({ name: line.name, color: line.color })),
       })),
       fromName: selectedFrom?.name ?? '',
       toName: selectedTo?.name ?? '',
