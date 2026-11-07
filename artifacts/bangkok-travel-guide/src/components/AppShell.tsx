@@ -123,6 +123,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
   const isTravelerHub = ['/profile', '/community', '/photos'].some((path) => currentPath === path || currentPath.startsWith(`${path}/`));
   const guideCategoryPaths = ['/guide/hotels', '/guide/metro', '/guide/food', '/guide/places', '/guide/streets'];
   const isGuideCategoryPage = guideCategoryPaths.some((path) => currentPath === path || currentPath.startsWith(`${path}/`));
+  const shouldHideFooter = hideFooter || isGuideCategoryPage;
   const hasMobileGuideNav = currentPath === '/dashboard' || isGuideCategoryPage;
   const useHomeStyleMobileNav = currentPath === '/about' || currentPath === '/settings';
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -230,7 +231,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
         </div>
       </main>
       {hasMobileGuideNav && <MobileGuideNav currentPath={currentPath} />}
-      {!hideFooter && <footer className="planner-footer">
+      {!shouldHideFooter && <footer className="planner-footer">
         <div className="planner-footer__intro">
           <Link className="planner-footer__brand" href="/" aria-label="Bangkok Transit Guide home">
             <span className="brand-logo-mark"><TransitBrandMark /></span>
