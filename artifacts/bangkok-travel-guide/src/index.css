@@ -2343,7 +2343,7 @@ html[data-scroll-nav] .auth-intro .language-menu { visibility: hidden; }
 .hotel-directory-search { display: flex; align-items: center; gap: 10px; max-width: 620px; min-height: 48px; margin: 0 0 14px; padding: 0 14px; border: 1px solid #c8cbbb; background: #f8f4e9; color: #3c685b; }
 .hotel-directory-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #183b35; font: 14px var(--app-font-sans); }
 .hotel-directory-search input::placeholder { color: #7b887e; }
-.eat-directory-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 10px; position: relative; z-index: 6; }
+.eat-directory-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 10px; position: relative; z-index: 100; }
 .directory-autocomplete { position: relative; z-index: 1; flex: 1 1 400px; min-width: 0; max-width: 760px; margin: 0; }
 .directory-autocomplete:focus-within { z-index: 30; }
 .eat-directory-search { width: 100%; min-width: 0; max-width: none; min-height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 13px; border: 1px solid #d6cadd; border-radius: 8px; background: #fff; color: #7045a8; transition: none; }
@@ -3603,6 +3603,7 @@ main[style*="min-height: 100dvh"] {
   justify-content: space-between;
   gap: 12px;
   position: relative;
+  z-index: 100;
 }
 .hotel-search-panel .hotel-search-panel__field.eat-directory-search {
   flex: 1;
