@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { Link, Route, Router as WouterRouter, Switch, useLocation } from 'wouter';
 import { ClerkProvider, SignIn, SignUp, useAuth, useClerk } from '@clerk/react';
@@ -105,21 +105,35 @@ function getAuthRedirectUrl() {
 }
 
 function AuthLayout({ children }: { children: ReactNode }) {
+  const [playAuthBackground, setPlayAuthBackground] = useState(false);
+
+  useEffect(() => {
+    const motionPreference = window.matchMedia(
+      '(min-width: 768px) and (prefers-reduced-motion: no-preference)',
+    );
+    const updatePlayback = () => setPlayAuthBackground(motionPreference.matches);
+    updatePlayback();
+    motionPreference.addEventListener('change', updatePlayback);
+    return () => motionPreference.removeEventListener('change', updatePlayback);
+  }, []);
+
   return (
     <div className="auth-page auth-page--video">
       <video
         className="auth-page-background-video"
-        autoPlay
+        autoPlay={playAuthBackground}
         muted
         loop
         playsInline
-        preload="auto"
+        preload="none"
         controls={false}
         tabIndex={-1}
         aria-hidden="true"
         poster={`${import.meta.env.BASE_URL}media/bangkok-signin-poster.jpg`}
       >
-        <source src={`${import.meta.env.BASE_URL}media/bangkok-signin-background.mp4`} type="video/mp4" />
+        {playAuthBackground && (
+          <source src={`${import.meta.env.BASE_URL}media/bangkok-signin-background.mp4`} type="video/mp4" />
+        )}
       </video>
       <div className="auth-intro">
         <LanguageMenu />

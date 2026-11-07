@@ -165,6 +165,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
   ];
   return (
       <div className={shellClasses}>
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       {useHomeStyleMobileNav && (
         <div className="home-mobile-nav-shell" id="top">
           <HomeStyleMobileNavbar isTraveler={Boolean(isLoaded && isSignedIn)} currentPath={currentPath} />
@@ -213,7 +214,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
           )}
         </nav>
       </header>
-      <main className="planner-main">
+      <main className="planner-main" id="main-content" tabIndex={-1}>
         <div className={isTravelerHub ? 'traveler-hub-layout' : undefined}>
           {isTravelerHub && <nav className="traveler-hub-nav" aria-label={getStaticTranslation(locale, 'Traveler sections')}>
             <span className="traveler-hub-nav__label">{getStaticTranslation(locale, 'YOUR BANGKOK')}</span>

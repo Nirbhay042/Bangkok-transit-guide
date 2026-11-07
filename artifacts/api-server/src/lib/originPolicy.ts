@@ -27,3 +27,17 @@ export function isAllowedOrigin(origin: string): boolean {
     return false;
   }
 }
+
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+
+export function isAllowedApiRequestOrigin(
+  method: string,
+  origin: string | null | undefined,
+  secFetchSite: string | null | undefined,
+): boolean {
+  if (SAFE_METHODS.has(method.toUpperCase())) return true;
+  if (origin !== null && origin !== undefined) {
+    return origin !== "null" && isAllowedOrigin(origin);
+  }
+  return secFetchSite?.toLowerCase() !== "cross-site";
+}

@@ -9,6 +9,7 @@
     "start": "node --enable-source-maps ./dist/index.mjs",
     "loadtest:safe": "node scripts/controlled-load-test.mjs",
     "loadtest:staging": "node scripts/staging-load-test.mjs",
+    "test": "node --experimental-strip-types --test scripts/*.test.mjs",
     "test:security": "node --experimental-strip-types --test scripts/origin-policy.test.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },

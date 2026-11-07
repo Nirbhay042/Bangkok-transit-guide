@@ -7,7 +7,7 @@ import helmet from "helmet";
 import pinoHttp from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
-import { isAllowedOrigin } from "./lib/originPolicy";
+import { isAllowedApiRequestOrigin, isAllowedOrigin } from "./lib/originPolicy";
 import { recordApiError } from "./lib/errorMonitoring";
 import { apiWriteRateLimit } from "./middlewares/apiWriteRateLimit";
 import {
@@ -130,6 +130,17 @@ app.use(cors({
   methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   maxAge: 600,
 }));
+app.use("/api", (req, res, next) => {
+  if (!isAllowedApiRequestOrigin(
+    req.method,
+    req.get("origin"),
+    req.get("sec-fetch-site"),
+  )) {
+    res.status(403).json({ error: "Request origin is not allowed." });
+    return;
+  }
+  next();
+});
 app.use("/api", (_req, res, next) => {
   res.setHeader("Cache-Control", "private, no-store");
   next();
