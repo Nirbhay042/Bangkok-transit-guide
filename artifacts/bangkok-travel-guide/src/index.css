@@ -2345,6 +2345,7 @@ html[data-scroll-nav] .auth-intro .language-menu { visibility: hidden; }
 .hotel-directory-search input::placeholder { color: #7b887e; }
 .eat-directory-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 10px; position: relative; z-index: 100; }
 .directory-autocomplete { position: relative; z-index: 1; flex: 1 1 400px; min-width: 0; max-width: 760px; margin: 0; }
+.eat-directory-toolbar > .eat-directory-search { flex: 1 1 400px; width: auto; min-width: 0; max-width: 760px; }
 .directory-autocomplete:focus-within { z-index: 30; }
 .eat-directory-search { width: 100%; min-width: 0; max-width: none; min-height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 13px; border: 1px solid #d6cadd; border-radius: 8px; background: #fff; color: #7045a8; transition: none; }
 .eat-directory-search:focus-within { border-color: #d6cadd; box-shadow: none; outline: none; }
@@ -2355,18 +2356,29 @@ html[data-scroll-nav] .auth-intro .language-menu { visibility: hidden; }
 .eat-directory-search button { flex: 0 0 auto; width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #f3edf7; color: #61457a; cursor: pointer; }
 .directory-autocomplete__submit,
 .eat-directory-search .directory-autocomplete__submit {
-  width: auto;
-  min-width: 64px;
-  height: 32px;
-  padding: 0 11px;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0;
+  display: grid;
+  place-items: center;
   border: 0;
-  border-radius: 6px;
-  background: #254fdf;
-  color: #fff;
+  border-radius: 50%;
+  background: #f3edf7;
+  color: #61457a;
   cursor: pointer;
-  font: 700 12px/1 var(--app-font-sans);
 }
-.directory-autocomplete__submit:hover { background: #1e43c4; }
+.directory-autocomplete__submit:hover { background: #ebe3f1; }
+.directory-search-icon {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #f3edf7;
+  color: #61457a;
+}
 .directory-autocomplete__suggestions {
   position: fixed;
   z-index: 2147483000;
@@ -3745,6 +3757,11 @@ main[style*="min-height: 100dvh"] {
     grid-column: 1 / -1;
     width: 100%;
     min-width: 0;
+    max-width: none;
+  }
+  .eat-directory-toolbar > .eat-directory-search {
+    grid-column: 1 / -1;
+    width: 100%;
     max-width: none;
   }
   .eat-directory-toolbar > .street-nearby-button {
@@ -5412,6 +5429,13 @@ main[style*="min-height: 100dvh"] {
   border-color: #6c9cff;
   box-shadow: 0 0 0 3px rgb(37 99 235 / 12%);
   outline: none;
+}
+.eat-directory-search input:focus,
+.eat-directory-search input:focus-visible {
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
 }
 .filter-panel,
 .hotel-filter-panel,

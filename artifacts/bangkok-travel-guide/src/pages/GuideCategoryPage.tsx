@@ -997,7 +997,6 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       </> : category === 'Streets & neighborhoods' ? <>
         <section className="eat-directory-toolbar" aria-label="Find a Bangkok street">
           <label className="eat-directory-search">
-            <Search size={18} aria-hidden="true" />
             <input
               type="search"
               value={streetSearch}
@@ -1007,6 +1006,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               data-testid="input-street-search"
             />
             {streetSearch && <button type="button" aria-label="Clear street search" onClick={() => setStreetSearch('')}><X size={15} /></button>}
+            <span className="directory-search-icon" aria-hidden="true"><Search size={16} /></span>
           </label>
           <button
             className={`street-nearby-button eat-directory-filter__trigger${nearbyActive ? ' is-active' : ''}`}

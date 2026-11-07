@@ -95,7 +95,6 @@ export function DirectoryAutocomplete({
       }}
     >
       <div className={fieldClassName}>
-        <Search size={18} aria-hidden="true" />
         <input
           type="search"
           role="combobox"
@@ -126,7 +125,7 @@ export function DirectoryAutocomplete({
           aria-label="Search listings"
           data-testid={buttonTestId}
         >
-          Search
+          <Search size={16} aria-hidden="true" />
         </button>
       </div>
       {isOpen && visibleSuggestions.length > 0 && dropdownPosition && typeof document !== 'undefined'
