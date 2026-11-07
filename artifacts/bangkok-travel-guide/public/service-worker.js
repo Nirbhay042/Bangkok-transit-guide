@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bangkok-transit-guide-shell-v5';
+const CACHE_NAME = 'bangkok-transit-guide-shell-v6';
 const APP_SCOPE = new URL(self.registration.scope);
 const APP_SHELL_URL = new URL('index.html', APP_SCOPE).href;
 const ASSETS_PATH = new URL('assets/', APP_SCOPE).pathname;
@@ -15,11 +15,51 @@ const PUBLIC_SHELL_ASSETS = new Set([
   new URL('apple-touch-icon.png', APP_SCOPE).pathname,
 ]);
 
+async function cacheShellAndEntryAssets() {
+  let shellResponse;
+  try {
+    shellResponse = await fetch(APP_SHELL_URL, { cache: 'reload' });
+  } catch {
+    return;
+  }
+  if (!shellResponse.ok) return;
+
+  const cache = await caches.open(CACHE_NAME);
+  await cache.put(APP_SHELL_URL, shellResponse.clone());
+
+  const html = await shellResponse.text();
+  const assetUrls = new Set(
+    [...html.matchAll(/\b(?:src|href)=["']([^"']+)["']/g)]
+      .map((match) => {
+        try {
+          return new URL(match[1], APP_SHELL_URL);
+        } catch {
+          return null;
+        }
+      })
+      .filter((url) => url?.origin === APP_SCOPE.origin && url.pathname.startsWith(ASSETS_PATH))
+      .map((url) => url.href),
+  );
+
+  for (const assetPath of PUBLIC_SHELL_ASSETS) {
+    assetUrls.add(new URL(assetPath, APP_SCOPE.origin).href);
+  }
+
+  await Promise.all([...assetUrls].map(async (assetUrl) => {
+    try {
+      const response = await fetch(assetUrl, { cache: 'reload' });
+      if (response.ok && response.type === 'basic') {
+        await cache.put(assetUrl, response.clone());
+      }
+    } catch {
+      // A missing optional asset must not prevent the offline app shell from installing.
+    }
+  }));
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(Promise.all([
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.add(APP_SHELL_URL))
-      .catch(() => undefined),
+    cacheShellAndEntryAssets().catch(() => undefined),
     self.skipWaiting(),
   ]));
 });

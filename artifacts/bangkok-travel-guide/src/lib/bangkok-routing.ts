@@ -24,6 +24,8 @@ type GoogleTransitRouteResult = {
 export type GoogleTransitMetrics = {
   distanceMeters: number;
   durationMillis: number;
+  fetchedAt: string;
+  source: 'live' | 'cached';
 };
 
 type GoogleRouteLocation = { lat: number; lng: number } | string;
@@ -42,6 +44,47 @@ type GoogleRoutesLibrary = {
 let googleRoutesLibraryPromise: Promise<GoogleRoutesLibrary> | null = null;
 const transitRouteCache = new Map<string, { expiresAt: number; route: Omit<BangkokRoute, 'mode'> }>();
 const transitMetricsInFlight = new Map<string, Promise<GoogleTransitMetrics>>();
+const TRANSIT_METRICS_CACHE_KEY = 'bangkok-guide.google-transit-metrics.v1';
+const MAX_CACHED_TRANSIT_METRICS = 80;
+
+type CachedTransitMetrics = Pick<GoogleTransitMetrics, 'distanceMeters' | 'durationMillis' | 'fetchedAt'>;
+
+function transitMetricsKey(originStation: string, destinationStation: string) {
+  return `${originStation.trim().toLocaleLowerCase()}>>${destinationStation.trim().toLocaleLowerCase()}`;
+}
+
+function readCachedTransitMetrics(key: string): CachedTransitMetrics | null {
+  try {
+    const cached = JSON.parse(localStorage.getItem(TRANSIT_METRICS_CACHE_KEY) ?? '{}') as Record<string, CachedTransitMetrics>;
+    const result = cached[key];
+    if (!result
+      || !Number.isFinite(result.distanceMeters)
+      || !Number.isFinite(result.durationMillis)
+      || typeof result.fetchedAt !== 'string') return null;
+    return result;
+  } catch {
+    return null;
+  }
+}
+
+function saveCachedTransitMetrics(key: string, metrics: CachedTransitMetrics) {
+  try {
+    const cached = JSON.parse(localStorage.getItem(TRANSIT_METRICS_CACHE_KEY) ?? '{}') as Record<string, CachedTransitMetrics>;
+    cached[key] = metrics;
+    const trimmed = Object.fromEntries(
+      Object.entries(cached)
+        .filter(([, value]) => Boolean(value)
+          && Number.isFinite(value.distanceMeters)
+          && Number.isFinite(value.durationMillis)
+          && typeof value.fetchedAt === 'string')
+        .sort(([, left], [, right]) => right.fetchedAt.localeCompare(left.fetchedAt))
+        .slice(0, MAX_CACHED_TRANSIT_METRICS),
+    );
+    localStorage.setItem(TRANSIT_METRICS_CACHE_KEY, JSON.stringify(trimmed));
+  } catch {
+    // Route and fare planning remain available if browser storage is unavailable.
+  }
+}
 
 function loadGoogleRoutesLibrary(): Promise<GoogleRoutesLibrary> {
   if (googleRoutesLibraryPromise) return googleRoutesLibraryPromise;
@@ -105,12 +148,18 @@ export function fetchGoogleTransitMetrics(
   originStation: string,
   destinationStation: string,
 ): Promise<GoogleTransitMetrics> {
-  const origin = `${originStation} station, Bangkok, Thailand`;
-  const destination = `${destinationStation} station, Bangkok, Thailand`;
-  const key = `${origin.toLocaleLowerCase()}>>${destination.toLocaleLowerCase()}`;
+  const key = transitMetricsKey(originStation, destinationStation);
+  const cachedMetrics = readCachedTransitMetrics(key);
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    if (cachedMetrics) return Promise.resolve({ ...cachedMetrics, source: 'cached' });
+    return Promise.reject(new Error('Transit distance and time are not cached for offline use.'));
+  }
+
   const currentRequest = transitMetricsInFlight.get(key);
   if (currentRequest) return currentRequest;
 
+  const origin = `${originStation} station, Bangkok, Thailand`;
+  const destination = `${destinationStation} station, Bangkok, Thailand`;
   const request = loadGoogleRoutesLibrary().then(async (library) => {
     const { routes } = await library.Route.computeRoutes({
       origin,
@@ -122,10 +171,17 @@ export function fetchGoogleTransitMetrics(
     if (!route || !Number.isFinite(route.distanceMeters) || !Number.isFinite(route.durationMillis)) {
       throw new Error('Google Maps could not estimate a transit journey for these stations.');
     }
-    return {
+    const result: GoogleTransitMetrics = {
       distanceMeters: route.distanceMeters!,
       durationMillis: route.durationMillis!,
+      fetchedAt: new Date().toISOString(),
+      source: 'live',
     };
+    saveCachedTransitMetrics(key, result);
+    return result;
+  }).catch((error: unknown) => {
+    if (cachedMetrics) return { ...cachedMetrics, source: 'cached' as const };
+    throw error;
   });
 
   transitMetricsInFlight.set(key, request);

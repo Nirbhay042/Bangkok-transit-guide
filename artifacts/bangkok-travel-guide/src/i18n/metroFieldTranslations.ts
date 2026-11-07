@@ -2,6 +2,9 @@ import type { AppLocale } from './LanguageProvider';
 
 export const metroFieldTranslations: Record<AppLocale, Record<string, string>> = {
   'zh-CN': {
+    'Offline mode': '离线模式',
+    'Metro map, station search, routes and fares use built-in data. Live timetable updates need internet.': '地铁图、车站搜索、路线和票价使用内置数据。实时班次更新需要联网。',
+    'Distance and time are from the last saved Google transit estimate.': '距离和时间来自上次保存的 Google 公共交通估算。',
     'Not provided': '未提供',
     Unavailable: '不可用',
     From: '出发地',
@@ -24,6 +27,9 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
     'Use the network map to find your bearings across Bangkok.': '使用曼谷轨道交通线路图，找到前往曼谷各处的方向。',
   },
   hi: {
+    'Offline mode': 'ऑफ़लाइन मोड',
+    'Metro map, station search, routes and fares use built-in data. Live timetable updates need internet.': 'मेट्रो मानचित्र, स्टेशन खोज, रूट और किराया बिल्ट-इन डेटा से चलते हैं। लाइव समय-सारणी अपडेट के लिए इंटरनेट चाहिए।',
+    'Distance and time are from the last saved Google transit estimate.': 'दूरी और समय Google के आखिरी सेव किए गए ट्रांज़िट अनुमान से हैं।',
     'Not provided': 'उपलब्ध नहीं',
     Unavailable: 'उपलब्ध नहीं',
     From: 'यहाँ से',
@@ -46,6 +52,9 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
     'Use the network map to find your bearings across Bangkok.': 'बैंकॉक में अपनी दिशा समझने के लिए नेटवर्क मानचित्र देखें।',
   },
   ru: {
+    'Offline mode': 'Офлайн-режим',
+    'Metro map, station search, routes and fares use built-in data. Live timetable updates need internet.': 'Карта метро, поиск станций, маршруты и тарифы используют встроенные данные. Для обновления расписания нужен интернет.',
+    'Distance and time are from the last saved Google transit estimate.': 'Расстояние и время взяты из последней сохранённой оценки маршрута Google Transit.',
     'Not provided': 'Не указано',
     Unavailable: 'Недоступно',
     From: 'Откуда',
@@ -68,6 +77,9 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
     'Use the network map to find your bearings across Bangkok.': 'Сориентируйтесь в Бангкоке по схеме железнодорожных линий.',
   },
   vi: {
+    'Offline mode': 'Chế độ ngoại tuyến',
+    'Metro map, station search, routes and fares use built-in data. Live timetable updates need internet.': 'Bản đồ metro, tìm ga, tuyến đường và giá vé dùng dữ liệu tích hợp. Cần internet để cập nhật lịch chạy trực tiếp.',
+    'Distance and time are from the last saved Google transit estimate.': 'Khoảng cách và thời gian lấy từ ước tính Google Transit đã lưu gần nhất.',
     'Not provided': 'Chưa được cung cấp',
     Unavailable: 'Không khả dụng',
     From: 'Điểm đi',
@@ -90,6 +102,9 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
     'Use the network map to find your bearings across Bangkok.': 'Dùng sơ đồ mạng lưới để định hướng quanh Bangkok.',
   },
   ko: {
+    'Offline mode': '오프라인 모드',
+    'Metro map, station search, routes and fares use built-in data. Live timetable updates need internet.': '지하철 지도, 역 검색, 경로와 요금은 내장 데이터를 사용합니다. 실시간 시간표 업데이트에는 인터넷이 필요합니다.',
+    'Distance and time are from the last saved Google transit estimate.': '거리와 시간은 마지막으로 저장된 Google 대중교통 예상값입니다.',
     'Not provided': '제공되지 않음',
     Unavailable: '사용할 수 없음',
     From: '출발',
@@ -112,6 +127,9 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
     'Use the network map to find your bearings across Bangkok.': '노선도를 보며 방콕의 방향을 살펴보세요.',
   },
   'zh-TW': {
+    'Offline mode': '離線模式',
+    'Metro map, station search, routes and fares use built-in data. Live timetable updates need internet.': '地鐵圖、車站搜尋、路線和票價使用內建資料。即時班次更新需要網路。',
+    'Distance and time are from the last saved Google transit estimate.': '距離和時間來自上次儲存的 Google 大眾運輸估算。',
     'Not provided': '未提供',
     Unavailable: '無法使用',
     From: '出發地',
@@ -134,6 +152,9 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
     'Use the network map to find your bearings across Bangkok.': '使用曼谷軌道交通路線圖，找到前往曼谷各處的方向。',
   },
   id: {
+    'Offline mode': 'Mode offline',
+    'Metro map, station search, routes and fares use built-in data. Live timetable updates need internet.': 'Peta metro, pencarian stasiun, rute, dan tarif menggunakan data bawaan. Pembaruan jadwal langsung memerlukan internet.',
+    'Distance and time are from the last saved Google transit estimate.': 'Jarak dan waktu berasal dari perkiraan Google Transit terakhir yang tersimpan.',
     'Not provided': 'Tidak tersedia',
     Unavailable: 'Tidak tersedia',
     From: 'Dari',
@@ -156,6 +177,9 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
     'Use the network map to find your bearings across Bangkok.': 'Gunakan peta jaringan untuk mengenali arah di Bangkok.',
   },
   ja: {
+    'Offline mode': 'オフラインモード',
+    'Metro map, station search, routes and fares use built-in data. Live timetable updates need internet.': '地下鉄マップ、駅検索、ルート、運賃は内蔵データを使用します。運行時刻の最新情報にはインターネットが必要です。',
+    'Distance and time are from the last saved Google transit estimate.': '距離と時間は最後に保存された Google Transit の推定値です。',
     'Not provided': '未提供',
     Unavailable: '利用できません',
     From: '出発',
@@ -178,6 +202,9 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
     'Use the network map to find your bearings across Bangkok.': '路線図を見ながらバンコクの位置関係を確認できます。',
   },
   'en-GB': {
+    'Offline mode': 'Offline mode',
+    'Metro map, station search, routes and fares use built-in data. Live timetable updates need internet.': 'The metro map, station search, routes and fares use built-in data. Live timetable updates need the internet.',
+    'Distance and time are from the last saved Google transit estimate.': 'Distance and time are from the most recently saved Google Transit estimate.',
     'Not provided': 'Not provided',
     Unavailable: 'Unavailable',
     From: 'From',
@@ -200,6 +227,9 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
     'Use the network map to find your bearings across Bangkok.': 'Use the network map to find your bearings across Bangkok.',
   },
   de: {
+    'Offline mode': 'Offline-Modus',
+    'Metro map, station search, routes and fares use built-in data. Live timetable updates need internet.': 'Metrokarte, Stationssuche, Routen und Fahrpreise verwenden integrierte Daten. Live-Fahrplanupdates benötigen eine Internetverbindung.',
+    'Distance and time are from the last saved Google transit estimate.': 'Entfernung und Zeit stammen aus der zuletzt gespeicherten Google-Transit-Schätzung.',
     'Not provided': 'Nicht angegeben',
     Unavailable: 'Nicht verfügbar',
     From: 'Von',
@@ -222,6 +252,9 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
     'Use the network map to find your bearings across Bangkok.': 'Orientieren Sie sich mit dem Streckennetzplan in Bangkok.',
   },
   th: {
+    'Offline mode': 'โหมดออฟไลน์',
+    'Metro map, station search, routes and fares use built-in data. Live timetable updates need internet.': 'แผนที่รถไฟฟ้า การค้นหาสถานี เส้นทาง และค่าโดยสารใช้ข้อมูลในแอป การอัปเดตตารางเดินรถล่าสุดต้องใช้อินเทอร์เน็ต',
+    'Distance and time are from the last saved Google transit estimate.': 'ระยะทางและเวลาเป็นค่าประมาณ Google Transit ที่บันทึกไว้ล่าสุด',
     'Not provided': 'ไม่มีข้อมูล',
     Unavailable: 'ไม่พร้อมใช้งาน',
     From: 'จาก',

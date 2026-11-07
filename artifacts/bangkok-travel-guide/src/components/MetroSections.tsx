@@ -11,6 +11,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { Link } from 'wouter';
+import { WifiOff } from 'lucide-react';
 import { AppShell } from './AppShell';
 import { SeoFaqSection } from './SeoFaqSection';
 import { useLanguage } from '../i18n/LanguageProvider';
@@ -289,6 +290,7 @@ function endpointPopupPlacement(
 
 export function MetroSections({ section }: { section: MetroSection }) {
   const { locale } = useLanguage();
+  const offlineText = (source: string) => metroFieldTranslations[locale]?.[source] ?? source;
   const routeMaskId = `metro-route-reveal-${useId().replace(/:/g, '')}`;
   const mapViewportRef = useRef<HTMLDivElement>(null);
   const mapCanvasRef = useRef<HTMLDivElement>(null);
@@ -312,6 +314,9 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const [isMapDragging, setIsMapDragging] = useState(false);
   const [selectedFrom, setSelectedFrom] = useState<Station | null>(() => getInitialStationFromQuery('from'));
   const [selectedTo, setSelectedTo] = useState<Station | null>(() => getInitialStationFromQuery('to'));
+  const [isOnline, setIsOnline] = useState(() => (
+    typeof navigator === 'undefined' ? true : navigator.onLine
+  ));
   const [providedRouteOptions, setProvidedRouteOptions] = useState<ProvidedRouteOptions | null>(null);
   const [routeDataLoading, setRouteDataLoading] = useState(false);
   const [routeDataFailed, setRouteDataFailed] = useState(false);
@@ -325,6 +330,16 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const routeSheetGestureRef = useRef<{ pointerId: number; startY: number; moved: boolean } | null>(null);
   const suppressRouteSheetClickRef = useRef(false);
   const routeSheetClickResetRef = useRef<number | null>(null);
+  useEffect(() => {
+    const updateOnlineStatus = () => setIsOnline(navigator.onLine);
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+    return () => {
+      window.removeEventListener('online', updateOnlineStatus);
+      window.removeEventListener('offline', updateOnlineStatus);
+    };
+  }, []);
+
   const [mapCopyStatus, setMapCopyStatus] = useState('');
   const [mapLocationPopup, setMapLocationPopup] = useState<{ text: string; x: number; y: number } | null>(null);
   const routePairKey = selectedFrom && selectedTo
@@ -473,6 +488,13 @@ export function MetroSections({ section }: { section: MetroSection }) {
       return () => { active = false; };
     }
 
+    if (!isOnline) {
+      setProvidedRouteOptions(null);
+      setRouteDataLoading(false);
+      setRouteDataFailed(false);
+      return () => { active = false; };
+    }
+
     setProvidedRouteOptions(null);
     setRouteDataLoading(true);
     setRouteDataFailed(false);
@@ -489,7 +511,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
         setRouteDataFailed(true);
       });
     return () => { active = false; };
-  }, [selectedFrom, selectedTo]);
+  }, [selectedFrom, selectedTo, isOnline]);
 
   useEffect(() => {
     let active = true;
@@ -505,7 +527,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
       if (active) setGoogleMetricsState({ status: 'error', metrics: null });
     });
     return () => { active = false; };
-  }, [selectedFrom?.name, selectedTo?.name, hasConnectedMapRoute]);
+  }, [selectedFrom?.name, selectedTo?.name, hasConnectedMapRoute, isOnline]);
   function selectFromStation(station: Station | null) {
     setSelectedFrom(station);
     setRouteChoice(null);
@@ -809,6 +831,12 @@ export function MetroSections({ section }: { section: MetroSection }) {
         >
           Info
         </Link>
+        {section === 'timings' && !isOnline && (
+          <span className="metro-offline-indicator" role="status" aria-live="polite">
+            <WifiOff size={14} aria-hidden="true" />
+            {offlineText('Offline mode')}
+          </span>
+        )}
       </nav>
       {section === 'timings' && (
         <div className="metro-timings-layout">
@@ -835,7 +863,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
               </p>
             )}
             {selectedFrom && selectedTo && selectedFrom.name !== selectedTo.name
-              && !routeDataLoading && !routeDataFailed && !providedRouteOptions && (
+              && isOnline && !routeDataLoading && !routeDataFailed && !providedRouteOptions && (
                 <p className="metro-route-data-status" role="status">
                   No route entry was found for this station pair in the supplied route sheets.
                 </p>
@@ -944,6 +972,16 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       </div>
                     )}
                     <div className="metro-route-sheet__details">
+                      {!isOnline && (
+                        <p className="metro-offline-note" role="status">
+                          {offlineText('Metro map, station search, routes and fares use built-in data. Live timetable updates need internet.')}
+                        </p>
+                      )}
+                      {googleMetrics?.source === 'cached' && (
+                        <p className="metro-offline-note" role="status">
+                          {offlineText('Distance and time are from the last saved Google transit estimate.')}
+                        </p>
+                      )}
                       {!route && selectedProvidedRoute && (
                         <p className="metro-route-data-status is-warning" role="status">
                           No connected map path is available, so the formula-based fare cannot be calculated.

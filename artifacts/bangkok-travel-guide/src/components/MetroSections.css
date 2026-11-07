@@ -39,6 +39,30 @@
   box-shadow: 0 3px 12px rgb(42 25 75 / 8%);
 }
 
+.metro-offline-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  color: #774d00;
+  background: #fff1c2;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.metro-offline-note {
+  margin: 0 0 10px;
+  border: 1px solid #d9c47e;
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: #51421d;
+  background: #fff8dd;
+  font: 500 11px/1.45 var(--app-font-sans, sans-serif);
+}
+
 .metro-timings-layout {
   position: relative;
   display: block;
@@ -752,6 +776,11 @@
   .metro-sections a {
     flex: 1;
     min-width: 0;
+  }
+
+  .metro-offline-indicator {
+    padding: 6px 7px;
+    font-size: 10px;
   }
 
   .metro-map-zoom-controls {
