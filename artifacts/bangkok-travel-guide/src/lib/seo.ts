@@ -91,12 +91,6 @@ export const SEO_PAGES: SeoPageDefinition[] = [
     description: 'Explore Bangkok rail lines, station labels, and interchange points on the schematic map, then open the route planner to choose stations.',
     heading: 'Bangkok Transit Lines',
     intro: 'Use the schematic map to orient yourself among Bangkok’s rail lines and station interchanges. The route planner is available on the timings page.',
-    faqs: [
-      {
-        question: 'What does the Bangkok schematic map show, and how do I plan a journey?',
-        answer: 'The map shows rail lines, station labels, and interchange points represented in this guide. Open the Timings page to choose starting and destination stations and see available route details.',
-      },
-    ],
   },
   {
     path: '/guide/streets',

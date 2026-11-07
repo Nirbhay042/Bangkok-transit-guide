@@ -13,7 +13,6 @@ import {
 import { Link } from 'wouter';
 import { WifiOff } from 'lucide-react';
 import { AppShell } from './AppShell';
-import { SeoFaqSection } from './SeoFaqSection';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { mapUiTranslations } from '../i18n/templateTranslations';
 import { metroFieldTranslations } from '../i18n/metroFieldTranslations';
@@ -341,7 +340,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
       window.removeEventListener('offline', updateOnlineStatus);
     };
   }, []);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (section !== 'info') return;
     const handleGuideHeight = (event: MessageEvent) => {
       if (event.source !== infoGuideFrameRef.current?.contentWindow) return;
@@ -825,7 +824,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
       eyebrow=""
       title=""
       className="planner-shell--metro-sections"
-      hideFooter
+      hideFooter={section === 'timings'}
     >
       <h1 className="sr-only">
         {section === 'info' ? 'Bangkok Transit Lines and Station Map' : 'Bangkok Metro Route Planner'}
@@ -1106,10 +1105,10 @@ export function MetroSections({ section }: { section: MetroSection }) {
           title="Bangkok Transit and Metro Guide"
           loading="eager"
           sandbox="allow-scripts"
+          onLoad={() => infoGuideFrameRef.current?.contentWindow?.postMessage({ type: 'metro-info-guide-request-height' }, '*')}
           style={{ height: `${infoGuideHeight}px` }}
         />
       )}
-      <SeoFaqSection path={section === 'info' ? '/guide/metro/info' : '/guide/metro'} />
     </AppShell>
   );
 }
