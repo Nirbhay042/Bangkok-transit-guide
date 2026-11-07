@@ -2368,11 +2368,8 @@ html[data-scroll-nav] .auth-intro .language-menu { visibility: hidden; }
 }
 .directory-autocomplete__submit:hover { background: #1e43c4; }
 .directory-autocomplete__suggestions {
-  position: absolute;
-  z-index: 40;
-  top: calc(100% + 6px);
-  right: 0;
-  left: 0;
+  position: fixed;
+  z-index: 2147483000;
   max-height: min(360px, calc(100dvh - 200px));
   overflow: auto;
   border: 1px solid #ded8e4;
