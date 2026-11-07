@@ -71,12 +71,6 @@ export const SEO_PAGES: SeoPageDefinition[] = [
     description: 'Explore Bangkok restaurants, cafés, and street food by area and available food preferences. Dietary labels appear only when a listing provides them.',
     heading: 'Food in Bangkok',
     intro: 'Browse Bangkok food and drink listings by location and preference. Check each listing for its own details; dietary labels are shown only when the listing provides them.',
-    faqs: [
-      {
-        question: 'Can I filter Bangkok food places by dietary preference?',
-        answer: 'Yes. Use the food-preference filter. Preference labels appear only when a listing includes that information; a missing label does not confirm that a dish meets a dietary requirement.',
-      },
-    ],
   },
   {
     path: '/guide/metro',
@@ -98,12 +92,6 @@ export const SEO_PAGES: SeoPageDefinition[] = [
     description: 'Explore Bangkok markets and neighborhoods by name, area, or what they are known for, with practical notes and nearby transit details where available.',
     heading: 'Bangkok Markets & Neighborhoods',
     intro: 'Explore Bangkok markets and neighborhoods by area, with practical notes to help plan a visit.',
-    faqs: [
-      {
-        question: 'How can I search Bangkok markets and neighborhoods?',
-        answer: 'Search by market or street name, area, or what a place is known for, then use the category and location filters to narrow the listings.',
-      },
-    ],
   },
   {
     path: '/guide/places',
@@ -111,12 +99,6 @@ export const SEO_PAGES: SeoPageDefinition[] = [
     description: 'Discover Bangkok temples, parks, museums, and other attractions, with location details and nearby transit notes where available.',
     heading: 'Bangkok Attractions',
     intro: 'Browse Bangkok attractions by place, area, and available transit information. Each guide includes the practical details currently available for that location.',
-    faqs: [
-      {
-        question: 'How can I find Bangkok attractions and verify visitor details?',
-        answer: 'Choose Nearby me and allow browser location access to sort available listings by distance. Details vary by attraction; check any official venue link shown for current hours, access, and visitor notices.',
-      },
-    ],
   },
   {
     path: '/guide/metro/timings',
