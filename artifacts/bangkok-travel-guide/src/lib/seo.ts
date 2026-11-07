@@ -84,16 +84,6 @@ export const SEO_PAGES: SeoPageDefinition[] = [
     description: 'Plan Bangkok rail journeys between stations and view map routes, transfers, distance, estimated travel time, and line-based fare calculations.',
     heading: 'Bangkok Metro Route Planner',
     intro: 'Choose a starting station and destination to see a route on the Bangkok transit map, along with the route details available in the planner.',
-    faqs: [
-      {
-        question: 'How do I plan a route between Bangkok transit stations?',
-        answer: 'Choose a From station and a To station. The planner draws a connected map route and shows the distance, estimated journey time, fare, and transfer details available for that pair.',
-      },
-      {
-        question: 'Are the journey time and fare live operator information?',
-        answer: 'No. Journey time is an estimate, not a live departure or arrival prediction. The THB fare uses the planner’s configured line-specific rules and transfer calculations, not a live operator quote.',
-      },
-    ],
   },
   {
     path: '/guide/metro/info',
