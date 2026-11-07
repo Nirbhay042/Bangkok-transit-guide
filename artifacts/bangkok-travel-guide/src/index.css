@@ -2372,11 +2372,14 @@ html[data-scroll-nav] .auth-intro .language-menu { visibility: hidden; }
   z-index: 2147483000;
   max-height: min(360px, calc(100dvh - 200px));
   overflow: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   border: 1px solid #ded8e4;
   border-radius: 9px;
   background: #fff;
   box-shadow: 0 12px 28px rgba(29, 27, 38, .18);
 }
+.directory-autocomplete__suggestions::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .directory-autocomplete__option {
   display: grid;
   width: 100%;
