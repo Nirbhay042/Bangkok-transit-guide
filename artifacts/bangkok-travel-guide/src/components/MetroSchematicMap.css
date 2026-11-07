@@ -78,6 +78,16 @@
   stroke-width: 2px;
 }
 
+.metro-schematic__station-mark {
+  cursor: pointer;
+  outline: none;
+}
+
+.metro-schematic__station-mark:focus-visible .metro-schematic__station-halo {
+  stroke: #16131a;
+  stroke-width: 3px;
+}
+
 .metro-schematic__routes [data-route-active="true"] {
   filter: brightness(1.35) saturate(1.25);
   transition: filter 180ms ease;

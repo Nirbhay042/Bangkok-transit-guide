@@ -276,9 +276,11 @@ type DragStart = {
 export function MetroSchematicMap({
   route,
   embedded = false,
+  onStationSelect,
 }: {
   route: RouteEdge[] | null;
   embedded?: boolean;
+  onStationSelect?: (stationName: string) => void;
 }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragStart | null>(null);
@@ -421,7 +423,7 @@ export function MetroSchematicMap({
           className={`metro-schematic__svg${embedded ? ' metro-schematic__svg--embedded' : ''}`}
           viewBox={viewBox}
           preserveAspectRatio="xMidYMid meet"
-          role="img"
+          role={onStationSelect ? 'group' : 'img'}
           aria-label="Vector schematic of Bangkok transit lines with English and Thai station names"
           onPointerDown={embedded ? undefined : handlePointerDown}
           onPointerMove={embedded ? undefined : handlePointerMove}
@@ -466,7 +468,32 @@ export function MetroSchematicMap({
               const active = station.names.some((name) => selectedStations.has(normalizeStationName(name)));
               const opacity = activeRoute ? (active ? 1 : 0.2) : 0.95;
               return (
-                <g key={station.key} opacity={opacity} data-station={station.names.join('|')}>
+                <g
+                  key={station.key}
+                  className={onStationSelect ? 'metro-schematic__station-mark' : undefined}
+                  opacity={opacity}
+                  data-station={station.names.join('|')}
+                  role={onStationSelect ? 'button' : undefined}
+                  tabIndex={onStationSelect ? 0 : undefined}
+                  aria-label={onStationSelect ? `Select station ${station.names.join(' / ')}` : undefined}
+                  onClick={(event) => event.stopPropagation()}
+                  onKeyDown={(event) => {
+                    if (!onStationSelect || (event.key !== 'Enter' && event.key !== ' ')) return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    onStationSelect(station.names[0]!);
+                  }}
+                >
+                  {onStationSelect && (
+                    <circle
+                      cx={station.x}
+                      cy={station.y}
+                      r="15"
+                      fill="transparent"
+                      pointerEvents="all"
+                      aria-hidden="true"
+                    />
+                  )}
                   <circle cx={station.x} cy={station.y} r="9.5" className="metro-schematic__station-halo" />
                   <circle
                     cx={station.x}
