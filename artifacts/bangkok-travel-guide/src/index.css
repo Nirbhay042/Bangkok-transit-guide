@@ -3550,8 +3550,8 @@ main[style*="min-height: 100dvh"] {
 }
 
 .guide-card.guide-card--street {
-  height: 340px;
-  min-height: 340px;
+  height: 400px;
+  min-height: 400px;
   overflow: hidden;
 }
 .guide-card--street .guide-card--horizontal__content {
@@ -3568,8 +3568,8 @@ main[style*="min-height: 100dvh"] {
 }
 @media (max-width: 900px) {
   .guide-card.guide-card--street.guide-card--hotel-sizing {
-    height: 500px;
-    min-height: 500px;
+    height: 560px;
+    min-height: 560px;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 140px minmax(0, 1fr);
     overflow: hidden;
