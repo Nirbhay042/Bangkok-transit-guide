@@ -516,7 +516,7 @@
 .street-part-filter__button span { min-width:20px; padding:2px 5px; border-radius:999px; background:#e8e1d3; color:#40564c; font:10px var(--app-font-mono); text-align:center; }
 .street-part-filter__button.is-active span { background:#ffffff26; color:#fff; }
 .street-part-filter__button:focus-visible { outline:2px solid #bd704e; outline-offset:2px; }
-.street-nearby-message,.street-directory-count { margin:5px 0 13px; color:#40564c; font:13px/1.5 var(--app-font-sans); }
+.street-nearby-message { margin:5px 0 13px; color:#40564c; font:13px/1.5 var(--app-font-sans); }
 .street-nearby-message { color:#8b3f2c; }
 .street-distance-label { display:flex; align-items:center; gap:5px; margin:8px 0 0; color:#145b4c; font:600 12px var(--app-font-sans); }
 .street-card__find { align-self:flex-start; display:inline-flex; align-items:center; gap:8px; margin-top:12px; }
@@ -2914,7 +2914,7 @@ html[data-scroll-nav] .scroll-nav-auth > a:hover { color:var(--bkk-violet); }
   color:#5630bd !important;
 }
 .rating-picker button[aria-pressed="true"],.photo-lightbox-close:hover { color:#7045dc !important; }
-.rating-load-note,.street-directory-count,.photo-results-line,
+.rating-load-note,.photo-results-line,
 .community-count,.discussion-date,.moderation-card-top time { color:#625b6d !important; }
 .service-status { color:#554d60 !important; }
 .service-status i { background:#8a6bd1 !important; }

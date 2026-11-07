@@ -1051,10 +1051,6 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         </section>
         {nearbyError && <p className="street-nearby-message" role="status">{nearbyError}</p>}
         {streetHandoffError && <p className="form-error" role="alert">Could not open this street on the dashboard map. Please try again.</p>}
-        <p className="street-directory-count" aria-live="polite">
-          Showing {streetListings.length} of {entries.filter((entry) => entry.category === 'Streets & neighborhoods').length} Bangkok streets
-          {nearbyActive ? ' · nearest first' : ''}
-        </p>
         {streetListings.length ? <section className="guide-grid guide-grid--horizontal" aria-label="Popular Bangkok streets">
           {streetListings.slice(0, streetResultLimit).map((entry, index) => (
             <GuideCard
@@ -1133,10 +1129,6 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         </section>
         {nearbyError && <p className="street-nearby-message" role="status">{nearbyError}</p>}
         {popularPlaceHandoffError && <p className="form-error" role="alert">Could not open this place on the dashboard map. Please try again.</p>}
-        <p className="street-directory-count" aria-live="polite">
-          Showing {popularPlaceListings.length} of {entries.filter((entry) => entry.category === 'Places to see').length} Bangkok popular places
-          {nearbyActive ? ' · nearest first' : ''}
-        </p>
         {popularPlaceListings.length ? <section className="guide-grid guide-grid--horizontal guide-grid--popular-places" aria-label="Popular places in Bangkok">
           {popularPlaceListings.slice(0, popularPlaceResultLimit).map((entry, index) => (
             <GuideCard
