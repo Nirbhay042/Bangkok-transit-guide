@@ -3,7 +3,7 @@ import type { AppLocale } from './LanguageProvider';
 const sourceText = [
   'Common questions',
   'Are hotel prices live, and how can I compare Bangkok listings?',
-  'Prices are labeled estimates or dated snapshots, not live availability or guaranteed booking rates. Search hotels by name, area, or locality, then confirm the current rate with the booking provider.',
+  'Prices may not be accurate and can change over time. Please confirm the current price directly with the hotel.',
   'Can I filter Bangkok food places by dietary preference?',
   'Yes. Use the food-preference filter. Preference labels appear only when a listing includes that information; a missing label does not confirm that a dish meets a dietary requirement.',
   'How do I plan a route between Bangkok transit stations?',

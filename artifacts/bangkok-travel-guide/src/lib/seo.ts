@@ -61,7 +61,7 @@ export const SEO_PAGES: SeoPageDefinition[] = [
     faqs: [
       {
         question: 'Are hotel prices live, and how can I compare Bangkok listings?',
-        answer: 'Prices are labeled estimates or dated snapshots, not live availability or guaranteed booking rates. Search hotels by name, area, or locality, then confirm the current rate with the booking provider.',
+        answer: 'Prices may not be accurate and can change over time. Please confirm the current price directly with the hotel.',
       },
     ],
   },
