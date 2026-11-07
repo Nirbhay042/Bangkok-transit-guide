@@ -317,6 +317,8 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const [isOnline, setIsOnline] = useState(() => (
     typeof navigator === 'undefined' ? true : navigator.onLine
   ));
+  const infoGuideFrameRef = useRef<HTMLIFrameElement>(null);
+  const [infoGuideHeight, setInfoGuideHeight] = useState(720);
   const [providedRouteOptions, setProvidedRouteOptions] = useState<ProvidedRouteOptions | null>(null);
   const [routeDataLoading, setRouteDataLoading] = useState(false);
   const [routeDataFailed, setRouteDataFailed] = useState(false);
@@ -339,6 +341,18 @@ export function MetroSections({ section }: { section: MetroSection }) {
       window.removeEventListener('offline', updateOnlineStatus);
     };
   }, []);
+  useEffect(() => {
+    if (section !== 'info') return;
+    const handleGuideHeight = (event: MessageEvent) => {
+      if (event.source !== infoGuideFrameRef.current?.contentWindow) return;
+      const data: unknown = event.data;
+      if (!data || typeof data !== 'object' || !('type' in data) || !('height' in data)) return;
+      if (data.type !== 'metro-info-guide-height' || typeof data.height !== 'number' || !Number.isFinite(data.height)) return;
+      setInfoGuideHeight(Math.max(720, Math.min(12000, Math.ceil(data.height))));
+    };
+    window.addEventListener('message', handleGuideHeight);
+    return () => window.removeEventListener('message', handleGuideHeight);
+  }, [section]);
 
   const [mapCopyStatus, setMapCopyStatus] = useState('');
   const [mapLocationPopup, setMapLocationPopup] = useState<{ text: string; x: number; y: number } | null>(null);
@@ -1083,6 +1097,17 @@ export function MetroSections({ section }: { section: MetroSection }) {
             </div>
           </div>
         </div>
+      )}
+      {section === 'info' && (
+        <iframe
+          ref={infoGuideFrameRef}
+          className="metro-info-guide-frame"
+          src="/metro-info-guide.html"
+          title="Bangkok Transit and Metro Guide"
+          loading="eager"
+          sandbox="allow-scripts"
+          style={{ height: `${infoGuideHeight}px` }}
+        />
       )}
       <SeoFaqSection path={section === 'info' ? '/guide/metro/info' : '/guide/metro'} />
     </AppShell>

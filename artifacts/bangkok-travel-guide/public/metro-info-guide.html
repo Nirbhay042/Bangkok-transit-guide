@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bangkok Transit & Metro Guide</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        btsGreen: '#009933',
+                        btsSukhumvit: '#61A60E',
+                        btsSilom: '#008080',
+                        mrtBlue: '#0055A5',
+                        mrtPurple: '#6A256E',
+                        mrtYellow: '#FFCC00',
+                        mrtPink: '#FF6699',
+                        arlRed: '#C8102E',
+                        srtDarkRed: '#8B0000',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-teal-500 selection:text-white">
+
+    <!-- Navigation Header -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
+                    <i class="fa-solid fa-train-subway text-xl"></i>
+                </div>
+                <div>
+                    <span class="font-bold text-lg text-slate-900 tracking-tight">BangkokTransit</span>
+                    <span class="text-xs bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded-full ml-1">Live Guide</span>
+                </div>
+            </div>
+            <nav class="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-600">
+                <a href="#overview" class="hover:text-emerald-600 transition-colors">Overview</a>
+                <a href="#systems" class="hover:text-emerald-600 transition-colors">Lines & Systems</a>
+                <a href="#calculator" class="hover:text-emerald-600 transition-colors">Route Calculator</a>
+                <a href="#live-board" class="hover:text-emerald-600 transition-colors">Live Departures</a>
+                <a href="#faq" class="hover:text-emerald-600 transition-colors">Traveler Tips</a>
+            </nav>
+            <div class="flex items-center space-x-3">
+                <a href="#calculator" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg transition-all shadow-sm hover:shadow flex items-center space-x-2">
+                    <i class="fa-solid fa-route"></i>
+                    <span>Plan Journey</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="space-y-16 pb-20">
+
+        <!-- HERO SECTION -->
+        <section id="overview" class="relative overflow-hidden bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 text-white pt-16 pb-20 px-4 sm:px-6 lg:px-8">
+            <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+            
+            <div class="max-w-7xl mx-auto relative z-10">
+                <div class="grid lg:grid-cols-12 gap-12 items-center">
+                    
+                    <!-- Left Hero Content -->
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="inline-flex items-center space-x-2 bg-slate-800/80 border border-slate-700 px-3 py-1.5 rounded-full text-xs font-medium text-emerald-400">
+                            <i class="fa-solid fa-circle-dot animate-pulse"></i>
+                            <span>Updated 2026 Tourist & Resident Guide</span>
+                        </div>
+                        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+                            Navigate Bangkok's Rail System <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">Like a Local</span>
+                        </h1>
+                        <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl">
+                            Bangkok's transit is fast and efficient but split across multiple independent operators. Master the BTS Skytrain, MRT Metro, and Airport Rail Link with our interactive fare calculator and live departure schedules.
+                        </p>
+
+                        <!-- Key Takeaway Badges -->
+                        <div class="pt-2 grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            <div class="bg-slate-800/60 border border-slate-700/60 p-3 rounded-xl flex items-center space-x-3">
+                                <i class="fa-solid fa-bolt text-amber-400 text-xl"></i>
+                                <div>
+                                    <div class="text-xs text-slate-400">Punctuality</div>
+                                    <div class="text-sm font-semibold text-white">99% On-Time</div>
+                                </div>
+                            </div>
+                            <div class="bg-slate-800/60 border border-slate-700/60 p-3 rounded-xl flex items-center space-x-3">
+                                <i class="fa-solid fa-clock text-emerald-400 text-xl"></i>
+                                <div>
+                                    <div class="text-xs text-slate-400">Frequency</div>
+                                    <div class="text-sm font-semibold text-white">2 - 5 Mins</div>
+                                </div>
+                            </div>
+                            <div class="bg-slate-800/60 border border-slate-700/60 p-3 rounded-xl flex items-center space-x-3 col-span-2 sm:col-span-1">
+                                <i class="fa-solid fa-credit-card text-sky-400 text-xl"></i>
+                                <div>
+                                    <div class="text-xs text-slate-400">Payments</div>
+                                    <div class="text-sm font-semibold text-white">Separated Systems</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Quick Tip Box -->
+                    <div class="lg:col-span-5 bg-white/10 backdrop-blur-md border border-white/10 rounded-2xl p-6 shadow-2xl space-y-4">
+                        <div class="flex items-center justify-between border-b border-white/10 pb-4">
+                            <div class="flex items-center space-x-2 text-amber-300 font-semibold text-sm">
+                                <i class="fa-solid fa-lightbulb"></i>
+                                <span>Essential Rule #1 for Tourists</span>
+                            </div>
+                            <span class="text-xs bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full">Important</span>
+                        </div>
+
+                        <h3 class="font-bold text-xl text-white">BTS & MRT Use Different Tickets!</h3>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            BTS (Skytrain) and MRT (Underground) are operated by separate companies. A single ticket or pass won't work across both systems without buying separate fares or using compatible cards.
+                        </p>
+
+                        <div class="space-y-2.5 pt-2">
+                            <div class="flex items-start space-x-3 text-xs sm:text-sm text-slate-200 bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                                <span class="bg-btsSukhumvit text-white font-bold px-2 py-0.5 rounded text-xs flex-shrink-0 mt-0.5">BTS</span>
+                                <div>
+                                    <strong class="text-white">Use Rabbit Card or Cash Coins:</strong> Buy single tokens at station kiosks or tap with a rechargeable Rabbit Card. (Visa/Mastercard not directly supported at BTS gates yet).
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3 text-xs sm:text-sm text-slate-200 bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                                <span class="bg-mrtBlue text-white font-bold px-2 py-0.5 rounded text-xs flex-shrink-0 mt-0.5">MRT</span>
+                                <div>
+                                    <strong class="text-white">Use Contactless Credit/Debit Card:</strong> Tap your EMV Visa/Mastercard directly at MRT gantries, or purchase black token coins.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SYSTEM CATEGORIES SECTION -->
+        <section id="systems" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div class="text-center max-w-3xl mx-auto space-y-3">
+                <h2 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">Bangkok Transit Operator Breakdown</h2>
+                <p class="text-slate-600 text-sm sm:text-base">Understand the 4 main train categories running across Greater Bangkok.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+
+                <!-- 1. BTS Skytrain Card -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col justify-between group">
+                    <div>
+                        <div class="bg-gradient-to-r from-emerald-600 to-teal-600 p-4 text-white">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold tracking-wide text-xs uppercase opacity-90">Elevated Metro</span>
+                                <span class="bg-white/20 backdrop-blur-sm text-white text-xs px-2 py-0.5 rounded-full font-semibold">99% On-time</span>
+                            </div>
+                            <h3 class="text-2xl font-extrabold mt-1">BTS Skytrain</h3>
+                            <p class="text-xs text-emerald-100 mt-1">Bangkok Mass Transit System (BTSC)</p>
+                        </div>
+                        <div class="p-5 space-y-4 text-xs sm:text-sm text-slate-600">
+                            <p class="leading-relaxed">The primary elevated train line traversing Bangkok’s shopping, business, and nightlife districts.</p>
+                            
+                            <div class="space-y-2 border-t border-slate-100 pt-3">
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-3 h-3 rounded-full bg-btsSukhumvit flex-shrink-0"></span>
+                                    <span class="font-medium text-slate-800">Sukhumvit Line</span>
+                                    <span class="text-xs text-slate-400 ml-auto">Khu Khot ↔ Kheha</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-3 h-3 rounded-full bg-btsSilom flex-shrink-0"></span>
+                                    <span class="font-medium text-slate-800">Silom Line</span>
+                                    <span class="text-xs text-slate-400 ml-auto">National Stadium ↔ Bang Wa</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-3 h-3 rounded-full bg-amber-500 flex-shrink-0"></span>
+                                    <span class="font-medium text-slate-800">Gold Line</span>
+                                    <span class="text-xs text-slate-400 ml-auto">Iconsiam Shuttle</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-5 pt-0 border-t border-slate-100 bg-slate-50/50">
+                        <div class="flex justify-between items-center text-xs text-slate-500 mt-3">
+                            <span><i class="fa-solid fa-ticket text-emerald-600 mr-1"></i> Rabbit Card / Token</span>
+                            <span class="font-semibold text-slate-800">17 - 62 THB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. MRT Metro Card -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col justify-between group">
+                    <div>
+                        <div class="bg-gradient-to-r from-blue-700 to-indigo-800 p-4 text-white">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold tracking-wide text-xs uppercase opacity-90">Underground & Monorail</span>
+                                <span class="bg-white/20 backdrop-blur-sm text-white text-xs px-2 py-0.5 rounded-full font-semibold">Contactless OK</span>
+                            </div>
+                            <h3 class="text-2xl font-extrabold mt-1">MRT Metro</h3>
+                            <p class="text-xs text-blue-200 mt-1">Mass Rapid Transit (MRTA / BEM)</p>
+                        </div>
+                        <div class="p-5 space-y-4 text-xs sm:text-sm text-slate-600">
+                            <p class="leading-relaxed">Extensive underground and monorail system linking historic sites, central hubs, and outer suburbs.</p>
+                            
+                            <div class="space-y-2 border-t border-slate-100 pt-3">
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-3 h-3 rounded-full bg-mrtBlue flex-shrink-0"></span>
+                                    <span class="font-medium text-slate-800">Blue Line</span>
+                                    <span class="text-xs text-slate-400 ml-auto">City Center Loop</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-3 h-3 rounded-full bg-mrtPurple flex-shrink-0"></span>
+                                    <span class="font-medium text-slate-800">Purple Line</span>
+                                    <span class="text-xs text-slate-400 ml-auto">Nonthaburi Route</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-3 h-3 rounded-full bg-mrtYellow flex-shrink-0"></span>
+                                    <span class="font-medium text-slate-800">Yellow / Pink Monorails</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-5 pt-0 border-t border-slate-100 bg-slate-50/50">
+                        <div class="flex justify-between items-center text-xs text-slate-500 mt-3">
+                            <span><i class="fa-solid fa-credit-card text-blue-600 mr-1"></i> Visa / Mastercard / Token</span>
+                            <span class="font-semibold text-slate-800">17 - 43 THB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Airport Rail Link (ARL) Card -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col justify-between group">
+                    <div>
+                        <div class="bg-gradient-to-r from-red-600 to-rose-700 p-4 text-white">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold tracking-wide text-xs uppercase opacity-90">Airport Express</span>
+                                <span class="bg-white/20 backdrop-blur-sm text-white text-xs px-2 py-0.5 rounded-full font-semibold">26 Min Express</span>
+                            </div>
+                            <h3 class="text-2xl font-extrabold mt-1">ARL Express</h3>
+                            <p class="text-xs text-red-100 mt-1">Airport Rail Link (Asia Era One)</p>
+                        </div>
+                        <div class="p-5 space-y-4 text-xs sm:text-sm text-slate-600">
+                            <p class="leading-relaxed">Direct commuter rail connecting Suvarnabhumi International Airport (BKK) to central Phaya Thai Station.</p>
+                            
+                            <div class="space-y-2 border-t border-slate-100 pt-3">
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-3 h-3 rounded-full bg-arlRed flex-shrink-0"></span>
+                                    <span class="font-medium text-slate-800">Main Route</span>
+                                    <span class="text-xs text-slate-400 ml-auto">BKK Airport ↔ Phaya Thai</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <i class="fa-solid fa-arrow-right-arrow-left text-xs text-slate-400"></i>
+                                    <span class="font-medium text-slate-800">MRT Interchange</span>
+                                    <span class="text-xs text-slate-400 ml-auto">Makkasan Station</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-5 pt-0 border-t border-slate-100 bg-slate-50/50">
+                        <div class="flex justify-between items-center text-xs text-slate-500 mt-3">
+                            <span><i class="fa-solid fa-plane text-red-600 mr-1"></i> Smart Token</span>
+                            <span class="font-semibold text-slate-800">15 - 45 THB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. SRT Railways Card -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col justify-between group">
+                    <div>
+                        <div class="bg-gradient-to-r from-amber-800 to-red-900 p-4 text-white">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold tracking-wide text-xs uppercase opacity-90">Commuter & Intercity</span>
+                                <span class="bg-white/20 backdrop-blur-sm text-white text-xs px-2 py-0.5 rounded-full font-semibold">Intercity & Suburban</span>
+                            </div>
+                            <h3 class="text-2xl font-extrabold mt-1">SRT Trains</h3>
+                            <p class="text-xs text-amber-200 mt-1">State Railway of Thailand</p>
+                        </div>
+                        <div class="p-5 space-y-4 text-xs sm:text-sm text-slate-600">
+                            <p class="leading-relaxed">National long-distance sleeper trains and modern Suburban Red Lines connecting outer Bangkok provinces.</p>
+                            
+                            <div class="space-y-2 border-t border-slate-100 pt-3">
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-3 h-3 rounded-full bg-red-800 flex-shrink-0"></span>
+                                    <span class="font-medium text-slate-800">SRT Red Lines</span>
+                                    <span class="text-xs text-slate-400 ml-auto">DMK Airport Route</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-3 h-3 rounded-full bg-amber-900 flex-shrink-0"></span>
+                                    <span class="font-medium text-slate-800">Intercity Trains</span>
+                                    <span class="text-xs text-slate-400 ml-auto">Chiang Mai / South</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-5 pt-0 border-t border-slate-100 bg-slate-50/50">
+                        <div class="flex justify-between items-center text-xs text-slate-500 mt-3">
+                            <span><i class="fa-solid fa-train text-amber-800 mr-1"></i> Paper Ticket / D-Ticket</span>
+                            <span class="font-semibold text-slate-800">Varies</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ROUTE CALCULATOR WIDGET SECTION -->
+        <section id="calculator" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden">
+                <div class="bg-slate-900 text-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800">
+                    <div>
+                        <div class="inline-flex items-center space-x-2 text-emerald-400 text-xs font-semibold tracking-wider uppercase mb-1">
+                            <i class="fa-solid fa-calculator"></i>
+                            <span>Interactive Journey Planner</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Bangkok Route & Fare Calculator</h2>
+                    </div>
+                    <div class="text-xs text-slate-400 max-w-xs">
+                        Select your starting point and destination to compute lines, estimated travel times, transfers, and fares.
+                    </div>
+                </div>
+
+                <div class="p-6 sm:p-8 grid lg:grid-cols-12 gap-8">
+                    
+                    <!-- Left Selector Form -->
+                    <div class="lg:col-span-5 space-y-6">
+                        <!-- Departure Station -->
+                        <div class="space-y-2">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                                <i class="fa-solid fa-circle-dot text-emerald-600 mr-1.5"></i> Departure Station
+                            </label>
+                            <select id="originSelect" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all">
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+
+                        <!-- Swap Button -->
+                        <div class="flex justify-center -my-2">
+                            <button id="swapStationsBtn" class="bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-600 border border-slate-200 rounded-full p-2.5 shadow-sm hover:rotate-180 transition-all duration-300">
+                                <i class="fa-solid fa-arrow-down-up text-sm"></i>
+                            </button>
+                        </div>
+
+                        <!-- Destination Station -->
+                        <div class="space-y-2">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                                <i class="fa-solid fa-location-dot text-rose-600 mr-1.5"></i> Destination Station
+                            </label>
+                            <select id="destinationSelect" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all">
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+
+                        <!-- Quick Recommendation Filter -->
+                        <div class="p-4 bg-emerald-50/60 border border-emerald-100 rounded-xl space-y-2 text-xs text-emerald-900">
+                            <div class="font-bold flex items-center space-x-1.5">
+                                <i class="fa-solid fa-circle-info text-emerald-600"></i>
+                                <span>Pro Tip for Tourists:</span>
+                            </div>
+                            <p class="leading-relaxed">
+                                Stations like <strong>Siam</strong>, <strong>Asok / Sukhumvit</strong>, and <strong>Phaya Thai</strong> are main interchange hubs between BTS, MRT, and ARL networks.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Right Calculation Result View -->
+                    <div class="lg:col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-6 flex flex-col justify-between">
+                        <div id="routeResultContainer" class="space-y-6">
+                            <!-- Route Summary Header -->
+                            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+                                <div>
+                                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Calculated Route</span>
+                                    <h4 id="routeTitle" class="text-xl font-bold text-slate-900">Siam ➔ Asok</h4>
+                                </div>
+                                <span id="transferBadge" class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full">
+                                    Direct Line
+                                </span>
+                            </div>
+
+                            <!-- Metrics Badges -->
+                            <div class="grid grid-cols-3 gap-3">
+                                <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-center shadow-xs">
+                                    <div class="text-xs text-slate-500 font-medium mb-0.5">Estimated Fare</div>
+                                    <div id="calcFare" class="text-xl sm:text-2xl font-black text-emerald-600">33 THB</div>
+                                </div>
+                                <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-center shadow-xs">
+                                    <div class="text-xs text-slate-500 font-medium mb-0.5">Est. Travel Time</div>
+                                    <div id="calcTime" class="text-xl sm:text-2xl font-black text-slate-800">10 Mins</div>
+                                </div>
+                                <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-center shadow-xs">
+                                    <div class="text-xs text-slate-500 font-medium mb-0.5">Stops</div>
+                                    <div id="calcStops" class="text-xl sm:text-2xl font-black text-slate-800">4 Stations</div>
+                                </div>
+                            </div>
+
+                            <!-- Detailed Step-by-Step Breakdown -->
+                            <div class="space-y-3">
+                                <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Step-By-Step Journey</div>
+                                <div id="stepsContainer" class="space-y-3 text-xs sm:text-sm">
+                                    <!-- Dynamic step list populated by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- LIVE DEPARTURE BOARD SIMULATOR -->
+        <section id="live-board" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center space-x-2 text-emerald-600 text-xs font-semibold tracking-wider uppercase mb-1">
+                        <i class="fa-solid fa-tower-broadcast animate-pulse"></i>
+                        <span>Dynamic Headway Tracker</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Live Station Departure Board</h2>
+                </div>
+                
+                <!-- Station Selector Tabs -->
+                <div class="flex bg-slate-200/80 p-1 rounded-xl text-xs font-semibold space-x-1" id="boardStationTabs">
+                    <button data-station="Siam" class="board-tab bg-white text-slate-800 px-3.5 py-2 rounded-lg shadow-xs transition-all">Siam Hub</button>
+                    <button data-station="Asok" class="board-tab text-slate-600 hover:text-slate-900 px-3.5 py-2 rounded-lg transition-all">Asok / Sukhumvit</button>
+                    <button data-station="Phaya Thai" class="board-tab text-slate-600 hover:text-slate-900 px-3.5 py-2 rounded-lg transition-all">Phaya Thai</button>
+                    <button data-station="Bang Sue" class="board-tab text-slate-600 hover:text-slate-900 px-3.5 py-2 rounded-lg transition-all">Krung Thep Central</button>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 text-white rounded-2xl border border-slate-800 shadow-xl overflow-hidden">
+                <div class="bg-slate-950 px-6 py-4 flex items-center justify-between border-b border-slate-800 text-xs">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                        <span class="font-mono text-slate-400">STATUS: OPERATIONAL</span>
+                    </div>
+                    <div class="text-slate-400" id="liveClock">Current Time: --:--:--</div>
+                </div>
+
+                <div class="p-4 sm:p-6 overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left border-collapse min-w-[600px]">
+                        <thead>
+                            <tr class="text-slate-400 text-xs uppercase tracking-wider border-b border-slate-800">
+                                <th class="pb-3 font-semibold">Line</th>
+                                <th class="pb-3 font-semibold">Destination Station</th>
+                                <th class="pb-3 font-semibold">Platform</th>
+                                <th class="pb-3 font-semibold">Status</th>
+                                <th class="pb-3 font-semibold text-right">Next Arrival</th>
+                            </tr>
+                        </thead>
+                        <tbody id="departureTableBody" class="divide-y divide-slate-800/60 font-mono text-xs sm:text-sm">
+                            <!-- Dynamically generated rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRAVELER TIPS & FAQ ACCORDION -->
+        <section id="faq" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div class="text-center max-w-3xl mx-auto space-y-3">
+                <h2 class="text-3xl font-bold text-slate-900">Bangkok Transit FAQ & Tourist Tips</h2>
+                <p class="text-slate-600 text-sm sm:text-base">Everything you need to know about tickets, hours, and navigation hacks.</p>
+            </div>
+
+            <div class="max-w-4xl mx-auto space-y-4">
+
+                <!-- FAQ Item 1 -->
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs transition-all">
+                    <button class="faq-toggle w-full p-5 text-left font-bold text-slate-900 flex justify-between items-center focus:outline-none">
+                        <span class="flex items-center space-x-3 text-sm sm:text-base">
+                            <i class="fa-solid fa-credit-card text-emerald-600"></i>
+                            <span>Can I use a single card for both BTS Skytrain and MRT Underground?</span>
+                        </span>
+                        <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200"></i>
+                    </button>
+                    <div class="faq-content hidden px-5 pb-5 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                        No. Currently, BTS and MRT operate on different payment systems. 
+                        <ul class="list-disc ml-5 mt-2 space-y-1">
+                            <li><strong>BTS Skytrain:</strong> Accepts single-journey tokens (purchased with cash/promtpay at kiosks) or the rechargeable <strong>Rabbit Card</strong>.</li>
+                            <li><strong>MRT Metro:</strong> Accepts <strong>contactless EMV Credit/Debit Cards (Visa/Mastercard)</strong> directly tapped at the gate, or single black token coins.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 2 -->
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs transition-all">
+                    <button class="faq-toggle w-full p-5 text-left font-bold text-slate-900 flex justify-between items-center focus:outline-none">
+                        <span class="flex items-center space-x-3 text-sm sm:text-base">
+                            <i class="fa-solid fa-clock text-blue-600"></i>
+                            <span>What are the operating hours of Bangkok's trains?</span>
+                        </span>
+                        <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200"></i>
+                    </button>
+                    <div class="faq-content hidden px-5 pb-5 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                        Both BTS and MRT operate daily from <strong>06:00 AM to 24:00 (Midnight)</strong>. During peak hours (07:30 – 09:30 AM and 17:00 – 19:30 PM), trains run at maximum frequency (every 2-3 minutes).
+                    </div>
+                </div>
+
+                <!-- FAQ Item 3 -->
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs transition-all">
+                    <button class="faq-toggle w-full p-5 text-left font-bold text-slate-900 flex justify-between items-center focus:outline-none">
+                        <span class="flex items-center space-x-3 text-sm sm:text-base">
+                            <i class="fa-solid fa-plane-arrival text-red-600"></i>
+                            <span>How do I travel from Bangkok Airports (BKK & DMK) to the city center?</span>
+                        </span>
+                        <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200"></i>
+                    </button>
+                    <div class="faq-content hidden px-5 pb-5 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                        <div class="space-y-2">
+                            <p><strong>From Suvarnabhumi Airport (BKK):</strong> Take the <strong>Airport Rail Link (ARL)</strong> from the basement level directly to Phaya Thai Station (connects to BTS) or Makkasan Station (connects to MRT Blue Line).</p>
+                            <p><strong>From Don Mueang Airport (DMK):</strong> Take the <strong>SRT Dark Red Line</strong> train directly from DMK terminal to Krung Thep Aphiwat Central Terminal (Bang Sue).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 4 -->
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs transition-all">
+                    <button class="faq-toggle w-full p-5 text-left font-bold text-slate-900 flex justify-between items-center focus:outline-none">
+                        <span class="flex items-center space-x-3 text-sm sm:text-base">
+                            <i class="fa-solid fa-child text-amber-600"></i>
+                            <span>Do children or elderly travelers get discounts?</span>
+                        </span>
+                        <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200"></i>
+                    </button>
+                    <div class="faq-content hidden px-5 pb-5 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                        Children under 90 cm in height travel for <strong>free</strong> on both BTS and MRT systems. Special discounted Rabbit cards or MRT tokens are available for seniors (60+) and students with valid ID at station ticket counters.
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 text-xs py-10 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
+            <div class="flex justify-center items-center space-x-2 text-white font-bold text-base">
+                <i class="fa-solid fa-train-subway text-emerald-400"></i>
+                <span>Bangkok Transit & Metro Interactive Guide</span>
+            </div>
+            <p class="max-w-xl mx-auto text-slate-400">
+                Independent guide for tourists and residents in Bangkok. Data compiled from official BTSC, BEM, and SRT transit schedules.
+            </p>
+            <div class="text-slate-500 pt-2">
+                © 2026 Bangkok Transit Guide. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- 1. TRANSIT DATA MATRIX ---
+        const stations = [
+            { id: "siam", name: "Siam (BTS Central Hub)", line: "BTS", system: "BTS Sukhumvit / Silom" },
+            { id: "asok", name: "Asok (BTS Sukhumvit)", line: "BTS", system: "BTS Sukhumvit" },
+            { id: "sukhumvit", name: "Sukhumvit (MRT Interchange)", line: "MRT", system: "MRT Blue Line" },
+            { id: "phayathai", name: "Phaya Thai (BTS / ARL)", line: "BTS", system: "BTS Sukhumvit / ARL" },
+            { id: "makkasan", name: "Makkasan (ARL / MRT Hub)", line: "ARL", system: "Airport Rail Link" },
+            { id: "silom", name: "Silom (MRT Blue Line)", line: "MRT", system: "MRT Blue Line" },
+            { id: "sala_daeng", name: "Sala Daeng (BTS Silom)", line: "BTS", system: "BTS Silom Line" },
+            { id: "bangsue", name: "Krung Thep Aphiwat / Bang Sue", line: "SRT", system: "SRT / MRT Hub" },
+            { id: "bkk_airport", name: "Suvarnabhumi Airport (BKK)", line: "ARL", system: "Airport Rail Link" },
+            { id: "dmk_airport", name: "Don Mueang Airport (DMK)", line: "SRT", system: "SRT Red Line" },
+            { id: "mo_chit", name: "Mo Chit (BTS Chatuchak)", line: "BTS", system: "BTS Sukhumvit" }
+        ];
+
+        // Sample static route mapping calculation logic
+        const routeData = {
+            "siam_asok": { fare: 33, time: 8, stops: 4, type: "direct", steps: [
+                { title: "Board BTS Sukhumvit Line", desc: "Take train towards Kheha at Siam Station (Platform 2).", line: "BTS", color: "bg-btsSukhumvit" },
+                { title: "Arrive at Asok Station", desc: "Exit directly to Terminal 21 Mall or walk across skywalk.", line: "DEST", color: "bg-slate-700" }
+            ]},
+            "siam_sukhumvit": { fare: 33, time: 10, stops: 4, type: "transfer", steps: [
+                { title: "Board BTS Sukhumvit Line", desc: "Ride 4 stops from Siam to Asok Station.", line: "BTS", color: "bg-btsSukhumvit" },
+                { title: "Walk to MRT Interchange", desc: "Use Skywalk down to MRT Sukhumvit Station.", line: "WALK", color: "bg-amber-500" },
+                { title: "Arrive at MRT Sukhumvit", desc: "Tap EMV Card or Token to enter MRT line.", line: "MRT", color: "bg-mrtBlue" }
+            ]},
+            "phayathai_bkk_airport": { fare: 45, time: 26, stops: 7, type: "direct", steps: [
+                { title: "Board Airport Rail Link (ARL)", desc: "Take train towards Suvarnabhumi Airport at Phaya Thai.", line: "ARL", color: "bg-arlRed" },
+                { title: "Arrive at Airport Station", desc: "Direct elevator access to Departure Terminal.", line: "DEST", color: "bg-slate-700" }
+            ]},
+            "siam_bkk_airport": { fare: 78, time: 38, stops: 9, type: "transfer", steps: [
+                { title: "Board BTS Sukhumvit Line", desc: "Ride 2 stops from Siam to Phaya Thai Station.", line: "BTS", color: "bg-btsSukhumvit" },
+                { title: "Transfer to Airport Rail Link", desc: "Follow signs to ARL Phaya Thai Station.", line: "WALK", color: "bg-amber-500" },
+                { title: "Board ARL Train", desc: "Ride ARL Express line to Suvarnabhumi BKK Airport.", line: "ARL", color: "bg-arlRed" }
+            ]}
+        };
+
+        // --- 2. LIVE DEPARTURES DATA MATRIX ---
+        const liveDepartures = {
+            "Siam": [
+                { line: "BTS Sukhumvit Line", dest: "Khu Khot", platform: "PF 1", timeSec: 110, status: "On Time", color: "bg-btsSukhumvit" },
+                { line: "BTS Sukhumvit Line", dest: "Kheha", platform: "PF 2", timeSec: 230, status: "On Time", color: "bg-btsSukhumvit" },
+                { line: "BTS Silom Line", dest: "National Stadium", platform: "PF 3", timeSec: 75, status: "Approaching", color: "bg-btsSilom" },
+                { line: "BTS Silom Line", dest: "Bang Wa", platform: "PF 4", timeSec: 320, status: "On Time", color: "bg-btsSilom" }
+            ],
+            "Asok": [
+                { line: "BTS Sukhumvit Line", dest: "Kheha", platform: "PF 2", timeSec: 90, status: "Approaching", color: "bg-btsSukhumvit" },
+                { line: "MRT Blue Line", dest: "Lak Song (Via Silom)", platform: "PF 1", timeSec: 180, status: "On Time", color: "bg-mrtBlue" },
+                { line: "MRT Blue Line", dest: "Tao Poon (Via Bang Sue)", platform: "PF 2", timeSec: 290, status: "On Time", color: "bg-mrtBlue" }
+            ],
+            "Phaya Thai": [
+                { line: "Airport Rail Link", dest: "Suvarnabhumi Airport (BKK)", platform: "PF 1", timeSec: 240, status: "On Time", color: "bg-arlRed" },
+                { line: "BTS Sukhumvit Line", dest: "Khu Khot", platform: "PF 1", timeSec: 120, status: "On Time", color: "bg-btsSukhumvit" }
+            ],
+            "Bang Sue": [
+                { line: "SRT Red Line", dest: "Don Mueang Airport (DMK)", platform: "PF 3", timeSec: 300, status: "On Time", color: "bg-red-800" },
+                { line: "MRT Blue Line", dest: "Tha Phra Loop", platform: "PF 1", timeSec: 150, status: "On Time", color: "bg-mrtBlue" }
+            ]
+        };
+
+        let selectedStation = "Siam";
+
+        // --- 3. DOM INIT & POPULATION ---
+        document.addEventListener("DOMContentLoaded", () => {
+            populateStationSelects();
+            calculateRoute();
+            renderDepartureBoard(selectedStation);
+            startLiveClock();
+            startCountdownLoop();
+
+            // Event Listeners
+            document.getElementById("originSelect").addEventListener("change", calculateRoute);
+            document.getElementById("destinationSelect").addEventListener("change", calculateRoute);
+            document.getElementById("swapStationsBtn").addEventListener("click", swapStations);
+
+            // Tab listeners for departures
+            document.querySelectorAll(".board-tab").forEach(tab => {
+                tab.addEventListener("click", (e) => {
+                    document.querySelectorAll(".board-tab").forEach(t => {
+                        t.classList.remove("bg-white", "text-slate-800", "shadow-xs");
+                        t.classList.add("text-slate-600");
+                    });
+                    e.target.classList.add("bg-white", "text-slate-800", "shadow-xs");
+                    e.target.classList.remove("text-slate-600");
+                    selectedStation = e.target.getAttribute("data-station");
+                    renderDepartureBoard(selectedStation);
+                });
+            });
+
+            // Accordion Toggles
+            document.querySelectorAll(".faq-toggle").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const content = btn.nextElementSibling;
+                    const icon = btn.querySelector(".fa-chevron-down");
+                    content.classList.toggle("hidden");
+                    icon.classList.toggle("rotate-180");
+                });
+            });
+        });
+
+        // Populate dropdown options
+        function populateStationSelects() {
+            const originSel = document.getElementById("originSelect");
+            const destSel = document.getElementById("destinationSelect");
+
+            originSel.innerHTML = "";
+            destSel.innerHTML = "";
+
+            stations.forEach((st, idx) => {
+                const opt1 = new Option(`${st.name} [${st.line}]`, st.id);
+                const opt2 = new Option(`${st.name} [${st.line}]`, st.id);
+                originSel.add(opt1);
+                destSel.add(opt2);
+            });
+
+            // Set default selections
+            originSel.value = "siam";
+            destSel.value = "asok";
+        }
+
+        function swapStations() {
+            const originSel = document.getElementById("originSelect");
+            const destSel = document.getElementById("destinationSelect");
+            const temp = originSel.value;
+            originSel.value = destSel.value;
+            destSel.value = temp;
+            calculateRoute();
+        }
+
+        // Calculation logic handler
+        function calculateRoute() {
+            const orig = document.getElementById("originSelect").value;
+            const dest = document.getElementById("destinationSelect").value;
+            const origObj = stations.find(s => s.id === orig);
+            const destObj = stations.find(s => s.id === dest);
+
+            document.getElementById("routeTitle").innerText = `${origObj.name.split(' ')[0]} ➔ ${destObj.name.split(' ')[0]}`;
+
+            if (orig === dest) {
+                document.getElementById("calcFare").innerText = "0 THB";
+                document.getElementById("calcTime").innerText = "0 Mins";
+                document.getElementById("calcStops").innerText = "0";
+                document.getElementById("transferBadge").innerText = "Same Station";
+                document.getElementById("transferBadge").className = "bg-slate-200 text-slate-800 text-xs font-bold px-3 py-1 rounded-full";
+                document.getElementById("stepsContainer").innerHTML = `
+                    <div class="p-4 bg-white rounded-xl border border-slate-200 text-slate-500 text-center">
+                        You have selected the same departure and destination station.
+                    </div>
+                `;
+                return;
+            }
+
+            const key1 = `${orig}_${dest}`;
+            const key2 = `${dest}_${orig}`;
+            const data = routeData[key1] || routeData[key2];
+
+            if (data) {
+                document.getElementById("calcFare").innerText = `${data.fare} THB`;
+                document.getElementById("calcTime").innerText = `${data.time} Mins`;
+                document.getElementById("calcStops").innerText = `${data.stops} Stops`;
+                document.getElementById("transferBadge").innerText = data.type === "direct" ? "Direct Line" : "1 Transfer Required";
+                document.getElementById("transferBadge").className = data.type === "direct" 
+                    ? "bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full" 
+                    : "bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full";
+
+                let stepsHTML = "";
+                data.steps.forEach(st => {
+                    stepsHTML += `
+                        <div class="flex items-start space-x-3 bg-white p-3 rounded-xl border border-slate-200 shadow-xs">
+                            <span class="${st.color} text-white text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">${st.line}</span>
+                            <div>
+                                <div class="font-bold text-slate-800">${st.title}</div>
+                                <div class="text-slate-500 text-xs mt-0.5">${st.desc}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+                document.getElementById("stepsContainer").innerHTML = stepsHTML;
+            } else {
+                // Generic Fallback calculation algorithm for unmapped pairs
+                const isCrossSystem = origObj.line !== destObj.line;
+                const estimatedFare = isCrossSystem ? 47 : 35;
+                const estimatedTime = isCrossSystem ? 22 : 14;
+
+                document.getElementById("calcFare").innerText = `~${estimatedFare} THB`;
+                document.getElementById("calcTime").innerText = `~${estimatedTime} Mins`;
+                document.getElementById("calcStops").innerText = `5 - 7 Stops`;
+                document.getElementById("transferBadge").innerText = isCrossSystem ? "System Transfer" : "Direct Transit";
+                document.getElementById("transferBadge").className = isCrossSystem 
+                    ? "bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full"
+                    : "bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full";
+
+                document.getElementById("stepsContainer").innerHTML = `
+                    <div class="flex items-start space-x-3 bg-white p-3 rounded-xl border border-slate-200">
+                        <span class="bg-slate-800 text-white text-[10px] font-bold px-2 py-1 rounded uppercase">${origObj.line}</span>
+                        <div>
+                            <div class="font-bold text-slate-800">Board train at ${origObj.name}</div>
+                            <div class="text-slate-500 text-xs">Follow directional overhead signs towards central connection hub.</div>
+                        </div>
+                    </div>
+                    ${isCrossSystem ? `
+                    <div class="flex items-start space-x-3 bg-white p-3 rounded-xl border border-slate-200">
+                        <span class="bg-amber-500 text-white text-[10px] font-bold px-2 py-1 rounded uppercase">TRANSFER</span>
+                        <div>
+                            <div class="font-bold text-slate-800">Interchange Hub Walk</div>
+                            <div class="text-slate-500 text-xs">Exit gates and walk across skywalk to ${destObj.line} gantry.</div>
+                        </div>
+                    </div>
+                    ` : ''}
+                    <div class="flex items-start space-x-3 bg-white p-3 rounded-xl border border-slate-200">
+                        <span class="bg-slate-700 text-white text-[10px] font-bold px-2 py-1 rounded uppercase">ARRIVE</span>
+                        <div>
+                            <div class="font-bold text-slate-800">Arrive at ${destObj.name}</div>
+                            <div class="text-slate-500 text-xs">Exit station via gate turnstiles.</div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Live Departure Board Render Function
+        function renderDepartureBoard(stationName) {
+            const tbody = document.getElementById("departureTableBody");
+            const list = liveDepartures[stationName] || [];
+
+            tbody.innerHTML = "";
+            list.forEach(item => {
+                const mins = Math.floor(item.timeSec / 60);
+                const secs = item.timeSec % 60;
+                const formattedTime = item.timeSec <= 30 ? "APPROACHING" : `${mins} min ${secs < 10 ? '0' : ''}${secs} sec`;
+
+                const tr = document.createElement("tr");
+                tr.className = "border-b border-slate-800/60 hover:bg-slate-800/30 transition-colors";
+                tr.innerHTML = `
+                    <td class="py-3.5 flex items-center space-x-2">
+                        <span class="w-2.5 h-2.5 rounded-full ${item.color}"></span>
+                        <span class="font-bold text-slate-200">${item.line}</span>
+                    </td>
+                    <td class="py-3.5 text-slate-300 font-medium">${item.dest}</td>
+                    <td class="py-3.5 text-slate-400">${item.platform}</td>
+                    <td class="py-3.5">
+                        <span class="bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded text-xs border border-emerald-500/20">
+                            ${item.status}
+                        </span>
+                    </td>
+                    <td class="py-3.5 text-right font-bold ${item.timeSec <= 30 ? 'text-amber-400 animate-pulse' : 'text-emerald-400'}">
+                        ${formattedTime}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Countdown tick loop handler
+        function startCountdownLoop() {
+            setInterval(() => {
+                Object.keys(liveDepartures).forEach(stKey => {
+                    liveDepartures[stKey].forEach(item => {
+                        if (item.timeSec > 5) {
+                            item.timeSec -= 1;
+                        } else {
+                            item.timeSec = Math.floor(Math.random() * 180) + 120; // reset loop dynamic
+                        }
+                    });
+                });
+                renderDepartureBoard(selectedStation);
+            }, 1000);
+        }
+
+        // Clock timer display
+        function startLiveClock() {
+            setInterval(() => {
+                const now = new Date();
+                document.getElementById("liveClock").innerText = `Current Time: ${now.toLocaleTimeString()}`;
+            }, 1000);
+        }
+    </script>
+    <script>
+        (() => {
+            const reportHeight = () => {
+                const height = Math.ceil(Math.max(
+                    document.documentElement.scrollHeight,
+                    document.body?.scrollHeight ?? 0
+                ));
+                window.parent.postMessage({ type: "metro-info-guide-height", height }, "*");
+            };
+            new ResizeObserver(reportHeight).observe(document.documentElement);
+            window.addEventListener("load", reportHeight);
+            window.addEventListener("resize", reportHeight);
+            reportHeight();
+        })();
+    </script>
+</body>
+</html>
