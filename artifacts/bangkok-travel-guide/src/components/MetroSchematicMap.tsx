@@ -476,12 +476,19 @@ export function MetroSchematicMap({
                   role={onStationSelect ? 'button' : undefined}
                   tabIndex={onStationSelect ? 0 : undefined}
                   aria-label={onStationSelect ? `Select station ${station.names.join(' / ')}` : undefined}
-                  onClick={(event) => event.stopPropagation()}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onStationSelect?.(station.names[0]!);
+                  }}
                   onKeyDown={(event) => {
                     if (!onStationSelect || (event.key !== 'Enter' && event.key !== ' ')) return;
                     event.preventDefault();
                     event.stopPropagation();
-                    onStationSelect(station.names[0]!);
+                    event.currentTarget.dispatchEvent(new MouseEvent('click', {
+                      bubbles: true,
+                      cancelable: true,
+                      view: window,
+                    }));
                   }}
                 >
                   {onStationSelect && (
