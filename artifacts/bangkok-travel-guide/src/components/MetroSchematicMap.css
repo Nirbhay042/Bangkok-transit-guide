@@ -81,6 +81,15 @@
 .metro-schematic__station-mark {
   cursor: pointer;
   outline: none;
+  transform: none !important;
+  transform-style: flat !important;
+  transition: none !important;
+  box-shadow: none !important;
+}
+
+.metro-schematic__svg .metro-schematic__station-mark:is(:hover, :active, :focus-visible) {
+  transform: none !important;
+  box-shadow: none !important;
 }
 
 .metro-schematic__station-mark:focus-visible .metro-schematic__station-halo {
