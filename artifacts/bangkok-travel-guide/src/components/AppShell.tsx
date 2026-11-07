@@ -162,6 +162,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
     { href: '/photos', label: 'Traveler photos' },
     { href: '/about', label: 'About' },
     { href: '/privacy-policy', label: 'Privacy Policy' },
+    { href: '/terms-of-use', label: 'Terms of Use' },
   ];
   return (
       <div className={shellClasses}>

@@ -21,7 +21,7 @@ type EmbeddedMessage =
   | { type: 'bkk-home-route-search'; from: string; to: string }
   | {
       type: 'bkk-home-feature-navigation';
-      path: '/guide/metro' | '/guide/places' | '/guide/streets' | '/guide/hotels' | '/about' | '/privacy-policy' | '/feedback';
+      path: '/guide/metro' | '/guide/places' | '/guide/streets' | '/guide/hotels' | '/about' | '/privacy-policy' | '/terms-of-use' | '/feedback';
     };
 
 const embeddedHomeHtml = sourceHtml
@@ -138,6 +138,7 @@ const embeddedHomeHtml = sourceHtml
           "#hotels": "/guide/hotels",
           "#about": "/about",
           "#privacy-policy": "/privacy-policy",
+          "#terms-of-use": "/terms-of-use",
           "#rate-us": "/feedback"
         };
         document.querySelectorAll('#homepage-features a[href^="#"], footer a[href^="#"]').forEach((link) => {
@@ -414,7 +415,7 @@ function buildHomeDocument(locale: keyof typeof homePricingTranslations) {
     )
     .replace(
       '<li><a href="#streets" class="hover:text-white transition">Night Markets</a></li>',
-      '<li><a href="#streets" class="hover:text-white transition">Night Markets</a></li>\n                        <li><a href="#privacy-policy" class="hover:text-white transition">Privacy Policy</a></li>',
+      '<li><a href="#streets" class="hover:text-white transition">Night Markets</a></li>\n                        <li><a href="#privacy-policy" class="hover:text-white transition">Privacy Policy</a></li>\n                        <li><a href="#terms-of-use" class="hover:text-white transition">Terms of Use</a></li>',
     )
     .replace(
       'const sectionIds = ["home", "homepage-features", "attractions"];',
@@ -483,7 +484,7 @@ export default function Home() {
       }
 
       if (event.data.type === 'bkk-home-feature-navigation') {
-        const allowedPaths = ['/guide/metro', '/guide/places', '/guide/streets', '/guide/hotels', '/about', '/privacy-policy', '/feedback'];
+        const allowedPaths = ['/guide/metro', '/guide/places', '/guide/streets', '/guide/hotels', '/about', '/privacy-policy', '/terms-of-use', '/feedback'];
         if (!allowedPaths.includes(event.data.path)) return;
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
         setLocation(event.data.path);
@@ -581,6 +582,7 @@ export default function Home() {
 
   return (
     <div className="page-shell" id="top">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <header className="topbar home-topbar">
         <a
           className="wordmark"
@@ -655,7 +657,7 @@ export default function Home() {
           </div>
         )}
       </header>
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <iframe
           key={frameKey}
           ref={frameRef}

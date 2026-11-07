@@ -20,6 +20,7 @@ const Photos = lazy(() => import('./pages/Photos'));
 const NotificationsPage = lazy(() => import('./pages/Notifications'));
 const SettingsPage = lazy(() => import('./pages/Settings'));
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicy'));
+const TermsOfUsePage = lazy(() => import('./pages/TermsOfUse'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const FeedbackPage = lazy(() => import('./pages/FeedbackPage'));
 const GuideEntryDetailsPage = lazy(() => import('./pages/GuideEntryDetailsPage').then((module) => ({ default: module.GuideEntryDetailsPage })));
@@ -201,6 +202,7 @@ function AuthPages() {
           <Route path="/"><Home /></Route>
           <Route path="/photo-credits"><PhotoCreditsPage /></Route>
           <Route path="/privacy-policy"><PrivacyPolicyPage /></Route>
+          <Route path="/terms-of-use"><TermsOfUsePage /></Route>
           <Route path="/about"><AboutPage /></Route>
           <Route path="/feedback"><FeedbackPage /></Route>
           <Route path="/guide/hotels"><GuideCategoryPage category="Hotels" /></Route>
