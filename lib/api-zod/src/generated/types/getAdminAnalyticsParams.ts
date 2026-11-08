@@ -9,4 +9,12 @@ import type { GetAdminAnalyticsRange } from './getAdminAnalyticsRange';
 
 export type GetAdminAnalyticsParams = {
 range?: GetAdminAnalyticsRange;
+/**
+ * Bangkok calendar date for a custom report range, inclusive
+ */
+startDate?: Date;
+/**
+ * Bangkok calendar date for a custom report range, inclusive
+ */
+endDate?: Date;
 };

@@ -1,4 +1,4 @@
-import { and, desc, gte, isNull, sql } from "drizzle-orm";
+import { and, desc, gte, isNull, lt, sql } from "drizzle-orm";
 import { Router, type IRouter } from "express";
 import { clerkClient } from "@clerk/express";
 import {
@@ -17,6 +17,7 @@ import { pruneExpiredAnalytics } from "../lib/siteAnalyticsRetention";
 const router: IRouter = Router();
 const REGISTRATION_PAGE_SIZE = 500;
 const MAX_REGISTRATION_PAGES = 50;
+const BANGKOK_DAY_MS = 24 * 60 * 60 * 1000;
 
 type SqlRow = Record<string, unknown>;
 
@@ -27,6 +28,15 @@ function numberValue(value: unknown): number {
 
 function asRows(result: { rows: unknown[] }): SqlRow[] {
   return result.rows.filter((row): row is SqlRow => typeof row === "object" && row !== null);
+}
+
+function parseBangkokDate(value: Date | string | undefined): Date | null {
+  const key = value instanceof Date
+    ? (Number.isNaN(value.getTime()) ? "" : value.toISOString().slice(0, 10))
+    : value ?? "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return null;
+  const parsed = new Date(`${key}T00:00:00+07:00`);
+  return Number.isNaN(parsed.getTime()) || getBangkokDateKey(parsed) !== key ? null : parsed;
 }
 
 async function countVisitorsSince(start: Date): Promise<number> {
@@ -41,14 +51,35 @@ async function countVisitorsSince(start: Date): Promise<number> {
 router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Promise<void> => {
   const query = GetAdminAnalyticsQueryParams.safeParse(req.query);
   if (!query.success) {
-    res.status(400).json({ error: "Choose a 7, 30, or 90 day analytics range." });
+    res.status(400).json({ error: "Choose today, 7, 30, 90 days, or a valid custom date range." });
     return;
   }
 
-  const days = Number(query.data.range.slice(0, -1));
   const now = new Date();
-  const rangeStart = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
   const todayStart = getBangkokDayStart(now);
+  let days: number;
+  let rangeStart: Date;
+  let rangeEndExclusive: Date;
+  if (query.data.range === "custom") {
+    const customStart = parseBangkokDate(query.data.startDate);
+    const customEnd = parseBangkokDate(query.data.endDate);
+    if (!customStart || !customEnd || customEnd < customStart
+      || getBangkokDateKey(customEnd) > getBangkokDateKey(now)) {
+      res.status(400).json({ error: "Choose valid custom dates ending today or earlier." });
+      return;
+    }
+    days = Math.floor((customEnd.getTime() - customStart.getTime()) / BANGKOK_DAY_MS) + 1;
+    if (days > 90) {
+      res.status(400).json({ error: "Custom analytics ranges are limited to 90 days." });
+      return;
+    }
+    rangeStart = customStart;
+    rangeEndExclusive = new Date(customEnd.getTime() + BANGKOK_DAY_MS);
+  } else {
+    days = query.data.range === "today" ? 1 : Number(query.data.range.slice(0, -1));
+    rangeEndExclusive = new Date(todayStart.getTime() + BANGKOK_DAY_MS);
+    rangeStart = new Date(rangeEndExclusive.getTime() - days * BANGKOK_DAY_MS);
+  }
   const weekStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
   const monthStart = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
   const activeSince = new Date(now.getTime() - 5 * 60 * 1000);
@@ -82,10 +113,13 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
         averageSessionSeconds: sql<number>`coalesce(round(avg(${siteAnalyticsSessionsTable.durationSeconds})::numeric, 1), 0)::float`,
       })
         .from(siteAnalyticsSessionsTable)
-        .where(gte(siteAnalyticsSessionsTable.startedAt, rangeStart)),
+        .where(and(
+          gte(siteAnalyticsSessionsTable.startedAt, rangeStart),
+          lt(siteAnalyticsSessionsTable.startedAt, rangeEndExclusive),
+        )),
       db.select({ total: sql<number>`count(*)::int` })
         .from(siteAnalyticsEventsTable)
-        .where(andEventTypeSince("page_view", rangeStart)),
+        .where(andEventTypeInRange("page_view", rangeStart, rangeEndExclusive)),
       db.select({ total: sql<number>`count(*)::int` })
         .from(siteAnalyticsSessionsTable)
         .where(and(
@@ -96,7 +130,7 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
         limit: REGISTRATION_PAGE_SIZE,
         offset: 0,
         createdAtAfter: rangeStart.getTime(),
-        createdAtBefore: now.getTime(),
+        createdAtBefore: rangeEndExclusive.getTime() - 1,
         orderBy: "-created_at",
       }),
       countVisitorsSince(todayStart),
@@ -107,7 +141,7 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
         FROM (
           SELECT visitor_hash
           FROM site_analytics_sessions
-          WHERE started_at >= ${rangeStart}
+           WHERE started_at >= ${rangeStart} AND started_at < ${rangeEndExclusive}
           GROUP BY visitor_hash
           HAVING count(*) > 1
         ) AS returning_visitors
@@ -121,8 +155,10 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
           SELECT s.session_hash, count(e.id) FILTER (WHERE e.event_type = 'page_view') AS page_views
           FROM site_analytics_sessions s
           LEFT JOIN site_analytics_events e
-            ON e.session_hash = s.session_hash AND e.created_at >= ${rangeStart}
-          WHERE s.started_at >= ${rangeStart}
+             ON e.session_hash = s.session_hash
+               AND e.created_at >= ${rangeStart}
+               AND e.created_at < ${rangeEndExclusive}
+           WHERE s.started_at >= ${rangeStart} AND s.started_at < ${rangeEndExclusive}
           GROUP BY s.session_hash
         ) AS session_page_counts
       `),
@@ -132,7 +168,7 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
           count(*)::int AS sessions,
           coalesce(round(avg(duration_seconds)), 0)::int AS average_seconds
         FROM site_analytics_sessions
-        WHERE started_at >= ${rangeStart}
+        WHERE started_at >= ${rangeStart} AND started_at < ${rangeEndExclusive}
         GROUP BY 1
         ORDER BY 1
       `),
@@ -140,38 +176,40 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
         SELECT to_char(date_trunc('day', created_at AT TIME ZONE 'Asia/Bangkok'), 'YYYY-MM-DD') AS day,
           count(*) FILTER (WHERE event_type = 'page_view')::int AS page_views
         FROM site_analytics_events
-        WHERE created_at >= ${rangeStart}
+        WHERE created_at >= ${rangeStart} AND created_at < ${rangeEndExclusive}
         GROUP BY 1
         ORDER BY 1
       `),
       db.execute(sql`
         SELECT page_key AS key, count(*)::int AS count
         FROM site_analytics_events
-        WHERE event_type = 'page_view' AND created_at >= ${rangeStart} AND page_key IS NOT NULL
+        WHERE event_type = 'page_view' AND created_at >= ${rangeStart}
+          AND created_at < ${rangeEndExclusive} AND page_key IS NOT NULL
         GROUP BY page_key ORDER BY count DESC LIMIT 8
       `),
       db.execute(sql`
         SELECT feature_key AS key, count(*)::int AS count
         FROM site_analytics_events
-        WHERE event_type = 'feature_use' AND created_at >= ${rangeStart} AND feature_key IS NOT NULL
+        WHERE event_type = 'feature_use' AND created_at >= ${rangeStart}
+          AND created_at < ${rangeEndExclusive} AND feature_key IS NOT NULL
         GROUP BY feature_key ORDER BY count DESC LIMIT 8
       `),
       db.execute(sql`
         SELECT source_category AS key, count(*)::int AS count
         FROM site_analytics_sessions
-        WHERE started_at >= ${rangeStart}
+        WHERE started_at >= ${rangeStart} AND started_at < ${rangeEndExclusive}
         GROUP BY source_category ORDER BY count DESC
       `),
       db.execute(sql`
         SELECT device_category AS key, count(*)::int AS count
         FROM site_analytics_sessions
-        WHERE started_at >= ${rangeStart}
+        WHERE started_at >= ${rangeStart} AND started_at < ${rangeEndExclusive}
         GROUP BY device_category ORDER BY count DESC
       `),
       db.execute(sql`
         SELECT browser_category AS key, count(*)::int AS count
         FROM site_analytics_sessions
-        WHERE started_at >= ${rangeStart}
+        WHERE started_at >= ${rangeStart} AND started_at < ${rangeEndExclusive}
         GROUP BY browser_category ORDER BY count DESC
       `),
       db.execute(sql`
@@ -187,7 +225,10 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
         createdAt: siteAnalyticsEventsTable.createdAt,
       })
         .from(siteAnalyticsEventsTable)
-        .where(gte(siteAnalyticsEventsTable.createdAt, rangeStart))
+        .where(and(
+          gte(siteAnalyticsEventsTable.createdAt, rangeStart),
+          lt(siteAnalyticsEventsTable.createdAt, rangeEndExclusive),
+        ))
         .orderBy(desc(siteAnalyticsEventsTable.createdAt))
         .limit(20),
       clerkClient.users.getUserList({ limit: 1 }),
@@ -207,7 +248,7 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
             limit: REGISTRATION_PAGE_SIZE,
             offset: pageIndex * REGISTRATION_PAGE_SIZE,
             createdAtAfter: rangeStart.getTime(),
-            createdAtBefore: now.getTime(),
+            createdAtBefore: rangeEndExclusive.getTime() - 1,
             orderBy: "-created_at",
           });
       for (const user of page.data) {
@@ -229,7 +270,7 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
       numberValue(row.page_views),
     ]));
     const daily = Array.from({ length: days }, (_, index) => {
-      const date = new Date(now.getTime() - (days - index - 1) * 24 * 60 * 60 * 1000);
+      const date = new Date(rangeStart.getTime() + index * BANGKOK_DAY_MS);
       const day = getBangkokDateKey(date);
       const dailySessions = sessionsByDay.get(day);
       return {
@@ -301,8 +342,10 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
   }
 });
 
-function andEventTypeSince(eventType: string, start: Date) {
-  return sql`${siteAnalyticsEventsTable.eventType} = ${eventType} AND ${siteAnalyticsEventsTable.createdAt} >= ${start}`;
+function andEventTypeInRange(eventType: string, start: Date, endExclusive: Date) {
+  return sql`${siteAnalyticsEventsTable.eventType} = ${eventType}
+    AND ${siteAnalyticsEventsTable.createdAt} >= ${start}
+    AND ${siteAnalyticsEventsTable.createdAt} < ${endExclusive}`;
 }
 
 export default router;

@@ -135,6 +135,84 @@ export interface AnalyticsRecentEvent {
   createdAt: string;
 }
 
+export interface AdminOverviewRecentRegistration {
+  id: string;
+  name: string;
+  /** @nullable */
+  email: string | null;
+  createdAt: number;
+}
+
+export interface AdminUser {
+  id: string;
+  /** @nullable */
+  email: string | null;
+  name: string;
+  firstName: string;
+  lastName: string;
+  /** @nullable */
+  username: string | null;
+  createdAt: number;
+  /** @nullable */
+  lastSignInAt: number | null;
+  banned: boolean;
+  locked: boolean;
+  emailVerified: boolean;
+}
+
+export interface AdminUserList {
+  users: AdminUser[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface AdminUserInviteInput {
+  /** @maxLength 254 */
+  email: string;
+}
+
+export interface AdminUserInvitation {
+  id: string;
+  email: string;
+}
+
+export interface AdminUserProfileInput {
+  /** @maxLength 100 */
+  firstName: string;
+  /** @maxLength 100 */
+  lastName: string;
+}
+
+export type AdminOverviewSystemDatabase = typeof AdminOverviewSystemDatabase[keyof typeof AdminOverviewSystemDatabase];
+
+
+export const AdminOverviewSystemDatabase = {
+  healthy: 'healthy',
+  unavailable: 'unavailable',
+} as const;
+
+export type AdminOverviewSystem = {
+  database: AdminOverviewSystemDatabase;
+  uptimeSeconds: number;
+  heapUsedBytes: number;
+  emailAlertsConfigured: boolean;
+};
+
+export interface AdminOverview {
+  users: number;
+  travelerProfiles: number;
+  tripPlans: number;
+  publishedReviews: number;
+  discussions: number;
+  travelerPhotos: number;
+  pendingReports: number;
+  activeErrors: number;
+  errorsLast24Hours: number;
+  recentRegistrations: AdminOverviewRecentRegistration[];
+  system: AdminOverviewSystem;
+}
+
 export type AdminAnalyticsMetricsSubscriptionStatus = typeof AdminAnalyticsMetricsSubscriptionStatus[keyof typeof AdminAnalyticsMetricsSubscriptionStatus];
 
 
@@ -163,9 +241,11 @@ export type AdminAnalyticsReportRange = typeof AdminAnalyticsReportRange[keyof t
 
 
 export const AdminAnalyticsReportRange = {
+  today: 'today',
   '7d': '7d',
   '30d': '30d',
   '90d': '90d',
+  custom: 'custom',
 } as const;
 
 export interface AdminAnalyticsReport {
@@ -919,15 +999,89 @@ export interface MetroTimetableResponse {
 
 export type GetAdminAnalyticsParams = {
 range?: GetAdminAnalyticsRange;
+/**
+ * Bangkok calendar date for a custom report range, inclusive
+ */
+startDate?: string;
+/**
+ * Bangkok calendar date for a custom report range, inclusive
+ */
+endDate?: string;
 };
 
 export type GetAdminAnalyticsRange = typeof GetAdminAnalyticsRange[keyof typeof GetAdminAnalyticsRange];
 
 
 export const GetAdminAnalyticsRange = {
+  today: 'today',
   '7d': '7d',
   '30d': '30d',
   '90d': '90d',
+  custom: 'custom',
+} as const;
+
+export type ListAdminUsersParams = {
+/**
+ * @minimum 0
+ */
+page?: number;
+/**
+ * @maxLength 100
+ */
+q?: string;
+status?: ListAdminUsersStatus;
+sort?: ListAdminUsersSort;
+};
+
+export type ListAdminUsersStatus = typeof ListAdminUsersStatus[keyof typeof ListAdminUsersStatus];
+
+
+export const ListAdminUsersStatus = {
+  all: 'all',
+  active: 'active',
+  suspended: 'suspended',
+} as const;
+
+export type ListAdminUsersSort = typeof ListAdminUsersSort[keyof typeof ListAdminUsersSort];
+
+
+export const ListAdminUsersSort = {
+  '-created_at': '-created_at',
+  created_at: 'created_at',
+  '-last_sign_in_at': '-last_sign_in_at',
+  last_sign_in_at: 'last_sign_in_at',
+  first_name: 'first_name',
+  '-first_name': '-first_name',
+} as const;
+
+export type ExportAdminUsersParams = {
+/**
+ * @maxLength 100
+ */
+q?: string;
+status?: ExportAdminUsersStatus;
+sort?: ExportAdminUsersSort;
+};
+
+export type ExportAdminUsersStatus = typeof ExportAdminUsersStatus[keyof typeof ExportAdminUsersStatus];
+
+
+export const ExportAdminUsersStatus = {
+  all: 'all',
+  active: 'active',
+  suspended: 'suspended',
+} as const;
+
+export type ExportAdminUsersSort = typeof ExportAdminUsersSort[keyof typeof ExportAdminUsersSort];
+
+
+export const ExportAdminUsersSort = {
+  '-created_at': '-created_at',
+  created_at: 'created_at',
+  '-last_sign_in_at': '-last_sign_in_at',
+  last_sign_in_at: 'last_sign_in_at',
+  first_name: 'first_name',
+  '-first_name': '-first_name',
 } as const;
 
 export type GetMetroTimetableParams = {

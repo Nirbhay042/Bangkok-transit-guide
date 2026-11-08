@@ -22,6 +22,12 @@ import type {
 import type {
   AdminAnalyticsReport,
   AdminFeedbackPage,
+  AdminOverview,
+  AdminUser,
+  AdminUserInvitation,
+  AdminUserInviteInput,
+  AdminUserList,
+  AdminUserProfileInput,
   AnalyticsEventInput,
   AnalyticsEventReceipt,
   AnalyticsForgetInput,
@@ -31,6 +37,7 @@ import type {
   ContentReportResolutionInput,
   ContentReportResolutionResponse,
   DeleteResult,
+  ExportAdminUsersParams,
   Favorite,
   FavoriteList,
   ForumComment,
@@ -44,6 +51,7 @@ import type {
   GetReviewPhotoParams,
   HealthStatus,
   ListAdminFeedbackParams,
+  ListAdminUsersParams,
   ListForumPostsParams,
   ListModerationReportsParams,
   ListReviewPhotosParams,
@@ -375,6 +383,504 @@ export function useGetAdminAnalytics<TData = Awaited<ReturnType<typeof getAdminA
 
 
 
+
+export const getGetAdminOverviewUrl = () => {
+
+
+
+
+  return `/api/admin/overview`
+}
+
+/**
+ * @summary Get the operational dashboard summary for administrators
+ */
+export const getAdminOverview = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminOverview> => {
+
+  return customFetch<AdminOverview>(getGetAdminOverviewUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminOverviewQueryKey = () => {
+    return [
+    `/api/admin/overview`
+    ] as const;
+    }
+
+
+export const getGetAdminOverviewQueryOptions = <TData = Awaited<ReturnType<typeof getAdminOverview>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminOverview>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminOverviewQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminOverview>>> = ({ signal }) => getAdminOverview({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminOverview>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminOverviewQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminOverview>>>
+export type GetAdminOverviewQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get the operational dashboard summary for administrators
+ */
+
+export function useGetAdminOverview<TData = Awaited<ReturnType<typeof getAdminOverview>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminOverview>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminOverviewQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListAdminUsersUrl = (params?: ListAdminUsersParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/users?${stringifiedParams}` : `/api/admin/users`
+}
+
+/**
+ * @summary Search and filter traveler accounts
+ */
+export const listAdminUsers = async (params?: ListAdminUsersParams, options?: Parameters<typeof customFetch>[1]): Promise<AdminUserList> => {
+
+  return customFetch<AdminUserList>(getListAdminUsersUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdminUsersQueryKey = (params?: ListAdminUsersParams,) => {
+    return [
+    `/api/admin/users`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListAdminUsersQueryOptions = <TData = Awaited<ReturnType<typeof listAdminUsers>>, TError = ErrorType<void>>(params?: ListAdminUsersParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminUsers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminUsersQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminUsers>>> = ({ signal }) => listAdminUsers(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminUsers>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAdminUsersQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminUsers>>>
+export type ListAdminUsersQueryError = ErrorType<void>
+
+
+/**
+ * @summary Search and filter traveler accounts
+ */
+
+export function useListAdminUsers<TData = Awaited<ReturnType<typeof listAdminUsers>>, TError = ErrorType<void>>(
+ params?: ListAdminUsersParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminUsers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAdminUsersQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getExportAdminUsersUrl = (params?: ExportAdminUsersParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/users/export?${stringifiedParams}` : `/api/admin/users/export`
+}
+
+/**
+ * @summary Download the filtered traveler directory as CSV
+ */
+export const exportAdminUsers = async (params?: ExportAdminUsersParams, options?: Parameters<typeof customFetch>[1]): Promise<string> => {
+
+  return customFetch<string>(getExportAdminUsersUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getExportAdminUsersQueryKey = (params?: ExportAdminUsersParams,) => {
+    return [
+    `/api/admin/users/export`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getExportAdminUsersQueryOptions = <TData = Awaited<ReturnType<typeof exportAdminUsers>>, TError = ErrorType<void>>(params?: ExportAdminUsersParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof exportAdminUsers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getExportAdminUsersQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof exportAdminUsers>>> = ({ signal }) => exportAdminUsers(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof exportAdminUsers>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ExportAdminUsersQueryResult = NonNullable<Awaited<ReturnType<typeof exportAdminUsers>>>
+export type ExportAdminUsersQueryError = ErrorType<void>
+
+
+/**
+ * @summary Download the filtered traveler directory as CSV
+ */
+
+export function useExportAdminUsers<TData = Awaited<ReturnType<typeof exportAdminUsers>>, TError = ErrorType<void>>(
+ params?: ExportAdminUsersParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof exportAdminUsers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getExportAdminUsersQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getInviteAdminUserUrl = () => {
+
+
+
+
+  return `/api/admin/users/invitations`
+}
+
+/**
+ * @summary Send a Clerk-managed invitation to a traveler
+ */
+export const inviteAdminUser = async (adminUserInviteInput: AdminUserInviteInput, options?: Parameters<typeof customFetch>[1]): Promise<AdminUserInvitation> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminUserInvitation>(getInviteAdminUserUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminUserInviteInput)
+  }
+);}
+
+
+
+
+
+export const getInviteAdminUserMutationKey = () => ['inviteAdminUser'] as const;
+
+export const getInviteAdminUserMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof inviteAdminUser>>, TError,InviteAdminUserMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof inviteAdminUser>>, TError,InviteAdminUserMutationVariables, TContext> => {
+
+const mutationKey = getInviteAdminUserMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof inviteAdminUser>>, InviteAdminUserMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  inviteAdminUser(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type InviteAdminUserMutationResult = NonNullable<Awaited<ReturnType<typeof inviteAdminUser>>>
+    export type InviteAdminUserMutationBody = BodyType<AdminUserInviteInput>
+    export type InviteAdminUserMutationError = ErrorType<void>
+    export type InviteAdminUserMutationVariables = {data: BodyType<AdminUserInviteInput>}
+
+    /**
+ * @summary Send a Clerk-managed invitation to a traveler
+ */
+export const useInviteAdminUser = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof inviteAdminUser>>, TError,InviteAdminUserMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof inviteAdminUser>>,
+        TError,
+        InviteAdminUserMutationVariables,
+        TContext
+      > => {
+      return useMutation(getInviteAdminUserMutationOptions(options));
+    }
+
+export const getUpdateAdminUserProfileUrl = (userId: string,) => {
+
+
+
+
+  return `/api/admin/users/${userId}/profile`
+}
+
+/**
+ * @summary Update basic traveler profile fields
+ */
+export const updateAdminUserProfile = async (userId: string,
+    adminUserProfileInput: AdminUserProfileInput, options?: Parameters<typeof customFetch>[1]): Promise<AdminUser> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminUser>(getUpdateAdminUserProfileUrl(userId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminUserProfileInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateAdminUserProfileMutationKey = () => ['updateAdminUserProfile'] as const;
+
+export const getUpdateAdminUserProfileMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminUserProfile>>, TError,UpdateAdminUserProfileMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminUserProfile>>, TError,UpdateAdminUserProfileMutationVariables, TContext> => {
+
+const mutationKey = getUpdateAdminUserProfileMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminUserProfile>>, UpdateAdminUserProfileMutationVariables> = (props) => {
+          const {userId,data} = props ?? {};
+
+          return  updateAdminUserProfile(userId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminUserProfileMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminUserProfile>>>
+    export type UpdateAdminUserProfileMutationBody = BodyType<AdminUserProfileInput>
+    export type UpdateAdminUserProfileMutationError = ErrorType<void>
+    export type UpdateAdminUserProfileMutationVariables = {userId: string;data: BodyType<AdminUserProfileInput>}
+
+    /**
+ * @summary Update basic traveler profile fields
+ */
+export const useUpdateAdminUserProfile = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminUserProfile>>, TError,UpdateAdminUserProfileMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminUserProfile>>,
+        TError,
+        UpdateAdminUserProfileMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateAdminUserProfileMutationOptions(options));
+    }
+
+export const getChangeAdminUserStatusUrl = (userId: string,
+    action: 'ban' | 'unban',) => {
+
+
+
+
+  return `/api/admin/users/${userId}/${action}`
+}
+
+/**
+ * @summary Suspend or restore a traveler account
+ */
+export const changeAdminUserStatus = async (userId: string,
+    action: 'ban' | 'unban', options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getChangeAdminUserStatusUrl(userId,action),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getChangeAdminUserStatusMutationKey = () => ['changeAdminUserStatus'] as const;
+
+export const getChangeAdminUserStatusMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changeAdminUserStatus>>, TError,ChangeAdminUserStatusMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof changeAdminUserStatus>>, TError,ChangeAdminUserStatusMutationVariables, TContext> => {
+
+const mutationKey = getChangeAdminUserStatusMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof changeAdminUserStatus>>, ChangeAdminUserStatusMutationVariables> = (props) => {
+          const {userId,action} = props ?? {};
+
+          return  changeAdminUserStatus(userId,action,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ChangeAdminUserStatusMutationResult = NonNullable<Awaited<ReturnType<typeof changeAdminUserStatus>>>
+
+    export type ChangeAdminUserStatusMutationError = ErrorType<void>
+    export type ChangeAdminUserStatusMutationVariables = {userId: string;action: 'ban' | 'unban'}
+
+    /**
+ * @summary Suspend or restore a traveler account
+ */
+export const useChangeAdminUserStatus = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changeAdminUserStatus>>, TError,ChangeAdminUserStatusMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof changeAdminUserStatus>>,
+        TError,
+        ChangeAdminUserStatusMutationVariables,
+        TContext
+      > => {
+      return useMutation(getChangeAdminUserStatusMutationOptions(options));
+    }
 
 export const getHealthCheckUrl = () => {
 

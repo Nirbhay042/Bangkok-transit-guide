@@ -7,15 +7,18 @@ import {
   ArrowRight,
   CheckCircle2,
   Database,
+  Download,
   Eye,
   FileClock,
   Flag,
   MessageSquare,
+  Pencil,
   RefreshCw,
   Search,
   ShieldCheck,
   Star,
   Users,
+  UserPlus,
 } from "lucide-react";
 import { Link } from "wouter";
 import { AppShell, ErrorPanel, LoadingPanel } from "../components/AppShell";
@@ -33,6 +36,12 @@ type AdminOverview = {
   pendingReports: number;
   activeErrors: number;
   errorsLast24Hours: number;
+  recentRegistrations: {
+    id: string;
+    name: string;
+    email: string | null;
+    createdAt: number;
+  }[];
   system: {
     database: "healthy" | "unavailable";
     uptimeSeconds: number;
@@ -44,11 +53,18 @@ type AdminUser = {
   id: string;
   email: string | null;
   name: string;
+  firstName: string;
+  lastName: string;
+  username: string | null;
   createdAt: number;
   lastSignInAt: number | null;
   banned: boolean;
+  locked: boolean;
+  emailVerified: boolean;
 };
 type UserList = { users: AdminUser[]; total: number; page: number; pageSize: number };
+type UserStatusFilter = "all" | "active" | "suspended";
+type UserSort = "-created_at" | "created_at" | "-last_sign_in_at" | "last_sign_in_at" | "first_name" | "-first_name";
 type ErrorEvent = {
   id: number;
   method: string;
@@ -123,6 +139,12 @@ export default function Admin() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
   const [feedback, setFeedback] = useState("");
+  const [userStatus, setUserStatus] = useState<UserStatusFilter>("all");
+  const [userSort, setUserSort] = useState<UserSort>("-created_at");
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [editUser, setEditUser] = useState<AdminUser | null>(null);
+  const [editFirstName, setEditFirstName] = useState("");
+  const [editLastName, setEditLastName] = useState("");
 
   const access = useQuery({
     queryKey: ["admin-access"],
@@ -139,8 +161,8 @@ export default function Admin() {
     refetchInterval: 30_000,
   });
   const users = useQuery({
-    queryKey: ["admin-users", search, page],
-    queryFn: () => requestJson<UserList>(`/api/admin/users?page=${page}&q=${encodeURIComponent(search)}`),
+    queryKey: ["admin-users", search, page, userStatus, userSort],
+    queryFn: () => requestJson<UserList>(`/api/admin/users?page=${page}&q=${encodeURIComponent(search)}&status=${userStatus}&sort=${encodeURIComponent(userSort)}`),
     enabled: allowed && tab === "users",
     placeholderData: (previous) => previous,
   });
@@ -170,6 +192,50 @@ export default function Admin() {
       void cache.invalidateQueries({ queryKey: ["admin-users"] });
       void cache.invalidateQueries({ queryKey: ["admin-audit"] });
     },
+  });
+  const inviteUser = useMutation({
+    mutationFn: (email: string) => requestJson<{ id: string; email: string }>("/api/admin/users/invitations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    }),
+    onSuccess: (invitation) => {
+      setInviteEmail("");
+      setFeedback(`Invitation sent to ${invitation.email}. The traveler will set their own sign-in credentials.`);
+      void cache.invalidateQueries({ queryKey: ["admin-audit"] });
+    },
+  });
+  const editUserProfile = useMutation({
+    mutationFn: ({ id, firstName, lastName }: { id: string; firstName: string; lastName: string }) =>
+      requestJson<AdminUser>(`/api/admin/users/${encodeURIComponent(id)}/profile`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ firstName, lastName }),
+      }),
+    onSuccess: () => {
+      setEditUser(null);
+      setFeedback("Traveler profile updated.");
+      void cache.invalidateQueries({ queryKey: ["admin-users"] });
+      void cache.invalidateQueries({ queryKey: ["admin-audit"] });
+    },
+  });
+  const exportUsers = useMutation({
+    mutationFn: async () => {
+      const params = new URLSearchParams({ q: search, status: userStatus, sort: userSort });
+      const response = await fetch(`/api/admin/users/export?${params}`, { credentials: "include" });
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({})) as { error?: string };
+        throw new Error(body.error || "User export failed.");
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "bangkok-transit-guide-users.csv";
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    },
+    onSuccess: () => setFeedback("Filtered user directory downloaded as CSV."),
   });
   const resolveEvent = useMutation({
     mutationFn: (id: number) =>
@@ -264,6 +330,25 @@ export default function Admin() {
                     <small>{summary?.system.emailAlertsConfigured ? "Resend alerts are enabled in production." : "Incidents are saved here; a verified sender is required for email."}</small>
                   </article>
                 </div>
+                <section className="admin-section" aria-label="Recent registrations">
+                  <div className="admin-section-heading">
+                    <div><span className="mini-label">LATEST ACCOUNTS</span><h2>Recently registered</h2></div>
+                    <button type="button" className="admin-action" onClick={() => setTab("users")}>Open user management</button>
+                  </div>
+                  {summary?.recentRegistrations.length ? (
+                    <div className="admin-table-wrap">
+                      <table className="admin-table">
+                        <thead><tr><th>Traveler</th><th>Registered</th></tr></thead>
+                        <tbody>{summary.recentRegistrations.map((user) => (
+                          <tr key={user.id}>
+                            <td><strong>{user.name}</strong><span>{user.email ?? "No email address"}</span></td>
+                            <td>{formatDate(user.createdAt)}</td>
+                          </tr>
+                        ))}</tbody>
+                      </table>
+                    </div>
+                  ) : <p className="admin-empty">No registered accounts yet.</p>}
+                </section>
                 <div className="admin-shortcuts">
                   <Link href="/moderation"><Flag size={16} /> Open content moderation <ArrowRight size={15} /></Link>
                   <Link href="/guide/metro"><Activity size={16} /> View public guide <ArrowRight size={15} /></Link>
@@ -277,24 +362,73 @@ export default function Admin() {
 
         {tab === "users" && (
           <section className="admin-section" aria-label="User directory">
-            <div className="admin-section-heading"><div><span className="mini-label">ACCOUNT MANAGEMENT</span><h2>Traveler accounts</h2></div><span>{users.data?.total ?? 0} total</span></div>
-            <label className="admin-search"><Search size={16} /><input value={search} onChange={(event) => { setSearch(event.target.value); setPage(0); }} placeholder="Search name or email" aria-label="Search user accounts" /></label>
+            <div className="admin-section-heading">
+              <div><span className="mini-label">ACCOUNT MANAGEMENT</span><h2>Traveler accounts</h2></div>
+              <span>{users.data?.total ?? 0} matching accounts</span>
+            </div>
+            <div className="admin-user-tools">
+              <label className="admin-search"><Search size={16} /><input value={search} onChange={(event) => { setSearch(event.target.value); setPage(0); }} placeholder="Search name, email, or user ID" aria-label="Search user accounts" /></label>
+              <label className="admin-user-filter">Status
+                <select value={userStatus} onChange={(event) => { setUserStatus(event.target.value as UserStatusFilter); setPage(0); }}>
+                  <option value="all">All accounts</option><option value="active">Active</option><option value="suspended">Suspended</option>
+                </select>
+              </label>
+              <label className="admin-user-filter">Sort
+                <select value={userSort} onChange={(event) => { setUserSort(event.target.value as UserSort); setPage(0); }}>
+                  <option value="-created_at">Newest joined</option><option value="created_at">Oldest joined</option>
+                  <option value="-last_sign_in_at">Recent sign-in</option><option value="last_sign_in_at">Oldest sign-in</option>
+                  <option value="first_name">Name A–Z</option><option value="-first_name">Name Z–A</option>
+                </select>
+              </label>
+              <button className="admin-action" type="button" disabled={exportUsers.isPending} onClick={() => exportUsers.mutate()}>
+                <Download size={15} /> {exportUsers.isPending ? "Preparing…" : "Export CSV"}
+              </button>
+            </div>
+            <form className="admin-invite-form" onSubmit={(event) => {
+              event.preventDefault();
+              if (inviteEmail.trim()) inviteUser.mutate(inviteEmail.trim());
+            }}>
+              <label htmlFor="admin-invite-email">Invite a traveler</label>
+              <input id="admin-invite-email" type="email" required maxLength={254} value={inviteEmail} onChange={(event) => setInviteEmail(event.target.value)} placeholder="traveler@example.com" />
+              <button className="admin-action" type="submit" disabled={inviteUser.isPending}><UserPlus size={15} />{inviteUser.isPending ? "Sending…" : "Send invite"}</button>
+              <p>Clerk sends the invitation; travelers set their own credentials. Admins cannot view or set passwords.</p>
+            </form>
+            {editUser && (
+              <form className="admin-edit-user" onSubmit={(event) => {
+                event.preventDefault();
+                editUserProfile.mutate({ id: editUser.id, firstName: editFirstName, lastName: editLastName });
+              }}>
+                <div className="admin-section-heading"><div><span className="mini-label">EDIT PROFILE</span><h3>{editUser.email ?? editUser.id}</h3></div></div>
+                <label>First name<input maxLength={100} value={editFirstName} onChange={(event) => setEditFirstName(event.target.value)} /></label>
+                <label>Last name<input maxLength={100} value={editLastName} onChange={(event) => setEditLastName(event.target.value)} /></label>
+                <button className="admin-action" type="submit" disabled={editUserProfile.isPending}>{editUserProfile.isPending ? "Saving…" : "Save changes"}</button>
+                <button className="admin-action" type="button" onClick={() => setEditUser(null)}>Cancel</button>
+              </form>
+            )}
             {users.isLoading ? <LoadingPanel label="Loading accounts" /> : users.isError ? <ErrorPanel message="User accounts could not be loaded." retry={() => users.refetch()} /> : (
               <>
                 <div className="admin-table-wrap">
                   <table className="admin-table">
-                    <thead><tr><th>Traveler</th><th>Joined</th><th>Last sign-in</th><th>Status</th><th>Action</th></tr></thead>
+                    <thead><tr><th>Traveler</th><th>Joined</th><th>Last sign-in</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead>
                     <tbody>{users.data?.users.map((user) => (
                       <tr key={user.id}>
-                        <td><strong>{user.name}</strong><span>{user.email ?? "No email address"}</span></td>
+                        <td><strong>{user.name}</strong><span>{user.username ? `@${user.username} · ` : ""}{user.id}</span></td>
                         <td>{formatDate(user.createdAt)}</td>
                         <td>{formatDate(user.lastSignInAt)}</td>
-                        <td><span className={`admin-status ${user.banned ? "is-unavailable" : "is-healthy"}`}>{user.banned ? "suspended" : "active"}</span></td>
-                        <td><button className={user.banned ? "admin-action" : "admin-action is-danger"} type="button" disabled={userAction.isPending} onClick={() => {
+                        <td><span>{user.email ?? "No email"}</span><span className={`admin-status ${user.emailVerified ? "is-healthy" : "is-unavailable"}`}>{user.emailVerified ? "verified" : "unverified"}</span></td>
+                        <td><span className={`admin-status ${user.banned || user.locked ? "is-unavailable" : "is-healthy"}`}>{user.banned ? "suspended" : user.locked ? "locked" : "active"}</span></td>
+                        <td className="admin-user-actions">
+                          <button className="admin-action" type="button" onClick={() => {
+                            setEditUser(user);
+                            setEditFirstName(user.firstName);
+                            setEditLastName(user.lastName);
+                          }}><Pencil size={14} />Edit</button>
+                          <button className={user.banned ? "admin-action" : "admin-action is-danger"} type="button" disabled={userAction.isPending || user.locked} onClick={() => {
                           const action = user.banned ? "unban" : "ban";
                           const confirmed = window.confirm(user.banned ? "Restore this traveler account?" : "Suspend this traveler account? The traveler will lose sign-in access until restored.");
                           if (confirmed) userAction.mutate({ id: user.id, action });
-                        }}>{user.banned ? "Restore" : "Suspend"}</button></td>
+                        }}>{user.banned ? "Restore" : "Suspend"}</button>
+                        </td>
                       </tr>
                     ))}</tbody>
                   </table>
@@ -306,6 +440,9 @@ export default function Admin() {
                   <button type="button" disabled={(page + 1) * (users.data?.pageSize ?? 30) >= (users.data?.total ?? 0)} onClick={() => setPage((value) => value + 1)}>Next</button>
                 </div>
                 {userAction.isError && <p className="admin-error" role="alert">{userAction.error.message}</p>}
+                {inviteUser.isError && <p className="admin-error" role="alert">{inviteUser.error.message}</p>}
+                {editUserProfile.isError && <p className="admin-error" role="alert">{editUserProfile.error.message}</p>}
+                {exportUsers.isError && <p className="admin-error" role="alert">{exportUsers.error.message}</p>}
               </>
             )}
           </section>

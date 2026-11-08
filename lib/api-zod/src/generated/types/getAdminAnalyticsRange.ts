@@ -10,7 +10,9 @@ export type GetAdminAnalyticsRange = typeof GetAdminAnalyticsRange[keyof typeof 
 
 
 export const GetAdminAnalyticsRange = {
+  today: 'today',
   '7d': '7d',
   '30d': '30d',
   '90d': '90d',
+  custom: 'custom',
 } as const;

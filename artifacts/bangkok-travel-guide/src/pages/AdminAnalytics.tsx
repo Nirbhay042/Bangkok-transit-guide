@@ -4,6 +4,7 @@ import {
   Activity,
   Download,
   Eye,
+  Printer,
   RefreshCw,
   ShieldCheck,
   Timer,
@@ -24,10 +25,40 @@ import type { AdminAnalyticsReport } from "@workspace/api-client-react";
 import { ErrorPanel, LoadingPanel } from "../components/AppShell";
 import "./AdminAnalytics.css";
 
-type Range = "7d" | "30d" | "90d";
+type Range = "today" | "7d" | "30d" | "90d" | "custom";
+type WidgetId = "summary" | "trend" | "pages" | "breakdowns" | "live" | "activity";
+const DASHBOARD_WIDGETS: { id: WidgetId; label: string }[] = [
+  { id: "summary", label: "Summary metrics" },
+  { id: "trend", label: "Traffic trend" },
+  { id: "pages", label: "Popular pages" },
+  { id: "breakdowns", label: "Sources and devices" },
+  { id: "live", label: "Live activity" },
+  { id: "activity", label: "Recent events" },
+];
 
-async function requestAnalytics(range: Range): Promise<AdminAnalyticsReport> {
-  const response = await fetch(`/api/admin/analytics?range=${range}`, {
+function bangkokTodayKey(): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Bangkok",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const part = (type: string) => parts.find((item) => item.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
+function dateSpan(start: string, end: string): number {
+  if (!start || !end) return 0;
+  return Math.floor((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86_400_000) + 1;
+}
+
+async function requestAnalytics(range: Range, startDate: string, endDate: string): Promise<AdminAnalyticsReport> {
+  const params = new URLSearchParams({ range });
+  if (range === "custom") {
+    params.set("startDate", startDate);
+    params.set("endDate", endDate);
+  }
+  const response = await fetch(`/api/admin/analytics?${params}`, {
     credentials: "include",
     headers: { Accept: "application/json" },
   });
@@ -153,11 +184,62 @@ function CountList({
 
 export default function AdminAnalyticsPanel() {
   const [range, setRange] = useState<Range>("30d");
+  const [startDate, setStartDate] = useState(bangkokTodayKey());
+  const [endDate, setEndDate] = useState(bangkokTodayKey());
+  const [widgets, setWidgets] = useState<Record<WidgetId, boolean>>(() => {
+    const defaults = Object.fromEntries(DASHBOARD_WIDGETS.map(({ id }) => [id, true])) as Record<WidgetId, boolean>;
+    try {
+      const saved = JSON.parse(window.localStorage.getItem("admin-analytics-widgets-v1") ?? "{}") as Partial<Record<WidgetId, boolean>>;
+      for (const { id } of DASHBOARD_WIDGETS) {
+        if (typeof saved[id] === "boolean") defaults[id] = saved[id];
+      }
+    } catch {
+      // Ignore malformed local dashboard preferences and use the defaults.
+    }
+    return defaults;
+  });
+  const customSpan = dateSpan(startDate, endDate);
+  const customDatesValid = range !== "custom" || (
+    Boolean(startDate && endDate)
+    && startDate <= endDate
+    && endDate <= bangkokTodayKey()
+    && customSpan <= 90
+  );
   const report = useQuery({
-    queryKey: ["admin-analytics", range],
-    queryFn: () => requestAnalytics(range),
+    queryKey: ["admin-analytics", range, startDate, endDate],
+    queryFn: () => requestAnalytics(range, startDate, endDate),
+    enabled: customDatesValid,
     staleTime: 5 * 60 * 1000,
   });
+  function toggleWidget(id: WidgetId, visible: boolean) {
+    setWidgets((current) => {
+      const next = { ...current, [id]: visible };
+      window.localStorage.setItem("admin-analytics-widgets-v1", JSON.stringify(next));
+      return next;
+    });
+  }
+
+  if (!customDatesValid) {
+    return (
+      <section className="admin-section admin-analytics" aria-label="Site analytics">
+        <div className="admin-analytics-toolbar">
+          <div><span className="mini-label">CONSENTED, PSEUDONYMOUS DATA</span><h2>Traffic &amp; engagement</h2></div>
+          <div className="admin-analytics-controls">
+            <select aria-label="Analytics date range" value={range} onChange={(event) => setRange(event.target.value as Range)}>
+              <option value="today">Today</option><option value="7d">Last 7 days</option>
+              <option value="30d">Last 30 days</option><option value="90d">Last 90 days</option>
+              <option value="custom">Custom range</option>
+            </select>
+            {range === "custom" && <>
+              <label>From <input type="date" max={bangkokTodayKey()} value={startDate} onChange={(event) => setStartDate(event.target.value)} /></label>
+              <label>To <input type="date" max={bangkokTodayKey()} value={endDate} onChange={(event) => setEndDate(event.target.value)} /></label>
+            </>}
+          </div>
+        </div>
+        <p className="admin-analytics-note" role="status">Choose valid dates within the last 90 days. Analytics history is retained for 90 days.</p>
+      </section>
+    );
+  }
 
   if (report.isLoading) return <LoadingPanel label="Loading site analytics" />;
   if (report.isError || !report.data) {
@@ -186,31 +268,48 @@ export default function AdminAnalyticsPanel() {
           <label>
             <span className="sr-only">Analytics date range</span>
             <select value={range} onChange={(event) => setRange(event.target.value as Range)}>
+              <option value="today">Today</option>
               <option value="7d">Last 7 days</option>
               <option value="30d">Last 30 days</option>
               <option value="90d">Last 90 days</option>
+              <option value="custom">Custom range</option>
             </select>
           </label>
+          {range === "custom" && <>
+            <label>From <input type="date" max={bangkokTodayKey()} value={startDate} onChange={(event) => setStartDate(event.target.value)} /></label>
+            <label>To <input type="date" max={bangkokTodayKey()} value={endDate} onChange={(event) => setEndDate(event.target.value)} /></label>
+          </>}
           <button type="button" onClick={() => void report.refetch()} aria-label="Refresh analytics" title="Refresh analytics">
             <RefreshCw size={15} /> Refresh
           </button>
           <button type="button" onClick={() => downloadReport(data)}>
             <Download size={15} /> Export CSV
           </button>
+            <button type="button" onClick={() => window.print()}>
+              <Printer size={15} /> Print / PDF
+            </button>
+            <details className="admin-analytics-customize">
+              <summary>Widgets</summary>
+              <div className="admin-analytics-widget-menu">
+                {DASHBOARD_WIDGETS.map(({ id, label }) => (
+                  <label key={id}><input type="checkbox" checked={widgets[id]} onChange={(event) => toggleWidget(id, event.target.checked)} />{label}</label>
+                ))}
+              </div>
+            </details>
         </div>
       </div>
 
-      <div className="admin-analytics-kpis">
+      {widgets.summary && <div className="admin-analytics-kpis">
         {metrics.map(({ label, value, Icon }) => (
           <article className="admin-analytics-kpi" key={label}>
             <span><Icon size={16} aria-hidden="true" />{label}</span>
             <strong>{value}</strong>
           </article>
         ))}
-      </div>
+      </div>}
 
       <div className="admin-analytics-chart-grid">
-        <section className="admin-analytics-card admin-analytics-trend">
+        {widgets.trend && <section className="admin-analytics-card admin-analytics-trend">
           <div className="admin-analytics-card-heading">
             <div><h3>Visitors and activity over time</h3><p>Daily visitors, sessions, page views and registrations</p></div>
           </div>
@@ -229,9 +328,9 @@ export default function AdminAnalyticsPanel() {
             </ResponsiveContainer>
           </div>
           {!data.registrationsComplete && <p className="admin-analytics-note">Registration chart is capped at the latest 25,000 accounts for this range.</p>}
-        </section>
+        </section>}
 
-        <section className="admin-analytics-card">
+        {widgets.pages && <section className="admin-analytics-card">
           <div className="admin-analytics-card-heading"><div><h3>Most visited pages</h3><p>Page views from opted-in sessions</p></div></div>
           {data.topPages.length ? (
             <div className="admin-analytics-chart admin-analytics-ranking">
@@ -246,18 +345,18 @@ export default function AdminAnalyticsPanel() {
               </ResponsiveContainer>
             </div>
           ) : <p className="admin-analytics-empty">No consented page views yet.</p>}
-        </section>
+        </section>}
       </div>
 
-      <div className="admin-analytics-secondary-grid">
+      {widgets.breakdowns && <div className="admin-analytics-secondary-grid">
         <CountList title="Most used features" items={data.topFeatures} labelMap={FEATURE_LABELS} />
         <CountList title="Traffic sources" items={data.sources} />
         <CountList title="Device types" items={data.devices} />
         <CountList title="Browsers" items={data.browsers} />
-      </div>
+      </div>}
 
       <div className="admin-analytics-lower-grid">
-        <section className="admin-analytics-card">
+        {widgets.live && <section className="admin-analytics-card">
           <div className="admin-analytics-card-heading"><h3>Live activity</h3><span>Sessions seen in the last 5 minutes</span></div>
           {data.activePages.length ? (
             <ul className="admin-analytics-count-list">
@@ -269,7 +368,7 @@ export default function AdminAnalyticsPanel() {
               ))}
             </ul>
           ) : <p className="admin-analytics-empty">No opted-in active sessions right now.</p>}
-        </section>
+        </section>}
 
         <section className="admin-analytics-card">
           <div className="admin-analytics-card-heading"><h3>Account and data status</h3></div>
@@ -285,7 +384,7 @@ export default function AdminAnalyticsPanel() {
         </section>
       </div>
 
-      <section className="admin-analytics-card">
+      {widgets.activity && <section className="admin-analytics-card">
         <div className="admin-analytics-card-heading">
           <div><h3>Recent anonymous activity</h3><p>Page names and fixed feature events only; no account details or search content</p></div>
         </div>
@@ -304,7 +403,7 @@ export default function AdminAnalyticsPanel() {
             ))}
           </ul>
         ) : <p className="admin-analytics-empty">No consented activity recorded yet.</p>}
-      </section>
+      </section>}
 
       <p className="admin-analytics-footnote">
         Metrics start after the next publish and cannot be backfilled. Counts exclude visitors who decline analytics; location-level data and account-linked browsing history are not collected. The retention period is 90 days.

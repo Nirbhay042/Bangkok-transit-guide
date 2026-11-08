@@ -10,7 +10,9 @@ export type AdminAnalyticsReportRange = typeof AdminAnalyticsReportRange[keyof t
 
 
 export const AdminAnalyticsReportRange = {
+  today: 'today',
   '7d': '7d',
   '30d': '30d',
   '90d': '90d',
+  custom: 'custom',
 } as const;

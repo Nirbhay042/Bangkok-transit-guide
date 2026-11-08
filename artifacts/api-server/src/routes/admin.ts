@@ -19,6 +19,39 @@ import { isAllowedOrigin } from "../lib/originPolicy";
 
 const router: IRouter = Router();
 const USER_PAGE_SIZE = 30;
+const USER_EXPORT_PAGE_SIZE = 500;
+const MAX_USER_EXPORT_PAGES = 50;
+const USER_SORTS = new Set([
+  "-created_at",
+  "created_at",
+  "-last_sign_in_at",
+  "last_sign_in_at",
+  "first_name",
+  "-first_name",
+]);
+
+function adminUserSummary(user: Awaited<ReturnType<typeof clerkClient.users.getUser>>) {
+  const email = user.emailAddresses.find((address) => address.id === user.primaryEmailAddressId);
+  return {
+    id: user.id,
+    email: email?.emailAddress ?? null,
+    name: [user.firstName, user.lastName].filter(Boolean).join(" ") || "Traveler",
+    firstName: user.firstName ?? "",
+    lastName: user.lastName ?? "",
+    username: user.username ?? null,
+    createdAt: user.createdAt,
+    lastSignInAt: user.lastSignInAt,
+    banned: user.banned,
+    locked: user.locked,
+    emailVerified: email?.verification?.status === "verified",
+  };
+}
+
+function escapeCsv(value: unknown): string {
+  let text = String(value ?? "");
+  if (/^[\s]*[=+\-@]/.test(text)) text = `'${text}`;
+  return `"${text.replaceAll('"', '""')}"`;
+}
 
 function requireSameOriginAdminMutation(
   req: import("express").Request,
@@ -102,6 +135,7 @@ router.get("/admin/overview", requireAuth, requireAdmin, async (req, res): Promi
       [activeErrors],
       [recentErrors],
       usersPage,
+      recentRegistrations,
       databaseResult,
     ] = await Promise.all([
       db.select({ total: count() }).from(travelerProfilesTable),
@@ -113,6 +147,7 @@ router.get("/admin/overview", requireAuth, requireAdmin, async (req, res): Promi
       db.select({ total: count() }).from(systemErrorEventsTable).where(isNull(systemErrorEventsTable.resolvedAt)),
       db.select({ total: count() }).from(systemErrorEventsTable).where(gte(systemErrorEventsTable.lastSeenAt, since)),
       clerkClient.users.getUserList({ limit: 1 }),
+      clerkClient.users.getUserList({ limit: 8, orderBy: "-created_at" }),
       db.execute(sql`select 1`),
     ]);
     res.json({
@@ -125,6 +160,12 @@ router.get("/admin/overview", requireAuth, requireAdmin, async (req, res): Promi
       pendingReports: Number(pendingReports?.total ?? 0),
       activeErrors: Number(activeErrors?.total ?? 0),
       errorsLast24Hours: Number(recentErrors?.total ?? 0),
+      recentRegistrations: recentRegistrations.data.map((user) => ({
+        id: user.id,
+        name: [user.firstName, user.lastName].filter(Boolean).join(" ") || "Traveler",
+        email: user.emailAddresses.find((address) => address.id === user.primaryEmailAddressId)?.emailAddress ?? null,
+        createdAt: user.createdAt,
+      })),
       system: {
         database: databaseResult ? "healthy" : "unavailable",
         uptimeSeconds: Math.round(process.uptime()),
@@ -145,21 +186,21 @@ router.get("/admin/users", requireAuth, requireAdmin, async (req, res): Promise<
     const rawPage = Number(req.query.page ?? 0);
     const page = Number.isInteger(rawPage) ? Math.max(0, Math.min(rawPage, 10_000)) : 0;
     const query = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 100) : "";
+    const status = typeof req.query.status === "string" ? req.query.status : "all";
+    const sort = typeof req.query.sort === "string" ? req.query.sort : "-created_at";
+    if (!["all", "active", "suspended"].includes(status) || !USER_SORTS.has(sort)) {
+      res.status(400).json({ error: "Choose a valid account filter and sort order." });
+      return;
+    }
     const users = await clerkClient.users.getUserList({
       limit: USER_PAGE_SIZE,
       offset: page * USER_PAGE_SIZE,
       ...(query ? { query } : {}),
-      orderBy: "-created_at",
+      ...(status === "all" ? {} : { banned: status === "suspended" }),
+      orderBy: sort as "-created_at" | "created_at" | "-last_sign_in_at" | "last_sign_in_at" | "first_name" | "-first_name",
     });
     res.json({
-      users: users.data.map((user) => ({
-        id: user.id,
-        email: primaryEmail(user),
-        name: [user.firstName, user.lastName].filter(Boolean).join(" ") || "Traveler",
-        createdAt: user.createdAt,
-        lastSignInAt: user.lastSignInAt,
-        banned: user.banned,
-      })),
+      users: users.data.map(adminUserSummary),
       total: users.totalCount,
       page,
       pageSize: USER_PAGE_SIZE,
@@ -167,6 +208,109 @@ router.get("/admin/users", requireAuth, requireAdmin, async (req, res): Promise<
   } catch (error) {
     req.log.error({ err: error }, "Admin user list could not be loaded");
     res.status(503).json({ error: "The user directory is temporarily unavailable." });
+  }
+});
+
+router.get("/admin/users/export", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  const query = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 100) : "";
+  const status = typeof req.query.status === "string" ? req.query.status : "all";
+  const sort = typeof req.query.sort === "string" ? req.query.sort : "-created_at";
+  if (!["all", "active", "suspended"].includes(status) || !USER_SORTS.has(sort)) {
+    res.status(400).json({ error: "Choose a valid account filter and sort order." });
+    return;
+  }
+  try {
+    const firstPage = await clerkClient.users.getUserList({
+      limit: USER_EXPORT_PAGE_SIZE,
+      offset: 0,
+      ...(query ? { query } : {}),
+      ...(status === "all" ? {} : { banned: status === "suspended" }),
+      orderBy: sort as "-created_at" | "created_at" | "-last_sign_in_at" | "last_sign_in_at" | "first_name" | "-first_name",
+    });
+    const pageCount = Math.min(Math.ceil(firstPage.totalCount / USER_EXPORT_PAGE_SIZE), MAX_USER_EXPORT_PAGES);
+    if (firstPage.totalCount > pageCount * USER_EXPORT_PAGE_SIZE) {
+      res.status(413).json({ error: "This export is larger than the safe limit. Narrow the search first." });
+      return;
+    }
+    const pages = [firstPage];
+    for (let page = 1; page < pageCount; page += 1) {
+      pages.push(await clerkClient.users.getUserList({
+        limit: USER_EXPORT_PAGE_SIZE,
+        offset: page * USER_EXPORT_PAGE_SIZE,
+        ...(query ? { query } : {}),
+        ...(status === "all" ? {} : { banned: status === "suspended" }),
+        orderBy: sort as "-created_at" | "created_at" | "-last_sign_in_at" | "last_sign_in_at" | "first_name" | "-first_name",
+      }));
+    }
+    const rows = [
+      ["User ID", "Name", "Username", "Email", "Email verified", "Status", "Registered", "Last sign-in"],
+      ...pages.flatMap((page) => page.data.map((user) => {
+        const summary = adminUserSummary(user);
+        return [
+          summary.id,
+          summary.name,
+          summary.username,
+          summary.email,
+          summary.emailVerified ? "Yes" : "No",
+          summary.banned ? "Suspended" : summary.locked ? "Locked" : "Active",
+          new Date(summary.createdAt).toISOString(),
+          summary.lastSignInAt ? new Date(summary.lastSignInAt).toISOString() : "",
+        ];
+      })),
+    ];
+    const csv = rows.map((row) => row.map(escapeCsv).join(",")).join("\r\n");
+    await writeAdminAuditEvent(requireUserId(req), "user.export", `${firstPage.totalCount} accounts`);
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Disposition", 'attachment; filename="bangkok-transit-guide-users.csv"');
+    res.send(`\uFEFF${csv}`);
+  } catch (error) {
+    req.log.error({ err: error }, "Admin user export failed");
+    res.status(503).json({ error: "The user export could not be generated." });
+  }
+});
+
+router.post("/admin/users/invitations", requireAuth, requireAdmin, requireSameOriginAdminMutation, async (req, res): Promise<void> => {
+  const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    res.status(400).json({ error: "Enter a valid email address." });
+    return;
+  }
+  try {
+    const requestOrigin = req.get("origin");
+    const redirectOrigin = requestOrigin && isAllowedOrigin(requestOrigin)
+      ? requestOrigin
+      : "https://bangkoktransitguide.replit.app";
+    const invitation = await clerkClient.invitations.createInvitation({
+      emailAddress: email,
+      redirectUrl: new URL("/sign-up", redirectOrigin).toString(),
+    });
+    await writeAdminAuditEvent(requireUserId(req), "user.invite", invitation.id);
+    res.status(201).json({ id: invitation.id, email: invitation.emailAddress });
+  } catch (error) {
+    req.log.error({ err: error }, "Admin user invitation failed");
+    res.status(503).json({ error: "The invitation could not be sent. Check that the address is not already registered." });
+  }
+});
+
+router.patch("/admin/users/:userId/profile", requireAuth, requireAdmin, requireSameOriginAdminMutation, async (req, res): Promise<void> => {
+  const rawUserId = req.params.userId;
+  const userId = Array.isArray(rawUserId) ? rawUserId[0] : rawUserId;
+  const firstName = typeof req.body?.firstName === "string" ? req.body.firstName.trim() : null;
+  const lastName = typeof req.body?.lastName === "string" ? req.body.lastName.trim() : null;
+  if (!userId || firstName === null || lastName === null || firstName.length > 100 || lastName.length > 100) {
+    res.status(400).json({ error: "Enter valid first and last names, up to 100 characters each." });
+    return;
+  }
+  try {
+    const updated = await clerkClient.users.updateUser(userId, {
+      firstName: firstName || undefined,
+      lastName: lastName || undefined,
+    });
+    await writeAdminAuditEvent(requireUserId(req), "user.profile_update", userId);
+    res.json(adminUserSummary(updated));
+  } catch (error) {
+    req.log.error({ err: error }, "Admin user profile update failed");
+    res.status(503).json({ error: "The traveler profile could not be updated." });
   }
 });
 

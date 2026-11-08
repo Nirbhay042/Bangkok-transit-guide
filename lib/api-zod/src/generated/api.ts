@@ -51,11 +51,13 @@ export const ForgetSiteAnalyticsResponse = zod.object({
 export const getAdminAnalyticsQueryRangeDefault = `30d`;
 
 export const GetAdminAnalyticsQueryParams = zod.object({
-  "range": zod.enum(['7d', '30d', '90d']).default(getAdminAnalyticsQueryRangeDefault)
+  "range": zod.enum(['today', '7d', '30d', '90d', 'custom']).default(getAdminAnalyticsQueryRangeDefault),
+  "startDate": zod.date().optional().describe('Bangkok calendar date for a custom report range, inclusive'),
+  "endDate": zod.date().optional().describe('Bangkok calendar date for a custom report range, inclusive')
 })
 
 export const GetAdminAnalyticsResponse = zod.object({
-  "range": zod.enum(['7d', '30d', '90d']),
+  "range": zod.enum(['today', '7d', '30d', '90d', 'custom']),
   "registrationsComplete": zod.boolean(),
   "metrics": zod.object({
   "registeredUsers": zod.number().int(),
@@ -111,6 +113,150 @@ export const GetAdminAnalyticsResponse = zod.object({
   "createdAt": zod.coerce.date()
 }))
 })
+
+
+/**
+ * @summary Get the operational dashboard summary for administrators
+ */
+export const GetAdminOverviewResponse = zod.object({
+  "users": zod.number().int(),
+  "travelerProfiles": zod.number().int(),
+  "tripPlans": zod.number().int(),
+  "publishedReviews": zod.number().int(),
+  "discussions": zod.number().int(),
+  "travelerPhotos": zod.number().int(),
+  "pendingReports": zod.number().int(),
+  "activeErrors": zod.number().int(),
+  "errorsLast24Hours": zod.number().int(),
+  "recentRegistrations": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "email": zod.string().nullable(),
+  "createdAt": zod.number().int()
+})),
+  "system": zod.object({
+  "database": zod.enum(['healthy', 'unavailable']),
+  "uptimeSeconds": zod.number().int(),
+  "heapUsedBytes": zod.number().int(),
+  "emailAlertsConfigured": zod.boolean()
+})
+})
+
+
+/**
+ * @summary Search and filter traveler accounts
+ */
+export const listAdminUsersQueryPageDefault = 0;
+export const listAdminUsersQueryPageMin = 0;
+
+export const listAdminUsersQueryQMax = 100;
+
+export const listAdminUsersQueryStatusDefault = `all`;
+export const listAdminUsersQuerySortDefault = `-created_at`;
+
+export const ListAdminUsersQueryParams = zod.object({
+  "page": zod.coerce.number().int().min(listAdminUsersQueryPageMin).default(listAdminUsersQueryPageDefault),
+  "q": zod.coerce.string().max(listAdminUsersQueryQMax).optional(),
+  "status": zod.enum(['all', 'active', 'suspended']).default(listAdminUsersQueryStatusDefault),
+  "sort": zod.enum(['-created_at', 'created_at', '-last_sign_in_at', 'last_sign_in_at', 'first_name', '-first_name']).default(listAdminUsersQuerySortDefault)
+})
+
+export const ListAdminUsersResponse = zod.object({
+  "users": zod.array(zod.object({
+  "id": zod.string(),
+  "email": zod.string().nullable(),
+  "name": zod.string(),
+  "firstName": zod.string(),
+  "lastName": zod.string(),
+  "username": zod.string().nullable(),
+  "createdAt": zod.number().int(),
+  "lastSignInAt": zod.number().int().nullable(),
+  "banned": zod.boolean(),
+  "locked": zod.boolean(),
+  "emailVerified": zod.boolean()
+})),
+  "total": zod.number().int(),
+  "page": zod.number().int(),
+  "pageSize": zod.number().int()
+})
+
+
+/**
+ * @summary Download the filtered traveler directory as CSV
+ */
+export const exportAdminUsersQueryQMax = 100;
+
+export const exportAdminUsersQueryStatusDefault = `all`;
+export const exportAdminUsersQuerySortDefault = `-created_at`;
+
+export const ExportAdminUsersQueryParams = zod.object({
+  "q": zod.coerce.string().max(exportAdminUsersQueryQMax).optional(),
+  "status": zod.enum(['all', 'active', 'suspended']).default(exportAdminUsersQueryStatusDefault),
+  "sort": zod.enum(['-created_at', 'created_at', '-last_sign_in_at', 'last_sign_in_at', 'first_name', '-first_name']).default(exportAdminUsersQuerySortDefault)
+})
+
+export const ExportAdminUsersResponse = zod.unknown()
+
+
+/**
+ * @summary Send a Clerk-managed invitation to a traveler
+ */
+export const inviteAdminUserBodyEmailMax = 254;
+
+
+
+export const InviteAdminUserBody = zod.object({
+  "email": zod.string().email().max(inviteAdminUserBodyEmailMax)
+})
+
+export const InviteAdminUserResponse = zod.object({
+  "id": zod.string(),
+  "email": zod.string()
+})
+
+
+/**
+ * @summary Update basic traveler profile fields
+ */
+export const UpdateAdminUserProfileParams = zod.object({
+  "userId": zod.coerce.string()
+})
+
+export const updateAdminUserProfileBodyFirstNameMax = 100;
+
+export const updateAdminUserProfileBodyLastNameMax = 100;
+
+
+
+export const UpdateAdminUserProfileBody = zod.object({
+  "firstName": zod.string().max(updateAdminUserProfileBodyFirstNameMax),
+  "lastName": zod.string().max(updateAdminUserProfileBodyLastNameMax)
+})
+
+export const UpdateAdminUserProfileResponse = zod.object({
+  "id": zod.string(),
+  "email": zod.string().nullable(),
+  "name": zod.string(),
+  "firstName": zod.string(),
+  "lastName": zod.string(),
+  "username": zod.string().nullable(),
+  "createdAt": zod.number().int(),
+  "lastSignInAt": zod.number().int().nullable(),
+  "banned": zod.boolean(),
+  "locked": zod.boolean(),
+  "emailVerified": zod.boolean()
+})
+
+
+/**
+ * @summary Suspend or restore a traveler account
+ */
+export const ChangeAdminUserStatusParams = zod.object({
+  "userId": zod.coerce.string(),
+  "action": zod.enum(['ban', 'unban'])
+})
+
+export const ChangeAdminUserStatusResponse = zod.unknown()
 
 
 /**
