@@ -9,9 +9,10 @@ type Props = {
   saved: boolean;
   onToggleSaved: () => void;
   onFindHotel: (listing: HotelDirectoryListing) => void;
+  distanceLabel?: string;
 };
 
-export function HotelListingCard({ listing, index, saved, onToggleSaved, onFindHotel }: Props) {
+export function HotelListingCard({ listing, index, saved, onToggleSaved, onFindHotel, distanceLabel }: Props) {
   return (
     <article className="guide-card hotel-directory-card hotel-directory-card--osm" style={{ animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-hotel-${listing.id}`}>
       <div className="hotel-directory-card__content">
@@ -24,6 +25,7 @@ export function HotelListingCard({ listing, index, saved, onToggleSaved, onFindH
         </button>
         <h3><Link href={`/guide/hotels/${encodeURIComponent(listing.id)}`} aria-label={`View hotel details: ${listing.name}`} data-testid={`link-hotel-details-${listing.id}`}>{listing.name}</Link></h3>
         <div className="card-location hotel-directory-card__location"><MapPin size={14} /><span><small>{listing.address ? 'Address' : listing.rateSnapshot?.area ? 'Area' : 'Location'}</small><strong>{listing.address ?? listing.location}</strong></span></div>
+        {distanceLabel && <p className="street-distance-label"><MapPin size={13} />{distanceLabel}</p>}
         {listing.rateSnapshot && <HotelRateSnapshotPanel snapshot={listing.rateSnapshot} compact />}
         {!listing.rateSnapshot && <div className="hotel-directory-card__facts hotel-directory-card__facts--price-only">
           <span><small>Price per night</small><strong>{listing.nightlyPrice}</strong></span>

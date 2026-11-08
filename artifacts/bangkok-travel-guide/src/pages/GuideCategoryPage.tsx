@@ -52,7 +52,18 @@ function distanceBetweenMeters(from: [number, number], to: [number, number]) {
 }
 
 function formatStreetDistance(meters: number) {
-  return meters >= 1_000 ? `${(meters / 1_000).toFixed(1)} km away` : `${Math.round(meters / 10) * 10} m away`;
+  return meters >= 1_000
+    ? `${(meters / 1_000).toFixed(1)} km from you`
+    : `${Math.round(meters / 10) * 10} m from you`;
+}
+
+function hasMappedBangkokPosition(position?: [number, number]) {
+  return Boolean(position && isPointInBangkok(position));
+}
+
+function nearbyDistanceLabel(from: [number, number], to?: [number, number]) {
+  if (!hasMappedBangkokPosition(to) || !to) return 'Distance unavailable';
+  return formatStreetDistance(distanceBetweenMeters(from, to));
 }
 
 function shuffleKey(id: string, seed: number) {
@@ -198,9 +209,19 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [popularPlaceAreaFilter, setPopularPlaceAreaFilter] = useState('all');
   const [refreshShuffleSeed] = useState(getShuffleSeedForDocument);
   const [nearbyPosition, setNearbyPosition] = useState<[number, number] | null>(null);
-  const [nearbyActive, setNearbyActive] = useState(false);
+  const [nearbyCategory, setNearbyCategory] = useState<'hotels' | 'food' | 'streets' | 'places' | null>(null);
   const [nearbyLoading, setNearbyLoading] = useState(false);
   const [nearbyError, setNearbyError] = useState('');
+  const activeNearbyCategory = category === 'Hotels'
+    ? 'hotels'
+    : category === 'Food & drink'
+      ? 'food'
+      : category === 'Streets & neighborhoods'
+        ? 'streets'
+        : category === 'Places to see'
+          ? 'places'
+          : null;
+  const nearbyActive = nearbyCategory !== null && nearbyCategory === activeNearbyCategory;
   const [streetHandoffError, setStreetHandoffError] = useState(false);
   const [popularPlaceHandoffError, setPopularPlaceHandoffError] = useState(false);
   const [foodMapHandoffError, setFoodMapHandoffError] = useState(false);
@@ -219,6 +240,27 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   });
   const saveFavorite = useSaveFavorite({ request: { credentials: 'include' } });
   const removeFavorite = useRemoveFavorite({ request: { credentials: 'include' } });
+  useEffect(() => {
+    setNearbyCategory(null);
+    setNearbyPosition(null);
+    setNearbyError('');
+  }, [category]);
+  useEffect(() => {
+    if (!nearbyCategory || !navigator.geolocation) return;
+    const watchId = navigator.geolocation.watchPosition(
+      ({ coords }) => {
+        setNearbyPosition([coords.latitude, coords.longitude]);
+        setNearbyError('');
+      },
+      (error) => {
+        setNearbyError(error.code === error.PERMISSION_DENIED
+          ? 'Location access was blocked. Allow it in your browser settings to keep nearby distances updated.'
+          : 'Live location could not be updated. Showing distances from the last available location.');
+      },
+      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 0 },
+    );
+    return () => navigator.geolocation.clearWatch(watchId);
+  }, [nearbyCategory]);
   useEffect(() => {
     if (category !== 'Hotels' || !hasTravelerAccess) return;
     const controller = new AbortController();
@@ -366,7 +408,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       const distanceB = b.position ? distanceBetweenMeters(nearbyPosition, b.position) : Number.POSITIVE_INFINITY;
       return distanceA - distanceB || shuffleKey(a.id, refreshShuffleSeed) - shuffleKey(b.id, refreshShuffleSeed);
     });
-    return prioritizeSelected(ordered, selectedFoodSearchId);
+    return nearbyActive ? ordered : prioritizeSelected(ordered, selectedFoodSearchId);
   }, [foodFacetListings, foodSearch, nearbyActive, nearbyPosition, refreshShuffleSeed, selectedFoodSearchId]);
   const foodCardPhotoPlans = useMemo(
     () => planFoodCardPhotos(shuffleForRefresh(foodListings, refreshShuffleSeed)),
@@ -376,13 +418,13 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     const query = streetSearch.trim().toLocaleLowerCase();
     const withPositions = entries
       .filter((entry) => entry.category === 'Streets & neighborhoods')
-      .filter((entry) => selectedStreetPart === 'all' || streetPartById[entry.id] === selectedStreetPart)
-      .filter((entry) => streetAreaFilter === 'all' || entry.location === streetAreaFilter)
       .map((entry) => ({
         ...entry,
         ...(!entry.imageUrl && !entry.galleryImages?.length ? curatedPlacePhotos[entry.id] : {}),
         position: guideCoordinates[entry.id] ?? entry.position,
       }))
+      .filter((entry) => selectedStreetPart === 'all' || streetPartById[entry.id] === selectedStreetPart)
+      .filter((entry) => streetAreaFilter === 'all' || entry.location === streetAreaFilter)
       .filter((entry) => !query || [
         entry.name,
         entry.location,
@@ -425,7 +467,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       const distanceB = b.position ? distanceBetweenMeters(nearbyPosition, b.position) : Number.POSITIVE_INFINITY;
       return distanceA - distanceB || shuffleKey(a.id, refreshShuffleSeed) - shuffleKey(b.id, refreshShuffleSeed);
     });
-    return prioritizeSelected(ordered, selectedPopularPlaceSearchId);
+    return nearbyActive ? ordered : prioritizeSelected(ordered, selectedPopularPlaceSearchId);
   }, [nearbyActive, nearbyPosition, popularPlaceCandidateListings, popularPlaceSearch, refreshShuffleSeed, selectedPopularPlaceSearchId]);
   const favoriteIds = useMemo(
     () => new Set((favoriteQuery.data?.favorites ?? []).map((favorite) => favorite.placeId)),
@@ -438,9 +480,9 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     [favoriteIds, hotelFacetListings, hotelSavedOnly],
   );
   const displayedHotelListings = useMemo(() => {
-    const listings = hotelSavedOnly
+    const listings = (hotelSavedOnly
       ? filteredHotelListings.filter((listing) => favoriteIds.has(listing.id))
-      : filteredHotelListings;
+      : filteredHotelListings);
     const ordered = !nearbyActive || !nearbyPosition
       ? shuffleForRefresh(listings, refreshShuffleSeed)
       : [...listings].sort((a, b) => {
@@ -448,7 +490,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       const distanceB = b.position ? distanceBetweenMeters(nearbyPosition, b.position) : Number.POSITIVE_INFINITY;
       return distanceA - distanceB || shuffleKey(a.id, refreshShuffleSeed) - shuffleKey(b.id, refreshShuffleSeed);
     });
-    return prioritizeSelected(ordered, selectedHotelSearchId);
+    return nearbyActive ? ordered : prioritizeSelected(ordered, selectedHotelSearchId);
   }, [favoriteIds, filteredHotelListings, hotelSavedOnly, nearbyActive, nearbyPosition, refreshShuffleSeed, selectedHotelSearchId]);
   const hotelSearchSuggestions = useMemo(
     () => rankSearchSuggestions(
@@ -691,8 +733,8 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   }
 
   function showNearbySort(itemType: 'hotels' | 'food' | 'streets' | 'places') {
-    if (nearbyActive) {
-      setNearbyActive(false);
+    if (nearbyCategory === itemType) {
+      setNearbyCategory(null);
       setNearbyPosition(null);
       setNearbyError('');
       return;
@@ -706,7 +748,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         setNearbyPosition([coords.latitude, coords.longitude]);
-        setNearbyActive(true);
+        setNearbyCategory(itemType);
         setNearbyLoading(false);
       },
       (error) => {
@@ -715,7 +757,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           : 'Could not get your location. Please try again.');
         setNearbyLoading(false);
       },
-      { enableHighAccuracy: true, timeout: 12_000, maximumAge: 60_000 },
+      { enableHighAccuracy: true, timeout: 12_000, maximumAge: 0 },
     );
   }
 
@@ -852,6 +894,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           </div>
         </section>
         {nearbyError && <p className="street-nearby-message" role="status">{nearbyError}</p>}
+        {nearbyActive && nearbyPosition && <p className="street-nearby-message" role="status">Sorted by straight-line distance from your device location. Listings without mapped coordinates appear last with distance unavailable.</p>}
         {hotelHandoffError && <p className="form-error" role="alert">Could not open this hotel on the dashboard map. Please try again.</p>}
         {displayedHotelListings.length ? <>
           <section className="hotel-directory-list" aria-label="Bangkok hotel search results">
@@ -874,6 +917,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               ratingSummary={summariesByPlace.get(listing.id) ?? null}
               onToggleSaved={() => toggleFavorite(listing.id)}
               onFindHotel={() => findHotel(listing)}
+              distanceLabel={nearbyActive && nearbyPosition ? nearbyDistanceLabel(nearbyPosition, listing.position) : undefined}
               detailHref={getGuideDetailPath(listing.guideEntry)}
               hotelDetailsHref={`/guide/hotels/${encodeURIComponent(listing.id)}`}
               hotelSourceName={listing.sourceName}
@@ -888,6 +932,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               saved={favoriteIds.has(listing.id)}
               onToggleSaved={() => toggleFavorite(listing.id)}
               onFindHotel={findHotel}
+              distanceLabel={nearbyActive && nearbyPosition ? nearbyDistanceLabel(nearbyPosition, listing.position) : undefined}
             />
           ))}
           </section>
@@ -966,6 +1011,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           </div>
         </div>
         {nearbyError && <p className="street-nearby-message" role="status">{nearbyError}</p>}
+        {nearbyActive && nearbyPosition && <p className="street-nearby-message" role="status">Sorted by straight-line distance from your device location. Listings without mapped coordinates appear last with distance unavailable.</p>}
         {foodMapHandoffError && <p className="form-error" role="alert">Could not open this place on the dashboard map. Please try again.</p>}
         {filteredFoodListings.length ? <>
           <section className="guide-grid guide-grid--horizontal" aria-label="Bangkok establishment directory from the spreadsheet and map listings">
@@ -981,6 +1027,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
                   ratingSummary={summariesByPlace.get(entry.id) ?? null}
                   onToggleSaved={() => toggleFavorite(entry.id)}
                   onFindFood={findFoodPlace}
+                  distanceLabel={nearbyActive && nearbyPosition ? nearbyDistanceLabel(nearbyPosition, entry.position) : undefined}
                   foodFallbackPhoto={photoPlan?.fallbackPhoto ?? null}
                   hideFoodSourcePhoto={photoPlan?.hideSourcePhoto}
                 />
@@ -1050,6 +1097,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           </div>
         </section>
         {nearbyError && <p className="street-nearby-message" role="status">{nearbyError}</p>}
+        {nearbyActive && nearbyPosition && <p className="street-nearby-message" role="status">Sorted by straight-line distance from your device location. Listings without mapped coordinates appear last with distance unavailable.</p>}
         {streetHandoffError && <p className="form-error" role="alert">Could not open this street on the dashboard map. Please try again.</p>}
         {streetListings.length ? <section className="guide-grid guide-grid--horizontal" aria-label="Popular Bangkok streets">
           {streetListings.slice(0, streetResultLimit).map((entry, index) => (
@@ -1062,9 +1110,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               ratingSummary={summariesByPlace.get(entry.id) ?? null}
               onToggleSaved={() => toggleFavorite(entry.id)}
               onFindStreet={() => findStreet(entry)}
-              distanceLabel={nearbyActive && nearbyPosition
-                ? formatStreetDistance(distanceBetweenMeters(nearbyPosition, entry.position))
-                : undefined}
+              distanceLabel={nearbyActive && nearbyPosition ? nearbyDistanceLabel(nearbyPosition, entry.position) : undefined}
             />
           ))}
         </section> : <div className="hotel-directory-empty">
@@ -1128,6 +1174,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           </div>
         </section>
         {nearbyError && <p className="street-nearby-message" role="status">{nearbyError}</p>}
+        {nearbyActive && nearbyPosition && <p className="street-nearby-message" role="status">Sorted by straight-line distance from your device location. Listings without mapped coordinates appear last with distance unavailable.</p>}
         {popularPlaceHandoffError && <p className="form-error" role="alert">Could not open this place on the dashboard map. Please try again.</p>}
         {popularPlaceListings.length ? <section className="guide-grid guide-grid--horizontal guide-grid--popular-places" aria-label="Popular places in Bangkok">
           {popularPlaceListings.slice(0, popularPlaceResultLimit).map((entry, index) => (
@@ -1140,9 +1187,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               ratingSummary={summariesByPlace.get(entry.id) ?? null}
               onToggleSaved={() => toggleFavorite(entry.id)}
               onFindPlace={() => findPopularPlace(entry)}
-              distanceLabel={nearbyActive && nearbyPosition && entry.position
-                ? formatStreetDistance(distanceBetweenMeters(nearbyPosition, entry.position))
-                : undefined}
+              distanceLabel={nearbyActive && nearbyPosition ? nearbyDistanceLabel(nearbyPosition, entry.position) : undefined}
             />
           ))}
         </section> : <div className="hotel-directory-empty">
