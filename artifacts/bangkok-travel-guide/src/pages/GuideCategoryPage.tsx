@@ -814,7 +814,13 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           <div className="hotel-search-panel__form eat-directory-toolbar">
             <DirectoryAutocomplete
               value={hotelSearchInput}
-              onChange={setHotelSearchInput}
+              onChange={(value) => {
+                setHotelSearchInput(value);
+                if (!value.trim()) {
+                  setHotelSearch('');
+                  setSelectedHotelSearchId(null);
+                }
+              }}
               onSelect={selectHotelSearch}
               onSubmitSearch={submitHotelSearch}
               suggestions={hotelSearchSuggestions}
@@ -951,7 +957,13 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         <div className="eat-directory-toolbar">
           <DirectoryAutocomplete
             value={foodSearchInput}
-            onChange={setFoodSearchInput}
+            onChange={(value) => {
+              setFoodSearchInput(value);
+              if (!value.trim()) {
+                setFoodSearch('');
+                setSelectedFoodSearchId(null);
+              }
+            }}
             onSelect={selectFoodSearch}
             onSubmitSearch={submitFoodSearch}
             suggestions={foodSearchSuggestions}
@@ -1122,7 +1134,13 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         <section className="eat-directory-toolbar" aria-label="Find a Bangkok popular place">
           <DirectoryAutocomplete
             value={popularPlaceSearchInput}
-            onChange={setPopularPlaceSearchInput}
+            onChange={(value) => {
+              setPopularPlaceSearchInput(value);
+              if (!value.trim()) {
+                setPopularPlaceSearch('');
+                setSelectedPopularPlaceSearchId(null);
+              }
+            }}
             onSelect={selectPopularPlaceSearch}
             onSubmitSearch={submitPopularPlaceSearch}
             suggestions={popularPlaceSearchSuggestions}
