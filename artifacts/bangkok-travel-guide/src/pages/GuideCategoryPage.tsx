@@ -197,7 +197,9 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [hotelMinimumRating, setHotelMinimumRating] = useState('all');
   const [hotelMinimumPrice, setHotelMinimumPrice] = useState('');
   const [hotelMaximumPrice, setHotelMaximumPrice] = useState('');
+  const [streetSearchInput, setStreetSearchInput] = useState('');
   const [streetSearch, setStreetSearch] = useState('');
+  const [selectedStreetSearchId, setSelectedStreetSearchId] = useState<string | null>(null);
   const [streetFiltersOpen, setStreetFiltersOpen] = useState(false);
   const [selectedStreetPart, setSelectedStreetPart] = useState('all');
   const [streetAreaFilter, setStreetAreaFilter] = useState('all');
@@ -414,31 +416,55 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     () => planFoodCardPhotos(shuffleForRefresh(foodListings, refreshShuffleSeed)),
     [foodListings, refreshShuffleSeed],
   );
+  const streetSearchCandidates = useMemo(() => entries
+    .filter((entry) => entry.category === 'Streets & neighborhoods')
+    .map((entry) => ({
+      ...entry,
+      ...(!entry.imageUrl && !entry.galleryImages?.length ? curatedPlacePhotos[entry.id] : {}),
+      position: guideCoordinates[entry.id] ?? entry.position,
+    }))
+    .filter((entry) => selectedStreetPart === 'all' || streetPartById[entry.id] === selectedStreetPart)
+    .filter((entry) => streetAreaFilter === 'all' || entry.location === streetAreaFilter),
+  [entries, selectedStreetPart, streetAreaFilter]);
+  const streetSearchSuggestions = useMemo(
+    () => rankSearchSuggestions(
+      streetSearchCandidates,
+      streetSearchInput,
+      (entry) => ({
+        id: entry.id,
+        name: entry.name,
+        detail: entry.location,
+        category: streetParts.find((part) => part.id === streetPartById[entry.id])?.label ?? 'Bangkok street',
+      }),
+      (entry) => [
+        entry.location,
+        entry.detail,
+        entry.advice ?? '',
+        entry.station ?? '',
+        streetParts.find((part) => part.id === streetPartById[entry.id])?.label ?? '',
+      ],
+    ),
+    [streetSearchCandidates, streetSearchInput],
+  );
   const streetListings = useMemo(() => {
     const query = streetSearch.trim().toLocaleLowerCase();
-    const withPositions = entries
-      .filter((entry) => entry.category === 'Streets & neighborhoods')
-      .map((entry) => ({
-        ...entry,
-        ...(!entry.imageUrl && !entry.galleryImages?.length ? curatedPlacePhotos[entry.id] : {}),
-        position: guideCoordinates[entry.id] ?? entry.position,
-      }))
-      .filter((entry) => selectedStreetPart === 'all' || streetPartById[entry.id] === selectedStreetPart)
-      .filter((entry) => streetAreaFilter === 'all' || entry.location === streetAreaFilter)
-      .filter((entry) => !query || [
+    const filtered = streetSearchCandidates.filter((entry) => !query || [
         entry.name,
         entry.location,
         entry.detail,
         entry.advice ?? '',
         entry.station ?? '',
+        streetParts.find((part) => part.id === streetPartById[entry.id])?.label ?? '',
       ].some((value) => value.toLocaleLowerCase().includes(query)));
-    if (!nearbyActive || !nearbyPosition) return shuffleForRefresh(withPositions, refreshShuffleSeed);
-    return withPositions.sort((a, b) => {
+    const ordered = !nearbyActive || !nearbyPosition
+      ? shuffleForRefresh(filtered, refreshShuffleSeed)
+      : filtered.sort((a, b) => {
       const distanceA = a.position ? distanceBetweenMeters(nearbyPosition, a.position) : Number.POSITIVE_INFINITY;
       const distanceB = b.position ? distanceBetweenMeters(nearbyPosition, b.position) : Number.POSITIVE_INFINITY;
       return distanceA - distanceB || shuffleKey(a.id, refreshShuffleSeed) - shuffleKey(b.id, refreshShuffleSeed);
     });
-  }, [entries, nearbyActive, nearbyPosition, refreshShuffleSeed, selectedStreetPart, streetAreaFilter, streetSearch]);
+    return nearbyActive ? ordered : prioritizeSelected(ordered, selectedStreetSearchId);
+  }, [nearbyActive, nearbyPosition, refreshShuffleSeed, selectedStreetSearchId, streetSearch, streetSearchCandidates]);
   const popularPlaceCandidateListings = useMemo(
     () => entries
       .filter((entry) => entry.category === 'Places to see')
@@ -615,6 +641,20 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     setFoodSearch(value);
     setSelectedFoodSearchId(firstSuggestion?.id ?? null);
     setFoodResultLimit(12);
+  }
+
+  function selectStreetSearch(suggestion: DirectorySearchSuggestion) {
+    setStreetSearchInput(suggestion.name);
+    setStreetSearch(suggestion.name);
+    setSelectedStreetSearchId(suggestion.id);
+    setStreetResultLimit(24);
+  }
+
+  function submitStreetSearch(value: string, firstSuggestion?: DirectorySearchSuggestion) {
+    setStreetSearchInput(value);
+    setStreetSearch(value);
+    setSelectedStreetSearchId(firstSuggestion?.id ?? null);
+    setStreetResultLimit(24);
   }
 
   function selectPopularPlaceSearch(suggestion: DirectorySearchSuggestion) {
@@ -1054,19 +1094,25 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       </> : category === 'Metro & transit' ? <>
         <MetroMapPlanner />
       </> : category === 'Streets & neighborhoods' ? <>
-        <section className="eat-directory-toolbar" aria-label="Find a Bangkok street">
-          <label className="eat-directory-search">
-            <input
-              type="search"
-              value={streetSearch}
-              onChange={(event) => setStreetSearch(event.target.value)}
-              placeholder="Search streets by name, area or what they are known for"
-              aria-label="Search streets by name, area or highlights"
-              data-testid="input-street-search"
-            />
-            {streetSearch && <button type="button" aria-label="Clear street search" onClick={() => setStreetSearch('')}><X size={15} /></button>}
-            <span className="directory-search-icon" aria-hidden="true"><Search size={16} /></span>
-          </label>
+        <section className="eat-directory-toolbar" aria-label="Find Bangkok markets and streets">
+          <DirectoryAutocomplete
+            value={streetSearchInput}
+            onChange={(value) => {
+              setStreetSearchInput(value);
+              if (!value.trim()) {
+                setStreetSearch('');
+                setSelectedStreetSearchId(null);
+              }
+            }}
+            onSelect={selectStreetSearch}
+            onSubmitSearch={submitStreetSearch}
+            suggestions={streetSearchSuggestions}
+            placeholder="Search markets, streets or areas"
+            ariaLabel="Search markets, streets, areas or highlights"
+            testId="input-street-search"
+            buttonTestId="button-street-search"
+            fieldClassName="eat-directory-search"
+          />
           <button
             className={`street-nearby-button eat-directory-filter__trigger${nearbyActive ? ' is-active' : ''}`}
             type="button"
