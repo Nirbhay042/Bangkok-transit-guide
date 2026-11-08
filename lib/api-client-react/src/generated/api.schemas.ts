@@ -5,6 +5,183 @@
  * Bangkok travel guide API
  * OpenAPI spec version: 0.1.0
  */
+export type AnalyticsEventInputEventType = typeof AnalyticsEventInputEventType[keyof typeof AnalyticsEventInputEventType];
+
+
+export const AnalyticsEventInputEventType = {
+  session_start: 'session_start',
+  page_view: 'page_view',
+  feature_use: 'feature_use',
+  heartbeat: 'heartbeat',
+  session_end: 'session_end',
+} as const;
+
+export type AnalyticsEventInputPageKey = typeof AnalyticsEventInputPageKey[keyof typeof AnalyticsEventInputPageKey];
+
+
+export const AnalyticsEventInputPageKey = {
+  home: 'home',
+  metro: 'metro',
+  hotels: 'hotels',
+  food: 'food',
+  attractions: 'attractions',
+  markets: 'markets',
+  dashboard: 'dashboard',
+  profile: 'profile',
+  trips: 'trips',
+  community: 'community',
+  feedback: 'feedback',
+  other: 'other',
+} as const;
+
+export type AnalyticsEventInputFeatureKey = typeof AnalyticsEventInputFeatureKey[keyof typeof AnalyticsEventInputFeatureKey];
+
+
+export const AnalyticsEventInputFeatureKey = {
+  route_planner: 'route_planner',
+  directory_search: 'directory_search',
+  nearby_places: 'nearby_places',
+  metro_route: 'metro_route',
+  trip_planner: 'trip_planner',
+  save_favorite: 'save_favorite',
+  review: 'review',
+  community: 'community',
+} as const;
+
+export type AnalyticsEventInputDeviceCategory = typeof AnalyticsEventInputDeviceCategory[keyof typeof AnalyticsEventInputDeviceCategory];
+
+
+export const AnalyticsEventInputDeviceCategory = {
+  mobile: 'mobile',
+  tablet: 'tablet',
+  desktop: 'desktop',
+  unknown: 'unknown',
+} as const;
+
+export type AnalyticsEventInputBrowserCategory = typeof AnalyticsEventInputBrowserCategory[keyof typeof AnalyticsEventInputBrowserCategory];
+
+
+export const AnalyticsEventInputBrowserCategory = {
+  chrome: 'chrome',
+  safari: 'safari',
+  firefox: 'firefox',
+  edge: 'edge',
+  other: 'other',
+} as const;
+
+export type AnalyticsEventInputSourceCategory = typeof AnalyticsEventInputSourceCategory[keyof typeof AnalyticsEventInputSourceCategory];
+
+
+export const AnalyticsEventInputSourceCategory = {
+  direct: 'direct',
+  search: 'search',
+  social: 'social',
+  referral: 'referral',
+  unknown: 'unknown',
+} as const;
+
+export interface AnalyticsEventInput {
+  visitorId: string;
+  sessionId: string;
+  eventType: AnalyticsEventInputEventType;
+  pageKey?: AnalyticsEventInputPageKey;
+  featureKey?: AnalyticsEventInputFeatureKey;
+  /**
+     * @minimum 0
+     * @maximum 86400
+     */
+  durationSeconds?: number;
+  deviceCategory?: AnalyticsEventInputDeviceCategory;
+  browserCategory?: AnalyticsEventInputBrowserCategory;
+  sourceCategory?: AnalyticsEventInputSourceCategory;
+}
+
+export interface AnalyticsEventReceipt {
+  accepted: boolean;
+}
+
+export interface AnalyticsForgetInput {
+  visitorId: string;
+}
+
+export interface AnalyticsForgetReceipt {
+  deleted: boolean;
+}
+
+export interface AnalyticsDailyPoint {
+  day: string;
+  visitors: number;
+  sessions: number;
+  pageViews: number;
+  registrations: number;
+}
+
+export interface AnalyticsCountItem {
+  key: string;
+  count: number;
+}
+
+export interface AnalyticsActivePage {
+  pageKey: string;
+  activeSessions: number;
+}
+
+export interface AnalyticsRecentEvent {
+  eventType: string;
+  /** @nullable */
+  pageKey: string | null;
+  /** @nullable */
+  featureKey: string | null;
+  createdAt: string;
+}
+
+export type AdminAnalyticsMetricsSubscriptionStatus = typeof AdminAnalyticsMetricsSubscriptionStatus[keyof typeof AdminAnalyticsMetricsSubscriptionStatus];
+
+
+export const AdminAnalyticsMetricsSubscriptionStatus = {
+  not_configured: 'not_configured',
+} as const;
+
+export interface AdminAnalyticsMetrics {
+  registeredUsers: number;
+  visitors: number;
+  todayVisitors: number;
+  weekVisitors: number;
+  monthVisitors: number;
+  returningVisitors: number;
+  pageViews: number;
+  sessions: number;
+  activeSessions: number;
+  averageSessionSeconds: number;
+  bounceRate: number;
+  newRegistrations: number;
+  subscriptionStatus: AdminAnalyticsMetricsSubscriptionStatus;
+  passwordValuesStored: boolean;
+}
+
+export type AdminAnalyticsReportRange = typeof AdminAnalyticsReportRange[keyof typeof AdminAnalyticsReportRange];
+
+
+export const AdminAnalyticsReportRange = {
+  '7d': '7d',
+  '30d': '30d',
+  '90d': '90d',
+} as const;
+
+export interface AdminAnalyticsReport {
+  range: AdminAnalyticsReportRange;
+  registrationsComplete: boolean;
+  metrics: AdminAnalyticsMetrics;
+  daily: AnalyticsDailyPoint[];
+  topPages: AnalyticsCountItem[];
+  topFeatures: AnalyticsCountItem[];
+  sources: AnalyticsCountItem[];
+  devices: AnalyticsCountItem[];
+  browsers: AnalyticsCountItem[];
+  activePages: AnalyticsActivePage[];
+  recentEvents: AnalyticsRecentEvent[];
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -739,6 +916,19 @@ export interface MetroTimetableResponse {
   sourceUrl: string;
   fetchedAt: string;
 }
+
+export type GetAdminAnalyticsParams = {
+range?: GetAdminAnalyticsRange;
+};
+
+export type GetAdminAnalyticsRange = typeof GetAdminAnalyticsRange[keyof typeof GetAdminAnalyticsRange];
+
+
+export const GetAdminAnalyticsRange = {
+  '7d': '7d',
+  '30d': '30d',
+  '90d': '90d',
+} as const;
 
 export type GetMetroTimetableParams = {
 lineId: string;

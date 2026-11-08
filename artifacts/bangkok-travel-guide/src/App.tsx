@@ -27,6 +27,7 @@ const GuideEntryDetailsPage = lazy(() => import('./pages/GuideEntryDetailsPage')
 import { SiteMotion } from './components/SiteMotion';
 import { FeatureAccessGate } from './components/FeatureAccessGate';
 import { PwaInstallPrompt } from './components/PwaInstallPrompt';
+import { SiteAnalyticsManager } from './components/SiteAnalytics';
 import { SeoManager } from './components/SeoManager';
 import { LanguageProvider } from './i18n/LanguageProvider';
 import { LanguageMenu } from './i18n/LanguageMenu';
@@ -187,6 +188,7 @@ function AuthPages() {
       <SiteMotion />
       <ClerkQueryClientCacheInvalidator />
       <PwaInstallPrompt />
+      <SiteAnalyticsManager />
       <SeoManager />
       <Suspense fallback={
         <div className="route-loading" role="status" aria-label="Loading Bangkok Transit Guide">

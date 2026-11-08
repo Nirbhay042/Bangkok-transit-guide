@@ -7,6 +7,7 @@ import { TransitBrandMark } from '../components/TransitBrandMark';
 import { LanguageMenu } from '../i18n/LanguageMenu';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { homePricingTranslations } from '../i18n/homePricingTranslations';
+import { trackAnalyticsFeature } from '../lib/siteAnalyticsEvents';
 import {
   buildMetroPlannerLines,
   buildMetroStationOptions,
@@ -477,6 +478,7 @@ export default function Home() {
         const from = event.data.from.trim();
         const to = event.data.to.trim();
         if (!from || !to) return;
+        trackAnalyticsFeature('route_planner');
         const params = new URLSearchParams({ from, to });
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
         setLocation(`/guide/metro?${params.toString()}`);

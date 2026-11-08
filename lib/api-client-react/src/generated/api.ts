@@ -20,7 +20,12 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AdminAnalyticsReport,
   AdminFeedbackPage,
+  AnalyticsEventInput,
+  AnalyticsEventReceipt,
+  AnalyticsForgetInput,
+  AnalyticsForgetReceipt,
   ContentReport,
   ContentReportInput,
   ContentReportResolutionInput,
@@ -34,6 +39,7 @@ import type {
   ForumPost,
   ForumPostInput,
   ForumPostList,
+  GetAdminAnalyticsParams,
   GetMetroTimetableParams,
   GetReviewPhotoParams,
   HealthStatus,
@@ -109,6 +115,266 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getRecordSiteAnalyticsEventUrl = () => {
+
+
+
+
+  return `/api/analytics/events`
+}
+
+/**
+ * @summary Record an anonymous analytics event after visitor consent
+ */
+export const recordSiteAnalyticsEvent = async (analyticsEventInput: AnalyticsEventInput, options?: Parameters<typeof customFetch>[1]): Promise<AnalyticsEventReceipt> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AnalyticsEventReceipt>(getRecordSiteAnalyticsEventUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(analyticsEventInput)
+  }
+);}
+
+
+
+
+
+export const getRecordSiteAnalyticsEventMutationKey = () => ['recordSiteAnalyticsEvent'] as const;
+
+export const getRecordSiteAnalyticsEventMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordSiteAnalyticsEvent>>, TError,RecordSiteAnalyticsEventMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof recordSiteAnalyticsEvent>>, TError,RecordSiteAnalyticsEventMutationVariables, TContext> => {
+
+const mutationKey = getRecordSiteAnalyticsEventMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordSiteAnalyticsEvent>>, RecordSiteAnalyticsEventMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  recordSiteAnalyticsEvent(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordSiteAnalyticsEventMutationResult = NonNullable<Awaited<ReturnType<typeof recordSiteAnalyticsEvent>>>
+    export type RecordSiteAnalyticsEventMutationBody = BodyType<AnalyticsEventInput>
+    export type RecordSiteAnalyticsEventMutationError = ErrorType<void>
+    export type RecordSiteAnalyticsEventMutationVariables = {data: BodyType<AnalyticsEventInput>}
+
+    /**
+ * @summary Record an anonymous analytics event after visitor consent
+ */
+export const useRecordSiteAnalyticsEvent = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordSiteAnalyticsEvent>>, TError,RecordSiteAnalyticsEventMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof recordSiteAnalyticsEvent>>,
+        TError,
+        RecordSiteAnalyticsEventMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecordSiteAnalyticsEventMutationOptions(options));
+    }
+
+export const getForgetSiteAnalyticsUrl = () => {
+
+
+
+
+  return `/api/analytics/forget`
+}
+
+/**
+ * @summary Delete anonymous analytics associated with a visitor identifier
+ */
+export const forgetSiteAnalytics = async (analyticsForgetInput: AnalyticsForgetInput, options?: Parameters<typeof customFetch>[1]): Promise<AnalyticsForgetReceipt> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AnalyticsForgetReceipt>(getForgetSiteAnalyticsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(analyticsForgetInput)
+  }
+);}
+
+
+
+
+
+export const getForgetSiteAnalyticsMutationKey = () => ['forgetSiteAnalytics'] as const;
+
+export const getForgetSiteAnalyticsMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof forgetSiteAnalytics>>, TError,ForgetSiteAnalyticsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof forgetSiteAnalytics>>, TError,ForgetSiteAnalyticsMutationVariables, TContext> => {
+
+const mutationKey = getForgetSiteAnalyticsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof forgetSiteAnalytics>>, ForgetSiteAnalyticsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  forgetSiteAnalytics(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ForgetSiteAnalyticsMutationResult = NonNullable<Awaited<ReturnType<typeof forgetSiteAnalytics>>>
+    export type ForgetSiteAnalyticsMutationBody = BodyType<AnalyticsForgetInput>
+    export type ForgetSiteAnalyticsMutationError = ErrorType<void>
+    export type ForgetSiteAnalyticsMutationVariables = {data: BodyType<AnalyticsForgetInput>}
+
+    /**
+ * @summary Delete anonymous analytics associated with a visitor identifier
+ */
+export const useForgetSiteAnalytics = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof forgetSiteAnalytics>>, TError,ForgetSiteAnalyticsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof forgetSiteAnalytics>>,
+        TError,
+        ForgetSiteAnalyticsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getForgetSiteAnalyticsMutationOptions(options));
+    }
+
+export const getGetAdminAnalyticsUrl = (params?: GetAdminAnalyticsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/analytics?${stringifiedParams}` : `/api/admin/analytics`
+}
+
+/**
+ * @summary Get privacy-limited traffic and account analytics
+ */
+export const getAdminAnalytics = async (params?: GetAdminAnalyticsParams, options?: Parameters<typeof customFetch>[1]): Promise<AdminAnalyticsReport> => {
+
+  return customFetch<AdminAnalyticsReport>(getGetAdminAnalyticsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminAnalyticsQueryKey = (params?: GetAdminAnalyticsParams,) => {
+    return [
+    `/api/admin/analytics`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAdminAnalyticsQueryOptions = <TData = Awaited<ReturnType<typeof getAdminAnalytics>>, TError = ErrorType<void>>(params?: GetAdminAnalyticsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminAnalytics>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminAnalyticsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminAnalytics>>> = ({ signal }) => getAdminAnalytics(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminAnalytics>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminAnalyticsQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminAnalytics>>>
+export type GetAdminAnalyticsQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get privacy-limited traffic and account analytics
+ */
+
+export function useGetAdminAnalytics<TData = Awaited<ReturnType<typeof getAdminAnalytics>>, TError = ErrorType<void>>(
+ params?: GetAdminAnalyticsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminAnalytics>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminAnalyticsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getHealthCheckUrl = () => {
 

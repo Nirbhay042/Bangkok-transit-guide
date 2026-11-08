@@ -6,8 +6,26 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './adminAnalyticsMetrics';
+export * from './adminAnalyticsMetricsSubscriptionStatus';
+export * from './adminAnalyticsReport';
+export * from './adminAnalyticsReportRange';
 export * from './adminFeedbackEntry';
 export * from './adminFeedbackPage';
+export * from './analyticsActivePage';
+export * from './analyticsCountItem';
+export * from './analyticsDailyPoint';
+export * from './analyticsEventInput';
+export * from './analyticsEventInputBrowserCategory';
+export * from './analyticsEventInputDeviceCategory';
+export * from './analyticsEventInputEventType';
+export * from './analyticsEventInputFeatureKey';
+export * from './analyticsEventInputPageKey';
+export * from './analyticsEventInputSourceCategory';
+export * from './analyticsEventReceipt';
+export * from './analyticsForgetInput';
+export * from './analyticsForgetReceipt';
+export * from './analyticsRecentEvent';
 export * from './contentReport';
 export * from './contentReportInput';
 export * from './contentReportInputReason';
@@ -28,6 +46,8 @@ export * from './forumCommentList';
 export * from './forumPost';
 export * from './forumPostInput';
 export * from './forumPostList';
+export * from './getAdminAnalyticsParams';
+export * from './getAdminAnalyticsRange';
 export * from './getMetroTimetableParams';
 export * from './getReviewPhotoParams';
 export * from './healthStatus';

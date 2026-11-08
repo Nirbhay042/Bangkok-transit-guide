@@ -1,0 +1,314 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import {
+  Activity,
+  Download,
+  Eye,
+  RefreshCw,
+  ShieldCheck,
+  Timer,
+  Users,
+} from "lucide-react";
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import type { AdminAnalyticsReport } from "@workspace/api-client-react";
+import { ErrorPanel, LoadingPanel } from "../components/AppShell";
+import "./AdminAnalytics.css";
+
+type Range = "7d" | "30d" | "90d";
+
+async function requestAnalytics(range: Range): Promise<AdminAnalyticsReport> {
+  const response = await fetch(`/api/admin/analytics?range=${range}`, {
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({})) as { error?: string };
+    throw new Error(body.error || "Analytics could not be loaded.");
+  }
+  return response.json() as Promise<AdminAnalyticsReport>;
+}
+
+function formatDuration(seconds: number): string {
+  if (seconds < 60) return `${Math.round(seconds)} sec`;
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = Math.round(seconds % 60);
+  return remainingSeconds ? `${minutes}m ${remainingSeconds}s` : `${minutes}m`;
+}
+
+function formatDay(value: string): string {
+  return new Date(value).toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    timeZone: "Asia/Bangkok",
+  });
+}
+
+function formatEventTime(value: string): string {
+  return new Date(value).toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "Asia/Bangkok",
+  });
+}
+
+const PAGE_LABELS: Record<string, string> = {
+  home: "Home",
+  metro: "Metro",
+  hotels: "Hotels",
+  food: "Eat",
+  attractions: "Attractions",
+  markets: "Markets",
+  dashboard: "Dashboard",
+  profile: "Profile",
+  trips: "Trip planner",
+  community: "Community",
+  feedback: "Feedback",
+  other: "Other",
+};
+
+const FEATURE_LABELS: Record<string, string> = {
+  route_planner: "Route planner",
+  directory_search: "Directory search",
+  nearby_places: "Nearby places",
+  metro_route: "Metro route search",
+  trip_planner: "Trip planner",
+  save_favorite: "Save favorite",
+  review: "Reviews",
+  community: "Community",
+};
+
+function downloadReport(report: AdminAnalyticsReport): void {
+  const rows = [
+    ["Metric", "Value"],
+    ["Registered accounts", report.metrics.registeredUsers],
+    ["Unique visitors in selected range", report.metrics.visitors],
+    ["Visitors today", report.metrics.todayVisitors],
+    ["Visitors in last 7 days", report.metrics.weekVisitors],
+    ["Visitors in last 30 days", report.metrics.monthVisitors],
+    ["Sessions", report.metrics.sessions],
+    ["Average session duration", formatDuration(report.metrics.averageSessionSeconds)],
+    ["Page views", report.metrics.pageViews],
+    ["New registrations", report.metrics.newRegistrations],
+    ["Returning visitors", report.metrics.returningVisitors],
+    ["Bounce rate", `${report.metrics.bounceRate}%`],
+    [],
+    ["Top pages", "Views"],
+    ...report.topPages.map((item) => [PAGE_LABELS[item.key] ?? item.key, item.count]),
+    [],
+    ["Top features", "Uses"],
+    ...report.topFeatures.map((item) => [FEATURE_LABELS[item.key] ?? item.key, item.count]),
+    [],
+    ["Date", "Visitors", "Sessions", "Page views", "Registrations"],
+    ...report.daily.map((item) => [item.day, item.visitors, item.sessions, item.pageViews, item.registrations]),
+  ];
+  const csv = rows.map((row) => row.map((cell) => {
+    const text = String(cell ?? "");
+    return `"${text.replaceAll('"', '""')}"`;
+  }).join(",")).join("\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `bangkok-transit-guide-analytics-${report.range}.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function CountList({
+  title,
+  items,
+  labelMap,
+}: {
+  title: string;
+  items: { key: string; count: number }[];
+  labelMap?: Record<string, string>;
+}) {
+  return (
+    <section className="admin-analytics-card">
+      <div className="admin-analytics-card-heading"><h3>{title}</h3></div>
+      {items.length ? (
+        <ul className="admin-analytics-count-list">
+          {items.map((item) => (
+            <li key={item.key}>
+              <span>{labelMap?.[item.key] ?? item.key}</span>
+              <strong>{item.count.toLocaleString()}</strong>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="admin-analytics-empty">No consented data for this period yet.</p>}
+    </section>
+  );
+}
+
+export default function AdminAnalyticsPanel() {
+  const [range, setRange] = useState<Range>("30d");
+  const report = useQuery({
+    queryKey: ["admin-analytics", range],
+    queryFn: () => requestAnalytics(range),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  if (report.isLoading) return <LoadingPanel label="Loading site analytics" />;
+  if (report.isError || !report.data) {
+    return <ErrorPanel message="Site analytics could not be loaded." retry={() => void report.refetch()} />;
+  }
+
+  const data = report.data;
+  const metrics = [
+    { label: "Unique visitors", value: data.metrics.visitors.toLocaleString(), Icon: Users },
+    { label: "Visitors today", value: data.metrics.todayVisitors.toLocaleString(), Icon: Activity },
+    { label: "Page views", value: data.metrics.pageViews.toLocaleString(), Icon: Eye },
+    { label: "Average session", value: formatDuration(data.metrics.averageSessionSeconds), Icon: Timer },
+    { label: "New registrations", value: data.metrics.newRegistrations.toLocaleString(), Icon: Users },
+    { label: "Live sessions", value: data.metrics.activeSessions.toLocaleString(), Icon: Activity },
+  ];
+
+  return (
+    <section className="admin-section admin-analytics" aria-label="Site analytics">
+      <div className="admin-analytics-toolbar">
+        <div>
+          <span className="mini-label">CONSENTED, PSEUDONYMOUS DATA</span>
+          <h2>Traffic &amp; engagement</h2>
+          <p>Analytics excludes visitors who decline or have not chosen. Admin pages and account identifiers are not included.</p>
+        </div>
+        <div className="admin-analytics-controls">
+          <label>
+            <span className="sr-only">Analytics date range</span>
+            <select value={range} onChange={(event) => setRange(event.target.value as Range)}>
+              <option value="7d">Last 7 days</option>
+              <option value="30d">Last 30 days</option>
+              <option value="90d">Last 90 days</option>
+            </select>
+          </label>
+          <button type="button" onClick={() => void report.refetch()} aria-label="Refresh analytics" title="Refresh analytics">
+            <RefreshCw size={15} /> Refresh
+          </button>
+          <button type="button" onClick={() => downloadReport(data)}>
+            <Download size={15} /> Export CSV
+          </button>
+        </div>
+      </div>
+
+      <div className="admin-analytics-kpis">
+        {metrics.map(({ label, value, Icon }) => (
+          <article className="admin-analytics-kpi" key={label}>
+            <span><Icon size={16} aria-hidden="true" />{label}</span>
+            <strong>{value}</strong>
+          </article>
+        ))}
+      </div>
+
+      <div className="admin-analytics-chart-grid">
+        <section className="admin-analytics-card admin-analytics-trend">
+          <div className="admin-analytics-card-heading">
+            <div><h3>Visitors and activity over time</h3><p>Daily visitors, sessions, page views and registrations</p></div>
+          </div>
+          <div className="admin-analytics-chart">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={data.daily} margin={{ top: 10, right: 16, left: -12, bottom: 0 }}>
+                <CartesianGrid stroke="#e8edf3" strokeDasharray="3 3" vertical={false} />
+                <XAxis dataKey="day" tickFormatter={formatDay} minTickGap={22} tick={{ fill: "#667085", fontSize: 11 }} />
+                <YAxis allowDecimals={false} width={38} tick={{ fill: "#667085", fontSize: 11 }} />
+                <Tooltip labelFormatter={(label) => formatDay(String(label))} />
+                <Area type="monotone" dataKey="visitors" name="Visitors" stroke="#1d4ed8" fill="#1d4ed8" fillOpacity={0.12} strokeWidth={2} />
+                <Area type="monotone" dataKey="sessions" name="Sessions" stroke="#159779" fill="#159779" fillOpacity={0.08} strokeWidth={2} />
+                <Area type="monotone" dataKey="pageViews" name="Page views" stroke="#d28a16" fill="#d28a16" fillOpacity={0.06} strokeWidth={2} />
+                <Area type="monotone" dataKey="registrations" name="Registrations" stroke="#a3488f" fill="#a3488f" fillOpacity={0.04} strokeWidth={2} />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+          {!data.registrationsComplete && <p className="admin-analytics-note">Registration chart is capped at the latest 25,000 accounts for this range.</p>}
+        </section>
+
+        <section className="admin-analytics-card">
+          <div className="admin-analytics-card-heading"><div><h3>Most visited pages</h3><p>Page views from opted-in sessions</p></div></div>
+          {data.topPages.length ? (
+            <div className="admin-analytics-chart admin-analytics-ranking">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={[...data.topPages].reverse()} layout="vertical" margin={{ top: 4, right: 12, left: 0, bottom: 4 }}>
+                  <CartesianGrid stroke="#e8edf3" strokeDasharray="3 3" horizontal={false} />
+                  <XAxis type="number" allowDecimals={false} tick={{ fill: "#667085", fontSize: 10 }} />
+                  <YAxis type="category" dataKey="key" width={102} tickFormatter={(key) => PAGE_LABELS[String(key)] ?? String(key)} tick={{ fill: "#44516a", fontSize: 11 }} />
+                  <Tooltip formatter={(value) => [value, "Views"]} />
+                  <Bar dataKey="count" name="Views" fill="#1d4ed8" radius={[0, 6, 6, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          ) : <p className="admin-analytics-empty">No consented page views yet.</p>}
+        </section>
+      </div>
+
+      <div className="admin-analytics-secondary-grid">
+        <CountList title="Most used features" items={data.topFeatures} labelMap={FEATURE_LABELS} />
+        <CountList title="Traffic sources" items={data.sources} />
+        <CountList title="Device types" items={data.devices} />
+        <CountList title="Browsers" items={data.browsers} />
+      </div>
+
+      <div className="admin-analytics-lower-grid">
+        <section className="admin-analytics-card">
+          <div className="admin-analytics-card-heading"><h3>Live activity</h3><span>Sessions seen in the last 5 minutes</span></div>
+          {data.activePages.length ? (
+            <ul className="admin-analytics-count-list">
+              {data.activePages.map((item) => (
+                <li key={item.pageKey}>
+                  <span>{PAGE_LABELS[item.pageKey] ?? item.pageKey}</span>
+                  <strong>{item.activeSessions} active</strong>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="admin-analytics-empty">No opted-in active sessions right now.</p>}
+        </section>
+
+        <section className="admin-analytics-card">
+          <div className="admin-analytics-card-heading"><h3>Account and data status</h3></div>
+          <ul className="admin-analytics-status-list">
+            <li><span>Registered accounts</span><strong>{data.metrics.registeredUsers.toLocaleString()}</strong></li>
+            <li><span>Returning visitors</span><strong>{data.metrics.returningVisitors.toLocaleString()}</strong></li>
+            <li><span>Bounce rate</span><strong>{data.metrics.bounceRate.toFixed(1)}%</strong></li>
+            <li><span>Subscriptions</span><strong>Not configured</strong></li>
+            <li><span>Sign-in event totals</span><strong>Not collected</strong></li>
+            <li><span>Password values</span><strong>Never stored</strong></li>
+          </ul>
+          <p className="admin-analytics-note"><ShieldCheck size={14} /> Passwords stay with the sign-in provider. No password values or password history are available here. User accounts still show their latest sign-in date in the Users tab.</p>
+        </section>
+      </div>
+
+      <section className="admin-analytics-card">
+        <div className="admin-analytics-card-heading">
+          <div><h3>Recent anonymous activity</h3><p>Page names and fixed feature events only; no account details or search content</p></div>
+        </div>
+        {data.recentEvents.length ? (
+          <ul className="admin-analytics-event-list">
+            {data.recentEvents.map((event, index) => (
+              <li key={`${event.createdAt}-${event.eventType}-${index}`}>
+                <span className="admin-analytics-event-type">
+                  {event.eventType === "feature_use"
+                    ? FEATURE_LABELS[event.featureKey ?? ""] ?? "Feature use"
+                    : event.eventType === "page_view" ? "Page view" : "Session started"}
+                </span>
+                <span>{event.pageKey ? PAGE_LABELS[event.pageKey] ?? event.pageKey : "—"}</span>
+                <time dateTime={event.createdAt}>{formatEventTime(event.createdAt)}</time>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="admin-analytics-empty">No consented activity recorded yet.</p>}
+      </section>
+
+      <p className="admin-analytics-footnote">
+        Metrics start after the next publish and cannot be backfilled. Counts exclude visitors who decline analytics; location-level data and account-linked browsing history are not collected. The retention period is 90 days.
+      </p>
+    </section>
+  );
+}

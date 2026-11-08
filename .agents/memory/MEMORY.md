@@ -24,3 +24,4 @@
 - [Transit PDF redactions](metro-pdf-redaction.md) — capture Pink Line geometry before redacting corner panels; redaction removes its original path.
 - [Load-test environment](load-test-environment.md) — Replit Preview is not a rigorous load-test target; use a separate isolated deployment/project for staging load tests.
 - [Mobile performance measurement](mobile-performance-measurement.md) — PageSpeed quota is separate from Search Console; report browser lab results as lab data, not field metrics.
+- [Privacy-first website analytics](site-analytics-privacy.md) — analytics are opt-in, pseudonymous, limited to approved metrics, and retained for up to 90 days.

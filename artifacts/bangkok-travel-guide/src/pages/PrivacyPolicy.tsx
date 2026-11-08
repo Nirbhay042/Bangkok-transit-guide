@@ -1,4 +1,5 @@
 import { AppShell } from '../components/AppShell';
+import { AnalyticsPreferences } from '../components/SiteAnalytics';
 import './PrivacyPolicy.css';
 
 export default function PrivacyPolicyPage() {
@@ -34,7 +35,8 @@ export default function PrivacyPolicyPage() {
 
         <section className="privacy-policy-section">
           <h2>3. Cookies and local storage</h2>
-          <p>Sign-in uses essential Clerk authentication cookies. The app also uses browser storage for settings and cached public transit data so pages can load faster and some information can remain available offline. The current app code does not install Google Analytics tracking cookies. Disabling cookies or clearing browser storage may sign you out or remove locally cached information.</p>
+          <p>Sign-in uses essential Clerk authentication cookies. The app also uses browser storage for settings and cached public transit data so pages can load faster and some information can remain available offline. Optional analytics are off until you choose to allow them. If enabled, the app records a random visitor/session identifier, approved page names, coarse device/browser/source categories, session duration and fixed feature events. The server stores only a one-way hash of those random identifiers; analytics are not linked to your account, and search text, passwords, email addresses, precise location and full referrer URLs are not recorded. Analytics records are retained for up to 90 days. You can turn analytics off and request deletion of your anonymous analytics below.</p>
+          <AnalyticsPreferences />
         </section>
 
         <section className="privacy-policy-section">

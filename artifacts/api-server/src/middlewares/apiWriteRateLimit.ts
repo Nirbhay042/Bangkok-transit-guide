@@ -27,6 +27,11 @@ export async function apiWriteRateLimit(
     return;
   }
 
+  if (req.path === "/analytics/events" || req.path === "/analytics/forget") {
+    next();
+    return;
+  }
+
   try {
     const userId = getAuth(req).userId;
     const identity = userId ? `user:${userId}` : `ip:${req.ip || "unknown"}`;

@@ -18,6 +18,7 @@ import { useLanguage } from '../i18n/LanguageProvider';
 import { mapUiTranslations } from '../i18n/templateTranslations';
 import { metroFieldTranslations } from '../i18n/metroFieldTranslations';
 import { getProvidedRouteOptions, type ProvidedRouteOptions } from '../data/metro-route-options';
+import { trackAnalyticsFeature } from '../lib/siteAnalyticsEvents';
 import {
   buildMetroPlannerLines,
   buildMetroStationOptions,
@@ -502,6 +503,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
       return () => { active = false; };
     }
 
+    trackAnalyticsFeature('metro_route');
     if (!isOnline) {
       setProvidedRouteOptions(null);
       setRouteDataLoading(false);

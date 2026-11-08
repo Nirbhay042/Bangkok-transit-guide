@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: analytics
+    description: Privacy-limited site usage analytics
   - name: profile
     description: Traveler profile
   - name: reviews
@@ -31,6 +33,72 @@ tags:
   - name: feedback
     description: Visitor feedback about Bangkok Transit Guide
 paths:
+  /analytics/events:
+    post:
+      operationId: recordSiteAnalyticsEvent
+      tags: [analytics]
+      summary: Record an anonymous analytics event after visitor consent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyticsEventInput"
+      responses:
+        "202":
+          description: Event accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsEventReceipt"
+        "400":
+          description: Invalid event
+        "429":
+          description: Too many analytics events
+  /analytics/forget:
+    post:
+      operationId: forgetSiteAnalytics
+      tags: [analytics]
+      summary: Delete anonymous analytics associated with a visitor identifier
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyticsForgetInput"
+      responses:
+        "200":
+          description: Visitor analytics deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsForgetReceipt"
+        "400":
+          description: Invalid visitor identifier
+  /admin/analytics:
+    get:
+      operationId: getAdminAnalytics
+      tags: [analytics]
+      summary: Get privacy-limited traffic and account analytics
+      parameters:
+        - in: query
+          name: range
+          required: false
+          schema:
+            type: string
+            enum: [7d, 30d, 90d]
+            default: 30d
+      responses:
+        "200":
+          description: Aggregated traffic and account analytics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAnalyticsReport"
+        "401":
+          description: Sign-in required
+        "403":
+          description: Administrator access required
   /healthz:
     get:
       operationId: healthCheck
@@ -932,6 +1000,202 @@ paths:
                 $ref: "#/components/schemas/ReviewPhotoUrl"
 components:
   schemas:
+    AnalyticsEventInput:
+      type: object
+      properties:
+        visitorId:
+          type: string
+          format: uuid
+        sessionId:
+          type: string
+          format: uuid
+        eventType:
+          type: string
+          enum: [session_start, page_view, feature_use, heartbeat, session_end]
+        pageKey:
+          type: string
+          enum: [home, metro, hotels, food, attractions, markets, dashboard, profile, trips, community, feedback, other]
+        featureKey:
+          type: string
+          enum: [route_planner, directory_search, nearby_places, metro_route, trip_planner, save_favorite, review, community]
+        durationSeconds:
+          type: integer
+          minimum: 0
+          maximum: 86400
+        deviceCategory:
+          type: string
+          enum: [mobile, tablet, desktop, unknown]
+        browserCategory:
+          type: string
+          enum: [chrome, safari, firefox, edge, other]
+        sourceCategory:
+          type: string
+          enum: [direct, search, social, referral, unknown]
+      required: [visitorId, sessionId, eventType]
+    AnalyticsEventReceipt:
+      type: object
+      properties:
+        accepted:
+          type: boolean
+      required: [accepted]
+    AnalyticsForgetInput:
+      type: object
+      properties:
+        visitorId:
+          type: string
+          format: uuid
+      required: [visitorId]
+    AnalyticsForgetReceipt:
+      type: object
+      properties:
+        deleted:
+          type: boolean
+      required: [deleted]
+    AnalyticsDailyPoint:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        visitors:
+          type: integer
+        sessions:
+          type: integer
+        pageViews:
+          type: integer
+        registrations:
+          type: integer
+      required: [day, visitors, sessions, pageViews, registrations]
+    AnalyticsCountItem:
+      type: object
+      properties:
+        key:
+          type: string
+        count:
+          type: integer
+      required: [key, count]
+    AnalyticsActivePage:
+      type: object
+      properties:
+        pageKey:
+          type: string
+        activeSessions:
+          type: integer
+      required: [pageKey, activeSessions]
+    AnalyticsRecentEvent:
+      type: object
+      properties:
+        eventType:
+          type: string
+        pageKey:
+          type: ["string", "null"]
+        featureKey:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required: [eventType, pageKey, featureKey, createdAt]
+    AdminAnalyticsMetrics:
+      type: object
+      properties:
+        registeredUsers:
+          type: integer
+        visitors:
+          type: integer
+        todayVisitors:
+          type: integer
+        weekVisitors:
+          type: integer
+        monthVisitors:
+          type: integer
+        returningVisitors:
+          type: integer
+        pageViews:
+          type: integer
+        sessions:
+          type: integer
+        activeSessions:
+          type: integer
+        averageSessionSeconds:
+          type: number
+        bounceRate:
+          type: number
+        newRegistrations:
+          type: integer
+        subscriptionStatus:
+          type: string
+          enum: [not_configured]
+        passwordValuesStored:
+          type: boolean
+      required:
+        - registeredUsers
+        - visitors
+        - todayVisitors
+        - weekVisitors
+        - monthVisitors
+        - returningVisitors
+        - pageViews
+        - sessions
+        - activeSessions
+        - averageSessionSeconds
+        - bounceRate
+        - newRegistrations
+        - subscriptionStatus
+        - passwordValuesStored
+    AdminAnalyticsReport:
+      type: object
+      properties:
+        range:
+          type: string
+          enum: [7d, 30d, 90d]
+        registrationsComplete:
+          type: boolean
+        metrics:
+          $ref: "#/components/schemas/AdminAnalyticsMetrics"
+        daily:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalyticsDailyPoint"
+        topPages:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalyticsCountItem"
+        topFeatures:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalyticsCountItem"
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalyticsCountItem"
+        devices:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalyticsCountItem"
+        browsers:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalyticsCountItem"
+        activePages:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalyticsActivePage"
+        recentEvents:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalyticsRecentEvent"
+      required:
+        - range
+        - registrationsComplete
+        - metrics
+        - daily
+        - topPages
+        - topFeatures
+        - sources
+        - devices
+        - browsers
+        - activePages
+        - recentEvents
     HealthStatus:
       type: object
       properties:

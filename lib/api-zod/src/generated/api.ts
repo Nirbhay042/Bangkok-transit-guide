@@ -9,6 +9,111 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Record an anonymous analytics event after visitor consent
+ */
+export const recordSiteAnalyticsEventBodyDurationSecondsMin = 0;
+export const recordSiteAnalyticsEventBodyDurationSecondsMax = 86400;
+
+
+
+export const RecordSiteAnalyticsEventBody = zod.object({
+  "visitorId": zod.string().uuid(),
+  "sessionId": zod.string().uuid(),
+  "eventType": zod.enum(['session_start', 'page_view', 'feature_use', 'heartbeat', 'session_end']),
+  "pageKey": zod.enum(['home', 'metro', 'hotels', 'food', 'attractions', 'markets', 'dashboard', 'profile', 'trips', 'community', 'feedback', 'other']).optional(),
+  "featureKey": zod.enum(['route_planner', 'directory_search', 'nearby_places', 'metro_route', 'trip_planner', 'save_favorite', 'review', 'community']).optional(),
+  "durationSeconds": zod.number().int().min(recordSiteAnalyticsEventBodyDurationSecondsMin).max(recordSiteAnalyticsEventBodyDurationSecondsMax).optional(),
+  "deviceCategory": zod.enum(['mobile', 'tablet', 'desktop', 'unknown']).optional(),
+  "browserCategory": zod.enum(['chrome', 'safari', 'firefox', 'edge', 'other']).optional(),
+  "sourceCategory": zod.enum(['direct', 'search', 'social', 'referral', 'unknown']).optional()
+})
+
+export const RecordSiteAnalyticsEventResponse = zod.object({
+  "accepted": zod.boolean()
+})
+
+
+/**
+ * @summary Delete anonymous analytics associated with a visitor identifier
+ */
+export const ForgetSiteAnalyticsBody = zod.object({
+  "visitorId": zod.string().uuid()
+})
+
+export const ForgetSiteAnalyticsResponse = zod.object({
+  "deleted": zod.boolean()
+})
+
+
+/**
+ * @summary Get privacy-limited traffic and account analytics
+ */
+export const getAdminAnalyticsQueryRangeDefault = `30d`;
+
+export const GetAdminAnalyticsQueryParams = zod.object({
+  "range": zod.enum(['7d', '30d', '90d']).default(getAdminAnalyticsQueryRangeDefault)
+})
+
+export const GetAdminAnalyticsResponse = zod.object({
+  "range": zod.enum(['7d', '30d', '90d']),
+  "registrationsComplete": zod.boolean(),
+  "metrics": zod.object({
+  "registeredUsers": zod.number().int(),
+  "visitors": zod.number().int(),
+  "todayVisitors": zod.number().int(),
+  "weekVisitors": zod.number().int(),
+  "monthVisitors": zod.number().int(),
+  "returningVisitors": zod.number().int(),
+  "pageViews": zod.number().int(),
+  "sessions": zod.number().int(),
+  "activeSessions": zod.number().int(),
+  "averageSessionSeconds": zod.number(),
+  "bounceRate": zod.number(),
+  "newRegistrations": zod.number().int(),
+  "subscriptionStatus": zod.enum(['not_configured']),
+  "passwordValuesStored": zod.boolean()
+}),
+  "daily": zod.array(zod.object({
+  "day": zod.coerce.date(),
+  "visitors": zod.number().int(),
+  "sessions": zod.number().int(),
+  "pageViews": zod.number().int(),
+  "registrations": zod.number().int()
+})),
+  "topPages": zod.array(zod.object({
+  "key": zod.string(),
+  "count": zod.number().int()
+})),
+  "topFeatures": zod.array(zod.object({
+  "key": zod.string(),
+  "count": zod.number().int()
+})),
+  "sources": zod.array(zod.object({
+  "key": zod.string(),
+  "count": zod.number().int()
+})),
+  "devices": zod.array(zod.object({
+  "key": zod.string(),
+  "count": zod.number().int()
+})),
+  "browsers": zod.array(zod.object({
+  "key": zod.string(),
+  "count": zod.number().int()
+})),
+  "activePages": zod.array(zod.object({
+  "pageKey": zod.string(),
+  "activeSessions": zod.number().int()
+})),
+  "recentEvents": zod.array(zod.object({
+  "eventType": zod.string(),
+  "pageKey": zod.string().nullable(),
+  "featureKey": zod.string().nullable(),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+/**
  * Returns server health status
  * @summary Health check
  */

@@ -31,3 +31,4 @@ export * from "./auth";
 export * from "./systemErrorEvents";
 export * from "./adminAuditEvents";
 export * from "./siteFeedback";
+export * from "./siteAnalytics";

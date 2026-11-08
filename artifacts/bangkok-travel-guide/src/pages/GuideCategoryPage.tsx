@@ -31,6 +31,7 @@ import { fetchBangkokHotels, fetchBangkokMapPlaces, getCachedBangkokHotels, getC
 import { queueFoodMapFocus } from '../lib/food-map-handoff';
 import { queueHotelDestination } from '../lib/hotel-map-handoff';
 import { queueGuidePlaceMapFocus } from '../lib/guide-place-map-handoff';
+import { trackAnalyticsFeature } from '../lib/siteAnalyticsEvents';
 
 const categoryIntro: Record<GuideCategory, string> = {
   Hotels: '',
@@ -601,7 +602,10 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     }
     const mutation = favoriteIds.has(placeId) ? removeFavorite : saveFavorite;
     mutation.mutate({ placeId }, {
-      onSuccess: () => cache.invalidateQueries({ queryKey: getListFavoritesQueryKey() }),
+      onSuccess: () => {
+        trackAnalyticsFeature('save_favorite');
+        return cache.invalidateQueries({ queryKey: getListFavoritesQueryKey() });
+      },
     });
   }
 
@@ -623,6 +627,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   }
 
   function submitHotelSearch(value: string, firstSuggestion?: DirectorySearchSuggestion) {
+    if (value.trim()) trackAnalyticsFeature('directory_search');
     setHotelSearchInput(value);
     setHotelSearch(value);
     setSelectedHotelSearchId(firstSuggestion?.id ?? null);
@@ -637,6 +642,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   }
 
   function submitFoodSearch(value: string, firstSuggestion?: DirectorySearchSuggestion) {
+    if (value.trim()) trackAnalyticsFeature('directory_search');
     setFoodSearchInput(value);
     setFoodSearch(value);
     setSelectedFoodSearchId(firstSuggestion?.id ?? null);
@@ -651,6 +657,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   }
 
   function submitStreetSearch(value: string, firstSuggestion?: DirectorySearchSuggestion) {
+    if (value.trim()) trackAnalyticsFeature('directory_search');
     setStreetSearchInput(value);
     setStreetSearch(value);
     setSelectedStreetSearchId(firstSuggestion?.id ?? null);
@@ -665,6 +672,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   }
 
   function submitPopularPlaceSearch(value: string, firstSuggestion?: DirectorySearchSuggestion) {
+    if (value.trim()) trackAnalyticsFeature('directory_search');
     setPopularPlaceSearchInput(value);
     setPopularPlaceSearch(value);
     setSelectedPopularPlaceSearchId(firstSuggestion?.id ?? null);
@@ -783,6 +791,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       setNearbyError('Location is not available in this browser.');
       return;
     }
+    trackAnalyticsFeature('nearby_places');
     setNearbyLoading(true);
     setNearbyError('');
     navigator.geolocation.getCurrentPosition(
