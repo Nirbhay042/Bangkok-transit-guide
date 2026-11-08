@@ -20,6 +20,7 @@ export type SeoPageDefinition = {
   heading: string;
   intro: string;
   faqs?: SeoFaq[];
+  note?: string;
   indexable?: boolean;
 };
 
@@ -58,12 +59,7 @@ export const SEO_PAGES: SeoPageDefinition[] = [
     description: 'Browse Bangkok hotels by neighborhood and nearby transit, with practical location notes. Prices are estimates or dated snapshots, not live booking rates.',
     heading: 'Hotels in Bangkok',
     intro: 'Compare places to stay across Bangkok neighborhoods. Hotel listings show the location information available for each stay; any displayed price is an estimate or dated snapshot, not a live booking quote.',
-    faqs: [
-      {
-        question: 'Are hotel prices live, and how can I compare Bangkok listings?',
-        answer: 'Prices may not be accurate and can change over time. Please confirm the current price directly with the hotel.',
-      },
-    ],
+    note: 'Prices may not be accurate and can change over time. Please confirm the current price directly with the hotel.',
   },
   {
     path: '/guide/food',
@@ -163,6 +159,7 @@ export type ResolvedSeoPage = {
   heading: string;
   intro: string;
   faqs?: SeoFaq[];
+  note?: string;
   indexable: boolean;
   entry?: GuideEntry;
 };

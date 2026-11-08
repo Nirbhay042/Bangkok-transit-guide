@@ -3,6 +3,14 @@ import './SeoFaqSection.css';
 
 export function SeoFaqSection({ path }: { path: string }) {
   const page = getSeoPage(path);
+  if (page.note) {
+    return (
+      <aside className="seo-price-note" aria-label="Note">
+        <strong>Note</strong>
+        <p>{page.note}</p>
+      </aside>
+    );
+  }
   if (!page.faqs?.length) return null;
 
   return (

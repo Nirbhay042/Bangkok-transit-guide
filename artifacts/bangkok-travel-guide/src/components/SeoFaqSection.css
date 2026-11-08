@@ -39,6 +39,29 @@
   line-height: 1.65;
 }
 
+.seo-price-note {
+  width: 100%;
+  margin: 1.25rem 0 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border-left: 3px solid #557e93;
+  border-radius: 0 6px 6px 0;
+  background: rgba(230, 238, 242, 0.72);
+  color: #435563;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.seo-price-note strong {
+  margin-right: 0.35rem;
+  color: #203b50;
+  font-weight: 700;
+}
+
+.seo-price-note p {
+  display: inline;
+  margin: 0;
+}
+
 @media (max-width: 680px) {
   .seo-faq-section {
     margin-top: 1.75rem;

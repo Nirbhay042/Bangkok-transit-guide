@@ -75,9 +75,11 @@ function bodyForPage(page, guideEntries, getGuideDetailPath) {
       ? `<section><h2>Use the line map with the route planner</h2><p>Review the schematic line layout, then open the route planner to select stations and see journey details.</p>${link('/guide/metro', 'Open the route planner')}</section>`
       : '';
 
-  const faqSection = page.faqs?.length
-    ? `<section class="seo-faq-section" aria-labelledby="seo-faq-heading"><h2 id="seo-faq-heading">Common questions</h2><div class="seo-faq-section__grid">${page.faqs.map((faq) => `<article><h3>${escapeHtml(faq.question)}</h3><p>${escapeHtml(faq.answer)}</p></article>`).join('')}</div></section>`
-    : '';
+  const faqSection = page.note
+    ? `<aside class="seo-price-note" aria-label="Note"><strong>Note</strong><p>${escapeHtml(page.note)}</p></aside>`
+    : page.faqs?.length
+      ? `<section class="seo-faq-section" aria-labelledby="seo-faq-heading"><h2 id="seo-faq-heading">Common questions</h2><div class="seo-faq-section__grid">${page.faqs.map((faq) => `<article><h3>${escapeHtml(faq.question)}</h3><p>${escapeHtml(faq.answer)}</p></article>`).join('')}</div></section>`
+      : '';
 
   return `<main id="seo-prerender" class="seo-prerender"><p>Bangkok Transit Guide</p><h1>${escapeHtml(page.heading)}</h1><p>${escapeHtml(page.intro)}</p>${pageSpecific}${entryList}${faqSection}${navigation}</main>`;
 }
