@@ -27,3 +27,4 @@
 - [Privacy-first website analytics](site-analytics-privacy.md) — analytics are opt-in, pseudonymous, limited to approved metrics, and retained for up to 90 days.
 - [Admin recovery safety](admin-recovery-safety.md) — destructive database controls require explicit confirmation, permission checks and recoverable backups.
 - [Numeric query enums](openapi-query-enums.md) — generated literal enums may not coerce URL strings; validate real query-string inputs.
+- [Admin AI safety](admin-ai-safety.md) — AI insights use bounded aggregates; never grant the assistant direct SQL or mutation authority.

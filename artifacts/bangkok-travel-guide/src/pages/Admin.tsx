@@ -7,6 +7,7 @@ import {
   AlertTriangle,
   ArrowRight,
   Bell,
+  BrainCircuit,
   CheckCircle2,
   Database,
   Download,
@@ -34,6 +35,7 @@ import AdminMonitoring from "./AdminMonitoring";
 import AdminBrowserPerformance from "./AdminBrowserPerformance";
 import AdminUserSessions from "./AdminUserSessions";
 import AdminFeedbackWorkspace from "./AdminFeedbackWorkspace";
+import AdminIntelligencePanel from "./AdminIntelligence";
 import { getGetAdminBrowserPerformanceQueryKey, getGetAdminMonitoringSnapshotQueryKey, getListAdminFeedbackQueryKey } from "@workspace/api-client-react";
 import "./AdminFeedback.css";
 
@@ -100,7 +102,7 @@ type AuditEvent = {
 };
 type ErrorList = { events: ErrorEvent[] };
 type AuditList = { events: AuditEvent[] };
-type AdminTab = "overview" | "analytics" | "users" | "content" | "notifications" | "monitoring" | "alerts" | "audit" | "feedback";
+type AdminTab = "overview" | "analytics" | "intelligence" | "users" | "content" | "notifications" | "monitoring" | "alerts" | "audit" | "feedback";
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
@@ -312,6 +314,7 @@ export default function Admin() {
   const tabs = useMemo(() => [
     { id: "overview" as const, label: "Overview", Icon: Activity },
     { id: "analytics" as const, label: "Analytics", Icon: Eye },
+    { id: "intelligence" as const, label: "AI assistant", Icon: BrainCircuit },
     { id: "users" as const, label: "Users", Icon: Users },
     { id: "content" as const, label: "Content & site", Icon: FileText },
     { id: "notifications" as const, label: "Notifications", Icon: Bell },
@@ -430,6 +433,7 @@ export default function Admin() {
         )}
 
         {tab === "analytics" && <AdminAnalyticsPanel />}
+        {tab === "intelligence" && <AdminIntelligencePanel />}
         {tab === "content" && <AdminContentWorkspace />}
         {tab === "notifications" && <AdminNotificationsWorkspace />}
         {tab === "monitoring" && <><AdminMonitoring /><AdminBrowserPerformance /></>}
