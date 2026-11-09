@@ -9,6 +9,7 @@ import router from "./routes";
 import { logger } from "./lib/logger";
 import { isAllowedApiRequestOrigin, isAllowedOrigin } from "./lib/originPolicy";
 import { recordApiError } from "./lib/errorMonitoring";
+import { apiMetricsMiddleware, startApiMonitoring } from "./lib/apiMonitoring";
 import { apiWriteRateLimit } from "./middlewares/apiWriteRateLimit";
 import {
   CLERK_PROXY_PATH,
@@ -17,6 +18,7 @@ import {
 } from "./middlewares/clerkProxyMiddleware";
 
 const app: Express = express();
+startApiMonitoring();
 
 const isProduction = process.env.NODE_ENV === "production";
 app.disable("x-powered-by");
@@ -89,6 +91,7 @@ app.use(
     },
   }),
 );
+app.use(apiMetricsMiddleware);
 app.set("trust proxy", 1);
 app.use((req, res, next) => {
   const isApiRequest = req.path.startsWith("/api/");

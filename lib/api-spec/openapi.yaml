@@ -131,6 +131,24 @@ paths:
           description: Sign-in required
         "403":
           description: Administrator access required
+  /admin/monitoring:
+    get:
+      operationId: getAdminMonitoringSnapshot
+      tags: [admin]
+      summary: Get aggregated app, API, database, and security telemetry
+      responses:
+        "200":
+          description: Privacy-limited runtime and service monitoring snapshot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminMonitoringSnapshot"
+        "401":
+          description: Sign-in required
+        "403":
+          description: Administrator access required
+        "503":
+          description: Monitoring snapshot is temporarily unavailable
   /admin/users:
     get:
       operationId: listAdminUsers
@@ -2165,6 +2183,25 @@ components:
         - errorsLast24Hours
         - recentRegistrations
         - system
+    AdminMonitoringSnapshot:
+      type: object
+      properties:
+        sampledAt: { type: string, format: date-time }
+        service: { type: object, additionalProperties: true }
+        database: { type: object, additionalProperties: true }
+        api: { type: object, additionalProperties: true }
+        security: { type: object, additionalProperties: true }
+        integrations:
+          type: array
+          items: { type: object, additionalProperties: true }
+        restarts:
+          type: array
+          items: { type: object, additionalProperties: true }
+        retentionDays: { type: integer }
+        notes:
+          type: array
+          items: { type: string }
+      required: [sampledAt, service, database, api, security, integrations, restarts, retentionDays, notes]
     AdminAnalyticsMetrics:
       type: object
       properties:
