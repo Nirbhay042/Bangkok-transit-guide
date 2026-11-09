@@ -138,6 +138,16 @@ function downloadReport(report: AdminAnalyticsReport): void {
     ["Top pages", "Views"],
     ...report.topPages.map((item) => [PAGE_LABELS[item.key] ?? item.key, item.count]),
     [],
+    ["Page performance"],
+    ["Page", "Views", "Landing sessions", "Exit sessions", "Average time"],
+    ...report.pagePerformance.map((item) => [
+      PAGE_LABELS[item.key] ?? item.key,
+      item.views,
+      item.landingSessions,
+      item.exitSessions,
+      formatDuration(item.averageSeconds),
+    ]),
+    [],
     ["Top features", "Uses"],
     ...report.topFeatures.map((item) => [FEATURE_LABELS[item.key] ?? item.key, item.count]),
     [],
@@ -252,6 +262,7 @@ export default function AdminAnalyticsPanel() {
     { label: "Visitors today", value: data.metrics.todayVisitors.toLocaleString(), Icon: Activity },
     { label: "Page views", value: data.metrics.pageViews.toLocaleString(), Icon: Eye },
     { label: "Average session", value: formatDuration(data.metrics.averageSessionSeconds), Icon: Timer },
+    { label: "Pages / session", value: data.metrics.sessions ? (data.metrics.pageViews / data.metrics.sessions).toFixed(2) : "0.00", Icon: Eye },
     { label: "New registrations", value: data.metrics.newRegistrations.toLocaleString(), Icon: Users },
     { label: "Live sessions", value: data.metrics.activeSessions.toLocaleString(), Icon: Activity },
   ];
@@ -345,6 +356,24 @@ export default function AdminAnalyticsPanel() {
               </ResponsiveContainer>
             </div>
           ) : <p className="admin-analytics-empty">No consented page views yet.</p>}
+          {data.pagePerformance.length > 0 && (
+            <div className="admin-analytics-page-table-scroll">
+              <table className="admin-analytics-page-table">
+                <thead><tr><th>Page</th><th>Views</th><th>Landings</th><th>Exits</th><th>Avg. time</th></tr></thead>
+                <tbody>
+                  {data.pagePerformance.map((item) => (
+                    <tr key={item.key}>
+                      <th scope="row">{PAGE_LABELS[item.key] ?? item.key}</th>
+                      <td>{item.views.toLocaleString()}</td>
+                      <td>{item.landingSessions.toLocaleString()}</td>
+                      <td>{item.exitSessions.toLocaleString()}</td>
+                      <td>{formatDuration(item.averageSeconds)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>}
       </div>
 

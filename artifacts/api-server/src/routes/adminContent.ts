@@ -30,6 +30,7 @@ import { writeAdminAuditEvent } from "../lib/errorMonitoring";
 import { isAllowedOrigin } from "../lib/originPolicy";
 
 const router: IRouter = Router();
+const PUBLIC_SITE_ORIGIN = "https://BangkokTransitGuide.replit.app";
 
 const defaultSettings = {
   siteName: "Bangkok Transit Guide",
@@ -107,6 +108,16 @@ function isSafeExternalUrl(value: string | null | undefined): boolean {
   } catch {
     return false;
   }
+}
+
+function escapeXml(value: string): string {
+  return value.replace(/[<>&'"]/g, (character) => ({
+    "<": "&lt;",
+    ">": "&gt;",
+    "&": "&amp;",
+    "'": "&apos;",
+    "\"": "&quot;",
+  })[character] ?? character);
 }
 
 function snapshot(item: typeof siteContentItemsTable.$inferSelect): Record<string, unknown> {
@@ -354,6 +365,41 @@ router.get("/announcements", async (_req, res): Promise<void> => {
   } catch (error) {
     _req.log.error({ err: error }, "Public announcements list failed");
     res.status(503).json({ error: "Announcements are temporarily unavailable." });
+  }
+});
+
+router.get("/cms-sitemap.xml", async (req, res): Promise<void> => {
+  try {
+    await publishDueItems();
+    const [items, seoOverrides] = await Promise.all([
+      db.select({
+        contentType: siteContentItemsTable.contentType,
+        slug: siteContentItemsTable.slug,
+        canonicalUrl: siteContentItemsTable.canonicalUrl,
+        noIndex: siteContentItemsTable.noIndex,
+        updatedAt: siteContentItemsTable.updatedAt,
+      }).from(siteContentItemsTable)
+        .where(and(eq(siteContentItemsTable.status, "published"), isNull(siteContentItemsTable.deletedAt))),
+      db.select({
+        path: siteSeoOverridesTable.path,
+        noIndex: siteSeoOverridesTable.noIndex,
+      }).from(siteSeoOverridesTable),
+    ]);
+    const blockedPaths = new Set(seoOverrides.filter((item) => item.noIndex === "true").map((item) => item.path));
+    const entries = items.flatMap((item) => {
+      if (!["page", "blog", "faq"].includes(item.contentType) || item.noIndex === "true") return [];
+      const route = `/content/${encodeURIComponent(item.slug)}`;
+      if (blockedPaths.has(route)) return [];
+      const url = new URL(item.canonicalUrl || route, PUBLIC_SITE_ORIGIN);
+      if (url.origin !== new URL(PUBLIC_SITE_ORIGIN).origin || url.search || url.hash) return [];
+      return [`  <url><loc>${escapeXml(url.href)}</loc><lastmod>${item.updatedAt.toISOString().slice(0, 10)}</lastmod></url>`];
+    }).join("\n");
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
+    res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=600");
+    res.type("text/xml").send(xml);
+  } catch (error) {
+    req.log.error({ err: error }, "CMS sitemap generation failed");
+    res.status(503).type("text/plain").send("CMS sitemap is temporarily unavailable.");
   }
 });
 

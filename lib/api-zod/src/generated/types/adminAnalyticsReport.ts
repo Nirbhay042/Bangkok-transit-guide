@@ -10,6 +10,7 @@ import type { AdminAnalyticsReportRange } from './adminAnalyticsReportRange';
 import type { AnalyticsActivePage } from './analyticsActivePage';
 import type { AnalyticsCountItem } from './analyticsCountItem';
 import type { AnalyticsDailyPoint } from './analyticsDailyPoint';
+import type { AnalyticsPagePerformance } from './analyticsPagePerformance';
 import type { AnalyticsRecentEvent } from './analyticsRecentEvent';
 
 export interface AdminAnalyticsReport {
@@ -18,6 +19,7 @@ export interface AdminAnalyticsReport {
   metrics: AdminAnalyticsMetrics;
   daily: AnalyticsDailyPoint[];
   topPages: AnalyticsCountItem[];
+  pagePerformance: AnalyticsPagePerformance[];
   topFeatures: AnalyticsCountItem[];
   sources: AnalyticsCountItem[];
   devices: AnalyticsCountItem[];

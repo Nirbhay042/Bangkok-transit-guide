@@ -48,6 +48,7 @@ export * from './analyticsEventInputSourceCategory';
 export * from './analyticsEventReceipt';
 export * from './analyticsForgetInput';
 export * from './analyticsForgetReceipt';
+export * from './analyticsPagePerformance';
 export * from './analyticsRecentEvent';
 export * from './contentReport';
 export * from './contentReportInput';

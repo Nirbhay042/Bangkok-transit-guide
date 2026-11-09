@@ -86,6 +86,13 @@ export const GetAdminAnalyticsResponse = zod.object({
   "key": zod.string(),
   "count": zod.number().int()
 })),
+  "pagePerformance": zod.array(zod.object({
+  "key": zod.string(),
+  "views": zod.number().int(),
+  "landingSessions": zod.number().int(),
+  "exitSessions": zod.number().int(),
+  "averageSeconds": zod.number()
+})),
   "topFeatures": zod.array(zod.object({
   "key": zod.string(),
   "count": zod.number().int()
@@ -501,6 +508,12 @@ export const GetPublishedContentResponse = zod.object({
   "noIndex": zod.boolean(),
   "publishedAt": zod.coerce.date().nullable()
 })
+
+
+/**
+ * @summary Get the sitemap entries for published CMS pages
+ */
+export const GetCmsSitemapResponse = zod.unknown()
 
 
 export const ListPublicAnnouncementsResponse = zod.object({

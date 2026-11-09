@@ -1350,6 +1350,83 @@ export function useGetPublishedContent<TData = Awaited<ReturnType<typeof getPubl
 
 
 
+export const getGetCmsSitemapUrl = () => {
+
+
+
+
+  return `/api/cms-sitemap.xml`
+}
+
+/**
+ * @summary Get the sitemap entries for published CMS pages
+ */
+export const getCmsSitemap = async ( options?: Parameters<typeof customFetch>[1]): Promise<string> => {
+
+  return customFetch<string>(getGetCmsSitemapUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCmsSitemapQueryKey = () => {
+    return [
+    `/api/cms-sitemap.xml`
+    ] as const;
+    }
+
+
+export const getGetCmsSitemapQueryOptions = <TData = Awaited<ReturnType<typeof getCmsSitemap>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCmsSitemap>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCmsSitemapQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCmsSitemap>>> = ({ signal }) => getCmsSitemap({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCmsSitemap>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCmsSitemapQueryResult = NonNullable<Awaited<ReturnType<typeof getCmsSitemap>>>
+export type GetCmsSitemapQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get the sitemap entries for published CMS pages
+ */
+
+export function useGetCmsSitemap<TData = Awaited<ReturnType<typeof getCmsSitemap>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCmsSitemap>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCmsSitemapQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getListPublicAnnouncementsUrl = () => {
 
 

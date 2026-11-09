@@ -582,12 +582,21 @@ export const AdminAnalyticsReportRange = {
   custom: 'custom',
 } as const;
 
+export interface AnalyticsPagePerformance {
+  key: string;
+  views: number;
+  landingSessions: number;
+  exitSessions: number;
+  averageSeconds: number;
+}
+
 export interface AdminAnalyticsReport {
   range: AdminAnalyticsReportRange;
   registrationsComplete: boolean;
   metrics: AdminAnalyticsMetrics;
   daily: AnalyticsDailyPoint[];
   topPages: AnalyticsCountItem[];
+  pagePerformance: AnalyticsPagePerformance[];
   topFeatures: AnalyticsCountItem[];
   sources: AnalyticsCountItem[];
   devices: AnalyticsCountItem[];

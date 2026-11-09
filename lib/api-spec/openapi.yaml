@@ -354,6 +354,20 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/PublicContentItem" }
         "404": { description: Content not found }
+  /cms-sitemap.xml:
+    get:
+      operationId: getCmsSitemap
+      tags: [seo]
+      summary: Get the sitemap entries for published CMS pages
+      responses:
+        "200":
+          description: XML sitemap containing indexable published CMS pages
+          content:
+            text/xml:
+              schema:
+                type: string
+        "503":
+          description: Sitemap is temporarily unavailable
   /announcements:
     get:
       operationId: listPublicAnnouncements
@@ -1806,6 +1820,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AnalyticsCountItem"
+        pagePerformance:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalyticsPagePerformance"
         topFeatures:
           type: array
           items:
@@ -1836,12 +1854,27 @@ components:
         - metrics
         - daily
         - topPages
+        - pagePerformance
         - topFeatures
         - sources
         - devices
         - browsers
         - activePages
         - recentEvents
+    AnalyticsPagePerformance:
+      type: object
+      properties:
+        key:
+          type: string
+        views:
+          type: integer
+        landingSessions:
+          type: integer
+        exitSessions:
+          type: integer
+        averageSeconds:
+          type: number
+      required: [key, views, landingSessions, exitSessions, averageSeconds]
     HealthStatus:
       type: object
       properties:

@@ -98,6 +98,7 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
       bounceResult,
       sessionDailyResult,
       eventDailyResult,
+      pagePerformanceResult,
       topPagesResult,
       topFeaturesResult,
       sourcesResult,
@@ -179,6 +180,25 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
         WHERE created_at >= ${rangeStart} AND created_at < ${rangeEndExclusive}
         GROUP BY 1
         ORDER BY 1
+      `),
+      db.execute(sql`
+        SELECT page_key AS key,
+          count(*)::int AS views,
+          count(*) FILTER (WHERE position_in_session = 1)::int AS landing_sessions,
+          count(*) FILTER (WHERE reverse_position_in_session = 1)::int AS exit_sessions,
+          coalesce(round((avg(seconds_on_page) FILTER (WHERE seconds_on_page >= 0 AND seconds_on_page <= 1800))::numeric, 1), 0)::float AS average_seconds
+        FROM (
+          SELECT session_hash, page_key,
+            row_number() OVER (PARTITION BY session_hash ORDER BY created_at, id) AS position_in_session,
+            row_number() OVER (PARTITION BY session_hash ORDER BY created_at DESC, id DESC) AS reverse_position_in_session,
+            extract(epoch FROM (lead(created_at) OVER (PARTITION BY session_hash ORDER BY created_at, id) - created_at)) AS seconds_on_page
+          FROM site_analytics_events
+          WHERE event_type = 'page_view' AND created_at >= ${rangeStart}
+            AND created_at < ${rangeEndExclusive} AND page_key IS NOT NULL
+        ) AS page_events
+        GROUP BY page_key
+        ORDER BY views DESC
+        LIMIT 10
       `),
       db.execute(sql`
         SELECT page_key AS key, count(*)::int AS count
@@ -306,6 +326,13 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
       topPages: asRows(topPagesResult).map((row) => ({
         key: String(row.key),
         count: numberValue(row.count),
+      })),
+      pagePerformance: asRows(pagePerformanceResult).map((row) => ({
+        key: String(row.key),
+        views: numberValue(row.views),
+        landingSessions: numberValue(row.landing_sessions),
+        exitSessions: numberValue(row.exit_sessions),
+        averageSeconds: numberValue(row.average_seconds),
       })),
       topFeatures: asRows(topFeaturesResult).map((row) => ({
         key: String(row.key),
