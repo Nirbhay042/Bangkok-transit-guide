@@ -23,6 +23,9 @@ import type {
   AdminAlertThresholds,
   AdminAlertThresholdsResponse,
   AdminAnalyticsReport,
+  AdminAutomationInput,
+  AdminAutomationList,
+  AdminAutomationUpdate,
   AdminBrowserPerformance,
   AdminContentInput,
   AdminContentItem,
@@ -912,6 +915,408 @@ export const useUpdateAdminIntelligenceAlertThresholds = <TError = ErrorType<voi
         TContext
       > => {
       return useMutation(getUpdateAdminIntelligenceAlertThresholdsMutationOptions(options));
+    }
+
+export const getListAdminIntelligenceAutomationsUrl = () => {
+
+
+
+
+  return `/api/admin/intelligence/automations`
+}
+
+/**
+ * @summary List safe admin automation schedules and recent run history
+ */
+export const listAdminIntelligenceAutomations = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminAutomationList> => {
+
+  return customFetch<AdminAutomationList>(getListAdminIntelligenceAutomationsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdminIntelligenceAutomationsQueryKey = () => {
+    return [
+    `/api/admin/intelligence/automations`
+    ] as const;
+    }
+
+
+export const getListAdminIntelligenceAutomationsQueryOptions = <TData = Awaited<ReturnType<typeof listAdminIntelligenceAutomations>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminIntelligenceAutomations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminIntelligenceAutomationsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminIntelligenceAutomations>>> = ({ signal }) => listAdminIntelligenceAutomations({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminIntelligenceAutomations>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAdminIntelligenceAutomationsQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminIntelligenceAutomations>>>
+export type ListAdminIntelligenceAutomationsQueryError = ErrorType<void>
+
+
+/**
+ * @summary List safe admin automation schedules and recent run history
+ */
+
+export function useListAdminIntelligenceAutomations<TData = Awaited<ReturnType<typeof listAdminIntelligenceAutomations>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminIntelligenceAutomations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAdminIntelligenceAutomationsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateAdminIntelligenceAutomationUrl = () => {
+
+
+
+
+  return `/api/admin/intelligence/automations`
+}
+
+/**
+ * @summary Create a disabled-by-default read-only admin automation schedule
+ */
+export const createAdminIntelligenceAutomation = async (adminAutomationInput: AdminAutomationInput, options?: Parameters<typeof customFetch>[1]): Promise<AdminAutomationList> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminAutomationList>(getCreateAdminIntelligenceAutomationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminAutomationInput)
+  }
+);}
+
+
+
+
+
+export const getCreateAdminIntelligenceAutomationMutationKey = () => ['createAdminIntelligenceAutomation'] as const;
+
+export const getCreateAdminIntelligenceAutomationMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminIntelligenceAutomation>>, TError,CreateAdminIntelligenceAutomationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createAdminIntelligenceAutomation>>, TError,CreateAdminIntelligenceAutomationMutationVariables, TContext> => {
+
+const mutationKey = getCreateAdminIntelligenceAutomationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAdminIntelligenceAutomation>>, CreateAdminIntelligenceAutomationMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createAdminIntelligenceAutomation(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateAdminIntelligenceAutomationMutationResult = NonNullable<Awaited<ReturnType<typeof createAdminIntelligenceAutomation>>>
+    export type CreateAdminIntelligenceAutomationMutationBody = BodyType<AdminAutomationInput>
+    export type CreateAdminIntelligenceAutomationMutationError = ErrorType<void>
+    export type CreateAdminIntelligenceAutomationMutationVariables = {data: BodyType<AdminAutomationInput>}
+
+    /**
+ * @summary Create a disabled-by-default read-only admin automation schedule
+ */
+export const useCreateAdminIntelligenceAutomation = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminIntelligenceAutomation>>, TError,CreateAdminIntelligenceAutomationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createAdminIntelligenceAutomation>>,
+        TError,
+        CreateAdminIntelligenceAutomationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateAdminIntelligenceAutomationMutationOptions(options));
+    }
+
+export const getUpdateAdminIntelligenceAutomationUrl = (automationId: string,) => {
+
+
+
+
+  return `/api/admin/intelligence/automations/${automationId}`
+}
+
+/**
+ * @summary Update an allowlisted automation schedule
+ */
+export const updateAdminIntelligenceAutomation = async (automationId: string,
+    adminAutomationUpdate: AdminAutomationUpdate, options?: Parameters<typeof customFetch>[1]): Promise<AdminAutomationList> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminAutomationList>(getUpdateAdminIntelligenceAutomationUrl(automationId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminAutomationUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateAdminIntelligenceAutomationMutationKey = () => ['updateAdminIntelligenceAutomation'] as const;
+
+export const getUpdateAdminIntelligenceAutomationMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminIntelligenceAutomation>>, TError,UpdateAdminIntelligenceAutomationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminIntelligenceAutomation>>, TError,UpdateAdminIntelligenceAutomationMutationVariables, TContext> => {
+
+const mutationKey = getUpdateAdminIntelligenceAutomationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminIntelligenceAutomation>>, UpdateAdminIntelligenceAutomationMutationVariables> = (props) => {
+          const {automationId,data} = props ?? {};
+
+          return  updateAdminIntelligenceAutomation(automationId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminIntelligenceAutomationMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminIntelligenceAutomation>>>
+    export type UpdateAdminIntelligenceAutomationMutationBody = BodyType<AdminAutomationUpdate>
+    export type UpdateAdminIntelligenceAutomationMutationError = ErrorType<void>
+    export type UpdateAdminIntelligenceAutomationMutationVariables = {automationId: string;data: BodyType<AdminAutomationUpdate>}
+
+    /**
+ * @summary Update an allowlisted automation schedule
+ */
+export const useUpdateAdminIntelligenceAutomation = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminIntelligenceAutomation>>, TError,UpdateAdminIntelligenceAutomationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminIntelligenceAutomation>>,
+        TError,
+        UpdateAdminIntelligenceAutomationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateAdminIntelligenceAutomationMutationOptions(options));
+    }
+
+export const getDeleteAdminIntelligenceAutomationUrl = (automationId: string,) => {
+
+
+
+
+  return `/api/admin/intelligence/automations/${automationId}`
+}
+
+/**
+ * @summary Delete an admin automation schedule
+ */
+export const deleteAdminIntelligenceAutomation = async (automationId: string, options?: Parameters<typeof customFetch>[1]): Promise<AdminAutomationList> => {
+
+  return customFetch<AdminAutomationList>(getDeleteAdminIntelligenceAutomationUrl(automationId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteAdminIntelligenceAutomationMutationKey = () => ['deleteAdminIntelligenceAutomation'] as const;
+
+export const getDeleteAdminIntelligenceAutomationMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminIntelligenceAutomation>>, TError,DeleteAdminIntelligenceAutomationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAdminIntelligenceAutomation>>, TError,DeleteAdminIntelligenceAutomationMutationVariables, TContext> => {
+
+const mutationKey = getDeleteAdminIntelligenceAutomationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAdminIntelligenceAutomation>>, DeleteAdminIntelligenceAutomationMutationVariables> = (props) => {
+          const {automationId} = props ?? {};
+
+          return  deleteAdminIntelligenceAutomation(automationId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAdminIntelligenceAutomationMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAdminIntelligenceAutomation>>>
+
+    export type DeleteAdminIntelligenceAutomationMutationError = ErrorType<void>
+    export type DeleteAdminIntelligenceAutomationMutationVariables = {automationId: string}
+
+    /**
+ * @summary Delete an admin automation schedule
+ */
+export const useDeleteAdminIntelligenceAutomation = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminIntelligenceAutomation>>, TError,DeleteAdminIntelligenceAutomationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAdminIntelligenceAutomation>>,
+        TError,
+        DeleteAdminIntelligenceAutomationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteAdminIntelligenceAutomationMutationOptions(options));
+    }
+
+export const getRunAdminIntelligenceAutomationUrl = (automationId: string,) => {
+
+
+
+
+  return `/api/admin/intelligence/automations/${automationId}/run`
+}
+
+/**
+ * @summary Run one allowlisted admin automation immediately
+ */
+export const runAdminIntelligenceAutomation = async (automationId: string, options?: Parameters<typeof customFetch>[1]): Promise<AdminAutomationList> => {
+
+  return customFetch<AdminAutomationList>(getRunAdminIntelligenceAutomationUrl(automationId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRunAdminIntelligenceAutomationMutationKey = () => ['runAdminIntelligenceAutomation'] as const;
+
+export const getRunAdminIntelligenceAutomationMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runAdminIntelligenceAutomation>>, TError,RunAdminIntelligenceAutomationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof runAdminIntelligenceAutomation>>, TError,RunAdminIntelligenceAutomationMutationVariables, TContext> => {
+
+const mutationKey = getRunAdminIntelligenceAutomationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof runAdminIntelligenceAutomation>>, RunAdminIntelligenceAutomationMutationVariables> = (props) => {
+          const {automationId} = props ?? {};
+
+          return  runAdminIntelligenceAutomation(automationId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RunAdminIntelligenceAutomationMutationResult = NonNullable<Awaited<ReturnType<typeof runAdminIntelligenceAutomation>>>
+
+    export type RunAdminIntelligenceAutomationMutationError = ErrorType<void>
+    export type RunAdminIntelligenceAutomationMutationVariables = {automationId: string}
+
+    /**
+ * @summary Run one allowlisted admin automation immediately
+ */
+export const useRunAdminIntelligenceAutomation = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runAdminIntelligenceAutomation>>, TError,RunAdminIntelligenceAutomationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof runAdminIntelligenceAutomation>>,
+        TError,
+        RunAdminIntelligenceAutomationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRunAdminIntelligenceAutomationMutationOptions(options));
     }
 
 export const getListAdminSeoReviewContentUrl = () => {

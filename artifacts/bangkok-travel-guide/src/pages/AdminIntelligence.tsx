@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Activity, AlertTriangle, ArrowUpRight, Bot, Database, Gauge, Send, ShieldCheck, Sparkles } from "lucide-react";
+import { Activity, AlertTriangle, ArrowUpRight, Bot, Database, Gauge, Play, Plus, Send, ShieldCheck, Sparkles, Trash2 } from "lucide-react";
 import type {
+  AdminAutomationList,
   AdminAlertThresholds,
   AdminAlertThresholdsResponse,
   AdminIntelligenceAnswer,
@@ -61,6 +62,9 @@ function formatDuration(value: number): string {
 export default function AdminIntelligencePanel() {
   const [question, setQuestion] = useState("");
   const [seoSlug, setSeoSlug] = useState("");
+  const [automationName, setAutomationName] = useState("");
+  const [automationTask, setAutomationTask] = useState<"health_snapshot" | "seo_metadata_audit">("health_snapshot");
+  const [automationFrequency, setAutomationFrequency] = useState<"daily" | "weekly">("weekly");
   const [alertDraft, setAlertDraft] = useState<AdminAlertThresholds>(defaultAlertThresholds);
   const queryClient = useQueryClient();
   const snapshot = useQuery({
@@ -78,6 +82,21 @@ export default function AdminIntelligencePanel() {
     queryKey: ["admin-intelligence-seo-content"],
     queryFn: () => requestJson<AdminSeoReviewContentList>("/api/admin/intelligence/seo-content"),
     staleTime: 60_000,
+  });
+  const automations = useQuery({
+    queryKey: ["admin-intelligence-automations"],
+    queryFn: () => requestJson<AdminAutomationList>("/api/admin/intelligence/automations"),
+    staleTime: 30_000,
+  });
+  const automationMutation = useMutation({
+    mutationFn: ({ url, method, body }: { url: string; method: string; body?: unknown }) => requestJson<AdminAutomationList>(url, {
+      method,
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    }),
+    onSuccess: (result) => {
+      queryClient.setQueryData(["admin-intelligence-automations"], result);
+      void queryClient.invalidateQueries({ queryKey: ["admin-intelligence-automations"] });
+    },
   });
   useEffect(() => {
     if (!seoSlug && seoContent.data?.items.length) setSeoSlug(seoContent.data.items[0].slug);
@@ -118,6 +137,16 @@ export default function AdminIntelligencePanel() {
   const maxDailyVisitors = Math.max(1, ...(data?.dailyVisitorSeries.map((item) => item.visitors) ?? []));
   const updateThreshold = <K extends keyof AdminAlertThresholds>(key: K, value: AdminAlertThresholds[K]) => {
     setAlertDraft((current) => ({ ...current, [key]: value }));
+  };
+  const createAutomation = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const name = automationName.trim();
+    if (!name) return;
+    automationMutation.mutate({
+      url: "/api/admin/intelligence/automations",
+      method: "POST",
+      body: { name, taskType: automationTask, frequency: automationFrequency },
+    }, { onSuccess: () => setAutomationName("") });
   };
 
   return (
@@ -285,6 +314,54 @@ export default function AdminIntelligencePanel() {
                 <small>{seoReview.data.disclaimer}</small>
               </article>
             )}
+          </section>
+          <section className="admin-intelligence-automations" aria-label="Read-only admin automation schedules">
+            <div className="admin-intelligence-automation-heading">
+              <div>
+                <strong>Safe admin automations</strong>
+                <span>Health snapshots and SEO metadata audits only. They never change site content or send notifications.</span>
+              </div>
+              <span className="admin-intelligence-safety"><ShieldCheck size={13} /> Admin-only</span>
+            </div>
+            <form className="admin-intelligence-automation-form" onSubmit={createAutomation}>
+              <label>Schedule name<input value={automationName} onChange={(event) => setAutomationName(event.target.value.slice(0, 80))} minLength={2} maxLength={80} required placeholder="Weekly site health check" /></label>
+              <label>Read-only task<select value={automationTask} onChange={(event) => setAutomationTask(event.target.value as typeof automationTask)}><option value="health_snapshot">Health snapshot</option><option value="seo_metadata_audit">SEO metadata audit</option></select></label>
+              <label>Frequency<select value={automationFrequency} onChange={(event) => setAutomationFrequency(event.target.value as typeof automationFrequency)}><option value="daily">Daily</option><option value="weekly">Weekly</option></select></label>
+              <button type="submit" disabled={automationMutation.isPending || (automations.data?.automations.length ?? 0) >= 20}><Plus size={14} /> Add disabled schedule</button>
+            </form>
+            {automations.isLoading && <p className="admin-intelligence-inline-note">Loading saved schedules…</p>}
+            {automations.isError && <p className="admin-intelligence-inline-error" role="alert">Saved automation schedules could not be loaded.</p>}
+            {automationMutation.isError && <p className="admin-intelligence-inline-error" role="alert">{automationMutation.error.message}</p>}
+            {automations.data?.automations.length ? (
+              <div className="admin-intelligence-automation-list">
+                {automations.data.automations.map((automation) => (
+                  <article key={automation.id}>
+                    <div className="admin-intelligence-automation-main">
+                      <strong>{automation.name}</strong>
+                      <span>{automation.taskType === "health_snapshot" ? "Health snapshot" : "SEO metadata audit"} · {automation.frequency} · {automation.enabled ? "enabled" : "disabled"}</span>
+                      <small>{automation.lastRunAt ? `Last run ${new Date(automation.lastRunAt).toLocaleString()}` : "Not run yet"}{automation.nextDueAt ? ` · next due ${new Date(automation.nextDueAt).toLocaleString()}` : ""}</small>
+                    </div>
+                    <label className="admin-intelligence-automation-enabled"><input type="checkbox" checked={automation.enabled} onChange={(event) => automationMutation.mutate({ url: `/api/admin/intelligence/automations/${automation.id}`, method: "PATCH", body: { enabled: event.target.checked } })} /> Enabled</label>
+                    <button type="button" aria-label={`Run ${automation.name} now`} onClick={() => automationMutation.mutate({ url: `/api/admin/intelligence/automations/${automation.id}/run`, method: "POST" })} disabled={automationMutation.isPending}><Play size={14} /> Run now</button>
+                    <button type="button" className="admin-intelligence-automation-delete" aria-label={`Delete ${automation.name}`} onClick={() => { if (window.confirm(`Delete the schedule “${automation.name}”? Its saved run history will remain.`)) automationMutation.mutate({ url: `/api/admin/intelligence/automations/${automation.id}`, method: "DELETE" }); }} disabled={automationMutation.isPending}><Trash2 size={14} /> Delete</button>
+                  </article>
+                ))}
+              </div>
+            ) : automations.data && <p className="admin-intelligence-inline-note">No schedules saved. New schedules start disabled.</p>}
+            {automations.data?.recentRuns.length ? (
+              <div className="admin-intelligence-automation-runs">
+                <strong>Recent runs</strong>
+                {automations.data.recentRuns.slice(0, 8).map((run) => (
+                  <article key={run.id}>
+                    <span className={`admin-intelligence-dot is-${run.status === "success" ? "healthy" : "critical"}`} />
+                    <time>{new Date(run.finishedAt).toLocaleString()}</time>
+                    <strong>{run.taskType === "health_snapshot" ? "Health snapshot" : "SEO metadata audit"} · {run.status}</strong>
+                    <p>{run.summary}</p>
+                  </article>
+                ))}
+              </div>
+            ) : null}
+            {automations.data?.schedulingNote && <p className="admin-intelligence-inline-note">{automations.data.schedulingNote}</p>}
           </section>
           <p className="admin-intelligence-caveat">{data.caveat} {data.health.limitations[0]}</p>
         </div>

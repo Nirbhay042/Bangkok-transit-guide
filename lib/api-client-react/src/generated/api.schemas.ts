@@ -854,6 +854,126 @@ export interface AdminAlertThresholdsResponse {
   settings: AdminAlertThresholds;
 }
 
+export type AdminAutomationInputTaskType = typeof AdminAutomationInputTaskType[keyof typeof AdminAutomationInputTaskType];
+
+
+export const AdminAutomationInputTaskType = {
+  health_snapshot: 'health_snapshot',
+  seo_metadata_audit: 'seo_metadata_audit',
+} as const;
+
+export type AdminAutomationInputFrequency = typeof AdminAutomationInputFrequency[keyof typeof AdminAutomationInputFrequency];
+
+
+export const AdminAutomationInputFrequency = {
+  daily: 'daily',
+  weekly: 'weekly',
+} as const;
+
+export interface AdminAutomationInput {
+  /**
+     * @minLength 2
+     * @maxLength 80
+     */
+  name: string;
+  taskType: AdminAutomationInputTaskType;
+  frequency: AdminAutomationInputFrequency;
+}
+
+export type AdminAutomationUpdateFrequency = typeof AdminAutomationUpdateFrequency[keyof typeof AdminAutomationUpdateFrequency];
+
+
+export const AdminAutomationUpdateFrequency = {
+  daily: 'daily',
+  weekly: 'weekly',
+} as const;
+
+export interface AdminAutomationUpdate {
+  /**
+     * @minLength 2
+     * @maxLength 80
+     */
+  name?: string;
+  frequency?: AdminAutomationUpdateFrequency;
+  enabled?: boolean;
+}
+
+export type AdminAutomationTaskType = typeof AdminAutomationTaskType[keyof typeof AdminAutomationTaskType];
+
+
+export const AdminAutomationTaskType = {
+  health_snapshot: 'health_snapshot',
+  seo_metadata_audit: 'seo_metadata_audit',
+} as const;
+
+export type AdminAutomationFrequency = typeof AdminAutomationFrequency[keyof typeof AdminAutomationFrequency];
+
+
+export const AdminAutomationFrequency = {
+  daily: 'daily',
+  weekly: 'weekly',
+} as const;
+
+export interface AdminAutomation {
+  /**
+     * @minLength 36
+     * @maxLength 36
+     */
+  id: string;
+  name: string;
+  taskType: AdminAutomationTaskType;
+  frequency: AdminAutomationFrequency;
+  enabled: boolean;
+  createdAt: string;
+  /** @nullable */
+  lastRunAt: string | null;
+  /** @nullable */
+  nextDueAt: string | null;
+}
+
+export type AdminAutomationRunTaskType = typeof AdminAutomationRunTaskType[keyof typeof AdminAutomationRunTaskType];
+
+
+export const AdminAutomationRunTaskType = {
+  health_snapshot: 'health_snapshot',
+  seo_metadata_audit: 'seo_metadata_audit',
+} as const;
+
+export type AdminAutomationRunStatus = typeof AdminAutomationRunStatus[keyof typeof AdminAutomationRunStatus];
+
+
+export const AdminAutomationRunStatus = {
+  success: 'success',
+  failed: 'failed',
+} as const;
+
+export interface AdminAutomationRun {
+  /**
+     * @minLength 36
+     * @maxLength 36
+     */
+  id: string;
+  /**
+     * @minLength 36
+     * @maxLength 36
+     */
+  automationId: string;
+  taskType: AdminAutomationRunTaskType;
+  status: AdminAutomationRunStatus;
+  startedAt: string;
+  finishedAt: string;
+  /** @maxLength 500 */
+  summary: string;
+}
+
+export interface AdminAutomationList {
+  /** @maxItems 20 */
+  automations: AdminAutomation[];
+  /** @maxItems 50 */
+  recentRuns: AdminAutomationRun[];
+  schedulingNote: string;
+}
+
 export interface AdminIntelligenceQuestionInput {
   /**
      * @minLength 2

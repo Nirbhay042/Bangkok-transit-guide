@@ -218,6 +218,103 @@ paths:
         "401": { description: Sign-in required }
         "403": { description: Administrator access required }
         "503": { description: Thresholds could not be saved }
+  /admin/intelligence/automations:
+    get:
+      operationId: listAdminIntelligenceAutomations
+      tags: [admin-intelligence]
+      summary: List safe admin automation schedules and recent run history
+      responses:
+        "200":
+          description: Configured schedules and the latest automation runs
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminAutomationList" }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "503": { description: Automation data unavailable }
+    post:
+      operationId: createAdminIntelligenceAutomation
+      tags: [admin-intelligence]
+      summary: Create a disabled-by-default read-only admin automation schedule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminAutomationInput" }
+      responses:
+        "201":
+          description: Automation schedule created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminAutomationList" }
+        "400": { description: Invalid or unsupported automation }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "409": { description: Schedule limit reached }
+  /admin/intelligence/automations/{automationId}:
+    patch:
+      operationId: updateAdminIntelligenceAutomation
+      tags: [admin-intelligence]
+      summary: Update an allowlisted automation schedule
+      parameters:
+        - in: path
+          name: automationId
+          required: true
+          schema: { type: string, minLength: 36, maxLength: 36 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminAutomationUpdate" }
+      responses:
+        "200":
+          description: Schedule updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminAutomationList" }
+        "400": { description: Invalid update }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "404": { description: Automation not found }
+    delete:
+      operationId: deleteAdminIntelligenceAutomation
+      tags: [admin-intelligence]
+      summary: Delete an admin automation schedule
+      parameters:
+        - in: path
+          name: automationId
+          required: true
+          schema: { type: string, minLength: 36, maxLength: 36 }
+      responses:
+        "200":
+          description: Schedule deleted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminAutomationList" }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "404": { description: Automation not found }
+  /admin/intelligence/automations/{automationId}/run:
+    post:
+      operationId: runAdminIntelligenceAutomation
+      tags: [admin-intelligence]
+      summary: Run one allowlisted admin automation immediately
+      parameters:
+        - in: path
+          name: automationId
+          required: true
+          schema: { type: string, minLength: 36, maxLength: 36 }
+      responses:
+        "200":
+          description: Automation run result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminAutomationList" }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "404": { description: Automation not found }
+        "429": { description: Automation run limit reached }
+        "503": { description: Automation run failed }
   /admin/intelligence/seo-content:
     get:
       operationId: listAdminSeoReviewContent
@@ -2423,6 +2520,56 @@ components:
       properties:
         settings: { $ref: "#/components/schemas/AdminAlertThresholds" }
       required: [settings]
+    AdminAutomationInput:
+      type: object
+      properties:
+        name: { type: string, minLength: 2, maxLength: 80 }
+        taskType: { type: string, enum: [health_snapshot, seo_metadata_audit] }
+        frequency: { type: string, enum: [daily, weekly] }
+      required: [name, taskType, frequency]
+    AdminAutomationUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 2, maxLength: 80 }
+        frequency: { type: string, enum: [daily, weekly] }
+        enabled: { type: boolean }
+      minProperties: 1
+    AdminAutomation:
+      type: object
+      properties:
+        id: { type: string, minLength: 36, maxLength: 36 }
+        name: { type: string }
+        taskType: { type: string, enum: [health_snapshot, seo_metadata_audit] }
+        frequency: { type: string, enum: [daily, weekly] }
+        enabled: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        lastRunAt: { type: ["string", "null"], format: date-time }
+        nextDueAt: { type: ["string", "null"], format: date-time }
+      required: [id, name, taskType, frequency, enabled, createdAt, lastRunAt, nextDueAt]
+    AdminAutomationRun:
+      type: object
+      properties:
+        id: { type: string, minLength: 36, maxLength: 36 }
+        automationId: { type: string, minLength: 36, maxLength: 36 }
+        taskType: { type: string, enum: [health_snapshot, seo_metadata_audit] }
+        status: { type: string, enum: [success, failed] }
+        startedAt: { type: string, format: date-time }
+        finishedAt: { type: string, format: date-time }
+        summary: { type: string, maxLength: 500 }
+      required: [id, automationId, taskType, status, startedAt, finishedAt, summary]
+    AdminAutomationList:
+      type: object
+      properties:
+        automations:
+          type: array
+          maxItems: 20
+          items: { $ref: "#/components/schemas/AdminAutomation" }
+        recentRuns:
+          type: array
+          maxItems: 50
+          items: { $ref: "#/components/schemas/AdminAutomationRun" }
+        schedulingNote: { type: string }
+      required: [automations, recentRuns, schedulingNote]
     AdminIntelligenceQuestionInput:
       type: object
       properties:

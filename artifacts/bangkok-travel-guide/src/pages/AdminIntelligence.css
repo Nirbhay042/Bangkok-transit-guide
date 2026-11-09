@@ -90,6 +90,28 @@
 .admin-intelligence-seo-result p { margin: 0 0 4px; color: #53637a; font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
 .admin-intelligence-seo-result p strong { color: #334963; }
 .admin-intelligence-seo-result small { color: #77859a; font-size: 9px; line-height: 1.45; }
+.admin-intelligence-automations { display: grid; gap: 10px; grid-column: 1 / -1; padding: 12px; border: 1px solid #e2e9f3; border-radius: 12px; background: #fbfcff; }
+.admin-intelligence-automation-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.admin-intelligence-automation-heading > div { display: grid; gap: 3px; }
+.admin-intelligence-automation-heading > div strong, .admin-intelligence-automation-runs > strong { color: #273a56; font-size: 12px; }
+.admin-intelligence-automation-heading > div span { color: #758298; font-size: 10px; line-height: 1.45; }
+.admin-intelligence-automation-form { display: grid; grid-template-columns: minmax(140px, 1.3fr) repeat(2, minmax(110px, .8fr)) auto; align-items: end; gap: 8px; }
+.admin-intelligence-automation-form label { display: grid; gap: 5px; color: #63728a; font-size: 9px; font-weight: 700; }
+.admin-intelligence-automation-form input, .admin-intelligence-automation-form select { width: 100%; min-width: 0; padding: 8px; border: 1px solid #dfe6ef; border-radius: 7px; background: white; color: #293d5a; font: inherit; font-size: 10px; }
+.admin-intelligence-automation-form button, .admin-intelligence-automation-list > article > button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 33px; padding: 0 9px; border: 0; border-radius: 7px; background: #3758a8; color: white; font-size: 10px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.admin-intelligence-automation-form button:disabled, .admin-intelligence-automation-list > article > button:disabled { opacity: .55; cursor: not-allowed; }
+.admin-intelligence-automation-list { display: grid; gap: 7px; }
+.admin-intelligence-automation-list > article { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 8px; padding: 9px; border: 1px solid #e7edf5; border-radius: 9px; background: white; }
+.admin-intelligence-automation-main { display: grid; gap: 3px; min-width: 0; }
+.admin-intelligence-automation-main strong { color: #293d5a; font-size: 11px; overflow-wrap: anywhere; }
+.admin-intelligence-automation-main span, .admin-intelligence-automation-main small { color: #758298; font-size: 9px; line-height: 1.4; }
+.admin-intelligence-automation-enabled { display: inline-flex; align-items: center; gap: 4px; color: #63728a; font-size: 9px; white-space: nowrap; }
+.admin-intelligence-automation-list > article > .admin-intelligence-automation-delete { background: #fff0f0; color: #a74242; }
+.admin-intelligence-automation-runs { display: grid; gap: 6px; }
+.admin-intelligence-automation-runs > article { display: grid; grid-template-columns: 8px auto minmax(0, 1fr); align-items: start; gap: 4px 8px; padding: 8px; border: 1px solid #e7edf5; border-radius: 8px; background: white; }
+.admin-intelligence-automation-runs time { color: #7b879a; font-size: 9px; }
+.admin-intelligence-automation-runs article strong { grid-column: 3; color: #334963; font-size: 9px; }
+.admin-intelligence-automation-runs article p { grid-column: 2 / -1; margin: 0; color: #66758b; font-size: 9px; line-height: 1.45; overflow-wrap: anywhere; }
 .admin-assistant-heading { display: flex; align-items: flex-start; gap: 9px; }
 .admin-assistant-heading > svg { margin-top: 2px; color: #4b65b6; }
 .admin-assistant-heading h3 { margin: 0 0 3px; color: #213653; font-size: 15px; }
@@ -122,6 +144,11 @@
   .admin-intelligence-anomaly-list { grid-template-columns: 1fr; }
   .admin-intelligence-rule-fields, .admin-intelligence-rule-results { grid-template-columns: 1fr; }
   .admin-intelligence-seo form > div { flex-direction: column; }
+  .admin-intelligence-automation-form { grid-template-columns: 1fr 1fr; }
+  .admin-intelligence-automation-form label:first-child { grid-column: 1 / -1; }
+  .admin-intelligence-automation-form button { grid-column: 1 / -1; }
+  .admin-intelligence-automation-list > article { grid-template-columns: minmax(0, 1fr) auto; }
+  .admin-intelligence-automation-main { grid-column: 1 / -1; }
   .admin-assistant { padding: 13px; }
 }
 @media (max-width: 420px) {

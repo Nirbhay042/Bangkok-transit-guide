@@ -36,6 +36,13 @@ It does **not** mean the full Phase 3 specification is complete.
   alt-text, readability, topic, and internal-link ideas for a published CMS
   article. The endpoint sends only that public page's bounded text, removes
   contact-like values, validates the model output, and never applies changes.
+- **Safe automation configuration:** admins can save up to 20 disabled-by-default
+  daily/weekly health snapshot or SEO metadata audit schedules, enable them,
+  run them manually, and review the latest 50 results. Changes are admin-only
+  and audited. These read-only jobs never send messages or modify content.
+- **Automation execution boundary:** saved schedules are not background jobs.
+  The UI states that a Replit Scheduled Deployment worker still needs to be
+  configured before due schedules run automatically.
 - **Admin UI:** new AI assistant section in the existing admin console with
   suggested questions, health signals, loading/error states, and safety notes.
 - **Verification:** unit coverage for scoring and question limits; API and web
@@ -47,10 +54,11 @@ It does **not** mean the full Phase 3 specification is complete.
    aggregate snapshot; no general module search, audit-log search, SQL
    generation/execution, persistent conversations, custom reports, or scheduled
    daily reports.
-2. **Scheduled/event automation:** no durable job queue, scheduler, rule builder,
-   retry history, backup/SEO/link-check jobs, or new-user/payment/SSL/storage
-   event automation. A process-local timer would not provide reliable scheduled
-   execution across deploys or restarts.
+2. **Scheduled/event automation:** basic schedule settings and manual run history
+   exist for two read-only checks, but no durable job queue, automatic scheduler,
+   worker lock/lease, retry policy, backup/link-check job, or new-user/payment/
+   SSL/storage event automation is active. A process-local timer would not
+   provide reliable scheduled execution across deploys or restarts.
 3. **Health analysis:** no full browser audit, broken-link crawler, historical
    health score history, deployment-wide resource analysis, or AI root-cause
    diagnosis. Core Web Vitals remain sparse unless visitors separately consent.

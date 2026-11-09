@@ -1,0 +1,18 @@
+export type AutomationScheduleFields = {
+  enabled: boolean;
+  frequency: "daily" | "weekly";
+  createdAt: Date;
+  lastRunAt: Date | null;
+};
+
+export function isValidAutomationId(value: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
+export function calculateAutomationNextDueAt(automation: AutomationScheduleFields): Date | null {
+  if (!automation.enabled) return null;
+  const intervalMs = automation.frequency === "daily"
+    ? 24 * 60 * 60_000
+    : 7 * 24 * 60 * 60_000;
+  return new Date((automation.lastRunAt ?? automation.createdAt).getTime() + intervalMs);
+}
