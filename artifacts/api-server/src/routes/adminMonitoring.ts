@@ -2,7 +2,7 @@ import { Router, type IRouter } from "express";
 import os from "node:os";
 import { readFile, statfs } from "node:fs/promises";
 import { monitorEventLoopDelay } from "node:perf_hooks";
-import { pool } from "@workspace/db";
+import { databaseEnvironment, pool } from "@workspace/db";
 import { GetAdminMonitoringSnapshotResponse } from "@workspace/api-zod";
 import { requireAdmin, requireAuth } from "../middlewares/auth";
 
@@ -308,7 +308,7 @@ router.get("/admin/monitoring", requireAuth, requireAdmin, async (req, res): Pro
         status: "healthy",
         processUptimeSeconds: Math.floor(process.uptime()),
         nodeVersion: process.version,
-        environment: process.env.NODE_ENV ?? "unknown",
+        environment: databaseEnvironment,
         eventLoopDelayMs: Math.round(loopDelay.mean / 1_000_000) || 0,
         cpuPercent,
         cpuQuotaCores: cpuQuota,
