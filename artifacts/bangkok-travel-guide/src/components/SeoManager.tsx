@@ -16,6 +16,23 @@ export function SeoManager() {
   const [pathname] = useLocation();
 
   useEffect(() => {
+    const currentPath = pathname.replace(/\/+$/, "") || "/";
+    const controller = new AbortController();
+    void fetch("/api/redirects", { signal: controller.signal })
+      .then((response) => response.ok ? response.json() : null)
+      .then((result) => {
+        const rule = result?.items?.find((item: { sourcePath: string }) => item.sourcePath === currentPath);
+        if (!rule || rule.destinationPath === currentPath) return;
+        if (rule.statusCode === 301) window.location.replace(rule.destinationPath);
+        else window.location.assign(rule.destinationPath);
+      })
+      .catch(() => {
+        // Redirect configuration is optional; keep the current route on failure.
+      });
+    return () => controller.abort();
+  }, [pathname]);
+
+  useEffect(() => {
     const page = getSeoPage(pathname);
     const defaultCanonical = canonicalUrlForPath(page.canonicalPath);
     const normalizedPath = pathname.replace(/\/+$/, "") || "/";

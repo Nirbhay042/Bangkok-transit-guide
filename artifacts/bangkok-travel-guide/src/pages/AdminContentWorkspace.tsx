@@ -11,13 +11,16 @@ import {
   Globe2,
   Image,
   LockKeyhole,
+  Link2,
   Plus,
+  Pencil,
   Save,
   Search,
   Settings2,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
+  Trash2,
   Upload,
   Video,
 } from "lucide-react";
@@ -25,24 +28,34 @@ import {
   getGetAdminSiteSettingsQueryKey,
   getGetPublicSiteSettingsQueryKey,
   getGetPublishedContentQueryKey,
+  getGetAdminContentLinkAuditQueryKey,
   getListAdminContentQueryKey,
   getListAdminContentVersionsQueryKey,
   getListAdminSeoOverridesQueryKey,
   getListPublicAnnouncementsQueryKey,
+  getListAdminRedirectsQueryKey,
+  getListPublicRedirectsQueryKey,
   useCreateAdminContent,
+  useCreateAdminRedirect,
   useCompleteAdminContentMediaUpload,
   useDeleteAdminContent,
   useGetAdminSiteSettings,
+  useGetAdminContentLinkAudit,
+  useListAdminRedirects,
   useListAdminContent,
   useListAdminContentVersions,
   useListAdminSeoOverrides,
   useUpdateAdminContent,
+  useUpdateAdminRedirect,
   useUpdateAdminSeoOverride,
   useUpdateAdminSiteSettings,
   useRequestAdminContentMediaUpload,
+  useDeleteAdminRedirect,
   type AdminContentInput,
   type AdminContentItem,
   type AdminContentMediaUploadInput,
+  type AdminRedirectInput,
+  type AdminRedirect,
   type AdminContentVersion,
   type ListAdminContentParams,
   type AdminSeoOverride,
@@ -52,7 +65,7 @@ import {
 } from "@workspace/api-client-react";
 import "./AdminContentWorkspace.css";
 
-type WorkspaceTab = "content" | "settings" | "seo";
+type WorkspaceTab = "content" | "settings" | "seo" | "redirects";
 type ContentStatus = AdminContentInput["status"];
 type ContentType = AdminContentInput["contentType"];
 type ContentDraft = {
@@ -242,6 +255,13 @@ export default function AdminContentWorkspace() {
   const [contentDraft, setContentDraft] = useState<ContentDraft>({ ...blankContent });
   const [contentNotice, setContentNotice] = useState("");
   const [mediaBusy, setMediaBusy] = useState(false);
+  const [redirectDraft, setRedirectDraft] = useState<AdminRedirectInput>({
+    sourcePath: "",
+    destinationPath: "",
+    statusCode: 301,
+  });
+  const [editingRedirectId, setEditingRedirectId] = useState<number | null>(null);
+  const [redirectNotice, setRedirectNotice] = useState("");
   const [settingsDraft, setSettingsDraft] = useState<SettingsDraft>(toSettingsDraft());
   const [settingsNotice, setSettingsNotice] = useState("");
   const [selectedPath, setSelectedPath] = useState("/");
@@ -278,8 +298,17 @@ export default function AdminContentWorkspace() {
   const seoQuery = useListAdminSeoOverrides({
     query: { enabled: true, queryKey: getListAdminSeoOverridesQueryKey() },
   });
+  const redirectsQuery = useListAdminRedirects({
+    query: { enabled: tab === "redirects", queryKey: getListAdminRedirectsQueryKey() },
+  });
+  const linkAuditQuery = useGetAdminContentLinkAudit({
+    query: { enabled: false, queryKey: getGetAdminContentLinkAuditQueryKey() },
+  });
   const requestMediaUpload = useRequestAdminContentMediaUpload({ request: { credentials: "include" } });
   const completeMediaUpload = useCompleteAdminContentMediaUpload({ request: { credentials: "include" } });
+  const createRedirect = useCreateAdminRedirect();
+  const updateRedirect = useUpdateAdminRedirect();
+  const deleteRedirect = useDeleteAdminRedirect();
 
   const createContent = useCreateAdminContent({
     mutation: {
@@ -451,6 +480,52 @@ export default function AdminContentWorkspace() {
     };
     updateSettings.mutate({ data });
   };
+  const onRedirectSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setRedirectNotice("");
+    try {
+      if (editingRedirectId !== null) {
+        await updateRedirect.mutateAsync({ id: editingRedirectId, data: redirectDraft });
+      } else {
+        await createRedirect.mutateAsync({ data: redirectDraft });
+      }
+      await Promise.all([
+        cache.invalidateQueries({ queryKey: getListAdminRedirectsQueryKey() }),
+        cache.invalidateQueries({ queryKey: getListPublicRedirectsQueryKey() }),
+      ]);
+      setRedirectDraft({ sourcePath: "", destinationPath: "", statusCode: 301 });
+      setEditingRedirectId(null);
+      setRedirectNotice("Redirect rule saved. It will take effect on the next page visit.");
+    } catch (error) {
+      setRedirectNotice(errorMessage(error, "The redirect rule could not be saved."));
+    }
+  };
+  const editRedirect = (item: AdminRedirect) => {
+    setEditingRedirectId(item.id);
+    setRedirectDraft({
+      sourcePath: item.sourcePath,
+      destinationPath: item.destinationPath,
+      statusCode: item.statusCode,
+    });
+    setRedirectNotice("");
+  };
+  const removeRedirect = async (id: number) => {
+    if (!window.confirm("Delete this redirect rule?")) return;
+    try {
+      await deleteRedirect.mutateAsync({ id });
+      await Promise.all([
+        cache.invalidateQueries({ queryKey: getListAdminRedirectsQueryKey() }),
+        cache.invalidateQueries({ queryKey: getListPublicRedirectsQueryKey() }),
+      ]);
+      setRedirectNotice("Redirect rule deleted.");
+      if (editingRedirectId === id) {
+        setEditingRedirectId(null);
+        setRedirectDraft({ sourcePath: "", destinationPath: "", statusCode: 301 });
+      }
+    } catch (error) {
+      setRedirectNotice(errorMessage(error, "The redirect rule could not be deleted."));
+    }
+  };
   const onSeoSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSeoNotice("");
@@ -498,6 +573,7 @@ export default function AdminContentWorkspace() {
         <button type="button" role="tab" aria-selected={tab === "content"} data-testid="tab-content" onClick={() => setTab("content")}><FileText size={15} />Content</button>
         <button type="button" role="tab" aria-selected={tab === "settings"} data-testid="tab-website-settings" onClick={() => setTab("settings")}><Settings2 size={15} />Website settings</button>
         <button type="button" role="tab" aria-selected={tab === "seo"} data-testid="tab-seo" onClick={() => setTab("seo")}><Globe2 size={15} />SEO</button>
+        <button type="button" role="tab" aria-selected={tab === "redirects"} data-testid="tab-redirects" onClick={() => setTab("redirects")}><Link2 size={15} />Redirects & links</button>
       </div>
 
       {tab === "content" && (
@@ -719,6 +795,73 @@ export default function AdminContentWorkspace() {
               </form>
             </div>
           )}
+        </section>
+      )}
+
+      {tab === "redirects" && (
+        <section className="cw-panel" role="tabpanel" aria-label="Redirects and link audit">
+          <div className="cw-toolbar">
+            <div><h2>Redirects & link health</h2><p>Manage browser-side redirect rules and check internal links in published CMS pages.</p></div>
+            <span className="cw-badge">Client-side redirects</span>
+          </div>
+          <div className="cw-workbench">
+            <form className="cw-card" onSubmit={onRedirectSubmit}>
+              <div className="cw-card-head"><h3>{editingRedirectId ? "Edit redirect" : "Add redirect"}</h3><p>Use local paths such as /old-page. Rules are applied by the website after it loads.</p></div>
+              <div className="cw-fields">
+                <Field label="Source path"><input required maxLength={240} data-testid="input-redirect-source" value={redirectDraft.sourcePath} onChange={(event) => setRedirectDraft((current) => ({ ...current, sourcePath: event.target.value }))} placeholder="/old-page" /></Field>
+                <Field label="Destination path or URL"><input required maxLength={240} data-testid="input-redirect-destination" value={redirectDraft.destinationPath} onChange={(event) => setRedirectDraft((current) => ({ ...current, destinationPath: event.target.value }))} placeholder="/new-page or https://example.com" /></Field>
+                <Field label="Rule type"><select data-testid="select-redirect-status" value={redirectDraft.statusCode} onChange={(event) => setRedirectDraft((current) => ({ ...current, statusCode: Number(event.target.value) as 301 | 302 }))}><option value={301}>301 · permanent</option><option value={302}>302 · temporary</option></select></Field>
+              </div>
+              <div className="cw-form-footer">
+                <span className="cw-preview-caption"><AlertCircle size={14} />These are client-side redirects, not HTTP 301/302 responses.</span>
+                <div className="cw-toolbar-actions">
+                  {editingRedirectId !== null && <button type="button" className="cw-button" onClick={() => { setEditingRedirectId(null); setRedirectDraft({ sourcePath: "", destinationPath: "", statusCode: 301 }); }}>Cancel</button>}
+                  <button type="submit" className="cw-button cw-button--primary" disabled={createRedirect.isPending || updateRedirect.isPending} data-testid="button-save-redirect"><Save size={14} />Save redirect</button>
+                </div>
+              </div>
+              {redirectNotice && <p className="cw-feedback" role="status">{redirectNotice}</p>}
+            </form>
+            <section className="cw-card" aria-label="Saved redirect rules">
+              <div className="cw-card-head"><h3>Saved rules</h3><p>{redirectsQuery.data?.items.length ?? 0} rules</p></div>
+              {redirectsQuery.isLoading ? <WorkspaceLoading rows={4} /> : redirectsQuery.isError ? (
+                <div className="cw-error" role="alert">{errorMessage(redirectsQuery.error, "Redirects could not be loaded.")}<button type="button" className="cw-button" onClick={() => void redirectsQuery.refetch()}>Try again</button></div>
+              ) : redirectsQuery.data?.items.length ? (
+                <div className="cw-redirect-list">
+                  {redirectsQuery.data.items.map((item) => (
+                    <article className="cw-redirect-row" key={item.id}>
+                      <div><code>{item.sourcePath}</code><span aria-hidden="true"> → </span><code>{item.destinationPath}</code><small>{item.statusCode} · updated {displayDate(item.updatedAt)}</small></div>
+                      <div className="cw-toolbar-actions">
+                        <button type="button" className="cw-button" aria-label={`Edit redirect from ${item.sourcePath}`} onClick={() => editRedirect(item)}><Pencil size={14} />Edit</button>
+                        <button type="button" className="cw-button cw-button--danger" aria-label={`Delete redirect from ${item.sourcePath}`} disabled={deleteRedirect.isPending} onClick={() => void removeRedirect(item.id)}><Trash2 size={14} />Delete</button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : <div className="cw-empty-mini">No redirect rules have been added.</div>}
+            </section>
+          </div>
+          <section className="cw-card cw-link-audit" aria-label="CMS internal link audit">
+            <div className="cw-card-head">
+              <div><h3>Published CMS link audit</h3><p>Checks internal links against known guide routes, CMS pages and redirect rules. External sites are not fetched.</p></div>
+              <button type="button" className="cw-button cw-button--primary" onClick={() => void linkAuditQuery.refetch()} disabled={linkAuditQuery.isFetching}><Link2 size={14} />{linkAuditQuery.isFetching ? "Checking…" : "Run check"}</button>
+            </div>
+            {linkAuditQuery.isError && <p className="cw-error" role="alert">{errorMessage(linkAuditQuery.error, "Link audit could not be completed.")}</p>}
+            {linkAuditQuery.data && (
+              <>
+                <div className="cw-list-heading"><strong>{linkAuditQuery.data.brokenLinks} broken</strong><span>{linkAuditQuery.data.totalLinks} internal links checked · {displayDate(linkAuditQuery.data.checkedAt)}</span></div>
+                {linkAuditQuery.data.items.length ? (
+                  <div className="cw-redirect-list">
+                    {linkAuditQuery.data.items.map((item, index) => (
+                      <article className="cw-redirect-row" key={`${item.sourcePath}-${item.targetPath}-${index}`}>
+                        <div><strong>{item.sourceTitle}</strong><small>{item.sourcePath} → {item.targetPath}</small></div>
+                        <span className={`cw-badge${item.status === "broken" ? " cw-badge--danger" : item.status === "redirect" ? " cw-badge--warning" : " cw-badge--published"}`}>{item.status}</span>
+                      </article>
+                    ))}
+                  </div>
+                ) : <div className="cw-empty-mini">No internal CMS links found to check.</div>}
+              </>
+            )}
+          </section>
         </section>
       )}
     </div>

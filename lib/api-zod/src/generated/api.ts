@@ -340,13 +340,13 @@ export const CreateAdminContentBody = zod.object({
   "body": zod.string().max(createAdminContentBodyBodyMax).optional(),
   "category": zod.string().max(createAdminContentBodyCategoryMax).optional(),
   "tags": zod.array(zod.string().max(createAdminContentBodyTagsItemMax)).max(createAdminContentBodyTagsMax).optional(),
-  "imageUrl": zod.string().url().max(createAdminContentBodyImageUrlMax).nullish(),
+  "imageUrl": zod.string().max(createAdminContentBodyImageUrlMax).nullish(),
   "videoUrl": zod.string().max(createAdminContentBodyVideoUrlMax).nullish(),
   "imageAlt": zod.string().max(createAdminContentBodyImageAltMax).nullish(),
   "seoTitle": zod.string().max(createAdminContentBodySeoTitleMax).nullish(),
   "metaDescription": zod.string().max(createAdminContentBodyMetaDescriptionMax).nullish(),
   "canonicalUrl": zod.string().url().max(createAdminContentBodyCanonicalUrlMax).nullish(),
-  "ogImageUrl": zod.string().url().max(createAdminContentBodyOgImageUrlMax).nullish(),
+  "ogImageUrl": zod.string().max(createAdminContentBodyOgImageUrlMax).nullish(),
   "noIndex": zod.boolean().default(createAdminContentBodyNoIndexDefault),
   "status": zod.enum(['draft', 'published', 'scheduled']),
   "scheduledAt": zod.coerce.date().nullish()
@@ -488,13 +488,13 @@ export const UpdateAdminContentBody = zod.object({
   "body": zod.string().max(updateAdminContentBodyOneBodyMax).optional(),
   "category": zod.string().max(updateAdminContentBodyOneCategoryMax).optional(),
   "tags": zod.array(zod.string().max(updateAdminContentBodyOneTagsItemMax)).max(updateAdminContentBodyOneTagsMax).optional(),
-  "imageUrl": zod.string().url().max(updateAdminContentBodyOneImageUrlMax).nullish(),
+  "imageUrl": zod.string().max(updateAdminContentBodyOneImageUrlMax).nullish(),
   "videoUrl": zod.string().max(updateAdminContentBodyOneVideoUrlMax).nullish(),
   "imageAlt": zod.string().max(updateAdminContentBodyOneImageAltMax).nullish(),
   "seoTitle": zod.string().max(updateAdminContentBodyOneSeoTitleMax).nullish(),
   "metaDescription": zod.string().max(updateAdminContentBodyOneMetaDescriptionMax).nullish(),
   "canonicalUrl": zod.string().url().max(updateAdminContentBodyOneCanonicalUrlMax).nullish(),
-  "ogImageUrl": zod.string().url().max(updateAdminContentBodyOneOgImageUrlMax).nullish(),
+  "ogImageUrl": zod.string().max(updateAdminContentBodyOneOgImageUrlMax).nullish(),
   "noIndex": zod.boolean().default(updateAdminContentBodyOneNoIndexDefault),
   "status": zod.enum(['draft', 'published', 'scheduled']),
   "scheduledAt": zod.coerce.date().nullish()
@@ -598,6 +598,108 @@ export const GetPublishedContentMediaResponse = zod.unknown()
  * @summary Get the sitemap entries for published CMS pages
  */
 export const GetCmsSitemapResponse = zod.unknown()
+
+
+/**
+ * @summary List public client-side redirects
+ */
+export const ListPublicRedirectsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "sourcePath": zod.string(),
+  "destinationPath": zod.string(),
+  "statusCode": zod.union([zod.literal(301),zod.literal(302)])
+}))
+})
+
+
+export const ListAdminRedirectsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.number().int(),
+  "sourcePath": zod.string(),
+  "destinationPath": zod.string(),
+  "statusCode": zod.union([zod.literal(301),zod.literal(302)]),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))
+})
+
+
+export const createAdminRedirectBodySourcePathMin = 2;
+export const createAdminRedirectBodySourcePathMax = 240;
+
+export const createAdminRedirectBodyDestinationPathMin = 2;
+export const createAdminRedirectBodyDestinationPathMax = 240;
+
+
+
+export const CreateAdminRedirectBody = zod.object({
+  "sourcePath": zod.string().min(createAdminRedirectBodySourcePathMin).max(createAdminRedirectBodySourcePathMax),
+  "destinationPath": zod.string().min(createAdminRedirectBodyDestinationPathMin).max(createAdminRedirectBodyDestinationPathMax),
+  "statusCode": zod.union([zod.literal(301),zod.literal(302)])
+})
+
+export const CreateAdminRedirectResponse = zod.object({
+  "id": zod.number().int(),
+  "sourcePath": zod.string(),
+  "destinationPath": zod.string(),
+  "statusCode": zod.union([zod.literal(301),zod.literal(302)]),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+
+
+
+export const UpdateAdminRedirectParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const updateAdminRedirectBodySourcePathMin = 2;
+export const updateAdminRedirectBodySourcePathMax = 240;
+
+export const updateAdminRedirectBodyDestinationPathMin = 2;
+export const updateAdminRedirectBodyDestinationPathMax = 240;
+
+
+
+export const UpdateAdminRedirectBody = zod.object({
+  "sourcePath": zod.string().min(updateAdminRedirectBodySourcePathMin).max(updateAdminRedirectBodySourcePathMax),
+  "destinationPath": zod.string().min(updateAdminRedirectBodyDestinationPathMin).max(updateAdminRedirectBodyDestinationPathMax),
+  "statusCode": zod.union([zod.literal(301),zod.literal(302)])
+})
+
+export const UpdateAdminRedirectResponse = zod.object({
+  "id": zod.number().int(),
+  "sourcePath": zod.string(),
+  "destinationPath": zod.string(),
+  "statusCode": zod.union([zod.literal(301),zod.literal(302)]),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+
+
+
+export const DeleteAdminRedirectParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const DeleteAdminRedirectResponse = zod.void()
+
+
+export const GetAdminContentLinkAuditResponse = zod.object({
+  "checkedAt": zod.coerce.date(),
+  "totalLinks": zod.number().int(),
+  "brokenLinks": zod.number().int(),
+  "items": zod.array(zod.object({
+  "sourceTitle": zod.string(),
+  "sourcePath": zod.string(),
+  "targetPath": zod.string(),
+  "status": zod.enum(['valid', 'redirect', 'broken'])
+}))
+})
 
 
 export const ListPublicAnnouncementsResponse = zod.object({

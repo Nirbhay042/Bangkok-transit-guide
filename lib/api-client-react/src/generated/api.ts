@@ -23,6 +23,7 @@ import type {
   AdminAnalyticsReport,
   AdminContentInput,
   AdminContentItem,
+  AdminContentLinkAudit,
   AdminContentList,
   AdminContentMediaReference,
   AdminContentMediaUpload,
@@ -31,6 +32,9 @@ import type {
   AdminContentVersionList,
   AdminFeedbackPage,
   AdminOverview,
+  AdminRedirect,
+  AdminRedirectInput,
+  AdminRedirectList,
   AdminSeoOverride,
   AdminSeoOverrideInput,
   AdminSeoOverrideList,
@@ -82,6 +86,7 @@ import type {
   ProfileInput,
   PublicAnnouncementList,
   PublicContentItem,
+  PublicRedirectList,
   PublicSeoOverride,
   RecommendationList,
   RecommendationRequest,
@@ -1716,6 +1721,458 @@ export function useGetCmsSitemap<TData = Awaited<ReturnType<typeof getCmsSitemap
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetCmsSitemapQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListPublicRedirectsUrl = () => {
+
+
+
+
+  return `/api/redirects`
+}
+
+/**
+ * @summary List public client-side redirects
+ */
+export const listPublicRedirects = async ( options?: Parameters<typeof customFetch>[1]): Promise<PublicRedirectList> => {
+
+  return customFetch<PublicRedirectList>(getListPublicRedirectsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPublicRedirectsQueryKey = () => {
+    return [
+    `/api/redirects`
+    ] as const;
+    }
+
+
+export const getListPublicRedirectsQueryOptions = <TData = Awaited<ReturnType<typeof listPublicRedirects>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPublicRedirects>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPublicRedirectsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPublicRedirects>>> = ({ signal }) => listPublicRedirects({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPublicRedirects>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPublicRedirectsQueryResult = NonNullable<Awaited<ReturnType<typeof listPublicRedirects>>>
+export type ListPublicRedirectsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List public client-side redirects
+ */
+
+export function useListPublicRedirects<TData = Awaited<ReturnType<typeof listPublicRedirects>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPublicRedirects>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPublicRedirectsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListAdminRedirectsUrl = () => {
+
+
+
+
+  return `/api/admin/redirects`
+}
+
+export const listAdminRedirects = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminRedirectList> => {
+
+  return customFetch<AdminRedirectList>(getListAdminRedirectsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdminRedirectsQueryKey = () => {
+    return [
+    `/api/admin/redirects`
+    ] as const;
+    }
+
+
+export const getListAdminRedirectsQueryOptions = <TData = Awaited<ReturnType<typeof listAdminRedirects>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminRedirects>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminRedirectsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminRedirects>>> = ({ signal }) => listAdminRedirects({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminRedirects>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAdminRedirectsQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminRedirects>>>
+export type ListAdminRedirectsQueryError = ErrorType<void>
+
+
+
+export function useListAdminRedirects<TData = Awaited<ReturnType<typeof listAdminRedirects>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminRedirects>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAdminRedirectsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateAdminRedirectUrl = () => {
+
+
+
+
+  return `/api/admin/redirects`
+}
+
+export const createAdminRedirect = async (adminRedirectInput: AdminRedirectInput, options?: Parameters<typeof customFetch>[1]): Promise<AdminRedirect> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminRedirect>(getCreateAdminRedirectUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminRedirectInput)
+  }
+);}
+
+
+
+
+
+export const getCreateAdminRedirectMutationKey = () => ['createAdminRedirect'] as const;
+
+export const getCreateAdminRedirectMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminRedirect>>, TError,CreateAdminRedirectMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createAdminRedirect>>, TError,CreateAdminRedirectMutationVariables, TContext> => {
+
+const mutationKey = getCreateAdminRedirectMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAdminRedirect>>, CreateAdminRedirectMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createAdminRedirect(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateAdminRedirectMutationResult = NonNullable<Awaited<ReturnType<typeof createAdminRedirect>>>
+    export type CreateAdminRedirectMutationBody = BodyType<AdminRedirectInput>
+    export type CreateAdminRedirectMutationError = ErrorType<void>
+    export type CreateAdminRedirectMutationVariables = {data: BodyType<AdminRedirectInput>}
+
+    export const useCreateAdminRedirect = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminRedirect>>, TError,CreateAdminRedirectMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createAdminRedirect>>,
+        TError,
+        CreateAdminRedirectMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateAdminRedirectMutationOptions(options));
+    }
+
+export const getUpdateAdminRedirectUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/redirects/${id}`
+}
+
+export const updateAdminRedirect = async (id: number,
+    adminRedirectInput: AdminRedirectInput, options?: Parameters<typeof customFetch>[1]): Promise<AdminRedirect> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminRedirect>(getUpdateAdminRedirectUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminRedirectInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateAdminRedirectMutationKey = () => ['updateAdminRedirect'] as const;
+
+export const getUpdateAdminRedirectMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminRedirect>>, TError,UpdateAdminRedirectMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminRedirect>>, TError,UpdateAdminRedirectMutationVariables, TContext> => {
+
+const mutationKey = getUpdateAdminRedirectMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminRedirect>>, UpdateAdminRedirectMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateAdminRedirect(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminRedirectMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminRedirect>>>
+    export type UpdateAdminRedirectMutationBody = BodyType<AdminRedirectInput>
+    export type UpdateAdminRedirectMutationError = ErrorType<void>
+    export type UpdateAdminRedirectMutationVariables = {id: number;data: BodyType<AdminRedirectInput>}
+
+    export const useUpdateAdminRedirect = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminRedirect>>, TError,UpdateAdminRedirectMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminRedirect>>,
+        TError,
+        UpdateAdminRedirectMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateAdminRedirectMutationOptions(options));
+    }
+
+export const getDeleteAdminRedirectUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/redirects/${id}`
+}
+
+export const deleteAdminRedirect = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteAdminRedirectUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteAdminRedirectMutationKey = () => ['deleteAdminRedirect'] as const;
+
+export const getDeleteAdminRedirectMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminRedirect>>, TError,DeleteAdminRedirectMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAdminRedirect>>, TError,DeleteAdminRedirectMutationVariables, TContext> => {
+
+const mutationKey = getDeleteAdminRedirectMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAdminRedirect>>, DeleteAdminRedirectMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteAdminRedirect(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAdminRedirectMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAdminRedirect>>>
+
+    export type DeleteAdminRedirectMutationError = ErrorType<void>
+    export type DeleteAdminRedirectMutationVariables = {id: number}
+
+    export const useDeleteAdminRedirect = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminRedirect>>, TError,DeleteAdminRedirectMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAdminRedirect>>,
+        TError,
+        DeleteAdminRedirectMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteAdminRedirectMutationOptions(options));
+    }
+
+export const getGetAdminContentLinkAuditUrl = () => {
+
+
+
+
+  return `/api/admin/content/link-audit`
+}
+
+export const getAdminContentLinkAudit = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminContentLinkAudit> => {
+
+  return customFetch<AdminContentLinkAudit>(getGetAdminContentLinkAuditUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminContentLinkAuditQueryKey = () => {
+    return [
+    `/api/admin/content/link-audit`
+    ] as const;
+    }
+
+
+export const getGetAdminContentLinkAuditQueryOptions = <TData = Awaited<ReturnType<typeof getAdminContentLinkAudit>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminContentLinkAudit>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminContentLinkAuditQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminContentLinkAudit>>> = ({ signal }) => getAdminContentLinkAudit({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminContentLinkAudit>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminContentLinkAuditQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminContentLinkAudit>>>
+export type GetAdminContentLinkAuditQueryError = ErrorType<void>
+
+
+
+export function useGetAdminContentLinkAudit<TData = Awaited<ReturnType<typeof getAdminContentLinkAudit>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminContentLinkAudit>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminContentLinkAuditQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

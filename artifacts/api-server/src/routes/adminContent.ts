@@ -3,6 +3,7 @@ import { Router, type IRouter, type Request, type Response, type NextFunction } 
 import {
   CreateAdminContentBody,
   CreateAdminContentResponse,
+  GetAdminContentLinkAuditResponse,
   GetAdminSiteSettingsResponse,
   GetPublicSeoOverrideResponse,
   GetPublicSiteSettingsResponse,
@@ -23,6 +24,7 @@ import {
   siteContentItemsTable,
   siteContentVersionsTable,
   siteSeoOverridesTable,
+  siteRedirectsTable,
   siteSettingsTable,
 } from "@workspace/db";
 import { requireAdmin, requireAuth, requireUserId } from "../middlewares/auth";
@@ -418,6 +420,69 @@ router.get("/cms-sitemap.xml", async (req, res): Promise<void> => {
   } catch (error) {
     req.log.error({ err: error }, "CMS sitemap generation failed");
     res.status(503).type("text/plain").send("CMS sitemap is temporarily unavailable.");
+  }
+});
+
+router.get("/admin/content/link-audit", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  try {
+    const [published, redirects] = await Promise.all([
+      db.select({
+        title: siteContentItemsTable.title,
+        slug: siteContentItemsTable.slug,
+        body: siteContentItemsTable.body,
+        summary: siteContentItemsTable.summary,
+      }).from(siteContentItemsTable)
+        .where(and(eq(siteContentItemsTable.status, "published"), isNull(siteContentItemsTable.deletedAt))),
+      db.select({ sourcePath: siteRedirectsTable.sourcePath }).from(siteRedirectsTable),
+    ]);
+    const redirectSources = new Set(redirects.map((item) => item.sourcePath));
+    const contentPaths = new Set(published.map((item) => `/content/${item.slug}`));
+    const knownPaths = new Set([
+      ...seoPaths,
+      ...contentPaths,
+      "/dashboard", "/profile", "/notifications", "/settings", "/trips", "/community",
+      "/photos", "/moderation", "/admin", "/sign-in", "/sign-up",
+    ]);
+    const items = published.flatMap((source) => {
+      const body = `${source.summary}\n${source.body}`;
+      const matches = [
+        ...body.matchAll(/\bhref\s*=\s*["']([^"']+)["']/gi),
+        ...body.matchAll(/\[[^\]]*\]\(([^)]+)\)/g),
+      ];
+      const uniqueTargets = new Set<string>();
+      return matches.flatMap((match) => {
+        const rawTarget = match[1]?.trim();
+        if (!rawTarget || rawTarget.startsWith("#") || rawTarget.startsWith("mailto:") || rawTarget.startsWith("tel:")) return [];
+        let targetUrl: URL;
+        try {
+          targetUrl = new URL(rawTarget, PUBLIC_SITE_ORIGIN);
+        } catch {
+          return [];
+        }
+        if (targetUrl.origin !== new URL(PUBLIC_SITE_ORIGIN).origin || targetUrl.pathname.startsWith("/api/")) return [];
+        const targetPath = targetUrl.pathname.replace(/\/+$/, "") || "/";
+        if (uniqueTargets.has(targetPath)) return [];
+        uniqueTargets.add(targetPath);
+        const known = knownPaths.has(targetPath)
+          || /^\/guide\/(?:hotels|food|places)\/[^/]+$/.test(targetPath)
+          || /^\/(?:trips|shared-trips)\/[^/]+$/.test(targetPath);
+        return [{
+          sourceTitle: source.title,
+          sourcePath: `/content/${source.slug}`,
+          targetPath,
+          status: redirectSources.has(targetPath) ? "redirect" as const : known ? "valid" as const : "broken" as const,
+        }];
+      });
+    });
+    res.json(GetAdminContentLinkAuditResponse.parse({
+      checkedAt: new Date().toISOString(),
+      totalLinks: items.length,
+      brokenLinks: items.filter((item) => item.status === "broken").length,
+      items,
+    }));
+  } catch (error) {
+    req.log.error({ err: error }, "CMS internal link audit failed");
+    res.status(503).json({ error: "Link audit is temporarily unavailable." });
   }
 });
 

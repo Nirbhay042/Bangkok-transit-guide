@@ -29,6 +29,53 @@
   object-fit: contain;
 }
 
+.cw-redirect-list {
+  display: grid;
+  gap: 8px;
+  max-height: 520px;
+  overflow: auto;
+}
+
+.cw-redirect-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid var(--cw-border, #e4e7ec);
+  border-radius: 10px;
+  background: var(--cw-surface, #fff);
+}
+
+.cw-redirect-row > div:first-child {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.cw-redirect-row code,
+.cw-redirect-row small {
+  overflow-wrap: anywhere;
+}
+
+.cw-redirect-row small {
+  color: var(--cw-muted, #667085);
+}
+
+.cw-link-audit {
+  margin-top: 16px;
+}
+
+.cw-badge--danger {
+  color: #b42318;
+  background: #fee4e2;
+}
+
+.cw-badge--warning {
+  color: #93370d;
+  background: #fef0c7;
+}
+
 .cw-topline {
   display: flex;
   align-items: flex-end;

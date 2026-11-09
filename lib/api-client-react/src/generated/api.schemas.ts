@@ -431,6 +431,90 @@ export interface AdminContentMediaReference {
   size: number;
 }
 
+export type AdminRedirectStatusCode = typeof AdminRedirectStatusCode[keyof typeof AdminRedirectStatusCode];
+
+
+export const AdminRedirectStatusCode = {
+  NUMBER_301: 301,
+  NUMBER_302: 302,
+} as const;
+
+export interface AdminRedirect {
+  id: number;
+  sourcePath: string;
+  destinationPath: string;
+  statusCode: AdminRedirectStatusCode;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type AdminRedirectInputStatusCode = typeof AdminRedirectInputStatusCode[keyof typeof AdminRedirectInputStatusCode];
+
+
+export const AdminRedirectInputStatusCode = {
+  NUMBER_301: 301,
+  NUMBER_302: 302,
+} as const;
+
+export interface AdminRedirectInput {
+  /**
+     * @minLength 2
+     * @maxLength 240
+     */
+  sourcePath: string;
+  /**
+     * @minLength 2
+     * @maxLength 240
+     */
+  destinationPath: string;
+  statusCode: AdminRedirectInputStatusCode;
+}
+
+export interface AdminRedirectList {
+  items: AdminRedirect[];
+}
+
+export type PublicRedirectListItemsItemStatusCode = typeof PublicRedirectListItemsItemStatusCode[keyof typeof PublicRedirectListItemsItemStatusCode];
+
+
+export const PublicRedirectListItemsItemStatusCode = {
+  NUMBER_301: 301,
+  NUMBER_302: 302,
+} as const;
+
+export type PublicRedirectListItemsItem = {
+  sourcePath: string;
+  destinationPath: string;
+  statusCode: PublicRedirectListItemsItemStatusCode;
+};
+
+export interface PublicRedirectList {
+  items: PublicRedirectListItemsItem[];
+}
+
+export type AdminContentLinkAuditItemStatus = typeof AdminContentLinkAuditItemStatus[keyof typeof AdminContentLinkAuditItemStatus];
+
+
+export const AdminContentLinkAuditItemStatus = {
+  valid: 'valid',
+  redirect: 'redirect',
+  broken: 'broken',
+} as const;
+
+export interface AdminContentLinkAuditItem {
+  sourceTitle: string;
+  sourcePath: string;
+  targetPath: string;
+  status: AdminContentLinkAuditItemStatus;
+}
+
+export interface AdminContentLinkAudit {
+  checkedAt: string;
+  totalLinks: number;
+  brokenLinks: number;
+  items: AdminContentLinkAuditItem[];
+}
+
 export type PublicAnnouncementListItemsItem = {
   id: number;
   title: string;

@@ -1,4 +1,5 @@
 import {
+  boolean,
   index,
   integer,
   jsonb,
@@ -95,6 +96,25 @@ export const siteMediaAssetsTable = pgTable(
   ],
 );
 
+export const siteRedirectsTable = pgTable(
+  "site_redirects",
+  {
+    id: serial("id").primaryKey(),
+    sourcePath: varchar("source_path", { length: 240 }).notNull().unique(),
+    destinationPath: varchar("destination_path", { length: 240 }).notNull(),
+    statusCode: integer("status_code").notNull().default(301),
+    createdBy: text("created_by").notNull(),
+    updatedBy: text("updated_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("site_redirects_destination_idx").on(table.destinationPath),
+    index("site_redirects_updated_idx").on(table.updatedAt),
+  ],
+);
+
 export type SiteContentItem = typeof siteContentItemsTable.$inferSelect;
 export type SiteContentVersion = typeof siteContentVersionsTable.$inferSelect;
 export type SiteMediaAsset = typeof siteMediaAssetsTable.$inferSelect;
+export type SiteRedirect = typeof siteRedirectsTable.$inferSelect;

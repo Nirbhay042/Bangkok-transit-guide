@@ -440,6 +440,96 @@ paths:
                 type: string
         "503":
           description: Sitemap is temporarily unavailable
+  /redirects:
+    get:
+      operationId: listPublicRedirects
+      tags: [seo]
+      summary: List public client-side redirects
+      responses:
+        "200":
+          description: Public redirect rules
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PublicRedirectList" }
+  /admin/redirects:
+    get:
+      operationId: listAdminRedirects
+      tags: [admin-content]
+      responses:
+        "200":
+          description: Redirect rules for the admin workspace
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminRedirectList" }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+    post:
+      operationId: createAdminRedirect
+      tags: [admin-content]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminRedirectInput" }
+      responses:
+        "201":
+          description: Redirect rule created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminRedirect" }
+        "400": { description: Invalid or cyclic redirect }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "409": { description: Source path already exists }
+  /admin/redirects/{id}:
+    patch:
+      operationId: updateAdminRedirect
+      tags: [admin-content]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminRedirectInput" }
+      responses:
+        "200":
+          description: Redirect rule updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminRedirect" }
+        "400": { description: Invalid or cyclic redirect }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "404": { description: Redirect not found }
+    delete:
+      operationId: deleteAdminRedirect
+      tags: [admin-content]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "204": { description: Redirect deleted }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "404": { description: Redirect not found }
+  /admin/content/link-audit:
+    get:
+      operationId: getAdminContentLinkAudit
+      tags: [admin-content]
+      responses:
+        "200":
+          description: Internal links in published CMS content checked against known routes
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminContentLinkAudit" }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
   /announcements:
     get:
       operationId: listPublicAnnouncements
@@ -1705,6 +1795,61 @@ components:
         contentType: { type: string }
         size: { type: integer }
       required: [assetId, mediaUrl, contentType, size]
+    AdminRedirect:
+      type: object
+      properties:
+        id: { type: integer }
+        sourcePath: { type: string }
+        destinationPath: { type: string }
+        statusCode: { type: integer, enum: [301, 302] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      required: [id, sourcePath, destinationPath, statusCode, createdAt, updatedAt]
+    AdminRedirectInput:
+      type: object
+      properties:
+        sourcePath: { type: string, minLength: 2, maxLength: 240 }
+        destinationPath: { type: string, minLength: 2, maxLength: 240 }
+        statusCode: { type: integer, enum: [301, 302] }
+      required: [sourcePath, destinationPath, statusCode]
+    AdminRedirectList:
+      type: object
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/AdminRedirect" }
+      required: [items]
+    PublicRedirectList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              sourcePath: { type: string }
+              destinationPath: { type: string }
+              statusCode: { type: integer, enum: [301, 302] }
+            required: [sourcePath, destinationPath, statusCode]
+      required: [items]
+    AdminContentLinkAuditItem:
+      type: object
+      properties:
+        sourceTitle: { type: string }
+        sourcePath: { type: string }
+        targetPath: { type: string }
+        status: { type: string, enum: [valid, redirect, broken] }
+      required: [sourceTitle, sourcePath, targetPath, status]
+    AdminContentLinkAudit:
+      type: object
+      properties:
+        checkedAt: { type: string, format: date-time }
+        totalLinks: { type: integer }
+        brokenLinks: { type: integer }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/AdminContentLinkAuditItem" }
+      required: [checkedAt, totalLinks, brokenLinks, items]
     PublicAnnouncementList:
       type: object
       properties:
