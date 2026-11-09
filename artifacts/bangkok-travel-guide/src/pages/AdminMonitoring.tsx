@@ -62,6 +62,7 @@ const CAVEATS = [
   "CPU and memory describe one runtime instance, not total published deployment capacity. Runtime disk is ephemeral and is not App Storage.",
   "A 401 or 403 API response is not a failed-password login. Content Security Policy is currently report-only, not enforced.",
   "No IP addresses, account identifiers, query strings, request bodies or raw user-agents are collected.",
+  "Index counters are since the last PostgreSQL stats reset; low scans alone are not a reason to drop an index. Slow-query aggregates require pg_stat_statements.",
   "Not covered by this endpoint: provider quotas, MFA or session policy, true external downtime, SSL expiry, backups and restore.",
 ];
 
@@ -88,6 +89,13 @@ function buildCsv(s: AdminMonitoringSnapshot): string {
   add("database", "tableCount", db.tableCount); add("database", "estimatedRows", db.estimatedRows); add("database", "activeConnections", db.activeConnections);
   add("database.pool", "total", db.pool.total); add("database.pool", "idle", db.pool.idle); add("database.pool", "waiting", db.pool.waiting);
   db.topTables.forEach((t) => { add("database.table", `${t.table}.bytes`, t.bytes); add("database.table", `${t.table}.estimatedRows`, t.estimatedRows); });
+  add("database.diagnostics", "indexStatsAvailable", db.diagnostics.indexStatsAvailable);
+  add("database.diagnostics", "lockWaitsAvailable", db.diagnostics.lockWaits.available);
+  add("database.diagnostics", "lockWaitCount", db.diagnostics.lockWaits.waitingCount);
+  add("database.diagnostics", "longestLockWaitSeconds", db.diagnostics.lockWaits.longestWaitSeconds);
+  add("database.diagnostics", "slowQueryStatsAvailable", db.diagnostics.slowQueries.available);
+  db.diagnostics.indexes.forEach((i) => add("database.index", `${i.table}.${i.index}`, `bytes=${i.sizeBytes}; scans=${i.scans}; tuplesRead=${i.tuplesRead}; tuplesFetched=${i.tuplesFetched}`));
+  db.diagnostics.slowQueries.entries.forEach((q) => add("database.slowQueryAggregate", q.queryId, `calls=${q.calls}; meanMs=${q.meanMs}; maxMs=${q.maxMs}; totalMs=${q.totalMs}`));
   const a = s.api;
   (["requests24h", "requests30d", "errors24h", "rateLimited24h", "unauthorizedResponses24h", "forbiddenResponses24h", "averageLatencyMs24h", "requestBytes24h", "responseBytes24h"] as const)
     .forEach((k) => add("api", k, a[k]));
@@ -199,6 +207,59 @@ export default function AdminMonitoring() {
                 </table>
               </div>
             ) : <p className="admin-empty">No table size data was returned.</p>}
+            <h4 className="admin-monitor-subheading">Database diagnostics</h4>
+            <dl className="admin-monitor-dl">
+              <Fact
+                label="Lock waits"
+                value={s.database.diagnostics.lockWaits.available
+                  ? `${num(s.database.diagnostics.lockWaits.waitingCount)} waiting`
+                  : NA}
+                hint={s.database.diagnostics.lockWaits.available
+                  ? `Longest current wait: ${s.database.diagnostics.lockWaits.longestWaitSeconds.toFixed(1)} seconds`
+                  : "PostgreSQL lock statistics were unavailable"}
+              />
+              <Fact
+                label="Slow-query aggregates"
+                value={s.database.diagnostics.slowQueries.available ? "Available" : "Not enabled"}
+                hint={s.database.diagnostics.slowQueries.available
+                  ? "Query text and parameter values are intentionally hidden"
+                  : s.database.diagnostics.slowQueries.reason}
+              />
+            </dl>
+            {s.database.diagnostics.indexes.length > 0 && (
+              <div className="admin-table-wrap">
+                <table className="admin-table">
+                  <caption className="sr-only">Largest PostgreSQL indexes and their accumulated usage counters</caption>
+                  <thead><tr><th scope="col">Table</th><th scope="col">Index</th><th scope="col" className="admin-monitor-num">Size</th><th scope="col" className="admin-monitor-num">Scans</th><th scope="col" className="admin-monitor-num">Tuples read / fetched</th></tr></thead>
+                  <tbody>{s.database.diagnostics.indexes.map((index) => (
+                    <tr key={`${index.table}.${index.index}`}>
+                      <td><code>{index.table}</code></td>
+                      <td><code>{index.index}</code></td>
+                      <td className="admin-monitor-num">{bytes(index.sizeBytes)}</td>
+                      <td className="admin-monitor-num">{num(index.scans)}</td>
+                      <td className="admin-monitor-num">{num(index.tuplesRead)} / {num(index.tuplesFetched)}</td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              </div>
+            )}
+            {s.database.diagnostics.slowQueries.available && s.database.diagnostics.slowQueries.entries.length > 0 && (
+              <div className="admin-table-wrap">
+                <table className="admin-table">
+                  <caption className="sr-only">Slow-query aggregates without SQL text</caption>
+                  <thead><tr><th scope="col">Query fingerprint</th><th scope="col" className="admin-monitor-num">Calls</th><th scope="col" className="admin-monitor-num">Mean</th><th scope="col" className="admin-monitor-num">Maximum</th><th scope="col" className="admin-monitor-num">Total</th></tr></thead>
+                  <tbody>{s.database.diagnostics.slowQueries.entries.map((query) => (
+                    <tr key={query.queryId}>
+                      <td><code>{query.queryId}</code></td>
+                      <td className="admin-monitor-num">{num(query.calls)}</td>
+                      <td className="admin-monitor-num">{ms(query.meanMs)}</td>
+                      <td className="admin-monitor-num">{ms(query.maxMs)}</td>
+                      <td className="admin-monitor-num">{ms(query.totalMs)}</td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              </div>
+            )}
           </Group>
 
           <Group id="api" eyebrow="API TRAFFIC" title="Requests and responses, last 24 hours"

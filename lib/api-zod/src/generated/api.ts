@@ -195,7 +195,34 @@ export const GetAdminMonitoringSnapshotResponse = zod.object({
   "table": zod.string(),
   "bytes": zod.number(),
   "estimatedRows": zod.number()
+})),
+  "diagnostics": zod.object({
+  "indexStatsAvailable": zod.boolean(),
+  "indexes": zod.array(zod.object({
+  "table": zod.string(),
+  "index": zod.string(),
+  "sizeBytes": zod.number(),
+  "scans": zod.number(),
+  "tuplesRead": zod.number(),
+  "tuplesFetched": zod.number()
+})),
+  "lockWaits": zod.object({
+  "available": zod.boolean(),
+  "waitingCount": zod.number().int(),
+  "longestWaitSeconds": zod.number()
+}),
+  "slowQueries": zod.object({
+  "available": zod.boolean(),
+  "reason": zod.string(),
+  "entries": zod.array(zod.object({
+  "queryId": zod.string(),
+  "calls": zod.number(),
+  "meanMs": zod.number(),
+  "maxMs": zod.number(),
+  "totalMs": zod.number()
 }))
+})
+})
 }),
   "api": zod.object({
   "requests24h": zod.number(),

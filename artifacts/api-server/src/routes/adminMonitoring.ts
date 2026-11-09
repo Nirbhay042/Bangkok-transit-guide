@@ -51,6 +51,137 @@ async function readCgroupCpuQuota(): Promise<number | null> {
   }
 }
 
+type DatabaseDiagnostics = {
+  indexStatsAvailable: boolean;
+  indexes: Array<{
+    table: string;
+    index: string;
+    sizeBytes: number;
+    scans: number;
+    tuplesRead: number;
+    tuplesFetched: number;
+  }>;
+  lockWaits: {
+    available: boolean;
+    waitingCount: number;
+    longestWaitSeconds: number;
+  };
+  slowQueries: {
+    available: boolean;
+    reason: string;
+    entries: Array<{
+      queryId: string;
+      calls: number;
+      meanMs: number;
+      maxMs: number;
+      totalMs: number;
+    }>;
+  };
+};
+
+async function readDatabaseDiagnostics(): Promise<DatabaseDiagnostics> {
+  const [indexResult, lockResult] = await Promise.all([
+    pool.query<{
+      table_name: string;
+      index_name: string;
+      size_bytes: string;
+      scans: string;
+      tuples_read: string;
+      tuples_fetched: string;
+    }>(`
+      SELECT
+        schemaname || '.' || relname AS table_name,
+        indexrelname AS index_name,
+        pg_relation_size(indexrelid)::text AS size_bytes,
+        idx_scan::text AS scans,
+        idx_tup_read::text AS tuples_read,
+        idx_tup_fetch::text AS tuples_fetched
+      FROM pg_stat_user_indexes
+      ORDER BY pg_relation_size(indexrelid) DESC
+      LIMIT 25
+    `).then((result) => ({ result, available: true as const })).catch(() => ({ result: null, available: false as const })),
+    pool.query<{ waiting_count: string; longest_wait_seconds: string }>(`
+      SELECT
+        count(*)::text AS waiting_count,
+        coalesce(max(extract(epoch FROM now() - query_start)), 0)::text AS longest_wait_seconds
+      FROM pg_stat_activity
+      WHERE datname = current_database()
+        AND pid <> pg_backend_pid()
+        AND wait_event_type = 'Lock'
+    `).then((result) => ({ result, available: true as const })).catch(() => ({ result: null, available: false as const })),
+  ]);
+
+  const lockRow = lockResult.result?.rows[0];
+  let slowQueries: DatabaseDiagnostics["slowQueries"] = {
+    available: false,
+    reason: "pg_stat_statements is not enabled.",
+    entries: [],
+  };
+
+  try {
+    const extension = await pool.query<{ installed: boolean }>(
+      "SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_stat_statements') AS installed",
+    );
+    if (extension.rows[0]?.installed) {
+      const stats = await pool.query<{
+        query_id: string;
+        calls: string;
+        mean_ms: string;
+        max_ms: string;
+        total_ms: string;
+      }>(`
+        SELECT
+          queryid::text AS query_id,
+          calls::text AS calls,
+          mean_exec_time::text AS mean_ms,
+          max_exec_time::text AS max_ms,
+          total_exec_time::text AS total_ms
+        FROM pg_stat_statements
+        WHERE dbid = (SELECT oid FROM pg_database WHERE datname = current_database())
+          AND calls > 0
+          AND queryid IS NOT NULL
+        ORDER BY mean_exec_time DESC
+        LIMIT 10
+      `);
+      slowQueries = {
+        available: true,
+        reason: "",
+        entries: stats.rows.map((row) => ({
+          queryId: row.query_id,
+          calls: Number(row.calls),
+          meanMs: Number(row.mean_ms),
+          maxMs: Number(row.max_ms),
+          totalMs: Number(row.total_ms),
+        })),
+      };
+    }
+  } catch {
+    slowQueries = {
+      available: false,
+      reason: "Query statistics are unavailable or the database role cannot read them.",
+      entries: [],
+    };
+  }
+
+  return {
+    indexStatsAvailable: indexResult.available,
+    indexes: (indexResult.result?.rows ?? []).map((row) => ({
+      table: row.table_name,
+      index: row.index_name,
+      sizeBytes: Number(row.size_bytes),
+      scans: Number(row.scans),
+      tuplesRead: Number(row.tuples_read),
+      tuplesFetched: Number(row.tuples_fetched),
+    })),
+    lockWaits: {
+      available: lockResult.available,
+      waitingCount: Number(lockRow?.waiting_count ?? 0),
+      longestWaitSeconds: Number(lockRow?.longest_wait_seconds ?? 0),
+    },
+    slowQueries,
+  };
+}
+
 function isSet(name: string): boolean {
   return Boolean(process.env[name]?.trim());
 }
@@ -60,7 +191,7 @@ router.get("/admin/monitoring", requireAuth, requireAdmin, async (req, res): Pro
     const probeStarted = performance.now();
     await pool.query("select 1");
     const databaseProbeMs = Math.round(performance.now() - probeStarted);
-    const [database, tableSizes, usage, routeUsage, dailyUsage, restarts, filesystem, memoryLimitBytes, cpuQuota] = await Promise.all([
+    const [database, tableSizes, usage, routeUsage, dailyUsage, restarts, filesystem, memoryLimitBytes, cpuQuota, databaseDiagnostics] = await Promise.all([
       pool.query<{
         size_bytes: string;
         table_count: string;
@@ -153,6 +284,7 @@ router.get("/admin/monitoring", requireAuth, requireAdmin, async (req, res): Pro
       statfs(process.cwd()).catch(() => null),
       readCgroupMemoryLimit(),
       readCgroupCpuQuota(),
+      readDatabaseDiagnostics(),
     ]);
 
     const [databaseRow] = database.rows;
@@ -209,6 +341,7 @@ router.get("/admin/monitoring", requireAuth, requireAdmin, async (req, res): Pro
           bytes: Number(row.bytes),
           estimatedRows: Number(row.estimated_rows),
         })),
+        diagnostics: databaseDiagnostics,
       },
       api: {
         requests24h: Number(usageRow?.requests_24h ?? 0),

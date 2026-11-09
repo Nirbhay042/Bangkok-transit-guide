@@ -5,6 +5,7 @@
  * Bangkok travel guide API
  * OpenAPI spec version: 0.1.0
  */
+import type { AdminDatabaseMetricsDiagnostics } from './adminDatabaseMetricsDiagnostics';
 import type { AdminDatabaseMetricsPool } from './adminDatabaseMetricsPool';
 import type { AdminDatabaseMetricsTopTablesItem } from './adminDatabaseMetricsTopTablesItem';
 
@@ -17,4 +18,5 @@ export interface AdminDatabaseMetrics {
   activeConnections: number;
   pool: AdminDatabaseMetricsPool;
   topTables: AdminDatabaseMetricsTopTablesItem[];
+  diagnostics: AdminDatabaseMetricsDiagnostics;
 }

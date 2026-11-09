@@ -2444,7 +2444,48 @@ components:
               bytes: { type: number }
               estimatedRows: { type: number }
             required: [table, bytes, estimatedRows]
-      required: [status, probeLatencyMs, sizeBytes, tableCount, estimatedRows, activeConnections, pool, topTables]
+        diagnostics:
+          type: object
+          properties:
+            indexStatsAvailable: { type: boolean }
+            indexes:
+              type: array
+              items:
+                type: object
+                properties:
+                  table: { type: string }
+                  index: { type: string }
+                  sizeBytes: { type: number }
+                  scans: { type: number }
+                  tuplesRead: { type: number }
+                  tuplesFetched: { type: number }
+                required: [table, index, sizeBytes, scans, tuplesRead, tuplesFetched]
+            lockWaits:
+              type: object
+              properties:
+                available: { type: boolean }
+                waitingCount: { type: integer }
+                longestWaitSeconds: { type: number }
+              required: [available, waitingCount, longestWaitSeconds]
+            slowQueries:
+              type: object
+              properties:
+                available: { type: boolean }
+                reason: { type: string }
+                entries:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      queryId: { type: string }
+                      calls: { type: number }
+                      meanMs: { type: number }
+                      maxMs: { type: number }
+                      totalMs: { type: number }
+                    required: [queryId, calls, meanMs, maxMs, totalMs]
+              required: [available, reason, entries]
+          required: [indexStatsAvailable, indexes, lockWaits, slowQueries]
+      required: [status, probeLatencyMs, sizeBytes, tableCount, estimatedRows, activeConnections, pool, topTables, diagnostics]
     AdminApiMetrics:
       type: object
       properties:

@@ -852,6 +852,42 @@ export type AdminDatabaseMetricsTopTablesItem = {
   estimatedRows: number;
 };
 
+export type AdminDatabaseMetricsDiagnosticsIndexesItem = {
+  table: string;
+  index: string;
+  sizeBytes: number;
+  scans: number;
+  tuplesRead: number;
+  tuplesFetched: number;
+};
+
+export type AdminDatabaseMetricsDiagnosticsLockWaits = {
+  available: boolean;
+  waitingCount: number;
+  longestWaitSeconds: number;
+};
+
+export type AdminDatabaseMetricsDiagnosticsSlowQueriesEntriesItem = {
+  queryId: string;
+  calls: number;
+  meanMs: number;
+  maxMs: number;
+  totalMs: number;
+};
+
+export type AdminDatabaseMetricsDiagnosticsSlowQueries = {
+  available: boolean;
+  reason: string;
+  entries: AdminDatabaseMetricsDiagnosticsSlowQueriesEntriesItem[];
+};
+
+export type AdminDatabaseMetricsDiagnostics = {
+  indexStatsAvailable: boolean;
+  indexes: AdminDatabaseMetricsDiagnosticsIndexesItem[];
+  lockWaits: AdminDatabaseMetricsDiagnosticsLockWaits;
+  slowQueries: AdminDatabaseMetricsDiagnosticsSlowQueries;
+};
+
 export interface AdminDatabaseMetrics {
   status: string;
   probeLatencyMs: number;
@@ -861,6 +897,7 @@ export interface AdminDatabaseMetrics {
   activeConnections: number;
   pool: AdminDatabaseMetricsPool;
   topTables: AdminDatabaseMetricsTopTablesItem[];
+  diagnostics: AdminDatabaseMetricsDiagnostics;
 }
 
 export type AdminApiMetricsRoutesItem = {
