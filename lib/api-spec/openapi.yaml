@@ -32,6 +32,8 @@ tags:
     description: Official Bangkok rail timetables
   - name: feedback
     description: Visitor feedback about Bangkok Transit Guide
+  - name: admin-content
+    description: Administrator content, settings, and SEO management
 paths:
   /analytics/events:
     post:
@@ -246,6 +248,211 @@ paths:
         "401": { description: Sign-in required }
         "403": { description: Administrator access required }
         "409": { description: Administrator accounts cannot be suspended }
+  /admin/content:
+    get:
+      operationId: listAdminContent
+      tags: [admin-content]
+      parameters:
+        - in: query
+          name: type
+          schema: { type: string, enum: [page, blog, announcement, faq, banner, media] }
+        - in: query
+          name: status
+          schema: { type: string, enum: [draft, published, scheduled] }
+      responses:
+        "200":
+          description: Managed content items
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminContentList" }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+    post:
+      operationId: createAdminContent
+      tags: [admin-content]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminContentInput" }
+      responses:
+        "201":
+          description: Content item created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminContentItem" }
+        "400": { description: Invalid content item }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+  /admin/content/{id}:
+    patch:
+      operationId: updateAdminContent
+      tags: [admin-content]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminContentUpdate" }
+      responses:
+        "200":
+          description: Updated content item
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminContentItem" }
+        "400": { description: Invalid content item }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "404": { description: Content item not found }
+    delete:
+      operationId: deleteAdminContent
+      tags: [admin-content]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "204": { description: Content item archived }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "404": { description: Content item not found }
+  /admin/content/{id}/versions:
+    get:
+      operationId: listAdminContentVersions
+      tags: [admin-content]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Content revision history
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminContentVersionList" }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+  /content/{slug}:
+    get:
+      operationId: getPublishedContent
+      tags: [admin-content]
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string, maxLength: 180 }
+      responses:
+        "200":
+          description: Published public content
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PublicContentItem" }
+        "404": { description: Content not found }
+  /announcements:
+    get:
+      operationId: listPublicAnnouncements
+      tags: [admin-content]
+      responses:
+        "200":
+          description: Current published announcements
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PublicAnnouncementList" }
+  /admin/settings:
+    get:
+      operationId: getAdminSiteSettings
+      tags: [admin-content]
+      responses:
+        "200":
+          description: Public-facing site settings
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SiteSettings" }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+    patch:
+      operationId: updateAdminSiteSettings
+      tags: [admin-content]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SiteSettingsUpdate" }
+      responses:
+        "200":
+          description: Updated site settings
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SiteSettings" }
+        "400": { description: Invalid settings }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+  /site-settings:
+    get:
+      operationId: getPublicSiteSettings
+      tags: [admin-content]
+      responses:
+        "200":
+          description: Publicly safe site identity and contact settings
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SiteSettings" }
+  /admin/seo:
+    get:
+      operationId: listAdminSeoOverrides
+      tags: [admin-content]
+      responses:
+        "200":
+          description: SEO metadata overrides
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminSeoOverrideList" }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+  /admin/seo/{path}:
+    put:
+      operationId: updateAdminSeoOverride
+      tags: [admin-content]
+      parameters:
+        - in: path
+          name: path
+          required: true
+          schema: { type: string, maxLength: 240 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminSeoOverrideInput" }
+      responses:
+        "200":
+          description: SEO metadata saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminSeoOverride" }
+        "400": { description: Invalid SEO metadata }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+  /seo:
+    get:
+      operationId: getPublicSeoOverride
+      tags: [admin-content]
+      parameters:
+        - in: query
+          name: path
+          required: true
+          schema: { type: string, maxLength: 240 }
+      responses:
+        "200":
+          description: Page metadata override if one exists
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PublicSeoOverride" }
   /healthz:
     get:
       operationId: healthCheck
@@ -1296,6 +1503,194 @@ components:
         firstName: { type: string, maxLength: 100 }
         lastName: { type: string, maxLength: 100 }
       required: [firstName, lastName]
+    AdminContentItem:
+      type: object
+      properties:
+        id: { type: integer }
+        contentType: { type: string, enum: [page, blog, announcement, faq, banner, media] }
+        title: { type: string }
+        slug: { type: string }
+        summary: { type: string }
+        body: { type: string }
+        category: { type: string }
+        tags: { type: array, items: { type: string } }
+        imageUrl: { type: ["string", "null"] }
+        imageAlt: { type: ["string", "null"] }
+        seoTitle: { type: ["string", "null"] }
+        metaDescription: { type: ["string", "null"] }
+        canonicalUrl: { type: ["string", "null"] }
+        ogImageUrl: { type: ["string", "null"] }
+        noIndex: { type: boolean }
+        status: { type: string, enum: [draft, published, scheduled] }
+        scheduledAt: { type: ["string", "null"], format: date-time }
+        publishedAt: { type: ["string", "null"], format: date-time }
+        createdBy: { type: string }
+        updatedBy: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      required: [id, contentType, title, slug, summary, body, category, tags, imageUrl, imageAlt, seoTitle, metaDescription, canonicalUrl, ogImageUrl, noIndex, status, scheduledAt, publishedAt, createdBy, updatedBy, createdAt, updatedAt]
+    AdminContentInput:
+      type: object
+      properties:
+        contentType: { type: string, enum: [page, blog, announcement, faq, banner, media] }
+        title: { type: string, minLength: 1, maxLength: 180 }
+        slug: { type: string, minLength: 1, maxLength: 180, pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$" }
+        summary: { type: string, maxLength: 320 }
+        body: { type: string, maxLength: 30000 }
+        category: { type: string, maxLength: 100 }
+        tags: { type: array, maxItems: 20, items: { type: string, maxLength: 40 } }
+        imageUrl: { type: ["string", "null"], format: uri, maxLength: 2000 }
+        imageAlt: { type: ["string", "null"], maxLength: 200 }
+        seoTitle: { type: ["string", "null"], maxLength: 70 }
+        metaDescription: { type: ["string", "null"], maxLength: 160 }
+        canonicalUrl: { type: ["string", "null"], format: uri, maxLength: 2000 }
+        ogImageUrl: { type: ["string", "null"], format: uri, maxLength: 2000 }
+        noIndex: { type: boolean, default: false }
+        status: { type: string, enum: [draft, published, scheduled] }
+        scheduledAt: { type: ["string", "null"], format: date-time }
+      required: [contentType, title, slug, status]
+    AdminContentUpdate:
+      allOf:
+        - $ref: "#/components/schemas/AdminContentInput"
+    AdminContentList:
+      type: object
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/AdminContentItem" }
+      required: [items]
+    AdminContentVersion:
+      type: object
+      properties:
+        id: { type: integer }
+        itemId: { type: integer }
+        snapshot: { type: object, additionalProperties: true }
+        editedBy: { type: string }
+        createdAt: { type: string, format: date-time }
+      required: [id, itemId, snapshot, editedBy, createdAt]
+    AdminContentVersionList:
+      type: object
+      properties:
+        versions:
+          type: array
+          items: { $ref: "#/components/schemas/AdminContentVersion" }
+      required: [versions]
+    PublicContentItem:
+      type: object
+      properties:
+        contentType: { type: string, enum: [page, blog, announcement, faq, banner, media] }
+        title: { type: string }
+        slug: { type: string }
+        summary: { type: string }
+        body: { type: string }
+        category: { type: string }
+        imageUrl: { type: ["string", "null"] }
+        imageAlt: { type: ["string", "null"] }
+        seoTitle: { type: ["string", "null"] }
+        metaDescription: { type: ["string", "null"] }
+        canonicalUrl: { type: ["string", "null"] }
+        ogImageUrl: { type: ["string", "null"] }
+        noIndex: { type: boolean }
+        publishedAt: { type: ["string", "null"], format: date-time }
+      required: [contentType, title, slug, summary, body, category, imageUrl, imageAlt, seoTitle, metaDescription, canonicalUrl, ogImageUrl, noIndex, publishedAt]
+    PublicAnnouncementList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              title: { type: string }
+              body: { type: string }
+              publishedAt: { type: ["string", "null"], format: date-time }
+            required: [id, title, body, publishedAt]
+      required: [items]
+    SiteSettings:
+      type: object
+      properties:
+        siteName: { type: string }
+        description: { type: string }
+        contactEmail: { type: string }
+        logoUrl: { type: string }
+        faviconUrl: { type: string }
+        primaryColor: { type: string }
+        secondaryColor: { type: string }
+        themeMode: { type: string, enum: [system, light, dark] }
+        language: { type: string }
+        timezone: { type: string }
+        currency: { type: string }
+        socialLinks:
+          type: object
+          properties:
+            instagram: { type: string }
+            facebook: { type: string }
+            youtube: { type: string }
+            x: { type: string }
+          required: [instagram, facebook, youtube, x]
+        maintenanceMode: { type: boolean }
+      required: [siteName, description, contactEmail, logoUrl, faviconUrl, primaryColor, secondaryColor, themeMode, language, timezone, currency, socialLinks, maintenanceMode]
+    SiteSettingsUpdate:
+      type: object
+      properties:
+        siteName: { type: string, minLength: 1, maxLength: 100 }
+        description: { type: string, maxLength: 320 }
+        contactEmail: { type: string, format: email, maxLength: 254 }
+        logoUrl: { type: string, maxLength: 2000 }
+        faviconUrl: { type: string, maxLength: 2000 }
+        primaryColor: { type: string, pattern: "^#[0-9A-Fa-f]{6}$" }
+        secondaryColor: { type: string, pattern: "^#[0-9A-Fa-f]{6}$" }
+        themeMode: { type: string, enum: [system, light, dark] }
+        language: { type: string, maxLength: 16 }
+        timezone: { type: string, maxLength: 80 }
+        currency: { type: string, pattern: "^[A-Z]{3}$" }
+        socialLinks:
+          type: object
+          properties:
+            instagram: { type: string, maxLength: 2000 }
+            facebook: { type: string, maxLength: 2000 }
+            youtube: { type: string, maxLength: 2000 }
+            x: { type: string, maxLength: 2000 }
+          required: [instagram, facebook, youtube, x]
+        maintenanceMode: { type: boolean }
+    AdminSeoOverride:
+      type: object
+      properties:
+        path: { type: string }
+        title: { type: string }
+        description: { type: string }
+        canonicalUrl: { type: ["string", "null"] }
+        socialImageUrl: { type: ["string", "null"] }
+        noIndex: { type: boolean }
+        keywords: { type: array, items: { type: string } }
+        updatedAt: { type: string, format: date-time }
+      required: [path, title, description, canonicalUrl, socialImageUrl, noIndex, keywords, updatedAt]
+    AdminSeoOverrideInput:
+      type: object
+      properties:
+        title: { type: string, minLength: 1, maxLength: 70 }
+        description: { type: string, minLength: 1, maxLength: 160 }
+        canonicalUrl: { type: ["string", "null"], format: uri, maxLength: 2000 }
+        socialImageUrl: { type: ["string", "null"], format: uri, maxLength: 2000 }
+        noIndex: { type: boolean }
+        keywords: { type: array, maxItems: 20, items: { type: string, maxLength: 40 } }
+      required: [title, description]
+    AdminSeoOverrideList:
+      type: object
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/AdminSeoOverride" }
+      required: [items]
+    PublicSeoOverride:
+      type: object
+      properties:
+        override:
+          oneOf:
+            - $ref: "#/components/schemas/AdminSeoOverride"
+            - type: "null"
+      required: [override]
     AdminOverview:
       type: object
       properties:

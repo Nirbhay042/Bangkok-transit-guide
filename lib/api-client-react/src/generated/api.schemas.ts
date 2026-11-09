@@ -184,6 +184,340 @@ export interface AdminUserProfileInput {
   lastName: string;
 }
 
+export type AdminContentItemContentType = typeof AdminContentItemContentType[keyof typeof AdminContentItemContentType];
+
+
+export const AdminContentItemContentType = {
+  page: 'page',
+  blog: 'blog',
+  announcement: 'announcement',
+  faq: 'faq',
+  banner: 'banner',
+  media: 'media',
+} as const;
+
+export type AdminContentItemStatus = typeof AdminContentItemStatus[keyof typeof AdminContentItemStatus];
+
+
+export const AdminContentItemStatus = {
+  draft: 'draft',
+  published: 'published',
+  scheduled: 'scheduled',
+} as const;
+
+export interface AdminContentItem {
+  id: number;
+  contentType: AdminContentItemContentType;
+  title: string;
+  slug: string;
+  summary: string;
+  body: string;
+  category: string;
+  tags: string[];
+  /** @nullable */
+  imageUrl: string | null;
+  /** @nullable */
+  imageAlt: string | null;
+  /** @nullable */
+  seoTitle: string | null;
+  /** @nullable */
+  metaDescription: string | null;
+  /** @nullable */
+  canonicalUrl: string | null;
+  /** @nullable */
+  ogImageUrl: string | null;
+  noIndex: boolean;
+  status: AdminContentItemStatus;
+  /** @nullable */
+  scheduledAt: string | null;
+  /** @nullable */
+  publishedAt: string | null;
+  createdBy: string;
+  updatedBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type AdminContentInputContentType = typeof AdminContentInputContentType[keyof typeof AdminContentInputContentType];
+
+
+export const AdminContentInputContentType = {
+  page: 'page',
+  blog: 'blog',
+  announcement: 'announcement',
+  faq: 'faq',
+  banner: 'banner',
+  media: 'media',
+} as const;
+
+export type AdminContentInputStatus = typeof AdminContentInputStatus[keyof typeof AdminContentInputStatus];
+
+
+export const AdminContentInputStatus = {
+  draft: 'draft',
+  published: 'published',
+  scheduled: 'scheduled',
+} as const;
+
+export interface AdminContentInput {
+  contentType: AdminContentInputContentType;
+  /**
+     * @minLength 1
+     * @maxLength 180
+     */
+  title: string;
+  /**
+     * @minLength 1
+     * @maxLength 180
+     * @pattern ^[a-z0-9]+(?:-[a-z0-9]+)*$
+     */
+  slug: string;
+  /** @maxLength 320 */
+  summary?: string;
+  /** @maxLength 30000 */
+  body?: string;
+  /** @maxLength 100 */
+  category?: string;
+  /**
+     * @maxItems 20
+     * @items.maxLength 40
+     */
+  tags?: string[];
+  /**
+     * @maxLength 2000
+     * @nullable
+     */
+  imageUrl?: string | null;
+  /**
+     * @maxLength 200
+     * @nullable
+     */
+  imageAlt?: string | null;
+  /**
+     * @maxLength 70
+     * @nullable
+     */
+  seoTitle?: string | null;
+  /**
+     * @maxLength 160
+     * @nullable
+     */
+  metaDescription?: string | null;
+  /**
+     * @maxLength 2000
+     * @nullable
+     */
+  canonicalUrl?: string | null;
+  /**
+     * @maxLength 2000
+     * @nullable
+     */
+  ogImageUrl?: string | null;
+  noIndex?: boolean;
+  status: AdminContentInputStatus;
+  /** @nullable */
+  scheduledAt?: string | null;
+}
+
+export type AdminContentUpdate = AdminContentInput;
+
+export interface AdminContentList {
+  items: AdminContentItem[];
+}
+
+export type AdminContentVersionSnapshot = { [key: string]: unknown };
+
+export interface AdminContentVersion {
+  id: number;
+  itemId: number;
+  snapshot: AdminContentVersionSnapshot;
+  editedBy: string;
+  createdAt: string;
+}
+
+export interface AdminContentVersionList {
+  versions: AdminContentVersion[];
+}
+
+export type PublicContentItemContentType = typeof PublicContentItemContentType[keyof typeof PublicContentItemContentType];
+
+
+export const PublicContentItemContentType = {
+  page: 'page',
+  blog: 'blog',
+  announcement: 'announcement',
+  faq: 'faq',
+  banner: 'banner',
+  media: 'media',
+} as const;
+
+export interface PublicContentItem {
+  contentType: PublicContentItemContentType;
+  title: string;
+  slug: string;
+  summary: string;
+  body: string;
+  category: string;
+  /** @nullable */
+  imageUrl: string | null;
+  /** @nullable */
+  imageAlt: string | null;
+  /** @nullable */
+  seoTitle: string | null;
+  /** @nullable */
+  metaDescription: string | null;
+  /** @nullable */
+  canonicalUrl: string | null;
+  /** @nullable */
+  ogImageUrl: string | null;
+  noIndex: boolean;
+  /** @nullable */
+  publishedAt: string | null;
+}
+
+export type PublicAnnouncementListItemsItem = {
+  id: number;
+  title: string;
+  body: string;
+  /** @nullable */
+  publishedAt: string | null;
+};
+
+export interface PublicAnnouncementList {
+  items: PublicAnnouncementListItemsItem[];
+}
+
+export type SiteSettingsThemeMode = typeof SiteSettingsThemeMode[keyof typeof SiteSettingsThemeMode];
+
+
+export const SiteSettingsThemeMode = {
+  system: 'system',
+  light: 'light',
+  dark: 'dark',
+} as const;
+
+export type SiteSettingsSocialLinks = {
+  instagram: string;
+  facebook: string;
+  youtube: string;
+  x: string;
+};
+
+export interface SiteSettings {
+  siteName: string;
+  description: string;
+  contactEmail: string;
+  logoUrl: string;
+  faviconUrl: string;
+  primaryColor: string;
+  secondaryColor: string;
+  themeMode: SiteSettingsThemeMode;
+  language: string;
+  timezone: string;
+  currency: string;
+  socialLinks: SiteSettingsSocialLinks;
+  maintenanceMode: boolean;
+}
+
+export type SiteSettingsUpdateThemeMode = typeof SiteSettingsUpdateThemeMode[keyof typeof SiteSettingsUpdateThemeMode];
+
+
+export const SiteSettingsUpdateThemeMode = {
+  system: 'system',
+  light: 'light',
+  dark: 'dark',
+} as const;
+
+export type SiteSettingsUpdateSocialLinks = {
+  /** @maxLength 2000 */
+  instagram: string;
+  /** @maxLength 2000 */
+  facebook: string;
+  /** @maxLength 2000 */
+  youtube: string;
+  /** @maxLength 2000 */
+  x: string;
+};
+
+export interface SiteSettingsUpdate {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  siteName?: string;
+  /** @maxLength 320 */
+  description?: string;
+  /** @maxLength 254 */
+  contactEmail?: string;
+  /** @maxLength 2000 */
+  logoUrl?: string;
+  /** @maxLength 2000 */
+  faviconUrl?: string;
+  /** @pattern ^#[0-9A-Fa-f]{6}$ */
+  primaryColor?: string;
+  /** @pattern ^#[0-9A-Fa-f]{6}$ */
+  secondaryColor?: string;
+  themeMode?: SiteSettingsUpdateThemeMode;
+  /** @maxLength 16 */
+  language?: string;
+  /** @maxLength 80 */
+  timezone?: string;
+  /** @pattern ^[A-Z]{3}$ */
+  currency?: string;
+  socialLinks?: SiteSettingsUpdateSocialLinks;
+  maintenanceMode?: boolean;
+}
+
+export interface AdminSeoOverride {
+  path: string;
+  title: string;
+  description: string;
+  /** @nullable */
+  canonicalUrl: string | null;
+  /** @nullable */
+  socialImageUrl: string | null;
+  noIndex: boolean;
+  keywords: string[];
+  updatedAt: string;
+}
+
+export interface AdminSeoOverrideInput {
+  /**
+     * @minLength 1
+     * @maxLength 70
+     */
+  title: string;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  description: string;
+  /**
+     * @maxLength 2000
+     * @nullable
+     */
+  canonicalUrl?: string | null;
+  /**
+     * @maxLength 2000
+     * @nullable
+     */
+  socialImageUrl?: string | null;
+  noIndex?: boolean;
+  /**
+     * @maxItems 20
+     * @items.maxLength 40
+     */
+  keywords?: string[];
+}
+
+export interface AdminSeoOverrideList {
+  items: AdminSeoOverride[];
+}
+
+export interface PublicSeoOverride {
+  override: AdminSeoOverride | null;
+}
+
 export type AdminOverviewSystemDatabase = typeof AdminOverviewSystemDatabase[keyof typeof AdminOverviewSystemDatabase];
 
 
@@ -1083,6 +1417,39 @@ export const ExportAdminUsersSort = {
   first_name: 'first_name',
   '-first_name': '-first_name',
 } as const;
+
+export type ListAdminContentParams = {
+type?: ListAdminContentType;
+status?: ListAdminContentStatus;
+};
+
+export type ListAdminContentType = typeof ListAdminContentType[keyof typeof ListAdminContentType];
+
+
+export const ListAdminContentType = {
+  page: 'page',
+  blog: 'blog',
+  announcement: 'announcement',
+  faq: 'faq',
+  banner: 'banner',
+  media: 'media',
+} as const;
+
+export type ListAdminContentStatus = typeof ListAdminContentStatus[keyof typeof ListAdminContentStatus];
+
+
+export const ListAdminContentStatus = {
+  draft: 'draft',
+  published: 'published',
+  scheduled: 'scheduled',
+} as const;
+
+export type GetPublicSeoOverrideParams = {
+/**
+ * @maxLength 240
+ */
+path: string;
+};
 
 export type GetMetroTimetableParams = {
 lineId: string;

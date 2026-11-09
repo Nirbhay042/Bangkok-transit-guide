@@ -12,6 +12,7 @@ import adminRouter from "./admin";
 import feedbackRouter from "./feedback";
 import analyticsRouter from "./analytics";
 import adminAnalyticsRouter from "./adminAnalytics";
+import adminContentRouter from "./adminContent";
 
 const router: IRouter = Router();
 
@@ -27,6 +28,7 @@ router.use(metroRouter);
 router.use(adminRouter);
 router.use(analyticsRouter);
 router.use(adminAnalyticsRouter);
+router.use(adminContentRouter);
 router.use(feedbackRouter);
 
 export default router;

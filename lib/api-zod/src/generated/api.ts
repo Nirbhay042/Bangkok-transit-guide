@@ -259,6 +259,453 @@ export const ChangeAdminUserStatusParams = zod.object({
 export const ChangeAdminUserStatusResponse = zod.unknown()
 
 
+export const ListAdminContentQueryParams = zod.object({
+  "type": zod.enum(['page', 'blog', 'announcement', 'faq', 'banner', 'media']).optional(),
+  "status": zod.enum(['draft', 'published', 'scheduled']).optional()
+})
+
+export const ListAdminContentResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.number().int(),
+  "contentType": zod.enum(['page', 'blog', 'announcement', 'faq', 'banner', 'media']),
+  "title": zod.string(),
+  "slug": zod.string(),
+  "summary": zod.string(),
+  "body": zod.string(),
+  "category": zod.string(),
+  "tags": zod.array(zod.string()),
+  "imageUrl": zod.string().nullable(),
+  "imageAlt": zod.string().nullable(),
+  "seoTitle": zod.string().nullable(),
+  "metaDescription": zod.string().nullable(),
+  "canonicalUrl": zod.string().nullable(),
+  "ogImageUrl": zod.string().nullable(),
+  "noIndex": zod.boolean(),
+  "status": zod.enum(['draft', 'published', 'scheduled']),
+  "scheduledAt": zod.coerce.date().nullable(),
+  "publishedAt": zod.coerce.date().nullable(),
+  "createdBy": zod.string(),
+  "updatedBy": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))
+})
+
+
+export const createAdminContentBodyTitleMax = 180;
+
+export const createAdminContentBodySlugMax = 180;
+
+
+export const createAdminContentBodySlugRegExp = new RegExp('^[a-z0-9]+(?:-[a-z0-9]+)*$');
+export const createAdminContentBodySummaryMax = 320;
+
+export const createAdminContentBodyBodyMax = 30000;
+
+export const createAdminContentBodyCategoryMax = 100;
+
+export const createAdminContentBodyTagsItemMax = 40;
+
+export const createAdminContentBodyTagsMax = 20;
+
+export const createAdminContentBodyImageUrlMax = 2000;
+
+export const createAdminContentBodyImageAltMax = 200;
+
+export const createAdminContentBodySeoTitleMax = 70;
+
+export const createAdminContentBodyMetaDescriptionMax = 160;
+
+export const createAdminContentBodyCanonicalUrlMax = 2000;
+
+export const createAdminContentBodyOgImageUrlMax = 2000;
+
+export const createAdminContentBodyNoIndexDefault = false;
+
+export const CreateAdminContentBody = zod.object({
+  "contentType": zod.enum(['page', 'blog', 'announcement', 'faq', 'banner', 'media']),
+  "title": zod.string().min(1).max(createAdminContentBodyTitleMax),
+  "slug": zod.string().min(1).max(createAdminContentBodySlugMax).regex(createAdminContentBodySlugRegExp),
+  "summary": zod.string().max(createAdminContentBodySummaryMax).optional(),
+  "body": zod.string().max(createAdminContentBodyBodyMax).optional(),
+  "category": zod.string().max(createAdminContentBodyCategoryMax).optional(),
+  "tags": zod.array(zod.string().max(createAdminContentBodyTagsItemMax)).max(createAdminContentBodyTagsMax).optional(),
+  "imageUrl": zod.string().url().max(createAdminContentBodyImageUrlMax).nullish(),
+  "imageAlt": zod.string().max(createAdminContentBodyImageAltMax).nullish(),
+  "seoTitle": zod.string().max(createAdminContentBodySeoTitleMax).nullish(),
+  "metaDescription": zod.string().max(createAdminContentBodyMetaDescriptionMax).nullish(),
+  "canonicalUrl": zod.string().url().max(createAdminContentBodyCanonicalUrlMax).nullish(),
+  "ogImageUrl": zod.string().url().max(createAdminContentBodyOgImageUrlMax).nullish(),
+  "noIndex": zod.boolean().default(createAdminContentBodyNoIndexDefault),
+  "status": zod.enum(['draft', 'published', 'scheduled']),
+  "scheduledAt": zod.coerce.date().nullish()
+})
+
+export const CreateAdminContentResponse = zod.object({
+  "id": zod.number().int(),
+  "contentType": zod.enum(['page', 'blog', 'announcement', 'faq', 'banner', 'media']),
+  "title": zod.string(),
+  "slug": zod.string(),
+  "summary": zod.string(),
+  "body": zod.string(),
+  "category": zod.string(),
+  "tags": zod.array(zod.string()),
+  "imageUrl": zod.string().nullable(),
+  "imageAlt": zod.string().nullable(),
+  "seoTitle": zod.string().nullable(),
+  "metaDescription": zod.string().nullable(),
+  "canonicalUrl": zod.string().nullable(),
+  "ogImageUrl": zod.string().nullable(),
+  "noIndex": zod.boolean(),
+  "status": zod.enum(['draft', 'published', 'scheduled']),
+  "scheduledAt": zod.coerce.date().nullable(),
+  "publishedAt": zod.coerce.date().nullable(),
+  "createdBy": zod.string(),
+  "updatedBy": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+
+
+
+export const UpdateAdminContentParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const updateAdminContentBodyOneTitleMax = 180;
+
+export const updateAdminContentBodyOneSlugMax = 180;
+
+
+export const updateAdminContentBodyOneSlugRegExp = new RegExp('^[a-z0-9]+(?:-[a-z0-9]+)*$');
+export const updateAdminContentBodyOneSummaryMax = 320;
+
+export const updateAdminContentBodyOneBodyMax = 30000;
+
+export const updateAdminContentBodyOneCategoryMax = 100;
+
+export const updateAdminContentBodyOneTagsItemMax = 40;
+
+export const updateAdminContentBodyOneTagsMax = 20;
+
+export const updateAdminContentBodyOneImageUrlMax = 2000;
+
+export const updateAdminContentBodyOneImageAltMax = 200;
+
+export const updateAdminContentBodyOneSeoTitleMax = 70;
+
+export const updateAdminContentBodyOneMetaDescriptionMax = 160;
+
+export const updateAdminContentBodyOneCanonicalUrlMax = 2000;
+
+export const updateAdminContentBodyOneOgImageUrlMax = 2000;
+
+export const updateAdminContentBodyOneNoIndexDefault = false;
+
+export const UpdateAdminContentBody = zod.object({
+  "contentType": zod.enum(['page', 'blog', 'announcement', 'faq', 'banner', 'media']),
+  "title": zod.string().min(1).max(updateAdminContentBodyOneTitleMax),
+  "slug": zod.string().min(1).max(updateAdminContentBodyOneSlugMax).regex(updateAdminContentBodyOneSlugRegExp),
+  "summary": zod.string().max(updateAdminContentBodyOneSummaryMax).optional(),
+  "body": zod.string().max(updateAdminContentBodyOneBodyMax).optional(),
+  "category": zod.string().max(updateAdminContentBodyOneCategoryMax).optional(),
+  "tags": zod.array(zod.string().max(updateAdminContentBodyOneTagsItemMax)).max(updateAdminContentBodyOneTagsMax).optional(),
+  "imageUrl": zod.string().url().max(updateAdminContentBodyOneImageUrlMax).nullish(),
+  "imageAlt": zod.string().max(updateAdminContentBodyOneImageAltMax).nullish(),
+  "seoTitle": zod.string().max(updateAdminContentBodyOneSeoTitleMax).nullish(),
+  "metaDescription": zod.string().max(updateAdminContentBodyOneMetaDescriptionMax).nullish(),
+  "canonicalUrl": zod.string().url().max(updateAdminContentBodyOneCanonicalUrlMax).nullish(),
+  "ogImageUrl": zod.string().url().max(updateAdminContentBodyOneOgImageUrlMax).nullish(),
+  "noIndex": zod.boolean().default(updateAdminContentBodyOneNoIndexDefault),
+  "status": zod.enum(['draft', 'published', 'scheduled']),
+  "scheduledAt": zod.coerce.date().nullish()
+})
+
+export const UpdateAdminContentResponse = zod.object({
+  "id": zod.number().int(),
+  "contentType": zod.enum(['page', 'blog', 'announcement', 'faq', 'banner', 'media']),
+  "title": zod.string(),
+  "slug": zod.string(),
+  "summary": zod.string(),
+  "body": zod.string(),
+  "category": zod.string(),
+  "tags": zod.array(zod.string()),
+  "imageUrl": zod.string().nullable(),
+  "imageAlt": zod.string().nullable(),
+  "seoTitle": zod.string().nullable(),
+  "metaDescription": zod.string().nullable(),
+  "canonicalUrl": zod.string().nullable(),
+  "ogImageUrl": zod.string().nullable(),
+  "noIndex": zod.boolean(),
+  "status": zod.enum(['draft', 'published', 'scheduled']),
+  "scheduledAt": zod.coerce.date().nullable(),
+  "publishedAt": zod.coerce.date().nullable(),
+  "createdBy": zod.string(),
+  "updatedBy": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+
+
+
+export const DeleteAdminContentParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const DeleteAdminContentResponse = zod.void()
+
+
+
+
+
+export const ListAdminContentVersionsParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const ListAdminContentVersionsResponse = zod.object({
+  "versions": zod.array(zod.object({
+  "id": zod.number().int(),
+  "itemId": zod.number().int(),
+  "snapshot": zod.record(zod.string(), zod.unknown()),
+  "editedBy": zod.string(),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+export const getPublishedContentPathSlugMax = 180;
+
+
+
+export const GetPublishedContentParams = zod.object({
+  "slug": zod.coerce.string().max(getPublishedContentPathSlugMax)
+})
+
+export const GetPublishedContentResponse = zod.object({
+  "contentType": zod.enum(['page', 'blog', 'announcement', 'faq', 'banner', 'media']),
+  "title": zod.string(),
+  "slug": zod.string(),
+  "summary": zod.string(),
+  "body": zod.string(),
+  "category": zod.string(),
+  "imageUrl": zod.string().nullable(),
+  "imageAlt": zod.string().nullable(),
+  "seoTitle": zod.string().nullable(),
+  "metaDescription": zod.string().nullable(),
+  "canonicalUrl": zod.string().nullable(),
+  "ogImageUrl": zod.string().nullable(),
+  "noIndex": zod.boolean(),
+  "publishedAt": zod.coerce.date().nullable()
+})
+
+
+export const ListPublicAnnouncementsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.number().int(),
+  "title": zod.string(),
+  "body": zod.string(),
+  "publishedAt": zod.coerce.date().nullable()
+}))
+})
+
+
+export const GetAdminSiteSettingsResponse = zod.object({
+  "siteName": zod.string(),
+  "description": zod.string(),
+  "contactEmail": zod.string(),
+  "logoUrl": zod.string(),
+  "faviconUrl": zod.string(),
+  "primaryColor": zod.string(),
+  "secondaryColor": zod.string(),
+  "themeMode": zod.enum(['system', 'light', 'dark']),
+  "language": zod.string(),
+  "timezone": zod.string(),
+  "currency": zod.string(),
+  "socialLinks": zod.object({
+  "instagram": zod.string(),
+  "facebook": zod.string(),
+  "youtube": zod.string(),
+  "x": zod.string()
+}),
+  "maintenanceMode": zod.boolean()
+})
+
+
+export const updateAdminSiteSettingsBodySiteNameMax = 100;
+
+export const updateAdminSiteSettingsBodyDescriptionMax = 320;
+
+export const updateAdminSiteSettingsBodyContactEmailMax = 254;
+
+export const updateAdminSiteSettingsBodyLogoUrlMax = 2000;
+
+export const updateAdminSiteSettingsBodyFaviconUrlMax = 2000;
+
+export const updateAdminSiteSettingsBodyPrimaryColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const updateAdminSiteSettingsBodySecondaryColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const updateAdminSiteSettingsBodyLanguageMax = 16;
+
+export const updateAdminSiteSettingsBodyTimezoneMax = 80;
+
+export const updateAdminSiteSettingsBodyCurrencyRegExp = new RegExp('^[A-Z]{3}$');
+export const updateAdminSiteSettingsBodySocialLinksInstagramMax = 2000;
+
+export const updateAdminSiteSettingsBodySocialLinksFacebookMax = 2000;
+
+export const updateAdminSiteSettingsBodySocialLinksYoutubeMax = 2000;
+
+export const updateAdminSiteSettingsBodySocialLinksXMax = 2000;
+
+
+
+export const UpdateAdminSiteSettingsBody = zod.object({
+  "siteName": zod.string().min(1).max(updateAdminSiteSettingsBodySiteNameMax).optional(),
+  "description": zod.string().max(updateAdminSiteSettingsBodyDescriptionMax).optional(),
+  "contactEmail": zod.string().email().max(updateAdminSiteSettingsBodyContactEmailMax).optional(),
+  "logoUrl": zod.string().max(updateAdminSiteSettingsBodyLogoUrlMax).optional(),
+  "faviconUrl": zod.string().max(updateAdminSiteSettingsBodyFaviconUrlMax).optional(),
+  "primaryColor": zod.string().regex(updateAdminSiteSettingsBodyPrimaryColorRegExp).optional(),
+  "secondaryColor": zod.string().regex(updateAdminSiteSettingsBodySecondaryColorRegExp).optional(),
+  "themeMode": zod.enum(['system', 'light', 'dark']).optional(),
+  "language": zod.string().max(updateAdminSiteSettingsBodyLanguageMax).optional(),
+  "timezone": zod.string().max(updateAdminSiteSettingsBodyTimezoneMax).optional(),
+  "currency": zod.string().regex(updateAdminSiteSettingsBodyCurrencyRegExp).optional(),
+  "socialLinks": zod.object({
+  "instagram": zod.string().max(updateAdminSiteSettingsBodySocialLinksInstagramMax),
+  "facebook": zod.string().max(updateAdminSiteSettingsBodySocialLinksFacebookMax),
+  "youtube": zod.string().max(updateAdminSiteSettingsBodySocialLinksYoutubeMax),
+  "x": zod.string().max(updateAdminSiteSettingsBodySocialLinksXMax)
+}).optional(),
+  "maintenanceMode": zod.boolean().optional()
+})
+
+export const UpdateAdminSiteSettingsResponse = zod.object({
+  "siteName": zod.string(),
+  "description": zod.string(),
+  "contactEmail": zod.string(),
+  "logoUrl": zod.string(),
+  "faviconUrl": zod.string(),
+  "primaryColor": zod.string(),
+  "secondaryColor": zod.string(),
+  "themeMode": zod.enum(['system', 'light', 'dark']),
+  "language": zod.string(),
+  "timezone": zod.string(),
+  "currency": zod.string(),
+  "socialLinks": zod.object({
+  "instagram": zod.string(),
+  "facebook": zod.string(),
+  "youtube": zod.string(),
+  "x": zod.string()
+}),
+  "maintenanceMode": zod.boolean()
+})
+
+
+export const GetPublicSiteSettingsResponse = zod.object({
+  "siteName": zod.string(),
+  "description": zod.string(),
+  "contactEmail": zod.string(),
+  "logoUrl": zod.string(),
+  "faviconUrl": zod.string(),
+  "primaryColor": zod.string(),
+  "secondaryColor": zod.string(),
+  "themeMode": zod.enum(['system', 'light', 'dark']),
+  "language": zod.string(),
+  "timezone": zod.string(),
+  "currency": zod.string(),
+  "socialLinks": zod.object({
+  "instagram": zod.string(),
+  "facebook": zod.string(),
+  "youtube": zod.string(),
+  "x": zod.string()
+}),
+  "maintenanceMode": zod.boolean()
+})
+
+
+export const ListAdminSeoOverridesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "path": zod.string(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "canonicalUrl": zod.string().nullable(),
+  "socialImageUrl": zod.string().nullable(),
+  "noIndex": zod.boolean(),
+  "keywords": zod.array(zod.string()),
+  "updatedAt": zod.coerce.date()
+}))
+})
+
+
+export const updateAdminSeoOverridePathPathMax = 240;
+
+
+
+export const UpdateAdminSeoOverrideParams = zod.object({
+  "path": zod.coerce.string().max(updateAdminSeoOverridePathPathMax)
+})
+
+export const updateAdminSeoOverrideBodyTitleMax = 70;
+
+export const updateAdminSeoOverrideBodyDescriptionMax = 160;
+
+export const updateAdminSeoOverrideBodyCanonicalUrlMax = 2000;
+
+export const updateAdminSeoOverrideBodySocialImageUrlMax = 2000;
+
+export const updateAdminSeoOverrideBodyKeywordsItemMax = 40;
+
+export const updateAdminSeoOverrideBodyKeywordsMax = 20;
+
+
+
+export const UpdateAdminSeoOverrideBody = zod.object({
+  "title": zod.string().min(1).max(updateAdminSeoOverrideBodyTitleMax),
+  "description": zod.string().min(1).max(updateAdminSeoOverrideBodyDescriptionMax),
+  "canonicalUrl": zod.string().url().max(updateAdminSeoOverrideBodyCanonicalUrlMax).nullish(),
+  "socialImageUrl": zod.string().url().max(updateAdminSeoOverrideBodySocialImageUrlMax).nullish(),
+  "noIndex": zod.boolean().optional(),
+  "keywords": zod.array(zod.string().max(updateAdminSeoOverrideBodyKeywordsItemMax)).max(updateAdminSeoOverrideBodyKeywordsMax).optional()
+})
+
+export const UpdateAdminSeoOverrideResponse = zod.object({
+  "path": zod.string(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "canonicalUrl": zod.string().nullable(),
+  "socialImageUrl": zod.string().nullable(),
+  "noIndex": zod.boolean(),
+  "keywords": zod.array(zod.string()),
+  "updatedAt": zod.coerce.date()
+})
+
+
+export const getPublicSeoOverrideQueryPathMax = 240;
+
+
+
+export const GetPublicSeoOverrideQueryParams = zod.object({
+  "path": zod.coerce.string().max(getPublicSeoOverrideQueryPathMax)
+})
+
+export const GetPublicSeoOverrideResponse = zod.object({
+  "override": zod.union([zod.object({
+  "path": zod.string(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "canonicalUrl": zod.string().nullable(),
+  "socialImageUrl": zod.string().nullable(),
+  "noIndex": zod.boolean(),
+  "keywords": zod.array(zod.string()),
+  "updatedAt": zod.coerce.date()
+}),zod.null()])
+})
+
+
 /**
  * Returns server health status
  * @summary Health check

@@ -1,0 +1,53 @@
+.managed-content-shell .planner-heading h1 {
+  max-width: 900px;
+  overflow-wrap: anywhere;
+}
+
+.managed-content {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: clamp(18px, 4vw, 42px);
+  border: 1px solid #d8e1d9;
+  background: #fffef9;
+  color: #243e38;
+}
+
+.managed-content figure {
+  margin: 0 0 28px;
+}
+
+.managed-content figure img {
+  display: block;
+  width: 100%;
+  max-height: 520px;
+  object-fit: cover;
+}
+
+.managed-content figcaption,
+.managed-content time {
+  display: block;
+  margin-top: 9px;
+  color: #6b7b73;
+  font-size: 11px;
+}
+
+.managed-content__body {
+  color: #2d3f39;
+  font-size: 15px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+
+.managed-content__body p {
+  margin: 0 0 1.15em;
+  white-space: pre-line;
+}
+
+@media (max-width: 640px) {
+  .managed-content {
+    padding: 18px;
+  }
+  .managed-content__body {
+    font-size: 14px;
+  }
+}

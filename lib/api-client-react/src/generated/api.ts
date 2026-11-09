@@ -21,8 +21,16 @@ import type {
 
 import type {
   AdminAnalyticsReport,
+  AdminContentInput,
+  AdminContentItem,
+  AdminContentList,
+  AdminContentUpdate,
+  AdminContentVersionList,
   AdminFeedbackPage,
   AdminOverview,
+  AdminSeoOverride,
+  AdminSeoOverrideInput,
+  AdminSeoOverrideList,
   AdminUser,
   AdminUserInvitation,
   AdminUserInviteInput,
@@ -48,8 +56,10 @@ import type {
   ForumPostList,
   GetAdminAnalyticsParams,
   GetMetroTimetableParams,
+  GetPublicSeoOverrideParams,
   GetReviewPhotoParams,
   HealthStatus,
+  ListAdminContentParams,
   ListAdminFeedbackParams,
   ListAdminUsersParams,
   ListForumPostsParams,
@@ -67,6 +77,9 @@ import type {
   PlaceRatingSummaryList,
   PointsSummary,
   ProfileInput,
+  PublicAnnouncementList,
+  PublicContentItem,
+  PublicSeoOverride,
   RecommendationList,
   RecommendationRequest,
   Review,
@@ -81,6 +94,8 @@ import type {
   SharedTrip,
   SiteFeedbackInput,
   SiteFeedbackReceipt,
+  SiteSettings,
+  SiteSettingsUpdate,
   TravelerPhoto,
   TravelerPhotoDeleteResult,
   TravelerPhotoInput,
@@ -881,6 +896,986 @@ export const useChangeAdminUserStatus = <TError = ErrorType<void>,
       > => {
       return useMutation(getChangeAdminUserStatusMutationOptions(options));
     }
+
+export const getListAdminContentUrl = (params?: ListAdminContentParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/content?${stringifiedParams}` : `/api/admin/content`
+}
+
+export const listAdminContent = async (params?: ListAdminContentParams, options?: Parameters<typeof customFetch>[1]): Promise<AdminContentList> => {
+
+  return customFetch<AdminContentList>(getListAdminContentUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdminContentQueryKey = (params?: ListAdminContentParams,) => {
+    return [
+    `/api/admin/content`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListAdminContentQueryOptions = <TData = Awaited<ReturnType<typeof listAdminContent>>, TError = ErrorType<void>>(params?: ListAdminContentParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminContent>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminContentQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminContent>>> = ({ signal }) => listAdminContent(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminContent>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAdminContentQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminContent>>>
+export type ListAdminContentQueryError = ErrorType<void>
+
+
+
+export function useListAdminContent<TData = Awaited<ReturnType<typeof listAdminContent>>, TError = ErrorType<void>>(
+ params?: ListAdminContentParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminContent>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAdminContentQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateAdminContentUrl = () => {
+
+
+
+
+  return `/api/admin/content`
+}
+
+export const createAdminContent = async (adminContentInput: AdminContentInput, options?: Parameters<typeof customFetch>[1]): Promise<AdminContentItem> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminContentItem>(getCreateAdminContentUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminContentInput)
+  }
+);}
+
+
+
+
+
+export const getCreateAdminContentMutationKey = () => ['createAdminContent'] as const;
+
+export const getCreateAdminContentMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminContent>>, TError,CreateAdminContentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createAdminContent>>, TError,CreateAdminContentMutationVariables, TContext> => {
+
+const mutationKey = getCreateAdminContentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAdminContent>>, CreateAdminContentMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createAdminContent(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateAdminContentMutationResult = NonNullable<Awaited<ReturnType<typeof createAdminContent>>>
+    export type CreateAdminContentMutationBody = BodyType<AdminContentInput>
+    export type CreateAdminContentMutationError = ErrorType<void>
+    export type CreateAdminContentMutationVariables = {data: BodyType<AdminContentInput>}
+
+    export const useCreateAdminContent = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminContent>>, TError,CreateAdminContentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createAdminContent>>,
+        TError,
+        CreateAdminContentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateAdminContentMutationOptions(options));
+    }
+
+export const getUpdateAdminContentUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/content/${id}`
+}
+
+export const updateAdminContent = async (id: number,
+    adminContentUpdate: AdminContentUpdate, options?: Parameters<typeof customFetch>[1]): Promise<AdminContentItem> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminContentItem>(getUpdateAdminContentUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminContentUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateAdminContentMutationKey = () => ['updateAdminContent'] as const;
+
+export const getUpdateAdminContentMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminContent>>, TError,UpdateAdminContentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminContent>>, TError,UpdateAdminContentMutationVariables, TContext> => {
+
+const mutationKey = getUpdateAdminContentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminContent>>, UpdateAdminContentMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateAdminContent(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminContentMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminContent>>>
+    export type UpdateAdminContentMutationBody = BodyType<AdminContentUpdate>
+    export type UpdateAdminContentMutationError = ErrorType<void>
+    export type UpdateAdminContentMutationVariables = {id: number;data: BodyType<AdminContentUpdate>}
+
+    export const useUpdateAdminContent = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminContent>>, TError,UpdateAdminContentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminContent>>,
+        TError,
+        UpdateAdminContentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateAdminContentMutationOptions(options));
+    }
+
+export const getDeleteAdminContentUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/content/${id}`
+}
+
+export const deleteAdminContent = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteAdminContentUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteAdminContentMutationKey = () => ['deleteAdminContent'] as const;
+
+export const getDeleteAdminContentMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminContent>>, TError,DeleteAdminContentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAdminContent>>, TError,DeleteAdminContentMutationVariables, TContext> => {
+
+const mutationKey = getDeleteAdminContentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAdminContent>>, DeleteAdminContentMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteAdminContent(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAdminContentMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAdminContent>>>
+
+    export type DeleteAdminContentMutationError = ErrorType<void>
+    export type DeleteAdminContentMutationVariables = {id: number}
+
+    export const useDeleteAdminContent = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminContent>>, TError,DeleteAdminContentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAdminContent>>,
+        TError,
+        DeleteAdminContentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteAdminContentMutationOptions(options));
+    }
+
+export const getListAdminContentVersionsUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/content/${id}/versions`
+}
+
+export const listAdminContentVersions = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<AdminContentVersionList> => {
+
+  return customFetch<AdminContentVersionList>(getListAdminContentVersionsUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdminContentVersionsQueryKey = (id: number,) => {
+    return [
+    `/api/admin/content/${id}/versions`
+    ] as const;
+    }
+
+
+export const getListAdminContentVersionsQueryOptions = <TData = Awaited<ReturnType<typeof listAdminContentVersions>>, TError = ErrorType<void>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminContentVersions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminContentVersionsQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminContentVersions>>> = ({ signal }) => listAdminContentVersions(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminContentVersions>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAdminContentVersionsQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminContentVersions>>>
+export type ListAdminContentVersionsQueryError = ErrorType<void>
+
+
+
+export function useListAdminContentVersions<TData = Awaited<ReturnType<typeof listAdminContentVersions>>, TError = ErrorType<void>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminContentVersions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAdminContentVersionsQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetPublishedContentUrl = (slug: string,) => {
+
+
+
+
+  return `/api/content/${slug}`
+}
+
+export const getPublishedContent = async (slug: string, options?: Parameters<typeof customFetch>[1]): Promise<PublicContentItem> => {
+
+  return customFetch<PublicContentItem>(getGetPublishedContentUrl(slug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPublishedContentQueryKey = (slug: string,) => {
+    return [
+    `/api/content/${slug}`
+    ] as const;
+    }
+
+
+export const getGetPublishedContentQueryOptions = <TData = Awaited<ReturnType<typeof getPublishedContent>>, TError = ErrorType<void>>(slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublishedContent>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublishedContentQueryKey(slug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublishedContent>>> = ({ signal }) => getPublishedContent(slug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublishedContent>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPublishedContentQueryResult = NonNullable<Awaited<ReturnType<typeof getPublishedContent>>>
+export type GetPublishedContentQueryError = ErrorType<void>
+
+
+
+export function useGetPublishedContent<TData = Awaited<ReturnType<typeof getPublishedContent>>, TError = ErrorType<void>>(
+ slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublishedContent>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPublishedContentQueryOptions(slug,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListPublicAnnouncementsUrl = () => {
+
+
+
+
+  return `/api/announcements`
+}
+
+export const listPublicAnnouncements = async ( options?: Parameters<typeof customFetch>[1]): Promise<PublicAnnouncementList> => {
+
+  return customFetch<PublicAnnouncementList>(getListPublicAnnouncementsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPublicAnnouncementsQueryKey = () => {
+    return [
+    `/api/announcements`
+    ] as const;
+    }
+
+
+export const getListPublicAnnouncementsQueryOptions = <TData = Awaited<ReturnType<typeof listPublicAnnouncements>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPublicAnnouncements>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPublicAnnouncementsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPublicAnnouncements>>> = ({ signal }) => listPublicAnnouncements({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPublicAnnouncements>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPublicAnnouncementsQueryResult = NonNullable<Awaited<ReturnType<typeof listPublicAnnouncements>>>
+export type ListPublicAnnouncementsQueryError = ErrorType<unknown>
+
+
+
+export function useListPublicAnnouncements<TData = Awaited<ReturnType<typeof listPublicAnnouncements>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPublicAnnouncements>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPublicAnnouncementsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdminSiteSettingsUrl = () => {
+
+
+
+
+  return `/api/admin/settings`
+}
+
+export const getAdminSiteSettings = async ( options?: Parameters<typeof customFetch>[1]): Promise<SiteSettings> => {
+
+  return customFetch<SiteSettings>(getGetAdminSiteSettingsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminSiteSettingsQueryKey = () => {
+    return [
+    `/api/admin/settings`
+    ] as const;
+    }
+
+
+export const getGetAdminSiteSettingsQueryOptions = <TData = Awaited<ReturnType<typeof getAdminSiteSettings>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminSiteSettings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminSiteSettingsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminSiteSettings>>> = ({ signal }) => getAdminSiteSettings({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminSiteSettings>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminSiteSettingsQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminSiteSettings>>>
+export type GetAdminSiteSettingsQueryError = ErrorType<void>
+
+
+
+export function useGetAdminSiteSettings<TData = Awaited<ReturnType<typeof getAdminSiteSettings>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminSiteSettings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminSiteSettingsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateAdminSiteSettingsUrl = () => {
+
+
+
+
+  return `/api/admin/settings`
+}
+
+export const updateAdminSiteSettings = async (siteSettingsUpdate: SiteSettingsUpdate, options?: Parameters<typeof customFetch>[1]): Promise<SiteSettings> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SiteSettings>(getUpdateAdminSiteSettingsUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(siteSettingsUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateAdminSiteSettingsMutationKey = () => ['updateAdminSiteSettings'] as const;
+
+export const getUpdateAdminSiteSettingsMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminSiteSettings>>, TError,UpdateAdminSiteSettingsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminSiteSettings>>, TError,UpdateAdminSiteSettingsMutationVariables, TContext> => {
+
+const mutationKey = getUpdateAdminSiteSettingsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminSiteSettings>>, UpdateAdminSiteSettingsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateAdminSiteSettings(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminSiteSettingsMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminSiteSettings>>>
+    export type UpdateAdminSiteSettingsMutationBody = BodyType<SiteSettingsUpdate>
+    export type UpdateAdminSiteSettingsMutationError = ErrorType<void>
+    export type UpdateAdminSiteSettingsMutationVariables = {data: BodyType<SiteSettingsUpdate>}
+
+    export const useUpdateAdminSiteSettings = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminSiteSettings>>, TError,UpdateAdminSiteSettingsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminSiteSettings>>,
+        TError,
+        UpdateAdminSiteSettingsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateAdminSiteSettingsMutationOptions(options));
+    }
+
+export const getGetPublicSiteSettingsUrl = () => {
+
+
+
+
+  return `/api/site-settings`
+}
+
+export const getPublicSiteSettings = async ( options?: Parameters<typeof customFetch>[1]): Promise<SiteSettings> => {
+
+  return customFetch<SiteSettings>(getGetPublicSiteSettingsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPublicSiteSettingsQueryKey = () => {
+    return [
+    `/api/site-settings`
+    ] as const;
+    }
+
+
+export const getGetPublicSiteSettingsQueryOptions = <TData = Awaited<ReturnType<typeof getPublicSiteSettings>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicSiteSettings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicSiteSettingsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicSiteSettings>>> = ({ signal }) => getPublicSiteSettings({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicSiteSettings>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPublicSiteSettingsQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicSiteSettings>>>
+export type GetPublicSiteSettingsQueryError = ErrorType<unknown>
+
+
+
+export function useGetPublicSiteSettings<TData = Awaited<ReturnType<typeof getPublicSiteSettings>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicSiteSettings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPublicSiteSettingsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListAdminSeoOverridesUrl = () => {
+
+
+
+
+  return `/api/admin/seo`
+}
+
+export const listAdminSeoOverrides = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminSeoOverrideList> => {
+
+  return customFetch<AdminSeoOverrideList>(getListAdminSeoOverridesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdminSeoOverridesQueryKey = () => {
+    return [
+    `/api/admin/seo`
+    ] as const;
+    }
+
+
+export const getListAdminSeoOverridesQueryOptions = <TData = Awaited<ReturnType<typeof listAdminSeoOverrides>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminSeoOverrides>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminSeoOverridesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminSeoOverrides>>> = ({ signal }) => listAdminSeoOverrides({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminSeoOverrides>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAdminSeoOverridesQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminSeoOverrides>>>
+export type ListAdminSeoOverridesQueryError = ErrorType<void>
+
+
+
+export function useListAdminSeoOverrides<TData = Awaited<ReturnType<typeof listAdminSeoOverrides>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminSeoOverrides>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAdminSeoOverridesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateAdminSeoOverrideUrl = (path: string,) => {
+
+
+
+
+  return `/api/admin/seo/${path}`
+}
+
+export const updateAdminSeoOverride = async (path: string,
+    adminSeoOverrideInput: AdminSeoOverrideInput, options?: Parameters<typeof customFetch>[1]): Promise<AdminSeoOverride> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminSeoOverride>(getUpdateAdminSeoOverrideUrl(path),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminSeoOverrideInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateAdminSeoOverrideMutationKey = () => ['updateAdminSeoOverride'] as const;
+
+export const getUpdateAdminSeoOverrideMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminSeoOverride>>, TError,UpdateAdminSeoOverrideMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminSeoOverride>>, TError,UpdateAdminSeoOverrideMutationVariables, TContext> => {
+
+const mutationKey = getUpdateAdminSeoOverrideMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminSeoOverride>>, UpdateAdminSeoOverrideMutationVariables> = (props) => {
+          const {path,data} = props ?? {};
+
+          return  updateAdminSeoOverride(path,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminSeoOverrideMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminSeoOverride>>>
+    export type UpdateAdminSeoOverrideMutationBody = BodyType<AdminSeoOverrideInput>
+    export type UpdateAdminSeoOverrideMutationError = ErrorType<void>
+    export type UpdateAdminSeoOverrideMutationVariables = {path: string;data: BodyType<AdminSeoOverrideInput>}
+
+    export const useUpdateAdminSeoOverride = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminSeoOverride>>, TError,UpdateAdminSeoOverrideMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminSeoOverride>>,
+        TError,
+        UpdateAdminSeoOverrideMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateAdminSeoOverrideMutationOptions(options));
+    }
+
+export const getGetPublicSeoOverrideUrl = (params: GetPublicSeoOverrideParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/seo?${stringifiedParams}` : `/api/seo`
+}
+
+export const getPublicSeoOverride = async (params: GetPublicSeoOverrideParams, options?: Parameters<typeof customFetch>[1]): Promise<PublicSeoOverride> => {
+
+  return customFetch<PublicSeoOverride>(getGetPublicSeoOverrideUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPublicSeoOverrideQueryKey = (params?: GetPublicSeoOverrideParams,) => {
+    return [
+    `/api/seo`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetPublicSeoOverrideQueryOptions = <TData = Awaited<ReturnType<typeof getPublicSeoOverride>>, TError = ErrorType<unknown>>(params: GetPublicSeoOverrideParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicSeoOverride>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicSeoOverrideQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicSeoOverride>>> = ({ signal }) => getPublicSeoOverride(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicSeoOverride>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPublicSeoOverrideQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicSeoOverride>>>
+export type GetPublicSeoOverrideQueryError = ErrorType<unknown>
+
+
+
+export function useGetPublicSeoOverride<TData = Awaited<ReturnType<typeof getPublicSeoOverride>>, TError = ErrorType<unknown>>(
+ params: GetPublicSeoOverrideParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicSeoOverride>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPublicSeoOverrideQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getHealthCheckUrl = () => {
 

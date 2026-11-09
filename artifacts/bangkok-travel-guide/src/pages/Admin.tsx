@@ -9,6 +9,7 @@ import {
   Database,
   Download,
   Eye,
+  FileText,
   FileClock,
   Flag,
   MessageSquare,
@@ -23,6 +24,7 @@ import {
 import { Link } from "wouter";
 import { AppShell, ErrorPanel, LoadingPanel } from "../components/AppShell";
 import AdminAnalyticsPanel from "./AdminAnalytics";
+import AdminContentWorkspace from "./AdminContentWorkspace";
 import "./AdminFeedback.css";
 
 type AdminAccess = { canAdmin: boolean };
@@ -102,7 +104,7 @@ type AdminFeedbackPage = {
 };
 type ErrorList = { events: ErrorEvent[] };
 type AuditList = { events: AuditEvent[] };
-type AdminTab = "overview" | "analytics" | "users" | "alerts" | "audit" | "feedback";
+type AdminTab = "overview" | "analytics" | "users" | "content" | "alerts" | "audit" | "feedback";
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
@@ -252,6 +254,7 @@ export default function Admin() {
     { id: "overview" as const, label: "Overview", Icon: Activity },
     { id: "analytics" as const, label: "Analytics", Icon: Eye },
     { id: "users" as const, label: "Users", Icon: Users },
+    { id: "content" as const, label: "Content & site", Icon: FileText },
     { id: "alerts" as const, label: "Errors & alerts", Icon: AlertTriangle },
     { id: "audit" as const, label: "Admin activity", Icon: FileClock },
     { id: "feedback" as const, label: "Feedback", Icon: MessageSquare },
@@ -295,6 +298,9 @@ export default function Admin() {
             void cache.invalidateQueries({ queryKey: ["admin-users"] });
             void cache.invalidateQueries({ queryKey: ["admin-feedback"] });
             void cache.invalidateQueries({ queryKey: ["admin-analytics"] });
+            void cache.invalidateQueries({ queryKey: ["/api/admin/content"] });
+            void cache.invalidateQueries({ queryKey: ["/api/admin/settings"] });
+            void cache.invalidateQueries({ queryKey: ["/api/admin/seo"] });
           }} aria-label="Refresh admin data" title="Refresh">
             <RefreshCw size={15} />
           </button>
@@ -359,6 +365,7 @@ export default function Admin() {
         )}
 
         {tab === "analytics" && <AdminAnalyticsPanel />}
+        {tab === "content" && <AdminContentWorkspace />}
 
         {tab === "users" && (
           <section className="admin-section" aria-label="User directory">

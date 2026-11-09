@@ -1,4 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  getGetPublicSiteSettingsQueryKey,
+  getListPublicAnnouncementsQueryKey,
+  useGetPublicSiteSettings,
+  useListPublicAnnouncements,
+} from '@workspace/api-client-react';
+import { useQuery } from '@tanstack/react-query';
+import { LANGUAGE_OPTIONS, type AppLocale } from '../i18n/LanguageProvider';
 import { Link, useLocation } from 'wouter';
 import { useAuth } from '@clerk/react';
 import { ArrowUpRight, Bell, Camera, Menu, MessageCircle, Settings, UserRound, X } from 'lucide-react';
@@ -118,8 +126,129 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
   hideFooter?: boolean;
 }) {
   const [pathname] = useLocation();
-  const { locale } = useLanguage();
+  const { locale, setLocale } = useLanguage();
+  const { isSignedIn, isLoaded } = useAuth();
+  const publicSettings = useGetPublicSiteSettings({
+    query: { queryKey: getGetPublicSiteSettingsQueryKey(), staleTime: 60_000, refetchOnWindowFocus: false },
+  });
+  const announcementQuery = useListPublicAnnouncements({
+    query: { queryKey: getListPublicAnnouncementsQueryKey(), staleTime: 60_000, refetchOnWindowFocus: false },
+  });
+  const [dismissedAnnouncements, setDismissedAnnouncements] = useState<number[]>(() => {
+    try {
+      const parsed: unknown = JSON.parse(window.sessionStorage.getItem('btg-dismissed-announcements') ?? '[]');
+      return Array.isArray(parsed) ? parsed.filter((id): id is number => Number.isSafeInteger(id)) : [];
+    } catch {
+      return [];
+    }
+  });
+  const dismissAnnouncement = (id: number) => {
+    setDismissedAnnouncements((previous) => {
+      const next = previous.includes(id) ? previous : [...previous, id];
+      try {
+        window.sessionStorage.setItem('btg-dismissed-announcements', JSON.stringify(next));
+      } catch {
+        // The banner remains dismissible for this render if session storage is disabled.
+      }
+      return next;
+    });
+  };
+  const siteSettings = publicSettings.data;
+  const visibleAnnouncements = (announcementQuery.data?.items ?? [])
+    .filter((announcement) => !dismissedAnnouncements.includes(announcement.id));
+  useEffect(() => {
+    if (!siteSettings) return;
+    const root = document.documentElement;
+    const toHsl = (hex: string) => {
+      const raw = hex.replace('#', '');
+      if (!/^[\da-f]{6}$/i.test(raw)) return null;
+      const values = [0, 2, 4].map((offset) => parseInt(raw.slice(offset, offset + 2), 16) / 255);
+      const max = Math.max(...values);
+      const min = Math.min(...values);
+      const lightness = (max + min) / 2;
+      let hue = 0;
+      let saturation = 0;
+      if (max !== min) {
+        const delta = max - min;
+        saturation = lightness > 0.5 ? delta / (2 - max - min) : delta / (max + min);
+        if (max === values[0]) hue = (values[1] - values[2]) / delta + (values[1] < values[2] ? 6 : 0);
+        else if (max === values[1]) hue = (values[2] - values[0]) / delta + 2;
+        else hue = (values[0] - values[1]) / delta + 4;
+        hue /= 6;
+      }
+      return `${Math.round(hue * 360)} ${Math.round(saturation * 100)}% ${Math.round(lightness * 100)}%`;
+    };
+    const primary = toHsl(siteSettings.primaryColor);
+    const secondary = toHsl(siteSettings.secondaryColor);
+    const previousPrimary = root.style.getPropertyValue('--primary');
+    const previousSecondary = root.style.getPropertyValue('--accent');
+    const previousJade = root.style.getPropertyValue('--bkk-jade');
+    const previousViolet = root.style.getPropertyValue('--bkk-violet');
+    const previousTimezone = root.dataset.siteTimezone;
+    const hadDarkClass = root.classList.contains('dark');
+    if (primary) {
+      root.style.setProperty('--primary', primary);
+      root.style.setProperty('--bkk-jade', siteSettings.primaryColor);
+    }
+    if (secondary) {
+      root.style.setProperty('--accent', `hsl(${secondary})`);
+      root.style.setProperty('--bkk-violet', siteSettings.secondaryColor);
+    }
+    const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+    const applyTheme = () => {
+      root.classList.toggle('dark', siteSettings.themeMode === 'dark' || (siteSettings.themeMode === 'system' && systemTheme.matches));
+    };
+    applyTheme();
+    if (siteSettings.themeMode === 'system') systemTheme.addEventListener('change', applyTheme);
+    root.dataset.siteTimezone = siteSettings.timezone;
+    let hasSavedLocale = true;
+    try {
+      hasSavedLocale = Boolean(window.localStorage.getItem('bangkok-guide-locale'));
+    } catch {
+      hasSavedLocale = true;
+    }
+    const validLocale = LANGUAGE_OPTIONS.some((option) => option.locale === siteSettings.language);
+    if (!hasSavedLocale && validLocale) setLocale(siteSettings.language as AppLocale);
+    let favicon = document.head.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (!favicon) {
+      favicon = document.createElement('link');
+      favicon.rel = 'icon';
+      document.head.append(favicon);
+    }
+    const previousFavicon = favicon.href;
+    if (siteSettings.faviconUrl) favicon.href = siteSettings.faviconUrl;
+    return () => {
+      if (previousPrimary) root.style.setProperty('--primary', previousPrimary);
+      else root.style.removeProperty('--primary');
+      if (previousSecondary) root.style.setProperty('--accent', previousSecondary);
+      else root.style.removeProperty('--accent');
+      if (previousJade) root.style.setProperty('--bkk-jade', previousJade);
+      else root.style.removeProperty('--bkk-jade');
+      if (previousViolet) root.style.setProperty('--bkk-violet', previousViolet);
+      else root.style.removeProperty('--bkk-violet');
+      root.classList.toggle('dark', hadDarkClass);
+      systemTheme.removeEventListener('change', applyTheme);
+      if (previousTimezone) root.dataset.siteTimezone = previousTimezone;
+      else delete root.dataset.siteTimezone;
+      if (previousFavicon) favicon.href = previousFavicon;
+    };
+  }, [siteSettings, setLocale]);
   const currentPath = pathname.replace(/\/+$/, '') || '/';
+  const maintenanceAdminAccess = useQuery({
+    queryKey: ['maintenance-admin-access'],
+    queryFn: async () => {
+      const response = await fetch('/api/admin/access', { credentials: 'include' });
+      if (!response.ok) return { canAdmin: false };
+      return response.json() as Promise<{ canAdmin: boolean }>;
+    },
+    enabled: Boolean(isSignedIn && (siteSettings?.maintenanceMode || currentPath === '/admin')),
+    retry: false,
+    staleTime: 60_000,
+  });
+  const maintenanceBlocksPage = Boolean(
+    siteSettings?.maintenanceMode
+    && !(currentPath === '/admin' && maintenanceAdminAccess.data?.canAdmin),
+  );
   const isTravelerHub = ['/profile', '/community', '/photos'].some((path) => currentPath === path || currentPath.startsWith(`${path}/`));
   const guideCategoryPaths = ['/guide/hotels', '/guide/metro', '/guide/food', '/guide/places', '/guide/streets'];
   const isGuideCategoryPage = guideCategoryPaths.some((path) => currentPath === path || currentPath.startsWith(`${path}/`));
@@ -141,7 +270,6 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
   const isTripPath = currentPath === '/trips'
     || currentPath.startsWith('/trips/')
     || currentPath.startsWith('/shared-trips/');
-  const { isSignedIn, isLoaded } = useAuth();
   const shellClasses = [
     'planner-shell',
     currentPath === '/dashboard' ? 'planner-shell--map-page' : '',
@@ -173,7 +301,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
         </div>
       )}
       <header className="planner-topbar">
-        <Link className="wordmark" href="/" aria-label="Bangkok Transit Guide home"><span className="brand-logo-mark"><TransitBrandMark /></span></Link>
+        <Link className="wordmark" href="/" aria-label={`${siteSettings?.siteName || 'Bangkok Transit Guide'} home`}><span className="brand-logo-mark">{siteSettings?.logoUrl ? <img className="transit-brand-mark" src={siteSettings.logoUrl} alt="" aria-hidden="true" /> : <TransitBrandMark />}</span></Link>
         <button
           ref={menuToggleRef}
           type="button"
@@ -215,6 +343,22 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
           )}
         </nav>
       </header>
+      {visibleAnnouncements.length > 0 && (
+        <aside className="site-announcements" aria-label="Website announcements">
+          {visibleAnnouncements.map((announcement) => (
+            <div className="site-announcement" key={announcement.id}>
+              <strong>{announcement.title}</strong>
+              <p>{announcement.body}</p>
+              <button type="button" aria-label={`Dismiss ${announcement.title}`} onClick={() => dismissAnnouncement(announcement.id)}>Dismiss</button>
+            </div>
+          ))}
+        </aside>
+      )}
+      {siteSettings?.maintenanceMode && (
+        <aside className="site-maintenance-notice" role="status">
+          Bangkok Transit Guide is in maintenance mode. Some services may be temporarily unavailable.
+        </aside>
+      )}
       <main className="planner-main" id="main-content" tabIndex={-1}>
         <div className={isTravelerHub ? 'traveler-hub-layout' : undefined}>
           {isTravelerHub && <nav className="traveler-hub-nav" aria-label={getStaticTranslation(locale, 'Traveler sections')}>
@@ -224,20 +368,29 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
             <Link href="/photos" aria-current={currentPath === '/photos' ? 'page' : undefined} className={currentPath === '/photos' ? 'active' : ''} data-testid="link-hub-photos"><Camera size={16} /><span>{getStaticTranslation(locale, 'Traveler Photos')}</span></Link>
           </nav>}
           <div className="traveler-hub-content">
-            <div className="planner-heading">
-              <div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h1 translate={preserveTitle ? 'no' : undefined}>{title}</h1>{intro && <p>{intro}</p>}</div>
-              {actions && <div className="planner-heading-actions">{actions}</div>}
-            </div>
-            {children}
+            {maintenanceBlocksPage ? (
+              <>
+                <div className="planner-heading"><div><div className="eyebrow">Temporarily unavailable</div><h1>We’re making improvements</h1><p>Bangkok Transit Guide is in maintenance mode. Please check back soon.</p></div></div>
+                {siteSettings?.contactEmail && <a className="button-secondary" href={`mailto:${siteSettings.contactEmail}`}>Contact the site team</a>}
+              </>
+            ) : (
+              <>
+                <div className="planner-heading">
+                  <div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h1 translate={preserveTitle ? 'no' : undefined}>{title}</h1>{intro && <p>{intro}</p>}</div>
+                  {actions && <div className="planner-heading-actions">{actions}</div>}
+                </div>
+                {children}
+              </>
+            )}
           </div>
         </div>
       </main>
       {hasMobileGuideNav && <MobileGuideNav currentPath={currentPath} />}
       {!shouldHideFooter && <footer className="planner-footer">
         <div className="planner-footer__intro">
-          <Link className="planner-footer__brand" href="/" aria-label="Bangkok Transit Guide home">
-            <span className="brand-logo-mark"><TransitBrandMark /></span>
-            <strong>Bangkok Transit Guide</strong>
+          <Link className="planner-footer__brand" href="/" aria-label={`${siteSettings?.siteName || 'Bangkok Transit Guide'} home`}>
+            <span className="brand-logo-mark">{siteSettings?.logoUrl ? <img className="transit-brand-mark" src={siteSettings.logoUrl} alt="" aria-hidden="true" /> : <TransitBrandMark />}</span>
+            <strong>{siteSettings?.siteName || "Bangkok Transit Guide"}</strong>
           </Link>
           <strong>{getStaticTranslation(locale, 'Explore the guide')}</strong>
           <span>{getStaticTranslation(locale, 'Search the map, save places, plan trips and browse traveler photos.')}</span>
@@ -245,6 +398,10 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
         <nav className="planner-footer__features" aria-label={getStaticTranslation(locale, 'Guide features')}>
           {footerFeatures.map(({ href, label }) => (
             <Link key={href} href={href}>{getStaticTranslation(locale, label)}</Link>
+          ))}
+          {siteSettings?.contactEmail && <a href={`mailto:${siteSettings.contactEmail}`}>Contact</a>}
+          {Object.entries(siteSettings?.socialLinks ?? {}).filter(([, url]) => Boolean(url)).map(([network, url]) => (
+            <a key={network} href={url} target="_blank" rel="noreferrer">{network === "x" ? "X" : network[0].toUpperCase() + network.slice(1)}</a>
           ))}
         </nav>
       </footer>}
