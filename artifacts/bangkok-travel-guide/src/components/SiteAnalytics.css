@@ -1,3 +1,21 @@
+.analytics-performance-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.analytics-performance-choice input {
+  flex: 0 0 auto;
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  accent-color: #1648d8;
+}
+
 .analytics-consent-banner {
   position: fixed;
   z-index: 10000;

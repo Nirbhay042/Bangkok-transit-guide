@@ -3,6 +3,7 @@ import os from "node:os";
 import { readFile, statfs } from "node:fs/promises";
 import { monitorEventLoopDelay } from "node:perf_hooks";
 import { pool } from "@workspace/db";
+import { GetAdminMonitoringSnapshotResponse } from "@workspace/api-zod";
 import { requireAdmin, requireAuth } from "../middlewares/auth";
 
 const router: IRouter = Router();
@@ -55,8 +56,10 @@ function isSet(name: string): boolean {
 }
 
 router.get("/admin/monitoring", requireAuth, requireAdmin, async (req, res): Promise<void> => {
-  const started = performance.now();
   try {
+    const probeStarted = performance.now();
+    await pool.query("select 1");
+    const databaseProbeMs = Math.round(performance.now() - probeStarted);
     const [database, tableSizes, usage, routeUsage, dailyUsage, restarts, filesystem, memoryLimitBytes, cpuQuota] = await Promise.all([
       pool.query<{
         size_bytes: string;
@@ -133,12 +136,12 @@ router.get("/admin/monitoring", requireAuth, requireAdmin, async (req, res): Pro
       `),
       pool.query<{ day: string; requests: string; errors: string }>(`
         SELECT
-          date_trunc('day', bucket_start)::date::text AS day,
+          (bucket_start AT TIME ZONE 'Asia/Bangkok')::date::text AS day,
           sum(request_count)::text AS requests,
           sum(request_count) FILTER (WHERE status_code >= 400)::text AS errors
         FROM api_metric_buckets
         WHERE bucket_start >= now() - interval '30 days'
-        GROUP BY date_trunc('day', bucket_start)::date
+        GROUP BY (bucket_start AT TIME ZONE 'Asia/Bangkok')::date
         ORDER BY day
       `),
       pool.query<{ id: number; started_at: Date; node_version: string; environment: string }>(`
@@ -167,7 +170,7 @@ router.get("/admin/monitoring", requireAuth, requireAdmin, async (req, res): Pro
     }
     const envAdminCount = (process.env.ADMIN_EMAILS ?? "").split(",").map((value) => value.trim()).filter(Boolean).length;
     const cspMode = "report-only";
-    res.json({
+    res.json(GetAdminMonitoringSnapshotResponse.parse({
       sampledAt: new Date().toISOString(),
       service: {
         status: "healthy",
@@ -191,7 +194,7 @@ router.get("/admin/monitoring", requireAuth, requireAdmin, async (req, res): Pro
       },
       database: {
         status: "healthy",
-        probeLatencyMs: Math.round(performance.now() - started),
+        probeLatencyMs: databaseProbeMs,
         sizeBytes: Number(databaseRow?.size_bytes ?? 0),
         tableCount: Number(databaseRow?.table_count ?? 0),
         estimatedRows: Number(databaseRow?.estimated_rows ?? 0),
@@ -260,9 +263,10 @@ router.get("/admin/monitoring", requireAuth, requireAdmin, async (req, res): Pro
       notes: [
         "Metrics are aggregated by route, method, status and minute; no IP, account, query string, request body or raw user-agent is stored.",
         "CPU, memory and filesystem values describe this runtime container, not total Replit deployment capacity.",
+        "CPU is process usage normalized over host-reported cores; the cgroup CPU quota is shown separately. Daily API totals use Asia/Bangkok dates.",
         "True downtime, CDN metrics, external SSL expiry and provider quotas require platform or provider monitoring.",
       ],
-    });
+    }));
   } catch (error) {
     req.log.error({ err: error }, "Admin monitoring snapshot failed");
     res.status(503).json({ error: "System monitoring is temporarily unavailable." });

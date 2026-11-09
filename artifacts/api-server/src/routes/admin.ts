@@ -12,7 +12,20 @@ import {
 } from "@workspace/db";
 import { adminAuditEventsTable } from "@workspace/db/schema/adminAuditEvents";
 import { systemErrorEventsTable } from "@workspace/db/schema/systemErrorEvents";
-import { clerkClient } from "@clerk/express";
+import { clerkClient, getAuth } from "@clerk/express";
+import {
+  ExportAdminAuditQueryParams,
+  ListAdminFeedbackQueryParams,
+  ListAdminUserSessionsParams,
+  ListAdminUserSessionsResponse,
+  RevokeAdminUserSessionBody,
+  RevokeAdminUserSessionParams,
+  RevokeAdminUserSessionResponse,
+  UpdateAdminFeedbackTriageBody,
+  UpdateAdminFeedbackTriageParams,
+  UpdateAdminFeedbackTriageResponse,
+} from "@workspace/api-zod";
+import { sessionRevocationBlock } from "../lib/adminSessionPolicy";
 import { hasAdminAccess, requireAdmin, requireAuth, requireUserId } from "../middlewares/auth";
 import { writeAdminAuditEvent } from "../lib/errorMonitoring";
 import { isAllowedOrigin } from "../lib/originPolicy";
@@ -83,8 +96,14 @@ router.get("/admin/access", requireAuth, async (req, res): Promise<void> => {
 });
 
 router.get("/admin/feedback", requireAuth, requireAdmin, async (req, res): Promise<void> => {
-  const rawPage = Number(req.query.page ?? 0);
-  const page = Number.isSafeInteger(rawPage) ? Math.max(0, Math.min(rawPage, 100_000)) : 0;
+  const parsedQuery = ListAdminFeedbackQueryParams.safeParse(req.query);
+  if (!parsedQuery.success) {
+    res.status(400).json({ error: "Choose a valid page and feedback status." });
+    return;
+  }
+  const page = Math.min(parsedQuery.data.page ?? 0, 100_000);
+  const status = parsedQuery.data.status ?? "all";
+  const filter = status === "all" ? undefined : eq(siteFeedbackTable.status, status);
   const pageSize = 30;
 
   try {
@@ -94,8 +113,14 @@ router.get("/admin/feedback", requireAuth, requireAdmin, async (req, res): Promi
         rating: siteFeedbackTable.rating,
         comment: siteFeedbackTable.comment,
         createdAt: siteFeedbackTable.createdAt,
+        status: siteFeedbackTable.status,
+        priority: siteFeedbackTable.priority,
+        internalNote: siteFeedbackTable.internalNote,
+        assignedToUserId: siteFeedbackTable.assignedToUserId,
+        updatedAt: siteFeedbackTable.updatedAt,
       })
         .from(siteFeedbackTable)
+        .where(filter)
         .orderBy(desc(siteFeedbackTable.createdAt), desc(siteFeedbackTable.id))
         .limit(pageSize)
         .offset(page * pageSize),
@@ -103,7 +128,7 @@ router.get("/admin/feedback", requireAuth, requireAdmin, async (req, res): Promi
         total: count(),
         ratedCount: sql<number>`count(${siteFeedbackTable.rating})`,
         averageRating: sql<string | null>`avg(${siteFeedbackTable.rating})`,
-      }).from(siteFeedbackTable),
+      }).from(siteFeedbackTable).where(filter),
     ]);
 
     const ratedCount = Number(summary?.ratedCount ?? 0);
@@ -119,6 +144,33 @@ router.get("/admin/feedback", requireAuth, requireAdmin, async (req, res): Promi
     req.log.error({ err: error }, "Admin feedback list could not be loaded");
     res.status(503).json({ error: "Visitor feedback is temporarily unavailable." });
   }
+});
+
+router.patch("/admin/feedback/:id", requireAuth, requireAdmin, requireSameOriginAdminMutation, async (req, res): Promise<void> => {
+  const params = UpdateAdminFeedbackTriageParams.safeParse(req.params);
+  const body = UpdateAdminFeedbackTriageBody.safeParse(req.body);
+  if (!params.success || !body.success) {
+    res.status(400).json({ error: "Choose a valid status, priority and note up to 2000 characters." });
+    return;
+  }
+  const actor = requireUserId(req);
+  const [entry] = await db.update(siteFeedbackTable)
+    .set({
+      status: body.data.status,
+      priority: body.data.priority,
+      internalNote: body.data.internalNote?.trim() || null,
+      ...(body.data.assignment === "me" ? { assignedToUserId: actor }
+        : body.data.assignment === "unassigned" ? { assignedToUserId: null } : {}),
+      updatedAt: new Date(),
+    })
+    .where(eq(siteFeedbackTable.id, params.data.id))
+    .returning();
+  if (!entry) {
+    res.status(404).json({ error: "Feedback not found." });
+    return;
+  }
+  await writeAdminAuditEvent(actor, "feedback.triage", String(entry.id));
+  res.json(UpdateAdminFeedbackTriageResponse.parse(entry));
 });
 
 router.get("/admin/overview", requireAuth, requireAdmin, async (req, res): Promise<void> => {
@@ -269,6 +321,61 @@ router.get("/admin/users/export", requireAuth, requireAdmin, async (req, res): P
   }
 });
 
+router.get("/admin/users/:userId/sessions", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  const params = ListAdminUserSessionsParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: "Invalid account identifier." });
+    return;
+  }
+  try {
+    const result = await clerkClient.sessions.getSessionList({ userId: params.data.userId, status: "active", limit: 100 });
+    const currentSessionId = getAuth(req).sessionId;
+    res.json(ListAdminUserSessionsResponse.parse({
+      sessions: result.data.map((session) => ({
+        id: session.id,
+        status: session.status,
+        createdAt: session.createdAt,
+        lastActiveAt: session.lastActiveAt,
+        expiresAt: session.expireAt,
+        isCurrent: session.id === currentSessionId,
+      })),
+      total: result.totalCount,
+    }));
+  } catch (error) {
+    req.log.error({ err: error }, "Admin active session lookup failed");
+    res.status(503).json({ error: "Active sessions could not be retrieved from the identity provider." });
+  }
+});
+
+router.post("/admin/users/:userId/sessions/:sessionId/revoke", requireAuth, requireAdmin, requireSameOriginAdminMutation, async (req, res): Promise<void> => {
+  const params = RevokeAdminUserSessionParams.safeParse(req.params);
+  const body = RevokeAdminUserSessionBody.safeParse(req.body);
+  if (!params.success || !body.success) {
+    res.status(400).json({ error: "A valid account, session and explicit confirmation are required." });
+    return;
+  }
+  try {
+    const session = await clerkClient.sessions.getSession(params.data.sessionId);
+    const block = sessionRevocationBlock({
+      requestedUserId: params.data.userId,
+      ownerUserId: session.userId,
+      sessionId: session.id,
+      currentSessionId: getAuth(req).sessionId,
+      status: session.status,
+    });
+    if (block) {
+      res.status(block.status).json({ error: block.error });
+      return;
+    }
+    await clerkClient.sessions.revokeSession(session.id);
+    await writeAdminAuditEvent(requireUserId(req), "session.revoke", params.data.userId);
+    res.json(RevokeAdminUserSessionResponse.parse({ id: session.id, success: true }));
+  } catch (error) {
+    req.log.error({ err: error }, "Admin session revocation failed");
+    res.status(503).json({ error: "The session could not be revoked. Refresh its status before trying again." });
+  }
+});
+
 router.post("/admin/users/invitations", requireAuth, requireAdmin, requireSameOriginAdminMutation, async (req, res): Promise<void> => {
   const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -378,6 +485,27 @@ router.get("/admin/audit", requireAuth, requireAdmin, async (_req, res): Promise
     .orderBy(desc(adminAuditEventsTable.createdAt))
     .limit(100);
   res.json({ events });
+});
+
+router.get("/admin/audit/export", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  const query = ExportAdminAuditQueryParams.safeParse(req.query);
+  if (!query.success) {
+    res.status(400).json({ error: "Choose a report range between 1 and 90 days." });
+    return;
+  }
+  const days = query.data.days ?? 30;
+  const events = await db.select().from(adminAuditEventsTable)
+    .where(gte(adminAuditEventsTable.createdAt, new Date(Date.now() - days * 86_400_000)))
+    .orderBy(desc(adminAuditEventsTable.createdAt))
+    .limit(10_000);
+  const rows = [
+    ["Time", "Action", "Administrator ID", "Target"],
+    ...events.map((event) => [event.createdAt.toISOString(), event.action, event.actorUserId, event.subjectUserId ?? ""]),
+  ];
+  await writeAdminAuditEvent(requireUserId(req), "audit.export", `${days} days, ${events.length} rows`);
+  res.setHeader("Content-Type", "text/csv; charset=utf-8");
+  res.setHeader("Content-Disposition", 'attachment; filename="bangkok-admin-audit.csv"');
+  res.send(`\uFEFF${rows.map((row) => row.map(escapeCsv).join(",")).join("\r\n")}`);
 });
 
 export default router;

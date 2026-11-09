@@ -149,6 +149,104 @@ paths:
           description: Administrator access required
         "503":
           description: Monitoring snapshot is temporarily unavailable
+  /telemetry/browser:
+    post:
+      operationId: submitBrowserTelemetry
+      tags: [analytics]
+      summary: Accept explicitly opted-in anonymous browser performance samples
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BrowserTelemetryInput" }
+      responses:
+        "204": { description: Samples recorded }
+        "400": { description: Invalid sample or no explicit consent }
+        "429": { description: Too many submissions }
+  /admin/performance:
+    get:
+      operationId: getAdminBrowserPerformance
+      tags: [admin]
+      summary: Read anonymous browser performance and reliability aggregates
+      parameters:
+        - in: query
+          name: days
+          schema: { type: integer, enum: [7, 30, 90], default: 30 }
+      responses:
+        "200":
+          description: Browser-reported metrics, not a synthetic performance score
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminBrowserPerformance" }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+  /admin/users/{userId}/sessions:
+    get:
+      operationId: listAdminUserSessions
+      tags: [admin]
+      summary: List up to 100 active account sessions without IP or device details
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 128, pattern: "^user_[A-Za-z0-9]+$" }
+      responses:
+        "200":
+          description: Active sessions from the identity provider
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminSessionList" }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "503": { description: Identity provider unavailable }
+  /admin/users/{userId}/sessions/{sessionId}/revoke:
+    post:
+      operationId: revokeAdminUserSession
+      tags: [admin]
+      summary: Revoke one explicitly confirmed session, except the current admin session
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 128, pattern: "^user_[A-Za-z0-9]+$" }
+        - in: path
+          name: sessionId
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 128, pattern: "^sess_[A-Za-z0-9]+$" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SessionRevocationInput" }
+      responses:
+        "200":
+          description: Session revoked
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminSessionRevocation" }
+        "400": { description: Confirmation or identifiers are invalid }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "404": { description: Session does not belong to this account }
+        "409": { description: Current admin session or session is no longer active }
+        "503": { description: Identity provider unavailable }
+  /admin/audit/export:
+    get:
+      operationId: exportAdminAudit
+      tags: [admin]
+      summary: Download up to 10000 administrator audit events as CSV
+      parameters:
+        - in: query
+          name: days
+          schema: { type: integer, minimum: 1, maximum: 90, default: 30 }
+      responses:
+        "200":
+          description: CSV audit report
+          content:
+            text/csv:
+              schema: { type: string }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
   /admin/users:
     get:
       operationId: listAdminUsers
@@ -851,6 +949,9 @@ paths:
             type: integer
             minimum: 0
             default: 0
+        - in: query
+          name: status
+          schema: { type: string, enum: [all, new, in_progress, resolved, closed], default: all }
       responses:
         "200":
           description: A page of visitor feedback and rating summary
@@ -862,6 +963,31 @@ paths:
           description: Sign-in required
         "403":
           description: Administrator access required
+  /admin/feedback/{id}:
+    patch:
+      operationId: updateAdminFeedbackTriage
+      tags: [feedback]
+      summary: Update private feedback triage status, priority and internal notes
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminFeedbackTriageInput" }
+      responses:
+        "200":
+          description: Updated private feedback
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminFeedbackEntry" }
+        "400": { description: Invalid triage values }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "404": { description: Feedback not found }
   /profile:
     get:
       operationId: getProfile
@@ -2187,21 +2313,185 @@ components:
       type: object
       properties:
         sampledAt: { type: string, format: date-time }
-        service: { type: object, additionalProperties: true }
-        database: { type: object, additionalProperties: true }
-        api: { type: object, additionalProperties: true }
-        security: { type: object, additionalProperties: true }
+        service: { $ref: "#/components/schemas/AdminRuntimeMetrics" }
+        database: { $ref: "#/components/schemas/AdminDatabaseMetrics" }
+        api: { $ref: "#/components/schemas/AdminApiMetrics" }
+        security: { $ref: "#/components/schemas/AdminSecurityControls" }
         integrations:
           type: array
-          items: { type: object, additionalProperties: true }
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              configured: { type: boolean }
+              status: { type: string }
+            required: [name, configured, status]
         restarts:
           type: array
-          items: { type: object, additionalProperties: true }
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              startedAt: { type: string, format: date-time }
+              nodeVersion: { type: string }
+              environment: { type: string }
+            required: [id, startedAt, nodeVersion, environment]
         retentionDays: { type: integer }
         notes:
           type: array
           items: { type: string }
       required: [sampledAt, service, database, api, security, integrations, restarts, retentionDays, notes]
+    BrowserTelemetryInput:
+      type: object
+      properties:
+        consent: { type: boolean, enum: [true] }
+        pageKey: { type: string, enum: [home, metro, hotels, food, attractions, markets, dashboard, feedback, other] }
+        device: { type: string, enum: [mobile, tablet, desktop] }
+        metrics:
+          type: array
+          minItems: 1
+          maxItems: 5
+          items: { $ref: "#/components/schemas/BrowserTelemetryMetric" }
+      required: [consent, pageKey, device, metrics]
+    BrowserTelemetryMetric:
+      type: object
+      properties:
+        name: { type: string, enum: [FCP, LCP, INP, CLS, TTFB, JS_ERROR, REJECTION, IMAGE_ERROR] }
+        value: { type: number, minimum: 0, maximum: 3600000 }
+      required: [name, value]
+    AdminBrowserPerformance:
+      type: object
+      properties:
+        days: { type: integer }
+        sampleRate: { type: number }
+        metrics:
+          type: array
+          items: { $ref: "#/components/schemas/BrowserPerformanceAggregate" }
+        reliability:
+          type: array
+          items: { $ref: "#/components/schemas/BrowserReliabilityAggregate" }
+      required: [days, sampleRate, metrics, reliability]
+    BrowserPerformanceAggregate:
+      type: object
+      properties:
+        pageKey: { type: string }
+        device: { type: string }
+        metric: { type: string }
+        samples: { type: integer }
+        p75: { type: number }
+        maximum: { type: number }
+      required: [pageKey, device, metric, samples, p75, maximum]
+    BrowserReliabilityAggregate:
+      type: object
+      properties:
+        pageKey: { type: string }
+        metric: { type: string }
+        occurrences: { type: integer }
+        lastSeenAt: { type: string, format: date-time }
+      required: [pageKey, metric, occurrences, lastSeenAt]
+    AdminRuntimeMetrics:
+      type: object
+      properties:
+        status: { type: string }
+        processUptimeSeconds: { type: integer }
+        nodeVersion: { type: string }
+        environment: { type: string }
+        eventLoopDelayMs: { type: number }
+        cpuPercent: { type: ["number", "null"] }
+        cpuQuotaCores: { type: ["number", "null"] }
+        cpuHostCoreCount: { type: integer }
+        memory:
+          type: object
+          properties:
+            rssBytes: { type: number }
+            heapUsedBytes: { type: number }
+            heapTotalBytes: { type: number }
+            hostReportedTotalBytes: { type: number }
+            hostReportedFreeBytes: { type: number }
+            cgroupLimitBytes: { type: ["number", "null"] }
+          required: [rssBytes, heapUsedBytes, heapTotalBytes, hostReportedTotalBytes, hostReportedFreeBytes, cgroupLimitBytes]
+        filesystem:
+          type: ["object", "null"]
+          properties:
+            totalBytes: { type: number }
+            usedBytes: { type: number }
+            freeBytes: { type: number }
+          required: [totalBytes, usedBytes, freeBytes]
+        filesystemNote: { type: string }
+      required: [status, processUptimeSeconds, nodeVersion, environment, eventLoopDelayMs, cpuPercent, cpuQuotaCores, cpuHostCoreCount, memory, filesystem, filesystemNote]
+    AdminDatabaseMetrics:
+      type: object
+      properties:
+        status: { type: string }
+        probeLatencyMs: { type: number }
+        sizeBytes: { type: number }
+        tableCount: { type: integer }
+        estimatedRows: { type: number }
+        activeConnections: { type: integer }
+        pool:
+          type: object
+          properties:
+            total: { type: integer }
+            idle: { type: integer }
+            waiting: { type: integer }
+          required: [total, idle, waiting]
+        topTables:
+          type: array
+          items:
+            type: object
+            properties:
+              table: { type: string }
+              bytes: { type: number }
+              estimatedRows: { type: number }
+            required: [table, bytes, estimatedRows]
+      required: [status, probeLatencyMs, sizeBytes, tableCount, estimatedRows, activeConnections, pool, topTables]
+    AdminApiMetrics:
+      type: object
+      properties:
+        requests24h: { type: number }
+        requests30d: { type: number }
+        errors24h: { type: number }
+        rateLimited24h: { type: number }
+        unauthorizedResponses24h: { type: number }
+        forbiddenResponses24h: { type: number }
+        averageLatencyMs24h: { type: number }
+        requestBytes24h: { type: number }
+        responseBytes24h: { type: number }
+        routes:
+          type: array
+          items:
+            type: object
+            properties:
+              method: { type: string }
+              route: { type: string }
+              requests: { type: number }
+              errors: { type: number }
+              averageLatencyMs: { type: number }
+              maxLatencyMs: { type: number }
+            required: [method, route, requests, errors, averageLatencyMs, maxLatencyMs]
+        daily:
+          type: array
+          items:
+            type: object
+            properties:
+              day: { type: string }
+              requests: { type: number }
+              errors: { type: number }
+            required: [day, requests, errors]
+      required: [requests24h, requests30d, errors24h, rateLimited24h, unauthorizedResponses24h, forbiddenResponses24h, averageLatencyMs24h, requestBytes24h, responseBytes24h, routes, daily]
+    AdminSecurityControls:
+      type: object
+      properties:
+        authentication: { type: string }
+        configuredAdminCount: { type: integer }
+        sameOriginWriteGuard: { type: boolean }
+        apiWriteRateLimit: { type: boolean }
+        helmetHeaders: { type: boolean }
+        hstsEnabledInProduction: { type: boolean }
+        contentSecurityPolicy: { type: string }
+        failedLoginHistory: { type: string }
+        ipAndDeviceTracking: { type: string }
+      required: [authentication, configuredAdminCount, sameOriginWriteGuard, apiWriteRateLimit, helmetHeaders, hstsEnabledInProduction, contentSecurityPolicy, failedLoginHistory, ipAndDeviceTracking]
     AdminAnalyticsMetrics:
       type: object
       properties:
@@ -2582,7 +2872,49 @@ components:
         createdAt:
           type: string
           format: date-time
-      required: [id, rating, comment, createdAt]
+        status: { type: string, enum: [new, in_progress, resolved, closed] }
+        priority: { type: string, enum: [low, normal, high, urgent] }
+        internalNote: { type: ["string", "null"] }
+        assignedToUserId: { type: ["string", "null"] }
+        updatedAt: { type: string, format: date-time }
+      required: [id, rating, comment, createdAt, status, priority, internalNote, assignedToUserId, updatedAt]
+    AdminFeedbackTriageInput:
+      type: object
+      properties:
+        status: { type: string, enum: [new, in_progress, resolved, closed] }
+        priority: { type: string, enum: [low, normal, high, urgent] }
+        internalNote: { type: ["string", "null"], maxLength: 2000 }
+        assignment: { type: string, enum: [keep, me, unassigned], default: keep }
+      required: [status, priority, internalNote]
+    AdminSession:
+      type: object
+      properties:
+        id: { type: string }
+        status: { type: string }
+        createdAt: { type: number }
+        lastActiveAt: { type: number }
+        expiresAt: { type: number }
+        isCurrent: { type: boolean }
+      required: [id, status, createdAt, lastActiveAt, expiresAt, isCurrent]
+    AdminSessionList:
+      type: object
+      properties:
+        sessions:
+          type: array
+          items: { $ref: "#/components/schemas/AdminSession" }
+        total: { type: integer }
+      required: [sessions, total]
+    SessionRevocationInput:
+      type: object
+      properties:
+        confirm: { type: boolean, enum: [true] }
+      required: [confirm]
+    AdminSessionRevocation:
+      type: object
+      properties:
+        id: { type: string }
+        success: { type: boolean }
+      required: [id, success]
     AdminFeedbackPage:
       type: object
       properties:

@@ -35,3 +35,4 @@ export * from "./siteAnalytics";
 export * from "./siteNotifications";
 export * from "./adminContent";
 export * from "./apiMetricBuckets";
+export * from "./browserTelemetry";

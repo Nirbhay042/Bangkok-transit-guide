@@ -1,0 +1,16 @@
+.admin-bperf { margin-top: 20px; }
+.admin-bperf-tools, .admin-bperf-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.admin-bperf-tools .admin-action { display: inline-flex; align-items: center; gap: 6px; }
+.admin-bperf select { min-height: 36px; padding: 6px 10px; border: 1px solid #d9e0e9; border-radius: 8px; background: #fff; color: #26354a; font: inherit; font-size: 13px; }
+.admin-bperf-subhead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.admin-bperf-subhead h4 { margin: 0; color: #172b48; font-size: 14px; }
+.admin-bperf .admin-table td > span { display: block; color: #77849a; font-size: 11px; }
+.admin-bperf-limited { display: block; margin-top: 2px; color: #8a5a00; font-size: 10.5px; font-weight: 700; }
+@media (max-width: 560px) {
+  .admin-bperf-tools, .admin-bperf-filters { width: 100%; }
+  .admin-bperf-tools > *, .admin-bperf-filters > * { flex: 1 1 auto; }
+  .admin-bperf select { width: 100%; }
+}
+@media print {
+  .admin-bperf-tools, .admin-bperf-filters { display: none !important; }
+}

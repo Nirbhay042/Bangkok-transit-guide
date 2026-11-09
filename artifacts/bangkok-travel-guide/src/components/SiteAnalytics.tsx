@@ -4,8 +4,10 @@ import type {
   AnalyticsEventInput,
   AnalyticsEventInputFeatureKey,
   AnalyticsEventInputPageKey,
+  BrowserTelemetryInput,
 } from "@workspace/api-client-react";
 import { ANALYTICS_FEATURE_EVENT } from "../lib/siteAnalyticsEvents";
+import { hasPerformanceConsent, setPerformanceConsent, startBrowserTelemetry } from "../lib/browserTelemetry";
 import "./SiteAnalytics.css";
 
 type ConsentChoice = "accepted" | "declined" | null;
@@ -185,6 +187,7 @@ function ensureSessionStarted(pageKey: AnalyticsEventInputPageKey) {
 async function setConsentChoice(choice: Exclude<ConsentChoice, null>): Promise<boolean> {
   let deletionSucceeded = true;
   if (choice === "declined") {
+    setPerformanceConsent(false);
     window.localStorage.setItem(CONSENT_KEY, choice);
     window.dispatchEvent(new Event(CONSENT_EVENT));
     try {
@@ -219,9 +222,13 @@ export function AnalyticsPreferences() {
   const [choice, setChoice] = useState<ConsentChoice>(() => getConsentChoice());
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
+  const [performanceAllowed, setPerformanceAllowed] = useState(hasPerformanceConsent);
 
   useEffect(() => {
-    const update = () => setChoice(getConsentChoice());
+    const update = () => {
+      setChoice(getConsentChoice());
+      setPerformanceAllowed(hasPerformanceConsent());
+    };
     window.addEventListener(CONSENT_EVENT, update);
     return () => window.removeEventListener(CONSENT_EVENT, update);
   }, []);
@@ -256,7 +263,7 @@ export function AnalyticsPreferences() {
     setStatus(nextChoice === "accepted"
       ? "Anonymous analytics are enabled."
       : deleted
-        ? "Analytics are off. Stored data was deleted or there was no data to delete."
+        ? "Analytics and performance collection are off. Identifier-linked analytics were deleted or there was no data to delete. Unlinked performance samples expire within the retention period."
         : "Analytics are off, but deletion could not be confirmed. Retry this action while online.");
     setSaving(false);
   }
@@ -272,6 +279,15 @@ export function AnalyticsPreferences() {
       <button type="button" disabled={saving} onClick={() => void updateChoice("declined")}>
         Turn off and delete my analytics
       </button>
+      <label className="analytics-performance-choice">
+        <input
+          type="checkbox"
+          checked={choice === "accepted" && performanceAllowed}
+          disabled={choice !== "accepted" || saving}
+          onChange={(event) => setPerformanceConsent(event.target.checked)}
+        />
+        Also share anonymous page-speed and reliability samples. This is a separate opt-in; no error messages, URLs or account identifiers are sent.
+      </label>
       {status && <p className="analytics-preferences-status" role="status" aria-live="polite">{status}</p>}
     </div>
   );
@@ -281,12 +297,42 @@ export function SiteAnalyticsManager() {
   const [location] = useLocation();
   const [choice, setChoice] = useState<ConsentChoice>(() => getConsentChoice());
   const currentPageRef = useRef<AnalyticsEventInputPageKey | null>(null);
+  const initialDocumentPageRef = useRef(getPageKey(window.location.pathname));
+  const initialDocumentPathRef = useRef(window.location.pathname);
+  const performanceNavigationEndedRef = useRef(false);
+  const [performanceConsentVersion, setPerformanceConsentVersion] = useState(0);
+  const [sharePerformance, setSharePerformance] = useState(false);
 
   useEffect(() => {
-    const update = () => setChoice(getConsentChoice());
+    const update = () => {
+      setChoice(getConsentChoice());
+      setPerformanceConsentVersion((value) => value + 1);
+    };
     window.addEventListener(CONSENT_EVENT, update);
     return () => window.removeEventListener(CONSENT_EVENT, update);
   }, []);
+
+  useEffect(() => {
+    if (window.location.pathname !== initialDocumentPathRef.current) {
+      performanceNavigationEndedRef.current = true;
+    }
+    if (choice !== "accepted" || !hasPerformanceConsent()) return;
+    const pageKey = initialDocumentPageRef.current;
+    const allowedPages: BrowserTelemetryInput["pageKey"][] = [
+      "home", "metro", "hotels", "food", "attractions", "markets", "dashboard", "feedback", "other",
+    ];
+    if (!pageKey || !allowedPages.includes(pageKey as BrowserTelemetryInput["pageKey"])
+      || performanceNavigationEndedRef.current
+      || getPageKey(location) !== pageKey) return;
+    const category = getDeviceCategory();
+    const device = category === "mobile" || category === "tablet" ? category : "desktop";
+    startBrowserTelemetry(pageKey as BrowserTelemetryInput["pageKey"], device, () => (
+      getConsentChoice() === "accepted"
+      && hasPerformanceConsent()
+      && !performanceNavigationEndedRef.current
+      && window.location.pathname === initialDocumentPathRef.current
+    ));
+  }, [choice, location, performanceConsentVersion]);
 
   useEffect(() => {
     if (choice !== "accepted") {
@@ -379,12 +425,19 @@ export function SiteAnalyticsManager() {
           Page, session-time and feature counts only—no searches, account details or passwords.{" "}
           <Link href="/privacy-policy">Privacy Policy</Link>
         </p>
+        <label className="analytics-performance-choice">
+          <input type="checkbox" checked={sharePerformance} onChange={(event) => setSharePerformance(event.target.checked)} />
+          Also share anonymous page-speed and reliability samples.
+        </label>
       </div>
       <div className="analytics-consent-actions">
         <button type="button" className="analytics-consent-decline" onClick={() => void setConsentChoice("declined")}>
           Decline
         </button>
-        <button type="button" className="analytics-consent-accept" onClick={() => void setConsentChoice("accepted")}>
+        <button type="button" className="analytics-consent-accept" onClick={() => {
+          setPerformanceConsent(sharePerformance);
+          void setConsentChoice("accepted");
+        }}>
           Allow analytics
         </button>
       </div>

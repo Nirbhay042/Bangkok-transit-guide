@@ -791,6 +791,212 @@ export interface AdminOverview {
   system: AdminOverviewSystem;
 }
 
+export type AdminMonitoringSnapshotIntegrationsItem = {
+  name: string;
+  configured: boolean;
+  status: string;
+};
+
+export type AdminMonitoringSnapshotRestartsItem = {
+  id: number;
+  startedAt: string;
+  nodeVersion: string;
+  environment: string;
+};
+
+export type AdminRuntimeMetricsMemory = {
+  rssBytes: number;
+  heapUsedBytes: number;
+  heapTotalBytes: number;
+  hostReportedTotalBytes: number;
+  hostReportedFreeBytes: number;
+  /** @nullable */
+  cgroupLimitBytes: number | null;
+};
+
+/**
+ * @nullable
+ */
+export type AdminRuntimeMetricsFilesystem = {
+  totalBytes: number;
+  usedBytes: number;
+  freeBytes: number;
+} | null;
+
+export interface AdminRuntimeMetrics {
+  status: string;
+  processUptimeSeconds: number;
+  nodeVersion: string;
+  environment: string;
+  eventLoopDelayMs: number;
+  /** @nullable */
+  cpuPercent: number | null;
+  /** @nullable */
+  cpuQuotaCores: number | null;
+  cpuHostCoreCount: number;
+  memory: AdminRuntimeMetricsMemory;
+  /** @nullable */
+  filesystem: AdminRuntimeMetricsFilesystem;
+  filesystemNote: string;
+}
+
+export type AdminDatabaseMetricsPool = {
+  total: number;
+  idle: number;
+  waiting: number;
+};
+
+export type AdminDatabaseMetricsTopTablesItem = {
+  table: string;
+  bytes: number;
+  estimatedRows: number;
+};
+
+export interface AdminDatabaseMetrics {
+  status: string;
+  probeLatencyMs: number;
+  sizeBytes: number;
+  tableCount: number;
+  estimatedRows: number;
+  activeConnections: number;
+  pool: AdminDatabaseMetricsPool;
+  topTables: AdminDatabaseMetricsTopTablesItem[];
+}
+
+export type AdminApiMetricsRoutesItem = {
+  method: string;
+  route: string;
+  requests: number;
+  errors: number;
+  averageLatencyMs: number;
+  maxLatencyMs: number;
+};
+
+export type AdminApiMetricsDailyItem = {
+  day: string;
+  requests: number;
+  errors: number;
+};
+
+export interface AdminApiMetrics {
+  requests24h: number;
+  requests30d: number;
+  errors24h: number;
+  rateLimited24h: number;
+  unauthorizedResponses24h: number;
+  forbiddenResponses24h: number;
+  averageLatencyMs24h: number;
+  requestBytes24h: number;
+  responseBytes24h: number;
+  routes: AdminApiMetricsRoutesItem[];
+  daily: AdminApiMetricsDailyItem[];
+}
+
+export interface AdminSecurityControls {
+  authentication: string;
+  configuredAdminCount: number;
+  sameOriginWriteGuard: boolean;
+  apiWriteRateLimit: boolean;
+  helmetHeaders: boolean;
+  hstsEnabledInProduction: boolean;
+  contentSecurityPolicy: string;
+  failedLoginHistory: string;
+  ipAndDeviceTracking: string;
+}
+
+export interface AdminMonitoringSnapshot {
+  sampledAt: string;
+  service: AdminRuntimeMetrics;
+  database: AdminDatabaseMetrics;
+  api: AdminApiMetrics;
+  security: AdminSecurityControls;
+  integrations: AdminMonitoringSnapshotIntegrationsItem[];
+  restarts: AdminMonitoringSnapshotRestartsItem[];
+  retentionDays: number;
+  notes: string[];
+}
+
+export type BrowserTelemetryInputPageKey = typeof BrowserTelemetryInputPageKey[keyof typeof BrowserTelemetryInputPageKey];
+
+
+export const BrowserTelemetryInputPageKey = {
+  home: 'home',
+  metro: 'metro',
+  hotels: 'hotels',
+  food: 'food',
+  attractions: 'attractions',
+  markets: 'markets',
+  dashboard: 'dashboard',
+  feedback: 'feedback',
+  other: 'other',
+} as const;
+
+export type BrowserTelemetryInputDevice = typeof BrowserTelemetryInputDevice[keyof typeof BrowserTelemetryInputDevice];
+
+
+export const BrowserTelemetryInputDevice = {
+  mobile: 'mobile',
+  tablet: 'tablet',
+  desktop: 'desktop',
+} as const;
+
+export type BrowserTelemetryMetricName = typeof BrowserTelemetryMetricName[keyof typeof BrowserTelemetryMetricName];
+
+
+export const BrowserTelemetryMetricName = {
+  FCP: 'FCP',
+  LCP: 'LCP',
+  INP: 'INP',
+  CLS: 'CLS',
+  TTFB: 'TTFB',
+  JS_ERROR: 'JS_ERROR',
+  REJECTION: 'REJECTION',
+  IMAGE_ERROR: 'IMAGE_ERROR',
+} as const;
+
+export interface BrowserTelemetryMetric {
+  name: BrowserTelemetryMetricName;
+  /**
+     * @minimum 0
+     * @maximum 3600000
+     */
+  value: number;
+}
+
+export interface BrowserTelemetryInput {
+  consent: true;
+  pageKey: BrowserTelemetryInputPageKey;
+  device: BrowserTelemetryInputDevice;
+  /**
+     * @minItems 1
+     * @maxItems 5
+     */
+  metrics: BrowserTelemetryMetric[];
+}
+
+export interface BrowserPerformanceAggregate {
+  pageKey: string;
+  device: string;
+  metric: string;
+  samples: number;
+  p75: number;
+  maximum: number;
+}
+
+export interface BrowserReliabilityAggregate {
+  pageKey: string;
+  metric: string;
+  occurrences: number;
+  lastSeenAt: string;
+}
+
+export interface AdminBrowserPerformance {
+  days: number;
+  sampleRate: number;
+  metrics: BrowserPerformanceAggregate[];
+  reliability: BrowserReliabilityAggregate[];
+}
+
 export type AdminAnalyticsMetricsSubscriptionStatus = typeof AdminAnalyticsMetricsSubscriptionStatus[keyof typeof AdminAnalyticsMetricsSubscriptionStatus];
 
 
@@ -1050,6 +1256,26 @@ export interface SiteFeedbackReceipt {
   createdAt: string;
 }
 
+export type AdminFeedbackEntryStatus = typeof AdminFeedbackEntryStatus[keyof typeof AdminFeedbackEntryStatus];
+
+
+export const AdminFeedbackEntryStatus = {
+  new: 'new',
+  in_progress: 'in_progress',
+  resolved: 'resolved',
+  closed: 'closed',
+} as const;
+
+export type AdminFeedbackEntryPriority = typeof AdminFeedbackEntryPriority[keyof typeof AdminFeedbackEntryPriority];
+
+
+export const AdminFeedbackEntryPriority = {
+  low: 'low',
+  normal: 'normal',
+  high: 'high',
+  urgent: 'urgent',
+} as const;
+
 export interface AdminFeedbackEntry {
   id: number;
   /**
@@ -1061,6 +1287,76 @@ export interface AdminFeedbackEntry {
   /** @nullable */
   comment: string | null;
   createdAt: string;
+  status: AdminFeedbackEntryStatus;
+  priority: AdminFeedbackEntryPriority;
+  /** @nullable */
+  internalNote: string | null;
+  /** @nullable */
+  assignedToUserId: string | null;
+  updatedAt: string;
+}
+
+export type AdminFeedbackTriageInputStatus = typeof AdminFeedbackTriageInputStatus[keyof typeof AdminFeedbackTriageInputStatus];
+
+
+export const AdminFeedbackTriageInputStatus = {
+  new: 'new',
+  in_progress: 'in_progress',
+  resolved: 'resolved',
+  closed: 'closed',
+} as const;
+
+export type AdminFeedbackTriageInputPriority = typeof AdminFeedbackTriageInputPriority[keyof typeof AdminFeedbackTriageInputPriority];
+
+
+export const AdminFeedbackTriageInputPriority = {
+  low: 'low',
+  normal: 'normal',
+  high: 'high',
+  urgent: 'urgent',
+} as const;
+
+export type AdminFeedbackTriageInputAssignment = typeof AdminFeedbackTriageInputAssignment[keyof typeof AdminFeedbackTriageInputAssignment];
+
+
+export const AdminFeedbackTriageInputAssignment = {
+  keep: 'keep',
+  me: 'me',
+  unassigned: 'unassigned',
+} as const;
+
+export interface AdminFeedbackTriageInput {
+  status: AdminFeedbackTriageInputStatus;
+  priority: AdminFeedbackTriageInputPriority;
+  /**
+     * @maxLength 2000
+     * @nullable
+     */
+  internalNote: string | null;
+  assignment?: AdminFeedbackTriageInputAssignment;
+}
+
+export interface AdminSession {
+  id: string;
+  status: string;
+  createdAt: number;
+  lastActiveAt: number;
+  expiresAt: number;
+  isCurrent: boolean;
+}
+
+export interface AdminSessionList {
+  sessions: AdminSession[];
+  total: number;
+}
+
+export interface SessionRevocationInput {
+  confirm: true;
+}
+
+export interface AdminSessionRevocation {
+  id: string;
+  success: boolean;
 }
 
 export interface AdminFeedbackPage {
@@ -1607,6 +1903,27 @@ export const GetAdminAnalyticsRange = {
   custom: 'custom',
 } as const;
 
+export type GetAdminBrowserPerformanceParams = {
+days?: GetAdminBrowserPerformanceDays;
+};
+
+export type GetAdminBrowserPerformanceDays = typeof GetAdminBrowserPerformanceDays[keyof typeof GetAdminBrowserPerformanceDays];
+
+
+export const GetAdminBrowserPerformanceDays = {
+  NUMBER_7: 7,
+  NUMBER_30: 30,
+  NUMBER_90: 90,
+} as const;
+
+export type ExportAdminAuditParams = {
+/**
+ * @minimum 1
+ * @maximum 90
+ */
+days?: number;
+};
+
 export type ListAdminUsersParams = {
 /**
  * @minimum 0
@@ -1721,7 +2038,19 @@ export type ListAdminFeedbackParams = {
  * @minimum 0
  */
 page?: number;
+status?: ListAdminFeedbackStatus;
 };
+
+export type ListAdminFeedbackStatus = typeof ListAdminFeedbackStatus[keyof typeof ListAdminFeedbackStatus];
+
+
+export const ListAdminFeedbackStatus = {
+  all: 'all',
+  new: 'new',
+  in_progress: 'in_progress',
+  resolved: 'resolved',
+  closed: 'closed',
+} as const;
 
 export type ListReviewPhotosParams = {
 /**

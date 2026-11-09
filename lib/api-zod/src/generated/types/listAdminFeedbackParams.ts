@@ -5,10 +5,12 @@
  * Bangkok travel guide API
  * OpenAPI spec version: 0.1.0
  */
+import type { ListAdminFeedbackStatus } from './listAdminFeedbackStatus';
 
 export type ListAdminFeedbackParams = {
 /**
  * @minimum 0
  */
 page?: number;
+status?: ListAdminFeedbackStatus;
 };

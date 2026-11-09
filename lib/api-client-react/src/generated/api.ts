@@ -21,6 +21,7 @@ import type {
 
 import type {
   AdminAnalyticsReport,
+  AdminBrowserPerformance,
   AdminContentInput,
   AdminContentItem,
   AdminContentLinkAudit,
@@ -30,7 +31,10 @@ import type {
   AdminContentMediaUploadInput,
   AdminContentUpdate,
   AdminContentVersionList,
+  AdminFeedbackEntry,
   AdminFeedbackPage,
+  AdminFeedbackTriageInput,
+  AdminMonitoringSnapshot,
   AdminNotification,
   AdminNotificationInput,
   AdminNotificationList,
@@ -41,6 +45,8 @@ import type {
   AdminSeoOverride,
   AdminSeoOverrideInput,
   AdminSeoOverrideList,
+  AdminSessionList,
+  AdminSessionRevocation,
   AdminUser,
   AdminUserInvitation,
   AdminUserInviteInput,
@@ -50,11 +56,13 @@ import type {
   AnalyticsEventReceipt,
   AnalyticsForgetInput,
   AnalyticsForgetReceipt,
+  BrowserTelemetryInput,
   ContentReport,
   ContentReportInput,
   ContentReportResolutionInput,
   ContentReportResolutionResponse,
   DeleteResult,
+  ExportAdminAuditParams,
   ExportAdminUsersParams,
   Favorite,
   FavoriteList,
@@ -65,6 +73,7 @@ import type {
   ForumPostInput,
   ForumPostList,
   GetAdminAnalyticsParams,
+  GetAdminBrowserPerformanceParams,
   GetMetroTimetableParams,
   GetPublicSeoOverrideParams,
   GetReviewPhotoParams,
@@ -103,6 +112,7 @@ import type {
   ReviewPhotoUrl,
   ReviewSummary,
   ReviewSummaryRequest,
+  SessionRevocationInput,
   SharedTrip,
   SiteFeedbackInput,
   SiteFeedbackReceipt,
@@ -477,6 +487,507 @@ export function useGetAdminOverview<TData = Awaited<ReturnType<typeof getAdminOv
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetAdminOverviewQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdminMonitoringSnapshotUrl = () => {
+
+
+
+
+  return `/api/admin/monitoring`
+}
+
+/**
+ * @summary Get aggregated app, API, database, and security telemetry
+ */
+export const getAdminMonitoringSnapshot = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminMonitoringSnapshot> => {
+
+  return customFetch<AdminMonitoringSnapshot>(getGetAdminMonitoringSnapshotUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminMonitoringSnapshotQueryKey = () => {
+    return [
+    `/api/admin/monitoring`
+    ] as const;
+    }
+
+
+export const getGetAdminMonitoringSnapshotQueryOptions = <TData = Awaited<ReturnType<typeof getAdminMonitoringSnapshot>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminMonitoringSnapshot>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminMonitoringSnapshotQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminMonitoringSnapshot>>> = ({ signal }) => getAdminMonitoringSnapshot({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminMonitoringSnapshot>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminMonitoringSnapshotQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminMonitoringSnapshot>>>
+export type GetAdminMonitoringSnapshotQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get aggregated app, API, database, and security telemetry
+ */
+
+export function useGetAdminMonitoringSnapshot<TData = Awaited<ReturnType<typeof getAdminMonitoringSnapshot>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminMonitoringSnapshot>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminMonitoringSnapshotQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSubmitBrowserTelemetryUrl = () => {
+
+
+
+
+  return `/api/telemetry/browser`
+}
+
+/**
+ * @summary Accept explicitly opted-in anonymous browser performance samples
+ */
+export const submitBrowserTelemetry = async (browserTelemetryInput: BrowserTelemetryInput, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<void>(getSubmitBrowserTelemetryUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(browserTelemetryInput)
+  }
+);}
+
+
+
+
+
+export const getSubmitBrowserTelemetryMutationKey = () => ['submitBrowserTelemetry'] as const;
+
+export const getSubmitBrowserTelemetryMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitBrowserTelemetry>>, TError,SubmitBrowserTelemetryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitBrowserTelemetry>>, TError,SubmitBrowserTelemetryMutationVariables, TContext> => {
+
+const mutationKey = getSubmitBrowserTelemetryMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitBrowserTelemetry>>, SubmitBrowserTelemetryMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  submitBrowserTelemetry(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitBrowserTelemetryMutationResult = NonNullable<Awaited<ReturnType<typeof submitBrowserTelemetry>>>
+    export type SubmitBrowserTelemetryMutationBody = BodyType<BrowserTelemetryInput>
+    export type SubmitBrowserTelemetryMutationError = ErrorType<void>
+    export type SubmitBrowserTelemetryMutationVariables = {data: BodyType<BrowserTelemetryInput>}
+
+    /**
+ * @summary Accept explicitly opted-in anonymous browser performance samples
+ */
+export const useSubmitBrowserTelemetry = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitBrowserTelemetry>>, TError,SubmitBrowserTelemetryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof submitBrowserTelemetry>>,
+        TError,
+        SubmitBrowserTelemetryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitBrowserTelemetryMutationOptions(options));
+    }
+
+export const getGetAdminBrowserPerformanceUrl = (params?: GetAdminBrowserPerformanceParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/performance?${stringifiedParams}` : `/api/admin/performance`
+}
+
+/**
+ * @summary Read anonymous browser performance and reliability aggregates
+ */
+export const getAdminBrowserPerformance = async (params?: GetAdminBrowserPerformanceParams, options?: Parameters<typeof customFetch>[1]): Promise<AdminBrowserPerformance> => {
+
+  return customFetch<AdminBrowserPerformance>(getGetAdminBrowserPerformanceUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminBrowserPerformanceQueryKey = (params?: GetAdminBrowserPerformanceParams,) => {
+    return [
+    `/api/admin/performance`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAdminBrowserPerformanceQueryOptions = <TData = Awaited<ReturnType<typeof getAdminBrowserPerformance>>, TError = ErrorType<void>>(params?: GetAdminBrowserPerformanceParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminBrowserPerformance>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminBrowserPerformanceQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminBrowserPerformance>>> = ({ signal }) => getAdminBrowserPerformance(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminBrowserPerformance>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminBrowserPerformanceQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminBrowserPerformance>>>
+export type GetAdminBrowserPerformanceQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read anonymous browser performance and reliability aggregates
+ */
+
+export function useGetAdminBrowserPerformance<TData = Awaited<ReturnType<typeof getAdminBrowserPerformance>>, TError = ErrorType<void>>(
+ params?: GetAdminBrowserPerformanceParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminBrowserPerformance>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminBrowserPerformanceQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListAdminUserSessionsUrl = (userId: string,) => {
+
+
+
+
+  return `/api/admin/users/${userId}/sessions`
+}
+
+/**
+ * @summary List up to 100 active account sessions without IP or device details
+ */
+export const listAdminUserSessions = async (userId: string, options?: Parameters<typeof customFetch>[1]): Promise<AdminSessionList> => {
+
+  return customFetch<AdminSessionList>(getListAdminUserSessionsUrl(userId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdminUserSessionsQueryKey = (userId: string,) => {
+    return [
+    `/api/admin/users/${userId}/sessions`
+    ] as const;
+    }
+
+
+export const getListAdminUserSessionsQueryOptions = <TData = Awaited<ReturnType<typeof listAdminUserSessions>>, TError = ErrorType<void>>(userId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminUserSessions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminUserSessionsQueryKey(userId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminUserSessions>>> = ({ signal }) => listAdminUserSessions(userId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: userId !== null && userId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminUserSessions>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAdminUserSessionsQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminUserSessions>>>
+export type ListAdminUserSessionsQueryError = ErrorType<void>
+
+
+/**
+ * @summary List up to 100 active account sessions without IP or device details
+ */
+
+export function useListAdminUserSessions<TData = Awaited<ReturnType<typeof listAdminUserSessions>>, TError = ErrorType<void>>(
+ userId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminUserSessions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAdminUserSessionsQueryOptions(userId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRevokeAdminUserSessionUrl = (userId: string,
+    sessionId: string,) => {
+
+
+
+
+  return `/api/admin/users/${userId}/sessions/${sessionId}/revoke`
+}
+
+/**
+ * @summary Revoke one explicitly confirmed session, except the current admin session
+ */
+export const revokeAdminUserSession = async (userId: string,
+    sessionId: string,
+    sessionRevocationInput: SessionRevocationInput, options?: Parameters<typeof customFetch>[1]): Promise<AdminSessionRevocation> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminSessionRevocation>(getRevokeAdminUserSessionUrl(userId,sessionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(sessionRevocationInput)
+  }
+);}
+
+
+
+
+
+export const getRevokeAdminUserSessionMutationKey = () => ['revokeAdminUserSession'] as const;
+
+export const getRevokeAdminUserSessionMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeAdminUserSession>>, TError,RevokeAdminUserSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof revokeAdminUserSession>>, TError,RevokeAdminUserSessionMutationVariables, TContext> => {
+
+const mutationKey = getRevokeAdminUserSessionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeAdminUserSession>>, RevokeAdminUserSessionMutationVariables> = (props) => {
+          const {userId,sessionId,data} = props ?? {};
+
+          return  revokeAdminUserSession(userId,sessionId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeAdminUserSessionMutationResult = NonNullable<Awaited<ReturnType<typeof revokeAdminUserSession>>>
+    export type RevokeAdminUserSessionMutationBody = BodyType<SessionRevocationInput>
+    export type RevokeAdminUserSessionMutationError = ErrorType<void>
+    export type RevokeAdminUserSessionMutationVariables = {userId: string;sessionId: string;data: BodyType<SessionRevocationInput>}
+
+    /**
+ * @summary Revoke one explicitly confirmed session, except the current admin session
+ */
+export const useRevokeAdminUserSession = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeAdminUserSession>>, TError,RevokeAdminUserSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof revokeAdminUserSession>>,
+        TError,
+        RevokeAdminUserSessionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRevokeAdminUserSessionMutationOptions(options));
+    }
+
+export const getExportAdminAuditUrl = (params?: ExportAdminAuditParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/audit/export?${stringifiedParams}` : `/api/admin/audit/export`
+}
+
+/**
+ * @summary Download up to 10000 administrator audit events as CSV
+ */
+export const exportAdminAudit = async (params?: ExportAdminAuditParams, options?: Parameters<typeof customFetch>[1]): Promise<string> => {
+
+  return customFetch<string>(getExportAdminAuditUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getExportAdminAuditQueryKey = (params?: ExportAdminAuditParams,) => {
+    return [
+    `/api/admin/audit/export`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getExportAdminAuditQueryOptions = <TData = Awaited<ReturnType<typeof exportAdminAudit>>, TError = ErrorType<void>>(params?: ExportAdminAuditParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof exportAdminAudit>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getExportAdminAuditQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof exportAdminAudit>>> = ({ signal }) => exportAdminAudit(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof exportAdminAudit>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ExportAdminAuditQueryResult = NonNullable<Awaited<ReturnType<typeof exportAdminAudit>>>
+export type ExportAdminAuditQueryError = ErrorType<void>
+
+
+/**
+ * @summary Download up to 10000 administrator audit events as CSV
+ */
+
+export function useExportAdminAudit<TData = Awaited<ReturnType<typeof exportAdminAudit>>, TError = ErrorType<void>>(
+ params?: ExportAdminAuditParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof exportAdminAudit>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getExportAdminAuditQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -3570,6 +4081,95 @@ export function useListAdminFeedback<TData = Awaited<ReturnType<typeof listAdmin
 
 
 
+
+export const getUpdateAdminFeedbackTriageUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/feedback/${id}`
+}
+
+/**
+ * @summary Update private feedback triage status, priority and internal notes
+ */
+export const updateAdminFeedbackTriage = async (id: number,
+    adminFeedbackTriageInput: AdminFeedbackTriageInput, options?: Parameters<typeof customFetch>[1]): Promise<AdminFeedbackEntry> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminFeedbackEntry>(getUpdateAdminFeedbackTriageUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminFeedbackTriageInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateAdminFeedbackTriageMutationKey = () => ['updateAdminFeedbackTriage'] as const;
+
+export const getUpdateAdminFeedbackTriageMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminFeedbackTriage>>, TError,UpdateAdminFeedbackTriageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminFeedbackTriage>>, TError,UpdateAdminFeedbackTriageMutationVariables, TContext> => {
+
+const mutationKey = getUpdateAdminFeedbackTriageMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminFeedbackTriage>>, UpdateAdminFeedbackTriageMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateAdminFeedbackTriage(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminFeedbackTriageMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminFeedbackTriage>>>
+    export type UpdateAdminFeedbackTriageMutationBody = BodyType<AdminFeedbackTriageInput>
+    export type UpdateAdminFeedbackTriageMutationError = ErrorType<void>
+    export type UpdateAdminFeedbackTriageMutationVariables = {id: number;data: BodyType<AdminFeedbackTriageInput>}
+
+    /**
+ * @summary Update private feedback triage status, priority and internal notes
+ */
+export const useUpdateAdminFeedbackTriage = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminFeedbackTriage>>, TError,UpdateAdminFeedbackTriageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminFeedbackTriage>>,
+        TError,
+        UpdateAdminFeedbackTriageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateAdminFeedbackTriageMutationOptions(options));
+    }
 
 export const getGetProfileUrl = () => {
 

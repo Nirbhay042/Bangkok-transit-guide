@@ -197,3 +197,35 @@
   .admin-user-filter select { width: 100%; }
   .admin-invite-form > input { flex-basis: 100%; }
 }
+
+.admin-sessions { display: grid; gap: 10px; margin: 14px 0; padding: 14px; border: 1px solid #dce3ec; border-radius: 12px; background: #f7f9fc; }
+.admin-sessions .admin-section-heading { margin: 0; }
+.admin-sessions h3 { margin: 4px 0 0; font-size: 14px; }
+.admin-sessions-tools, .admin-confirm > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.admin-sessions-tools .admin-action, .admin-sessions .admin-action, .admin-triage .admin-action { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.admin-sessions-note { margin: 0; color: #69778c; font-size: 11px; line-height: 1.5; }
+.admin-sessions code { display: block; font-family: var(--app-font-mono); font-size: 11px; overflow-wrap: anywhere; }
+.admin-confirm { display: grid; gap: 8px; padding: 14px; border: 1px solid #f1c4c4; border-radius: 12px; background: #fff6f6; }
+.admin-confirm strong { color: #8a1f1f; }
+.admin-confirm p { margin: 0; color: #4a2a2a; font-size: 12px; line-height: 1.55; }
+.admin-confirm code { display: inline; }
+.admin-triage { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed #e0e7f0; }
+.admin-triage > label { display: grid; gap: 5px; color: #506078; font-size: 11px; }
+.admin-triage select, .admin-triage textarea { min-height: 36px; padding: 7px 10px; border: 1px solid #d9e0e9; border-radius: 8px; background: #fff; color: #26354a; font: inherit; font-size: 13px; }
+.admin-triage-note { flex: 1 1 100%; }
+.admin-triage-note small { color: #7a8597; font-size: 10.5px; }
+.admin-triage textarea { resize: vertical; width: 100%; }
+.admin-triage-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 12px; color: #2f6b4a; }
+.admin-triage-badges { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.admin-triage-priority { padding: 2px 8px; border-radius: 999px; background: #eef2f8; color: #42516a; font-size: 11px; font-weight: 700; }
+.admin-triage-priority.is-high { background: #fff3dc; color: #8a5a00; }
+.admin-triage-priority.is-urgent { background: #fde6e6; color: #9b1c1c; }
+.admin-triage-priority.is-low { background: #f2f4f7; color: #6b7686; }
+.admin-triage-assignee { color: #69778c; font-size: 11px; overflow-wrap: anywhere; }
+.admin-triage-updated { display: block; margin-top: 8px; color: #8a94a6; font-size: 10.5px; }
+.admin-audit-export { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin: 0 0 14px; }
+.admin-audit-export .admin-action { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+@media (max-width: 560px) {
+  .admin-triage > label { flex: 1 1 100%; }
+  .admin-triage select { width: 100%; }
+}

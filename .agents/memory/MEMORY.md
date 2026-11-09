@@ -25,3 +25,5 @@
 - [Load-test environment](load-test-environment.md) — Replit Preview is not a rigorous load-test target; use a separate isolated deployment/project for staging load tests.
 - [Mobile performance measurement](mobile-performance-measurement.md) — PageSpeed quota is separate from Search Console; report browser lab results as lab data, not field metrics.
 - [Privacy-first website analytics](site-analytics-privacy.md) — analytics are opt-in, pseudonymous, limited to approved metrics, and retained for up to 90 days.
+- [Admin recovery safety](admin-recovery-safety.md) — destructive database controls require explicit confirmation, permission checks and recoverable backups.
+- [Numeric query enums](openapi-query-enums.md) — generated literal enums may not coerce URL strings; validate real query-string inputs.

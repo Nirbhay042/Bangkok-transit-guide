@@ -151,6 +151,225 @@ export const GetAdminOverviewResponse = zod.object({
 
 
 /**
+ * @summary Get aggregated app, API, database, and security telemetry
+ */
+export const GetAdminMonitoringSnapshotResponse = zod.object({
+  "sampledAt": zod.coerce.date(),
+  "service": zod.object({
+  "status": zod.string(),
+  "processUptimeSeconds": zod.number().int(),
+  "nodeVersion": zod.string(),
+  "environment": zod.string(),
+  "eventLoopDelayMs": zod.number(),
+  "cpuPercent": zod.number().nullable(),
+  "cpuQuotaCores": zod.number().nullable(),
+  "cpuHostCoreCount": zod.number().int(),
+  "memory": zod.object({
+  "rssBytes": zod.number(),
+  "heapUsedBytes": zod.number(),
+  "heapTotalBytes": zod.number(),
+  "hostReportedTotalBytes": zod.number(),
+  "hostReportedFreeBytes": zod.number(),
+  "cgroupLimitBytes": zod.number().nullable()
+}),
+  "filesystem": zod.object({
+  "totalBytes": zod.number(),
+  "usedBytes": zod.number(),
+  "freeBytes": zod.number()
+}).nullable(),
+  "filesystemNote": zod.string()
+}),
+  "database": zod.object({
+  "status": zod.string(),
+  "probeLatencyMs": zod.number(),
+  "sizeBytes": zod.number(),
+  "tableCount": zod.number().int(),
+  "estimatedRows": zod.number(),
+  "activeConnections": zod.number().int(),
+  "pool": zod.object({
+  "total": zod.number().int(),
+  "idle": zod.number().int(),
+  "waiting": zod.number().int()
+}),
+  "topTables": zod.array(zod.object({
+  "table": zod.string(),
+  "bytes": zod.number(),
+  "estimatedRows": zod.number()
+}))
+}),
+  "api": zod.object({
+  "requests24h": zod.number(),
+  "requests30d": zod.number(),
+  "errors24h": zod.number(),
+  "rateLimited24h": zod.number(),
+  "unauthorizedResponses24h": zod.number(),
+  "forbiddenResponses24h": zod.number(),
+  "averageLatencyMs24h": zod.number(),
+  "requestBytes24h": zod.number(),
+  "responseBytes24h": zod.number(),
+  "routes": zod.array(zod.object({
+  "method": zod.string(),
+  "route": zod.string(),
+  "requests": zod.number(),
+  "errors": zod.number(),
+  "averageLatencyMs": zod.number(),
+  "maxLatencyMs": zod.number()
+})),
+  "daily": zod.array(zod.object({
+  "day": zod.string(),
+  "requests": zod.number(),
+  "errors": zod.number()
+}))
+}),
+  "security": zod.object({
+  "authentication": zod.string(),
+  "configuredAdminCount": zod.number().int(),
+  "sameOriginWriteGuard": zod.boolean(),
+  "apiWriteRateLimit": zod.boolean(),
+  "helmetHeaders": zod.boolean(),
+  "hstsEnabledInProduction": zod.boolean(),
+  "contentSecurityPolicy": zod.string(),
+  "failedLoginHistory": zod.string(),
+  "ipAndDeviceTracking": zod.string()
+}),
+  "integrations": zod.array(zod.object({
+  "name": zod.string(),
+  "configured": zod.boolean(),
+  "status": zod.string()
+})),
+  "restarts": zod.array(zod.object({
+  "id": zod.number().int(),
+  "startedAt": zod.coerce.date(),
+  "nodeVersion": zod.string(),
+  "environment": zod.string()
+})),
+  "retentionDays": zod.number().int(),
+  "notes": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Accept explicitly opted-in anonymous browser performance samples
+ */
+export const submitBrowserTelemetryBodyMetricsItemValueMin = 0;
+export const submitBrowserTelemetryBodyMetricsItemValueMax = 3600000;
+
+export const submitBrowserTelemetryBodyMetricsMax = 5;
+
+
+
+export const SubmitBrowserTelemetryBody = zod.object({
+  "consent": zod.literal(true),
+  "pageKey": zod.enum(['home', 'metro', 'hotels', 'food', 'attractions', 'markets', 'dashboard', 'feedback', 'other']),
+  "device": zod.enum(['mobile', 'tablet', 'desktop']),
+  "metrics": zod.array(zod.object({
+  "name": zod.enum(['FCP', 'LCP', 'INP', 'CLS', 'TTFB', 'JS_ERROR', 'REJECTION', 'IMAGE_ERROR']),
+  "value": zod.number().min(submitBrowserTelemetryBodyMetricsItemValueMin).max(submitBrowserTelemetryBodyMetricsItemValueMax)
+})).min(1).max(submitBrowserTelemetryBodyMetricsMax)
+})
+
+export const SubmitBrowserTelemetryResponse = zod.void()
+
+
+/**
+ * @summary Read anonymous browser performance and reliability aggregates
+ */
+export const getAdminBrowserPerformanceQueryDaysDefault = 30;
+
+export const GetAdminBrowserPerformanceQueryParams = zod.object({
+  "days": zod.union([zod.literal(7),zod.literal(30),zod.literal(90)]).default(getAdminBrowserPerformanceQueryDaysDefault)
+})
+
+export const GetAdminBrowserPerformanceResponse = zod.object({
+  "days": zod.number().int(),
+  "sampleRate": zod.number(),
+  "metrics": zod.array(zod.object({
+  "pageKey": zod.string(),
+  "device": zod.string(),
+  "metric": zod.string(),
+  "samples": zod.number().int(),
+  "p75": zod.number(),
+  "maximum": zod.number()
+})),
+  "reliability": zod.array(zod.object({
+  "pageKey": zod.string(),
+  "metric": zod.string(),
+  "occurrences": zod.number().int(),
+  "lastSeenAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary List up to 100 active account sessions without IP or device details
+ */
+export const listAdminUserSessionsPathUserIdMax = 128;
+
+
+export const listAdminUserSessionsPathUserIdRegExp = new RegExp('^user_[A-Za-z0-9]+$');
+
+
+export const ListAdminUserSessionsParams = zod.object({
+  "userId": zod.coerce.string().min(1).max(listAdminUserSessionsPathUserIdMax).regex(listAdminUserSessionsPathUserIdRegExp)
+})
+
+export const ListAdminUserSessionsResponse = zod.object({
+  "sessions": zod.array(zod.object({
+  "id": zod.string(),
+  "status": zod.string(),
+  "createdAt": zod.number(),
+  "lastActiveAt": zod.number(),
+  "expiresAt": zod.number(),
+  "isCurrent": zod.boolean()
+})),
+  "total": zod.number().int()
+})
+
+
+/**
+ * @summary Revoke one explicitly confirmed session, except the current admin session
+ */
+export const revokeAdminUserSessionPathUserIdMax = 128;
+
+
+export const revokeAdminUserSessionPathUserIdRegExp = new RegExp('^user_[A-Za-z0-9]+$');
+export const revokeAdminUserSessionPathSessionIdMax = 128;
+
+
+export const revokeAdminUserSessionPathSessionIdRegExp = new RegExp('^sess_[A-Za-z0-9]+$');
+
+
+export const RevokeAdminUserSessionParams = zod.object({
+  "userId": zod.coerce.string().min(1).max(revokeAdminUserSessionPathUserIdMax).regex(revokeAdminUserSessionPathUserIdRegExp),
+  "sessionId": zod.coerce.string().min(1).max(revokeAdminUserSessionPathSessionIdMax).regex(revokeAdminUserSessionPathSessionIdRegExp)
+})
+
+export const RevokeAdminUserSessionBody = zod.object({
+  "confirm": zod.literal(true)
+})
+
+export const RevokeAdminUserSessionResponse = zod.object({
+  "id": zod.string(),
+  "success": zod.boolean()
+})
+
+
+/**
+ * @summary Download up to 10000 administrator audit events as CSV
+ */
+export const exportAdminAuditQueryDaysDefault = 30;
+export const exportAdminAuditQueryDaysMax = 90;
+
+
+
+export const ExportAdminAuditQueryParams = zod.object({
+  "days": zod.coerce.number().int().min(1).max(exportAdminAuditQueryDaysMax).default(exportAdminAuditQueryDaysDefault)
+})
+
+export const ExportAdminAuditResponse = zod.unknown()
+
+
+/**
  * @summary Search and filter traveler accounts
  */
 export const listAdminUsersQueryPageDefault = 0;
@@ -1225,10 +1444,11 @@ export const SubmitSiteFeedbackResponse = zod.object({
 export const listAdminFeedbackQueryPageDefault = 0;
 export const listAdminFeedbackQueryPageMin = 0;
 
-
+export const listAdminFeedbackQueryStatusDefault = `all`;
 
 export const ListAdminFeedbackQueryParams = zod.object({
-  "page": zod.coerce.number().int().min(listAdminFeedbackQueryPageMin).default(listAdminFeedbackQueryPageDefault)
+  "page": zod.coerce.number().int().min(listAdminFeedbackQueryPageMin).default(listAdminFeedbackQueryPageDefault),
+  "status": zod.enum(['all', 'new', 'in_progress', 'resolved', 'closed']).default(listAdminFeedbackQueryStatusDefault)
 })
 
 export const listAdminFeedbackResponseEntriesItemRatingMax = 5;
@@ -1240,13 +1460,56 @@ export const ListAdminFeedbackResponse = zod.object({
   "id": zod.number().int(),
   "rating": zod.number().int().min(1).max(listAdminFeedbackResponseEntriesItemRatingMax).nullable(),
   "comment": zod.string().nullable(),
-  "createdAt": zod.coerce.date()
+  "createdAt": zod.coerce.date(),
+  "status": zod.enum(['new', 'in_progress', 'resolved', 'closed']),
+  "priority": zod.enum(['low', 'normal', 'high', 'urgent']),
+  "internalNote": zod.string().nullable(),
+  "assignedToUserId": zod.string().nullable(),
+  "updatedAt": zod.coerce.date()
 })),
   "total": zod.number().int(),
   "page": zod.number().int(),
   "pageSize": zod.number().int(),
   "ratedCount": zod.number().int(),
   "averageRating": zod.number().nullable()
+})
+
+
+/**
+ * @summary Update private feedback triage status, priority and internal notes
+ */
+
+
+
+export const UpdateAdminFeedbackTriageParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const updateAdminFeedbackTriageBodyInternalNoteMax = 2000;
+
+export const updateAdminFeedbackTriageBodyAssignmentDefault = `keep`;
+
+export const UpdateAdminFeedbackTriageBody = zod.object({
+  "status": zod.enum(['new', 'in_progress', 'resolved', 'closed']),
+  "priority": zod.enum(['low', 'normal', 'high', 'urgent']),
+  "internalNote": zod.string().max(updateAdminFeedbackTriageBodyInternalNoteMax).nullable(),
+  "assignment": zod.enum(['keep', 'me', 'unassigned']).default(updateAdminFeedbackTriageBodyAssignmentDefault)
+})
+
+export const updateAdminFeedbackTriageResponseRatingMax = 5;
+
+
+
+export const UpdateAdminFeedbackTriageResponse = zod.object({
+  "id": zod.number().int(),
+  "rating": zod.number().int().min(1).max(updateAdminFeedbackTriageResponseRatingMax).nullable(),
+  "comment": zod.string().nullable(),
+  "createdAt": zod.coerce.date(),
+  "status": zod.enum(['new', 'in_progress', 'resolved', 'closed']),
+  "priority": zod.enum(['low', 'normal', 'high', 'urgent']),
+  "internalNote": zod.string().nullable(),
+  "assignedToUserId": zod.string().nullable(),
+  "updatedAt": zod.coerce.date()
 })
 
 

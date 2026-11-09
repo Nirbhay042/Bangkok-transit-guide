@@ -1,0 +1,51 @@
+.admin-monitor { display: grid; gap: 20px; }
+.admin-monitor-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border: 1px solid #dce5f1; border-radius: 14px; background: #f8faff; }
+.admin-monitor-toolbar p { margin: 0; color: #506078; font-size: 12px; line-height: 1.5; }
+.admin-monitor-toolbar time { color: #172b48; font-family: var(--app-font-mono); font-weight: 500; }
+.admin-monitor-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-monitor-actions .admin-action { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.admin-monitor-caveats { margin: 0; padding: 14px 16px 14px 34px; border: 1px solid #f0e2bd; border-radius: 12px; background: #fffaf0; color: #5b4a22; font-size: 12px; line-height: 1.6; }
+.admin-monitor-caveats li + li { margin-top: 3px; }
+.admin-monitor-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.admin-monitor-summary article { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid #dce5f1; border-radius: 14px; background: #fff; min-width: 0; }
+.admin-monitor-summary article > span { color: #65738a; font-size: 11px; font-weight: 650; }
+.admin-monitor-summary strong { color: #172b48; font-size: 20px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.admin-monitor-summary small { color: #77849a; font-size: 11px; line-height: 1.45; }
+.admin-monitor-group { display: grid; gap: 12px; padding: 18px; border: 1px solid #e0e7f0; border-radius: 16px; background: #fff; }
+.admin-monitor-group > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.admin-monitor-group h3 { margin: 4px 0 0; color: #172b48; font-size: 17px; }
+.admin-monitor-group > header > span:last-child { color: #69778c; font-size: 11px; }
+.admin-monitor-group > p.admin-monitor-note { margin: 0; color: #69778c; font-size: 11px; line-height: 1.55; }
+.admin-monitor-dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0; margin: 0; border: 1px solid #e6ecf4; border-radius: 10px; overflow: hidden; }
+.admin-monitor-dl > div { display: grid; gap: 3px; padding: 10px 12px; border-right: 1px solid #eef2f8; border-bottom: 1px solid #eef2f8; min-width: 0; }
+.admin-monitor-dl dt { color: #65738a; font-size: 11px; font-weight: 600; }
+.admin-monitor-dl dd { margin: 0; color: #172b48; font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.admin-monitor-dl dd small { display: block; color: #77849a; font-size: 10.5px; font-weight: 500; }
+.admin-monitor-unavailable { color: #8a94a6; font-style: italic; font-weight: 500; }
+.admin-monitor-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.admin-monitor .admin-table code { font-family: var(--app-font-mono); font-size: 12px; overflow-wrap: anywhere; }
+.admin-monitor-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.admin-monitor-skeleton { display: grid; gap: 10px; }
+.admin-monitor-skeleton span { display: block; height: 64px; border-radius: 12px; background: linear-gradient(90deg, #eef2f9 0%, #f6f8fc 50%, #eef2f9 100%); background-size: 200% 100%; animation: admin-monitor-shimmer 1.4s linear infinite; }
+@keyframes admin-monitor-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+@media (max-width: 900px) {
+  .admin-monitor-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-monitor-split { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .admin-monitor-group { padding: 13px; }
+  .admin-monitor-summary { gap: 8px; }
+  .admin-monitor-summary article { padding: 12px; }
+  .admin-monitor-summary strong { font-size: 17px; }
+  .admin-monitor-dl { grid-template-columns: 1fr 1fr; }
+  .admin-monitor-actions { width: 100%; }
+  .admin-monitor-actions .admin-action { flex: 1 1 auto; }
+}
+
+@media print {
+  .page-shell header, .admin-tabs, .admin-monitor-actions, .site-footer, footer { display: none !important; }
+  .admin-monitor-group, .admin-monitor-summary article { break-inside: avoid; box-shadow: none; }
+  .admin-table-wrap { overflow: visible !important; }
+  .admin-monitor-skeleton span { animation: none; }
+}

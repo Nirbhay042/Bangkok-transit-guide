@@ -5,6 +5,8 @@
  * Bangkok travel guide API
  * OpenAPI spec version: 0.1.0
  */
+import type { AdminFeedbackEntryPriority } from './adminFeedbackEntryPriority';
+import type { AdminFeedbackEntryStatus } from './adminFeedbackEntryStatus';
 
 export interface AdminFeedbackEntry {
   id: number;
@@ -17,4 +19,11 @@ export interface AdminFeedbackEntry {
   /** @nullable */
   comment: string | null;
   createdAt: Date;
+  status: AdminFeedbackEntryStatus;
+  priority: AdminFeedbackEntryPriority;
+  /** @nullable */
+  internalNote: string | null;
+  /** @nullable */
+  assignedToUserId: string | null;
+  updatedAt: Date;
 }

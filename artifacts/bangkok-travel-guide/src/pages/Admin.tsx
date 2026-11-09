@@ -14,13 +14,14 @@ import {
   FileText,
   FileClock,
   FileSpreadsheet,
+  Gauge,
   Flag,
   MessageSquare,
   Pencil,
+  MonitorSmartphone,
   RefreshCw,
   Search,
   ShieldCheck,
-  Star,
   Users,
   UserPlus,
 } from "lucide-react";
@@ -29,6 +30,11 @@ import { AppShell, ErrorPanel, LoadingPanel } from "../components/AppShell";
 import AdminAnalyticsPanel from "./AdminAnalytics";
 import AdminContentWorkspace from "./AdminContentWorkspace";
 import AdminNotificationsWorkspace from "./AdminNotificationsWorkspace";
+import AdminMonitoring from "./AdminMonitoring";
+import AdminBrowserPerformance from "./AdminBrowserPerformance";
+import AdminUserSessions from "./AdminUserSessions";
+import AdminFeedbackWorkspace from "./AdminFeedbackWorkspace";
+import { getGetAdminBrowserPerformanceQueryKey, getGetAdminMonitoringSnapshotQueryKey, getListAdminFeedbackQueryKey } from "@workspace/api-client-react";
 import "./AdminFeedback.css";
 
 type AdminAccess = { canAdmin: boolean };
@@ -92,23 +98,9 @@ type AuditEvent = {
   subjectUserId: string | null;
   createdAt: string;
 };
-type AdminFeedbackEntry = {
-  id: number;
-  rating: number | null;
-  comment: string | null;
-  createdAt: string;
-};
-type AdminFeedbackPage = {
-  entries: AdminFeedbackEntry[];
-  total: number;
-  page: number;
-  pageSize: number;
-  ratedCount: number;
-  averageRating: number | null;
-};
 type ErrorList = { events: ErrorEvent[] };
 type AuditList = { events: AuditEvent[] };
-type AdminTab = "overview" | "analytics" | "users" | "content" | "notifications" | "alerts" | "audit" | "feedback";
+type AdminTab = "overview" | "analytics" | "users" | "content" | "notifications" | "monitoring" | "alerts" | "audit" | "feedback";
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
@@ -197,6 +189,8 @@ export default function Admin() {
   const [editUser, setEditUser] = useState<AdminUser | null>(null);
   const [editFirstName, setEditFirstName] = useState("");
   const [editLastName, setEditLastName] = useState("");
+  const [sessionUser, setSessionUser] = useState<AdminUser | null>(null);
+  const [auditDays, setAuditDays] = useState("30");
 
   const access = useQuery({
     queryKey: ["admin-access"],
@@ -228,12 +222,6 @@ export default function Admin() {
     queryKey: ["admin-audit"],
     queryFn: () => requestJson<AuditList>("/api/admin/audit"),
     enabled: allowed && tab === "audit",
-  });
-  const visitorFeedback = useQuery({
-    queryKey: ["admin-feedback", page],
-    queryFn: () => requestJson<AdminFeedbackPage>(`/api/admin/feedback?page=${page}`),
-    enabled: allowed && tab === "feedback",
-    placeholderData: (previous) => previous,
   });
 
   const userAction = useMutation({
@@ -327,6 +315,7 @@ export default function Admin() {
     { id: "users" as const, label: "Users", Icon: Users },
     { id: "content" as const, label: "Content & site", Icon: FileText },
     { id: "notifications" as const, label: "Notifications", Icon: Bell },
+    { id: "monitoring" as const, label: "Monitoring", Icon: Gauge },
     { id: "alerts" as const, label: "Errors & alerts", Icon: AlertTriangle },
     { id: "audit" as const, label: "Admin activity", Icon: FileClock },
     { id: "feedback" as const, label: "Feedback", Icon: MessageSquare },
@@ -368,12 +357,15 @@ export default function Admin() {
             void cache.invalidateQueries({ queryKey: ["admin-overview"] });
             void cache.invalidateQueries({ queryKey: ["admin-errors"] });
             void cache.invalidateQueries({ queryKey: ["admin-users"] });
-            void cache.invalidateQueries({ queryKey: ["admin-feedback"] });
+            void cache.invalidateQueries({ queryKey: getListAdminFeedbackQueryKey() });
+            void cache.invalidateQueries({ queryKey: ["admin-audit"] });
             void cache.invalidateQueries({ queryKey: ["admin-analytics"] });
             void cache.invalidateQueries({ queryKey: ["/api/admin/content"] });
             void cache.invalidateQueries({ queryKey: ["/api/admin/settings"] });
             void cache.invalidateQueries({ queryKey: ["/api/admin/seo"] });
             void cache.invalidateQueries({ queryKey: ["admin-notifications"] });
+            void cache.invalidateQueries({ queryKey: getGetAdminMonitoringSnapshotQueryKey() });
+            void cache.invalidateQueries({ queryKey: getGetAdminBrowserPerformanceQueryKey() });
           }} aria-label="Refresh admin data" title="Refresh">
             <RefreshCw size={15} />
           </button>
@@ -440,6 +432,7 @@ export default function Admin() {
         {tab === "analytics" && <AdminAnalyticsPanel />}
         {tab === "content" && <AdminContentWorkspace />}
         {tab === "notifications" && <AdminNotificationsWorkspace />}
+        {tab === "monitoring" && <><AdminMonitoring /><AdminBrowserPerformance /></>}
 
         {tab === "users" && (
           <section className="admin-section" aria-label="User directory">
@@ -489,6 +482,7 @@ export default function Admin() {
                 <button className="admin-action" type="button" onClick={() => setEditUser(null)}>Cancel</button>
               </form>
             )}
+            {sessionUser && <AdminUserSessions key={sessionUser.id} userId={sessionUser.id} label={sessionUser.email ?? sessionUser.name} onClose={() => setSessionUser(null)} />}
             {users.isLoading ? <LoadingPanel label="Loading accounts" /> : users.isError ? <ErrorPanel message="User accounts could not be loaded." retry={() => users.refetch()} /> : (
               <>
                 <div className="admin-table-wrap">
@@ -507,6 +501,7 @@ export default function Admin() {
                             setEditFirstName(user.firstName);
                             setEditLastName(user.lastName);
                           }}><Pencil size={14} />Edit</button>
+                          <button className="admin-action" type="button" onClick={() => setSessionUser(user)} data-testid={`button-sessions-${user.id}`}><MonitorSmartphone size={14} />Active sessions</button>
                           <button className={user.banned ? "admin-action" : "admin-action is-danger"} type="button" disabled={userAction.isPending || user.locked} onClick={() => {
                           const action = user.banned ? "unban" : "ban";
                           const confirmed = window.confirm(user.banned ? "Restore this traveler account?" : "Suspend this traveler account? The traveler will lose sign-in access until restored.");
@@ -555,6 +550,15 @@ export default function Admin() {
         {tab === "audit" && (
           <section className="admin-section" aria-label="Admin activity audit">
             <div className="admin-section-heading"><div><span className="mini-label">AUDIT TRAIL</span><h2>Administrator actions</h2></div><span>Latest 100 events</span></div>
+            <div className="admin-audit-export">
+              <label className="admin-user-filter">Export period
+                <select value={auditDays} onChange={(event) => setAuditDays(event.target.value)} data-testid="select-audit-days">
+                  <option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option>
+                </select>
+              </label>
+              <a className="admin-action" href={`/api/admin/audit/export?days=${auditDays}`} download data-testid="link-audit-export"><Download size={15} />Export CSV</a>
+              <p className="admin-sessions-note">Private CSV of admin actions, newest 10,000 rows. Contains no IP, device or browsing history.</p>
+            </div>
             {audit.isLoading ? <LoadingPanel label="Loading admin activity" /> : audit.isError ? <ErrorPanel message="Admin activity could not be loaded." retry={() => audit.refetch()} /> : (audit.data?.events.length ?? 0) === 0 ? <p className="admin-empty">No administrator actions have been recorded.</p> : (
               <div className="admin-audit-list">{audit.data?.events.map((event) => (
                 <article key={event.id}><span><strong>{event.action}</strong><small>Admin {event.actorUserId}</small></span><span>{event.subjectUserId ? `Target ${event.subjectUserId}` : "System event"}<time>{formatDate(event.createdAt)}</time></span></article>
@@ -563,51 +567,7 @@ export default function Admin() {
           </section>
         )}
 
-        {tab === "feedback" && (
-          <section className="admin-section" aria-label="Visitor feedback">
-            <div className="admin-section-heading">
-              <div><span className="mini-label">PRIVATE ADMIN INBOX</span><h2>Visitor feedback</h2></div>
-              <span>{visitorFeedback.data?.total ?? 0} submissions</span>
-            </div>
-            {visitorFeedback.isLoading ? <LoadingPanel label="Loading visitor feedback" /> : visitorFeedback.isError ? (
-              <ErrorPanel message="Visitor feedback could not be loaded." retry={() => visitorFeedback.refetch()} />
-            ) : (
-              <>
-                <div className="admin-feedback-summary">
-                  <article><span>Average rating</span><strong>{visitorFeedback.data?.averageRating?.toFixed(1) ?? "—"} <small>/ 5</small></strong></article>
-                  <article><span>Rated submissions</span><strong>{(visitorFeedback.data?.ratedCount ?? 0).toLocaleString()}</strong></article>
-                </div>
-                {(visitorFeedback.data?.entries.length ?? 0) === 0 ? (
-                  <p className="admin-empty">No feedback has been submitted yet.</p>
-                ) : (
-                  <div className="admin-feedback-list">
-                    {visitorFeedback.data?.entries.map((entry) => (
-                      <article className="admin-feedback-entry" key={entry.id}>
-                        <div className="admin-feedback-entry-heading">
-                          {entry.rating === null ? <span className="admin-feedback-no-rating">Comment only</span> : (
-                            <span className="admin-feedback-stars" aria-label={`${entry.rating} out of 5 stars`}>
-                              {Array.from({ length: 5 }, (_, index) => (
-                                <Star key={index} size={15} fill={index < entry.rating! ? "currentColor" : "none"} aria-hidden="true" />
-                              ))}
-                              <strong>{entry.rating}/5</strong>
-                            </span>
-                          )}
-                          <time dateTime={entry.createdAt}>{formatDate(entry.createdAt)}</time>
-                        </div>
-                        {entry.comment ? <p>{entry.comment}</p> : <p className="admin-feedback-no-comment">No written comment.</p>}
-                      </article>
-                    ))}
-                  </div>
-                )}
-                <div className="admin-pagination">
-                  <button type="button" disabled={(visitorFeedback.data?.page ?? page) === 0} onClick={() => setPage((value) => Math.max(0, value - 1))}>Previous</button>
-                  <span>Page {page + 1} of {Math.max(1, Math.ceil((visitorFeedback.data?.total ?? 0) / (visitorFeedback.data?.pageSize ?? 30)))}</span>
-                  <button type="button" disabled={(page + 1) * (visitorFeedback.data?.pageSize ?? 30) >= (visitorFeedback.data?.total ?? 0)} onClick={() => setPage((value) => value + 1)}>Next</button>
-                </div>
-              </>
-            )}
-          </section>
-        )}
+        {tab === "feedback" && <AdminFeedbackWorkspace />}
       </div>
     </AppShell>
   );

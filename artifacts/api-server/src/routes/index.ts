@@ -17,6 +17,7 @@ import adminContentMediaRouter from "./adminContentMedia";
 import adminRedirectsRouter from "./adminRedirects";
 import adminNotificationsRouter from "./adminNotifications";
 import adminMonitoringRouter from "./adminMonitoring";
+import browserTelemetryRouter from "./browserTelemetry";
 
 const router: IRouter = Router();
 
@@ -37,6 +38,7 @@ router.use(adminContentMediaRouter);
 router.use(adminRedirectsRouter);
 router.use(adminNotificationsRouter);
 router.use(adminMonitoringRouter);
+router.use(browserTelemetryRouter);
 router.use(feedbackRouter);
 
 export default router;
