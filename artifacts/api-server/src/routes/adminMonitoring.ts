@@ -397,7 +397,9 @@ router.get("/admin/monitoring", requireAuth, requireAdmin, async (req, res): Pro
         "Metrics are aggregated by route, method, status and minute; no IP, account, query string, request body or raw user-agent is stored.",
         "CPU, memory and filesystem values describe this runtime container, not total Replit deployment capacity.",
         "CPU is process usage normalized over host-reported cores; the cgroup CPU quota is shown separately. Daily API totals use Asia/Bangkok dates.",
-        "True downtime, CDN metrics, external SSL expiry and provider quotas require platform or provider monitoring.",
+        "Replit Publishing Monitoring provides deployment uptime checks and alerts separately; those platform results are not imported into this app dashboard.",
+        "Replit-managed production database backups and point-in-time recovery are configured in the Replit Database tool, not through this app API.",
+        "A restore drill still requires a separate staging database; provider quotas and external SSL expiry require provider-level monitoring.",
       ],
     }));
   } catch (error) {

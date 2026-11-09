@@ -63,7 +63,9 @@ const CAVEATS = [
   "A 401 or 403 API response is not a failed-password login. Content Security Policy is currently report-only, not enforced.",
   "No IP addresses, account identifiers, query strings, request bodies or raw user-agents are collected.",
   "Index counters are since the last PostgreSQL stats reset; low scans alone are not a reason to drop an index. Slow-query aggregates require pg_stat_statements.",
-  "Not covered by this endpoint: provider quotas, MFA or session policy, true external downtime, SSL expiry, backups and restore.",
+  "Replit's Publishing Monitoring tool can check deployment uptime and send email alerts, but its history is not imported into this panel; enable Active Monitoring in Publishing settings.",
+  "Replit-managed database backups and point-in-time recovery are configured separately in Database → Production → Settings → Advanced; verify their status there.",
+  "Not covered by this endpoint: provider quotas, MFA or session policy, SSL expiry, or a tested staging restore.",
 ];
 
 function csvCell(value: unknown): string {
