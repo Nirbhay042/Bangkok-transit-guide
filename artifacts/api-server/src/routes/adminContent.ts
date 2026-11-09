@@ -31,6 +31,7 @@ import { isAllowedOrigin } from "../lib/originPolicy";
 
 const router: IRouter = Router();
 const PUBLIC_SITE_ORIGIN = "https://BangkokTransitGuide.replit.app";
+type SiteNavigationLink = { label: string; href: string };
 
 const defaultSettings = {
   siteName: "Bangkok Transit Guide",
@@ -45,6 +46,8 @@ const defaultSettings = {
   timezone: "Asia/Bangkok",
   currency: "THB",
   socialLinks: { instagram: "", facebook: "", youtube: "", x: "" },
+  customHeaderLinks: [] as SiteNavigationLink[],
+  customFooterLinks: [] as SiteNavigationLink[],
   maintenanceMode: false,
 };
 
@@ -90,6 +93,7 @@ function publicContentResponse(item: typeof siteContentItemsTable.$inferSelect) 
     body: item.body,
     category: item.category,
     imageUrl: item.imageUrl,
+    videoUrl: item.videoUrl,
     imageAlt: item.imageAlt,
     seoTitle: item.seoTitle,
     metaDescription: item.metaDescription,
@@ -104,6 +108,16 @@ function isSafeExternalUrl(value: string | null | undefined): boolean {
   if (!value) return true;
   try {
     const parsed = new URL(value, "https://BangkokTransitGuide.replit.app");
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+function isSafeNavigationHref(value: string): boolean {
+  if (value.startsWith("/") && !value.startsWith("//") && !value.includes("\\")) return true;
+  try {
+    const parsed = new URL(value);
     return parsed.protocol === "https:" || parsed.protocol === "http:";
   } catch {
     return false;
@@ -146,6 +160,8 @@ async function readSettings(): Promise<typeof defaultSettings> {
     ...defaultSettings,
     ...candidate,
     socialLinks: { ...defaultSettings.socialLinks, ...(candidate.socialLinks as object ?? {}) },
+    customHeaderLinks: Array.isArray(candidate.customHeaderLinks) ? candidate.customHeaderLinks : [],
+    customFooterLinks: Array.isArray(candidate.customFooterLinks) ? candidate.customFooterLinks : [],
   } as typeof defaultSettings;
 }
 
@@ -179,7 +195,7 @@ router.post("/admin/content", requireAuth, requireAdmin, requireSameOrigin, asyn
     return;
   }
   const input = parsed.data;
-  if (!isSafeExternalUrl(input.imageUrl) || !isSafeExternalUrl(input.canonicalUrl) || !isSafeExternalUrl(input.ogImageUrl)) {
+  if (!isSafeExternalUrl(input.imageUrl) || !isSafeExternalUrl(input.videoUrl) || !isSafeExternalUrl(input.canonicalUrl) || !isSafeExternalUrl(input.ogImageUrl)) {
     res.status(400).json({ error: "Media and metadata URLs must use HTTP or HTTPS." });
     return;
   }
@@ -201,6 +217,7 @@ router.post("/admin/content", requireAuth, requireAdmin, requireSameOrigin, asyn
       body: input.body ?? "",
       category: input.category ?? "",
       imageUrl: input.imageUrl ?? null,
+      videoUrl: input.videoUrl ?? null,
       imageAlt: input.imageAlt ?? null,
       seoTitle: input.seoTitle ?? null,
       metaDescription: input.metaDescription ?? null,
@@ -229,7 +246,7 @@ router.patch("/admin/content/:id", requireAuth, requireAdmin, requireSameOrigin,
     return;
   }
   const input = parsed.data;
-  if (!isSafeExternalUrl(input.imageUrl) || !isSafeExternalUrl(input.canonicalUrl) || !isSafeExternalUrl(input.ogImageUrl)) {
+  if (!isSafeExternalUrl(input.imageUrl) || !isSafeExternalUrl(input.videoUrl) || !isSafeExternalUrl(input.canonicalUrl) || !isSafeExternalUrl(input.ogImageUrl)) {
     res.status(400).json({ error: "Media and metadata URLs must use HTTP or HTTPS." });
     return;
   }
@@ -259,6 +276,7 @@ router.patch("/admin/content/:id", requireAuth, requireAdmin, requireSameOrigin,
         body: input.body ?? "",
         category: input.category ?? "",
         imageUrl: input.imageUrl ?? null,
+        videoUrl: input.videoUrl ?? null,
         imageAlt: input.imageAlt ?? null,
         seoTitle: input.seoTitle ?? null,
         metaDescription: input.metaDescription ?? null,
@@ -444,6 +462,11 @@ router.patch("/admin/settings", requireAuth, requireAdmin, requireSameOrigin, as
   ];
   if (externalUrls.some((url) => !isSafeExternalUrl(url))) {
     res.status(400).json({ error: "Logo, favicon and social URLs must use HTTP or HTTPS." });
+    return;
+  }
+  if ([...(parsed.data.customHeaderLinks ?? []), ...(parsed.data.customFooterLinks ?? [])]
+    .some((link) => !isSafeNavigationHref(link.href))) {
+    res.status(400).json({ error: "Navigation links must use a local path or an HTTP/HTTPS URL." });
     return;
   }
   try {

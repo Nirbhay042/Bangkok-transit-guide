@@ -284,6 +284,62 @@ paths:
         "400": { description: Invalid content item }
         "401": { description: Sign-in required }
         "403": { description: Administrator access required }
+  /admin/content/media/uploads/request-url:
+    post:
+      operationId: requestAdminContentMediaUpload
+      tags: [admin-content]
+      summary: Request a private upload URL for admin CMS media
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminContentMediaUploadInput" }
+      responses:
+        "200":
+          description: Temporary upload URL and media reference
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminContentMediaUpload" }
+        "400": { description: Invalid media type or size }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+  /admin/content/media/uploads/{assetId}/complete:
+    post:
+      operationId: completeAdminContentMediaUpload
+      tags: [admin-content]
+      parameters:
+        - in: path
+          name: assetId
+          required: true
+          schema: { type: string, minLength: 36, maxLength: 36 }
+      responses:
+        "200":
+          description: Verified uploaded media reference
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminContentMediaReference" }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "404": { description: Upload not found }
+        "415": { description: Uploaded file type or size is not allowed }
+  /admin/content/media/{assetId}:
+    get:
+      operationId: getAdminContentMedia
+      tags: [admin-content]
+      parameters:
+        - in: path
+          name: assetId
+          required: true
+          schema: { type: string, minLength: 36, maxLength: 36 }
+      responses:
+        "200":
+          description: Media preview for administrators
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "404": { description: Media not found }
   /admin/content/{id}:
     patch:
       operationId: updateAdminContent
@@ -354,6 +410,22 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/PublicContentItem" }
         "404": { description: Content not found }
+  /content-media/{assetId}:
+    get:
+      operationId: getPublishedContentMedia
+      tags: [admin-content]
+      parameters:
+        - in: path
+          name: assetId
+          required: true
+          schema: { type: string, minLength: 36, maxLength: 36 }
+      responses:
+        "200":
+          description: Media referenced by published CMS content
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        "404": { description: Media is not publicly available }
   /cms-sitemap.xml:
     get:
       operationId: getCmsSitemap
@@ -1529,6 +1601,7 @@ components:
         category: { type: string }
         tags: { type: array, items: { type: string } }
         imageUrl: { type: ["string", "null"] }
+        videoUrl: { type: ["string", "null"] }
         imageAlt: { type: ["string", "null"] }
         seoTitle: { type: ["string", "null"] }
         metaDescription: { type: ["string", "null"] }
@@ -1542,7 +1615,7 @@ components:
         updatedBy: { type: string }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
-      required: [id, contentType, title, slug, summary, body, category, tags, imageUrl, imageAlt, seoTitle, metaDescription, canonicalUrl, ogImageUrl, noIndex, status, scheduledAt, publishedAt, createdBy, updatedBy, createdAt, updatedAt]
+      required: [id, contentType, title, slug, summary, body, category, tags, imageUrl, videoUrl, imageAlt, seoTitle, metaDescription, canonicalUrl, ogImageUrl, noIndex, status, scheduledAt, publishedAt, createdBy, updatedBy, createdAt, updatedAt]
     AdminContentInput:
       type: object
       properties:
@@ -1553,12 +1626,13 @@ components:
         body: { type: string, maxLength: 30000 }
         category: { type: string, maxLength: 100 }
         tags: { type: array, maxItems: 20, items: { type: string, maxLength: 40 } }
-        imageUrl: { type: ["string", "null"], format: uri, maxLength: 2000 }
+        imageUrl: { type: ["string", "null"], maxLength: 2000 }
+        videoUrl: { type: ["string", "null"], maxLength: 2000 }
         imageAlt: { type: ["string", "null"], maxLength: 200 }
         seoTitle: { type: ["string", "null"], maxLength: 70 }
         metaDescription: { type: ["string", "null"], maxLength: 160 }
         canonicalUrl: { type: ["string", "null"], format: uri, maxLength: 2000 }
-        ogImageUrl: { type: ["string", "null"], format: uri, maxLength: 2000 }
+        ogImageUrl: { type: ["string", "null"], maxLength: 2000 }
         noIndex: { type: boolean, default: false }
         status: { type: string, enum: [draft, published, scheduled] }
         scheduledAt: { type: ["string", "null"], format: date-time }
@@ -1599,6 +1673,7 @@ components:
         body: { type: string }
         category: { type: string }
         imageUrl: { type: ["string", "null"] }
+        videoUrl: { type: ["string", "null"] }
         imageAlt: { type: ["string", "null"] }
         seoTitle: { type: ["string", "null"] }
         metaDescription: { type: ["string", "null"] }
@@ -1606,7 +1681,30 @@ components:
         ogImageUrl: { type: ["string", "null"] }
         noIndex: { type: boolean }
         publishedAt: { type: ["string", "null"], format: date-time }
-      required: [contentType, title, slug, summary, body, category, imageUrl, imageAlt, seoTitle, metaDescription, canonicalUrl, ogImageUrl, noIndex, publishedAt]
+      required: [contentType, title, slug, summary, body, category, imageUrl, videoUrl, imageAlt, seoTitle, metaDescription, canonicalUrl, ogImageUrl, noIndex, publishedAt]
+    AdminContentMediaUploadInput:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 255 }
+        size: { type: integer, minimum: 1, maximum: 104857600 }
+        contentType: { type: string, enum: [image/jpeg, image/png, image/webp, video/mp4, video/webm] }
+      required: [name, size, contentType]
+    AdminContentMediaUpload:
+      type: object
+      properties:
+        assetId: { type: string, minLength: 36, maxLength: 36 }
+        uploadUrl: { type: string, format: uri }
+        objectPath: { type: string }
+        mediaUrl: { type: string }
+      required: [assetId, uploadUrl, objectPath, mediaUrl]
+    AdminContentMediaReference:
+      type: object
+      properties:
+        assetId: { type: string, minLength: 36, maxLength: 36 }
+        mediaUrl: { type: string }
+        contentType: { type: string }
+        size: { type: integer }
+      required: [assetId, mediaUrl, contentType, size]
     PublicAnnouncementList:
       type: object
       properties:
@@ -1643,8 +1741,16 @@ components:
             youtube: { type: string }
             x: { type: string }
           required: [instagram, facebook, youtube, x]
+        customHeaderLinks:
+          type: array
+          maxItems: 8
+          items: { $ref: "#/components/schemas/SiteNavigationLink" }
+        customFooterLinks:
+          type: array
+          maxItems: 12
+          items: { $ref: "#/components/schemas/SiteNavigationLink" }
         maintenanceMode: { type: boolean }
-      required: [siteName, description, contactEmail, logoUrl, faviconUrl, primaryColor, secondaryColor, themeMode, language, timezone, currency, socialLinks, maintenanceMode]
+      required: [siteName, description, contactEmail, logoUrl, faviconUrl, primaryColor, secondaryColor, themeMode, language, timezone, currency, socialLinks, customHeaderLinks, customFooterLinks, maintenanceMode]
     SiteSettingsUpdate:
       type: object
       properties:
@@ -1667,7 +1773,21 @@ components:
             youtube: { type: string, maxLength: 2000 }
             x: { type: string, maxLength: 2000 }
           required: [instagram, facebook, youtube, x]
+        customHeaderLinks:
+          type: array
+          maxItems: 8
+          items: { $ref: "#/components/schemas/SiteNavigationLink" }
+        customFooterLinks:
+          type: array
+          maxItems: 12
+          items: { $ref: "#/components/schemas/SiteNavigationLink" }
         maintenanceMode: { type: boolean }
+    SiteNavigationLink:
+      type: object
+      properties:
+        label: { type: string, minLength: 1, maxLength: 60 }
+        href: { type: string, minLength: 1, maxLength: 2000 }
+      required: [label, href]
     AdminSeoOverride:
       type: object
       properties:

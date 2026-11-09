@@ -5,6 +5,7 @@
  * Bangkok travel guide API
  * OpenAPI spec version: 0.1.0
  */
+import type { SiteNavigationLink } from './siteNavigationLink';
 import type { SiteSettingsSocialLinks } from './siteSettingsSocialLinks';
 import type { SiteSettingsThemeMode } from './siteSettingsThemeMode';
 
@@ -21,5 +22,9 @@ export interface SiteSettings {
   timezone: string;
   currency: string;
   socialLinks: SiteSettingsSocialLinks;
+  /** @maxItems 8 */
+  customHeaderLinks: SiteNavigationLink[];
+  /** @maxItems 12 */
+  customFooterLinks: SiteNavigationLink[];
   maintenanceMode: boolean;
 }

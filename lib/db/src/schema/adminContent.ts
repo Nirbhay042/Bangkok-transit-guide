@@ -22,6 +22,7 @@ export const siteContentItemsTable = pgTable(
     category: varchar("category", { length: 100 }).notNull().default(""),
     tags: text("tags").array().notNull().default([]),
     imageUrl: text("image_url"),
+    videoUrl: text("video_url"),
     imageAlt: varchar("image_alt", { length: 200 }),
     seoTitle: varchar("seo_title", { length: 70 }),
     metaDescription: varchar("meta_description", { length: 160 }),
@@ -75,5 +76,25 @@ export const siteSeoOverridesTable = pgTable("site_seo_overrides", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const siteMediaAssetsTable = pgTable(
+  "site_media_assets",
+  {
+    assetId: varchar("asset_id", { length: 36 }).primaryKey(),
+    objectPath: text("object_path").notNull(),
+    mediaUrl: text("media_url").notNull(),
+    contentType: varchar("content_type", { length: 80 }).notNull(),
+    size: integer("size").notNull(),
+    status: varchar("status", { length: 16 }).notNull().default("pending"),
+    createdBy: text("created_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("site_media_assets_object_path_unique").on(table.objectPath),
+    uniqueIndex("site_media_assets_media_url_unique").on(table.mediaUrl),
+    index("site_media_assets_status_created_idx").on(table.status, table.createdAt),
+  ],
+);
+
 export type SiteContentItem = typeof siteContentItemsTable.$inferSelect;
 export type SiteContentVersion = typeof siteContentVersionsTable.$inferSelect;
+export type SiteMediaAsset = typeof siteMediaAssetsTable.$inferSelect;

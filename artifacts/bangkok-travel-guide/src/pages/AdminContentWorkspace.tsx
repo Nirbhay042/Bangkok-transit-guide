@@ -18,6 +18,8 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
+  Upload,
+  Video,
 } from "lucide-react";
 import {
   getGetAdminSiteSettingsQueryKey,
@@ -28,6 +30,7 @@ import {
   getListAdminSeoOverridesQueryKey,
   getListPublicAnnouncementsQueryKey,
   useCreateAdminContent,
+  useCompleteAdminContentMediaUpload,
   useDeleteAdminContent,
   useGetAdminSiteSettings,
   useListAdminContent,
@@ -36,8 +39,10 @@ import {
   useUpdateAdminContent,
   useUpdateAdminSeoOverride,
   useUpdateAdminSiteSettings,
+  useRequestAdminContentMediaUpload,
   type AdminContentInput,
   type AdminContentItem,
+  type AdminContentMediaUploadInput,
   type AdminContentVersion,
   type ListAdminContentParams,
   type AdminSeoOverride,
@@ -59,6 +64,7 @@ type ContentDraft = {
   category: string;
   tags: string;
   imageUrl: string;
+  videoUrl: string;
   imageAlt: string;
   seoTitle: string;
   metaDescription: string;
@@ -89,6 +95,8 @@ type SettingsDraft = {
   timezone: string;
   currency: string;
   socialLinks: SiteSettings["socialLinks"];
+  customHeaderLinks: SiteSettings["customHeaderLinks"];
+  customFooterLinks: SiteSettings["customFooterLinks"];
   maintenanceMode: boolean;
 };
 
@@ -100,7 +108,7 @@ const publicPaths = [
 ];
 const blankContent: ContentDraft = {
   contentType: "page", title: "", slug: "", summary: "", body: "", category: "",
-  tags: "", imageUrl: "", imageAlt: "", seoTitle: "", metaDescription: "",
+  tags: "", imageUrl: "", videoUrl: "", imageAlt: "", seoTitle: "", metaDescription: "",
   canonicalUrl: "", ogImageUrl: "", noIndex: false, status: "draft", scheduledAt: "",
 };
 const blankSeo: SeoDraft = {
@@ -132,6 +140,7 @@ function toContentDraft(item?: AdminContentItem): ContentDraft {
     category: item.category ?? "",
     tags: (item.tags ?? []).join(", "),
     imageUrl: item.imageUrl ?? "",
+    videoUrl: item.videoUrl ?? "",
     imageAlt: item.imageAlt ?? "",
     seoTitle: item.seoTitle ?? "",
     metaDescription: item.metaDescription ?? "",
@@ -162,8 +171,24 @@ function toSettingsDraft(settings?: SiteSettings): SettingsDraft {
       youtube: settings?.socialLinks.youtube ?? "",
       x: settings?.socialLinks.x ?? "",
     },
+    customHeaderLinks: settings?.customHeaderLinks ?? [],
+    customFooterLinks: settings?.customFooterLinks ?? [],
     maintenanceMode: settings?.maintenanceMode ?? false,
   };
+}
+
+function parseNavigationLinks(value: string, limit: number): SiteSettings["customHeaderLinks"] {
+  return value.split("\n").map((line) => {
+    const separator = line.indexOf("|");
+    if (separator < 1) return null;
+    const label = line.slice(0, separator).trim();
+    const href = line.slice(separator + 1).trim();
+    return label && href ? { label, href } : null;
+  }).filter((link): link is { label: string; href: string } => Boolean(link)).slice(0, limit);
+}
+
+function formatNavigationLinks(links: SiteSettings["customHeaderLinks"]): string {
+  return links.map(({ label, href }) => `${label} | ${href}`).join("\n");
 }
 
 function toSeoDraft(item?: AdminSeoOverride): SeoDraft {
@@ -216,6 +241,7 @@ export default function AdminContentWorkspace() {
   const [selectedContentId, setSelectedContentId] = useState<number | null>(null);
   const [contentDraft, setContentDraft] = useState<ContentDraft>({ ...blankContent });
   const [contentNotice, setContentNotice] = useState("");
+  const [mediaBusy, setMediaBusy] = useState(false);
   const [settingsDraft, setSettingsDraft] = useState<SettingsDraft>(toSettingsDraft());
   const [settingsNotice, setSettingsNotice] = useState("");
   const [selectedPath, setSelectedPath] = useState("/");
@@ -252,6 +278,8 @@ export default function AdminContentWorkspace() {
   const seoQuery = useListAdminSeoOverrides({
     query: { enabled: true, queryKey: getListAdminSeoOverridesQueryKey() },
   });
+  const requestMediaUpload = useRequestAdminContentMediaUpload({ request: { credentials: "include" } });
+  const completeMediaUpload = useCompleteAdminContentMediaUpload({ request: { credentials: "include" } });
 
   const createContent = useCreateAdminContent({
     mutation: {
@@ -361,6 +389,7 @@ export default function AdminContentWorkspace() {
     category: contentDraft.category.trim(),
     tags: contentDraft.tags.split(",").map((tag) => tag.trim()).filter(Boolean).slice(0, 20),
     imageUrl: contentDraft.imageUrl.trim() || null,
+    videoUrl: contentDraft.videoUrl.trim() || null,
     imageAlt: contentDraft.imageAlt.trim() || null,
     seoTitle: contentDraft.seoTitle.trim() || null,
     metaDescription: contentDraft.metaDescription.trim() || null,
@@ -377,6 +406,38 @@ export default function AdminContentWorkspace() {
     if (selectedContentId !== null) updateContent.mutate({ id: selectedContentId, data });
     else createContent.mutate({ data });
   };
+  const uploadContentMedia = async (file: File, kind: "image" | "video") => {
+    setContentNotice("");
+    const allowedTypes = kind === "image"
+      ? ["image/jpeg", "image/png", "image/webp"]
+      : ["video/mp4", "video/webm"];
+    const maxBytes = kind === "image" ? 15 * 1024 * 1024 : 100 * 1024 * 1024;
+    if (!allowedTypes.includes(file.type) || file.size < 1 || file.size > maxBytes) {
+      setContentNotice(kind === "image"
+        ? "Choose a JPEG, PNG or WebP image up to 15 MB."
+        : "Choose an MP4 or WebM video up to 100 MB.");
+      return;
+    }
+    setMediaBusy(true);
+    try {
+      const signed = await requestMediaUpload.mutateAsync({
+        data: { name: file.name, size: file.size, contentType: file.type as AdminContentMediaUploadInput["contentType"] },
+      });
+      const uploadResponse = await fetch(signed.uploadUrl, {
+        method: "PUT",
+        headers: { "Content-Type": file.type },
+        body: file,
+      });
+      if (!uploadResponse.ok) throw new Error("The file upload did not finish.");
+      const completed = await completeMediaUpload.mutateAsync({ assetId: signed.assetId });
+      changeContent(kind === "image" ? "imageUrl" : "videoUrl", completed.mediaUrl);
+      setContentNotice(`${kind === "image" ? "Image" : "Video"} uploaded. Save the content item to use it.`);
+    } catch (error) {
+      setContentNotice(error instanceof Error ? error.message : "The media upload failed.");
+    } finally {
+      setMediaBusy(false);
+    }
+  };
   const onSettingsSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSettingsNotice("");
@@ -385,6 +446,8 @@ export default function AdminContentWorkspace() {
       siteName: settingsDraft.siteName.trim(),
       description: settingsDraft.description.trim(),
       contactEmail: settingsDraft.contactEmail.trim(),
+      customHeaderLinks: settingsDraft.customHeaderLinks,
+      customFooterLinks: settingsDraft.customFooterLinks,
     };
     updateSettings.mutate({ data });
   };
@@ -502,8 +565,18 @@ export default function AdminContentWorkspace() {
                   <Field label="Body" wide><textarea data-testid="input-content-body" value={contentDraft.body} onChange={(event) => changeContent("body", event.target.value)} placeholder="Write the complete editorial content." /></Field>
                   <Field label="Tags" wide hint="Separate with commas · up to 20 tags"><input data-testid="input-content-tags" value={contentDraft.tags} onChange={(event) => changeContent("tags", event.target.value)} placeholder="transit, neighborhood, practical" /></Field>
                   <p className="cw-divider"><Image size={13} />Image references</p>
-                  <Field label="Image URL"><input type="url" maxLength={2000} data-testid="input-content-image-url" value={contentDraft.imageUrl} onChange={(event) => changeContent("imageUrl", event.target.value)} placeholder="https://" /></Field>
+                  <Field label="Upload image" hint="JPEG, PNG or WebP · maximum 15 MB">
+                    <input type="file" accept="image/jpeg,image/png,image/webp" disabled={mediaBusy} data-testid="input-content-image-file" onChange={(event) => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (file) void uploadContentMedia(file, "image"); }} />
+                  </Field>
+                  <Field label="Image URL"><input type="text" maxLength={2000} data-testid="input-content-image-url" value={contentDraft.imageUrl} onChange={(event) => changeContent("imageUrl", event.target.value)} placeholder="https:// or uploaded media" /></Field>
                   <Field label="Image alt text"><input maxLength={200} data-testid="input-content-image-alt" value={contentDraft.imageAlt} onChange={(event) => changeContent("imageAlt", event.target.value)} placeholder="Describe the image for visitors" /></Field>
+                  <Field label="Upload video" hint="MP4 or WebM · maximum 100 MB">
+                    <input type="file" accept="video/mp4,video/webm" disabled={mediaBusy} data-testid="input-content-video-file" onChange={(event) => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (file) void uploadContentMedia(file, "video"); }} />
+                  </Field>
+                  <Field label="Video URL"><input type="text" maxLength={2000} data-testid="input-content-video-url" value={contentDraft.videoUrl} onChange={(event) => changeContent("videoUrl", event.target.value)} placeholder="https:// or uploaded media" /></Field>
+                  {mediaBusy && <p className="cw-feedback" role="status">Uploading and verifying media…</p>}
+                  {contentDraft.imageUrl && <div className="cw-media-preview"><img src={contentDraft.imageUrl.replace("/api/content-media/", "/api/admin/content/media/")} alt={contentDraft.imageAlt || "Content preview"} loading="lazy" /></div>}
+                  {contentDraft.videoUrl && <div className="cw-media-preview"><video src={contentDraft.videoUrl.replace("/api/content-media/", "/api/admin/content/media/")} controls preload="metadata" aria-label="Content video preview" /></div>}
                   <p className="cw-divider"><Sparkles size={13} />Search metadata</p>
                   <Field label="SEO title"><input maxLength={70} data-testid="input-content-seo-title" value={contentDraft.seoTitle} onChange={(event) => changeContent("seoTitle", event.target.value)} placeholder="Search result title" /></Field>
                   <Field label="Meta description"><input maxLength={160} data-testid="input-content-meta-description" value={contentDraft.metaDescription} onChange={(event) => changeContent("metaDescription", event.target.value)} placeholder="Search result description" /></Field>
@@ -564,6 +637,13 @@ export default function AdminContentWorkspace() {
                   <Field label="Language"><input maxLength={16} data-testid="input-setting-language" value={settingsDraft.language} onChange={(event) => changeSettings("language", event.target.value)} /></Field>
                   <Field label="Timezone"><input maxLength={80} data-testid="input-setting-timezone" value={settingsDraft.timezone} onChange={(event) => changeSettings("timezone", event.target.value)} /></Field>
                   <Field label="Transit fare currency" hint="Bangkok fare formulas remain in Thai baht."><input required pattern="THB" maxLength={3} data-testid="input-setting-currency" value="THB" readOnly /></Field>
+                  <p className="cw-divider">Custom navigation and footer</p>
+                  <Field label="Header links" wide hint="One per line: Label | /path · up to 8 links">
+                    <textarea data-testid="textarea-setting-header-links" value={formatNavigationLinks(settingsDraft.customHeaderLinks)} onChange={(event) => changeSettings("customHeaderLinks", parseNavigationLinks(event.target.value, 8))} placeholder={"Visitor guide | /guide/places\nExternal resource | https://example.com"} />
+                  </Field>
+                  <Field label="Footer links" wide hint="One per line: Label | /path · up to 12 links">
+                    <textarea data-testid="textarea-setting-footer-links" value={formatNavigationLinks(settingsDraft.customFooterLinks)} onChange={(event) => changeSettings("customFooterLinks", parseNavigationLinks(event.target.value, 12))} placeholder={"About | /about\nPrivacy | /privacy-policy"} />
+                  </Field>
                   <p className="cw-divider">Social profiles</p>
                   <div className="cw-social-grid">
                     {(["instagram", "facebook", "youtube", "x"] as const).map((network) => <Field key={network} label={network === "x" ? "X" : network[0].toUpperCase() + network.slice(1)}><input type="url" maxLength={2000} data-testid={`input-setting-social-${network}`} value={settingsDraft.socialLinks[network]} onChange={(event) => changeSettings("socialLinks", { ...settingsDraft.socialLinks, [network]: event.target.value })} placeholder="https://" /></Field>)}

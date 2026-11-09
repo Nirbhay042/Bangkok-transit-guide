@@ -29,6 +29,11 @@ export default function ManagedContentPage({ slug }: { slug: string }) {
             {page.imageAlt && <figcaption>{page.imageAlt}</figcaption>}
           </figure>
         )}
+        {page.videoUrl && (
+          <div className="managed-content-video">
+            <video src={page.videoUrl} controls preload="metadata" aria-label={`${page.title} video`} />
+          </div>
+        )}
         <div className="managed-content__body">
           {page.body.split(/\n{2,}/).map((paragraph, index) => (
             <p key={`${index}-${paragraph.slice(0, 24)}`}>{paragraph}</p>

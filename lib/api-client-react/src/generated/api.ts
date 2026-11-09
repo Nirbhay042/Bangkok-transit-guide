@@ -24,6 +24,9 @@ import type {
   AdminContentInput,
   AdminContentItem,
   AdminContentList,
+  AdminContentMediaReference,
+  AdminContentMediaUpload,
+  AdminContentMediaUploadInput,
   AdminContentUpdate,
   AdminContentVersionList,
   AdminFeedbackPage,
@@ -1057,6 +1060,233 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(getCreateAdminContentMutationOptions(options));
     }
 
+export const getRequestAdminContentMediaUploadUrl = () => {
+
+
+
+
+  return `/api/admin/content/media/uploads/request-url`
+}
+
+/**
+ * @summary Request a private upload URL for admin CMS media
+ */
+export const requestAdminContentMediaUpload = async (adminContentMediaUploadInput: AdminContentMediaUploadInput, options?: Parameters<typeof customFetch>[1]): Promise<AdminContentMediaUpload> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminContentMediaUpload>(getRequestAdminContentMediaUploadUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminContentMediaUploadInput)
+  }
+);}
+
+
+
+
+
+export const getRequestAdminContentMediaUploadMutationKey = () => ['requestAdminContentMediaUpload'] as const;
+
+export const getRequestAdminContentMediaUploadMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestAdminContentMediaUpload>>, TError,RequestAdminContentMediaUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof requestAdminContentMediaUpload>>, TError,RequestAdminContentMediaUploadMutationVariables, TContext> => {
+
+const mutationKey = getRequestAdminContentMediaUploadMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestAdminContentMediaUpload>>, RequestAdminContentMediaUploadMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  requestAdminContentMediaUpload(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestAdminContentMediaUploadMutationResult = NonNullable<Awaited<ReturnType<typeof requestAdminContentMediaUpload>>>
+    export type RequestAdminContentMediaUploadMutationBody = BodyType<AdminContentMediaUploadInput>
+    export type RequestAdminContentMediaUploadMutationError = ErrorType<void>
+    export type RequestAdminContentMediaUploadMutationVariables = {data: BodyType<AdminContentMediaUploadInput>}
+
+    /**
+ * @summary Request a private upload URL for admin CMS media
+ */
+export const useRequestAdminContentMediaUpload = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestAdminContentMediaUpload>>, TError,RequestAdminContentMediaUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof requestAdminContentMediaUpload>>,
+        TError,
+        RequestAdminContentMediaUploadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRequestAdminContentMediaUploadMutationOptions(options));
+    }
+
+export const getCompleteAdminContentMediaUploadUrl = (assetId: string,) => {
+
+
+
+
+  return `/api/admin/content/media/uploads/${assetId}/complete`
+}
+
+export const completeAdminContentMediaUpload = async (assetId: string, options?: Parameters<typeof customFetch>[1]): Promise<AdminContentMediaReference> => {
+
+  return customFetch<AdminContentMediaReference>(getCompleteAdminContentMediaUploadUrl(assetId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCompleteAdminContentMediaUploadMutationKey = () => ['completeAdminContentMediaUpload'] as const;
+
+export const getCompleteAdminContentMediaUploadMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeAdminContentMediaUpload>>, TError,CompleteAdminContentMediaUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof completeAdminContentMediaUpload>>, TError,CompleteAdminContentMediaUploadMutationVariables, TContext> => {
+
+const mutationKey = getCompleteAdminContentMediaUploadMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof completeAdminContentMediaUpload>>, CompleteAdminContentMediaUploadMutationVariables> = (props) => {
+          const {assetId} = props ?? {};
+
+          return  completeAdminContentMediaUpload(assetId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CompleteAdminContentMediaUploadMutationResult = NonNullable<Awaited<ReturnType<typeof completeAdminContentMediaUpload>>>
+
+    export type CompleteAdminContentMediaUploadMutationError = ErrorType<void>
+    export type CompleteAdminContentMediaUploadMutationVariables = {assetId: string}
+
+    export const useCompleteAdminContentMediaUpload = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeAdminContentMediaUpload>>, TError,CompleteAdminContentMediaUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof completeAdminContentMediaUpload>>,
+        TError,
+        CompleteAdminContentMediaUploadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCompleteAdminContentMediaUploadMutationOptions(options));
+    }
+
+export const getGetAdminContentMediaUrl = (assetId: string,) => {
+
+
+
+
+  return `/api/admin/content/media/${assetId}`
+}
+
+export const getAdminContentMedia = async (assetId: string, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getGetAdminContentMediaUrl(assetId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminContentMediaQueryKey = (assetId: string,) => {
+    return [
+    `/api/admin/content/media/${assetId}`
+    ] as const;
+    }
+
+
+export const getGetAdminContentMediaQueryOptions = <TData = Awaited<ReturnType<typeof getAdminContentMedia>>, TError = ErrorType<void>>(assetId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminContentMedia>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminContentMediaQueryKey(assetId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminContentMedia>>> = ({ signal }) => getAdminContentMedia(assetId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: assetId !== null && assetId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminContentMedia>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminContentMediaQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminContentMedia>>>
+export type GetAdminContentMediaQueryError = ErrorType<void>
+
+
+
+export function useGetAdminContentMedia<TData = Awaited<ReturnType<typeof getAdminContentMedia>>, TError = ErrorType<void>>(
+ assetId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminContentMedia>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminContentMediaQueryOptions(assetId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getUpdateAdminContentUrl = (id: number,) => {
 
 
@@ -1338,6 +1568,77 @@ export function useGetPublishedContent<TData = Awaited<ReturnType<typeof getPubl
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetPublishedContentQueryOptions(slug,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetPublishedContentMediaUrl = (assetId: string,) => {
+
+
+
+
+  return `/api/content-media/${assetId}`
+}
+
+export const getPublishedContentMedia = async (assetId: string, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getGetPublishedContentMediaUrl(assetId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPublishedContentMediaQueryKey = (assetId: string,) => {
+    return [
+    `/api/content-media/${assetId}`
+    ] as const;
+    }
+
+
+export const getGetPublishedContentMediaQueryOptions = <TData = Awaited<ReturnType<typeof getPublishedContentMedia>>, TError = ErrorType<void>>(assetId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublishedContentMedia>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublishedContentMediaQueryKey(assetId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublishedContentMedia>>> = ({ signal }) => getPublishedContentMedia(assetId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: assetId !== null && assetId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublishedContentMedia>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPublishedContentMediaQueryResult = NonNullable<Awaited<ReturnType<typeof getPublishedContentMedia>>>
+export type GetPublishedContentMediaQueryError = ErrorType<void>
+
+
+
+export function useGetPublishedContentMedia<TData = Awaited<ReturnType<typeof getPublishedContentMedia>>, TError = ErrorType<void>>(
+ assetId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublishedContentMedia>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPublishedContentMediaQueryOptions(assetId,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

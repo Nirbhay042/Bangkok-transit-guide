@@ -282,6 +282,7 @@ export const ListAdminContentResponse = zod.object({
   "category": zod.string(),
   "tags": zod.array(zod.string()),
   "imageUrl": zod.string().nullable(),
+  "videoUrl": zod.string().nullable(),
   "imageAlt": zod.string().nullable(),
   "seoTitle": zod.string().nullable(),
   "metaDescription": zod.string().nullable(),
@@ -317,6 +318,8 @@ export const createAdminContentBodyTagsMax = 20;
 
 export const createAdminContentBodyImageUrlMax = 2000;
 
+export const createAdminContentBodyVideoUrlMax = 2000;
+
 export const createAdminContentBodyImageAltMax = 200;
 
 export const createAdminContentBodySeoTitleMax = 70;
@@ -338,6 +341,7 @@ export const CreateAdminContentBody = zod.object({
   "category": zod.string().max(createAdminContentBodyCategoryMax).optional(),
   "tags": zod.array(zod.string().max(createAdminContentBodyTagsItemMax)).max(createAdminContentBodyTagsMax).optional(),
   "imageUrl": zod.string().url().max(createAdminContentBodyImageUrlMax).nullish(),
+  "videoUrl": zod.string().max(createAdminContentBodyVideoUrlMax).nullish(),
   "imageAlt": zod.string().max(createAdminContentBodyImageAltMax).nullish(),
   "seoTitle": zod.string().max(createAdminContentBodySeoTitleMax).nullish(),
   "metaDescription": zod.string().max(createAdminContentBodyMetaDescriptionMax).nullish(),
@@ -358,6 +362,7 @@ export const CreateAdminContentResponse = zod.object({
   "category": zod.string(),
   "tags": zod.array(zod.string()),
   "imageUrl": zod.string().nullable(),
+  "videoUrl": zod.string().nullable(),
   "imageAlt": zod.string().nullable(),
   "seoTitle": zod.string().nullable(),
   "metaDescription": zod.string().nullable(),
@@ -372,6 +377,68 @@ export const CreateAdminContentResponse = zod.object({
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
+
+
+/**
+ * @summary Request a private upload URL for admin CMS media
+ */
+export const requestAdminContentMediaUploadBodyNameMax = 255;
+
+export const requestAdminContentMediaUploadBodySizeMax = 104857600;
+
+
+
+export const RequestAdminContentMediaUploadBody = zod.object({
+  "name": zod.string().min(1).max(requestAdminContentMediaUploadBodyNameMax),
+  "size": zod.number().int().min(1).max(requestAdminContentMediaUploadBodySizeMax),
+  "contentType": zod.enum(['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'])
+})
+
+export const requestAdminContentMediaUploadResponseAssetIdMin = 36;
+export const requestAdminContentMediaUploadResponseAssetIdMax = 36;
+
+
+
+export const RequestAdminContentMediaUploadResponse = zod.object({
+  "assetId": zod.string().min(requestAdminContentMediaUploadResponseAssetIdMin).max(requestAdminContentMediaUploadResponseAssetIdMax),
+  "uploadUrl": zod.string().url(),
+  "objectPath": zod.string(),
+  "mediaUrl": zod.string()
+})
+
+
+export const completeAdminContentMediaUploadPathAssetIdMin = 36;
+export const completeAdminContentMediaUploadPathAssetIdMax = 36;
+
+
+
+export const CompleteAdminContentMediaUploadParams = zod.object({
+  "assetId": zod.coerce.string().min(completeAdminContentMediaUploadPathAssetIdMin).max(completeAdminContentMediaUploadPathAssetIdMax)
+})
+
+export const completeAdminContentMediaUploadResponseAssetIdMin = 36;
+export const completeAdminContentMediaUploadResponseAssetIdMax = 36;
+
+
+
+export const CompleteAdminContentMediaUploadResponse = zod.object({
+  "assetId": zod.string().min(completeAdminContentMediaUploadResponseAssetIdMin).max(completeAdminContentMediaUploadResponseAssetIdMax),
+  "mediaUrl": zod.string(),
+  "contentType": zod.string(),
+  "size": zod.number().int()
+})
+
+
+export const getAdminContentMediaPathAssetIdMin = 36;
+export const getAdminContentMediaPathAssetIdMax = 36;
+
+
+
+export const GetAdminContentMediaParams = zod.object({
+  "assetId": zod.coerce.string().min(getAdminContentMediaPathAssetIdMin).max(getAdminContentMediaPathAssetIdMax)
+})
+
+export const GetAdminContentMediaResponse = zod.unknown()
 
 
 
@@ -399,6 +466,8 @@ export const updateAdminContentBodyOneTagsMax = 20;
 
 export const updateAdminContentBodyOneImageUrlMax = 2000;
 
+export const updateAdminContentBodyOneVideoUrlMax = 2000;
+
 export const updateAdminContentBodyOneImageAltMax = 200;
 
 export const updateAdminContentBodyOneSeoTitleMax = 70;
@@ -420,6 +489,7 @@ export const UpdateAdminContentBody = zod.object({
   "category": zod.string().max(updateAdminContentBodyOneCategoryMax).optional(),
   "tags": zod.array(zod.string().max(updateAdminContentBodyOneTagsItemMax)).max(updateAdminContentBodyOneTagsMax).optional(),
   "imageUrl": zod.string().url().max(updateAdminContentBodyOneImageUrlMax).nullish(),
+  "videoUrl": zod.string().max(updateAdminContentBodyOneVideoUrlMax).nullish(),
   "imageAlt": zod.string().max(updateAdminContentBodyOneImageAltMax).nullish(),
   "seoTitle": zod.string().max(updateAdminContentBodyOneSeoTitleMax).nullish(),
   "metaDescription": zod.string().max(updateAdminContentBodyOneMetaDescriptionMax).nullish(),
@@ -440,6 +510,7 @@ export const UpdateAdminContentResponse = zod.object({
   "category": zod.string(),
   "tags": zod.array(zod.string()),
   "imageUrl": zod.string().nullable(),
+  "videoUrl": zod.string().nullable(),
   "imageAlt": zod.string().nullable(),
   "seoTitle": zod.string().nullable(),
   "metaDescription": zod.string().nullable(),
@@ -500,6 +571,7 @@ export const GetPublishedContentResponse = zod.object({
   "body": zod.string(),
   "category": zod.string(),
   "imageUrl": zod.string().nullable(),
+  "videoUrl": zod.string().nullable(),
   "imageAlt": zod.string().nullable(),
   "seoTitle": zod.string().nullable(),
   "metaDescription": zod.string().nullable(),
@@ -508,6 +580,18 @@ export const GetPublishedContentResponse = zod.object({
   "noIndex": zod.boolean(),
   "publishedAt": zod.coerce.date().nullable()
 })
+
+
+export const getPublishedContentMediaPathAssetIdMin = 36;
+export const getPublishedContentMediaPathAssetIdMax = 36;
+
+
+
+export const GetPublishedContentMediaParams = zod.object({
+  "assetId": zod.coerce.string().min(getPublishedContentMediaPathAssetIdMin).max(getPublishedContentMediaPathAssetIdMax)
+})
+
+export const GetPublishedContentMediaResponse = zod.unknown()
 
 
 /**
@@ -524,6 +608,20 @@ export const ListPublicAnnouncementsResponse = zod.object({
   "publishedAt": zod.coerce.date().nullable()
 }))
 })
+
+
+export const getAdminSiteSettingsResponseCustomHeaderLinksItemLabelMax = 60;
+
+export const getAdminSiteSettingsResponseCustomHeaderLinksItemHrefMax = 2000;
+
+export const getAdminSiteSettingsResponseCustomHeaderLinksMax = 8;
+
+export const getAdminSiteSettingsResponseCustomFooterLinksItemLabelMax = 60;
+
+export const getAdminSiteSettingsResponseCustomFooterLinksItemHrefMax = 2000;
+
+export const getAdminSiteSettingsResponseCustomFooterLinksMax = 12;
+
 
 
 export const GetAdminSiteSettingsResponse = zod.object({
@@ -544,6 +642,14 @@ export const GetAdminSiteSettingsResponse = zod.object({
   "youtube": zod.string(),
   "x": zod.string()
 }),
+  "customHeaderLinks": zod.array(zod.object({
+  "label": zod.string().min(1).max(getAdminSiteSettingsResponseCustomHeaderLinksItemLabelMax),
+  "href": zod.string().min(1).max(getAdminSiteSettingsResponseCustomHeaderLinksItemHrefMax)
+})).max(getAdminSiteSettingsResponseCustomHeaderLinksMax),
+  "customFooterLinks": zod.array(zod.object({
+  "label": zod.string().min(1).max(getAdminSiteSettingsResponseCustomFooterLinksItemLabelMax),
+  "href": zod.string().min(1).max(getAdminSiteSettingsResponseCustomFooterLinksItemHrefMax)
+})).max(getAdminSiteSettingsResponseCustomFooterLinksMax),
   "maintenanceMode": zod.boolean()
 })
 
@@ -573,6 +679,18 @@ export const updateAdminSiteSettingsBodySocialLinksYoutubeMax = 2000;
 
 export const updateAdminSiteSettingsBodySocialLinksXMax = 2000;
 
+export const updateAdminSiteSettingsBodyCustomHeaderLinksItemLabelMax = 60;
+
+export const updateAdminSiteSettingsBodyCustomHeaderLinksItemHrefMax = 2000;
+
+export const updateAdminSiteSettingsBodyCustomHeaderLinksMax = 8;
+
+export const updateAdminSiteSettingsBodyCustomFooterLinksItemLabelMax = 60;
+
+export const updateAdminSiteSettingsBodyCustomFooterLinksItemHrefMax = 2000;
+
+export const updateAdminSiteSettingsBodyCustomFooterLinksMax = 12;
+
 
 
 export const UpdateAdminSiteSettingsBody = zod.object({
@@ -593,8 +711,30 @@ export const UpdateAdminSiteSettingsBody = zod.object({
   "youtube": zod.string().max(updateAdminSiteSettingsBodySocialLinksYoutubeMax),
   "x": zod.string().max(updateAdminSiteSettingsBodySocialLinksXMax)
 }).optional(),
+  "customHeaderLinks": zod.array(zod.object({
+  "label": zod.string().min(1).max(updateAdminSiteSettingsBodyCustomHeaderLinksItemLabelMax),
+  "href": zod.string().min(1).max(updateAdminSiteSettingsBodyCustomHeaderLinksItemHrefMax)
+})).max(updateAdminSiteSettingsBodyCustomHeaderLinksMax).optional(),
+  "customFooterLinks": zod.array(zod.object({
+  "label": zod.string().min(1).max(updateAdminSiteSettingsBodyCustomFooterLinksItemLabelMax),
+  "href": zod.string().min(1).max(updateAdminSiteSettingsBodyCustomFooterLinksItemHrefMax)
+})).max(updateAdminSiteSettingsBodyCustomFooterLinksMax).optional(),
   "maintenanceMode": zod.boolean().optional()
 })
+
+export const updateAdminSiteSettingsResponseCustomHeaderLinksItemLabelMax = 60;
+
+export const updateAdminSiteSettingsResponseCustomHeaderLinksItemHrefMax = 2000;
+
+export const updateAdminSiteSettingsResponseCustomHeaderLinksMax = 8;
+
+export const updateAdminSiteSettingsResponseCustomFooterLinksItemLabelMax = 60;
+
+export const updateAdminSiteSettingsResponseCustomFooterLinksItemHrefMax = 2000;
+
+export const updateAdminSiteSettingsResponseCustomFooterLinksMax = 12;
+
+
 
 export const UpdateAdminSiteSettingsResponse = zod.object({
   "siteName": zod.string(),
@@ -614,8 +754,30 @@ export const UpdateAdminSiteSettingsResponse = zod.object({
   "youtube": zod.string(),
   "x": zod.string()
 }),
+  "customHeaderLinks": zod.array(zod.object({
+  "label": zod.string().min(1).max(updateAdminSiteSettingsResponseCustomHeaderLinksItemLabelMax),
+  "href": zod.string().min(1).max(updateAdminSiteSettingsResponseCustomHeaderLinksItemHrefMax)
+})).max(updateAdminSiteSettingsResponseCustomHeaderLinksMax),
+  "customFooterLinks": zod.array(zod.object({
+  "label": zod.string().min(1).max(updateAdminSiteSettingsResponseCustomFooterLinksItemLabelMax),
+  "href": zod.string().min(1).max(updateAdminSiteSettingsResponseCustomFooterLinksItemHrefMax)
+})).max(updateAdminSiteSettingsResponseCustomFooterLinksMax),
   "maintenanceMode": zod.boolean()
 })
+
+
+export const getPublicSiteSettingsResponseCustomHeaderLinksItemLabelMax = 60;
+
+export const getPublicSiteSettingsResponseCustomHeaderLinksItemHrefMax = 2000;
+
+export const getPublicSiteSettingsResponseCustomHeaderLinksMax = 8;
+
+export const getPublicSiteSettingsResponseCustomFooterLinksItemLabelMax = 60;
+
+export const getPublicSiteSettingsResponseCustomFooterLinksItemHrefMax = 2000;
+
+export const getPublicSiteSettingsResponseCustomFooterLinksMax = 12;
+
 
 
 export const GetPublicSiteSettingsResponse = zod.object({
@@ -636,6 +798,14 @@ export const GetPublicSiteSettingsResponse = zod.object({
   "youtube": zod.string(),
   "x": zod.string()
 }),
+  "customHeaderLinks": zod.array(zod.object({
+  "label": zod.string().min(1).max(getPublicSiteSettingsResponseCustomHeaderLinksItemLabelMax),
+  "href": zod.string().min(1).max(getPublicSiteSettingsResponseCustomHeaderLinksItemHrefMax)
+})).max(getPublicSiteSettingsResponseCustomHeaderLinksMax),
+  "customFooterLinks": zod.array(zod.object({
+  "label": zod.string().min(1).max(getPublicSiteSettingsResponseCustomFooterLinksItemLabelMax),
+  "href": zod.string().min(1).max(getPublicSiteSettingsResponseCustomFooterLinksItemHrefMax)
+})).max(getPublicSiteSettingsResponseCustomFooterLinksMax),
   "maintenanceMode": zod.boolean()
 })
 

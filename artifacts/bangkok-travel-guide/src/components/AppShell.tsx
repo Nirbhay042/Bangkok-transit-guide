@@ -25,7 +25,15 @@ const categoryIds: Record<GuideCategory, string> = {
   'Places to see': 'places',
 };
 
-function HomeStyleMobileNavbar({ isTraveler, currentPath }: { isTraveler: boolean; currentPath: string }) {
+type CustomNavLink = { label: string; href: string };
+
+function CustomNavigationLink({ link, onClick }: { link: CustomNavLink; onClick?: () => void }) {
+  return link.href.startsWith("/")
+    ? <Link href={link.href} onClick={onClick}>{link.label}</Link>
+    : <a href={link.href} target="_blank" rel="noopener noreferrer" onClick={onClick}>{link.label}</a>;
+}
+
+function HomeStyleMobileNavbar({ isTraveler, currentPath, customHeaderLinks }: { isTraveler: boolean; currentPath: string; customHeaderLinks: CustomNavLink[] }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [, setLocation] = useLocation();
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -74,6 +82,7 @@ function HomeStyleMobileNavbar({ isTraveler, currentPath }: { isTraveler: boolea
         <a href="/#attractions" onClick={(event) => { event.preventDefault(); goToHomeSection('attractions'); }}>Attractions</a>
         <a href="/#pricing" onClick={(event) => { event.preventDefault(); goToHomeSection('pricing'); }}>Pricing</a>
         <Link href="/about" onClick={() => setMenuOpen(false)} aria-current={currentPath === '/about' ? 'page' : undefined}>About</Link>
+        {customHeaderLinks.map((link) => <CustomNavigationLink key={`${link.label}-${link.href}`} link={link} onClick={() => setMenuOpen(false)} />)}
         {isTraveler && <Link href="/dashboard" onClick={() => setMenuOpen(false)}>Map</Link>}
         {isTraveler && <Link className="home-mobile-menu-link" href="/trips" onClick={() => setMenuOpen(false)}>Plan a trip</Link>}
         {isTraveler && (
@@ -297,7 +306,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
       <a className="skip-link" href="#main-content">Skip to main content</a>
       {useHomeStyleMobileNav && (
         <div className="home-mobile-nav-shell" id="top">
-          <HomeStyleMobileNavbar isTraveler={Boolean(isLoaded && isSignedIn)} currentPath={currentPath} />
+          <HomeStyleMobileNavbar isTraveler={Boolean(isLoaded && isSignedIn)} currentPath={currentPath} customHeaderLinks={siteSettings?.customHeaderLinks ?? []} />
         </div>
       )}
       <header className="planner-topbar">
@@ -341,6 +350,9 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
               <Link className="nav-signup" href={`/sign-up${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} onClick={() => setMobileNavOpen(false)} data-testid="link-sign-up">Sign up</Link>
             </>
           )}
+          {siteSettings?.customHeaderLinks?.map((link) => (
+            <CustomNavigationLink key={`${link.label}-${link.href}`} link={link} onClick={() => setMobileNavOpen(false)} />
+          ))}
         </nav>
       </header>
       {visibleAnnouncements.length > 0 && (
@@ -396,9 +408,11 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
           <span>{getStaticTranslation(locale, 'Search the map, save places, plan trips and browse traveler photos.')}</span>
         </div>
         <nav className="planner-footer__features" aria-label={getStaticTranslation(locale, 'Guide features')}>
-          {footerFeatures.map(({ href, label }) => (
-            <Link key={href} href={href}>{getStaticTranslation(locale, label)}</Link>
-          ))}
+          {siteSettings?.customFooterLinks?.length
+            ? siteSettings.customFooterLinks.map((link) => <CustomNavigationLink key={`${link.label}-${link.href}`} link={link} />)
+            : footerFeatures.map(({ href, label }) => (
+              <Link key={href} href={href}>{getStaticTranslation(locale, label)}</Link>
+            ))}
           {siteSettings?.contactEmail && <a href={`mailto:${siteSettings.contactEmail}`}>Contact</a>}
           {Object.entries(siteSettings?.socialLinks ?? {}).filter(([, url]) => Boolean(url)).map(([network, url]) => (
             <a key={network} href={url} target="_blank" rel="noreferrer">{network === "x" ? "X" : network[0].toUpperCase() + network.slice(1)}</a>

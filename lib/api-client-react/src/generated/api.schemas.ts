@@ -217,6 +217,8 @@ export interface AdminContentItem {
   /** @nullable */
   imageUrl: string | null;
   /** @nullable */
+  videoUrl: string | null;
+  /** @nullable */
   imageAlt: string | null;
   /** @nullable */
   seoTitle: string | null;
@@ -288,6 +290,11 @@ export interface AdminContentInput {
      * @nullable
      */
   imageUrl?: string | null;
+  /**
+     * @maxLength 2000
+     * @nullable
+     */
+  videoUrl?: string | null;
   /**
      * @maxLength 200
      * @nullable
@@ -361,6 +368,8 @@ export interface PublicContentItem {
   /** @nullable */
   imageUrl: string | null;
   /** @nullable */
+  videoUrl: string | null;
+  /** @nullable */
   imageAlt: string | null;
   /** @nullable */
   seoTitle: string | null;
@@ -373,6 +382,53 @@ export interface PublicContentItem {
   noIndex: boolean;
   /** @nullable */
   publishedAt: string | null;
+}
+
+export type AdminContentMediaUploadInputContentType = typeof AdminContentMediaUploadInputContentType[keyof typeof AdminContentMediaUploadInputContentType];
+
+
+export const AdminContentMediaUploadInputContentType = {
+  'image/jpeg': 'image/jpeg',
+  'image/png': 'image/png',
+  'image/webp': 'image/webp',
+  'video/mp4': 'video/mp4',
+  'video/webm': 'video/webm',
+} as const;
+
+export interface AdminContentMediaUploadInput {
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  name: string;
+  /**
+     * @minimum 1
+     * @maximum 104857600
+     */
+  size: number;
+  contentType: AdminContentMediaUploadInputContentType;
+}
+
+export interface AdminContentMediaUpload {
+  /**
+     * @minLength 36
+     * @maxLength 36
+     */
+  assetId: string;
+  uploadUrl: string;
+  objectPath: string;
+  mediaUrl: string;
+}
+
+export interface AdminContentMediaReference {
+  /**
+     * @minLength 36
+     * @maxLength 36
+     */
+  assetId: string;
+  mediaUrl: string;
+  contentType: string;
+  size: number;
 }
 
 export type PublicAnnouncementListItemsItem = {
@@ -403,6 +459,19 @@ export type SiteSettingsSocialLinks = {
   x: string;
 };
 
+export interface SiteNavigationLink {
+  /**
+     * @minLength 1
+     * @maxLength 60
+     */
+  label: string;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  href: string;
+}
+
 export interface SiteSettings {
   siteName: string;
   description: string;
@@ -416,6 +485,10 @@ export interface SiteSettings {
   timezone: string;
   currency: string;
   socialLinks: SiteSettingsSocialLinks;
+  /** @maxItems 8 */
+  customHeaderLinks: SiteNavigationLink[];
+  /** @maxItems 12 */
+  customFooterLinks: SiteNavigationLink[];
   maintenanceMode: boolean;
 }
 
@@ -465,6 +538,10 @@ export interface SiteSettingsUpdate {
   /** @pattern ^[A-Z]{3}$ */
   currency?: string;
   socialLinks?: SiteSettingsUpdateSocialLinks;
+  /** @maxItems 8 */
+  customHeaderLinks?: SiteNavigationLink[];
+  /** @maxItems 12 */
+  customFooterLinks?: SiteNavigationLink[];
   maintenanceMode?: boolean;
 }
 

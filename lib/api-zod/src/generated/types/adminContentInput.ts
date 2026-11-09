@@ -38,6 +38,11 @@ export interface AdminContentInput {
      */
   imageUrl?: string | null;
   /**
+     * @maxLength 2000
+     * @nullable
+     */
+  videoUrl?: string | null;
+  /**
      * @maxLength 200
      * @nullable
      */

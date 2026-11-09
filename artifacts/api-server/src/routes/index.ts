@@ -13,6 +13,7 @@ import feedbackRouter from "./feedback";
 import analyticsRouter from "./analytics";
 import adminAnalyticsRouter from "./adminAnalytics";
 import adminContentRouter from "./adminContent";
+import adminContentMediaRouter from "./adminContentMedia";
 
 const router: IRouter = Router();
 
@@ -29,6 +30,7 @@ router.use(adminRouter);
 router.use(analyticsRouter);
 router.use(adminAnalyticsRouter);
 router.use(adminContentRouter);
+router.use(adminContentMediaRouter);
 router.use(feedbackRouter);
 
 export default router;

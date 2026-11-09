@@ -17,6 +17,8 @@ export interface PublicContentItem {
   /** @nullable */
   imageUrl: string | null;
   /** @nullable */
+  videoUrl: string | null;
+  /** @nullable */
   imageAlt: string | null;
   /** @nullable */
   seoTitle: string | null;
