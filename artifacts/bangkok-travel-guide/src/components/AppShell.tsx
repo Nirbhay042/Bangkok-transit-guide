@@ -302,7 +302,10 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
     { href: '/terms-of-use', label: 'Terms of Use' },
   ];
   return (
-      <div className={shellClasses}>
+      <div
+        className={shellClasses}
+        style={{ fontFamily: siteSettings?.fontFamily === "system" ? "system-ui, sans-serif" : "'Plus Jakarta Sans', sans-serif" }}
+      >
       <a className="skip-link" href="#main-content">Skip to main content</a>
       {useHomeStyleMobileNav && (
         <div className="home-mobile-nav-shell" id="top">

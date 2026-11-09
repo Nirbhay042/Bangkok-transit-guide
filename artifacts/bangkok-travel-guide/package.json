@@ -84,6 +84,7 @@
     "@clerk/localizations": "^4.24.5",
     "@googlemaps/markerclusterer": "^2.6.2",
     "@types/leaflet": "^1.9.22",
+    "exceljs": "^4.4.0",
     "leaflet": "^1.9.4",
     "mapbox-gl": "^3.33.0",
     "react-leaflet": "^5.0.0",

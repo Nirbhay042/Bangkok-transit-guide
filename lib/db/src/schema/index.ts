@@ -32,4 +32,5 @@ export * from "./systemErrorEvents";
 export * from "./adminAuditEvents";
 export * from "./siteFeedback";
 export * from "./siteAnalytics";
+export * from "./siteNotifications";
 export * from "./adminContent";

@@ -104,6 +104,7 @@ type SettingsDraft = {
   primaryColor: string;
   secondaryColor: string;
   themeMode: SiteSettings["themeMode"];
+  fontFamily: SiteSettings["fontFamily"];
   language: string;
   timezone: string;
   currency: string;
@@ -175,6 +176,7 @@ function toSettingsDraft(settings?: SiteSettings): SettingsDraft {
     primaryColor: settings?.primaryColor ?? "#28574f",
     secondaryColor: settings?.secondaryColor ?? "#b96548",
     themeMode: settings?.themeMode ?? "light",
+    fontFamily: settings?.fontFamily ?? "plus-jakarta-sans",
     language: settings?.language === "en" ? "en-GB" : settings?.language ?? "en-GB",
     timezone: settings?.timezone ?? "Asia/Bangkok",
     currency: settings?.currency ?? "THB",
@@ -213,6 +215,16 @@ function toSeoDraft(item?: AdminSeoOverride): SeoDraft {
     noIndex: item.noIndex,
     keywords: item.keywords.join(", "),
   } : { ...blankSeo };
+}
+
+function scoreSeoDraft(draft: SeoDraft): number {
+  let score = 0;
+  if (draft.title.length >= 30 && draft.title.length <= 60) score += 25;
+  if (draft.description.length >= 80 && draft.description.length <= 160) score += 25;
+  if (draft.canonicalUrl.trim()) score += 20;
+  if (draft.socialImageUrl.trim()) score += 15;
+  if (!draft.noIndex) score += 15;
+  return score;
 }
 
 function errorMessage(error: unknown, fallback: string): string {
@@ -710,6 +722,7 @@ export default function AdminContentWorkspace() {
                   <Field label="Primary color"><span className="cw-color-input"><input type="color" aria-label="Choose primary color" value={/^#[0-9a-f]{6}$/i.test(settingsDraft.primaryColor) ? settingsDraft.primaryColor : "#28574f"} onChange={(event) => changeSettings("primaryColor", event.target.value)} /><input required pattern="#[0-9A-Fa-f]{6}" data-testid="input-setting-primary-color" value={settingsDraft.primaryColor} onChange={(event) => changeSettings("primaryColor", event.target.value)} /></span></Field>
                   <Field label="Secondary color"><span className="cw-color-input"><input type="color" aria-label="Choose secondary color" value={/^#[0-9a-f]{6}$/i.test(settingsDraft.secondaryColor) ? settingsDraft.secondaryColor : "#b96548"} onChange={(event) => changeSettings("secondaryColor", event.target.value)} /><input required pattern="#[0-9A-Fa-f]{6}" data-testid="input-setting-secondary-color" value={settingsDraft.secondaryColor} onChange={(event) => changeSettings("secondaryColor", event.target.value)} /></span></Field>
                   <Field label="Theme mode"><select data-testid="select-setting-theme-mode" value={settingsDraft.themeMode} onChange={(event) => changeSettings("themeMode", event.target.value as SettingsDraft["themeMode"])}><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select></Field>
+                  <Field label="Font family"><select data-testid="select-setting-font-family" value={settingsDraft.fontFamily} onChange={(event) => changeSettings("fontFamily", event.target.value as SettingsDraft["fontFamily"])}><option value="plus-jakarta-sans">Plus Jakarta Sans</option><option value="system">System default</option></select></Field>
                   <Field label="Language"><input maxLength={16} data-testid="input-setting-language" value={settingsDraft.language} onChange={(event) => changeSettings("language", event.target.value)} /></Field>
                   <Field label="Timezone"><input maxLength={80} data-testid="input-setting-timezone" value={settingsDraft.timezone} onChange={(event) => changeSettings("timezone", event.target.value)} /></Field>
                   <Field label="Transit fare currency" hint="Bangkok fare formulas remain in Thai baht."><input required pattern="THB" maxLength={3} data-testid="input-setting-currency" value="THB" readOnly /></Field>
@@ -771,6 +784,11 @@ export default function AdminContentWorkspace() {
                 <div className="cw-form-head">
                   <div><h3>Metadata for <code>{selectedPath}</code></h3><p>{currentSeo ? "This path has a saved custom override." : "Set the path's first custom override."}</p></div>
                   {currentSeo && <span className="cw-badge cw-badge--published">Saved</span>}
+                </div>
+                <div className="cw-seo-score" aria-label={`On-page metadata completeness score: ${scoreSeoDraft(seoDraft)} out of 100`}>
+                  <div><strong>On-page completeness</strong><span>{scoreSeoDraft(seoDraft)}/100</span></div>
+                  <progress max={100} value={scoreSeoDraft(seoDraft)} />
+                  <small>Checklist score only—not a Google ranking prediction.</small>
                 </div>
                 <div className="cw-fields">
                   <Field label="Page title" wide><input required maxLength={70} data-testid="input-seo-title" value={seoDraft.title} onChange={(event) => changeSeo("title", event.target.value)} placeholder="Up to 70 characters" /><span className="cw-char">{seoDraft.title.length}/70</span></Field>

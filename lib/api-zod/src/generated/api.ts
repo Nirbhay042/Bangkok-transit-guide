@@ -702,6 +702,114 @@ export const GetAdminContentLinkAuditResponse = zod.object({
 })
 
 
+export const ListMyNotificationsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.number().int(),
+  "title": zod.string(),
+  "body": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "readAt": zod.coerce.date().nullable()
+})),
+  "unreadCount": zod.number().int()
+})
+
+
+
+
+
+export const MarkMyNotificationReadParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const MarkMyNotificationReadResponse = zod.object({
+  "success": zod.boolean()
+})
+
+
+export const ListAdminNotificationsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.number().int(),
+  "title": zod.string(),
+  "body": zod.string(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "publishedAt": zod.coerce.date().nullable(),
+  "expiresAt": zod.coerce.date().nullable(),
+  "readCount": zod.number().int()
+}))
+})
+
+
+export const createAdminNotificationBodyTitleMax = 160;
+
+export const createAdminNotificationBodyBodyMax = 4000;
+
+
+
+export const CreateAdminNotificationBody = zod.object({
+  "title": zod.string().min(1).max(createAdminNotificationBodyTitleMax),
+  "body": zod.string().min(1).max(createAdminNotificationBodyBodyMax),
+  "status": zod.enum(['draft', 'published']),
+  "expiresAt": zod.coerce.date().nullish()
+})
+
+export const CreateAdminNotificationResponse = zod.object({
+  "id": zod.number().int(),
+  "title": zod.string(),
+  "body": zod.string(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "publishedAt": zod.coerce.date().nullable(),
+  "expiresAt": zod.coerce.date().nullable(),
+  "readCount": zod.number().int()
+})
+
+
+
+
+
+export const UpdateAdminNotificationParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const updateAdminNotificationBodyTitleMax = 160;
+
+export const updateAdminNotificationBodyBodyMax = 4000;
+
+
+
+export const UpdateAdminNotificationBody = zod.object({
+  "title": zod.string().min(1).max(updateAdminNotificationBodyTitleMax),
+  "body": zod.string().min(1).max(updateAdminNotificationBodyBodyMax),
+  "status": zod.enum(['draft', 'published']),
+  "expiresAt": zod.coerce.date().nullish()
+})
+
+export const UpdateAdminNotificationResponse = zod.object({
+  "id": zod.number().int(),
+  "title": zod.string(),
+  "body": zod.string(),
+  "status": zod.enum(['draft', 'published', 'archived']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "publishedAt": zod.coerce.date().nullable(),
+  "expiresAt": zod.coerce.date().nullable(),
+  "readCount": zod.number().int()
+})
+
+
+
+
+
+export const ArchiveAdminNotificationParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const ArchiveAdminNotificationResponse = zod.void()
+
+
 export const ListPublicAnnouncementsResponse = zod.object({
   "items": zod.array(zod.object({
   "id": zod.number().int(),
@@ -735,6 +843,7 @@ export const GetAdminSiteSettingsResponse = zod.object({
   "primaryColor": zod.string(),
   "secondaryColor": zod.string(),
   "themeMode": zod.enum(['system', 'light', 'dark']),
+  "fontFamily": zod.enum(['plus-jakarta-sans', 'system']),
   "language": zod.string(),
   "timezone": zod.string(),
   "currency": zod.string(),
@@ -804,6 +913,7 @@ export const UpdateAdminSiteSettingsBody = zod.object({
   "primaryColor": zod.string().regex(updateAdminSiteSettingsBodyPrimaryColorRegExp).optional(),
   "secondaryColor": zod.string().regex(updateAdminSiteSettingsBodySecondaryColorRegExp).optional(),
   "themeMode": zod.enum(['system', 'light', 'dark']).optional(),
+  "fontFamily": zod.enum(['plus-jakarta-sans', 'system']).optional(),
   "language": zod.string().max(updateAdminSiteSettingsBodyLanguageMax).optional(),
   "timezone": zod.string().max(updateAdminSiteSettingsBodyTimezoneMax).optional(),
   "currency": zod.string().regex(updateAdminSiteSettingsBodyCurrencyRegExp).optional(),
@@ -847,6 +957,7 @@ export const UpdateAdminSiteSettingsResponse = zod.object({
   "primaryColor": zod.string(),
   "secondaryColor": zod.string(),
   "themeMode": zod.enum(['system', 'light', 'dark']),
+  "fontFamily": zod.enum(['plus-jakarta-sans', 'system']),
   "language": zod.string(),
   "timezone": zod.string(),
   "currency": zod.string(),
@@ -891,6 +1002,7 @@ export const GetPublicSiteSettingsResponse = zod.object({
   "primaryColor": zod.string(),
   "secondaryColor": zod.string(),
   "themeMode": zod.enum(['system', 'light', 'dark']),
+  "fontFamily": zod.enum(['plus-jakarta-sans', 'system']),
   "language": zod.string(),
   "timezone": zod.string(),
   "currency": zod.string(),

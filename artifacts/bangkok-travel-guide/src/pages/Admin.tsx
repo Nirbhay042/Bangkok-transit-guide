@@ -1,16 +1,19 @@
 import { useMemo, useState } from "react";
 import { useAuth } from "@clerk/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { Workbook } from "exceljs";
 import {
   Activity,
   AlertTriangle,
   ArrowRight,
+  Bell,
   CheckCircle2,
   Database,
   Download,
   Eye,
   FileText,
   FileClock,
+  FileSpreadsheet,
   Flag,
   MessageSquare,
   Pencil,
@@ -25,6 +28,7 @@ import { Link } from "wouter";
 import { AppShell, ErrorPanel, LoadingPanel } from "../components/AppShell";
 import AdminAnalyticsPanel from "./AdminAnalytics";
 import AdminContentWorkspace from "./AdminContentWorkspace";
+import AdminNotificationsWorkspace from "./AdminNotificationsWorkspace";
 import "./AdminFeedback.css";
 
 type AdminAccess = { canAdmin: boolean };
@@ -104,7 +108,7 @@ type AdminFeedbackPage = {
 };
 type ErrorList = { events: ErrorEvent[] };
 type AuditList = { events: AuditEvent[] };
-type AdminTab = "overview" | "analytics" | "users" | "content" | "alerts" | "audit" | "feedback";
+type AdminTab = "overview" | "analytics" | "users" | "content" | "notifications" | "alerts" | "audit" | "feedback";
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
@@ -117,6 +121,52 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
     throw new Error(body.error || `Request failed (${response.status})`);
   }
   return response.json() as Promise<T>;
+}
+
+function parseCsvRows(csv: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = "";
+  let quoted = false;
+  const text = csv.replace(/^\uFEFF/, "");
+  for (let index = 0; index < text.length; index += 1) {
+    const character = text[index];
+    if (quoted && character === '"' && text[index + 1] === '"') {
+      field += '"';
+      index += 1;
+    } else if (character === '"') {
+      quoted = !quoted;
+    } else if (character === "," && !quoted) {
+      row.push(field);
+      field = "";
+    } else if ((character === "\n" || character === "\r") && !quoted) {
+      row.push(field);
+      if (row.some((cell) => cell.length > 0)) rows.push(row);
+      row = [];
+      field = "";
+      if (character === "\r" && text[index + 1] === "\n") index += 1;
+    } else {
+      field += character;
+    }
+  }
+  if (field.length || row.length) {
+    row.push(field);
+    if (row.some((cell) => cell.length > 0)) rows.push(row);
+  }
+  return rows;
+}
+
+function downloadXlsx(workbook: Workbook, fileName: string): Promise<void> {
+  return workbook.xlsx.writeBuffer().then((buffer) => {
+    const objectUrl = URL.createObjectURL(new Blob([buffer as BlobPart], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    }));
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = fileName;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  });
 }
 
 function formatDate(value: string | number | null | undefined): string {
@@ -239,6 +289,27 @@ export default function Admin() {
     },
     onSuccess: () => setFeedback("Filtered user directory downloaded as CSV."),
   });
+  const exportUsersExcel = useMutation({
+    mutationFn: async () => {
+      const params = new URLSearchParams({ q: search, status: userStatus, sort: userSort });
+      const response = await fetch(`/api/admin/users/export?${params}`, { credentials: "include" });
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({})) as { error?: string };
+        throw new Error(body.error || "User export failed.");
+      }
+      const ExcelJS = await import("exceljs");
+      const workbook = new ExcelJS.Workbook();
+      workbook.creator = "Bangkok Transit Guide";
+      const sheet = workbook.addWorksheet("Users");
+      sheet.addRows(parseCsvRows(await response.text()));
+      const header = sheet.getRow(1);
+      header.font = { bold: true, color: { argb: "FF17365D" } };
+      header.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEAF1FA" } };
+      sheet.columns.forEach((column) => { column.width = 20; });
+      await downloadXlsx(workbook, "bangkok-transit-guide-users.xlsx");
+    },
+    onSuccess: () => setFeedback("Filtered user directory downloaded as an Excel workbook."),
+  });
   const resolveEvent = useMutation({
     mutationFn: (id: number) =>
       requestJson<{ success: boolean }>(`/api/admin/errors/${id}/resolve`, { method: "POST" }),
@@ -255,6 +326,7 @@ export default function Admin() {
     { id: "analytics" as const, label: "Analytics", Icon: Eye },
     { id: "users" as const, label: "Users", Icon: Users },
     { id: "content" as const, label: "Content & site", Icon: FileText },
+    { id: "notifications" as const, label: "Notifications", Icon: Bell },
     { id: "alerts" as const, label: "Errors & alerts", Icon: AlertTriangle },
     { id: "audit" as const, label: "Admin activity", Icon: FileClock },
     { id: "feedback" as const, label: "Feedback", Icon: MessageSquare },
@@ -301,6 +373,7 @@ export default function Admin() {
             void cache.invalidateQueries({ queryKey: ["/api/admin/content"] });
             void cache.invalidateQueries({ queryKey: ["/api/admin/settings"] });
             void cache.invalidateQueries({ queryKey: ["/api/admin/seo"] });
+            void cache.invalidateQueries({ queryKey: ["admin-notifications"] });
           }} aria-label="Refresh admin data" title="Refresh">
             <RefreshCw size={15} />
           </button>
@@ -366,6 +439,7 @@ export default function Admin() {
 
         {tab === "analytics" && <AdminAnalyticsPanel />}
         {tab === "content" && <AdminContentWorkspace />}
+        {tab === "notifications" && <AdminNotificationsWorkspace />}
 
         {tab === "users" && (
           <section className="admin-section" aria-label="User directory">
@@ -389,6 +463,9 @@ export default function Admin() {
               </label>
               <button className="admin-action" type="button" disabled={exportUsers.isPending} onClick={() => exportUsers.mutate()}>
                 <Download size={15} /> {exportUsers.isPending ? "Preparing…" : "Export CSV"}
+              </button>
+              <button className="admin-action" type="button" disabled={exportUsersExcel.isPending} onClick={() => exportUsersExcel.mutate()}>
+                <FileSpreadsheet size={15} /> {exportUsersExcel.isPending ? "Preparing…" : "Export Excel"}
               </button>
             </div>
             <form className="admin-invite-form" onSubmit={(event) => {
@@ -450,6 +527,7 @@ export default function Admin() {
                 {inviteUser.isError && <p className="admin-error" role="alert">{inviteUser.error.message}</p>}
                 {editUserProfile.isError && <p className="admin-error" role="alert">{editUserProfile.error.message}</p>}
                 {exportUsers.isError && <p className="admin-error" role="alert">{exportUsers.error.message}</p>}
+                {exportUsersExcel.isError && <p className="admin-error" role="alert">{exportUsersExcel.error.message}</p>}
               </>
             )}
           </section>

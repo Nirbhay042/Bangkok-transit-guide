@@ -4,6 +4,7 @@ import {
   Activity,
   Download,
   Eye,
+  FileSpreadsheet,
   Printer,
   RefreshCw,
   ShieldCheck,
@@ -120,8 +121,8 @@ const FEATURE_LABELS: Record<string, string> = {
   community: "Community",
 };
 
-function downloadReport(report: AdminAnalyticsReport): void {
-  const rows = [
+function reportRows(report: AdminAnalyticsReport): (string | number)[][] {
+  return [
     ["Metric", "Value"],
     ["Registered accounts", report.metrics.registeredUsers],
     ["Unique visitors in selected range", report.metrics.visitors],
@@ -153,7 +154,11 @@ function downloadReport(report: AdminAnalyticsReport): void {
     [],
     ["Date", "Visitors", "Sessions", "Page views", "Registrations"],
     ...report.daily.map((item) => [item.day, item.visitors, item.sessions, item.pageViews, item.registrations]),
-  ];
+  ] as (string | number)[][];
+}
+
+function downloadReport(report: AdminAnalyticsReport): void {
+  const rows = reportRows(report);
   const csv = rows.map((row) => row.map((cell) => {
     const text = String(cell ?? "");
     return `"${text.replaceAll('"', '""')}"`;
@@ -164,6 +169,36 @@ function downloadReport(report: AdminAnalyticsReport): void {
   link.download = `bangkok-transit-guide-analytics-${report.range}.csv`;
   link.click();
   URL.revokeObjectURL(url);
+}
+
+async function downloadExcelReport(report: AdminAnalyticsReport): Promise<void> {
+  const ExcelJS = await import("exceljs");
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = "Bangkok Transit Guide";
+  workbook.created = new Date();
+  const sheet = workbook.addWorksheet("Analytics");
+  const rows = reportRows(report);
+  sheet.addRows(rows);
+  sheet.columns.forEach((column, index) => {
+    const widths = sheet.getColumn(index + 1).values.map((value) => String(value ?? "").length + 2);
+    column.width = Math.min(32, Math.max(14, ...widths));
+  });
+  const headerRows = [1, rows.findIndex((row) => row[0] === "Top pages") + 1, rows.findIndex((row) => row[0] === "Page performance") + 1, rows.findIndex((row) => row[0] === "Top features") + 1]
+    .filter((row) => row > 0);
+  for (const rowNumber of headerRows) {
+    const row = sheet.getRow(rowNumber);
+    row.font = { bold: true, color: { argb: "FF17365D" } };
+    row.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEAF1FA" } };
+  }
+  const buffer = await workbook.xlsx.writeBuffer();
+  const url = URL.createObjectURL(new Blob([buffer as BlobPart], {
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `bangkok-transit-guide-analytics-${report.range}.xlsx`;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function CountList({
@@ -196,6 +231,8 @@ export default function AdminAnalyticsPanel() {
   const [range, setRange] = useState<Range>("30d");
   const [startDate, setStartDate] = useState(bangkokTodayKey());
   const [endDate, setEndDate] = useState(bangkokTodayKey());
+  const [excelExporting, setExcelExporting] = useState(false);
+  const [excelExportError, setExcelExportError] = useState("");
   const [widgets, setWidgets] = useState<Record<WidgetId, boolean>>(() => {
     const defaults = Object.fromEntries(DASHBOARD_WIDGETS.map(({ id }) => [id, true])) as Record<WidgetId, boolean>;
     try {
@@ -296,6 +333,15 @@ export default function AdminAnalyticsPanel() {
           <button type="button" onClick={() => downloadReport(data)}>
             <Download size={15} /> Export CSV
           </button>
+          <button type="button" disabled={excelExporting} onClick={() => {
+            setExcelExportError("");
+            setExcelExporting(true);
+            void downloadExcelReport(data).catch((error: unknown) => {
+              setExcelExportError(error instanceof Error ? error.message : "Excel export failed.");
+            }).finally(() => setExcelExporting(false));
+          }}>
+            <FileSpreadsheet size={15} /> {excelExporting ? "Preparing…" : "Export Excel"}
+          </button>
             <button type="button" onClick={() => window.print()}>
               <Printer size={15} /> Print / PDF
             </button>
@@ -309,6 +355,7 @@ export default function AdminAnalyticsPanel() {
             </details>
         </div>
       </div>
+      {excelExportError && <p className="admin-analytics-note" role="alert">{excelExportError}</p>}
 
       {widgets.summary && <div className="admin-analytics-kpis">
         {metrics.map(({ label, value, Icon }) => (

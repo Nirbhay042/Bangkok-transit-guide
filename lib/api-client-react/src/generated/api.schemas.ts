@@ -515,6 +515,71 @@ export interface AdminContentLinkAudit {
   items: AdminContentLinkAuditItem[];
 }
 
+export interface UserNotification {
+  id: number;
+  title: string;
+  body: string;
+  createdAt: string;
+  /** @nullable */
+  readAt: string | null;
+}
+
+export interface UserNotificationList {
+  items: UserNotification[];
+  unreadCount: number;
+}
+
+export type AdminNotificationInputStatus = typeof AdminNotificationInputStatus[keyof typeof AdminNotificationInputStatus];
+
+
+export const AdminNotificationInputStatus = {
+  draft: 'draft',
+  published: 'published',
+} as const;
+
+export interface AdminNotificationInput {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  title: string;
+  /**
+     * @minLength 1
+     * @maxLength 4000
+     */
+  body: string;
+  status: AdminNotificationInputStatus;
+  /** @nullable */
+  expiresAt?: string | null;
+}
+
+export type AdminNotificationStatus = typeof AdminNotificationStatus[keyof typeof AdminNotificationStatus];
+
+
+export const AdminNotificationStatus = {
+  draft: 'draft',
+  published: 'published',
+  archived: 'archived',
+} as const;
+
+export interface AdminNotification {
+  id: number;
+  title: string;
+  body: string;
+  status: AdminNotificationStatus;
+  createdAt: string;
+  updatedAt: string;
+  /** @nullable */
+  publishedAt: string | null;
+  /** @nullable */
+  expiresAt: string | null;
+  readCount: number;
+}
+
+export interface AdminNotificationList {
+  items: AdminNotification[];
+}
+
 export type PublicAnnouncementListItemsItem = {
   id: number;
   title: string;
@@ -534,6 +599,14 @@ export const SiteSettingsThemeMode = {
   system: 'system',
   light: 'light',
   dark: 'dark',
+} as const;
+
+export type SiteSettingsFontFamily = typeof SiteSettingsFontFamily[keyof typeof SiteSettingsFontFamily];
+
+
+export const SiteSettingsFontFamily = {
+  'plus-jakarta-sans': 'plus-jakarta-sans',
+  system: 'system',
 } as const;
 
 export type SiteSettingsSocialLinks = {
@@ -565,6 +638,7 @@ export interface SiteSettings {
   primaryColor: string;
   secondaryColor: string;
   themeMode: SiteSettingsThemeMode;
+  fontFamily: SiteSettingsFontFamily;
   language: string;
   timezone: string;
   currency: string;
@@ -583,6 +657,14 @@ export const SiteSettingsUpdateThemeMode = {
   system: 'system',
   light: 'light',
   dark: 'dark',
+} as const;
+
+export type SiteSettingsUpdateFontFamily = typeof SiteSettingsUpdateFontFamily[keyof typeof SiteSettingsUpdateFontFamily];
+
+
+export const SiteSettingsUpdateFontFamily = {
+  'plus-jakarta-sans': 'plus-jakarta-sans',
+  system: 'system',
 } as const;
 
 export type SiteSettingsUpdateSocialLinks = {
@@ -615,6 +697,7 @@ export interface SiteSettingsUpdate {
   /** @pattern ^#[0-9A-Fa-f]{6}$ */
   secondaryColor?: string;
   themeMode?: SiteSettingsUpdateThemeMode;
+  fontFamily?: SiteSettingsUpdateFontFamily;
   /** @maxLength 16 */
   language?: string;
   /** @maxLength 80 */
@@ -1613,6 +1696,10 @@ export const ListAdminContentStatus = {
   published: 'published',
   scheduled: 'scheduled',
 } as const;
+
+export type MarkMyNotificationRead200 = {
+  success: boolean;
+};
 
 export type GetPublicSeoOverrideParams = {
 /**

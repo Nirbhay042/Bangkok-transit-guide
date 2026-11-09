@@ -530,6 +530,104 @@ paths:
               schema: { $ref: "#/components/schemas/AdminContentLinkAudit" }
         "401": { description: Sign-in required }
         "403": { description: Administrator access required }
+  /notifications:
+    get:
+      operationId: listMyNotifications
+      tags: [notifications]
+      responses:
+        "200":
+          description: Notifications for the signed-in user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserNotificationList" }
+        "401": { description: Sign-in required }
+  /notifications/{id}/read:
+    post:
+      operationId: markMyNotificationRead
+      tags: [notifications]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Notification marked read
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                required: [success]
+        "401": { description: Sign-in required }
+        "404": { description: Notification not found }
+  /admin/notifications:
+    get:
+      operationId: listAdminNotifications
+      tags: [admin-content]
+      responses:
+        "200":
+          description: Notification drafts, published messages and read counts
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminNotificationList" }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+    post:
+      operationId: createAdminNotification
+      tags: [admin-content]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminNotificationInput" }
+      responses:
+        "201":
+          description: Notification created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminNotification" }
+        "400": { description: Invalid notification content }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+  /admin/notifications/{id}:
+    patch:
+      operationId: updateAdminNotification
+      tags: [admin-content]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminNotificationInput" }
+      responses:
+        "200":
+          description: Notification updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminNotification" }
+        "400": { description: Invalid notification content }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "404": { description: Notification not found }
+    delete:
+      operationId: archiveAdminNotification
+      tags: [admin-content]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "204": { description: Notification archived }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "404": { description: Notification not found }
   /announcements:
     get:
       operationId: listPublicAnnouncements
@@ -1850,6 +1948,51 @@ components:
           type: array
           items: { $ref: "#/components/schemas/AdminContentLinkAuditItem" }
       required: [checkedAt, totalLinks, brokenLinks, items]
+    UserNotification:
+      type: object
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        body: { type: string }
+        createdAt: { type: string, format: date-time }
+        readAt: { type: [string, "null"], format: date-time }
+      required: [id, title, body, createdAt, readAt]
+    UserNotificationList:
+      type: object
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/UserNotification" }
+        unreadCount: { type: integer }
+      required: [items, unreadCount]
+    AdminNotificationInput:
+      type: object
+      properties:
+        title: { type: string, minLength: 1, maxLength: 160 }
+        body: { type: string, minLength: 1, maxLength: 4000 }
+        status: { type: string, enum: [draft, published] }
+        expiresAt: { type: [string, "null"], format: date-time }
+      required: [title, body, status]
+    AdminNotification:
+      type: object
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        body: { type: string }
+        status: { type: string, enum: [draft, published, archived] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        publishedAt: { type: [string, "null"], format: date-time }
+        expiresAt: { type: [string, "null"], format: date-time }
+        readCount: { type: integer }
+      required: [id, title, body, status, createdAt, updatedAt, publishedAt, expiresAt, readCount]
+    AdminNotificationList:
+      type: object
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/AdminNotification" }
+      required: [items]
     PublicAnnouncementList:
       type: object
       properties:
@@ -1875,6 +2018,7 @@ components:
         primaryColor: { type: string }
         secondaryColor: { type: string }
         themeMode: { type: string, enum: [system, light, dark] }
+        fontFamily: { type: string, enum: [plus-jakarta-sans, system] }
         language: { type: string }
         timezone: { type: string }
         currency: { type: string }
@@ -1895,7 +2039,7 @@ components:
           maxItems: 12
           items: { $ref: "#/components/schemas/SiteNavigationLink" }
         maintenanceMode: { type: boolean }
-      required: [siteName, description, contactEmail, logoUrl, faviconUrl, primaryColor, secondaryColor, themeMode, language, timezone, currency, socialLinks, customHeaderLinks, customFooterLinks, maintenanceMode]
+      required: [siteName, description, contactEmail, logoUrl, faviconUrl, primaryColor, secondaryColor, themeMode, fontFamily, language, timezone, currency, socialLinks, customHeaderLinks, customFooterLinks, maintenanceMode]
     SiteSettingsUpdate:
       type: object
       properties:
@@ -1907,6 +2051,7 @@ components:
         primaryColor: { type: string, pattern: "^#[0-9A-Fa-f]{6}$" }
         secondaryColor: { type: string, pattern: "^#[0-9A-Fa-f]{6}$" }
         themeMode: { type: string, enum: [system, light, dark] }
+        fontFamily: { type: string, enum: [plus-jakarta-sans, system] }
         language: { type: string, maxLength: 16 }
         timezone: { type: string, maxLength: 80 }
         currency: { type: string, pattern: "^[A-Z]{3}$" }

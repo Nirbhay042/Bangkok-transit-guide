@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { SiteNavigationLink } from './siteNavigationLink';
+import type { SiteSettingsUpdateFontFamily } from './siteSettingsUpdateFontFamily';
 import type { SiteSettingsUpdateSocialLinks } from './siteSettingsUpdateSocialLinks';
 import type { SiteSettingsUpdateThemeMode } from './siteSettingsUpdateThemeMode';
 
@@ -28,6 +29,7 @@ export interface SiteSettingsUpdate {
   /** @pattern ^#[0-9A-Fa-f]{6}$ */
   secondaryColor?: string;
   themeMode?: SiteSettingsUpdateThemeMode;
+  fontFamily?: SiteSettingsUpdateFontFamily;
   /** @maxLength 16 */
   language?: string;
   /** @maxLength 80 */

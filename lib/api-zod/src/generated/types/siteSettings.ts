@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { SiteNavigationLink } from './siteNavigationLink';
+import type { SiteSettingsFontFamily } from './siteSettingsFontFamily';
 import type { SiteSettingsSocialLinks } from './siteSettingsSocialLinks';
 import type { SiteSettingsThemeMode } from './siteSettingsThemeMode';
 
@@ -18,6 +19,7 @@ export interface SiteSettings {
   primaryColor: string;
   secondaryColor: string;
   themeMode: SiteSettingsThemeMode;
+  fontFamily: SiteSettingsFontFamily;
   language: string;
   timezone: string;
   currency: string;

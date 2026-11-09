@@ -44,6 +44,7 @@ const defaultSettings = {
   primaryColor: "#153a64",
   secondaryColor: "#1aa276",
   themeMode: "system" as const,
+  fontFamily: "plus-jakarta-sans" as const,
   language: "en-GB",
   timezone: "Asia/Bangkok",
   currency: "THB",

@@ -31,6 +31,9 @@ import type {
   AdminContentUpdate,
   AdminContentVersionList,
   AdminFeedbackPage,
+  AdminNotification,
+  AdminNotificationInput,
+  AdminNotificationList,
   AdminOverview,
   AdminRedirect,
   AdminRedirectInput,
@@ -77,6 +80,7 @@ import type {
   MapSavedLocation,
   MapSavedLocationInput,
   MapSavedLocationList,
+  MarkMyNotificationRead200,
   MetroLinesResponse,
   MetroTimetableResponse,
   ModerationAccess,
@@ -117,7 +121,8 @@ import type {
   TripPlanRequest,
   TripShare,
   TripShareInput,
-  TripUpdate
+  TripUpdate,
+  UserNotificationList
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -2184,6 +2189,449 @@ export function useGetAdminContentLinkAudit<TData = Awaited<ReturnType<typeof ge
 
 
 
+
+export const getListMyNotificationsUrl = () => {
+
+
+
+
+  return `/api/notifications`
+}
+
+export const listMyNotifications = async ( options?: Parameters<typeof customFetch>[1]): Promise<UserNotificationList> => {
+
+  return customFetch<UserNotificationList>(getListMyNotificationsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMyNotificationsQueryKey = () => {
+    return [
+    `/api/notifications`
+    ] as const;
+    }
+
+
+export const getListMyNotificationsQueryOptions = <TData = Awaited<ReturnType<typeof listMyNotifications>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMyNotifications>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMyNotificationsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMyNotifications>>> = ({ signal }) => listMyNotifications({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMyNotifications>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListMyNotificationsQueryResult = NonNullable<Awaited<ReturnType<typeof listMyNotifications>>>
+export type ListMyNotificationsQueryError = ErrorType<void>
+
+
+
+export function useListMyNotifications<TData = Awaited<ReturnType<typeof listMyNotifications>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMyNotifications>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListMyNotificationsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getMarkMyNotificationReadUrl = (id: number,) => {
+
+
+
+
+  return `/api/notifications/${id}/read`
+}
+
+export const markMyNotificationRead = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<MarkMyNotificationRead200> => {
+
+  return customFetch<MarkMyNotificationRead200>(getMarkMyNotificationReadUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getMarkMyNotificationReadMutationKey = () => ['markMyNotificationRead'] as const;
+
+export const getMarkMyNotificationReadMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markMyNotificationRead>>, TError,MarkMyNotificationReadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof markMyNotificationRead>>, TError,MarkMyNotificationReadMutationVariables, TContext> => {
+
+const mutationKey = getMarkMyNotificationReadMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof markMyNotificationRead>>, MarkMyNotificationReadMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  markMyNotificationRead(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarkMyNotificationReadMutationResult = NonNullable<Awaited<ReturnType<typeof markMyNotificationRead>>>
+
+    export type MarkMyNotificationReadMutationError = ErrorType<void>
+    export type MarkMyNotificationReadMutationVariables = {id: number}
+
+    export const useMarkMyNotificationRead = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markMyNotificationRead>>, TError,MarkMyNotificationReadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof markMyNotificationRead>>,
+        TError,
+        MarkMyNotificationReadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMarkMyNotificationReadMutationOptions(options));
+    }
+
+export const getListAdminNotificationsUrl = () => {
+
+
+
+
+  return `/api/admin/notifications`
+}
+
+export const listAdminNotifications = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminNotificationList> => {
+
+  return customFetch<AdminNotificationList>(getListAdminNotificationsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdminNotificationsQueryKey = () => {
+    return [
+    `/api/admin/notifications`
+    ] as const;
+    }
+
+
+export const getListAdminNotificationsQueryOptions = <TData = Awaited<ReturnType<typeof listAdminNotifications>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminNotifications>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminNotificationsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminNotifications>>> = ({ signal }) => listAdminNotifications({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminNotifications>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAdminNotificationsQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminNotifications>>>
+export type ListAdminNotificationsQueryError = ErrorType<void>
+
+
+
+export function useListAdminNotifications<TData = Awaited<ReturnType<typeof listAdminNotifications>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminNotifications>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAdminNotificationsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateAdminNotificationUrl = () => {
+
+
+
+
+  return `/api/admin/notifications`
+}
+
+export const createAdminNotification = async (adminNotificationInput: AdminNotificationInput, options?: Parameters<typeof customFetch>[1]): Promise<AdminNotification> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminNotification>(getCreateAdminNotificationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminNotificationInput)
+  }
+);}
+
+
+
+
+
+export const getCreateAdminNotificationMutationKey = () => ['createAdminNotification'] as const;
+
+export const getCreateAdminNotificationMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminNotification>>, TError,CreateAdminNotificationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createAdminNotification>>, TError,CreateAdminNotificationMutationVariables, TContext> => {
+
+const mutationKey = getCreateAdminNotificationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAdminNotification>>, CreateAdminNotificationMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createAdminNotification(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateAdminNotificationMutationResult = NonNullable<Awaited<ReturnType<typeof createAdminNotification>>>
+    export type CreateAdminNotificationMutationBody = BodyType<AdminNotificationInput>
+    export type CreateAdminNotificationMutationError = ErrorType<void>
+    export type CreateAdminNotificationMutationVariables = {data: BodyType<AdminNotificationInput>}
+
+    export const useCreateAdminNotification = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminNotification>>, TError,CreateAdminNotificationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createAdminNotification>>,
+        TError,
+        CreateAdminNotificationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateAdminNotificationMutationOptions(options));
+    }
+
+export const getUpdateAdminNotificationUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/notifications/${id}`
+}
+
+export const updateAdminNotification = async (id: number,
+    adminNotificationInput: AdminNotificationInput, options?: Parameters<typeof customFetch>[1]): Promise<AdminNotification> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminNotification>(getUpdateAdminNotificationUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminNotificationInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateAdminNotificationMutationKey = () => ['updateAdminNotification'] as const;
+
+export const getUpdateAdminNotificationMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminNotification>>, TError,UpdateAdminNotificationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminNotification>>, TError,UpdateAdminNotificationMutationVariables, TContext> => {
+
+const mutationKey = getUpdateAdminNotificationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminNotification>>, UpdateAdminNotificationMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateAdminNotification(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminNotificationMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminNotification>>>
+    export type UpdateAdminNotificationMutationBody = BodyType<AdminNotificationInput>
+    export type UpdateAdminNotificationMutationError = ErrorType<void>
+    export type UpdateAdminNotificationMutationVariables = {id: number;data: BodyType<AdminNotificationInput>}
+
+    export const useUpdateAdminNotification = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminNotification>>, TError,UpdateAdminNotificationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminNotification>>,
+        TError,
+        UpdateAdminNotificationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateAdminNotificationMutationOptions(options));
+    }
+
+export const getArchiveAdminNotificationUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/notifications/${id}`
+}
+
+export const archiveAdminNotification = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getArchiveAdminNotificationUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getArchiveAdminNotificationMutationKey = () => ['archiveAdminNotification'] as const;
+
+export const getArchiveAdminNotificationMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof archiveAdminNotification>>, TError,ArchiveAdminNotificationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof archiveAdminNotification>>, TError,ArchiveAdminNotificationMutationVariables, TContext> => {
+
+const mutationKey = getArchiveAdminNotificationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof archiveAdminNotification>>, ArchiveAdminNotificationMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  archiveAdminNotification(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ArchiveAdminNotificationMutationResult = NonNullable<Awaited<ReturnType<typeof archiveAdminNotification>>>
+
+    export type ArchiveAdminNotificationMutationError = ErrorType<void>
+    export type ArchiveAdminNotificationMutationVariables = {id: number}
+
+    export const useArchiveAdminNotification = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof archiveAdminNotification>>, TError,ArchiveAdminNotificationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof archiveAdminNotification>>,
+        TError,
+        ArchiveAdminNotificationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getArchiveAdminNotificationMutationOptions(options));
+    }
 
 export const getListPublicAnnouncementsUrl = () => {
 
