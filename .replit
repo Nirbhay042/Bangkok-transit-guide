@@ -125,6 +125,10 @@ timeoutMs = 20000
 MODERATOR_EMAILS = "manthanborse0011@gmail.com"
 ADMIN_EMAILS = "nirbhaykumar79749@gmail.com,25bme042@iiitdmj.ac.in"
 
+[userenv.development]
+STAGING_DATABASE_NAME = "neondb"
+APP_ENV = "development"
+
 [nix]
 channel = "stable-25_05"
 packages = ["tesseract", "osmium-tool"]
