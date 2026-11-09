@@ -20,6 +20,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AdminAlertThresholds,
+  AdminAlertThresholdsResponse,
   AdminAnalyticsReport,
   AdminBrowserPerformance,
   AdminContentInput,
@@ -34,6 +36,9 @@ import type {
   AdminFeedbackEntry,
   AdminFeedbackPage,
   AdminFeedbackTriageInput,
+  AdminIntelligenceAnswer,
+  AdminIntelligenceHealthSnapshot,
+  AdminIntelligenceQuestionInput,
   AdminMonitoringSnapshot,
   AdminNotification,
   AdminNotificationInput,
@@ -45,6 +50,9 @@ import type {
   AdminSeoOverride,
   AdminSeoOverrideInput,
   AdminSeoOverrideList,
+  AdminSeoReviewContentList,
+  AdminSeoReviewInput,
+  AdminSeoReviewResponse,
   AdminSessionList,
   AdminSessionRevocation,
   AdminUser,
@@ -575,6 +583,501 @@ export function useGetAdminMonitoringSnapshot<TData = Awaited<ReturnType<typeof 
 
 
 
+
+export const getGetAdminIntelligenceHealthUrl = () => {
+
+
+
+
+  return `/api/admin/intelligence/health`
+}
+
+/**
+ * @summary Get privacy-limited health signals and traffic trend analysis
+ */
+export const getAdminIntelligenceHealth = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminIntelligenceHealthSnapshot> => {
+
+  return customFetch<AdminIntelligenceHealthSnapshot>(getGetAdminIntelligenceHealthUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminIntelligenceHealthQueryKey = () => {
+    return [
+    `/api/admin/intelligence/health`
+    ] as const;
+    }
+
+
+export const getGetAdminIntelligenceHealthQueryOptions = <TData = Awaited<ReturnType<typeof getAdminIntelligenceHealth>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminIntelligenceHealth>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminIntelligenceHealthQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminIntelligenceHealth>>> = ({ signal }) => getAdminIntelligenceHealth({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminIntelligenceHealth>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminIntelligenceHealthQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminIntelligenceHealth>>>
+export type GetAdminIntelligenceHealthQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get privacy-limited health signals and traffic trend analysis
+ */
+
+export function useGetAdminIntelligenceHealth<TData = Awaited<ReturnType<typeof getAdminIntelligenceHealth>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminIntelligenceHealth>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminIntelligenceHealthQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getAskAdminIntelligenceAssistantUrl = () => {
+
+
+
+
+  return `/api/admin/intelligence/ask`
+}
+
+/**
+ * @summary Ask a question about the fixed privacy-limited admin snapshot
+ */
+export const askAdminIntelligenceAssistant = async (adminIntelligenceQuestionInput: AdminIntelligenceQuestionInput, options?: Parameters<typeof customFetch>[1]): Promise<AdminIntelligenceAnswer> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminIntelligenceAnswer>(getAskAdminIntelligenceAssistantUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminIntelligenceQuestionInput)
+  }
+);}
+
+
+
+
+
+export const getAskAdminIntelligenceAssistantMutationKey = () => ['askAdminIntelligenceAssistant'] as const;
+
+export const getAskAdminIntelligenceAssistantMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof askAdminIntelligenceAssistant>>, TError,AskAdminIntelligenceAssistantMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof askAdminIntelligenceAssistant>>, TError,AskAdminIntelligenceAssistantMutationVariables, TContext> => {
+
+const mutationKey = getAskAdminIntelligenceAssistantMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof askAdminIntelligenceAssistant>>, AskAdminIntelligenceAssistantMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  askAdminIntelligenceAssistant(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AskAdminIntelligenceAssistantMutationResult = NonNullable<Awaited<ReturnType<typeof askAdminIntelligenceAssistant>>>
+    export type AskAdminIntelligenceAssistantMutationBody = BodyType<AdminIntelligenceQuestionInput>
+    export type AskAdminIntelligenceAssistantMutationError = ErrorType<void>
+    export type AskAdminIntelligenceAssistantMutationVariables = {data: BodyType<AdminIntelligenceQuestionInput>}
+
+    /**
+ * @summary Ask a question about the fixed privacy-limited admin snapshot
+ */
+export const useAskAdminIntelligenceAssistant = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof askAdminIntelligenceAssistant>>, TError,AskAdminIntelligenceAssistantMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof askAdminIntelligenceAssistant>>,
+        TError,
+        AskAdminIntelligenceAssistantMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAskAdminIntelligenceAssistantMutationOptions(options));
+    }
+
+export const getGetAdminIntelligenceAlertThresholdsUrl = () => {
+
+
+
+
+  return `/api/admin/intelligence/alert-thresholds`
+}
+
+/**
+ * @summary Get administrator-configured alert thresholds
+ */
+export const getAdminIntelligenceAlertThresholds = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminAlertThresholdsResponse> => {
+
+  return customFetch<AdminAlertThresholdsResponse>(getGetAdminIntelligenceAlertThresholdsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminIntelligenceAlertThresholdsQueryKey = () => {
+    return [
+    `/api/admin/intelligence/alert-thresholds`
+    ] as const;
+    }
+
+
+export const getGetAdminIntelligenceAlertThresholdsQueryOptions = <TData = Awaited<ReturnType<typeof getAdminIntelligenceAlertThresholds>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminIntelligenceAlertThresholds>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminIntelligenceAlertThresholdsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminIntelligenceAlertThresholds>>> = ({ signal }) => getAdminIntelligenceAlertThresholds({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminIntelligenceAlertThresholds>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminIntelligenceAlertThresholdsQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminIntelligenceAlertThresholds>>>
+export type GetAdminIntelligenceAlertThresholdsQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get administrator-configured alert thresholds
+ */
+
+export function useGetAdminIntelligenceAlertThresholds<TData = Awaited<ReturnType<typeof getAdminIntelligenceAlertThresholds>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminIntelligenceAlertThresholds>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminIntelligenceAlertThresholdsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateAdminIntelligenceAlertThresholdsUrl = () => {
+
+
+
+
+  return `/api/admin/intelligence/alert-thresholds`
+}
+
+/**
+ * @summary Save administrator-configured alert thresholds
+ */
+export const updateAdminIntelligenceAlertThresholds = async (adminAlertThresholds: AdminAlertThresholds, options?: Parameters<typeof customFetch>[1]): Promise<AdminAlertThresholdsResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminAlertThresholdsResponse>(getUpdateAdminIntelligenceAlertThresholdsUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminAlertThresholds)
+  }
+);}
+
+
+
+
+
+export const getUpdateAdminIntelligenceAlertThresholdsMutationKey = () => ['updateAdminIntelligenceAlertThresholds'] as const;
+
+export const getUpdateAdminIntelligenceAlertThresholdsMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminIntelligenceAlertThresholds>>, TError,UpdateAdminIntelligenceAlertThresholdsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminIntelligenceAlertThresholds>>, TError,UpdateAdminIntelligenceAlertThresholdsMutationVariables, TContext> => {
+
+const mutationKey = getUpdateAdminIntelligenceAlertThresholdsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminIntelligenceAlertThresholds>>, UpdateAdminIntelligenceAlertThresholdsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateAdminIntelligenceAlertThresholds(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminIntelligenceAlertThresholdsMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminIntelligenceAlertThresholds>>>
+    export type UpdateAdminIntelligenceAlertThresholdsMutationBody = BodyType<AdminAlertThresholds>
+    export type UpdateAdminIntelligenceAlertThresholdsMutationError = ErrorType<void>
+    export type UpdateAdminIntelligenceAlertThresholdsMutationVariables = {data: BodyType<AdminAlertThresholds>}
+
+    /**
+ * @summary Save administrator-configured alert thresholds
+ */
+export const useUpdateAdminIntelligenceAlertThresholds = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminIntelligenceAlertThresholds>>, TError,UpdateAdminIntelligenceAlertThresholdsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminIntelligenceAlertThresholds>>,
+        TError,
+        UpdateAdminIntelligenceAlertThresholdsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateAdminIntelligenceAlertThresholdsMutationOptions(options));
+    }
+
+export const getListAdminSeoReviewContentUrl = () => {
+
+
+
+
+  return `/api/admin/intelligence/seo-content`
+}
+
+/**
+ * @summary List published content pages available for SEO review
+ */
+export const listAdminSeoReviewContent = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminSeoReviewContentList> => {
+
+  return customFetch<AdminSeoReviewContentList>(getListAdminSeoReviewContentUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdminSeoReviewContentQueryKey = () => {
+    return [
+    `/api/admin/intelligence/seo-content`
+    ] as const;
+    }
+
+
+export const getListAdminSeoReviewContentQueryOptions = <TData = Awaited<ReturnType<typeof listAdminSeoReviewContent>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminSeoReviewContent>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminSeoReviewContentQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminSeoReviewContent>>> = ({ signal }) => listAdminSeoReviewContent({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminSeoReviewContent>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAdminSeoReviewContentQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminSeoReviewContent>>>
+export type ListAdminSeoReviewContentQueryError = ErrorType<void>
+
+
+/**
+ * @summary List published content pages available for SEO review
+ */
+
+export function useListAdminSeoReviewContent<TData = Awaited<ReturnType<typeof listAdminSeoReviewContent>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminSeoReviewContent>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAdminSeoReviewContentQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateAdminSeoReviewUrl = () => {
+
+
+
+
+  return `/api/admin/intelligence/seo-review`
+}
+
+/**
+ * @summary Draft SEO suggestions for one published content page
+ */
+export const createAdminSeoReview = async (adminSeoReviewInput: AdminSeoReviewInput, options?: Parameters<typeof customFetch>[1]): Promise<AdminSeoReviewResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminSeoReviewResponse>(getCreateAdminSeoReviewUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminSeoReviewInput)
+  }
+);}
+
+
+
+
+
+export const getCreateAdminSeoReviewMutationKey = () => ['createAdminSeoReview'] as const;
+
+export const getCreateAdminSeoReviewMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminSeoReview>>, TError,CreateAdminSeoReviewMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createAdminSeoReview>>, TError,CreateAdminSeoReviewMutationVariables, TContext> => {
+
+const mutationKey = getCreateAdminSeoReviewMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAdminSeoReview>>, CreateAdminSeoReviewMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createAdminSeoReview(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateAdminSeoReviewMutationResult = NonNullable<Awaited<ReturnType<typeof createAdminSeoReview>>>
+    export type CreateAdminSeoReviewMutationBody = BodyType<AdminSeoReviewInput>
+    export type CreateAdminSeoReviewMutationError = ErrorType<void>
+    export type CreateAdminSeoReviewMutationVariables = {data: BodyType<AdminSeoReviewInput>}
+
+    /**
+ * @summary Draft SEO suggestions for one published content page
+ */
+export const useCreateAdminSeoReview = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminSeoReview>>, TError,CreateAdminSeoReviewMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createAdminSeoReview>>,
+        TError,
+        CreateAdminSeoReviewMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateAdminSeoReviewMutationOptions(options));
+    }
 
 export const getSubmitBrowserTelemetryUrl = () => {
 

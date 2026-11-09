@@ -276,6 +276,294 @@ export const GetAdminMonitoringSnapshotResponse = zod.object({
 
 
 /**
+ * @summary Get privacy-limited health signals and traffic trend analysis
+ */
+export const getAdminIntelligenceHealthResponseHealthScoreMin = 0;
+export const getAdminIntelligenceHealthResponseHealthScoreMax = 100;
+
+export const getAdminIntelligenceHealthResponseAlertThresholdsApiErrorRatePercentMin = 0.5;
+export const getAdminIntelligenceHealthResponseAlertThresholdsApiErrorRatePercentMax = 50;
+
+export const getAdminIntelligenceHealthResponseAlertThresholdsAverageApiLatencyMsMin = 100;
+export const getAdminIntelligenceHealthResponseAlertThresholdsAverageApiLatencyMsMax = 60000;
+
+export const getAdminIntelligenceHealthResponseAlertThresholdsTrafficSpikeMultiplierMin = 1.5;
+export const getAdminIntelligenceHealthResponseAlertThresholdsTrafficSpikeMultiplierMax = 10;
+
+export const getAdminIntelligenceHealthResponseAlertThresholdsRateLimitedRequestsMin = 10;
+export const getAdminIntelligenceHealthResponseAlertThresholdsRateLimitedRequestsMax = 100000;
+
+
+
+export const GetAdminIntelligenceHealthResponse = zod.object({
+  "generatedAt": zod.coerce.date(),
+  "health": zod.object({
+  "score": zod.number().int().min(getAdminIntelligenceHealthResponseHealthScoreMin).max(getAdminIntelligenceHealthResponseHealthScoreMax),
+  "status": zod.enum(['healthy', 'attention', 'critical']),
+  "components": zod.array(zod.object({
+  "name": zod.string(),
+  "status": zod.enum(['healthy', 'attention', 'critical', 'no-data']),
+  "summary": zod.string()
+})),
+  "limitations": zod.array(zod.string())
+}),
+  "signals": zod.object({
+  "database": zod.object({
+  "connected": zod.boolean(),
+  "probeMs": zod.number().int().nullable(),
+  "sizeBytes": zod.number().nullable()
+}),
+  "api": zod.object({
+  "apiRequests24h": zod.number().int(),
+  "apiErrors24h": zod.number().int(),
+  "averageApiMs24h": zod.number().nullable(),
+  "openIncidents": zod.number().int()
+}),
+  "frontend": zod.object({
+  "coreWebVitals30Days": zod.object({
+  "p75": zod.object({
+  "LCP": zod.number().nullable(),
+  "INP": zod.number().nullable(),
+  "CLS": zod.number().nullable()
+}),
+  "samples": zod.record(zod.string(), zod.number().int()),
+  "thresholds": zod.object({
+  "LCP": zod.string(),
+  "INP": zod.string(),
+  "CLS": zod.string()
+})
+})
+}),
+  "runtime": zod.object({
+  "uptimeSeconds": zod.number().int(),
+  "heapUsedBytes": zod.number().int()
+})
+}),
+  "trafficTrend": zod.object({
+  "available": zod.boolean(),
+  "projectedVisitorsNext7Days": zod.number().int().nullable(),
+  "previous7DayVisitors": zod.number().int(),
+  "direction": zod.enum(['increasing', 'stable', 'decreasing', 'insufficient-data']),
+  "confidence": zod.enum(['low', 'medium', 'insufficient-data']),
+  "activeDays": zod.number().int(),
+  "historicalDays": zod.number().int(),
+  "reason": zod.string()
+}),
+  "dailyVisitorSeries": zod.array(zod.object({
+  "day": zod.coerce.date(),
+  "visitors": zod.number().int()
+})),
+  "anomalies": zod.array(zod.object({
+  "metric": zod.string(),
+  "status": zod.enum(['spike', 'drop', 'normal', 'insufficient-data']),
+  "current": zod.number(),
+  "previous": zod.number(),
+  "changePercent": zod.number().int().nullable()
+})),
+  "thresholdAlerts": zod.array(zod.object({
+  "key": zod.enum(['api-error-rate', 'api-latency', 'visitor-spike', 'rate-limited-volume']),
+  "label": zod.string(),
+  "state": zod.enum(['triggered', 'normal', 'no-data', 'disabled']),
+  "currentValue": zod.number().nullable(),
+  "threshold": zod.number(),
+  "unit": zod.string()
+})),
+  "alertThresholds": zod.object({
+  "enabled": zod.boolean(),
+  "apiErrorRatePercent": zod.number().min(getAdminIntelligenceHealthResponseAlertThresholdsApiErrorRatePercentMin).max(getAdminIntelligenceHealthResponseAlertThresholdsApiErrorRatePercentMax),
+  "averageApiLatencyMs": zod.number().int().min(getAdminIntelligenceHealthResponseAlertThresholdsAverageApiLatencyMsMin).max(getAdminIntelligenceHealthResponseAlertThresholdsAverageApiLatencyMsMax),
+  "trafficSpikeMultiplier": zod.number().min(getAdminIntelligenceHealthResponseAlertThresholdsTrafficSpikeMultiplierMin).max(getAdminIntelligenceHealthResponseAlertThresholdsTrafficSpikeMultiplierMax),
+  "rateLimitedRequests": zod.number().int().min(getAdminIntelligenceHealthResponseAlertThresholdsRateLimitedRequestsMin).max(getAdminIntelligenceHealthResponseAlertThresholdsRateLimitedRequestsMax)
+}),
+  "alertDelivery": zod.string(),
+  "caveat": zod.string()
+})
+
+
+/**
+ * @summary Ask a question about the fixed privacy-limited admin snapshot
+ */
+export const askAdminIntelligenceAssistantBodyQuestionMin = 2;
+export const askAdminIntelligenceAssistantBodyQuestionMax = 500;
+
+
+
+export const AskAdminIntelligenceAssistantBody = zod.object({
+  "question": zod.string().min(askAdminIntelligenceAssistantBodyQuestionMin).max(askAdminIntelligenceAssistantBodyQuestionMax)
+})
+
+export const askAdminIntelligenceAssistantResponseHealthScoreMin = 0;
+export const askAdminIntelligenceAssistantResponseHealthScoreMax = 100;
+
+
+
+export const AskAdminIntelligenceAssistantResponse = zod.object({
+  "answer": zod.string(),
+  "generatedAt": zod.coerce.date(),
+  "dataWindows": zod.object({
+  "traffic24Hours": zod.coerce.date(),
+  "traffic30Days": zod.coerce.date(),
+  "apiMetrics24Hours": zod.coerce.date(),
+  "previousComparison24Hours": zod.coerce.date(),
+  "incidentWindow": zod.coerce.date()
+}),
+  "health": zod.object({
+  "score": zod.number().int().min(askAdminIntelligenceAssistantResponseHealthScoreMin).max(askAdminIntelligenceAssistantResponseHealthScoreMax),
+  "status": zod.enum(['healthy', 'attention', 'critical']),
+  "components": zod.array(zod.object({
+  "name": zod.string(),
+  "status": zod.enum(['healthy', 'attention', 'critical', 'no-data']),
+  "summary": zod.string()
+})),
+  "limitations": zod.array(zod.string())
+}),
+  "disclaimer": zod.string()
+})
+
+
+/**
+ * @summary Get administrator-configured alert thresholds
+ */
+export const getAdminIntelligenceAlertThresholdsResponseSettingsApiErrorRatePercentMin = 0.5;
+export const getAdminIntelligenceAlertThresholdsResponseSettingsApiErrorRatePercentMax = 50;
+
+export const getAdminIntelligenceAlertThresholdsResponseSettingsAverageApiLatencyMsMin = 100;
+export const getAdminIntelligenceAlertThresholdsResponseSettingsAverageApiLatencyMsMax = 60000;
+
+export const getAdminIntelligenceAlertThresholdsResponseSettingsTrafficSpikeMultiplierMin = 1.5;
+export const getAdminIntelligenceAlertThresholdsResponseSettingsTrafficSpikeMultiplierMax = 10;
+
+export const getAdminIntelligenceAlertThresholdsResponseSettingsRateLimitedRequestsMin = 10;
+export const getAdminIntelligenceAlertThresholdsResponseSettingsRateLimitedRequestsMax = 100000;
+
+
+
+export const GetAdminIntelligenceAlertThresholdsResponse = zod.object({
+  "settings": zod.object({
+  "enabled": zod.boolean(),
+  "apiErrorRatePercent": zod.number().min(getAdminIntelligenceAlertThresholdsResponseSettingsApiErrorRatePercentMin).max(getAdminIntelligenceAlertThresholdsResponseSettingsApiErrorRatePercentMax),
+  "averageApiLatencyMs": zod.number().int().min(getAdminIntelligenceAlertThresholdsResponseSettingsAverageApiLatencyMsMin).max(getAdminIntelligenceAlertThresholdsResponseSettingsAverageApiLatencyMsMax),
+  "trafficSpikeMultiplier": zod.number().min(getAdminIntelligenceAlertThresholdsResponseSettingsTrafficSpikeMultiplierMin).max(getAdminIntelligenceAlertThresholdsResponseSettingsTrafficSpikeMultiplierMax),
+  "rateLimitedRequests": zod.number().int().min(getAdminIntelligenceAlertThresholdsResponseSettingsRateLimitedRequestsMin).max(getAdminIntelligenceAlertThresholdsResponseSettingsRateLimitedRequestsMax)
+})
+})
+
+
+/**
+ * @summary Save administrator-configured alert thresholds
+ */
+export const updateAdminIntelligenceAlertThresholdsBodyApiErrorRatePercentMin = 0.5;
+export const updateAdminIntelligenceAlertThresholdsBodyApiErrorRatePercentMax = 50;
+
+export const updateAdminIntelligenceAlertThresholdsBodyAverageApiLatencyMsMin = 100;
+export const updateAdminIntelligenceAlertThresholdsBodyAverageApiLatencyMsMax = 60000;
+
+export const updateAdminIntelligenceAlertThresholdsBodyTrafficSpikeMultiplierMin = 1.5;
+export const updateAdminIntelligenceAlertThresholdsBodyTrafficSpikeMultiplierMax = 10;
+
+export const updateAdminIntelligenceAlertThresholdsBodyRateLimitedRequestsMin = 10;
+export const updateAdminIntelligenceAlertThresholdsBodyRateLimitedRequestsMax = 100000;
+
+
+
+export const UpdateAdminIntelligenceAlertThresholdsBody = zod.object({
+  "enabled": zod.boolean(),
+  "apiErrorRatePercent": zod.number().min(updateAdminIntelligenceAlertThresholdsBodyApiErrorRatePercentMin).max(updateAdminIntelligenceAlertThresholdsBodyApiErrorRatePercentMax),
+  "averageApiLatencyMs": zod.number().int().min(updateAdminIntelligenceAlertThresholdsBodyAverageApiLatencyMsMin).max(updateAdminIntelligenceAlertThresholdsBodyAverageApiLatencyMsMax),
+  "trafficSpikeMultiplier": zod.number().min(updateAdminIntelligenceAlertThresholdsBodyTrafficSpikeMultiplierMin).max(updateAdminIntelligenceAlertThresholdsBodyTrafficSpikeMultiplierMax),
+  "rateLimitedRequests": zod.number().int().min(updateAdminIntelligenceAlertThresholdsBodyRateLimitedRequestsMin).max(updateAdminIntelligenceAlertThresholdsBodyRateLimitedRequestsMax)
+})
+
+export const updateAdminIntelligenceAlertThresholdsResponseSettingsApiErrorRatePercentMin = 0.5;
+export const updateAdminIntelligenceAlertThresholdsResponseSettingsApiErrorRatePercentMax = 50;
+
+export const updateAdminIntelligenceAlertThresholdsResponseSettingsAverageApiLatencyMsMin = 100;
+export const updateAdminIntelligenceAlertThresholdsResponseSettingsAverageApiLatencyMsMax = 60000;
+
+export const updateAdminIntelligenceAlertThresholdsResponseSettingsTrafficSpikeMultiplierMin = 1.5;
+export const updateAdminIntelligenceAlertThresholdsResponseSettingsTrafficSpikeMultiplierMax = 10;
+
+export const updateAdminIntelligenceAlertThresholdsResponseSettingsRateLimitedRequestsMin = 10;
+export const updateAdminIntelligenceAlertThresholdsResponseSettingsRateLimitedRequestsMax = 100000;
+
+
+
+export const UpdateAdminIntelligenceAlertThresholdsResponse = zod.object({
+  "settings": zod.object({
+  "enabled": zod.boolean(),
+  "apiErrorRatePercent": zod.number().min(updateAdminIntelligenceAlertThresholdsResponseSettingsApiErrorRatePercentMin).max(updateAdminIntelligenceAlertThresholdsResponseSettingsApiErrorRatePercentMax),
+  "averageApiLatencyMs": zod.number().int().min(updateAdminIntelligenceAlertThresholdsResponseSettingsAverageApiLatencyMsMin).max(updateAdminIntelligenceAlertThresholdsResponseSettingsAverageApiLatencyMsMax),
+  "trafficSpikeMultiplier": zod.number().min(updateAdminIntelligenceAlertThresholdsResponseSettingsTrafficSpikeMultiplierMin).max(updateAdminIntelligenceAlertThresholdsResponseSettingsTrafficSpikeMultiplierMax),
+  "rateLimitedRequests": zod.number().int().min(updateAdminIntelligenceAlertThresholdsResponseSettingsRateLimitedRequestsMin).max(updateAdminIntelligenceAlertThresholdsResponseSettingsRateLimitedRequestsMax)
+})
+})
+
+
+/**
+ * @summary List published content pages available for SEO review
+ */
+export const ListAdminSeoReviewContentResponse = zod.object({
+  "items": zod.array(zod.object({
+  "slug": zod.string(),
+  "title": zod.string(),
+  "summary": zod.string(),
+  "publishedAt": zod.coerce.date().nullable()
+}))
+})
+
+
+/**
+ * @summary Draft SEO suggestions for one published content page
+ */
+export const createAdminSeoReviewBodySlugMax = 180;
+
+
+export const createAdminSeoReviewBodySlugRegExp = new RegExp('^[a-z0-9]+(?:-[a-z0-9]+)*$');
+
+
+export const CreateAdminSeoReviewBody = zod.object({
+  "slug": zod.string().min(1).max(createAdminSeoReviewBodySlugMax).regex(createAdminSeoReviewBodySlugRegExp)
+})
+
+export const createAdminSeoReviewResponseDraftSeoTitleMax = 70;
+
+export const createAdminSeoReviewResponseDraftMetaDescriptionMax = 160;
+
+export const createAdminSeoReviewResponseDraftSuggestedAltTextMax = 200;
+
+export const createAdminSeoReviewResponseDraftReadabilityScoreMin = 0;
+export const createAdminSeoReviewResponseDraftReadabilityScoreMax = 100;
+
+export const createAdminSeoReviewResponseDraftReadabilityNotesMax = 700;
+
+export const createAdminSeoReviewResponseDraftKeywordIdeasItemMax = 60;
+
+export const createAdminSeoReviewResponseDraftKeywordIdeasMax = 5;
+
+export const createAdminSeoReviewResponseDraftInternalLinkSuggestionsItemMax = 200;
+
+export const createAdminSeoReviewResponseDraftInternalLinkSuggestionsMax = 5;
+
+
+
+export const CreateAdminSeoReviewResponse = zod.object({
+  "slug": zod.string(),
+  "title": zod.string(),
+  "generatedAt": zod.coerce.date(),
+  "draft": zod.object({
+  "seoTitle": zod.string().min(1).max(createAdminSeoReviewResponseDraftSeoTitleMax),
+  "metaDescription": zod.string().min(1).max(createAdminSeoReviewResponseDraftMetaDescriptionMax),
+  "suggestedAltText": zod.string().max(createAdminSeoReviewResponseDraftSuggestedAltTextMax).nullable(),
+  "readabilityScore": zod.number().int().min(createAdminSeoReviewResponseDraftReadabilityScoreMin).max(createAdminSeoReviewResponseDraftReadabilityScoreMax),
+  "readabilityNotes": zod.string().max(createAdminSeoReviewResponseDraftReadabilityNotesMax),
+  "keywordIdeas": zod.array(zod.string().max(createAdminSeoReviewResponseDraftKeywordIdeasItemMax)).max(createAdminSeoReviewResponseDraftKeywordIdeasMax),
+  "internalLinkSuggestions": zod.array(zod.string().max(createAdminSeoReviewResponseDraftInternalLinkSuggestionsItemMax)).max(createAdminSeoReviewResponseDraftInternalLinkSuggestionsMax)
+}),
+  "disclaimer": zod.string()
+})
+
+
+/**
  * @summary Accept explicitly opted-in anonymous browser performance samples
  */
 export const submitBrowserTelemetryBodyMetricsItemValueMin = 0;

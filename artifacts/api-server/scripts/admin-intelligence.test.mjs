@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { assessAdminHealth, validateAdminQuestion } from "../src/lib/adminIntelligence.ts";
+import {
+  assessAdminHealth,
+  calculateTrafficForecast,
+  compareMetricPeriods,
+  containsSensitiveAdminQuestionContent,
+  DEFAULT_ADMIN_ALERT_THRESHOLDS,
+  evaluateAdminThresholds,
+  sanitizePublicSeoReviewText,
+  validateAdminQuestion,
+} from "../src/lib/adminIntelligence.ts";
 
 test("admin health assessment scores a clean sampled system as healthy", () => {
   const result = assessAdminHealth({
@@ -10,6 +19,7 @@ test("admin health assessment scores a clean sampled system as healthy", () => {
     apiErrors24h: 2,
     averageApiMs24h: 210,
     openIncidents: 0,
+    webVitals: { lcpP75: 2200, inpP75: 140, clsP75: 0.05 },
   });
   assert.equal(result.score, 100);
   assert.equal(result.status, "healthy");
@@ -23,6 +33,7 @@ test("admin health assessment marks missing samples instead of treating them as 
     apiErrors24h: 0,
     averageApiMs24h: null,
     openIncidents: 0,
+    webVitals: { lcpP75: null, inpP75: null, clsP75: null },
   });
   assert.equal(result.status, "attention");
   assert.equal(result.components.find((item) => item.name === "API reliability")?.status, "no-data");
@@ -38,9 +49,48 @@ test("admin health assessment flags database failure, elevated errors, and incid
     apiErrors24h: 20,
     averageApiMs24h: 2400,
     openIncidents: 4,
+    webVitals: { lcpP75: 4000, inpP75: 500, clsP75: 0.4 },
   });
   assert.equal(result.status, "critical");
   assert.ok(result.score < 60);
+});
+
+test("traffic forecast requires at least 14 active days", () => {
+  const result = calculateTrafficForecast([1, 2, 3, 0, 4, 0, 2]);
+  assert.equal(result.available, false);
+  assert.equal(result.projectedVisitorsNext7Days, null);
+  assert.equal(result.confidence, "insufficient-data");
+});
+
+test("traffic forecast returns a bounded low-or-medium confidence trend", () => {
+  const result = calculateTrafficForecast(Array.from({ length: 30 }, (_, index) => 20 + index));
+  assert.equal(result.available, true);
+  assert.ok((result.projectedVisitorsNext7Days ?? 0) > result.previous7DayVisitors);
+  assert.equal(result.direction, "increasing");
+  assert.ok(["low", "medium"].includes(result.confidence));
+  assert.match(result.reason, /Not a seasonal or guaranteed prediction/);
+});
+
+test("period comparison flags large volume changes but avoids guesses with small baselines", () => {
+  assert.equal(compareMetricPeriods(80, 20, 20).status, "spike");
+  assert.equal(compareMetricPeriods(5, 40, 20).status, "drop");
+  assert.equal(compareMetricPeriods(80, 3, 20).status, "insufficient-data");
+});
+
+test("threshold rules are disabled by default and evaluate only when explicitly enabled", () => {
+  const input = {
+    settings: { ...DEFAULT_ADMIN_ALERT_THRESHOLDS, enabled: true, apiErrorRatePercent: 2, averageApiLatencyMs: 1000, trafficSpikeMultiplier: 2, rateLimitedRequests: 50 },
+    apiRequests24h: 100,
+    apiErrors24h: 5,
+    averageApiMs24h: 1200,
+    visitors24h: 100,
+    previousVisitors24h: 30,
+    rateLimitedRequests24h: 60,
+  };
+  const active = evaluateAdminThresholds(input);
+  assert.ok(active.every((alert) => alert.state === "triggered"));
+  const disabled = evaluateAdminThresholds({ ...input, settings: DEFAULT_ADMIN_ALERT_THRESHOLDS });
+  assert.ok(disabled.every((alert) => alert.state === "disabled"));
 });
 
 test("admin assistant questions are trimmed and length-bounded", () => {
@@ -48,4 +98,18 @@ test("admin assistant questions are trimmed and length-bounded", () => {
   assert.equal(validateAdminQuestion(""), null);
   assert.equal(validateAdminQuestion("x".repeat(501)), null);
   assert.equal(validateAdminQuestion({ question: "users?" }), null);
+  assert.equal(validateAdminQuestion("How many visits from test@example.com?"), null);
+  assert.equal(validateAdminQuestion("API_KEY=AIza12345678901234567890123"), null);
+  assert.equal(containsSensitiveAdminQuestionContent("Compare last week's traffic"), false);
+});
+
+test("SEO review text strips markup and contact-like values and stays bounded", () => {
+  const result = sanitizePublicSeoReviewText(
+    "Bangkok guide contact hello@example.com",
+    `<p>Visit the old town. Call +66 1234 5678.</p>${"Long content ".repeat(500)}`,
+  );
+  assert.match(result, /\[contact removed\]/);
+  assert.match(result, /\[number removed\]/);
+  assert.doesNotMatch(result, /<p>/);
+  assert.ok(result.length <= 4000);
 });

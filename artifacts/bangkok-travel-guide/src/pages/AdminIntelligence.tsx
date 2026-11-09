@@ -1,33 +1,26 @@
-import { useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Activity, AlertTriangle, ArrowUpRight, Bot, Database, Gauge, Send, ShieldCheck, Sparkles } from "lucide-react";
+import type {
+  AdminAlertThresholds,
+  AdminAlertThresholdsResponse,
+  AdminIntelligenceAnswer,
+  AdminIntelligenceHealthSnapshot,
+  AdminSeoReviewContentList,
+  AdminSeoReviewResponse,
+} from "@workspace/api-client-react";
 import { ErrorPanel, LoadingPanel } from "../components/AppShell";
 import "./AdminIntelligence.css";
 
-type HealthComponent = {
-  name: string;
-  status: "healthy" | "attention" | "critical" | "no-data";
-  summary: string;
-};
-type HealthSnapshot = {
-  generatedAt: string;
-  health: {
-    score: number;
-    status: "healthy" | "attention" | "critical";
-    components: HealthComponent[];
-    limitations: string[];
-  };
-  signals: {
-    database: { connected: boolean; probeMs: number | null; sizeBytes: number | null };
-    api: { apiRequests24h: number; apiErrors24h: number; averageApiMs24h: number | null; openIncidents: number };
-    runtime: { uptimeSeconds: number; heapUsedBytes: number };
-  };
-  caveat: string;
-};
-type AssistantAnswer = {
-  answer: string;
-  generatedAt: string;
-  disclaimer: string;
+type HealthSnapshot = AdminIntelligenceHealthSnapshot;
+type AssistantAnswer = AdminIntelligenceAnswer;
+
+const defaultAlertThresholds: AdminAlertThresholds = {
+  enabled: false,
+  apiErrorRatePercent: 5,
+  averageApiLatencyMs: 1500,
+  trafficSpikeMultiplier: 3,
+  rateLimitedRequests: 100,
 };
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
@@ -67,16 +60,52 @@ function formatDuration(value: number): string {
 
 export default function AdminIntelligencePanel() {
   const [question, setQuestion] = useState("");
+  const [seoSlug, setSeoSlug] = useState("");
+  const [alertDraft, setAlertDraft] = useState<AdminAlertThresholds>(defaultAlertThresholds);
+  const queryClient = useQueryClient();
   const snapshot = useQuery({
     queryKey: ["admin-intelligence-health"],
     queryFn: () => requestJson<HealthSnapshot>("/api/admin/intelligence/health"),
     staleTime: 30_000,
     refetchInterval: 60_000,
   });
+  const thresholdSettings = useQuery({
+    queryKey: ["admin-intelligence-alert-thresholds"],
+    queryFn: () => requestJson<AdminAlertThresholdsResponse>("/api/admin/intelligence/alert-thresholds"),
+    staleTime: 5 * 60_000,
+  });
+  const seoContent = useQuery({
+    queryKey: ["admin-intelligence-seo-content"],
+    queryFn: () => requestJson<AdminSeoReviewContentList>("/api/admin/intelligence/seo-content"),
+    staleTime: 60_000,
+  });
+  useEffect(() => {
+    if (!seoSlug && seoContent.data?.items.length) setSeoSlug(seoContent.data.items[0].slug);
+  }, [seoContent.data, seoSlug]);
+  useEffect(() => {
+    if (thresholdSettings.data) setAlertDraft(thresholdSettings.data.settings);
+  }, [thresholdSettings.data]);
+  const saveThresholds = useMutation({
+    mutationFn: (settings: AdminAlertThresholds) => requestJson<AdminAlertThresholdsResponse>("/api/admin/intelligence/alert-thresholds", {
+      method: "PUT",
+      body: JSON.stringify(settings),
+    }),
+    onSuccess: (result) => {
+      setAlertDraft(result.settings);
+      void queryClient.invalidateQueries({ queryKey: ["admin-intelligence-health"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin-intelligence-alert-thresholds"] });
+    },
+  });
   const ask = useMutation({
     mutationFn: (value: string) => requestJson<AssistantAnswer>("/api/admin/intelligence/ask", {
       method: "POST",
       body: JSON.stringify({ question: value }),
+    }),
+  });
+  const seoReview = useMutation({
+    mutationFn: (slug: string) => requestJson<AdminSeoReviewResponse>("/api/admin/intelligence/seo-review", {
+      method: "POST",
+      body: JSON.stringify({ slug }),
     }),
   });
 
@@ -86,6 +115,10 @@ export default function AdminIntelligencePanel() {
     ask.mutate(trimmed);
   };
   const data = snapshot.data;
+  const maxDailyVisitors = Math.max(1, ...(data?.dailyVisitorSeries.map((item) => item.visitors) ?? []));
+  const updateThreshold = <K extends keyof AdminAlertThresholds>(key: K, value: AdminAlertThresholds[K]) => {
+    setAlertDraft((current) => ({ ...current, [key]: value }));
+  };
 
   return (
     <section className="admin-section admin-intelligence" aria-label="AI admin assistant and health analysis">
@@ -95,7 +128,7 @@ export default function AdminIntelligencePanel() {
           <div>
             <span className="mini-label">PHASE 3 · INTELLIGENCE</span>
             <h2>Admin assistant</h2>
-            <p>Ask about privacy-limited site metrics, API health, and recorded incidents. AI requests use Replit credits.</p>
+            <p>Ask about privacy-limited site metrics, API health, visitor trends, and recorded incidents. AI requests use Replit credits.</p>
           </div>
         </div>
         <span className="admin-intelligence-safety"><ShieldCheck size={14} /> Read-only · admin-only</span>
@@ -125,6 +158,134 @@ export default function AdminIntelligencePanel() {
               </article>
             ))}
           </div>
+          <section className="admin-intelligence-traffic" aria-label="Anonymous visitor trend">
+            <div className="admin-intelligence-traffic-heading">
+              <div><strong>Visitor trend</strong><span>Last 30 days · opted-in anonymous analytics</span></div>
+              <span className={`admin-intelligence-status is-${data.trafficTrend.available ? "attention" : "no-data"}`}>
+                {data.trafficTrend.available ? `${data.trafficTrend.confidence} confidence` : "not enough data"}
+              </span>
+            </div>
+            <div className="admin-intelligence-bars" role="img" aria-label="Daily anonymous unique visitors over the last 30 days">
+              {data.dailyVisitorSeries.map((point) => {
+                const height = point.visitors ? Math.max(7, (point.visitors / maxDailyVisitors) * 100) : 3;
+                return <span key={point.day} title={`${point.day}: ${point.visitors} visitors`} style={{ height: `${height}%` }} />;
+              })}
+            </div>
+            <div className="admin-intelligence-forecast">
+              {data.trafficTrend.available ? (
+                <>
+                  <strong>{data.trafficTrend.projectedVisitorsNext7Days?.toLocaleString()} projected visitors</strong>
+                  <span>Next 7 days · previous 7 days: {data.trafficTrend.previous7DayVisitors.toLocaleString()} · {data.trafficTrend.direction}</span>
+                </>
+              ) : <strong>Forecast hidden until there are enough active analytics days.</strong>}
+              <small>{data.trafficTrend.reason} This is not a guarantee or all-visitor count.</small>
+            </div>
+          </section>
+          <section className="admin-intelligence-vitals" aria-label="Core Web Vitals analysis">
+            <div><strong>Frontend · Core Web Vitals</strong><span>p75 over 30 days. Browser performance collection requires separate visitor consent.</span></div>
+            {(["LCP", "INP", "CLS"] as const).map((metric) => {
+              const value = data.signals.frontend.coreWebVitals30Days.p75[metric];
+              const samples = data.signals.frontend.coreWebVitals30Days.samples[metric] ?? 0;
+              return (
+                <article key={metric}>
+                  <span>{metric}</span>
+                  <strong>{value == null ? "No data" : metric === "CLS" ? value.toFixed(3) : `${Math.round(value)} ms`}</strong>
+                  <small>{samples.toLocaleString()} consented samples · target {data.signals.frontend.coreWebVitals30Days.thresholds[metric]}</small>
+                </article>
+              );
+            })}
+          </section>
+          <section className="admin-intelligence-anomalies" aria-label="Traffic and API anomaly signals">
+            <div>
+              <strong>Change signals</strong>
+              <span>Compare the latest 24 hours with the previous 24 hours. These are indicators, not security verdicts.</span>
+            </div>
+            <div className="admin-intelligence-anomaly-list">
+              {data.anomalies.map((item) => {
+                const severity = item.status === "spike" ? "critical"
+                  : item.status === "drop" ? "attention"
+                    : item.status === "normal" ? "healthy" : "no-data";
+                return (
+                  <article key={item.metric}>
+                    <span className={`admin-intelligence-dot is-${severity}`} />
+                    <div>
+                      <strong>{item.metric}</strong>
+                      <p>{item.status === "insufficient-data"
+                        ? `Not enough previous-period volume to compare (${item.previous} baseline).`
+                        : `${item.status}: ${item.current.toLocaleString()} now vs ${item.previous.toLocaleString()} before${item.changePercent == null ? "" : ` (${item.changePercent > 0 ? "+" : ""}${item.changePercent}%)`}.`}</p>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+            <small>HTTP 429 counts are aggregate rate-limit responses only; they do not identify a person or prove an attack.</small>
+          </section>
+          <section className="admin-intelligence-rules" aria-label="Configurable monitoring thresholds">
+            <div className="admin-intelligence-rules-heading">
+              <div><strong>Monitoring thresholds</strong><span>Evaluated on dashboard refresh only. This does not send email, push, SMS, or webhook alerts.</span></div>
+              <label className="admin-intelligence-toggle">
+                <input type="checkbox" checked={alertDraft.enabled} onChange={(event) => updateThreshold("enabled", event.target.checked)} />
+                <span>Enable</span>
+              </label>
+            </div>
+            <div className="admin-intelligence-rule-fields">
+              <label>API server errors (%)<input type="number" min={0.5} max={50} step={0.5} value={alertDraft.apiErrorRatePercent} onChange={(event) => updateThreshold("apiErrorRatePercent", Number(event.target.value))} /></label>
+              <label>Average API latency (ms)<input type="number" min={100} max={60000} step={100} value={alertDraft.averageApiLatencyMs} onChange={(event) => updateThreshold("averageApiLatencyMs", Number(event.target.value))} /></label>
+              <label>Visitor spike multiplier<input type="number" min={1.5} max={10} step={0.5} value={alertDraft.trafficSpikeMultiplier} onChange={(event) => updateThreshold("trafficSpikeMultiplier", Number(event.target.value))} /></label>
+              <label>HTTP 429 requests<input type="number" min={10} max={100000} step={10} value={alertDraft.rateLimitedRequests} onChange={(event) => updateThreshold("rateLimitedRequests", Number(event.target.value))} /></label>
+            </div>
+            <div className="admin-intelligence-rule-results">
+              {data.thresholdAlerts.map((rule) => (
+                <article key={rule.key}>
+                  <span className={`admin-intelligence-dot is-${rule.state === "triggered" ? "critical" : rule.state === "normal" ? "healthy" : "no-data"}`} />
+                  <span>{rule.label}</span>
+                  <strong>{rule.state === "disabled" ? "Disabled" : rule.currentValue === null ? "No data" : `${rule.currentValue}${rule.unit}`}</strong>
+                  <small>Threshold: {rule.threshold}{rule.unit}</small>
+                </article>
+              ))}
+            </div>
+            <div className="admin-intelligence-rule-actions">
+              {thresholdSettings.isError && <span role="alert">Could not load saved thresholds.</span>}
+              {saveThresholds.isError && <span role="alert">{saveThresholds.error.message}</span>}
+              {saveThresholds.isSuccess && <span>Thresholds saved. They are not background notifications.</span>}
+              <button type="button" onClick={() => saveThresholds.mutate(alertDraft)} disabled={saveThresholds.isPending || thresholdSettings.isLoading}>
+                {saveThresholds.isPending ? "Saving…" : "Save thresholds"}
+              </button>
+            </div>
+          </section>
+          <section className="admin-intelligence-seo" aria-label="AI SEO content review">
+            <div>
+              <strong>AI SEO draft review</strong>
+              <span>Reviews published content only. Suggestions are not saved automatically and do not use Search Console or keyword-volume data.</span>
+            </div>
+            <form onSubmit={(event) => { event.preventDefault(); if (seoSlug) seoReview.mutate(seoSlug); }}>
+              <label htmlFor="admin-seo-content">Published content page</label>
+              <div>
+                <select id="admin-seo-content" value={seoSlug} onChange={(event) => setSeoSlug(event.target.value)} disabled={seoContent.isLoading || !seoContent.data?.items.length}>
+                  {seoContent.data?.items.map((item) => <option key={item.slug} value={item.slug}>{item.title}</option>)}
+                </select>
+                <button type="submit" disabled={!seoSlug || seoReview.isPending}>{seoReview.isPending ? "Reviewing…" : "Review SEO"}</button>
+              </div>
+            </form>
+            {seoContent.isError && <p className="admin-intelligence-inline-error" role="alert">Published content list could not be loaded.</p>}
+            {seoContent.data && seoContent.data.items.length === 0 && <p className="admin-intelligence-inline-note">No published content pages are available for this review.</p>}
+            {seoReview.isError && <p className="admin-intelligence-inline-error" role="alert">{seoReview.error.message}</p>}
+            {seoReview.data && (
+              <article className="admin-intelligence-seo-result">
+                <strong>{seoReview.data.title}</strong>
+                <label>Suggested title <span>{seoReview.data.draft.seoTitle.length}/70</span></label>
+                <p>{seoReview.data.draft.seoTitle}</p>
+                <label>Suggested meta description <span>{seoReview.data.draft.metaDescription.length}/160</span></label>
+                <p>{seoReview.data.draft.metaDescription}</p>
+                <label>Readability · {seoReview.data.draft.readabilityScore}/100</label>
+                <p>{seoReview.data.draft.readabilityNotes}</p>
+                {seoReview.data.draft.suggestedAltText && <><label>Image alt-text idea</label><p>{seoReview.data.draft.suggestedAltText}</p></>}
+                {seoReview.data.draft.keywordIdeas.length > 0 && <p><strong>Topic ideas:</strong> {seoReview.data.draft.keywordIdeas.join(" · ")}</p>}
+                {seoReview.data.draft.internalLinkSuggestions.length > 0 && <p><strong>Internal-link ideas:</strong> {seoReview.data.draft.internalLinkSuggestions.join(" · ")}</p>}
+                <small>{seoReview.data.disclaimer}</small>
+              </article>
+            )}
+          </section>
           <p className="admin-intelligence-caveat">{data.caveat} {data.health.limitations[0]}</p>
         </div>
       )}

@@ -762,6 +762,311 @@ export interface PublicSeoOverride {
   override: AdminSeoOverride | null;
 }
 
+export interface AdminSeoReviewContentItem {
+  slug: string;
+  title: string;
+  summary: string;
+  /** @nullable */
+  publishedAt: string | null;
+}
+
+export interface AdminSeoReviewContentList {
+  items: AdminSeoReviewContentItem[];
+}
+
+export interface AdminSeoReviewInput {
+  /**
+     * @minLength 1
+     * @maxLength 180
+     * @pattern ^[a-z0-9]+(?:-[a-z0-9]+)*$
+     */
+  slug: string;
+}
+
+export interface AdminSeoReviewDraft {
+  /**
+     * @minLength 1
+     * @maxLength 70
+     */
+  seoTitle: string;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  metaDescription: string;
+  /**
+     * @maxLength 200
+     * @nullable
+     */
+  suggestedAltText: string | null;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  readabilityScore: number;
+  /** @maxLength 700 */
+  readabilityNotes: string;
+  /**
+     * @maxItems 5
+     * @items.maxLength 60
+     */
+  keywordIdeas: string[];
+  /**
+     * @maxItems 5
+     * @items.maxLength 200
+     */
+  internalLinkSuggestions: string[];
+}
+
+export interface AdminSeoReviewResponse {
+  slug: string;
+  title: string;
+  generatedAt: string;
+  draft: AdminSeoReviewDraft;
+  disclaimer: string;
+}
+
+export interface AdminAlertThresholds {
+  enabled: boolean;
+  /**
+     * @minimum 0.5
+     * @maximum 50
+     */
+  apiErrorRatePercent: number;
+  /**
+     * @minimum 100
+     * @maximum 60000
+     */
+  averageApiLatencyMs: number;
+  /**
+     * @minimum 1.5
+     * @maximum 10
+     */
+  trafficSpikeMultiplier: number;
+  /**
+     * @minimum 10
+     * @maximum 100000
+     */
+  rateLimitedRequests: number;
+}
+
+export interface AdminAlertThresholdsResponse {
+  settings: AdminAlertThresholds;
+}
+
+export interface AdminIntelligenceQuestionInput {
+  /**
+     * @minLength 2
+     * @maxLength 500
+     */
+  question: string;
+}
+
+export type AdminIntelligenceAnswerDataWindows = {
+  traffic24Hours: string;
+  traffic30Days: string;
+  apiMetrics24Hours: string;
+  previousComparison24Hours: string;
+  incidentWindow: string;
+};
+
+export type AdminHealthAssessmentStatus = typeof AdminHealthAssessmentStatus[keyof typeof AdminHealthAssessmentStatus];
+
+
+export const AdminHealthAssessmentStatus = {
+  healthy: 'healthy',
+  attention: 'attention',
+  critical: 'critical',
+} as const;
+
+export type AdminHealthComponentStatus = typeof AdminHealthComponentStatus[keyof typeof AdminHealthComponentStatus];
+
+
+export const AdminHealthComponentStatus = {
+  healthy: 'healthy',
+  attention: 'attention',
+  critical: 'critical',
+  'no-data': 'no-data',
+} as const;
+
+export interface AdminHealthComponent {
+  name: string;
+  status: AdminHealthComponentStatus;
+  summary: string;
+}
+
+export interface AdminHealthAssessment {
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  score: number;
+  status: AdminHealthAssessmentStatus;
+  components: AdminHealthComponent[];
+  limitations: string[];
+}
+
+export interface AdminIntelligenceAnswer {
+  answer: string;
+  generatedAt: string;
+  dataWindows: AdminIntelligenceAnswerDataWindows;
+  health: AdminHealthAssessment;
+  disclaimer: string;
+}
+
+export type AdminIntelligenceHealthSnapshotSignalsDatabase = {
+  connected: boolean;
+  /** @nullable */
+  probeMs: number | null;
+  /** @nullable */
+  sizeBytes: number | null;
+};
+
+export type AdminIntelligenceHealthSnapshotSignalsApi = {
+  apiRequests24h: number;
+  apiErrors24h: number;
+  /** @nullable */
+  averageApiMs24h: number | null;
+  openIncidents: number;
+};
+
+export type AdminIntelligenceHealthSnapshotSignalsFrontendCoreWebVitals30DaysP75 = {
+  /** @nullable */
+  LCP: number | null;
+  /** @nullable */
+  INP: number | null;
+  /** @nullable */
+  CLS: number | null;
+};
+
+export type AdminIntelligenceHealthSnapshotSignalsFrontendCoreWebVitals30DaysSamples = {[key: string]: number};
+
+export type AdminIntelligenceHealthSnapshotSignalsFrontendCoreWebVitals30DaysThresholds = {
+  LCP: string;
+  INP: string;
+  CLS: string;
+};
+
+export type AdminIntelligenceHealthSnapshotSignalsFrontendCoreWebVitals30Days = {
+  p75: AdminIntelligenceHealthSnapshotSignalsFrontendCoreWebVitals30DaysP75;
+  samples: AdminIntelligenceHealthSnapshotSignalsFrontendCoreWebVitals30DaysSamples;
+  thresholds: AdminIntelligenceHealthSnapshotSignalsFrontendCoreWebVitals30DaysThresholds;
+};
+
+export type AdminIntelligenceHealthSnapshotSignalsFrontend = {
+  coreWebVitals30Days: AdminIntelligenceHealthSnapshotSignalsFrontendCoreWebVitals30Days;
+};
+
+export type AdminIntelligenceHealthSnapshotSignalsRuntime = {
+  uptimeSeconds: number;
+  heapUsedBytes: number;
+};
+
+export type AdminIntelligenceHealthSnapshotSignals = {
+  database: AdminIntelligenceHealthSnapshotSignalsDatabase;
+  api: AdminIntelligenceHealthSnapshotSignalsApi;
+  frontend: AdminIntelligenceHealthSnapshotSignalsFrontend;
+  runtime: AdminIntelligenceHealthSnapshotSignalsRuntime;
+};
+
+export type AdminTrafficForecastDirection = typeof AdminTrafficForecastDirection[keyof typeof AdminTrafficForecastDirection];
+
+
+export const AdminTrafficForecastDirection = {
+  increasing: 'increasing',
+  stable: 'stable',
+  decreasing: 'decreasing',
+  'insufficient-data': 'insufficient-data',
+} as const;
+
+export type AdminTrafficForecastConfidence = typeof AdminTrafficForecastConfidence[keyof typeof AdminTrafficForecastConfidence];
+
+
+export const AdminTrafficForecastConfidence = {
+  low: 'low',
+  medium: 'medium',
+  'insufficient-data': 'insufficient-data',
+} as const;
+
+export interface AdminTrafficForecast {
+  available: boolean;
+  /** @nullable */
+  projectedVisitorsNext7Days: number | null;
+  previous7DayVisitors: number;
+  direction: AdminTrafficForecastDirection;
+  confidence: AdminTrafficForecastConfidence;
+  activeDays: number;
+  historicalDays: number;
+  reason: string;
+}
+
+export interface AdminDailyVisitorPoint {
+  day: string;
+  visitors: number;
+}
+
+export type AdminMetricAnomalyStatus = typeof AdminMetricAnomalyStatus[keyof typeof AdminMetricAnomalyStatus];
+
+
+export const AdminMetricAnomalyStatus = {
+  spike: 'spike',
+  drop: 'drop',
+  normal: 'normal',
+  'insufficient-data': 'insufficient-data',
+} as const;
+
+export interface AdminMetricAnomaly {
+  metric: string;
+  status: AdminMetricAnomalyStatus;
+  current: number;
+  previous: number;
+  /** @nullable */
+  changePercent: number | null;
+}
+
+export type AdminThresholdAlertKey = typeof AdminThresholdAlertKey[keyof typeof AdminThresholdAlertKey];
+
+
+export const AdminThresholdAlertKey = {
+  'api-error-rate': 'api-error-rate',
+  'api-latency': 'api-latency',
+  'visitor-spike': 'visitor-spike',
+  'rate-limited-volume': 'rate-limited-volume',
+} as const;
+
+export type AdminThresholdAlertState = typeof AdminThresholdAlertState[keyof typeof AdminThresholdAlertState];
+
+
+export const AdminThresholdAlertState = {
+  triggered: 'triggered',
+  normal: 'normal',
+  'no-data': 'no-data',
+  disabled: 'disabled',
+} as const;
+
+export interface AdminThresholdAlert {
+  key: AdminThresholdAlertKey;
+  label: string;
+  state: AdminThresholdAlertState;
+  /** @nullable */
+  currentValue: number | null;
+  threshold: number;
+  unit: string;
+}
+
+export interface AdminIntelligenceHealthSnapshot {
+  generatedAt: string;
+  health: AdminHealthAssessment;
+  signals: AdminIntelligenceHealthSnapshotSignals;
+  trafficTrend: AdminTrafficForecast;
+  dailyVisitorSeries: AdminDailyVisitorPoint[];
+  anomalies: AdminMetricAnomaly[];
+  thresholdAlerts: AdminThresholdAlert[];
+  alertThresholds: AdminAlertThresholds;
+  alertDelivery: string;
+  caveat: string;
+}
+
 export type AdminOverviewSystemDatabase = typeof AdminOverviewSystemDatabase[keyof typeof AdminOverviewSystemDatabase];
 
 

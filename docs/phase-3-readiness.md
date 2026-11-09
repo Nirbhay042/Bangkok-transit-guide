@@ -1,8 +1,9 @@
 # Phase 3: AI, automation, and intelligent admin readiness
 
-This document tracks the scope of the Phase 3 brief. The first implementation
-adds a bounded, read-only admin assistant and a rule-based operational health
-snapshot. It does **not** mean the full Phase 3 specification is complete.
+This document tracks the scope of the Phase 3 brief. The implemented scope
+includes a bounded, read-only admin assistant, rule-based health analysis,
+privacy-limited traffic signals, and refresh-time alert threshold evaluations.
+It does **not** mean the full Phase 3 specification is complete.
 
 ## Delivered in this pass
 
@@ -19,8 +20,22 @@ snapshot. It does **not** mean the full Phase 3 specification is complete.
   incomplete when consent is absent.
 - **Operational health snapshot:** a deterministic score and component signals
   cover database availability, aggregated 24-hour API server errors and latency,
-  and unresolved incidents seen in the last 7 days. Missing samples are marked
-  as no data and lower the score. Limitations are shown in the UI.
+  consented 30-day p75 Core Web Vitals, and unresolved incidents seen in the last
+  7 days. Missing samples are marked as no data and lower the score.
+- **Privacy-limited traffic signals:** a simple seven-day visitor trend projection
+  is shown only after 14 active analytics days. It is labeled with its 30-day
+  history, active-day count, trend-fit R², and low/medium confidence; it is not a
+  seasonal or guaranteed forecast. Current-vs-previous 24-hour visitor, API
+  server-error, and HTTP 429 comparisons flag large changes without identifying
+  individual visitors.
+- **Configurable threshold checks:** admins can save thresholds for API errors,
+  latency, visitor increases, and HTTP 429 volume. Rules are disabled by default
+  and only evaluated when the dashboard snapshot is requested; this is not an
+  email, push, SMS, webhook, or background alert service.
+- **Published-content SEO drafts:** an admin can request title, meta description,
+  alt-text, readability, topic, and internal-link ideas for a published CMS
+  article. The endpoint sends only that public page's bounded text, removes
+  contact-like values, validates the model output, and never applies changes.
 - **Admin UI:** new AI assistant section in the existing admin console with
   suggested questions, health signals, loading/error states, and safety notes.
 - **Verification:** unit coverage for scoring and question limits; API and web
@@ -36,22 +51,28 @@ snapshot. It does **not** mean the full Phase 3 specification is complete.
    retry history, backup/SEO/link-check jobs, or new-user/payment/SSL/storage
    event automation. A process-local timer would not provide reliable scheduled
    execution across deploys or restarts.
-3. **Health analysis:** no browser-level audit, broken-link crawler, historical
-   health trends, deployment-wide resource analysis, or AI root-cause diagnosis.
-4. **Traffic/behavior analysis:** no forecasts, navigation-path analysis,
-   conversion/churn models, or user segmentation. Existing privacy limits remain
-   in force.
+3. **Health analysis:** no full browser audit, broken-link crawler, historical
+   health score history, deployment-wide resource analysis, or AI root-cause
+   diagnosis. Core Web Vitals remain sparse unless visitors separately consent.
+4. **Traffic/behavior analysis:** only a simple 30-day linear visitor trend is
+   available. No navigation-path analysis, conversion/churn models, or user
+   segmentation; existing privacy limits remain in force.
 5. **Security intelligence:** no provider login-risk feed, IP reputation,
    bot classification, risk scoring, or automated blocking. Existing server
    error and Replit Monitoring data are not a threat-detection system.
-6. **SEO/content intelligence:** no AI content audit, keyword research,
-   competitor data, duplicate-content scan, or automated meta editing.
+6. **SEO/content intelligence:** AI suggestions cover published CMS articles
+   only. There is no Search Console/keyword-volume or competitor connection,
+   duplicate-content scan, full-site alt-text/content crawler, scheduled SEO
+   report, or automatic meta editing. The existing build-time SEO audit remains
+   deterministic and separate.
 7. **Alerts:** existing configured server-error email alerts and platform
-   monitoring remain separate. This pass does not add configurable thresholds,
-   SMS, push, webhook channels, escalation, or acknowledgement workflows.
-8. **Prediction:** no traffic, resource, storage, bandwidth, growth, or revenue
-   forecasts; there is not enough validated historical data for reliable
-   predictions.
+   monitoring remain separate. New threshold rules only evaluate when the
+   dashboard refreshes; there is no scheduled delivery, SMS, push, webhook,
+   escalation, acknowledgement, or durable alert history.
+8. **Prediction:** a low/medium-confidence trend projection is available for
+   opt-in visitor counts only. No resource, storage, bandwidth, user-growth, or
+   revenue forecasts; there is not enough validated history for reliable
+   predictions in those areas.
 9. **Workflow management:** no multi-step workflow engine, approvals, task
    assignment, durable retries, or rollback.
 10. **Financial intelligence:** not applicable until a payment/revenue provider

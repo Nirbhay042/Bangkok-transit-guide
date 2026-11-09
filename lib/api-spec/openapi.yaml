@@ -34,6 +34,8 @@ tags:
     description: Visitor feedback about Bangkok Transit Guide
   - name: admin-content
     description: Administrator content, settings, and SEO management
+  - name: admin-intelligence
+    description: Read-only administrator AI, health, traffic trends, and alert rules
 paths:
   /analytics/events:
     post:
@@ -149,6 +151,108 @@ paths:
           description: Administrator access required
         "503":
           description: Monitoring snapshot is temporarily unavailable
+  /admin/intelligence/health:
+    get:
+      operationId: getAdminIntelligenceHealth
+      tags: [admin-intelligence]
+      summary: Get privacy-limited health signals and traffic trend analysis
+      responses:
+        "200":
+          description: Rule-based health snapshot, visitor trend, and threshold evaluations
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminIntelligenceHealthSnapshot" }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "503": { description: Health snapshot unavailable }
+  /admin/intelligence/ask:
+    post:
+      operationId: askAdminIntelligenceAssistant
+      tags: [admin-intelligence]
+      summary: Ask a question about the fixed privacy-limited admin snapshot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminIntelligenceQuestionInput" }
+      responses:
+        "200":
+          description: Advisory answer based on the bounded operational snapshot
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminIntelligenceAnswer" }
+        "400": { description: Invalid question }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "429": { description: AI assistant request limit reached }
+        "502": { description: AI assistant unavailable }
+  /admin/intelligence/alert-thresholds:
+    get:
+      operationId: getAdminIntelligenceAlertThresholds
+      tags: [admin-intelligence]
+      summary: Get administrator-configured alert thresholds
+      responses:
+        "200":
+          description: Current alert threshold configuration
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminAlertThresholdsResponse" }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+    put:
+      operationId: updateAdminIntelligenceAlertThresholds
+      tags: [admin-intelligence]
+      summary: Save administrator-configured alert thresholds
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminAlertThresholds" }
+      responses:
+        "200":
+          description: Thresholds saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminAlertThresholdsResponse" }
+        "400": { description: Invalid threshold values }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "503": { description: Thresholds could not be saved }
+  /admin/intelligence/seo-content:
+    get:
+      operationId: listAdminSeoReviewContent
+      tags: [admin-intelligence]
+      summary: List published content pages available for SEO review
+      responses:
+        "200":
+          description: Published content identifiers and public text summaries
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminSeoReviewContentList" }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "503": { description: Content list unavailable }
+  /admin/intelligence/seo-review:
+    post:
+      operationId: createAdminSeoReview
+      tags: [admin-intelligence]
+      summary: Draft SEO suggestions for one published content page
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminSeoReviewInput" }
+      responses:
+        "200":
+          description: Unapplied SEO suggestions based on published page content
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminSeoReviewResponse" }
+        "400": { description: Invalid page or unavailable content }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "429": { description: AI review request limit reached }
+        "502": { description: AI review unavailable or invalid }
   /telemetry/browser:
     post:
       operationId: submitBrowserTelemetry
@@ -2259,6 +2363,213 @@ components:
             - $ref: "#/components/schemas/AdminSeoOverride"
             - type: "null"
       required: [override]
+    AdminSeoReviewContentList:
+      type: object
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/AdminSeoReviewContentItem" }
+      required: [items]
+    AdminSeoReviewContentItem:
+      type: object
+      properties:
+        slug: { type: string }
+        title: { type: string }
+        summary: { type: string }
+        publishedAt: { type: ["string", "null"], format: date-time }
+      required: [slug, title, summary, publishedAt]
+    AdminSeoReviewInput:
+      type: object
+      properties:
+        slug: { type: string, minLength: 1, maxLength: 180, pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$" }
+      required: [slug]
+    AdminSeoReviewDraft:
+      type: object
+      properties:
+        seoTitle: { type: string, minLength: 1, maxLength: 70 }
+        metaDescription: { type: string, minLength: 1, maxLength: 160 }
+        suggestedAltText: { type: ["string", "null"], maxLength: 200 }
+        readabilityScore: { type: integer, minimum: 0, maximum: 100 }
+        readabilityNotes: { type: string, maxLength: 700 }
+        keywordIdeas:
+          type: array
+          maxItems: 5
+          items: { type: string, maxLength: 60 }
+        internalLinkSuggestions:
+          type: array
+          maxItems: 5
+          items: { type: string, maxLength: 200 }
+      required: [seoTitle, metaDescription, suggestedAltText, readabilityScore, readabilityNotes, keywordIdeas, internalLinkSuggestions]
+    AdminSeoReviewResponse:
+      type: object
+      properties:
+        slug: { type: string }
+        title: { type: string }
+        generatedAt: { type: string, format: date-time }
+        draft: { $ref: "#/components/schemas/AdminSeoReviewDraft" }
+        disclaimer: { type: string }
+      required: [slug, title, generatedAt, draft, disclaimer]
+    AdminAlertThresholds:
+      type: object
+      properties:
+        enabled: { type: boolean }
+        apiErrorRatePercent: { type: number, minimum: 0.5, maximum: 50 }
+        averageApiLatencyMs: { type: integer, minimum: 100, maximum: 60000 }
+        trafficSpikeMultiplier: { type: number, minimum: 1.5, maximum: 10 }
+        rateLimitedRequests: { type: integer, minimum: 10, maximum: 100000 }
+      required: [enabled, apiErrorRatePercent, averageApiLatencyMs, trafficSpikeMultiplier, rateLimitedRequests]
+    AdminAlertThresholdsResponse:
+      type: object
+      properties:
+        settings: { $ref: "#/components/schemas/AdminAlertThresholds" }
+      required: [settings]
+    AdminIntelligenceQuestionInput:
+      type: object
+      properties:
+        question: { type: string, minLength: 2, maxLength: 500 }
+      required: [question]
+    AdminIntelligenceAnswer:
+      type: object
+      properties:
+        answer: { type: string }
+        generatedAt: { type: string, format: date-time }
+        dataWindows:
+          type: object
+          properties:
+            traffic24Hours: { type: string, format: date-time }
+            traffic30Days: { type: string, format: date-time }
+            apiMetrics24Hours: { type: string, format: date-time }
+            previousComparison24Hours: { type: string, format: date-time }
+            incidentWindow: { type: string, format: date-time }
+          required: [traffic24Hours, traffic30Days, apiMetrics24Hours, previousComparison24Hours, incidentWindow]
+        health: { $ref: "#/components/schemas/AdminHealthAssessment" }
+        disclaimer: { type: string }
+      required: [answer, generatedAt, dataWindows, health, disclaimer]
+    AdminIntelligenceHealthSnapshot:
+      type: object
+      properties:
+        generatedAt: { type: string, format: date-time }
+        health: { $ref: "#/components/schemas/AdminHealthAssessment" }
+        signals:
+          type: object
+          properties:
+            database:
+              type: object
+              properties:
+                connected: { type: boolean }
+                probeMs: { type: ["integer", "null"] }
+                sizeBytes: { type: ["number", "null"] }
+              required: [connected, probeMs, sizeBytes]
+            api:
+              type: object
+              properties:
+                apiRequests24h: { type: integer }
+                apiErrors24h: { type: integer }
+                averageApiMs24h: { type: ["number", "null"] }
+                openIncidents: { type: integer }
+              required: [apiRequests24h, apiErrors24h, averageApiMs24h, openIncidents]
+            frontend:
+              type: object
+              properties:
+                coreWebVitals30Days:
+                  type: object
+                  properties:
+                    p75:
+                      type: object
+                      properties:
+                        LCP: { type: ["number", "null"] }
+                        INP: { type: ["number", "null"] }
+                        CLS: { type: ["number", "null"] }
+                      required: [LCP, INP, CLS]
+                    samples:
+                      type: object
+                      additionalProperties: { type: integer }
+                    thresholds:
+                      type: object
+                      properties:
+                        LCP: { type: string }
+                        INP: { type: string }
+                        CLS: { type: string }
+                      required: [LCP, INP, CLS]
+                  required: [p75, samples, thresholds]
+              required: [coreWebVitals30Days]
+            runtime:
+              type: object
+              properties:
+                uptimeSeconds: { type: integer }
+                heapUsedBytes: { type: integer }
+              required: [uptimeSeconds, heapUsedBytes]
+          required: [database, api, frontend, runtime]
+        trafficTrend: { $ref: "#/components/schemas/AdminTrafficForecast" }
+        dailyVisitorSeries:
+          type: array
+          items: { $ref: "#/components/schemas/AdminDailyVisitorPoint" }
+        anomalies:
+          type: array
+          items: { $ref: "#/components/schemas/AdminMetricAnomaly" }
+        thresholdAlerts:
+          type: array
+          items: { $ref: "#/components/schemas/AdminThresholdAlert" }
+        alertThresholds: { $ref: "#/components/schemas/AdminAlertThresholds" }
+        alertDelivery: { type: string }
+        caveat: { type: string }
+      required: [generatedAt, health, signals, trafficTrend, dailyVisitorSeries, anomalies, thresholdAlerts, alertThresholds, alertDelivery, caveat]
+    AdminHealthAssessment:
+      type: object
+      properties:
+        score: { type: integer, minimum: 0, maximum: 100 }
+        status: { type: string, enum: [healthy, attention, critical] }
+        components:
+          type: array
+          items: { $ref: "#/components/schemas/AdminHealthComponent" }
+        limitations:
+          type: array
+          items: { type: string }
+      required: [score, status, components, limitations]
+    AdminHealthComponent:
+      type: object
+      properties:
+        name: { type: string }
+        status: { type: string, enum: [healthy, attention, critical, no-data] }
+        summary: { type: string }
+      required: [name, status, summary]
+    AdminTrafficForecast:
+      type: object
+      properties:
+        available: { type: boolean }
+        projectedVisitorsNext7Days: { type: ["integer", "null"] }
+        previous7DayVisitors: { type: integer }
+        direction: { type: string, enum: [increasing, stable, decreasing, insufficient-data] }
+        confidence: { type: string, enum: [low, medium, insufficient-data] }
+        activeDays: { type: integer }
+        historicalDays: { type: integer }
+        reason: { type: string }
+      required: [available, projectedVisitorsNext7Days, previous7DayVisitors, direction, confidence, activeDays, historicalDays, reason]
+    AdminDailyVisitorPoint:
+      type: object
+      properties:
+        day: { type: string, format: date }
+        visitors: { type: integer }
+      required: [day, visitors]
+    AdminMetricAnomaly:
+      type: object
+      properties:
+        metric: { type: string }
+        status: { type: string, enum: [spike, drop, normal, insufficient-data] }
+        current: { type: number }
+        previous: { type: number }
+        changePercent: { type: ["integer", "null"] }
+      required: [metric, status, current, previous, changePercent]
+    AdminThresholdAlert:
+      type: object
+      properties:
+        key: { type: string, enum: [api-error-rate, api-latency, visitor-spike, rate-limited-volume] }
+        label: { type: string }
+        state: { type: string, enum: [triggered, normal, no-data, disabled] }
+        currentValue: { type: ["number", "null"] }
+        threshold: { type: number }
+        unit: { type: string }
+      required: [key, label, state, currentValue, threshold, unit]
     AdminOverview:
       type: object
       properties:
