@@ -1,17 +1,16 @@
 import { randomUUID } from "node:crypto";
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import {
   db,
   pool,
   adminAuditEventsTable,
-  siteAnalyticsSessionsTable,
-  siteContentItemsTable,
   siteSettingsTable,
   validateDatabaseConnection,
 } from "@workspace/db";
 import { ListAdminIntelligenceAutomationsResponse } from "@workspace/api-zod";
 import type { AdminAutomation, AdminAutomationList, AdminAutomationRun } from "@workspace/api-zod";
 import { isAutomationDue } from "./lib/adminAutomationPolicy";
+import { executeAdminAutomationTask } from "./lib/adminAutomationTasks";
 import { logger } from "./lib/logger";
 import { captureSecuritySnapshot } from "./routes/adminPhase3";
 
@@ -36,43 +35,6 @@ async function readStore(): Promise<AdminAutomationList> {
     .where(eq(siteSettingsTable.key, AUTOMATION_SETTINGS_KEY))
     .limit(1);
   return parseStore(row?.value);
-}
-
-async function executeScheduledTask(taskType: AdminAutomation["taskType"]): Promise<string> {
-  if (taskType === "health_snapshot") {
-    const [[sessionSummary], [publishedCount]] = await Promise.all([
-      db.select({ sessions24h: sql<number>`count(*)::int` })
-        .from(siteAnalyticsSessionsTable)
-        .where(sql`${siteAnalyticsSessionsTable.startedAt} >= now() - interval '24 hours'`),
-      db.select({ published: sql<number>`count(*)::int` })
-        .from(siteContentItemsTable)
-        .where(and(
-          eq(siteContentItemsTable.status, "published"),
-          isNull(siteContentItemsTable.deletedAt),
-        )),
-    ]);
-    const security = await captureSecuritySnapshot(WORKER_AUDIT_ACTOR);
-    const activeAlerts = security.alerts.filter((alert) => alert.state === "active").length;
-    return `Scheduled health snapshot completed: database queries succeeded; ${sessionSummary?.sessions24h ?? 0} opted-in sessions in the last 24 hours; ${publishedCount?.published ?? 0} published content pages; ${activeAlerts} active aggregate alerts were checked.`;
-  }
-
-  const items = await db.select({
-    seoTitle: siteContentItemsTable.seoTitle,
-    metaDescription: siteContentItemsTable.metaDescription,
-    imageUrl: siteContentItemsTable.imageUrl,
-    imageAlt: siteContentItemsTable.imageAlt,
-    canonicalUrl: siteContentItemsTable.canonicalUrl,
-  }).from(siteContentItemsTable)
-    .where(and(
-      eq(siteContentItemsTable.status, "published"),
-      isNull(siteContentItemsTable.deletedAt),
-    ))
-    .limit(500);
-  const missingTitle = items.filter((item) => !item.seoTitle?.trim()).length;
-  const missingDescription = items.filter((item) => !item.metaDescription?.trim()).length;
-  const imagesMissingAlt = items.filter((item) => Boolean(item.imageUrl) && !item.imageAlt?.trim()).length;
-  const missingCanonical = items.filter((item) => !item.canonicalUrl?.trim()).length;
-  return `Scheduled SEO audit checked ${items.length} published CMS pages (maximum 500): ${missingTitle} missing SEO title, ${missingDescription} missing meta description, ${imagesMissingAlt} images missing alt text, ${missingCanonical} missing canonical URL. No content was changed.`;
 }
 
 function appendRun(
@@ -159,7 +121,7 @@ async function runDueAutomations(): Promise<number> {
     let status: AdminAutomationRun["status"] = "success";
     let summary: string;
     try {
-      summary = await executeScheduledTask(automation.taskType);
+      summary = await executeAdminAutomationTask(automation, WORKER_AUDIT_ACTOR);
     } catch (error) {
       status = "failed";
       logger.error({ err: error, automationId: automation.id, taskType: automation.taskType }, "Scheduled admin automation failed");

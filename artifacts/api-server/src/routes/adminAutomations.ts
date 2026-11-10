@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { Router, type IRouter } from "express";
 import {
   CreateAdminIntelligenceAutomationBody,
@@ -17,15 +17,13 @@ import type { AdminAutomation, AdminAutomationList, AdminAutomationRun } from "@
 import {
   db,
   adminAuditEventsTable,
-  siteContentItemsTable,
-  siteAnalyticsSessionsTable,
   siteSettingsTable,
 } from "@workspace/db";
 import { takeRateLimit } from "../lib/authSecurity";
 import { calculateAutomationNextDueAt, isValidAutomationId } from "../lib/adminAutomationPolicy";
+import { executeAdminAutomationTask } from "../lib/adminAutomationTasks";
 import { requireAdmin, requireAuth, requireUserId } from "../middlewares/auth";
 import { isAllowedOrigin } from "../lib/originPolicy";
-import { captureSecuritySnapshot } from "./adminPhase3";
 
 const router: IRouter = Router();
 const AUTOMATION_SETTINGS_KEY = "admin_intelligence_automations";
@@ -110,43 +108,6 @@ async function updateStore(
 
 function nextDueAt(automation: AdminAutomation): Date | null {
   return calculateAutomationNextDueAt(automation);
-}
-
-async function executeScheduledTask(taskType: AdminAutomation["taskType"]): Promise<string> {
-  if (taskType === "health_snapshot") {
-    const [sessionSummary] = await db.select({
-      sessions24h: sql<number>`count(*)::int`,
-    }).from(siteAnalyticsSessionsTable)
-      .where(sql`${siteAnalyticsSessionsTable.startedAt} >= now() - interval '24 hours'`);
-    const [publishedCount] = await db.select({
-      published: sql<number>`count(*)::int`,
-    }).from(siteContentItemsTable)
-      .where(and(
-        eq(siteContentItemsTable.status, "published"),
-        isNull(siteContentItemsTable.deletedAt),
-      ));
-    const security = await captureSecuritySnapshot("system:admin-automation-manual-run");
-    const activeAlerts = security.alerts.filter((alert) => alert.state === "active").length;
-    return `Health snapshot completed: database queries succeeded; ${sessionSummary?.sessions24h ?? 0} opted-in sessions in the last 24 hours; ${publishedCount?.published ?? 0} published content pages; ${activeAlerts} active aggregate alerts checked.`;
-  }
-
-  const items = await db.select({
-    seoTitle: siteContentItemsTable.seoTitle,
-    metaDescription: siteContentItemsTable.metaDescription,
-    imageUrl: siteContentItemsTable.imageUrl,
-    imageAlt: siteContentItemsTable.imageAlt,
-    canonicalUrl: siteContentItemsTable.canonicalUrl,
-  }).from(siteContentItemsTable)
-    .where(and(
-      eq(siteContentItemsTable.status, "published"),
-      isNull(siteContentItemsTable.deletedAt),
-    ))
-    .limit(500);
-  const missingTitle = items.filter((item) => !item.seoTitle?.trim()).length;
-  const missingDescription = items.filter((item) => !item.metaDescription?.trim()).length;
-  const imagesMissingAlt = items.filter((item) => Boolean(item.imageUrl) && !item.imageAlt?.trim()).length;
-  const missingCanonical = items.filter((item) => !item.canonicalUrl?.trim()).length;
-  return `SEO metadata audit checked ${items.length} published CMS pages (maximum 500): ${missingTitle} missing SEO title, ${missingDescription} missing meta description, ${imagesMissingAlt} images missing alt text, ${missingCanonical} missing canonical URL. No content was changed.`;
 }
 
 function appendRun(
@@ -304,7 +265,7 @@ router.post("/admin/intelligence/automations/:automationId/run", requireAuth, re
     let status: AdminAutomationRun["status"] = "success";
     let summary: string;
     try {
-      summary = await executeScheduledTask(automation.taskType);
+      summary = await executeAdminAutomationTask(automation, actorUserId);
     } catch (error) {
       status = "failed";
       summary = error instanceof Error ? error.message : "The scheduled task failed.";

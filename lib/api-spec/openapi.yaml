@@ -2524,14 +2524,14 @@ components:
       type: object
       properties:
         name: { type: string, minLength: 2, maxLength: 80 }
-        taskType: { type: string, enum: [health_snapshot, seo_metadata_audit] }
-        frequency: { type: string, enum: [daily, weekly] }
+        taskType: { type: string, enum: [health_snapshot, seo_metadata_audit, analytics_report] }
+        frequency: { type: string, enum: [daily, weekly, monthly] }
       required: [name, taskType, frequency]
     AdminAutomationUpdate:
       type: object
       properties:
         name: { type: string, minLength: 2, maxLength: 80 }
-        frequency: { type: string, enum: [daily, weekly] }
+        frequency: { type: string, enum: [daily, weekly, monthly] }
         enabled: { type: boolean }
       minProperties: 1
     AdminAutomation:
@@ -2539,8 +2539,8 @@ components:
       properties:
         id: { type: string, minLength: 36, maxLength: 36 }
         name: { type: string }
-        taskType: { type: string, enum: [health_snapshot, seo_metadata_audit] }
-        frequency: { type: string, enum: [daily, weekly] }
+        taskType: { type: string, enum: [health_snapshot, seo_metadata_audit, analytics_report] }
+        frequency: { type: string, enum: [daily, weekly, monthly] }
         enabled: { type: boolean }
         createdAt: { type: string, format: date-time }
         lastRunAt: { type: ["string", "null"], format: date-time }
@@ -2551,7 +2551,7 @@ components:
       properties:
         id: { type: string, minLength: 36, maxLength: 36 }
         automationId: { type: string, minLength: 36, maxLength: 36 }
-        taskType: { type: string, enum: [health_snapshot, seo_metadata_audit] }
+        taskType: { type: string, enum: [health_snapshot, seo_metadata_audit, analytics_report] }
         status: { type: string, enum: [success, failed] }
         startedAt: { type: string, format: date-time }
         finishedAt: { type: string, format: date-time }

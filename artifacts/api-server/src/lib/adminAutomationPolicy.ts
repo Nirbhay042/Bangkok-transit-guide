@@ -1,6 +1,6 @@
 export type AutomationScheduleFields = {
   enabled: boolean;
-  frequency: "daily" | "weekly";
+  frequency: "daily" | "weekly" | "monthly";
   createdAt: Date;
   lastRunAt: Date | null;
 };
@@ -13,7 +13,9 @@ export function calculateAutomationNextDueAt(automation: AutomationScheduleField
   if (!automation.enabled) return null;
   const intervalMs = automation.frequency === "daily"
     ? 24 * 60 * 60_000
-    : 7 * 24 * 60 * 60_000;
+    : automation.frequency === "weekly"
+      ? 7 * 24 * 60 * 60_000
+      : 30 * 24 * 60 * 60_000;
   return new Date((automation.lastRunAt ?? automation.createdAt).getTime() + intervalMs);
 }
 
