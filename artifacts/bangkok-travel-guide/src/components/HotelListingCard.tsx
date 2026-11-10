@@ -12,6 +12,10 @@ type Props = {
   distanceLabel?: string;
 };
 
+function isSourceOnlyDescription(value: string) {
+  return /^(?:Agoda listing\.?|.+ listed on OpenStreetMap\.?)$/i.test(value.trim());
+}
+
 export function HotelListingCard({ listing, index, saved, onToggleSaved, onFindHotel, distanceLabel }: Props) {
   return (
     <article className="guide-card hotel-directory-card hotel-directory-card--osm" style={{ animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-hotel-${listing.id}`}>
@@ -30,10 +34,11 @@ export function HotelListingCard({ listing, index, saved, onToggleSaved, onFindH
         {!listing.rateSnapshot && <div className="hotel-directory-card__facts hotel-directory-card__facts--price-only">
           <span><small>Price per night</small><strong>{listing.nightlyPrice}</strong></span>
         </div>}
-        <span className="mini-label hotel-directory-card__about-label">ABOUT</span>
-        <p className="card-detail">{listing.about}</p>
+        {listing.about.trim() && !isSourceOnlyDescription(listing.about) && <>
+          <span className="mini-label hotel-directory-card__about-label">ABOUT</span>
+          <p className="card-detail">{listing.about}</p>
+        </>}
         {!listing.rateSnapshot && <p className="card-advice">Current room prices aren't listed here. Check the hotel's website for your dates.</p>}
-        <p className="hotel-directory-card__source"><span>Listing source</span>{listing.sourceUrl ? <a href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{listing.sourceName}<ArrowUpRight size={12} /></a> : <strong>{listing.sourceName}</strong>}</p>
         <div className="hotel-directory-card__actions">
           {listing.website && <a className="card-link" href={listing.website} target="_blank" rel="noopener noreferrer">Hotel website <ArrowUpRight size={13} /></a>}
           <Link className="hotel-detail-link" href={`/guide/hotels/${encodeURIComponent(listing.id)}`} data-testid={`link-hotel-details-button-${listing.id}`}>View hotel details <ArrowUpRight size={14} /></Link>

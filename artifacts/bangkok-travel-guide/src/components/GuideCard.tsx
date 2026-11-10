@@ -46,7 +46,7 @@ const categoryIcons = {
   'Places to see': Landmark,
 };
 
-export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, onFindHotel, onFindStreet, onFindPlace, onFindFood, distanceLabel, hotelDetailsHref, detailHref, hotelSourceName, hotelSourceUrl, hotelRateSnapshot, foodFallbackPhoto, hideFoodSourcePhoto }: { entry: GuideEntry; index: number; saved?: boolean; ratingSummary?: { total: number; averageRating: number | null } | null; onToggleSaved?: () => void; onFindHotel?: (entry: GuideEntry) => void; onFindStreet?: (entry: GuideEntry) => void; onFindPlace?: (entry: GuideEntry) => void; onFindFood?: (entry: GuideEntry) => void; distanceLabel?: string; hotelDetailsHref?: string; detailHref?: string; hotelSourceName?: string; hotelSourceUrl?: string; hotelRateSnapshot?: HotelRateSnapshot; foodFallbackPhoto?: CategoryPhotoFallback | null; hideFoodSourcePhoto?: boolean }) {
+export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, onFindHotel, onFindStreet, onFindPlace, onFindFood, distanceLabel, hotelDetailsHref, detailHref, hotelRateSnapshot, foodFallbackPhoto, hideFoodSourcePhoto }: { entry: GuideEntry; index: number; saved?: boolean; ratingSummary?: { total: number; averageRating: number | null } | null; onToggleSaved?: () => void; onFindHotel?: (entry: GuideEntry) => void; onFindStreet?: (entry: GuideEntry) => void; onFindPlace?: (entry: GuideEntry) => void; onFindFood?: (entry: GuideEntry) => void; distanceLabel?: string; hotelDetailsHref?: string; detailHref?: string; hotelRateSnapshot?: HotelRateSnapshot; foodFallbackPhoto?: CategoryPhotoFallback | null; hideFoodSourcePhoto?: boolean }) {
   const { locale } = useLanguage();
   const Icon = categoryIcons[entry.category];
   const isHotel = entry.category === 'Hotels';
@@ -224,10 +224,10 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
           || entry.directoryMetadata.postalCode
           || (entry.directoryMetadata.latitude !== undefined && entry.directoryMetadata.longitude !== undefined)
           || entry.directoryMetadata.officialWebsite
-          || entry.directoryMetadata.listingUrl
-          || entry.directoryMetadata.dataSource
-          || entry.directoryMetadata.verificationDate
-          || entry.directoryMetadata.verificationNote) && <details className="establishment-directory-meta__more">
+           || (!isHotel && entry.directoryMetadata.listingUrl)
+           || (!isHotel && entry.directoryMetadata.dataSource)
+           || (!isHotel && entry.directoryMetadata.verificationDate)
+           || (!isHotel && entry.directoryMetadata.verificationNote)) && <details className="establishment-directory-meta__more">
           <summary>Contact and listing details</summary>
           <div className="establishment-directory-meta__extra">
             {entry.directoryMetadata.serialNumber !== undefined && <p><strong>Listing number:</strong> {entry.directoryMetadata.serialNumber}</p>}
@@ -235,17 +235,16 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
             {entry.directoryMetadata.phoneNumber && <p><strong>Phone:</strong> <a href={`tel:${entry.directoryMetadata.phoneNumber}`}>{entry.directoryMetadata.phoneNumber}</a></p>}
             {entry.directoryMetadata.postalCode && <p><strong>Postal code:</strong> {entry.directoryMetadata.postalCode}</p>}
             {entry.directoryMetadata.latitude !== undefined && entry.directoryMetadata.longitude !== undefined && <p><strong>Coordinates:</strong> {entry.directoryMetadata.latitude}, {entry.directoryMetadata.longitude}</p>}
-            {(entry.directoryMetadata.officialWebsite || entry.directoryMetadata.listingUrl) && <div className="establishment-directory-meta__links">
+            {(entry.directoryMetadata.officialWebsite || (!isHotel && entry.directoryMetadata.listingUrl)) && <div className="establishment-directory-meta__links">
               {entry.directoryMetadata.officialWebsite && <a href={entry.directoryMetadata.officialWebsite} target="_blank" rel="noopener noreferrer">Official website <ArrowUpRight size={12} /></a>}
-              {entry.directoryMetadata.listingUrl && <a href={entry.directoryMetadata.listingUrl} target="_blank" rel="noopener noreferrer">Source listing <ArrowUpRight size={12} /></a>}
+              {!isHotel && entry.directoryMetadata.listingUrl && <a href={entry.directoryMetadata.listingUrl} target="_blank" rel="noopener noreferrer">Source listing <ArrowUpRight size={12} /></a>}
             </div>}
-            {entry.directoryMetadata.dataSource && <p><strong>Source:</strong> {entry.directoryMetadata.dataSource}</p>}
-            {entry.directoryMetadata.verificationDate && <p>Verified {entry.directoryMetadata.verificationDate}</p>}
-            {entry.directoryMetadata.verificationNote && <p><strong>Verification note:</strong> {entry.directoryMetadata.verificationNote}</p>}
+            {!isHotel && entry.directoryMetadata.dataSource && <p><strong>Source:</strong> {entry.directoryMetadata.dataSource}</p>}
+            {!isHotel && entry.directoryMetadata.verificationDate && <p>Verified {entry.directoryMetadata.verificationDate}</p>}
+            {!isHotel && entry.directoryMetadata.verificationNote && <p><strong>Verification note:</strong> {entry.directoryMetadata.verificationNote}</p>}
           </div>
         </details>}
       </div>}
-      {isHotel && hotelSourceName && <p className="hotel-directory-card__source"><span>Listing source</span>{hotelSourceUrl ? <a href={hotelSourceUrl} target="_blank" rel="noopener noreferrer">{hotelSourceName}<ArrowUpRight size={12} /></a> : <strong>{hotelSourceName}</strong>}</p>}
       {isHotel && hotelDetailsHref && <Link className="hotel-detail-link" href={hotelDetailsHref} data-testid={`link-hotel-details-button-${entry.id}`}>View hotel details <ArrowUpRight size={14} /></Link>}
       {isHotel && onFindHotel && <button type="button" className="button-primary hotel-directory-card__find" onClick={() => onFindHotel(entry)} data-testid={`button-find-hotel-${entry.id}`}><MapPin size={14} />Find my hotel</button>}
       {!isHotel && entry.category === 'Streets & neighborhoods' && onFindStreet && <button type="button" className="button-primary street-card__find" onClick={() => onFindStreet(entry)} disabled={!entry.position} data-testid={`button-find-street-${entry.id}`}><MapPin size={14} />Find my street</button>}

@@ -977,9 +977,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               distanceLabel={nearbyActive && nearbyPosition ? nearbyDistanceLabel(nearbyPosition, listing.position) : undefined}
               detailHref={getGuideDetailPath(listing.guideEntry)}
               hotelDetailsHref={`/guide/hotels/${encodeURIComponent(listing.id)}`}
-              hotelSourceName={listing.sourceName}
-              hotelSourceUrl={listing.sourceUrl}
-                hotelRateSnapshot={listing.rateSnapshot}
+              hotelRateSnapshot={listing.rateSnapshot}
             />
           ) : (
             <HotelListingCard

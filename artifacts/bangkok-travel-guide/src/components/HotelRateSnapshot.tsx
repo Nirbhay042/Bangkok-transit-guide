@@ -43,11 +43,11 @@ export function HotelRateSnapshotPanel({ snapshot, compact = false }: { snapshot
             <small>Price shown · {snapshot.guests} guests</small>
             <strong>
               {price}
-              {originalPrice && originalPrice !== price && <del>{originalPrice}</del>}
+              {!compact && originalPrice && originalPrice !== price && <del>{originalPrice}</del>}
             </strong>
-            <span>per night · converted to THB</span>
-            {snapshot.discount && <span className="hotel-rate-snapshot__discount">Discount shown: {snapshot.discount}</span>}
-            {originalAmount !== null && snapshotFxRate !== null && (
+            <span>per night{compact ? '' : ' · converted to THB'}</span>
+            {!compact && snapshot.discount && <span className="hotel-rate-snapshot__discount">Discount shown: {snapshot.discount}</span>}
+            {!compact && originalAmount !== null && snapshotFxRate !== null && (
               <details className="hotel-rate-snapshot__fx-disclosure">
                 <summary>Original amount &amp; conversion</summary>
                 <p>Original listing: {formatHotelSourceAmount(originalAmount, currency)} per night, captured {snapshot.capturedAt}.</p>
@@ -59,16 +59,16 @@ export function HotelRateSnapshotPanel({ snapshot, compact = false }: { snapshot
         )}
         {estimate && (
           <div className="hotel-rate-snapshot__item hotel-rate-snapshot__estimate">
-            <small>Estimated nightly price · public listing</small>
+            <small>Estimated nightly price</small>
             <strong>{estimatedPrice}</strong>
             <span>Estimate only · not a live or date-specific quote</span>
-            <details>
+            {!compact && <details>
               <summary>Rate source and date</summary>
               <p>{estimate.sourceName} listed {sourcePrice} per night; checked {estimate.checkedAt}. {estimate.basis}</p>
               {estimateFxRate !== null && <p>Displayed in THB using 1 {estimate.sourceCurrency} = ฿{estimateFxRate.toLocaleString('en-US', { maximumFractionDigits: 6 })}; {HOTEL_PRICE_FX.sourceName} rate checked {HOTEL_PRICE_FX.checkedAt}.</p>}
               <a href={estimate.sourceUrl} target="_blank" rel="noreferrer">Open rate source</a>
               {estimateFxRate !== null && <a href={hotelPriceFxUrl(estimate.sourceCurrency)} target="_blank" rel="noreferrer">Exchange-rate source</a>}
-            </details>
+            </details>}
           </div>
         )}
         {benchmark && (
@@ -76,13 +76,13 @@ export function HotelRateSnapshotPanel({ snapshot, compact = false }: { snapshot
             <small>Indicative market benchmark · not hotel rate</small>
             <strong>Approx. {benchmarkPrice}</strong>
             <span>Area/market comparison only · not a live or property-specific quote</span>
-            <details>
+            {!compact && <details>
               <summary>Benchmark basis and date</summary>
               <p>{benchmark.basis}</p>
               <p>{benchmark.sourceName}; snapshot date: {benchmark.capturedAt}. Source benchmark: {formatHotelSourceAmount(benchmark.amountInr, 'INR')}.</p>
               {benchmarkFxRate !== null && <p>Displayed in THB using 1 INR = ฿{benchmarkFxRate.toLocaleString('en-US', { maximumFractionDigits: 6 })}; {HOTEL_PRICE_FX.sourceName} rate checked {HOTEL_PRICE_FX.checkedAt}.</p>}
               {benchmarkFxRate !== null && <a href={hotelPriceFxUrl('INR')} target="_blank" rel="noreferrer">Exchange-rate source</a>}
-            </details>
+            </details>}
           </div>
         )}
         {!price && !estimate && !benchmark && (
