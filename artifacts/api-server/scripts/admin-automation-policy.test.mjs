@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   calculateAutomationNextDueAt,
+  isAutomationDue,
   isValidAutomationId,
 } from "../src/lib/adminAutomationPolicy.ts";
 
@@ -29,6 +30,20 @@ test("daily and weekly schedules calculate their next due time from last run", (
     createdAt: new Date("2026-11-01T00:00:00.000Z"),
     lastRunAt,
   })?.toISOString(), "2026-11-17T00:00:00.000Z");
+});
+
+test("due checks respect disabled schedules and exact schedule boundaries", () => {
+  const now = new Date("2026-11-11T00:00:00.000Z");
+  const daily = {
+    enabled: true,
+    frequency: "daily",
+    createdAt: new Date("2026-11-10T00:00:00.000Z"),
+    lastRunAt: null,
+  };
+  assert.equal(isAutomationDue(daily, now), true);
+  assert.equal(isAutomationDue({ ...daily, enabled: false }, now), false);
+  assert.equal(isAutomationDue({ ...daily, createdAt: new Date("2026-11-10T00:00:01.000Z") }, now), false);
+  assert.equal(isAutomationDue({ ...daily, frequency: "weekly" }, now), false);
 });
 
 test("automation IDs accept UUIDs and reject malformed path values", () => {

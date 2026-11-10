@@ -7,6 +7,7 @@
     "dev": "export NODE_ENV=development && pnpm run build && pnpm run start",
     "build": "node ./build.mjs",
     "start": "node --enable-source-maps ./dist/index.mjs",
+    "worker:admin-automations": "node --enable-source-maps ./dist/adminAutomationWorker.mjs",
     "loadtest:safe": "node scripts/controlled-load-test.mjs",
     "loadtest:staging": "node scripts/staging-load-test.mjs",
     "test": "node --experimental-strip-types --test scripts/*.test.mjs",

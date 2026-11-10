@@ -16,3 +16,11 @@ export function calculateAutomationNextDueAt(automation: AutomationScheduleField
     : 7 * 24 * 60 * 60_000;
   return new Date((automation.lastRunAt ?? automation.createdAt).getTime() + intervalMs);
 }
+
+export function isAutomationDue(
+  automation: AutomationScheduleFields,
+  now: Date,
+): boolean {
+  const dueAt = calculateAutomationNextDueAt(automation);
+  return dueAt !== null && dueAt.getTime() <= now.getTime();
+}

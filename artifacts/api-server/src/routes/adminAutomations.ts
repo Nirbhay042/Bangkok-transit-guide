@@ -30,7 +30,7 @@ const router: IRouter = Router();
 const AUTOMATION_SETTINGS_KEY = "admin_intelligence_automations";
 const MAX_AUTOMATIONS = 20;
 const MAX_RUNS = 50;
-const SCHEDULING_NOTE = "Schedules are saved but do not run in the background yet. A Replit Scheduled Deployment worker must be configured separately.";
+const SCHEDULING_NOTE = "Schedules run when the admin automation worker is invoked. Configure a separate Replit Scheduled Deployment using the worker command; the web server does not run schedules itself.";
 const EMPTY_STORE: AdminAutomationList = {
   automations: [],
   recentRuns: [],

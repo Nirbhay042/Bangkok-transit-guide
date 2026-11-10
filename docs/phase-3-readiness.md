@@ -40,9 +40,15 @@ It does **not** mean the full Phase 3 specification is complete.
   daily/weekly health snapshot or SEO metadata audit schedules, enable them,
   run them manually, and review the latest 50 results. Changes are admin-only
   and audited. These read-only jobs never send messages or modify content.
-- **Automation execution boundary:** saved schedules are not background jobs.
-  The UI states that a Replit Scheduled Deployment worker still needs to be
-  configured before due schedules run automatically.
+- **Scheduled automation worker:** the API build now also produces a one-shot
+  worker that validates its database identity, uses a PostgreSQL advisory lock
+  to avoid overlapping workers, runs due allowlisted read-only checks, persists
+  success/failure history, and writes admin audit events. It can be invoked with
+  `pnpm --filter @workspace/api-server run worker:admin-automations`.
+- **Automation execution boundary:** schedules still require a separate Replit
+  Scheduled Deployment configured with that worker command. The web server does
+  not run schedules in-process, and the scheduled deployment was not configured
+  or activated by this code change.
 - **Admin UI:** new AI assistant section in the existing admin console with
   suggested questions, health signals, loading/error states, and safety notes.
 - **Verification:** unit coverage for scoring and question limits; API and web
