@@ -143,6 +143,17 @@ async function runDueAutomations(): Promise<number> {
     isAutomationDue(automation, now));
   let completed = 0;
 
+  if (!due.some((automation) => automation.taskType === "health_snapshot")) {
+    try {
+      const security = await captureSecuritySnapshot(WORKER_AUDIT_ACTOR);
+      logger.info({
+        activeAlerts: security.alerts.filter((alert) => alert.state === "active").length,
+      }, "Scheduled aggregate security snapshot completed");
+    } catch (error) {
+      logger.error({ err: error }, "Scheduled aggregate security snapshot failed");
+    }
+  }
+
   for (const automation of due) {
     const startedAt = new Date();
     let status: AdminAutomationRun["status"] = "success";

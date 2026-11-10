@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Check, Download, FileText, LockKeyhole, MailWarning, ShieldAlert, Workflow } from "lucide-react";
 import "./AdminPhase3Operations.css";
@@ -34,7 +34,18 @@ type SecuritySnapshot = {
     delivery: "pending" | "sent" | "failed" | "not_configured";
   }>;
   alertDelivery: string;
+  emailConfigured: boolean;
 };
+
+type AlertThresholds = {
+  enabled: boolean;
+  apiErrorRatePercent: number;
+  averageApiLatencyMs: number;
+  trafficSpikeMultiplier: number;
+  rateLimitedRequests: number;
+};
+
+type AlertThresholdsResponse = { settings: AlertThresholds };
 
 type AiReport = {
   title: string;
@@ -54,6 +65,8 @@ type WorkflowList = {
     id: string;
     title: string;
     request: string;
+    action: { type: "update_alert_thresholds"; thresholds: AlertThresholds } | null;
+    appliedAt: string | null;
     requiredSteps: number;
     completedSteps: number;
     status: "pending" | "approved" | "rejected";
@@ -102,6 +115,8 @@ export default function AdminPhase3Operations() {
   const [report, setReport] = useState<AiReport | null>(null);
   const [workflowTitle, setWorkflowTitle] = useState("");
   const [workflowRequest, setWorkflowRequest] = useState("");
+  const [applyThresholds, setApplyThresholds] = useState(false);
+  const [thresholdDraft, setThresholdDraft] = useState<AlertThresholds | null>(null);
   const [approvalSteps, setApprovalSteps] = useState<1 | 2 | 3>(1);
   const [workflowComment, setWorkflowComment] = useState("");
 
@@ -116,6 +131,14 @@ export default function AdminPhase3Operations() {
     queryFn: () => requestJson<WorkflowList>("/api/admin/intelligence/phase3/workflows"),
     staleTime: 30_000,
   });
+  const thresholds = useQuery({
+    queryKey: ["admin-intelligence-alert-thresholds"],
+    queryFn: () => requestJson<AlertThresholdsResponse>("/api/admin/intelligence/alert-thresholds"),
+    staleTime: 30_000,
+  });
+  useEffect(() => {
+    if (thresholds.data && !thresholdDraft) setThresholdDraft(thresholds.data.settings);
+  }, [thresholdDraft, thresholds.data]);
   const refreshPhase3 = () => {
     void queryClient.invalidateQueries({ queryKey: ["admin-phase3-security"] });
     void queryClient.invalidateQueries({ queryKey: ["admin-phase3-workflows"] });
@@ -135,6 +158,12 @@ export default function AdminPhase3Operations() {
     }),
     onSuccess: setReport,
   });
+  const emailTestMutation = useMutation({
+    mutationFn: () => requestJson<{ acceptedByProvider: boolean; note: string }>("/api/admin/intelligence/phase3/alerts/test-email", {
+      method: "POST",
+      body: JSON.stringify({ confirm: true }),
+    }),
+  });
   const workflowMutation = useMutation({
     mutationFn: ({ url, body }: { url: string; body: unknown }) => requestJson<WorkflowList>(url, {
       method: "POST",
@@ -153,7 +182,14 @@ export default function AdminPhase3Operations() {
     event.preventDefault();
     workflowMutation.mutate({
       url: "/api/admin/intelligence/phase3/workflows",
-      body: { title: workflowTitle, request: workflowRequest, requiredSteps: approvalSteps },
+      body: {
+        title: workflowTitle,
+        request: workflowRequest,
+        requiredSteps: approvalSteps,
+        action: applyThresholds && thresholds.data
+          ? { type: "update_alert_thresholds", thresholds: thresholdDraft ?? thresholds.data.settings }
+          : null,
+      },
     });
   };
 
@@ -188,6 +224,21 @@ export default function AdminPhase3Operations() {
             <p className="admin-phase3-note">{security.data.note}</p>
             <p className="admin-phase3-note">{security.data.alertDelivery}</p>
             <div className="admin-phase3-alert-heading"><strong>Alert history</strong><span>{security.data.alerts.length} retained</span></div>
+            <div className="admin-phase3-form-actions">
+              <small>{emailTestMutation.data?.note ?? "Delivery test sends one message only to configured administrator addresses."}</small>
+              <button
+                type="button"
+                disabled={!security.data.emailConfigured || emailTestMutation.isPending}
+                onClick={() => {
+                  if (window.confirm("Send one alert-email test to the configured administrator addresses?")) {
+                    emailTestMutation.mutate();
+                  }
+                }}
+              >
+                {emailTestMutation.isPending ? "Sending…" : "Send test email"}
+              </button>
+            </div>
+            {emailTestMutation.isError && <p className="admin-phase3-error" role="alert">{emailTestMutation.error.message}</p>}
             {security.data.alerts.length === 0 ? <p className="admin-phase3-note">No threshold or security alerts have been recorded.</p> : (
               <div className="admin-phase3-alert-list">
                 {security.data.alerts.slice(0, 15).map((alert) => (
@@ -247,11 +298,25 @@ export default function AdminPhase3Operations() {
       <section className="admin-phase3-card" aria-label="Admin approval workflows">
         <header>
           <div className="admin-phase3-card-icon is-workflow"><Workflow size={17} /></div>
-          <div><h3>Admin approval workflow</h3><p>Route a proposed change through distinct admin accounts. Approval records do not apply the change automatically.</p></div>
+          <div><h3>Admin approval workflow</h3><p>Threshold updates can be applied only after distinct admin approvals. Other requests remain review records.</p></div>
         </header>
         <form className="admin-phase3-form" onSubmit={createWorkflow}>
           <label>Request title<input value={workflowTitle} onChange={(event) => setWorkflowTitle(event.target.value.slice(0, 120))} minLength={4} maxLength={120} required placeholder="Review proposed site update" /></label>
           <label>What needs review?<textarea value={workflowRequest} onChange={(event) => setWorkflowRequest(event.target.value.slice(0, 1200))} minLength={10} maxLength={1200} required placeholder="Describe the proposed change and what reviewers should verify." /></label>
+          <label className="admin-phase3-action-option">
+            <input type="checkbox" checked={applyThresholds} onChange={(event) => setApplyThresholds(event.target.checked)} disabled={!thresholdDraft} />
+            Apply proposed alert thresholds after all approvals
+          </label>
+          {applyThresholds && thresholdDraft && (
+            <div className="admin-phase3-threshold-editor">
+              <label><input type="checkbox" checked={thresholdDraft.enabled} onChange={(event) => setThresholdDraft({ ...thresholdDraft, enabled: event.target.checked })} /> Enable threshold alert checks</label>
+              <label>API 5xx threshold (%)<input type="number" min="0.5" max="50" step="0.5" value={thresholdDraft.apiErrorRatePercent} onChange={(event) => setThresholdDraft({ ...thresholdDraft, apiErrorRatePercent: Number(event.target.value) })} /></label>
+              <label>Average API latency (ms)<input type="number" min="100" max="60000" step="100" value={thresholdDraft.averageApiLatencyMs} onChange={(event) => setThresholdDraft({ ...thresholdDraft, averageApiLatencyMs: Number(event.target.value) })} /></label>
+              <label>Visitor-spike multiplier<input type="number" min="1.5" max="10" step="0.5" value={thresholdDraft.trafficSpikeMultiplier} onChange={(event) => setThresholdDraft({ ...thresholdDraft, trafficSpikeMultiplier: Number(event.target.value) })} /></label>
+              <label>HTTP 429 threshold<input type="number" min="10" max="100000" step="10" value={thresholdDraft.rateLimitedRequests} onChange={(event) => setThresholdDraft({ ...thresholdDraft, rateLimitedRequests: Number(event.target.value) })} /></label>
+            </div>
+          )}
+          {thresholds.isError && <p className="admin-phase3-error" role="alert">Current alert thresholds could not be loaded for the approval proposal.</p>}
           <div className="admin-phase3-form-actions">
             <label className="admin-phase3-step-select">Distinct admin reviewers
               <select value={approvalSteps} onChange={(event) => setApprovalSteps(Number(event.target.value) as 1 | 2 | 3)}>
@@ -273,6 +338,16 @@ export default function AdminPhase3Operations() {
                 <div className="admin-phase3-workflow-top"><strong>{workflow.title}</strong><span className={`is-${workflow.status}`}>{workflow.status}</span></div>
                 <p>{workflow.request}</p>
                 <small>{workflow.completedSteps}/{workflow.requiredSteps} approvals · submitted {localTime(workflow.createdAt)}{workflow.requesterIsViewer ? " · submitted by you" : ""}</small>
+                {workflow.action && (
+                  <small>
+                    Approved action: alert thresholds · {workflow.action.thresholds.enabled ? "enabled" : "disabled"}
+                    · API errors {workflow.action.thresholds.apiErrorRatePercent}%
+                    · latency {workflow.action.thresholds.averageApiLatencyMs} ms
+                    · visitor spike {workflow.action.thresholds.trafficSpikeMultiplier}×
+                    · HTTP 429 {workflow.action.thresholds.rateLimitedRequests}
+                    {workflow.appliedAt ? ` · applied ${localTime(workflow.appliedAt)}` : " · waiting for final approval"}
+                  </small>
+                )}
                 {workflow.decisions.map((decision) => (
                   <small className="admin-phase3-decision" key={`${workflow.id}-${decision.step}`}>
                     Step {decision.step}: {decision.decision} · {localTime(decision.decidedAt)}{decision.comment ? ` · ${decision.comment}` : ""}

@@ -98,3 +98,16 @@ export function isWorkflowApprovalComplete(input: {
 }): boolean {
   return input.completedSteps >= input.requiredSteps;
 }
+
+export function shouldApplyApprovedWorkflowAction(input: {
+  hasAction: boolean;
+  status: "pending" | "approved" | "rejected";
+  requiredSteps: number;
+  completedSteps: number;
+  appliedAt: string | null | undefined;
+}): boolean {
+  return input.hasAction
+    && input.status === "approved"
+    && isWorkflowApprovalComplete(input)
+    && !input.appliedAt;
+}

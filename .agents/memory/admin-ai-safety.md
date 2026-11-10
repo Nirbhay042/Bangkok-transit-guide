@@ -17,8 +17,8 @@ Scheduled admin checks must run as a separate one-shot worker, not as an in-proc
 
 **How to apply:** configure the scheduled deployment only after verifying its environment and database; keep the worker command separate from the public API service.
 
-Aggregate security alerts use only 401/403 and 429 volume changes; they are review signals, not proof of attacks. Approval records need distinct admin identities and never execute the proposed operation automatically.
+Aggregate security alerts use status-code volume changes only; they are review signals, not proof of attacks. Only the explicitly typed, validated alert-threshold action may apply after every distinct-admin approval; free-text requests remain records, and no workflow publishes or performs destructive operations.
 
-**Why:** this project does not have a configured identity-provider risk feed or IP reputation source, and two authorized reviewers must not be mistaken for an automatic production-change safeguard.
+**Why:** this project does not have a configured identity-provider risk feed or IP reputation source, and unstructured approval text must not be interpreted as executable instructions.
 
-**How to apply:** keep security reports aggregate and explicitly limited; require a separate reviewed implementation after approvals before any deployment, destructive change, or setting mutation.
+**How to apply:** keep security reports aggregate and explicitly limited; require a separate reviewed implementation after approvals before deployment or destructive changes. Expand the allowlist only with a validated typed action and idempotent, auditable application path.

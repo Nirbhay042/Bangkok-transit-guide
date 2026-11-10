@@ -3,6 +3,7 @@ import { eq, sql } from "drizzle-orm";
 import { Router, type IRouter, type NextFunction, type Request, type Response } from "express";
 import { ReplitConnectors } from "@replit/connectors-sdk";
 import { openai } from "@workspace/integrations-openai-ai-server";
+import { UpdateAdminIntelligenceAlertThresholdsBody } from "@workspace/api-zod";
 import {
   apiMetricBucketsTable,
   adminAuditEventsTable,
@@ -18,7 +19,12 @@ import {
   evaluateAdminThresholds,
   containsSensitiveAdminQuestionContent,
 } from "../lib/adminIntelligence";
-import { canApproveAdminWorkflow, isWorkflowApprovalComplete, reconcileAdminAlerts } from "../lib/adminPhase3Policy";
+import {
+  canApproveAdminWorkflow,
+  isWorkflowApprovalComplete,
+  reconcileAdminAlerts,
+  shouldApplyApprovedWorkflowAction,
+} from "../lib/adminPhase3Policy";
 import type { AdminAlertRecord, AdminAlertRule, AdminAlertDelivery } from "../lib/adminPhase3Policy";
 import { requireAdmin, requireAuth, requireUserId } from "../middlewares/auth";
 import { isAllowedOrigin } from "../lib/originPolicy";
@@ -46,6 +52,11 @@ type ApprovalWorkflow = {
   id: string;
   title: string;
   request: string;
+  action?: {
+    type: "update_alert_thresholds";
+    thresholds: AdminAlertThresholds;
+  } | null;
+  appliedAt?: string | null;
   requiredSteps: number;
   status: "pending" | "approved" | "rejected";
   createdBy: string;
@@ -107,7 +118,10 @@ function parseWorkflowStore(value: Record<string, unknown> | undefined): Workflo
       && typeof workflow.title === "string"
       && typeof workflow.request === "string"
       && (workflow.status === "pending" || workflow.status === "approved" || workflow.status === "rejected")
-      && Array.isArray(workflow.decisions);
+      && Array.isArray(workflow.decisions)
+      && (workflow.action == null
+        || (workflow.action.type === "update_alert_thresholds"
+          && UpdateAdminIntelligenceAlertThresholdsBody.safeParse(workflow.action.thresholds).success));
   }).slice(0, WORKFLOW_LIMIT);
   return { workflows };
 }
@@ -258,6 +272,36 @@ export async function captureSecuritySnapshot(actorId: string) {
       averageMs: sql<number | null>`round(sum(${apiMetricBucketsTable.totalDurationMs})::numeric / nullif(sum(${apiMetricBucketsTable.requestCount}), 0), 1)::float`,
     }).from(apiMetricBucketsTable).where(sql`${apiMetricBucketsTable.bucketStart} >= now() - interval '48 hours' AND ${apiMetricBucketsTable.bucketStart} < now() - interval '24 hours'`),
   ]);
+  const [adminAuthCurrent, adminAuthPrevious, notFoundCurrent, notFoundPrevious] = await Promise.all([
+    db.select({
+      requests: sql<number>`coalesce(sum(${apiMetricBucketsTable.requestCount}), 0)::int`,
+    }).from(apiMetricBucketsTable).where(sql`
+      ${apiMetricBucketsTable.bucketStart} >= now() - interval '24 hours'
+      AND ${apiMetricBucketsTable.route} LIKE '/api/admin/%'
+      AND ${apiMetricBucketsTable.statusCode} IN (401, 403)
+    `),
+    db.select({
+      requests: sql<number>`coalesce(sum(${apiMetricBucketsTable.requestCount}), 0)::int`,
+    }).from(apiMetricBucketsTable).where(sql`
+      ${apiMetricBucketsTable.bucketStart} >= now() - interval '48 hours'
+      AND ${apiMetricBucketsTable.bucketStart} < now() - interval '24 hours'
+      AND ${apiMetricBucketsTable.route} LIKE '/api/admin/%'
+      AND ${apiMetricBucketsTable.statusCode} IN (401, 403)
+    `),
+    db.select({
+      requests: sql<number>`coalesce(sum(${apiMetricBucketsTable.requestCount}), 0)::int`,
+    }).from(apiMetricBucketsTable).where(sql`
+      ${apiMetricBucketsTable.bucketStart} >= now() - interval '24 hours'
+      AND ${apiMetricBucketsTable.statusCode} = 404
+    `),
+    db.select({
+      requests: sql<number>`coalesce(sum(${apiMetricBucketsTable.requestCount}), 0)::int`,
+    }).from(apiMetricBucketsTable).where(sql`
+      ${apiMetricBucketsTable.bucketStart} >= now() - interval '48 hours'
+      AND ${apiMetricBucketsTable.bucketStart} < now() - interval '24 hours'
+      AND ${apiMetricBucketsTable.statusCode} = 404
+    `),
+  ]);
   const visitorRow = visitorResult.rows[0] as { visitors_now?: number | string; visitors_previous?: number | string } | undefined;
   const thresholds = await loadAlertThresholds();
 
@@ -283,6 +327,13 @@ export async function captureSecuritySnapshot(actorId: string) {
 
   const authChange = compareMetricPeriods(Number(current[0]?.authFailures ?? 0), Number(previous[0]?.authFailures ?? 0), 10);
   const rateLimitChange = compareMetricPeriods(Number(current[0]?.rateLimited ?? 0), Number(previous[0]?.rateLimited ?? 0), 10);
+  const serverErrorChange = compareMetricPeriods(Number(current[0]?.serverErrors ?? 0), Number(previous[0]?.serverErrors ?? 0), 10);
+  const adminAuthNow = Number(adminAuthCurrent[0]?.requests ?? 0);
+  const adminAuthBefore = Number(adminAuthPrevious[0]?.requests ?? 0);
+  const adminAuthChange = compareMetricPeriods(adminAuthNow, adminAuthBefore, 10);
+  const notFoundNow = Number(notFoundCurrent[0]?.requests ?? 0);
+  const notFoundBefore = Number(notFoundPrevious[0]?.requests ?? 0);
+  const notFoundChange = compareMetricPeriods(notFoundNow, notFoundBefore, 20);
   const securityRules: AdminAlertRule[] = [
     {
       key: "security_auth_failure_spike",
@@ -306,6 +357,39 @@ export async function captureSecuritySnapshot(actorId: string) {
       unit: " HTTP 429 responses",
       summary: `HTTP 429 volume changed ${rateLimitChange.changePercent == null ? "above the minimum signal threshold" : `${rateLimitChange.changePercent}%`} versus the previous 24-hour period. This is an operational signal, not proof of abusive traffic.`,
     },
+    {
+      key: "security_admin_auth_denial_spike",
+      category: "security",
+      title: "Elevated admin-route authorization denials",
+      severity: "warning",
+      active: adminAuthChange.status === "spike",
+      currentValue: adminAuthNow,
+      threshold: adminAuthBefore,
+      unit: " responses",
+      summary: `Aggregate HTTP 401/403 responses on admin route templates changed ${adminAuthChange.changePercent == null ? "above the minimum signal threshold" : `${adminAuthChange.changePercent}%`} versus the previous 24-hour period. No identity or IP data is used.`,
+    },
+    {
+      key: "operations_server_error_spike",
+      category: "operations",
+      title: "Elevated API server-error volume",
+      severity: "warning",
+      active: serverErrorChange.status === "spike",
+      currentValue: Number(current[0]?.serverErrors ?? 0),
+      threshold: Number(previous[0]?.serverErrors ?? 0),
+      unit: " HTTP 5xx responses",
+      summary: `Aggregate HTTP 5xx volume changed ${serverErrorChange.changePercent == null ? "above the minimum signal threshold" : `${serverErrorChange.changePercent}%`} versus the previous 24-hour period.`,
+    },
+    {
+      key: "security_not_found_spike",
+      category: "security",
+      title: "Elevated not-found request volume",
+      severity: "warning",
+      active: notFoundChange.status === "spike",
+      currentValue: notFoundNow,
+      threshold: notFoundBefore,
+      unit: " HTTP 404 responses",
+      summary: `Aggregate HTTP 404 volume changed ${notFoundChange.changePercent == null ? "above the minimum signal threshold" : `${notFoundChange.changePercent}%`} versus the previous 24-hour period. This may have benign causes and is not proof of scanning.`,
+    },
   ];
 
   const routeSignals = await db.select({
@@ -313,7 +397,13 @@ export async function captureSecuritySnapshot(actorId: string) {
     statusCode: apiMetricBucketsTable.statusCode,
     requests: sql<number>`sum(${apiMetricBucketsTable.requestCount})::int`,
   }).from(apiMetricBucketsTable)
-    .where(sql`${apiMetricBucketsTable.bucketStart} >= now() - interval '24 hours' AND ${apiMetricBucketsTable.statusCode} IN (401, 403, 429)`)
+    .where(sql`
+      ${apiMetricBucketsTable.bucketStart} >= now() - interval '24 hours'
+      AND (
+        ${apiMetricBucketsTable.statusCode} IN (401, 403, 404, 429)
+        OR ${apiMetricBucketsTable.statusCode} >= 500
+      )
+    `)
     .groupBy(apiMetricBucketsTable.route, apiMetricBucketsTable.statusCode)
     .orderBy(sql`sum(${apiMetricBucketsTable.requestCount}) DESC`)
     .limit(8);
@@ -329,6 +419,9 @@ export async function captureSecuritySnapshot(actorId: string) {
     securitySignals: [
       { key: "auth_failures", label: "HTTP 401/403 responses", current: Number(current[0]?.authFailures ?? 0), previous: Number(previous[0]?.authFailures ?? 0), change: authChange.status, changePercent: authChange.changePercent },
       { key: "rate_limited", label: "HTTP 429 responses", current: Number(current[0]?.rateLimited ?? 0), previous: Number(previous[0]?.rateLimited ?? 0), change: rateLimitChange.status, changePercent: rateLimitChange.changePercent },
+      { key: "admin_auth_denials", label: "Admin-route 401/403 responses", current: adminAuthNow, previous: adminAuthBefore, change: adminAuthChange.status, changePercent: adminAuthChange.changePercent },
+      { key: "server_errors", label: "HTTP 5xx responses", current: Number(current[0]?.serverErrors ?? 0), previous: Number(previous[0]?.serverErrors ?? 0), change: serverErrorChange.status, changePercent: serverErrorChange.changePercent },
+      { key: "not_found", label: "HTTP 404 responses", current: notFoundNow, previous: notFoundBefore, change: notFoundChange.status, changePercent: notFoundChange.changePercent },
     ],
     routeSignals: routeSignals.map((row) => ({ route: row.route, statusCode: Number(row.statusCode), requests: Number(row.requests) })),
     note: "Signals are aggregate heuristics for human review; they do not identify a person, establish an attack, or block traffic. Identity-provider login-risk events are not available from this dataset.",
@@ -336,6 +429,7 @@ export async function captureSecuritySnapshot(actorId: string) {
     alertDelivery: emailDeliveryConfigured()
       ? "New alert emails are sent through the connected Resend integration when this snapshot detects a new incident; duplicate alerts are suppressed."
       : "Email is not configured for this environment; alerts remain in the admin history.",
+    emailConfigured: emailDeliveryConfigured(),
   };
 }
 
@@ -425,6 +519,48 @@ router.post("/admin/intelligence/phase3/alerts/:alertId/retry-email", requireAut
   } catch (error) {
     req.log.error({ err: error }, "Admin alert email retry failed");
     res.status(502).json({ error: "The alert email could not be delivered." });
+  }
+});
+
+router.post("/admin/intelligence/phase3/alerts/test-email", requireAuth, requireAdmin, sameOrigin, async (req, res): Promise<void> => {
+  if (req.body?.confirm !== true) {
+    res.status(400).json({ error: "Confirm that one test message may be sent to the configured admin recipients." });
+    return;
+  }
+  if (!emailDeliveryConfigured()) {
+    res.status(409).json({ error: "Set the production sender and admin recipients before testing alert-email delivery." });
+    return;
+  }
+  const actorId = requireUserId(req);
+  const rateLimit = await takeRateLimit("admin-phase3-alert-email-test", actorId, 1, 10 * 60_000);
+  if (!rateLimit.allowed) {
+    res.setHeader("Retry-After", String(rateLimit.retryAfterSeconds));
+    res.status(429).json({ error: "A delivery test was sent recently. Please wait before trying again." });
+    return;
+  }
+  try {
+    const response = await connectors.proxy("resend", "/emails", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Idempotency-Key": `admin-phase3-delivery-test-${randomUUID()}`,
+      },
+      body: JSON.stringify({
+        from: process.env.AUTH_EMAIL_FROM?.trim(),
+        to: configuredAdminEmails(),
+        subject: "[Bangkok Transit Guide] Alert email delivery test",
+        text: "This one-time test checks that the production admin alert sender can submit email through Resend. No user data is included.",
+      }),
+    });
+    await writeAdminAuditEvent(actorId, `intelligence.alert.email_test.${response.ok ? "accepted" : "failed"}`);
+    if (!response.ok) {
+      res.status(502).json({ error: "Resend did not accept the alert-email test. Check sender verification and provider settings." });
+      return;
+    }
+    res.json({ acceptedByProvider: true, note: "Resend accepted the message; confirm receipt in the configured administrator inboxes." });
+  } catch (error) {
+    req.log.error({ err: error }, "Admin alert-email delivery test failed");
+    res.status(502).json({ error: "The alert-email test could not reach the email provider." });
   }
 });
 
@@ -581,6 +717,8 @@ function workflowForViewer(workflow: ApprovalWorkflow, actorId: string) {
     id: workflow.id,
     title: workflow.title,
     request: workflow.request,
+    action: workflow.action ?? null,
+    appliedAt: workflow.appliedAt ?? null,
     requiredSteps: workflow.requiredSteps,
     completedSteps: workflow.completedSteps,
     status: workflow.status,
@@ -613,6 +751,18 @@ router.post("/admin/intelligence/phase3/workflows", requireAuth, requireAdmin, s
   const title = safeString(req.body?.title, 4, 120) ? req.body.title.trim() as string : "";
   const request = safeString(req.body?.request, 10, 1200) ? req.body.request.trim() as string : "";
   const requiredSteps = req.body?.requiredSteps;
+  let action: ApprovalWorkflow["action"] = null;
+  if (req.body?.action != null) {
+    const rawAction = req.body.action as Record<string, unknown>;
+    const parsedThresholds = rawAction?.type === "update_alert_thresholds"
+      ? UpdateAdminIntelligenceAlertThresholdsBody.safeParse(rawAction.thresholds)
+      : null;
+    if (!parsedThresholds || !parsedThresholds.success) {
+      res.status(400).json({ error: "The only supported applied workflow action is a valid alert-threshold update." });
+      return;
+    }
+    action = { type: "update_alert_thresholds", thresholds: parsedThresholds.data };
+  }
   if (!title || !request || containsSensitiveAdminQuestionContent(request)
     || !Number.isInteger(requiredSteps) || requiredSteps < 1 || requiredSteps > maxApprovalSteps()) {
     if (maxApprovalSteps() === 0) {
@@ -628,6 +778,8 @@ router.post("/admin/intelligence/phase3/workflows", requireAuth, requireAdmin, s
       id: randomUUID(),
       title,
       request,
+      action,
+      appliedAt: null,
       requiredSteps,
       status: "pending",
       createdBy: actorId,
@@ -660,7 +812,13 @@ router.post("/admin/intelligence/phase3/workflows/:workflowId/decision", require
   const actorId = requireUserId(req);
   try {
     let failure: string | null = null;
-    const store = await saveWorkflowChange(actorId, `intelligence.approval_workflow.${decision}`, (current) => {
+    const store = await db.transaction(async (tx) => {
+      const [row] = await tx.select({ value: siteSettingsTable.value })
+        .from(siteSettingsTable)
+        .where(eq(siteSettingsTable.key, WORKFLOWS_KEY))
+        .for("update")
+        .limit(1);
+      const current = parseWorkflowStore(row?.value);
       const workflow = current.workflows.find((item) => item.id === workflowId);
       if (!workflow) {
         failure = "not_found";
@@ -690,9 +848,46 @@ router.post("/admin/intelligence/phase3/workflows/:workflowId/decision", require
         workflow.completedSteps += 1;
         if (isWorkflowApprovalComplete({ requiredSteps: workflow.requiredSteps, completedSteps: workflow.completedSteps })) {
           workflow.status = "approved";
+          if (shouldApplyApprovedWorkflowAction({
+            hasAction: Boolean(workflow.action),
+            status: workflow.status,
+            requiredSteps: workflow.requiredSteps,
+            completedSteps: workflow.completedSteps,
+            appliedAt: workflow.appliedAt,
+          }) && workflow.action?.type === "update_alert_thresholds") {
+            await tx.insert(siteSettingsTable).values({
+              key: THRESHOLDS_KEY,
+              value: workflow.action.thresholds as unknown as Record<string, unknown>,
+              updatedBy: actorId,
+            }).onConflictDoUpdate({
+              target: siteSettingsTable.key,
+              set: {
+                value: workflow.action.thresholds as unknown as Record<string, unknown>,
+                updatedBy: actorId,
+                updatedAt: new Date(),
+              },
+            });
+            workflow.appliedAt = now;
+          }
         }
       }
-      return current;
+      const next: WorkflowStore = {
+        workflows: current.workflows.map((item) => item.id === workflow.id ? workflow : item),
+      };
+      await tx.update(siteSettingsTable)
+        .set({ value: next as unknown as Record<string, unknown>, updatedBy: actorId, updatedAt: new Date() })
+        .where(eq(siteSettingsTable.key, WORKFLOWS_KEY));
+      await tx.insert(adminAuditEventsTable).values({
+        actorUserId: actorId,
+        action: `intelligence.approval_workflow.${decision}`,
+      });
+      if (workflow.appliedAt === now && workflow.action?.type === "update_alert_thresholds") {
+        await tx.insert(adminAuditEventsTable).values({
+          actorUserId: actorId,
+          action: "intelligence.alert_thresholds.approved_and_applied",
+        });
+      }
+      return next;
     });
     if (failure === "not_found") {
       res.status(404).json({ error: "Approval workflow not found." });

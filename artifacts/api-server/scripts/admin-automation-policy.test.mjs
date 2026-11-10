@@ -9,7 +9,9 @@ import {
   canApproveAdminWorkflow,
   isWorkflowApprovalComplete,
   reconcileAdminAlerts,
+  shouldApplyApprovedWorkflowAction,
 } from "../src/lib/adminPhase3Policy.ts";
+import { compareMetricPeriods } from "../src/lib/adminIntelligence.ts";
 
 test("automation schedules are dormant until explicitly enabled", () => {
   const createdAt = new Date("2026-11-10T00:00:00.000Z");
@@ -91,4 +93,25 @@ test("approval steps require distinct admins and stop at configured count", () =
   assert.equal(canApproveAdminWorkflow({ ...base, actorId: "admin-1" }), false);
   assert.equal(canApproveAdminWorkflow({ ...base, actorId: "admin-2", approverIds: ["admin-2"], completedSteps: 1 }), false);
   assert.equal(isWorkflowApprovalComplete({ requiredSteps: 2, completedSteps: 2 }), true);
+});
+
+test("approved workflow actions apply once, only after every approval", () => {
+  const workflow = {
+    hasAction: true,
+    status: "approved",
+    requiredSteps: 2,
+    completedSteps: 2,
+    appliedAt: null,
+  };
+  assert.equal(shouldApplyApprovedWorkflowAction({ ...workflow, status: "pending" }), false);
+  assert.equal(shouldApplyApprovedWorkflowAction({ ...workflow, completedSteps: 1 }), false);
+  assert.equal(shouldApplyApprovedWorkflowAction(workflow), true);
+  assert.equal(shouldApplyApprovedWorkflowAction({ ...workflow, appliedAt: "2026-11-10T00:00:00.000Z" }), false);
+  assert.equal(shouldApplyApprovedWorkflowAction({ ...workflow, hasAction: false }), false);
+});
+
+test("aggregate security anomaly comparisons require a baseline and meaningful increase", () => {
+  assert.equal(compareMetricPeriods(60, 20, 10).status, "spike");
+  assert.equal(compareMetricPeriods(20, 10, 10).status, "normal");
+  assert.equal(compareMetricPeriods(60, 8, 10).status, "insufficient-data");
 });

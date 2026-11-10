@@ -40,19 +40,27 @@ It does **not** mean the full Phase 3 specification is complete.
   is production and has a sender configured. Failed or unconfigured delivery can
   be retried by an admin. Delivery happens when an alert snapshot is evaluated,
   not continuously in the background.
-- **Aggregate security signals:** compares combined HTTP 401/403 and 429 counts
-  across consecutive 24-hour windows. Endpoint templates and counts may be shown
-  to admins, but IPs, user identities, request bodies, and account-level login
-  events are not collected or inferred. Signals are heuristics for review, not
-  proof of an attack or automatic blocking.
+- **Email delivery test:** production admins can explicitly confirm one test
+  email to the configured admin list; the UI reports provider acceptance and
+  asks admins to verify inbox receipt. Production sender configuration is
+  required; delivery has not been verified until a configured production test
+  is sent and received.
+- **Aggregate security signals:** compares combined HTTP 401/403, admin-route
+  401/403, 429, 404, and 5xx counts across consecutive 24-hour windows.
+  Endpoint templates and counts may be shown to admins, but IPs, user
+  identities, request bodies, and account-level login events are not collected
+  or inferred. Signals are heuristics for review, not proof of an attack or
+  automatic blocking.
 - **Custom AI reports:** an admin can request a 7-, 30-, or 90-day report over
   anonymous/opt-in traffic totals, top page keys, feature counts, and aggregated
   API health. The response is bounded, validated, advisory, rate-limited, and
   downloadable as JSON; it is not automatically shared.
-- **Approval workflow ledger:** admins can submit a proposed change for one or
-  more sequential approvals. Each reviewer must be a different configured admin
-  from the requester and previous reviewers. It records decisions but does not
-  execute a change, publish, restore data, or roll back automatically.
+- **Approval workflow ledger and bounded action:** admins can submit a proposed
+  change for one or more sequential approvals. Each reviewer must be a different
+  configured admin from the requester and previous reviewers. A typed,
+  validated alert-threshold update is applied atomically with the final
+  approval; free-text-only requests remain records. No workflow publishes,
+  restores data, or rolls back automatically.
 - **Published-content SEO drafts:** an admin can request title, meta description,
   alt-text, readability, topic, and internal-link ideas for a published CMS
   article. The endpoint sends only that public page's bounded text, removes
@@ -67,10 +75,13 @@ It does **not** mean the full Phase 3 specification is complete.
   to avoid overlapping workers, runs due allowlisted checks, persists
   success/failure history, and writes admin audit events. It can be invoked with
   `pnpm --filter @workspace/api-server run worker:admin-automations`.
-- **Scheduled alert checks:** each due `health_snapshot` task also evaluates and
-  records the aggregate alert rules. Email delivery runs only for new alert
+- **Scheduled alert checks:** each worker invocation evaluates and records the
+  aggregate security snapshot; each due `health_snapshot` task also evaluates
+  the operational health data. Email delivery runs only for new alert
   transitions and only when the worker is running in production with mail
   configuration.
+- **Scheduled deployment setup guide:** documented the production command,
+  build command, hourly cadence, Bangkok timezone, and database boundary.
 - **Automation execution boundary:** schedules still require a separate Replit
   Scheduled Deployment configured with that worker command. The web server does
   not run schedules in-process, and the scheduled deployment was not configured
@@ -106,19 +117,19 @@ It does **not** mean the full Phase 3 specification is complete.
    duplicate-content scan, full-site alt-text/content crawler, scheduled SEO
    report, or automatic meta editing. The existing build-time SEO audit remains
    deterministic and separate.
-7. **Alerts:** new threshold/security alerts have durable history, acknowledgement,
-   and optional Resend email delivery. They are evaluated when the admin security
-   snapshot refreshes or when a configured scheduled `health_snapshot` runs in
-   the separate worker. The Scheduled Deployment itself still requires setup;
-   there is no SMS, push, webhook, or automatic escalation.
+7. **Alerts:** new threshold/security alerts have durable history,
+   acknowledgement, optional Resend delivery, and a confirmed test-send control.
+   Real delivery is not yet verified: production needs a verified
+   `AUTH_EMAIL_FROM`, a configured Scheduled Deployment, and an inbox receipt
+   check. There is no SMS, push, webhook, or automatic escalation.
 8. **Prediction:** a low/medium-confidence trend projection is available for
    opt-in visitor counts only. No resource, storage, bandwidth, user-growth, or
    revenue forecasts; there is not enough validated history for reliable
    predictions in those areas.
-9. **Workflow management:** sequential approval records are implemented, but
-   they do not apply the proposed change. There is no general workflow engine,
-   task assignment, SLA timer, escalation, rollback, or integration with
-   deployment/settings actions.
+9. **Workflow management:** sequential approvals can apply one allowlisted
+   alert-threshold update. There is no general workflow engine, task
+   assignment, SLA timer, escalation, rollback, or integration with
+   deployment/publishing actions.
 10. **Financial intelligence:** not applicable until a payment/revenue provider
     and data source are connected.
 11. **Customization:** no custom KPI/report builder, drag-and-drop dashboard,
@@ -143,6 +154,8 @@ It does **not** mean the full Phase 3 specification is complete.
   database restore, deployment, or production changes without separate
   safeguards and explicit human approval.
 - Durable schedules and continuous alert evaluation require a separately
-  configured scheduled deployment. Provider-based login-risk feeds and
-  additional delivery channels require their own integration and must be staged
-  and tested before production activation.
+  configured Scheduled Deployment. Replit's Publishing UI requires the project
+  owner to add that deployment; it cannot be activated by this code change.
+  Provider-based login-risk feeds and additional delivery channels require
+  their own integration and must be staged and tested before production
+  activation.

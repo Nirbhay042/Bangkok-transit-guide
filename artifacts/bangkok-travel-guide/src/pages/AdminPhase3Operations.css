@@ -38,6 +38,12 @@
 .admin-phase3-form { display: grid; gap: 10px; }
 .admin-phase3-form label { display: grid; gap: 5px; color: #40516a; font-size: 10px; font-weight: 700; }
 .admin-phase3-form input, .admin-phase3-form select, .admin-phase3-form textarea, .admin-phase3-review-actions input { width: 100%; min-height: 36px; padding: 8px 10px; border: 1px solid #d8e1ed; border-radius: 8px; background: #fff; color: #253750; font: 11px/1.45 var(--app-font-sans, sans-serif); }
+.admin-phase3-action-option { display: flex !important; align-items: center; gap: 8px !important; }
+.admin-phase3-action-option input, .admin-phase3-threshold-editor input[type="checkbox"] { width: 16px !important; min-height: 16px !important; margin: 0; accent-color: #4b58cb; }
+.admin-phase3-threshold-editor { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; padding: 10px; border: 1px solid #e1e7f0; border-radius: 10px; background: #fafcff; }
+.admin-phase3-threshold-editor label { display: grid; align-content: start; gap: 5px; color: #40516a; font-size: 10px; font-weight: 700; }
+.admin-phase3-threshold-editor label:first-child { display: flex; align-items: center; grid-column: 1 / -1; }
+.admin-phase3-threshold-editor input[type="number"] { width: 100%; min-height: 34px; padding: 7px 9px; border: 1px solid #d8e1ed; border-radius: 8px; background: #fff; color: #253750; font: 11px var(--app-font-sans, sans-serif); }
 .admin-phase3-form textarea { min-height: 76px; resize: vertical; }
 .admin-phase3-form input:focus-visible, .admin-phase3-form select:focus-visible, .admin-phase3-form textarea:focus-visible, .admin-phase3-review-actions input:focus-visible { outline: 3px solid #d6e2fb; outline-offset: 1px; }
 .admin-phase3-form-actions { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
@@ -74,4 +80,6 @@
   .admin-phase3-step-select { width: 100%; }
   .admin-phase3-form-actions > button { width: 100%; min-height: 36px; }
   .admin-phase3-report-title { align-items: flex-start; flex-direction: column; }
+  .admin-phase3-threshold-editor { grid-template-columns: 1fr; }
+  .admin-phase3-threshold-editor label:first-child { grid-column: auto; }
 }
