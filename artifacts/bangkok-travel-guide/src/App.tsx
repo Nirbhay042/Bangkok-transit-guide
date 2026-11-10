@@ -9,7 +9,28 @@ const MetroSections = lazy(() => import('./components/MetroSections').then((modu
 const GuideCategoryPage = lazy(() => import('./pages/GuideCategoryPage'));
 const HotelDetailsPage = lazy(() => import('./pages/HotelDetailsPage'));
 const PhotoCreditsPage = lazy(() => import('./pages/PhotoCreditsPage'));
-const Profile = lazy(() => import('./pages/Profile'));
+const PROFILE_IMPORT_RETRY_KEY = 'btg-profile-import-retry';
+const Profile = lazy(() => import('./pages/Profile').then((module) => {
+  try {
+    window.sessionStorage.removeItem(PROFILE_IMPORT_RETRY_KEY);
+  } catch {
+    // The profile can still load when browser storage is unavailable.
+  }
+  return module;
+}).catch((error: unknown) => {
+  try {
+    if (window.sessionStorage.getItem(PROFILE_IMPORT_RETRY_KEY) === '1') {
+      window.sessionStorage.removeItem(PROFILE_IMPORT_RETRY_KEY);
+      throw error;
+    }
+    window.sessionStorage.setItem(PROFILE_IMPORT_RETRY_KEY, '1');
+  } catch (storageOrImportError) {
+    throw storageOrImportError === error ? error : storageOrImportError;
+  }
+
+  window.location.reload();
+  return new Promise<never>(() => {});
+}));
 const Trips = lazy(() => import('./pages/Trips'));
 const TripEditor = lazy(() => import('./pages/TripEditor'));
 const SharedTripPage = lazy(() => import('./pages/SharedTrip'));
