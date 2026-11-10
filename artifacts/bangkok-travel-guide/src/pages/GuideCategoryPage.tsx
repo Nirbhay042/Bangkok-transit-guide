@@ -18,7 +18,7 @@ import { HotelListingCard } from '../components/HotelListingCard';
 import { MetroMapPlanner } from '../components/MetroMapPlanner';
 import { SeoFaqSection } from '../components/SeoFaqSection';
 import { buildHotelDirectory, hasHotelRateSnapshot, type HotelDirectoryListing } from '../data/hotel-directory';
-import { getSnapshotPriceInThb, HOTEL_PRICE_FX } from '../data/hotel-rate-snapshot';
+import { getSnapshotPriceInThb } from '../data/hotel-rate-snapshot';
 import { buildFoodDirectory } from '../data/food-directory';
 import { isPointInBangkok, type BangkokMapPlace } from '../data/bangkok-map';
 import { guideEntries, type GuideCategory, type GuideEntry } from '../data/guide';
@@ -950,9 +950,6 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             </div>
           </div>
         </section>
-        <p className="hotel-price-currency-note">
-          Prices are shown in Thai baht (THB), converted at {HOTEL_PRICE_FX.sourceName} rates checked {HOTEL_PRICE_FX.checkedAt}. Hotel prices and exchange rates can change; confirm the current room price directly with the hotel.
-        </p>
         {nearbyError && <p className="street-nearby-message" role="status">{nearbyError}</p>}
         {nearbyActive && nearbyPosition && <p className="street-nearby-message" role="status">Sorted by straight-line distance from your device location. Listings without mapped coordinates appear last with distance unavailable.</p>}
         {hotelHandoffError && <p className="form-error" role="alert">Could not open this hotel on the dashboard map. Please try again.</p>}
