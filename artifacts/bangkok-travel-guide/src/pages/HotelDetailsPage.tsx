@@ -143,6 +143,8 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
                   ? 'Agoda price snapshot'
                   : listing.rateSnapshot.publicPriceEstimate
                     ? `${listing.rateSnapshot.publicPriceEstimate.sourceName} public estimate`
+                    : listing.rateSnapshot.priceBenchmark
+                      ? 'Indicative market benchmark, not a hotel rate'
                     : 'No reliable public rate found'}
               </strong>
             </div>}

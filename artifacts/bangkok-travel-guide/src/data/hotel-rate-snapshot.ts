@@ -1,6 +1,7 @@
 import snapshotData from './agoda-hotel-snapshot.json';
 import snapshotEnrichmentData from './hotel-snapshot-enrichment.json';
 import publicPriceEstimateData from './hotel-public-price-estimates.json';
+import hotelPriceBenchmarkData from './hotel-price-benchmarks.json';
 
 export type PublicHotelPriceEstimate = {
   amountInr: number;
@@ -13,6 +14,13 @@ export type PublicHotelPriceEstimate = {
   fxRateToInr?: number;
   fxRateDate?: string;
   fxRateSourceUrl?: string;
+};
+
+export type HotelPriceBenchmark = {
+  amountInr: number;
+  sourceName: string;
+  basis: string;
+  capturedAt: string;
 };
 
 export type HotelRateSnapshot = {
@@ -35,15 +43,18 @@ export type HotelRateSnapshot = {
   sourceFrames: string[];
   evidence: string[];
   publicPriceEstimate?: PublicHotelPriceEstimate;
+  priceBenchmark?: HotelPriceBenchmark;
 };
 
 const snapshotEnrichment = snapshotEnrichmentData as Record<string, Partial<HotelRateSnapshot>>;
 const publicPriceEstimates = publicPriceEstimateData as Record<string, PublicHotelPriceEstimate>;
+const hotelPriceBenchmarks = hotelPriceBenchmarkData as Record<string, HotelPriceBenchmark>;
 
 export const hotelRateSnapshots: HotelRateSnapshot[] = (snapshotData as HotelRateSnapshot[]).map((snapshot) => ({
   ...snapshot,
   ...snapshotEnrichment[snapshot.id],
   ...(publicPriceEstimates[snapshot.id] ? { publicPriceEstimate: publicPriceEstimates[snapshot.id] } : {}),
+  ...(hotelPriceBenchmarks[snapshot.id] ? { priceBenchmark: hotelPriceBenchmarks[snapshot.id] } : {}),
 }));
 
 export function formatSnapshotPrice(value: string) {

@@ -1,0 +1,38 @@
+{
+  "agoda-bangkokairporthotelbyclubhouse": {
+    "amountInr": 3256,
+    "sourceName": "Provided Agoda snapshot worksheet",
+    "basis": "Bangkok Agoda snapshot median; no area-specific sample. This is a market benchmark, not a verified rate for this hotel.",
+    "capturedAt": "2026-10-19"
+  },
+  "agoda-goinnsuvarnabhumiairport": {
+    "amountInr": 3256,
+    "sourceName": "Provided Agoda snapshot worksheet",
+    "basis": "Bangkok Agoda snapshot median; no area-specific sample. This is a market benchmark, not a verified rate for this hotel.",
+    "capturedAt": "2026-10-19"
+  },
+  "agoda-goldenempire": {
+    "amountInr": 2502,
+    "sourceName": "Provided Agoda snapshot worksheet",
+    "basis": "Comparable Agoda snapshot median for Chinatown. This is a market benchmark, not a verified rate for this hotel.",
+    "capturedAt": "2026-10-19"
+  },
+  "agoda-lunaresidence": {
+    "amountInr": 3256,
+    "sourceName": "Provided Agoda snapshot worksheet",
+    "basis": "Bangkok Agoda snapshot median; no area-specific sample. This is a market benchmark, not a verified rate for this hotel.",
+    "capturedAt": "2026-10-19"
+  },
+  "agoda-miti": {
+    "amountInr": 3256,
+    "sourceName": "Provided Agoda snapshot worksheet",
+    "basis": "Bangkok Agoda snapshot median; no area-specific sample. This is a market benchmark, not a verified rate for this hotel.",
+    "capturedAt": "2026-10-19"
+  },
+  "agoda-thealex": {
+    "amountInr": 3256,
+    "sourceName": "Provided Agoda snapshot worksheet",
+    "basis": "Bangkok Agoda snapshot median; no area-specific sample. This is a market benchmark, not a verified rate for this hotel.",
+    "capturedAt": "2026-10-19"
+  }
+}

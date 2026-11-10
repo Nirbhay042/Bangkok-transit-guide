@@ -7,6 +7,7 @@ export function HotelRateSnapshotPanel({ snapshot, compact = false }: { snapshot
   const originalPrice = formatSnapshotPrice(snapshot.originalPrice);
   const rating = cleanSnapshotRating(snapshot.rating);
   const estimate = !price ? snapshot.publicPriceEstimate : undefined;
+  const benchmark = !price && !estimate ? snapshot.priceBenchmark : undefined;
   const estimatedPrice = estimate
     ? `₹${new Intl.NumberFormat('en-IN').format(estimate.amountInr)}`
     : '';
@@ -49,7 +50,19 @@ export function HotelRateSnapshotPanel({ snapshot, compact = false }: { snapshot
             </details>
           </div>
         )}
-        {!price && !estimate && (
+        {benchmark && (
+          <div className="hotel-rate-snapshot__item hotel-rate-snapshot__estimate">
+            <small>Indicative market benchmark · not hotel rate</small>
+            <strong>Approx. ₹{new Intl.NumberFormat('en-IN').format(benchmark.amountInr)}</strong>
+            <span>Area/market comparison only · not a live or property-specific quote</span>
+            <details>
+              <summary>Benchmark basis and date</summary>
+              <p>{benchmark.basis}</p>
+              <p>{benchmark.sourceName}; snapshot date: {benchmark.capturedAt}.</p>
+            </details>
+          </div>
+        )}
+        {!price && !estimate && !benchmark && (
           <div className="hotel-rate-snapshot__item">
             <small>Price per night</small>
             <strong>Not listed</strong>
