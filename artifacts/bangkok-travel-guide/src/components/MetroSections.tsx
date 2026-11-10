@@ -488,27 +488,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
       : routeMetricLabels.unavailable;
   const compactRouteFare = selectedFare?.status === 'available' ? `฿${selectedFare.total}` : '—';
   const routeLegsFromStart = displayedRouteLegs.slice().reverse();
-  const infoGuidePlannerState = {
-    type: 'metro-info-guide-planner-state',
-    stations: STATIONS,
-    fromName: selectedFrom?.name ?? '',
-    toName: selectedTo?.name ?? '',
-    route: (route ?? []).map((edge) => ({
-      line: edge.line === 'transfer' ? edge.line : LINE_DETAILS[edge.line]?.name ?? edge.line,
-      color: edge.color,
-      from: edge.from,
-      to: edge.to,
-    })),
-    fare: selectedFare,
-    distance: googleMetrics
-      ? googleMetrics.distanceMeters >= 1_000
-        ? `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(googleMetrics.distanceMeters / 1_000)} km`
-        : `${new Intl.NumberFormat(locale).format(Math.round(googleMetrics.distanceMeters))} m`
-      : null,
-    time: googleMetrics
-      ? `${new Intl.NumberFormat(locale).format(Math.max(1, Math.round(googleMetrics.durationMillis / 60_000)))} min`
-      : null,
-  };
   const showRouteSheet = Boolean(
     selectedFrom && selectedTo && !routeDataLoading && (selectedProvidedRoute || route),
   );
@@ -572,34 +551,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
     setSelectedTo(station);
     setRouteChoice(null);
   }
-
-  useEffect(() => {
-    if (section !== 'info') return;
-    const sendPlannerState = () => {
-      infoGuideFrameRef.current?.contentWindow?.postMessage(infoGuidePlannerState, '*');
-    };
-    const handlePlannerMessage = (event: MessageEvent) => {
-      if (event.source !== infoGuideFrameRef.current?.contentWindow) return;
-      const data: unknown = event.data;
-      if (!data || typeof data !== 'object' || !('type' in data) || typeof data.type !== 'string') return;
-
-      if (data.type === 'metro-info-guide-ready') {
-        sendPlannerState();
-        return;
-      }
-      if (data.type !== 'metro-info-guide-select' || !('fromName' in data) || !('toName' in data)) return;
-
-      const fromName = typeof data.fromName === 'string' ? data.fromName : '';
-      const toName = typeof data.toName === 'string' ? data.toName : '';
-      setSelectedFrom(findStationByQueryName(fromName));
-      setSelectedTo(findStationByQueryName(toName));
-      setRouteChoice(null);
-    };
-
-    window.addEventListener('message', handlePlannerMessage);
-    sendPlannerState();
-    return () => window.removeEventListener('message', handlePlannerMessage);
-  }, [section, locale, selectedFrom?.name, selectedTo?.name, route, selectedFare, googleMetrics]);
 
   const unavailable = [selectedFrom, selectedTo]
     .filter((station): station is Station => Boolean(station && !isStationOnStitchedMap(station.name)))
@@ -755,19 +706,13 @@ export function MetroSections({ section }: { section: MetroSection }) {
     window.setTimeout(() => setMapCopyStatus(''), 2200);
   }
 
-  function selectMapStation(station: Station) {
-    if (!selectedFrom || selectedTo) {
-      selectFromStation(station);
-      selectToStation(null);
-    } else if (selectedFrom.name !== station.name) {
-      selectToStation(station);
+  function handleMapClick(event: MouseEvent<HTMLDivElement>) {
+    if (suppressMapClickRef.current) {
+      suppressMapClickRef.current = false;
+      return;
     }
-    setMapLocationPopup(null);
-  }
-
-  function handleMapPoint(clientX: number, clientY: number, target: EventTarget | null) {
-    const clickedTarget = target instanceof Element
-      ? target.closest<HTMLElement>('[data-map-copy]')
+    const clickedTarget = event.target instanceof Element
+      ? event.target.closest<HTMLElement>('[data-map-copy]')
       : null;
     const selection = window.getSelection();
     if (isMapCopySelection(selection)) return;
@@ -777,8 +722,8 @@ export function MetroSections({ section }: { section: MetroSection }) {
     const bounds = canvas?.getBoundingClientRect();
     if (!canvas || !bounds?.width || !bounds.height) return;
     const scale = bounds.width / STITCHED_MAP_WIDTH;
-    const ix = (clientX - bounds.left) / scale;
-    const iy = (clientY - bounds.top) / scale;
+    const ix = (event.clientX - bounds.left) / scale;
+    const iy = (event.clientY - bounds.top) / scale;
     let best: (typeof MAP_ANCHORS)[number] | null = null;
     let bestDistance = Infinity;
     for (const anchor of MAP_ANCHORS) {
@@ -792,23 +737,8 @@ export function MetroSections({ section }: { section: MetroSection }) {
       return;
     }
     if (!best) return;
-
-    const station = findStationByQueryName(best.name);
-    if (station) {
-      selectMapStation(station);
-      return;
-    }
-
     setMapLocationPopup({ text: best.name, x: best.x, y: best.y });
     void copyMapText(best.name);
-  }
-
-  function handleMapClick(event: MouseEvent<HTMLDivElement>) {
-    if (suppressMapClickRef.current) {
-      suppressMapClickRef.current = false;
-      return;
-    }
-    handleMapPoint(event.clientX, event.clientY, event.target);
   }
 
   function handleMapPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
@@ -885,14 +815,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
       window.setTimeout(() => {
         suppressMapClickRef.current = false;
       }, 0);
-    } else {
-      // Pointer-down is prevented on the map to preserve panning. Handle a tap
-      // here so station selection still works when mobile browsers suppress click.
-      suppressMapClickRef.current = true;
-      window.setTimeout(() => {
-        suppressMapClickRef.current = false;
-      }, 0);
-      handleMapPoint(event.clientX, event.clientY, event.target);
     }
     dragRef.current = null;
     setIsMapDragging(false);
@@ -972,7 +894,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                   aria-expanded={isRouteSheetExpanded}
                   aria-controls={routeSheetContentId}
                   aria-label={`${isRouteSheetExpanded ? routeSheetLabels.collapse : routeSheetLabels.expand}: ${selectedFrom.name} → ${selectedTo.name}`}
-                  onClick={handleRouteSheetClick}
+                  onClick={toggleRouteSheet}
                   onPointerDown={handleRouteSheetPointerDown}
                   onPointerMove={handleRouteSheetPointerMove}
                   onPointerUp={handleRouteSheetPointerEnd}
@@ -1124,7 +1046,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 onPointerUp={handleMapPointerEnd}
                 onPointerCancel={handleMapPointerEnd}
                 role="region"
-                aria-label="Bangkok transit map. Tap a station dot to choose From, then tap another for To and show the route. Drag to move, pinch to zoom, or select labels to copy."
+                aria-label="Bangkok transit map. Click a location to show its name. Select labels to copy. Pinch to zoom on touchscreens, or hold Control or Command while scrolling."
               >
                 <div
                   className={`metro-timings-map-canvas${route ? ' has-active-route' : ''}`}
@@ -1184,7 +1106,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
           title="Bangkok Transit and Metro Guide"
           loading="eager"
           sandbox="allow-scripts"
-          onLoad={() => infoGuideFrameRef.current?.contentWindow?.postMessage(infoGuidePlannerState, '*')}
           style={{ height: `${infoGuideHeight}px` }}
         />
       )}
