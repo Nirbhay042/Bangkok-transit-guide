@@ -20,6 +20,7 @@ import adminMonitoringRouter from "./adminMonitoring";
 import browserTelemetryRouter from "./browserTelemetry";
 import adminIntelligenceRouter from "./adminIntelligence";
 import adminAutomationsRouter from "./adminAutomations";
+import adminPhase3Router from "./adminPhase3";
 
 const router: IRouter = Router();
 
@@ -43,6 +44,7 @@ router.use(adminMonitoringRouter);
 router.use(browserTelemetryRouter);
 router.use(adminIntelligenceRouter);
 router.use(adminAutomationsRouter);
+router.use(adminPhase3Router);
 router.use(feedbackRouter);
 
 export default router;

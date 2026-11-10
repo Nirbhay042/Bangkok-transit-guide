@@ -1,8 +1,8 @@
 # Phase 3: AI, automation, and intelligent admin readiness
 
-This document tracks the scope of the Phase 3 brief. The implemented scope
-includes a bounded, read-only admin assistant, rule-based health analysis,
-privacy-limited traffic signals, and refresh-time alert threshold evaluations.
+This document tracks the scope of the Phase 3 brief. Several bounded admin
+capabilities are implemented, including a read-only AI assistant, aggregate
+security signals, durable alert history, custom reports, and approval records.
 It does **not** mean the full Phase 3 specification is complete.
 
 ## Delivered in this pass
@@ -30,8 +30,29 @@ It does **not** mean the full Phase 3 specification is complete.
   individual visitors.
 - **Configurable threshold checks:** admins can save thresholds for API errors,
   latency, visitor increases, and HTTP 429 volume. Rules are disabled by default
-  and only evaluated when the dashboard snapshot is requested; this is not an
-  email, push, SMS, webhook, or background alert service.
+  and evaluated when the security snapshot is requested.
+- **Durable alert history and acknowledgement:** threshold and aggregate security
+  alerts are stored in admin settings, deduplicated while active, marked resolved
+  when the signal clears, and retained up to 100 records. Admins can acknowledge
+  an alert; acknowledgement and email retry actions are audited.
+- **Admin alert email delivery:** a newly triggered alert is sent through the
+  connected Resend integration to configured admins when the running environment
+  is production and has a sender configured. Failed or unconfigured delivery can
+  be retried by an admin. Delivery happens when an alert snapshot is evaluated,
+  not continuously in the background.
+- **Aggregate security signals:** compares combined HTTP 401/403 and 429 counts
+  across consecutive 24-hour windows. Endpoint templates and counts may be shown
+  to admins, but IPs, user identities, request bodies, and account-level login
+  events are not collected or inferred. Signals are heuristics for review, not
+  proof of an attack or automatic blocking.
+- **Custom AI reports:** an admin can request a 7-, 30-, or 90-day report over
+  anonymous/opt-in traffic totals, top page keys, feature counts, and aggregated
+  API health. The response is bounded, validated, advisory, rate-limited, and
+  downloadable as JSON; it is not automatically shared.
+- **Approval workflow ledger:** admins can submit a proposed change for one or
+  more sequential approvals. Each reviewer must be a different configured admin
+  from the requester and previous reviewers. It records decisions but does not
+  execute a change, publish, restore data, or roll back automatically.
 - **Published-content SEO drafts:** an admin can request title, meta description,
   alt-text, readability, topic, and internal-link ideas for a published CMS
   article. The endpoint sends only that public page's bounded text, removes
@@ -39,12 +60,17 @@ It does **not** mean the full Phase 3 specification is complete.
 - **Safe automation configuration:** admins can save up to 20 disabled-by-default
   daily/weekly health snapshot or SEO metadata audit schedules, enable them,
   run them manually, and review the latest 50 results. Changes are admin-only
-  and audited. These read-only jobs never send messages or modify content.
+  and audited. Health snapshots update alert state and may send production admin
+  email on a newly triggered signal; SEO audits do not modify content.
 - **Scheduled automation worker:** the API build now also produces a one-shot
   worker that validates its database identity, uses a PostgreSQL advisory lock
-  to avoid overlapping workers, runs due allowlisted read-only checks, persists
+  to avoid overlapping workers, runs due allowlisted checks, persists
   success/failure history, and writes admin audit events. It can be invoked with
   `pnpm --filter @workspace/api-server run worker:admin-automations`.
+- **Scheduled alert checks:** each due `health_snapshot` task also evaluates and
+  records the aggregate alert rules. Email delivery runs only for new alert
+  transitions and only when the worker is running in production with mail
+  configuration.
 - **Automation execution boundary:** schedules still require a separate Replit
   Scheduled Deployment configured with that worker command. The web server does
   not run schedules in-process, and the scheduled deployment was not configured
@@ -56,10 +82,10 @@ It does **not** mean the full Phase 3 specification is complete.
 
 ## Not implemented or only partially covered
 
-1. **AI assistant:** natural-language answers only use the supplied fixed
-   aggregate snapshot; no general module search, audit-log search, SQL
-   generation/execution, persistent conversations, custom reports, or scheduled
-   daily reports.
+1. **AI assistant and reports:** the assistant uses a fixed aggregate snapshot,
+   and custom reports use a bounded set of anonymous metrics. There is no general
+   module search, audit-log search, SQL generation/execution, persistent
+   conversations, PDF/Excel report export, or scheduled report sharing.
 2. **Scheduled/event automation:** basic schedule settings and manual run history
    exist for two read-only checks, but no durable job queue, automatic scheduler,
    worker lock/lease, retry policy, backup/link-check job, or new-user/payment/
@@ -71,24 +97,28 @@ It does **not** mean the full Phase 3 specification is complete.
 4. **Traffic/behavior analysis:** only a simple 30-day linear visitor trend is
    available. No navigation-path analysis, conversion/churn models, or user
    segmentation; existing privacy limits remain in force.
-5. **Security intelligence:** no provider login-risk feed, IP reputation,
-   bot classification, risk scoring, or automated blocking. Existing server
-   error and Replit Monitoring data are not a threat-detection system.
+5. **Security intelligence:** aggregate 401/403 and 429 volume comparisons are
+   available, but there is no provider login-risk feed, IP reputation, bot
+   classification, device/session risk scoring, or automated blocking. Existing
+   server error and Replit Monitoring data are not a threat-detection system.
 6. **SEO/content intelligence:** AI suggestions cover published CMS articles
    only. There is no Search Console/keyword-volume or competitor connection,
    duplicate-content scan, full-site alt-text/content crawler, scheduled SEO
    report, or automatic meta editing. The existing build-time SEO audit remains
    deterministic and separate.
-7. **Alerts:** existing configured server-error email alerts and platform
-   monitoring remain separate. New threshold rules only evaluate when the
-   dashboard refreshes; there is no scheduled delivery, SMS, push, webhook,
-   escalation, acknowledgement, or durable alert history.
+7. **Alerts:** new threshold/security alerts have durable history, acknowledgement,
+   and optional Resend email delivery. They are evaluated when the admin security
+   snapshot refreshes or when a configured scheduled `health_snapshot` runs in
+   the separate worker. The Scheduled Deployment itself still requires setup;
+   there is no SMS, push, webhook, or automatic escalation.
 8. **Prediction:** a low/medium-confidence trend projection is available for
    opt-in visitor counts only. No resource, storage, bandwidth, user-growth, or
    revenue forecasts; there is not enough validated history for reliable
    predictions in those areas.
-9. **Workflow management:** no multi-step workflow engine, approvals, task
-   assignment, durable retries, or rollback.
+9. **Workflow management:** sequential approval records are implemented, but
+   they do not apply the proposed change. There is no general workflow engine,
+   task assignment, SLA timer, escalation, rollback, or integration with
+   deployment/settings actions.
 10. **Financial intelligence:** not applicable until a payment/revenue provider
     and data source are connected.
 11. **Customization:** no custom KPI/report builder, drag-and-drop dashboard,
@@ -97,8 +127,9 @@ It does **not** mean the full Phase 3 specification is complete.
     generated chart/PDF/Excel reports, or scheduled sharing.
 13. **Resource optimization:** no automated unused-resource/index/image scans or
     applied optimization changes. Suggestions must remain separate from changes.
-14. **Governance:** no multi-level approvals, custom staff roles, emergency
-    access flow, or admin session risk monitor.
+14. **Governance:** approval records are limited to configured admin accounts;
+    there are no custom staff roles, emergency access flow, or admin session
+    risk monitor.
 
 ## Release and operating constraints
 
@@ -111,6 +142,7 @@ It does **not** mean the full Phase 3 specification is complete.
 - Do not enable destructive automation, automatic account blocking, payments,
   database restore, deployment, or production changes without separate
   safeguards and explicit human approval.
-- Durable schedules, event delivery channels, provider integrations, and
-  workflow history require separately configured infrastructure and should be
-  staged and tested before production activation.
+- Durable schedules and continuous alert evaluation require a separately
+  configured scheduled deployment. Provider-based login-risk feeds and
+  additional delivery channels require their own integration and must be staged
+  and tested before production activation.

@@ -25,12 +25,13 @@ import { takeRateLimit } from "../lib/authSecurity";
 import { calculateAutomationNextDueAt, isValidAutomationId } from "../lib/adminAutomationPolicy";
 import { requireAdmin, requireAuth, requireUserId } from "../middlewares/auth";
 import { isAllowedOrigin } from "../lib/originPolicy";
+import { captureSecuritySnapshot } from "./adminPhase3";
 
 const router: IRouter = Router();
 const AUTOMATION_SETTINGS_KEY = "admin_intelligence_automations";
 const MAX_AUTOMATIONS = 20;
 const MAX_RUNS = 50;
-const SCHEDULING_NOTE = "Schedules run when the admin automation worker is invoked. Configure a separate Replit Scheduled Deployment using the worker command; the web server does not run schedules itself.";
+const SCHEDULING_NOTE = "Schedules run only when the separate worker is invoked. Health snapshots also evaluate durable alerts and may email admins in production when a new alert is detected.";
 const EMPTY_STORE: AdminAutomationList = {
   automations: [],
   recentRuns: [],
@@ -111,7 +112,7 @@ function nextDueAt(automation: AdminAutomation): Date | null {
   return calculateAutomationNextDueAt(automation);
 }
 
-async function executeReadOnlyTask(taskType: AdminAutomation["taskType"]): Promise<string> {
+async function executeScheduledTask(taskType: AdminAutomation["taskType"]): Promise<string> {
   if (taskType === "health_snapshot") {
     const [sessionSummary] = await db.select({
       sessions24h: sql<number>`count(*)::int`,
@@ -124,7 +125,9 @@ async function executeReadOnlyTask(taskType: AdminAutomation["taskType"]): Promi
         eq(siteContentItemsTable.status, "published"),
         isNull(siteContentItemsTable.deletedAt),
       ));
-    return `Read-only health snapshot completed: database queries succeeded; ${sessionSummary?.sessions24h ?? 0} opted-in sessions in the last 24 hours; ${publishedCount?.published ?? 0} published content pages.`;
+    const security = await captureSecuritySnapshot("system:admin-automation-manual-run");
+    const activeAlerts = security.alerts.filter((alert) => alert.state === "active").length;
+    return `Health snapshot completed: database queries succeeded; ${sessionSummary?.sessions24h ?? 0} opted-in sessions in the last 24 hours; ${publishedCount?.published ?? 0} published content pages; ${activeAlerts} active aggregate alerts checked.`;
   }
 
   const items = await db.select({
@@ -143,7 +146,7 @@ async function executeReadOnlyTask(taskType: AdminAutomation["taskType"]): Promi
   const missingDescription = items.filter((item) => !item.metaDescription?.trim()).length;
   const imagesMissingAlt = items.filter((item) => Boolean(item.imageUrl) && !item.imageAlt?.trim()).length;
   const missingCanonical = items.filter((item) => !item.canonicalUrl?.trim()).length;
-  return `Read-only SEO metadata audit checked ${items.length} published CMS pages (maximum 500): ${missingTitle} missing SEO title, ${missingDescription} missing meta description, ${imagesMissingAlt} images missing alt text, ${missingCanonical} missing canonical URL. No content was changed.`;
+  return `SEO metadata audit checked ${items.length} published CMS pages (maximum 500): ${missingTitle} missing SEO title, ${missingDescription} missing meta description, ${imagesMissingAlt} images missing alt text, ${missingCanonical} missing canonical URL. No content was changed.`;
 }
 
 function appendRun(
@@ -301,10 +304,10 @@ router.post("/admin/intelligence/automations/:automationId/run", requireAuth, re
     let status: AdminAutomationRun["status"] = "success";
     let summary: string;
     try {
-      summary = await executeReadOnlyTask(automation.taskType);
+      summary = await executeScheduledTask(automation.taskType);
     } catch (error) {
       status = "failed";
-      summary = error instanceof Error ? error.message : "The read-only task failed.";
+      summary = error instanceof Error ? error.message : "The scheduled task failed.";
     }
     const finishedAt = new Date();
     const store = await updateStore(actorUserId, (state) => appendRun(

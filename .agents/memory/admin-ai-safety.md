@@ -16,3 +16,9 @@ Scheduled admin checks must run as a separate one-shot worker, not as an in-proc
 **Why:** the API may restart or scale across instances; an in-process timer can miss work or run it more than once. A separate Replit Scheduled Deployment gives durable invocation while the database lock guards concurrent starts.
 
 **How to apply:** configure the scheduled deployment only after verifying its environment and database; keep the worker command separate from the public API service.
+
+Aggregate security alerts use only 401/403 and 429 volume changes; they are review signals, not proof of attacks. Approval records need distinct admin identities and never execute the proposed operation automatically.
+
+**Why:** this project does not have a configured identity-provider risk feed or IP reputation source, and two authorized reviewers must not be mistaken for an automatic production-change safeguard.
+
+**How to apply:** keep security reports aggregate and explicitly limited; require a separate reviewed implementation after approvals before any deployment, destructive change, or setting mutation.

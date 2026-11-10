@@ -13,6 +13,7 @@ import { ListAdminIntelligenceAutomationsResponse } from "@workspace/api-zod";
 import type { AdminAutomation, AdminAutomationList, AdminAutomationRun } from "@workspace/api-zod";
 import { isAutomationDue } from "./lib/adminAutomationPolicy";
 import { logger } from "./lib/logger";
+import { captureSecuritySnapshot } from "./routes/adminPhase3";
 
 const AUTOMATION_SETTINGS_KEY = "admin_intelligence_automations";
 const WORKER_AUDIT_ACTOR = "system:admin-automation-worker";
@@ -37,7 +38,7 @@ async function readStore(): Promise<AdminAutomationList> {
   return parseStore(row?.value);
 }
 
-async function executeReadOnlyTask(taskType: AdminAutomation["taskType"]): Promise<string> {
+async function executeScheduledTask(taskType: AdminAutomation["taskType"]): Promise<string> {
   if (taskType === "health_snapshot") {
     const [[sessionSummary], [publishedCount]] = await Promise.all([
       db.select({ sessions24h: sql<number>`count(*)::int` })
@@ -50,7 +51,9 @@ async function executeReadOnlyTask(taskType: AdminAutomation["taskType"]): Promi
           isNull(siteContentItemsTable.deletedAt),
         )),
     ]);
-    return `Scheduled read-only health snapshot completed: database queries succeeded; ${sessionSummary?.sessions24h ?? 0} opted-in sessions in the last 24 hours; ${publishedCount?.published ?? 0} published content pages.`;
+    const security = await captureSecuritySnapshot(WORKER_AUDIT_ACTOR);
+    const activeAlerts = security.alerts.filter((alert) => alert.state === "active").length;
+    return `Scheduled health snapshot completed: database queries succeeded; ${sessionSummary?.sessions24h ?? 0} opted-in sessions in the last 24 hours; ${publishedCount?.published ?? 0} published content pages; ${activeAlerts} active aggregate alerts were checked.`;
   }
 
   const items = await db.select({
@@ -69,7 +72,7 @@ async function executeReadOnlyTask(taskType: AdminAutomation["taskType"]): Promi
   const missingDescription = items.filter((item) => !item.metaDescription?.trim()).length;
   const imagesMissingAlt = items.filter((item) => Boolean(item.imageUrl) && !item.imageAlt?.trim()).length;
   const missingCanonical = items.filter((item) => !item.canonicalUrl?.trim()).length;
-  return `Scheduled read-only SEO audit checked ${items.length} published CMS pages (maximum 500): ${missingTitle} missing SEO title, ${missingDescription} missing meta description, ${imagesMissingAlt} images missing alt text, ${missingCanonical} missing canonical URL. No content was changed.`;
+  return `Scheduled SEO audit checked ${items.length} published CMS pages (maximum 500): ${missingTitle} missing SEO title, ${missingDescription} missing meta description, ${imagesMissingAlt} images missing alt text, ${missingCanonical} missing canonical URL. No content was changed.`;
 }
 
 function appendRun(
@@ -145,11 +148,11 @@ async function runDueAutomations(): Promise<number> {
     let status: AdminAutomationRun["status"] = "success";
     let summary: string;
     try {
-      summary = await executeReadOnlyTask(automation.taskType);
+      summary = await executeScheduledTask(automation.taskType);
     } catch (error) {
       status = "failed";
       logger.error({ err: error, automationId: automation.id, taskType: automation.taskType }, "Scheduled admin automation failed");
-      summary = "The scheduled read-only task failed. Review the server logs for its request-time error.";
+      summary = "The scheduled task failed. Review the server logs for its request-time error.";
     }
     if (await persistRun(automation, status, summary, startedAt, new Date())) {
       completed += 1;

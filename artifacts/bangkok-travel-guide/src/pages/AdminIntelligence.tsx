@@ -11,6 +11,7 @@ import type {
   AdminSeoReviewResponse,
 } from "@workspace/api-client-react";
 import { ErrorPanel, LoadingPanel } from "../components/AppShell";
+import AdminPhase3Operations from "./AdminPhase3Operations";
 import "./AdminIntelligence.css";
 
 type HealthSnapshot = AdminIntelligenceHealthSnapshot;
@@ -315,17 +316,17 @@ export default function AdminIntelligencePanel() {
               </article>
             )}
           </section>
-          <section className="admin-intelligence-automations" aria-label="Read-only admin automation schedules">
+          <section className="admin-intelligence-automations" aria-label="Admin automation schedules">
             <div className="admin-intelligence-automation-heading">
               <div>
-                <strong>Safe admin automations</strong>
-                <span>Health snapshots and SEO metadata audits only. They never change site content or send notifications.</span>
+                <strong>Admin automations</strong>
+                <span>Health snapshots also update durable alert history and can email admins when a new production alert is detected. SEO audits do not change content.</span>
               </div>
               <span className="admin-intelligence-safety"><ShieldCheck size={13} /> Admin-only</span>
             </div>
             <form className="admin-intelligence-automation-form" onSubmit={createAutomation}>
               <label>Schedule name<input value={automationName} onChange={(event) => setAutomationName(event.target.value.slice(0, 80))} minLength={2} maxLength={80} required placeholder="Weekly site health check" /></label>
-              <label>Read-only task<select value={automationTask} onChange={(event) => setAutomationTask(event.target.value as typeof automationTask)}><option value="health_snapshot">Health snapshot</option><option value="seo_metadata_audit">SEO metadata audit</option></select></label>
+              <label>Task<select value={automationTask} onChange={(event) => setAutomationTask(event.target.value as typeof automationTask)}><option value="health_snapshot">Health snapshot + alert check</option><option value="seo_metadata_audit">SEO metadata audit</option></select></label>
               <label>Frequency<select value={automationFrequency} onChange={(event) => setAutomationFrequency(event.target.value as typeof automationFrequency)}><option value="daily">Daily</option><option value="weekly">Weekly</option></select></label>
               <button type="submit" disabled={automationMutation.isPending || (automations.data?.automations.length ?? 0) >= 20}><Plus size={14} /> Add disabled schedule</button>
             </form>
@@ -338,7 +339,7 @@ export default function AdminIntelligencePanel() {
                   <article key={automation.id}>
                     <div className="admin-intelligence-automation-main">
                       <strong>{automation.name}</strong>
-                      <span>{automation.taskType === "health_snapshot" ? "Health snapshot" : "SEO metadata audit"} · {automation.frequency} · {automation.enabled ? "enabled" : "disabled"}</span>
+                      <span>{automation.taskType === "health_snapshot" ? "Health snapshot + alert check" : "SEO metadata audit"} · {automation.frequency} · {automation.enabled ? "enabled" : "disabled"}</span>
                       <small>{automation.lastRunAt ? `Last run ${new Date(automation.lastRunAt).toLocaleString()}` : "Not run yet"}{automation.nextDueAt ? ` · next due ${new Date(automation.nextDueAt).toLocaleString()}` : ""}</small>
                     </div>
                     <label className="admin-intelligence-automation-enabled"><input type="checkbox" checked={automation.enabled} onChange={(event) => automationMutation.mutate({ url: `/api/admin/intelligence/automations/${automation.id}`, method: "PATCH", body: { enabled: event.target.checked } })} /> Enabled</label>
@@ -355,7 +356,7 @@ export default function AdminIntelligencePanel() {
                   <article key={run.id}>
                     <span className={`admin-intelligence-dot is-${run.status === "success" ? "healthy" : "critical"}`} />
                     <time>{new Date(run.finishedAt).toLocaleString()}</time>
-                    <strong>{run.taskType === "health_snapshot" ? "Health snapshot" : "SEO metadata audit"} · {run.status}</strong>
+                    <strong>{run.taskType === "health_snapshot" ? "Health snapshot + alert check" : "SEO metadata audit"} · {run.status}</strong>
                     <p>{run.summary}</p>
                   </article>
                 ))}
@@ -406,6 +407,7 @@ export default function AdminIntelligencePanel() {
         )}
         <p className="admin-assistant-privacy"><ShieldCheck size={13} /> No passwords, email addresses, raw IPs, search text, or individual browsing histories are sent in the analytics snapshot.</p>
       </div>
+      <AdminPhase3Operations />
     </section>
   );
 }
