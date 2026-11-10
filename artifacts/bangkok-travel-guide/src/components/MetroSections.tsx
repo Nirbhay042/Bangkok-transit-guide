@@ -894,7 +894,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                   aria-expanded={isRouteSheetExpanded}
                   aria-controls={routeSheetContentId}
                   aria-label={`${isRouteSheetExpanded ? routeSheetLabels.collapse : routeSheetLabels.expand}: ${selectedFrom.name} → ${selectedTo.name}`}
-                  onClick={toggleRouteSheet}
+                  onClick={handleRouteSheetClick}
                   onPointerDown={handleRouteSheetPointerDown}
                   onPointerMove={handleRouteSheetPointerMove}
                   onPointerUp={handleRouteSheetPointerEnd}
