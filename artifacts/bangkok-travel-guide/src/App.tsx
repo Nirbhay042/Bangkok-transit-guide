@@ -10,7 +10,7 @@ const GuideCategoryPage = lazy(() => import('./pages/GuideCategoryPage'));
 const HotelDetailsPage = lazy(() => import('./pages/HotelDetailsPage'));
 const PhotoCreditsPage = lazy(() => import('./pages/PhotoCreditsPage'));
 const PROFILE_IMPORT_RETRY_KEY = 'btg-profile-import-retry';
-const Profile = lazy(() => import('./pages/Profile').then((module) => {
+const Profile = lazy(() => import('./pages/Profile.tsx').then((module) => {
   try {
     window.sessionStorage.removeItem(PROFILE_IMPORT_RETRY_KEY);
   } catch {

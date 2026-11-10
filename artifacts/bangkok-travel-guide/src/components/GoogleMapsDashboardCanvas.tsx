@@ -610,7 +610,7 @@ export default function GoogleMapsDashboardCanvas(props: Props) {
     };
     const handleAuthFailure = () => {
       authFailed = true;
-      showError('Google rejected this API key. Check that the app uses the key you restricted, Maps JavaScript API is enabled, billing is active, and this site’s referrer is allowed.');
+      showError('Google rejected this Maps key. Allow this site’s HTTPS referrer and permit Maps JavaScript API, Geocoding API, and Routes API in the key restrictions, then reload.');
     };
     window.addEventListener(GOOGLE_MAPS_AUTH_FAILURE_EVENT, handleAuthFailure);
     if (window.__bangkokTransitGuideGoogleMapsAuthFailed) handleAuthFailure();
@@ -629,8 +629,9 @@ export default function GoogleMapsDashboardCanvas(props: Props) {
     void (async () => {
       try {
         await ensureGoogleMapsLoaded(GOOGLE_MAP_LANGUAGE[propsRef.current.locale] ?? 'en');
+        if (disposed || authFailed || window.__bangkokTransitGuideGoogleMapsAuthFailed) return;
         await google.maps.importLibrary('maps');
-        if (disposed) return;
+        if (disposed || authFailed || window.__bangkokTransitGuideGoogleMapsAuthFailed) return;
         const maps = google.maps;
         mapsRef.current = maps;
         const initial = propsRef.current;
@@ -706,11 +707,13 @@ export default function GoogleMapsDashboardCanvas(props: Props) {
         readyTimeout = window.setTimeout(ready, 8000);
         syncRef.current();
       } catch (error) {
-        if (disposed) return;
+        if (disposed || authFailed || window.__bangkokTransitGuideGoogleMapsAuthFailed) return;
         console.error('Google Maps could not initialize.', error);
         const message = error instanceof Error ? error.message : '';
         if (message.includes('API key is not configured')) {
           showError('Google Maps API key is missing from this app environment. Set VITE_GOOGLE_MAPS_API_KEY in Replit Secrets, then restart the web workflow.');
+        } else if (/not authorized|referer|api key|billing|ApiTargetBlocked|ApiNotActivated/i.test(message)) {
+          showError('Google rejected this Maps key. Allow this site’s HTTPS referrer and permit Maps JavaScript API, Geocoding API, and Routes API in the key restrictions, then reload.');
         } else {
           showError(message.includes('failed to download')
             ? message

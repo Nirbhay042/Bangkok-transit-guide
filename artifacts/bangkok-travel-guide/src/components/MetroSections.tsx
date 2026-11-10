@@ -493,62 +493,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
   );
 
   useEffect(() => {
-    if (section !== 'info') return;
-    const frame = infoGuideFrameRef.current;
-    if (!frame) return;
-
-    const sendPlannerState = () => {
-      frame.contentWindow?.postMessage({
-        type: 'metro-info-guide-planner-state',
-        stations: STATIONS,
-        fromName: selectedFrom?.name ?? '',
-        toName: selectedTo?.name ?? '',
-        route: route ?? [],
-        fare: selectedFare,
-        time: compactRouteTime,
-        distance: compactRouteDistance,
-      }, '*');
-    };
-
-    const handlePlannerMessage = (event: MessageEvent) => {
-      if (event.source !== frame.contentWindow) return;
-      const data: unknown = event.data;
-      if (!data || typeof data !== 'object' || !('type' in data)) return;
-      if (data.type === 'metro-info-guide-ready') {
-        sendPlannerState();
-        return;
-      }
-      if (
-        data.type !== 'metro-info-guide-select'
-        || !('fromName' in data)
-        || !('toName' in data)
-        || typeof data.fromName !== 'string'
-        || typeof data.toName !== 'string'
-      ) return;
-
-      setSelectedFrom(findStationByQueryName(data.fromName));
-      setSelectedTo(findStationByQueryName(data.toName));
-      setRouteChoice(null);
-    };
-
-    window.addEventListener('message', handlePlannerMessage);
-    frame.addEventListener('load', sendPlannerState);
-    sendPlannerState();
-    return () => {
-      window.removeEventListener('message', handlePlannerMessage);
-      frame.removeEventListener('load', sendPlannerState);
-    };
-  }, [
-    section,
-    selectedFrom?.name,
-    selectedTo?.name,
-    route,
-    selectedFare,
-    compactRouteTime,
-    compactRouteDistance,
-  ]);
-
-  useEffect(() => {
     let active = true;
     if (!selectedFrom || !selectedTo || selectedFrom.name === selectedTo.name) {
       setProvidedRouteOptions(null);
