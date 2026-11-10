@@ -129,6 +129,9 @@ ADMIN_EMAILS = "nirbhaykumar79749@gmail.com,25bme042@iiitdmj.ac.in"
 STAGING_DATABASE_NAME = "neondb"
 APP_ENV = "development"
 
+[userenv.production]
+AUTH_EMAIL_FROM = "nirbhaykumar79749@gmail.com"
+
 [nix]
 channel = "stable-25_05"
 packages = ["tesseract", "osmium-tool"]
