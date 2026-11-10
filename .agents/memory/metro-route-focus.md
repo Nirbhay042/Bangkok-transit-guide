@@ -33,6 +33,18 @@ Filter From/To suggestions to station pairs present in the supplied route sheets
 
 **How to apply:** Build available station/pair choices from the route matrix, intersect them with the station catalog, preserve catalog order and Thai aliases, and never fabricate metrics for unsupported pairs.
 
+On the Timing map, tapping a station dot selects it as From first; tapping a different dot next selects To and runs the same route, fare, distance, time, and details flow as the search fields. Keep a tap distinct from a map drag so pan and zoom remain available.
+
+**Why:** The user explicitly requested choosing both route endpoints directly from the map, with route details appearing automatically.
+
+**How to apply:** Resolve each tap to the nearest station anchor, update the same selected-station state used by the From/To pickers, and ignore the generated click after a pointer tap or drag to prevent duplicate selections.
+
+The Metro Info calculator must use the same station catalog, line colors, fare calculation, and selected-route state as the Timing calculator.
+
+**Why:** The user explicitly asked for both calculators to have the same station choices and fare behavior.
+
+**How to apply:** Keep the embedded Info calculator synchronized with the parent planner and send it the shared station list before users open either station picker.
+
 Google Maps transit estimates are the source for distance and total journey duration for a selected station pair. Do not show spreadsheet distance/time values. Treat the duration as a transit estimate, not a live train timetable; it may include waiting, transfers, and walking. Keep fares strictly on the user's supplied line formulas.
 
 **Why:** The user explicitly asked to replace the existing distance/time display with Google Maps values while leaving the fare formula unchanged.
