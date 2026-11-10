@@ -41,6 +41,14 @@ const licensedHotelPhotos: Record<string, {
   license: string;
   licenseUrl: string;
 }> = {
+  'agoda-aloftbymarriottbangkoksukhumvit11': {
+    file: 'hotel-licensed/aloft-sukhumvit-11.webp',
+    alt: 'Exterior of Aloft Bangkok - Sukhumvit 11',
+    creator: 'Medelam',
+    source: 'https://commons.wikimedia.org/wiki/File:Aloft_Bangkok_-_Sukhumvit_11.jpg',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+  },
   'agoda-baiyokeboutiquehotel': {
     file: 'hotel-licensed/baiyoke-boutique.webp',
     alt: 'Entrance canopy at Baiyoke Boutique Hotel',
