@@ -2333,15 +2333,16 @@ html[data-scroll-nav] .auth-intro .language-menu { visibility: hidden; }
 .hotel-rate-snapshot__transit { display: flex; align-items: flex-start; gap: 6px; color: #355b4f; font-size: 12px; line-height: 1.5; }
 .hotel-rate-snapshot__transit svg { flex: 0 0 auto; margin-top: 1px; }
 .hotel-rate-snapshot > p { margin: 0; color: #43574c; font-size: 12px; line-height: 1.55; }
-.hotel-rate-snapshot__estimate details { color: #52675c; font-size: 11px; line-height: 1.45; }
-.hotel-rate-snapshot__estimate summary { cursor: pointer; color: #244f41; font-weight: 700; }
-.hotel-rate-snapshot__estimate details p { margin: 5px 0; }
-.hotel-rate-snapshot__estimate details a { display: inline-block; margin: 2px 10px 2px 0; color: #176454; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.hotel-rate-snapshot__estimate details, .hotel-rate-snapshot__fx-disclosure { color: #52675c; font-size: 11px; line-height: 1.45; }
+.hotel-rate-snapshot__estimate summary, .hotel-rate-snapshot__fx-disclosure summary { cursor: pointer; color: #244f41; font-weight: 700; }
+.hotel-rate-snapshot__estimate details p, .hotel-rate-snapshot__fx-disclosure p { margin: 5px 0; }
+.hotel-rate-snapshot__estimate details a, .hotel-rate-snapshot__fx-disclosure a { display: inline-block; margin: 2px 10px 2px 0; color: #176454; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .hotel-rate-snapshot--compact { margin: 6px 0 4px; padding: 7px; }
 .hotel-rate-snapshot--compact .hotel-rate-snapshot__grid { gap: 5px; }
 .hotel-rate-snapshot--compact .hotel-rate-snapshot__item { gap: 2px; }
 .hotel-rate-snapshot--compact .hotel-rate-snapshot__item strong { font-size: 13px; }
 .hotel-rate-snapshot--compact > p { font-size: 11px; }
+.hotel-price-currency-note { max-width: 820px; margin: 0 0 16px; color: #52675c; font-size: 12px; line-height: 1.5; }
 .hotel-directory-search { display: flex; align-items: center; gap: 10px; max-width: 620px; min-height: 48px; margin: 0 0 14px; padding: 0 14px; border: 1px solid #c8cbbb; background: #f8f4e9; color: #3c685b; }
 .hotel-directory-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #183b35; font: 14px var(--app-font-sans); }
 .hotel-directory-search input::placeholder { color: #7b887e; }

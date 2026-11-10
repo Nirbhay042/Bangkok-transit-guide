@@ -161,7 +161,7 @@ function hotelListing(place: BangkokMapPlace, guideEntry?: GuideEntry): HotelDir
       ],
     } : {}),
     nightlyPrice: rateSnapshot
-      ? formatSnapshotPrice(rateSnapshot.currentPrice) || 'Not listed'
+      ? formatSnapshotPrice(rateSnapshot.currentPrice, rateSnapshot.currency) || 'Not listed'
       : guideEntry.nightlyPrice ?? guideEntry.price ?? 'Not listed',
     singleBed: guideEntry.singleBed ?? (rateSnapshot ? 'Not listed' : 'Check with hotel'),
     doubleBed: guideEntry.doubleBed ?? (rateSnapshot ? 'Not listed' : 'Check with hotel'),
@@ -175,7 +175,7 @@ function hotelListing(place: BangkokMapPlace, guideEntry?: GuideEntry): HotelDir
       ? 'Agoda listing.'
       : `${place.propertyType || 'Hotel'} listed on OpenStreetMap.`),
     nightlyPrice: rateSnapshot
-      ? formatSnapshotPrice(rateSnapshot.currentPrice) || 'Not listed'
+      ? formatSnapshotPrice(rateSnapshot.currentPrice, rateSnapshot.currency) || 'Not listed'
       : guideEntry?.nightlyPrice ?? guideEntry?.price ?? 'Not listed',
     singleBed: guideEntry?.singleBed ?? (rateSnapshot ? 'Not listed' : 'Check with hotel'),
     doubleBed: guideEntry?.doubleBed ?? (rateSnapshot ? 'Not listed' : 'Check with hotel'),
@@ -246,7 +246,7 @@ export function buildHotelDirectory(osmHotels: BangkokMapPlace[]): HotelDirector
         if (locationOverride.address) existing.address ??= locationOverride.address;
       }
       existing.rateSnapshot = snapshot;
-      existing.nightlyPrice = formatSnapshotPrice(snapshot.currentPrice) || existing.nightlyPrice;
+      existing.nightlyPrice = formatSnapshotPrice(snapshot.currentPrice, snapshot.currency) || existing.nightlyPrice;
       if (existing.guideEntry) {
         existing.guideEntry.nightlyPrice = existing.nightlyPrice;
         existing.guideEntry.singleBed ??= 'Not listed';
@@ -268,7 +268,7 @@ export function buildHotelDirectory(osmHotels: BangkokMapPlace[]): HotelDirector
         ...(locationOverride.address ? { address: locationOverride.address } : {}),
       } : {}),
       about: 'Agoda listing.',
-      nightlyPrice: formatSnapshotPrice(snapshot.currentPrice) || 'Not listed',
+      nightlyPrice: formatSnapshotPrice(snapshot.currentPrice, snapshot.currency) || 'Not listed',
       singleBed: 'Not listed',
       doubleBed: 'Not listed',
       sourceName: 'Agoda listing',

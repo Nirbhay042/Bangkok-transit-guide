@@ -1,18 +1,33 @@
 import { MapPin, Star } from 'lucide-react';
 import type { HotelRateSnapshot } from '../data/hotel-rate-snapshot';
-import { cleanSnapshotRating, formatSnapshotPrice } from '../data/hotel-rate-snapshot';
+import {
+  cleanSnapshotRating,
+  formatHotelPriceInThb,
+  formatHotelSourceAmount,
+  formatSnapshotPrice,
+  getHotelPriceFxRateToThb,
+  HOTEL_PRICE_FX,
+  hotelPriceFxUrl,
+  parseHotelPrice,
+} from '../data/hotel-rate-snapshot';
 
 export function HotelRateSnapshotPanel({ snapshot, compact = false }: { snapshot: HotelRateSnapshot; compact?: boolean }) {
-  const price = formatSnapshotPrice(snapshot.currentPrice);
-  const originalPrice = formatSnapshotPrice(snapshot.originalPrice);
+  const currency = snapshot.currency || 'INR';
+  const originalAmount = parseHotelPrice(snapshot.currentPrice);
+  const price = formatSnapshotPrice(snapshot.currentPrice, currency);
+  const originalPrice = formatSnapshotPrice(snapshot.originalPrice, currency);
   const rating = cleanSnapshotRating(snapshot.rating);
   const estimate = !price ? snapshot.publicPriceEstimate : undefined;
   const benchmark = !price && !estimate ? snapshot.priceBenchmark : undefined;
   const estimatedPrice = estimate
-    ? `₹${new Intl.NumberFormat('en-IN').format(estimate.amountInr)}`
+    ? formatHotelPriceInThb(estimate.sourceAmount, estimate.sourceCurrency)
     : '';
+  const estimateFxRate = estimate ? getHotelPriceFxRateToThb(estimate.sourceCurrency) : null;
+  const benchmarkPrice = benchmark ? formatHotelPriceInThb(benchmark.amountInr, 'INR') : '';
+  const benchmarkFxRate = benchmark ? getHotelPriceFxRateToThb('INR') : null;
+  const snapshotFxRate = getHotelPriceFxRateToThb(currency);
   const sourcePrice = estimate
-    ? `${estimate.sourceCurrency} ${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(estimate.sourceAmount)}`
+    ? formatHotelSourceAmount(estimate.sourceAmount, estimate.sourceCurrency)
     : '';
 
   return (
@@ -30,8 +45,16 @@ export function HotelRateSnapshotPanel({ snapshot, compact = false }: { snapshot
               {price}
               {originalPrice && originalPrice !== price && <del>{originalPrice}</del>}
             </strong>
-            <span>per night</span>
+            <span>per night · converted to THB</span>
             {snapshot.discount && <span className="hotel-rate-snapshot__discount">Discount shown: {snapshot.discount}</span>}
+            {originalAmount !== null && snapshotFxRate !== null && (
+              <details className="hotel-rate-snapshot__fx-disclosure">
+                <summary>Original amount &amp; conversion</summary>
+                <p>Original listing: {formatHotelSourceAmount(originalAmount, currency)} per night, captured {snapshot.capturedAt}.</p>
+                <p>Converted at 1 {currency} = ฿{snapshotFxRate.toLocaleString('en-US', { maximumFractionDigits: 6 })}; {HOTEL_PRICE_FX.sourceName} rate checked {HOTEL_PRICE_FX.checkedAt}.</p>
+                <a href={hotelPriceFxUrl(currency)} target="_blank" rel="noreferrer">View exchange rate</a>
+              </details>
+            )}
           </div>
         )}
         {estimate && (
@@ -41,24 +64,24 @@ export function HotelRateSnapshotPanel({ snapshot, compact = false }: { snapshot
             <span>Estimate only · not a live or date-specific quote</span>
             <details>
               <summary>Rate source and date</summary>
-              <p>{estimate.sourceName} listed {sourcePrice} per night. {estimate.basis}</p>
-              {estimate.fxRateToInr && estimate.fxRateDate && (
-                <p>Converted using 1 {estimate.sourceCurrency} = ₹{estimate.fxRateToInr.toLocaleString('en-IN')} on {estimate.fxRateDate}.</p>
-              )}
+              <p>{estimate.sourceName} listed {sourcePrice} per night; checked {estimate.checkedAt}. {estimate.basis}</p>
+              {estimateFxRate !== null && <p>Displayed in THB using 1 {estimate.sourceCurrency} = ฿{estimateFxRate.toLocaleString('en-US', { maximumFractionDigits: 6 })}; {HOTEL_PRICE_FX.sourceName} rate checked {HOTEL_PRICE_FX.checkedAt}.</p>}
               <a href={estimate.sourceUrl} target="_blank" rel="noreferrer">Open rate source</a>
-              {estimate.fxRateSourceUrl && <a href={estimate.fxRateSourceUrl} target="_blank" rel="noreferrer">Exchange-rate source</a>}
+              {estimateFxRate !== null && <a href={hotelPriceFxUrl(estimate.sourceCurrency)} target="_blank" rel="noreferrer">Exchange-rate source</a>}
             </details>
           </div>
         )}
         {benchmark && (
           <div className="hotel-rate-snapshot__item hotel-rate-snapshot__estimate">
             <small>Indicative market benchmark · not hotel rate</small>
-            <strong>Approx. ₹{new Intl.NumberFormat('en-IN').format(benchmark.amountInr)}</strong>
+            <strong>Approx. {benchmarkPrice}</strong>
             <span>Area/market comparison only · not a live or property-specific quote</span>
             <details>
               <summary>Benchmark basis and date</summary>
               <p>{benchmark.basis}</p>
-              <p>{benchmark.sourceName}; snapshot date: {benchmark.capturedAt}.</p>
+              <p>{benchmark.sourceName}; snapshot date: {benchmark.capturedAt}. Source benchmark: {formatHotelSourceAmount(benchmark.amountInr, 'INR')}.</p>
+              {benchmarkFxRate !== null && <p>Displayed in THB using 1 INR = ฿{benchmarkFxRate.toLocaleString('en-US', { maximumFractionDigits: 6 })}; {HOTEL_PRICE_FX.sourceName} rate checked {HOTEL_PRICE_FX.checkedAt}.</p>}
+              {benchmarkFxRate !== null && <a href={hotelPriceFxUrl('INR')} target="_blank" rel="noreferrer">Exchange-rate source</a>}
             </details>
           </div>
         )}

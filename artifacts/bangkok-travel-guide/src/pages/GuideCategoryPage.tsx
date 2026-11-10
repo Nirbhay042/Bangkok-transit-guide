@@ -18,6 +18,7 @@ import { HotelListingCard } from '../components/HotelListingCard';
 import { MetroMapPlanner } from '../components/MetroMapPlanner';
 import { SeoFaqSection } from '../components/SeoFaqSection';
 import { buildHotelDirectory, hasHotelRateSnapshot, type HotelDirectoryListing } from '../data/hotel-directory';
+import { getSnapshotPriceInThb, HOTEL_PRICE_FX } from '../data/hotel-rate-snapshot';
 import { buildFoodDirectory } from '../data/food-directory';
 import { isPointInBangkok, type BangkokMapPlace } from '../data/bangkok-map';
 import { guideEntries, type GuideCategory, type GuideEntry } from '../data/guide';
@@ -342,8 +343,9 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       const rating = ratingMatch ? Number(ratingMatch[0]) : null;
       if (minimumRating !== null && (rating === null || rating < minimumRating)) return false;
 
-      const rawPrice = hotel.rateSnapshot?.currentPrice.replace(/[^\d]/g, '') ?? '';
-      const price = rawPrice ? Number(rawPrice) : null;
+      const price = hotel.rateSnapshot
+        ? getSnapshotPriceInThb(hotel.rateSnapshot.currentPrice, hotel.rateSnapshot.currency)
+        : null;
       if (minimumPrice !== null && (price === null || price < minimumPrice)) return false;
       if (maximumPrice !== null && (price === null || price > maximumPrice)) return false;
       return true;
@@ -919,16 +921,16 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
                   </select>
                 </label>
                 <div className="hotel-filter-panel__price">
-                  <span>Nightly price range (₹)</span>
+                  <span>Nightly price range (฿)</span>
                   <div>
                     <label>
                       <span className="sr-only">Minimum nightly price</span>
-                      <input type="number" min="0" step="500" value={hotelMinimumPrice} onChange={(event) => setHotelMinimumPrice(event.target.value)} placeholder="Min" aria-label="Minimum nightly price in rupees" />
+                      <input type="number" min="0" step="500" value={hotelMinimumPrice} onChange={(event) => setHotelMinimumPrice(event.target.value)} placeholder="Min" aria-label="Minimum nightly price in Thai baht" />
                     </label>
                     <span aria-hidden="true">–</span>
                     <label>
                       <span className="sr-only">Maximum nightly price</span>
-                      <input type="number" min="0" step="500" value={hotelMaximumPrice} onChange={(event) => setHotelMaximumPrice(event.target.value)} placeholder="Max" aria-label="Maximum nightly price in rupees" />
+                      <input type="number" min="0" step="500" value={hotelMaximumPrice} onChange={(event) => setHotelMaximumPrice(event.target.value)} placeholder="Max" aria-label="Maximum nightly price in Thai baht" />
                     </label>
                   </div>
                 </div>
@@ -948,6 +950,9 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             </div>
           </div>
         </section>
+        <p className="hotel-price-currency-note">
+          Prices are shown in Thai baht (THB), converted at {HOTEL_PRICE_FX.sourceName} rates checked {HOTEL_PRICE_FX.checkedAt}. Hotel prices and exchange rates can change; confirm the current room price directly with the hotel.
+        </p>
         {nearbyError && <p className="street-nearby-message" role="status">{nearbyError}</p>}
         {nearbyActive && nearbyPosition && <p className="street-nearby-message" role="status">Sorted by straight-line distance from your device location. Listings without mapped coordinates appear last with distance unavailable.</p>}
         {hotelHandoffError && <p className="form-error" role="alert">Could not open this hotel on the dashboard map. Please try again.</p>}

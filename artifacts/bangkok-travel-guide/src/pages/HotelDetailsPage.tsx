@@ -139,7 +139,7 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
             {listing.rateSnapshot && <div className="hotel-detail-source">
               <span>Rate source</span>
               <strong>
-                {formatSnapshotPrice(listing.rateSnapshot.currentPrice)
+                {formatSnapshotPrice(listing.rateSnapshot.currentPrice, listing.rateSnapshot.currency)
                   ? 'Agoda price snapshot'
                   : listing.rateSnapshot.publicPriceEstimate
                     ? `${listing.rateSnapshot.publicPriceEstimate.sourceName} public estimate`
