@@ -5,6 +5,12 @@ export type AutomationScheduleFields = {
   lastRunAt: Date | null;
 };
 
+export function analyticsReportPeriodDays(frequency: AutomationScheduleFields["frequency"]): number {
+  if (frequency === "daily") return 1;
+  if (frequency === "weekly") return 7;
+  return 30;
+}
+
 export function isValidAutomationId(value: string): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }

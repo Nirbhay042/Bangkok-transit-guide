@@ -523,8 +523,8 @@ export const ListAdminIntelligenceAutomationsResponse = zod.object({
   "automations": zod.array(zod.object({
   "id": zod.string().min(listAdminIntelligenceAutomationsResponseAutomationsItemIdMin).max(listAdminIntelligenceAutomationsResponseAutomationsItemIdMax),
   "name": zod.string(),
-  "taskType": zod.enum(['health_snapshot', 'seo_metadata_audit']),
-  "frequency": zod.enum(['daily', 'weekly']),
+  "taskType": zod.enum(['health_snapshot', 'seo_metadata_audit', 'analytics_report']),
+  "frequency": zod.enum(['daily', 'weekly', 'monthly']),
   "enabled": zod.boolean(),
   "createdAt": zod.coerce.date(),
   "lastRunAt": zod.coerce.date().nullable(),
@@ -533,7 +533,7 @@ export const ListAdminIntelligenceAutomationsResponse = zod.object({
   "recentRuns": zod.array(zod.object({
   "id": zod.string().min(listAdminIntelligenceAutomationsResponseRecentRunsItemIdMin).max(listAdminIntelligenceAutomationsResponseRecentRunsItemIdMax),
   "automationId": zod.string().min(listAdminIntelligenceAutomationsResponseRecentRunsItemAutomationIdMin).max(listAdminIntelligenceAutomationsResponseRecentRunsItemAutomationIdMax),
-  "taskType": zod.enum(['health_snapshot', 'seo_metadata_audit']),
+  "taskType": zod.enum(['health_snapshot', 'seo_metadata_audit', 'analytics_report']),
   "status": zod.enum(['success', 'failed']),
   "startedAt": zod.coerce.date(),
   "finishedAt": zod.coerce.date(),
@@ -553,8 +553,8 @@ export const createAdminIntelligenceAutomationBodyNameMax = 80;
 
 export const CreateAdminIntelligenceAutomationBody = zod.object({
   "name": zod.string().min(createAdminIntelligenceAutomationBodyNameMin).max(createAdminIntelligenceAutomationBodyNameMax),
-  "taskType": zod.enum(['health_snapshot', 'seo_metadata_audit']),
-  "frequency": zod.enum(['daily', 'weekly'])
+  "taskType": zod.enum(['health_snapshot', 'seo_metadata_audit', 'analytics_report']),
+  "frequency": zod.enum(['daily', 'weekly', 'monthly'])
 })
 
 export const createAdminIntelligenceAutomationResponseAutomationsItemIdMin = 36;
@@ -578,8 +578,8 @@ export const CreateAdminIntelligenceAutomationResponse = zod.object({
   "automations": zod.array(zod.object({
   "id": zod.string().min(createAdminIntelligenceAutomationResponseAutomationsItemIdMin).max(createAdminIntelligenceAutomationResponseAutomationsItemIdMax),
   "name": zod.string(),
-  "taskType": zod.enum(['health_snapshot', 'seo_metadata_audit']),
-  "frequency": zod.enum(['daily', 'weekly']),
+  "taskType": zod.enum(['health_snapshot', 'seo_metadata_audit', 'analytics_report']),
+  "frequency": zod.enum(['daily', 'weekly', 'monthly']),
   "enabled": zod.boolean(),
   "createdAt": zod.coerce.date(),
   "lastRunAt": zod.coerce.date().nullable(),
@@ -588,7 +588,7 @@ export const CreateAdminIntelligenceAutomationResponse = zod.object({
   "recentRuns": zod.array(zod.object({
   "id": zod.string().min(createAdminIntelligenceAutomationResponseRecentRunsItemIdMin).max(createAdminIntelligenceAutomationResponseRecentRunsItemIdMax),
   "automationId": zod.string().min(createAdminIntelligenceAutomationResponseRecentRunsItemAutomationIdMin).max(createAdminIntelligenceAutomationResponseRecentRunsItemAutomationIdMax),
-  "taskType": zod.enum(['health_snapshot', 'seo_metadata_audit']),
+  "taskType": zod.enum(['health_snapshot', 'seo_metadata_audit', 'analytics_report']),
   "status": zod.enum(['success', 'failed']),
   "startedAt": zod.coerce.date(),
   "finishedAt": zod.coerce.date(),
@@ -617,7 +617,7 @@ export const updateAdminIntelligenceAutomationBodyNameMax = 80;
 
 export const UpdateAdminIntelligenceAutomationBody = zod.object({
   "name": zod.string().min(updateAdminIntelligenceAutomationBodyNameMin).max(updateAdminIntelligenceAutomationBodyNameMax).optional(),
-  "frequency": zod.enum(['daily', 'weekly']).optional(),
+  "frequency": zod.enum(['daily', 'weekly', 'monthly']).optional(),
   "enabled": zod.boolean().optional()
 })
 
@@ -642,8 +642,8 @@ export const UpdateAdminIntelligenceAutomationResponse = zod.object({
   "automations": zod.array(zod.object({
   "id": zod.string().min(updateAdminIntelligenceAutomationResponseAutomationsItemIdMin).max(updateAdminIntelligenceAutomationResponseAutomationsItemIdMax),
   "name": zod.string(),
-  "taskType": zod.enum(['health_snapshot', 'seo_metadata_audit']),
-  "frequency": zod.enum(['daily', 'weekly']),
+  "taskType": zod.enum(['health_snapshot', 'seo_metadata_audit', 'analytics_report']),
+  "frequency": zod.enum(['daily', 'weekly', 'monthly']),
   "enabled": zod.boolean(),
   "createdAt": zod.coerce.date(),
   "lastRunAt": zod.coerce.date().nullable(),
@@ -652,7 +652,7 @@ export const UpdateAdminIntelligenceAutomationResponse = zod.object({
   "recentRuns": zod.array(zod.object({
   "id": zod.string().min(updateAdminIntelligenceAutomationResponseRecentRunsItemIdMin).max(updateAdminIntelligenceAutomationResponseRecentRunsItemIdMax),
   "automationId": zod.string().min(updateAdminIntelligenceAutomationResponseRecentRunsItemAutomationIdMin).max(updateAdminIntelligenceAutomationResponseRecentRunsItemAutomationIdMax),
-  "taskType": zod.enum(['health_snapshot', 'seo_metadata_audit']),
+  "taskType": zod.enum(['health_snapshot', 'seo_metadata_audit', 'analytics_report']),
   "status": zod.enum(['success', 'failed']),
   "startedAt": zod.coerce.date(),
   "finishedAt": zod.coerce.date(),
@@ -695,8 +695,8 @@ export const DeleteAdminIntelligenceAutomationResponse = zod.object({
   "automations": zod.array(zod.object({
   "id": zod.string().min(deleteAdminIntelligenceAutomationResponseAutomationsItemIdMin).max(deleteAdminIntelligenceAutomationResponseAutomationsItemIdMax),
   "name": zod.string(),
-  "taskType": zod.enum(['health_snapshot', 'seo_metadata_audit']),
-  "frequency": zod.enum(['daily', 'weekly']),
+  "taskType": zod.enum(['health_snapshot', 'seo_metadata_audit', 'analytics_report']),
+  "frequency": zod.enum(['daily', 'weekly', 'monthly']),
   "enabled": zod.boolean(),
   "createdAt": zod.coerce.date(),
   "lastRunAt": zod.coerce.date().nullable(),
@@ -705,7 +705,7 @@ export const DeleteAdminIntelligenceAutomationResponse = zod.object({
   "recentRuns": zod.array(zod.object({
   "id": zod.string().min(deleteAdminIntelligenceAutomationResponseRecentRunsItemIdMin).max(deleteAdminIntelligenceAutomationResponseRecentRunsItemIdMax),
   "automationId": zod.string().min(deleteAdminIntelligenceAutomationResponseRecentRunsItemAutomationIdMin).max(deleteAdminIntelligenceAutomationResponseRecentRunsItemAutomationIdMax),
-  "taskType": zod.enum(['health_snapshot', 'seo_metadata_audit']),
+  "taskType": zod.enum(['health_snapshot', 'seo_metadata_audit', 'analytics_report']),
   "status": zod.enum(['success', 'failed']),
   "startedAt": zod.coerce.date(),
   "finishedAt": zod.coerce.date(),
@@ -748,8 +748,8 @@ export const RunAdminIntelligenceAutomationResponse = zod.object({
   "automations": zod.array(zod.object({
   "id": zod.string().min(runAdminIntelligenceAutomationResponseAutomationsItemIdMin).max(runAdminIntelligenceAutomationResponseAutomationsItemIdMax),
   "name": zod.string(),
-  "taskType": zod.enum(['health_snapshot', 'seo_metadata_audit']),
-  "frequency": zod.enum(['daily', 'weekly']),
+  "taskType": zod.enum(['health_snapshot', 'seo_metadata_audit', 'analytics_report']),
+  "frequency": zod.enum(['daily', 'weekly', 'monthly']),
   "enabled": zod.boolean(),
   "createdAt": zod.coerce.date(),
   "lastRunAt": zod.coerce.date().nullable(),
@@ -758,7 +758,7 @@ export const RunAdminIntelligenceAutomationResponse = zod.object({
   "recentRuns": zod.array(zod.object({
   "id": zod.string().min(runAdminIntelligenceAutomationResponseRecentRunsItemIdMin).max(runAdminIntelligenceAutomationResponseRecentRunsItemIdMax),
   "automationId": zod.string().min(runAdminIntelligenceAutomationResponseRecentRunsItemAutomationIdMin).max(runAdminIntelligenceAutomationResponseRecentRunsItemAutomationIdMax),
-  "taskType": zod.enum(['health_snapshot', 'seo_metadata_audit']),
+  "taskType": zod.enum(['health_snapshot', 'seo_metadata_audit', 'analytics_report']),
   "status": zod.enum(['success', 'failed']),
   "startedAt": zod.coerce.date(),
   "finishedAt": zod.coerce.date(),

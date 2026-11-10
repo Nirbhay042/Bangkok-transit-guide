@@ -22,7 +22,10 @@ are also run when due. Health/security results are read-only except for durable
 alert and run-history records. New production alerts can email configured admins.
 
 The app's admin automation page still controls which daily/weekly checks are
-enabled. New schedules start disabled.
+enabled. Analytics reports additionally support a 30-day interval. New
+schedules start disabled and must be enabled by an administrator after review.
+Reports contain only opt-in anonymous aggregates and are stored as bounded run
+summaries; they do not send email.
 
 ## Alert-email delivery check
 
@@ -32,6 +35,9 @@ list restricted to authorized administrators. The admin Phase 3 page has a
 rate-limited **Send test email** button; it sends one test message to that
 configured list only after a browser confirmation. A successful response means
 Resend accepted the email request; check the admin inboxes to verify receipt.
+The current sender address is set, but the connected Resend account has no
+matching verified domain; its last test returned a 403 validation error and
+sent no email. Verify that sender domain before retrying.
 
 ## Approval-bound operation
 

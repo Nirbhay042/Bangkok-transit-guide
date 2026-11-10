@@ -7,13 +7,8 @@ import {
   siteAnalyticsSessionsTable,
   siteContentItemsTable,
 } from "@workspace/db";
+import { analyticsReportPeriodDays } from "./adminAutomationPolicy";
 import { captureSecuritySnapshot } from "../routes/adminPhase3";
-
-function reportPeriodDays(frequency: AdminAutomation["frequency"]): number {
-  if (frequency === "daily") return 1;
-  if (frequency === "weekly") return 7;
-  return 30;
-}
 
 export async function executeAdminAutomationTask(
   automation: AdminAutomation,
@@ -56,7 +51,7 @@ export async function executeAdminAutomationTask(
     return `Scheduled SEO audit checked ${items.length} published CMS pages (maximum 500): ${missingTitle} missing SEO title, ${missingDescription} missing meta description, ${imagesMissingAlt} images missing alt text, ${missingCanonical} missing canonical URL. No content was changed.`;
   }
 
-  const days = reportPeriodDays(automation.frequency);
+  const days = analyticsReportPeriodDays(automation.frequency);
   const [traffic] = await db.select({
     visitors: sql<number>`count(DISTINCT ${siteAnalyticsSessionsTable.visitorHash})::int`,
     sessions: sql<number>`count(*)::int`,

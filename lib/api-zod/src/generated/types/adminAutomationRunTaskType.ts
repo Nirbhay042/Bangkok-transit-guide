@@ -12,4 +12,5 @@ export type AdminAutomationRunTaskType = typeof AdminAutomationRunTaskType[keyof
 export const AdminAutomationRunTaskType = {
   health_snapshot: 'health_snapshot',
   seo_metadata_audit: 'seo_metadata_audit',
+  analytics_report: 'analytics_report',
 } as const;

@@ -42,9 +42,9 @@ It does **not** mean the full Phase 3 specification is complete.
   not continuously in the background.
 - **Email delivery test:** production admins can explicitly confirm one test
   email to the configured admin list; the UI reports provider acceptance and
-  asks admins to verify inbox receipt. Production sender configuration is
-  required; delivery has not been verified until a configured production test
-  is sent and received.
+  asks admins to verify inbox receipt. The sender address is configured, but
+  on 2026-11-10 Resend rejected a one-time test with a 403 validation error and
+  reported no matching sender domain. No message was delivered.
 - **Aggregate security signals:** compares combined HTTP 401/403, admin-route
   401/403, 429, 404, and 5xx counts across consecutive 24-hour windows.
   Endpoint templates and counts may be shown to admins, but IPs, user
@@ -66,10 +66,12 @@ It does **not** mean the full Phase 3 specification is complete.
   article. The endpoint sends only that public page's bounded text, removes
   contact-like values, validates the model output, and never applies changes.
 - **Safe automation configuration:** admins can save up to 20 disabled-by-default
-  daily/weekly health snapshot or SEO metadata audit schedules, enable them,
-  run them manually, and review the latest 50 results. Changes are admin-only
-  and audited. Health snapshots update alert state and may send production admin
-  email on a newly triggered signal; SEO audits do not modify content.
+  daily/weekly health snapshot or SEO metadata audit schedules, plus daily,
+  weekly, or 30-day analytics reports. They can enable schedules, run them
+  manually, and review the latest 50 results. Changes are admin-only and
+  audited. Health snapshots update alert state and may send production admin
+  email on a newly triggered signal; SEO audits and analytics reports do not
+  modify content.
 - **Scheduled automation worker:** the API build now also produces a one-shot
   worker that validates its database identity, uses a PostgreSQL advisory lock
   to avoid overlapping workers, runs due allowlisted checks, persists
@@ -80,6 +82,11 @@ It does **not** mean the full Phase 3 specification is complete.
   the operational health data. Email delivery runs only for new alert
   transitions and only when the worker is running in production with mail
   configuration.
+- **Scheduled analytics reports:** admins can schedule an aggregate report
+  daily, weekly, or every 30 days. It summarizes only consented anonymous
+  visitors, sessions, top page/feature counts, and aggregated API totals; run
+  history stores a bounded text summary and does not email or expose raw
+  activity.
 - **Scheduled deployment setup guide:** documented the production command,
   build command, hourly cadence, Bangkok timezone, and database boundary.
 - **Automation execution boundary:** schedules still require a separate Replit
@@ -97,11 +104,11 @@ It does **not** mean the full Phase 3 specification is complete.
    and custom reports use a bounded set of anonymous metrics. There is no general
    module search, audit-log search, SQL generation/execution, persistent
    conversations, PDF/Excel report export, or scheduled report sharing.
-2. **Scheduled/event automation:** basic schedule settings and manual run history
-   exist for two read-only checks, but no durable job queue, automatic scheduler,
-   worker lock/lease, retry policy, backup/link-check job, or new-user/payment/
-   SSL/storage event automation is active. A process-local timer would not
-   provide reliable scheduled execution across deploys or restarts.
+2. **Scheduled/event automation:** three allowlisted read-only checks and a
+   one-shot advisory-locked worker exist, but no durable job queue, automatic
+   scheduler until the Replit Scheduled Deployment is configured, retry policy,
+   backup/link-check job, or new-user/payment/SSL/storage event automation is
+   active.
 3. **Health analysis:** no full browser audit, broken-link crawler, historical
    health score history, deployment-wide resource analysis, or AI root-cause
    diagnosis. Core Web Vitals remain sparse unless visitors separately consent.
@@ -121,7 +128,9 @@ It does **not** mean the full Phase 3 specification is complete.
    acknowledgement, optional Resend delivery, and a confirmed test-send control.
    Real delivery is not yet verified: production needs a verified
    `AUTH_EMAIL_FROM`, a configured Scheduled Deployment, and an inbox receipt
-   check. There is no SMS, push, webhook, or automatic escalation.
+   check. The production test currently fails because Resend has no matching
+   sender domain configured. There is no SMS, push, webhook, or automatic
+   escalation.
 8. **Prediction:** a low/medium-confidence trend projection is available for
    opt-in visitor counts only. No resource, storage, bandwidth, user-growth, or
    revenue forecasts; there is not enough validated history for reliable

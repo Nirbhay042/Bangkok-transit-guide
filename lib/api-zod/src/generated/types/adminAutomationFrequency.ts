@@ -12,4 +12,5 @@ export type AdminAutomationFrequency = typeof AdminAutomationFrequency[keyof typ
 export const AdminAutomationFrequency = {
   daily: 'daily',
   weekly: 'weekly',
+  monthly: 'monthly',
 } as const;

@@ -64,8 +64,8 @@ export default function AdminIntelligencePanel() {
   const [question, setQuestion] = useState("");
   const [seoSlug, setSeoSlug] = useState("");
   const [automationName, setAutomationName] = useState("");
-  const [automationTask, setAutomationTask] = useState<"health_snapshot" | "seo_metadata_audit">("health_snapshot");
-  const [automationFrequency, setAutomationFrequency] = useState<"daily" | "weekly">("weekly");
+  const [automationTask, setAutomationTask] = useState<"health_snapshot" | "seo_metadata_audit" | "analytics_report">("health_snapshot");
+  const [automationFrequency, setAutomationFrequency] = useState<"daily" | "weekly" | "monthly">("weekly");
   const [alertDraft, setAlertDraft] = useState<AdminAlertThresholds>(defaultAlertThresholds);
   const queryClient = useQueryClient();
   const snapshot = useQuery({
@@ -149,6 +149,11 @@ export default function AdminIntelligencePanel() {
       body: { name, taskType: automationTask, frequency: automationFrequency },
     }, { onSuccess: () => setAutomationName("") });
   };
+  const automationTaskLabel = (taskType: string) => taskType === "health_snapshot"
+    ? "Health snapshot + alert check"
+    : taskType === "seo_metadata_audit"
+      ? "SEO metadata audit"
+      : "Anonymous analytics report";
 
   return (
     <section className="admin-section admin-intelligence" aria-label="AI admin assistant and health analysis">
@@ -326,8 +331,8 @@ export default function AdminIntelligencePanel() {
             </div>
             <form className="admin-intelligence-automation-form" onSubmit={createAutomation}>
               <label>Schedule name<input value={automationName} onChange={(event) => setAutomationName(event.target.value.slice(0, 80))} minLength={2} maxLength={80} required placeholder="Weekly site health check" /></label>
-              <label>Task<select value={automationTask} onChange={(event) => setAutomationTask(event.target.value as typeof automationTask)}><option value="health_snapshot">Health snapshot + alert check</option><option value="seo_metadata_audit">SEO metadata audit</option></select></label>
-              <label>Frequency<select value={automationFrequency} onChange={(event) => setAutomationFrequency(event.target.value as typeof automationFrequency)}><option value="daily">Daily</option><option value="weekly">Weekly</option></select></label>
+              <label>Task<select value={automationTask} onChange={(event) => setAutomationTask(event.target.value as typeof automationTask)}><option value="health_snapshot">Health snapshot + alert check</option><option value="seo_metadata_audit">SEO metadata audit</option><option value="analytics_report">Anonymous analytics report</option></select></label>
+              <label>Frequency<select value={automationFrequency} onChange={(event) => setAutomationFrequency(event.target.value as typeof automationFrequency)}><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly · every 30 days</option></select></label>
               <button type="submit" disabled={automationMutation.isPending || (automations.data?.automations.length ?? 0) >= 20}><Plus size={14} /> Add disabled schedule</button>
             </form>
             {automations.isLoading && <p className="admin-intelligence-inline-note">Loading saved schedules…</p>}
@@ -339,7 +344,7 @@ export default function AdminIntelligencePanel() {
                   <article key={automation.id}>
                     <div className="admin-intelligence-automation-main">
                       <strong>{automation.name}</strong>
-                      <span>{automation.taskType === "health_snapshot" ? "Health snapshot + alert check" : "SEO metadata audit"} · {automation.frequency} · {automation.enabled ? "enabled" : "disabled"}</span>
+                      <span>{automationTaskLabel(automation.taskType)} · {automation.frequency} · {automation.enabled ? "enabled" : "disabled"}</span>
                       <small>{automation.lastRunAt ? `Last run ${new Date(automation.lastRunAt).toLocaleString()}` : "Not run yet"}{automation.nextDueAt ? ` · next due ${new Date(automation.nextDueAt).toLocaleString()}` : ""}</small>
                     </div>
                     <label className="admin-intelligence-automation-enabled"><input type="checkbox" checked={automation.enabled} onChange={(event) => automationMutation.mutate({ url: `/api/admin/intelligence/automations/${automation.id}`, method: "PATCH", body: { enabled: event.target.checked } })} /> Enabled</label>
@@ -356,7 +361,7 @@ export default function AdminIntelligencePanel() {
                   <article key={run.id}>
                     <span className={`admin-intelligence-dot is-${run.status === "success" ? "healthy" : "critical"}`} />
                     <time>{new Date(run.finishedAt).toLocaleString()}</time>
-                    <strong>{run.taskType === "health_snapshot" ? "Health snapshot + alert check" : "SEO metadata audit"} · {run.status}</strong>
+                    <strong>{automationTaskLabel(run.taskType)} · {run.status}</strong>
                     <p>{run.summary}</p>
                   </article>
                 ))}

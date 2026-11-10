@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  analyticsReportPeriodDays,
   calculateAutomationNextDueAt,
   isAutomationDue,
   isValidAutomationId,
@@ -37,6 +38,18 @@ test("daily and weekly schedules calculate their next due time from last run", (
     createdAt: new Date("2026-11-01T00:00:00.000Z"),
     lastRunAt,
   })?.toISOString(), "2026-11-17T00:00:00.000Z");
+  assert.equal(calculateAutomationNextDueAt({
+    enabled: true,
+    frequency: "monthly",
+    createdAt: new Date("2026-11-01T00:00:00.000Z"),
+    lastRunAt,
+  })?.toISOString(), "2026-12-10T00:00:00.000Z");
+});
+
+test("scheduled analytics reports use explicitly labeled 1, 7, or 30 day windows", () => {
+  assert.equal(analyticsReportPeriodDays("daily"), 1);
+  assert.equal(analyticsReportPeriodDays("weekly"), 7);
+  assert.equal(analyticsReportPeriodDays("monthly"), 30);
 });
 
 test("due checks respect disabled schedules and exact schedule boundaries", () => {
@@ -51,6 +64,7 @@ test("due checks respect disabled schedules and exact schedule boundaries", () =
   assert.equal(isAutomationDue({ ...daily, enabled: false }, now), false);
   assert.equal(isAutomationDue({ ...daily, createdAt: new Date("2026-11-10T00:00:01.000Z") }, now), false);
   assert.equal(isAutomationDue({ ...daily, frequency: "weekly" }, now), false);
+  assert.equal(isAutomationDue({ ...daily, frequency: "monthly" }, now), false);
 });
 
 test("automation IDs accept UUIDs and reject malformed path values", () => {

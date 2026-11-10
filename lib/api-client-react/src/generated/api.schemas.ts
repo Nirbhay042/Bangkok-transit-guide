@@ -860,6 +860,7 @@ export type AdminAutomationInputTaskType = typeof AdminAutomationInputTaskType[k
 export const AdminAutomationInputTaskType = {
   health_snapshot: 'health_snapshot',
   seo_metadata_audit: 'seo_metadata_audit',
+  analytics_report: 'analytics_report',
 } as const;
 
 export type AdminAutomationInputFrequency = typeof AdminAutomationInputFrequency[keyof typeof AdminAutomationInputFrequency];
@@ -868,6 +869,7 @@ export type AdminAutomationInputFrequency = typeof AdminAutomationInputFrequency
 export const AdminAutomationInputFrequency = {
   daily: 'daily',
   weekly: 'weekly',
+  monthly: 'monthly',
 } as const;
 
 export interface AdminAutomationInput {
@@ -886,6 +888,7 @@ export type AdminAutomationUpdateFrequency = typeof AdminAutomationUpdateFrequen
 export const AdminAutomationUpdateFrequency = {
   daily: 'daily',
   weekly: 'weekly',
+  monthly: 'monthly',
 } as const;
 
 export interface AdminAutomationUpdate {
@@ -904,6 +907,7 @@ export type AdminAutomationTaskType = typeof AdminAutomationTaskType[keyof typeo
 export const AdminAutomationTaskType = {
   health_snapshot: 'health_snapshot',
   seo_metadata_audit: 'seo_metadata_audit',
+  analytics_report: 'analytics_report',
 } as const;
 
 export type AdminAutomationFrequency = typeof AdminAutomationFrequency[keyof typeof AdminAutomationFrequency];
@@ -912,6 +916,7 @@ export type AdminAutomationFrequency = typeof AdminAutomationFrequency[keyof typ
 export const AdminAutomationFrequency = {
   daily: 'daily',
   weekly: 'weekly',
+  monthly: 'monthly',
 } as const;
 
 export interface AdminAutomation {
@@ -937,6 +942,7 @@ export type AdminAutomationRunTaskType = typeof AdminAutomationRunTaskType[keyof
 export const AdminAutomationRunTaskType = {
   health_snapshot: 'health_snapshot',
   seo_metadata_audit: 'seo_metadata_audit',
+  analytics_report: 'analytics_report',
 } as const;
 
 export type AdminAutomationRunStatus = typeof AdminAutomationRunStatus[keyof typeof AdminAutomationRunStatus];
