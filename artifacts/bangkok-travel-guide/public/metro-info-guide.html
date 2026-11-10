@@ -752,9 +752,10 @@
                 openStationPicker(direction);
                 renderStationOptions(direction);
                 if (!input.value.trim()) {
-                    const otherValue = direction === "origin"
+                    const otherInput = document.getElementById(direction === "origin" ? "destinationSelect" : "originSelect");
+                    const otherValue = otherInput.value.trim() || (direction === "origin"
                         ? (currentPlannerState?.toName || "")
-                        : (currentPlannerState?.fromName || "");
+                        : (currentPlannerState?.fromName || ""));
                     sendStationSelection(direction === "origin" ? "" : otherValue, direction === "destination" ? "" : otherValue);
                 }
             });
@@ -892,10 +893,15 @@
             input.value = station.name;
             closeStationPicker(direction);
             input.blur();
-            const otherValue = direction === "origin"
-                ? (currentPlannerState?.toName || "")
-                : (currentPlannerState?.fromName || "");
-            sendStationSelection(direction === "origin" ? station.name : otherValue, direction === "destination" ? station.name : otherValue);
+            const originValue = document.getElementById("originSelect").value.trim();
+            const destinationValue = document.getElementById("destinationSelect").value.trim();
+            const fromName = direction === "origin"
+                ? station.name
+                : (originValue || currentPlannerState?.fromName || "");
+            const toName = direction === "destination"
+                ? station.name
+                : (destinationValue || currentPlannerState?.toName || "");
+            sendStationSelection(fromName, toName);
         }
 
         function populateStationSelects(stationOptions) {
@@ -905,8 +911,8 @@
         function swapStations() {
             const originSel = document.getElementById("originSelect");
             const destSel = document.getElementById("destinationSelect");
-            const temp = currentPlannerState?.fromName || originSel.value;
-            const nextOrigin = currentPlannerState?.toName || destSel.value;
+            const temp = originSel.value.trim() || currentPlannerState?.fromName || "";
+            const nextOrigin = destSel.value.trim() || currentPlannerState?.toName || "";
             const nextDestination = temp;
             originSel.value = nextOrigin;
             destSel.value = nextDestination;
@@ -914,10 +920,17 @@
         }
 
         function sendStationSelection(fromName, toName) {
+            const nextFrom = fromName ?? currentPlannerState?.fromName ?? "";
+            const nextTo = toName ?? currentPlannerState?.toName ?? "";
+            currentPlannerState = {
+                ...(currentPlannerState || {}),
+                fromName: nextFrom,
+                toName: nextTo
+            };
             window.parent.postMessage({
                 type: "metro-info-guide-select",
-                fromName: fromName ?? (currentPlannerState?.fromName || ""),
-                toName: toName ?? (currentPlannerState?.toName || "")
+                fromName: nextFrom,
+                toName: nextTo
             }, "*");
         }
 
