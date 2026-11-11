@@ -345,19 +345,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
       window.removeEventListener('offline', updateOnlineStatus);
     };
   }, []);
-  useEffect(() => {
-    if (section !== 'info') return;
-    const handleGuideHeight = (event: MessageEvent) => {
-      if (event.source !== infoGuideFrameRef.current?.contentWindow) return;
-      const data: unknown = event.data;
-      if (!data || typeof data !== 'object' || !('type' in data) || !('height' in data)) return;
-      if (data.type !== 'metro-info-guide-height' || typeof data.height !== 'number' || !Number.isFinite(data.height)) return;
-      setInfoGuideHeight(Math.max(720, Math.min(12000, Math.ceil(data.height))));
-    };
-    window.addEventListener('message', handleGuideHeight);
-    return () => window.removeEventListener('message', handleGuideHeight);
-  }, [section]);
-
   const [mapCopyStatus, setMapCopyStatus] = useState('');
   const [mapLocationPopup, setMapLocationPopup] = useState<{ text: string; x: number; y: number } | null>(null);
   const routePairKey = selectedFrom && selectedTo
@@ -491,6 +478,56 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const showRouteSheet = Boolean(
     selectedFrom && selectedTo && !routeDataLoading && (selectedProvidedRoute || route),
   );
+
+  function postInfoGuideState() {
+    infoGuideFrameRef.current?.contentWindow?.postMessage({
+      type: 'metro-info-guide-planner-state',
+      stations: STATIONS,
+      fromName: selectedFrom?.name ?? '',
+      toName: selectedTo?.name ?? '',
+      route: route ?? [],
+      fare: selectedFare,
+      distance: compactRouteDistance,
+      time: compactRouteTime,
+    }, '*');
+  }
+
+  useEffect(() => {
+    if (section !== 'info') return;
+    const handleGuideMessage = (event: MessageEvent) => {
+      if (event.source !== infoGuideFrameRef.current?.contentWindow) return;
+      const data: unknown = event.data;
+      if (!data || typeof data !== 'object' || !('type' in data)) return;
+
+      if (data.type === 'metro-info-guide-height' && 'height' in data
+        && typeof data.height === 'number' && Number.isFinite(data.height)) {
+        setInfoGuideHeight(Math.max(720, Math.min(12000, Math.ceil(data.height))));
+        return;
+      }
+
+      if (data.type === 'metro-info-guide-ready') {
+        postInfoGuideState();
+        return;
+      }
+
+      if (data.type !== 'metro-info-guide-select' || !('fromName' in data) || !('toName' in data)) return;
+      const fromName = typeof data.fromName === 'string' ? data.fromName.trim() : '';
+      const toName = typeof data.toName === 'string' ? data.toName.trim() : '';
+      const nextFrom = fromName ? findStationByQueryName(fromName) : null;
+      const nextTo = toName ? findStationByQueryName(toName) : null;
+      if (fromName && !nextFrom) return;
+      if (toName && !nextTo) return;
+      setSelectedFrom(nextFrom);
+      setSelectedTo(nextTo);
+      setRouteChoice(null);
+    };
+    window.addEventListener('message', handleGuideMessage);
+    return () => window.removeEventListener('message', handleGuideMessage);
+  }, [section, selectedFrom?.name, selectedTo?.name, route, selectedFare, compactRouteDistance, compactRouteTime]);
+
+  useEffect(() => {
+    if (section === 'info') postInfoGuideState();
+  }, [section, selectedFrom?.name, selectedTo?.name, route, selectedFare, compactRouteDistance, compactRouteTime]);
 
   useEffect(() => {
     let active = true;
@@ -1106,6 +1143,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
           title="Bangkok Transit and Metro Guide"
           loading="eager"
           sandbox="allow-scripts"
+          onLoad={postInfoGuideState}
           style={{ height: `${infoGuideHeight}px` }}
         />
       )}
