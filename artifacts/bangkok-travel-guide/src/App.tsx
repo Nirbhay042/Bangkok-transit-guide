@@ -4,33 +4,12 @@ import { Link, Route, Router as WouterRouter, Switch, useLocation } from 'wouter
 import { ClerkProvider, SignIn, SignUp, useAuth, useClerk } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
 import { shadcn } from '@clerk/themes';
+import Profile from './pages/Profile';
 const Home = lazy(() => import('./pages/Home'));
 const MetroSections = lazy(() => import('./components/MetroSections').then((module) => ({ default: module.MetroSections })));
 const GuideCategoryPage = lazy(() => import('./pages/GuideCategoryPage'));
 const HotelDetailsPage = lazy(() => import('./pages/HotelDetailsPage'));
 const PhotoCreditsPage = lazy(() => import('./pages/PhotoCreditsPage'));
-const PROFILE_IMPORT_RETRY_KEY = 'btg-profile-import-retry';
-const Profile = lazy(() => import('./pages/Profile.tsx').then((module) => {
-  try {
-    window.sessionStorage.removeItem(PROFILE_IMPORT_RETRY_KEY);
-  } catch {
-    // The profile can still load when browser storage is unavailable.
-  }
-  return module;
-}).catch((error: unknown) => {
-  try {
-    if (window.sessionStorage.getItem(PROFILE_IMPORT_RETRY_KEY) === '1') {
-      window.sessionStorage.removeItem(PROFILE_IMPORT_RETRY_KEY);
-      throw error;
-    }
-    window.sessionStorage.setItem(PROFILE_IMPORT_RETRY_KEY, '1');
-  } catch (storageOrImportError) {
-    throw storageOrImportError === error ? error : storageOrImportError;
-  }
-
-  window.location.reload();
-  return new Promise<never>(() => {});
-}));
 const Trips = lazy(() => import('./pages/Trips'));
 const TripEditor = lazy(() => import('./pages/TripEditor'));
 const SharedTripPage = lazy(() => import('./pages/SharedTrip'));
