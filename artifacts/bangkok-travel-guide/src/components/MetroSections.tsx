@@ -306,6 +306,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
     panX: number;
     panY: number;
     panMode: 'scroll' | 'translate';
+    stationName: string | null;
     moved: boolean;
   } | null>(null);
   const suppressMapClickRef = useRef(false);
@@ -589,6 +590,21 @@ export function MetroSections({ section }: { section: MetroSection }) {
     setRouteChoice(null);
   }
 
+  function handleMapStationSelect(stationName: string) {
+    const station = findStationByQueryName(stationName);
+    if (!station) return;
+
+    if (!selectedFrom || selectedTo) {
+      setSelectedFrom(station);
+      setSelectedTo(null);
+      setRouteChoice(null);
+      return;
+    }
+
+    if (normalizeStationName(selectedFrom.name) === normalizeStationName(station.name)) return;
+    selectToStation(station);
+  }
+
   const unavailable = [selectedFrom, selectedTo]
     .filter((station): station is Station => Boolean(station && !isStationOnStitchedMap(station.name)))
     .map((station) => station.name);
@@ -782,6 +798,10 @@ export function MetroSections({ section }: { section: MetroSection }) {
     const copyTarget = event.target instanceof Element
       ? event.target.closest('[data-map-copy]')
       : null;
+    const stationTarget = event.target instanceof Element
+      ? event.target.closest<HTMLElement>('[data-station]')
+      : null;
+    const stationName = stationTarget?.dataset.station?.split('|')[0]?.trim() || null;
     if (copyTarget && event.button === 0) {
       const selection = window.getSelection();
       if (isMapCopySelection(selection)) selection?.removeAllRanges();
@@ -810,6 +830,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
       panX: mapPanRef.current.x,
       panY: mapPanRef.current.y,
       panMode: mapZoom <= 1 ? 'translate' : 'scroll',
+      stationName,
       moved: false,
     };
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -848,6 +869,12 @@ export function MetroSections({ section }: { section: MetroSection }) {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
     if (drag.moved) {
+      suppressMapClickRef.current = true;
+      window.setTimeout(() => {
+        suppressMapClickRef.current = false;
+      }, 0);
+    } else if (drag.stationName) {
+      handleMapStationSelect(drag.stationName);
       suppressMapClickRef.current = true;
       window.setTimeout(() => {
         suppressMapClickRef.current = false;
@@ -1090,7 +1117,11 @@ export function MetroSections({ section }: { section: MetroSection }) {
                   ref={mapCanvasRef}
                   style={{ width: `${mapZoom * 100}%` }}
                 >
-                    <MetroSchematicMap route={route} embedded />
+                    <MetroSchematicMap
+                      route={route}
+                      embedded
+                      onStationSelect={handleMapStationSelect}
+                    />
                   {fromAnchor && selectedFrom && (
                     <div className={`metro-map-location-popup metro-map-endpoint is-from ${endpointPopupPlacement(fromAnchor, toAnchor, true)}`} style={pct(fromAnchor.x, fromAnchor.y)} data-testid="text-route-from">
                       {selectedFrom.name}

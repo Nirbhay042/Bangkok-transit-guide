@@ -478,7 +478,10 @@ export function MetroSchematicMap({
                   aria-label={onStationSelect ? `Select station ${station.names.join(' / ')}` : undefined}
                   onClick={(event) => {
                     event.stopPropagation();
-                    onStationSelect?.(station.names[0]!);
+                    // Pointer taps are handled by the containing map so it can
+                    // distinguish a tap from a pan; keep click activation for
+                    // keyboard and programmatic users only.
+                    if (event.detail === 0) onStationSelect?.(station.names[0]!);
                   }}
                   onKeyDown={(event) => {
                     if (!onStationSelect || (event.key !== 'Enter' && event.key !== ' ')) return;
