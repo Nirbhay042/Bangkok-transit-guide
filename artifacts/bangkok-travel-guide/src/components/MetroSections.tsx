@@ -306,7 +306,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
     panX: number;
     panY: number;
     panMode: 'scroll' | 'translate';
-    pointerType: string;
     moved: boolean;
     stationName: string | null;
   } | null>(null);
@@ -850,7 +849,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
       panX: mapPanRef.current.x,
       panY: mapPanRef.current.y,
       panMode: mapZoom <= 1 ? 'translate' : 'scroll',
-      pointerType: event.pointerType,
       moved: false,
       stationName,
     };
@@ -863,8 +861,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
     if (!drag || drag.pointerId !== event.pointerId || !viewport) return;
     const deltaX = event.clientX - drag.startX;
     const deltaY = event.clientY - drag.startY;
-    const movementThreshold = drag.pointerType === 'touch' ? 9 : 4;
-    if (Math.hypot(deltaX, deltaY) > movementThreshold) {
+    if (Math.abs(deltaX) + Math.abs(deltaY) > 4) {
       drag.moved = true;
       setIsMapDragging(true);
     }
@@ -890,13 +887,12 @@ export function MetroSections({ section }: { section: MetroSection }) {
     if (event.pointerType === 'touch') activeTouchPointersRef.current.delete(event.pointerId);
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
-    const wasCancelled = event.type === 'pointercancel';
     if (drag.moved) {
       suppressMapClickRef.current = true;
       window.setTimeout(() => {
         suppressMapClickRef.current = false;
       }, 0);
-    } else if (!wasCancelled && drag.stationName) {
+    } else if (drag.stationName) {
       selectMapStation(drag.stationName);
       suppressMapClickRef.current = true;
       window.setTimeout(() => {
