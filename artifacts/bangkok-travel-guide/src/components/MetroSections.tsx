@@ -306,7 +306,9 @@ export function MetroSections({ section }: { section: MetroSection }) {
     panX: number;
     panY: number;
     panMode: 'scroll' | 'translate';
+    pointerType: string;
     moved: boolean;
+    stationName: string | null;
   } | null>(null);
   const suppressMapClickRef = useRef(false);
   const mapZoomAnchorRef = useRef<{ x: number; y: number } | null>(null);
@@ -589,6 +591,21 @@ export function MetroSections({ section }: { section: MetroSection }) {
     setRouteChoice(null);
   }
 
+  function selectMapStation(stationName: string) {
+    const station = findStationByQueryName(stationName);
+    if (!station) return;
+
+    if (!selectedFrom || (selectedFrom && selectedTo)) {
+      selectFromStation(station);
+      selectToStation(null);
+      return;
+    }
+
+    if (station.name !== selectedFrom.name) {
+      selectToStation(station);
+    }
+  }
+
   const unavailable = [selectedFrom, selectedTo]
     .filter((station): station is Station => Boolean(station && !isStationOnStitchedMap(station.name)))
     .map((station) => station.name);
@@ -799,6 +816,29 @@ export function MetroSections({ section }: { section: MetroSection }) {
     }
     const viewport = mapViewportRef.current;
     if (!viewport) return;
+    const stationTarget = event.target instanceof Element
+      ? event.target.closest<HTMLElement>('[data-station]')
+      : null;
+    let stationName = stationTarget?.getAttribute('data-station')?.split('|')[0] ?? null;
+    if (!stationName) {
+      const canvas = mapCanvasRef.current;
+      const bounds = canvas?.getBoundingClientRect();
+      if (canvas && bounds?.width && bounds.height) {
+        const scale = bounds.width / STITCHED_MAP_WIDTH;
+        const ix = (event.clientX - bounds.left) / scale;
+        const iy = (event.clientY - bounds.top) / scale;
+        let nearest: (typeof MAP_ANCHORS)[number] | null = null;
+        let nearestDistance = Infinity;
+        for (const anchor of MAP_ANCHORS) {
+          const distance = Math.hypot(anchor.x - ix, anchor.y - iy) * scale;
+          if (distance < nearestDistance) {
+            nearest = anchor;
+            nearestDistance = distance;
+          }
+        }
+        if (nearest && nearestDistance <= 26) stationName = nearest.name;
+      }
+    }
     event.preventDefault();
     window.getSelection()?.removeAllRanges();
     dragRef.current = {
@@ -810,7 +850,9 @@ export function MetroSections({ section }: { section: MetroSection }) {
       panX: mapPanRef.current.x,
       panY: mapPanRef.current.y,
       panMode: mapZoom <= 1 ? 'translate' : 'scroll',
+      pointerType: event.pointerType,
       moved: false,
+      stationName,
     };
     event.currentTarget.setPointerCapture(event.pointerId);
   }
@@ -821,7 +863,8 @@ export function MetroSections({ section }: { section: MetroSection }) {
     if (!drag || drag.pointerId !== event.pointerId || !viewport) return;
     const deltaX = event.clientX - drag.startX;
     const deltaY = event.clientY - drag.startY;
-    if (Math.abs(deltaX) + Math.abs(deltaY) > 4) {
+    const movementThreshold = drag.pointerType === 'touch' ? 9 : 4;
+    if (Math.hypot(deltaX, deltaY) > movementThreshold) {
       drag.moved = true;
       setIsMapDragging(true);
     }
@@ -847,7 +890,14 @@ export function MetroSections({ section }: { section: MetroSection }) {
     if (event.pointerType === 'touch') activeTouchPointersRef.current.delete(event.pointerId);
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
+    const wasCancelled = event.type === 'pointercancel';
     if (drag.moved) {
+      suppressMapClickRef.current = true;
+      window.setTimeout(() => {
+        suppressMapClickRef.current = false;
+      }, 0);
+    } else if (!wasCancelled && drag.stationName) {
+      selectMapStation(drag.stationName);
       suppressMapClickRef.current = true;
       window.setTimeout(() => {
         suppressMapClickRef.current = false;
@@ -1090,7 +1140,11 @@ export function MetroSections({ section }: { section: MetroSection }) {
                   ref={mapCanvasRef}
                   style={{ width: `${mapZoom * 100}%` }}
                 >
-                    <MetroSchematicMap route={route} embedded />
+                    <MetroSchematicMap
+                      route={route}
+                      embedded
+                      onStationSelect={selectMapStation}
+                    />
                   {fromAnchor && selectedFrom && (
                     <div className={`metro-map-location-popup metro-map-endpoint is-from ${endpointPopupPlacement(fromAnchor, toAnchor, true)}`} style={pct(fromAnchor.x, fromAnchor.y)} data-testid="text-route-from">
                       {selectedFrom.name}
