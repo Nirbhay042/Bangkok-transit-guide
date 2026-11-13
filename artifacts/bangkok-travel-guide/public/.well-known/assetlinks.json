@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.bangkoktransitguide.app",
+      "sha256_cert_fingerprints": [
+        "C2:F4:E0:D3:2C:47:2B:38:A2:69:25:69:43:AD:CB:CA:01:33:B6:7A:A6:6D:5D:F4:E8:67:F2:41:49:4F:F3:8A"
+      ]
+    }
+  }
+]

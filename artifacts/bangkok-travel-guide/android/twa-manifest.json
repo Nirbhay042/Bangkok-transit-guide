@@ -1,0 +1,49 @@
+{
+  "packageId": "com.bangkoktransitguide.app",
+  "host": "bangkoktransitguide.replit.app",
+  "name": "Bangkok Transit Guide",
+  "launcherName": "BKK Transit",
+  "display": "standalone",
+  "themeColor": "#F3EFDF",
+  "themeColorDark": "#000000",
+  "navigationColor": "#000000",
+  "navigationColorDark": "#000000",
+  "navigationDividerColor": "#000000",
+  "navigationDividerColorDark": "#000000",
+  "backgroundColor": "#F3EFDF",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://bangkoktransitguide.replit.app/pwa-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "../../../generated-artifacts/android-signing/bangkok-transit-guide-release.p12",
+    "alias": "bangkok-transit-guide"
+  },
+  "appVersionName": "1",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "unknown",
+  "webManifestUrl": "https://bangkoktransitguide.replit.app/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://bangkoktransitguide.replit.app/",
+  "minSdkVersion": 24,
+  "orientation": "any",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "appVersion": "1"
+}

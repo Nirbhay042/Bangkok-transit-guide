@@ -30,3 +30,4 @@
 - [OpenAPI path UUID validation](openapi-path-uuid-validation.md) — avoid generated coerced-string `.uuid()` schemas; validate UUID path IDs explicitly on the server.
 - [Admin AI safety](admin-ai-safety.md) — AI insights use bounded aggregates; never grant the assistant direct SQL or mutation authority.
 - [Staging environment](staging-environment.md) — staging is intended for a separate Replit project and external PostgreSQL database; never point it at production.
+- [Android TWA builds](android-twa-builds.md) — check Bubblewrap's resolved Android helper minSdk and avoid its interactive initializer in non-TTY builds.

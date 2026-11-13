@@ -1,0 +1,12 @@
+.gradle/
+app/build/
+build/
+local.properties
+app-release-signed.apk
+app-release-bundle.aab
+app-release-unsigned-aligned.apk
+app-release-unsigned.apk
+android-keystore
+*.jks
+*.keystore
+*.p12

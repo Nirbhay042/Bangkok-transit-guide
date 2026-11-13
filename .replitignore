@@ -4,3 +4,8 @@
 # No need to store the pnpm store twice.
 .local
 /generated-artifacts/
+/artifacts/bangkok-travel-guide/android/.gradle/
+/artifacts/bangkok-travel-guide/android/app/build/
+/artifacts/bangkok-travel-guide/android/build/
+/artifacts/bangkok-travel-guide/android/*.apk
+/artifacts/bangkok-travel-guide/android/*.aab

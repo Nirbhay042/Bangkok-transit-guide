@@ -49,6 +49,24 @@
   line-height: 1.4;
 }
 
+.pwa-install-banner__apk {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  margin-top: 2px;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.35;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.pwa-install-banner__apk:hover {
+  color: #1e40af;
+}
+
 .pwa-install-banner__primary,
 .pwa-install-dialog__done {
   min-height: 38px;

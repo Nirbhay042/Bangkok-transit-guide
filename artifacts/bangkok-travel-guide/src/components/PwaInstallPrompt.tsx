@@ -73,6 +73,7 @@ export function PwaInstallPrompt() {
   const [instructionsOpen, setInstructionsOpen] = useState(false);
   const [appleInstructions, setAppleInstructions] = useState(false);
   const [installing, setInstalling] = useState(false);
+  const showAndroidApk = !isAppleMobileDevice();
   const hasMobileGuideNav = pathname === '/dashboard'
     || ['/guide/hotels', '/guide/metro', '/guide/food', '/guide/places', '/guide/streets']
       .some((path) => pathname === path || pathname.startsWith(`${path}/`));
@@ -179,6 +180,17 @@ export function PwaInstallPrompt() {
         <div className="pwa-install-banner__copy">
           <strong>Install Bangkok Transit Guide</strong>
           <span>Open maps and plan trips from your home screen.</span>
+          {showAndroidApk && (
+            <a
+              className="pwa-install-banner__apk"
+              href="/api/storage/public-objects/downloads/bangkok-transit-guide.apk"
+              download="bangkok-transit-guide.apk"
+              data-testid="link-download-android-apk"
+            >
+              <Download size={14} aria-hidden="true" />
+              Download Android APK
+            </a>
+          )}
         </div>
         <button
           className="pwa-install-banner__primary"
