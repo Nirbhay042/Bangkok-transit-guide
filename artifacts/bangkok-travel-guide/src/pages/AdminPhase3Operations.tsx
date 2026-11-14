@@ -108,6 +108,29 @@ function downloadJson(report: AiReport): void {
   URL.revokeObjectURL(url);
 }
 
+function downloadCsv(report: AiReport): void {
+  const rows: string[][] = [
+    ["Report", report.title],
+    ["Period (days)", String(report.periodDays)],
+    ["Generated at", report.generatedAt],
+    ["Summary", report.summary],
+    ...report.findings.map((item) => ["Finding", item]),
+    ...report.recommendations.map((item) => ["Recommendation", item]),
+    ...report.caveats.map((item) => ["Limitation", item]),
+    ["Disclaimer", report.disclaimer],
+  ];
+  const csv = rows
+    .map((row) => row.map((value) => `"${value.replaceAll('"', '""')}"`).join(","))
+    .join("\r\n");
+  const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `bangkok-admin-report-${report.periodDays}d-${report.generatedAt.slice(0, 10)}.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 export default function AdminPhase3Operations() {
   const queryClient = useQueryClient();
   const [reportPrompt, setReportPrompt] = useState("");
@@ -284,7 +307,7 @@ export default function AdminPhase3Operations() {
         {reportMutation.isError && <p className="admin-phase3-error" role="alert">{reportMutation.error.message}</p>}
         {report && (
           <article className="admin-phase3-report-result">
-            <div className="admin-phase3-report-title"><div><strong>{report.title}</strong><small>{report.periodDays}-day report · {localTime(report.generatedAt)}</small></div><button type="button" onClick={() => downloadJson(report)}><Download size={14} /> Download JSON</button></div>
+            <div className="admin-phase3-report-title"><div><strong>{report.title}</strong><small>{report.periodDays}-day report · {localTime(report.generatedAt)}</small></div><div><button type="button" onClick={() => downloadCsv(report)}><Download size={14} /> Download CSV</button><button type="button" onClick={() => downloadJson(report)}><Download size={14} /> Download JSON</button></div></div>
             <p>{report.summary}</p>
             {report.findings.length > 0 && <><strong>Findings</strong><ul>{report.findings.map((item, index) => <li key={`finding-${index}`}>{item}</li>)}</ul></>}
             {report.recommendations.length > 0 && <><strong>Recommendations</strong><ul>{report.recommendations.map((item, index) => <li key={`recommendation-${index}`}>{item}</li>)}</ul></>}
