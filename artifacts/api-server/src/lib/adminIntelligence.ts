@@ -138,7 +138,7 @@ export function assessAdminHealth(signals: AdminHealthSignals): AdminHealthAsses
     });
   }
 
-  const boundedScore = Math.max(0, Math.min(100, score));
+  const boundedScore = Math.round(Math.max(0, Math.min(100, score)));
   return {
     score: boundedScore,
     status: boundedScore >= 85 ? "healthy" : boundedScore >= 60 ? "attention" : "critical",

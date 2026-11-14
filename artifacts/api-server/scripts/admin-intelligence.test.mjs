@@ -36,6 +36,8 @@ test("admin health assessment marks missing samples instead of treating them as 
     webVitals: { lcpP75: null, inpP75: null, clsP75: null },
   });
   assert.equal(result.status, "attention");
+  assert.equal(Number.isInteger(result.score), true);
+  assert.ok(result.score >= 0 && result.score <= 100);
   assert.equal(result.components.find((item) => item.name === "API reliability")?.status, "no-data");
   assert.equal(result.components.find((item) => item.name === "API response time")?.status, "no-data");
   assert.ok(result.limitations.length > 0);
