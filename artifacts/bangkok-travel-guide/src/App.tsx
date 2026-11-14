@@ -93,7 +93,7 @@ function stripBase(path: string) {
 }
 
 function getAuthRedirectUrl() {
-  const fallback = `${basePath}/dashboard` || '/dashboard';
+  const fallback = `${basePath}/` || '/';
   const requested = new URLSearchParams(window.location.search).get('redirect_url');
   if (!requested || !requested.startsWith('/') || requested.startsWith('//')) return fallback;
 
@@ -101,7 +101,7 @@ function getAuthRedirectUrl() {
     const url = new URL(requested, window.location.origin);
     if (url.origin !== window.location.origin) return fallback;
     const route = stripBase(`${url.pathname}${url.search}${url.hash}`);
-    return `${basePath}${route.startsWith('/') ? route : `/${route}`}` || '/dashboard';
+    return `${basePath}${route.startsWith('/') ? route : `/${route}`}` || '/';
   } catch {
     return fallback;
   }
