@@ -11,7 +11,7 @@ import { Link, useLocation } from 'wouter';
 import { useAuth } from '@clerk/react';
 import { ArrowUpRight, Bell, Camera, Menu, MessageCircle, Settings, UserRound, X } from 'lucide-react';
 import { travelerNavigationCategories, type GuideCategory } from '../data/guide';
-import { ProfileMenu } from './ProfileMenu';
+import { AdminPageLink, ProfileMenu } from './ProfileMenu';
 import { TransitBrandMark } from './TransitBrandMark';
 import { MobileGuideNav } from './MobileGuideNav';
 import { LanguageMenu } from '../i18n/LanguageMenu';
@@ -85,6 +85,7 @@ function HomeStyleMobileNavbar({ isTraveler, currentPath, customHeaderLinks }: {
         {customHeaderLinks.map((link) => <CustomNavigationLink key={`${link.label}-${link.href}`} link={link} onClick={() => setMenuOpen(false)} />)}
         {isTraveler && <Link href="/dashboard" onClick={() => setMenuOpen(false)}>Map</Link>}
         {isTraveler && <Link className="home-mobile-menu-link" href="/trips" onClick={() => setMenuOpen(false)}>Plan a trip</Link>}
+        {isTraveler && <AdminPageLink className="home-mobile-menu-link" onClick={() => setMenuOpen(false)} />}
         {isTraveler && (
           <Link className="home-mobile-menu-link" href="/profile" onClick={() => setMenuOpen(false)}>
             <UserRound size={16} aria-hidden="true" /> Profile

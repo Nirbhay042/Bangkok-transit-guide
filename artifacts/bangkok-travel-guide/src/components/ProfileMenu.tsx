@@ -12,12 +12,16 @@ async function checkAdminAccess(): Promise<{ canAdmin: boolean }> {
   return { canAdmin: result.canAdmin === true };
 }
 
-export function ProfileMenu({ iconOnly = false }: { iconOnly?: boolean } = {}) {
+export function AdminPageLink({
+  className = 'profile-menu-trigger profile-menu-page-link',
+  onClick,
+}: {
+  className?: string;
+  onClick?: () => void;
+}) {
   const [pathname] = useLocation();
   const { isLoaded, isSignedIn } = useAuth();
-  const { locale } = useLanguage();
   const currentPath = pathname.replace(/\/+$/, '') || '/';
-  const active = currentPath === '/profile';
   const adminAccess = useQuery({
     queryKey: ['admin-access'],
     queryFn: checkAdminAccess,
@@ -26,19 +30,31 @@ export function ProfileMenu({ iconOnly = false }: { iconOnly?: boolean } = {}) {
     staleTime: 60_000,
   });
 
+  if (!adminAccess.data?.canAdmin) return null;
+
+  return (
+    <Link
+      href="/admin"
+      className={`${className}${currentPath === '/admin' ? ' nav-current' : ''}`}
+      aria-current={currentPath === '/admin' ? 'page' : undefined}
+      data-testid="link-admin"
+      onClick={onClick}
+    >
+      <ShieldCheck size={15} aria-hidden="true" />
+      <span>Admin</span>
+    </Link>
+  );
+}
+
+export function ProfileMenu({ iconOnly = false }: { iconOnly?: boolean } = {}) {
+  const [pathname] = useLocation();
+  const { locale } = useLanguage();
+  const currentPath = pathname.replace(/\/+$/, '') || '/';
+  const active = currentPath === '/profile';
+
   return (
     <div className="profile-menu">
-      {adminAccess.data?.canAdmin && (
-        <Link
-          href="/admin"
-          className={`profile-menu-trigger profile-menu-page-link${currentPath === '/admin' ? ' nav-current' : ''}`}
-          aria-current={currentPath === '/admin' ? 'page' : undefined}
-          data-testid="link-admin"
-        >
-          <ShieldCheck size={15} aria-hidden="true" />
-          <span>Admin</span>
-        </Link>
-      )}
+      <AdminPageLink />
       <Link
         href="/profile"
         className={`profile-menu-trigger ${iconOnly ? 'profile-menu-account-trigger profile-menu-icon-only' : 'profile-menu-page-link'}${active ? ' nav-current' : ''}`}

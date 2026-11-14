@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { useAuth } from '@clerk/react';
 import { Bell, Menu, Settings, UserRound, X } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
-import { ProfileMenu } from '../components/ProfileMenu';
+import { AdminPageLink, ProfileMenu } from '../components/ProfileMenu';
 import { TransitBrandMark } from '../components/TransitBrandMark';
 import { LanguageMenu } from '../i18n/LanguageMenu';
 import { useLanguage } from '../i18n/LanguageProvider';
@@ -623,6 +623,9 @@ export default function Home() {
             <Link className="home-mobile-menu-link" href="/trips" onClick={() => setMenuOpen(false)} data-testid="link-home-mobile-plan-trip">
               Plan a trip
             </Link>
+          )}
+          {isTraveler && (
+            <AdminPageLink className="home-mobile-menu-link" onClick={() => setMenuOpen(false)} />
           )}
           {isTraveler && (
             <Link className="home-mobile-menu-link" href="/profile" onClick={() => setMenuOpen(false)} data-testid="link-home-mobile-profile">
