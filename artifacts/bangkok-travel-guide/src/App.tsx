@@ -231,7 +231,7 @@ function AuthPages() {
           <Route path="/community"><FeatureAccessGate feature="Community"><Community /></FeatureAccessGate></Route>
           <Route path="/photos"><Photos /></Route>
           <Route path="/moderation"><FeatureAccessGate feature="Moderation"><Moderation /></FeatureAccessGate></Route>
-          <Route path="/admin"><FeatureAccessGate feature="Admin"><Admin /></FeatureAccessGate></Route>
+          <Route path="/admin"><Admin /></Route>
           <Route component={NotFound} />
         </Switch>
       </Suspense>
