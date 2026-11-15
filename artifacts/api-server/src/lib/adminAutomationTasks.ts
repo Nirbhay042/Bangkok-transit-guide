@@ -8,6 +8,7 @@ import {
   siteContentItemsTable,
 } from "@workspace/db";
 import { analyticsReportPeriodDays } from "./adminAutomationPolicy";
+import { sendAdminReportEmail } from "./adminReportEmail";
 import { captureSecuritySnapshot } from "../routes/adminPhase3";
 
 export async function executeAdminAutomationTask(
@@ -86,5 +87,12 @@ export async function executeAdminAutomationTask(
     .map((item) => `${item.key} (${item.count})`)
     .join(", ") || "no consented data";
   const label = automation.frequency === "monthly" ? "30-day monthly" : `${days}-day`;
-  return `Scheduled ${label} analytics report: ${traffic?.visitors ?? 0} anonymous opt-in visitors, ${traffic?.sessions ?? 0} sessions, ${traffic?.averageSessionSeconds ?? 0}s average session; top pages: ${formatTop(topPages)}; top features: ${formatTop(topFeatures)}; API ${api?.requests ?? 0} requests, ${api?.serverErrors ?? 0} server errors, ${api?.averageMs ?? "no"}ms average latency. Counts exclude visitors who declined analytics consent.`;
+  const summary = `Scheduled ${label} analytics report: ${traffic?.visitors ?? 0} anonymous opt-in visitors, ${traffic?.sessions ?? 0} sessions, ${traffic?.averageSessionSeconds ?? 0}s average session; top pages: ${formatTop(topPages)}; top features: ${formatTop(topFeatures)}; API ${api?.requests ?? 0} requests, ${api?.serverErrors ?? 0} server errors, ${api?.averageMs ?? "no"}ms average latency. Counts exclude visitors who declined analytics consent.`;
+  await sendAdminReportEmail({
+    automationId: automation.id,
+    dedupeAnchor: automation.lastRunAt?.toISOString() ?? automation.createdAt.toISOString(),
+    frequency: automation.frequency,
+    summary,
+  });
+  return `${summary} A privacy-limited summary was accepted for delivery to configured admins.`;
 }

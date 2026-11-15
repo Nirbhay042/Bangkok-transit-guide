@@ -84,19 +84,21 @@ export async function requireModerator(
   }
 }
 
-export async function requireAdmin(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-): Promise<void> {
-  try {
-    if (!(await hasAdminAccess(requireUserId(req)))) {
-      res.status(403).json({ error: "Admin access required" });
-      return;
+export function createRequireAdmin(
+  accessCheck: (userId: string) => Promise<boolean> = hasAdminAccess,
+): (req: Request, res: Response, next: NextFunction) => Promise<void> {
+  return async (req, res, next): Promise<void> => {
+    try {
+      if (!(await accessCheck(requireUserId(req)))) {
+        res.status(403).json({ error: "Admin access required" });
+        return;
+      }
+      next();
+    } catch (error) {
+      req.log.error({ err: error }, "Admin access check failed");
+      res.status(503).json({ error: "Admin access could not be checked right now." });
     }
-    next();
-  } catch (error) {
-    req.log.error({ err: error }, "Admin access check failed");
-    res.status(503).json({ error: "Admin access could not be checked right now." });
-  }
+  };
 }
+
+export const requireAdmin = createRequireAdmin();

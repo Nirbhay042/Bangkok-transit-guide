@@ -347,8 +347,15 @@ export default function AdminIntelligencePanel() {
                       <span>{automationTaskLabel(automation.taskType)} · {automation.frequency} · {automation.enabled ? "enabled" : "disabled"}</span>
                       <small>{automation.lastRunAt ? `Last run ${new Date(automation.lastRunAt).toLocaleString()}` : "Not run yet"}{automation.nextDueAt ? ` · next due ${new Date(automation.nextDueAt).toLocaleString()}` : ""}</small>
                     </div>
-                    <label className="admin-intelligence-automation-enabled"><input type="checkbox" checked={automation.enabled} onChange={(event) => automationMutation.mutate({ url: `/api/admin/intelligence/automations/${automation.id}`, method: "PATCH", body: { enabled: event.target.checked } })} /> Enabled</label>
-                    <button type="button" aria-label={`Run ${automation.name} now`} onClick={() => automationMutation.mutate({ url: `/api/admin/intelligence/automations/${automation.id}/run`, method: "POST" })} disabled={automationMutation.isPending}><Play size={14} /> Run now</button>
+                    <label className="admin-intelligence-automation-enabled"><input type="checkbox" checked={automation.enabled} onChange={(event) => {
+                      const enabled = event.target.checked;
+                      if (enabled && automation.taskType === "analytics_report" && !window.confirm("Enable this schedule? Each run emails an aggregate analytics summary to the configured admin inboxes.")) return;
+                      automationMutation.mutate({ url: `/api/admin/intelligence/automations/${automation.id}`, method: "PATCH", body: { enabled } });
+                    }} /> Enabled</label>
+                    <button type="button" aria-label={`Run ${automation.name} now`} onClick={() => {
+                      if (automation.taskType === "analytics_report" && !window.confirm("Run and email this aggregate analytics report to the configured admin inboxes now?")) return;
+                      automationMutation.mutate({ url: `/api/admin/intelligence/automations/${automation.id}/run`, method: "POST" });
+                    }} disabled={automationMutation.isPending}><Play size={14} /> Run now</button>
                     <button type="button" className="admin-intelligence-automation-delete" aria-label={`Delete ${automation.name}`} onClick={() => { if (window.confirm(`Delete the schedule “${automation.name}”? Its saved run history will remain.`)) automationMutation.mutate({ url: `/api/admin/intelligence/automations/${automation.id}`, method: "DELETE" }); }} disabled={automationMutation.isPending}><Trash2 size={14} /> Delete</button>
                   </article>
                 ))}
