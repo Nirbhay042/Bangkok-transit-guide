@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, Link2, RefreshCw, ShieldCheck, Unplug } from "lucide-react";
 
@@ -67,6 +68,7 @@ function shortPage(value: string): string {
 
 export default function AdminSearchConsole() {
   const queryClient = useQueryClient();
+  const [refreshNotice, setRefreshNotice] = useState("");
   const status = useQuery({
     queryKey: ["admin-search-console-status"],
     queryFn: () => requestJson<SearchConsoleStatus>("/api/admin/search-console/status"),
@@ -80,6 +82,13 @@ export default function AdminSearchConsole() {
     staleTime: 5 * 60_000,
     retry: false,
   });
+  const refreshReport = async () => {
+    setRefreshNotice("");
+    const result = await report.refetch();
+    if (result.isSuccess) {
+      setRefreshNotice(`Report refreshed at ${new Date(result.dataUpdatedAt).toLocaleTimeString()}.`);
+    }
+  };
   const connect = useMutation({
     mutationFn: () => requestJson<{ authorizationUrl: string }>("/api/admin/search-console/connect", {
       method: "POST",
@@ -120,7 +129,11 @@ export default function AdminSearchConsole() {
         <span className="admin-intelligence-safety"><ShieldCheck size={13} /> Admin-only · read-only</span>
       </header>
 
-      {searchConsoleResult === "connected" && <p className="admin-gsc-notice is-success" role="status">Google Search Console connected. Loading your report…</p>}
+      {searchConsoleResult === "connected" && status.data?.connected && (
+        <p className="admin-gsc-notice is-success" role="status">
+          {report.isLoading ? "Google Search Console connected. Loading your report…" : "Google Search Console connected."}
+        </p>
+      )}
       {searchConsoleResult === "property-missing" && <p className="admin-gsc-notice is-error" role="alert">The connected Google account does not have access to the Bangkok Transit Guide property.</p>}
       {searchConsoleResult === "error" && <p className="admin-gsc-notice is-error" role="alert">Google authorization did not finish. Check the OAuth setup and try again.</p>}
 
@@ -154,13 +167,14 @@ export default function AdminSearchConsole() {
           <div className="admin-gsc-toolbar">
             <span>Connected property: <strong>{status.data.propertyUrl}</strong></span>
             <div>
-              <button type="button" onClick={() => void report.refetch()} disabled={report.isFetching}><RefreshCw size={13} />{report.isFetching ? "Refreshing…" : "Refresh report"}</button>
+              <button type="button" onClick={() => void refreshReport()} disabled={report.isFetching}><RefreshCw size={13} />{report.isFetching ? "Refreshing…" : "Refresh report"}</button>
               {report.isError && <button type="button" onClick={() => connect.mutate()} disabled={connect.isPending}><Link2 size={13} />Reconnect Google</button>}
               <button type="button" className="is-secondary" onClick={() => {
                 if (window.confirm("Disconnect Google Search Console and revoke this app’s saved authorization?")) disconnect.mutate();
               }} disabled={disconnect.isPending}><Unplug size={13} />Disconnect</button>
             </div>
           </div>
+          {refreshNotice && <p className="admin-gsc-notice is-success" role="status">{refreshNotice}</p>}
           {disconnect.isError && <p className="admin-gsc-notice is-error" role="alert">{disconnect.error.message}</p>}
           {report.isLoading && <p className="admin-intelligence-inline-note">Loading Search Console’s latest complete data…</p>}
           {report.isError && <p className="admin-gsc-notice is-error" role="alert">{report.error.message}</p>}

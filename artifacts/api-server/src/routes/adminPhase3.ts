@@ -94,6 +94,22 @@ function emailDeliveryConfigured(): boolean {
     && configuredAdminEmails().length > 0;
 }
 
+function emailSenderDomain(value: string | undefined): string | null {
+  if (!value) return null;
+  const address = value.match(/<([^<>]+)>/)?.[1] ?? value;
+  const match = address.trim().toLowerCase().match(/^[^@\s]+@([^@\s]+)$/);
+  return match?.[1] ?? null;
+}
+
+const PERSONAL_MAILBOX_DOMAINS = new Set([
+  "gmail.com",
+  "googlemail.com",
+  "yahoo.com",
+  "outlook.com",
+  "hotmail.com",
+  "icloud.com",
+]);
+
 function parseAlertHistory(value: Record<string, unknown> | undefined): AlertHistoryStore {
   const rows = Array.isArray(value?.alerts) ? value.alerts : [];
   const alerts = rows.filter((item): item is AdminAlertRecord => {
@@ -531,6 +547,12 @@ router.post("/admin/intelligence/phase3/alerts/test-email", requireAuth, require
     res.status(409).json({ error: "Set the production sender and admin recipients before testing alert-email delivery." });
     return;
   }
+  if (PERSONAL_MAILBOX_DOMAINS.has(emailSenderDomain(process.env.AUTH_EMAIL_FROM) ?? "")) {
+    res.status(409).json({
+      error: "Resend cannot send these admin alerts from a personal Gmail-style address. Verify a domain you control in Resend, then set AUTH_EMAIL_FROM to an address on that domain.",
+    });
+    return;
+  }
   const actorId = requireUserId(req);
   const rateLimit = await takeRateLimit("admin-phase3-alert-email-test", actorId, 1, 10 * 60_000);
   if (!rateLimit.allowed) {
@@ -554,7 +576,7 @@ router.post("/admin/intelligence/phase3/alerts/test-email", requireAuth, require
     });
     await writeAdminAuditEvent(actorId, `intelligence.alert.email_test.${response.ok ? "accepted" : "failed"}`);
     if (!response.ok) {
-      res.status(502).json({ error: "Resend did not accept the alert-email test. Check sender verification and provider settings." });
+      res.status(502).json({ error: "Resend rejected the configured sender. Verify its domain in Resend and then retry." });
       return;
     }
     res.json({ acceptedByProvider: true, note: "Resend accepted the message; confirm receipt in the configured administrator inboxes." });
