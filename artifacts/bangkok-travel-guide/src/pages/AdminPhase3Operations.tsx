@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Check, Download, FileText, LockKeyhole, MailWarning, ShieldAlert, Workflow } from "lucide-react";
+import { AlertTriangle, Check, Download, FileSpreadsheet, FileText, LockKeyhole, MailWarning, Printer, ShieldAlert, Workflow } from "lucide-react";
 import "./AdminPhase3Operations.css";
 
 type SecuritySnapshot = {
@@ -131,11 +131,73 @@ function downloadCsv(report: AiReport): void {
   URL.revokeObjectURL(url);
 }
 
+async function downloadExcelReport(report: AiReport): Promise<void> {
+  const ExcelJS = await import("exceljs");
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = "Bangkok Transit Guide";
+  workbook.created = new Date();
+  const sheet = workbook.addWorksheet("Admin report");
+  sheet.addRows([
+    ["Report", report.title],
+    ["Period (days)", report.periodDays],
+    ["Generated at", report.generatedAt],
+    [],
+    ["Summary", report.summary],
+    [],
+    ["Findings"],
+    ...report.findings.map((item) => [item]),
+    [],
+    ["Recommendations"],
+    ...report.recommendations.map((item) => [item]),
+    [],
+    ["Limitations"],
+    ...report.caveats.map((item) => [item]),
+    [],
+    ["Disclaimer", report.disclaimer],
+  ]);
+  sheet.getColumn(1).width = 24;
+  sheet.getColumn(2).width = 100;
+  sheet.eachRow((row, rowNumber) => {
+    row.alignment = { vertical: "top", wrapText: true };
+    if (rowNumber === 1 || ["Summary", "Findings", "Recommendations", "Limitations", "Disclaimer"].includes(String(row.getCell(1).value ?? ""))) {
+      row.font = { bold: true, color: { argb: "FF17365D" } };
+      row.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEAF1FA" } };
+    }
+  });
+
+  const snapshotSheet = workbook.addWorksheet("Metric snapshot");
+  snapshotSheet.addRows([
+    ["Metric", "Value"],
+    ...Object.entries(report.snapshot).map(([key, value]) => [
+      key,
+      typeof value === "string" ? value : JSON.stringify(value),
+    ]),
+  ]);
+  snapshotSheet.columns = [{ width: 32 }, { width: 100 }];
+  snapshotSheet.getRow(1).font = { bold: true, color: { argb: "FF17365D" } };
+  snapshotSheet.getRow(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEAF1FA" } };
+  snapshotSheet.eachRow((row) => {
+    row.alignment = { vertical: "top", wrapText: true };
+  });
+
+  const buffer = await workbook.xlsx.writeBuffer();
+  const url = URL.createObjectURL(new Blob([buffer as BlobPart], {
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `bangkok-admin-report-${report.periodDays}d-${report.generatedAt.slice(0, 10)}.xlsx`;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export default function AdminPhase3Operations() {
   const queryClient = useQueryClient();
   const [reportPrompt, setReportPrompt] = useState("");
   const [reportDays, setReportDays] = useState<7 | 30 | 90>(30);
   const [report, setReport] = useState<AiReport | null>(null);
+  const [excelExporting, setExcelExporting] = useState(false);
+  const [excelExportError, setExcelExportError] = useState("");
   const [workflowTitle, setWorkflowTitle] = useState("");
   const [workflowRequest, setWorkflowRequest] = useState("");
   const [applyThresholds, setApplyThresholds] = useState(false);
@@ -306,8 +368,23 @@ export default function AdminPhase3Operations() {
         </form>
         {reportMutation.isError && <p className="admin-phase3-error" role="alert">{reportMutation.error.message}</p>}
         {report && (
-          <article className="admin-phase3-report-result">
-            <div className="admin-phase3-report-title"><div><strong>{report.title}</strong><small>{report.periodDays}-day report · {localTime(report.generatedAt)}</small></div><div><button type="button" onClick={() => downloadCsv(report)}><Download size={14} /> Download CSV</button><button type="button" onClick={() => downloadJson(report)}><Download size={14} /> Download JSON</button></div></div>
+          <article className="admin-phase3-report-result" data-phase3-print-report>
+            <div className="admin-phase3-report-title">
+              <div><strong>{report.title}</strong><small>{report.periodDays}-day report · {localTime(report.generatedAt)}</small></div>
+              <div>
+                <button type="button" onClick={() => downloadCsv(report)}><Download size={14} /> Download CSV</button>
+                <button type="button" onClick={() => downloadJson(report)}><Download size={14} /> Download JSON</button>
+                <button type="button" disabled={excelExporting} onClick={() => {
+                  setExcelExportError("");
+                  setExcelExporting(true);
+                  void downloadExcelReport(report).catch((error: unknown) => {
+                    setExcelExportError(error instanceof Error ? error.message : "Excel export failed.");
+                  }).finally(() => setExcelExporting(false));
+                }}><FileSpreadsheet size={14} /> {excelExporting ? "Preparing…" : "Download Excel"}</button>
+                <button type="button" onClick={() => window.print()}><Printer size={14} /> Print / PDF</button>
+              </div>
+            </div>
+            {excelExportError && <p className="admin-phase3-error" role="alert">{excelExportError}</p>}
             <p>{report.summary}</p>
             {report.findings.length > 0 && <><strong>Findings</strong><ul>{report.findings.map((item, index) => <li key={`finding-${index}`}>{item}</li>)}</ul></>}
             {report.recommendations.length > 0 && <><strong>Recommendations</strong><ul>{report.recommendations.map((item, index) => <li key={`recommendation-${index}`}>{item}</li>)}</ul></>}
