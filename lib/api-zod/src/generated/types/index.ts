@@ -121,6 +121,8 @@ export * from './adminTrafficForecast';
 export * from './adminTrafficForecastConfidence';
 export * from './adminTrafficForecastDirection';
 export * from './adminUser';
+export * from './adminUserDeleteInput';
+export * from './adminUserDeleteResponse';
 export * from './adminUserInvitation';
 export * from './adminUserInviteInput';
 export * from './adminUserList';

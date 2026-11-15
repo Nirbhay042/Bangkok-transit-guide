@@ -261,6 +261,26 @@ export default function Admin() {
       void cache.invalidateQueries({ queryKey: ["admin-audit"] });
     },
   });
+  const deleteUser = useMutation({
+    mutationFn: ({ id, confirmation }: { id: string; confirmation: string }) =>
+      requestJson<{ success: boolean; publicContributionsAnonymized: boolean }>(
+        `/api/admin/users/${encodeURIComponent(id)}/delete`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ confirmation }),
+        },
+      ),
+    onSuccess: () => {
+      setFeedback("Traveler account deleted; public contributions are now anonymous.");
+      void cache.invalidateQueries({ queryKey: ["admin-users"] });
+      void cache.invalidateQueries({ queryKey: ["admin-audit"] });
+    },
+    onError: () => {
+      void cache.invalidateQueries({ queryKey: ["admin-users"] });
+      void cache.invalidateQueries({ queryKey: ["admin-audit"] });
+    },
+  });
   const exportUsers = useMutation({
     mutationFn: async () => {
       const params = new URLSearchParams({ q: search, status: userStatus, sort: userSort });
@@ -511,6 +531,17 @@ export default function Admin() {
                           const confirmed = window.confirm(user.banned ? "Restore this traveler account?" : "Suspend this traveler account? The traveler will lose sign-in access until restored.");
                           if (confirmed) userAction.mutate({ id: user.id, action });
                         }}>{user.banned ? "Restore" : "Suspend"}</button>
+                          <button className="admin-action is-danger" type="button" disabled={deleteUser.isPending || !user.email} data-testid={`button-delete-user-${user.id}`} onClick={() => {
+                            if (!user.email) return;
+                            const confirmation = window.prompt(`Permanently delete ${user.email}? Type the full email address to continue.`);
+                            if (confirmation === null) return;
+                            if (confirmation.trim().toLowerCase() !== user.email.trim().toLowerCase()) {
+                              setFeedback("Deletion cancelled because the email confirmation did not match.");
+                              return;
+                            }
+                            const confirmed = window.confirm("This permanently removes private profile data, trips, saved places, points, notification receipts, reports, and unused uploads. Public reviews, photos, posts, and comments stay visible with an anonymous author. This cannot be undone.");
+                            if (confirmed) deleteUser.mutate({ id: user.id, confirmation: confirmation.trim() });
+                          }}>Delete account</button>
                         </td>
                       </tr>
                     ))}</tbody>
@@ -523,6 +554,7 @@ export default function Admin() {
                   <button type="button" disabled={(page + 1) * (users.data?.pageSize ?? 30) >= (users.data?.total ?? 0)} onClick={() => setPage((value) => value + 1)}>Next</button>
                 </div>
                 {userAction.isError && <p className="admin-error" role="alert">{userAction.error.message}</p>}
+                {deleteUser.isError && <p className="admin-error" role="alert">{deleteUser.error.message}</p>}
                 {inviteUser.isError && <p className="admin-error" role="alert">{inviteUser.error.message}</p>}
                 {editUserProfile.isError && <p className="admin-error" role="alert">{editUserProfile.error.message}</p>}
                 {exportUsers.isError && <p className="admin-error" role="alert">{exportUsers.error.message}</p>}

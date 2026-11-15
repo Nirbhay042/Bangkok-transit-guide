@@ -545,6 +545,34 @@ paths:
         "400": { description: Invalid profile values }
         "401": { description: Sign-in required }
         "403": { description: Administrator access required }
+  /admin/users/{userId}/delete:
+    post:
+      operationId: deleteAdminUser
+      tags: [admin]
+      summary: Delete a traveler account and anonymize public contributions
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminUserDeleteInput"
+      responses:
+        "200":
+          description: Account removed and public contributions anonymized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUserDeleteResponse"
+        "400": { description: Invalid confirmation }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "409": { description: Self-deletion and administrator deletion are blocked }
+        "503": { description: Deletion could not be completed }
   /admin/users/{userId}/{action}:
     post:
       operationId: changeAdminUserStatus
@@ -2122,6 +2150,17 @@ components:
         firstName: { type: string, maxLength: 100 }
         lastName: { type: string, maxLength: 100 }
       required: [firstName, lastName]
+    AdminUserDeleteInput:
+      type: object
+      properties:
+        confirmation: { type: string, minLength: 1, maxLength: 254 }
+      required: [confirmation]
+    AdminUserDeleteResponse:
+      type: object
+      properties:
+        success: { type: boolean }
+        publicContributionsAnonymized: { type: boolean }
+      required: [success, publicContributionsAnonymized]
     AdminContentItem:
       type: object
       properties:

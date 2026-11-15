@@ -17,7 +17,10 @@ separate owner action.
 - **User administration:** searchable, sortable and paginated Clerk directory;
   account status, email-verification state, registration and last sign-in;
   profile-name edits; invitation; suspend/restore; active-session inspection
-  and explicit session revocation; CSV/Excel export.
+  and explicit session revocation; CSV/Excel export. Admin deletion requires the
+  target's exact email, blocks self/admin deletion, removes private traveler
+  records, anonymizes public contributions, and audits the action without
+  retaining the deleted account's identity.
 - **CMS:** create/edit/archive draft, published and scheduled content; categories,
   tags, image/video references and uploads, metadata, previews and revision
   history.
@@ -39,22 +42,20 @@ separate owner action.
   resets must stay in Clerk's secure account-recovery flow. Email verification
   status is displayed, but admins cannot override the identity provider's
   verification.
-- Permanent account deletion is not exposed in this console. It needs an
-  approved deletion/retention policy for associated trip, review, community and
-  moderation records before safely removing an identity-provider account.
 - Subscription/conversion metrics are unavailable because payment integration
   is excluded and no subscription data source is connected.
-- Email and push notifications need separately verified providers; the current
-  notification center delivers in-app notices only.
+- Notifications remain in-app only, as requested; no email or push channel is
+  configured or sent.
 - Search Console and search-performance data require a verified property and
-  connected provider account. Traffic history beyond 90 days is not retained.
+  connected provider account. No connected Search Console provider is available
+  in this project yet. Traffic history beyond 90 days is not retained.
 - The listed implementation does not verify external deliverability,
   Search Console ownership, or the published release. Those require owner-side
   provider setup or publish actions.
 
 ## Latest change
 
-The analytics KPI row now surfaces the weekly and monthly visitor counts,
-returning visitors, and bounce rate directly, rather than only in the export or
-status panel. These figures remain consent-limited estimates, not total
-unfiltered traffic.
+The analytics KPI row now surfaces weekly/monthly visitor counts, returning
+visitors, and bounce rate. Account deletion now removes private traveler data
+and anonymizes retained public contributions. Analytics remain consent-limited
+estimates, not total unfiltered traffic.

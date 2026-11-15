@@ -1059,6 +1059,27 @@ export const UpdateAdminUserProfileResponse = zod.object({
 
 
 /**
+ * @summary Delete a traveler account and anonymize public contributions
+ */
+export const DeleteAdminUserParams = zod.object({
+  "userId": zod.coerce.string()
+})
+
+export const deleteAdminUserBodyConfirmationMax = 254;
+
+
+
+export const DeleteAdminUserBody = zod.object({
+  "confirmation": zod.string().min(1).max(deleteAdminUserBodyConfirmationMax)
+})
+
+export const DeleteAdminUserResponse = zod.object({
+  "success": zod.boolean(),
+  "publicContributionsAnonymized": zod.boolean()
+})
+
+
+/**
  * @summary Suspend or restore a traveler account
  */
 export const ChangeAdminUserStatusParams = zod.object({

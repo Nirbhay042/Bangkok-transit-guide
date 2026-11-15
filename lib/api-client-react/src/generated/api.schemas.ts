@@ -184,6 +184,19 @@ export interface AdminUserProfileInput {
   lastName: string;
 }
 
+export interface AdminUserDeleteInput {
+  /**
+     * @minLength 1
+     * @maxLength 254
+     */
+  confirmation: string;
+}
+
+export interface AdminUserDeleteResponse {
+  success: boolean;
+  publicContributionsAnonymized: boolean;
+}
+
 export type AdminContentItemContentType = typeof AdminContentItemContentType[keyof typeof AdminContentItemContentType];
 
 

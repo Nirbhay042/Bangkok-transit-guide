@@ -1,11 +1,19 @@
-import { count, desc, eq, gte, isNull, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, isNull, sql } from "drizzle-orm";
 import { Router, type IRouter } from "express";
+import { randomUUID } from "node:crypto";
 import {
   contentReportsTable,
   db,
+  favoritesTable,
+  forumCommentsTable,
   forumPostsTable,
+  mapSavedLocationsTable,
+  photoUploadsTable,
+  pointEventsTable,
   reviewsTable,
+  siteNotificationReadsTable,
   siteFeedbackTable,
+  travelerPhotoLikesTable,
   travelerPhotosTable,
   travelerProfilesTable,
   tripsTable,
@@ -14,6 +22,9 @@ import { adminAuditEventsTable } from "@workspace/db/schema/adminAuditEvents";
 import { systemErrorEventsTable } from "@workspace/db/schema/systemErrorEvents";
 import { clerkClient, getAuth } from "@clerk/express";
 import {
+  DeleteAdminUserBody,
+  DeleteAdminUserParams,
+  DeleteAdminUserResponse,
   ExportAdminAuditQueryParams,
   ListAdminFeedbackQueryParams,
   ListAdminUserSessionsParams,
@@ -29,8 +40,11 @@ import { sessionRevocationBlock } from "../lib/adminSessionPolicy";
 import { hasAdminAccess, requireAdmin, requireAuth, requireUserId } from "../middlewares/auth";
 import { writeAdminAuditEvent } from "../lib/errorMonitoring";
 import { isAllowedOrigin } from "../lib/originPolicy";
+import { getUserDeletionBlock } from "../lib/adminUserDeletionPolicy";
+import { ObjectNotFoundError, ObjectStorageService } from "../lib/objectStorage";
 
 const router: IRouter = Router();
+const objectStorage = new ObjectStorageService();
 const USER_PAGE_SIZE = 30;
 const USER_EXPORT_PAGE_SIZE = 500;
 const MAX_USER_EXPORT_PAGES = 50;
@@ -418,6 +432,115 @@ router.patch("/admin/users/:userId/profile", requireAuth, requireAdmin, requireS
   } catch (error) {
     req.log.error({ err: error }, "Admin user profile update failed");
     res.status(503).json({ error: "The traveler profile could not be updated." });
+  }
+});
+
+router.post("/admin/users/:userId/delete", requireAuth, requireAdmin, requireSameOriginAdminMutation, async (req, res): Promise<void> => {
+  const params = DeleteAdminUserParams.safeParse(req.params);
+  const body = DeleteAdminUserBody.safeParse(req.body);
+  if (!params.success || !body.success) {
+    res.status(400).json({ error: "A valid account and typed email confirmation are required." });
+    return;
+  }
+
+  const actorUserId = requireUserId(req);
+  let operationBanned = false;
+  let privateDataRemoved = false;
+  try {
+    const target = await clerkClient.users.getUser(params.data.userId);
+    const targetEmail = primaryEmail(target);
+    const targetIsAdmin = await hasAdminAccess(target.id);
+    const block = getUserDeletionBlock({
+      actorUserId,
+      targetUserId: target.id,
+      targetEmail,
+      confirmation: body.data.confirmation,
+      targetIsAdmin,
+    });
+    if (block) {
+      res.status(block.status).json({ error: block.error });
+      return;
+    }
+
+    const anonymousUserId = `former_${randomUUID()}`;
+    if (!target.banned) {
+      await clerkClient.users.banUser(target.id);
+      operationBanned = true;
+    }
+
+    const unclaimedUploads = await db.select({ objectPath: photoUploadsTable.objectPath })
+      .from(photoUploadsTable)
+      .where(and(
+        eq(photoUploadsTable.ownerId, target.id),
+        isNull(photoUploadsTable.claimedAt),
+      ));
+    for (const upload of unclaimedUploads) {
+      const objectPath = objectStorage.normalizeObjectEntityPath(upload.objectPath);
+      if (!objectPath.startsWith("/objects/")) {
+        throw new Error("An unclaimed upload has an unsupported storage path.");
+      }
+      try {
+        await objectStorage.deleteObjectEntity(objectPath);
+      } catch (error) {
+        if (!(error instanceof ObjectNotFoundError)) throw error;
+      }
+    }
+
+    await db.transaction(async (tx) => {
+      await tx.update(reviewsTable)
+        .set({ userId: anonymousUserId })
+        .where(eq(reviewsTable.userId, target.id));
+      await tx.update(forumPostsTable)
+        .set({ userId: anonymousUserId })
+        .where(eq(forumPostsTable.userId, target.id));
+      await tx.update(forumCommentsTable)
+        .set({ userId: anonymousUserId })
+        .where(eq(forumCommentsTable.userId, target.id));
+      await tx.update(travelerPhotosTable)
+        .set({ userId: anonymousUserId })
+        .where(eq(travelerPhotosTable.userId, target.id));
+      await tx.delete(photoUploadsTable).where(and(
+        eq(photoUploadsTable.ownerId, target.id),
+        isNull(photoUploadsTable.claimedAt),
+      ));
+      await tx.update(photoUploadsTable)
+        .set({ ownerId: anonymousUserId })
+        .where(eq(photoUploadsTable.ownerId, target.id));
+
+      await tx.delete(travelerProfilesTable).where(eq(travelerProfilesTable.userId, target.id));
+      await tx.delete(tripsTable).where(eq(tripsTable.ownerId, target.id));
+      await tx.delete(favoritesTable).where(eq(favoritesTable.userId, target.id));
+      await tx.delete(mapSavedLocationsTable).where(eq(mapSavedLocationsTable.userId, target.id));
+      await tx.delete(pointEventsTable).where(eq(pointEventsTable.userId, target.id));
+      await tx.delete(travelerPhotoLikesTable).where(eq(travelerPhotoLikesTable.userId, target.id));
+      await tx.delete(siteNotificationReadsTable).where(eq(siteNotificationReadsTable.userId, target.id));
+      await tx.delete(contentReportsTable).where(eq(contentReportsTable.reporterUserId, target.id));
+      await tx.update(adminAuditEventsTable)
+        .set({ subjectUserId: anonymousUserId })
+        .where(eq(adminAuditEventsTable.subjectUserId, target.id));
+    });
+    privateDataRemoved = true;
+
+    await writeAdminAuditEvent(actorUserId, "user.delete", anonymousUserId);
+    await clerkClient.users.deleteUser(target.id);
+    res.json(DeleteAdminUserResponse.parse({
+      success: true,
+      publicContributionsAnonymized: true,
+    }));
+  } catch (error) {
+    if (!privateDataRemoved && operationBanned) {
+      try {
+        await clerkClient.users.unbanUser(params.data.userId);
+      } catch (unbanError) {
+        req.log.error({ err: unbanError }, "Account deletion failed and temporary suspension could not be reversed");
+      }
+    }
+    req.log.error({ err: error, privateDataRemoved }, "Admin account deletion failed");
+    res.status(503).json({
+      error: privateDataRemoved
+        ? "Private data was removed and public contributions anonymized, but the identity account remains suspended. Retry deletion to finish."
+        : "The account was not deleted. Please retry after checking storage and identity-provider availability.",
+    });
   }
 });
 
