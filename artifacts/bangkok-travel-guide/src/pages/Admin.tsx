@@ -104,6 +104,23 @@ type ErrorList = { events: ErrorEvent[] };
 type AuditList = { events: AuditEvent[] };
 type AdminTab = "overview" | "analytics" | "intelligence" | "users" | "content" | "notifications" | "monitoring" | "alerts" | "audit" | "feedback";
 
+function initialAdminTab(): AdminTab {
+  const requested = new URLSearchParams(window.location.search).get("tab");
+  const validTabs: AdminTab[] = [
+    "overview",
+    "analytics",
+    "intelligence",
+    "users",
+    "content",
+    "notifications",
+    "monitoring",
+    "alerts",
+    "audit",
+    "feedback",
+  ];
+  return validTabs.includes(requested as AdminTab) ? requested as AdminTab : "overview";
+}
+
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
     ...init,
@@ -181,7 +198,7 @@ function formatDuration(seconds: number): string {
 export default function Admin() {
   const { isLoaded, isSignedIn } = useAuth();
   const cache = useQueryClient();
-  const [tab, setTab] = useState<AdminTab>("overview");
+  const [tab, setTab] = useState<AdminTab>(initialAdminTab);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
   const [feedback, setFeedback] = useState("");

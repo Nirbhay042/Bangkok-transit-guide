@@ -30,6 +30,9 @@ separate owner action.
   and maintenance-mode settings.
 - **Notifications and reports:** in-app notices with draft/publish/archive,
   expiry and aggregate read counts; analytics exports and admin audit records.
+- **Search Console preparation:** the production property is owner-verified, and
+  the submitted public sitemap is successful. The Admin Intelligence screen now
+  has an admin-only, read-only Search Console connection and performance report.
 
 ## Remaining limits (not safe or possible to label complete)
 
@@ -46,9 +49,14 @@ separate owner action.
   is excluded and no subscription data source is connected.
 - Notifications remain in-app only, as requested; no email or push channel is
   configured or sent.
-- Search Console and search-performance data require a verified property and
-  connected provider account. No connected Search Console provider is available
-  in this project yet. Traffic history beyond 90 days is not retained.
+- Search Console reporting is implemented but not connected yet. It requires a
+  separate Google OAuth web client, Search Console API enablement, and the
+  owner's OAuth authorization. This project has no Replit Search Console
+  connector. The app accepts only its own verified URL-prefix property and
+  stores OAuth tokens encrypted server-side. It requests the read-only
+  `webmasters.readonly` scope; Search Console aggregates may omit low-volume or
+  anonymized queries. Search Console reporting is separate from opt-in site
+  analytics, whose traffic history beyond 90 days is not retained.
 - The listed implementation does not verify external deliverability,
   Search Console ownership, or the published release. Those require owner-side
   provider setup or publish actions.
@@ -59,3 +67,25 @@ The analytics KPI row now surfaces weekly/monthly visitor counts, returning
 visitors, and bounce rate. Account deletion now removes private traveler data
 and anonymizes retained public contributions. Analytics remain consent-limited
 estimates, not total unfiltered traffic.
+
+## Search Console connection setup
+
+The owner has already verified the production property and reported a successful
+`sitemap.xml` submission. To enable the Admin report:
+
+1. In Google Cloud, enable the Search Console API and create a separate OAuth
+   client of type **Web application**; do not reuse the Clerk sign-in client.
+2. Add this exact authorized redirect URI:
+   `https://bangkoktransitguide.replit.app/api/admin/search-console/callback`
+3. Configure the Google OAuth consent screen for the property owner and grant
+   only `https://www.googleapis.com/auth/webmasters.readonly`.
+4. Save the new client ID and client secret as server-side Replit Secrets:
+   `GOOGLE_SEARCH_CONSOLE_CLIENT_ID` and
+   `GOOGLE_SEARCH_CONSOLE_CLIENT_SECRET`. Keep the existing server
+   `SESSION_SECRET` configured; it derives the encryption key for stored tokens.
+5. Publish the code, sign in to the published admin account, open **Admin
+   Intelligence → Google Search Console**, and choose **Connect Google Search
+   Console**. The Google account must be an owner of the verified property.
+
+No Search Console credentials or live performance data have been added to this
+project yet. Do not paste OAuth secrets into chat or frontend code.

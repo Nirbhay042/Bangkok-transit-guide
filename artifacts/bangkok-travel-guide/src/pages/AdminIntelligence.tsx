@@ -12,6 +12,7 @@ import type {
 } from "@workspace/api-client-react";
 import { ErrorPanel, LoadingPanel } from "../components/AppShell";
 import AdminPhase3Operations from "./AdminPhase3Operations";
+import AdminSearchConsole from "./AdminSearchConsole";
 import "./AdminIntelligence.css";
 
 type HealthSnapshot = AdminIntelligenceHealthSnapshot;
@@ -321,6 +322,7 @@ export default function AdminIntelligencePanel() {
               </article>
             )}
           </section>
+          <AdminSearchConsole />
           <section className="admin-intelligence-automations" aria-label="Admin automation schedules">
             <div className="admin-intelligence-automation-heading">
               <div>
