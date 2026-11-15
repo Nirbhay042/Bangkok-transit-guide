@@ -123,7 +123,7 @@ timeoutMs = 20000
 
 [userenv.shared]
 MODERATOR_EMAILS = "manthanborse0011@gmail.com"
-ADMIN_EMAILS = "nirbhaykumar79749@gmail.com,25bme042@iiitdmj.ac.in"
+ADMIN_EMAILS = "nirbhaykumar79749@gmail.com,25bme042@iiitdmj.ac.in,bangkoktransitguide06@gmail.com"
 
 [userenv.development]
 STAGING_DATABASE_NAME = "neondb"
