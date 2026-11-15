@@ -295,12 +295,16 @@ export default function AdminAnalyticsPanel() {
 
   const data = report.data;
   const metrics = [
-    { label: "Unique visitors", value: data.metrics.visitors.toLocaleString(), Icon: Users },
+    { label: "Unique visitors · selected period", value: data.metrics.visitors.toLocaleString(), Icon: Users },
     { label: "Visitors today", value: data.metrics.todayVisitors.toLocaleString(), Icon: Activity },
+    { label: "Visitors · last 7 days", value: data.metrics.weekVisitors.toLocaleString(), Icon: Users },
+    { label: "Visitors · last 30 days", value: data.metrics.monthVisitors.toLocaleString(), Icon: Users },
     { label: "Page views", value: data.metrics.pageViews.toLocaleString(), Icon: Eye },
     { label: "Average session", value: formatDuration(data.metrics.averageSessionSeconds), Icon: Timer },
     { label: "Pages / session", value: data.metrics.sessions ? (data.metrics.pageViews / data.metrics.sessions).toFixed(2) : "0.00", Icon: Eye },
     { label: "New registrations", value: data.metrics.newRegistrations.toLocaleString(), Icon: Users },
+    { label: "Returning visitors", value: data.metrics.returningVisitors.toLocaleString(), Icon: Users },
+    { label: "Bounce rate", value: `${data.metrics.bounceRate.toFixed(1)}%`, Icon: Activity },
     { label: "Live sessions", value: data.metrics.activeSessions.toLocaleString(), Icon: Activity },
   ];
 
