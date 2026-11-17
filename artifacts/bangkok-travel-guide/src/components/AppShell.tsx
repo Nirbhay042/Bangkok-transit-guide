@@ -313,7 +313,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
         </div>
       )}
       <header className="planner-topbar">
-        <Link className="wordmark" href="/" aria-label={`${siteSettings?.siteName || 'Bangkok Transit Guide'} home`}><span className="brand-logo-mark">{siteSettings?.logoUrl ? <img className="transit-brand-mark" src={siteSettings.logoUrl} alt="" aria-hidden="true" /> : <TransitBrandMark />}</span></Link>
+        <Link className="wordmark" href="/" aria-label={`${siteSettings?.siteName || 'Bangkok Transit Guide'} home`}><span className="brand-logo-mark"><TransitBrandMark /></span></Link>
         <button
           ref={menuToggleRef}
           type="button"
