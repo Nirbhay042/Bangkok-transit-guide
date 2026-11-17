@@ -130,7 +130,7 @@ STAGING_DATABASE_NAME = "neondb"
 APP_ENV = "development"
 
 [userenv.production]
-AUTH_EMAIL_FROM = "nirbhaykumar79749@gmail.com"
+AUTH_EMAIL_FROM = "Bangkok Transit Guide <alerts@mail.bangkoktransitguide.com>"
 
 [nix]
 channel = "stable-25_05"
