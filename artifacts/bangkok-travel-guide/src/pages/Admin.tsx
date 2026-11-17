@@ -210,6 +210,7 @@ export default function Admin() {
   const [editLastName, setEditLastName] = useState("");
   const [sessionUser, setSessionUser] = useState<AdminUser | null>(null);
   const [auditDays, setAuditDays] = useState("30");
+  const [refreshing, setRefreshing] = useState(false);
 
   const access = useQuery({
     queryKey: ["admin-access"],
@@ -348,6 +349,38 @@ export default function Admin() {
     },
   });
 
+  const refreshAdminData = async () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    try {
+      await Promise.all([
+        cache.invalidateQueries({ queryKey: ["admin-overview"] }),
+        cache.invalidateQueries({ queryKey: ["admin-errors"] }),
+        cache.invalidateQueries({ queryKey: ["admin-users"] }),
+        cache.invalidateQueries({ queryKey: getListAdminFeedbackQueryKey() }),
+        cache.invalidateQueries({ queryKey: ["admin-audit"] }),
+        cache.invalidateQueries({ queryKey: ["admin-analytics"] }),
+        cache.invalidateQueries({ queryKey: ["/api/admin/content"] }),
+        cache.invalidateQueries({ queryKey: ["/api/admin/settings"] }),
+        cache.invalidateQueries({ queryKey: ["/api/admin/seo"] }),
+        cache.invalidateQueries({ queryKey: ["/api/admin/redirects"] }),
+        cache.invalidateQueries({ queryKey: ["admin-notifications"] }),
+        cache.invalidateQueries({ queryKey: getGetAdminMonitoringSnapshotQueryKey() }),
+        cache.invalidateQueries({ queryKey: getGetAdminBrowserPerformanceQueryKey() }),
+        cache.invalidateQueries({ queryKey: ["admin-intelligence-health"] }),
+        cache.invalidateQueries({ queryKey: ["admin-intelligence-alert-thresholds"] }),
+        cache.invalidateQueries({ queryKey: ["admin-intelligence-seo-content"] }),
+        cache.invalidateQueries({ queryKey: ["admin-intelligence-automations"] }),
+        cache.invalidateQueries({ queryKey: ["admin-search-console-status"] }),
+        cache.invalidateQueries({ queryKey: ["admin-search-console-report"] }),
+        cache.invalidateQueries({ queryKey: ["admin-phase3-security"] }),
+        cache.invalidateQueries({ queryKey: ["admin-phase3-workflows"] }),
+      ]);
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
   const tabs = useMemo(() => [
     { id: "overview" as const, label: "Overview", Icon: Activity },
     { id: "analytics" as const, label: "Analytics", Icon: Eye },
@@ -393,21 +426,9 @@ export default function Admin() {
               <Icon size={16} aria-hidden="true" />{label}
             </button>
           ))}
-          <button className="admin-refresh" type="button" onClick={() => {
-            void cache.invalidateQueries({ queryKey: ["admin-overview"] });
-            void cache.invalidateQueries({ queryKey: ["admin-errors"] });
-            void cache.invalidateQueries({ queryKey: ["admin-users"] });
-            void cache.invalidateQueries({ queryKey: getListAdminFeedbackQueryKey() });
-            void cache.invalidateQueries({ queryKey: ["admin-audit"] });
-            void cache.invalidateQueries({ queryKey: ["admin-analytics"] });
-            void cache.invalidateQueries({ queryKey: ["/api/admin/content"] });
-            void cache.invalidateQueries({ queryKey: ["/api/admin/settings"] });
-            void cache.invalidateQueries({ queryKey: ["/api/admin/seo"] });
-            void cache.invalidateQueries({ queryKey: ["admin-notifications"] });
-            void cache.invalidateQueries({ queryKey: getGetAdminMonitoringSnapshotQueryKey() });
-            void cache.invalidateQueries({ queryKey: getGetAdminBrowserPerformanceQueryKey() });
-          }} aria-label="Refresh admin data" title="Refresh">
-            <RefreshCw size={15} />
+          <button className="admin-refresh" type="button" onClick={() => void refreshAdminData()} disabled={refreshing} aria-label="Refresh admin data" title="Refresh">
+            <RefreshCw size={15} className={refreshing ? "is-spinning" : undefined} />
+            <span>{refreshing ? "Refreshing…" : "Refresh"}</span>
           </button>
         </nav>
         {feedback && <p className="admin-feedback" role="status">{feedback}</p>}

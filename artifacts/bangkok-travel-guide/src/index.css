@@ -6010,6 +6010,22 @@ main[style*="min-height: 100dvh"] {
   margin-left: auto;
 }
 
+.admin-refresh .is-spinning {
+  animation: admin-refresh-spin 0.9s linear infinite;
+}
+
+@keyframes admin-refresh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-refresh .is-spinning {
+    animation-duration: 2.4s;
+  }
+}
+
 .admin-section {
   display: grid;
   gap: 16px;
