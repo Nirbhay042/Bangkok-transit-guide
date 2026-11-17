@@ -12,7 +12,7 @@ import { useAuth } from '@clerk/react';
 import { ArrowUpRight, Bell, Camera, Menu, MessageCircle, Settings, UserRound, X } from 'lucide-react';
 import { travelerNavigationCategories, type GuideCategory } from '../data/guide';
 import { AdminPageLink, ProfileMenu } from './ProfileMenu';
-import { TransitBrandMark } from './TransitBrandMark';
+import { TransitBrandLockup, TransitBrandMark } from './TransitBrandMark';
 import { MobileGuideNav } from './MobileGuideNav';
 import { LanguageMenu } from '../i18n/LanguageMenu';
 import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
@@ -33,7 +33,7 @@ function CustomNavigationLink({ link, onClick }: { link: CustomNavLink; onClick?
     : <a href={link.href} target="_blank" rel="noopener noreferrer" onClick={onClick}>{link.label}</a>;
 }
 
-function HomeStyleMobileNavbar({ isTraveler, currentPath, customHeaderLinks }: { isTraveler: boolean; currentPath: string; customHeaderLinks: CustomNavLink[] }) {
+function HomeStyleMobileNavbar({ isTraveler, currentPath, customHeaderLinks, siteName }: { isTraveler: boolean; currentPath: string; customHeaderLinks: CustomNavLink[]; siteName: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [, setLocation] = useLocation();
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -57,7 +57,7 @@ function HomeStyleMobileNavbar({ isTraveler, currentPath, customHeaderLinks }: {
   return (
     <header className="topbar home-topbar">
       <Link className="wordmark" href="/" aria-label="Bangkok Transit Guide home" onClick={() => setMenuOpen(false)}>
-        <span className="brand-logo-mark"><TransitBrandMark /></span>
+        <TransitBrandLockup siteName={siteName} />
       </Link>
       <button
         ref={toggleRef}
@@ -309,11 +309,11 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
       >
       {useHomeStyleMobileNav && (
         <div className="home-mobile-nav-shell" id="top">
-          <HomeStyleMobileNavbar isTraveler={Boolean(isLoaded && isSignedIn)} currentPath={currentPath} customHeaderLinks={siteSettings?.customHeaderLinks ?? []} />
+          <HomeStyleMobileNavbar isTraveler={Boolean(isLoaded && isSignedIn)} currentPath={currentPath} customHeaderLinks={siteSettings?.customHeaderLinks ?? []} siteName={siteSettings?.siteName || 'Bangkok Transit Guide'} />
         </div>
       )}
       <header className="planner-topbar">
-        <Link className="wordmark" href="/" aria-label={`${siteSettings?.siteName || 'Bangkok Transit Guide'} home`}><span className="brand-logo-mark"><TransitBrandMark /></span></Link>
+        <Link className="wordmark" href="/" aria-label={`${siteSettings?.siteName || 'Bangkok Transit Guide'} home`}><TransitBrandLockup siteName={siteSettings?.siteName || 'Bangkok Transit Guide'} /></Link>
         <button
           ref={menuToggleRef}
           type="button"

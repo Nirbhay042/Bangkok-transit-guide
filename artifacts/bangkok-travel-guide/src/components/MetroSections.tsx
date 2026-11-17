@@ -296,6 +296,8 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const mapViewportRef = useRef<HTMLDivElement>(null);
   const mapCanvasRef = useRef<HTMLDivElement>(null);
   const mapPanRef = useRef({ x: 0, y: 0 });
+  const mapPanFrameRef = useRef<number | null>(null);
+  const pendingMapPanRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
   const activeTouchPointersRef = useRef(new Set<number>());
   const dragRef = useRef<{
     pointerId: number;
@@ -808,6 +810,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
     if (isTouch) {
       activeTouchPointersRef.current.add(event.pointerId);
       if (activeTouchPointersRef.current.size > 1) {
+        flushPendingMapPan();
         dragRef.current = null;
         setIsMapDragging(false);
         return;
@@ -855,6 +858,21 @@ export function MetroSections({ section }: { section: MetroSection }) {
     event.currentTarget.setPointerCapture(event.pointerId);
   }
 
+  function flushPendingMapPan() {
+    if (mapPanFrameRef.current !== null) {
+      window.cancelAnimationFrame(mapPanFrameRef.current);
+      mapPanFrameRef.current = null;
+    }
+    const pending = pendingMapPanRef.current;
+    pendingMapPanRef.current = null;
+    if (!pending || dragRef.current?.pointerId !== pending.pointerId) return;
+    const canvas = mapCanvasRef.current;
+    if (!canvas) return;
+    mapPanRef.current = { x: pending.x, y: pending.y };
+    canvas.style.setProperty('--map-pan-x', `${pending.x}px`);
+    canvas.style.setProperty('--map-pan-y', `${pending.y}px`);
+  }
+
   function handleMapPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
     const drag = dragRef.current;
     const viewport = mapViewportRef.current;
@@ -862,8 +880,10 @@ export function MetroSections({ section }: { section: MetroSection }) {
     const deltaX = event.clientX - drag.startX;
     const deltaY = event.clientY - drag.startY;
     if (Math.abs(deltaX) + Math.abs(deltaY) > 4) {
-      drag.moved = true;
-      setIsMapDragging(true);
+      if (!drag.moved) {
+        drag.moved = true;
+        setIsMapDragging(true);
+      }
     }
     if (drag.moved) {
       if (drag.panMode === 'translate') {
@@ -873,9 +893,13 @@ export function MetroSections({ section }: { section: MetroSection }) {
         const maxY = Math.max(0, (viewport.clientHeight + canvas.offsetHeight) / 2 - 48);
         const panX = Math.max(-maxX, Math.min(maxX, drag.panX + deltaX));
         const panY = Math.max(-maxY, Math.min(maxY, drag.panY + deltaY));
-        mapPanRef.current = { x: panX, y: panY };
-        canvas.style.setProperty('--map-pan-x', `${panX}px`);
-        canvas.style.setProperty('--map-pan-y', `${panY}px`);
+        pendingMapPanRef.current = { pointerId: event.pointerId, x: panX, y: panY };
+        if (mapPanFrameRef.current === null) {
+          mapPanFrameRef.current = window.requestAnimationFrame(() => {
+            mapPanFrameRef.current = null;
+            flushPendingMapPan();
+          });
+        }
       } else {
         viewport.scrollLeft = drag.scrollLeft - deltaX;
         viewport.scrollTop = drag.scrollTop - deltaY;
@@ -885,6 +909,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
 
   function handleMapPointerEnd(event: ReactPointerEvent<HTMLDivElement>) {
     if (event.pointerType === 'touch') activeTouchPointersRef.current.delete(event.pointerId);
+    if (dragRef.current?.pointerId === event.pointerId) flushPendingMapPan();
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
     if (drag.moved) {

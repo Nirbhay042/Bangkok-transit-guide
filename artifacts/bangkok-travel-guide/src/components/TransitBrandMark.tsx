@@ -9,3 +9,12 @@ export function TransitBrandMark() {
     />
   );
 }
+
+export function TransitBrandLockup({ siteName = 'Bangkok Transit Guide' }: { siteName?: string }) {
+  return (
+    <span className="transit-brand-lockup">
+      <span className="brand-logo-mark"><TransitBrandMark /></span>
+      <span className="transit-brand-name">{siteName}</span>
+    </span>
+  );
+}

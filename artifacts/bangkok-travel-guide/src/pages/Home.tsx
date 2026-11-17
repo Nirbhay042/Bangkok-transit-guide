@@ -3,7 +3,7 @@ import { useAuth } from '@clerk/react';
 import { Bell, Menu, Settings, UserRound, X } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import { AdminPageLink, ProfileMenu } from '../components/ProfileMenu';
-import { TransitBrandMark } from '../components/TransitBrandMark';
+import { TransitBrandLockup } from '../components/TransitBrandMark';
 import { LanguageMenu } from '../i18n/LanguageMenu';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { homePricingTranslations } from '../i18n/homePricingTranslations';
@@ -591,7 +591,7 @@ export default function Home() {
           onClick={(event) => scrollToTarget(event, 'home')}
           aria-label="Bangkok Transit Guide home"
         >
-          <span className="brand-logo-mark"><TransitBrandMark /></span>
+          <TransitBrandLockup />
         </a>
         <button
           ref={menuToggleRef}

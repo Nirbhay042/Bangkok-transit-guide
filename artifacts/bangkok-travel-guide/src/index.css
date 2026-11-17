@@ -94,6 +94,26 @@
   padding:0 !important;
   overflow:visible;
 }
+.transit-brand-lockup {
+  display:flex;
+  flex:none;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:1px;
+  line-height:1;
+}
+.transit-brand-lockup .brand-logo-mark {
+  width:38px !important;
+  height:38px !important;
+}
+.transit-brand-name {
+  display:block;
+  color:#183d70;
+  font:700 8px/9px var(--app-font-sans);
+  letter-spacing:-.015em;
+  white-space:nowrap;
+}
 .wordmark strong { font:600 13px var(--app-font-mono); letter-spacing:.07em; text-transform:uppercase; }
 .wordmark small { display:block; font:400 9px var(--app-font-mono); letter-spacing:.12em; color:#6e7e72; margin-top:3px; }
 .top-nav { display:flex; align-items:center; gap:20px; margin-left:auto; }

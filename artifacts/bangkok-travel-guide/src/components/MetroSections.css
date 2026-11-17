@@ -404,6 +404,7 @@
   position: absolute;
   inset: 0;
   overflow: auto;
+  overflow-anchor: none;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x pan-y;
@@ -451,6 +452,7 @@
   margin-inline: auto;
   aspect-ratio: 2109 / 2400;
   transform: translate3d(var(--map-pan-x, 0px), var(--map-pan-y, 0px), 0);
+  will-change: transform;
 }
 
 .metro-timings-map-canvas.has-active-route .metro-timings-map {

@@ -5,6 +5,7 @@
 - [Site-wide motion scope](sitewide-motion-scope.md) — “3D website” means scroll and interaction motion across routes, not only a 3D hero model.
 - [Public vs signed-in guide content](guest-content-access.md) — guests can read Bangkok guides; sign-in protects saving, trip, profile, and contribution actions.
 - [Bangkok guide voice](bangkok-guide-voice.md) — prefer direct, specific copy over generic slogans; keep key text near-black and readable.
+- [Header brand lockup](header-brand-lockup.md) — keep the site name beneath the compact logo mark across page headers.
 - [Guide page theme](guide-page-theme.md) — keep all route canvases fixed to the homepage's cool palette; don't shift page backgrounds toward pink.
 - [Bangkok guide localization](language-localization.md) — support eleven locales while keeping traveler-written reviews, posts, trip details, and photo captions original.
 - [Autoplay destination videos](autoplay-destination-video.md) — use the exact 15-second YouTube clip; avoid extra links/controls and disclose preview anti-bot blocks.
