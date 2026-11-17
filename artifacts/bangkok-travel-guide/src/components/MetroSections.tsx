@@ -1,6 +1,7 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -295,32 +296,25 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const mapViewportRef = useRef<HTMLDivElement>(null);
   const mapCanvasRef = useRef<HTMLDivElement>(null);
   const mapPanRef = useRef({ x: 0, y: 0 });
-  const mapTransformFrameRef = useRef<number | null>(null);
-  const pendingMapTransformRef = useRef<{ zoom: number; x: number; y: number } | null>(null);
-  const activeMapPointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const mapPanFrameRef = useRef<number | null>(null);
+  const pendingMapPanRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
+  const activeTouchPointersRef = useRef(new Set<number>());
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
     startY: number;
+    scrollLeft: number;
+    scrollTop: number;
     panX: number;
     panY: number;
+    panMode: 'scroll' | 'translate';
     moved: boolean;
     stationName: string | null;
-    copyText: string | null;
-  } | null>(null);
-  const pinchRef = useRef<{
-    distance: number;
-    zoom: number;
-    panX: number;
-    panY: number;
-    centerX: number;
-    centerY: number;
-    relativeX: number;
-    relativeY: number;
   } | null>(null);
   const suppressMapClickRef = useRef(false);
+  const mapZoomAnchorRef = useRef<{ x: number; y: number } | null>(null);
   const [mapZoom, setMapZoom] = useState(1);
-  const mapZoomRef = useRef(1);
+  const mapZoomRef = useRef(mapZoom);
   const [isMapDragging, setIsMapDragging] = useState(false);
   const [selectedFrom, setSelectedFrom] = useState<Station | null>(() => getInitialStationFromQuery('from'));
   const [selectedTo, setSelectedTo] = useState<Station | null>(() => getInitialStationFromQuery('to'));
@@ -622,112 +616,115 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const fromAnchor = firstRoutePoint ?? (selectedFrom ? getStationAnchor(selectedFrom.name) : null);
   const toAnchor = lastRoutePoint ?? (selectedTo ? getStationAnchor(selectedTo.name) : null);
 
-  function clampMapZoom(value: number) {
-    return Math.max(MIN_MAP_ZOOM, Math.min(MAX_MAP_ZOOM, value));
-  }
-
-  function clampMapPan(x: number, y: number, zoom: number) {
+  function captureMapZoomAnchor() {
     const viewport = mapViewportRef.current;
     const canvas = mapCanvasRef.current;
-    if (!viewport || !canvas) return { x, y };
-    const maxX = Math.max(
-      0,
-      (canvas.offsetWidth * zoom - viewport.clientWidth) / 2 + viewport.clientWidth * 0.45,
-    );
-    const maxY = Math.max(
-      0,
-      (canvas.offsetHeight * zoom - viewport.clientHeight) / 2 + viewport.clientHeight * 0.45,
-    );
-    return {
-      x: Math.max(-maxX, Math.min(maxX, x)),
-      y: Math.max(-maxY, Math.min(maxY, y)),
+    const currentZoom = mapZoomRef.current;
+    if (!viewport || !canvas || currentZoom <= 0) return;
+    const viewportRect = viewport.getBoundingClientRect();
+    const canvasRect = canvas.getBoundingClientRect();
+    mapZoomAnchorRef.current = {
+      x: (viewportRect.left + viewport.clientWidth / 2 - canvasRect.left) / currentZoom,
+      y: (viewportRect.top + viewport.clientHeight / 2 - canvasRect.top) / currentZoom,
     };
   }
 
-  function flushPendingMapTransform() {
-    if (mapTransformFrameRef.current !== null) {
-      window.cancelAnimationFrame(mapTransformFrameRef.current);
-      mapTransformFrameRef.current = null;
-    }
-    const pending = pendingMapTransformRef.current;
-    pendingMapTransformRef.current = null;
-    const canvas = mapCanvasRef.current;
-    if (!pending || !canvas) return;
-    mapZoomRef.current = pending.zoom;
-    mapPanRef.current = { x: pending.x, y: pending.y };
-    canvas.style.setProperty('--map-zoom', String(pending.zoom));
-    canvas.style.setProperty('--map-pan-x', `${pending.x}px`);
-    canvas.style.setProperty('--map-pan-y', `${pending.y}px`);
-  }
-
-  function queueMapTransform(zoom: number, x: number, y: number) {
-    const pan = clampMapPan(x, y, zoom);
-    pendingMapTransformRef.current = { zoom, x: pan.x, y: pan.y };
-    if (mapTransformFrameRef.current !== null) return;
-    mapTransformFrameRef.current = window.requestAnimationFrame(() => {
-      mapTransformFrameRef.current = null;
-      flushPendingMapTransform();
+  function changeMapZoom(nextZoom: number | ((current: number) => number)) {
+    captureMapZoomAnchor();
+    setMapZoom((current) => {
+      const requestedZoom = typeof nextZoom === 'function' ? nextZoom(current) : nextZoom;
+      return Math.max(MIN_MAP_ZOOM, Math.min(MAX_MAP_ZOOM, Number(requestedZoom.toFixed(2))));
     });
   }
 
-  function zoomMapAt(nextZoom: number, clientX: number, clientY: number, commit = true) {
-    flushPendingMapTransform();
+  useLayoutEffect(() => {
+    const viewport = mapViewportRef.current;
+    mapZoomRef.current = mapZoom;
     const canvas = mapCanvasRef.current;
-    if (!canvas) return;
-    const currentZoom = mapZoomRef.current;
-    const zoom = clampMapZoom(nextZoom);
-    if (Math.abs(zoom - currentZoom) < 0.0001) return;
-    const bounds = canvas.getBoundingClientRect();
-    const relativeX = (clientX - (bounds.left + bounds.width / 2)) / currentZoom;
-    const relativeY = (clientY - (bounds.top + bounds.height / 2)) / currentZoom;
-    const pan = mapPanRef.current;
-    queueMapTransform(
-      zoom,
-      pan.x + relativeX * (currentZoom - zoom),
-      pan.y + relativeY * (currentZoom - zoom),
-    );
-    if (commit) setMapZoom(Number(zoom.toFixed(2)));
-  }
-
-  function zoomMapBy(amount: number) {
-    const canvas = mapCanvasRef.current;
-    if (!canvas) return;
-    const bounds = canvas.getBoundingClientRect();
-    zoomMapAt(
-      mapZoomRef.current + amount,
-      bounds.left + bounds.width / 2,
-      bounds.top + bounds.height / 2,
-    );
-  }
-
-  function resetMapZoom() {
-    queueMapTransform(1, 0, 0);
-    flushPendingMapTransform();
-    setMapZoom(1);
-  }
+    const anchor = mapZoomAnchorRef.current;
+    if (viewport && canvas && anchor) {
+      const viewportRect = viewport.getBoundingClientRect();
+      const canvasRect = canvas.getBoundingClientRect();
+      const targetDeltaX = canvasRect.left - viewportRect.left
+        + anchor.x * mapZoom - viewport.clientWidth / 2;
+      const targetDeltaY = canvasRect.top - viewportRect.top
+        + anchor.y * mapZoom - viewport.clientHeight / 2;
+      const previousScrollLeft = viewport.scrollLeft;
+      const previousScrollTop = viewport.scrollTop;
+      viewport.scrollLeft += targetDeltaX;
+      viewport.scrollTop += targetDeltaY;
+      const remainingX = targetDeltaX - (viewport.scrollLeft - previousScrollLeft);
+      const remainingY = targetDeltaY - (viewport.scrollTop - previousScrollTop);
+      if (Math.abs(remainingX) > 0.5 || Math.abs(remainingY) > 0.5) {
+        const panX = mapPanRef.current.x - remainingX;
+        const panY = mapPanRef.current.y - remainingY;
+        mapPanRef.current = { x: panX, y: panY };
+        canvas.style.setProperty('--map-pan-x', `${panX}px`);
+        canvas.style.setProperty('--map-pan-y', `${panY}px`);
+      }
+      mapZoomAnchorRef.current = null;
+    }
+  }, [mapZoom]);
 
   useEffect(() => {
     if (section !== 'timings') return;
     const viewport = mapViewportRef.current;
-    if (!viewport) return;
+    const wheelTarget = viewport?.parentElement;
+    if (!viewport || !wheelTarget) return;
     const zoomWithTrackpad = (event: WheelEvent) => {
       if (!event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
-      const nextZoom = mapZoomRef.current * Math.exp(-event.deltaY * 0.002);
-      zoomMapAt(nextZoom, event.clientX, event.clientY);
+      changeMapZoom((current) => current + (event.deltaY < 0 ? 0.15 : -0.15));
     };
-    viewport.addEventListener('wheel', zoomWithTrackpad, { passive: false });
+    wheelTarget.addEventListener('wheel', zoomWithTrackpad, { passive: false });
+
+    let pinchStart: { distance: number; zoom: number } | null = null;
+    let pendingZoom: number | null = null;
+    let zoomFrame: number | null = null;
+    const touchDistance = (touches: TouchList) => {
+      const first = touches[0];
+      const second = touches[1];
+      if (!first || !second) return 0;
+      return Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY);
+    };
+    const startMapPinch = (event: TouchEvent) => {
+      if (event.touches.length !== 2) return;
+      const distance = touchDistance(event.touches);
+      if (distance > 0) pinchStart = { distance, zoom: mapZoomRef.current };
+    };
+    const zoomMapWithPinch = (event: TouchEvent) => {
+      if (event.touches.length !== 2 || !pinchStart) return;
+      if (event.cancelable) event.preventDefault();
+      const distance = touchDistance(event.touches);
+      if (!distance || !pinchStart.distance) return;
+      pendingZoom = Math.max(MIN_MAP_ZOOM, Math.min(MAX_MAP_ZOOM, pinchStart.zoom * distance / pinchStart.distance));
+      if (zoomFrame !== null) return;
+      zoomFrame = window.requestAnimationFrame(() => {
+        zoomFrame = null;
+        if (pendingZoom !== null) changeMapZoom(Number(pendingZoom.toFixed(2)));
+      });
+    };
+    const endMapPinch = (event: TouchEvent) => {
+      if (event.touches.length < 2) pinchStart = null;
+    };
+    viewport.addEventListener('touchstart', startMapPinch, { passive: true });
+    viewport.addEventListener('touchmove', zoomMapWithPinch, { passive: false });
+    viewport.addEventListener('touchend', endMapPinch, { passive: true });
+    viewport.addEventListener('touchcancel', endMapPinch, { passive: true });
 
     return () => {
-      viewport.removeEventListener('wheel', zoomWithTrackpad);
+      wheelTarget.removeEventListener('wheel', zoomWithTrackpad);
+      viewport.removeEventListener('touchstart', startMapPinch);
+      viewport.removeEventListener('touchmove', zoomMapWithPinch);
+      viewport.removeEventListener('touchend', endMapPinch);
+      viewport.removeEventListener('touchcancel', endMapPinch);
+      if (zoomFrame !== null) window.cancelAnimationFrame(zoomFrame);
     };
   }, [section]);
 
-  useEffect(() => () => {
-    if (mapTransformFrameRef.current !== null) {
-      window.cancelAnimationFrame(mapTransformFrameRef.current);
-    }
-  }, []);
+  function zoomMapBy(amount: number) {
+    changeMapZoom((current) => current + amount);
+  }
 
   async function copyMapText(text: string) {
     let copied = false;
@@ -803,12 +800,22 @@ export function MetroSections({ section }: { section: MetroSection }) {
     const copyTarget = event.target instanceof Element
       ? event.target.closest('[data-map-copy]')
       : null;
-    if (copyTarget && event.button === 0 && event.pointerType !== 'touch') {
+    if (copyTarget && event.button === 0) {
       const selection = window.getSelection();
       if (isMapCopySelection(selection)) selection?.removeAllRanges();
       return;
     }
-    if (event.pointerType !== 'touch' && event.button !== 0) return;
+    if (event.button !== 0) return;
+    const isTouch = event.pointerType === 'touch';
+    if (isTouch) {
+      activeTouchPointersRef.current.add(event.pointerId);
+      if (activeTouchPointersRef.current.size > 1) {
+        flushPendingMapPan();
+        dragRef.current = null;
+        setIsMapDragging(false);
+        return;
+      }
+    }
     const viewport = mapViewportRef.current;
     if (!viewport) return;
     const stationTarget = event.target instanceof Element
@@ -835,70 +842,41 @@ export function MetroSections({ section }: { section: MetroSection }) {
       }
     }
     event.preventDefault();
-    if (event.pointerType !== 'touch') window.getSelection()?.removeAllRanges();
-    if (activeMapPointersRef.current.size === 1) flushPendingMapTransform();
-    activeMapPointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    event.currentTarget.setPointerCapture(event.pointerId);
-
-    if (activeMapPointersRef.current.size >= 2) {
-      const [first, second] = [...activeMapPointersRef.current.values()];
-      if (!first || !second) return;
-      const canvas = mapCanvasRef.current;
-      const bounds = canvas?.getBoundingClientRect();
-      const zoom = mapZoomRef.current;
-      if (!bounds || zoom <= 0) return;
-      const centerX = (first.x + second.x) / 2;
-      const centerY = (first.y + second.y) / 2;
-      pinchRef.current = {
-        distance: Math.hypot(first.x - second.x, first.y - second.y),
-        zoom,
-        panX: mapPanRef.current.x,
-        panY: mapPanRef.current.y,
-        centerX,
-        centerY,
-        relativeX: (centerX - (bounds.left + bounds.width / 2)) / zoom,
-        relativeY: (centerY - (bounds.top + bounds.height / 2)) / zoom,
-      };
-      dragRef.current = null;
-      setIsMapDragging(true);
-      return;
-    }
-
-    pinchRef.current = null;
+    window.getSelection()?.removeAllRanges();
     dragRef.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
+      scrollLeft: viewport.scrollLeft,
+      scrollTop: viewport.scrollTop,
       panX: mapPanRef.current.x,
       panY: mapPanRef.current.y,
+      panMode: mapZoom <= 1 ? 'translate' : 'scroll',
       moved: false,
       stationName,
-      copyText: copyTarget?.getAttribute('data-map-copy') ?? null,
     };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function flushPendingMapPan() {
+    if (mapPanFrameRef.current !== null) {
+      window.cancelAnimationFrame(mapPanFrameRef.current);
+      mapPanFrameRef.current = null;
+    }
+    const pending = pendingMapPanRef.current;
+    pendingMapPanRef.current = null;
+    if (!pending || dragRef.current?.pointerId !== pending.pointerId) return;
+    const canvas = mapCanvasRef.current;
+    if (!canvas) return;
+    mapPanRef.current = { x: pending.x, y: pending.y };
+    canvas.style.setProperty('--map-pan-x', `${pending.x}px`);
+    canvas.style.setProperty('--map-pan-y', `${pending.y}px`);
   }
 
   function handleMapPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
-    if (!activeMapPointersRef.current.has(event.pointerId)) return;
-    activeMapPointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
-
-    const pinch = pinchRef.current;
-    if (pinch && activeMapPointersRef.current.size >= 2) {
-      const [first, second] = [...activeMapPointersRef.current.values()];
-      if (!first || !second || pinch.distance <= 0) return;
-      const distance = Math.hypot(first.x - second.x, first.y - second.y);
-      const centerX = (first.x + second.x) / 2;
-      const centerY = (first.y + second.y) / 2;
-      const zoom = clampMapZoom(pinch.zoom * distance / pinch.distance);
-      queueMapTransform(
-        zoom,
-        pinch.panX + centerX - pinch.centerX + pinch.relativeX * (pinch.zoom - zoom),
-        pinch.panY + centerY - pinch.centerY + pinch.relativeY * (pinch.zoom - zoom),
-      );
-      return;
-    }
-
     const drag = dragRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
+    const viewport = mapViewportRef.current;
+    if (!drag || drag.pointerId !== event.pointerId || !viewport) return;
     const deltaX = event.clientX - drag.startX;
     const deltaY = event.clientY - drag.startY;
     if (Math.abs(deltaX) + Math.abs(deltaY) > 4) {
@@ -908,55 +886,33 @@ export function MetroSections({ section }: { section: MetroSection }) {
       }
     }
     if (drag.moved) {
-      queueMapTransform(
-        mapZoomRef.current,
-        drag.panX + deltaX,
-        drag.panY + deltaY,
-      );
+      if (drag.panMode === 'translate') {
+        const canvas = mapCanvasRef.current;
+        if (!canvas) return;
+        const maxX = Math.max(0, (viewport.clientWidth + canvas.offsetWidth) / 2 - 48);
+        const maxY = Math.max(0, (viewport.clientHeight + canvas.offsetHeight) / 2 - 48);
+        const panX = Math.max(-maxX, Math.min(maxX, drag.panX + deltaX));
+        const panY = Math.max(-maxY, Math.min(maxY, drag.panY + deltaY));
+        pendingMapPanRef.current = { pointerId: event.pointerId, x: panX, y: panY };
+        if (mapPanFrameRef.current === null) {
+          mapPanFrameRef.current = window.requestAnimationFrame(() => {
+            mapPanFrameRef.current = null;
+            flushPendingMapPan();
+          });
+        }
+      } else {
+        viewport.scrollLeft = drag.scrollLeft - deltaX;
+        viewport.scrollTop = drag.scrollTop - deltaY;
+      }
     }
   }
 
   function handleMapPointerEnd(event: ReactPointerEvent<HTMLDivElement>) {
-    activeMapPointersRef.current.delete(event.pointerId);
-    if (pinchRef.current) {
-      flushPendingMapTransform();
-      pinchRef.current = null;
-      setMapZoom(Number(mapZoomRef.current.toFixed(2)));
-      suppressMapClickRef.current = true;
-      window.setTimeout(() => {
-        suppressMapClickRef.current = false;
-      }, 0);
-      const remainingPointer = [...activeMapPointersRef.current.entries()][0];
-      if (remainingPointer) {
-        const [pointerId, point] = remainingPointer;
-        dragRef.current = {
-          pointerId,
-          startX: point.x,
-          startY: point.y,
-          panX: mapPanRef.current.x,
-          panY: mapPanRef.current.y,
-          moved: true,
-          stationName: null,
-          copyText: null,
-        };
-        setIsMapDragging(true);
-      } else {
-        dragRef.current = null;
-        setIsMapDragging(false);
-      }
-      return;
-    }
-
+    if (event.pointerType === 'touch') activeTouchPointersRef.current.delete(event.pointerId);
+    if (dragRef.current?.pointerId === event.pointerId) flushPendingMapPan();
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
-    flushPendingMapTransform();
-    if (drag.moved || event.type !== 'pointerup') {
-      suppressMapClickRef.current = true;
-      window.setTimeout(() => {
-        suppressMapClickRef.current = false;
-      }, 0);
-    } else if (drag.copyText) {
-      void copyMapText(drag.copyText);
+    if (drag.moved) {
       suppressMapClickRef.current = true;
       window.setTimeout(() => {
         suppressMapClickRef.current = false;
@@ -969,7 +925,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
       }, 0);
     }
     dragRef.current = null;
-    setIsMapDragging(activeMapPointersRef.current.size > 0);
+    setIsMapDragging(false);
   }
 
   return (
@@ -1203,6 +1159,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 <div
                   className={`metro-timings-map-canvas${route ? ' has-active-route' : ''}`}
                   ref={mapCanvasRef}
+                  style={{ width: `${mapZoom * 100}%` }}
                 >
                     <MetroSchematicMap
                       route={route}
@@ -1238,12 +1195,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 <button type="button" onClick={() => zoomMapBy(0.5)} disabled={mapZoom >= MAX_MAP_ZOOM} aria-label="Zoom in to read map labels">
                   +
                 </button>
-                <button
-                  type="button"
-                  onClick={resetMapZoom}
-                  disabled={mapZoom === 1 && Math.abs(mapPanRef.current.x) < 0.5 && Math.abs(mapPanRef.current.y) < 0.5}
-                  aria-label="Reset map zoom"
-                >
+                <button type="button" onClick={() => setMapZoom(1)} disabled={mapZoom === 1} aria-label="Reset map zoom">
                   ↺
                 </button>
               </div>
