@@ -584,7 +584,6 @@ export default function Home() {
 
   return (
     <div className="page-shell" id="top">
-      <a className="skip-link" href="#main-content">Skip to main content</a>
       <header className="topbar home-topbar">
         <a
           className="wordmark"

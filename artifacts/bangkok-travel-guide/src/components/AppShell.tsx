@@ -307,7 +307,6 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
         className={shellClasses}
         style={{ fontFamily: siteSettings?.fontFamily === "system" ? "system-ui, sans-serif" : "'Plus Jakarta Sans', sans-serif" }}
       >
-      <a className="skip-link" href="#main-content">Skip to main content</a>
       {useHomeStyleMobileNav && (
         <div className="home-mobile-nav-shell" id="top">
           <HomeStyleMobileNavbar isTraveler={Boolean(isLoaded && isSignedIn)} currentPath={currentPath} customHeaderLinks={siteSettings?.customHeaderLinks ?? []} />

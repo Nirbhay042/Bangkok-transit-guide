@@ -77,8 +77,6 @@
 #root { width:100%; max-width:100%; overflow-x:clip; }
 .page-shell,.planner-shell { width:100%; max-width:100%; overflow-x:clip; }
 .page-shell { min-height: 100dvh; }
-.skip-link { position:fixed; z-index:10000; top:10px; left:10px; transform:translateY(-160%); padding:10px 14px; border-radius:8px; background:#111b36; color:#fff; font-weight:700; text-decoration:underline; }
-.skip-link:focus { transform:translateY(0); }
 .topbar { height: 72px; display:flex; align-items:center; justify-content:space-between; gap:16px; max-width:1280px; padding:0 5.2vw; margin:auto; }
 .wordmark { display:flex; gap:11px; align-items:center; text-decoration:none; color:inherit; }
 .mark { width:34px; height:34px; border:1px solid #28574f; border-radius:50%; display:grid; place-items:center; color:#28574f; font:500 17px var(--app-font-serif); }
