@@ -403,14 +403,12 @@
 .metro-timings-map-viewport {
   position: absolute;
   inset: 0;
-  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
   overflow-anchor: none;
   scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-x pan-y;
-}
-
-.metro-timings-map-viewport.is-movable {
   cursor: grab;
   touch-action: none;
 }
@@ -432,9 +430,7 @@
 }
 
 .metro-timings-map-viewport.is-zoomed-out {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  cursor: grab;
 }
 
 .metro-timings-map-viewport.is-zoomed .metro-timings-map {
@@ -449,9 +445,12 @@
 .metro-timings-map-canvas {
   position: relative;
   flex: 0 0 auto;
+  width: 100%;
   margin-inline: auto;
   aspect-ratio: 2109 / 2400;
-  transform: translate3d(var(--map-pan-x, 0px), var(--map-pan-y, 0px), 0);
+  transform: translate3d(var(--map-pan-x, 0px), var(--map-pan-y, 0px), 0)
+    scale(var(--map-zoom, 1));
+  transform-origin: center center;
   will-change: transform;
 }
 
@@ -809,10 +808,7 @@
     padding-top: 8px !important;
   }
 
-  .metro-timings-map-viewport:not(.is-zoomed) {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  .metro-timings-map-viewport {
     box-sizing: border-box;
     padding-top: 56px;
     touch-action: none;
