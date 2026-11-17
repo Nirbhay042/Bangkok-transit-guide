@@ -34,6 +34,7 @@ import { LanguageProvider } from './i18n/LanguageProvider';
 import { LanguageMenu } from './i18n/LanguageMenu';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+const SIGNUP_CONSENT_SESSION_KEY = 'bangkok-guide-signup-legal-v1';
 const clerkPubKey = publishableKeyFromHost(
   window.location.hostname,
   import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
@@ -82,7 +83,7 @@ const clerkAppearance = {
     footerActionText: 'text-slate-600',
     dividerText: 'text-slate-500',
     formFieldInput: '!bg-white !border-slate-200 !text-slate-900',
-    formButtonPrimary: '!bg-blue-700 hover:!bg-blue-800',
+    formButtonPrimary: '!bg-blue-700 !text-white hover:!bg-blue-800',
     alertText: 'text-slate-800',
     formFieldSuccessText: 'text-emerald-700',
   },
@@ -107,7 +108,23 @@ function getAuthRedirectUrl() {
   }
 }
 
-function AuthLayout({ children }: { children: ReactNode }) {
+function hasSignupConsent() {
+  try {
+    return window.sessionStorage.getItem(SIGNUP_CONSENT_SESSION_KEY) === 'accepted';
+  } catch {
+    return false;
+  }
+}
+
+function storeSignupConsent() {
+  try {
+    window.sessionStorage.setItem(SIGNUP_CONSENT_SESSION_KEY, 'accepted');
+  } catch {
+    // Keep the consent gate usable if browser storage is unavailable in this tab.
+  }
+}
+
+function AuthLayout({ mode, children }: { mode: 'sign-in' | 'sign-up'; children: ReactNode }) {
   const [playAuthBackground, setPlayAuthBackground] = useState(false);
 
   useEffect(() => {
@@ -147,8 +164,17 @@ function AuthLayout({ children }: { children: ReactNode }) {
             alt="Bangkok Transit Guide"
           />
         </Link>
-        <p>Sign in to continue<br /><em>your Bangkok plans.</em></p>
-        <span>Access your saved places and trip itineraries.</span>
+        {mode === 'sign-up' ? (
+          <>
+            <p>Start planning<br /><em>your Bangkok trip.</em></p>
+            <span>Create an account to save places and build your itinerary.</span>
+          </>
+        ) : (
+          <>
+            <p>Sign in to continue<br /><em>your Bangkok plans.</em></p>
+            <span>Access your saved places and trip itineraries.</span>
+          </>
+        )}
       </div>
       {children}
     </div>
@@ -158,7 +184,7 @@ function AuthLayout({ children }: { children: ReactNode }) {
 function SignInPage() {
   const redirectUrl = getAuthRedirectUrl();
   return (
-    <AuthLayout>
+    <AuthLayout mode="sign-in">
       <SignIn
         routing="path"
         path={`${basePath}/sign-in`}
@@ -169,10 +195,74 @@ function SignInPage() {
   );
 }
 
+function SignupConsentGate({
+  redirectUrl,
+  onContinue,
+}: {
+  redirectUrl: string;
+  onContinue: () => void;
+}) {
+  const [accepted, setAccepted] = useState(false);
+  const signInUrl = `${basePath}/sign-in?redirect_url=${encodeURIComponent(redirectUrl)}`;
+
+  return (
+    <section className="auth-consent-card" aria-labelledby="auth-consent-title">
+      <p className="auth-consent-eyebrow">ACCOUNT SETUP</p>
+      <h2 id="auth-consent-title">Before you create an account</h2>
+      <p className="auth-consent-description">
+        Please read our{' '}
+        <a href={`${basePath}/terms-of-use`} target="_blank" rel="noopener noreferrer">
+          Terms &amp; Conditions
+        </a>{' '}
+        and{' '}
+        <a href={`${basePath}/privacy-policy`} target="_blank" rel="noopener noreferrer">
+          Privacy Policy
+        </a>{' '}
+        before creating your account.
+      </p>
+      <label className="auth-consent-checkbox">
+        <input
+          type="checkbox"
+          checked={accepted}
+          onChange={(event) => setAccepted(event.currentTarget.checked)}
+        />
+        <span>I agree to the Terms &amp; Conditions and Privacy Policy.</span>
+      </label>
+      <button
+        className="auth-consent-continue"
+        type="button"
+        disabled={!accepted}
+        onClick={onContinue}
+      >
+        Continue to sign up
+      </button>
+      <p className="auth-consent-signin">
+        Already have an account? <a href={signInUrl}>Sign in</a>
+      </p>
+    </section>
+  );
+}
+
 function SignUpPage() {
   const redirectUrl = getAuthRedirectUrl();
+  const [consentAccepted, setConsentAccepted] = useState(hasSignupConsent);
+
+  if (!consentAccepted) {
+    return (
+      <AuthLayout mode="sign-up">
+        <SignupConsentGate
+          redirectUrl={redirectUrl}
+          onContinue={() => {
+            storeSignupConsent();
+            setConsentAccepted(true);
+          }}
+        />
+      </AuthLayout>
+    );
+  }
+
   return (
-    <AuthLayout>
+    <AuthLayout mode="sign-up">
       <SignUp
         routing="path"
         path={`${basePath}/sign-up`}
@@ -184,12 +274,19 @@ function SignUpPage() {
 }
 
 function AuthPages() {
+  const [location] = useLocation();
+  const isAuthRoute = location.startsWith('/sign-in') || location.startsWith('/sign-up');
+
   return (
     <QueryClientProvider client={queryClient}>
       <SiteMotion />
       <ClerkQueryClientCacheInvalidator />
-      <PwaInstallPrompt />
-      <SiteAnalyticsManager />
+      {!isAuthRoute && (
+        <>
+          <PwaInstallPrompt />
+          <SiteAnalyticsManager />
+        </>
+      )}
       <SeoManager />
       <Suspense fallback={
         <div className="route-loading" role="status" aria-label="Loading Bangkok Transit Guide">
@@ -249,6 +346,13 @@ function ClerkQueryClientCacheInvalidator() {
       if (priorUser.current !== undefined && priorUser.current !== userId) {
         cache.clear();
       }
+      if (userId) {
+        try {
+          window.sessionStorage.removeItem(SIGNUP_CONSENT_SESSION_KEY);
+        } catch {
+          // Ignore storage restrictions; Clerk remains the source of authentication state.
+        }
+      }
       priorUser.current = userId;
     });
     return unsubscribe;
@@ -267,7 +371,12 @@ function ClerkProviderWithRoutes() {
       signUpUrl={`${basePath}/sign-up`}
       localization={{
         signIn: { start: { title: 'Welcome back', subtitle: 'Sign in to access your Bangkok guide.' } },
-        signUp: { start: { title: 'Create your account', subtitle: 'Save places and plan your Bangkok trip.' } },
+        signUp: {
+          start: {
+            title: 'Create your account',
+            subtitle: 'Save places and plan your Bangkok trip. We’ll email a code to verify your address.',
+          },
+        },
       }}
       routerPush={(to) => setLocation(stripBase(to))}
       routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
