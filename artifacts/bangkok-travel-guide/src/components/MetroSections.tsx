@@ -630,8 +630,14 @@ export function MetroSections({ section }: { section: MetroSection }) {
     const viewport = mapViewportRef.current;
     const canvas = mapCanvasRef.current;
     if (!viewport || !canvas) return { x, y };
-    const maxX = Math.max(0, (canvas.offsetWidth * zoom - viewport.clientWidth) / 2 + 40);
-    const maxY = Math.max(0, (canvas.offsetHeight * zoom - viewport.clientHeight) / 2 + 40);
+    const maxX = Math.max(
+      0,
+      (canvas.offsetWidth * zoom - viewport.clientWidth) / 2 + viewport.clientWidth * 0.45,
+    );
+    const maxY = Math.max(
+      0,
+      (canvas.offsetHeight * zoom - viewport.clientHeight) / 2 + viewport.clientHeight * 0.45,
+    );
     return {
       x: Math.max(-maxX, Math.min(maxX, x)),
       y: Math.max(-maxY, Math.min(maxY, y)),
