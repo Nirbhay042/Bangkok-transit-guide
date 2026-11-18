@@ -70,6 +70,22 @@ async function requestAnalytics(range: Range, startDate: string, endDate: string
   return response.json() as Promise<AdminAnalyticsReport>;
 }
 
+function analyticsErrorMessage(error: unknown): string {
+  if (!(error instanceof Error) || !error.message) {
+    return "The traffic report could not be loaded. Try again.";
+  }
+  if (/unauthorized|session expired/i.test(error.message)) {
+    return "Your sign-in session may have expired. Sign in again with an authorized admin account, then retry.";
+  }
+  if (/admin access|administrator access|required/i.test(error.message)) {
+    return "This account is not authorized to view site analytics.";
+  }
+  if (/failed to fetch|networkerror|network request failed/i.test(error.message)) {
+    return "The analytics service could not be reached. Check the connection and try again.";
+  }
+  return error.message;
+}
+
 function formatDuration(seconds: number): string {
   if (seconds < 60) return `${Math.round(seconds)} sec`;
   const minutes = Math.floor(seconds / 60);
@@ -290,7 +306,7 @@ export default function AdminAnalyticsPanel() {
 
   if (report.isLoading) return <LoadingPanel label="Loading site analytics" />;
   if (report.isError || !report.data) {
-    return <ErrorPanel message="Site analytics could not be loaded." retry={() => void report.refetch()} />;
+    return <ErrorPanel message={analyticsErrorMessage(report.error)} retry={() => void report.refetch()} />;
   }
 
   const data = report.data;
