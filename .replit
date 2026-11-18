@@ -134,7 +134,7 @@ AUTH_EMAIL_FROM = "Bangkok Transit Guide <alerts@mail.bangkoktransitguide.com>"
 
 [nix]
 channel = "stable-25_05"
-packages = ["tesseract", "osmium-tool", "jdk17", "android-tools"]
+packages = ["tesseract", "osmium-tool", "jdk17", "android-tools", "glib", "nss", "nspr", "atk", "at-spi2-atk", "cups", "libdrm", "libxkbcommon", "xorg.libXcomposite", "xorg.libXdamage", "xorg.libXfixes", "xorg.libXrandr", "mesa", "alsa-lib", "pango", "cairo", "xorg.libX11", "xorg.libxcb", "xorg.libXext", "xorg.libXrender", "xorg.libXtst", "dbus", "fontconfig", "freetype", "expat", "libGL"]
 
 [[ports]]
 localPort = 8080

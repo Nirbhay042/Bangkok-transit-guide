@@ -3,6 +3,7 @@
 
 # No need to store the pnpm store twice.
 .local
+/.cache/ms-playwright/
 /generated-artifacts/
 /artifacts/bangkok-travel-guide/android/.gradle/
 /artifacts/bangkok-travel-guide/android/app/build/
