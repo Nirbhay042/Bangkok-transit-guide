@@ -16,6 +16,7 @@
 .auth-provider-button:hover:not(:disabled) { border-color: #a69abf; background: #fbfaff; transform: translateY(-1px); }
 .auth-provider-button:disabled { opacity: .62; cursor: wait; }
 .auth-google-mark { font: 800 18px Arial, sans-serif; color: #4285f4; }
+.auth-provider-error { margin-top:10px; }
 .auth-form select {
   width: 100%;
   min-height: 46px;

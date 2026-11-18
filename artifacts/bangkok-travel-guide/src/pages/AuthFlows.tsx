@@ -61,38 +61,47 @@ function OAuthButton({
 }) {
   const { signIn } = useSignIn();
   const [busy, setBusy] = useState(false);
+  const [oauthError, setOauthError] = useState("");
 
   const continueWithGoogle = async () => {
+    setOauthError("");
     if (!accepted) {
-      onError("Please accept the Terms & Conditions and Privacy Policy before continuing with Google.");
+      setOauthError("Check the Terms & Conditions and Privacy Policy box above to continue with Google.");
       return;
     }
 
     setBusy(true);
     storeSignupConsent();
     storeAuthRedirect(redirectUrl);
-    const callbackUrl = fullUrl(`${appBasePath}/sso-callback`);
-    const { error } = await signIn.sso({
-      strategy: "oauth_google",
-      redirectUrl: fullUrl(redirectUrl),
-      redirectCallbackUrl: callbackUrl,
-    });
-    if (error) {
+    try {
+      const callbackUrl = fullUrl(`${appBasePath}/sso-callback`);
+      const { error } = await signIn.sso({
+        strategy: "oauth_google",
+        redirectUrl: fullUrl(redirectUrl),
+        redirectCallbackUrl: callbackUrl,
+      });
+      if (error) throw error;
+    } catch (error) {
       setBusy(false);
-      onError(authErrorMessage(error, "Google sign-in could not be started. Please try again."));
+      const message = authErrorMessage(error, "Google sign-in could not be started. Please try again.");
+      setOauthError(message);
+      onError(message);
     }
   };
 
   return (
-    <button
-      className="auth-provider-button"
-      type="button"
-      onClick={() => void continueWithGoogle()}
-      disabled={disabled || busy}
-    >
-      <span className="auth-google-mark" aria-hidden="true">G</span>
-      {busy ? "Connecting to Google…" : "Continue with Google"}
-    </button>
+    <>
+      <button
+        className="auth-provider-button"
+        type="button"
+        onClick={() => void continueWithGoogle()}
+        disabled={disabled || busy}
+      >
+        <span className="auth-google-mark" aria-hidden="true">G</span>
+        {busy ? "Connecting to Google…" : "Continue with Google"}
+      </button>
+      {oauthError && <p className="auth-feedback auth-feedback--error auth-provider-error" role="alert">{oauthError}</p>}
+    </>
   );
 }
 
@@ -396,7 +405,7 @@ export function CustomSignInForm({ redirectUrl }: AuthProps) {
           <div className="auth-divider"><span>or</span></div>
           <label className="auth-consent-checkbox auth-google-consent">
             <input type="checkbox" checked={googleConsent} onChange={(event) => setGoogleConsent(event.target.checked)} />
-            <span>If this is your first account, I agree to the <Link href="/terms-of-use">Terms &amp; Conditions</Link> and <Link href="/privacy-policy">Privacy Policy</Link>.</span>
+            <span>Required for Google sign-in: I agree to the <Link href="/terms-of-use">Terms &amp; Conditions</Link> and <Link href="/privacy-policy">Privacy Policy</Link>, including if Google creates my account.</span>
           </label>
           <OAuthButton redirectUrl={redirectUrl} disabled={busy} accepted={googleConsent} onError={setError} />
         </>

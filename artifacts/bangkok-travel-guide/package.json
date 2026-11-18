@@ -12,8 +12,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
-    "@clerk/react": "^6.18.5",
-    "@clerk/shared": "4.44.0",
+    "@clerk/react": "^6.18.9",
+    "@clerk/shared": "4.46.0",
     "@clerk/themes": "^2.4.57",
     "@hookform/resolvers": "^3.10.0",
     "@playwright/test": "^1.65.1",
