@@ -6,14 +6,14 @@ records, send email, run AI prompts, or trigger payment actions.
 
 ## One-time setup
 
-1. In the **staging Repl**, open Publishing → Adjust settings → Security →
-   External access tokens and create a Production token.
+1. The staging deployment must allow browser access to its sign-in page. A
+   private Replit deployment's access shield is separate from Clerk sign-in;
+   Replit's external access token is for automated service requests and
+   conflicts with Clerk's browser sign-in header.
 2. In the Repl containing this test suite, add these values under Tools → Secrets:
-   - `STAGING_REPLIT_ACCESS_TOKEN` — the token created in the staging Repl.
    - `STAGING_ADMIN_EMAIL` — the dedicated, verified staging administrator.
    - `STAGING_ADMIN_PASSWORD` — that account's password.
-3. Never commit or paste these values into chat. The test attaches the Replit
-   access token only to requests for the fixed staging hostname.
+3. Never commit or paste these values into chat.
 
 ## Run
 
@@ -26,4 +26,6 @@ The run writes an HTML report, traces, and failure screenshots under
 
 AI-credit-consuming prompts and email tests are intentionally excluded. The
 test account must be able to sign in with email and password; it does not
-automate email verification codes or Google OAuth.
+automate email verification codes or Google OAuth. If the staging deployment
+is private, use standard Replit sign-in in an interactive browser instead of
+an external access token.

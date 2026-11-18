@@ -31,11 +31,33 @@ async function signInAsStagingAdmin(
   email: string,
   password: string,
 ): Promise<void> {
+  const authResponses: string[] = [];
+  page.on("response", async (response) => {
+    const url = new URL(response.url());
+    if (
+      url.origin === stagingOrigin &&
+      (url.pathname.includes("/__clerk/") || url.pathname.startsWith("/api/admin/access"))
+    ) {
+      let errorCodes: string[] = [];
+      if (url.pathname.endsWith("/client/sign_ins") && response.status() >= 400) {
+        const body = await response.json().catch(() => ({})) as {
+          errors?: Array<{ code?: unknown }>;
+        };
+        errorCodes = (body.errors ?? [])
+          .map((error) => error.code)
+          .filter((code): code is string => typeof code === "string")
+          .slice(0, 5);
+      }
+      authResponses.push(
+        `${response.request().method()} ${url.pathname} ${response.status()}${errorCodes.length ? ` [${errorCodes.join(", ")}]` : ""}`,
+      );
+    }
+  });
   await page.goto("/admin", { waitUntil: "domcontentloaded" });
 
   if (new URL(page.url()).hostname !== stagingUrl.hostname) {
     throw new Error(
-      "The private staging deployment redirected to Replit access control. Check STAGING_REPLIT_ACCESS_TOKEN.",
+      "The private staging deployment redirected to Replit access control. Browser tests need the staging app sign-in page to be directly accessible.",
     );
   }
 
@@ -73,28 +95,60 @@ async function signInAsStagingAdmin(
   const passwordForm = page.locator("form").filter({ has: passwordField }).first();
   await passwordForm.getByRole("button").last().click();
 
-  await page.goto("/admin", { waitUntil: "domcontentloaded" });
+  await page.waitForURL(
+    (url) => !url.pathname.replace(/\/$/, "").endsWith("/sign-in"),
+    { timeout: 30_000 },
+  ).catch(() => undefined);
+  if (new URL(page.url()).pathname.replace(/\/$/, "").endsWith("/sign-in")) {
+    const redact = (value: string) =>
+      value
+        .split(email).join("[staging admin email]")
+        .split(password).join("[redacted]")
+        .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]");
+    const headings = (await page.locator("h1, h2, h3").allInnerTexts())
+      .map(redact)
+      .slice(0, 5);
+    const alerts = (await page.getByRole("alert").allInnerTexts())
+      .map(redact)
+      .slice(0, 5);
+    const buttons = (await page.locator("form button").allInnerTexts())
+      .map(redact)
+      .slice(0, 10);
+    const inputTypes = await page.locator("form input").evaluateAll((inputs) =>
+      inputs.map((input) => {
+        const element = input as HTMLInputElement;
+        return `${element.name || element.id || "unnamed"}:${element.type}`;
+      }),
+    );
+    const visibleStatus = (await page.locator("body").innerText())
+      .split(/\r?\n/)
+      .map((line) => redact(line.trim()))
+      .filter((line) => /error|incorrect|invalid|verify|verification|code|password|sign in|check your|try again/i.test(line))
+      .slice(0, 8);
+    throw new Error(
+      `Staging sign-in stayed on the sign-in page. Headings: ${headings.join(" | ") || "none"}. Messages: ${alerts.join(" | ") || "none"}. Buttons: ${buttons.join(" | ") || "none"}. Input types: ${inputTypes.join(", ") || "none"}. Status: ${visibleStatus.join(" | ") || "none"}. Auth requests: ${authResponses.join(" | ") || "none"}. The test account may need password sign-in or another verification step.`,
+    );
+  }
+
+  await expect(
+    page,
+    "The staging test-admin sign-in must finish successfully; verify the account supports password sign-in",
+  ).not.toHaveURL(/\/sign-in\/?(?:\?|$)/, { timeout: 60_000 });
+  if (!new URL(page.url()).pathname.replace(/\/$/, "").endsWith("/admin")) {
+    await page.goto("/admin", { waitUntil: "domcontentloaded" });
+  }
   await expect(
     adminNavigation,
     "The staging account must have administrator access",
   ).toBeVisible({ timeout: 60_000 });
 }
 
-test("all Admin tabs load from the private staging site", async ({ page }) => {
-  const accessToken = requiredSecret("STAGING_REPLIT_ACCESS_TOKEN");
+test("all Admin tabs load from the staging site", async ({ page }) => {
   const adminEmail = requiredSecret("STAGING_ADMIN_EMAIL");
   const adminPassword = requiredSecret("STAGING_ADMIN_PASSWORD");
   const responses: ApiResponse[] = [];
   const pageErrors: string[] = [];
 
-  // The Replit access token is attached only to requests for the staging host.
-  await page.route(`${stagingOrigin}/**`, async (route) => {
-    const headers = {
-      ...route.request().headers(),
-      authorization: `Bearer ${accessToken}`,
-    };
-    await route.continue({ headers });
-  });
   page.on("response", (response) => {
     const url = new URL(response.url());
     if (url.origin === stagingOrigin && url.pathname.startsWith("/api/admin/")) {
