@@ -17,6 +17,14 @@ export function storeSignupConsent(): void {
   }
 }
 
+export function clearSignupConsent(): void {
+  try {
+    window.sessionStorage.removeItem(SIGNUP_CONSENT_SESSION_KEY);
+  } catch {
+    // Ignore storage restrictions.
+  }
+}
+
 export function storeAuthRedirect(path: string): void {
   try {
     window.sessionStorage.setItem(AUTH_REDIRECT_SESSION_KEY, path);

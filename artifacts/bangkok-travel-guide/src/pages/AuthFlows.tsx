@@ -3,6 +3,7 @@ import { HandleSSOCallback, useAuth, useSignIn, useSignUp } from "@clerk/react";
 import { Link, useLocation } from "wouter";
 import {
   clearAuthRedirect,
+  clearSignupConsent,
   hasSignupConsent,
   readAuthRedirect,
   storeAuthRedirect,
@@ -46,6 +47,7 @@ function fullUrl(path: string): string {
 
 function navigateAfterAuth(redirectUrl: string, decorateUrl: (url: string) => string): void {
   clearAuthRedirect();
+  clearSignupConsent();
   window.location.assign(decorateUrl(fullUrl(redirectUrl)));
 }
 
@@ -53,10 +55,12 @@ function OAuthButton({
   redirectUrl,
   disabled,
   accepted,
+  recordConsent = true,
   onError,
 }: AuthProps & {
   disabled: boolean;
   accepted: boolean;
+  recordConsent?: boolean;
   onError: (message: string) => void;
 }) {
   const { signIn } = useSignIn();
@@ -71,7 +75,8 @@ function OAuthButton({
     }
 
     setBusy(true);
-    storeSignupConsent();
+    if (recordConsent) storeSignupConsent();
+    else clearSignupConsent();
     storeAuthRedirect(redirectUrl);
     try {
       const callbackUrl = fullUrl(`${appBasePath}/sso-callback`);
@@ -116,7 +121,6 @@ export function CustomSignInForm({ redirectUrl }: AuthProps) {
   const [notice, setNotice] = useState("");
   const [mode, setMode] = useState<"password" | "forgot" | "reset" | "verify">("password");
   const [factor, setFactor] = useState<FactorKind>("email_code");
-  const [googleConsent, setGoogleConsent] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [codeSent, setCodeSent] = useState(false);
   const startedChallenge = useRef<string | null>(null);
@@ -403,11 +407,7 @@ export function CustomSignInForm({ redirectUrl }: AuthProps) {
             <button className="auth-submit" type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
           </form>
           <div className="auth-divider"><span>or</span></div>
-          <label className="auth-consent-checkbox auth-google-consent">
-            <input type="checkbox" checked={googleConsent} onChange={(event) => setGoogleConsent(event.target.checked)} />
-            <span>Required for Google sign-in: I agree to the <Link href="/terms-of-use">Terms &amp; Conditions</Link> and <Link href="/privacy-policy">Privacy Policy</Link>, including if Google creates my account.</span>
-          </label>
-          <OAuthButton redirectUrl={redirectUrl} disabled={busy} accepted={googleConsent} onError={setError} />
+          <OAuthButton redirectUrl={redirectUrl} disabled={busy} accepted recordConsent={false} onError={setError} />
         </>
       )}
 
@@ -440,7 +440,10 @@ export function CustomSignUpForm({ redirectUrl }: AuthProps) {
     && new URLSearchParams(window.location.search).get("oauth") === "1";
 
   useEffect(() => {
-    if (isSignedIn) setLocation(redirectUrl);
+    if (isSignedIn) {
+      clearSignupConsent();
+      setLocation(redirectUrl);
+    }
   }, [isSignedIn, redirectUrl, setLocation]);
 
   useEffect(() => {
@@ -621,6 +624,7 @@ export function AuthSsoCallback() {
         navigateToApp={({ decorateUrl }) => {
           const destination = readAuthRedirect() ?? "/";
           clearAuthRedirect();
+          clearSignupConsent();
           window.location.assign(decorateUrl(fullUrl(destination)));
         }}
         navigateToSignIn={() => setLocation(`/sign-in?redirect_url=${encodeURIComponent(returnTo)}`)}
