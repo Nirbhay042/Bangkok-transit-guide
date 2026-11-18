@@ -299,15 +299,15 @@ export function CustomSignInForm({ redirectUrl }: AuthProps) {
         <h1 id="auth-form-title">
           {needsFactor || mode === "verify" ? "Verify it’s you" : mode === "forgot" ? "Reset your password" : mode === "reset" ? "Choose a new password" : "Welcome back"}
         </h1>
-        <p>
-          {needsFactor || mode === "verify"
+        {mode !== "reset" && (
+          <p>
+            {needsFactor || mode === "verify"
             ? "Complete the extra check to securely access your account."
             : mode === "forgot"
               ? "We’ll email a one-time code to your account."
-              : mode === "reset"
-                ? "Use at least 6 characters. There is no maximum length."
-                : "Sign in to open your saved places and trip plans."}
-        </p>
+              : "Sign in to open your saved places and trip plans."}
+          </p>
+        )}
       </div>
 
       {error && <p className="auth-feedback auth-feedback--error" role="alert">{error}</p>}
