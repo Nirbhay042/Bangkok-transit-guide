@@ -305,7 +305,7 @@ export function CustomSignInForm({ redirectUrl }: AuthProps) {
             : mode === "forgot"
               ? "We’ll email a one-time code to your account."
               : mode === "reset"
-                ? "Choose a password between 6 and 10 characters."
+                ? "Use at least 6 characters. There is no maximum length."
                 : "Sign in to open your saved places and trip plans."}
         </p>
       </div>
