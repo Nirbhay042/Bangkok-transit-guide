@@ -8,6 +8,7 @@ import {
 } from "@workspace/api-client-react";
 import type { AdminFeedbackEntry, ListAdminFeedbackParams } from "@workspace/api-client-react";
 import { ErrorPanel, LoadingPanel } from "../components/AppShell";
+import { adminErrorMessage } from "../lib/adminErrorMessage";
 
 type StatusFilter = NonNullable<ListAdminFeedbackParams["status"]>;
 type Status = AdminFeedbackEntry["status"];
@@ -69,7 +70,7 @@ function TriageForm({ entry }: { entry: AdminFeedbackEntry }) {
       <div className="admin-triage-actions">
         <button type="submit" className="admin-action" disabled={!dirty || update.isPending} data-testid={`button-save-triage-${entry.id}`}><Save size={14} aria-hidden="true" />{update.isPending ? "Saving…" : "Save triage"}</button>
         {saved && !dirty && <span role="status">Saved.</span>}
-        {update.isError && <span className="admin-error" role="alert">{update.error instanceof Error ? update.error.message : "Triage could not be saved."}</span>}
+        {update.isError && <span className="admin-error" role="alert">{adminErrorMessage(update.error, "Feedback triage could not be saved.")}</span>}
       </div>
     </form>
   );
@@ -99,7 +100,7 @@ export default function AdminFeedbackWorkspace() {
         </label>
       </div>
       {feedback.isLoading ? <LoadingPanel label="Loading visitor feedback" /> : feedback.isError ? (
-        <ErrorPanel message="Visitor feedback could not be loaded." retry={() => feedback.refetch()} />
+        <ErrorPanel message={adminErrorMessage(feedback.error, "Visitor feedback could not be loaded.")} retry={() => feedback.refetch()} />
       ) : (
         <>
           <div className="admin-feedback-summary">

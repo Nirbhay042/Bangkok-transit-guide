@@ -11,6 +11,7 @@ import type {
   AdminSeoReviewResponse,
 } from "@workspace/api-client-react";
 import { ErrorPanel, LoadingPanel } from "../components/AppShell";
+import { adminErrorMessage } from "../lib/adminErrorMessage";
 import AdminPhase3Operations from "./AdminPhase3Operations";
 import AdminSearchConsole from "./AdminSearchConsole";
 import "./AdminIntelligence.css";
@@ -137,6 +138,7 @@ export default function AdminIntelligencePanel() {
   };
   const data = snapshot.data;
   const maxDailyVisitors = Math.max(1, ...(data?.dailyVisitorSeries.map((item) => item.visitors) ?? []));
+  const canEditThresholds = Boolean(thresholdSettings.data) && !saveThresholds.isPending;
   const updateThreshold = <K extends keyof AdminAlertThresholds>(key: K, value: AdminAlertThresholds[K]) => {
     setAlertDraft((current) => ({ ...current, [key]: value }));
   };
@@ -162,7 +164,7 @@ export default function AdminIntelligencePanel() {
         <div className="admin-intelligence-title">
           <span className="admin-intelligence-mark"><Sparkles size={19} aria-hidden="true" /></span>
           <div>
-            <span className="mini-label">PHASE 3 · INTELLIGENCE</span>
+            <span className="mini-label">SITE INTELLIGENCE</span>
             <h2>Admin assistant</h2>
             <p>Ask about privacy-limited site metrics, API health, visitor trends, and recorded incidents. AI requests use Replit credits.</p>
           </div>
@@ -171,7 +173,7 @@ export default function AdminIntelligencePanel() {
       </header>
 
       {snapshot.isLoading ? <LoadingPanel label="Checking current health signals" /> : snapshot.isError ? (
-        <ErrorPanel message="The health snapshot could not be loaded." retry={() => void snapshot.refetch()} />
+        <ErrorPanel message={adminErrorMessage(snapshot.error, "The health snapshot could not be loaded.")} retry={() => void snapshot.refetch()} />
       ) : data && (
         <div className="admin-intelligence-health">
           <div className="admin-intelligence-score">
@@ -259,17 +261,27 @@ export default function AdminIntelligencePanel() {
           <section className="admin-intelligence-rules" aria-label="Configurable monitoring thresholds">
             <div className="admin-intelligence-rules-heading">
               <div><strong>Monitoring thresholds</strong><span>Evaluated on dashboard refresh only. This does not send email, push, SMS, or webhook alerts.</span></div>
-              <label className="admin-intelligence-toggle">
-                <input type="checkbox" checked={alertDraft.enabled} onChange={(event) => updateThreshold("enabled", event.target.checked)} />
-                <span>Enable</span>
-              </label>
+              {thresholdSettings.data && (
+                <label className="admin-intelligence-toggle">
+                  <input type="checkbox" checked={alertDraft.enabled} disabled={!canEditThresholds} onChange={(event) => updateThreshold("enabled", event.target.checked)} />
+                  <span>Enable</span>
+                </label>
+              )}
             </div>
-            <div className="admin-intelligence-rule-fields">
-              <label>API server errors (%)<input type="number" min={0.5} max={50} step={0.5} value={alertDraft.apiErrorRatePercent} onChange={(event) => updateThreshold("apiErrorRatePercent", Number(event.target.value))} /></label>
-              <label>Average API latency (ms)<input type="number" min={100} max={60000} step={100} value={alertDraft.averageApiLatencyMs} onChange={(event) => updateThreshold("averageApiLatencyMs", Number(event.target.value))} /></label>
-              <label>Visitor spike multiplier<input type="number" min={1.5} max={10} step={0.5} value={alertDraft.trafficSpikeMultiplier} onChange={(event) => updateThreshold("trafficSpikeMultiplier", Number(event.target.value))} /></label>
-              <label>HTTP 429 requests<input type="number" min={10} max={100000} step={10} value={alertDraft.rateLimitedRequests} onChange={(event) => updateThreshold("rateLimitedRequests", Number(event.target.value))} /></label>
-            </div>
+            {thresholdSettings.data ? (
+              <div className="admin-intelligence-rule-fields">
+                <label>API server errors (%)<input type="number" min={0.5} max={50} step={0.5} value={alertDraft.apiErrorRatePercent} disabled={!canEditThresholds} onChange={(event) => updateThreshold("apiErrorRatePercent", Number(event.target.value))} /></label>
+                <label>Average API latency (ms)<input type="number" min={100} max={60000} step={100} value={alertDraft.averageApiLatencyMs} disabled={!canEditThresholds} onChange={(event) => updateThreshold("averageApiLatencyMs", Number(event.target.value))} /></label>
+                <label>Visitor spike multiplier<input type="number" min={1.5} max={10} step={0.5} value={alertDraft.trafficSpikeMultiplier} disabled={!canEditThresholds} onChange={(event) => updateThreshold("trafficSpikeMultiplier", Number(event.target.value))} /></label>
+                <label>HTTP 429 requests<input type="number" min={10} max={100000} step={10} value={alertDraft.rateLimitedRequests} disabled={!canEditThresholds} onChange={(event) => updateThreshold("rateLimitedRequests", Number(event.target.value))} /></label>
+              </div>
+            ) : (
+              <p className="admin-intelligence-inline-note" role={thresholdSettings.isError ? "alert" : "status"}>
+                {thresholdSettings.isLoading
+                  ? "Loading saved thresholds…"
+                  : adminErrorMessage(thresholdSettings.error, "Saved thresholds are unavailable; editing is disabled until they load.")}
+              </p>
+            )}
             <div className="admin-intelligence-rule-results">
               {data.thresholdAlerts.map((rule) => (
                 <article key={rule.key}>
@@ -281,10 +293,10 @@ export default function AdminIntelligencePanel() {
               ))}
             </div>
             <div className="admin-intelligence-rule-actions">
-              {thresholdSettings.isError && <span role="alert">Could not load saved thresholds.</span>}
-              {saveThresholds.isError && <span role="alert">{saveThresholds.error.message}</span>}
+              {thresholdSettings.isError && thresholdSettings.data && <span role="alert">{adminErrorMessage(thresholdSettings.error, "Could not refresh saved thresholds.")}</span>}
+              {saveThresholds.isError && <span role="alert">{adminErrorMessage(saveThresholds.error, "Thresholds could not be saved.")}</span>}
               {saveThresholds.isSuccess && <span>Thresholds saved. They are not background notifications.</span>}
-              <button type="button" onClick={() => saveThresholds.mutate(alertDraft)} disabled={saveThresholds.isPending || thresholdSettings.isLoading}>
+              <button type="button" onClick={() => saveThresholds.mutate(alertDraft)} disabled={!canEditThresholds}>
                 {saveThresholds.isPending ? "Saving…" : "Save thresholds"}
               </button>
             </div>
@@ -305,7 +317,7 @@ export default function AdminIntelligencePanel() {
             </form>
             {seoContent.isError && <p className="admin-intelligence-inline-error" role="alert">Published content list could not be loaded.</p>}
             {seoContent.data && seoContent.data.items.length === 0 && <p className="admin-intelligence-inline-note">No published content pages are available for this review.</p>}
-            {seoReview.isError && <p className="admin-intelligence-inline-error" role="alert">{seoReview.error.message}</p>}
+            {seoReview.isError && <p className="admin-intelligence-inline-error" role="alert">{adminErrorMessage(seoReview.error, "SEO review could not be generated.")}</p>}
             {seoReview.data && (
               <article className="admin-intelligence-seo-result">
                 <strong>{seoReview.data.title}</strong>
@@ -339,7 +351,7 @@ export default function AdminIntelligencePanel() {
             </form>
             {automations.isLoading && <p className="admin-intelligence-inline-note">Loading saved schedules…</p>}
             {automations.isError && <p className="admin-intelligence-inline-error" role="alert">Saved automation schedules could not be loaded.</p>}
-            {automationMutation.isError && <p className="admin-intelligence-inline-error" role="alert">{automationMutation.error.message}</p>}
+            {automationMutation.isError && <p className="admin-intelligence-inline-error" role="alert">{adminErrorMessage(automationMutation.error, "The automation action could not be completed.")}</p>}
             {automations.data?.automations.length ? (
               <div className="admin-intelligence-automation-list">
                 {automations.data.automations.map((automation) => (
@@ -411,7 +423,7 @@ export default function AdminIntelligencePanel() {
             </button>
           </div>
         </form>
-        {ask.isError && <p className="admin-assistant-error" role="alert">{ask.error.message}</p>}
+        {ask.isError && <p className="admin-assistant-error" role="alert">{adminErrorMessage(ask.error, "The assistant could not answer this question.")}</p>}
         {ask.data && (
           <article className="admin-assistant-answer" aria-live="polite">
             <div><Sparkles size={15} /><strong>Assistant response</strong><time>{new Date(ask.data.generatedAt).toLocaleString()}</time></div>

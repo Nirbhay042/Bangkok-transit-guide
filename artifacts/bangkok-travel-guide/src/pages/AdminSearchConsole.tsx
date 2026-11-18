@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, Link2, RefreshCw, ShieldCheck, Unplug } from "lucide-react";
+import { adminErrorMessage } from "../lib/adminErrorMessage";
 
 type SearchConsoleStatus = {
   configured: boolean;
@@ -138,7 +139,7 @@ export default function AdminSearchConsole() {
       {searchConsoleResult === "error" && <p className="admin-gsc-notice is-error" role="alert">Google authorization did not finish. Check the OAuth setup and try again.</p>}
 
       {status.isLoading && <p className="admin-intelligence-inline-note">Checking Search Console connection…</p>}
-      {status.isError && <p className="admin-gsc-notice is-error" role="alert">Connection status could not be checked. Refresh this section to retry.</p>}
+      {status.isError && <p className="admin-gsc-notice is-error" role="alert">{adminErrorMessage(status.error, "Connection status could not be checked. Refresh this section to retry.")}</p>}
 
       {status.data && !status.data.connected && (
         <div className="admin-gsc-setup">
@@ -175,9 +176,9 @@ export default function AdminSearchConsole() {
             </div>
           </div>
           {refreshNotice && <p className="admin-gsc-notice is-success" role="status">{refreshNotice}</p>}
-          {disconnect.isError && <p className="admin-gsc-notice is-error" role="alert">{disconnect.error.message}</p>}
+          {disconnect.isError && <p className="admin-gsc-notice is-error" role="alert">{adminErrorMessage(disconnect.error, "Google Search Console could not be disconnected.")}</p>}
           {report.isLoading && <p className="admin-intelligence-inline-note">Loading Search Console’s latest complete data…</p>}
-          {report.isError && <p className="admin-gsc-notice is-error" role="alert">{report.error.message}</p>}
+          {report.isError && <p className="admin-gsc-notice is-error" role="alert">{adminErrorMessage(report.error, "Search Console report could not be loaded.")}</p>}
           {data && (
             <>
               <div className="admin-gsc-period">Last 28 complete days · {data.startDate} to {data.endDate} · updated {new Date(data.generatedAt).toLocaleString()}</div>
@@ -207,7 +208,7 @@ export default function AdminSearchConsole() {
           )}
         </>
       )}
-      {connect.isError && <p className="admin-gsc-notice is-error" role="alert">{connect.error.message}</p>}
+      {connect.isError && <p className="admin-gsc-notice is-error" role="alert">{adminErrorMessage(connect.error, "Google Search Console could not be connected.")}</p>}
       {status.data?.connectedAt && <small className="admin-gsc-connected-at">Connected {new Date(status.data.connectedAt).toLocaleString()}.</small>}
     </section>
   );

@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 import { AppShell, ErrorPanel, LoadingPanel } from "../components/AppShell";
+import { adminErrorMessage } from "../lib/adminErrorMessage";
 import AdminAnalyticsPanel from "./AdminAnalytics";
 import AdminContentWorkspace from "./AdminContentWorkspace";
 import AdminNotificationsWorkspace from "./AdminNotificationsWorkspace";
@@ -401,7 +402,7 @@ export default function Admin() {
     return <AppShell eyebrow="Admin console" title="Sign in to continue"><p className="admin-notice">Sign in with an authorized administrator account to open this console.</p><Link href="/sign-in">Sign in <ArrowRight size={15} /></Link></AppShell>;
   }
   if (access.isError) {
-    return <AppShell eyebrow="Admin console" title="Access check unavailable"><ErrorPanel message="Admin permissions could not be checked." retry={() => access.refetch()} /></AppShell>;
+    return <AppShell eyebrow="Admin console" title="Access check unavailable"><ErrorPanel message={adminErrorMessage(access.error, "Admin permissions could not be checked.")} retry={() => access.refetch()} /></AppShell>;
   }
   if (!allowed) {
     return <AppShell eyebrow="Admin console" title="Administrator access required"><div className="admin-notice"><ShieldCheck size={20} /><p>This area is restricted to designated administrators.</p></div></AppShell>;
@@ -435,7 +436,7 @@ export default function Admin() {
 
         {tab === "overview" && (
           <section className="admin-section" aria-label="Site overview">
-            {overview.isLoading ? <LoadingPanel label="Loading site activity" /> : overview.isError ? <ErrorPanel message="The site overview could not be loaded." retry={() => overview.refetch()} /> : (
+            {overview.isLoading ? <LoadingPanel label="Loading site activity" /> : overview.isError ? <ErrorPanel message={adminErrorMessage(overview.error, "The site overview could not be loaded.")} retry={() => overview.refetch()} /> : (
               <>
                 <div className="admin-metrics">
                   {metrics.map(({ label, value, Icon }) => (
@@ -545,7 +546,7 @@ export default function Admin() {
               </form>
             )}
             {sessionUser && <AdminUserSessions key={sessionUser.id} userId={sessionUser.id} label={sessionUser.email ?? sessionUser.name} onClose={() => setSessionUser(null)} />}
-            {users.isLoading ? <LoadingPanel label="Loading accounts" /> : users.isError ? <ErrorPanel message="User accounts could not be loaded." retry={() => users.refetch()} /> : (
+            {users.isLoading ? <LoadingPanel label="Loading accounts" /> : users.isError ? <ErrorPanel message={adminErrorMessage(users.error, "User accounts could not be loaded.")} retry={() => users.refetch()} /> : (
               <>
                 <div className="admin-table-wrap">
                   <table className="admin-table">
@@ -591,12 +592,12 @@ export default function Admin() {
                   <span>Page {page + 1} of {Math.max(1, Math.ceil((users.data?.total ?? 0) / (users.data?.pageSize ?? 30)))}</span>
                   <button type="button" disabled={(page + 1) * (users.data?.pageSize ?? 30) >= (users.data?.total ?? 0)} onClick={() => setPage((value) => value + 1)}>Next</button>
                 </div>
-                {userAction.isError && <p className="admin-error" role="alert">{userAction.error.message}</p>}
-                {deleteUser.isError && <p className="admin-error" role="alert">{deleteUser.error.message}</p>}
-                {inviteUser.isError && <p className="admin-error" role="alert">{inviteUser.error.message}</p>}
-                {editUserProfile.isError && <p className="admin-error" role="alert">{editUserProfile.error.message}</p>}
-                {exportUsers.isError && <p className="admin-error" role="alert">{exportUsers.error.message}</p>}
-                {exportUsersExcel.isError && <p className="admin-error" role="alert">{exportUsersExcel.error.message}</p>}
+                {userAction.isError && <p className="admin-error" role="alert">{adminErrorMessage(userAction.error, "The account status could not be changed.")}</p>}
+                {deleteUser.isError && <p className="admin-error" role="alert">{adminErrorMessage(deleteUser.error, "The account could not be deleted.")}</p>}
+                {inviteUser.isError && <p className="admin-error" role="alert">{adminErrorMessage(inviteUser.error, "The invitation could not be sent.")}</p>}
+                {editUserProfile.isError && <p className="admin-error" role="alert">{adminErrorMessage(editUserProfile.error, "The traveler profile could not be updated.")}</p>}
+                {exportUsers.isError && <p className="admin-error" role="alert">{adminErrorMessage(exportUsers.error, "The user export could not be created.")}</p>}
+                {exportUsersExcel.isError && <p className="admin-error" role="alert">{adminErrorMessage(exportUsersExcel.error, "The user export could not be created.")}</p>}
               </>
             )}
           </section>
@@ -605,7 +606,7 @@ export default function Admin() {
         {tab === "alerts" && (
           <section className="admin-section" aria-label="Server errors and alerts">
             <div className="admin-section-heading"><div><span className="mini-label">SERVER MONITORING</span><h2>Error incidents</h2></div><span>Refreshes every 30 seconds</span></div>
-            {errorEvents.isLoading ? <LoadingPanel label="Loading server incidents" /> : errorEvents.isError ? <ErrorPanel message="Server incidents could not be loaded." retry={() => errorEvents.refetch()} /> : (errorEvents.data?.events.length ?? 0) === 0 ? (
+            {errorEvents.isLoading ? <LoadingPanel label="Loading server incidents" /> : errorEvents.isError ? <ErrorPanel message={adminErrorMessage(errorEvents.error, "Server incidents could not be loaded.")} retry={() => errorEvents.refetch()} /> : (errorEvents.data?.events.length ?? 0) === 0 ? (
               <div className="admin-empty"><CheckCircle2 size={20} />No server errors have been recorded.</div>
             ) : (
               <div className="admin-error-list">{errorEvents.data?.events.map((event) => (
@@ -617,7 +618,7 @@ export default function Admin() {
                 </article>
               ))}</div>
             )}
-            {resolveEvent.isError && <p className="admin-error" role="alert">{resolveEvent.error.message}</p>}
+            {resolveEvent.isError && <p className="admin-error" role="alert">{adminErrorMessage(resolveEvent.error, "The incident could not be resolved.")}</p>}
           </section>
         )}
 
@@ -633,7 +634,7 @@ export default function Admin() {
               <a className="admin-action" href={`/api/admin/audit/export?days=${auditDays}`} download data-testid="link-audit-export"><Download size={15} />Export CSV</a>
               <p className="admin-sessions-note">Private CSV of admin actions, newest 10,000 rows. Contains no IP, device or browsing history.</p>
             </div>
-            {audit.isLoading ? <LoadingPanel label="Loading admin activity" /> : audit.isError ? <ErrorPanel message="Admin activity could not be loaded." retry={() => audit.refetch()} /> : (audit.data?.events.length ?? 0) === 0 ? <p className="admin-empty">No administrator actions have been recorded.</p> : (
+            {audit.isLoading ? <LoadingPanel label="Loading admin activity" /> : audit.isError ? <ErrorPanel message={adminErrorMessage(audit.error, "Admin activity could not be loaded.")} retry={() => audit.refetch()} /> : (audit.data?.events.length ?? 0) === 0 ? <p className="admin-empty">No administrator actions have been recorded.</p> : (
               <div className="admin-audit-list">{audit.data?.events.map((event) => (
                 <article key={event.id}><span><strong>{event.action}</strong><small>Admin {event.actorUserId}</small></span><span>{event.subjectUserId ? `Target ${event.subjectUserId}` : "System event"}<time>{formatDate(event.createdAt)}</time></span></article>
               ))}</div>

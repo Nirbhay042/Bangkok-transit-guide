@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, Check, FileClock, Send, Trash2 } from "lucide-react";
 import { LoadingPanel } from "../components/AppShell";
+import { adminErrorMessage } from "../lib/adminErrorMessage";
 import "./AdminNotificationsWorkspace.css";
 
 type NoticeStatus = "draft" | "published" | "archived";
@@ -107,13 +108,13 @@ export default function AdminNotificationsWorkspace() {
             <button className="admin-action admin-action--primary" type="submit" disabled={save.isPending}><Send size={14} />{save.isPending ? "Saving…" : draft.status === "published" ? "Publish" : "Save draft"}</button>
           </div>
           {notice && <p role="status" className="admin-notifications__notice"><Check size={15} />{notice}</p>}
-          {save.isError && <p role="alert" className="admin-notifications__error">{save.error.message}</p>}
-          {archive.isError && <p role="alert" className="admin-notifications__error">{archive.error.message}</p>}
+          {save.isError && <p role="alert" className="admin-notifications__error">{adminErrorMessage(save.error, "The notification could not be saved.")}</p>}
+          {archive.isError && <p role="alert" className="admin-notifications__error">{adminErrorMessage(archive.error, "The notification could not be archived.")}</p>}
         </form>
         <section className="admin-notifications__history">
           <div className="admin-notifications__history-head"><div><h3>History</h3><p>Latest 200 items</p></div><FileClock size={18} /></div>
           {query.isLoading ? <LoadingPanel label="Loading notification history" /> : query.isError ? (
-            <div role="alert" className="admin-notifications__error">{query.error.message}<button type="button" onClick={() => void query.refetch()}>Try again</button></div>
+          <div role="alert" className="admin-notifications__error">{adminErrorMessage(query.error, "Notification history could not be loaded.")}<button type="button" onClick={() => void query.refetch()}>Try again</button></div>
           ) : query.data?.items.length ? (
             <div className="admin-notifications__list">
               {query.data.items.map((item) => (

@@ -7,6 +7,7 @@ import {
 } from "@workspace/api-client-react";
 import type { AdminMonitoringSnapshot } from "@workspace/api-client-react";
 import { ErrorPanel } from "../components/AppShell";
+import { adminErrorMessage } from "../lib/adminErrorMessage";
 import "./AdminMonitoring.css";
 
 const NA = "Not reported";
@@ -144,7 +145,7 @@ export default function AdminMonitoring() {
           <span /><span /><span /><span />
         </div>
       ) : snapshot.isError || !s ? (
-        <ErrorPanel message="The monitoring snapshot could not be loaded." retry={() => snapshot.refetch()} />
+        <ErrorPanel message={adminErrorMessage(snapshot.error, "The monitoring snapshot could not be loaded.")} retry={() => snapshot.refetch()} />
       ) : (
         <>
           <div className="admin-monitor-toolbar">

@@ -8,6 +8,7 @@ import {
 } from "@workspace/api-client-react";
 import type { AdminSession } from "@workspace/api-client-react";
 import { ErrorPanel, LoadingPanel } from "../components/AppShell";
+import { adminErrorMessage } from "../lib/adminErrorMessage";
 
 function fmt(value: number | null | undefined): string {
   if (!value) return "Not reported";
@@ -54,9 +55,9 @@ export default function AdminUserSessions({ userId, label, onClose }: { userId: 
       </div>
       <p className="admin-sessions-note">Up to 100 active sessions reported by Clerk. IP address, device, login location and sign-in history are not collected.</p>
       {message && <p className="admin-feedback" role="status">{message}</p>}
-      {revoke.isError && <p className="admin-error" role="alert">{revoke.error instanceof Error ? revoke.error.message : "The session could not be ended."} The list has been refreshed; the session may already have ended.</p>}
+      {revoke.isError && <p className="admin-error" role="alert">{adminErrorMessage(revoke.error, "The session could not be ended.")} The list has been refreshed; the session may already have ended.</p>}
       {sessions.isLoading ? <LoadingPanel label="Loading active sessions" /> : sessions.isError ? (
-        <ErrorPanel message="Active sessions could not be loaded." retry={() => sessions.refetch()} />
+        <ErrorPanel message={adminErrorMessage(sessions.error, "Active sessions could not be loaded.")} retry={() => sessions.refetch()} />
       ) : list.length === 0 ? <p className="admin-empty">No active sessions for this account.</p> : (
         <div className="admin-table-wrap">
           <table className="admin-table">

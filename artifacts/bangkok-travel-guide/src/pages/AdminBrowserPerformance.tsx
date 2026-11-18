@@ -7,6 +7,7 @@ import {
 } from "@workspace/api-client-react";
 import type { AdminBrowserPerformance as Report, GetAdminBrowserPerformanceDays } from "@workspace/api-client-react";
 import { ErrorPanel } from "../components/AppShell";
+import { adminErrorMessage } from "../lib/adminErrorMessage";
 import "./AdminBrowserPerformance.css";
 
 /** Display convention only: fewer samples than this are flagged as limited. Not a quality threshold. */
@@ -75,7 +76,7 @@ export default function AdminBrowserPerformance() {
   const metricOptions = useMemo(() => Array.from(new Set(r?.metrics.map((m) => m.metric) ?? [])).sort(), [r]);
   const deviceOptions = useMemo(() => Array.from(new Set(r?.metrics.map((m) => m.device) ?? [])).sort(), [r]);
   const rows = useMemo(() => (r?.metrics ?? []).filter((m) => (metric === "all" || m.metric === metric) && (device === "all" || m.device === device)), [r, metric, device]);
-  const pct = r ? `${Math.round(r.sampleRate * 1000) / 10}%` : "20%";
+  const pct = r ? `${Math.round(r.sampleRate * 1000) / 10}%` : null;
 
   return (
     <section className="admin-monitor-group admin-bperf" aria-labelledby="bperf-title">
@@ -98,7 +99,9 @@ export default function AdminBrowserPerformance() {
 
       <ul className="admin-monitor-caveats" aria-label="How this data is collected">
         <li>Collected only from visitors who turn on the separate performance option in analytics preferences. It is off by default, even when older analytics consent was accepted.</li>
-        <li>Only {pct} of opted-in initial document loads are sampled. Single-page navigations after the first load are not measured.</li>
+        <li>{pct
+          ? `Only ${pct} of opted-in initial document loads are sampled. Single-page navigations after the first load are not measured.`
+          : "The sampling rate appears after the browser report loads. Single-page navigations after the first load are not measured."}</li>
         <li>No visitor, session or account identifiers, full URLs, raw error messages, stacks or device details are stored. Only an approved page key and a coarse device class are kept. Admin, profile, sign-in and other private routes send nothing.</li>
         <li>Browser support varies. INP appears only after an interaction, and some metrics are finalized when the page is hidden. This is browser-reported field data, not an independent lab audit. Data is retained for 90 days.</li>
         <li>An empty table means no qualifying samples yet, not zero problems.</li>
@@ -107,7 +110,7 @@ export default function AdminBrowserPerformance() {
       {report.isLoading ? (
         <div className="admin-monitor-skeleton" role="status" aria-label="Loading browser performance"><span /><span /></div>
       ) : report.isError || !r ? (
-        <ErrorPanel message="Browser performance data could not be loaded." retry={() => report.refetch()} />
+        <ErrorPanel message={adminErrorMessage(report.error, "Browser performance data could not be loaded.")} retry={() => report.refetch()} />
       ) : (
         <>
           <div className="admin-bperf-subhead">

@@ -63,6 +63,7 @@ import {
   type SiteSettings,
   type SiteSettingsUpdate,
 } from "@workspace/api-client-react";
+import { adminErrorMessage } from "../lib/adminErrorMessage";
 import "./AdminContentWorkspace.css";
 
 type WorkspaceTab = "content" | "settings" | "seo" | "redirects";
@@ -228,7 +229,7 @@ function scoreSeoDraft(draft: SeoDraft): number {
 }
 
 function errorMessage(error: unknown, fallback: string): string {
-  return error instanceof Error ? error.message : fallback;
+  return adminErrorMessage(error, fallback);
 }
 
 function Field({

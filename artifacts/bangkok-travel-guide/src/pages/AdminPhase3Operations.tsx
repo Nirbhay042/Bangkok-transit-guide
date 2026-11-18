@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Check, Download, FileSpreadsheet, FileText, LockKeyhole, MailWarning, Printer, ShieldAlert, Workflow } from "lucide-react";
 import "./AdminPhase3Operations.css";
+import { adminErrorMessage } from "../lib/adminErrorMessage";
 
 type SecuritySnapshot = {
   sampledAt: string;
@@ -286,7 +287,7 @@ export default function AdminPhase3Operations() {
           <div><h3>Security signals & alerts</h3><p>Aggregate traffic patterns for admin review; no IP or person-level tracking.</p></div>
         </header>
         {security.isLoading && <p className="admin-phase3-note">Checking aggregate security signals…</p>}
-        {security.isError && <p className="admin-phase3-error" role="alert">Security signals could not be loaded.</p>}
+        {security.isError && <p className="admin-phase3-error" role="alert">{adminErrorMessage(security.error, "Security signals could not be loaded.")}</p>}
         {security.data && (
           <>
             <div className="admin-phase3-signal-grid">
@@ -323,7 +324,7 @@ export default function AdminPhase3Operations() {
                 {emailTestMutation.isPending ? "Sending…" : "Send test email"}
               </button>
             </div>
-            {emailTestMutation.isError && <p className="admin-phase3-error" role="alert">{emailTestMutation.error.message}</p>}
+            {emailTestMutation.isError && <p className="admin-phase3-error" role="alert">{adminErrorMessage(emailTestMutation.error, "The email test was not accepted.")}</p>}
             {security.data.alerts.length === 0 ? <p className="admin-phase3-note">No threshold or security alerts have been recorded.</p> : (
               <div className="admin-phase3-alert-list">
                 {security.data.alerts.slice(0, 15).map((alert) => (
@@ -342,7 +343,7 @@ export default function AdminPhase3Operations() {
                 ))}
               </div>
             )}
-            {alertAction.isError && <p className="admin-phase3-error" role="alert">{alertAction.error.message}</p>}
+            {alertAction.isError && <p className="admin-phase3-error" role="alert">{adminErrorMessage(alertAction.error, "The alert action could not be completed.")}</p>}
           </>
         )}
       </section>
@@ -366,7 +367,7 @@ export default function AdminPhase3Operations() {
             <button type="submit" disabled={reportMutation.isPending || reportPrompt.trim().length < 2}>{reportMutation.isPending ? "Generating…" : "Generate report"}</button>
           </div>
         </form>
-        {reportMutation.isError && <p className="admin-phase3-error" role="alert">{reportMutation.error.message}</p>}
+        {reportMutation.isError && <p className="admin-phase3-error" role="alert">{adminErrorMessage(reportMutation.error, "The report could not be generated.")}</p>}
         {report && (
           <article className="admin-phase3-report-result" data-phase3-print-report>
             <div className="admin-phase3-report-title">
@@ -416,7 +417,7 @@ export default function AdminPhase3Operations() {
               <label>HTTP 429 threshold<input type="number" min="10" max="100000" step="10" value={thresholdDraft.rateLimitedRequests} onChange={(event) => setThresholdDraft({ ...thresholdDraft, rateLimitedRequests: Number(event.target.value) })} /></label>
             </div>
           )}
-          {thresholds.isError && <p className="admin-phase3-error" role="alert">Current alert thresholds could not be loaded for the approval proposal.</p>}
+          {thresholds.isError && <p className="admin-phase3-error" role="alert">{adminErrorMessage(thresholds.error, "Current alert thresholds could not be loaded for the approval proposal.")}</p>}
           <div className="admin-phase3-form-actions">
             <label className="admin-phase3-step-select">Distinct admin reviewers
               <select value={approvalSteps} onChange={(event) => setApprovalSteps(Number(event.target.value) as 1 | 2 | 3)}>
@@ -429,8 +430,8 @@ export default function AdminPhase3Operations() {
         </form>
         <p className="admin-phase3-note"><MailWarning size={13} /> Each approval needs a different authorized admin account than the requester and prior reviewers. Available reviewer count is based on configured admin accounts. This ledger records decisions only; it does not publish or change settings.</p>
         {workflows.isLoading && <p className="admin-phase3-note">Loading approval requests…</p>}
-        {workflows.isError && <p className="admin-phase3-error" role="alert">Approval requests could not be loaded.</p>}
-        {workflowMutation.isError && <p className="admin-phase3-error" role="alert">{workflowMutation.error.message}</p>}
+        {workflows.isError && <p className="admin-phase3-error" role="alert">{adminErrorMessage(workflows.error, "Approval requests could not be loaded.")}</p>}
+        {workflowMutation.isError && <p className="admin-phase3-error" role="alert">{adminErrorMessage(workflowMutation.error, "The approval workflow action could not be completed.")}</p>}
         {workflows.data?.workflows.length ? (
           <div className="admin-phase3-workflow-list">
             {workflows.data.workflows.map((workflow) => (
