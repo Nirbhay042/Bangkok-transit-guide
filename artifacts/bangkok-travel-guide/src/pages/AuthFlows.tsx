@@ -34,11 +34,7 @@ function authErrorMessage(error: unknown, fallback: string): string {
 }
 
 function passwordError(error: unknown, fallback: string): string {
-  const message = authErrorMessage(error, fallback);
-  if (/password.*(length|characters)|minimum.*password|password.*too short/i.test(message)) {
-    return `${message} Passwords must contain at least 6 characters on this page.`;
-  }
-  return message;
+  return authErrorMessage(error, fallback);
 }
 
 function fullUrl(path: string): string {
