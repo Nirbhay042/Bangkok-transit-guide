@@ -11,7 +11,6 @@ import {
 import "./AuthFlows.css";
 
 const MIN_PASSWORD_LENGTH = 6;
-const MAX_PASSWORD_LENGTH = 10;
 const EMAIL_CODE_MIN_LENGTH = 6;
 const EMAIL_CODE_MAX_LENGTH = 8;
 const appBasePath = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -21,7 +20,6 @@ type FactorKind = "email_code" | "phone_code" | "totp" | "backup_code" | "passke
 
 function passwordIssue(password: string): string | null {
   if (password.length < MIN_PASSWORD_LENGTH) return "Use at least 6 characters.";
-  if (password.length > MAX_PASSWORD_LENGTH) return "Use no more than 10 characters.";
   return null;
 }
 
@@ -37,7 +35,7 @@ function authErrorMessage(error: unknown, fallback: string): string {
 function passwordError(error: unknown, fallback: string): string {
   const message = authErrorMessage(error, fallback);
   if (/password.*(length|characters)|minimum.*password|password.*too short/i.test(message)) {
-    return `${message} Passwords must contain 6–10 characters on this page.`;
+    return `${message} Passwords must contain at least 6 characters on this page.`;
   }
   return message;
 }
@@ -365,10 +363,9 @@ export function CustomSignInForm({ redirectUrl }: AuthProps) {
               onChange={(event) => setPassword(event.target.value)}
               autoComplete="new-password"
               minLength={MIN_PASSWORD_LENGTH}
-              maxLength={MAX_PASSWORD_LENGTH}
               required
             />
-            <small>6–10 characters</small>
+            <small>At least 6 characters</small>
           </label>
           <button className="auth-submit" type="submit" disabled={busy}>{busy ? "Saving…" : "Save new password"}</button>
           <button className="auth-text-button" type="button" onClick={() => setMode("password")}>Back to sign in</button>
@@ -387,12 +384,11 @@ export function CustomSignInForm({ redirectUrl }: AuthProps) {
                   onChange={(event) => setPassword(event.target.value)}
                   autoComplete="current-password"
                   minLength={MIN_PASSWORD_LENGTH}
-                  maxLength={MAX_PASSWORD_LENGTH}
                   aria-describedby="auth-password-rule"
                   required
                 />
               </label>
-              <small id="auth-password-rule">6–10 characters · <button className="auth-text-button" type="button" onClick={() => setPasswordVisible((visible) => !visible)}>{passwordVisible ? "Hide" : "Show"}</button></small>
+              <small id="auth-password-rule">At least 6 characters · <button className="auth-text-button" type="button" onClick={() => setPasswordVisible((visible) => !visible)}>{passwordVisible ? "Hide" : "Show"}</button></small>
             </div>
             <button className="auth-text-button auth-forgot-link" type="button" onClick={startForgotPassword}>Forgot password?</button>
             <button className="auth-submit" type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
@@ -584,12 +580,11 @@ export function CustomSignUpForm({ redirectUrl }: AuthProps) {
                   onChange={(event) => setPassword(event.target.value)}
                   autoComplete="new-password"
                   minLength={MIN_PASSWORD_LENGTH}
-                  maxLength={MAX_PASSWORD_LENGTH}
                   aria-describedby="auth-signup-password-rule"
                   required
                 />
               </label>
-              <small id="auth-signup-password-rule">6–10 characters · <button className="auth-text-button" type="button" onClick={() => setPasswordVisible((visible) => !visible)}>{passwordVisible ? "Hide" : "Show"}</button></small>
+              <small id="auth-signup-password-rule">At least 6 characters · <button className="auth-text-button" type="button" onClick={() => setPasswordVisible((visible) => !visible)}>{passwordVisible ? "Hide" : "Show"}</button></small>
             </div>
             <p className="auth-legal-note">By continuing, you confirm that you accepted the Terms &amp; Conditions and Privacy Policy.</p>
             <button className="auth-submit" type="submit" disabled={busy}>{busy ? "Creating account…" : "Create account"}</button>
