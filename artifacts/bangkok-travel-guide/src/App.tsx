@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { Link, Route, Router as WouterRouter, Switch, useLocation } from 'wouter';
-import { ClerkProvider, SignIn, SignUp, useAuth, useClerk } from '@clerk/react';
+import { ClerkProvider, useAuth, useClerk } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
 import { shadcn } from '@clerk/themes';
 import Profile from './pages/Profile';
+import { hasSignupConsent, SIGNUP_CONSENT_SESSION_KEY, storeSignupConsent } from './lib/auth-consent';
 const Home = lazy(() => import('./pages/Home'));
 const MetroSections = lazy(() => import('./components/MetroSections').then((module) => ({ default: module.MetroSections })));
 const GuideCategoryPage = lazy(() => import('./pages/GuideCategoryPage'));
@@ -25,6 +26,9 @@ const AboutPage = lazy(() => import('./pages/AboutPage'));
 const FeedbackPage = lazy(() => import('./pages/FeedbackPage'));
 const ManagedContentPage = lazy(() => import('./pages/ManagedContentPage'));
 const GuideEntryDetailsPage = lazy(() => import('./pages/GuideEntryDetailsPage').then((module) => ({ default: module.GuideEntryDetailsPage })));
+const CustomSignInForm = lazy(() => import('./pages/AuthFlows').then((module) => ({ default: module.CustomSignInForm })));
+const CustomSignUpForm = lazy(() => import('./pages/AuthFlows').then((module) => ({ default: module.CustomSignUpForm })));
+const AuthSsoCallback = lazy(() => import('./pages/AuthFlows').then((module) => ({ default: module.AuthSsoCallback })));
 import { SiteMotion } from './components/SiteMotion';
 import { FeatureAccessGate } from './components/FeatureAccessGate';
 import { PwaInstallPrompt } from './components/PwaInstallPrompt';
@@ -34,7 +38,6 @@ import { LanguageProvider } from './i18n/LanguageProvider';
 import { LanguageMenu } from './i18n/LanguageMenu';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
-const SIGNUP_CONSENT_SESSION_KEY = 'bangkok-guide-signup-legal-v1';
 const clerkPubKey = publishableKeyFromHost(
   window.location.hostname,
   import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
@@ -108,22 +111,6 @@ function getAuthRedirectUrl() {
   }
 }
 
-function hasSignupConsent() {
-  try {
-    return window.sessionStorage.getItem(SIGNUP_CONSENT_SESSION_KEY) === 'accepted';
-  } catch {
-    return false;
-  }
-}
-
-function storeSignupConsent() {
-  try {
-    window.sessionStorage.setItem(SIGNUP_CONSENT_SESSION_KEY, 'accepted');
-  } catch {
-    // Keep the consent gate usable if browser storage is unavailable in this tab.
-  }
-}
-
 function AuthLayout({ mode, children }: { mode: 'sign-in' | 'sign-up'; children: ReactNode }) {
   const [playAuthBackground, setPlayAuthBackground] = useState(false);
 
@@ -185,12 +172,7 @@ function SignInPage() {
   const redirectUrl = getAuthRedirectUrl();
   return (
     <AuthLayout mode="sign-in">
-      <SignIn
-        routing="path"
-        path={`${basePath}/sign-in`}
-        signUpUrl={`${basePath}/sign-up?redirect_url=${encodeURIComponent(redirectUrl)}`}
-        forceRedirectUrl={redirectUrl}
-      />
+      <CustomSignInForm redirectUrl={redirectUrl} />
     </AuthLayout>
   );
 }
@@ -263,19 +245,22 @@ function SignUpPage() {
 
   return (
     <AuthLayout mode="sign-up">
-      <SignUp
-        routing="path"
-        path={`${basePath}/sign-up`}
-        signInUrl={`${basePath}/sign-in?redirect_url=${encodeURIComponent(redirectUrl)}`}
-        forceRedirectUrl={redirectUrl}
-      />
+      <CustomSignUpForm redirectUrl={redirectUrl} />
+    </AuthLayout>
+  );
+}
+
+function SsoCallbackPage() {
+  return (
+    <AuthLayout mode="sign-in">
+      <AuthSsoCallback />
     </AuthLayout>
   );
 }
 
 function AuthPages() {
   const [location] = useLocation();
-  const isAuthRoute = location.startsWith('/sign-in') || location.startsWith('/sign-up');
+  const isAuthRoute = location.startsWith('/sign-in') || location.startsWith('/sign-up') || location.startsWith('/sso-callback');
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -319,6 +304,7 @@ function AuthPages() {
           <Route path="/dashboard"><FeatureAccessGate feature="Dashboard"><Profile showProfileSummary={false} /></FeatureAccessGate></Route>
           <Route path="/sign-in/*?" component={SignInPage} />
           <Route path="/sign-up/*?" component={SignUpPage} />
+          <Route path="/sso-callback" component={SsoCallbackPage} />
           <Route path="/profile"><FeatureAccessGate feature="Profile"><Profile /></FeatureAccessGate></Route>
           <Route path="/notifications"><FeatureAccessGate feature="Notifications"><NotificationsPage /></FeatureAccessGate></Route>
           <Route path="/settings"><FeatureAccessGate feature="Settings"><SettingsPage /></FeatureAccessGate></Route>
