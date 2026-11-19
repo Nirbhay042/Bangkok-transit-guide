@@ -15,4 +15,6 @@ export const AnalyticsEventInputEventType = {
   feature_use: 'feature_use',
   heartbeat: 'heartbeat',
   session_end: 'session_end',
+  page_duration: 'page_duration',
+  link_click: 'link_click',
 } as const;

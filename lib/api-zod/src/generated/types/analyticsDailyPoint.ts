@@ -11,5 +11,7 @@ export interface AnalyticsDailyPoint {
   visitors: number;
   sessions: number;
   pageViews: number;
+  linkClicks: number;
+  averageSessionSeconds: number;
   registrations: number;
 }

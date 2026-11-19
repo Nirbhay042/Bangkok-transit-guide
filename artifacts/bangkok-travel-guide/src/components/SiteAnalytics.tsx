@@ -3,6 +3,7 @@ import { Link, useLocation } from "wouter";
 import type {
   AnalyticsEventInput,
   AnalyticsEventInputFeatureKey,
+  AnalyticsEventInputLinkKey,
   AnalyticsEventInputPageKey,
   BrowserTelemetryInput,
 } from "@workspace/api-client-react";
@@ -12,11 +13,12 @@ import "./SiteAnalytics.css";
 
 type ConsentChoice = "accepted" | "declined" | null;
 
-const CONSENT_KEY = "btg.analytics.consent.v1";
-const VISITOR_KEY = "btg.analytics.visitor.v1";
-const SESSION_KEY = "btg.analytics.session.v1";
-const SESSION_STARTED_KEY = "btg.analytics.started.v1";
-const ACTIVE_SECONDS_KEY = "btg.analytics.active-seconds.v1";
+const CONSENT_KEY = "btg.analytics.consent.v2";
+const VISITOR_KEY = "btg.analytics.visitor.v2";
+const LEGACY_VISITOR_KEY = "btg.analytics.visitor.v1";
+const SESSION_KEY = "btg.analytics.session.v2";
+const SESSION_STARTED_KEY = "btg.analytics.started.v2";
+const ACTIVE_SECONDS_KEY = "btg.analytics.active-seconds.v2";
 const SESSION_IDLE_MS = 30 * 60 * 1000;
 const VISITOR_ID_MAX_AGE_MS = 90 * 24 * 60 * 60 * 1000;
 const CONSENT_EVENT = "btg-analytics-consent-change";
@@ -161,6 +163,42 @@ function sendEvent(event: AnalyticsEventInput, keepalive = true): void {
   }
 }
 
+function getLinkKey(anchor: HTMLAnchorElement): AnalyticsEventInputLinkKey | null {
+  try {
+    const destination = new URL(anchor.href, window.location.href);
+    if (destination.origin !== window.location.origin) return "external";
+    if (destination.pathname === window.location.pathname
+      && destination.search === window.location.search) return null;
+    return getPageKey(destination.pathname);
+  } catch {
+    return null;
+  }
+}
+
+function addActiveSeconds(seconds: number): number {
+  const increment = Math.max(0, Math.floor(seconds));
+  try {
+    const stored = Number(window.sessionStorage.getItem(ACTIVE_SECONDS_KEY) ?? 0);
+    const current = Number.isFinite(stored) ? stored : 0;
+    const next = Math.min(16 * 60 * 60, current + increment);
+    window.sessionStorage.setItem(ACTIVE_SECONDS_KEY, String(next));
+    return next;
+  } catch {
+    return increment;
+  }
+}
+
+function flushPageDuration(
+  pageKey: AnalyticsEventInputPageKey,
+  pendingSeconds: number,
+): void {
+  const durationSeconds = Math.min(60, Math.floor(pendingSeconds));
+  if (durationSeconds < 1) return;
+  const identity = ensureSessionStarted(pageKey);
+  if (!identity) return;
+  sendEvent({ ...identity, eventType: "page_duration", pageKey, durationSeconds });
+}
+
 function ensureSessionStarted(pageKey: AnalyticsEventInputPageKey) {
   if (getConsentChoice() !== "accepted") return null;
   const visitorId = readVisitorId();
@@ -191,20 +229,23 @@ async function setConsentChoice(choice: Exclude<ConsentChoice, null>): Promise<b
     window.localStorage.setItem(CONSENT_KEY, choice);
     window.dispatchEvent(new Event(CONSENT_EVENT));
     try {
-      const stored = window.localStorage.getItem(VISITOR_KEY);
-      const visitor = stored ? JSON.parse(stored) as Partial<StoredVisitor> : null;
-      if (typeof visitor?.id === "string") {
-        const response = await fetch("/api/analytics/forget", {
-          method: "POST",
-          credentials: "omit",
-          keepalive: true,
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ visitorId: visitor.id }),
-        });
-        if (response.ok) window.localStorage.removeItem(VISITOR_KEY);
-        else deletionSucceeded = false;
+      for (const visitorKey of [VISITOR_KEY, LEGACY_VISITOR_KEY]) {
+        const stored = window.localStorage.getItem(visitorKey);
+        const visitor = stored ? JSON.parse(stored) as Partial<StoredVisitor> : null;
+        if (typeof visitor?.id === "string") {
+          const response = await fetch("/api/analytics/forget", {
+            method: "POST",
+            credentials: "omit",
+            keepalive: true,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ visitorId: visitor.id }),
+          });
+          if (response.ok) window.localStorage.removeItem(visitorKey);
+          else deletionSucceeded = false;
+        } else {
+          window.localStorage.removeItem(visitorKey);
+        }
       }
-      else window.localStorage.removeItem(VISITOR_KEY);
     } catch {
       deletionSucceeded = false;
     }
@@ -271,7 +312,8 @@ export function AnalyticsPreferences() {
   return (
     <div className="analytics-preferences">
       <p>
-        Optional analytics: <strong>{choice === "accepted" ? "on" : choice === "declined" ? "off" : "not chosen"}</strong>
+        Optional analytics: <strong>{choice === "accepted" ? "on" : choice === "declined" ? "off" : "not chosen"}</strong>.
+        Includes country only, approved page/link categories and active session time. No IP address is stored.
       </p>
       <button type="button" disabled={saving} onClick={() => void updateChoice("accepted")}>
         Allow analytics
@@ -297,6 +339,8 @@ export function SiteAnalyticsManager() {
   const [location] = useLocation();
   const [choice, setChoice] = useState<ConsentChoice>(() => getConsentChoice());
   const currentPageRef = useRef<AnalyticsEventInputPageKey | null>(null);
+  const previousTickRef = useRef(Date.now());
+  const pendingPageSecondsRef = useRef(0);
   const initialDocumentPageRef = useRef(getPageKey(window.location.pathname));
   const initialDocumentPathRef = useRef(window.location.pathname);
   const performanceNavigationEndedRef = useRef(false);
@@ -335,45 +379,65 @@ export function SiteAnalyticsManager() {
   }, [choice, location, performanceConsentVersion]);
 
   useEffect(() => {
+    const nextPage = getPageKey(location);
+    const previousPage = currentPageRef.current;
+    const now = Date.now();
+    if (choice === "accepted" && previousPage) {
+      if (document.visibilityState === "visible") {
+        const elapsedSeconds = Math.max(
+          0,
+          Math.min(60, Math.floor((now - previousTickRef.current) / 1000)),
+        );
+        if (elapsedSeconds > 0) {
+          const activeSeconds = addActiveSeconds(elapsedSeconds);
+          pendingPageSecondsRef.current += elapsedSeconds;
+          const identity = ensureSessionStarted(previousPage);
+          if (identity) {
+            sendEvent({
+              ...identity,
+              eventType: "heartbeat",
+              pageKey: previousPage,
+              durationSeconds: activeSeconds,
+            });
+          }
+        }
+      }
+      flushPageDuration(previousPage, pendingPageSecondsRef.current);
+      pendingPageSecondsRef.current = 0;
+    }
+    previousTickRef.current = now;
+    currentPageRef.current = choice === "accepted" ? nextPage : null;
     if (choice !== "accepted") {
-      currentPageRef.current = null;
+      pendingPageSecondsRef.current = 0;
       return;
     }
-    const pageKey = getPageKey(location);
-    currentPageRef.current = pageKey;
-    if (!pageKey) return;
+    if (!nextPage) return;
 
-    const identity = ensureSessionStarted(pageKey);
+    const identity = ensureSessionStarted(nextPage);
     if (!identity) return;
-    sendEvent({ ...identity, eventType: "page_view", pageKey });
+    sendEvent({ ...identity, eventType: "page_view", pageKey: nextPage });
   }, [choice, location]);
 
   useEffect(() => {
     if (choice !== "accepted") return;
-    let previousTick = Date.now();
+    previousTickRef.current = Date.now();
     const timer = window.setInterval(() => {
       const now = Date.now();
       const visible = document.visibilityState === "visible";
       const elapsedSeconds = visible
-        ? Math.max(0, Math.min(60, Math.floor((now - previousTick) / 1000)))
+        ? Math.max(0, Math.min(60, Math.floor((now - previousTickRef.current) / 1000)))
         : 0;
-      previousTick = now;
+      previousTickRef.current = now;
 
       const pageKey = currentPageRef.current;
       if (!visible || !pageKey || getConsentChoice() !== "accepted") return;
       const identity = ensureSessionStarted(pageKey);
       if (!identity) return;
 
-      let activeSeconds = 0;
-      try {
-        activeSeconds = Number(window.sessionStorage.getItem(ACTIVE_SECONDS_KEY) ?? 0);
-        if (Number.isFinite(activeSeconds)) activeSeconds += elapsedSeconds;
-        else activeSeconds = elapsedSeconds;
-        activeSeconds = Math.min(16 * 60 * 60, activeSeconds);
-        window.sessionStorage.setItem(ACTIVE_SECONDS_KEY, String(activeSeconds));
-      } catch {
-        activeSeconds = elapsedSeconds;
-      }
+      const activeSeconds = addActiveSeconds(elapsedSeconds);
+      pendingPageSecondsRef.current += elapsedSeconds;
+      flushPageDuration(pageKey, pendingPageSecondsRef.current);
+      pendingPageSecondsRef.current = 0;
       sendEvent({
         ...identity,
         eventType: "heartbeat",
@@ -388,23 +452,29 @@ export function SiteAnalyticsManager() {
       const identity = ensureSessionStarted(pageKey);
       if (!identity) return;
       let durationSeconds = 0;
-      try {
-        durationSeconds = Number(window.sessionStorage.getItem(ACTIVE_SECONDS_KEY) ?? 0);
-        if (!Number.isFinite(durationSeconds)) durationSeconds = 0;
-        if (document.visibilityState === "visible") {
-          durationSeconds += Math.max(0, Math.min(60, Math.floor((Date.now() - previousTick) / 1000)));
+      if (document.visibilityState === "visible") {
+        const elapsedSeconds = Math.max(
+          0,
+          Math.min(60, Math.floor((Date.now() - previousTickRef.current) / 1000)),
+        );
+        durationSeconds = addActiveSeconds(elapsedSeconds);
+        pendingPageSecondsRef.current += elapsedSeconds;
+      } else {
+        try {
+          durationSeconds = Number(window.sessionStorage.getItem(ACTIVE_SECONDS_KEY) ?? 0);
+          if (!Number.isFinite(durationSeconds)) durationSeconds = 0;
+        } catch {
+          durationSeconds = 0;
         }
-        durationSeconds = Math.min(16 * 60 * 60, durationSeconds);
-        window.sessionStorage.setItem(ACTIVE_SECONDS_KEY, String(durationSeconds));
-      } catch {
-        durationSeconds = 0;
       }
-      previousTick = Date.now();
+      flushPageDuration(pageKey, pendingPageSecondsRef.current);
+      pendingPageSecondsRef.current = 0;
+      previousTickRef.current = Date.now();
       sendEvent({ ...identity, eventType: "session_end", pageKey, durationSeconds });
     };
     const onVisibilityChange = () => {
       if (document.visibilityState === "hidden") finishSession();
-      else previousTick = Date.now();
+      else previousTickRef.current = Date.now();
     };
     window.addEventListener("pagehide", finishSession);
     document.addEventListener("visibilitychange", onVisibilityChange);
@@ -415,6 +485,23 @@ export function SiteAnalyticsManager() {
     };
   }, [choice]);
 
+  useEffect(() => {
+    if (choice !== "accepted") return;
+    const onAnchorClick = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const anchor = target.closest("a[href]");
+      if (!(anchor instanceof HTMLAnchorElement)) return;
+      const pageKey = currentPageRef.current;
+      const linkKey = getLinkKey(anchor);
+      if (!pageKey || !linkKey) return;
+      const identity = ensureSessionStarted(pageKey);
+      if (identity) sendEvent({ ...identity, eventType: "link_click", pageKey, linkKey });
+    };
+    document.addEventListener("click", onAnchorClick, true);
+    return () => document.removeEventListener("click", onAnchorClick, true);
+  }, [choice]);
+
   if (choice !== null) return null;
 
   return (
@@ -422,7 +509,7 @@ export function SiteAnalyticsManager() {
       <div>
         <strong>Optional anonymous analytics</strong>
         <p>
-          Page, session-time and feature counts only—no searches, account details or passwords.{" "}
+          Country only (not city), page names, link categories and session time—no IP, searches, account details or passwords.{" "}
           <Link href="/privacy-policy">Privacy Policy</Link>
         </p>
         <label className="analytics-performance-choice">

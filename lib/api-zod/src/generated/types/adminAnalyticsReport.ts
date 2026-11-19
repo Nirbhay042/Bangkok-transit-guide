@@ -12,6 +12,7 @@ import type { AnalyticsCountItem } from './analyticsCountItem';
 import type { AnalyticsDailyPoint } from './analyticsDailyPoint';
 import type { AnalyticsPagePerformance } from './analyticsPagePerformance';
 import type { AnalyticsRecentEvent } from './analyticsRecentEvent';
+import type { AnalyticsSession } from './analyticsSession';
 
 export interface AdminAnalyticsReport {
   range: AdminAnalyticsReportRange;
@@ -26,4 +27,10 @@ export interface AdminAnalyticsReport {
   browsers: AnalyticsCountItem[];
   activePages: AnalyticsActivePage[];
   recentEvents: AnalyticsRecentEvent[];
+  countries: AnalyticsCountItem[];
+  topLinkClicks: AnalyticsCountItem[];
+  sessions: AnalyticsSession[];
+  sessionTotal: number;
+  sessionPage: number;
+  sessionPageSize: number;
 }

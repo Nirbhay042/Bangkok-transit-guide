@@ -12,7 +12,7 @@ import {
   RecordSiteAnalyticsEventResponse,
 } from "@workspace/api-zod";
 import { takeRateLimit } from "../lib/authSecurity";
-import { hashAnalyticsId } from "../lib/siteAnalytics";
+import { hashAnalyticsId, normalizeAnalyticsCountryCode } from "../lib/siteAnalytics";
 import { pruneExpiredAnalytics } from "../lib/siteAnalyticsRetention";
 
 const router: IRouter = Router();
@@ -36,8 +36,18 @@ router.post("/analytics/events", async (req, res): Promise<void> => {
   }
 
   const event = parsed.data;
+  if (event.eventType === "link_click" && (!event.pageKey || !event.linkKey)) {
+    res.status(400).json({ error: "A page and approved link category are required." });
+    return;
+  }
+  if (event.eventType === "page_duration"
+    && (!event.pageKey || !event.durationSeconds || event.durationSeconds < 1)) {
+    res.status(400).json({ error: "A page and positive duration are required." });
+    return;
+  }
   const sessionHash = hashAnalyticsId(event.sessionId);
   const visitorHash = hashAnalyticsId(event.visitorId);
+  const countryCode = normalizeAnalyticsCountryCode(req.get("X-Country-Code"));
   const now = new Date();
 
   try {
@@ -66,6 +76,7 @@ router.post("/analytics/events", async (req, res): Promise<void> => {
           durationSeconds: 0,
           landingPage: pageKey,
           currentPage: pageKey,
+          countryCode,
           deviceCategory: event.deviceCategory ?? "unknown",
           browserCategory: event.browserCategory ?? "other",
           sourceCategory: event.sourceCategory ?? "unknown",
@@ -89,6 +100,7 @@ router.post("/analytics/events", async (req, res): Promise<void> => {
           durationSeconds: 0,
           landingPage: pageKey,
           currentPage: pageKey,
+          countryCode,
           deviceCategory: event.deviceCategory ?? "unknown",
           browserCategory: event.browserCategory ?? "other",
           sourceCategory: event.sourceCategory ?? "unknown",
@@ -98,15 +110,25 @@ router.post("/analytics/events", async (req, res): Promise<void> => {
           set: {
             lastSeenAt: now,
             currentPage: pageKey,
+            countryCode: sql`coalesce(${siteAnalyticsSessionsTable.countryCode}, ${countryCode})`,
           },
         });
 
-      if (event.eventType === "page_view" || event.eventType === "feature_use") {
+      if (
+        event.eventType === "page_view"
+        || event.eventType === "feature_use"
+        || event.eventType === "link_click"
+        || event.eventType === "page_duration"
+      ) {
         await db.insert(siteAnalyticsEventsTable).values({
           sessionHash,
           eventType: event.eventType,
           pageKey: event.pageKey ?? null,
           featureKey: event.featureKey ?? null,
+          linkKey: event.linkKey ?? null,
+          durationSeconds: event.eventType === "page_duration"
+            ? Math.min(event.durationSeconds ?? 0, 60)
+            : null,
         });
       } else {
         const [session] = await db.select({

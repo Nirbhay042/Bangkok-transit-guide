@@ -1,10 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Activity,
+  ChevronLeft,
+  ChevronRight,
   Download,
   Eye,
   FileSpreadsheet,
+  Globe2,
+  MousePointerClick,
   Printer,
   RefreshCw,
   ShieldCheck,
@@ -28,13 +32,15 @@ import { adminErrorMessage } from "../lib/adminErrorMessage";
 import { adminFetch } from "../lib/admin-fetch";
 import "./AdminAnalytics.css";
 
-type Range = "today" | "7d" | "30d" | "90d" | "custom";
-type WidgetId = "summary" | "trend" | "pages" | "breakdowns" | "live" | "activity";
+type Range = "today" | "yesterday" | "7d" | "30d" | "90d" | "custom";
+type WidgetId = "summary" | "trend" | "daily" | "pages" | "breakdowns" | "sessions" | "live" | "activity";
 const DASHBOARD_WIDGETS: { id: WidgetId; label: string }[] = [
   { id: "summary", label: "Summary metrics" },
   { id: "trend", label: "Traffic trend" },
+  { id: "daily", label: "Daily details" },
   { id: "pages", label: "Popular pages" },
   { id: "breakdowns", label: "Sources and devices" },
+  { id: "sessions", label: "Anonymous sessions" },
   { id: "live", label: "Live activity" },
   { id: "activity", label: "Recent events" },
 ];
@@ -55,8 +61,14 @@ function dateSpan(start: string, end: string): number {
   return Math.floor((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86_400_000) + 1;
 }
 
-async function requestAnalytics(range: Range, startDate: string, endDate: string): Promise<AdminAnalyticsReport> {
+async function requestAnalytics(
+  range: Range,
+  startDate: string,
+  endDate: string,
+  sessionPage: number,
+): Promise<AdminAnalyticsReport> {
   const params = new URLSearchParams({ range });
+  params.set("sessionPage", String(sessionPage));
   if (range === "custom") {
     params.set("startDate", startDate);
     params.set("endDate", endDate);
@@ -123,6 +135,31 @@ const FEATURE_LABELS: Record<string, string> = {
   community: "Community",
 };
 
+const LINK_LABELS: Record<string, string> = {
+  home: "Home",
+  metro: "Metro",
+  hotels: "Hotels",
+  food: "Eat",
+  attractions: "Attractions",
+  markets: "Markets",
+  dashboard: "Dashboard",
+  profile: "Profile",
+  trips: "Trip planner",
+  community: "Community",
+  feedback: "Feedback",
+  other: "Other page",
+  external: "External link",
+};
+
+function countryLabel(code: string): string {
+  if (!/^[A-Z]{2}$/.test(code)) return "Country unavailable";
+  try {
+    return new Intl.DisplayNames(["en"], { type: "region" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
 function reportRows(report: AdminAnalyticsReport): (string | number)[][] {
   return [
     ["Metric", "Value"],
@@ -134,6 +171,7 @@ function reportRows(report: AdminAnalyticsReport): (string | number)[][] {
     ["Sessions", report.metrics.sessions],
     ["Average session duration", formatDuration(report.metrics.averageSessionSeconds)],
     ["Page views", report.metrics.pageViews],
+    ["Approved link clicks", report.metrics.linkClicks],
     ["New registrations", report.metrics.newRegistrations],
     ["Returning visitors", report.metrics.returningVisitors],
     ["Bounce rate", `${report.metrics.bounceRate}%`],
@@ -142,20 +180,35 @@ function reportRows(report: AdminAnalyticsReport): (string | number)[][] {
     ...report.topPages.map((item) => [PAGE_LABELS[item.key] ?? item.key, item.count]),
     [],
     ["Page performance"],
-    ["Page", "Views", "Landing sessions", "Exit sessions", "Average time"],
+    ["Page", "Views", "Landing sessions", "Exit sessions", "Total time", "Avg. time / session"],
     ...report.pagePerformance.map((item) => [
       PAGE_LABELS[item.key] ?? item.key,
       item.views,
       item.landingSessions,
       item.exitSessions,
+      formatDuration(item.totalSeconds),
       formatDuration(item.averageSeconds),
     ]),
     [],
     ["Top features", "Uses"],
     ...report.topFeatures.map((item) => [FEATURE_LABELS[item.key] ?? item.key, item.count]),
     [],
-    ["Date", "Visitors", "Sessions", "Page views", "Registrations"],
-    ...report.daily.map((item) => [item.day, item.visitors, item.sessions, item.pageViews, item.registrations]),
+    ["Visitors by country", "Visitors"],
+    ...report.countries.map((item) => [item.key === "unknown" ? "Country unavailable" : countryLabel(item.key), item.count]),
+    [],
+    ["Approved link clicks", "Clicks"],
+    ...report.topLinkClicks.map((item) => [LINK_LABELS[item.key] ?? item.key, item.count]),
+    [],
+    ["Date", "Visitors", "Sessions", "Page views", "Link clicks", "Avg. session time", "Registrations"],
+    ...report.daily.map((item) => [
+      item.day,
+      item.visitors,
+      item.sessions,
+      item.pageViews,
+      item.linkClicks,
+      formatDuration(item.averageSessionSeconds),
+      item.registrations,
+    ]),
   ] as (string | number)[][];
 }
 
@@ -233,6 +286,7 @@ export default function AdminAnalyticsPanel() {
   const [range, setRange] = useState<Range>("30d");
   const [startDate, setStartDate] = useState(bangkokTodayKey());
   const [endDate, setEndDate] = useState(bangkokTodayKey());
+  const [sessionPage, setSessionPage] = useState(1);
   const [excelExporting, setExcelExporting] = useState(false);
   const [excelExportError, setExcelExportError] = useState("");
   const [widgets, setWidgets] = useState<Record<WidgetId, boolean>>(() => {
@@ -255,11 +309,12 @@ export default function AdminAnalyticsPanel() {
     && customSpan <= 90
   );
   const report = useQuery({
-    queryKey: ["admin-analytics", range, startDate, endDate],
-    queryFn: () => requestAnalytics(range, startDate, endDate),
+    queryKey: ["admin-analytics", range, startDate, endDate, sessionPage],
+    queryFn: () => requestAnalytics(range, startDate, endDate, sessionPage),
     enabled: customDatesValid,
     staleTime: 5 * 60 * 1000,
   });
+  useEffect(() => setSessionPage(1), [range, startDate, endDate]);
   function toggleWidget(id: WidgetId, visible: boolean) {
     setWidgets((current) => {
       const next = { ...current, [id]: visible };
@@ -275,7 +330,7 @@ export default function AdminAnalyticsPanel() {
           <div><span className="mini-label">CONSENTED, PSEUDONYMOUS DATA</span><h2>Traffic &amp; engagement</h2></div>
           <div className="admin-analytics-controls">
             <select aria-label="Analytics date range" value={range} onChange={(event) => setRange(event.target.value as Range)}>
-              <option value="today">Today</option><option value="7d">Last 7 days</option>
+              <option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7d">Last 7 days</option>
               <option value="30d">Last 30 days</option><option value="90d">Last 90 days</option>
               <option value="custom">Custom range</option>
             </select>
@@ -302,6 +357,7 @@ export default function AdminAnalyticsPanel() {
     { label: "Visitors · last 7 days", value: data.metrics.weekVisitors.toLocaleString(), Icon: Users },
     { label: "Visitors · last 30 days", value: data.metrics.monthVisitors.toLocaleString(), Icon: Users },
     { label: "Page views", value: data.metrics.pageViews.toLocaleString(), Icon: Eye },
+    { label: "Approved link clicks", value: data.metrics.linkClicks.toLocaleString(), Icon: MousePointerClick },
     { label: "Average session", value: formatDuration(data.metrics.averageSessionSeconds), Icon: Timer },
     { label: "Pages / session", value: data.metrics.sessions ? (data.metrics.pageViews / data.metrics.sessions).toFixed(2) : "0.00", Icon: Eye },
     { label: "New registrations", value: data.metrics.newRegistrations.toLocaleString(), Icon: Users },
@@ -316,13 +372,14 @@ export default function AdminAnalyticsPanel() {
         <div>
           <span className="mini-label">CONSENTED, PSEUDONYMOUS DATA</span>
           <h2>Traffic &amp; engagement</h2>
-          <p>Analytics excludes visitors who decline or have not chosen. Admin pages and account identifiers are not included.</p>
+          <p>Only opted-in visits are included. Country is shown only; no IP address, city, or account identity is stored.</p>
         </div>
         <div className="admin-analytics-controls">
           <label>
             <span className="sr-only">Analytics date range</span>
             <select value={range} onChange={(event) => setRange(event.target.value as Range)}>
               <option value="today">Today</option>
+              <option value="yesterday">Yesterday</option>
               <option value="7d">Last 7 days</option>
               <option value="30d">Last 30 days</option>
               <option value="90d">Last 90 days</option>
@@ -375,7 +432,7 @@ export default function AdminAnalyticsPanel() {
       <div className="admin-analytics-chart-grid">
         {widgets.trend && <section className="admin-analytics-card admin-analytics-trend">
           <div className="admin-analytics-card-heading">
-            <div><h3>Visitors and activity over time</h3><p>Daily visitors, sessions, page views and registrations</p></div>
+              <div><h3>Visitors and activity over time</h3><p>Daily visitors, sessions, page views, approved link clicks and registrations</p></div>
           </div>
           <div className="admin-analytics-chart">
             <ResponsiveContainer width="100%" height="100%">
@@ -387,6 +444,7 @@ export default function AdminAnalyticsPanel() {
                 <Area type="monotone" dataKey="visitors" name="Visitors" stroke="#1d4ed8" fill="#1d4ed8" fillOpacity={0.12} strokeWidth={2} />
                 <Area type="monotone" dataKey="sessions" name="Sessions" stroke="#159779" fill="#159779" fillOpacity={0.08} strokeWidth={2} />
                 <Area type="monotone" dataKey="pageViews" name="Page views" stroke="#d28a16" fill="#d28a16" fillOpacity={0.06} strokeWidth={2} />
+                <Area type="monotone" dataKey="linkClicks" name="Link clicks" stroke="#7c3aed" fill="#7c3aed" fillOpacity={0.04} strokeWidth={2} />
                 <Area type="monotone" dataKey="registrations" name="Registrations" stroke="#a3488f" fill="#a3488f" fillOpacity={0.04} strokeWidth={2} />
               </AreaChart>
             </ResponsiveContainer>
@@ -412,7 +470,7 @@ export default function AdminAnalyticsPanel() {
           {data.pagePerformance.length > 0 && (
             <div className="admin-analytics-page-table-scroll">
               <table className="admin-analytics-page-table">
-                <thead><tr><th>Page</th><th>Views</th><th>Landings</th><th>Exits</th><th>Avg. time</th></tr></thead>
+                <thead><tr><th>Page</th><th>Views</th><th>Landings</th><th>Exits</th><th>Total time</th><th>Avg. time / session</th></tr></thead>
                 <tbody>
                   {data.pagePerformance.map((item) => (
                     <tr key={item.key}>
@@ -420,6 +478,7 @@ export default function AdminAnalyticsPanel() {
                       <td>{item.views.toLocaleString()}</td>
                       <td>{item.landingSessions.toLocaleString()}</td>
                       <td>{item.exitSessions.toLocaleString()}</td>
+                      <td>{formatDuration(item.totalSeconds)}</td>
                       <td>{formatDuration(item.averageSeconds)}</td>
                     </tr>
                   ))}
@@ -430,12 +489,103 @@ export default function AdminAnalyticsPanel() {
         </section>}
       </div>
 
+      {widgets.daily && <section className="admin-analytics-card admin-analytics-daily">
+        <div className="admin-analytics-card-heading">
+          <div><h3>Daily totals</h3><p>Calendar days use Bangkok time; session time is visitor-visible active time.</p></div>
+        </div>
+        <div className="admin-analytics-page-table-scroll">
+          <table className="admin-analytics-page-table admin-analytics-daily-table">
+            <thead><tr><th>Date</th><th>Visitors</th><th>Sessions</th><th>Page views</th><th>Link clicks</th><th>Avg. session</th></tr></thead>
+            <tbody>
+              {data.daily.map((item) => (
+                <tr key={item.day}>
+                  <th scope="row">{formatDay(item.day)}</th>
+                  <td>{item.visitors.toLocaleString()}</td>
+                  <td>{item.sessions.toLocaleString()}</td>
+                  <td>{item.pageViews.toLocaleString()}</td>
+                  <td>{item.linkClicks.toLocaleString()}</td>
+                  <td>{formatDuration(item.averageSessionSeconds)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>}
+
       {widgets.breakdowns && <div className="admin-analytics-secondary-grid">
         <CountList title="Most used features" items={data.topFeatures} labelMap={FEATURE_LABELS} />
+        <CountList
+          title="Visitors by country"
+          items={data.countries.map((item) => ({
+            ...item,
+            key: item.key === "unknown" ? "Country unavailable" : countryLabel(item.key),
+          }))}
+        />
+        <CountList
+          title="Approved link clicks"
+          items={data.topLinkClicks.map((item) => ({
+            ...item,
+            key: LINK_LABELS[item.key] ?? item.key,
+          }))}
+        />
         <CountList title="Traffic sources" items={data.sources} />
         <CountList title="Device types" items={data.devices} />
         <CountList title="Browsers" items={data.browsers} />
       </div>}
+
+      {widgets.sessions && <section className="admin-analytics-card admin-analytics-sessions">
+        <div className="admin-analytics-card-heading">
+          <div>
+            <h3><Globe2 size={16} aria-hidden="true" /> Anonymous visitor sessions</h3>
+            <p>Country, page sequence, active time and approved link categories; no account or IP details.</p>
+          </div>
+          <span>{data.sessionTotal.toLocaleString()} sessions</span>
+        </div>
+        {data.sessions.length ? (
+          <div className="admin-analytics-session-list">
+            {data.sessions.map((session) => (
+              <details className="admin-analytics-session" key={session.sessionId}>
+                <summary>
+                  <strong>Session {session.sessionId}</strong>
+                  <span>{session.countryCode ? countryLabel(session.countryCode) : "Country unavailable"}</span>
+                  <time dateTime={session.startedAt}>{formatEventTime(session.startedAt)}</time>
+                  <span>{formatDuration(session.durationSeconds)} active</span>
+                </summary>
+                {session.pageSequence.length ? (
+                  <ol className="admin-analytics-journey">
+                    {session.pageSequence.map((visit, index) => (
+                      <li key={`${visit.visitedAt}-${visit.pageKey}-${index}`}>
+                        <strong>{PAGE_LABELS[visit.pageKey] ?? visit.pageKey}</strong>
+                        <span>{formatEventTime(visit.visitedAt)}</span>
+                        <span>{formatDuration(visit.durationSeconds)} on page</span>
+                        <span>
+                          {visit.clickKeys.length
+                            ? `${visit.clickKeys.length} click${visit.clickKeys.length === 1 ? "" : "s"}: ${visit.clickKeys.map((key) => LINK_LABELS[key] ?? key).join(", ")}`
+                            : "No approved link clicks"}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                ) : <p className="admin-analytics-empty">No page sequence was recorded for this session.</p>}
+              </details>
+            ))}
+          </div>
+        ) : <p className="admin-analytics-empty">No consented sessions for this period.</p>}
+        {data.sessionTotal > data.sessionPageSize && (
+          <div className="admin-analytics-session-pagination">
+            <span>
+              Showing {(data.sessionPage - 1) * data.sessionPageSize + 1}–
+              {Math.min(data.sessionPage * data.sessionPageSize, data.sessionTotal)} of {data.sessionTotal}
+            </span>
+            <button type="button" disabled={data.sessionPage <= 1} onClick={() => setSessionPage((page) => Math.max(1, page - 1))}>
+              <ChevronLeft size={15} /> Previous
+            </button>
+            <button type="button" disabled={data.sessionPage * data.sessionPageSize >= data.sessionTotal} onClick={() => setSessionPage((page) => page + 1)}>
+              Next <ChevronRight size={15} />
+            </button>
+          </div>
+        )}
+      </section>}
 
       <div className="admin-analytics-lower-grid">
         {widgets.live && <section className="admin-analytics-card">
@@ -477,7 +627,9 @@ export default function AdminAnalyticsPanel() {
                 <span className="admin-analytics-event-type">
                   {event.eventType === "feature_use"
                     ? FEATURE_LABELS[event.featureKey ?? ""] ?? "Feature use"
-                    : event.eventType === "page_view" ? "Page view" : "Session started"}
+                    : event.eventType === "link_click"
+                      ? `Link click · ${LINK_LABELS[event.linkKey ?? ""] ?? "Approved link"}`
+                      : event.eventType === "page_view" ? "Page view" : "Session started"}
                 </span>
                 <span>{event.pageKey ? PAGE_LABELS[event.pageKey] ?? event.pageKey : "—"}</span>
                 <time dateTime={event.createdAt}>{formatEventTime(event.createdAt)}</time>
@@ -488,7 +640,7 @@ export default function AdminAnalyticsPanel() {
       </section>}
 
       <p className="admin-analytics-footnote">
-        Metrics start after the next publish and cannot be backfilled. Counts exclude visitors who decline analytics; location-level data and account-linked browsing history are not collected. The retention period is 90 days.
+        Metrics begin after publish and cannot be backfilled. Counts exclude visitors who decline analytics. Country is reported only when Replit supplies it; raw IP, city, region, coordinates and account-linked browsing history are not stored. Analytics expires within 90 days.
       </p>
     </section>
   );

@@ -90,7 +90,7 @@ paths:
           required: false
           schema:
             type: string
-            enum: [today, 7d, 30d, 90d, custom]
+            enum: [today, yesterday, 7d, 30d, 90d, custom]
             default: 30d
         - in: query
           name: startDate
@@ -106,6 +106,15 @@ paths:
           schema:
             type: string
             format: date
+        - in: query
+          name: sessionPage
+          required: false
+          description: Page number for the anonymous session drill-down
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100000
+            default: 1
       responses:
         "200":
           description: Aggregated traffic and account analytics
@@ -2012,13 +2021,16 @@ components:
           format: uuid
         eventType:
           type: string
-          enum: [session_start, page_view, feature_use, heartbeat, session_end]
+          enum: [session_start, page_view, feature_use, heartbeat, session_end, page_duration, link_click]
         pageKey:
           type: string
           enum: [home, metro, hotels, food, attractions, markets, dashboard, profile, trips, community, feedback, other]
         featureKey:
           type: string
           enum: [route_planner, directory_search, nearby_places, metro_route, trip_planner, save_favorite, review, community]
+        linkKey:
+          type: string
+          enum: [home, metro, hotels, food, attractions, markets, dashboard, profile, trips, community, feedback, other, external]
         durationSeconds:
           type: integer
           minimum: 0
@@ -2064,9 +2076,13 @@ components:
           type: integer
         pageViews:
           type: integer
+        linkClicks:
+          type: integer
+        averageSessionSeconds:
+          type: number
         registrations:
           type: integer
-      required: [day, visitors, sessions, pageViews, registrations]
+      required: [day, visitors, sessions, pageViews, linkClicks, averageSessionSeconds, registrations]
     AnalyticsCountItem:
       type: object
       properties:
@@ -2092,10 +2108,47 @@ components:
           type: ["string", "null"]
         featureKey:
           type: ["string", "null"]
+        linkKey:
+          type: ["string", "null"]
         createdAt:
           type: string
           format: date-time
-      required: [eventType, pageKey, featureKey, createdAt]
+      required: [eventType, pageKey, featureKey, linkKey, createdAt]
+    AnalyticsSessionPage:
+      type: object
+      properties:
+        pageKey:
+          type: string
+        visitedAt:
+          type: string
+          format: date-time
+        durationSeconds:
+          type: integer
+        clickKeys:
+          type: array
+          items:
+            type: string
+            enum: [home, metro, hotels, food, attractions, markets, dashboard, profile, trips, community, feedback, other, external]
+      required: [pageKey, visitedAt, durationSeconds, clickKeys]
+    AnalyticsSession:
+      type: object
+      properties:
+        sessionId:
+          type: string
+          description: Short pseudonymous session label; never an account identifier
+        countryCode:
+          type: ["string", "null"]
+          pattern: "^[A-Z]{2}$"
+        startedAt:
+          type: string
+          format: date-time
+        durationSeconds:
+          type: integer
+        pageSequence:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalyticsSessionPage"
+      required: [sessionId, countryCode, startedAt, durationSeconds, pageSequence]
     AdminOverviewRecentRegistration:
       type: object
       properties:
@@ -3060,6 +3113,8 @@ components:
         subscriptionStatus:
           type: string
           enum: [not_configured]
+        linkClicks:
+          type: integer
         passwordValuesStored:
           type: boolean
       required:
@@ -3076,13 +3131,14 @@ components:
         - bounceRate
         - newRegistrations
         - subscriptionStatus
+        - linkClicks
         - passwordValuesStored
     AdminAnalyticsReport:
       type: object
       properties:
         range:
           type: string
-          enum: [today, 7d, 30d, 90d, custom]
+          enum: [today, yesterday, 7d, 30d, 90d, custom]
         registrationsComplete:
           type: boolean
         metrics:
@@ -3123,6 +3179,24 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AnalyticsRecentEvent"
+        countries:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalyticsCountItem"
+        topLinkClicks:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalyticsCountItem"
+        sessions:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalyticsSession"
+        sessionTotal:
+          type: integer
+        sessionPage:
+          type: integer
+        sessionPageSize:
+          type: integer
       required:
         - range
         - registrationsComplete
@@ -3136,6 +3210,12 @@ components:
         - browsers
         - activePages
         - recentEvents
+        - countries
+        - topLinkClicks
+        - sessions
+        - sessionTotal
+        - sessionPage
+        - sessionPageSize
     AnalyticsPagePerformance:
       type: object
       properties:
@@ -3147,9 +3227,11 @@ components:
           type: integer
         exitSessions:
           type: integer
+        totalSeconds:
+          type: integer
         averageSeconds:
           type: number
-      required: [key, views, landingSessions, exitSessions, averageSeconds]
+      required: [key, views, landingSessions, exitSessions, totalSeconds, averageSeconds]
     HealthStatus:
       type: object
       properties:

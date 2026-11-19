@@ -111,7 +111,7 @@
 }
 
 .admin-analytics-secondary-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .admin-analytics-card {
@@ -398,4 +398,132 @@
 
 .admin-analytics-page-table tbody th {
   font-weight: 600;
+}
+
+.admin-analytics-sessions {
+  min-width: 0;
+}
+
+.admin-analytics-sessions .admin-analytics-card-heading h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.admin-analytics-session-list {
+  display: grid;
+  gap: 8px;
+}
+
+.admin-analytics-session {
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fbfcfe;
+}
+
+.admin-analytics-session summary {
+  display: grid;
+  grid-template-columns: minmax(120px, .7fr) minmax(120px, .7fr) minmax(150px, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  color: #56657b;
+  font-size: 11px;
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+.admin-analytics-session summary strong {
+  color: #263c59;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-analytics-session summary time {
+  color: #77849a;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-analytics-journey {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0 12px 12px 38px;
+}
+
+.admin-analytics-journey li {
+  display: grid;
+  grid-template-columns: minmax(100px, .6fr) minmax(140px, .9fr) minmax(90px, .5fr) minmax(160px, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: #f2f6fb;
+  color: #637187;
+  font-size: 11px;
+}
+
+.admin-analytics-journey li strong {
+  color: #2d4564;
+}
+
+.admin-analytics-session-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+  color: #68768a;
+  font-size: 11px;
+}
+
+.admin-analytics-session-pagination button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 0 9px;
+  border: 1px solid #d7e0ed;
+  border-radius: 8px;
+  background: #fff;
+  color: #34435a;
+  font: 650 11px var(--app-font-sans, sans-serif);
+  cursor: pointer;
+}
+
+.admin-analytics-session-pagination button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.admin-analytics-daily-table {
+  min-width: 640px;
+}
+
+@media (max-width: 920px) {
+  .admin-analytics-session summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-analytics-journey li {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 460px) {
+  .admin-analytics-session summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-analytics-journey {
+    padding-left: 28px;
+  }
+
+  .admin-analytics-journey li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-analytics-session-pagination {
+    flex-wrap: wrap;
+  }
 }

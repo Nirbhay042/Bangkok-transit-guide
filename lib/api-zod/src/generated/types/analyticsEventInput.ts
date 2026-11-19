@@ -9,6 +9,7 @@ import type { AnalyticsEventInputBrowserCategory } from './analyticsEventInputBr
 import type { AnalyticsEventInputDeviceCategory } from './analyticsEventInputDeviceCategory';
 import type { AnalyticsEventInputEventType } from './analyticsEventInputEventType';
 import type { AnalyticsEventInputFeatureKey } from './analyticsEventInputFeatureKey';
+import type { AnalyticsEventInputLinkKey } from './analyticsEventInputLinkKey';
 import type { AnalyticsEventInputPageKey } from './analyticsEventInputPageKey';
 import type { AnalyticsEventInputSourceCategory } from './analyticsEventInputSourceCategory';
 
@@ -18,6 +19,7 @@ export interface AnalyticsEventInput {
   eventType: AnalyticsEventInputEventType;
   pageKey?: AnalyticsEventInputPageKey;
   featureKey?: AnalyticsEventInputFeatureKey;
+  linkKey?: AnalyticsEventInputLinkKey;
   /**
      * @minimum 0
      * @maximum 86400

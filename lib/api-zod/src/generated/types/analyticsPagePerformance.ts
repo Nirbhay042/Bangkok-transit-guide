@@ -11,5 +11,6 @@ export interface AnalyticsPagePerformance {
   views: number;
   landingSessions: number;
   exitSessions: number;
+  totalSeconds: number;
   averageSeconds: number;
 }

@@ -1,4 +1,4 @@
-import { and, desc, gte, isNull, lt, sql } from "drizzle-orm";
+import { and, asc, desc, gte, inArray, isNull, lt, sql } from "drizzle-orm";
 import { Router, type IRouter } from "express";
 import { clerkClient } from "@clerk/express";
 import {
@@ -11,7 +11,12 @@ import {
   GetAdminAnalyticsResponse,
 } from "@workspace/api-zod";
 import { requireAdmin, requireAuth } from "../middlewares/auth";
-import { getBangkokDateKey, getBangkokDayStart } from "../lib/siteAnalytics";
+import {
+  buildAnalyticsPageSequence,
+  getBangkokDateKey,
+  getBangkokDayStart,
+  parseAnalyticsDateParam,
+} from "../lib/siteAnalytics";
 import { pruneExpiredAnalytics } from "../lib/siteAnalyticsRetention";
 import { listFirebaseUsers, usesFirebaseAuth } from "../lib/firebaseAdminUsers";
 
@@ -50,7 +55,13 @@ async function countVisitorsSince(start: Date): Promise<number> {
 }
 
 router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Promise<void> => {
-  const query = GetAdminAnalyticsQueryParams.safeParse(req.query);
+  const startDate = parseAnalyticsDateParam(req.query.startDate);
+  const endDate = parseAnalyticsDateParam(req.query.endDate);
+  if (startDate === null || endDate === null) {
+    res.status(400).json({ error: "Choose valid custom date values." });
+    return;
+  }
+  const query = GetAdminAnalyticsQueryParams.safeParse({ ...req.query, startDate, endDate });
   if (!query.success) {
     res.status(400).json({ error: "Choose today, 7, 30, 90 days, or a valid custom date range." });
     return;
@@ -76,11 +87,17 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
     }
     rangeStart = customStart;
     rangeEndExclusive = new Date(customEnd.getTime() + BANGKOK_DAY_MS);
+  } else if (query.data.range === "yesterday") {
+    days = 1;
+    rangeEndExclusive = todayStart;
+    rangeStart = new Date(todayStart.getTime() - BANGKOK_DAY_MS);
   } else {
     days = query.data.range === "today" ? 1 : Number(query.data.range.slice(0, -1));
     rangeEndExclusive = new Date(todayStart.getTime() + BANGKOK_DAY_MS);
     rangeStart = new Date(rangeEndExclusive.getTime() - days * BANGKOK_DAY_MS);
   }
+  const sessionPage = query.data.sessionPage ?? 1;
+  const sessionPageSize = 25;
   const weekStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
   const monthStart = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
   const activeSince = new Date(now.getTime() - 5 * 60 * 1000);
@@ -95,6 +112,7 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
     const [
       [sessionSummary],
       pageViewsSummary,
+      linkClicksSummary,
       [activeSummary],
       registrationSummary,
       todayVisitors,
@@ -107,12 +125,16 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
       pagePerformanceResult,
       topPagesResult,
       topFeaturesResult,
+      countriesResult,
+      topLinkClicksResult,
       sourcesResult,
       devicesResult,
       browsersResult,
       activePagesResult,
       recentEventsResult,
       userCount,
+      sessionCountResult,
+      sessionRows,
     ] = await Promise.all([
       db.select({
         sessions: sql<number>`count(*)::int`,
@@ -127,6 +149,9 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
       db.select({ total: sql<number>`count(*)::int` })
         .from(siteAnalyticsEventsTable)
         .where(andEventTypeInRange("page_view", rangeStart, rangeEndExclusive)),
+      db.select({ total: sql<number>`count(*)::int` })
+        .from(siteAnalyticsEventsTable)
+        .where(andEventTypeInRange("link_click", rangeStart, rangeEndExclusive)),
       db.select({ total: sql<number>`count(*)::int` })
         .from(siteAnalyticsSessionsTable)
         .where(and(
@@ -181,7 +206,7 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
         SELECT to_char(date_trunc('day', started_at AT TIME ZONE 'Asia/Bangkok'), 'YYYY-MM-DD') AS day,
           count(DISTINCT visitor_hash)::int AS visitors,
           count(*)::int AS sessions,
-          coalesce(round(avg(duration_seconds)), 0)::int AS average_seconds
+          coalesce(round(avg(duration_seconds)), 0)::int AS average_session_seconds
         FROM site_analytics_sessions
         WHERE started_at >= ${rangeStart} AND started_at < ${rangeEndExclusive}
         GROUP BY 1
@@ -189,29 +214,42 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
       `),
       db.execute(sql`
         SELECT to_char(date_trunc('day', created_at AT TIME ZONE 'Asia/Bangkok'), 'YYYY-MM-DD') AS day,
-          count(*) FILTER (WHERE event_type = 'page_view')::int AS page_views
+          count(*) FILTER (WHERE event_type = 'page_view')::int AS page_views,
+          count(*) FILTER (WHERE event_type = 'link_click')::int AS link_clicks
         FROM site_analytics_events
         WHERE created_at >= ${rangeStart} AND created_at < ${rangeEndExclusive}
         GROUP BY 1
         ORDER BY 1
       `),
       db.execute(sql`
-        SELECT page_key AS key,
-          count(*)::int AS views,
-          count(*) FILTER (WHERE position_in_session = 1)::int AS landing_sessions,
-          count(*) FILTER (WHERE reverse_position_in_session = 1)::int AS exit_sessions,
-          coalesce(round((avg(seconds_on_page) FILTER (WHERE seconds_on_page >= 0 AND seconds_on_page <= 1800))::numeric, 1), 0)::float AS average_seconds
-        FROM (
-          SELECT session_hash, page_key,
-            row_number() OVER (PARTITION BY session_hash ORDER BY created_at, id) AS position_in_session,
-            row_number() OVER (PARTITION BY session_hash ORDER BY created_at DESC, id DESC) AS reverse_position_in_session,
-            extract(epoch FROM (lead(created_at) OVER (PARTITION BY session_hash ORDER BY created_at, id) - created_at)) AS seconds_on_page
+        WITH page_views AS (
+          SELECT page_key,
+            count(*)::int AS views,
+            count(*) FILTER (WHERE position_in_session = 1)::int AS landing_sessions,
+            count(*) FILTER (WHERE reverse_position_in_session = 1)::int AS exit_sessions
+          FROM (
+            SELECT session_hash, page_key,
+              row_number() OVER (PARTITION BY session_hash ORDER BY created_at, id) AS position_in_session,
+              row_number() OVER (PARTITION BY session_hash ORDER BY created_at DESC, id DESC) AS reverse_position_in_session
+            FROM site_analytics_events
+            WHERE event_type = 'page_view' AND created_at >= ${rangeStart}
+              AND created_at < ${rangeEndExclusive} AND page_key IS NOT NULL
+          ) AS page_events
+          GROUP BY page_key
+        ), page_times AS (
+          SELECT page_key, sum(duration_seconds)::int AS total_seconds,
+            count(DISTINCT session_hash)::int AS sessions_with_time
           FROM site_analytics_events
-          WHERE event_type = 'page_view' AND created_at >= ${rangeStart}
+          WHERE event_type = 'page_duration' AND created_at >= ${rangeStart}
             AND created_at < ${rangeEndExclusive} AND page_key IS NOT NULL
-        ) AS page_events
-        GROUP BY page_key
-        ORDER BY views DESC
+          GROUP BY page_key
+        )
+        SELECT page_views.page_key AS key, page_views.views, page_views.landing_sessions,
+          page_views.exit_sessions, coalesce(page_times.total_seconds, 0)::int AS total_seconds,
+          coalesce(round(page_times.total_seconds::numeric / nullif(page_times.sessions_with_time, 0), 1), 0)::float AS average_seconds
+        FROM page_views
+        LEFT JOIN page_times USING (page_key)
+        ORDER BY page_views.views DESC
         LIMIT 10
       `),
       db.execute(sql`
@@ -227,6 +265,22 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
         WHERE event_type = 'feature_use' AND created_at >= ${rangeStart}
           AND created_at < ${rangeEndExclusive} AND feature_key IS NOT NULL
         GROUP BY feature_key ORDER BY count DESC LIMIT 8
+      `),
+      db.execute(sql`
+        SELECT coalesce(country_code, 'unknown') AS key,
+          count(DISTINCT visitor_hash)::int AS count
+        FROM site_analytics_sessions
+        WHERE started_at >= ${rangeStart} AND started_at < ${rangeEndExclusive}
+        GROUP BY country_code
+        ORDER BY count DESC, key
+        LIMIT 30
+      `),
+      db.execute(sql`
+        SELECT link_key AS key, count(*)::int AS count
+        FROM site_analytics_events
+        WHERE event_type = 'link_click' AND created_at >= ${rangeStart}
+          AND created_at < ${rangeEndExclusive} AND link_key IS NOT NULL
+        GROUP BY link_key ORDER BY count DESC LIMIT 12
       `),
       db.execute(sql`
         SELECT source_category AS key, count(*)::int AS count
@@ -256,10 +310,12 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
         eventType: siteAnalyticsEventsTable.eventType,
         pageKey: siteAnalyticsEventsTable.pageKey,
         featureKey: siteAnalyticsEventsTable.featureKey,
+        linkKey: siteAnalyticsEventsTable.linkKey,
         createdAt: siteAnalyticsEventsTable.createdAt,
       })
         .from(siteAnalyticsEventsTable)
         .where(and(
+          inArray(siteAnalyticsEventsTable.eventType, ["session_start", "page_view", "feature_use", "link_click"]),
           gte(siteAnalyticsEventsTable.createdAt, rangeStart),
           lt(siteAnalyticsEventsTable.createdAt, rangeEndExclusive),
         ))
@@ -268,7 +324,52 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
       firebaseUsers
         ? Promise.resolve({ totalCount: firebaseUsers.length })
         : clerkClient.users.getUserList({ limit: 1 }),
+      db.select({ total: sql<number>`count(*)::int` })
+        .from(siteAnalyticsSessionsTable)
+        .where(and(
+          gte(siteAnalyticsSessionsTable.startedAt, rangeStart),
+          lt(siteAnalyticsSessionsTable.startedAt, rangeEndExclusive),
+        )),
+      db.select({
+        sessionHash: siteAnalyticsSessionsTable.sessionHash,
+        countryCode: siteAnalyticsSessionsTable.countryCode,
+        startedAt: siteAnalyticsSessionsTable.startedAt,
+        durationSeconds: siteAnalyticsSessionsTable.durationSeconds,
+      })
+        .from(siteAnalyticsSessionsTable)
+        .where(and(
+          gte(siteAnalyticsSessionsTable.startedAt, rangeStart),
+          lt(siteAnalyticsSessionsTable.startedAt, rangeEndExclusive),
+        ))
+        .orderBy(desc(siteAnalyticsSessionsTable.startedAt))
+        .limit(sessionPageSize)
+        .offset((sessionPage - 1) * sessionPageSize),
     ]);
+
+    const sessionHashes = sessionRows.map((session) => session.sessionHash);
+    const sessionEventRows = sessionHashes.length
+      ? await db.select({
+          sessionHash: siteAnalyticsEventsTable.sessionHash,
+          eventType: siteAnalyticsEventsTable.eventType,
+          pageKey: siteAnalyticsEventsTable.pageKey,
+          linkKey: siteAnalyticsEventsTable.linkKey,
+          durationSeconds: siteAnalyticsEventsTable.durationSeconds,
+          createdAt: siteAnalyticsEventsTable.createdAt,
+        })
+          .from(siteAnalyticsEventsTable)
+          .where(and(
+            inArray(siteAnalyticsEventsTable.sessionHash, sessionHashes),
+            gte(siteAnalyticsEventsTable.createdAt, rangeStart),
+            lt(siteAnalyticsEventsTable.createdAt, rangeEndExclusive),
+          ))
+          .orderBy(asc(siteAnalyticsEventsTable.createdAt), asc(siteAnalyticsEventsTable.id))
+      : [];
+    const journeyBySession = new Map<string, typeof sessionEventRows>();
+    for (const event of sessionEventRows) {
+      const sessionEvents = journeyBySession.get(event.sessionHash) ?? [];
+      sessionEvents.push(event);
+      journeyBySession.set(event.sessionHash, sessionEvents);
+    }
 
     const registrationTotal = registrationSummary.totalCount;
     const registrationPages = Math.min(
@@ -306,11 +407,15 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
       {
         visitors: numberValue(row.visitors),
         sessions: numberValue(row.sessions),
+        averageSessionSeconds: numberValue(row.average_session_seconds),
       },
     ]));
-    const pageViewsByDay = new Map(asRows(eventDailyResult).map((row) => [
+    const eventsByDay = new Map(asRows(eventDailyResult).map((row) => [
       String(row.day),
-      numberValue(row.page_views),
+      {
+        pageViews: numberValue(row.page_views),
+        linkClicks: numberValue(row.link_clicks),
+      },
     ]));
     const daily = Array.from({ length: days }, (_, index) => {
       const date = new Date(rangeStart.getTime() + index * BANGKOK_DAY_MS);
@@ -320,12 +425,18 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
         day: new Date(`${day}T00:00:00.000Z`),
         visitors: dailySessions?.visitors ?? 0,
         sessions: dailySessions?.sessions ?? 0,
-        pageViews: pageViewsByDay.get(day) ?? 0,
+        pageViews: eventsByDay.get(day)?.pageViews ?? 0,
+        linkClicks: eventsByDay.get(day)?.linkClicks ?? 0,
+        averageSessionSeconds: dailySessions?.averageSessionSeconds ?? 0,
         registrations: registrationCounts.get(day) ?? 0,
       };
     });
 
     const pageViewCount = numberValue(pageViewsSummary[0]?.total);
+    const countryLabels = asRows(countriesResult).map((row) => ({
+      key: String(row.key),
+      count: numberValue(row.count),
+    }));
     const report = {
       range: query.data.range,
       registrationsComplete,
@@ -337,6 +448,7 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
         monthVisitors,
         returningVisitors: numberValue(asRows(returningResult)[0]?.total),
         pageViews: pageViewCount,
+        linkClicks: numberValue(linkClicksSummary[0]?.total),
         sessions: numberValue(sessionSummary?.sessions),
         activeSessions: numberValue(activeSummary?.total),
         averageSessionSeconds: numberValue(sessionSummary?.averageSessionSeconds),
@@ -355,6 +467,7 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
         views: numberValue(row.views),
         landingSessions: numberValue(row.landing_sessions),
         exitSessions: numberValue(row.exit_sessions),
+        totalSeconds: numberValue(row.total_seconds),
         averageSeconds: numberValue(row.average_seconds),
       })),
       topFeatures: asRows(topFeaturesResult).map((row) => ({
@@ -377,10 +490,31 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
         pageKey: String(row.page_key),
         activeSessions: numberValue(row.active_sessions),
       })),
+      countries: countryLabels,
+      topLinkClicks: asRows(topLinkClicksResult).map((row) => ({
+        key: String(row.key),
+        count: numberValue(row.count),
+      })),
+      sessions: sessionRows.map((session) => ({
+        sessionId: session.sessionHash.slice(0, 12),
+        countryCode: session.countryCode,
+        startedAt: session.startedAt,
+        durationSeconds: session.durationSeconds,
+        pageSequence: buildAnalyticsPageSequence(journeyBySession.get(session.sessionHash) ?? []).map((visit) => ({
+          pageKey: visit.pageKey,
+          visitedAt: visit.visitedAt,
+          durationSeconds: visit.durationSeconds,
+          clickKeys: visit.clickKeys,
+        })),
+      })),
+      sessionTotal: numberValue(sessionCountResult[0]?.total),
+      sessionPage,
+      sessionPageSize,
       recentEvents: recentEventsResult.map((event) => ({
         eventType: event.eventType,
         pageKey: event.pageKey,
         featureKey: event.featureKey,
+        linkKey: event.linkKey,
         createdAt: event.createdAt,
       })),
     };

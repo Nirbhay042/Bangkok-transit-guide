@@ -19,9 +19,10 @@ export const recordSiteAnalyticsEventBodyDurationSecondsMax = 86400;
 export const RecordSiteAnalyticsEventBody = zod.object({
   "visitorId": zod.string().uuid(),
   "sessionId": zod.string().uuid(),
-  "eventType": zod.enum(['session_start', 'page_view', 'feature_use', 'heartbeat', 'session_end']),
+  "eventType": zod.enum(['session_start', 'page_view', 'feature_use', 'heartbeat', 'session_end', 'page_duration', 'link_click']),
   "pageKey": zod.enum(['home', 'metro', 'hotels', 'food', 'attractions', 'markets', 'dashboard', 'profile', 'trips', 'community', 'feedback', 'other']).optional(),
   "featureKey": zod.enum(['route_planner', 'directory_search', 'nearby_places', 'metro_route', 'trip_planner', 'save_favorite', 'review', 'community']).optional(),
+  "linkKey": zod.enum(['home', 'metro', 'hotels', 'food', 'attractions', 'markets', 'dashboard', 'profile', 'trips', 'community', 'feedback', 'other', 'external']).optional(),
   "durationSeconds": zod.number().int().min(recordSiteAnalyticsEventBodyDurationSecondsMin).max(recordSiteAnalyticsEventBodyDurationSecondsMax).optional(),
   "deviceCategory": zod.enum(['mobile', 'tablet', 'desktop', 'unknown']).optional(),
   "browserCategory": zod.enum(['chrome', 'safari', 'firefox', 'edge', 'other']).optional(),
@@ -49,15 +50,23 @@ export const ForgetSiteAnalyticsResponse = zod.object({
  * @summary Get privacy-limited traffic and account analytics
  */
 export const getAdminAnalyticsQueryRangeDefault = `30d`;
+export const getAdminAnalyticsQuerySessionPageDefault = 1;
+export const getAdminAnalyticsQuerySessionPageMax = 100000;
+
+
 
 export const GetAdminAnalyticsQueryParams = zod.object({
-  "range": zod.enum(['today', '7d', '30d', '90d', 'custom']).default(getAdminAnalyticsQueryRangeDefault),
+  "range": zod.enum(['today', 'yesterday', '7d', '30d', '90d', 'custom']).default(getAdminAnalyticsQueryRangeDefault),
   "startDate": zod.date().optional().describe('Bangkok calendar date for a custom report range, inclusive'),
-  "endDate": zod.date().optional().describe('Bangkok calendar date for a custom report range, inclusive')
+  "endDate": zod.date().optional().describe('Bangkok calendar date for a custom report range, inclusive'),
+  "sessionPage": zod.coerce.number().int().min(1).max(getAdminAnalyticsQuerySessionPageMax).default(getAdminAnalyticsQuerySessionPageDefault).describe('Page number for the anonymous session drill-down')
 })
 
+export const getAdminAnalyticsResponseSessionsItemCountryCodeRegExp = new RegExp('^[A-Z]{2}$');
+
+
 export const GetAdminAnalyticsResponse = zod.object({
-  "range": zod.enum(['today', '7d', '30d', '90d', 'custom']),
+  "range": zod.enum(['today', 'yesterday', '7d', '30d', '90d', 'custom']),
   "registrationsComplete": zod.boolean(),
   "metrics": zod.object({
   "registeredUsers": zod.number().int(),
@@ -73,6 +82,7 @@ export const GetAdminAnalyticsResponse = zod.object({
   "bounceRate": zod.number(),
   "newRegistrations": zod.number().int(),
   "subscriptionStatus": zod.enum(['not_configured']),
+  "linkClicks": zod.number().int(),
   "passwordValuesStored": zod.boolean()
 }),
   "daily": zod.array(zod.object({
@@ -80,6 +90,8 @@ export const GetAdminAnalyticsResponse = zod.object({
   "visitors": zod.number().int(),
   "sessions": zod.number().int(),
   "pageViews": zod.number().int(),
+  "linkClicks": zod.number().int(),
+  "averageSessionSeconds": zod.number(),
   "registrations": zod.number().int()
 })),
   "topPages": zod.array(zod.object({
@@ -91,6 +103,7 @@ export const GetAdminAnalyticsResponse = zod.object({
   "views": zod.number().int(),
   "landingSessions": zod.number().int(),
   "exitSessions": zod.number().int(),
+  "totalSeconds": zod.number().int(),
   "averageSeconds": zod.number()
 })),
   "topFeatures": zod.array(zod.object({
@@ -117,8 +130,32 @@ export const GetAdminAnalyticsResponse = zod.object({
   "eventType": zod.string(),
   "pageKey": zod.string().nullable(),
   "featureKey": zod.string().nullable(),
+  "linkKey": zod.string().nullable(),
   "createdAt": zod.coerce.date()
+})),
+  "countries": zod.array(zod.object({
+  "key": zod.string(),
+  "count": zod.number().int()
+})),
+  "topLinkClicks": zod.array(zod.object({
+  "key": zod.string(),
+  "count": zod.number().int()
+})),
+  "sessions": zod.array(zod.object({
+  "sessionId": zod.string().describe('Short pseudonymous session label; never an account identifier'),
+  "countryCode": zod.string().regex(getAdminAnalyticsResponseSessionsItemCountryCodeRegExp).nullable(),
+  "startedAt": zod.coerce.date(),
+  "durationSeconds": zod.number().int(),
+  "pageSequence": zod.array(zod.object({
+  "pageKey": zod.string(),
+  "visitedAt": zod.coerce.date(),
+  "durationSeconds": zod.number().int(),
+  "clickKeys": zod.array(zod.enum(['home', 'metro', 'hotels', 'food', 'attractions', 'markets', 'dashboard', 'profile', 'trips', 'community', 'feedback', 'other', 'external']))
 }))
+})),
+  "sessionTotal": zod.number().int(),
+  "sessionPage": zod.number().int(),
+  "sessionPageSize": zod.number().int()
 })
 
 

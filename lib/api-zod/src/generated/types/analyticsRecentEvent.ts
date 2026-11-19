@@ -12,5 +12,7 @@ export interface AnalyticsRecentEvent {
   pageKey: string | null;
   /** @nullable */
   featureKey: string | null;
+  /** @nullable */
+  linkKey: string | null;
   createdAt: Date;
 }

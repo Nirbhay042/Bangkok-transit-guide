@@ -21,5 +21,6 @@ export interface AdminAnalyticsMetrics {
   bounceRate: number;
   newRegistrations: number;
   subscriptionStatus: AdminAnalyticsMetricsSubscriptionStatus;
+  linkClicks: number;
   passwordValuesStored: boolean;
 }

@@ -14,6 +14,8 @@ export const AnalyticsEventInputEventType = {
   feature_use: 'feature_use',
   heartbeat: 'heartbeat',
   session_end: 'session_end',
+  page_duration: 'page_duration',
+  link_click: 'link_click',
 } as const;
 
 export type AnalyticsEventInputPageKey = typeof AnalyticsEventInputPageKey[keyof typeof AnalyticsEventInputPageKey];
@@ -46,6 +48,25 @@ export const AnalyticsEventInputFeatureKey = {
   save_favorite: 'save_favorite',
   review: 'review',
   community: 'community',
+} as const;
+
+export type AnalyticsEventInputLinkKey = typeof AnalyticsEventInputLinkKey[keyof typeof AnalyticsEventInputLinkKey];
+
+
+export const AnalyticsEventInputLinkKey = {
+  home: 'home',
+  metro: 'metro',
+  hotels: 'hotels',
+  food: 'food',
+  attractions: 'attractions',
+  markets: 'markets',
+  dashboard: 'dashboard',
+  profile: 'profile',
+  trips: 'trips',
+  community: 'community',
+  feedback: 'feedback',
+  other: 'other',
+  external: 'external',
 } as const;
 
 export type AnalyticsEventInputDeviceCategory = typeof AnalyticsEventInputDeviceCategory[keyof typeof AnalyticsEventInputDeviceCategory];
@@ -86,6 +107,7 @@ export interface AnalyticsEventInput {
   eventType: AnalyticsEventInputEventType;
   pageKey?: AnalyticsEventInputPageKey;
   featureKey?: AnalyticsEventInputFeatureKey;
+  linkKey?: AnalyticsEventInputLinkKey;
   /**
      * @minimum 0
      * @maximum 86400
@@ -113,6 +135,8 @@ export interface AnalyticsDailyPoint {
   visitors: number;
   sessions: number;
   pageViews: number;
+  linkClicks: number;
+  averageSessionSeconds: number;
   registrations: number;
 }
 
@@ -132,7 +156,48 @@ export interface AnalyticsRecentEvent {
   pageKey: string | null;
   /** @nullable */
   featureKey: string | null;
+  /** @nullable */
+  linkKey: string | null;
   createdAt: string;
+}
+
+export type AnalyticsSessionPageClickKeysItem = typeof AnalyticsSessionPageClickKeysItem[keyof typeof AnalyticsSessionPageClickKeysItem];
+
+
+export const AnalyticsSessionPageClickKeysItem = {
+  home: 'home',
+  metro: 'metro',
+  hotels: 'hotels',
+  food: 'food',
+  attractions: 'attractions',
+  markets: 'markets',
+  dashboard: 'dashboard',
+  profile: 'profile',
+  trips: 'trips',
+  community: 'community',
+  feedback: 'feedback',
+  other: 'other',
+  external: 'external',
+} as const;
+
+export interface AnalyticsSessionPage {
+  pageKey: string;
+  visitedAt: string;
+  durationSeconds: number;
+  clickKeys: AnalyticsSessionPageClickKeysItem[];
+}
+
+export interface AnalyticsSession {
+  /** Short pseudonymous session label; never an account identifier */
+  sessionId: string;
+  /**
+     * @nullable
+     * @pattern ^[A-Z]{2}$
+     */
+  countryCode: string | null;
+  startedAt: string;
+  durationSeconds: number;
+  pageSequence: AnalyticsSessionPage[];
 }
 
 export interface AdminOverviewRecentRegistration {
@@ -1499,6 +1564,7 @@ export interface AdminAnalyticsMetrics {
   bounceRate: number;
   newRegistrations: number;
   subscriptionStatus: AdminAnalyticsMetricsSubscriptionStatus;
+  linkClicks: number;
   passwordValuesStored: boolean;
 }
 
@@ -1507,6 +1573,7 @@ export type AdminAnalyticsReportRange = typeof AdminAnalyticsReportRange[keyof t
 
 export const AdminAnalyticsReportRange = {
   today: 'today',
+  yesterday: 'yesterday',
   '7d': '7d',
   '30d': '30d',
   '90d': '90d',
@@ -1518,6 +1585,7 @@ export interface AnalyticsPagePerformance {
   views: number;
   landingSessions: number;
   exitSessions: number;
+  totalSeconds: number;
   averageSeconds: number;
 }
 
@@ -1534,6 +1602,12 @@ export interface AdminAnalyticsReport {
   browsers: AnalyticsCountItem[];
   activePages: AnalyticsActivePage[];
   recentEvents: AnalyticsRecentEvent[];
+  countries: AnalyticsCountItem[];
+  topLinkClicks: AnalyticsCountItem[];
+  sessions: AnalyticsSession[];
+  sessionTotal: number;
+  sessionPage: number;
+  sessionPageSize: number;
 }
 
 export interface HealthStatus {
@@ -2372,6 +2446,12 @@ startDate?: string;
  * Bangkok calendar date for a custom report range, inclusive
  */
 endDate?: string;
+/**
+ * Page number for the anonymous session drill-down
+ * @minimum 1
+ * @maximum 100000
+ */
+sessionPage?: number;
 };
 
 export type GetAdminAnalyticsRange = typeof GetAdminAnalyticsRange[keyof typeof GetAdminAnalyticsRange];
@@ -2379,6 +2459,7 @@ export type GetAdminAnalyticsRange = typeof GetAdminAnalyticsRange[keyof typeof 
 
 export const GetAdminAnalyticsRange = {
   today: 'today',
+  yesterday: 'yesterday',
   '7d': '7d',
   '30d': '30d',
   '90d': '90d',

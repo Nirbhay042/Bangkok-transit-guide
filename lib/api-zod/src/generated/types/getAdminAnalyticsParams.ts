@@ -17,4 +17,10 @@ startDate?: Date;
  * Bangkok calendar date for a custom report range, inclusive
  */
 endDate?: Date;
+/**
+ * Page number for the anonymous session drill-down
+ * @minimum 1
+ * @maximum 100000
+ */
+sessionPage?: number;
 };

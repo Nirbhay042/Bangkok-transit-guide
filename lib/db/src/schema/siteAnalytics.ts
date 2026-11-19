@@ -13,6 +13,7 @@ export const siteAnalyticsSessionsTable = pgTable(
     durationSeconds: integer("duration_seconds").notNull().default(0),
     landingPage: varchar("landing_page", { length: 32 }).notNull(),
     currentPage: varchar("current_page", { length: 32 }).notNull(),
+    countryCode: varchar("country_code", { length: 2 }),
     deviceCategory: varchar("device_category", { length: 16 }).notNull(),
     browserCategory: varchar("browser_category", { length: 16 }).notNull(),
     sourceCategory: varchar("source_category", { length: 16 }).notNull(),
@@ -34,6 +35,8 @@ export const siteAnalyticsEventsTable = pgTable(
     eventType: varchar("event_type", { length: 24 }).notNull(),
     pageKey: varchar("page_key", { length: 32 }),
     featureKey: varchar("feature_key", { length: 40 }),
+    linkKey: varchar("link_key", { length: 32 }),
+    durationSeconds: integer("duration_seconds"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
