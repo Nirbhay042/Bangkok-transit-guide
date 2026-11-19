@@ -248,7 +248,6 @@ router.post("/auth/email/verification/confirm", async (req, res): Promise<void> 
       return;
     }
     await getFirebaseAdminAuth().updateUser(uid, { emailVerified: true });
-    await getFirebaseAdminAuth().revokeRefreshTokens(uid);
     res.json({ verified: true });
   } catch (error) {
     req.log.error({ err: error }, "Firebase email verification could not be completed");

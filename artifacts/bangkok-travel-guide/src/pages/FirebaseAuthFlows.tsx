@@ -422,20 +422,23 @@ export function FirebaseSignUpForm({ redirectUrl }: { redirectUrl: string }) {
     const user = auth.currentUser;
     setBusy(true);
     try {
-      await requestAuthEmail(
-        "/api/auth/email/verification/confirm",
-        { email: email.trim(), code: code.trim() },
-        user ?? undefined,
-      );
+      await requestAuthEmail("/api/auth/email/verification/confirm", {
+        email: email.trim(),
+        code: code.trim(),
+      });
       clearPendingVerificationEmail();
       if (user) {
-        await user.reload();
-        await user.getIdToken(true);
-        window.location.assign(redirectUrl);
-      } else {
-        setVerificationComplete(true);
-        setNotice("Email verified. Sign in with your email and password to continue.");
+        try {
+          await user.reload();
+          await user.getIdToken(true);
+          window.location.assign(redirectUrl);
+          return;
+        } catch {
+          // The server verified the email; an expired client session only requires a fresh sign-in.
+        }
       }
+      setVerificationComplete(true);
+      setNotice("Email verified. Sign in with your email and password to continue.");
     } catch (verificationError) {
       setError(messageFor(verificationError, "That code could not be verified."));
     } finally {
@@ -445,16 +448,10 @@ export function FirebaseSignUpForm({ redirectUrl }: { redirectUrl: string }) {
 
   const resendVerification = async () => {
     setError("");
-    const user = auth.currentUser;
     setBusy(true);
     try {
-      if (user) {
-        await requestAuthEmail("/api/auth/email/verification", {}, user);
-        setNotice("A new 6-digit verification code has been sent.");
-      } else {
-        await requestAuthEmail("/api/auth/email/verification/resend", { email: email.trim() });
-        setNotice("If the account needs verification, a new code was requested. Check your inbox and spam folder.");
-      }
+      await requestAuthEmail("/api/auth/email/verification/resend", { email: email.trim() });
+      setNotice("If the account still needs verification, a new code was requested. Check your inbox and spam. If you already verified, sign in instead.");
     } catch (sendError) {
       setError(messageFor(sendError, "The verification code could not be sent."));
     } finally {
