@@ -18,6 +18,7 @@ const MAX_CODE_ATTEMPTS = 5;
 const VERIFY_CODE_TTL_MS = 10 * 60 * 1000;
 const RESET_CODE_TTL_MS = 15 * 60 * 1000;
 const genericResetMessage = "If an account matches that email, we attempted to send a reset code. Check your inbox and spam folder.";
+const genericVerificationMessage = "If the account needs verification, we requested a new code. Check your inbox and spam folder.";
 
 function codeDigest(email: string, purpose: "verify_email" | "reset_password", code: string): string {
   return hashOpaqueToken(`firebase-auth-code:${purpose}:${email}:${code}`);
@@ -183,15 +184,45 @@ router.post("/auth/email/verification", async (req, res): Promise<void> => {
   }
 });
 
+router.post("/auth/email/verification/resend", async (req, res): Promise<void> => {
+  if (process.env.AUTH_PROVIDER !== "firebase") {
+    res.status(404).json({ error: "This authentication route is not enabled." });
+    return;
+  }
+  const email = normalizeEmail(req.body?.email);
+  if (!email) {
+    res.status(400).json({ error: "Enter a valid email address." });
+    return;
+  }
+
+  try {
+    if (!(await enforceEmailLimit(req, res, "verification-resend-public", email))) return;
+    const account = await getFirebaseAdminAuth().getUserByEmail(email);
+    if (!account.emailVerified && account.email) {
+      const code = await issueCode(account.uid, email, "verify_email");
+      await sendAuthCodeEmail(email, code, "verify_email");
+    }
+  } catch (error) {
+    const code = error && typeof error === "object" && "code" in error
+      ? String((error as { code: unknown }).code)
+      : "";
+    if (code !== "auth/user-not-found") {
+      req.log.error({ err: error }, "Firebase verification email could not be resent");
+    }
+  }
+  res.json({ message: genericVerificationMessage });
+});
+
 router.post("/auth/email/verification/confirm", async (req, res): Promise<void> => {
   if (process.env.AUTH_PROVIDER !== "firebase") {
     res.status(404).json({ error: "This authentication route is not enabled." });
     return;
   }
   const user = req.firebaseUser;
+  const email = normalizeEmail(user?.email) ?? normalizeEmail(req.body?.email);
   const code = typeof req.body?.code === "string" ? req.body.code.trim() : "";
-  if (!user?.uid || !user.email) {
-    res.status(401).json({ error: "Sign in to verify your email address." });
+  if (!email) {
+    res.status(400).json({ error: "Enter the email address used to create your account." });
     return;
   }
   if (!/^\d{6}$/.test(code)) {
@@ -200,10 +231,20 @@ router.post("/auth/email/verification/confirm", async (req, res): Promise<void> 
   }
 
   try {
-    if (!(await enforceEmailLimit(req, res, "verification-confirm", user.email, { ipMax: 20, emailMax: 10 }))) return;
-    const uid = await consumeCode({ email: user.email, purpose: "verify_email", code, uid: user.uid });
+    if (!(await enforceEmailLimit(req, res, "verification-confirm", email, { ipMax: 20, emailMax: 10 }))) return;
+    const uid = await consumeCode({
+      email,
+      purpose: "verify_email",
+      code,
+      ...(user?.uid ? { uid: user.uid } : {}),
+    });
     if (!uid) {
       res.status(400).json({ error: "That code is invalid or expired. Request a new one and try again." });
+      return;
+    }
+    const account = await getFirebaseAdminAuth().getUser(uid);
+    if (account.email?.toLowerCase() !== email) {
+      res.status(400).json({ error: "That verification request is no longer valid. Request a new code." });
       return;
     }
     await getFirebaseAdminAuth().updateUser(uid, { emailVerified: true });

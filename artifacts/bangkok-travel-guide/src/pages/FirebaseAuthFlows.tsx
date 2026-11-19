@@ -15,6 +15,23 @@ import { hasSignupConsent } from "../lib/auth-consent";
 import "./AuthFlows.css";
 
 const MIN_PASSWORD_LENGTH = 6;
+const PENDING_VERIFICATION_EMAIL_KEY = "btg.pending-verification-email";
+
+function getPendingVerificationEmail(): string {
+  try {
+    return window.sessionStorage.getItem(PENDING_VERIFICATION_EMAIL_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function clearPendingVerificationEmail(): void {
+  try {
+    window.sessionStorage.removeItem(PENDING_VERIFICATION_EMAIL_KEY);
+  } catch {
+    // Verification can still complete when browser storage is unavailable.
+  }
+}
 
 function messageFor(error: unknown, fallback: string): string {
   if (error && typeof error === "object" && "code" in error) {
@@ -352,11 +369,12 @@ export function FirebaseSignInForm({ redirectUrl }: { redirectUrl: string }) {
 
 export function FirebaseSignUpForm({ redirectUrl }: { redirectUrl: string }) {
   const auth = getFirebaseAuth();
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(getPendingVerificationEmail);
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [code, setCode] = useState("");
-  const [verificationSent, setVerificationSent] = useState(false);
+  const [verificationSent, setVerificationSent] = useState(() => Boolean(getPendingVerificationEmail()));
+  const [verificationComplete, setVerificationComplete] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -379,11 +397,18 @@ export function FirebaseSignUpForm({ redirectUrl }: { redirectUrl: string }) {
     }
     setBusy(true);
     try {
-      const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
+      const normalizedEmail = email.trim().toLowerCase();
+      const credential = await createUserWithEmailAndPassword(auth, normalizedEmail, password);
       if (displayName.trim()) await updateProfile(credential.user, { displayName: displayName.trim() });
+      try {
+        window.sessionStorage.setItem(PENDING_VERIFICATION_EMAIL_KEY, normalizedEmail);
+      } catch {
+        // Keep the current-page verification flow usable without browser storage.
+      }
+      setEmail(normalizedEmail);
       setVerificationSent(true);
       await requestAuthEmail("/api/auth/email/verification", {}, credential.user);
-      setNotice(`We sent a verification code to ${email.trim()}. Enter it below to verify your email.`);
+      setNotice(`We sent a verification code to ${normalizedEmail}. Enter it below to verify your email.`);
     } catch (signupError) {
       setError(messageFor(signupError, "Your account could not be created."));
     } finally {
@@ -395,16 +420,22 @@ export function FirebaseSignUpForm({ redirectUrl }: { redirectUrl: string }) {
     event.preventDefault();
     setError("");
     const user = auth.currentUser;
-    if (!user) {
-      setError("Your signup session expired. Sign in with the account you just created and request a new code.");
-      return;
-    }
     setBusy(true);
     try {
-      await requestAuthEmail("/api/auth/email/verification/confirm", { code: code.trim() }, user);
-      await user.reload();
-      await user.getIdToken(true);
-      window.location.assign(redirectUrl);
+      await requestAuthEmail(
+        "/api/auth/email/verification/confirm",
+        { email: email.trim(), code: code.trim() },
+        user ?? undefined,
+      );
+      clearPendingVerificationEmail();
+      if (user) {
+        await user.reload();
+        await user.getIdToken(true);
+        window.location.assign(redirectUrl);
+      } else {
+        setVerificationComplete(true);
+        setNotice("Email verified. Sign in with your email and password to continue.");
+      }
     } catch (verificationError) {
       setError(messageFor(verificationError, "That code could not be verified."));
     } finally {
@@ -415,14 +446,15 @@ export function FirebaseSignUpForm({ redirectUrl }: { redirectUrl: string }) {
   const resendVerification = async () => {
     setError("");
     const user = auth.currentUser;
-    if (!user) {
-      setError("Your signup session expired. Sign in to request a new verification code.");
-      return;
-    }
     setBusy(true);
     try {
-      await requestAuthEmail("/api/auth/email/verification", {}, user);
-      setNotice("A new 6-digit verification code has been sent.");
+      if (user) {
+        await requestAuthEmail("/api/auth/email/verification", {}, user);
+        setNotice("A new 6-digit verification code has been sent.");
+      } else {
+        await requestAuthEmail("/api/auth/email/verification/resend", { email: email.trim() });
+        setNotice("If the account needs verification, a new code was requested. Check your inbox and spam folder.");
+      }
     } catch (sendError) {
       setError(messageFor(sendError, "The verification code could not be sent."));
     } finally {
@@ -439,7 +471,11 @@ export function FirebaseSignUpForm({ redirectUrl }: { redirectUrl: string }) {
       </div>
       {error && <p className="auth-feedback auth-feedback--error" role="alert">{error}</p>}
       {notice && <p className="auth-feedback auth-feedback--notice" role="status">{notice}</p>}
-      {verificationSent ? (
+      {verificationSent && verificationComplete ? (
+        <p className="auth-feedback auth-feedback--notice" role="status">
+          Email verified. <Link href={`/sign-in?redirect_url=${encodeURIComponent(redirectUrl)}`}>Sign in with your email and password.</Link>
+        </p>
+      ) : verificationSent ? (
         <form className="auth-form" onSubmit={(event) => void verifyEmail(event)}>
           <p>We sent a 6-digit code to <strong>{email}</strong>.</p>
           <label>Email verification code
