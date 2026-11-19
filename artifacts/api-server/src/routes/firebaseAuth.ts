@@ -301,7 +301,8 @@ router.post("/auth/password-reset/confirm", async (req, res): Promise<void> => {
       res.status(400).json({ error: "That reset request is no longer valid. Request a new code." });
       return;
     }
-    await getFirebaseAdminAuth().updateUser(uid, { password });
+    // A valid, single-use reset code proves control of this email address.
+    await getFirebaseAdminAuth().updateUser(uid, { password, emailVerified: true });
     await getFirebaseAdminAuth().revokeRefreshTokens(uid);
     res.json({ reset: true });
   } catch (error) {
