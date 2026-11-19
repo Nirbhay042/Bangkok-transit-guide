@@ -3163,8 +3163,8 @@ components:
       properties:
         sampledAt: { type: string, format: date-time }
         range: { type: string, enum: [today, yesterday, 7d, 30d, 90d, custom] }
-        startDate: { type: string, format: date }
-        endDate: { type: string, format: date }
+        startDate: { type: string }
+        endDate: { type: string }
         metrics: { $ref: "#/components/schemas/AdminSecurityActivityMetrics" }
         daily:
           type: array
@@ -3197,7 +3197,7 @@ components:
     AdminSecurityDailyActivity:
       type: object
       properties:
-        day: { type: string, format: date }
+        day: { type: string }
         requests: { type: integer }
         authDenials: { type: integer }
         rateLimited: { type: integer }

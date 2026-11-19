@@ -11,6 +11,7 @@ import {
   isWorkflowApprovalComplete,
   reconcileAdminAlerts,
   shouldApplyApprovedWorkflowAction,
+  updateAdminAlertReview,
 } from "../src/lib/adminPhase3Policy.ts";
 import { compareMetricPeriods } from "../src/lib/adminIntelligence.ts";
 
@@ -90,6 +91,7 @@ test("admin alert history deduplicates active alerts and resolves cleared rules"
   assert.equal(first.alerts.length, 1);
   assert.equal(first.newlyTriggered.length, 1);
   assert.equal(first.alerts[0].delivery, "pending");
+  assert.equal(first.alerts[0].reviewStatus, "needs_review");
 
   const second = reconcileAdminAlerts(first.alerts, [{ ...rule, currentValue: 40 }], new Date(now.getTime() + 1000), () => "alert-2", true);
   assert.equal(second.alerts.length, 1);
@@ -99,6 +101,32 @@ test("admin alert history deduplicates active alerts and resolves cleared rules"
   const cleared = reconcileAdminAlerts(second.alerts, [{ ...rule, active: false }], new Date(now.getTime() + 2000), () => "alert-3", true);
   assert.equal(cleared.alerts[0].state, "resolved");
   assert.ok(cleared.alerts[0].resolvedAt);
+});
+
+test("security alerts stay signals until an admin reviews or confirms them", () => {
+  const rule = {
+    key: "rate_limit_spike",
+    category: "security",
+    title: "Rate-limit spike",
+    severity: "warning",
+    active: true,
+    currentValue: 30,
+    threshold: 10,
+    unit: " requests",
+    summary: "Aggregate HTTP 429 volume is unusually high.",
+  };
+  const alert = reconcileAdminAlerts([], [rule], new Date("2026-11-11T00:00:00.000Z"), () => "alert-1", true).alerts[0];
+  const reviewedAt = new Date("2026-11-11T01:00:00.000Z");
+  const reviewed = updateAdminAlertReview(alert, "reviewed_signal", reviewedAt, "admin-1");
+  assert.equal(reviewed.reviewStatus, "reviewed_signal");
+  assert.equal(reviewed.confirmedAt, null);
+  assert.equal(reviewed.acknowledgedAt, reviewedAt.toISOString());
+
+  const confirmedAt = new Date("2026-11-11T02:00:00.000Z");
+  const confirmed = updateAdminAlertReview(reviewed, "confirmed_incident", confirmedAt, "admin-2");
+  assert.equal(confirmed.reviewStatus, "confirmed_incident");
+  assert.equal(confirmed.confirmedAt, confirmedAt.toISOString());
+  assert.equal(updateAdminAlertReview(confirmed, "reviewed_signal", new Date(), "admin-3"), confirmed);
 });
 
 test("approval steps require distinct admins and stop at configured count", () => {

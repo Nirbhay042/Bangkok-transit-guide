@@ -7,7 +7,7 @@
  */
 
 export interface AdminSecurityDailyActivity {
-  day: Date;
+  day: string;
   requests: number;
   authDenials: number;
   rateLimited: number;

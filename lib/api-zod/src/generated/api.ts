@@ -326,8 +326,8 @@ export const GetAdminSecurityActivityReportQueryParams = zod.object({
 export const GetAdminSecurityActivityReportResponse = zod.object({
   "sampledAt": zod.coerce.date(),
   "range": zod.enum(['today', 'yesterday', '7d', '30d', '90d', 'custom']),
-  "startDate": zod.coerce.date(),
-  "endDate": zod.coerce.date(),
+  "startDate": zod.string(),
+  "endDate": zod.string(),
   "metrics": zod.object({
   "requests": zod.number().int(),
   "authDenials": zod.number().int(),
@@ -338,7 +338,7 @@ export const GetAdminSecurityActivityReportResponse = zod.object({
   "confirmedIncidents": zod.number().int()
 }),
   "daily": zod.array(zod.object({
-  "day": zod.coerce.date(),
+  "day": zod.string(),
   "requests": zod.number().int(),
   "authDenials": zod.number().int(),
   "rateLimited": zod.number().int(),

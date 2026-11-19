@@ -89,6 +89,25 @@ export function reconcileAdminAlerts(
   };
 }
 
+export function updateAdminAlertReview(
+  alert: AdminAlertRecord,
+  reviewStatus: Exclude<AdminAlertReviewStatus, "needs_review">,
+  now: Date,
+  actorId: string,
+): AdminAlertRecord {
+  if (alert.reviewStatus === "confirmed_incident" && reviewStatus !== "confirmed_incident") return alert;
+  const timestamp = now.toISOString();
+  return {
+    ...alert,
+    acknowledgedAt: alert.acknowledgedAt ?? timestamp,
+    acknowledgedBy: alert.acknowledgedBy ?? actorId,
+    reviewStatus,
+    reviewUpdatedAt: timestamp,
+    reviewUpdatedBy: actorId,
+    confirmedAt: reviewStatus === "confirmed_incident" ? timestamp : null,
+  };
+}
+
 export function canApproveAdminWorkflow(input: {
   requesterId: string;
   actorId: string;

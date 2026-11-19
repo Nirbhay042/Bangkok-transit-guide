@@ -1,40 +1,12 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Check, Download, FileSpreadsheet, FileText, LockKeyhole, MailWarning, Printer, ShieldAlert, Workflow } from "lucide-react";
+import { Check, Download, FileSpreadsheet, FileText, LockKeyhole, MailWarning, Printer, ShieldAlert, Workflow } from "lucide-react";
 import "./AdminPhase3Operations.css";
 import { adminErrorMessage } from "../lib/adminErrorMessage";
 import { adminFetch } from "../lib/admin-fetch";
+import AdminSecurityActivityReport from "./AdminSecurityActivityReport";
 
 type SecuritySnapshot = {
-  sampledAt: string;
-  privacy: string;
-  securitySignals: Array<{
-    key: string;
-    label: string;
-    current: number;
-    previous: number;
-    change: string;
-    changePercent: number | null;
-  }>;
-  routeSignals: Array<{ route: string; statusCode: number; requests: number }>;
-  note: string;
-  alerts: Array<{
-    id: string;
-    key: string;
-    category: string;
-    title: string;
-    severity: string;
-    state: "active" | "resolved";
-    summary: string;
-    currentValue: number | null;
-    threshold: number | null;
-    unit: string;
-    firstTriggeredAt: string;
-    lastSeenAt: string;
-    resolvedAt: string | null;
-    acknowledgedAt: string | null;
-    delivery: "pending" | "sent" | "failed" | "not_configured";
-  }>;
   alertDelivery: string;
   emailConfigured: boolean;
 };
@@ -226,18 +198,6 @@ export default function AdminPhase3Operations() {
   useEffect(() => {
     if (thresholds.data && !thresholdDraft) setThresholdDraft(thresholds.data.settings);
   }, [thresholdDraft, thresholds.data]);
-  const refreshPhase3 = () => {
-    void queryClient.invalidateQueries({ queryKey: ["admin-phase3-security"] });
-    void queryClient.invalidateQueries({ queryKey: ["admin-phase3-workflows"] });
-  };
-
-  const alertAction = useMutation({
-    mutationFn: ({ alertId, action }: { alertId: string; action: "acknowledge" | "retry-email" }) =>
-      requestJson(`/api/admin/intelligence/phase3/alerts/${alertId}/${action}`, {
-        method: action === "acknowledge" ? "PATCH" : "POST",
-      }),
-    onSuccess: refreshPhase3,
-  });
   const reportMutation = useMutation({
     mutationFn: () => requestJson<AiReport>("/api/admin/intelligence/phase3/reports", {
       method: "POST",
@@ -282,40 +242,24 @@ export default function AdminPhase3Operations() {
 
   return (
     <div className="admin-phase3-operations">
-      <section className="admin-phase3-card" aria-label="Security signals and alert history">
+      <AdminSecurityActivityReport />
+
+      <section className="admin-phase3-card" aria-label="Alert email delivery">
         <header>
           <div className="admin-phase3-card-icon is-security"><ShieldAlert size={17} /></div>
-          <div><h3>Security signals & alerts</h3><p>Aggregate traffic patterns for admin review; no IP or person-level tracking.</p></div>
+          <div><h3>Alert email delivery</h3><p>Send one delivery test to the configured administrator addresses.</p></div>
         </header>
-        {security.isLoading && <p className="admin-phase3-note">Checking aggregate security signals…</p>}
-        {security.isError && <p className="admin-phase3-error" role="alert">{adminErrorMessage(security.error, "Security signals could not be loaded.")}</p>}
+        {security.isLoading && <p className="admin-phase3-note">Checking alert email configuration…</p>}
+        {security.isError && <p className="admin-phase3-error" role="alert">{adminErrorMessage(security.error, "Alert email configuration could not be loaded.")}</p>}
         {security.data && (
           <>
-            <div className="admin-phase3-signal-grid">
-              {security.data.securitySignals.map((signal) => (
-                <article key={signal.key}>
-                  <span>{signal.label}</span>
-                  <strong>{signal.current.toLocaleString()}</strong>
-                  <small>{signal.change === "insufficient-data"
-                    ? `Not enough baseline data · previous ${signal.previous.toLocaleString()}`
-                    : `${signal.change} vs previous ${signal.previous.toLocaleString()}${signal.changePercent == null ? "" : ` · ${signal.changePercent > 0 ? "+" : ""}${signal.changePercent}%`}`}</small>
-                </article>
-              ))}
-            </div>
-            {security.data.routeSignals.length > 0 && (
-              <details className="admin-phase3-routes">
-                <summary>Show aggregated endpoint signals</summary>
-                <ul>{security.data.routeSignals.map((route) => <li key={`${route.route}-${route.statusCode}`}><code>{route.route}</code><span>HTTP {route.statusCode} · {route.requests}</span></li>)}</ul>
-              </details>
-            )}
-            <p className="admin-phase3-note">{security.data.note}</p>
             <p className="admin-phase3-note">{security.data.alertDelivery}</p>
-            <div className="admin-phase3-alert-heading"><strong>Alert history</strong><span>{security.data.alerts.length} retained</span></div>
             <div className="admin-phase3-form-actions">
               <small>{emailTestMutation.data?.note ?? "Delivery test sends one message only to configured administrator addresses."}</small>
               <button
                 type="button"
                 disabled={!security.data.emailConfigured || emailTestMutation.isPending}
+                data-testid="send-security-alert-test"
                 onClick={() => {
                   if (window.confirm("Send one alert-email test to the configured administrator addresses?")) {
                     emailTestMutation.mutate();
@@ -326,25 +270,6 @@ export default function AdminPhase3Operations() {
               </button>
             </div>
             {emailTestMutation.isError && <p className="admin-phase3-error" role="alert">{adminErrorMessage(emailTestMutation.error, "The email test was not accepted.")}</p>}
-            {security.data.alerts.length === 0 ? <p className="admin-phase3-note">No threshold or security alerts have been recorded.</p> : (
-              <div className="admin-phase3-alert-list">
-                {security.data.alerts.slice(0, 15).map((alert) => (
-                  <article key={alert.id} className={`is-${alert.state}`}>
-                    <span className={`admin-phase3-alert-mark is-${alert.severity}`}><AlertTriangle size={14} /></span>
-                    <div className="admin-phase3-alert-copy">
-                      <strong>{alert.title}</strong>
-                      <p>{alert.summary}</p>
-                      <small>{alert.category} · {alert.state} · first seen {localTime(alert.firstTriggeredAt)} · email {alert.delivery.replace("_", " ")}</small>
-                    </div>
-                    <div className="admin-phase3-alert-actions">
-                      {!alert.acknowledgedAt && <button type="button" onClick={() => alertAction.mutate({ alertId: alert.id, action: "acknowledge" })} disabled={alertAction.isPending}>Acknowledge</button>}
-                      {alert.delivery !== "sent" && <button type="button" onClick={() => alertAction.mutate({ alertId: alert.id, action: "retry-email" })} disabled={alertAction.isPending}>Retry email</button>}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
-            {alertAction.isError && <p className="admin-phase3-error" role="alert">{adminErrorMessage(alertAction.error, "The alert action could not be completed.")}</p>}
           </>
         )}
       </section>

@@ -1,8 +1,14 @@
 import { randomUUID } from "node:crypto";
-import { eq, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
 import { Router, type IRouter, type NextFunction, type Request, type Response } from "express";
 import { openai } from "@workspace/integrations-openai-ai-server";
-import { UpdateAdminIntelligenceAlertThresholdsBody } from "@workspace/api-zod";
+import {
+  ConfirmAdminSecurityIncidentBody,
+  GetAdminSecurityActivityReportQueryParams,
+  GetAdminSecurityActivityReportResponse,
+  ReviewAdminSecurityAlertResponse,
+  UpdateAdminIntelligenceAlertThresholdsBody,
+} from "@workspace/api-zod";
 import {
   apiMetricBucketsTable,
   adminAuditEventsTable,
@@ -10,6 +16,7 @@ import {
   siteAnalyticsEventsTable,
   siteAnalyticsSessionsTable,
   siteSettingsTable,
+  systemErrorEventsTable,
 } from "@workspace/db";
 import type { AdminAlertThresholds } from "../lib/adminIntelligence";
 import {
@@ -23,8 +30,12 @@ import {
   isWorkflowApprovalComplete,
   reconcileAdminAlerts,
   shouldApplyApprovedWorkflowAction,
+  updateAdminAlertReview,
 } from "../lib/adminPhase3Policy";
 import type { AdminAlertRecord, AdminAlertRule, AdminAlertDelivery } from "../lib/adminPhase3Policy";
+import { resolveAdminSecurityTimeWindow, safeAdminRequestReference } from "../lib/adminSecurityReport";
+import { apiRouteLabel } from "../lib/apiMetricPolicy";
+import { parseAnalyticsDateParam } from "../lib/siteAnalytics";
 import {
   getConfiguredAdminEmails,
   requireAdmin,
@@ -117,15 +128,52 @@ const PERSONAL_MAILBOX_DOMAINS = new Set([
 
 function parseAlertHistory(value: Record<string, unknown> | undefined): AlertHistoryStore {
   const rows = Array.isArray(value?.alerts) ? value.alerts : [];
-  const alerts = rows.filter((item): item is AdminAlertRecord => {
-    if (!item || typeof item !== "object") return false;
+  const alerts = rows.flatMap((item): AdminAlertRecord[] => {
+    if (!item || typeof item !== "object") return [];
     const alert = item as Partial<AdminAlertRecord>;
-    return typeof alert.id === "string"
+    const isValid = typeof alert.id === "string"
       && typeof alert.key === "string"
       && (alert.state === "active" || alert.state === "resolved")
+      && (alert.category === "operations" || alert.category === "security")
+      && (alert.severity === "warning" || alert.severity === "critical")
       && typeof alert.title === "string"
+      && typeof alert.summary === "string"
       && typeof alert.firstTriggeredAt === "string"
-      && typeof alert.lastSeenAt === "string";
+      && Number.isFinite(Date.parse(alert.firstTriggeredAt))
+      && typeof alert.lastSeenAt === "string"
+      && Number.isFinite(Date.parse(alert.lastSeenAt));
+    if (!isValid) return [];
+    const acknowledgedAt = typeof alert.acknowledgedAt === "string" && Number.isFinite(Date.parse(alert.acknowledgedAt))
+      ? alert.acknowledgedAt
+      : null;
+    const confirmedAt = typeof alert.confirmedAt === "string" && Number.isFinite(Date.parse(alert.confirmedAt))
+      ? alert.confirmedAt
+      : null;
+    const reviewUpdatedAt = typeof alert.reviewUpdatedAt === "string" && Number.isFinite(Date.parse(alert.reviewUpdatedAt))
+      ? alert.reviewUpdatedAt
+      : confirmedAt ?? acknowledgedAt;
+    const reviewStatus = alert.reviewStatus === "reviewed_signal"
+      ? "reviewed_signal"
+      : alert.reviewStatus === "confirmed_incident" && (confirmedAt || reviewUpdatedAt)
+        ? "confirmed_incident"
+        : acknowledgedAt ? "reviewed_signal" : "needs_review";
+    return [{
+      ...alert,
+      active: alert.state === "active",
+      currentValue: typeof alert.currentValue === "number" ? alert.currentValue : null,
+      threshold: typeof alert.threshold === "number" ? alert.threshold : null,
+      unit: typeof alert.unit === "string" ? alert.unit : "",
+      resolvedAt: typeof alert.resolvedAt === "string" ? alert.resolvedAt : null,
+      acknowledgedAt,
+      acknowledgedBy: typeof alert.acknowledgedBy === "string" ? alert.acknowledgedBy : null,
+      delivery: ["pending", "sent", "failed", "not_configured"].includes(alert.delivery ?? "")
+        ? alert.delivery!
+        : "not_configured",
+      reviewStatus,
+      reviewUpdatedAt,
+      reviewUpdatedBy: typeof alert.reviewUpdatedBy === "string" ? alert.reviewUpdatedBy : alert.acknowledgedBy ?? null,
+      confirmedAt: reviewStatus === "confirmed_incident" ? confirmedAt ?? reviewUpdatedAt : null,
+    } as AdminAlertRecord];
   }).slice(0, 100);
   return { alerts };
 }
@@ -456,13 +504,231 @@ router.get("/admin/intelligence/phase3/security", requireAuth, requireAdmin, sam
   }
 });
 
+function securityStatusCategory(statusCode: number): "auth_denial" | "rate_limited" | "not_found" | "server_error" {
+  if (statusCode === 401 || statusCode === 403) return "auth_denial";
+  if (statusCode === 429) return "rate_limited";
+  if (statusCode === 404) return "not_found";
+  return "server_error";
+}
+
+function safeMethod(value: string): string {
+  const method = value.toUpperCase();
+  return ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"].includes(method) ? method : "OTHER";
+}
+
+function reportAlert(alert: AdminAlertRecord) {
+  return {
+    id: alert.id,
+    title: alert.title,
+    category: "security" as const,
+    severity: alert.severity,
+    state: alert.state,
+    reviewStatus: alert.reviewStatus,
+    summary: alert.summary,
+    firstTriggeredAt: alert.firstTriggeredAt,
+    lastSeenAt: alert.lastSeenAt,
+    resolvedAt: alert.resolvedAt,
+    reviewUpdatedAt: alert.reviewUpdatedAt,
+    confirmedAt: alert.confirmedAt,
+  };
+}
+
+router.get("/admin/intelligence/phase3/security-activity", requireAuth, requireAdmin, sameOrigin, async (req, res): Promise<void> => {
+  const startDate = parseAnalyticsDateParam(req.query.startDate);
+  const endDate = parseAnalyticsDateParam(req.query.endDate);
+  if (startDate === null || endDate === null) {
+    res.status(400).json({ error: "Choose valid custom date values." });
+    return;
+  }
+  const parsed = GetAdminSecurityActivityReportQueryParams.safeParse({
+    ...req.query,
+    startDate,
+    endDate,
+  });
+  if (!parsed.success) {
+    res.status(400).json({ error: "Choose a supported security-report range." });
+    return;
+  }
+  const window = resolveAdminSecurityTimeWindow({
+    range: parsed.data.range,
+    startDate: parsed.data.startDate,
+    endDate: parsed.data.endDate,
+  });
+  if (!window) {
+    res.status(400).json({ error: "Custom dates must be valid, ordered, and within the 90-day retention window." });
+    return;
+  }
+
+  try {
+    const rangeCondition = and(
+      gte(apiMetricBucketsTable.bucketStart, window.start),
+      lt(apiMetricBucketsTable.bucketStart, window.end),
+    );
+    const signalStatuses = inArray(apiMetricBucketsTable.statusCode, [401, 403, 404, 429]);
+    const [metricRows, dailyResult, routeRows, errorRows, history] = await Promise.all([
+      db.select({
+        requests: sql<number>`coalesce(sum(${apiMetricBucketsTable.requestCount}), 0)::int`,
+        authDenials: sql<number>`coalesce(sum(${apiMetricBucketsTable.requestCount}) FILTER (WHERE ${apiMetricBucketsTable.statusCode} IN (401, 403)), 0)::int`,
+        rateLimited: sql<number>`coalesce(sum(${apiMetricBucketsTable.requestCount}) FILTER (WHERE ${apiMetricBucketsTable.statusCode} = 429), 0)::int`,
+        notFound: sql<number>`coalesce(sum(${apiMetricBucketsTable.requestCount}) FILTER (WHERE ${apiMetricBucketsTable.statusCode} = 404), 0)::int`,
+        serverErrors: sql<number>`coalesce(sum(${apiMetricBucketsTable.requestCount}) FILTER (WHERE ${apiMetricBucketsTable.statusCode} >= 500), 0)::int`,
+        adminRouteDenials: sql<number>`coalesce(sum(${apiMetricBucketsTable.requestCount}) FILTER (WHERE ${apiMetricBucketsTable.route} LIKE '/api/admin/%' AND ${apiMetricBucketsTable.statusCode} IN (401, 403)), 0)::int`,
+      }).from(apiMetricBucketsTable).where(rangeCondition),
+      db.execute(sql`
+        SELECT
+          (bucket_start AT TIME ZONE 'Asia/Bangkok')::date::text AS day,
+          coalesce(sum(request_count), 0)::int AS requests,
+          coalesce(sum(request_count) FILTER (WHERE status_code IN (401, 403)), 0)::int AS auth_denials,
+          coalesce(sum(request_count) FILTER (WHERE status_code = 429), 0)::int AS rate_limited,
+          coalesce(sum(request_count) FILTER (WHERE status_code = 404), 0)::int AS not_found,
+          coalesce(sum(request_count) FILTER (WHERE status_code >= 500), 0)::int AS server_errors
+        FROM api_metric_buckets
+        WHERE bucket_start >= ${window.start} AND bucket_start < ${window.end}
+        GROUP BY (bucket_start AT TIME ZONE 'Asia/Bangkok')::date
+        ORDER BY day
+      `),
+      db.select({
+        method: apiMetricBucketsTable.method,
+        route: apiMetricBucketsTable.route,
+        statusCode: apiMetricBucketsTable.statusCode,
+        requests: sql<number>`sum(${apiMetricBucketsTable.requestCount})::int`,
+        lastObservedAt: sql<Date>`max(${apiMetricBucketsTable.bucketStart})`,
+      }).from(apiMetricBucketsTable)
+        .where(and(
+          rangeCondition,
+          sql`(${signalStatuses} OR ${apiMetricBucketsTable.statusCode} >= 500)`,
+        ))
+        .groupBy(apiMetricBucketsTable.method, apiMetricBucketsTable.route, apiMetricBucketsTable.statusCode)
+        .orderBy(desc(sql`sum(${apiMetricBucketsTable.requestCount})`))
+        .limit(50),
+      db.select({
+        id: systemErrorEventsTable.id,
+        method: systemErrorEventsTable.method,
+        route: systemErrorEventsTable.route,
+        statusCode: systemErrorEventsTable.statusCode,
+        requestId: systemErrorEventsTable.requestId,
+        occurrences: systemErrorEventsTable.occurrenceCount,
+        firstSeenAt: systemErrorEventsTable.firstSeenAt,
+        lastSeenAt: systemErrorEventsTable.lastSeenAt,
+      }).from(systemErrorEventsTable)
+        .where(and(
+          gte(systemErrorEventsTable.lastSeenAt, window.start),
+          lt(systemErrorEventsTable.lastSeenAt, window.end),
+          gte(systemErrorEventsTable.statusCode, 500),
+        ))
+        .orderBy(desc(systemErrorEventsTable.lastSeenAt))
+        .limit(25),
+      loadAlertHistory(),
+    ]);
+
+    type DailyRow = {
+      day: string;
+      requests: number | string;
+      auth_denials: number | string;
+      rate_limited: number | string;
+      not_found: number | string;
+      server_errors: number | string;
+    };
+    const dailyRows = dailyResult.rows as DailyRow[];
+    const alerts = history.alerts
+      .filter((alert) => alert.category === "security"
+        && UUID_PATTERN.test(alert.id)
+        && new Date(alert.firstTriggeredAt) >= window.start
+        && new Date(alert.firstTriggeredAt) < window.end)
+      .slice(0, 100)
+      .map(reportAlert);
+    const metrics = metricRows[0];
+
+    res.json(GetAdminSecurityActivityReportResponse.parse({
+      sampledAt: new Date().toISOString(),
+      range: parsed.data.range,
+      startDate: window.startDate,
+      endDate: window.endDate,
+      metrics: {
+        requests: Number(metrics?.requests ?? 0),
+        authDenials: Number(metrics?.authDenials ?? 0),
+        rateLimited: Number(metrics?.rateLimited ?? 0),
+        notFound: Number(metrics?.notFound ?? 0),
+        serverErrors: Number(metrics?.serverErrors ?? 0),
+        adminRouteDenials: Number(metrics?.adminRouteDenials ?? 0),
+        confirmedIncidents: alerts.filter((alert) => alert.reviewStatus === "confirmed_incident").length,
+      },
+      daily: dailyRows.map((row) => ({
+        day: row.day,
+        requests: Number(row.requests),
+        authDenials: Number(row.auth_denials),
+        rateLimited: Number(row.rate_limited),
+        notFound: Number(row.not_found),
+        serverErrors: Number(row.server_errors),
+      })),
+      routes: routeRows.map((row) => ({
+        method: safeMethod(row.method),
+        route: apiRouteLabel(row.route),
+        statusCode: Number(row.statusCode),
+        category: securityStatusCategory(Number(row.statusCode)),
+        requests: Number(row.requests),
+        lastObservedAt: row.lastObservedAt,
+      })),
+      serverErrors: errorRows.map((row) => ({
+        eventReference: `ERR-${row.id}`,
+        requestReference: safeAdminRequestReference(row.requestId),
+        method: safeMethod(row.method),
+        route: apiRouteLabel(row.route),
+        statusCode: Number(row.statusCode),
+        occurrences: Number(row.occurrences),
+        firstSeenAt: row.firstSeenAt,
+        lastSeenAt: row.lastSeenAt,
+      })),
+      alerts,
+      vulnerabilityScan: {
+        status: "not_connected",
+        scannedAt: null,
+        source: null,
+        findingCount: null,
+        note: "No verified scan-results source is connected to this report. This is not evidence that the project has no vulnerabilities; check Replit Security Center for actual scan results.",
+      },
+      caveats: [
+        "HTTP 401/403 responses are authorization outcomes and do not identify failed-password logins or prove malicious activity.",
+        "HTTP 429 indicates rate limiting; HTTP 404 may be a stale or mistyped link; HTTP 5xx indicates an application error. None proves an attack.",
+        "API traffic is grouped into one-minute buckets by safe route template, method, and status. Individual references are available only for recorded server-error events.",
+        "A confirmed incident appears only after an administrator explicitly marks a signal as one. Signals are never auto-classified as incidents.",
+        "No raw IP addresses, query strings, request bodies, emails, or account-linked browsing records are included.",
+        "Dates use Bangkok local calendar days. Metrics are retained for up to 90 days and may lag while minute buckets flush.",
+      ],
+    }));
+  } catch (error) {
+    req.log.error({ err: error }, "Admin security activity report failed");
+    res.status(503).json({ error: "Security activity is temporarily unavailable." });
+  }
+});
+
 router.get("/admin/intelligence/phase3/alerts", requireAuth, requireAdmin, async (_req, res): Promise<void> => {
   try {
-    res.json({ alerts: (await loadAlertHistory()).alerts });
+    res.json({
+      alerts: (await loadAlertHistory()).alerts.map((alert) => ({
+        ...reportAlert(alert),
+        currentValue: alert.currentValue,
+        threshold: alert.threshold,
+        unit: alert.unit,
+        delivery: alert.delivery,
+        acknowledgedAt: alert.acknowledgedAt,
+      })),
+    });
   } catch {
     res.status(503).json({ error: "Alert history is temporarily unavailable." });
   }
 });
+
+function alertReviewResponse(alert: AdminAlertRecord) {
+  return ReviewAdminSecurityAlertResponse.parse({
+    alert: {
+      id: alert.id,
+      reviewStatus: alert.reviewStatus,
+      reviewUpdatedAt: alert.reviewUpdatedAt,
+      confirmedAt: alert.confirmedAt,
+    },
+  });
+}
 
 router.patch("/admin/intelligence/phase3/alerts/:alertId/acknowledge", requireAuth, requireAdmin, sameOrigin, async (req, res): Promise<void> => {
   const alertId = String(req.params.alertId ?? "");
@@ -478,19 +744,19 @@ router.patch("/admin/intelligence/phase3/alerts/:alertId/acknowledge", requireAu
         .from(siteSettingsTable).where(eq(siteSettingsTable.key, ALERTS_KEY)).for("update").limit(1);
       if (!row) return null;
       const store = parseAlertHistory(row.value);
-      const exists = store.alerts.some((alert) => alert.id === alertId);
-      if (!exists) return null;
-      const now = new Date().toISOString();
+      const currentAlert = store.alerts.find((alert) => alert.id === alertId);
+      if (!currentAlert) return null;
+      if (currentAlert.reviewStatus === "confirmed_incident") return currentAlert;
       const value = {
         alerts: store.alerts.map((alert) => alert.id === alertId
-          ? { ...alert, acknowledgedAt: now, acknowledgedBy: actorId }
+          ? updateAdminAlertReview(alert, "reviewed_signal", new Date(), actorId)
           : alert),
       } as unknown as Record<string, unknown>;
       await tx.update(siteSettingsTable).set({ value, updatedBy: actorId, updatedAt: new Date() })
         .where(eq(siteSettingsTable.key, ALERTS_KEY));
       await tx.insert(adminAuditEventsTable).values({
         actorUserId: actorId,
-        action: "intelligence.alert.acknowledged",
+         action: "intelligence.alert.reviewed_signal",
       });
       return parseAlertHistory(value).alerts.find((alert) => alert.id === alertId) ?? null;
     });
@@ -498,10 +764,56 @@ router.patch("/admin/intelligence/phase3/alerts/:alertId/acknowledge", requireAu
       res.status(404).json({ error: "Alert not found." });
       return;
     }
-    res.json({ alert: result });
+     res.json(alertReviewResponse(result));
   } catch (error) {
-    req.log.error({ err: error }, "Admin alert acknowledgement failed");
-    res.status(503).json({ error: "The alert could not be acknowledged." });
+     req.log.error({ err: error }, "Admin alert review update failed");
+     res.status(503).json({ error: "The alert review state could not be updated." });
+  }
+});
+
+router.patch("/admin/intelligence/phase3/alerts/:alertId/confirm-incident", requireAuth, requireAdmin, sameOrigin, async (req, res): Promise<void> => {
+  const alertId = String(req.params.alertId ?? "");
+  if (!UUID_PATTERN.test(alertId)) {
+    res.status(400).json({ error: "Provide a valid alert ID." });
+    return;
+  }
+  const parsed = ConfirmAdminSecurityIncidentBody.safeParse(req.body);
+  if (!parsed.success || parsed.data.confirm !== true) {
+    res.status(400).json({ error: "Confirm the incident classification before saving it." });
+    return;
+  }
+  const actorId = requireUserId(req);
+  try {
+    await ensureSettingsRow(ALERTS_KEY, { alerts: [] }, actorId);
+    const result = await db.transaction(async (tx) => {
+      const [row] = await tx.select({ value: siteSettingsTable.value })
+        .from(siteSettingsTable).where(eq(siteSettingsTable.key, ALERTS_KEY)).for("update").limit(1);
+      if (!row) return null;
+      const store = parseAlertHistory(row.value);
+      const currentAlert = store.alerts.find((alert) => alert.id === alertId);
+      if (!currentAlert) return null;
+      if (currentAlert.reviewStatus === "confirmed_incident") return currentAlert;
+      const value = {
+        alerts: store.alerts.map((alert) => alert.id === alertId
+          ? updateAdminAlertReview(alert, "confirmed_incident", new Date(), actorId)
+          : alert),
+      } as unknown as Record<string, unknown>;
+      await tx.update(siteSettingsTable).set({ value, updatedBy: actorId, updatedAt: new Date() })
+        .where(eq(siteSettingsTable.key, ALERTS_KEY));
+      await tx.insert(adminAuditEventsTable).values({
+        actorUserId: actorId,
+        action: "intelligence.alert.confirmed_incident",
+      });
+      return parseAlertHistory(value).alerts.find((alert) => alert.id === alertId) ?? null;
+    });
+    if (!result) {
+      res.status(404).json({ error: "Alert not found." });
+      return;
+    }
+    res.json(alertReviewResponse(result));
+  } catch (error) {
+    req.log.error({ err: error }, "Admin alert incident confirmation failed");
+    res.status(503).json({ error: "The incident classification could not be saved." });
   }
 });
 

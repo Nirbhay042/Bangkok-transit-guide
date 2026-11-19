@@ -1,0 +1,152 @@
+.admin-security-report__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 9px;
+}
+.admin-security-report__filters label {
+  display: grid;
+  gap: 4px;
+  color: #52647d;
+  font-size: 10px;
+  font-weight: 700;
+}
+.admin-security-report__filters select,
+.admin-security-report__filters input {
+  min-width: 145px;
+  min-height: 34px;
+  padding: 6px 9px;
+  border: 1px solid #d8e1ed;
+  border-radius: 8px;
+  background: #fff;
+  color: #253750;
+  font: 11px var(--app-font-sans, sans-serif);
+}
+.admin-security-report__filters select:focus-visible,
+.admin-security-report__filters input:focus-visible {
+  outline: 3px solid #d6e2fb;
+  outline-offset: 1px;
+}
+.admin-security-report__sampled {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  color: #7a879a;
+  font-size: 9px;
+}
+.admin-security-report__metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 8px;
+}
+.admin-security-report__metrics article {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #e3eaf2;
+  border-radius: 10px;
+  background: #fbfcff;
+}
+.admin-security-report__metrics article.is-confirmed { background: #f2faf5; border-color: #d8eadf; }
+.admin-security-report__metrics span { color: #61708a; font-size: 10px; font-weight: 700; }
+.admin-security-report__metrics strong { color: #1e3049; font-size: 20px; }
+.admin-security-report__metrics small { color: #78859b; font-size: 9px; line-height: 1.4; }
+.admin-security-report__section {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding-top: 10px;
+  border-top: 1px solid #e8edf4;
+}
+.admin-security-report__section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #344761;
+}
+.admin-security-report__section-heading h4 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 11px;
+}
+.admin-security-report__section-heading > span { color: #7d899b; font-size: 9px; }
+.admin-security-report__table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e5eaf1;
+  border-radius: 9px;
+}
+.admin-security-report__table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #52647d;
+  font-size: 9px;
+  text-align: left;
+}
+.admin-security-report__table-wrap th,
+.admin-security-report__table-wrap td {
+  padding: 8px;
+  border-bottom: 1px solid #edf1f6;
+  vertical-align: top;
+  white-space: nowrap;
+}
+.admin-security-report__table-wrap th { background: #f7f9fc; color: #64748b; font-weight: 700; }
+.admin-security-report__table-wrap tr:last-child td { border-bottom: 0; }
+.admin-security-report__table-wrap code {
+  color: #395a9b;
+  font: 9px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.admin-security-report__status {
+  display: inline-block;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: #f0f3f8;
+  color: #5d6c81;
+}
+.admin-security-report__status.is-auth_denial { background: #fff5e7; color: #8d631f; }
+.admin-security-report__status.is-rate_limited { background: #f2efff; color: #684ca4; }
+.admin-security-report__status.is-not_found { background: #f0f3f8; color: #5d6c81; }
+.admin-security-report__status.is-server_error { background: #fff0ed; color: #9b4439; }
+.admin-security-report__review-state {
+  display: inline-flex;
+  width: fit-content;
+  margin-top: 4px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #fff5e7;
+  color: #8d631f;
+  font-size: 9px;
+  font-weight: 700;
+}
+.admin-security-report__review-state.is-reviewed_signal { background: #edf3ff; color: #3f5f9c; }
+.admin-security-report__review-state.is-confirmed_incident { background: #eaf7ef; color: #2f7149; }
+.admin-security-report__scan {
+  display: grid;
+  gap: 6px;
+  padding: 11px;
+  border: 1px solid #e5eaf1;
+  border-radius: 10px;
+  background: #fafbfd;
+  color: #586980;
+}
+.admin-security-report__scan > strong { color: #344761; font-size: 10px; }
+.admin-security-report__scan > p { margin: 0; font-size: 10px; line-height: 1.5; }
+.admin-security-report__caveats { color: #68768c; font-size: 10px; }
+.admin-security-report__caveats summary { cursor: pointer; font-weight: 700; }
+.admin-security-report__caveats ul { display: grid; gap: 5px; padding-left: 18px; line-height: 1.45; }
+
+@media (max-width: 640px) {
+  .admin-security-report__filters { align-items: stretch; }
+  .admin-security-report__filters label { flex: 1 1 120px; }
+  .admin-security-report__filters select,
+  .admin-security-report__filters input { width: 100%; min-width: 0; }
+  .admin-security-report__sampled { width: 100%; margin-left: 0; }
+  .admin-security-report__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-security-report__section-heading { align-items: flex-start; flex-direction: column; }
+}

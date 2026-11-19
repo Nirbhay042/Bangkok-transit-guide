@@ -16,8 +16,8 @@ import type { AdminSecurityScanAvailability } from './adminSecurityScanAvailabil
 export interface AdminSecurityActivityReport {
   sampledAt: Date;
   range: AdminSecurityActivityReportRange;
-  startDate: Date;
-  endDate: Date;
+  startDate: string;
+  endDate: string;
   metrics: AdminSecurityActivityMetrics;
   daily: AdminSecurityDailyActivity[];
   routes: AdminSecurityRouteSignal[];
