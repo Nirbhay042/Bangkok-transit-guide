@@ -9,6 +9,7 @@ import { useQuery } from '@tanstack/react-query';
 import { LANGUAGE_OPTIONS, type AppLocale } from '../i18n/LanguageProvider';
 import { Link, useLocation } from 'wouter';
 import { useAuth } from '../lib/auth-client';
+import { adminFetch } from '../lib/admin-fetch';
 import { ArrowUpRight, Bell, Camera, Menu, MessageCircle, Settings, UserRound, X } from 'lucide-react';
 import { travelerNavigationCategories, type GuideCategory } from '../data/guide';
 import { AdminPageLink, ProfileMenu } from './ProfileMenu';
@@ -247,7 +248,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
   const maintenanceAdminAccess = useQuery({
     queryKey: ['maintenance-admin-access'],
     queryFn: async () => {
-      const response = await fetch('/api/admin/access', { credentials: 'include' });
+      const response = await adminFetch('/api/admin/access');
       if (!response.ok) return { canAdmin: false };
       return response.json() as Promise<{ canAdmin: boolean }>;
     },

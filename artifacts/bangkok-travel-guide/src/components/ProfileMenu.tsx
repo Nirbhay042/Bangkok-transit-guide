@@ -3,9 +3,10 @@ import { useAuth } from '../lib/auth-client';
 import { useQuery } from '@tanstack/react-query';
 import { ShieldCheck, UserRound } from 'lucide-react';
 import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
+import { adminFetch } from '../lib/admin-fetch';
 
 async function checkAdminAccess(): Promise<{ canAdmin: boolean }> {
-  const response = await fetch('/api/admin/access', { credentials: 'include' });
+  const response = await adminFetch('/api/admin/access');
   if (response.status === 403) return { canAdmin: false };
   if (!response.ok) throw new Error('Admin access check failed');
   const result = await response.json() as { canAdmin?: boolean };
