@@ -49,13 +49,15 @@ test("Resend provider errors keep status and safe code without logging message c
         text: "123456",
       }, undefined, async () => new Response(JSON.stringify({
         name: "validation_error",
-        message: "Sensitive detail should not be copied to logs",
+        message: "Sender user@example.com rejected with re_secret-token",
       }), { status: 422 })),
       (error) => {
         assert.ok(error instanceof ResendDeliveryError);
         assert.equal(error.status, 422);
         assert.equal(error.providerCode, "validation_error");
-        assert.doesNotMatch(error.message, /Sensitive detail/);
+        assert.match(error.message, /\[email\]/);
+        assert.match(error.message, /\[api-key\]/);
+        assert.doesNotMatch(error.message, /user@example\.com|re_secret-token/);
         return true;
       },
     );

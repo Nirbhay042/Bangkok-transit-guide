@@ -102,7 +102,7 @@ export function FirebaseSignInForm({ redirectUrl }: { redirectUrl: string }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
-  const [mode, setMode] = useState<"sign-in" | "forgot" | "reset" | "verify">(
+  const [mode, setMode] = useState<"sign-in" | "forgot" | "reset-code" | "reset" | "verify">(
     new URLSearchParams(window.location.search).get("mode") === "forgot" ? "forgot" : "sign-in",
   );
   const [error, setError] = useState("");
@@ -148,8 +148,9 @@ export function FirebaseSignInForm({ redirectUrl }: { redirectUrl: string }) {
     setBusy(true);
     try {
       await requestAuthEmail("/api/auth/password-reset", { email: email.trim() });
-      setMode("reset");
-      setNotice("If an account matches that email, a 6-digit reset code will arrive shortly.");
+      setCode("");
+      setMode("reset-code");
+      setNotice("If an account matches, we requested a reset code. Check your inbox and spam folder.");
     } catch (resetError) {
       setError(messageFor(resetError, "The reset email could not be sent. Please try again."));
     } finally {
@@ -165,6 +166,24 @@ export function FirebaseSignInForm({ redirectUrl }: { redirectUrl: string }) {
   const resendResetCode = () => {
     setError("");
     void requestResetCode();
+  };
+
+  const verifyResetCode = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError("");
+    setBusy(true);
+    try {
+      await requestAuthEmail("/api/auth/password-reset/verify", {
+        email: email.trim(),
+        code: code.trim(),
+      });
+      setMode("reset");
+      setNotice("Code verified. You can now choose a new password.");
+    } catch (verificationError) {
+      setError(messageFor(verificationError, "That code could not be verified."));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const resendVerification = async () => {
@@ -211,8 +230,12 @@ export function FirebaseSignInForm({ redirectUrl }: { redirectUrl: string }) {
   const submitPasswordReset = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
-    const code = (event.currentTarget.elements.namedItem("reset-code") as HTMLInputElement | null)?.value ?? "";
     const password = (event.currentTarget.elements.namedItem("new-password") as HTMLInputElement | null)?.value ?? "";
+    if (!/^\d{6}$/.test(code.trim())) {
+      setError("Verify your 6-digit reset code first.");
+      setMode("reset-code");
+      return;
+    }
     if (Array.from(password).length < MIN_PASSWORD_LENGTH) {
       setError("Password must be at least 6 characters.");
       return;
@@ -224,6 +247,7 @@ export function FirebaseSignInForm({ redirectUrl }: { redirectUrl: string }) {
         code: code.trim(),
         password,
       });
+      setCode("");
       setPassword("");
       setMode("sign-in");
       setNotice("Password updated. Sign in with your new password.");
@@ -239,13 +263,15 @@ export function FirebaseSignInForm({ redirectUrl }: { redirectUrl: string }) {
       <div className="auth-card-heading">
         <p className="auth-card-eyebrow">YOUR BANGKOK GUIDE</p>
         <h1 id="firebase-sign-in-title">
-          {mode === "forgot" ? "Reset your password" : mode === "reset" ? "Choose a new password" : mode === "verify" ? "Verify your email" : "Welcome back"}
+          {mode === "forgot" ? "Reset your password" : mode === "reset-code" ? "Verify reset code" : mode === "reset" ? "Choose a new password" : mode === "verify" ? "Verify your email" : "Welcome back"}
         </h1>
         <p>
           {mode === "forgot"
             ? "We’ll send a secure reset code to your email."
+            : mode === "reset-code"
+              ? "Enter the 6-digit code sent to your email before choosing a new password."
             : mode === "reset"
-              ? "Enter the code and choose a new password."
+              ? "Your reset code is verified. Choose a new password."
             : mode === "verify"
               ? "Enter the 6-digit code sent to your email."
               : "Sign in to open your saved places and trip plans."}
@@ -261,11 +287,28 @@ export function FirebaseSignInForm({ redirectUrl }: { redirectUrl: string }) {
           <button className="auth-submit" type="submit" disabled={busy}>{busy ? "Sending…" : "Email me a reset code"}</button>
           <button className="auth-text-button" type="button" onClick={() => { setMode("sign-in"); setError(""); setNotice(""); }}>Back to sign in</button>
         </form>
+      ) : mode === "reset-code" ? (
+        <form className="auth-form" onSubmit={(event) => void verifyResetCode(event)}>
+          <label>6-digit reset code
+            <input
+              className="auth-code-input"
+              name="reset-code"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              value={code}
+              onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+              minLength={6}
+              maxLength={6}
+              required
+            />
+          </label>
+          <button className="auth-submit" type="submit" disabled={busy}>{busy ? "Verifying…" : "Verify code"}</button>
+          <button className="auth-text-button" type="button" onClick={resendResetCode} disabled={busy}>{busy ? "Sending…" : "Send a new code"}</button>
+          <button className="auth-text-button" type="button" onClick={() => { setMode("sign-in"); setCode(""); setError(""); setNotice(""); }}>Back to sign in</button>
+        </form>
       ) : mode === "reset" ? (
         <form className="auth-form" onSubmit={(event) => void submitPasswordReset(event)}>
-          <label>Email verification code
-            <input name="reset-code" type="text" inputMode="numeric" autoComplete="one-time-code" minLength={6} maxLength={6} required />
-          </label>
           <label>New password
             <input name="new-password" type="password" autoComplete="new-password" minLength={MIN_PASSWORD_LENGTH} required />
           </label>

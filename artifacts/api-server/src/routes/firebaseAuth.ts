@@ -17,7 +17,7 @@ const router: IRouter = Router();
 const MAX_CODE_ATTEMPTS = 5;
 const VERIFY_CODE_TTL_MS = 10 * 60 * 1000;
 const RESET_CODE_TTL_MS = 15 * 60 * 1000;
-const genericResetMessage = "If an account matches that email, a secure reset code will arrive shortly.";
+const genericResetMessage = "If an account matches that email, we attempted to send a reset code. Check your inbox and spam folder.";
 
 function codeDigest(email: string, purpose: "verify_email" | "reset_password", code: string): string {
   return hashOpaqueToken(`firebase-auth-code:${purpose}:${email}:${code}`);
@@ -120,6 +120,42 @@ async function consumeCode(input: {
   });
 }
 
+async function verifyCodeWithoutConsuming(input: {
+  email: string;
+  purpose: "reset_password";
+  code: string;
+}): Promise<string | null> {
+  return db.transaction(async (tx) => {
+    const [challenge] = await tx.select()
+      .from(firebaseAuthChallengesTable)
+      .where(and(
+        eq(firebaseAuthChallengesTable.email, input.email),
+        eq(firebaseAuthChallengesTable.purpose, input.purpose),
+        isNull(firebaseAuthChallengesTable.consumedAt),
+      ))
+      .orderBy(desc(firebaseAuthChallengesTable.createdAt))
+      .limit(1)
+      .for("update");
+    if (!challenge || challenge.expiresAt.getTime() <= Date.now()) return null;
+
+    const supplied = Buffer.from(codeDigest(input.email, input.purpose, input.code), "hex");
+    const stored = Buffer.from(challenge.codeHash, "hex");
+    const matches = supplied.length === stored.length && timingSafeEqual(supplied, stored);
+    if (!matches) {
+      const attemptCount = challenge.attemptCount + 1;
+      await tx.update(firebaseAuthChallengesTable)
+        .set({
+          attemptCount,
+          ...(attemptCount >= MAX_CODE_ATTEMPTS ? { consumedAt: new Date() } : {}),
+        })
+        .where(eq(firebaseAuthChallengesTable.id, challenge.id));
+      return null;
+    }
+
+    return challenge.firebaseUid;
+  });
+}
+
 router.post("/auth/email/verification", async (req, res): Promise<void> => {
   if (process.env.AUTH_PROVIDER !== "firebase") {
     res.status(404).json({ error: "This authentication route is not enabled." });
@@ -203,6 +239,37 @@ router.post("/auth/password-reset", async (req, res): Promise<void> => {
     }
   }
   res.json({ message: genericResetMessage });
+});
+
+router.post("/auth/password-reset/verify", async (req, res): Promise<void> => {
+  if (process.env.AUTH_PROVIDER !== "firebase") {
+    res.status(404).json({ error: "This authentication route is not enabled." });
+    return;
+  }
+  const email = normalizeEmail(req.body?.email);
+  const code = typeof req.body?.code === "string" ? req.body.code.trim() : "";
+  if (!email || !/^\d{6}$/.test(code)) {
+    res.status(400).json({ error: "Enter your email and the 6-digit reset code." });
+    return;
+  }
+
+  try {
+    if (!(await enforceEmailLimit(req, res, "password-reset-verify", email, { ipMax: 20, emailMax: 10 }))) return;
+    const uid = await verifyCodeWithoutConsuming({ email, purpose: "reset_password", code });
+    if (!uid) {
+      res.status(400).json({ error: "That code is invalid or expired. Request a new one and try again." });
+      return;
+    }
+    const user = await getFirebaseAdminAuth().getUser(uid);
+    if (user.email?.toLowerCase() !== email) {
+      res.status(400).json({ error: "That reset request is no longer valid. Request a new code." });
+      return;
+    }
+    res.json({ verified: true });
+  } catch (error) {
+    req.log.error({ err: error }, "Firebase password-reset code could not be verified");
+    res.status(503).json({ error: "The reset code could not be verified. Please try again." });
+  }
 });
 
 router.post("/auth/password-reset/confirm", async (req, res): Promise<void> => {
