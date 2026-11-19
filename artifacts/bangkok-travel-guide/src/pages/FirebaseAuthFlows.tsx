@@ -118,6 +118,7 @@ export function FirebaseSignInForm({ redirectUrl }: { redirectUrl: string }) {
   const auth = getFirebaseAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
   const [code, setCode] = useState("");
   const [mode, setMode] = useState<"sign-in" | "forgot" | "reset-code" | "reset" | "verify">(
     new URLSearchParams(window.location.search).get("mode") === "forgot" ? "forgot" : "sign-in",
@@ -166,6 +167,7 @@ export function FirebaseSignInForm({ redirectUrl }: { redirectUrl: string }) {
     try {
       await requestAuthEmail("/api/auth/password-reset", { email: email.trim() });
       setCode("");
+      setNewPassword("");
       setMode("reset-code");
       setNotice("If an account matches, we requested a reset code. Check your inbox and spam folder.");
     } catch (resetError) {
@@ -194,6 +196,7 @@ export function FirebaseSignInForm({ redirectUrl }: { redirectUrl: string }) {
         email: email.trim(),
         code: code.trim(),
       });
+      setNewPassword("");
       setMode("reset");
       setNotice("Code verified. You can now choose a new password.");
     } catch (verificationError) {
@@ -247,13 +250,12 @@ export function FirebaseSignInForm({ redirectUrl }: { redirectUrl: string }) {
   const submitPasswordReset = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
-    const password = (event.currentTarget.elements.namedItem("new-password") as HTMLInputElement | null)?.value ?? "";
     if (!/^\d{6}$/.test(code.trim())) {
       setError("Verify your 6-digit reset code first.");
       setMode("reset-code");
       return;
     }
-    if (Array.from(password).length < MIN_PASSWORD_LENGTH) {
+    if (Array.from(newPassword).length < MIN_PASSWORD_LENGTH) {
       setError("Password must be at least 6 characters.");
       return;
     }
@@ -262,10 +264,10 @@ export function FirebaseSignInForm({ redirectUrl }: { redirectUrl: string }) {
       await requestAuthEmail("/api/auth/password-reset/confirm", {
         email: email.trim(),
         code: code.trim(),
-        password,
+        password: newPassword,
       });
       setCode("");
-      setPassword("");
+      setNewPassword("");
       setMode("sign-in");
       setNotice("Password updated. Sign in with your new password.");
     } catch (resetError) {
@@ -327,11 +329,18 @@ export function FirebaseSignInForm({ redirectUrl }: { redirectUrl: string }) {
       ) : mode === "reset" ? (
         <form className="auth-form" onSubmit={(event) => void submitPasswordReset(event)}>
           <label>New password
-            <input name="new-password" type="password" autoComplete="new-password" minLength={MIN_PASSWORD_LENGTH} required />
+            <input
+              name="password-reset-new-password"
+              type="password"
+              autoComplete="new-password"
+              value={newPassword}
+              onChange={(event) => setNewPassword(event.target.value)}
+              minLength={MIN_PASSWORD_LENGTH}
+              required
+            />
           </label>
           <small>At least 6 characters</small>
           <button className="auth-submit" type="submit" disabled={busy}>{busy ? "Saving…" : "Reset password"}</button>
-          <button className="auth-text-button" type="button" onClick={resendResetCode} disabled={busy}>{busy ? "Sending…" : "Send a new code"}</button>
           <button className="auth-text-button" type="button" onClick={() => { setMode("sign-in"); setError(""); setNotice(""); }}>Back to sign in</button>
         </form>
       ) : mode === "verify" ? (
