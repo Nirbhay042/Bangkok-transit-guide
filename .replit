@@ -128,6 +128,10 @@ ADMIN_EMAILS = "nirbhaykumar79749@gmail.com,25bme042@iiitdmj.ac.in,bangkoktransi
 [userenv.development]
 STAGING_DATABASE_NAME = "neondb"
 APP_ENV = "development"
+VITE_FIREBASE_API_KEY = "AIzaSyBY-wcC2pqj8l0bI7xflA5siSiQ-zEQn_8"
+VITE_FIREBASE_AUTH_DOMAIN = "bangkok-transit-guide-2c0ba.firebaseapp.com"
+VITE_FIREBASE_PROJECT_ID = "bangkok-transit-guide-2c0ba"
+VITE_FIREBASE_APP_ID = "1:876495189640:web:c59e6d2a409783bd10d13d"
 
 [userenv.production]
 AUTH_EMAIL_FROM = "Bangkok Transit Guide <alerts@mail.bangkoktransitguide.com>"
