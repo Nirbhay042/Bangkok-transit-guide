@@ -313,6 +313,126 @@ export const GetAdminMonitoringSnapshotResponse = zod.object({
 
 
 /**
+ * @summary Get date-filtered aggregate security signals and review records
+ */
+export const getAdminSecurityActivityReportQueryRangeDefault = `7d`;
+
+export const GetAdminSecurityActivityReportQueryParams = zod.object({
+  "range": zod.enum(['today', 'yesterday', '7d', '30d', '90d', 'custom']).default(getAdminSecurityActivityReportQueryRangeDefault),
+  "startDate": zod.date().optional(),
+  "endDate": zod.date().optional()
+})
+
+export const GetAdminSecurityActivityReportResponse = zod.object({
+  "sampledAt": zod.coerce.date(),
+  "range": zod.enum(['today', 'yesterday', '7d', '30d', '90d', 'custom']),
+  "startDate": zod.coerce.date(),
+  "endDate": zod.coerce.date(),
+  "metrics": zod.object({
+  "requests": zod.number().int(),
+  "authDenials": zod.number().int(),
+  "rateLimited": zod.number().int(),
+  "notFound": zod.number().int(),
+  "serverErrors": zod.number().int(),
+  "adminRouteDenials": zod.number().int(),
+  "confirmedIncidents": zod.number().int()
+}),
+  "daily": zod.array(zod.object({
+  "day": zod.coerce.date(),
+  "requests": zod.number().int(),
+  "authDenials": zod.number().int(),
+  "rateLimited": zod.number().int(),
+  "notFound": zod.number().int(),
+  "serverErrors": zod.number().int()
+})),
+  "routes": zod.array(zod.object({
+  "method": zod.string(),
+  "route": zod.string(),
+  "statusCode": zod.number().int(),
+  "category": zod.enum(['auth_denial', 'rate_limited', 'not_found', 'server_error']),
+  "requests": zod.number().int(),
+  "lastObservedAt": zod.coerce.date()
+})),
+  "serverErrors": zod.array(zod.object({
+  "eventReference": zod.string(),
+  "requestReference": zod.string().nullable(),
+  "method": zod.string(),
+  "route": zod.string(),
+  "statusCode": zod.number().int(),
+  "occurrences": zod.number().int(),
+  "firstSeenAt": zod.coerce.date(),
+  "lastSeenAt": zod.coerce.date()
+})),
+  "alerts": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string(),
+  "category": zod.enum(['security']),
+  "severity": zod.enum(['warning', 'critical']),
+  "state": zod.enum(['active', 'resolved']),
+  "reviewStatus": zod.enum(['needs_review', 'reviewed_signal', 'confirmed_incident']),
+  "summary": zod.string(),
+  "firstTriggeredAt": zod.coerce.date(),
+  "lastSeenAt": zod.coerce.date(),
+  "resolvedAt": zod.coerce.date().nullable(),
+  "reviewUpdatedAt": zod.coerce.date().nullable(),
+  "confirmedAt": zod.coerce.date().nullable()
+})),
+  "vulnerabilityScan": zod.object({
+  "status": zod.enum(['not_connected', 'not_scanned', 'stale', 'current']),
+  "scannedAt": zod.coerce.date().nullable(),
+  "source": zod.string().nullable(),
+  "findingCount": zod.number().int().nullable(),
+  "note": zod.string()
+}),
+  "caveats": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Mark an observed alert as reviewed without confirming an incident
+ */
+export const reviewAdminSecurityAlertPathAlertIdRegExp = new RegExp('^[0-9a-fA-F-]{36}$');
+
+
+export const ReviewAdminSecurityAlertParams = zod.object({
+  "alertId": zod.coerce.string().regex(reviewAdminSecurityAlertPathAlertIdRegExp)
+})
+
+export const ReviewAdminSecurityAlertResponse = zod.object({
+  "alert": zod.object({
+  "id": zod.string().uuid(),
+  "reviewStatus": zod.enum(['needs_review', 'reviewed_signal', 'confirmed_incident']),
+  "reviewUpdatedAt": zod.coerce.date(),
+  "confirmedAt": zod.coerce.date().nullable()
+})
+})
+
+
+/**
+ * @summary Record an administrator-confirmed incident for an observed signal
+ */
+export const confirmAdminSecurityIncidentPathAlertIdRegExp = new RegExp('^[0-9a-fA-F-]{36}$');
+
+
+export const ConfirmAdminSecurityIncidentParams = zod.object({
+  "alertId": zod.coerce.string().regex(confirmAdminSecurityIncidentPathAlertIdRegExp)
+})
+
+export const ConfirmAdminSecurityIncidentBody = zod.object({
+  "confirm": zod.literal(true)
+})
+
+export const ConfirmAdminSecurityIncidentResponse = zod.object({
+  "alert": zod.object({
+  "id": zod.string().uuid(),
+  "reviewStatus": zod.enum(['needs_review', 'reviewed_signal', 'confirmed_incident']),
+  "reviewUpdatedAt": zod.coerce.date(),
+  "confirmedAt": zod.coerce.date().nullable()
+})
+})
+
+
+/**
  * @summary Get privacy-limited health signals and traffic trend analysis
  */
 export const getAdminIntelligenceHealthResponseHealthScoreMin = 0;

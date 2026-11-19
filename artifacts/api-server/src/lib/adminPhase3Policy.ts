@@ -1,6 +1,7 @@
 export type AdminAlertSeverity = "warning" | "critical";
 export type AdminAlertState = "active" | "resolved";
 export type AdminAlertDelivery = "pending" | "sent" | "failed" | "not_configured";
+export type AdminAlertReviewStatus = "needs_review" | "reviewed_signal" | "confirmed_incident";
 
 export type AdminAlertRule = {
   key: string;
@@ -22,6 +23,10 @@ export type AdminAlertRecord = AdminAlertRule & {
   resolvedAt: string | null;
   acknowledgedAt: string | null;
   acknowledgedBy: string | null;
+  reviewStatus: AdminAlertReviewStatus;
+  reviewUpdatedAt: string | null;
+  reviewUpdatedBy: string | null;
+  confirmedAt: string | null;
   delivery: AdminAlertDelivery;
 };
 
@@ -53,6 +58,10 @@ export function reconcileAdminAlerts(
           resolvedAt: null,
           acknowledgedAt: null,
           acknowledgedBy: null,
+          reviewStatus: "needs_review",
+          reviewUpdatedAt: null,
+          reviewUpdatedBy: null,
+          confirmedAt: null,
           delivery: deliveryConfigured ? "pending" : "not_configured",
         };
         next.unshift(created);

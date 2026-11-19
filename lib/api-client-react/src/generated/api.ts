@@ -50,6 +50,9 @@ import type {
   AdminRedirect,
   AdminRedirectInput,
   AdminRedirectList,
+  AdminSecurityActivityReport,
+  AdminSecurityAlertReviewResponse,
+  AdminSecurityIncidentConfirmation,
   AdminSeoOverride,
   AdminSeoOverrideInput,
   AdminSeoOverrideList,
@@ -87,6 +90,7 @@ import type {
   ForumPostList,
   GetAdminAnalyticsParams,
   GetAdminBrowserPerformanceParams,
+  GetAdminSecurityActivityReportParams,
   GetMetroTimetableParams,
   GetPublicSeoOverrideParams,
   GetReviewPhotoParams,
@@ -588,6 +592,253 @@ export function useGetAdminMonitoringSnapshot<TData = Awaited<ReturnType<typeof 
 
 
 
+
+export const getGetAdminSecurityActivityReportUrl = (params?: GetAdminSecurityActivityReportParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/intelligence/phase3/security-activity?${stringifiedParams}` : `/api/admin/intelligence/phase3/security-activity`
+}
+
+/**
+ * @summary Get date-filtered aggregate security signals and review records
+ */
+export const getAdminSecurityActivityReport = async (params?: GetAdminSecurityActivityReportParams, options?: Parameters<typeof customFetch>[1]): Promise<AdminSecurityActivityReport> => {
+
+  return customFetch<AdminSecurityActivityReport>(getGetAdminSecurityActivityReportUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminSecurityActivityReportQueryKey = (params?: GetAdminSecurityActivityReportParams,) => {
+    return [
+    `/api/admin/intelligence/phase3/security-activity`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAdminSecurityActivityReportQueryOptions = <TData = Awaited<ReturnType<typeof getAdminSecurityActivityReport>>, TError = ErrorType<void>>(params?: GetAdminSecurityActivityReportParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminSecurityActivityReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminSecurityActivityReportQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminSecurityActivityReport>>> = ({ signal }) => getAdminSecurityActivityReport(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminSecurityActivityReport>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminSecurityActivityReportQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminSecurityActivityReport>>>
+export type GetAdminSecurityActivityReportQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get date-filtered aggregate security signals and review records
+ */
+
+export function useGetAdminSecurityActivityReport<TData = Awaited<ReturnType<typeof getAdminSecurityActivityReport>>, TError = ErrorType<void>>(
+ params?: GetAdminSecurityActivityReportParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminSecurityActivityReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminSecurityActivityReportQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReviewAdminSecurityAlertUrl = (alertId: string,) => {
+
+
+
+
+  return `/api/admin/intelligence/phase3/alerts/${alertId}/acknowledge`
+}
+
+/**
+ * @summary Mark an observed alert as reviewed without confirming an incident
+ */
+export const reviewAdminSecurityAlert = async (alertId: string, options?: Parameters<typeof customFetch>[1]): Promise<AdminSecurityAlertReviewResponse> => {
+
+  return customFetch<AdminSecurityAlertReviewResponse>(getReviewAdminSecurityAlertUrl(alertId),
+  {
+    ...options,
+    method: 'PATCH'
+
+
+  }
+);}
+
+
+
+
+
+export const getReviewAdminSecurityAlertMutationKey = () => ['reviewAdminSecurityAlert'] as const;
+
+export const getReviewAdminSecurityAlertMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewAdminSecurityAlert>>, TError,ReviewAdminSecurityAlertMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewAdminSecurityAlert>>, TError,ReviewAdminSecurityAlertMutationVariables, TContext> => {
+
+const mutationKey = getReviewAdminSecurityAlertMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewAdminSecurityAlert>>, ReviewAdminSecurityAlertMutationVariables> = (props) => {
+          const {alertId} = props ?? {};
+
+          return  reviewAdminSecurityAlert(alertId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewAdminSecurityAlertMutationResult = NonNullable<Awaited<ReturnType<typeof reviewAdminSecurityAlert>>>
+
+    export type ReviewAdminSecurityAlertMutationError = ErrorType<void>
+    export type ReviewAdminSecurityAlertMutationVariables = {alertId: string}
+
+    /**
+ * @summary Mark an observed alert as reviewed without confirming an incident
+ */
+export const useReviewAdminSecurityAlert = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewAdminSecurityAlert>>, TError,ReviewAdminSecurityAlertMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reviewAdminSecurityAlert>>,
+        TError,
+        ReviewAdminSecurityAlertMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReviewAdminSecurityAlertMutationOptions(options));
+    }
+
+export const getConfirmAdminSecurityIncidentUrl = (alertId: string,) => {
+
+
+
+
+  return `/api/admin/intelligence/phase3/alerts/${alertId}/confirm-incident`
+}
+
+/**
+ * @summary Record an administrator-confirmed incident for an observed signal
+ */
+export const confirmAdminSecurityIncident = async (alertId: string,
+    adminSecurityIncidentConfirmation: AdminSecurityIncidentConfirmation, options?: Parameters<typeof customFetch>[1]): Promise<AdminSecurityAlertReviewResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminSecurityAlertReviewResponse>(getConfirmAdminSecurityIncidentUrl(alertId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminSecurityIncidentConfirmation)
+  }
+);}
+
+
+
+
+
+export const getConfirmAdminSecurityIncidentMutationKey = () => ['confirmAdminSecurityIncident'] as const;
+
+export const getConfirmAdminSecurityIncidentMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmAdminSecurityIncident>>, TError,ConfirmAdminSecurityIncidentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof confirmAdminSecurityIncident>>, TError,ConfirmAdminSecurityIncidentMutationVariables, TContext> => {
+
+const mutationKey = getConfirmAdminSecurityIncidentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof confirmAdminSecurityIncident>>, ConfirmAdminSecurityIncidentMutationVariables> = (props) => {
+          const {alertId,data} = props ?? {};
+
+          return  confirmAdminSecurityIncident(alertId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ConfirmAdminSecurityIncidentMutationResult = NonNullable<Awaited<ReturnType<typeof confirmAdminSecurityIncident>>>
+    export type ConfirmAdminSecurityIncidentMutationBody = BodyType<AdminSecurityIncidentConfirmation>
+    export type ConfirmAdminSecurityIncidentMutationError = ErrorType<void>
+    export type ConfirmAdminSecurityIncidentMutationVariables = {alertId: string;data: BodyType<AdminSecurityIncidentConfirmation>}
+
+    /**
+ * @summary Record an administrator-confirmed incident for an observed signal
+ */
+export const useConfirmAdminSecurityIncident = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmAdminSecurityIncident>>, TError,ConfirmAdminSecurityIncidentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof confirmAdminSecurityIncident>>,
+        TError,
+        ConfirmAdminSecurityIncidentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getConfirmAdminSecurityIncidentMutationOptions(options));
+    }
 
 export const getGetAdminIntelligenceHealthUrl = () => {
 

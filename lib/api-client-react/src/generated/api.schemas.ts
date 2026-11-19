@@ -1543,6 +1543,178 @@ export interface AdminBrowserPerformance {
   reliability: BrowserReliabilityAggregate[];
 }
 
+export type AdminSecurityActivityReportRange = typeof AdminSecurityActivityReportRange[keyof typeof AdminSecurityActivityReportRange];
+
+
+export const AdminSecurityActivityReportRange = {
+  today: 'today',
+  yesterday: 'yesterday',
+  '7d': '7d',
+  '30d': '30d',
+  '90d': '90d',
+  custom: 'custom',
+} as const;
+
+export interface AdminSecurityActivityMetrics {
+  requests: number;
+  authDenials: number;
+  rateLimited: number;
+  notFound: number;
+  serverErrors: number;
+  adminRouteDenials: number;
+  confirmedIncidents: number;
+}
+
+export interface AdminSecurityDailyActivity {
+  day: string;
+  requests: number;
+  authDenials: number;
+  rateLimited: number;
+  notFound: number;
+  serverErrors: number;
+}
+
+export type AdminSecurityRouteSignalCategory = typeof AdminSecurityRouteSignalCategory[keyof typeof AdminSecurityRouteSignalCategory];
+
+
+export const AdminSecurityRouteSignalCategory = {
+  auth_denial: 'auth_denial',
+  rate_limited: 'rate_limited',
+  not_found: 'not_found',
+  server_error: 'server_error',
+} as const;
+
+export interface AdminSecurityRouteSignal {
+  method: string;
+  route: string;
+  statusCode: number;
+  category: AdminSecurityRouteSignalCategory;
+  requests: number;
+  lastObservedAt: string;
+}
+
+export interface AdminSecurityErrorReference {
+  eventReference: string;
+  /** @nullable */
+  requestReference: string | null;
+  method: string;
+  route: string;
+  statusCode: number;
+  occurrences: number;
+  firstSeenAt: string;
+  lastSeenAt: string;
+}
+
+export type AdminSecurityAlertCategory = typeof AdminSecurityAlertCategory[keyof typeof AdminSecurityAlertCategory];
+
+
+export const AdminSecurityAlertCategory = {
+  security: 'security',
+} as const;
+
+export type AdminSecurityAlertSeverity = typeof AdminSecurityAlertSeverity[keyof typeof AdminSecurityAlertSeverity];
+
+
+export const AdminSecurityAlertSeverity = {
+  warning: 'warning',
+  critical: 'critical',
+} as const;
+
+export type AdminSecurityAlertState = typeof AdminSecurityAlertState[keyof typeof AdminSecurityAlertState];
+
+
+export const AdminSecurityAlertState = {
+  active: 'active',
+  resolved: 'resolved',
+} as const;
+
+export type AdminSecurityAlertReviewStatus = typeof AdminSecurityAlertReviewStatus[keyof typeof AdminSecurityAlertReviewStatus];
+
+
+export const AdminSecurityAlertReviewStatus = {
+  needs_review: 'needs_review',
+  reviewed_signal: 'reviewed_signal',
+  confirmed_incident: 'confirmed_incident',
+} as const;
+
+export interface AdminSecurityAlert {
+  id: string;
+  title: string;
+  category: AdminSecurityAlertCategory;
+  severity: AdminSecurityAlertSeverity;
+  state: AdminSecurityAlertState;
+  reviewStatus: AdminSecurityAlertReviewStatus;
+  summary: string;
+  firstTriggeredAt: string;
+  lastSeenAt: string;
+  /** @nullable */
+  resolvedAt: string | null;
+  /** @nullable */
+  reviewUpdatedAt: string | null;
+  /** @nullable */
+  confirmedAt: string | null;
+}
+
+export type AdminSecurityScanAvailabilityStatus = typeof AdminSecurityScanAvailabilityStatus[keyof typeof AdminSecurityScanAvailabilityStatus];
+
+
+export const AdminSecurityScanAvailabilityStatus = {
+  not_connected: 'not_connected',
+  not_scanned: 'not_scanned',
+  stale: 'stale',
+  current: 'current',
+} as const;
+
+export interface AdminSecurityScanAvailability {
+  status: AdminSecurityScanAvailabilityStatus;
+  /** @nullable */
+  scannedAt: string | null;
+  /** @nullable */
+  source: string | null;
+  /** @nullable */
+  findingCount: number | null;
+  note: string;
+}
+
+export interface AdminSecurityActivityReport {
+  sampledAt: string;
+  range: AdminSecurityActivityReportRange;
+  startDate: string;
+  endDate: string;
+  metrics: AdminSecurityActivityMetrics;
+  daily: AdminSecurityDailyActivity[];
+  routes: AdminSecurityRouteSignal[];
+  serverErrors: AdminSecurityErrorReference[];
+  alerts: AdminSecurityAlert[];
+  vulnerabilityScan: AdminSecurityScanAvailability;
+  caveats: string[];
+}
+
+export interface AdminSecurityIncidentConfirmation {
+  confirm: true;
+}
+
+export type AdminSecurityAlertReviewResponseAlertReviewStatus = typeof AdminSecurityAlertReviewResponseAlertReviewStatus[keyof typeof AdminSecurityAlertReviewResponseAlertReviewStatus];
+
+
+export const AdminSecurityAlertReviewResponseAlertReviewStatus = {
+  needs_review: 'needs_review',
+  reviewed_signal: 'reviewed_signal',
+  confirmed_incident: 'confirmed_incident',
+} as const;
+
+export type AdminSecurityAlertReviewResponseAlert = {
+  id: string;
+  reviewStatus: AdminSecurityAlertReviewResponseAlertReviewStatus;
+  reviewUpdatedAt: string;
+  /** @nullable */
+  confirmedAt: string | null;
+};
+
+export interface AdminSecurityAlertReviewResponse {
+  alert: AdminSecurityAlertReviewResponseAlert;
+}
+
 export type AdminAnalyticsMetricsSubscriptionStatus = typeof AdminAnalyticsMetricsSubscriptionStatus[keyof typeof AdminAnalyticsMetricsSubscriptionStatus];
 
 
@@ -2458,6 +2630,24 @@ export type GetAdminAnalyticsRange = typeof GetAdminAnalyticsRange[keyof typeof 
 
 
 export const GetAdminAnalyticsRange = {
+  today: 'today',
+  yesterday: 'yesterday',
+  '7d': '7d',
+  '30d': '30d',
+  '90d': '90d',
+  custom: 'custom',
+} as const;
+
+export type GetAdminSecurityActivityReportParams = {
+range?: GetAdminSecurityActivityReportRange;
+startDate?: string;
+endDate?: string;
+};
+
+export type GetAdminSecurityActivityReportRange = typeof GetAdminSecurityActivityReportRange[keyof typeof GetAdminSecurityActivityReportRange];
+
+
+export const GetAdminSecurityActivityReportRange = {
   today: 'today',
   yesterday: 'yesterday',
   '7d': '7d',

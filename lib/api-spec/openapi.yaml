@@ -160,6 +160,81 @@ paths:
           description: Administrator access required
         "503":
           description: Monitoring snapshot is temporarily unavailable
+  /admin/intelligence/phase3/security-activity:
+    get:
+      operationId: getAdminSecurityActivityReport
+      tags: [admin-intelligence]
+      summary: Get date-filtered aggregate security signals and review records
+      parameters:
+        - name: range
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [today, yesterday, 7d, 30d, 90d, custom]
+            default: 7d
+        - name: startDate
+          in: query
+          required: false
+          schema: { type: string, format: date }
+        - name: endDate
+          in: query
+          required: false
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: Date-filtered aggregate signals, error references, incidents, and scan availability
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminSecurityActivityReport" }
+        "400": { description: Invalid range or custom dates }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "503": { description: Security activity report is temporarily unavailable }
+  /admin/intelligence/phase3/alerts/{alertId}/acknowledge:
+    patch:
+      operationId: reviewAdminSecurityAlert
+      tags: [admin-intelligence]
+      summary: Mark an observed alert as reviewed without confirming an incident
+      parameters:
+        - name: alertId
+          in: path
+          required: true
+          schema: { type: string, pattern: "^[0-9a-fA-F-]{36}$" }
+      responses:
+        "200":
+          description: Reviewed signal record
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminSecurityAlertReviewResponse" }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "404": { description: Alert not found }
+  /admin/intelligence/phase3/alerts/{alertId}/confirm-incident:
+    patch:
+      operationId: confirmAdminSecurityIncident
+      tags: [admin-intelligence]
+      summary: Record an administrator-confirmed incident for an observed signal
+      parameters:
+        - name: alertId
+          in: path
+          required: true
+          schema: { type: string, pattern: "^[0-9a-fA-F-]{36}$" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminSecurityIncidentConfirmation" }
+      responses:
+        "200":
+          description: Confirmed incident record
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminSecurityAlertReviewResponse" }
+        "400": { description: Explicit confirmation is required }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "404": { description: Alert not found }
   /admin/intelligence/health:
     get:
       operationId: getAdminIntelligenceHealth
@@ -3083,6 +3158,116 @@ components:
         failedLoginHistory: { type: string }
         ipAndDeviceTracking: { type: string }
       required: [authentication, configuredAdminCount, sameOriginWriteGuard, apiWriteRateLimit, helmetHeaders, hstsEnabledInProduction, contentSecurityPolicy, failedLoginHistory, ipAndDeviceTracking]
+    AdminSecurityActivityReport:
+      type: object
+      properties:
+        sampledAt: { type: string, format: date-time }
+        range: { type: string, enum: [today, yesterday, 7d, 30d, 90d, custom] }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        metrics: { $ref: "#/components/schemas/AdminSecurityActivityMetrics" }
+        daily:
+          type: array
+          items: { $ref: "#/components/schemas/AdminSecurityDailyActivity" }
+        routes:
+          type: array
+          items: { $ref: "#/components/schemas/AdminSecurityRouteSignal" }
+        serverErrors:
+          type: array
+          items: { $ref: "#/components/schemas/AdminSecurityErrorReference" }
+        alerts:
+          type: array
+          items: { $ref: "#/components/schemas/AdminSecurityAlert" }
+        vulnerabilityScan: { $ref: "#/components/schemas/AdminSecurityScanAvailability" }
+        caveats:
+          type: array
+          items: { type: string }
+      required: [sampledAt, range, startDate, endDate, metrics, daily, routes, serverErrors, alerts, vulnerabilityScan, caveats]
+    AdminSecurityActivityMetrics:
+      type: object
+      properties:
+        requests: { type: integer }
+        authDenials: { type: integer }
+        rateLimited: { type: integer }
+        notFound: { type: integer }
+        serverErrors: { type: integer }
+        adminRouteDenials: { type: integer }
+        confirmedIncidents: { type: integer }
+      required: [requests, authDenials, rateLimited, notFound, serverErrors, adminRouteDenials, confirmedIncidents]
+    AdminSecurityDailyActivity:
+      type: object
+      properties:
+        day: { type: string, format: date }
+        requests: { type: integer }
+        authDenials: { type: integer }
+        rateLimited: { type: integer }
+        notFound: { type: integer }
+        serverErrors: { type: integer }
+      required: [day, requests, authDenials, rateLimited, notFound, serverErrors]
+    AdminSecurityRouteSignal:
+      type: object
+      properties:
+        method: { type: string }
+        route: { type: string }
+        statusCode: { type: integer }
+        category: { type: string, enum: [auth_denial, rate_limited, not_found, server_error] }
+        requests: { type: integer }
+        lastObservedAt: { type: string, format: date-time }
+      required: [method, route, statusCode, category, requests, lastObservedAt]
+    AdminSecurityErrorReference:
+      type: object
+      properties:
+        eventReference: { type: string }
+        requestReference: { type: ["string", "null"] }
+        method: { type: string }
+        route: { type: string }
+        statusCode: { type: integer }
+        occurrences: { type: integer }
+        firstSeenAt: { type: string, format: date-time }
+        lastSeenAt: { type: string, format: date-time }
+      required: [eventReference, requestReference, method, route, statusCode, occurrences, firstSeenAt, lastSeenAt]
+    AdminSecurityAlert:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        category: { type: string, enum: [security] }
+        severity: { type: string, enum: [warning, critical] }
+        state: { type: string, enum: [active, resolved] }
+        reviewStatus: { type: string, enum: [needs_review, reviewed_signal, confirmed_incident] }
+        summary: { type: string }
+        firstTriggeredAt: { type: string, format: date-time }
+        lastSeenAt: { type: string, format: date-time }
+        resolvedAt: { type: ["string", "null"], format: date-time }
+        reviewUpdatedAt: { type: ["string", "null"], format: date-time }
+        confirmedAt: { type: ["string", "null"], format: date-time }
+      required: [id, title, category, severity, state, reviewStatus, summary, firstTriggeredAt, lastSeenAt, resolvedAt, reviewUpdatedAt, confirmedAt]
+    AdminSecurityScanAvailability:
+      type: object
+      properties:
+        status: { type: string, enum: [not_connected, not_scanned, stale, current] }
+        scannedAt: { type: ["string", "null"], format: date-time }
+        source: { type: ["string", "null"] }
+        findingCount: { type: ["integer", "null"] }
+        note: { type: string }
+      required: [status, scannedAt, source, findingCount, note]
+    AdminSecurityIncidentConfirmation:
+      type: object
+      properties:
+        confirm: { type: boolean, enum: [true] }
+      required: [confirm]
+    AdminSecurityAlertReviewResponse:
+      type: object
+      properties:
+        alert:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            reviewStatus: { type: string, enum: [needs_review, reviewed_signal, confirmed_incident] }
+            reviewUpdatedAt: { type: string, format: date-time }
+            confirmedAt: { type: ["string", "null"], format: date-time }
+          required: [id, reviewStatus, reviewUpdatedAt, confirmedAt]
+      required: [alert]
     AdminAnalyticsMetrics:
       type: object
       properties:
