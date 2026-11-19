@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'wouter';
-import { useAuth, useClerk, useUser } from '@clerk/react';
+import { useAuth, useClerk, useUser } from '../lib/auth-client';
 import { ArrowRight, Bookmark, LogOut, MapPin, Medal, Settings2, X } from 'lucide-react';
 import { useGetPoints, useGetProfile, useListFavorites, useListMapSavedLocations, useRemoveFavorite, useRemoveMapSavedLocation, useSaveProfile, getGetProfileQueryKey, getGetPointsQueryKey, getListFavoritesQueryKey, getListMapSavedLocationsQueryKey } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';

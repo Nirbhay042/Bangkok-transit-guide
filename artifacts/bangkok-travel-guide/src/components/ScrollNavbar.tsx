@@ -1,5 +1,5 @@
 import { useEffect, useState, type MouseEvent } from 'react';
-import { useAuth } from '@clerk/react';
+import { useAuth } from '../lib/auth-client';
 import { Link, useLocation } from 'wouter';
 import { LanguageMenu } from '../i18n/LanguageMenu';
 import { ProfileMenu } from './ProfileMenu';

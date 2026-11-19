@@ -1,10 +1,12 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { Link, Route, Router as WouterRouter, Switch, useLocation } from 'wouter';
-import { ClerkProvider, useAuth, useClerk } from '@clerk/react';
+import { ClerkProvider } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
 import { shadcn } from '@clerk/themes';
 import Profile from './pages/Profile';
+import { ClerkAuthBridge, FirebaseAuthProvider, useAuth } from './lib/auth-client';
+import { firebaseAuthEnabled } from './lib/firebase';
 import { hasSignupConsent, SIGNUP_CONSENT_SESSION_KEY, storeSignupConsent } from './lib/auth-consent';
 const Home = lazy(() => import('./pages/Home'));
 const MetroSections = lazy(() => import('./components/MetroSections').then((module) => ({ default: module.MetroSections })));
@@ -29,6 +31,8 @@ const GuideEntryDetailsPage = lazy(() => import('./pages/GuideEntryDetailsPage')
 const CustomSignInForm = lazy(() => import('./pages/AuthFlows').then((module) => ({ default: module.CustomSignInForm })));
 const CustomSignUpForm = lazy(() => import('./pages/AuthFlows').then((module) => ({ default: module.CustomSignUpForm })));
 const AuthSsoCallback = lazy(() => import('./pages/AuthFlows').then((module) => ({ default: module.AuthSsoCallback })));
+const FirebaseSignInForm = lazy(() => import('./pages/FirebaseAuthFlows').then((module) => ({ default: module.FirebaseSignInForm })));
+const FirebaseSignUpForm = lazy(() => import('./pages/FirebaseAuthFlows').then((module) => ({ default: module.FirebaseSignUpForm })));
 import { SiteMotion } from './components/SiteMotion';
 import { FeatureAccessGate } from './components/FeatureAccessGate';
 import { PwaInstallPrompt } from './components/PwaInstallPrompt';
@@ -172,7 +176,9 @@ function SignInPage() {
   const redirectUrl = getAuthRedirectUrl();
   return (
     <AuthLayout mode="sign-in">
-      <CustomSignInForm redirectUrl={redirectUrl} />
+      {firebaseAuthEnabled
+        ? <FirebaseSignInForm redirectUrl={redirectUrl} />
+        : <CustomSignInForm redirectUrl={redirectUrl} />}
     </AuthLayout>
   );
 }
@@ -245,7 +251,9 @@ function SignUpPage() {
 
   return (
     <AuthLayout mode="sign-up">
-      <CustomSignUpForm redirectUrl={redirectUrl} />
+        {firebaseAuthEnabled
+          ? <FirebaseSignUpForm redirectUrl={redirectUrl} />
+          : <CustomSignUpForm redirectUrl={redirectUrl} />}
     </AuthLayout>
   );
 }
@@ -265,7 +273,7 @@ function AuthPages() {
   return (
     <QueryClientProvider client={queryClient}>
       <SiteMotion />
-      <ClerkQueryClientCacheInvalidator />
+      <AuthQueryClientCacheInvalidator />
       {!isAuthRoute && (
         <>
           <PwaInstallPrompt />
@@ -322,27 +330,22 @@ function AuthPages() {
   );
 }
 
-function ClerkQueryClientCacheInvalidator() {
-  const { addListener } = useClerk();
+function AuthQueryClientCacheInvalidator() {
+  const { isLoaded, userId, isSignedIn } = useAuth();
   const cache = useQueryClient();
   const priorUser = useRef<string | null | undefined>(undefined);
   useEffect(() => {
-    const unsubscribe = addListener(({ user }) => {
-      const userId = user?.id ?? null;
-      if (priorUser.current !== undefined && priorUser.current !== userId) {
-        cache.clear();
+    if (!isLoaded) return;
+    if (priorUser.current !== undefined && priorUser.current !== userId) cache.clear();
+    if (isSignedIn) {
+      try {
+        window.sessionStorage.removeItem(SIGNUP_CONSENT_SESSION_KEY);
+      } catch {
+        // Ignore storage restrictions.
       }
-      if (userId) {
-        try {
-          window.sessionStorage.removeItem(SIGNUP_CONSENT_SESSION_KEY);
-        } catch {
-          // Ignore storage restrictions; Clerk remains the source of authentication state.
-        }
-      }
-      priorUser.current = userId;
-    });
-    return unsubscribe;
-  }, [addListener, cache]);
+    }
+    priorUser.current = userId;
+  }, [cache, isLoaded, isSignedIn, userId]);
   return null;
 }
 
@@ -367,9 +370,22 @@ function ClerkProviderWithRoutes() {
       routerPush={(to) => setLocation(stripBase(to))}
       routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
     >
-      <AuthPages />
+      <ClerkAuthBridge>
+        <AuthPages />
+      </ClerkAuthBridge>
     </ClerkProvider>
   );
+}
+
+function AuthProviderWithRoutes() {
+  if (firebaseAuthEnabled) {
+    return (
+      <FirebaseAuthProvider>
+        <AuthPages />
+      </FirebaseAuthProvider>
+    );
+  }
+  return <ClerkProviderWithRoutes />;
 }
 
 function NotFound() {
@@ -388,7 +404,7 @@ function App() {
   return (
     <LanguageProvider>
       <WouterRouter base={basePath}>
-        <ClerkProviderWithRoutes />
+        <AuthProviderWithRoutes />
       </WouterRouter>
     </LanguageProvider>
   );

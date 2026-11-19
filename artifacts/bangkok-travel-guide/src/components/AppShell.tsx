@@ -8,7 +8,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { LANGUAGE_OPTIONS, type AppLocale } from '../i18n/LanguageProvider';
 import { Link, useLocation } from 'wouter';
-import { useAuth } from '@clerk/react';
+import { useAuth } from '../lib/auth-client';
 import { ArrowUpRight, Bell, Camera, Menu, MessageCircle, Settings, UserRound, X } from 'lucide-react';
 import { travelerNavigationCategories, type GuideCategory } from '../data/guide';
 import { AdminPageLink, ProfileMenu } from './ProfileMenu';

@@ -17,7 +17,7 @@ import {
 import { useEffect, useState } from 'react';
 import { Link } from 'wouter';
 import { useLanguage } from '../i18n/LanguageProvider';
-import { useAuth, useUser } from '@clerk/react';
+import { useAuth, useUser } from '../lib/auth-client';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   getListReviewsQueryKey,

@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
-import { useAuth } from '@clerk/react';
+import { useAuth } from '../lib/auth-client';
 import { LoadingPanel } from './AppShell';
 
 export function FeatureAccessGate({ feature, children }: { feature: string; children: ReactNode }) {

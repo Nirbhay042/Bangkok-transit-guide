@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'wouter';
-import { useAuth } from '@clerk/react';
+import { useAuth } from '../lib/auth-client';
 import { useQuery } from '@tanstack/react-query';
 import { ShieldCheck, UserRound } from 'lucide-react';
 import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';

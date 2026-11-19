@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'wouter';
-import { useAuth } from '@clerk/react';
+import { useAuth } from '../lib/auth-client';
 import { useQueryClient } from '@tanstack/react-query';
 import { Bookmark, Building2, LocateFixed, LoaderCircle, MapPin, Search, SlidersHorizontal, X } from 'lucide-react';
 import {

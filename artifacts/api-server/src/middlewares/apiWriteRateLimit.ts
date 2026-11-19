@@ -33,7 +33,8 @@ export async function apiWriteRateLimit(
   }
 
   try {
-    const userId = getAuth(req).userId;
+    const userId = req.userId
+      ?? (process.env.AUTH_PROVIDER === "firebase" ? null : getAuth(req).userId);
     const identity = userId ? `user:${userId}` : `ip:${req.ip || "unknown"}`;
     const limit = await takeRateLimit(
       userId ? "api:write:user" : "api:write:anonymous",

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useAuth } from "@clerk/react";
+import { useAuth } from "../lib/auth-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, Check, Clock3, ExternalLink } from "lucide-react";
 import { Link } from "wouter";

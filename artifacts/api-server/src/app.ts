@@ -12,6 +12,7 @@ import { recordApiError } from "./lib/errorMonitoring";
 import { apiMetricsMiddleware, startApiMonitoring } from "./lib/apiMonitoring";
 import { apiRouteLabel } from "./lib/apiMetricPolicy";
 import { apiWriteRateLimit } from "./middlewares/apiWriteRateLimit";
+import { firebaseAuthMiddleware } from "./middlewares/firebaseAuth";
 import {
   CLERK_PROXY_PATH,
   clerkProxyMiddleware,
@@ -142,12 +143,16 @@ app.use("/api", (_req, res, next) => {
 app.use(express.json({ limit: "256kb" }));
 app.use(express.urlencoded({ extended: false, limit: "32kb" }));
 app.use(cookieParser());
-app.use(clerkMiddleware((req) => ({
-  publishableKey: publishableKeyFromHost(
-    getClerkProxyHost(req) ?? "",
-    process.env.CLERK_PUBLISHABLE_KEY,
-  ),
-})));
+if (process.env.AUTH_PROVIDER === "firebase") {
+  app.use(firebaseAuthMiddleware);
+} else {
+  app.use(clerkMiddleware((req) => ({
+    publishableKey: publishableKeyFromHost(
+      getClerkProxyHost(req) ?? "",
+      process.env.CLERK_PUBLISHABLE_KEY,
+    ),
+  })));
+}
 
 app.use("/api", apiWriteRateLimit);
 app.use("/api", router);

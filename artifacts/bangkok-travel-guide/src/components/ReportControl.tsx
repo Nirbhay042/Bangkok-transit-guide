@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Flag, X } from 'lucide-react';
-import { useAuth } from '@clerk/react';
+import { useAuth } from '../lib/auth-client';
 import { useCreateContentReport } from '@workspace/api-client-react';
 import type { ContentReportInputReason, ContentReportInputTargetType } from '@workspace/api-client-react';
 import { SignInNudge } from './AppShell';

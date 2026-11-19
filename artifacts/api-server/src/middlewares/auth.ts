@@ -1,10 +1,18 @@
 import type { NextFunction, Request, Response } from "express";
 import { clerkClient, getAuth } from "@clerk/express";
+import { getFirebaseAdminAuth } from "../lib/firebaseAdmin";
 
 declare global {
   namespace Express {
     interface Request {
       userId?: string;
+      authProvider?: "firebase";
+      firebaseUser?: {
+        uid: string;
+        email: string | null;
+        displayName: string | null;
+        emailVerified: boolean;
+      };
     }
   }
 }
@@ -14,9 +22,14 @@ export function requireAuth(
   res: Response,
   next: NextFunction,
 ): void {
-  const userId = getAuth(req).userId;
+  const userId = req.firebaseUser?.uid
+    ?? (process.env.AUTH_PROVIDER === "firebase" ? null : getAuth(req).userId);
   if (!userId) {
     res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+  if (req.authProvider === "firebase" && !req.firebaseUser?.emailVerified) {
+    res.status(403).json({ error: "Verify your email before using account features." });
     return;
   }
   req.userId = userId;
@@ -28,7 +41,8 @@ export function optionalAuth(
   _res: Response,
   next: NextFunction,
 ): void {
-  const userId = getAuth(req).userId;
+  const userId = req.firebaseUser?.uid
+    ?? (process.env.AUTH_PROVIDER === "firebase" ? null : getAuth(req).userId);
   if (userId) req.userId = userId;
   next();
 }
@@ -42,12 +56,20 @@ export function requireUserId(req: Request): string {
 
 export async function hasModeratorAccess(userId: string): Promise<boolean> {
   const allowedEmails = getConfiguredEmails("MODERATOR_EMAILS");
-  const user = await clerkClient.users.getUser(userId);
-  const primaryEmail = user.emailAddresses
-    .find((address) => address.id === user.primaryEmailAddressId)
-    ?.emailAddress.trim().toLowerCase();
+  const primaryEmail = await getIdentityEmail(userId);
   if (!primaryEmail) return false;
   return allowedEmails.has(primaryEmail) || getConfiguredEmails("ADMIN_EMAILS").has(primaryEmail);
+}
+
+async function getIdentityEmail(userId: string): Promise<string | null> {
+  if (process.env.AUTH_PROVIDER === "firebase") {
+    const user = await getFirebaseAdminAuth().getUser(userId);
+    return user.email?.trim().toLowerCase() ?? null;
+  }
+  const user = await clerkClient.users.getUser(userId);
+  return user.emailAddresses
+    .find((address) => address.id === user.primaryEmailAddressId)
+    ?.emailAddress.trim().toLowerCase() ?? null;
 }
 
 function getConfiguredEmails(key: "ADMIN_EMAILS" | "MODERATOR_EMAILS"): Set<string> {
@@ -60,10 +82,7 @@ function getConfiguredEmails(key: "ADMIN_EMAILS" | "MODERATOR_EMAILS"): Set<stri
 export async function hasAdminAccess(userId: string): Promise<boolean> {
   const allowedEmails = getConfiguredEmails("ADMIN_EMAILS");
   if (allowedEmails.size === 0) return false;
-  const user = await clerkClient.users.getUser(userId);
-  const primaryEmail = user.emailAddresses
-    .find((address) => address.id === user.primaryEmailAddressId)
-    ?.emailAddress.trim().toLowerCase();
+  const primaryEmail = await getIdentityEmail(userId);
   return primaryEmail ? allowedEmails.has(primaryEmail) : false;
 }
 
