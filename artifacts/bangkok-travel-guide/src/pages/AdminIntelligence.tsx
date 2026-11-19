@@ -12,6 +12,7 @@ import type {
 } from "@workspace/api-client-react";
 import { ErrorPanel, LoadingPanel } from "../components/AppShell";
 import { adminErrorMessage } from "../lib/adminErrorMessage";
+import { adminFetch } from "../lib/admin-fetch";
 import AdminPhase3Operations from "./AdminPhase3Operations";
 import AdminSearchConsole from "./AdminSearchConsole";
 import "./AdminIntelligence.css";
@@ -28,7 +29,7 @@ const defaultAlertThresholds: AdminAlertThresholds = {
 };
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
+  const response = await adminFetch(url, {
     ...init,
     credentials: "include",
     headers: {

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Check, Download, FileSpreadsheet, FileText, LockKeyhole, MailWarning, Printer, ShieldAlert, Workflow } from "lucide-react";
 import "./AdminPhase3Operations.css";
 import { adminErrorMessage } from "../lib/adminErrorMessage";
+import { adminFetch } from "../lib/admin-fetch";
 
 type SecuritySnapshot = {
   sampledAt: string;
@@ -79,7 +80,7 @@ type WorkflowList = {
 };
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
+  const response = await adminFetch(url, {
     ...init,
     credentials: "include",
     headers: {

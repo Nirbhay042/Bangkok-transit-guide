@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, Link2, RefreshCw, ShieldCheck, Unplug } from "lucide-react";
 import { adminErrorMessage } from "../lib/adminErrorMessage";
+import { adminFetch } from "../lib/admin-fetch";
 
 type SearchConsoleStatus = {
   configured: boolean;
@@ -38,7 +39,7 @@ type SearchConsoleReport = {
 };
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
+  const response = await adminFetch(url, {
     ...init,
     credentials: "include",
     headers: {

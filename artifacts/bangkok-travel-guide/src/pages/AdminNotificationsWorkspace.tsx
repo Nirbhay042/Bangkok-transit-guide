@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, Check, FileClock, Send, Trash2 } from "lucide-react";
 import { LoadingPanel } from "../components/AppShell";
 import { adminErrorMessage } from "../lib/adminErrorMessage";
+import { adminFetch } from "../lib/admin-fetch";
 import "./AdminNotificationsWorkspace.css";
 
 type NoticeStatus = "draft" | "published" | "archived";
@@ -23,7 +24,7 @@ type Draft = { title: string; body: string; status: NoticeStatus; expiresAt: str
 const blankDraft: Draft = { title: "", body: "", status: "draft", expiresAt: "" };
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
+  const response = await adminFetch(url, {
     ...init,
     credentials: "include",
     headers: { Accept: "application/json", ...(init?.headers ?? {}) },

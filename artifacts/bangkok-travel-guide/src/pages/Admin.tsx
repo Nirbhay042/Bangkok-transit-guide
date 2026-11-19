@@ -29,6 +29,7 @@ import {
 import { Link } from "wouter";
 import { AppShell, ErrorPanel, LoadingPanel } from "../components/AppShell";
 import { adminErrorMessage } from "../lib/adminErrorMessage";
+import { adminFetch } from "../lib/admin-fetch";
 import AdminAnalyticsPanel from "./AdminAnalytics";
 import AdminContentWorkspace from "./AdminContentWorkspace";
 import AdminNotificationsWorkspace from "./AdminNotificationsWorkspace";
@@ -123,7 +124,7 @@ function initialAdminTab(): AdminTab {
 }
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
+  const response = await adminFetch(url, {
     ...init,
     credentials: "include",
     headers: { Accept: "application/json", ...(init?.headers ?? {}) },
@@ -303,7 +304,7 @@ export default function Admin() {
   const exportUsers = useMutation({
     mutationFn: async () => {
       const params = new URLSearchParams({ q: search, status: userStatus, sort: userSort });
-      const response = await fetch(`/api/admin/users/export?${params}`, { credentials: "include" });
+      const response = await adminFetch(`/api/admin/users/export?${params}`);
       if (!response.ok) {
         const body = await response.json().catch(() => ({})) as { error?: string };
         throw new Error(body.error || "User export failed.");
@@ -321,7 +322,7 @@ export default function Admin() {
   const exportUsersExcel = useMutation({
     mutationFn: async () => {
       const params = new URLSearchParams({ q: search, status: userStatus, sort: userSort });
-      const response = await fetch(`/api/admin/users/export?${params}`, { credentials: "include" });
+      const response = await adminFetch(`/api/admin/users/export?${params}`);
       if (!response.ok) {
         const body = await response.json().catch(() => ({})) as { error?: string };
         throw new Error(body.error || "User export failed.");

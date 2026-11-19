@@ -25,6 +25,7 @@ import {
 import type { AdminAnalyticsReport } from "@workspace/api-client-react";
 import { ErrorPanel, LoadingPanel } from "../components/AppShell";
 import { adminErrorMessage } from "../lib/adminErrorMessage";
+import { adminFetch } from "../lib/admin-fetch";
 import "./AdminAnalytics.css";
 
 type Range = "today" | "7d" | "30d" | "90d" | "custom";
@@ -60,7 +61,7 @@ async function requestAnalytics(range: Range, startDate: string, endDate: string
     params.set("startDate", startDate);
     params.set("endDate", endDate);
   }
-  const response = await fetch(`/api/admin/analytics?${params}`, {
+  const response = await adminFetch(`/api/admin/analytics?${params}`, {
     credentials: "include",
     headers: { Accept: "application/json" },
   });
