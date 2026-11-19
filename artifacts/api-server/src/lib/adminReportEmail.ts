@@ -1,7 +1,5 @@
 import { createHash } from "node:crypto";
-import { ReplitConnectors } from "@replit/connectors-sdk";
 
-const connectors = new ReplitConnectors();
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function senderAddress(value: string): string {
@@ -19,6 +17,7 @@ export function getAdminReportEmailConfig(
 ): AdminReportEmailConfig | null {
   const environment = env.APP_ENV?.trim() || (env.NODE_ENV === "production" ? "production" : "development");
   if (environment !== "production") return null;
+  if (!env.RESEND_API_KEY?.trim()) return null;
   const from = env.AUTH_EMAIL_FROM?.trim() ?? "";
   const fromAddress = senderAddress(from);
   const configuredRecipients = [
@@ -74,19 +73,10 @@ export async function sendAdminReportEmail(input: {
   const idempotencyKey = createHash("sha256")
     .update(`${input.automationId}:${input.dedupeAnchor}`)
     .digest("hex");
-  const response = await connectors.proxy("resend", "/emails", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Idempotency-Key": `admin-report-${idempotencyKey}`,
-    },
-    body: JSON.stringify({
-      from: config.from,
-      to: config.to,
-      ...email,
-    }),
-  });
-  if (!response.ok) {
-    throw new Error("Resend did not accept the scheduled admin report.");
-  }
+  const { sendResendEmail } = await import("./resend");
+  await sendResendEmail({
+    from: config.from,
+    to: config.to,
+    ...email,
+  }, `admin-report-${idempotencyKey}`);
 }

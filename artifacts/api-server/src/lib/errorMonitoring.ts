@@ -1,13 +1,12 @@
 import { createHash } from "node:crypto";
-import { ReplitConnectors } from "@replit/connectors-sdk";
 import { eq } from "drizzle-orm";
 import { db } from "@workspace/db";
 import { adminAuditEventsTable } from "@workspace/db/schema/adminAuditEvents";
 import { systemErrorEventsTable } from "@workspace/db/schema/systemErrorEvents";
 import { getConfiguredAdminEmails } from "../middlewares/auth";
 import { logger } from "./logger";
+import { isResendConfigured, sendResendEmail } from "./resend";
 
-const connectors = new ReplitConnectors();
 const ALERT_COOLDOWN_MS = 15 * 60 * 1000;
 
 export type ApiErrorEventInput = {
@@ -23,6 +22,7 @@ function getAdminEmails(): string[] {
 
 function isEmailAlertConfigured(): boolean {
   return process.env.NODE_ENV === "production"
+    && isResendConfigured()
     && Boolean(process.env.AUTH_EMAIL_FROM?.trim())
     && getAdminEmails().length > 0;
 }
@@ -54,21 +54,13 @@ async function sendErrorAlert(event: {
     `Occurrences: ${event.occurrenceCount}`,
     `Request ID: ${event.requestId ?? "not available"}`,
   ].join("\n");
-  const response = await connectors.proxy("resend", "/emails", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Idempotency-Key": `admin-error-${event.id}`,
-    },
-    body: JSON.stringify({
-      from: process.env.AUTH_EMAIL_FROM?.trim(),
-      to: getAdminEmails(),
-      subject: `[Bangkok Transit Guide] API error ${event.statusCode}`,
-      text,
-      html: `<!doctype html><html><body style="font-family:Arial,sans-serif;color:#18223b"><main style="max-width:560px;margin:24px auto;padding:24px;border:1px solid #dbe3f1;border-radius:12px"><h1 style="font-size:20px">Server error detected</h1><p><strong>Route:</strong> ${event.method} ${route}</p><p><strong>HTTP status:</strong> ${event.statusCode}</p><p><strong>Occurrences:</strong> ${event.occurrenceCount}</p><p><strong>Request ID:</strong> ${requestId}</p><p>Review the incident in the admin console.</p></main></body></html>`,
-    }),
-  });
-  if (!response.ok) throw new Error("Resend rejected the admin alert.");
+  await sendResendEmail({
+    from: process.env.AUTH_EMAIL_FROM?.trim() ?? "",
+    to: getAdminEmails(),
+    subject: `[Bangkok Transit Guide] API error ${event.statusCode}`,
+    text,
+    html: `<!doctype html><html><body style="font-family:Arial,sans-serif;color:#18223b"><main style="max-width:560px;margin:24px auto;padding:24px;border:1px solid #dbe3f1;border-radius:12px"><h1 style="font-size:20px">Server error detected</h1><p><strong>Route:</strong> ${event.method} ${route}</p><p><strong>HTTP status:</strong> ${event.statusCode}</p><p><strong>Occurrences:</strong> ${event.occurrenceCount}</p><p><strong>Request ID:</strong> ${requestId}</p><p>Review the incident in the admin console.</p></main></body></html>`,
+  }, `admin-error-${event.id}`);
 }
 
 export async function recordApiError(input: ApiErrorEventInput): Promise<void> {

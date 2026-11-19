@@ -55,6 +55,7 @@ import { writeAdminAuditEvent } from "../lib/errorMonitoring";
 import { isAllowedOrigin } from "../lib/originPolicy";
 import { getUserDeletionBlock } from "../lib/adminUserDeletionPolicy";
 import { ObjectNotFoundError, ObjectStorageService } from "../lib/objectStorage";
+import { isResendConfigured } from "../lib/resend";
 
 const router: IRouter = Router();
 const objectStorage = new ObjectStorageService();
@@ -297,6 +298,7 @@ router.get("/admin/overview", requireAuth, requireAdmin, async (req, res): Promi
         uptimeSeconds: Math.round(process.uptime()),
         heapUsedBytes: process.memoryUsage().heapUsed,
         emailAlertsConfigured: process.env.NODE_ENV === "production"
+          && isResendConfigured()
           && Boolean(process.env.AUTH_EMAIL_FROM?.trim())
           && getConfiguredAdminCount() > 0,
       },

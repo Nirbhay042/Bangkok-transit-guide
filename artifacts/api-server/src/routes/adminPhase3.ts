@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 import { Router, type IRouter, type NextFunction, type Request, type Response } from "express";
-import { ReplitConnectors } from "@replit/connectors-sdk";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { UpdateAdminIntelligenceAlertThresholdsBody } from "@workspace/api-zod";
 import {
@@ -35,9 +34,9 @@ import {
 import { isAllowedOrigin } from "../lib/originPolicy";
 import { takeRateLimit } from "../lib/authSecurity";
 import { writeAdminAuditEvent } from "../lib/errorMonitoring";
+import { isResendConfigured, sendResendEmail } from "../lib/resend";
 
 const router: IRouter = Router();
-const connectors = new ReplitConnectors();
 const ALERTS_KEY = "admin_intelligence_alert_history";
 const WORKFLOWS_KEY = "admin_intelligence_approval_workflows";
 const THRESHOLDS_KEY = "admin_intelligence_alert_thresholds";
@@ -95,6 +94,7 @@ function maxApprovalSteps(): number {
 
 function emailDeliveryConfigured(): boolean {
   return process.env.NODE_ENV === "production"
+    && isResendConfigured()
     && Boolean(process.env.AUTH_EMAIL_FROM?.trim())
     && configuredAdminEmails().length > 0;
 }
@@ -239,21 +239,14 @@ async function sendAlertEmail(alert: AdminAlertRecord): Promise<AdminAlertDelive
     `Threshold/reference: ${alert.threshold ?? "not available"}${alert.unit}`,
     "This is an aggregate signal for admin review, not proof of an attack.",
   ].join("\n");
-  const response = await connectors.proxy("resend", "/emails", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Idempotency-Key": `admin-phase3-alert-${alert.id}`,
-    },
-    body: JSON.stringify({
-      from: sender,
-      to: admins,
-      subject: `[Bangkok Transit Guide] ${alert.severity.toUpperCase()} · ${alert.title}`,
-      text,
-      html: `<!doctype html><html><body style="font-family:Arial,sans-serif;color:#17243a"><main style="max-width:620px;margin:24px auto;padding:24px;border:1px solid #dce4ef;border-radius:14px"><h1 style="font-size:20px">${escapeHtml(alert.title)}</h1><p><strong>Category:</strong> ${escapeHtml(alert.category)} · <strong>Severity:</strong> ${escapeHtml(alert.severity)}</p><p>${escapeHtml(alert.summary)}</p><p><strong>Observed:</strong> ${alert.currentValue ?? "not available"}${escapeHtml(alert.unit)} · <strong>Threshold/reference:</strong> ${alert.threshold ?? "not available"}${escapeHtml(alert.unit)}</p><p>This is an aggregate signal for admin review, not proof of an attack.</p></main></body></html>`,
-    }),
-  });
-  return response.ok ? "sent" : "failed";
+  await sendResendEmail({
+    from: sender ?? "",
+    to: admins,
+    subject: `[Bangkok Transit Guide] ${alert.severity.toUpperCase()} · ${alert.title}`,
+    text,
+    html: `<!doctype html><html><body style="font-family:Arial,sans-serif;color:#17243a"><main style="max-width:620px;margin:24px auto;padding:24px;border:1px solid #dce4ef;border-radius:14px"><h1 style="font-size:20px">${escapeHtml(alert.title)}</h1><p><strong>Category:</strong> ${escapeHtml(alert.category)} · <strong>Severity:</strong> ${escapeHtml(alert.severity)}</p><p>${escapeHtml(alert.summary)}</p><p><strong>Observed:</strong> ${alert.currentValue ?? "not available"}${escapeHtml(alert.unit)} · <strong>Threshold/reference:</strong> ${alert.threshold ?? "not available"}${escapeHtml(alert.unit)}</p><p>This is an aggregate signal for admin review, not proof of an attack.</p></main></body></html>`,
+  }, `admin-phase3-alert-${alert.id}`);
+  return "sent";
 }
 
 async function deliverNewAlerts(alerts: AdminAlertRecord[], actorId: string): Promise<void> {
@@ -566,24 +559,13 @@ router.post("/admin/intelligence/phase3/alerts/test-email", requireAuth, require
     return;
   }
   try {
-    const response = await connectors.proxy("resend", "/emails", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Idempotency-Key": `admin-phase3-delivery-test-${randomUUID()}`,
-      },
-      body: JSON.stringify({
-        from: process.env.AUTH_EMAIL_FROM?.trim(),
-        to: configuredAdminEmails(),
-        subject: "[Bangkok Transit Guide] Alert email delivery test",
-        text: "This one-time test checks that the production admin alert sender can submit email through Resend. No user data is included.",
-      }),
-    });
-    await writeAdminAuditEvent(actorId, `intelligence.alert.email_test.${response.ok ? "accepted" : "failed"}`);
-    if (!response.ok) {
-      res.status(502).json({ error: "Resend rejected the configured sender. Verify its domain in Resend and then retry." });
-      return;
-    }
+    await sendResendEmail({
+      from: process.env.AUTH_EMAIL_FROM?.trim() ?? "",
+      to: configuredAdminEmails(),
+      subject: "[Bangkok Transit Guide] Alert email delivery test",
+      text: "This one-time test checks that the production admin alert sender can submit email through Resend. No user data is included.",
+    }, `admin-phase3-delivery-test-${randomUUID()}`);
+    await writeAdminAuditEvent(actorId, "intelligence.alert.email_test.accepted");
     res.json({ acceptedByProvider: true, note: "Resend accepted the message; confirm receipt in the configured administrator inboxes." });
   } catch (error) {
     req.log.error({ err: error }, "Admin alert-email delivery test failed");

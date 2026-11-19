@@ -7,12 +7,14 @@ export type ResendEmailInput = {
 };
 
 export class ResendDeliveryError extends Error {
-  constructor(
-    readonly status: number,
-    readonly providerCode: string,
-  ) {
+  readonly status: number;
+  readonly providerCode: string;
+
+  constructor(status: number, providerCode: string) {
     super(`Resend rejected the email request (HTTP ${status}, ${providerCode}).`);
     this.name = "ResendDeliveryError";
+    this.status = status;
+    this.providerCode = providerCode;
   }
 }
 

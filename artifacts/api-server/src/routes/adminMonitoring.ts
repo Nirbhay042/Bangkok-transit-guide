@@ -7,6 +7,7 @@ import { GetAdminMonitoringSnapshotResponse } from "@workspace/api-zod";
 import { requireAdmin, requireAuth } from "../middlewares/auth";
 import { usesFirebaseAuth } from "../lib/firebaseAdminUsers";
 import { getConfiguredAdminCount } from "../middlewares/auth";
+import { isResendConfigured } from "../lib/resend";
 
 const router: IRouter = Router();
 const loopDelay = monitorEventLoopDelay({ resolution: 20 });
@@ -389,7 +390,7 @@ router.get("/admin/monitoring", requireAuth, requireAdmin, async (req, res): Pro
             : isSet("CLERK_SECRET_KEY") && isSet("CLERK_PUBLISHABLE_KEY"),
           status: "provider health not independently probed",
         },
-        { name: "Resend authentication email", configured: isSet("AUTH_EMAIL_FROM"), status: "verified sender configuration only" },
+        { name: "Resend authentication email", configured: isResendConfigured() && isSet("AUTH_EMAIL_FROM"), status: "sender and project API key presence only" },
         { name: "Google Maps JavaScript key", configured: isSet("VITE_GOOGLE_MAPS_API_KEY"), status: "key presence only; billing and API restrictions are not checked" },
         { name: "Mapbox token", configured: isSet("VITE_MAPBOX_ACCESS_TOKEN"), status: "key presence only" },
         { name: "App Storage", configured: isSet("DEFAULT_OBJECT_STORAGE_BUCKET_ID"), status: "bucket configuration only" },
