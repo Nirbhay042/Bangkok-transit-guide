@@ -390,7 +390,7 @@ paths:
         - in: path
           name: userId
           required: true
-          schema: { type: string, minLength: 1, maxLength: 128, pattern: "^user_[A-Za-z0-9]+$" }
+          schema: { type: string, minLength: 1, maxLength: 128, pattern: "^[A-Za-z0-9_-]+$" }
       responses:
         "200":
           description: Active sessions from the identity provider
@@ -409,7 +409,7 @@ paths:
         - in: path
           name: userId
           required: true
-          schema: { type: string, minLength: 1, maxLength: 128, pattern: "^user_[A-Za-z0-9]+$" }
+          schema: { type: string, minLength: 1, maxLength: 128, pattern: "^[A-Za-z0-9_-]+$" }
         - in: path
           name: sessionId
           required: true
@@ -3441,6 +3441,7 @@ components:
           type: array
           items: { $ref: "#/components/schemas/AdminSession" }
         total: { type: integer }
+        providerNote: { type: string }
       required: [sessions, total]
     SessionRevocationInput:
       type: object

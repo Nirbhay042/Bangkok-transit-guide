@@ -21,6 +21,13 @@ import {
 import { adminAuditEventsTable } from "@workspace/db/schema/adminAuditEvents";
 import { systemErrorEventsTable } from "@workspace/db/schema/systemErrorEvents";
 import { clerkClient, getAuth } from "@clerk/express";
+import { getFirebaseAdminAuth } from "../lib/firebaseAdmin";
+import { sendAuthActionEmail } from "../lib/authEmail";
+import {
+  firebaseUserSummary,
+  listFirebaseUsers,
+  usesFirebaseAuth,
+} from "../lib/firebaseAdminUsers";
 import {
   DeleteAdminUserBody,
   DeleteAdminUserParams,
@@ -37,7 +44,13 @@ import {
   UpdateAdminFeedbackTriageResponse,
 } from "@workspace/api-zod";
 import { sessionRevocationBlock } from "../lib/adminSessionPolicy";
-import { hasAdminAccess, requireAdmin, requireAuth, requireUserId } from "../middlewares/auth";
+import {
+  getConfiguredAdminCount,
+  hasAdminAccess,
+  requireAdmin,
+  requireAuth,
+  requireUserId,
+} from "../middlewares/auth";
 import { writeAdminAuditEvent } from "../lib/errorMonitoring";
 import { isAllowedOrigin } from "../lib/originPolicy";
 import { getUserDeletionBlock } from "../lib/adminUserDeletionPolicy";
@@ -98,6 +111,34 @@ function primaryEmail(user: Awaited<ReturnType<typeof clerkClient.users.getUser>
   return user.emailAddresses
     .find((address) => address.id === user.primaryEmailAddressId)
     ?.emailAddress ?? null;
+}
+
+function filterAndSortFirebaseUsers(
+  users: Awaited<ReturnType<typeof listFirebaseUsers>>,
+  query: string,
+  status: string,
+  sort: string,
+) {
+  const normalizedQuery = query.toLowerCase();
+  const filtered = users.filter((user) => {
+    if (status === "active" && user.disabled) return false;
+    if (status === "suspended" && !user.disabled) return false;
+    if (!normalizedQuery) return true;
+    return [user.uid, user.email ?? "", user.displayName ?? ""]
+      .some((value) => value.toLowerCase().includes(normalizedQuery));
+  });
+  const direction = sort.startsWith("-") ? -1 : 1;
+  const field = sort.replace(/^-/, "");
+  filtered.sort((a, b) => {
+    if (field === "created_at") {
+      return direction * (new Date(a.metadata.creationTime).getTime() - new Date(b.metadata.creationTime).getTime());
+    }
+    if (field === "last_sign_in_at") {
+      return direction * ((new Date(a.metadata.lastSignInTime ?? 0).getTime()) - (new Date(b.metadata.lastSignInTime ?? 0).getTime()));
+    }
+    return direction * (a.displayName ?? "").localeCompare(b.displayName ?? "");
+  });
+  return filtered;
 }
 
 router.get("/admin/access", requireAuth, async (req, res): Promise<void> => {
@@ -191,6 +232,32 @@ router.get("/admin/overview", requireAuth, requireAdmin, async (req, res): Promi
   try {
     const now = new Date();
     const since = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const identitySummaryPromise = (async () => {
+      if (usesFirebaseAuth()) {
+        const users = await listFirebaseUsers();
+        const recent = users
+          .sort((a, b) => new Date(b.metadata.creationTime).getTime() - new Date(a.metadata.creationTime).getTime())
+          .slice(0, 8)
+          .map((user) => {
+            const summary = firebaseUserSummary(user);
+            return { id: summary.id, name: summary.name, email: summary.email, createdAt: summary.createdAt };
+          });
+        return { users: users.length, recentRegistrations: recent };
+      }
+      const [usersPage, registrations] = await Promise.all([
+        clerkClient.users.getUserList({ limit: 1 }),
+        clerkClient.users.getUserList({ limit: 8, orderBy: "-created_at" }),
+      ]);
+      return {
+        users: usersPage.totalCount,
+        recentRegistrations: registrations.data.map((user) => ({
+          id: user.id,
+          name: [user.firstName, user.lastName].filter(Boolean).join(" ") || "Traveler",
+          email: user.emailAddresses.find((address) => address.id === user.primaryEmailAddressId)?.emailAddress ?? null,
+          createdAt: user.createdAt,
+        })),
+      };
+    })();
     const [
       [profiles],
       [trips],
@@ -200,9 +267,8 @@ router.get("/admin/overview", requireAuth, requireAdmin, async (req, res): Promi
       [pendingReports],
       [activeErrors],
       [recentErrors],
-      usersPage,
-      recentRegistrations,
       databaseResult,
+      identitySummary,
     ] = await Promise.all([
       db.select({ total: count() }).from(travelerProfilesTable),
       db.select({ total: count() }).from(tripsTable),
@@ -212,12 +278,11 @@ router.get("/admin/overview", requireAuth, requireAdmin, async (req, res): Promi
       db.select({ total: count() }).from(contentReportsTable).where(eq(contentReportsTable.status, "pending")),
       db.select({ total: count() }).from(systemErrorEventsTable).where(isNull(systemErrorEventsTable.resolvedAt)),
       db.select({ total: count() }).from(systemErrorEventsTable).where(gte(systemErrorEventsTable.lastSeenAt, since)),
-      clerkClient.users.getUserList({ limit: 1 }),
-      clerkClient.users.getUserList({ limit: 8, orderBy: "-created_at" }),
       db.execute(sql`select 1`),
+      identitySummaryPromise,
     ]);
     res.json({
-      users: usersPage.totalCount,
+      users: identitySummary.users,
       travelerProfiles: Number(profiles?.total ?? 0),
       tripPlans: Number(trips?.total ?? 0),
       publishedReviews: Number(reviews?.total ?? 0),
@@ -226,19 +291,14 @@ router.get("/admin/overview", requireAuth, requireAdmin, async (req, res): Promi
       pendingReports: Number(pendingReports?.total ?? 0),
       activeErrors: Number(activeErrors?.total ?? 0),
       errorsLast24Hours: Number(recentErrors?.total ?? 0),
-      recentRegistrations: recentRegistrations.data.map((user) => ({
-        id: user.id,
-        name: [user.firstName, user.lastName].filter(Boolean).join(" ") || "Traveler",
-        email: user.emailAddresses.find((address) => address.id === user.primaryEmailAddressId)?.emailAddress ?? null,
-        createdAt: user.createdAt,
-      })),
+      recentRegistrations: identitySummary.recentRegistrations,
       system: {
         database: databaseResult ? "healthy" : "unavailable",
         uptimeSeconds: Math.round(process.uptime()),
         heapUsedBytes: process.memoryUsage().heapUsed,
         emailAlertsConfigured: process.env.NODE_ENV === "production"
           && Boolean(process.env.AUTH_EMAIL_FROM?.trim())
-          && Boolean(process.env.ADMIN_EMAILS?.trim()),
+          && getConfiguredAdminCount() > 0,
       },
     });
   } catch (error) {
@@ -256,6 +316,16 @@ router.get("/admin/users", requireAuth, requireAdmin, async (req, res): Promise<
     const sort = typeof req.query.sort === "string" ? req.query.sort : "-created_at";
     if (!["all", "active", "suspended"].includes(status) || !USER_SORTS.has(sort)) {
       res.status(400).json({ error: "Choose a valid account filter and sort order." });
+      return;
+    }
+    if (usesFirebaseAuth()) {
+      const users = filterAndSortFirebaseUsers(await listFirebaseUsers(), query, status, sort);
+      res.json({
+        users: users.slice(page * USER_PAGE_SIZE, (page + 1) * USER_PAGE_SIZE).map(firebaseUserSummary),
+        total: users.length,
+        page,
+        pageSize: USER_PAGE_SIZE,
+      });
       return;
     }
     const users = await clerkClient.users.getUserList({
@@ -286,6 +356,31 @@ router.get("/admin/users/export", requireAuth, requireAdmin, async (req, res): P
     return;
   }
   try {
+    if (usesFirebaseAuth()) {
+      const users = filterAndSortFirebaseUsers(await listFirebaseUsers(), query, status, sort);
+      const rows = [
+        ["User ID", "Name", "Username", "Email", "Email verified", "Status", "Registered", "Last sign-in"],
+        ...users.map((user) => {
+          const summary = firebaseUserSummary(user);
+          return [
+            summary.id,
+            summary.name,
+            summary.username,
+            summary.email,
+            summary.emailVerified ? "Yes" : "No",
+            summary.banned ? "Suspended" : "Active",
+            new Date(summary.createdAt).toISOString(),
+            summary.lastSignInAt ? new Date(summary.lastSignInAt).toISOString() : "",
+          ];
+        }),
+      ];
+      const csv = rows.map((row) => row.map(escapeCsv).join(",")).join("\r\n");
+      await writeAdminAuditEvent(requireUserId(req), "user.export", `${users.length} accounts`);
+      res.setHeader("Content-Type", "text/csv; charset=utf-8");
+      res.setHeader("Content-Disposition", 'attachment; filename="bangkok-transit-guide-users.csv"');
+      res.send(`\uFEFF${csv}`);
+      return;
+    }
     const firstPage = await clerkClient.users.getUserList({
       limit: USER_EXPORT_PAGE_SIZE,
       offset: 0,
@@ -342,6 +437,15 @@ router.get("/admin/users/:userId/sessions", requireAuth, requireAdmin, async (re
     return;
   }
   try {
+    if (usesFirebaseAuth()) {
+      await getFirebaseAdminAuth().getUser(params.data.userId);
+      res.json(ListAdminUserSessionsResponse.parse({
+        sessions: [],
+        total: 0,
+        providerNote: "Firebase Auth does not expose per-device sessions. Suspend the account to block all devices.",
+      }));
+      return;
+    }
     const result = await clerkClient.sessions.getSessionList({ userId: params.data.userId, status: "active", limit: 100 });
     const currentSessionId = getAuth(req).sessionId;
     res.json(ListAdminUserSessionsResponse.parse({
@@ -369,6 +473,10 @@ router.post("/admin/users/:userId/sessions/:sessionId/revoke", requireAuth, requ
     return;
   }
   try {
+    if (usesFirebaseAuth()) {
+      res.status(409).json({ error: "Firebase Auth does not support ending one device session. Suspend the account to block all devices." });
+      return;
+    }
     const session = await clerkClient.sessions.getSession(params.data.sessionId);
     const block = sessionRevocationBlock({
       requestedUserId: params.data.userId,
@@ -400,7 +508,26 @@ router.post("/admin/users/invitations", requireAuth, requireAdmin, requireSameOr
     const requestOrigin = req.get("origin");
     const redirectOrigin = requestOrigin && isAllowedOrigin(requestOrigin)
       ? requestOrigin
-      : "https://bangkoktransitguide.replit.app";
+      : "https://bangkoktransitguide.com";
+    if (usesFirebaseAuth()) {
+      const auth = getFirebaseAdminAuth();
+      const invited = await auth.createUser({ email, emailVerified: false, disabled: false });
+      try {
+        const setupLink = await auth.generatePasswordResetLink(email, {
+          url: new URL("/sign-in", redirectOrigin).toString(),
+          handleCodeInApp: false,
+        });
+        await sendAuthActionEmail(email, setupLink, "reset_password");
+      } catch (sendError) {
+        await auth.deleteUser(invited.uid).catch((rollbackError) => {
+          req.log.error({ err: rollbackError }, "Failed to remove an account after its invitation email failed");
+        });
+        throw sendError;
+      }
+      await writeAdminAuditEvent(requireUserId(req), "user.invite", invited.uid);
+      res.status(201).json({ id: invited.uid, email });
+      return;
+    }
     const invitation = await clerkClient.invitations.createInvitation({
       emailAddress: email,
       redirectUrl: new URL("/sign-up", redirectOrigin).toString(),
@@ -423,6 +550,14 @@ router.patch("/admin/users/:userId/profile", requireAuth, requireAdmin, requireS
     return;
   }
   try {
+    if (usesFirebaseAuth()) {
+      const updated = await getFirebaseAdminAuth().updateUser(userId, {
+        displayName: [firstName, lastName].filter(Boolean).join(" "),
+      });
+      await writeAdminAuditEvent(requireUserId(req), "user.profile_update", userId);
+      res.json(firebaseUserSummary(updated));
+      return;
+    }
     const updated = await clerkClient.users.updateUser(userId, {
       firstName: firstName || undefined,
       lastName: lastName || undefined,
@@ -447,12 +582,16 @@ router.post("/admin/users/:userId/delete", requireAuth, requireAdmin, requireSam
   let operationBanned = false;
   let privateDataRemoved = false;
   try {
-    const target = await clerkClient.users.getUser(params.data.userId);
-    const targetEmail = primaryEmail(target);
-    const targetIsAdmin = await hasAdminAccess(target.id);
+    const firebaseMode = usesFirebaseAuth();
+    const targetId = params.data.userId;
+    const firebaseTarget = firebaseMode ? await getFirebaseAdminAuth().getUser(targetId) : null;
+    const clerkTarget = firebaseMode ? null : await clerkClient.users.getUser(targetId);
+    const targetEmail = firebaseTarget?.email ?? (clerkTarget ? primaryEmail(clerkTarget) : null);
+    const targetIsBanned = firebaseTarget?.disabled ?? clerkTarget?.banned ?? false;
+    const targetIsAdmin = await hasAdminAccess(targetId);
     const block = getUserDeletionBlock({
       actorUserId,
-      targetUserId: target.id,
+      targetUserId: targetId,
       targetEmail,
       confirmation: body.data.confirmation,
       targetIsAdmin,
@@ -463,15 +602,20 @@ router.post("/admin/users/:userId/delete", requireAuth, requireAdmin, requireSam
     }
 
     const anonymousUserId = `former_${randomUUID()}`;
-    if (!target.banned) {
-      await clerkClient.users.banUser(target.id);
+    if (!targetIsBanned) {
+      if (firebaseMode) {
+        await getFirebaseAdminAuth().updateUser(targetId, { disabled: true });
+        await getFirebaseAdminAuth().revokeRefreshTokens(targetId);
+      } else {
+        await clerkClient.users.banUser(targetId);
+      }
       operationBanned = true;
     }
 
     const unclaimedUploads = await db.select({ objectPath: photoUploadsTable.objectPath })
       .from(photoUploadsTable)
       .where(and(
-        eq(photoUploadsTable.ownerId, target.id),
+        eq(photoUploadsTable.ownerId, targetId),
         isNull(photoUploadsTable.claimedAt),
       ));
     for (const upload of unclaimedUploads) {
@@ -489,40 +633,41 @@ router.post("/admin/users/:userId/delete", requireAuth, requireAdmin, requireSam
     await db.transaction(async (tx) => {
       await tx.update(reviewsTable)
         .set({ userId: anonymousUserId })
-        .where(eq(reviewsTable.userId, target.id));
+        .where(eq(reviewsTable.userId, targetId));
       await tx.update(forumPostsTable)
         .set({ userId: anonymousUserId })
-        .where(eq(forumPostsTable.userId, target.id));
+        .where(eq(forumPostsTable.userId, targetId));
       await tx.update(forumCommentsTable)
         .set({ userId: anonymousUserId })
-        .where(eq(forumCommentsTable.userId, target.id));
+        .where(eq(forumCommentsTable.userId, targetId));
       await tx.update(travelerPhotosTable)
         .set({ userId: anonymousUserId })
-        .where(eq(travelerPhotosTable.userId, target.id));
+        .where(eq(travelerPhotosTable.userId, targetId));
       await tx.delete(photoUploadsTable).where(and(
-        eq(photoUploadsTable.ownerId, target.id),
+        eq(photoUploadsTable.ownerId, targetId),
         isNull(photoUploadsTable.claimedAt),
       ));
       await tx.update(photoUploadsTable)
         .set({ ownerId: anonymousUserId })
-        .where(eq(photoUploadsTable.ownerId, target.id));
+        .where(eq(photoUploadsTable.ownerId, targetId));
 
-      await tx.delete(travelerProfilesTable).where(eq(travelerProfilesTable.userId, target.id));
-      await tx.delete(tripsTable).where(eq(tripsTable.ownerId, target.id));
-      await tx.delete(favoritesTable).where(eq(favoritesTable.userId, target.id));
-      await tx.delete(mapSavedLocationsTable).where(eq(mapSavedLocationsTable.userId, target.id));
-      await tx.delete(pointEventsTable).where(eq(pointEventsTable.userId, target.id));
-      await tx.delete(travelerPhotoLikesTable).where(eq(travelerPhotoLikesTable.userId, target.id));
-      await tx.delete(siteNotificationReadsTable).where(eq(siteNotificationReadsTable.userId, target.id));
-      await tx.delete(contentReportsTable).where(eq(contentReportsTable.reporterUserId, target.id));
+      await tx.delete(travelerProfilesTable).where(eq(travelerProfilesTable.userId, targetId));
+      await tx.delete(tripsTable).where(eq(tripsTable.ownerId, targetId));
+      await tx.delete(favoritesTable).where(eq(favoritesTable.userId, targetId));
+      await tx.delete(mapSavedLocationsTable).where(eq(mapSavedLocationsTable.userId, targetId));
+      await tx.delete(pointEventsTable).where(eq(pointEventsTable.userId, targetId));
+      await tx.delete(travelerPhotoLikesTable).where(eq(travelerPhotoLikesTable.userId, targetId));
+      await tx.delete(siteNotificationReadsTable).where(eq(siteNotificationReadsTable.userId, targetId));
+      await tx.delete(contentReportsTable).where(eq(contentReportsTable.reporterUserId, targetId));
       await tx.update(adminAuditEventsTable)
         .set({ subjectUserId: anonymousUserId })
-        .where(eq(adminAuditEventsTable.subjectUserId, target.id));
+        .where(eq(adminAuditEventsTable.subjectUserId, targetId));
     });
     privateDataRemoved = true;
 
     await writeAdminAuditEvent(actorUserId, "user.delete", anonymousUserId);
-    await clerkClient.users.deleteUser(target.id);
+    if (firebaseMode) await getFirebaseAdminAuth().deleteUser(targetId);
+    else await clerkClient.users.deleteUser(targetId);
     res.json(DeleteAdminUserResponse.parse({
       success: true,
       publicContributionsAnonymized: true,
@@ -530,7 +675,8 @@ router.post("/admin/users/:userId/delete", requireAuth, requireAdmin, requireSam
   } catch (error) {
     if (!privateDataRemoved && operationBanned) {
       try {
-        await clerkClient.users.unbanUser(params.data.userId);
+        if (usesFirebaseAuth()) await getFirebaseAdminAuth().updateUser(params.data.userId, { disabled: false });
+        else await clerkClient.users.unbanUser(params.data.userId);
       } catch (unbanError) {
         req.log.error({ err: unbanError }, "Account deletion failed and temporary suspension could not be reversed");
       }
@@ -554,17 +700,21 @@ router.post("/admin/users/:userId/:action", requireAuth, requireAdmin, requireSa
     return;
   }
   try {
-    const target = await clerkClient.users.getUser(userId);
-    const targetEmail = primaryEmail(target)?.trim().toLowerCase();
-    const adminEmails = new Set((process.env.ADMIN_EMAILS ?? "")
-      .split(",").map((email) => email.trim().toLowerCase()).filter(Boolean));
-    if (targetEmail && adminEmails.has(targetEmail)) {
+    const firebaseMode = usesFirebaseAuth();
+    const targetIsAdmin = await hasAdminAccess(userId);
+    if (targetIsAdmin) {
       res.status(409).json({ error: "An admin account cannot be suspended from this panel." });
       return;
     }
 
-    if (action === "ban") await clerkClient.users.banUser(userId);
-    else await clerkClient.users.unbanUser(userId);
+    if (firebaseMode) {
+      await getFirebaseAdminAuth().updateUser(userId, { disabled: action === "ban" });
+      if (action === "ban") await getFirebaseAdminAuth().revokeRefreshTokens(userId);
+    } else if (action === "ban") {
+      await clerkClient.users.banUser(userId);
+    } else {
+      await clerkClient.users.unbanUser(userId);
+    }
 
     await writeAdminAuditEvent(
       requireUserId(req),

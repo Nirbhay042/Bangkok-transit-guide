@@ -26,6 +26,17 @@ test("scheduled report delivery is only configured in production with a valid se
     from: "Bangkok Guide <reports@example.com>",
     to: ["admin@example.com", "owner@example.org"],
   });
+  assert.deepEqual(getAdminReportEmailConfig({
+    NODE_ENV: "production",
+    APP_ENV: "production",
+    AUTH_PROVIDER: "firebase",
+    AUTH_EMAIL_FROM: "Bangkok Guide <reports@example.com>",
+    ADMIN_EMAILS: "owner@example.org",
+    FIREBASE_ADMIN_EMAILS: "Admin@Example.com, admin@example.com",
+  }), {
+    from: "Bangkok Guide <reports@example.com>",
+    to: ["owner@example.org", "admin@example.com"],
+  });
   assert.equal(getAdminReportEmailConfig({
     NODE_ENV: "production",
     APP_ENV: "staging",

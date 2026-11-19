@@ -1,6 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
 import { clerkClient, getAuth } from "@clerk/express";
-import { getFirebaseAdminAuth } from "../lib/firebaseAdmin";
 
 declare global {
   namespace Express {
@@ -41,6 +40,10 @@ export function optionalAuth(
   _res: Response,
   next: NextFunction,
 ): void {
+  if (req.authProvider === "firebase" && !req.firebaseUser?.emailVerified) {
+    next();
+    return;
+  }
   const userId = req.firebaseUser?.uid
     ?? (process.env.AUTH_PROVIDER === "firebase" ? null : getAuth(req).userId);
   if (userId) req.userId = userId;
@@ -63,6 +66,7 @@ export async function hasModeratorAccess(userId: string): Promise<boolean> {
 
 async function getIdentityEmail(userId: string): Promise<string | null> {
   if (process.env.AUTH_PROVIDER === "firebase") {
+    const { getFirebaseAdminAuth } = await import("../lib/firebaseAdmin");
     const user = await getFirebaseAdminAuth().getUser(userId);
     return user.email?.trim().toLowerCase() ?? null;
   }
@@ -73,10 +77,20 @@ async function getIdentityEmail(userId: string): Promise<string | null> {
 }
 
 function getConfiguredEmails(key: "ADMIN_EMAILS" | "MODERATOR_EMAILS"): Set<string> {
-  return new Set((process.env[key] ?? "")
+  const providerKey = process.env.AUTH_PROVIDER === "firebase" ? `FIREBASE_${key}` : "";
+  return new Set([process.env[key] ?? "", providerKey ? process.env[providerKey] ?? "" : ""]
+    .join(",")
     .split(",")
     .map((email) => email.trim().toLowerCase())
     .filter(Boolean));
+}
+
+export function getConfiguredAdminCount(): number {
+  return getConfiguredEmails("ADMIN_EMAILS").size;
+}
+
+export function getConfiguredAdminEmails(): string[] {
+  return [...getConfiguredEmails("ADMIN_EMAILS")];
 }
 
 export async function hasAdminAccess(userId: string): Promise<boolean> {

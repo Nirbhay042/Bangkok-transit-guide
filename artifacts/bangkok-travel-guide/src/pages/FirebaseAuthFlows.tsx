@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
+  onAuthStateChanged,
   signInWithEmailAndPassword,
   signInWithPopup,
   signInWithRedirect,
@@ -26,7 +27,7 @@ function messageFor(error: unknown, fallback: string): string {
     if (code === "auth/popup-closed-by-user") return "Google sign-in was cancelled. Try again when ready.";
     if (code === "auth/unauthorized-domain") return "This Preview domain is not authorized in Firebase Authentication settings yet.";
     if (code === "auth/account-exists-with-different-credential") {
-      return "An account already exists for this email. Sign in with email and password, then connect Google from account settings.";
+      return "An account already uses this email. Sign in using its existing method.";
     }
   }
   if (error instanceof Error && error.message) return error.message;
@@ -111,6 +112,10 @@ export function FirebaseSignInForm({ redirectUrl }: { redirectUrl: string }) {
       : "",
   );
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => onAuthStateChanged(auth, (user) => {
+    if (user?.emailVerified) window.location.assign(redirectUrl);
+  }), [auth, redirectUrl]);
 
   const handleSignIn = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -312,6 +317,10 @@ export function FirebaseSignUpForm({ redirectUrl }: { redirectUrl: string }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => onAuthStateChanged(auth, (user) => {
+    if (user?.emailVerified) window.location.assign(redirectUrl);
+  }), [auth, redirectUrl]);
 
   const createAccount = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

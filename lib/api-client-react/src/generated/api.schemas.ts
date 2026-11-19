@@ -1829,6 +1829,7 @@ export interface AdminSession {
 export interface AdminSessionList {
   sessions: AdminSession[];
   total: number;
+  providerNote?: string;
 }
 
 export interface SessionRevocationInput {

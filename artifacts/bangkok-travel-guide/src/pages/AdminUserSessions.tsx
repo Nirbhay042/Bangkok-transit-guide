@@ -53,12 +53,13 @@ export default function AdminUserSessions({ userId, label, onClose }: { userId: 
           <button type="button" className="admin-action" onClick={onClose} data-testid="button-sessions-close"><X size={14} aria-hidden="true" />Close</button>
         </div>
       </div>
-      <p className="admin-sessions-note">Up to 100 active sessions reported by Clerk. IP address, device, login location and sign-in history are not collected.</p>
+      <p className="admin-sessions-note">Up to 100 active sessions reported by the identity provider. IP address, device, login location and sign-in history are not collected.</p>
       {message && <p className="admin-feedback" role="status">{message}</p>}
       {revoke.isError && <p className="admin-error" role="alert">{adminErrorMessage(revoke.error, "The session could not be ended.")} The list has been refreshed; the session may already have ended.</p>}
+      {sessions.data?.providerNote && <p className="admin-sessions-note" role="status">{sessions.data.providerNote}</p>}
       {sessions.isLoading ? <LoadingPanel label="Loading active sessions" /> : sessions.isError ? (
         <ErrorPanel message={adminErrorMessage(sessions.error, "Active sessions could not be loaded.")} retry={() => sessions.refetch()} />
-      ) : list.length === 0 ? <p className="admin-empty">No active sessions for this account.</p> : (
+      ) : list.length === 0 ? <p className="admin-empty">{sessions.data?.providerNote ? "Per-device session data is unavailable from this identity provider." : "No active sessions for this account."}</p> : (
         <div className="admin-table-wrap">
           <table className="admin-table">
             <thead><tr><th scope="col">Session</th><th scope="col">Started</th><th scope="col">Last active</th><th scope="col">Expires</th><th scope="col">Action</th></tr></thead>

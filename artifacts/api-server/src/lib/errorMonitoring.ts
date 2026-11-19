@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@workspace/db";
 import { adminAuditEventsTable } from "@workspace/db/schema/adminAuditEvents";
 import { systemErrorEventsTable } from "@workspace/db/schema/systemErrorEvents";
+import { getConfiguredAdminEmails } from "../middlewares/auth";
 import { logger } from "./logger";
 
 const connectors = new ReplitConnectors();
@@ -17,10 +18,7 @@ export type ApiErrorEventInput = {
 };
 
 function getAdminEmails(): string[] {
-  return (process.env.ADMIN_EMAILS ?? "")
-    .split(",")
-    .map((email) => email.trim().toLowerCase())
-    .filter(Boolean);
+  return getConfiguredAdminEmails();
 }
 
 function isEmailAlertConfigured(): boolean {

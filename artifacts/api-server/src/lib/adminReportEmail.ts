@@ -21,7 +21,10 @@ export function getAdminReportEmailConfig(
   if (environment !== "production") return null;
   const from = env.AUTH_EMAIL_FROM?.trim() ?? "";
   const fromAddress = senderAddress(from);
-  const configuredRecipients = (env.ADMIN_EMAILS ?? "")
+  const configuredRecipients = [
+    env.ADMIN_EMAILS ?? "",
+    ...(env.AUTH_PROVIDER === "firebase" ? [env.FIREBASE_ADMIN_EMAILS ?? ""] : []),
+  ].join(",")
     .split(",")
     .map((email) => email.trim().toLowerCase())
     .filter(Boolean);
@@ -65,7 +68,7 @@ export async function sendAdminReportEmail(input: {
 }): Promise<void> {
   const config = getAdminReportEmailConfig();
   if (!config) {
-    throw new Error("Scheduled report email requires a production sender and valid ADMIN_EMAILS allowlist.");
+    throw new Error("Scheduled report email requires a production sender and valid admin email allowlist.");
   }
   const email = makeAdminReportEmail(input.frequency, input.summary);
   const idempotencyKey = createHash("sha256")

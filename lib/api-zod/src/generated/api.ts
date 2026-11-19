@@ -890,7 +890,7 @@ export const GetAdminBrowserPerformanceResponse = zod.object({
 export const listAdminUserSessionsPathUserIdMax = 128;
 
 
-export const listAdminUserSessionsPathUserIdRegExp = new RegExp('^user_[A-Za-z0-9]+$');
+export const listAdminUserSessionsPathUserIdRegExp = new RegExp('^[A-Za-z0-9_-]+$');
 
 
 export const ListAdminUserSessionsParams = zod.object({
@@ -906,7 +906,8 @@ export const ListAdminUserSessionsResponse = zod.object({
   "expiresAt": zod.number(),
   "isCurrent": zod.boolean()
 })),
-  "total": zod.number().int()
+  "total": zod.number().int(),
+  "providerNote": zod.string().optional()
 })
 
 
@@ -916,7 +917,7 @@ export const ListAdminUserSessionsResponse = zod.object({
 export const revokeAdminUserSessionPathUserIdMax = 128;
 
 
-export const revokeAdminUserSessionPathUserIdRegExp = new RegExp('^user_[A-Za-z0-9]+$');
+export const revokeAdminUserSessionPathUserIdRegExp = new RegExp('^[A-Za-z0-9_-]+$');
 export const revokeAdminUserSessionPathSessionIdMax = 128;
 
 

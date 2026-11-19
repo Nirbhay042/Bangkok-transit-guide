@@ -13,6 +13,7 @@ import {
 import { requireAdmin, requireAuth } from "../middlewares/auth";
 import { getBangkokDateKey, getBangkokDayStart } from "../lib/siteAnalytics";
 import { pruneExpiredAnalytics } from "../lib/siteAnalyticsRetention";
+import { listFirebaseUsers, usesFirebaseAuth } from "../lib/firebaseAdminUsers";
 
 const router: IRouter = Router();
 const REGISTRATION_PAGE_SIZE = 500;
@@ -86,6 +87,11 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
 
   try {
     await pruneExpiredAnalytics();
+    const firebaseUsers = usesFirebaseAuth() ? await listFirebaseUsers() : null;
+    const firebaseRegistrationUsers = firebaseUsers?.filter((user) => {
+      const createdAt = new Date(user.metadata.creationTime).getTime();
+      return createdAt >= rangeStart.getTime() && createdAt < rangeEndExclusive.getTime();
+    }) ?? null;
     const [
       [sessionSummary],
       pageViewsSummary,
@@ -127,13 +133,21 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
           gte(siteAnalyticsSessionsTable.lastSeenAt, activeSince),
           isNull(siteAnalyticsSessionsTable.endedAt),
         )),
-      clerkClient.users.getUserList({
-        limit: REGISTRATION_PAGE_SIZE,
-        offset: 0,
-        createdAtAfter: rangeStart.getTime(),
-        createdAtBefore: rangeEndExclusive.getTime() - 1,
-        orderBy: "-created_at",
-      }),
+      firebaseRegistrationUsers
+        ? Promise.resolve({
+            totalCount: firebaseRegistrationUsers.length,
+            data: firebaseRegistrationUsers.map((user) => ({
+              id: user.uid,
+              createdAt: new Date(user.metadata.creationTime).getTime(),
+            })),
+          })
+        : clerkClient.users.getUserList({
+            limit: REGISTRATION_PAGE_SIZE,
+            offset: 0,
+            createdAtAfter: rangeStart.getTime(),
+            createdAtBefore: rangeEndExclusive.getTime() - 1,
+            orderBy: "-created_at",
+          }),
       countVisitorsSince(todayStart),
       countVisitorsSince(weekStart),
       countVisitorsSince(monthStart),
@@ -251,7 +265,9 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
         ))
         .orderBy(desc(siteAnalyticsEventsTable.createdAt))
         .limit(20),
-      clerkClient.users.getUserList({ limit: 1 }),
+      firebaseUsers
+        ? Promise.resolve({ totalCount: firebaseUsers.length })
+        : clerkClient.users.getUserList({ limit: 1 }),
     ]);
 
     const registrationTotal = registrationSummary.totalCount;
@@ -261,19 +277,26 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
     );
     const registrationCounts = new Map<string, number>();
 
-    for (let pageIndex = 0; pageIndex < registrationPages; pageIndex += 1) {
-      const page = pageIndex === 0
-        ? registrationSummary
-        : await clerkClient.users.getUserList({
-            limit: REGISTRATION_PAGE_SIZE,
-            offset: pageIndex * REGISTRATION_PAGE_SIZE,
-            createdAtAfter: rangeStart.getTime(),
-            createdAtBefore: rangeEndExclusive.getTime() - 1,
-            orderBy: "-created_at",
-          });
-      for (const user of page.data) {
-        const day = getBangkokDateKey(new Date(user.createdAt));
+    if (firebaseRegistrationUsers) {
+      for (const user of firebaseRegistrationUsers) {
+        const day = getBangkokDateKey(new Date(user.metadata.creationTime));
         registrationCounts.set(day, (registrationCounts.get(day) ?? 0) + 1);
+      }
+    } else {
+      for (let pageIndex = 0; pageIndex < registrationPages; pageIndex += 1) {
+        const page = pageIndex === 0
+          ? registrationSummary
+          : await clerkClient.users.getUserList({
+              limit: REGISTRATION_PAGE_SIZE,
+              offset: pageIndex * REGISTRATION_PAGE_SIZE,
+              createdAtAfter: rangeStart.getTime(),
+              createdAtBefore: rangeEndExclusive.getTime() - 1,
+              orderBy: "-created_at",
+            });
+        for (const user of page.data) {
+          const day = getBangkokDateKey(new Date(user.createdAt));
+          registrationCounts.set(day, (registrationCounts.get(day) ?? 0) + 1);
+        }
       }
     }
 

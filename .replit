@@ -1,4 +1,4 @@
-modules = ["nodejs-24", "python-base-3.13", "postgresql-16", "java-graalvm22.3"]
+modules = ["nodejs-24", "python-base-3.13", "java-graalvm22.3", "postgresql-16"]
 
 [deployment]
 router = "application"
@@ -132,6 +132,10 @@ VITE_FIREBASE_API_KEY = "AIzaSyBY-wcC2pqj8l0bI7xflA5siSiQ-zEQn_8"
 VITE_FIREBASE_AUTH_DOMAIN = "bangkok-transit-guide-2c0ba.firebaseapp.com"
 VITE_FIREBASE_PROJECT_ID = "bangkok-transit-guide-2c0ba"
 VITE_FIREBASE_APP_ID = "1:876495189640:web:c59e6d2a409783bd10d13d"
+AUTH_EMAIL_FROM = "Bangkok Transit Guide <no-reply@bangkoktransitguide.com>"
+AUTH_PROVIDER = "firebase"
+VITE_AUTH_PROVIDER = "firebase"
+FIREBASE_ADMIN_EMAILS = "bangkoktransitguide06@gmail.com"
 
 [userenv.production]
 AUTH_EMAIL_FROM = "Bangkok Transit Guide <alerts@mail.bangkoktransitguide.com>"

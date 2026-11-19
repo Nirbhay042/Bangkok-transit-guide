@@ -26,7 +26,12 @@ import {
   shouldApplyApprovedWorkflowAction,
 } from "../lib/adminPhase3Policy";
 import type { AdminAlertRecord, AdminAlertRule, AdminAlertDelivery } from "../lib/adminPhase3Policy";
-import { requireAdmin, requireAuth, requireUserId } from "../middlewares/auth";
+import {
+  getConfiguredAdminEmails,
+  requireAdmin,
+  requireAuth,
+  requireUserId,
+} from "../middlewares/auth";
 import { isAllowedOrigin } from "../lib/originPolicy";
 import { takeRateLimit } from "../lib/authSecurity";
 import { writeAdminAuditEvent } from "../lib/errorMonitoring";
@@ -81,7 +86,7 @@ function safeString(value: unknown, min: number, max: number): value is string {
 }
 
 function configuredAdminEmails(): string[] {
-  return (process.env.ADMIN_EMAILS ?? "").split(",").map((email) => email.trim().toLowerCase()).filter(Boolean);
+  return getConfiguredAdminEmails();
 }
 
 function maxApprovalSteps(): number {

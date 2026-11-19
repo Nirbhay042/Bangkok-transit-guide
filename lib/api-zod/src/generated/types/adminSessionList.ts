@@ -10,4 +10,5 @@ import type { AdminSession } from './adminSession';
 export interface AdminSessionList {
   sessions: AdminSession[];
   total: number;
+  providerNote?: string;
 }

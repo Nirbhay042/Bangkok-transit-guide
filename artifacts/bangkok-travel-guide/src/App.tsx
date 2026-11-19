@@ -51,7 +51,7 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000, refetchOnWindowFocus: false } },
 });
 
-if (!clerkPubKey) {
+if (!firebaseAuthEnabled && !clerkPubKey) {
   throw new Error('Missing VITE_CLERK_PUBLISHABLE_KEY.');
 }
 
@@ -261,7 +261,9 @@ function SignUpPage() {
 function SsoCallbackPage() {
   return (
     <AuthLayout mode="sign-in">
-      <AuthSsoCallback />
+      {firebaseAuthEnabled
+        ? <FirebaseSignInForm redirectUrl={getAuthRedirectUrl()} />
+        : <AuthSsoCallback />}
     </AuthLayout>
   );
 }

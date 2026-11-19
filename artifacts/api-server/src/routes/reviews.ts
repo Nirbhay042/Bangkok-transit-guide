@@ -31,6 +31,8 @@ import {
 } from "@workspace/db";
 import { optionalAuth, requireAuth, requireUserId } from "../middlewares/auth";
 import { ObjectNotFoundError, ObjectStorageService } from "../lib/objectStorage";
+import { getFirebaseAdminAuth } from "../lib/firebaseAdmin";
+import { usesFirebaseAuth } from "../lib/firebaseAdminUsers";
 
 const router: IRouter = Router();
 const objectStorage = new ObjectStorageService();
@@ -45,10 +47,15 @@ async function getPublicPhotoUsername(
   if (cached && cached.expiresAt > Date.now()) return cached.username;
 
   try {
-    const user = await clerkClient.users.getUser(userId);
-    const email = user.emailAddresses
-      .find((address) => address.id === user.primaryEmailAddressId)
-      ?.emailAddress;
+    let email: string | undefined;
+    if (usesFirebaseAuth()) {
+      email = (await getFirebaseAdminAuth().getUser(userId)).email;
+    } else {
+      const user = await clerkClient.users.getUser(userId);
+      email = user.emailAddresses
+        .find((address) => address.id === user.primaryEmailAddressId)
+        ?.emailAddress;
+    }
     const atIndex = email?.lastIndexOf("@") ?? -1;
     const username = atIndex > 0 ? email!.slice(0, atIndex).trim() : "";
     if (username) {
