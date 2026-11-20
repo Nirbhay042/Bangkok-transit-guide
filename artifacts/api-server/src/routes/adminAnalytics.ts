@@ -7,7 +7,9 @@ import {
   siteAnalyticsSessionsTable,
 } from "@workspace/db";
 import {
+  GetAdminAnalyticsJourneysQueryParams,
   GetAdminAnalyticsQueryParams,
+  GetAdminAnalyticsJourneysResponse,
   GetAdminAnalyticsResponse,
 } from "@workspace/api-zod";
 import { requireAdmin, requireAuth } from "../middlewares/auth";
@@ -57,6 +59,155 @@ function parseBangkokDate(value: Date | string | undefined): Date | null {
   return Number.isNaN(parsed.getTime()) || getBangkokDateKey(parsed) !== key ? null : parsed;
 }
 
+function parseAnalyticsTimestampParam(value: unknown): Date | null | undefined {
+  if (value === undefined) return undefined;
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value;
+  if (typeof value !== "string") return null;
+  const timestamp = new Date(value);
+  return Number.isNaN(timestamp.getTime()) ? null : timestamp;
+}
+
+type AnalyticsRange = "today" | "yesterday" | "7d" | "30d" | "90d" | "thisMonth" | "lastMonth" | "custom";
+
+type AnalyticsPeriod = {
+  days: number;
+  rangeStart: Date;
+  rangeEndExclusive: Date;
+};
+
+function resolveAnalyticsPeriod(
+  range: AnalyticsRange,
+  startDate: Date | string | undefined,
+  endDate: Date | string | undefined,
+  now: Date,
+): { period: AnalyticsPeriod; error?: never } | { period?: never; error: string } {
+  const todayStart = getBangkokDayStart(now);
+  if (range === "custom") {
+    const customStart = parseBangkokDate(startDate);
+    const customEnd = parseBangkokDate(endDate);
+    if (!customStart || !customEnd || customEnd < customStart
+      || getBangkokDateKey(customEnd) > getBangkokDateKey(now)) {
+      return { error: "Choose valid custom dates ending today or earlier." };
+    }
+    const days = Math.floor((customEnd.getTime() - customStart.getTime()) / BANGKOK_DAY_MS) + 1;
+    if (days > 90) return { error: "Custom analytics ranges are limited to 90 days." };
+    return {
+      period: {
+        days,
+        rangeStart: customStart,
+        rangeEndExclusive: new Date(customEnd.getTime() + BANGKOK_DAY_MS),
+      },
+    };
+  }
+  if (range === "yesterday") {
+    return {
+      period: {
+        days: 1,
+        rangeStart: new Date(todayStart.getTime() - BANGKOK_DAY_MS),
+        rangeEndExclusive: todayStart,
+      },
+    };
+  }
+  if (range === "thisMonth") {
+    const rangeStart = getBangkokMonthStart(now);
+    const rangeEndExclusive = new Date(todayStart.getTime() + BANGKOK_DAY_MS);
+    return {
+      period: {
+        rangeStart,
+        rangeEndExclusive,
+        days: Math.floor((rangeEndExclusive.getTime() - rangeStart.getTime()) / BANGKOK_DAY_MS),
+      },
+    };
+  }
+  if (range === "lastMonth") {
+    const rangeStart = getBangkokMonthStart(now, -1);
+    const rangeEndExclusive = getBangkokMonthStart(now);
+    return {
+      period: {
+        rangeStart,
+        rangeEndExclusive,
+        days: Math.floor((rangeEndExclusive.getTime() - rangeStart.getTime()) / BANGKOK_DAY_MS),
+      },
+    };
+  }
+  const days = range === "today" ? 1 : Number(range.slice(0, -1));
+  const rangeEndExclusive = new Date(todayStart.getTime() + BANGKOK_DAY_MS);
+  return {
+    period: {
+      days,
+      rangeStart: new Date(rangeEndExclusive.getTime() - days * BANGKOK_DAY_MS),
+      rangeEndExclusive,
+    },
+  };
+}
+
+const ANALYTICS_JOURNEYS_PAGE_SIZE = 100;
+
+type JourneySessionRow = Pick<
+  typeof siteAnalyticsSessionsTable.$inferSelect,
+  "sessionHash" | "countryCode" | "startedAt" | "lastSeenAt" | "endedAt" | "durationSeconds" | "deviceCategory" | "browserCategory"
+>;
+type JourneyEventRow = Pick<
+  typeof siteAnalyticsEventsTable.$inferSelect,
+  "sessionHash" | "eventType" | "pageKey" | "featureKey" | "linkKey" | "durationSeconds" | "createdAt"
+>;
+
+function mapAnalyticsSessions(
+  sessionRows: JourneySessionRow[],
+  sessionEventRows: JourneyEventRow[],
+) {
+  const journeyBySession = new Map<string, JourneyEventRow[]>();
+  for (const event of sessionEventRows) {
+    const sessionEvents = journeyBySession.get(event.sessionHash) ?? [];
+    sessionEvents.push(event);
+    journeyBySession.set(event.sessionHash, sessionEvents);
+  }
+  return sessionRows.map((session) => {
+    const sessionEvents = journeyBySession.get(session.sessionHash) ?? [];
+    return {
+      sessionId: session.sessionHash.slice(0, 12),
+      countryCode: session.countryCode,
+      startedAt: session.startedAt,
+      lastActivityAt: session.lastSeenAt,
+      endedAt: session.endedAt,
+      durationSeconds: session.durationSeconds,
+      deviceCategory: session.deviceCategory,
+      browserCategory: session.browserCategory,
+      pageViews: sessionEvents.filter((event) => event.eventType === "page_view").length,
+      linkClicks: sessionEvents.filter((event) => event.eventType === "link_click").length,
+      buttonClicks: sessionEvents.filter((event) => event.eventType === "button_click").length,
+      pageSequence: buildAnalyticsPageSequence(sessionEvents).map((visit) => ({
+        pageKey: visit.pageKey,
+        visitedAt: visit.visitedAt,
+        durationSeconds: visit.durationSeconds,
+        clickKeys: visit.clickKeys,
+      })),
+      journeyEvents: [
+        ...sessionEvents
+          .filter((event) => ["page_view", "link_click", "button_click", "page_duration"].includes(event.eventType))
+          .map((event) => ({
+            eventType: event.eventType as "page_view" | "link_click" | "button_click" | "page_duration",
+            pageKey: event.pageKey,
+            category: event.eventType === "link_click"
+              ? event.linkKey
+              : event.eventType === "button_click"
+                ? event.featureKey
+                : null,
+            occurredAt: event.createdAt,
+            durationSeconds: event.eventType === "page_duration" ? event.durationSeconds : null,
+          })),
+        ...(session.endedAt ? [{
+          eventType: "session_end" as const,
+          pageKey: null,
+          category: null,
+          occurredAt: session.endedAt,
+          durationSeconds: null,
+        }] : []),
+      ].sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime()),
+    };
+  });
+}
+
 async function countVisitorsSince(start: Date): Promise<number> {
   const [row] = await db.select({
     total: sql<number>`count(distinct ${siteAnalyticsSessionsTable.visitorHash})::int`,
@@ -65,6 +216,95 @@ async function countVisitorsSince(start: Date): Promise<number> {
     .where(gte(siteAnalyticsSessionsTable.startedAt, start));
   return numberValue(row?.total);
 }
+
+router.get("/admin/analytics/journeys", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  const startDate = parseAnalyticsDateParam(req.query.startDate);
+  const endDate = parseAnalyticsDateParam(req.query.endDate);
+  const asOf = parseAnalyticsTimestampParam(req.query.asOf);
+  if (startDate === null || endDate === null || asOf === null) {
+    res.status(400).json({ error: "Choose valid custom date values." });
+    return;
+  }
+  const query = GetAdminAnalyticsJourneysQueryParams.safeParse({ ...req.query, startDate, endDate, asOf });
+  if (!query.success) {
+    res.status(400).json({ error: "Choose a valid report period or custom date range." });
+    return;
+  }
+  const resolved = resolveAnalyticsPeriod(
+    query.data.range,
+    query.data.startDate,
+    query.data.endDate,
+    new Date(),
+  );
+  if (!resolved.period) {
+    res.status(400).json({ error: resolved.error });
+    return;
+  }
+
+  const page = query.data.sessionPage ?? 1;
+  const { rangeStart, rangeEndExclusive } = resolved.period;
+  const snapshotAt = query.data.asOf ?? new Date();
+  try {
+    const [countRows, sessionRows] = await Promise.all([
+      db.select({ total: sql<number>`count(*)::int` })
+        .from(siteAnalyticsSessionsTable)
+        .where(and(
+          gte(siteAnalyticsSessionsTable.startedAt, rangeStart),
+          lt(siteAnalyticsSessionsTable.startedAt, rangeEndExclusive),
+          lt(siteAnalyticsSessionsTable.startedAt, snapshotAt),
+        )),
+      db.select({
+        sessionHash: siteAnalyticsSessionsTable.sessionHash,
+        countryCode: siteAnalyticsSessionsTable.countryCode,
+        startedAt: siteAnalyticsSessionsTable.startedAt,
+        lastSeenAt: siteAnalyticsSessionsTable.lastSeenAt,
+        endedAt: siteAnalyticsSessionsTable.endedAt,
+        durationSeconds: siteAnalyticsSessionsTable.durationSeconds,
+        deviceCategory: siteAnalyticsSessionsTable.deviceCategory,
+        browserCategory: siteAnalyticsSessionsTable.browserCategory,
+      })
+        .from(siteAnalyticsSessionsTable)
+        .where(and(
+          gte(siteAnalyticsSessionsTable.startedAt, rangeStart),
+          lt(siteAnalyticsSessionsTable.startedAt, rangeEndExclusive),
+          lt(siteAnalyticsSessionsTable.startedAt, snapshotAt),
+        ))
+        .orderBy(desc(siteAnalyticsSessionsTable.startedAt), desc(siteAnalyticsSessionsTable.sessionHash))
+        .limit(ANALYTICS_JOURNEYS_PAGE_SIZE)
+        .offset((page - 1) * ANALYTICS_JOURNEYS_PAGE_SIZE),
+    ]);
+    const sessionHashes = sessionRows.map((session) => session.sessionHash);
+    const sessionEventRows = sessionHashes.length
+      ? await db.select({
+          sessionHash: siteAnalyticsEventsTable.sessionHash,
+          eventType: siteAnalyticsEventsTable.eventType,
+          pageKey: siteAnalyticsEventsTable.pageKey,
+          featureKey: siteAnalyticsEventsTable.featureKey,
+          linkKey: siteAnalyticsEventsTable.linkKey,
+          durationSeconds: siteAnalyticsEventsTable.durationSeconds,
+          createdAt: siteAnalyticsEventsTable.createdAt,
+        })
+          .from(siteAnalyticsEventsTable)
+          .where(and(
+            inArray(siteAnalyticsEventsTable.sessionHash, sessionHashes),
+            gte(siteAnalyticsEventsTable.createdAt, rangeStart),
+            lt(siteAnalyticsEventsTable.createdAt, rangeEndExclusive),
+            lt(siteAnalyticsEventsTable.createdAt, snapshotAt),
+          ))
+          .orderBy(asc(siteAnalyticsEventsTable.createdAt), asc(siteAnalyticsEventsTable.id))
+      : [];
+
+    res.json(GetAdminAnalyticsJourneysResponse.parse({
+      sessions: mapAnalyticsSessions(sessionRows, sessionEventRows),
+      total: numberValue(countRows[0]?.total),
+      page,
+      pageSize: ANALYTICS_JOURNEYS_PAGE_SIZE,
+    }));
+  } catch (error) {
+    req.log.error({ err: error }, "Admin analytics journeys could not be loaded");
+    res.status(503).json({ error: "Analytics journeys are temporarily unavailable." });
+  }
+});
 
 router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Promise<void> => {
   const startDate = parseAnalyticsDateParam(req.query.startDate);
@@ -81,41 +321,12 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
 
   const now = new Date();
   const todayStart = getBangkokDayStart(now);
-  let days: number;
-  let rangeStart: Date;
-  let rangeEndExclusive: Date;
-  if (query.data.range === "custom") {
-    const customStart = parseBangkokDate(query.data.startDate);
-    const customEnd = parseBangkokDate(query.data.endDate);
-    if (!customStart || !customEnd || customEnd < customStart
-      || getBangkokDateKey(customEnd) > getBangkokDateKey(now)) {
-      res.status(400).json({ error: "Choose valid custom dates ending today or earlier." });
-      return;
-    }
-    days = Math.floor((customEnd.getTime() - customStart.getTime()) / BANGKOK_DAY_MS) + 1;
-    if (days > 90) {
-      res.status(400).json({ error: "Custom analytics ranges are limited to 90 days." });
-      return;
-    }
-    rangeStart = customStart;
-    rangeEndExclusive = new Date(customEnd.getTime() + BANGKOK_DAY_MS);
-  } else if (query.data.range === "yesterday") {
-    days = 1;
-    rangeEndExclusive = todayStart;
-    rangeStart = new Date(todayStart.getTime() - BANGKOK_DAY_MS);
-  } else if (query.data.range === "thisMonth") {
-    rangeStart = getBangkokMonthStart(now);
-    rangeEndExclusive = new Date(todayStart.getTime() + BANGKOK_DAY_MS);
-    days = Math.floor((rangeEndExclusive.getTime() - rangeStart.getTime()) / BANGKOK_DAY_MS);
-  } else if (query.data.range === "lastMonth") {
-    rangeStart = getBangkokMonthStart(now, -1);
-    rangeEndExclusive = getBangkokMonthStart(now);
-    days = Math.floor((rangeEndExclusive.getTime() - rangeStart.getTime()) / BANGKOK_DAY_MS);
-  } else {
-    days = query.data.range === "today" ? 1 : Number(query.data.range.slice(0, -1));
-    rangeEndExclusive = new Date(todayStart.getTime() + BANGKOK_DAY_MS);
-    rangeStart = new Date(rangeEndExclusive.getTime() - days * BANGKOK_DAY_MS);
+  const resolved = resolveAnalyticsPeriod(query.data.range, query.data.startDate, query.data.endDate, now);
+  if (!resolved.period) {
+    res.status(400).json({ error: resolved.error });
+    return;
   }
+  const { days, rangeStart, rangeEndExclusive } = resolved.period;
   const sessionPage = query.data.sessionPage ?? 1;
   const sessionPageSize = 25;
   const weekStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);

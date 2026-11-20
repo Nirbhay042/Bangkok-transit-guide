@@ -126,6 +126,59 @@ paths:
           description: Sign-in required
         "403":
           description: Administrator access required
+  /admin/analytics/journeys:
+    get:
+      operationId: getAdminAnalyticsJourneys
+      tags: [analytics]
+      summary: Get a page of anonymous journeys for full-range exports
+      parameters:
+        - in: query
+          name: range
+          required: false
+          schema:
+            type: string
+            enum: [today, yesterday, 7d, 30d, 90d, thisMonth, lastMonth, custom]
+            default: 30d
+        - in: query
+          name: startDate
+          required: false
+          description: Bangkok calendar date for a custom report range, inclusive
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: endDate
+          required: false
+          description: Bangkok calendar date for a custom report range, inclusive
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: sessionPage
+          required: false
+          description: Page number for the anonymous session export
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100000
+            default: 1
+        - in: query
+          name: asOf
+          required: false
+          description: Fixes the export snapshot so new sessions do not shift later pages
+          schema:
+            type: string
+            format: date-time
+      responses:
+        "200":
+          description: A page of privacy-limited anonymous journeys
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAnalyticsJourneysPage"
+        "400": { description: Invalid range or custom dates }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
   /admin/overview:
     get:
       operationId: getAdminOverview
@@ -2278,6 +2331,23 @@ components:
           items:
             $ref: "#/components/schemas/AnalyticsJourneyEvent"
       required: [sessionId, countryCode, startedAt, lastActivityAt, endedAt, durationSeconds, deviceCategory, browserCategory, pageViews, linkClicks, buttonClicks, pageSequence, journeyEvents]
+    AdminAnalyticsJourneysPage:
+      type: object
+      properties:
+        sessions:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalyticsSession"
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+      required: [sessions, total, page, pageSize]
     AdminOverviewRecentRegistration:
       type: object
       properties:

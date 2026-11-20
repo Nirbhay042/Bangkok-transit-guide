@@ -22,6 +22,7 @@ import type {
 import type {
   AdminAlertThresholds,
   AdminAlertThresholdsResponse,
+  AdminAnalyticsJourneysPage,
   AdminAnalyticsReport,
   AdminAutomationInput,
   AdminAutomationList,
@@ -88,6 +89,7 @@ import type {
   ForumPost,
   ForumPostInput,
   ForumPostList,
+  GetAdminAnalyticsJourneysParams,
   GetAdminAnalyticsParams,
   GetAdminBrowserPerformanceParams,
   GetAdminSecurityActivityReportParams,
@@ -427,6 +429,90 @@ export function useGetAdminAnalytics<TData = Awaited<ReturnType<typeof getAdminA
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetAdminAnalyticsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdminAnalyticsJourneysUrl = (params?: GetAdminAnalyticsJourneysParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/analytics/journeys?${stringifiedParams}` : `/api/admin/analytics/journeys`
+}
+
+/**
+ * @summary Get a page of anonymous journeys for full-range exports
+ */
+export const getAdminAnalyticsJourneys = async (params?: GetAdminAnalyticsJourneysParams, options?: Parameters<typeof customFetch>[1]): Promise<AdminAnalyticsJourneysPage> => {
+
+  return customFetch<AdminAnalyticsJourneysPage>(getGetAdminAnalyticsJourneysUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminAnalyticsJourneysQueryKey = (params?: GetAdminAnalyticsJourneysParams,) => {
+    return [
+    `/api/admin/analytics/journeys`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAdminAnalyticsJourneysQueryOptions = <TData = Awaited<ReturnType<typeof getAdminAnalyticsJourneys>>, TError = ErrorType<void>>(params?: GetAdminAnalyticsJourneysParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminAnalyticsJourneys>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminAnalyticsJourneysQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminAnalyticsJourneys>>> = ({ signal }) => getAdminAnalyticsJourneys(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminAnalyticsJourneys>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminAnalyticsJourneysQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminAnalyticsJourneys>>>
+export type GetAdminAnalyticsJourneysQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get a page of anonymous journeys for full-range exports
+ */
+
+export function useGetAdminAnalyticsJourneys<TData = Awaited<ReturnType<typeof getAdminAnalyticsJourneys>>, TError = ErrorType<void>>(
+ params?: GetAdminAnalyticsJourneysParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminAnalyticsJourneys>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminAnalyticsJourneysQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

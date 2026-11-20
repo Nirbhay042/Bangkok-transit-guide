@@ -248,6 +248,63 @@ export const GetAdminAnalyticsResponse = zod.object({
 
 
 /**
+ * @summary Get a page of anonymous journeys for full-range exports
+ */
+export const getAdminAnalyticsJourneysQueryRangeDefault = `30d`;
+export const getAdminAnalyticsJourneysQuerySessionPageDefault = 1;
+export const getAdminAnalyticsJourneysQuerySessionPageMax = 100000;
+
+
+
+export const GetAdminAnalyticsJourneysQueryParams = zod.object({
+  "range": zod.enum(['today', 'yesterday', '7d', '30d', '90d', 'thisMonth', 'lastMonth', 'custom']).default(getAdminAnalyticsJourneysQueryRangeDefault),
+  "startDate": zod.date().optional().describe('Bangkok calendar date for a custom report range, inclusive'),
+  "endDate": zod.date().optional().describe('Bangkok calendar date for a custom report range, inclusive'),
+  "sessionPage": zod.coerce.number().int().min(1).max(getAdminAnalyticsJourneysQuerySessionPageMax).default(getAdminAnalyticsJourneysQuerySessionPageDefault).describe('Page number for the anonymous session export'),
+  "asOf": zod.date().optional().describe('Fixes the export snapshot so new sessions do not shift later pages')
+})
+
+export const getAdminAnalyticsJourneysResponseSessionsItemCountryCodeRegExp = new RegExp('^[A-Z]{2}$');
+export const getAdminAnalyticsJourneysResponseTotalMin = 0;
+
+
+
+
+
+export const GetAdminAnalyticsJourneysResponse = zod.object({
+  "sessions": zod.array(zod.object({
+  "sessionId": zod.string().describe('Short pseudonymous session label; never an account identifier'),
+  "countryCode": zod.string().regex(getAdminAnalyticsJourneysResponseSessionsItemCountryCodeRegExp).nullable(),
+  "startedAt": zod.coerce.date(),
+  "lastActivityAt": zod.coerce.date(),
+  "endedAt": zod.coerce.date().nullable(),
+  "durationSeconds": zod.number().int(),
+  "deviceCategory": zod.enum(['mobile', 'tablet', 'desktop', 'unknown']),
+  "browserCategory": zod.enum(['chrome', 'safari', 'firefox', 'edge', 'other']),
+  "pageViews": zod.number().int(),
+  "linkClicks": zod.number().int(),
+  "buttonClicks": zod.number().int(),
+  "pageSequence": zod.array(zod.object({
+  "pageKey": zod.string(),
+  "visitedAt": zod.coerce.date(),
+  "durationSeconds": zod.number().int(),
+  "clickKeys": zod.array(zod.enum(['home', 'metro', 'hotels', 'food', 'attractions', 'markets', 'dashboard', 'profile', 'trips', 'community', 'feedback', 'other', 'external', 'google_maps', 'hotel_booking', 'download', 'social', 'route_planner', 'other_button', 'directory_search', 'nearby_places', 'metro_route', 'trip_planner', 'save_favorite', 'review', 'other_action']))
+})),
+  "journeyEvents": zod.array(zod.object({
+  "eventType": zod.enum(['page_view', 'link_click', 'button_click', 'page_duration', 'session_end']),
+  "pageKey": zod.string().nullable(),
+  "category": zod.string().nullable().describe('Approved page, link, or action category only; never a URL or form value'),
+  "occurredAt": zod.coerce.date(),
+  "durationSeconds": zod.number().int().nullable()
+}))
+})),
+  "total": zod.number().int().min(getAdminAnalyticsJourneysResponseTotalMin),
+  "page": zod.number().int().min(1),
+  "pageSize": zod.number().int().min(1)
+})
+
+
+/**
  * @summary Get the operational dashboard summary for administrators
  */
 export const GetAdminOverviewResponse = zod.object({

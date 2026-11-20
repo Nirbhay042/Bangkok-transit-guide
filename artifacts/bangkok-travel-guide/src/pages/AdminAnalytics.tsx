@@ -34,7 +34,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { AdminAnalyticsReport } from "@workspace/api-client-react";
+import type { AdminAnalyticsJourneysPage, AdminAnalyticsReport } from "@workspace/api-client-react";
 import { adminFetch } from "../lib/admin-fetch";
 import { adminErrorMessage } from "../lib/adminErrorMessage";
 import "./AdminAnalytics.css";
@@ -134,6 +134,63 @@ async function requestAnalytics(range: Range, startDate: string, endDate: string
   return response.json() as Promise<AdminAnalyticsReport>;
 }
 
+async function requestAnalyticsJourneys(
+  report: AdminAnalyticsReport,
+  startDate: string,
+  endDate: string,
+  sessionPage: number,
+): Promise<AdminAnalyticsJourneysPage> {
+  const params = new URLSearchParams({
+    range: report.range,
+    sessionPage: String(sessionPage),
+    asOf: new Date(report.fetchedAt).toISOString(),
+  });
+  if (report.range === "custom") {
+    params.set("startDate", startDate);
+    params.set("endDate", endDate);
+  }
+  const response = await adminFetch(`/api/admin/analytics/journeys?${params}`, {
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({})) as { error?: string };
+    throw new Error(body.error || `Journey export failed (${response.status})`);
+  }
+  return response.json() as Promise<AdminAnalyticsJourneysPage>;
+}
+
+async function fetchAllAnalyticsJourneys(
+  report: AdminAnalyticsReport,
+  startDate: string,
+  endDate: string,
+): Promise<AdminAnalyticsJourneysPage["sessions"]> {
+  const firstPage = await requestAnalyticsJourneys(report, startDate, endDate, 1);
+  if (firstPage.page !== 1 || firstPage.pageSize < 1 || firstPage.sessions.length > firstPage.pageSize) {
+    throw new Error("The journey export returned an invalid first page.");
+  }
+  const sessions = [...firstPage.sessions];
+  const pageCount = Math.ceil(firstPage.total / firstPage.pageSize);
+  for (let firstPageNumber = 2; firstPageNumber <= pageCount; firstPageNumber += 4) {
+    const pageNumbers = Array.from(
+      { length: Math.min(4, pageCount - firstPageNumber + 1) },
+      (_, index) => firstPageNumber + index,
+    );
+    const pages = await Promise.all(pageNumbers.map((page) =>
+      requestAnalyticsJourneys(report, startDate, endDate, page)));
+    pages.forEach((page, index) => {
+      if (page.page !== pageNumbers[index] || page.total !== firstPage.total || page.pageSize !== firstPage.pageSize) {
+        throw new Error("The journey export changed while it was being prepared. Retry the export.");
+      }
+      sessions.push(...page.sessions);
+    });
+  }
+  if (sessions.length !== firstPage.total) {
+    throw new Error("The journey export was incomplete. Retry the export.");
+  }
+  return sessions;
+}
+
 function formatNumber(value: number): string {
   return new Intl.NumberFormat("en-US").format(value);
 }
@@ -173,7 +230,10 @@ function deltaFor(current: number, previous: number): { text: string; direction:
   return { text: `${Math.abs(change).toFixed(1)}%`, direction: change > 0 ? "up" : change < 0 ? "down" : "flat" };
 }
 
-function reportRows(report: AdminAnalyticsReport): (string | number)[][] {
+function reportRows(
+  report: AdminAnalyticsReport,
+  journeys: AdminAnalyticsJourneysPage["sessions"] = report.sessions,
+): (string | number)[][] {
   const rows: (string | number)[][] = [
     ["Bangkok Transit Guide — Anonymous analytics"],
     ["Selected range", RANGE_OPTIONS.find((item) => item.value === report.range)?.label ?? report.range],
@@ -262,8 +322,8 @@ function reportRows(report: AdminAnalyticsReport): (string | number)[][] {
     event.linkKey ? labelForAction(event.linkKey) : "",
     event.createdAt,
   ]));
-  rows.push([], ["Anonymous journeys on current page"], ["Session label", "Country", "Device", "Browser", "Started", "Duration", "Page views", "Link clicks", "Button clicks", "Journey"]);
-  report.sessions.forEach((session) => rows.push([
+  rows.push([], ["Anonymous journeys in selected date range"], ["Session label", "Country", "Device", "Browser", "Started", "Duration", "Page views", "Link clicks", "Button clicks", "Journey"]);
+  journeys.forEach((session) => rows.push([
     session.sessionId, countryLabel(session.countryCode), session.deviceCategory, session.browserCategory, session.startedAt,
     formatDuration(session.durationSeconds), session.pageViews, session.linkClicks, session.buttonClicks,
     session.journeyEvents.map((event) => `${event.eventType} · ${event.pageKey ? labelForPage(event.pageKey) : "Session"} · ${formatTime(event.occurredAt)}${event.category ? ` · ${labelForAction(event.category)}` : ""}${event.durationSeconds ? ` · ${formatDuration(event.durationSeconds)}` : ""}`).join(" → "),
@@ -279,17 +339,17 @@ function triggerDownload(blob: Blob, filename: string): void {
   anchor.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-function downloadCsv(report: AdminAnalyticsReport): void {
-  const csv = reportRows(report).map((row) => row.map((cell) => `"${String(cell ?? "").replaceAll('"', '""')}"`).join(",")).join("\r\n");
+function downloadCsv(report: AdminAnalyticsReport, journeys: AdminAnalyticsJourneysPage["sessions"]): void {
+  const csv = reportRows(report, journeys).map((row) => row.map((cell) => `"${String(cell ?? "").replaceAll('"', '""')}"`).join(",")).join("\r\n");
   triggerDownload(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }), `bangkok-transit-guide-analytics-${report.range}.csv`);
 }
-async function downloadExcel(report: AdminAnalyticsReport): Promise<void> {
+async function downloadExcel(report: AdminAnalyticsReport, journeys: AdminAnalyticsJourneysPage["sessions"]): Promise<void> {
   const ExcelJS = await import("exceljs");
   const workbook = new ExcelJS.Workbook();
   workbook.creator = "Bangkok Transit Guide";
   workbook.created = new Date();
   const sheet = workbook.addWorksheet("Anonymous analytics");
-  const rows = reportRows(report);
+  const rows = reportRows(report, journeys);
   sheet.addRows(rows);
   sheet.views = [{ state: "frozen", ySplit: 5 }];
   sheet.columns.forEach((column, index) => {
@@ -443,7 +503,7 @@ export function AdminAnalyticsPanel() {
   const [pageSort, setPageSort] = useState<PageSort>("mostViewed");
   const [countrySearch, setCountrySearch] = useState("");
   const [autoRefreshMinutes, setAutoRefreshMinutes] = useState(0);
-  const [exportingExcel, setExportingExcel] = useState(false);
+  const [exportingFormat, setExportingFormat] = useState<"csv" | "excel" | null>(null);
   const [exportError, setExportError] = useState("");
   const [widgets, setWidgets] = useState<Record<WidgetId, boolean>>(() => {
     const defaults = Object.fromEntries(WIDGETS.map(({ id }) => [id, true])) as Record<WidgetId, boolean>;
@@ -479,6 +539,19 @@ export function AdminAnalyticsPanel() {
       try { window.localStorage.setItem("admin-analytics-widgets-v2", JSON.stringify(next)); } catch { /* Keep this session's preference. */ }
       return next;
     });
+  }
+  async function exportReport(format: "csv" | "excel", reportData: AdminAnalyticsReport) {
+    setExportError("");
+    setExportingFormat(format);
+    try {
+      const journeys = await fetchAllAnalyticsJourneys(reportData, startDate, endDate);
+      if (format === "csv") downloadCsv(reportData, journeys);
+      else await downloadExcel(reportData, journeys);
+    } catch (error) {
+      setExportError(error instanceof Error ? error.message : `${format === "csv" ? "CSV" : "Excel"} export failed.`);
+    } finally {
+      setExportingFormat(null);
+    }
   }
 
   if (!customDatesValid) {
@@ -604,13 +677,12 @@ export function AdminAnalyticsPanel() {
           <button className="aa-button aa-button-primary" type="button" onClick={() => void report.refetch()} disabled={report.isFetching}>
             <RefreshCw size={15} className={report.isFetching ? "aa-spin" : ""} /> {report.isFetching ? "Refreshing" : "Refresh"}
           </button>
-          <button className="aa-button" type="button" onClick={() => downloadCsv(data)}><Download size={15} /> CSV</button>
-          <button className="aa-button" type="button" disabled={exportingExcel} onClick={() => {
-            setExportError("");
-            setExportingExcel(true);
-            void downloadExcel(data).catch((error: unknown) => setExportError(error instanceof Error ? error.message : "Excel export failed."))
-              .finally(() => setExportingExcel(false));
-          }}><FileSpreadsheet size={15} /> {exportingExcel ? "Preparing" : "Excel"}</button>
+          <button className="aa-button" type="button" disabled={exportingFormat !== null} onClick={() => void exportReport("csv", data)}>
+            <Download size={15} /> {exportingFormat === "csv" ? "Preparing" : "CSV"}
+          </button>
+          <button className="aa-button" type="button" disabled={exportingFormat !== null} onClick={() => void exportReport("excel", data)}>
+            <FileSpreadsheet size={15} /> {exportingFormat === "excel" ? "Preparing" : "Excel"}
+          </button>
           <button className="aa-button aa-print-button" type="button" onClick={() => window.print()}><Printer size={15} /> Print / PDF</button>
           <label className="aa-auto-refresh">Auto-refresh
             <select aria-label="Auto-refresh interval" value={autoRefreshMinutes} onChange={(event) => setAutoRefreshMinutes(Number(event.target.value))}>

@@ -8,6 +8,7 @@
 
 export * from './adminAlertThresholds';
 export * from './adminAlertThresholdsResponse';
+export * from './adminAnalyticsJourneysPage';
 export * from './adminAnalyticsMetrics';
 export * from './adminAnalyticsMetricsSubscriptionStatus';
 export * from './adminAnalyticsReport';
@@ -208,6 +209,8 @@ export * from './forumCommentList';
 export * from './forumPost';
 export * from './forumPostInput';
 export * from './forumPostList';
+export * from './getAdminAnalyticsJourneysParams';
+export * from './getAdminAnalyticsJourneysRange';
 export * from './getAdminAnalyticsParams';
 export * from './getAdminAnalyticsRange';
 export * from './getAdminBrowserPerformanceDays';

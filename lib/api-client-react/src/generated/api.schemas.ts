@@ -293,6 +293,16 @@ export interface AnalyticsSession {
   journeyEvents: AnalyticsJourneyEvent[];
 }
 
+export interface AdminAnalyticsJourneysPage {
+  sessions: AnalyticsSession[];
+  /** @minimum 0 */
+  total: number;
+  /** @minimum 1 */
+  page: number;
+  /** @minimum 1 */
+  pageSize: number;
+}
+
 export interface AdminOverviewRecentRegistration {
   id: string;
   name: string;
@@ -2822,6 +2832,42 @@ export type GetAdminAnalyticsRange = typeof GetAdminAnalyticsRange[keyof typeof 
 
 
 export const GetAdminAnalyticsRange = {
+  today: 'today',
+  yesterday: 'yesterday',
+  '7d': '7d',
+  '30d': '30d',
+  '90d': '90d',
+  thisMonth: 'thisMonth',
+  lastMonth: 'lastMonth',
+  custom: 'custom',
+} as const;
+
+export type GetAdminAnalyticsJourneysParams = {
+range?: GetAdminAnalyticsJourneysRange;
+/**
+ * Bangkok calendar date for a custom report range, inclusive
+ */
+startDate?: string;
+/**
+ * Bangkok calendar date for a custom report range, inclusive
+ */
+endDate?: string;
+/**
+ * Page number for the anonymous session export
+ * @minimum 1
+ * @maximum 100000
+ */
+sessionPage?: number;
+/**
+ * Fixes the export snapshot so new sessions do not shift later pages
+ */
+asOf?: string;
+};
+
+export type GetAdminAnalyticsJourneysRange = typeof GetAdminAnalyticsJourneysRange[keyof typeof GetAdminAnalyticsJourneysRange];
+
+
+export const GetAdminAnalyticsJourneysRange = {
   today: 'today',
   yesterday: 'yesterday',
   '7d': '7d',
