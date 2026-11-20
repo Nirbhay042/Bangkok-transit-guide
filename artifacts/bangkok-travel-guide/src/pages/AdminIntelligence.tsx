@@ -49,7 +49,9 @@ const suggestedQuestions = [
   "Aaj ke visitors aur average session duration ka summary do.",
   "Last 30 days mein sabse popular pages aur features kaunse hain?",
   "Pichhle 24 ghante mein API errors aur response time kaise rahe?",
-  "Website health mein sabse pehle kya check karna chahiye?",
+  "Users panel mein kisi account ko suspend kaise karun?",
+  "Notification publish karne ke baad kisko dikhegi?",
+  "Website issue aaye to pehle kya check karun?",
 ];
 
 function formatBytes(value: number): string {
@@ -167,7 +169,7 @@ export default function AdminIntelligencePanel() {
           <div>
             <span className="mini-label">SITE INTELLIGENCE</span>
             <h2>Admin assistant</h2>
-            <p>Ask about privacy-limited site metrics, API health, visitor trends, and recorded incidents. AI requests use Replit credits.</p>
+            <p>Ask about website features, Admin controls, step-by-step procedures, current health signals and recorded incidents. AI requests use Replit credits.</p>
           </div>
         </div>
         <span className="admin-intelligence-safety"><ShieldCheck size={14} /> Read-only · admin-only</span>
@@ -398,7 +400,7 @@ export default function AdminIntelligencePanel() {
       <div className="admin-assistant">
         <div className="admin-assistant-heading">
           <Bot size={18} aria-hidden="true" />
-          <div><h3>Ask about your site</h3><p>Answers use aggregated metrics only; the assistant cannot run commands or change settings.</p></div>
+          <div><h3>Ask about your site</h3><p>Answers combine the maintained site handbook with a fresh, privacy-limited snapshot. The assistant cannot run commands or change settings.</p></div>
         </div>
         <div className="admin-assistant-prompts" aria-label="Suggested questions">
           {suggestedQuestions.map((prompt) => (

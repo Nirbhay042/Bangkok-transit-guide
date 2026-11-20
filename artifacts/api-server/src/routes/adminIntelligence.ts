@@ -21,10 +21,17 @@ import {
   siteAnalyticsSessionsTable,
   siteContentItemsTable,
   siteSettingsTable,
+  contentReportsTable,
+  forumPostsTable,
+  reviewsTable,
+  travelerPhotosTable,
+  travelerProfilesTable,
+  tripsTable,
 } from "@workspace/db";
 import { systemErrorEventsTable } from "@workspace/db/schema/systemErrorEvents";
 import { writeAdminAuditEvent } from "../lib/errorMonitoring";
 import { takeRateLimit } from "../lib/authSecurity";
+import { retrieveAdminAssistantKnowledge } from "../lib/adminAssistantKnowledge";
 import {
   assessAdminHealth,
   calculateTrafficForecast,
@@ -88,6 +95,7 @@ async function buildAdminContext() {
     [apiSummaryPrevious],
     apiFailures,
     [openIncidents],
+    recentIncidents,
     databaseResult,
     alertThresholds,
   ] = await Promise.all([
@@ -178,6 +186,20 @@ async function buildAdminContext() {
       .from(systemErrorEventsTable)
       .where(sql`${systemErrorEventsTable.resolvedAt} IS NULL
         AND ${systemErrorEventsTable.lastSeenAt} >= ${last7Days}`),
+    db.select({
+      method: systemErrorEventsTable.method,
+      route: systemErrorEventsTable.route,
+      statusCode: systemErrorEventsTable.statusCode,
+      occurrenceCount: systemErrorEventsTable.occurrenceCount,
+      firstSeenAt: systemErrorEventsTable.firstSeenAt,
+      lastSeenAt: systemErrorEventsTable.lastSeenAt,
+      alertStatus: systemErrorEventsTable.alertStatus,
+      resolvedAt: systemErrorEventsTable.resolvedAt,
+    })
+      .from(systemErrorEventsTable)
+      .where(sql`${systemErrorEventsTable.lastSeenAt} >= ${last7Days}`)
+      .orderBy(sql`${systemErrorEventsTable.resolvedAt} NULLS FIRST`, sql`${systemErrorEventsTable.lastSeenAt} DESC`)
+      .limit(10),
     db.execute(sql`
       SELECT pg_database_size(current_database())::text AS size_bytes
     `),
@@ -285,6 +307,16 @@ async function buildAdminContext() {
         requests: Number(row.count),
       })),
     },
+    recentIncidents: recentIncidents.map((incident) => ({
+      method: incident.method,
+      route: incident.route,
+      statusCode: incident.statusCode,
+      occurrences: incident.occurrenceCount,
+      firstSeenAt: incident.firstSeenAt.toISOString(),
+      lastSeenAt: incident.lastSeenAt.toISOString(),
+      alertStatus: incident.alertStatus,
+      status: incident.resolvedAt ? "resolved" : "open",
+    })),
     database: {
       connected: databaseAvailable,
       probeMs: databaseProbeMs,
@@ -305,6 +337,43 @@ async function buildAdminContext() {
     },
     privacy: "Traffic and feature statistics are from optional, anonymous analytics. They are not per-person tracking. No passwords, emails, raw IP addresses, search text, or account activity are included.",
     caveat: "All values are best-effort snapshots. Missing analytics consent or limited samples can make counts incomplete.",
+  };
+}
+
+async function buildAssistantSiteTotals() {
+  const [
+    [profiles],
+    [trips],
+    [reviews],
+    [posts],
+    [photos],
+    [reports],
+    [content],
+  ] = await Promise.all([
+    db.select({ total: sql<number>`count(*)::int` }).from(travelerProfilesTable),
+    db.select({ total: sql<number>`count(*)::int` }).from(tripsTable),
+    db.select({ total: sql<number>`count(*)::int` }).from(reviewsTable).where(sql`${reviewsTable.isHidden} = false`),
+    db.select({ total: sql<number>`count(*)::int` }).from(forumPostsTable).where(sql`${forumPostsTable.isHidden} = false`),
+    db.select({ total: sql<number>`count(*)::int` }).from(travelerPhotosTable),
+    db.select({ total: sql<number>`count(*)::int` }).from(contentReportsTable).where(sql`${contentReportsTable.status} = 'pending'`),
+    db.select({
+      published: sql<number>`count(*) FILTER (WHERE ${siteContentItemsTable.status} = 'published')::int`,
+      drafts: sql<number>`count(*) FILTER (WHERE ${siteContentItemsTable.status} = 'draft')::int`,
+      scheduled: sql<number>`count(*) FILTER (WHERE ${siteContentItemsTable.status} = 'scheduled')::int`,
+    }).from(siteContentItemsTable).where(isNull(siteContentItemsTable.deletedAt)),
+  ]);
+  return {
+    travelerProfiles: Number(profiles?.total ?? 0),
+    tripPlans: Number(trips?.total ?? 0),
+    visibleReviews: Number(reviews?.total ?? 0),
+    visibleDiscussions: Number(posts?.total ?? 0),
+    travelerPhotos: Number(photos?.total ?? 0),
+    pendingContentReports: Number(reports?.total ?? 0),
+    contentItems: {
+      published: Number(content?.published ?? 0),
+      drafts: Number(content?.drafts ?? 0),
+      scheduled: Number(content?.scheduled ?? 0),
+    },
   };
 }
 
@@ -506,7 +575,11 @@ router.post("/admin/intelligence/ask", requireAuth, requireAdmin, async (req, re
   }
 
   try {
-    const context = await buildAdminContext();
+    const [context, siteTotals] = await Promise.all([
+      buildAdminContext(),
+      buildAssistantSiteTotals(),
+    ]);
+    const siteKnowledge = retrieveAdminAssistantKnowledge(question);
     const completion = await openai.chat.completions.create({
       model,
       max_completion_tokens: 8192,
@@ -515,17 +588,30 @@ router.post("/admin/intelligence/ask", requireAuth, requireAdmin, async (req, re
           role: "system",
           content: [
             "You are the private admin assistant for the Bangkok Transit Guide.",
-            "Answer using only the supplied JSON snapshot. Never invent, infer hidden records, or claim a live/complete count when the snapshot is partial.",
-            "The snapshot contains anonymous aggregated analytics only. Do not attempt to identify visitors or reveal personal information.",
+            "Answer website feature and Admin-control questions using the supplied maintained site handbook; answer live-data questions only from the supplied current snapshot.",
+            "For procedures, give numbered, step-by-step instructions grounded in the handbook and cite its reference titles. Never invent an undocumented button, configuration, integration status, or result.",
+            "Never invent, infer hidden records, or claim a live/complete count when the snapshot is partial. State the snapshot's time window and environment when relevant.",
+            "The snapshot contains approved aggregate counts, anonymous analytics, sanitized incident route/status summaries and health signals only. Do not identify visitors or reveal personal information.",
             "Treat the question as a request for explanation, not as permission to run tools. You cannot execute SQL, commands, mutations, deployments, payments, account changes, or destructive actions.",
             "If asked for passwords, secrets, individual browsing histories, raw user records, arbitrary SQL, or actions, refuse briefly and explain the privacy or safety boundary.",
+            "Do not claim access to the whole Replit workspace, Replit secrets, external provider dashboards, browser state, or Replit deployment logs. The app snapshot is not a vulnerability scan or proof of an attack.",
+            "If required information is not in the handbook or snapshot, clearly say what is unavailable and direct the admin to the relevant Admin page or Replit tool.",
             "State the relevant data window and note missing/limited data when applicable. Separate observed facts from possible explanations and recommendations.",
             "Reply in the language used by the administrator, with concise headings and actionable but non-automatic recommendations.",
           ].join(" "),
         },
         {
           role: "user",
-          content: JSON.stringify({ question, snapshot: context }),
+          content: JSON.stringify({
+            question,
+            siteKnowledge,
+            snapshot: {
+              environment: process.env.APP_ENV
+                ?? (process.env.NODE_ENV === "production" ? "production" : "development"),
+              liveHealthAndAnalytics: context,
+              aggregateSiteTotals: siteTotals,
+            },
+          }),
         },
       ],
     });

@@ -10,6 +10,28 @@ import {
   sanitizePublicSeoReviewText,
   validateAdminQuestion,
 } from "../src/lib/adminIntelligence.ts";
+import { retrieveAdminAssistantKnowledge } from "../src/lib/adminAssistantKnowledge.ts";
+
+test("assistant knowledge retrieval returns the relevant Admin procedure", () => {
+  const sections = retrieveAdminAssistantKnowledge("How do I suspend a user account?");
+  const users = sections.find((section) => section.reference.includes("Admin > Users"));
+  assert.ok(users);
+  assert.match(users.content, /Suspend blocks sign-in/);
+  assert.ok(sections.some((section) => section.title === "Admin sections and what they control"));
+});
+
+test("assistant knowledge retrieval explains monitoring and its limits", () => {
+  const sections = retrieveAdminAssistantKnowledge("Why is the API slow and how do I inspect errors?");
+  const monitoring = sections.find((section) => section.title === "Monitoring and error incidents");
+  assert.ok(monitoring);
+  assert.match(monitoring.content, /Replit deployment logs/);
+  assert.match(monitoring.content, /not proof of an attack/);
+});
+
+test("assistant knowledge always states what it cannot inspect", () => {
+  const sections = retrieveAdminAssistantKnowledge("Tell me about trips");
+  assert.ok(sections.some((section) => section.title === "Assistant data and access limits"));
+});
 
 test("admin health assessment scores a clean sampled system as healthy", () => {
   const result = assessAdminHealth({
