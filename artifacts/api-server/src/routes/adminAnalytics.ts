@@ -375,7 +375,7 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
           coalesce(country_sessions.average_session_seconds, 0)::float AS average_session_seconds
         FROM country_sessions
         FULL OUTER JOIN country_events
-          ON country_sessions.country_code IS NOT DISTINCT FROM country_events.country_code
+          ON coalesce(country_sessions.country_code, '') = coalesce(country_events.country_code, '')
         ORDER BY sessions DESC, visitors DESC, country_code
       `),
       db.execute(sql`
