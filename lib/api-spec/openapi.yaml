@@ -90,7 +90,7 @@ paths:
           required: false
           schema:
             type: string
-            enum: [today, yesterday, 7d, 30d, 90d, custom]
+            enum: [today, yesterday, 7d, 30d, 90d, thisMonth, lastMonth, custom]
             default: 30d
         - in: query
           name: startDate
@@ -2096,7 +2096,7 @@ components:
           format: uuid
         eventType:
           type: string
-          enum: [session_start, page_view, feature_use, heartbeat, session_end, page_duration, link_click]
+          enum: [session_start, page_view, feature_use, heartbeat, session_end, page_duration, link_click, button_click]
         pageKey:
           type: string
           enum: [home, metro, hotels, food, attractions, markets, dashboard, profile, trips, community, feedback, other]
@@ -2105,7 +2105,7 @@ components:
           enum: [route_planner, directory_search, nearby_places, metro_route, trip_planner, save_favorite, review, community]
         linkKey:
           type: string
-          enum: [home, metro, hotels, food, attractions, markets, dashboard, profile, trips, community, feedback, other, external]
+          enum: [home, metro, hotels, food, attractions, markets, dashboard, profile, trips, community, feedback, other, external, google_maps, hotel_booking, download, social, route_planner, other_button]
         durationSeconds:
           type: integer
           minimum: 0
@@ -2157,7 +2157,9 @@ components:
           type: number
         registrations:
           type: integer
-      required: [day, visitors, sessions, pageViews, linkClicks, averageSessionSeconds, registrations]
+        buttonClicks:
+          type: integer
+      required: [day, visitors, sessions, pageViews, linkClicks, buttonClicks, averageSessionSeconds, registrations]
     AnalyticsCountItem:
       type: object
       properties:
@@ -2203,8 +2205,38 @@ components:
           type: array
           items:
             type: string
-            enum: [home, metro, hotels, food, attractions, markets, dashboard, profile, trips, community, feedback, other, external]
+            enum: [home, metro, hotels, food, attractions, markets, dashboard, profile, trips, community, feedback, other, external, google_maps, hotel_booking, download, social, route_planner, other_button, directory_search, nearby_places, metro_route, trip_planner, save_favorite, review, other_action]
       required: [pageKey, visitedAt, durationSeconds, clickKeys]
+    AnalyticsJourneyEvent:
+      type: object
+      properties:
+        eventType:
+          type: string
+          enum: [page_view, link_click, button_click, page_duration, session_end]
+        pageKey:
+          type: ["string", "null"]
+        category:
+          type: ["string", "null"]
+          description: Approved page, link, or action category only; never a URL or form value
+        occurredAt:
+          type: string
+          format: date-time
+        durationSeconds:
+          type: ["integer", "null"]
+      required: [eventType, pageKey, category, occurredAt, durationSeconds]
+    AnalyticsDevicePerformance:
+      type: object
+      properties:
+        category:
+          type: string
+          enum: [mobile, tablet, desktop, unknown]
+        visitors:
+          type: integer
+        sessions:
+          type: integer
+        averageSessionSeconds:
+          type: number
+      required: [category, visitors, sessions, averageSessionSeconds]
     AnalyticsSession:
       type: object
       properties:
@@ -2217,13 +2249,35 @@ components:
         startedAt:
           type: string
           format: date-time
+        lastActivityAt:
+          type: string
+          format: date-time
+        endedAt:
+          type: ["string", "null"]
+          format: date-time
         durationSeconds:
+          type: integer
+        deviceCategory:
+          type: string
+          enum: [mobile, tablet, desktop, unknown]
+        browserCategory:
+          type: string
+          enum: [chrome, safari, firefox, edge, other]
+        pageViews:
+          type: integer
+        linkClicks:
+          type: integer
+        buttonClicks:
           type: integer
         pageSequence:
           type: array
           items:
             $ref: "#/components/schemas/AnalyticsSessionPage"
-      required: [sessionId, countryCode, startedAt, durationSeconds, pageSequence]
+        journeyEvents:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalyticsJourneyEvent"
+      required: [sessionId, countryCode, startedAt, lastActivityAt, endedAt, durationSeconds, deviceCategory, browserCategory, pageViews, linkClicks, buttonClicks, pageSequence, journeyEvents]
     AdminOverviewRecentRegistration:
       type: object
       properties:
@@ -3283,11 +3337,15 @@ components:
           type: integer
         returningVisitors:
           type: integer
+        newVisitors:
+          type: integer
         pageViews:
           type: integer
         sessions:
           type: integer
         activeSessions:
+          type: integer
+        activeVisitors:
           type: integer
         averageSessionSeconds:
           type: number
@@ -3300,6 +3358,8 @@ components:
           enum: [not_configured]
         linkClicks:
           type: integer
+        buttonClicks:
+          type: integer
         passwordValuesStored:
           type: boolean
       required:
@@ -3309,25 +3369,35 @@ components:
         - weekVisitors
         - monthVisitors
         - returningVisitors
+        - newVisitors
         - pageViews
         - sessions
         - activeSessions
+        - activeVisitors
         - averageSessionSeconds
         - bounceRate
         - newRegistrations
         - subscriptionStatus
         - linkClicks
+        - buttonClicks
         - passwordValuesStored
     AdminAnalyticsReport:
       type: object
       properties:
+        fetchedAt:
+          type: string
+          format: date-time
         range:
           type: string
-          enum: [today, yesterday, 7d, 30d, 90d, custom]
+          enum: [today, yesterday, 7d, 30d, 90d, thisMonth, lastMonth, custom]
         registrationsComplete:
           type: boolean
         metrics:
           $ref: "#/components/schemas/AdminAnalyticsMetrics"
+        previousPeriod:
+          anyOf:
+            - $ref: "#/components/schemas/AnalyticsPeriodComparison"
+            - type: "null"
         daily:
           type: array
           items:
@@ -3352,6 +3422,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AnalyticsCountItem"
+        devicePerformance:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalyticsDevicePerformance"
         browsers:
           type: array
           items:
@@ -3367,11 +3441,23 @@ components:
         countries:
           type: array
           items:
-            $ref: "#/components/schemas/AnalyticsCountItem"
+            $ref: "#/components/schemas/AnalyticsCountryBreakdown"
         topLinkClicks:
           type: array
           items:
             $ref: "#/components/schemas/AnalyticsCountItem"
+        linkPerformance:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalyticsLinkPerformance"
+        buttonPerformance:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalyticsLinkPerformance"
+        activeVisitors:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalyticsActiveVisitor"
         sessions:
           type: array
           items:
@@ -3384,19 +3470,25 @@ components:
           type: integer
       required:
         - range
+        - fetchedAt
         - registrationsComplete
         - metrics
+        - previousPeriod
         - daily
         - topPages
         - pagePerformance
         - topFeatures
         - sources
         - devices
+        - devicePerformance
         - browsers
         - activePages
         - recentEvents
         - countries
         - topLinkClicks
+        - linkPerformance
+        - buttonPerformance
+        - activeVisitors
         - sessions
         - sessionTotal
         - sessionPage
@@ -3408,15 +3500,127 @@ components:
           type: string
         views:
           type: integer
+        uniqueVisitors:
+          type: integer
+        sessions:
+          type: integer
         landingSessions:
           type: integer
         exitSessions:
           type: integer
-        totalSeconds:
+        linkClicks:
           type: integer
+        buttonClicks:
+          type: integer
+        totalSeconds:
+          type: ["integer", "null"]
         averageSeconds:
+          type: ["number", "null"]
+        engagementRate:
+          type: ["number", "null"]
+      required: [key, views, uniqueVisitors, sessions, landingSessions, exitSessions, linkClicks, buttonClicks, totalSeconds, averageSeconds, engagementRate]
+    AnalyticsPeriodComparison:
+      type: object
+      properties:
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        visitors:
+          type: integer
+        sessions:
+          type: integer
+        pageViews:
+          type: integer
+        linkClicks:
+          type: integer
+        buttonClicks:
+          type: integer
+        averageSessionSeconds:
           type: number
-      required: [key, views, landingSessions, exitSessions, totalSeconds, averageSeconds]
+      required: [startDate, endDate, visitors, sessions, pageViews, linkClicks, buttonClicks, averageSessionSeconds]
+    AnalyticsCountryBreakdown:
+      type: object
+      properties:
+        countryCode:
+          type: ["string", "null"]
+          pattern: "^[A-Z]{2}$"
+        visitors:
+          type: integer
+        sessions:
+          type: integer
+        pageViews:
+          type: integer
+        linkClicks:
+          type: integer
+        buttonClicks:
+          type: integer
+        averageSessionSeconds:
+          type: number
+        trafficSharePercent:
+          type: number
+      required: [countryCode, visitors, sessions, pageViews, linkClicks, buttonClicks, averageSessionSeconds, trafficSharePercent]
+    AnalyticsLinkDailyPoint:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        clicks:
+          type: integer
+      required: [day, clicks]
+    AnalyticsLinkPerformance:
+      type: object
+      properties:
+        key:
+          type: string
+        sourcePage:
+          type: ["string", "null"]
+        clicks:
+          type: integer
+        uniqueSessions:
+          type: integer
+        countries:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalyticsCountItem"
+        daily:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalyticsLinkDailyPoint"
+      required: [key, sourcePage, clicks, uniqueSessions, countries, daily]
+    AnalyticsActiveVisitor:
+      type: object
+      properties:
+        sessionId:
+          type: string
+          description: Short pseudonymous session label; never an account identifier
+        countryCode:
+          type: ["string", "null"]
+          pattern: "^[A-Z]{2}$"
+        deviceCategory:
+          type: string
+          enum: [mobile, tablet, desktop, unknown]
+        browserCategory:
+          type: string
+          enum: [chrome, safari, firefox, edge, other]
+        currentPage:
+          type: string
+        startedAt:
+          type: string
+          format: date-time
+        lastActivityAt:
+          type: string
+          format: date-time
+        durationSeconds:
+          type: integer
+        pageViews:
+          type: integer
+        linkClicks:
+          type: integer
+      required: [sessionId, countryCode, deviceCategory, browserCategory, currentPage, startedAt, lastActivityAt, durationSeconds, pageViews, linkClicks]
     HealthStatus:
       type: object
       properties:

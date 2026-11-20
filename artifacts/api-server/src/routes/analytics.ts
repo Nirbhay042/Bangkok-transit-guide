@@ -40,6 +40,10 @@ router.post("/analytics/events", async (req, res): Promise<void> => {
     res.status(400).json({ error: "A page and approved link category are required." });
     return;
   }
+  if (event.eventType === "button_click" && (!event.pageKey || !event.featureKey)) {
+    res.status(400).json({ error: "A page and approved action category are required." });
+    return;
+  }
   if (event.eventType === "page_duration"
     && (!event.pageKey || !event.durationSeconds || event.durationSeconds < 1)) {
     res.status(400).json({ error: "A page and positive duration are required." });
@@ -118,6 +122,7 @@ router.post("/analytics/events", async (req, res): Promise<void> => {
         event.eventType === "page_view"
         || event.eventType === "feature_use"
         || event.eventType === "link_click"
+        || event.eventType === "button_click"
         || event.eventType === "page_duration"
       ) {
         await db.insert(siteAnalyticsEventsTable).values({

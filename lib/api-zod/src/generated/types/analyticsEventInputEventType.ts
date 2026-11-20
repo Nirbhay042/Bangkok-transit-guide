@@ -17,4 +17,5 @@ export const AnalyticsEventInputEventType = {
   session_end: 'session_end',
   page_duration: 'page_duration',
   link_click: 'link_click',
+  button_click: 'button_click',
 } as const;

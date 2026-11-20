@@ -16,6 +16,7 @@ export const AnalyticsEventInputEventType = {
   session_end: 'session_end',
   page_duration: 'page_duration',
   link_click: 'link_click',
+  button_click: 'button_click',
 } as const;
 
 export type AnalyticsEventInputPageKey = typeof AnalyticsEventInputPageKey[keyof typeof AnalyticsEventInputPageKey];
@@ -67,6 +68,12 @@ export const AnalyticsEventInputLinkKey = {
   feedback: 'feedback',
   other: 'other',
   external: 'external',
+  google_maps: 'google_maps',
+  hotel_booking: 'hotel_booking',
+  download: 'download',
+  social: 'social',
+  route_planner: 'route_planner',
+  other_button: 'other_button',
 } as const;
 
 export type AnalyticsEventInputDeviceCategory = typeof AnalyticsEventInputDeviceCategory[keyof typeof AnalyticsEventInputDeviceCategory];
@@ -138,6 +145,7 @@ export interface AnalyticsDailyPoint {
   linkClicks: number;
   averageSessionSeconds: number;
   registrations: number;
+  buttonClicks: number;
 }
 
 export interface AnalyticsCountItem {
@@ -178,6 +186,19 @@ export const AnalyticsSessionPageClickKeysItem = {
   feedback: 'feedback',
   other: 'other',
   external: 'external',
+  google_maps: 'google_maps',
+  hotel_booking: 'hotel_booking',
+  download: 'download',
+  social: 'social',
+  route_planner: 'route_planner',
+  other_button: 'other_button',
+  directory_search: 'directory_search',
+  nearby_places: 'nearby_places',
+  metro_route: 'metro_route',
+  trip_planner: 'trip_planner',
+  save_favorite: 'save_favorite',
+  review: 'review',
+  other_action: 'other_action',
 } as const;
 
 export interface AnalyticsSessionPage {
@@ -186,6 +207,69 @@ export interface AnalyticsSessionPage {
   durationSeconds: number;
   clickKeys: AnalyticsSessionPageClickKeysItem[];
 }
+
+export type AnalyticsJourneyEventEventType = typeof AnalyticsJourneyEventEventType[keyof typeof AnalyticsJourneyEventEventType];
+
+
+export const AnalyticsJourneyEventEventType = {
+  page_view: 'page_view',
+  link_click: 'link_click',
+  button_click: 'button_click',
+  page_duration: 'page_duration',
+  session_end: 'session_end',
+} as const;
+
+export interface AnalyticsJourneyEvent {
+  eventType: AnalyticsJourneyEventEventType;
+  /** @nullable */
+  pageKey: string | null;
+  /**
+     * Approved page, link, or action category only; never a URL or form value
+     * @nullable
+     */
+  category: string | null;
+  occurredAt: string;
+  /** @nullable */
+  durationSeconds: number | null;
+}
+
+export type AnalyticsDevicePerformanceCategory = typeof AnalyticsDevicePerformanceCategory[keyof typeof AnalyticsDevicePerformanceCategory];
+
+
+export const AnalyticsDevicePerformanceCategory = {
+  mobile: 'mobile',
+  tablet: 'tablet',
+  desktop: 'desktop',
+  unknown: 'unknown',
+} as const;
+
+export interface AnalyticsDevicePerformance {
+  category: AnalyticsDevicePerformanceCategory;
+  visitors: number;
+  sessions: number;
+  averageSessionSeconds: number;
+}
+
+export type AnalyticsSessionDeviceCategory = typeof AnalyticsSessionDeviceCategory[keyof typeof AnalyticsSessionDeviceCategory];
+
+
+export const AnalyticsSessionDeviceCategory = {
+  mobile: 'mobile',
+  tablet: 'tablet',
+  desktop: 'desktop',
+  unknown: 'unknown',
+} as const;
+
+export type AnalyticsSessionBrowserCategory = typeof AnalyticsSessionBrowserCategory[keyof typeof AnalyticsSessionBrowserCategory];
+
+
+export const AnalyticsSessionBrowserCategory = {
+  chrome: 'chrome',
+  safari: 'safari',
+  firefox: 'firefox',
+  edge: 'edge',
+  other: 'other',
+} as const;
 
 export interface AnalyticsSession {
   /** Short pseudonymous session label; never an account identifier */
@@ -196,8 +280,17 @@ export interface AnalyticsSession {
      */
   countryCode: string | null;
   startedAt: string;
+  lastActivityAt: string;
+  /** @nullable */
+  endedAt: string | null;
   durationSeconds: number;
+  deviceCategory: AnalyticsSessionDeviceCategory;
+  browserCategory: AnalyticsSessionBrowserCategory;
+  pageViews: number;
+  linkClicks: number;
+  buttonClicks: number;
   pageSequence: AnalyticsSessionPage[];
+  journeyEvents: AnalyticsJourneyEvent[];
 }
 
 export interface AdminOverviewRecentRegistration {
@@ -1729,14 +1822,17 @@ export interface AdminAnalyticsMetrics {
   weekVisitors: number;
   monthVisitors: number;
   returningVisitors: number;
+  newVisitors: number;
   pageViews: number;
   sessions: number;
   activeSessions: number;
+  activeVisitors: number;
   averageSessionSeconds: number;
   bounceRate: number;
   newRegistrations: number;
   subscriptionStatus: AdminAnalyticsMetricsSubscriptionStatus;
   linkClicks: number;
+  buttonClicks: number;
   passwordValuesStored: boolean;
 }
 
@@ -1749,33 +1845,129 @@ export const AdminAnalyticsReportRange = {
   '7d': '7d',
   '30d': '30d',
   '90d': '90d',
+  thisMonth: 'thisMonth',
+  lastMonth: 'lastMonth',
   custom: 'custom',
 } as const;
+
+export interface AnalyticsPeriodComparison {
+  startDate: string;
+  endDate: string;
+  visitors: number;
+  sessions: number;
+  pageViews: number;
+  linkClicks: number;
+  buttonClicks: number;
+  averageSessionSeconds: number;
+}
 
 export interface AnalyticsPagePerformance {
   key: string;
   views: number;
+  uniqueVisitors: number;
+  sessions: number;
   landingSessions: number;
   exitSessions: number;
-  totalSeconds: number;
-  averageSeconds: number;
+  linkClicks: number;
+  buttonClicks: number;
+  /** @nullable */
+  totalSeconds: number | null;
+  /** @nullable */
+  averageSeconds: number | null;
+  /** @nullable */
+  engagementRate: number | null;
+}
+
+export interface AnalyticsCountryBreakdown {
+  /**
+     * @nullable
+     * @pattern ^[A-Z]{2}$
+     */
+  countryCode: string | null;
+  visitors: number;
+  sessions: number;
+  pageViews: number;
+  linkClicks: number;
+  buttonClicks: number;
+  averageSessionSeconds: number;
+  trafficSharePercent: number;
+}
+
+export interface AnalyticsLinkDailyPoint {
+  day: string;
+  clicks: number;
+}
+
+export interface AnalyticsLinkPerformance {
+  key: string;
+  /** @nullable */
+  sourcePage: string | null;
+  clicks: number;
+  uniqueSessions: number;
+  countries: AnalyticsCountItem[];
+  daily: AnalyticsLinkDailyPoint[];
+}
+
+export type AnalyticsActiveVisitorDeviceCategory = typeof AnalyticsActiveVisitorDeviceCategory[keyof typeof AnalyticsActiveVisitorDeviceCategory];
+
+
+export const AnalyticsActiveVisitorDeviceCategory = {
+  mobile: 'mobile',
+  tablet: 'tablet',
+  desktop: 'desktop',
+  unknown: 'unknown',
+} as const;
+
+export type AnalyticsActiveVisitorBrowserCategory = typeof AnalyticsActiveVisitorBrowserCategory[keyof typeof AnalyticsActiveVisitorBrowserCategory];
+
+
+export const AnalyticsActiveVisitorBrowserCategory = {
+  chrome: 'chrome',
+  safari: 'safari',
+  firefox: 'firefox',
+  edge: 'edge',
+  other: 'other',
+} as const;
+
+export interface AnalyticsActiveVisitor {
+  /** Short pseudonymous session label; never an account identifier */
+  sessionId: string;
+  /**
+     * @nullable
+     * @pattern ^[A-Z]{2}$
+     */
+  countryCode: string | null;
+  deviceCategory: AnalyticsActiveVisitorDeviceCategory;
+  browserCategory: AnalyticsActiveVisitorBrowserCategory;
+  currentPage: string;
+  startedAt: string;
+  lastActivityAt: string;
+  durationSeconds: number;
+  pageViews: number;
+  linkClicks: number;
 }
 
 export interface AdminAnalyticsReport {
+  fetchedAt: string;
   range: AdminAnalyticsReportRange;
   registrationsComplete: boolean;
   metrics: AdminAnalyticsMetrics;
+  previousPeriod: AnalyticsPeriodComparison | null;
   daily: AnalyticsDailyPoint[];
   topPages: AnalyticsCountItem[];
   pagePerformance: AnalyticsPagePerformance[];
   topFeatures: AnalyticsCountItem[];
   sources: AnalyticsCountItem[];
   devices: AnalyticsCountItem[];
+  devicePerformance: AnalyticsDevicePerformance[];
   browsers: AnalyticsCountItem[];
   activePages: AnalyticsActivePage[];
   recentEvents: AnalyticsRecentEvent[];
-  countries: AnalyticsCountItem[];
+  countries: AnalyticsCountryBreakdown[];
   topLinkClicks: AnalyticsCountItem[];
+  linkPerformance: AnalyticsLinkPerformance[];
+  buttonPerformance: AnalyticsLinkPerformance[];
+  activeVisitors: AnalyticsActiveVisitor[];
   sessions: AnalyticsSession[];
   sessionTotal: number;
   sessionPage: number;
@@ -2635,6 +2827,8 @@ export const GetAdminAnalyticsRange = {
   '7d': '7d',
   '30d': '30d',
   '90d': '90d',
+  thisMonth: 'thisMonth',
+  lastMonth: 'lastMonth',
   custom: 'custom',
 } as const;
 

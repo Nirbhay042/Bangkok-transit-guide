@@ -9,8 +9,16 @@
 export interface AnalyticsPagePerformance {
   key: string;
   views: number;
+  uniqueVisitors: number;
+  sessions: number;
   landingSessions: number;
   exitSessions: number;
-  totalSeconds: number;
-  averageSeconds: number;
+  linkClicks: number;
+  buttonClicks: number;
+  /** @nullable */
+  totalSeconds: number | null;
+  /** @nullable */
+  averageSeconds: number | null;
+  /** @nullable */
+  engagementRate: number | null;
 }

@@ -14,13 +14,16 @@ export interface AdminAnalyticsMetrics {
   weekVisitors: number;
   monthVisitors: number;
   returningVisitors: number;
+  newVisitors: number;
   pageViews: number;
   sessions: number;
   activeSessions: number;
+  activeVisitors: number;
   averageSessionSeconds: number;
   bounceRate: number;
   newRegistrations: number;
   subscriptionStatus: AdminAnalyticsMetricsSubscriptionStatus;
   linkClicks: number;
+  buttonClicks: number;
   passwordValuesStored: boolean;
 }

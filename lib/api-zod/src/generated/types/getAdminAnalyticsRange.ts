@@ -15,5 +15,7 @@ export const GetAdminAnalyticsRange = {
   '7d': '7d',
   '30d': '30d',
   '90d': '90d',
+  thisMonth: 'thisMonth',
+  lastMonth: 'lastMonth',
   custom: 'custom',
 } as const;

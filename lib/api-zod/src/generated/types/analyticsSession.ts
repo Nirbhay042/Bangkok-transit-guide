@@ -5,6 +5,9 @@
  * Bangkok travel guide API
  * OpenAPI spec version: 0.1.0
  */
+import type { AnalyticsJourneyEvent } from './analyticsJourneyEvent';
+import type { AnalyticsSessionBrowserCategory } from './analyticsSessionBrowserCategory';
+import type { AnalyticsSessionDeviceCategory } from './analyticsSessionDeviceCategory';
 import type { AnalyticsSessionPage } from './analyticsSessionPage';
 
 export interface AnalyticsSession {
@@ -16,6 +19,15 @@ export interface AnalyticsSession {
      */
   countryCode: string | null;
   startedAt: Date;
+  lastActivityAt: Date;
+  /** @nullable */
+  endedAt: Date | null;
   durationSeconds: number;
+  deviceCategory: AnalyticsSessionDeviceCategory;
+  browserCategory: AnalyticsSessionBrowserCategory;
+  pageViews: number;
+  linkClicks: number;
+  buttonClicks: number;
   pageSequence: AnalyticsSessionPage[];
+  journeyEvents: AnalyticsJourneyEvent[];
 }

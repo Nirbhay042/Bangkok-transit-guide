@@ -23,4 +23,10 @@ export const AnalyticsEventInputLinkKey = {
   feedback: 'feedback',
   other: 'other',
   external: 'external',
+  google_maps: 'google_maps',
+  hotel_booking: 'hotel_booking',
+  download: 'download',
+  social: 'social',
+  route_planner: 'route_planner',
+  other_button: 'other_button',
 } as const;

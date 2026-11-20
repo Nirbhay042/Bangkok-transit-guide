@@ -25,6 +25,7 @@ export function parseAnalyticsDateParam(value: unknown): Date | null | undefined
 export interface AnalyticsJourneyEvent {
   eventType: string;
   pageKey: string | null;
+  featureKey: string | null;
   linkKey: string | null;
   durationSeconds: number | null;
   createdAt: Date;
@@ -58,6 +59,9 @@ export function buildAnalyticsPageSequence(events: AnalyticsJourneyEvent[]): Ana
     } else if (event.eventType === "link_click" && event.pageKey && event.linkKey) {
       const visit = [...journey].reverse().find((item) => item.pageKey === event.pageKey);
       if (visit) visit.clickKeys.push(event.linkKey);
+    } else if (event.eventType === "button_click" && event.pageKey && event.featureKey) {
+      const visit = [...journey].reverse().find((item) => item.pageKey === event.pageKey);
+      if (visit) visit.clickKeys.push(event.featureKey);
     }
   }
   return journey;
@@ -77,4 +81,12 @@ export function getBangkokDateKey(value: Date): string {
 export function getBangkokDayStart(value: Date): Date {
   const dayKey = getBangkokDateKey(value);
   return new Date(`${dayKey}T00:00:00+07:00`);
+}
+
+export function getBangkokMonthStart(value: Date, monthOffset = 0): Date {
+  const [year, month] = getBangkokDateKey(value).slice(0, 7).split("-").map(Number);
+  const absoluteMonth = year * 12 + month - 1 + monthOffset;
+  const targetYear = Math.floor(absoluteMonth / 12);
+  const targetMonth = ((absoluteMonth % 12) + 12) % 12;
+  return new Date(Date.UTC(targetYear, targetMonth, 1) - 7 * 60 * 60 * 1000);
 }

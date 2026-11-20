@@ -166,7 +166,30 @@ function sendEvent(event: AnalyticsEventInput, keepalive = true): void {
 function getLinkKey(anchor: HTMLAnchorElement): AnalyticsEventInputLinkKey | null {
   try {
     const destination = new URL(anchor.href, window.location.href);
-    if (destination.origin !== window.location.origin) return "external";
+    const explicitKey = anchor.dataset.analyticsLink;
+    const approvedKeys: AnalyticsEventInputLinkKey[] = [
+      "home", "metro", "hotels", "food", "attractions", "markets", "dashboard", "profile",
+      "trips", "community", "feedback", "other", "external", "google_maps", "hotel_booking",
+      "download", "social", "route_planner", "other_button",
+    ];
+    if (explicitKey && approvedKeys.includes(explicitKey as AnalyticsEventInputLinkKey)) {
+      return explicitKey as AnalyticsEventInputLinkKey;
+    }
+    if (anchor.hasAttribute("download")) return "download";
+    if (destination.origin !== window.location.origin) {
+      const host = destination.hostname.toLowerCase();
+      if (host === "maps.app.goo.gl" || host === "goo.gl"
+        || host.includes("maps.google.") || (host === "google.com" && destination.pathname.startsWith("/maps"))) {
+        return "google_maps";
+      }
+      if (/booking\.com$|agoda\.com$|expedia\.com$|hotels\.com$|trip\.com$/.test(host)) {
+        return "hotel_booking";
+      }
+      if (/facebook\.com$|instagram\.com$|youtube\.com$|tiktok\.com$|pinterest\.com$|x\.com$|twitter\.com$/.test(host)) {
+        return "social";
+      }
+      return "external";
+    }
     if (destination.pathname === window.location.pathname
       && destination.search === window.location.search) return null;
     return getPageKey(destination.pathname);
@@ -291,7 +314,10 @@ export function AnalyticsPreferences() {
       const pageKey = getPageKey(window.location.pathname);
       if (!pageKey) return;
       const identity = ensureSessionStarted(pageKey);
-      if (identity) sendEvent({ ...identity, eventType: "feature_use", pageKey, featureKey });
+      if (identity) {
+        sendEvent({ ...identity, eventType: "feature_use", pageKey, featureKey });
+        sendEvent({ ...identity, eventType: "button_click", pageKey, featureKey });
+      }
     };
     window.addEventListener(ANALYTICS_FEATURE_EVENT, onFeatureUse);
     return () => window.removeEventListener(ANALYTICS_FEATURE_EVENT, onFeatureUse);
