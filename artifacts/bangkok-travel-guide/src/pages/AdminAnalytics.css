@@ -91,9 +91,83 @@
   cursor: pointer;
 }
 
-.admin-analytics .admin-analytics-controls button:hover,
-.admin-analytics .admin-analytics-session-pagination button:not(:disabled):hover {
+.admin-analytics .admin-analytics-controls button:hover {
   border-color: #9bb9e7;
-  color: var(--aa-blue);
+  background: #f6f9ff;
+  color: #1d55b5;
   transform: translateY(-1px);
 }
+
+
+.admin-analytics .admin-analytics-controls button:hover {
+  border-color: #9bb9e7;
+  background: #f6f9ff;
+  color: #1d55b5;
+  transform: translateY(-1px);
+}
+
+.admin-analytics .admin-analytics-session-pagination button:hover {
+  border-color: #9bb9e7;
+  background: #f6f9ff;
+  color: #1d55b5;
+  transform: translateY(-1px);
+}
+
+.admin-analytics .admin-analytics-session-pagination button:disabled:hover {
+  transform: none;
+}
+
+
+.admin-analytics .admin-analytics-session-pagination button:disabled:hover {
+  transform: none;
+}
+
+.admin-analytics .admin-analytics-controls button:disabled {
+  cursor: wait;
+  opacity: .6;
+}
+
+.admin-analytics .admin-analytics-controls select:focus-visible,
+.admin-analytics .admin-analytics-controls button:focus-visible,
+.admin-analytics .admin-analytics-controls input:focus-visible,
+.admin-analytics .admin-analytics-customize summary:focus-visible {
+  outline: 3px solid rgba(59, 130, 246, .22);
+  outline-offset: 2px;
+}
+
+.admin-analytics .admin-analytics-controls > label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #66768c;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.admin-analytics .admin-analytics-controls input[type="date"] {
+  min-width: 128px;
+  min-height: 38px;
+  padding: 0 9px;
+  border: 1px solid #dce5ef;
+  border-radius: 10px;
+  background: #fff;
+  color: #263b55;
+  font: 600 11px var(--app-font-sans, sans-serif);
+}
+
+.admin-analytics .admin-analytics-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-analytics .admin-analytics-kpi,
+.admin-analytics .admin-analytics-card {
+  min-width: 0;
+  border: 1px solid var(--aa-line);
+  border-radius: 16px;
+  background: var(--aa-panel);
+  box-shadow: var(--aa-shadow);
+}
+
+.admin-analytics .admin-analytics-kpi {
