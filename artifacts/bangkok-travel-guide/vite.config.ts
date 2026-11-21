@@ -29,6 +29,7 @@ if (!basePath) {
 
 export default defineConfig({
   base: basePath,
+  cacheDir: path.resolve(import.meta.dirname, 'node_modules/.vite-bangkok-guide'),
   plugins: [
     react(),
     tailwindcss({ optimize: false }),
@@ -60,7 +61,15 @@ export default defineConfig({
     dedupe: ['react', 'react-dom'],
   },
   optimizeDeps: {
-    include: ['recharts', '@googlemaps/markerclusterer'],
+    force: process.env.NODE_ENV !== 'production',
+    include: [
+      'react',
+      'react-dom/client',
+      'wouter',
+      '@tanstack/react-query',
+      'recharts',
+      '@googlemaps/markerclusterer',
+    ],
   },
   root: path.resolve(import.meta.dirname),
   build: {
