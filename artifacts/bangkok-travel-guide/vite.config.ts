@@ -61,7 +61,6 @@ export default defineConfig({
     dedupe: ['react', 'react-dom'],
   },
   optimizeDeps: {
-    force: process.env.NODE_ENV !== 'production',
     include: [
       'react',
       'react-dom/client',
