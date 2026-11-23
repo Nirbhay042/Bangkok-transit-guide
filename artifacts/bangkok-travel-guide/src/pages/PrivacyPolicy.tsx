@@ -17,10 +17,14 @@ export default function PrivacyPolicyPage() {
         <section className="privacy-policy-section">
           <h2>1. Information handled by the guide</h2>
           <h3>a. Account and traveler content</h3>
-          <p>When you sign in, Clerk provides the app with an account identifier and basic profile details. Clerk handles your sign-in credentials; Bangkok Transit Guide does not receive your password. If you use account features, the app may store the profile details and content you submit, such as saved places, trips, reviews, comments, photos, captions, and feedback.</p>
+          <p>When you sign in, Firebase Authentication provides the app with an account identifier and basic profile details. Firebase handles authentication credentials; Bangkok Transit Guide does not store your password. If you use account features, the app may store the profile details and content you submit, such as saved places, trips, reviews, comments, photos, captions, and feedback.</p>
+          <h3>Payment and subscription records</h3>
+          <p>If you choose a paid subscription, Razorpay processes checkout and payment details under its own terms. The guide stores the account identifier, plan, subscription and payment status, provider reference IDs, amount, currency, and relevant timestamps so it can confirm access, show payment history, and manage cancellation. The guide does not store card numbers, security codes, or online banking credentials.</p>
           <h3>b. Location and technical data</h3>
           <p>Your device location is used only after you choose a location-based feature and grant the browser permission. It can be used to center the map, find nearby places, or request directions. The app does not save your live GPS position in its database. Map providers may process coordinates needed to display maps or calculate a route.</p>
           <p>For security and abuse prevention, the server processes request metadata. Rate-limit identifiers are stored in hashed form. Technical error records may include a request ID, route, status, and timestamp; they are not intended to contain passwords or full request contents.</p>
+          <h3>Metro daily-use limit</h3>
+          <p>To apply the free limit of five Metro route or fare calculations per day and prevent the same browser from resetting that limit by signing in or out, the guide uses a first-party, HTTP-only cookie containing a random signed identifier. The server stores only keyed hashes of that identifier and, when available, the account identifier, alongside a daily calculation count. It does not store the selected station pair for this limit or use it to determine your location. These quota records are retained for up to 90 days and deleted automatically; the daily limit resets at midnight Bangkok time. This cookie is used to provide and protect the feature.</p>
         </section>
 
         <section className="privacy-policy-section">
@@ -42,7 +46,7 @@ export default function PrivacyPolicyPage() {
 
         <section className="privacy-policy-section">
           <h2>4. Service providers and external links</h2>
-          <p>The guide relies on service providers for hosting, database and file storage, authentication, maps, and email delivery. It may also link to transit operators, accommodation providers, and other external sites. These providers process information under their own terms and privacy policies; review those policies before using their services.</p>
+          <p>The guide relies on service providers for hosting, database and file storage, authentication, maps, email delivery, and payment processing through Razorpay when you choose a subscription. These providers process information under their own terms and privacy policies; review those policies before using their services.</p>
         </section>
 
         <section className="privacy-policy-section">

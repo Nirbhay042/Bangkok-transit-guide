@@ -9,6 +9,151 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Get the configured subscription offer and checkout availability
+ */
+export const GetSubscriptionConfigResponse = zod.object({
+  "checkoutAvailable": zod.boolean(),
+  "testModeOnly": zod.literal(true),
+  "planName": zod.string().nullable(),
+  "planDescription": zod.string().nullable(),
+  "amountMinor": zod.number().int().nullable(),
+  "currency": zod.string().nullable(),
+  "period": zod.union([zod.literal('weekly'),zod.literal('monthly'),zod.literal('yearly'),zod.literal(null)]).nullable(),
+  "interval": zod.number().int().nullable(),
+  "totalCycles": zod.number().int().nullable(),
+  "unavailableReason": zod.string().nullable()
+})
+
+
+/**
+ * @summary Create a server-priced Razorpay Test Mode subscription
+ */
+export const CreateSubscriptionResponse = zod.object({
+  "localSubscriptionId": zod.number().int(),
+  "razorpaySubscriptionId": zod.string(),
+  "keyId": zod.string(),
+  "planName": zod.string(),
+  "planDescription": zod.string(),
+  "amountMinor": zod.number().int(),
+  "currency": zod.string(),
+  "period": zod.enum(['weekly', 'monthly', 'yearly']),
+  "interval": zod.number().int(),
+  "totalCycles": zod.number().int()
+})
+
+
+/**
+ * Applies the free daily Metro calculation limit by signed-in account and a privacy-preserving first-party visitor identifier.
+ * @summary Check and count a daily fare or route calculation
+ */
+export const RecordMetroCalculationUsageBody = zod.object({
+  "requestId": zod.string().uuid()
+})
+
+export const recordMetroCalculationUsageResponseUsedMin = 0;
+
+
+export const recordMetroCalculationUsageResponseRemainingMin = 0;
+
+
+
+export const RecordMetroCalculationUsageResponse = zod.object({
+  "allowed": zod.boolean(),
+  "premium": zod.boolean(),
+  "used": zod.number().int().min(recordMetroCalculationUsageResponseUsedMin),
+  "limit": zod.number().int().min(1),
+  "remaining": zod.number().int().min(recordMetroCalculationUsageResponseRemainingMin).nullable(),
+  "resetsAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Verify a Razorpay Checkout signature and provider status
+ */
+export const verifySubscriptionCheckoutBodyRazorpayPaymentIdMax = 64;
+
+export const verifySubscriptionCheckoutBodyRazorpaySubscriptionIdMax = 64;
+
+export const verifySubscriptionCheckoutBodyRazorpaySignatureMax = 256;
+
+
+
+export const VerifySubscriptionCheckoutBody = zod.object({
+  "razorpayPaymentId": zod.string().min(1).max(verifySubscriptionCheckoutBodyRazorpayPaymentIdMax),
+  "razorpaySubscriptionId": zod.string().min(1).max(verifySubscriptionCheckoutBodyRazorpaySubscriptionIdMax),
+  "razorpaySignature": zod.string().min(1).max(verifySubscriptionCheckoutBodyRazorpaySignatureMax)
+})
+
+export const VerifySubscriptionCheckoutResponse = zod.object({
+  "verified": zod.boolean(),
+  "hasPremiumAccess": zod.boolean(),
+  "status": zod.enum(['created', 'authenticated', 'active', 'pending', 'halted', 'paused', 'cancelled', 'completed', 'expired', 'unknown']),
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Get the signed-in user's subscription and payment history
+ */
+export const GetCurrentSubscriptionResponse = zod.object({
+  "subscription": zod.union([zod.object({
+  "id": zod.number().int(),
+  "planName": zod.string(),
+  "status": zod.enum(['created', 'authenticated', 'active', 'pending', 'halted', 'paused', 'cancelled', 'completed', 'expired', 'unknown']),
+  "amountMinor": zod.number().int(),
+  "currency": zod.string(),
+  "period": zod.enum(['weekly', 'monthly', 'yearly']),
+  "interval": zod.number().int(),
+  "totalCycles": zod.number().int(),
+  "currentPeriodEndsAt": zod.coerce.date().nullable(),
+  "cancelAtCycleEnd": zod.boolean(),
+  "hasPremiumAccess": zod.boolean(),
+  "createdAt": zod.coerce.date()
+}),zod.null()]),
+  "payments": zod.array(zod.object({
+  "id": zod.number().int(),
+  "amountMinor": zod.number().int(),
+  "currency": zod.string(),
+  "status": zod.enum(['created', 'authorized', 'captured', 'failed', 'refunded', 'unknown']),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Schedule cancellation at the end of the paid billing period
+ */
+
+
+
+export const CancelCurrentSubscriptionParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const CancelCurrentSubscriptionResponse = zod.object({
+  "id": zod.number().int(),
+  "planName": zod.string(),
+  "status": zod.enum(['created', 'authenticated', 'active', 'pending', 'halted', 'paused', 'cancelled', 'completed', 'expired', 'unknown']),
+  "amountMinor": zod.number().int(),
+  "currency": zod.string(),
+  "period": zod.enum(['weekly', 'monthly', 'yearly']),
+  "interval": zod.number().int(),
+  "totalCycles": zod.number().int(),
+  "currentPeriodEndsAt": zod.coerce.date().nullable(),
+  "cancelAtCycleEnd": zod.boolean(),
+  "hasPremiumAccess": zod.boolean(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * Razorpay server-to-server callback. The implementation verifies the HMAC against the untouched raw body.
+ * @summary Receive signature-verified Razorpay subscription events
+ */
+export const ReceiveRazorpayWebhookResponse = zod.unknown()
+
+
+/**
  * @summary Record an anonymous analytics event after visitor consent
  */
 export const recordSiteAnalyticsEventBodyDurationSecondsMin = 0;

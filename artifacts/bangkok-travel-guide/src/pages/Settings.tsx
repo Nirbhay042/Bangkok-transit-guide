@@ -1,4 +1,4 @@
-import { ArrowRight, Bell, Languages, UserRound } from 'lucide-react';
+import { ArrowRight, Bell, CreditCard, Languages, UserRound } from 'lucide-react';
 import { Link } from 'wouter';
 import { AppShell } from '../components/AppShell';
 import { LANGUAGE_OPTIONS, useLanguage, type AppLocale } from '../i18n/LanguageProvider';
@@ -48,6 +48,16 @@ export default function SettingsPage() {
           <p>Check the latest updates from your traveler account.</p>
           <Link className="button-secondary" href="/notifications">
             View notifications
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        </section>
+
+        <section className="account-tools-card" aria-labelledby="subscription-setting-title">
+          <span className="account-tools-icon"><CreditCard size={21} aria-hidden="true" /></span>
+          <h2 id="subscription-setting-title">Subscription</h2>
+          <p>View subscription details and payment history.</p>
+          <Link className="button-secondary" href="/subscribe">
+            Manage subscription
             <ArrowRight size={15} aria-hidden="true" />
           </Link>
         </section>

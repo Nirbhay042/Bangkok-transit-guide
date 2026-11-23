@@ -40,6 +40,7 @@ app.use(helmet({
         "https://maps.googleapis.com",
         "https://*.clerk.accounts.dev",
         "https://*.clerk.com",
+        "https://checkout.razorpay.com",
       ],
       styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
       fontSrc: ["'self'", "data:", "https://fonts.gstatic.com"],
@@ -54,6 +55,8 @@ app.use(helmet({
         "https://*.clerk.com",
         "https://frontend-api.clerk.dev",
         "https://storage.googleapis.com",
+        "https://api.razorpay.com",
+        "https://checkout.razorpay.com",
         "wss:",
       ],
       frameSrc: [
@@ -61,6 +64,8 @@ app.use(helmet({
         "https://*.clerk.accounts.dev",
         "https://*.clerk.com",
         "https://accounts.google.com",
+        "https://checkout.razorpay.com",
+        "https://api.razorpay.com",
       ],
       workerSrc: ["'self'", "blob:"],
       mediaSrc: ["'self'", "blob:", "https:"],
@@ -113,6 +118,12 @@ app.use((req, res, next) => {
 });
 app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
 
+// Razorpay signs the original bytes. This parser must run before express.json().
+app.use(
+  "/api/payments/razorpay/webhook",
+  express.raw({ type: "application/json", limit: "256kb" }),
+);
+
 app.use(cors({
   credentials: true,
   origin(origin, callback) {
@@ -126,6 +137,10 @@ app.use(cors({
   maxAge: 600,
 }));
 app.use("/api", (req, res, next) => {
+  if (req.path === "/payments/razorpay/webhook") {
+    next();
+    return;
+  }
   if (!isAllowedApiRequestOrigin(
     req.method,
     req.get("origin"),

@@ -1,0 +1,102 @@
+import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
+import test from "node:test";
+
+const {
+  getRazorpayPlanConfiguration,
+  hasVerifiedPremiumAccess,
+  isRazorpayTestKeyId,
+  isValidCheckoutSignature,
+  isValidWebhookSignature,
+  mapPaymentStatus,
+  mapSubscriptionStatus,
+  subscriptionBelongsToUser,
+  webhookDedupeKey,
+} = await import("../src/lib/razorpaySecurity.ts");
+
+const validConfig = {
+  RAZORPAY_KEY_ID: "rzp_test_0123456789AbCd",
+  RAZORPAY_KEY_SECRET: "test-key-secret",
+  RAZORPAY_WEBHOOK_SECRET: "test-webhook-secret",
+  RAZORPAY_PLAN_NAME: "Test subscription",
+  RAZORPAY_PLAN_DESCRIPTION: "A test-only entitlement",
+  RAZORPAY_PLAN_AMOUNT_MINOR: "9900",
+  RAZORPAY_PLAN_CURRENCY: "INR",
+  RAZORPAY_PLAN_PERIOD: "monthly",
+  RAZORPAY_PLAN_INTERVAL: "1",
+  RAZORPAY_SUBSCRIPTION_TOTAL_CYCLES: "12",
+};
+
+test("Razorpay configuration refuses live keys and incomplete recurring plans", () => {
+  assert.equal(isRazorpayTestKeyId(validConfig.RAZORPAY_KEY_ID), true);
+  assert.equal(isRazorpayTestKeyId("rzp_live_0123456789AbCd"), false);
+  assert.equal(isRazorpayTestKeyId("rzp_test_"), false);
+  assert.equal(getRazorpayPlanConfiguration(validConfig)?.totalCycles, 12);
+  assert.equal(getRazorpayPlanConfiguration({
+    ...validConfig,
+    RAZORPAY_PLAN_PERIOD: "weekly",
+  })?.period, "weekly");
+  assert.equal(getRazorpayPlanConfiguration({
+    ...validConfig,
+    RAZORPAY_KEY_ID: "rzp_live_0123456789AbCd",
+  }), null);
+  assert.equal(getRazorpayPlanConfiguration({
+    ...validConfig,
+    RAZORPAY_SUBSCRIPTION_TOTAL_CYCLES: "",
+  }), null);
+  assert.equal(getRazorpayPlanConfiguration({
+    ...validConfig,
+    RAZORPAY_SUBSCRIPTION_TOTAL_CYCLES: "1",
+  }), null);
+});
+
+test("Checkout signature accepts only the expected payment and subscription pair", () => {
+  const paymentId = "pay_test123";
+  const subscriptionId = "sub_test123";
+  const secret = "key-secret-for-test";
+  const signature = createHmac("sha256", secret)
+    .update(`${paymentId}|${subscriptionId}`)
+    .digest("hex");
+
+  assert.equal(isValidCheckoutSignature(paymentId, subscriptionId, signature, secret), true);
+  assert.equal(isValidCheckoutSignature(paymentId, "sub_other", signature, secret), false);
+  assert.equal(isValidCheckoutSignature(paymentId, subscriptionId, "not-a-signature", secret), false);
+});
+
+test("webhook signature is checked against the original raw bytes", () => {
+  const raw = Buffer.from('{"event":"subscription.activated"}');
+  const secret = "webhook-secret-for-test";
+  const signature = createHmac("sha256", secret).update(raw).digest("hex");
+
+  assert.equal(isValidWebhookSignature(raw, signature, secret), true);
+  assert.equal(isValidWebhookSignature(Buffer.from('{"event":"subscription.paused"}'), signature, secret), false);
+});
+
+test("webhook retry keys are stable and event IDs are normalized", () => {
+  const body = Buffer.from('{"event":"subscription.charged"}');
+  assert.equal(webhookDedupeKey("evt_retry_1", body), "evt_retry_1");
+  assert.equal(webhookDedupeKey("invalid.event.id", body), webhookDedupeKey(undefined, body));
+  assert.equal(webhookDedupeKey(undefined, body), webhookDedupeKey(undefined, body));
+});
+
+test("only an active, unexpired subscription grants premium access", () => {
+  const now = new Date("2026-11-24T00:00:00.000Z");
+  assert.equal(hasVerifiedPremiumAccess("active", new Date("2026-12-24T00:00:00.000Z"), true, now), true);
+  assert.equal(hasVerifiedPremiumAccess("active", new Date("2026-12-24T00:00:00.000Z"), false, now), false);
+  assert.equal(hasVerifiedPremiumAccess("active", null, true, now), false);
+  assert.equal(hasVerifiedPremiumAccess("pending", new Date("2026-12-24T00:00:00.000Z"), true, now), false);
+  assert.equal(hasVerifiedPremiumAccess("halted", new Date("2026-12-24T00:00:00.000Z"), true, now), false);
+  assert.equal(hasVerifiedPremiumAccess("paused", new Date("2026-12-24T00:00:00.000Z"), true, now), false);
+  assert.equal(hasVerifiedPremiumAccess("cancelled", new Date("2026-12-24T00:00:00.000Z"), true, now), false);
+  assert.equal(hasVerifiedPremiumAccess("active", new Date("2026-11-23T23:59:59.000Z"), true, now), false);
+});
+
+test("subscription/payment status mapping and user ownership remain strict", () => {
+  assert.equal(mapSubscriptionStatus("active"), "active");
+  assert.equal(mapSubscriptionStatus("unrecognized-provider-state"), "unknown");
+  assert.equal(mapPaymentStatus("captured"), "captured");
+  assert.equal(mapPaymentStatus("failed"), "failed");
+  assert.equal(mapPaymentStatus("chargeback"), "unknown");
+  assert.equal(subscriptionBelongsToUser("firebase-user-a", "firebase-user-a"), true);
+  assert.equal(subscriptionBelongsToUser("firebase-user-a", "firebase-user-b"), false);
+});

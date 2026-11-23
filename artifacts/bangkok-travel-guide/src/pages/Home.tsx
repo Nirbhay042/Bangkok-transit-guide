@@ -22,7 +22,7 @@ type EmbeddedMessage =
   | { type: 'bkk-home-route-search'; from: string; to: string }
   | {
       type: 'bkk-home-feature-navigation';
-      path: '/guide/metro' | '/guide/places' | '/guide/streets' | '/guide/hotels' | '/about' | '/privacy-policy' | '/terms-of-use' | '/feedback';
+      path: '/guide/metro' | '/guide/places' | '/guide/streets' | '/guide/hotels' | '/about' | '/privacy-policy' | '/terms-of-use' | '/feedback' | '/subscribe';
     };
 
 const embeddedHomeHtml = sourceHtml
@@ -148,7 +148,7 @@ const embeddedHomeHtml = sourceHtml
         });
         document.addEventListener("click", (event) => {
           const featureLink = event.target instanceof Element
-            ? event.target.closest("a[data-bkk-feature-path]")
+            ? event.target.closest("[data-bkk-feature-path]")
             : null;
           if (featureLink) {
             event.preventDefault();
@@ -387,14 +387,13 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
               <h3 class="mt-5 text-2xl font-extrabold leading-tight">${escapeHtml(copy.passName)}</h3>
               <p class="mt-2 text-sm text-blue-100">${escapeHtml(copy.oneTime)}</p>
               <div class="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span class="text-4xl font-extrabold tracking-tight">₹119</span>
-                <span class="text-sm text-blue-100">/</span>
-                <span class="text-2xl font-bold">$1.99</span>
+                <span class="text-4xl font-extrabold tracking-tight">US$1.30</span>
+                <span class="text-sm text-blue-100">${escapeHtml(copy.oneTime)}</span>
               </div>
             </div>
             <div class="p-6 sm:p-8">
               <ul class="space-y-4 text-sm leading-6 text-slate-700">${benefits}</ul>
-              <button type="button" disabled aria-describedby="pricing-checkout-note" class="mt-7 w-full cursor-not-allowed rounded-xl bg-slate-200 px-5 py-3 text-sm font-bold text-slate-500 opacity-90">
+              <button type="button" data-bkk-feature-path="/subscribe" aria-describedby="pricing-checkout-note" class="mt-7 w-full rounded-xl bg-bkk-accent px-5 py-3 text-sm font-bold text-white transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bkk-accent">
                 ${escapeHtml(copy.checkout)}
               </button>
               <p id="pricing-checkout-note" class="mt-3 text-center text-xs leading-5 text-slate-500">${escapeHtml(copy.notice)}</p>
@@ -486,7 +485,7 @@ export default function Home() {
       }
 
       if (event.data.type === 'bkk-home-feature-navigation') {
-        const allowedPaths = ['/guide/metro', '/guide/places', '/guide/streets', '/guide/hotels', '/about', '/privacy-policy', '/terms-of-use', '/feedback'];
+        const allowedPaths = ['/guide/metro', '/guide/places', '/guide/streets', '/guide/hotels', '/about', '/privacy-policy', '/terms-of-use', '/feedback', '/subscribe'];
         if (!allowedPaths.includes(event.data.path)) return;
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
         setLocation(event.data.path);

@@ -36,7 +36,123 @@ tags:
     description: Administrator content, settings, and SEO management
   - name: admin-intelligence
     description: Read-only administrator AI, health, traffic trends, and alert rules
+  - name: subscriptions
+    description: Test-mode recurring subscriptions and verified entitlements
 paths:
+  /subscriptions/config:
+    get:
+      operationId: getSubscriptionConfig
+      tags: [subscriptions]
+      summary: Get the configured subscription offer and checkout availability
+      responses:
+        "200":
+          description: Public subscription offer and Test Mode availability
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubscriptionConfig"
+  /subscriptions:
+    post:
+      operationId: createSubscription
+      tags: [subscriptions]
+      summary: Create a server-priced Razorpay Test Mode subscription
+      responses:
+        "201":
+          description: Pending subscription created for Checkout
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubscriptionCheckoutSession"
+        "401": { description: Sign-in required }
+        "409": { description: An active subscription already exists or checkout is not configured }
+        "503": { description: Test payment service is unavailable }
+  /subscriptions/metro-usage:
+    post:
+      operationId: recordMetroCalculationUsage
+      tags: [subscriptions]
+      summary: Check and count a daily fare or route calculation
+      description: Applies the free daily Metro calculation limit by signed-in account and a privacy-preserving first-party visitor identifier.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MetroUsageInput"
+      responses:
+        "200":
+          description: Usage allowed or daily limit reached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MetroUsage"
+        "400": { description: Invalid request identifier }
+        "503": { description: Usage could not be checked }
+  /subscriptions/verify:
+    post:
+      operationId: verifySubscriptionCheckout
+      tags: [subscriptions]
+      summary: Verify a Razorpay Checkout signature and provider status
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifySubscriptionInput"
+      responses:
+        "200":
+          description: Signature verified; entitlement reflects provider status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubscriptionVerification"
+        "400": { description: Invalid or tampered Checkout response }
+        "401": { description: Sign-in required }
+        "404": { description: Subscription not found for this user }
+  /subscriptions/current:
+    get:
+      operationId: getCurrentSubscription
+      tags: [subscriptions]
+      summary: Get the signed-in user's subscription and payment history
+      responses:
+        "200":
+          description: Current subscription state from the application database
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentSubscriptionResponse"
+        "401": { description: Sign-in required }
+  /subscriptions/{id}/cancel:
+    post:
+      operationId: cancelCurrentSubscription
+      tags: [subscriptions]
+      summary: Schedule cancellation at the end of the paid billing period
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: Cancellation request accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentSubscription"
+        "401": { description: Sign-in required }
+        "404": { description: Subscription not found for this user }
+        "409": { description: Subscription cannot be cancelled in its current state }
+  /payments/razorpay/webhook:
+    post:
+      operationId: receiveRazorpayWebhook
+      tags: [subscriptions]
+      summary: Receive signature-verified Razorpay subscription events
+      description: Razorpay server-to-server callback. The implementation verifies the HMAC against the untouched raw body.
+      responses:
+        "200": { description: Event accepted or already processed }
+        "400": { description: Invalid webhook signature or payload }
+        "503": { description: Webhook could not be persisted }
   /analytics/events:
     post:
       operationId: recordSiteAnalyticsEvent
@@ -2138,6 +2254,101 @@ paths:
                 $ref: "#/components/schemas/ReviewPhotoUrl"
 components:
   schemas:
+    SubscriptionConfig:
+      type: object
+      properties:
+        checkoutAvailable: { type: boolean }
+        testModeOnly: { type: boolean, enum: [true] }
+        planName: { type: ["string", "null"] }
+        planDescription: { type: ["string", "null"] }
+        amountMinor: { type: ["integer", "null"] }
+        currency: { type: ["string", "null"] }
+        period: { type: ["string", "null"], enum: [weekly, monthly, yearly, null] }
+        interval: { type: ["integer", "null"] }
+        totalCycles: { type: ["integer", "null"] }
+        unavailableReason: { type: ["string", "null"] }
+      required: [checkoutAvailable, testModeOnly, planName, planDescription, amountMinor, currency, period, interval, totalCycles, unavailableReason]
+    MetroUsageInput:
+      type: object
+      properties:
+        requestId: { type: string, format: uuid }
+      required: [requestId]
+    MetroUsage:
+      type: object
+      properties:
+        allowed: { type: boolean }
+        premium: { type: boolean }
+        used: { type: integer, minimum: 0 }
+        limit: { type: integer, minimum: 1 }
+        remaining: { type: ["integer", "null"], minimum: 0 }
+        resetsAt: { type: string, format: date-time }
+      required: [allowed, premium, used, limit, remaining, resetsAt]
+    SubscriptionCheckoutSession:
+      type: object
+      properties:
+        localSubscriptionId: { type: integer }
+        razorpaySubscriptionId: { type: string }
+        keyId: { type: string }
+        planName: { type: string }
+        planDescription: { type: string }
+        amountMinor: { type: integer }
+        currency: { type: string }
+        period: { type: string, enum: [weekly, monthly, yearly] }
+        interval: { type: integer }
+        totalCycles: { type: integer }
+      required: [localSubscriptionId, razorpaySubscriptionId, keyId, planName, planDescription, amountMinor, currency, period, interval, totalCycles]
+    VerifySubscriptionInput:
+      type: object
+      properties:
+        razorpayPaymentId: { type: string, minLength: 1, maxLength: 64 }
+        razorpaySubscriptionId: { type: string, minLength: 1, maxLength: 64 }
+        razorpaySignature: { type: string, minLength: 1, maxLength: 256 }
+      required: [razorpayPaymentId, razorpaySubscriptionId, razorpaySignature]
+    SubscriptionVerification:
+      type: object
+      properties:
+        verified: { type: boolean }
+        hasPremiumAccess: { type: boolean }
+        status: { type: string, enum: [created, authenticated, active, pending, halted, paused, cancelled, completed, expired, unknown] }
+        message: { type: string }
+      required: [verified, hasPremiumAccess, status, message]
+    SubscriptionPayment:
+      type: object
+      properties:
+        id: { type: integer }
+        amountMinor: { type: integer }
+        currency: { type: string }
+        status: { type: string, enum: [created, authorized, captured, failed, refunded, unknown] }
+        createdAt: { type: string, format: date-time }
+      required: [id, amountMinor, currency, status, createdAt]
+    CurrentSubscription:
+      type: object
+      properties:
+        id: { type: integer }
+        planName: { type: string }
+        status: { type: string, enum: [created, authenticated, active, pending, halted, paused, cancelled, completed, expired, unknown] }
+        amountMinor: { type: integer }
+        currency: { type: string }
+        period: { type: string, enum: [weekly, monthly, yearly] }
+        interval: { type: integer }
+        totalCycles: { type: integer }
+        currentPeriodEndsAt: { type: ["string", "null"], format: date-time }
+        cancelAtCycleEnd: { type: boolean }
+        hasPremiumAccess: { type: boolean }
+        createdAt: { type: string, format: date-time }
+      required: [id, planName, status, amountMinor, currency, period, interval, totalCycles, currentPeriodEndsAt, cancelAtCycleEnd, hasPremiumAccess, createdAt]
+    CurrentSubscriptionResponse:
+      type: object
+      properties:
+        subscription:
+          anyOf:
+            - $ref: "#/components/schemas/CurrentSubscription"
+            - type: "null"
+        payments:
+          type: array
+          items:
+            $ref: "#/components/schemas/SubscriptionPayment"
+      required: [subscription, payments]
     AnalyticsEventInput:
       type: object
       properties:

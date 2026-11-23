@@ -23,11 +23,13 @@ import adminAutomationsRouter from "./adminAutomations";
 import adminPhase3Router from "./adminPhase3";
 import adminSearchConsoleRouter from "./adminSearchConsole";
 import firebaseAuthRouter from "./firebaseAuth";
+import subscriptionsRouter from "./subscriptions";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(firebaseAuthRouter);
+router.use(subscriptionsRouter);
 router.use(profileRouter);
 router.use(reviewsRouter);
 router.use(tripsRouter);

@@ -22,6 +22,7 @@ const Admin = lazy(() => import('./pages/Admin'));
 const Photos = lazy(() => import('./pages/Photos'));
 const NotificationsPage = lazy(() => import('./pages/Notifications'));
 const SettingsPage = lazy(() => import('./pages/Settings'));
+const SubscriptionCheckout = lazy(() => import('./pages/SubscriptionCheckout'));
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicy'));
 const TermsOfUsePage = lazy(() => import('./pages/TermsOfUse'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
@@ -318,6 +319,7 @@ function AuthPages() {
           <Route path="/profile"><FeatureAccessGate feature="Profile"><Profile /></FeatureAccessGate></Route>
           <Route path="/notifications"><FeatureAccessGate feature="Notifications"><NotificationsPage /></FeatureAccessGate></Route>
           <Route path="/settings"><FeatureAccessGate feature="Settings"><SettingsPage /></FeatureAccessGate></Route>
+          <Route path="/subscribe" component={SubscriptionCheckout} />
           <Route path="/trips"><FeatureAccessGate feature="Plan a trip"><Trips /></FeatureAccessGate></Route>
           <Route path="/trips/:id"><FeatureAccessGate feature="Trip plan"><TripEditor /></FeatureAccessGate></Route>
           <Route path="/shared-trips/:token"><FeatureAccessGate feature="Shared trip"><SharedTripPage /></FeatureAccessGate></Route>

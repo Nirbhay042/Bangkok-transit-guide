@@ -1,0 +1,176 @@
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+
+export const SUBSCRIPTION_STATUSES = [
+  "created",
+  "authenticated",
+  "active",
+  "pending",
+  "halted",
+  "paused",
+  "cancelled",
+  "completed",
+  "expired",
+  "unknown",
+] as const;
+
+export type SubscriptionStatus = (typeof SUBSCRIPTION_STATUSES)[number];
+export type SubscriptionPeriod = "weekly" | "monthly" | "yearly";
+
+export interface RazorpayCredentials {
+  keyId: string;
+  keySecret: string;
+  webhookSecret: string;
+}
+
+export interface RazorpayPlanConfiguration extends RazorpayCredentials {
+  planName: string;
+  planDescription: string;
+  amountMinor: number;
+  currency: string;
+  period: SubscriptionPeriod;
+  interval: number;
+  totalCycles: number;
+}
+
+export function isRazorpayTestKeyId(keyId: string | undefined): boolean {
+  return typeof keyId === "string" && /^rzp_test_[A-Za-z0-9]+$/.test(keyId.trim());
+}
+
+export function getRazorpayPlanConfiguration(
+  env: NodeJS.ProcessEnv = process.env,
+): RazorpayPlanConfiguration | null {
+  const credentials = getRazorpayCredentials(env);
+  if (!credentials) return null;
+  const planName = env.RAZORPAY_PLAN_NAME?.trim() ?? "";
+  const planDescription = env.RAZORPAY_PLAN_DESCRIPTION?.trim() ?? "";
+  const amountMinor = Number(env.RAZORPAY_PLAN_AMOUNT_MINOR);
+  const currency = env.RAZORPAY_PLAN_CURRENCY?.trim().toUpperCase() ?? "";
+  const period = env.RAZORPAY_PLAN_PERIOD?.trim() as SubscriptionPeriod | undefined;
+  const interval = Number(env.RAZORPAY_PLAN_INTERVAL);
+  const totalCycles = Number(env.RAZORPAY_SUBSCRIPTION_TOTAL_CYCLES);
+
+  if (
+    !planName
+    || !planDescription
+    || !Number.isSafeInteger(amountMinor)
+    || amountMinor < 1
+    || !/^[A-Z]{3}$/.test(currency)
+    || (period !== "weekly" && period !== "monthly" && period !== "yearly")
+    || !Number.isSafeInteger(interval)
+    || interval < 1
+    || interval > 12
+    || !Number.isSafeInteger(totalCycles)
+    || totalCycles < 2
+    || !Number.isSafeInteger(amountMinor * totalCycles)
+  ) {
+    return null;
+  }
+
+  return {
+    ...credentials,
+    planName: planName.slice(0, 120),
+    planDescription: planDescription.slice(0, 240),
+    amountMinor,
+    currency,
+    period,
+    interval,
+    totalCycles,
+  };
+}
+
+export function getRazorpayCredentials(
+  env: NodeJS.ProcessEnv = process.env,
+): RazorpayCredentials | null {
+  const keyId = env.RAZORPAY_KEY_ID?.trim() ?? "";
+  const keySecret = env.RAZORPAY_KEY_SECRET?.trim() ?? "";
+  const webhookSecret = env.RAZORPAY_WEBHOOK_SECRET?.trim() ?? "";
+  if (!isRazorpayTestKeyId(keyId) || !keySecret || !webhookSecret) return null;
+  return { keyId, keySecret, webhookSecret };
+}
+
+export function isValidCheckoutSignature(
+  paymentId: string,
+  subscriptionId: string,
+  signature: string,
+  keySecret: string,
+): boolean {
+  return isValidHmac(`${paymentId}|${subscriptionId}`, signature, keySecret);
+}
+
+export function isValidWebhookSignature(
+  rawBody: Buffer,
+  signature: string,
+  webhookSecret: string,
+): boolean {
+  return isValidHmac(rawBody, signature, webhookSecret);
+}
+
+function isValidHmac(
+  payload: string | Buffer,
+  signature: string,
+  secret: string,
+): boolean {
+  if (!/^[a-f\d]{64}$/i.test(signature) || !secret) return false;
+  const supplied = Buffer.from(signature, "hex");
+  const expected = createHmac("sha256", secret).update(payload).digest();
+  return supplied.length === expected.length && timingSafeEqual(supplied, expected);
+}
+
+export function webhookDedupeKey(eventId: string | undefined, rawBody: Buffer): string {
+  const normalizedEventId = eventId?.trim();
+  if (normalizedEventId && /^[A-Za-z0-9_-]{1,128}$/.test(normalizedEventId)) {
+    return normalizedEventId;
+  }
+  return createHash("sha256").update(rawBody).digest("hex");
+}
+
+export function mapSubscriptionStatus(value: unknown): SubscriptionStatus {
+  if (
+    typeof value === "string"
+    && SUBSCRIPTION_STATUSES.includes(value as SubscriptionStatus)
+  ) {
+    return value as SubscriptionStatus;
+  }
+  if (value === "resumed") return "active";
+  return "unknown";
+}
+
+export function hasVerifiedPremiumAccess(
+  status: SubscriptionStatus | string,
+  currentPeriodEndsAt: Date | null,
+  hasSuccessfulPayment: boolean,
+  now = new Date(),
+): boolean {
+  return status === "active"
+    && hasSuccessfulPayment
+    && currentPeriodEndsAt !== null
+    && currentPeriodEndsAt.getTime() > now.getTime();
+}
+
+export function subscriptionBelongsToUser(
+  subscriptionUserId: string,
+  authenticatedUserId: string,
+): boolean {
+  return Boolean(subscriptionUserId) && subscriptionUserId === authenticatedUserId;
+}
+
+export function epochSecondsToDate(value: unknown): Date | null {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value <= 0) {
+    return null;
+  }
+  const date = new Date(value * 1000);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+export function mapPaymentStatus(value: unknown): "created" | "authorized" | "captured" | "failed" | "refunded" | "unknown" {
+  if (
+    value === "created"
+    || value === "authorized"
+    || value === "captured"
+    || value === "failed"
+    || value === "refunded"
+  ) {
+    return value;
+  }
+  return "unknown";
+}

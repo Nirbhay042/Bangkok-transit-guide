@@ -136,6 +136,13 @@ AUTH_EMAIL_FROM = "Bangkok Transit Guide <no-reply@bangkoktransitguide.com>"
 AUTH_PROVIDER = "firebase"
 VITE_AUTH_PROVIDER = "firebase"
 FIREBASE_ADMIN_EMAILS = "bangkoktransitguide06@gmail.com"
+RAZORPAY_PLAN_AMOUNT_MINOR = "130"
+RAZORPAY_PLAN_CURRENCY = "USD"
+RAZORPAY_PLAN_DESCRIPTION = "Premium removes the daily Metro page feature limit; free use is limited to five times per day."
+RAZORPAY_PLAN_INTERVAL = "1"
+RAZORPAY_PLAN_NAME = "Bangkok Transit Guide Premium"
+RAZORPAY_PLAN_PERIOD = "weekly"
+RAZORPAY_SUBSCRIPTION_TOTAL_CYCLES = "119"
 
 [userenv.production]
 AUTH_EMAIL_FROM = "Bangkok Transit Guide <alerts@mail.bangkoktransitguide.com>"

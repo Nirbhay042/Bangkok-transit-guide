@@ -39,12 +39,17 @@ export default function TermsOfUsePage() {
         </section>
 
         <section className="privacy-policy-section">
-          <h2>6. Availability and changes</h2>
+          <h2>6. Payments and subscriptions</h2>
+          <p>Free accounts may complete up to five Metro route or fare calculations per Bangkok calendar day. Premium access removes this daily calculation limit. The current checkout is in Razorpay Test Mode only; it is for testing and does not accept live payments. Any live offer must show its price, currency, billing interval, fixed number of billing cycles, and total scheduled charges before checkout. Razorpay processes payment details. Premium access is enabled only after payment and subscription status are verified by the service. You may request cancellation through the subscription page; an active subscription is scheduled to end at the end of its current billing period.</p>
+        </section>
+
+        <section className="privacy-policy-section">
+          <h2>7. Availability and changes</h2>
           <p>We may update, suspend, or remove parts of the guide as the service and its information change. We do not guarantee uninterrupted availability or that every listing, route, or estimate will be error-free. Nothing on this site replaces official operator guidance or professional advice where required.</p>
         </section>
 
         <section className="privacy-policy-section">
-          <h2>7. Contact</h2>
+          <h2>8. Contact</h2>
           <p>Questions about these terms: <a href="mailto:bangkoktransitguide06@gmail.com">bangkoktransitguide06@gmail.com</a>.</p>
           <p>This page is a general website notice, not legal advice or confirmation of compliance with every law that may apply to the site.</p>
         </section>

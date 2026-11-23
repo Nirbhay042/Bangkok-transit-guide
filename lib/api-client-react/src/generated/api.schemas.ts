@@ -5,6 +5,187 @@
  * Bangkok travel guide API
  * OpenAPI spec version: 0.1.0
  */
+/**
+ * @nullable
+ */
+export type SubscriptionConfigPeriod = typeof SubscriptionConfigPeriod[keyof typeof SubscriptionConfigPeriod] | null;
+
+
+export const SubscriptionConfigPeriod = {
+  weekly: 'weekly',
+  monthly: 'monthly',
+  yearly: 'yearly',
+} as const;
+
+export interface SubscriptionConfig {
+  checkoutAvailable: boolean;
+  testModeOnly: true;
+  /** @nullable */
+  planName: string | null;
+  /** @nullable */
+  planDescription: string | null;
+  /** @nullable */
+  amountMinor: number | null;
+  /** @nullable */
+  currency: string | null;
+  /** @nullable */
+  period: SubscriptionConfigPeriod;
+  /** @nullable */
+  interval: number | null;
+  /** @nullable */
+  totalCycles: number | null;
+  /** @nullable */
+  unavailableReason: string | null;
+}
+
+export interface MetroUsageInput {
+  requestId: string;
+}
+
+export interface MetroUsage {
+  allowed: boolean;
+  premium: boolean;
+  /** @minimum 0 */
+  used: number;
+  /** @minimum 1 */
+  limit: number;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  remaining: number | null;
+  resetsAt: string;
+}
+
+export type SubscriptionCheckoutSessionPeriod = typeof SubscriptionCheckoutSessionPeriod[keyof typeof SubscriptionCheckoutSessionPeriod];
+
+
+export const SubscriptionCheckoutSessionPeriod = {
+  weekly: 'weekly',
+  monthly: 'monthly',
+  yearly: 'yearly',
+} as const;
+
+export interface SubscriptionCheckoutSession {
+  localSubscriptionId: number;
+  razorpaySubscriptionId: string;
+  keyId: string;
+  planName: string;
+  planDescription: string;
+  amountMinor: number;
+  currency: string;
+  period: SubscriptionCheckoutSessionPeriod;
+  interval: number;
+  totalCycles: number;
+}
+
+export interface VerifySubscriptionInput {
+  /**
+     * @minLength 1
+     * @maxLength 64
+     */
+  razorpayPaymentId: string;
+  /**
+     * @minLength 1
+     * @maxLength 64
+     */
+  razorpaySubscriptionId: string;
+  /**
+     * @minLength 1
+     * @maxLength 256
+     */
+  razorpaySignature: string;
+}
+
+export type SubscriptionVerificationStatus = typeof SubscriptionVerificationStatus[keyof typeof SubscriptionVerificationStatus];
+
+
+export const SubscriptionVerificationStatus = {
+  created: 'created',
+  authenticated: 'authenticated',
+  active: 'active',
+  pending: 'pending',
+  halted: 'halted',
+  paused: 'paused',
+  cancelled: 'cancelled',
+  completed: 'completed',
+  expired: 'expired',
+  unknown: 'unknown',
+} as const;
+
+export interface SubscriptionVerification {
+  verified: boolean;
+  hasPremiumAccess: boolean;
+  status: SubscriptionVerificationStatus;
+  message: string;
+}
+
+export type SubscriptionPaymentStatus = typeof SubscriptionPaymentStatus[keyof typeof SubscriptionPaymentStatus];
+
+
+export const SubscriptionPaymentStatus = {
+  created: 'created',
+  authorized: 'authorized',
+  captured: 'captured',
+  failed: 'failed',
+  refunded: 'refunded',
+  unknown: 'unknown',
+} as const;
+
+export interface SubscriptionPayment {
+  id: number;
+  amountMinor: number;
+  currency: string;
+  status: SubscriptionPaymentStatus;
+  createdAt: string;
+}
+
+export type CurrentSubscriptionStatus = typeof CurrentSubscriptionStatus[keyof typeof CurrentSubscriptionStatus];
+
+
+export const CurrentSubscriptionStatus = {
+  created: 'created',
+  authenticated: 'authenticated',
+  active: 'active',
+  pending: 'pending',
+  halted: 'halted',
+  paused: 'paused',
+  cancelled: 'cancelled',
+  completed: 'completed',
+  expired: 'expired',
+  unknown: 'unknown',
+} as const;
+
+export type CurrentSubscriptionPeriod = typeof CurrentSubscriptionPeriod[keyof typeof CurrentSubscriptionPeriod];
+
+
+export const CurrentSubscriptionPeriod = {
+  weekly: 'weekly',
+  monthly: 'monthly',
+  yearly: 'yearly',
+} as const;
+
+export interface CurrentSubscription {
+  id: number;
+  planName: string;
+  status: CurrentSubscriptionStatus;
+  amountMinor: number;
+  currency: string;
+  period: CurrentSubscriptionPeriod;
+  interval: number;
+  totalCycles: number;
+  /** @nullable */
+  currentPeriodEndsAt: string | null;
+  cancelAtCycleEnd: boolean;
+  hasPremiumAccess: boolean;
+  createdAt: string;
+}
+
+export interface CurrentSubscriptionResponse {
+  subscription: CurrentSubscription | null;
+  payments: SubscriptionPayment[];
+}
+
 export type AnalyticsEventInputEventType = typeof AnalyticsEventInputEventType[keyof typeof AnalyticsEventInputEventType];
 
 

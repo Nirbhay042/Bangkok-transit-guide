@@ -78,6 +78,8 @@ import type {
   ContentReportInput,
   ContentReportResolutionInput,
   ContentReportResolutionResponse,
+  CurrentSubscription,
+  CurrentSubscriptionResponse,
   DeleteResult,
   ExportAdminAuditParams,
   ExportAdminUsersParams,
@@ -111,6 +113,8 @@ import type {
   MarkMyNotificationRead200,
   MetroLinesResponse,
   MetroTimetableResponse,
+  MetroUsage,
+  MetroUsageInput,
   ModerationAccess,
   ModerationReportList,
   PlaceRatingSummaryList,
@@ -137,6 +141,9 @@ import type {
   SiteFeedbackReceipt,
   SiteSettings,
   SiteSettingsUpdate,
+  SubscriptionCheckoutSession,
+  SubscriptionConfig,
+  SubscriptionVerification,
   TravelerPhoto,
   TravelerPhotoDeleteResult,
   TravelerPhotoInput,
@@ -151,7 +158,8 @@ import type {
   TripShare,
   TripShareInput,
   TripUpdate,
-  UserNotificationList
+  UserNotificationList,
+  VerifySubscriptionInput
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -180,6 +188,560 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetSubscriptionConfigUrl = () => {
+
+
+
+
+  return `/api/subscriptions/config`
+}
+
+/**
+ * @summary Get the configured subscription offer and checkout availability
+ */
+export const getSubscriptionConfig = async ( options?: Parameters<typeof customFetch>[1]): Promise<SubscriptionConfig> => {
+
+  return customFetch<SubscriptionConfig>(getGetSubscriptionConfigUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSubscriptionConfigQueryKey = () => {
+    return [
+    `/api/subscriptions/config`
+    ] as const;
+    }
+
+
+export const getGetSubscriptionConfigQueryOptions = <TData = Awaited<ReturnType<typeof getSubscriptionConfig>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionConfig>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSubscriptionConfigQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSubscriptionConfig>>> = ({ signal }) => getSubscriptionConfig({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionConfig>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSubscriptionConfigQueryResult = NonNullable<Awaited<ReturnType<typeof getSubscriptionConfig>>>
+export type GetSubscriptionConfigQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get the configured subscription offer and checkout availability
+ */
+
+export function useGetSubscriptionConfig<TData = Awaited<ReturnType<typeof getSubscriptionConfig>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionConfig>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSubscriptionConfigQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateSubscriptionUrl = () => {
+
+
+
+
+  return `/api/subscriptions`
+}
+
+/**
+ * @summary Create a server-priced Razorpay Test Mode subscription
+ */
+export const createSubscription = async ( options?: Parameters<typeof customFetch>[1]): Promise<SubscriptionCheckoutSession> => {
+
+  return customFetch<SubscriptionCheckoutSession>(getCreateSubscriptionUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCreateSubscriptionMutationKey = () => ['createSubscription'] as const;
+
+export const getCreateSubscriptionMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSubscription>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createSubscription>>, TError,void, TContext> => {
+
+const mutationKey = getCreateSubscriptionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createSubscription>>, void> = () => {
+
+
+          return  createSubscription(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateSubscriptionMutationResult = NonNullable<Awaited<ReturnType<typeof createSubscription>>>
+
+    export type CreateSubscriptionMutationError = ErrorType<void>
+
+
+    /**
+ * @summary Create a server-priced Razorpay Test Mode subscription
+ */
+export const useCreateSubscription = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSubscription>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createSubscription>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getCreateSubscriptionMutationOptions(options));
+    }
+
+export const getRecordMetroCalculationUsageUrl = () => {
+
+
+
+
+  return `/api/subscriptions/metro-usage`
+}
+
+/**
+ * Applies the free daily Metro calculation limit by signed-in account and a privacy-preserving first-party visitor identifier.
+ * @summary Check and count a daily fare or route calculation
+ */
+export const recordMetroCalculationUsage = async (metroUsageInput: MetroUsageInput, options?: Parameters<typeof customFetch>[1]): Promise<MetroUsage> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MetroUsage>(getRecordMetroCalculationUsageUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(metroUsageInput)
+  }
+);}
+
+
+
+
+
+export const getRecordMetroCalculationUsageMutationKey = () => ['recordMetroCalculationUsage'] as const;
+
+export const getRecordMetroCalculationUsageMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordMetroCalculationUsage>>, TError,RecordMetroCalculationUsageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof recordMetroCalculationUsage>>, TError,RecordMetroCalculationUsageMutationVariables, TContext> => {
+
+const mutationKey = getRecordMetroCalculationUsageMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordMetroCalculationUsage>>, RecordMetroCalculationUsageMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  recordMetroCalculationUsage(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordMetroCalculationUsageMutationResult = NonNullable<Awaited<ReturnType<typeof recordMetroCalculationUsage>>>
+    export type RecordMetroCalculationUsageMutationBody = BodyType<MetroUsageInput>
+    export type RecordMetroCalculationUsageMutationError = ErrorType<void>
+    export type RecordMetroCalculationUsageMutationVariables = {data: BodyType<MetroUsageInput>}
+
+    /**
+ * @summary Check and count a daily fare or route calculation
+ */
+export const useRecordMetroCalculationUsage = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordMetroCalculationUsage>>, TError,RecordMetroCalculationUsageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof recordMetroCalculationUsage>>,
+        TError,
+        RecordMetroCalculationUsageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecordMetroCalculationUsageMutationOptions(options));
+    }
+
+export const getVerifySubscriptionCheckoutUrl = () => {
+
+
+
+
+  return `/api/subscriptions/verify`
+}
+
+/**
+ * @summary Verify a Razorpay Checkout signature and provider status
+ */
+export const verifySubscriptionCheckout = async (verifySubscriptionInput: VerifySubscriptionInput, options?: Parameters<typeof customFetch>[1]): Promise<SubscriptionVerification> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SubscriptionVerification>(getVerifySubscriptionCheckoutUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(verifySubscriptionInput)
+  }
+);}
+
+
+
+
+
+export const getVerifySubscriptionCheckoutMutationKey = () => ['verifySubscriptionCheckout'] as const;
+
+export const getVerifySubscriptionCheckoutMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifySubscriptionCheckout>>, TError,VerifySubscriptionCheckoutMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof verifySubscriptionCheckout>>, TError,VerifySubscriptionCheckoutMutationVariables, TContext> => {
+
+const mutationKey = getVerifySubscriptionCheckoutMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof verifySubscriptionCheckout>>, VerifySubscriptionCheckoutMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  verifySubscriptionCheckout(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VerifySubscriptionCheckoutMutationResult = NonNullable<Awaited<ReturnType<typeof verifySubscriptionCheckout>>>
+    export type VerifySubscriptionCheckoutMutationBody = BodyType<VerifySubscriptionInput>
+    export type VerifySubscriptionCheckoutMutationError = ErrorType<void>
+    export type VerifySubscriptionCheckoutMutationVariables = {data: BodyType<VerifySubscriptionInput>}
+
+    /**
+ * @summary Verify a Razorpay Checkout signature and provider status
+ */
+export const useVerifySubscriptionCheckout = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifySubscriptionCheckout>>, TError,VerifySubscriptionCheckoutMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof verifySubscriptionCheckout>>,
+        TError,
+        VerifySubscriptionCheckoutMutationVariables,
+        TContext
+      > => {
+      return useMutation(getVerifySubscriptionCheckoutMutationOptions(options));
+    }
+
+export const getGetCurrentSubscriptionUrl = () => {
+
+
+
+
+  return `/api/subscriptions/current`
+}
+
+/**
+ * @summary Get the signed-in user's subscription and payment history
+ */
+export const getCurrentSubscription = async ( options?: Parameters<typeof customFetch>[1]): Promise<CurrentSubscriptionResponse> => {
+
+  return customFetch<CurrentSubscriptionResponse>(getGetCurrentSubscriptionUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCurrentSubscriptionQueryKey = () => {
+    return [
+    `/api/subscriptions/current`
+    ] as const;
+    }
+
+
+export const getGetCurrentSubscriptionQueryOptions = <TData = Awaited<ReturnType<typeof getCurrentSubscription>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCurrentSubscription>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCurrentSubscriptionQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCurrentSubscription>>> = ({ signal }) => getCurrentSubscription({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCurrentSubscription>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCurrentSubscriptionQueryResult = NonNullable<Awaited<ReturnType<typeof getCurrentSubscription>>>
+export type GetCurrentSubscriptionQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get the signed-in user's subscription and payment history
+ */
+
+export function useGetCurrentSubscription<TData = Awaited<ReturnType<typeof getCurrentSubscription>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCurrentSubscription>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCurrentSubscriptionQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCancelCurrentSubscriptionUrl = (id: number,) => {
+
+
+
+
+  return `/api/subscriptions/${id}/cancel`
+}
+
+/**
+ * @summary Schedule cancellation at the end of the paid billing period
+ */
+export const cancelCurrentSubscription = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<CurrentSubscription> => {
+
+  return customFetch<CurrentSubscription>(getCancelCurrentSubscriptionUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCancelCurrentSubscriptionMutationKey = () => ['cancelCurrentSubscription'] as const;
+
+export const getCancelCurrentSubscriptionMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelCurrentSubscription>>, TError,CancelCurrentSubscriptionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof cancelCurrentSubscription>>, TError,CancelCurrentSubscriptionMutationVariables, TContext> => {
+
+const mutationKey = getCancelCurrentSubscriptionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cancelCurrentSubscription>>, CancelCurrentSubscriptionMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  cancelCurrentSubscription(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CancelCurrentSubscriptionMutationResult = NonNullable<Awaited<ReturnType<typeof cancelCurrentSubscription>>>
+
+    export type CancelCurrentSubscriptionMutationError = ErrorType<void>
+    export type CancelCurrentSubscriptionMutationVariables = {id: number}
+
+    /**
+ * @summary Schedule cancellation at the end of the paid billing period
+ */
+export const useCancelCurrentSubscription = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelCurrentSubscription>>, TError,CancelCurrentSubscriptionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof cancelCurrentSubscription>>,
+        TError,
+        CancelCurrentSubscriptionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCancelCurrentSubscriptionMutationOptions(options));
+    }
+
+export const getReceiveRazorpayWebhookUrl = () => {
+
+
+
+
+  return `/api/payments/razorpay/webhook`
+}
+
+/**
+ * Razorpay server-to-server callback. The implementation verifies the HMAC against the untouched raw body.
+ * @summary Receive signature-verified Razorpay subscription events
+ */
+export const receiveRazorpayWebhook = async ( options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getReceiveRazorpayWebhookUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getReceiveRazorpayWebhookMutationKey = () => ['receiveRazorpayWebhook'] as const;
+
+export const getReceiveRazorpayWebhookMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof receiveRazorpayWebhook>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof receiveRazorpayWebhook>>, TError,void, TContext> => {
+
+const mutationKey = getReceiveRazorpayWebhookMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof receiveRazorpayWebhook>>, void> = () => {
+
+
+          return  receiveRazorpayWebhook(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReceiveRazorpayWebhookMutationResult = NonNullable<Awaited<ReturnType<typeof receiveRazorpayWebhook>>>
+
+    export type ReceiveRazorpayWebhookMutationError = ErrorType<void>
+
+
+    /**
+ * @summary Receive signature-verified Razorpay subscription events
+ */
+export const useReceiveRazorpayWebhook = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof receiveRazorpayWebhook>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof receiveRazorpayWebhook>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getReceiveRazorpayWebhookMutationOptions(options));
+    }
 
 export const getRecordSiteAnalyticsEventUrl = () => {
 

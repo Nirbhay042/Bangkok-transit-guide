@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { Link } from 'wouter';
 import { WifiOff } from 'lucide-react';
+import { recordMetroCalculationUsage } from '@workspace/api-client-react';
 import { AppShell } from './AppShell';
 import { SeoFaqSection } from './SeoFaqSection';
 import { useLanguage } from '../i18n/LanguageProvider';
@@ -322,6 +323,16 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const [providedRouteOptions, setProvidedRouteOptions] = useState<ProvidedRouteOptions | null>(null);
   const [routeDataLoading, setRouteDataLoading] = useState(false);
   const [routeDataFailed, setRouteDataFailed] = useState(false);
+  const [routeQuota, setRouteQuota] = useState<{
+    pairKey: string;
+    status: 'checking' | 'allowed' | 'blocked' | 'error';
+    used?: number;
+    limit?: number;
+    remaining?: number | null;
+    premium?: boolean;
+  } | null>(null);
+  const [quotaRetry, setQuotaRetry] = useState(0);
+  const quotaRequestRef = useRef<{ pairKey: string; requestId: string } | null>(null);
   const [googleMetricsState, setGoogleMetricsState] = useState<{
     status: 'idle' | 'loading' | 'ready' | 'error';
     metrics: GoogleTransitMetrics | null;
@@ -349,6 +360,9 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const routePairKey = selectedFrom && selectedTo
     ? `${selectedFrom.name.toLocaleLowerCase()}>>${selectedTo.name.toLocaleLowerCase()}`
     : '';
+  const routeQuotaAllowsPair = Boolean(
+    routeQuota?.pairKey === routePairKey && routeQuota.status === 'allowed',
+  );
   const routeSheetContentId = `${routeMaskId}-details`;
   function setRouteSheetExpanded(expanded: boolean) {
     routeSheetExpandedRef.current = expanded;
@@ -403,13 +417,14 @@ export function MetroSections({ section }: { section: MetroSection }) {
     setRouteSheetExpanded(!routeSheetExpandedRef.current);
   }
 
-  const selectedProvidedRoute = providedRouteOptions
+  const selectedProvidedRoute = routeQuotaAllowsPair && providedRouteOptions
     ? routeChoice?.pairKey === routePairKey && routeChoice.choice === 'alternate'
       ? providedRouteOptions.alternate ?? providedRouteOptions.primary
       : providedRouteOptions.primary
     : null;
   const route = useMemo(() => {
     if (!selectedFrom || !selectedTo || selectedFrom.name === selectedTo.name) return null;
+    if (!routeQuotaAllowsPair) return null;
     if (selectedProvidedRoute) {
       const suppliedPath = findStitchedRouteByLineGroups(
         selectedFrom.name,
@@ -419,7 +434,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
       if (suppliedPath) return suppliedPath;
     }
     return findStitchedRoute(selectedFrom.name, selectedTo.name);
-  }, [selectedFrom, selectedTo, selectedProvidedRoute]);
+  }, [selectedFrom, selectedTo, selectedProvidedRoute, routeQuotaAllowsPair]);
   const hasConnectedMapRoute = Boolean(route);
   const routeStationNames = useMemo(() => {
     const names = new Set<string>();
@@ -475,7 +490,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const compactRouteFare = selectedFare?.status === 'available' ? `฿${selectedFare.total}` : '—';
   const routeLegsFromStart = displayedRouteLegs.slice().reverse();
   const showRouteSheet = Boolean(
-    selectedFrom && selectedTo && !routeDataLoading && (selectedProvidedRoute || route),
+    selectedFrom && selectedTo && routeQuotaAllowsPair && !routeDataLoading && (selectedProvidedRoute || route),
   );
 
   function postInfoGuideState() {
@@ -534,34 +549,63 @@ export function MetroSections({ section }: { section: MetroSection }) {
       setProvidedRouteOptions(null);
       setRouteDataLoading(false);
       setRouteDataFailed(false);
+      setRouteQuota(null);
+      quotaRequestRef.current = null;
       return () => { active = false; };
     }
 
     trackAnalyticsFeature('metro_route');
-    if (!isOnline) {
-      setProvidedRouteOptions(null);
-      setRouteDataLoading(false);
-      setRouteDataFailed(false);
-      return () => { active = false; };
+    let requestId = quotaRequestRef.current?.pairKey === routePairKey
+      ? quotaRequestRef.current.requestId
+      : null;
+    if (!requestId) {
+      requestId = window.crypto.randomUUID();
+      quotaRequestRef.current = { pairKey: routePairKey, requestId };
     }
-
     setProvidedRouteOptions(null);
     setRouteDataLoading(true);
     setRouteDataFailed(false);
-    getProvidedRouteOptions(selectedFrom.name, selectedTo.name)
-      .then((options) => {
+    setRouteQuota({ pairKey: routePairKey, status: 'checking' });
+    void recordMetroCalculationUsage({ requestId })
+      .then(async (usage) => {
         if (!active) return;
-        setProvidedRouteOptions(options);
-        setRouteDataLoading(false);
+        setRouteQuota({
+          pairKey: routePairKey,
+          status: usage.allowed ? 'allowed' : 'blocked',
+          used: usage.used,
+          limit: usage.limit,
+          remaining: usage.remaining,
+          premium: usage.premium,
+        });
+        if (!usage.allowed) {
+          setRouteDataLoading(false);
+          return;
+        }
+        if (!isOnline) {
+          setRouteDataLoading(false);
+          return;
+        }
+        try {
+          const options = await getProvidedRouteOptions(selectedFrom.name, selectedTo.name);
+          if (!active) return;
+          setProvidedRouteOptions(options);
+          setRouteDataLoading(false);
+        } catch {
+          if (!active) return;
+          setProvidedRouteOptions(null);
+          setRouteDataLoading(false);
+          setRouteDataFailed(true);
+        }
       })
       .catch(() => {
         if (!active) return;
+        setRouteQuota({ pairKey: routePairKey, status: 'error' });
         setProvidedRouteOptions(null);
         setRouteDataLoading(false);
         setRouteDataFailed(true);
       });
     return () => { active = false; };
-  }, [selectedFrom, selectedTo, isOnline]);
+  }, [selectedFrom, selectedTo, isOnline, routePairKey, quotaRetry]);
 
   useEffect(() => {
     let active = true;
@@ -988,6 +1032,25 @@ export function MetroSections({ section }: { section: MetroSection }) {
           </span>
         )}
       </nav>
+      {routeQuota?.pairKey === routePairKey && routeQuota.status === 'allowed'
+        && !routeQuota.premium && typeof routeQuota.remaining === 'number' && (
+          <p className="metro-quota-status" role="status" aria-live="polite">
+            {offlineText('You have {{0}} of {{1}} free Metro calculations left today.')
+              .replace('{{0}}', String(routeQuota.remaining))
+              .replace('{{1}}', String(routeQuota.limit ?? 5))}
+          </p>
+        )}
+      {routeQuota?.pairKey === routePairKey && routeQuota.status === 'blocked' && (
+        <div className="metro-quota-alert" role="alert">
+          <p>
+            {offlineText('You’ve used all {{0}} free Metro calculations for today. Your limit resets at Bangkok midnight.')
+              .replace('{{0}}', String(routeQuota.limit ?? 5))}
+          </p>
+          <Link className="metro-quota-alert__link" href="/subscribe">
+            {offlineText('Get Premium for unlimited Metro calculations')}
+          </Link>
+        </div>
+      )}
       {section === 'timings' && (
         <div className="metro-timings-layout">
           <div className={`metro-timings-search-column${showRouteSheet ? ' has-route-sheet' : ''}`}>
@@ -1005,12 +1068,21 @@ export function MetroSections({ section }: { section: MetroSection }) {
               />
             </section>
             {routeDataLoading && (
-              <p className="metro-route-data-status" role="status">Looking up the supplied route and fare…</p>
+              <p className="metro-route-data-status" role="status">{offlineText('Checking your daily Metro allowance…')}</p>
             )}
             {routeDataFailed && (
-              <p className="metro-route-data-status is-error" role="alert">
-                Route data could not be loaded. Please select the stations again.
-              </p>
+              <div className="metro-route-data-status is-error" role="alert">
+                {routeQuota?.status === 'error' ? (
+                  <>
+                    <p>{offlineText('Your daily Metro limit could not be checked. Check your connection and try again.')}</p>
+                    <button type="button" onClick={() => setQuotaRetry((retry) => retry + 1)}>
+                      {offlineText('Retry')}
+                    </button>
+                  </>
+                ) : (
+                  <p>Route data could not be loaded. Please select the stations again.</p>
+                )}
+              </div>
             )}
             {selectedFrom && selectedTo && selectedFrom.name !== selectedTo.name
               && isOnline && !routeDataLoading && !routeDataFailed && !providedRouteOptions && (

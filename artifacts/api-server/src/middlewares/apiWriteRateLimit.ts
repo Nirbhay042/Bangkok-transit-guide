@@ -15,7 +15,8 @@ export async function apiWriteRateLimit(
   if (
     !WRITE_METHODS.has(req.method) ||
     req.path === "/healthz" ||
-    req.path.startsWith("/auth/")
+    req.path.startsWith("/auth/") ||
+    req.path === "/payments/razorpay/webhook"
   ) {
     next();
     return;
