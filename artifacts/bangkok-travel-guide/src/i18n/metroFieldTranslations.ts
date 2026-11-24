@@ -3,7 +3,7 @@ import type { AppLocale } from './LanguageProvider';
 export const metroFieldTranslations: Record<AppLocale, Record<string, string>> = {
   'zh-CN': {
     'Offline mode': '离线模式',
-    'Metro map, station search, routes and fares use built-in data. Live timetable updates need internet.': '地铁图、车站搜索、路线和票价使用内置数据。实时班次更新需要联网。',
+    'The map and station search work offline. Route and fare calculations need an internet connection to check your daily limit.': '地铁图和车站搜索可离线使用。路线和票价计算需要联网，以检查每日使用上限。',
     'Distance and time are from the last saved Google transit estimate.': '距离和时间来自上次保存的 Google 公共交通估算。',
     'Not provided': '未提供',
     Unavailable: '不可用',
@@ -34,7 +34,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
   },
   hi: {
     'Offline mode': 'ऑफ़लाइन मोड',
-    'Metro map, station search, routes and fares use built-in data. Live timetable updates need internet.': 'मेट्रो मानचित्र, स्टेशन खोज, रूट और किराया बिल्ट-इन डेटा से चलते हैं। लाइव समय-सारणी अपडेट के लिए इंटरनेट चाहिए।',
+    'The map and station search work offline. Route and fare calculations need an internet connection to check your daily limit.': 'मानचित्र और स्टेशन खोज ऑफ़लाइन काम करते हैं। दैनिक सीमा जाँचने के लिए रूट और किराया गणना में इंटरनेट चाहिए।',
     'Distance and time are from the last saved Google transit estimate.': 'दूरी और समय Google के आखिरी सेव किए गए ट्रांज़िट अनुमान से हैं।',
     'Not provided': 'उपलब्ध नहीं',
     Unavailable: 'उपलब्ध नहीं',
@@ -65,7 +65,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
   },
   ru: {
     'Offline mode': 'Офлайн-режим',
-    'Metro map, station search, routes and fares use built-in data. Live timetable updates need internet.': 'Карта метро, поиск станций, маршруты и тарифы используют встроенные данные. Для обновления расписания нужен интернет.',
+    'The map and station search work offline. Route and fare calculations need an internet connection to check your daily limit.': 'Карта и поиск станций работают офлайн. Для расчёта маршрута и тарифа требуется интернет, чтобы проверить дневной лимит.',
     'Distance and time are from the last saved Google transit estimate.': 'Расстояние и время взяты из последней сохранённой оценки маршрута Google Transit.',
     'Not provided': 'Не указано',
     Unavailable: 'Недоступно',
@@ -96,7 +96,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
   },
   vi: {
     'Offline mode': 'Chế độ ngoại tuyến',
-    'Metro map, station search, routes and fares use built-in data. Live timetable updates need internet.': 'Bản đồ metro, tìm ga, tuyến đường và giá vé dùng dữ liệu tích hợp. Cần internet để cập nhật lịch chạy trực tiếp.',
+    'The map and station search work offline. Route and fare calculations need an internet connection to check your daily limit.': 'Bản đồ và tìm ga vẫn dùng được khi ngoại tuyến. Cần internet để tính tuyến đường và giá vé, đồng thời kiểm tra giới hạn hằng ngày.',
     'Distance and time are from the last saved Google transit estimate.': 'Khoảng cách và thời gian lấy từ ước tính Google Transit đã lưu gần nhất.',
     'Not provided': 'Chưa được cung cấp',
     Unavailable: 'Không khả dụng',
@@ -127,7 +127,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
   },
   ko: {
     'Offline mode': '오프라인 모드',
-    'Metro map, station search, routes and fares use built-in data. Live timetable updates need internet.': '지하철 지도, 역 검색, 경로와 요금은 내장 데이터를 사용합니다. 실시간 시간표 업데이트에는 인터넷이 필요합니다.',
+    'The map and station search work offline. Route and fare calculations need an internet connection to check your daily limit.': '지도와 역 검색은 오프라인에서도 사용할 수 있습니다. 일일 한도를 확인하려면 경로와 요금 계산에 인터넷 연결이 필요합니다.',
     'Distance and time are from the last saved Google transit estimate.': '거리와 시간은 마지막으로 저장된 Google 대중교통 예상값입니다.',
     'Not provided': '제공되지 않음',
     Unavailable: '사용할 수 없음',
@@ -158,7 +158,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
   },
   'zh-TW': {
     'Offline mode': '離線模式',
-    'Metro map, station search, routes and fares use built-in data. Live timetable updates need internet.': '地鐵圖、車站搜尋、路線和票價使用內建資料。即時班次更新需要網路。',
+    'The map and station search work offline. Route and fare calculations need an internet connection to check your daily limit.': '地鐵地圖和車站搜尋可離線使用。路線和票價計算需要連線，以檢查每日使用上限。',
     'Distance and time are from the last saved Google transit estimate.': '距離和時間來自上次儲存的 Google 大眾運輸估算。',
     'Not provided': '未提供',
     Unavailable: '無法使用',
@@ -189,7 +189,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
   },
   id: {
     'Offline mode': 'Mode offline',
-    'Metro map, station search, routes and fares use built-in data. Live timetable updates need internet.': 'Peta metro, pencarian stasiun, rute, dan tarif menggunakan data bawaan. Pembaruan jadwal langsung memerlukan internet.',
+    'The map and station search work offline. Route and fare calculations need an internet connection to check your daily limit.': 'Peta dan pencarian stasiun dapat digunakan secara offline. Perhitungan rute dan tarif memerlukan internet untuk memeriksa batas harian.',
     'Distance and time are from the last saved Google transit estimate.': 'Jarak dan waktu berasal dari perkiraan Google Transit terakhir yang tersimpan.',
     'Not provided': 'Tidak tersedia',
     Unavailable: 'Tidak tersedia',
@@ -220,7 +220,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
   },
   ja: {
     'Offline mode': 'オフラインモード',
-    'Metro map, station search, routes and fares use built-in data. Live timetable updates need internet.': '地下鉄マップ、駅検索、ルート、運賃は内蔵データを使用します。運行時刻の最新情報にはインターネットが必要です。',
+    'The map and station search work offline. Route and fare calculations need an internet connection to check your daily limit.': '地図と駅検索はオフラインでも利用できます。1日の上限を確認するため、ルートと運賃の計算にはインターネット接続が必要です。',
     'Distance and time are from the last saved Google transit estimate.': '距離と時間は最後に保存された Google Transit の推定値です。',
     'Not provided': '未提供',
     Unavailable: '利用できません',
@@ -251,7 +251,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
   },
   'en-GB': {
     'Offline mode': 'Offline mode',
-    'Metro map, station search, routes and fares use built-in data. Live timetable updates need internet.': 'The metro map, station search, routes and fares use built-in data. Live timetable updates need the internet.',
+    'The map and station search work offline. Route and fare calculations need an internet connection to check your daily limit.': 'The map and station search work offline. Route and fare calculations need an internet connection to check your daily limit.',
     'Distance and time are from the last saved Google transit estimate.': 'Distance and time are from the most recently saved Google Transit estimate.',
     'Not provided': 'Not provided',
     Unavailable: 'Unavailable',
@@ -282,7 +282,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
   },
   de: {
     'Offline mode': 'Offline-Modus',
-    'Metro map, station search, routes and fares use built-in data. Live timetable updates need internet.': 'Metrokarte, Stationssuche, Routen und Fahrpreise verwenden integrierte Daten. Live-Fahrplanupdates benötigen eine Internetverbindung.',
+    'The map and station search work offline. Route and fare calculations need an internet connection to check your daily limit.': 'Karte und Stationssuche funktionieren offline. Für Routen- und Fahrpreisberechnungen ist eine Internetverbindung erforderlich, um das Tageslimit zu prüfen.',
     'Distance and time are from the last saved Google transit estimate.': 'Entfernung und Zeit stammen aus der zuletzt gespeicherten Google-Transit-Schätzung.',
     'Not provided': 'Nicht angegeben',
     Unavailable: 'Nicht verfügbar',
@@ -313,7 +313,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
   },
   th: {
     'Offline mode': 'โหมดออฟไลน์',
-    'Metro map, station search, routes and fares use built-in data. Live timetable updates need internet.': 'แผนที่รถไฟฟ้า การค้นหาสถานี เส้นทาง และค่าโดยสารใช้ข้อมูลในแอป การอัปเดตตารางเดินรถล่าสุดต้องใช้อินเทอร์เน็ต',
+    'The map and station search work offline. Route and fare calculations need an internet connection to check your daily limit.': 'แผนที่และการค้นหาสถานีใช้งานแบบออฟไลน์ได้ การคำนวณเส้นทางและค่าโดยสารต้องใช้อินเทอร์เน็ตเพื่อตรวจสอบโควตาประจำวัน',
     'Distance and time are from the last saved Google transit estimate.': 'ระยะทางและเวลาเป็นค่าประมาณ Google Transit ที่บันทึกไว้ล่าสุด',
     'Not provided': 'ไม่มีข้อมูล',
     Unavailable: 'ไม่พร้อมใช้งาน',

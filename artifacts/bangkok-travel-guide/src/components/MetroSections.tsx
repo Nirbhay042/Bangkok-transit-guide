@@ -39,6 +39,7 @@ import {
   type RouteEdge,
 } from '../lib/stitched-map-route';
 import { calculateOfficialAdultFare } from '../lib/metro-fares';
+import { useAuth } from '../lib/auth-client';
 import './MetroSections.css';
 
 type MetroSection = 'timings' | 'info';
@@ -292,6 +293,7 @@ function endpointPopupPlacement(
 
 export function MetroSections({ section }: { section: MetroSection }) {
   const { locale } = useLanguage();
+  const { userId } = useAuth();
   const offlineText = (source: string) => metroFieldTranslations[locale]?.[source] ?? source;
   const routeMaskId = `metro-route-reveal-${useId().replace(/:/g, '')}`;
   const mapViewportRef = useRef<HTMLDivElement>(null);
@@ -325,6 +327,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const [routeDataFailed, setRouteDataFailed] = useState(false);
   const [routeQuota, setRouteQuota] = useState<{
     pairKey: string;
+    userId: string | null;
     status: 'checking' | 'allowed' | 'blocked' | 'error';
     used?: number;
     limit?: number;
@@ -332,7 +335,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
     premium?: boolean;
   } | null>(null);
   const [quotaRetry, setQuotaRetry] = useState(0);
-  const quotaRequestRef = useRef<{ pairKey: string; requestId: string } | null>(null);
+  const quotaRequestRef = useRef<{ pairKey: string; userId: string | null; requestId: string } | null>(null);
   const [googleMetricsState, setGoogleMetricsState] = useState<{
     status: 'idle' | 'loading' | 'ready' | 'error';
     metrics: GoogleTransitMetrics | null;
@@ -361,7 +364,10 @@ export function MetroSections({ section }: { section: MetroSection }) {
     ? `${selectedFrom.name.toLocaleLowerCase()}>>${selectedTo.name.toLocaleLowerCase()}`
     : '';
   const routeQuotaAllowsPair = Boolean(
-    routeQuota?.pairKey === routePairKey && routeQuota.status === 'allowed',
+    isOnline
+      && routeQuota?.pairKey === routePairKey
+      && routeQuota.userId === (userId ?? null)
+      && routeQuota.status === 'allowed',
   );
   const routeSheetContentId = `${routeMaskId}-details`;
   function setRouteSheetExpanded(expanded: boolean) {
@@ -555,22 +561,33 @@ export function MetroSections({ section }: { section: MetroSection }) {
     }
 
     trackAnalyticsFeature('metro_route');
+    if (!isOnline) {
+      setProvidedRouteOptions(null);
+      setRouteDataLoading(false);
+      setRouteDataFailed(false);
+      setRouteQuota(null);
+      return () => { active = false; };
+    }
+
     let requestId = quotaRequestRef.current?.pairKey === routePairKey
+      && quotaRequestRef.current.userId === (userId ?? null)
       ? quotaRequestRef.current.requestId
       : null;
     if (!requestId) {
       requestId = window.crypto.randomUUID();
-      quotaRequestRef.current = { pairKey: routePairKey, requestId };
+      quotaRequestRef.current = { pairKey: routePairKey, userId: userId ?? null, requestId };
     }
+
     setProvidedRouteOptions(null);
     setRouteDataLoading(true);
     setRouteDataFailed(false);
-    setRouteQuota({ pairKey: routePairKey, status: 'checking' });
+    setRouteQuota({ pairKey: routePairKey, userId: userId ?? null, status: 'checking' });
     void recordMetroCalculationUsage({ requestId })
       .then(async (usage) => {
         if (!active) return;
         setRouteQuota({
           pairKey: routePairKey,
+          userId: userId ?? null,
           status: usage.allowed ? 'allowed' : 'blocked',
           used: usage.used,
           limit: usage.limit,
@@ -578,10 +595,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
           premium: usage.premium,
         });
         if (!usage.allowed) {
-          setRouteDataLoading(false);
-          return;
-        }
-        if (!isOnline) {
           setRouteDataLoading(false);
           return;
         }
@@ -599,13 +612,13 @@ export function MetroSections({ section }: { section: MetroSection }) {
       })
       .catch(() => {
         if (!active) return;
-        setRouteQuota({ pairKey: routePairKey, status: 'error' });
+        setRouteQuota({ pairKey: routePairKey, userId: userId ?? null, status: 'error' });
         setProvidedRouteOptions(null);
         setRouteDataLoading(false);
-        setRouteDataFailed(true);
+        setRouteDataFailed(false);
       });
     return () => { active = false; };
-  }, [selectedFrom, selectedTo, isOnline, routePairKey, quotaRetry]);
+  }, [selectedFrom, selectedTo, isOnline, routePairKey, quotaRetry, userId]);
 
   useEffect(() => {
     let active = true;
@@ -1032,25 +1045,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
           </span>
         )}
       </nav>
-      {routeQuota?.pairKey === routePairKey && routeQuota.status === 'allowed'
-        && !routeQuota.premium && typeof routeQuota.remaining === 'number' && (
-          <p className="metro-quota-status" role="status" aria-live="polite">
-            {offlineText('You have {{0}} of {{1}} free Metro calculations left today.')
-              .replace('{{0}}', String(routeQuota.remaining))
-              .replace('{{1}}', String(routeQuota.limit ?? 5))}
-          </p>
-        )}
-      {routeQuota?.pairKey === routePairKey && routeQuota.status === 'blocked' && (
-        <div className="metro-quota-alert" role="alert">
-          <p>
-            {offlineText('You’ve used all {{0}} free Metro calculations for today. Your limit resets at Bangkok midnight.')
-              .replace('{{0}}', String(routeQuota.limit ?? 5))}
-          </p>
-          <Link className="metro-quota-alert__link" href="/subscribe">
-            {offlineText('Get Premium for unlimited Metro calculations')}
-          </Link>
-        </div>
-      )}
       {section === 'timings' && (
         <div className="metro-timings-layout">
           <div className={`metro-timings-search-column${showRouteSheet ? ' has-route-sheet' : ''}`}>
@@ -1067,22 +1061,52 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 onSelect={selectToStation}
               />
             </section>
+            {selectedFrom && selectedTo && selectedFrom.name !== selectedTo.name && !isOnline && (
+              <p className="metro-route-data-status" role="status" aria-live="polite">
+                {offlineText('The map and station search work offline. Route and fare calculations need an internet connection to check your daily limit.')}
+              </p>
+            )}
+            {routeQuota?.pairKey === routePairKey && routeQuota.status === 'checking' && (
+              <p className="metro-route-data-status" role="status" aria-live="polite">
+                {offlineText('Checking your daily Metro allowance…')}
+              </p>
+            )}
+            {routeQuota?.pairKey === routePairKey && routeQuota.status === 'error' && (
+              <div className="metro-route-data-status is-error" role="alert">
+                <p>{offlineText('Your daily Metro limit could not be checked. Check your connection and try again.')}</p>
+                <button type="button" onClick={() => setQuotaRetry((retry) => retry + 1)}>
+                  {offlineText('Retry')}
+                </button>
+              </div>
+            )}
+            {routeQuota?.pairKey === routePairKey && routeQuota.status === 'allowed'
+              && !routeQuota.premium && typeof routeQuota.remaining === 'number' && (
+                <p className="metro-quota-status" role="status" aria-live="polite">
+                  {offlineText('You have {{0}} of {{1}} free Metro calculations left today.')
+                    .replace('{{0}}', String(routeQuota.remaining))
+                    .replace('{{1}}', String(routeQuota.limit ?? 5))}
+                </p>
+              )}
+            {routeQuota?.pairKey === routePairKey && routeQuota.status === 'blocked' && (
+              <div className="metro-quota-alert" role="alert">
+                <p>
+                  {offlineText('You’ve used all {{0}} free Metro calculations for today. Your limit resets at Bangkok midnight.')
+                    .replace('{{0}}', String(routeQuota.limit ?? 5))}
+                </p>
+                <Link className="metro-quota-alert__link" href="/subscribe">
+                  {offlineText('Get Premium for unlimited Metro calculations')}
+                </Link>
+              </div>
+            )}
             {routeDataLoading && (
-              <p className="metro-route-data-status" role="status">{offlineText('Checking your daily Metro allowance…')}</p>
+              routeQuota?.pairKey === routePairKey && routeQuota.status === 'allowed' ? (
+                <p className="metro-route-data-status" role="status">Looking up the supplied route and fare…</p>
+              ) : null
             )}
             {routeDataFailed && (
-              <div className="metro-route-data-status is-error" role="alert">
-                {routeQuota?.status === 'error' ? (
-                  <>
-                    <p>{offlineText('Your daily Metro limit could not be checked. Check your connection and try again.')}</p>
-                    <button type="button" onClick={() => setQuotaRetry((retry) => retry + 1)}>
-                      {offlineText('Retry')}
-                    </button>
-                  </>
-                ) : (
-                  <p>Route data could not be loaded. Please select the stations again.</p>
-                )}
-              </div>
+              <p className="metro-route-data-status is-error" role="alert">
+                Route data could not be loaded. Please select the stations again.
+              </p>
             )}
             {selectedFrom && selectedTo && selectedFrom.name !== selectedTo.name
               && isOnline && !routeDataLoading && !routeDataFailed && !providedRouteOptions && (
@@ -1196,7 +1220,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                     <div className="metro-route-sheet__details">
                       {!isOnline && (
                         <p className="metro-offline-note" role="status">
-                          {offlineText('Metro map, station search, routes and fares use built-in data. Live timetable updates need internet.')}
+                          {offlineText('The map and station search work offline. Route and fare calculations need an internet connection to check your daily limit.')}
                         </p>
                       )}
                       {googleMetrics?.source === 'cached' && (

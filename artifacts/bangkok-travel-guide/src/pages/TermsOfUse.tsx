@@ -40,7 +40,7 @@ export default function TermsOfUsePage() {
 
         <section className="privacy-policy-section">
           <h2>6. Payments and subscriptions</h2>
-          <p>Free accounts may complete up to five Metro route or fare calculations per Bangkok calendar day. Premium access removes this daily calculation limit. The current checkout is in Razorpay Test Mode only; it is for testing and does not accept live payments. Any live offer must show its price, currency, billing interval, fixed number of billing cycles, and total scheduled charges before checkout. Razorpay processes payment details. Premium access is enabled only after payment and subscription status are verified by the service. You may request cancellation through the subscription page; an active subscription is scheduled to end at the end of its current billing period.</p>
+          <p>Free accounts may complete up to five Metro route or fare calculations per Bangkok calendar day. Premium access removes this daily calculation limit. An internet connection is required to check and record the limit before displaying a route or fare; the map and station search remain available offline. The current checkout is in Razorpay Test Mode only; it is for testing and does not accept live payments. Any live offer must show its price, currency, billing interval, fixed number of billing cycles, and total scheduled charges before checkout. Razorpay processes payment details. Premium access is enabled only after payment and subscription status are verified by the service. You may request cancellation through the subscription page; an active subscription is scheduled to end at the end of its current billing period.</p>
         </section>
 
         <section className="privacy-policy-section">
