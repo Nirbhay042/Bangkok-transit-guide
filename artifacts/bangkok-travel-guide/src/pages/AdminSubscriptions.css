@@ -1,0 +1,121 @@
+.admin-subscriptions {
+  display: grid;
+  gap: 1rem;
+}
+
+.admin-subscriptions__heading {
+  align-items: flex-start;
+}
+
+.admin-subscriptions__heading p {
+  margin: 0.45rem 0 0;
+  color: #667085;
+  max-width: 48rem;
+}
+
+.admin-subscriptions__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 42px;
+  padding: 0.65rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #fff;
+  color: #26354f;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.admin-subscriptions__toggle.is-enabled {
+  border-color: #2639cf;
+  background: #2639cf;
+  color: #fff;
+}
+
+.admin-subscriptions__toggle:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.admin-subscriptions__status {
+  padding: 1rem 1.1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  background: #f8fafc;
+}
+
+.admin-subscriptions__status.is-enabled {
+  border-color: #c7d2fe;
+  background: #f5f6ff;
+}
+
+.admin-subscriptions__status > span {
+  color: #26354f;
+  font-weight: 750;
+}
+
+.admin-subscriptions__status p {
+  margin: 0.35rem 0 0;
+  color: #526176;
+  line-height: 1.55;
+}
+
+.admin-subscriptions__metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.admin-subscriptions__metrics article {
+  display: grid;
+  gap: 0.45rem;
+  min-height: 92px;
+  padding: 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.admin-subscriptions__metrics article span {
+  color: #667085;
+  font-size: 0.84rem;
+}
+
+.admin-subscriptions__metrics article strong {
+  color: #18233a;
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+.admin-subscriptions__note {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.85rem 0 0;
+  color: #667085;
+  font-size: 0.88rem;
+}
+
+@media (max-width: 800px) {
+  .admin-subscriptions__metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 540px) {
+  .admin-subscriptions__heading {
+    flex-direction: column;
+  }
+
+  .admin-subscriptions__toggle {
+    width: 100%;
+  }
+
+  .admin-subscriptions__metrics {
+    grid-template-columns: 1fr;
+  }
+}

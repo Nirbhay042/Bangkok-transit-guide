@@ -150,6 +150,49 @@ paths:
                 $ref: "#/components/schemas/MetroUsage"
         "400": { description: Invalid request identifier }
         "503": { description: Usage could not be checked }
+  /subscriptions/access-policy:
+    get:
+      operationId: getSubscriptionAccessPolicy
+      tags: [subscriptions]
+      summary: Get the public Premium feature access policy
+      responses:
+        "200":
+          description: Whether Premium access limits are enabled and the free usage allowances
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SubscriptionAccessPolicy" }
+  /admin/subscriptions/summary:
+    get:
+      operationId: getAdminSubscriptionSummary
+      tags: [admin-content]
+      summary: Get aggregate Premium pass totals and monthly paid accounts
+      responses:
+        "200":
+          description: Aggregate payment counts and active Premium access
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminSubscriptionSummary" }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+  /admin/subscriptions/access-policy:
+    patch:
+      operationId: updateAdminSubscriptionAccessPolicy
+      tags: [admin-content]
+      summary: Enable or disable Premium feature limits
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateSubscriptionAccessPolicy" }
+      responses:
+        "200":
+          description: Updated Premium access policy
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SubscriptionAccessPolicy" }
+        "400": { description: Invalid policy }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
   /subscriptions/verify:
     post:
       operationId: verifySubscriptionCheckout
@@ -2421,6 +2464,43 @@ components:
         remaining: { type: ["integer", "null"], minimum: 0 }
         resetsAt: { type: string, format: date-time }
       required: [allowed, premium, used, limit, remaining, resetsAt]
+    SubscriptionAccessPolicy:
+      type: object
+      properties:
+        enabled: { type: boolean }
+        freeLimits:
+          type: object
+          properties:
+            hotels: { type: integer, const: 100 }
+            eat: { type: integer, const: 50 }
+            attractions: { type: integer, const: 10 }
+            markets: { type: integer, const: 50 }
+            metroCalculationsPerDay: { type: integer, const: 5 }
+          required: [hotels, eat, attractions, markets, metroCalculationsPerDay]
+      required: [enabled, freeLimits]
+    UpdateSubscriptionAccessPolicy:
+      type: object
+      properties:
+        enabled: { type: boolean }
+      required: [enabled]
+    SubscriptionMonthlySummary:
+      type: object
+      properties:
+        month: { type: string, pattern: "^\\d{4}-\\d{2}$" }
+        paidAccounts: { type: integer, minimum: 0 }
+        passPurchases: { type: integer, minimum: 0 }
+      required: [month, paidAccounts, passPurchases]
+    AdminSubscriptionSummary:
+      type: object
+      properties:
+        policy: { $ref: "#/components/schemas/SubscriptionAccessPolicy" }
+        totalPaidAccounts: { type: integer, minimum: 0 }
+        activePremiumPasses: { type: integer, minimum: 0 }
+        totalCapturedPassPurchases: { type: integer, minimum: 0 }
+        monthly:
+          type: array
+          items: { $ref: "#/components/schemas/SubscriptionMonthlySummary" }
+      required: [policy, totalPaidAccounts, activePremiumPasses, totalCapturedPassPurchases, monthly]
     SubscriptionCheckoutSession:
       type: object
       properties:

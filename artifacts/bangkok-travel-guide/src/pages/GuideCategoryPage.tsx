@@ -4,8 +4,12 @@ import { useAuth } from '../lib/auth-client';
 import { useQueryClient } from '@tanstack/react-query';
 import { Bookmark, Building2, LocateFixed, LoaderCircle, MapPin, Search, SlidersHorizontal, X } from 'lucide-react';
 import {
+  getGetCurrentPremiumPassQueryKey,
+  getGetSubscriptionAccessPolicyQueryKey,
   getListFavoritesQueryKey,
   getListReviewSummariesQueryKey,
+  useGetCurrentPremiumPass,
+  useGetSubscriptionAccessPolicy,
   useListFavorites,
   useListReviewSummaries,
   useRemoveFavorite,
@@ -16,6 +20,7 @@ import { DirectoryAutocomplete, type DirectorySearchSuggestion } from '../compon
 import { GuideCard } from '../components/GuideCard';
 import { HotelListingCard } from '../components/HotelListingCard';
 import { MetroMapPlanner } from '../components/MetroMapPlanner';
+import { PremiumLockedCard, PremiumUnlockDialog, type LockedPremiumItem } from '../components/PremiumUnlock';
 import { SeoFaqSection } from '../components/SeoFaqSection';
 import { buildHotelDirectory, hasHotelRateSnapshot, type HotelDirectoryListing } from '../data/hotel-directory';
 import { getSnapshotPriceInThb } from '../data/hotel-rate-snapshot';
@@ -86,6 +91,20 @@ function shuffleForRefresh<T extends { id: string }>(items: T[], seed: number) {
 function prioritizeSelected<T extends { id: string }>(items: T[], selectedId: string | null) {
   if (!selectedId) return items;
   return [...items].sort((left, right) => Number(right.id === selectedId) - Number(left.id === selectedId));
+}
+
+function stableFreeIds<T extends { id: string; name: string }>(items: T[], limit: number) {
+  return new Set([...items]
+    .sort((left, right) => left.name.localeCompare(right.name, 'en') || left.id.localeCompare(right.id))
+    .slice(0, limit)
+    .map((item) => item.id));
+}
+
+function prioritizeFreeListings<T extends { id: string }>(items: T[], freeIds: Set<string>, selectedId: string | null) {
+  const freeFirst = [...items].sort((left, right) =>
+    Number(!freeIds.has(left.id)) - Number(!freeIds.has(right.id)),
+  );
+  return prioritizeSelected(freeFirst, selectedId);
 }
 
 function rankSearchSuggestions<T extends { id: string }>(
@@ -171,6 +190,17 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [, navigate] = useLocation();
   const { isSignedIn } = useAuth();
   const cache = useQueryClient();
+  const accessPolicy = useGetSubscriptionAccessPolicy({
+    query: { queryKey: getGetSubscriptionAccessPolicyQueryKey(), staleTime: 15_000, refetchInterval: 60_000 },
+  });
+  const currentPremiumPass = useGetCurrentPremiumPass({
+    query: { queryKey: getGetCurrentPremiumPassQueryKey(), enabled: isSignedIn === true, staleTime: 30_000 },
+    request: { credentials: 'include' },
+  });
+  const limitsEnabled = accessPolicy.data?.enabled ?? true;
+  const premiumUnlocked = !limitsEnabled || currentPremiumPass.data?.pass?.hasPremiumAccess === true;
+  const freeLimits = accessPolicy.data?.freeLimits;
+  const [lockedPremiumItem, setLockedPremiumItem] = useState<LockedPremiumItem | null>(null);
   // Read-only directory data is public; traveler-specific controls are checked separately.
   const hasTravelerAccess = true;
   const faqPath = {
@@ -306,6 +336,20 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     () => guideEntries.filter((entry) => entry.category === category),
     [category],
   );
+  const freeMarketIds = useMemo(
+    () => new Set(entries
+      .filter((entry) => entry.category === 'Streets & neighborhoods')
+      .slice(0, freeLimits?.markets ?? 50)
+      .map((entry) => entry.id)),
+    [entries, freeLimits?.markets],
+  );
+  const freeAttractionIds = useMemo(
+    () => new Set(entries
+      .filter((entry) => entry.category === 'Places to see')
+      .slice(0, freeLimits?.attractions ?? 10)
+      .map((entry) => entry.id)),
+    [entries, freeLimits?.attractions],
+  );
   const streetAreaOptions = useMemo(
     () => [...new Set(entries
       .filter((entry) => entry.category === 'Streets & neighborhoods')
@@ -323,6 +367,10 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const hotelListings = useMemo(
     () => buildHotelDirectory(osmHotels).filter(hasHotelRateSnapshot),
     [osmHotels],
+  );
+  const freeHotelIds = useMemo(
+    () => stableFreeIds(hotelListings, freeLimits?.hotels ?? 100),
+    [freeLimits?.hotels, hotelListings],
   );
   const hotelAreaOptions = useMemo(
     () => [...new Set(hotelListings
@@ -367,6 +415,21 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     ].some((value) => value.toLocaleLowerCase().includes(query))), refreshShuffleSeed);
   }, [hotelFacetListings, hotelSearch, refreshShuffleSeed]);
   const foodListings = useMemo(() => buildFoodDirectory(osmFoodPlaces), [osmFoodPlaces]);
+  const freeFoodIds = useMemo(
+    () => {
+      const ordered = new Map<string, GuideEntry>();
+      for (const entry of guideEntries.filter((item) => item.category === 'Food & drink')) {
+        ordered.set(entry.id, entry);
+      }
+      for (const entry of [...foodListings].sort((left, right) =>
+        left.name.localeCompare(right.name, 'en') || left.id.localeCompare(right.id),
+      )) {
+        ordered.set(entry.id, entry);
+      }
+      return new Set([...ordered.keys()].slice(0, freeLimits?.eat ?? 50));
+    },
+    [foodListings, freeLimits?.eat],
+  );
   const foodFilterOptions = useMemo(() => {
     const categories = new Set<string>();
     const areas = new Set<string>();
@@ -413,8 +476,8 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       const distanceB = b.position ? distanceBetweenMeters(nearbyPosition, b.position) : Number.POSITIVE_INFINITY;
       return distanceA - distanceB || shuffleKey(a.id, refreshShuffleSeed) - shuffleKey(b.id, refreshShuffleSeed);
     });
-    return nearbyActive ? ordered : prioritizeSelected(ordered, selectedFoodSearchId);
-  }, [foodFacetListings, foodSearch, nearbyActive, nearbyPosition, refreshShuffleSeed, selectedFoodSearchId]);
+    return prioritizeFreeListings(ordered, freeFoodIds, selectedFoodSearchId);
+  }, [foodFacetListings, foodSearch, freeFoodIds, nearbyActive, nearbyPosition, refreshShuffleSeed, selectedFoodSearchId]);
   const foodCardPhotoPlans = useMemo(
     () => planFoodCardPhotos(shuffleForRefresh(foodListings, refreshShuffleSeed)),
     [foodListings, refreshShuffleSeed],
@@ -466,8 +529,8 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       const distanceB = b.position ? distanceBetweenMeters(nearbyPosition, b.position) : Number.POSITIVE_INFINITY;
       return distanceA - distanceB || shuffleKey(a.id, refreshShuffleSeed) - shuffleKey(b.id, refreshShuffleSeed);
     });
-    return nearbyActive ? ordered : prioritizeSelected(ordered, selectedStreetSearchId);
-  }, [nearbyActive, nearbyPosition, refreshShuffleSeed, selectedStreetSearchId, streetSearch, streetSearchCandidates]);
+    return prioritizeFreeListings(ordered, freeMarketIds, selectedStreetSearchId);
+  }, [freeMarketIds, nearbyActive, nearbyPosition, refreshShuffleSeed, selectedStreetSearchId, streetSearch, streetSearchCandidates]);
   const popularPlaceCandidateListings = useMemo(
     () => entries
       .filter((entry) => entry.category === 'Places to see')
@@ -496,8 +559,8 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       const distanceB = b.position ? distanceBetweenMeters(nearbyPosition, b.position) : Number.POSITIVE_INFINITY;
       return distanceA - distanceB || shuffleKey(a.id, refreshShuffleSeed) - shuffleKey(b.id, refreshShuffleSeed);
     });
-    return nearbyActive ? ordered : prioritizeSelected(ordered, selectedPopularPlaceSearchId);
-  }, [nearbyActive, nearbyPosition, popularPlaceCandidateListings, popularPlaceSearch, refreshShuffleSeed, selectedPopularPlaceSearchId]);
+    return prioritizeFreeListings(ordered, freeAttractionIds, selectedPopularPlaceSearchId);
+  }, [freeAttractionIds, nearbyActive, nearbyPosition, popularPlaceCandidateListings, popularPlaceSearch, refreshShuffleSeed, selectedPopularPlaceSearchId]);
   const favoriteIds = useMemo(
     () => new Set((favoriteQuery.data?.favorites ?? []).map((favorite) => favorite.placeId)),
     [favoriteQuery.data?.favorites],
@@ -519,8 +582,8 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       const distanceB = b.position ? distanceBetweenMeters(nearbyPosition, b.position) : Number.POSITIVE_INFINITY;
       return distanceA - distanceB || shuffleKey(a.id, refreshShuffleSeed) - shuffleKey(b.id, refreshShuffleSeed);
     });
-    return nearbyActive ? ordered : prioritizeSelected(ordered, selectedHotelSearchId);
-  }, [favoriteIds, filteredHotelListings, hotelSavedOnly, nearbyActive, nearbyPosition, refreshShuffleSeed, selectedHotelSearchId]);
+    return prioritizeFreeListings(ordered, freeHotelIds, selectedHotelSearchId);
+  }, [favoriteIds, filteredHotelListings, freeHotelIds, hotelSavedOnly, nearbyActive, nearbyPosition, refreshShuffleSeed, selectedHotelSearchId]);
   const hotelSearchSuggestions = useMemo(
     () => rankSearchSuggestions(
       hotelSearchCandidates,
@@ -840,6 +903,9 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     >
       {reviewSummaries.isError && <p className="rating-load-note" role="status">Traveler ratings are temporarily unavailable.</p>}
       {category === 'Hotels' ? <>
+        {limitsEnabled && !premiumUnlocked && <p className="premium-free-limit-note" role="status">
+          {`The first ${freeLimits?.hotels ?? 100} hotels are free. Other hotel listings are Premium.`}
+        </p>}
         <section className="hotel-search-panel" aria-label="Hotel search">
           <div className="hotel-search-panel__tabs">
             <div className="hotel-search-panel__view-tabs" role="group" aria-label="Filter hotel listings">
@@ -955,32 +1021,44 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         {hotelHandoffError && <p className="form-error" role="alert">Could not open this hotel on the dashboard map. Please try again.</p>}
         {displayedHotelListings.length ? <>
           <section className="hotel-directory-list" aria-label="Bangkok hotel search results">
-          {displayedHotelListings.slice(0, hotelResultLimit).map((listing, index) => listing.guideEntry ? (
-            <GuideCard
-              key={listing.id}
-              entry={{
-                ...listing.guideEntry,
+          {displayedHotelListings.slice(0, hotelResultLimit).map((listing, index) => {
+            if (limitsEnabled && !premiumUnlocked && !freeHotelIds.has(listing.id)) {
+              return <PremiumLockedCard
+                key={listing.id}
+                title={listing.name}
+                subtitle={listing.address ?? listing.location}
+                imageUrl={listing.imageUrl ?? listing.guideEntry?.imageUrl}
+                imageAlt={listing.imageAlt ?? listing.guideEntry?.imageAlt}
+                feature="Hotels"
+                onUnlock={setLockedPremiumItem}
+              />;
+            }
+            if (listing.guideEntry) {
+              return <GuideCard
+                key={listing.id}
+                entry={{
+                  ...listing.guideEntry,
                   location: listing.address ?? listing.location,
-                ...(listing.position ? { position: listing.position } : {}),
-                nightlyPrice: listing.nightlyPrice,
-                singleBed: listing.singleBed,
-                doubleBed: listing.doubleBed,
-                imageUrl: listing.imageUrl ?? listing.guideEntry.imageUrl,
-                ...((listing.imageAlt ?? listing.guideEntry.imageAlt) ? { imageAlt: listing.imageAlt ?? listing.guideEntry.imageAlt } : {}),
-                link: listing.website ?? listing.guideEntry.link,
-              }}
-              index={index}
-              saved={favoriteIds.has(listing.id)}
-              ratingSummary={summariesByPlace.get(listing.id) ?? null}
-              onToggleSaved={() => toggleFavorite(listing.id)}
-              onFindHotel={() => findHotel(listing)}
-              distanceLabel={nearbyActive && nearbyPosition ? nearbyDistanceLabel(nearbyPosition, listing.position) : undefined}
-              detailHref={getGuideDetailPath(listing.guideEntry)}
-              hotelDetailsHref={`/guide/hotels/${encodeURIComponent(listing.id)}`}
-              hotelRateSnapshot={listing.rateSnapshot}
-            />
-          ) : (
-            <HotelListingCard
+                  ...(listing.position ? { position: listing.position } : {}),
+                  nightlyPrice: listing.nightlyPrice,
+                  singleBed: listing.singleBed,
+                  doubleBed: listing.doubleBed,
+                  imageUrl: listing.imageUrl ?? listing.guideEntry.imageUrl,
+                  ...((listing.imageAlt ?? listing.guideEntry.imageAlt) ? { imageAlt: listing.imageAlt ?? listing.guideEntry.imageAlt } : {}),
+                  link: listing.website ?? listing.guideEntry.link,
+                }}
+                index={index}
+                saved={favoriteIds.has(listing.id)}
+                ratingSummary={summariesByPlace.get(listing.id) ?? null}
+                onToggleSaved={() => toggleFavorite(listing.id)}
+                onFindHotel={() => findHotel(listing)}
+                distanceLabel={nearbyActive && nearbyPosition ? nearbyDistanceLabel(nearbyPosition, listing.position) : undefined}
+                detailHref={getGuideDetailPath(listing.guideEntry)}
+                hotelDetailsHref={`/guide/hotels/${encodeURIComponent(listing.id)}`}
+                hotelRateSnapshot={listing.rateSnapshot}
+              />;
+            }
+            return <HotelListingCard
               key={listing.id}
               listing={listing}
               index={index}
@@ -988,8 +1066,8 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               onToggleSaved={() => toggleFavorite(listing.id)}
               onFindHotel={findHotel}
               distanceLabel={nearbyActive && nearbyPosition ? nearbyDistanceLabel(nearbyPosition, listing.position) : undefined}
-            />
-          ))}
+            />;
+          })}
           </section>
           {displayedHotelListings.length > hotelResultLimit && <button className="hotel-show-more" type="button" onClick={() => setHotelResultLimit((limit) => limit + 12)} data-testid="button-show-more-hotels">Show more hotels</button>}
         </> : (
@@ -1003,6 +1081,9 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           </div>
         )}
       </> : category === 'Food & drink' ? <>
+        {limitsEnabled && !premiumUnlocked && <p className="premium-free-limit-note" role="status">
+          {`The first ${freeLimits?.eat ?? 50} Eat listings are free. Other listings are Premium.`}
+        </p>}
         <div className="eat-directory-toolbar">
           <DirectoryAutocomplete
             value={foodSearchInput}
@@ -1078,6 +1159,17 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           <section className="guide-grid guide-grid--horizontal" aria-label="Bangkok establishment directory from the spreadsheet and map listings">
             {filteredFoodListings.slice(0, foodResultLimit).map((entry, index) => {
               const photoPlan = foodCardPhotoPlans.get(entry.id);
+              if (limitsEnabled && !premiumUnlocked && !freeFoodIds.has(entry.id)) {
+                return <PremiumLockedCard
+                  key={entry.id}
+                  title={entry.name}
+                  subtitle={entry.location}
+                  imageUrl={entry.imageUrl ?? photoPlan?.fallbackPhoto?.url}
+                  imageAlt={entry.imageAlt ?? photoPlan?.fallbackPhoto?.alt}
+                  feature="Eat"
+                  onUnlock={setLockedPremiumItem}
+                />;
+              }
               return (
                 <GuideCard
                   key={entry.id}
@@ -1103,6 +1195,9 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       </> : category === 'Metro & transit' ? <>
         <MetroMapPlanner />
       </> : category === 'Streets & neighborhoods' ? <>
+        {limitsEnabled && !premiumUnlocked && <p className="premium-free-limit-note" role="status">
+          {`The first ${freeLimits?.markets ?? 50} markets are free. Other listings are Premium.`}
+        </p>}
         <section className="eat-directory-toolbar" aria-label="Find Bangkok markets and streets">
           <DirectoryAutocomplete
             value={streetSearchInput}
@@ -1167,8 +1262,19 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         {nearbyActive && nearbyPosition && <p className="street-nearby-message" role="status">Sorted by straight-line distance from your device location. Listings without mapped coordinates appear last with distance unavailable.</p>}
         {streetHandoffError && <p className="form-error" role="alert">Could not open this street on the dashboard map. Please try again.</p>}
         {streetListings.length ? <section className="guide-grid guide-grid--horizontal" aria-label="Popular Bangkok streets">
-          {streetListings.slice(0, streetResultLimit).map((entry, index) => (
-            <GuideCard
+          {streetListings.slice(0, streetResultLimit).map((entry, index) => {
+            if (limitsEnabled && !premiumUnlocked && !freeMarketIds.has(entry.id)) {
+              return <PremiumLockedCard
+                key={entry.id}
+                title={entry.name}
+                subtitle={entry.location}
+                imageUrl={entry.imageUrl}
+                imageAlt={entry.imageAlt}
+                feature="Markets"
+                onUnlock={setLockedPremiumItem}
+              />;
+            }
+            return <GuideCard
               key={entry.id}
               entry={entry}
               index={index}
@@ -1178,14 +1284,17 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               onToggleSaved={() => toggleFavorite(entry.id)}
               onFindStreet={() => findStreet(entry)}
               distanceLabel={nearbyActive && nearbyPosition ? nearbyDistanceLabel(nearbyPosition, entry.position) : undefined}
-            />
-          ))}
+            />;
+          })}
         </section> : <div className="hotel-directory-empty">
           <strong>No streets match that filter.</strong>
           <p>Try another street name, area or highlight.</p>
         </div>}
         {streetListings.length > streetResultLimit && <button className="hotel-show-more" type="button" onClick={() => setStreetResultLimit((limit) => limit + 24)}>Show more streets</button>}
       </> : category === 'Places to see' ? <>
+        {limitsEnabled && !premiumUnlocked && <p className="premium-free-limit-note" role="status">
+          {`The first ${freeLimits?.attractions ?? 10} attractions are free. Other listings are Premium.`}
+        </p>}
         <section className="eat-directory-toolbar" aria-label="Find a Bangkok popular place">
           <DirectoryAutocomplete
             value={popularPlaceSearchInput}
@@ -1250,8 +1359,19 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         {nearbyActive && nearbyPosition && <p className="street-nearby-message" role="status">Sorted by straight-line distance from your device location. Listings without mapped coordinates appear last with distance unavailable.</p>}
         {popularPlaceHandoffError && <p className="form-error" role="alert">Could not open this place on the dashboard map. Please try again.</p>}
         {popularPlaceListings.length ? <section className="guide-grid guide-grid--horizontal guide-grid--popular-places" aria-label="Popular places in Bangkok">
-          {popularPlaceListings.slice(0, popularPlaceResultLimit).map((entry, index) => (
-            <GuideCard
+          {popularPlaceListings.slice(0, popularPlaceResultLimit).map((entry, index) => {
+            if (limitsEnabled && !premiumUnlocked && !freeAttractionIds.has(entry.id)) {
+              return <PremiumLockedCard
+                key={entry.id}
+                title={entry.name}
+                subtitle={entry.location}
+                imageUrl={entry.imageUrl}
+                imageAlt={entry.imageAlt}
+                feature="Attractions"
+                onUnlock={setLockedPremiumItem}
+              />;
+            }
+            return <GuideCard
               key={entry.id}
               entry={entry}
               index={index}
@@ -1261,8 +1381,8 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               onToggleSaved={() => toggleFavorite(entry.id)}
               onFindPlace={() => findPopularPlace(entry)}
               distanceLabel={nearbyActive && nearbyPosition ? nearbyDistanceLabel(nearbyPosition, entry.position) : undefined}
-            />
-          ))}
+            />;
+          })}
         </section> : <div className="hotel-directory-empty">
           <strong>No places match that search or category.</strong>
           <p>Try another place name or category.</p>
@@ -1282,6 +1402,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         ))}
       </section>}
       <SeoFaqSection path={faqPath} />
+      <PremiumUnlockDialog item={lockedPremiumItem} onClose={() => setLockedPremiumItem(null)} />
     </AppShell>
   );
 }

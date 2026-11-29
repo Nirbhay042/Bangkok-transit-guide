@@ -150,6 +150,78 @@ export const RecordMetroCalculationUsageResponse = zod.object({
 
 
 /**
+ * @summary Get the public Premium feature access policy
+ */
+export const GetSubscriptionAccessPolicyResponse = zod.object({
+  "enabled": zod.boolean(),
+  "freeLimits": zod.object({
+  "hotels": zod.literal(100),
+  "eat": zod.literal(50),
+  "attractions": zod.literal(10),
+  "markets": zod.literal(50),
+  "metroCalculationsPerDay": zod.literal(5)
+})
+})
+
+
+/**
+ * @summary Get aggregate Premium pass totals and monthly paid accounts
+ */
+export const getAdminSubscriptionSummaryResponseTotalPaidAccountsMin = 0;
+
+export const getAdminSubscriptionSummaryResponseActivePremiumPassesMin = 0;
+
+export const getAdminSubscriptionSummaryResponseTotalCapturedPassPurchasesMin = 0;
+
+export const getAdminSubscriptionSummaryResponseMonthlyItemMonthRegExp = new RegExp('^\\d{4}-\\d{2}$');
+export const getAdminSubscriptionSummaryResponseMonthlyItemPaidAccountsMin = 0;
+
+export const getAdminSubscriptionSummaryResponseMonthlyItemPassPurchasesMin = 0;
+
+
+
+export const GetAdminSubscriptionSummaryResponse = zod.object({
+  "policy": zod.object({
+  "enabled": zod.boolean(),
+  "freeLimits": zod.object({
+  "hotels": zod.literal(100),
+  "eat": zod.literal(50),
+  "attractions": zod.literal(10),
+  "markets": zod.literal(50),
+  "metroCalculationsPerDay": zod.literal(5)
+})
+}),
+  "totalPaidAccounts": zod.number().int().min(getAdminSubscriptionSummaryResponseTotalPaidAccountsMin),
+  "activePremiumPasses": zod.number().int().min(getAdminSubscriptionSummaryResponseActivePremiumPassesMin),
+  "totalCapturedPassPurchases": zod.number().int().min(getAdminSubscriptionSummaryResponseTotalCapturedPassPurchasesMin),
+  "monthly": zod.array(zod.object({
+  "month": zod.string().regex(getAdminSubscriptionSummaryResponseMonthlyItemMonthRegExp),
+  "paidAccounts": zod.number().int().min(getAdminSubscriptionSummaryResponseMonthlyItemPaidAccountsMin),
+  "passPurchases": zod.number().int().min(getAdminSubscriptionSummaryResponseMonthlyItemPassPurchasesMin)
+}))
+})
+
+
+/**
+ * @summary Enable or disable Premium feature limits
+ */
+export const UpdateAdminSubscriptionAccessPolicyBody = zod.object({
+  "enabled": zod.boolean()
+})
+
+export const UpdateAdminSubscriptionAccessPolicyResponse = zod.object({
+  "enabled": zod.boolean(),
+  "freeLimits": zod.object({
+  "hotels": zod.literal(100),
+  "eat": zod.literal(50),
+  "attractions": zod.literal(10),
+  "markets": zod.literal(50),
+  "metroCalculationsPerDay": zod.literal(5)
+})
+})
+
+
+/**
  * @summary Verify a Razorpay Checkout signature and provider status
  */
 export const verifySubscriptionCheckoutBodyRazorpayPaymentIdMax = 64;

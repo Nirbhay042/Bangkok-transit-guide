@@ -9,6 +9,7 @@ import {
   Bell,
   BrainCircuit,
   CheckCircle2,
+  CreditCard,
   Database,
   Download,
   Eye,
@@ -38,6 +39,7 @@ import AdminBrowserPerformance from "./AdminBrowserPerformance";
 import AdminUserSessions from "./AdminUserSessions";
 import AdminFeedbackWorkspace from "./AdminFeedbackWorkspace";
 import AdminIntelligencePanel from "./AdminIntelligence";
+import AdminSubscriptions from "./AdminSubscriptions";
 import { getGetAdminBrowserPerformanceQueryKey, getGetAdminMonitoringSnapshotQueryKey, getListAdminFeedbackQueryKey } from "@workspace/api-client-react";
 import "./AdminFeedback.css";
 
@@ -104,13 +106,14 @@ type AuditEvent = {
 };
 type ErrorList = { events: ErrorEvent[] };
 type AuditList = { events: AuditEvent[] };
-type AdminTab = "overview" | "analytics" | "intelligence" | "users" | "content" | "notifications" | "monitoring" | "alerts" | "audit" | "feedback";
+type AdminTab = "overview" | "analytics" | "subscriptions" | "intelligence" | "users" | "content" | "notifications" | "monitoring" | "alerts" | "audit" | "feedback";
 
 function initialAdminTab(): AdminTab {
   const requested = new URLSearchParams(window.location.search).get("tab");
   const validTabs: AdminTab[] = [
     "overview",
     "analytics",
+    "subscriptions",
     "intelligence",
     "users",
     "content",
@@ -386,6 +389,7 @@ export default function Admin() {
   const tabs = useMemo(() => [
     { id: "overview" as const, label: "Overview", Icon: Activity },
     { id: "analytics" as const, label: "Analytics", Icon: Eye },
+    { id: "subscriptions" as const, label: "Subscriptions", Icon: CreditCard },
     { id: "intelligence" as const, label: "AI assistant", Icon: BrainCircuit },
     { id: "users" as const, label: "Users", Icon: Users },
     { id: "content" as const, label: "Content & site", Icon: FileText },
@@ -493,6 +497,7 @@ export default function Admin() {
         )}
 
         {tab === "analytics" && <AdminAnalyticsPanel />}
+        {tab === "subscriptions" && <AdminSubscriptions />}
         {tab === "intelligence" && <AdminIntelligencePanel />}
         {tab === "content" && <AdminContentWorkspace />}
         {tab === "notifications" && <AdminNotificationsWorkspace />}

@@ -1,17 +1,63 @@
+import { useState } from 'react';
 import { Link } from 'wouter';
 import { ArrowLeft, ArrowUpRight, MapPin, TrainFront } from 'lucide-react';
+import {
+  getGetCurrentPremiumPassQueryKey,
+  getGetSubscriptionAccessPolicyQueryKey,
+  useGetCurrentPremiumPass,
+  useGetSubscriptionAccessPolicy,
+} from '@workspace/api-client-react';
 import { AppShell } from '../components/AppShell';
+import { PremiumLockedCard, PremiumUnlockDialog, type LockedPremiumItem } from '../components/PremiumUnlock';
 import { curatedPlacePhotos } from '../data/place-photos';
 import { guideEntries } from '../data/guide';
+import { useAuth } from '../lib/auth-client';
 import { isProgrammaticGuideEntry } from '../lib/seo';
 import './GuideEntryDetailsPage.css';
 
 export function GuideEntryDetailsPage({ category, entryId }: { category: 'Food & drink' | 'Places to see'; entryId: string }) {
+  const { isSignedIn } = useAuth();
+  const accessPolicy = useGetSubscriptionAccessPolicy({
+    query: { queryKey: getGetSubscriptionAccessPolicyQueryKey(), staleTime: 15_000 },
+  });
+  const currentPremiumPass = useGetCurrentPremiumPass({
+    query: { queryKey: getGetCurrentPremiumPassQueryKey(), enabled: isSignedIn === true, staleTime: 30_000 },
+    request: { credentials: 'include' },
+  });
+  const [lockedPremiumItem, setLockedPremiumItem] = useState<LockedPremiumItem | null>(null);
   const entry = guideEntries.find((item) => item.id === entryId && item.category === category);
+  const freeLimit = category === 'Food & drink'
+    ? accessPolicy.data?.freeLimits.eat ?? 50
+    : accessPolicy.data?.freeLimits.attractions ?? 10;
+  const freeIds = new Set(guideEntries
+    .filter((item) => item.category === category)
+    .slice(0, freeLimit)
+    .map((item) => item.id));
+  const isLocked = (accessPolicy.data?.enabled ?? true)
+    && currentPremiumPass.data?.pass?.hasPremiumAccess !== true
+    && Boolean(entry && !freeIds.has(entry.id));
   if (!entry || !isProgrammaticGuideEntry(entry)) {
     return (
       <AppShell eyebrow="Bangkok guide" title="Guide not found" intro="This guide entry is not available.">
         <Link className="button-secondary" href={category === 'Food & drink' ? '/guide/food' : '/guide/places'}>Back to the guide</Link>
+      </AppShell>
+    );
+  }
+  if (isLocked) {
+    return (
+      <AppShell eyebrow="Premium feature" title={entry.name} intro={entry.location}>
+        <div className="guide-entry-detail">
+          <PremiumLockedCard
+            title={entry.name}
+            subtitle={entry.location}
+            imageUrl={entry.imageUrl ?? curatedPlacePhotos[entry.id]?.imageUrl}
+            imageAlt={entry.imageAlt ?? curatedPlacePhotos[entry.id]?.imageAlt}
+            feature={category === 'Food & drink' ? 'Eat' : 'Attractions'}
+            onUnlock={setLockedPremiumItem}
+          />
+          <Link className="button-secondary" href={category === 'Food & drink' ? '/guide/food' : '/guide/places'}>Back to the guide</Link>
+          <PremiumUnlockDialog item={lockedPremiumItem} onClose={() => setLockedPremiumItem(null)} />
+        </div>
       </AppShell>
     );
   }

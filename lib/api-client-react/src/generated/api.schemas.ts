@@ -176,6 +176,43 @@ export interface MetroUsage {
   resetsAt: string;
 }
 
+export type SubscriptionAccessPolicyFreeLimits = {
+  hotels: 100;
+  eat: 50;
+  attractions: 10;
+  markets: 50;
+  metroCalculationsPerDay: 5;
+};
+
+export interface SubscriptionAccessPolicy {
+  enabled: boolean;
+  freeLimits: SubscriptionAccessPolicyFreeLimits;
+}
+
+export interface UpdateSubscriptionAccessPolicy {
+  enabled: boolean;
+}
+
+export interface SubscriptionMonthlySummary {
+  /** @pattern ^\d{4}-\d{2}$ */
+  month: string;
+  /** @minimum 0 */
+  paidAccounts: number;
+  /** @minimum 0 */
+  passPurchases: number;
+}
+
+export interface AdminSubscriptionSummary {
+  policy: SubscriptionAccessPolicy;
+  /** @minimum 0 */
+  totalPaidAccounts: number;
+  /** @minimum 0 */
+  activePremiumPasses: number;
+  /** @minimum 0 */
+  totalCapturedPassPurchases: number;
+  monthly: SubscriptionMonthlySummary[];
+}
+
 export type SubscriptionCheckoutSessionPeriod = typeof SubscriptionCheckoutSessionPeriod[keyof typeof SubscriptionCheckoutSessionPeriod];
 
 

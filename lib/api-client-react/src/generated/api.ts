@@ -62,6 +62,7 @@ import type {
   AdminSeoReviewResponse,
   AdminSessionList,
   AdminSessionRevocation,
+  AdminSubscriptionSummary,
   AdminUser,
   AdminUserDeleteInput,
   AdminUserDeleteResponse,
@@ -145,6 +146,7 @@ import type {
   SiteFeedbackReceipt,
   SiteSettings,
   SiteSettingsUpdate,
+  SubscriptionAccessPolicy,
   SubscriptionCheckoutSession,
   SubscriptionConfig,
   SubscriptionVerification,
@@ -162,6 +164,7 @@ import type {
   TripShare,
   TripShareInput,
   TripUpdate,
+  UpdateSubscriptionAccessPolicy,
   UserNotificationList,
   VerifyPremiumPassInput,
   VerifySubscriptionInput
@@ -748,6 +751,248 @@ export const useRecordMetroCalculationUsage = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getRecordMetroCalculationUsageMutationOptions(options));
+    }
+
+export const getGetSubscriptionAccessPolicyUrl = () => {
+
+
+
+
+  return `/api/subscriptions/access-policy`
+}
+
+/**
+ * @summary Get the public Premium feature access policy
+ */
+export const getSubscriptionAccessPolicy = async ( options?: Parameters<typeof customFetch>[1]): Promise<SubscriptionAccessPolicy> => {
+
+  return customFetch<SubscriptionAccessPolicy>(getGetSubscriptionAccessPolicyUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSubscriptionAccessPolicyQueryKey = () => {
+    return [
+    `/api/subscriptions/access-policy`
+    ] as const;
+    }
+
+
+export const getGetSubscriptionAccessPolicyQueryOptions = <TData = Awaited<ReturnType<typeof getSubscriptionAccessPolicy>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionAccessPolicy>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSubscriptionAccessPolicyQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSubscriptionAccessPolicy>>> = ({ signal }) => getSubscriptionAccessPolicy({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionAccessPolicy>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSubscriptionAccessPolicyQueryResult = NonNullable<Awaited<ReturnType<typeof getSubscriptionAccessPolicy>>>
+export type GetSubscriptionAccessPolicyQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get the public Premium feature access policy
+ */
+
+export function useGetSubscriptionAccessPolicy<TData = Awaited<ReturnType<typeof getSubscriptionAccessPolicy>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionAccessPolicy>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSubscriptionAccessPolicyQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdminSubscriptionSummaryUrl = () => {
+
+
+
+
+  return `/api/admin/subscriptions/summary`
+}
+
+/**
+ * @summary Get aggregate Premium pass totals and monthly paid accounts
+ */
+export const getAdminSubscriptionSummary = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminSubscriptionSummary> => {
+
+  return customFetch<AdminSubscriptionSummary>(getGetAdminSubscriptionSummaryUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminSubscriptionSummaryQueryKey = () => {
+    return [
+    `/api/admin/subscriptions/summary`
+    ] as const;
+    }
+
+
+export const getGetAdminSubscriptionSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getAdminSubscriptionSummary>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminSubscriptionSummary>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminSubscriptionSummaryQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminSubscriptionSummary>>> = ({ signal }) => getAdminSubscriptionSummary({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminSubscriptionSummary>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminSubscriptionSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminSubscriptionSummary>>>
+export type GetAdminSubscriptionSummaryQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get aggregate Premium pass totals and monthly paid accounts
+ */
+
+export function useGetAdminSubscriptionSummary<TData = Awaited<ReturnType<typeof getAdminSubscriptionSummary>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminSubscriptionSummary>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminSubscriptionSummaryQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateAdminSubscriptionAccessPolicyUrl = () => {
+
+
+
+
+  return `/api/admin/subscriptions/access-policy`
+}
+
+/**
+ * @summary Enable or disable Premium feature limits
+ */
+export const updateAdminSubscriptionAccessPolicy = async (updateSubscriptionAccessPolicy: UpdateSubscriptionAccessPolicy, options?: Parameters<typeof customFetch>[1]): Promise<SubscriptionAccessPolicy> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SubscriptionAccessPolicy>(getUpdateAdminSubscriptionAccessPolicyUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(updateSubscriptionAccessPolicy)
+  }
+);}
+
+
+
+
+
+export const getUpdateAdminSubscriptionAccessPolicyMutationKey = () => ['updateAdminSubscriptionAccessPolicy'] as const;
+
+export const getUpdateAdminSubscriptionAccessPolicyMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminSubscriptionAccessPolicy>>, TError,UpdateAdminSubscriptionAccessPolicyMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminSubscriptionAccessPolicy>>, TError,UpdateAdminSubscriptionAccessPolicyMutationVariables, TContext> => {
+
+const mutationKey = getUpdateAdminSubscriptionAccessPolicyMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminSubscriptionAccessPolicy>>, UpdateAdminSubscriptionAccessPolicyMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateAdminSubscriptionAccessPolicy(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminSubscriptionAccessPolicyMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminSubscriptionAccessPolicy>>>
+    export type UpdateAdminSubscriptionAccessPolicyMutationBody = BodyType<UpdateSubscriptionAccessPolicy>
+    export type UpdateAdminSubscriptionAccessPolicyMutationError = ErrorType<void>
+    export type UpdateAdminSubscriptionAccessPolicyMutationVariables = {data: BodyType<UpdateSubscriptionAccessPolicy>}
+
+    /**
+ * @summary Enable or disable Premium feature limits
+ */
+export const useUpdateAdminSubscriptionAccessPolicy = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminSubscriptionAccessPolicy>>, TError,UpdateAdminSubscriptionAccessPolicyMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminSubscriptionAccessPolicy>>,
+        TError,
+        UpdateAdminSubscriptionAccessPolicyMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateAdminSubscriptionAccessPolicyMutationOptions(options));
     }
 
 export const getVerifySubscriptionCheckoutUrl = () => {

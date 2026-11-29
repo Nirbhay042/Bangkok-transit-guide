@@ -1,27 +1,36 @@
-import { and, desc, eq, gt, isNull, lt, lte, or, sql } from "drizzle-orm";
-import { Router, type IRouter } from "express";
+import { and, count, desc, eq, gte, gt, isNull, lt, lte, or, sql } from "drizzle-orm";
+import { Router, type IRouter, type NextFunction, type Request, type Response } from "express";
 import {
   db,
   metroDailyUsageTable,
   metroUsageRequestsTable,
+  razorpayPremiumPassPaymentsTable,
   razorpayPremiumPassesTable,
   razorpayPaymentsTable,
   razorpaySubscriptionsTable,
   razorpayWebhookEventsTable,
+  siteSettingsTable,
 } from "@workspace/db";
 import {
   CancelCurrentSubscriptionParams,
   CancelCurrentSubscriptionResponse,
   CreateSubscriptionResponse,
   GetCurrentSubscriptionResponse,
+  GetAdminSubscriptionSummaryResponse,
   GetSubscriptionConfigResponse,
+  GetSubscriptionAccessPolicyResponse,
   RecordMetroCalculationUsageBody,
   ReceiveRazorpayWebhookResponse,
+  UpdateAdminSubscriptionAccessPolicyBody,
   VerifySubscriptionCheckoutBody,
   VerifySubscriptionCheckoutResponse,
 } from "@workspace/api-zod";
-import { optionalAuth, requireAuth, requireUserId } from "../middlewares/auth";
+import type { SubscriptionAccessPolicy } from "@workspace/api-zod";
+import { optionalAuth, requireAdmin, requireAuth, requireUserId } from "../middlewares/auth";
 import { processPremiumPassWebhook } from "./premiumPasses";
+import { isAllowedOrigin } from "../lib/originPolicy";
+import { writeAdminAuditEvent } from "../lib/errorMonitoring";
+import { getBangkokDateKey, getBangkokMonthStart } from "../lib/siteAnalytics";
 import {
   epochSecondsToDate,
   getRazorpayPlanDetails,
@@ -60,12 +69,66 @@ import {
 
 const router: IRouter = Router();
 const METRO_USAGE_CLEANUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
+const PREMIUM_ACCESS_POLICY_KEY = "premium_access_policy";
+const PREMIUM_ACCESS_ENABLED_BY_DEFAULT = true;
 let lastMetroUsageCleanupAt = 0;
+
+const subscriptionFreeLimits = {
+  hotels: 100,
+  eat: 50,
+  attractions: 10,
+  markets: 50,
+  metroCalculationsPerDay: FREE_METRO_CALCULATIONS_PER_DAY,
+} as const;
+
+async function readSubscriptionAccessPolicy(): Promise<SubscriptionAccessPolicy> {
+  const [row] = await db.select({ value: siteSettingsTable.value })
+    .from(siteSettingsTable)
+    .where(eq(siteSettingsTable.key, PREMIUM_ACCESS_POLICY_KEY))
+    .limit(1);
+  return GetSubscriptionAccessPolicyResponse.parse({
+    enabled: typeof row?.value.enabled === "boolean"
+      ? row.value.enabled
+      : PREMIUM_ACCESS_ENABLED_BY_DEFAULT,
+    freeLimits: subscriptionFreeLimits,
+  });
+}
+
+function requireSameOriginSubscriptionAdmin(req: Request, res: Response, next: NextFunction): void {
+  const origin = req.get("origin");
+  if ((origin && (origin === "null" || !isAllowedOrigin(origin)))
+    || req.get("sec-fetch-site") === "cross-site") {
+    res.status(403).json({ error: "Request origin is not allowed." });
+    return;
+  }
+  next();
+}
 
 router.post("/subscriptions/metro-usage", optionalAuth, async (req, res): Promise<void> => {
   const parsed = RecordMetroCalculationUsageBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "A valid usage request identifier is required." });
+    return;
+  }
+  let accessPolicy: SubscriptionAccessPolicy;
+  try {
+    accessPolicy = await readSubscriptionAccessPolicy();
+  } catch (error) {
+    req.log.error({ err: error }, "Premium access policy could not be read for Metro usage");
+    res.status(503).json({ error: "Metro usage limits could not be checked. Please try again." });
+    return;
+  }
+  const usageDate = getBangkokUsageDate();
+  const resetsAt = getNextBangkokMidnight(usageDate);
+  if (!accessPolicy.enabled) {
+    res.json({
+      allowed: true,
+      premium: false,
+      used: 0,
+      limit: FREE_METRO_CALCULATIONS_PER_DAY,
+      remaining: null,
+      resetsAt: resetsAt.toISOString(),
+    });
     return;
   }
   const { requestId } = parsed.data;
@@ -83,8 +146,6 @@ router.post("/subscriptions/metro-usage", optionalAuth, async (req, res): Promis
     accountHash ? [visitorHash, accountHash] : [visitorHash],
     secret,
   );
-  const usageDate = getBangkokUsageDate();
-  const resetsAt = getNextBangkokMidnight(usageDate);
   const retentionCutoff = getMetroUsageRetentionCutoff(usageDate);
   const shouldCleanupOldMetroUsage = Date.now() - lastMetroUsageCleanupAt >= METRO_USAGE_CLEANUP_INTERVAL_MS;
   if (shouldCleanupOldMetroUsage) lastMetroUsageCleanupAt = Date.now();
@@ -210,6 +271,116 @@ router.post("/subscriptions/metro-usage", optionalAuth, async (req, res): Promis
     res.status(503).json({ error: "Metro usage limits could not be checked. Please try again." });
   }
 });
+
+router.get("/subscriptions/access-policy", async (req, res): Promise<void> => {
+  try {
+    res.setHeader("Cache-Control", "public, max-age=20, stale-while-revalidate=40");
+    res.json(await readSubscriptionAccessPolicy());
+  } catch (error) {
+    req.log.error({ err: error }, "Public Premium access policy could not be read");
+    res.status(503).json({ error: "Premium access settings are temporarily unavailable." });
+  }
+});
+
+router.get("/admin/subscriptions/summary", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  try {
+    const now = new Date();
+    const rangeStart = getBangkokMonthStart(now, -11);
+    const monthExpression = sql<string>`to_char(${razorpayPremiumPassPaymentsTable.createdAt} at time zone 'Asia/Bangkok', 'YYYY-MM')`;
+    const [totals, activePasses, monthlyRows, policy] = await Promise.all([
+      db.select({
+        totalPaidAccounts: sql<number>`count(distinct ${razorpayPremiumPassPaymentsTable.userId})`,
+        totalCapturedPassPurchases: count(razorpayPremiumPassPaymentsTable.id),
+      })
+        .from(razorpayPremiumPassPaymentsTable)
+        .where(eq(razorpayPremiumPassPaymentsTable.status, "captured")),
+      db.select({ count: count(razorpayPremiumPassesTable.id) })
+        .from(razorpayPremiumPassesTable)
+        .where(and(
+          eq(razorpayPremiumPassesTable.status, "captured"),
+          lte(razorpayPremiumPassesTable.startsAt, now),
+          gt(razorpayPremiumPassesTable.expiresAt, now),
+        )),
+      db.select({
+        month: monthExpression,
+        paidAccounts: sql<number>`count(distinct ${razorpayPremiumPassPaymentsTable.userId})`,
+        passPurchases: count(razorpayPremiumPassPaymentsTable.id),
+      })
+        .from(razorpayPremiumPassPaymentsTable)
+        .where(and(
+          eq(razorpayPremiumPassPaymentsTable.status, "captured"),
+          gte(razorpayPremiumPassPaymentsTable.createdAt, rangeStart),
+        ))
+        .groupBy(monthExpression)
+        .orderBy(monthExpression),
+      readSubscriptionAccessPolicy(),
+    ]);
+    const monthlyByKey = new Map(monthlyRows.map((row) => [row.month, row]));
+    const monthly = Array.from({ length: 12 }, (_, index) => {
+      const monthStart = getBangkokMonthStart(now, index - 11);
+      const month = getBangkokDateKey(monthStart).slice(0, 7);
+      const row = monthlyByKey.get(month);
+      return {
+        month,
+        paidAccounts: Number(row?.paidAccounts ?? 0),
+        passPurchases: Number(row?.passPurchases ?? 0),
+      };
+    });
+    res.json(GetAdminSubscriptionSummaryResponse.parse({
+      policy,
+      totalPaidAccounts: Number(totals[0]?.totalPaidAccounts ?? 0),
+      activePremiumPasses: Number(activePasses[0]?.count ?? 0),
+      totalCapturedPassPurchases: Number(totals[0]?.totalCapturedPassPurchases ?? 0),
+      monthly,
+    }));
+  } catch (error) {
+    req.log.error({ err: error }, "Admin Premium subscription summary could not be loaded");
+    res.status(503).json({ error: "Premium subscription reports are temporarily unavailable." });
+  }
+});
+
+router.patch(
+  "/admin/subscriptions/access-policy",
+  requireAuth,
+  requireAdmin,
+  requireSameOriginSubscriptionAdmin,
+  async (req, res): Promise<void> => {
+    const parsed = UpdateAdminSubscriptionAccessPolicyBody.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    try {
+      const userId = requireUserId(req);
+      await db.insert(siteSettingsTable)
+        .values({
+          key: PREMIUM_ACCESS_POLICY_KEY,
+          value: { enabled: parsed.data.enabled },
+          updatedBy: userId,
+          updatedAt: new Date(),
+        })
+        .onConflictDoUpdate({
+          target: siteSettingsTable.key,
+          set: {
+            value: { enabled: parsed.data.enabled },
+            updatedBy: userId,
+            updatedAt: new Date(),
+          },
+        });
+      await writeAdminAuditEvent(
+        userId,
+        parsed.data.enabled ? "subscriptions.access_policy.enable" : "subscriptions.access_policy.disable",
+      );
+      res.json(GetSubscriptionAccessPolicyResponse.parse({
+        enabled: parsed.data.enabled,
+        freeLimits: subscriptionFreeLimits,
+      }));
+    } catch (error) {
+      req.log.error({ err: error }, "Admin Premium access policy could not be updated");
+      res.status(503).json({ error: "Premium access settings could not be saved." });
+    }
+  },
+);
 
 router.get("/subscriptions/config", (_req, res): void => {
   const planDetails = getRazorpayPlanDetails();
