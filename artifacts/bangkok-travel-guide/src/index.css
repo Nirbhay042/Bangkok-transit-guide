@@ -6045,6 +6045,42 @@ main[style*="min-height: 100dvh"] {
   gap: 12px;
 }
 
+.admin-subscriptions-shortcut {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--guide-line, #ded7c7);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.admin-subscriptions-shortcut__icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 11px;
+  background: #eef2ff;
+  color: #3556a6;
+}
+
+.admin-subscriptions-shortcut > div:nth-child(2) {
+  flex: 1;
+}
+
+.admin-subscriptions-shortcut strong {
+  color: #18243c;
+  font-size: 14px;
+}
+
+.admin-subscriptions-shortcut p {
+  margin: 4px 0 0;
+  color: #637087;
+  font-size: 12px;
+}
+
 .admin-metric,
 .admin-system-card,
 .admin-error-card {
@@ -6451,6 +6487,19 @@ main[style*="min-height: 100dvh"] {
 
   .admin-tabs .admin-refresh {
     margin-left: 0;
+  }
+
+  .admin-subscriptions-shortcut {
+    flex-wrap: wrap;
+  }
+
+  .admin-subscriptions-shortcut > div:nth-child(2) {
+    min-width: calc(100% - 60px);
+  }
+
+  .admin-subscriptions-shortcut > .admin-action {
+    width: 100%;
+    justify-content: center;
   }
 
   .admin-audit-list article {

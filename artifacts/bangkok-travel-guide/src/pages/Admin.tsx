@@ -386,6 +386,16 @@ export default function Admin() {
     }
   };
 
+  const selectTab = (nextTab: AdminTab) => {
+    setTab(nextTab);
+    setFeedback("");
+    setPage(0);
+    const url = new URL(window.location.href);
+    if (nextTab === "overview") url.searchParams.delete("tab");
+    else url.searchParams.set("tab", nextTab);
+    window.history.replaceState(window.history.state, "", url);
+  };
+
   const tabs = useMemo(() => [
     { id: "overview" as const, label: "Overview", Icon: Activity },
     { id: "analytics" as const, label: "Analytics", Icon: Eye },
@@ -428,7 +438,7 @@ export default function Admin() {
       <div className="admin-console">
         <nav className="admin-tabs" aria-label="Admin sections">
           {tabs.map(({ id, label, Icon }) => (
-            <button className={tab === id ? "is-active" : ""} type="button" key={id} onClick={() => { setTab(id); setFeedback(""); setPage(0); }}>
+            <button className={tab === id ? "is-active" : ""} type="button" key={id} onClick={() => selectTab(id)}>
               <Icon size={16} aria-hidden="true" />{label}
             </button>
           ))}
@@ -451,6 +461,14 @@ export default function Admin() {
                     </article>
                   ))}
                 </div>
+                <section className="admin-subscriptions-shortcut" aria-label="Subscription controls">
+                  <div className="admin-subscriptions-shortcut__icon"><CreditCard size={19} aria-hidden="true" /></div>
+                  <div>
+                    <strong>Subscriptions and free limits</strong>
+                    <p>Review paid Premium passes and control whether feature limits are active.</p>
+                  </div>
+                  <button className="admin-action" type="button" onClick={() => selectTab("subscriptions")}>Subscriptions</button>
+                </section>
                 <div className="admin-system-grid">
                   <article className="admin-system-card">
                     <span className="admin-system-icon"><Database size={18} /></span>
@@ -471,7 +489,7 @@ export default function Admin() {
                 <section className="admin-section" aria-label="Recent registrations">
                   <div className="admin-section-heading">
                     <div><span className="mini-label">LATEST ACCOUNTS</span><h2>Recently registered</h2></div>
-                    <button type="button" className="admin-action" onClick={() => setTab("users")}>Open user management</button>
+                    <button type="button" className="admin-action" onClick={() => selectTab("users")}>Open user management</button>
                   </div>
                   {summary?.recentRegistrations.length ? (
                     <div className="admin-table-wrap">
