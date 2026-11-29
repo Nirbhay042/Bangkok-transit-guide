@@ -147,6 +147,15 @@ RAZORPAY_MODE = "test"
 
 [userenv.production]
 AUTH_EMAIL_FROM = "Bangkok Transit Guide <alerts@mail.bangkoktransitguide.com>"
+RAZORPAY_LIVE_CHECKOUT_APPROVED = "true"
+RAZORPAY_MODE = "live"
+RAZORPAY_PLAN_AMOUNT_MINOR = "130"
+RAZORPAY_PLAN_CURRENCY = "USD"
+RAZORPAY_PLAN_DESCRIPTION = "Premium removes the daily Metro calculation limit"
+RAZORPAY_PLAN_INTERVAL = "1"
+RAZORPAY_PLAN_NAME = "Bangkok Transit Guide Premium Weekly"
+RAZORPAY_PLAN_PERIOD = "weekly"
+RAZORPAY_SUBSCRIPTION_TOTAL_CYCLES = "119"
 
 [nix]
 channel = "stable-25_05"

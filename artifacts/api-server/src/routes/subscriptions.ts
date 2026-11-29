@@ -312,7 +312,7 @@ router.post("/subscriptions/verify", requireAuth, async (req, res): Promise<void
 
   const credentials = getProviderCredentials();
   if (!credentials) {
-    res.status(503).json({ error: "Razorpay Test Mode verification is unavailable." });
+    res.status(503).json({ error: "Payment verification is not configured for this environment." });
     return;
   }
   if (!isValidCheckoutSignature(
@@ -464,7 +464,7 @@ router.post("/subscriptions/:id/cancel", requireAuth, async (req, res): Promise<
 
   const credentials = getProviderCredentials();
   if (!credentials) {
-    res.status(503).json({ error: "Razorpay Test Mode is unavailable." });
+    res.status(503).json({ error: "Subscription management is not configured for this environment." });
     return;
   }
 

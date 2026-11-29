@@ -276,11 +276,13 @@ export default function SubscriptionCheckout() {
                   </p>
                 )}
                 <div className="subscription-checkout__divider" />
-                <p className="subscription-checkout__fineprint">
-                  {config?.testModeOnly
-                    ? 'Checkout is running in test mode. No live payment will be taken.'
-                    : 'Live checkout is enabled. Real payment will be taken by Razorpay if you confirm.'}
-                </p>
+                {config?.checkoutAvailable && (
+                  <p className="subscription-checkout__fineprint">
+                    {config.testModeOnly
+                      ? 'Checkout is running in test mode. No live payment will be taken.'
+                      : 'Live checkout is enabled. Real payment will be taken by Razorpay if you confirm.'}
+                  </p>
+                )}
                 {!config?.checkoutAvailable && (
                   <div className="subscription-checkout__unavailable" role="status" data-testid="status-checkout-unavailable">
                     <CircleAlert size={18} aria-hidden="true" />
