@@ -17,7 +17,6 @@ import { AppShell } from './AppShell';
 import { SeoFaqSection } from './SeoFaqSection';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { mapUiTranslations } from '../i18n/templateTranslations';
-import { premiumAccessTranslations } from '../i18n/premiumAccessTranslations';
 import { metroFieldTranslations } from '../i18n/metroFieldTranslations';
 import { getProvidedRouteOptions, type ProvidedRouteOptions } from '../data/metro-route-options';
 import { trackAnalyticsFeature } from '../lib/siteAnalyticsEvents';
@@ -297,7 +296,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const { locale } = useLanguage();
   const { userId } = useAuth();
   const offlineText = (source: string) => metroFieldTranslations[locale]?.[source] ?? source;
-  const premiumText = (source: string) => premiumAccessTranslations[locale]?.[source] ?? source;
   const routeMaskId = `metro-route-reveal-${useId().replace(/:/g, '')}`;
   const mapViewportRef = useRef<HTMLDivElement>(null);
   const mapCanvasRef = useRef<HTMLDivElement>(null);
@@ -1074,23 +1072,9 @@ export function MetroSections({ section }: { section: MetroSection }) {
             )}
             {routeQuota?.pairKey === routePairKey && routeQuota.status === 'error' && (
               <p className="metro-route-data-status is-error" role="alert">
-                {premiumText('Your daily Metro limit could not be checked. Check your connection and try again.')}
-                {' '}
-                <button type="button" className="button-secondary" onClick={() => setQuotaRetry((value) => value + 1)}>
-                  {offlineText('Try again')}
-                </button>
+                {offlineText('Your daily Metro limit could not be checked. Check your connection and try again.')}
               </p>
             )}
-            {routeQuota?.pairKey === routePairKey
-              && routeQuota.status === 'allowed'
-              && routeQuota.remaining !== null
-              && routeQuota.remaining !== undefined && (
-                <p className="metro-route-data-status" role="status">
-                  {premiumText('Free Metro calculations remaining today: {{0}} of {{1}}.')
-                    .replace('{{0}}', String(routeQuota.remaining))
-                    .replace('{{1}}', String(routeQuota.limit))}
-                </p>
-              )}
             {selectedFrom && selectedTo && selectedFrom.name !== selectedTo.name
               && isOnline && !routeDataLoading && !routeDataFailed && !providedRouteOptions && (
                 <p className="metro-route-data-status" role="status">

@@ -442,13 +442,13 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     setHotelState('loading');
     setHotelError('');
     fetchDashboardMapPlaces({ force: hotelAttempt > 0, signal: controller.signal })
-      .then((places) => {
+      .then(({ places, notice }) => {
         if (!active) return;
         knownMapPlacesRef.current = places;
         setHotels(places.filter((place) => place.category === 'Hotels'));
         setOsmGuidePlaces(places.filter((place) => place.category !== 'Hotels'));
-        setHotelState('ready');
-        setHotelError('');
+        setHotelState(notice ? 'stale' : 'ready');
+        setHotelError(notice ?? '');
       })
       .catch((error: unknown) => {
         if (!active || controller.signal.aborted) return;

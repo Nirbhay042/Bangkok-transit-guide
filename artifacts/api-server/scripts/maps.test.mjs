@@ -4,6 +4,7 @@ import {
   decodeValhallaPolyline,
   isNearbyCategory,
   isValidCoordinate,
+  mapCategoryFromOsm,
   parseMapRouteRequest,
   parseMapSearchParams,
   parseNearbyMapQuery,
@@ -38,6 +39,12 @@ test("map coordinate validation accepts zero and rejects invalid ranges", () => 
   assert.equal(isValidCoordinate(90, 180), true);
   assert.equal(isValidCoordinate(90.01, 0), false);
   assert.equal(isValidCoordinate(13, Number.NaN), false);
+});
+
+test("Photon classifies mapped train-station buildings without relabeling bus stops", () => {
+  assert.equal(mapCategoryFromOsm("building", "train_station"), "Metro stations");
+  assert.equal(mapCategoryFromOsm("public_transport", "station"), "Metro stations");
+  assert.notEqual(mapCategoryFromOsm("highway", "bus_stop"), "Metro stations");
 });
 
 test("Photon search parameters are trimmed and bounded", () => {

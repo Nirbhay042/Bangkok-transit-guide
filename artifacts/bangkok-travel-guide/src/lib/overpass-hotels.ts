@@ -21,7 +21,7 @@ type OverpassElement = {
 };
 
 type OverpassResponse = { elements?: OverpassElement[] };
-type CacheRecord = { savedAt: number; places: BangkokMapPlace[] };
+type CacheRecord = { savedAt: number; places: BangkokMapPlace[]; notice?: string };
 
 export class OverpassHotelsError extends Error {
   readonly status?: number;
@@ -63,7 +63,7 @@ export function getCachedBangkokMapPlaces(): { places: BangkokMapPlace[]; stale:
   return { places: record.places, stale: Date.now() - record.savedAt > CACHE_TTL_MS };
 }
 
-export function getCachedDashboardMapPlaces(): { places: BangkokMapPlace[]; stale: boolean } | null {
+export function getCachedDashboardMapPlaces(): { places: BangkokMapPlace[]; stale: boolean; notice?: string } | null {
   try {
     const raw = localStorage.getItem(DASHBOARD_CACHE_KEY);
     if (!raw) return null;
@@ -73,7 +73,7 @@ export function getCachedDashboardMapPlaces(): { places: BangkokMapPlace[]; stal
       localStorage.removeItem(DASHBOARD_CACHE_KEY);
       return null;
     }
-    return { places: record.places, stale: age > CACHE_TTL_MS };
+    return { places: record.places, stale: age > CACHE_TTL_MS, ...(record.notice ? { notice: record.notice } : {}) };
   } catch {
     return null;
   }
@@ -82,22 +82,34 @@ export function getCachedDashboardMapPlaces(): { places: BangkokMapPlace[]; stal
 export async function fetchDashboardMapPlaces(options: {
   force?: boolean;
   signal?: AbortSignal;
-} = {}): Promise<BangkokMapPlace[]> {
+} = {}): Promise<{ places: BangkokMapPlace[]; notice?: string }> {
   if (!options.force) {
     const cached = getCachedDashboardMapPlaces();
-    if (cached && !cached.stale) return cached.places;
+    if (cached && !cached.stale) {
+      return { places: cached.places, ...(cached.notice ? { notice: cached.notice } : {}) };
+    }
   }
   try {
     const requestOptions = { signal: options.signal, credentials: 'include' as const };
-    const [allPlacesResponse, stationResponse] = await Promise.all([
+    const [allPlacesResult, stationResult] = await Promise.allSettled([
       getBangkokMapPlacesApi({ category: 'all' }, requestOptions),
       getBangkokMapPlacesApi({ category: 'Metro stations' }, requestOptions),
     ]);
+    if (allPlacesResult.status === 'rejected' && stationResult.status === 'rejected') {
+      throw allPlacesResult.reason;
+    }
+    const allPlaces = allPlacesResult.status === 'fulfilled' ? allPlacesResult.value.places : [];
+    const stationPlaces = stationResult.status === 'fulfilled' ? stationResult.value.places : [];
+    const notice = allPlacesResult.status === 'rejected'
+      ? 'The OpenStreetMap places service is temporarily unavailable. Showing the station results found by Photon instead.'
+      : stationResult.status === 'rejected'
+        ? 'The station list could not be refreshed. Showing map places currently available from OpenStreetMap.'
+        : undefined;
     const categories: BangkokMapPlace['category'][] = [
       'Attractions', 'Hotels', 'Shopping', 'Restaurants', 'Parks',
       'Temples', 'Metro stations', 'Hospitals', 'Pharmacies',
     ];
-    const places = [...allPlacesResponse.places, ...stationResponse.places].flatMap((place): BangkokMapPlace[] => {
+    const places = [...allPlaces, ...stationPlaces].flatMap((place): BangkokMapPlace[] => {
       const position: [number, number] = [place.latitude, place.longitude];
       if (!categories.includes(place.category as BangkokMapPlace['category'])
         || !isPointInBangkok(position)) return [];
@@ -113,11 +125,15 @@ export async function fetchDashboardMapPlaces(options: {
     });
     const uniquePlaces = [...new Map(places.map((place) => [place.id, place])).values()];
     try {
-      localStorage.setItem(DASHBOARD_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), places: uniquePlaces } satisfies CacheRecord));
+      localStorage.setItem(DASHBOARD_CACHE_KEY, JSON.stringify({
+        savedAt: Date.now(),
+        places: uniquePlaces,
+        ...(notice ? { notice } : {}),
+      } satisfies CacheRecord));
     } catch {
       // Private browsing can disable storage; the current map response remains usable.
     }
-    return uniquePlaces;
+    return { places: uniquePlaces, ...(notice ? { notice } : {}) };
   } catch (error) {
     if (error instanceof OverpassHotelsError) throw error;
     const status = error && typeof error === 'object' && 'status' in error

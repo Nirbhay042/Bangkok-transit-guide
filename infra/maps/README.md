@@ -1,6 +1,6 @@
 # Bangkok map services
 
-This Compose file is an **unprovisioned deployment template** for services that do not fit safely inside the website/API process. It does not download or commit map datasets, publish ports publicly, or switch the app to live services. The website continues to use Photon and Overpass public endpoints where allowed; production driving/walking needs a private Valhalla URL, and transit stays unavailable until a private MOTIS service is prepared.
+This Compose file is an **unprovisioned deployment template** for services that do not fit safely inside the website/API process. It does not download or commit map datasets, publish ports publicly, or switch the app to live services. Production driving/walking needs a private Valhalla URL, and transit stays unavailable until a private MOTIS service is prepared. The public Overpass service returned HTTP 502 for Bangkok-area queries during implementation; category-focused nearby search uses Photon-derived OSM results first, which are useful but not exhaustive. Use a reliable private `OVERPASS_BASE_URL` as the primary source for full POI coverage.
 
 ## Prepare the host
 
@@ -24,7 +24,8 @@ Set these **server-side** environment variables in the API deployment's secrets/
 - `VALHALLA_BASE_URL` — private Valhalla root URL; production road and walking routes return a clear unavailable response until this is set.
 - `MOTIS_BASE_URL` — private MOTIS root URL; transit stays disabled until configured.
 - `PHOTON_BASE_URL` — optional Photon root URL. The app currently uses the public Photon endpoint when omitted, with server-side limits and caching; public demo usage is not guaranteed.
-- `OVERPASS_BASE_URL` — optional Overpass API endpoint. The app currently uses the public Overpass endpoint when omitted, with request limits and caching.
+- `OVERPASS_BASE_URL` — optional Overpass API endpoint. The Dashboard uses Photon-derived, explicitly non-exhaustive results first to avoid waiting on overloaded public Overpass workers; Overpass is tried when Photon has no results.
+- `OVERPASS_PREFER_OVERPASS=true` — optional server setting for a reliable private Overpass service. This makes Overpass the primary POI source; use it only after checking that the endpoint can handle the selected Bangkok query volume.
 
 The MOTIS and Valhalla base URLs must be reachable over HTTPS or an authenticated private network. The API uses the providers' standard root paths (`/api/v6/plan` and `/route`).
 

@@ -30,14 +30,17 @@ export type RouteCoordinates = [number, number];
 
 export class MapProviderError extends Error {
   readonly statusCode: number;
+  readonly upstreamStatus?: number;
 
   constructor(
     message: string,
     statusCode: number,
+    upstreamStatus?: number,
   ) {
     super(message);
     this.name = "MapProviderError";
     this.statusCode = statusCode;
+    this.upstreamStatus = upstreamStatus;
   }
 }
 
@@ -133,7 +136,7 @@ async function fetchJson<T>(url: URL, init?: RequestInit): Promise<T> {
       },
     });
     if (!response.ok) {
-      throw new MapProviderError("The map data provider returned an error.", 502);
+      throw new MapProviderError("The map data provider returned an error.", 502, response.status);
     }
     return await response.json() as T;
   } catch (error) {
@@ -162,6 +165,10 @@ function providerBaseUrl(configured: string | undefined, fallback: string, label
 
 function photonBaseUrl(): URL {
   return providerBaseUrl(process.env.PHOTON_BASE_URL, PHOTON_DEFAULT_URL, "Photon");
+}
+
+function preferOverpassPrimary(): boolean {
+  return process.env.OVERPASS_PREFER_OVERPASS?.trim().toLowerCase() === "true";
 }
 
 function photonEndpoint(path: "api/" | "reverse"): URL {
@@ -217,7 +224,7 @@ function toPhotonFeatureLocation(feature: PhotonFeature, index: number): MapLoca
   };
 }
 
-function mapCategoryFromOsm(key: string, value: string): string {
+export function mapCategoryFromOsm(key: string, value: string): string {
   const v = value.toLowerCase();
   if (key === "tourism" && /hotel|hostel|guest_house|motel|resort|apartment/.test(v)) return "Hotels";
   if (key === "amenity" && /restaurant|cafe|fast_food|food_court|bar/.test(v)) return "Restaurants";
@@ -226,7 +233,9 @@ function mapCategoryFromOsm(key: string, value: string): string {
   if (key === "shop" || (key === "amenity" && /marketplace|supermarket/.test(v))) return "Shopping";
   if (key === "leisure" && /park|garden/.test(v)) return "Parks";
   if (key === "amenity" && v === "place_of_worship") return "Temples";
-  if (key === "railway" && /station|halt|tram_stop/.test(v)) return "Metro stations";
+  if ((key === "railway" && /station|halt|tram_stop/.test(v))
+    || (key === "building" && /train_station/.test(v))
+    || (key === "public_transport" && /station|platform/.test(v))) return "Metro stations";
   if (key === "tourism" || key === "historic") return "Attractions";
   return [key, value].filter(Boolean).join(": ") || "place";
 }
@@ -321,6 +330,104 @@ function osmFilters(category: MapNearbyCategory): string[] {
   return [...new Set(categories.flatMap((item) => filters[item]))];
 }
 
+async function photonStationFallback(): Promise<MapNearbyPlace[]> {
+  const queries = ["BTS station", "MRT station", "Airport Rail Link station"];
+  const results = await Promise.allSettled(queries.map(async (query) => {
+    const endpoint = photonEndpoint("api/");
+    endpoint.searchParams.set("q", query);
+    endpoint.searchParams.set("limit", "100");
+    endpoint.searchParams.set("lang", "en");
+    endpoint.searchParams.set("lat", String(BANGKOK_CENTER.latitude));
+    endpoint.searchParams.set("lon", String(BANGKOK_CENTER.longitude));
+    endpoint.searchParams.set("bbox", [
+      BANGKOK_BOUNDS.west,
+      BANGKOK_BOUNDS.south,
+      BANGKOK_BOUNDS.east,
+      BANGKOK_BOUNDS.north,
+    ].join(","));
+    const payload = await fetchJson<PhotonResponse>(endpoint, { headers: { "Accept-Language": "en" } });
+    return (payload.features ?? []).flatMap((feature, index): MapNearbyPlace[] => {
+      const location = toPhotonFeatureLocation(feature, index);
+      if (!location || location.category !== "Metro stations"
+        || location.latitude < BANGKOK_BOUNDS.south || location.latitude > BANGKOK_BOUNDS.north
+        || location.longitude < BANGKOK_BOUNDS.west || location.longitude > BANGKOK_BOUNDS.east) return [];
+      return [{
+        id: location.id,
+        name: location.name,
+        ...(location.address ? { address: location.address } : {}),
+        category: "Metro stations",
+        description: "Station search result from Photon using OpenStreetMap data.",
+        latitude: location.latitude,
+        longitude: location.longitude,
+        source: "OpenStreetMap",
+      }];
+    });
+  }));
+  const places = results.flatMap((result) => result.status === "fulfilled" ? result.value : []);
+  if (places.length === 0) throw new MapProviderError("Photon could not find Bangkok station results.", 502);
+  return [...new Map(places.map((place) => [place.id, place])).values()];
+}
+
+const PHOTON_NEARBY_TERMS: Record<MapCategory, string[]> = {
+  Hotels: ["hotel", "hostel"],
+  Restaurants: ["restaurant", "cafe"],
+  Hospitals: ["hospital", "clinic"],
+  Pharmacies: ["pharmacy"],
+  Shopping: ["shopping mall", "market"],
+  Parks: ["park"],
+  Temples: ["temple"],
+  Attractions: ["attraction", "museum"],
+  "Metro stations": ["BTS station", "MRT station", "Airport Rail Link station"],
+};
+
+async function photonNearbyFallback(
+  latitude: number,
+  longitude: number,
+  category: MapNearbyCategory,
+  radiusMeters: number,
+): Promise<MapNearbyPlace[]> {
+  const latitudeDelta = radiusMeters / 111_320;
+  const longitudeDelta = radiusMeters / (111_320 * Math.max(0.1, Math.cos(latitude * Math.PI / 180)));
+  const bbox = [
+    longitude - longitudeDelta,
+    latitude - latitudeDelta,
+    longitude + longitudeDelta,
+    latitude + latitudeDelta,
+  ].join(",");
+  const queries = category === "all"
+    ? MAP_CATEGORIES.map((item) => PHOTON_NEARBY_TERMS[item][0])
+    : PHOTON_NEARBY_TERMS[category];
+  const results = await Promise.allSettled(queries.map(async (query) => {
+    const endpoint = photonEndpoint("api/");
+    endpoint.searchParams.set("q", query);
+    endpoint.searchParams.set("limit", category === "all" ? "20" : "50");
+    endpoint.searchParams.set("lang", "en");
+    endpoint.searchParams.set("lat", String(latitude));
+    endpoint.searchParams.set("lon", String(longitude));
+    endpoint.searchParams.set("bbox", bbox);
+    const payload = await fetchJson<PhotonResponse>(endpoint, { headers: { "Accept-Language": "en" } });
+    return (payload.features ?? []).flatMap((feature, index): MapNearbyPlace[] => {
+      const location = toPhotonFeatureLocation(feature, index);
+      if (!location || !MAP_CATEGORIES.includes(location.category as MapCategory)
+        || (category !== "all" && location.category !== category)
+        || greatCircleDistanceMeters([latitude, longitude], [location.latitude, location.longitude]) > radiusMeters) return [];
+      return [{
+        id: location.id,
+        name: location.name,
+        ...(location.address ? { address: location.address } : {}),
+        category: location.category as MapCategory,
+        description: "OpenStreetMap search result via Photon; results may be incomplete.",
+        latitude: location.latitude,
+        longitude: location.longitude,
+        source: "OpenStreetMap",
+      }];
+    });
+  }));
+  const places = results.flatMap((result) => result.status === "fulfilled" ? result.value : []);
+  if (places.length === 0) throw new MapProviderError("Photon could not find nearby place results.", 502);
+  return [...new Map(places.map((place) => [place.id, place])).values()].slice(0, 120);
+}
+
 function inferNearbyCategory(tags: Record<string, string>, requested: MapNearbyCategory): MapCategory {
   if (requested !== "all") return requested;
   const keyValues = Object.entries(tags).map(([key, value]) => `${key} ${value}`).join(" ").toLowerCase();
@@ -356,6 +463,20 @@ export async function searchNearbyMapPlaces(
   const cached = nearbyCache.get(key);
   if (cached && cached.expiresAt > Date.now()) return cached.places;
 
+  let photonFallbackAttempted = false;
+  if (!preferOverpassPrimary()) {
+    photonFallbackAttempted = true;
+    try {
+      const places = await photonNearbyFallback(latitude, longitude, category, radiusMeters);
+      if (places.length > 0) {
+        boundedCacheSet(nearbyCache, key, { expiresAt: Date.now() + NEARBY_TTL_MS, places });
+        return places;
+      }
+    } catch {
+      // If Photon has no result or is unavailable, continue to Overpass.
+    }
+  }
+
   const filters = osmFilters(category);
   const query = [
     "[out:json][timeout:12];",
@@ -368,11 +489,23 @@ export async function searchNearbyMapPlaces(
   const endpoint = base.pathname.endsWith("/interpreter")
     ? base
     : new URL("/api/interpreter", base);
-  const payload = await fetchJson<{ elements?: OverpassElement[] }>(endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
-    body: new URLSearchParams({ data: query }).toString(),
-  });
+  let payload: { elements?: OverpassElement[] };
+  try {
+    payload = await fetchJson<{ elements?: OverpassElement[] }>(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+        "User-Agent": "BangkokTransitGuide/1.0",
+      },
+      body: new URLSearchParams({ data: query }).toString(),
+    });
+  } catch (error) {
+    if (photonFallbackAttempted) throw error;
+    const places = await photonNearbyFallback(latitude, longitude, category, radiusMeters);
+    if (places.length === 0) throw error;
+    boundedCacheSet(nearbyCache, key, { expiresAt: Date.now() + NEARBY_TTL_MS, places });
+    return places;
+  }
   const places = (payload.elements ?? []).flatMap((element): MapNearbyPlace[] => {
     const tags = element.tags ?? {};
     const name = tags.name?.trim() || tags["name:en"]?.trim() || tags["name:th"]?.trim();
@@ -411,6 +544,18 @@ export async function getBangkokMapPlaces(category: MapNearbyCategory = "all"): 
   const cached = bangkokPlacesCache.get(key);
   if (cached && cached.expiresAt > Date.now()) return cached.places;
 
+  if (category === "Metro stations" && !preferOverpassPrimary()) {
+    try {
+      const places = await photonStationFallback();
+      if (places.length > 0) {
+        boundedCacheSet(bangkokPlacesCache, key, { expiresAt: Date.now() + 20 * 60_000, places });
+        return places;
+      }
+    } catch {
+      // If Photon is unavailable, try the configured public Overpass endpoint below.
+    }
+  }
+
   const filters = osmFilters(category).map((filter) => (
     `nwr${filter}(${BANGKOK_BOUNDS.south},${BANGKOK_BOUNDS.west},${BANGKOK_BOUNDS.north},${BANGKOK_BOUNDS.east});`
   ));
@@ -422,11 +567,23 @@ export async function getBangkokMapPlaces(category: MapNearbyCategory = "all"): 
   ].join("\n");
   const base = providerBaseUrl(process.env.OVERPASS_BASE_URL, OVERPASS_DEFAULT_URL, "OpenStreetMap places");
   const endpoint = base.pathname.endsWith("/interpreter") ? base : new URL("/api/interpreter", base);
-  const payload = await fetchJson<{ elements?: OverpassElement[] }>(endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
-    body: new URLSearchParams({ data: query }).toString(),
-  });
+  let payload: { elements?: OverpassElement[] };
+  try {
+    payload = await fetchJson<{ elements?: OverpassElement[] }>(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+        "User-Agent": "BangkokTransitGuide/1.0",
+      },
+      body: new URLSearchParams({ data: query }).toString(),
+    });
+  } catch (error) {
+    if (category !== "Metro stations") throw error;
+    const places = await photonStationFallback();
+    if (places.length === 0) throw error;
+    boundedCacheSet(bangkokPlacesCache, key, { expiresAt: Date.now() + 20 * 60_000, places });
+    return places;
+  }
   const places = (payload.elements ?? []).flatMap((element): MapNearbyPlace[] => {
     const tags = element.tags ?? {};
     const name = tags["name:en"]?.trim() || tags.int_name?.trim() || tags.name?.trim();

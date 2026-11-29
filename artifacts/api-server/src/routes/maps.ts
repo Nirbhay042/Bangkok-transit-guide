@@ -41,6 +41,9 @@ async function applyMapRateLimit(
 
 function sendProviderError(req: Request, res: Response, error: unknown, message: string): void {
   if (error instanceof MapProviderError) {
+    if (error.upstreamStatus !== undefined) {
+      req.log.warn({ upstreamStatus: error.upstreamStatus, safeError: error.message }, message);
+    }
     res.status(error.statusCode).json({ error: error.message });
     return;
   }
