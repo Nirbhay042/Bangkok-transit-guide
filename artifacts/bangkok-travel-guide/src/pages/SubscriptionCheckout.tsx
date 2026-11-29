@@ -62,10 +62,10 @@ function formatPeriod(period: string | null, interval: number | null) {
   return interval && interval > 1 ? `Every ${interval} ${unit}s` : `Every ${unit}`;
 }
 
-function formatTerm(totalCycles: number | null | undefined, period: string | null, interval: number | null) {
+function formatRenewal(period: string | null, interval: number | null) {
   const billingPeriod = formatPeriod(period, interval);
-  if (!totalCycles || !billingPeriod) return null;
-  return `Fixed term: ${totalCycles} billing cycles (${billingPeriod.toLowerCase()}).`;
+  if (!billingPeriod) return null;
+  return `Renews automatically ${billingPeriod.toLowerCase()} until cancelled. Cancel anytime.`;
 }
 
 function formatDate(value: string | null | undefined) {
@@ -265,14 +265,9 @@ export default function SubscriptionCheckout() {
                     {formatPeriod(config.period, config.interval) && <span>{formatPeriod(config.period, config.interval)}</span>}
                   </div>
                 )}
-                {formatTerm(config?.totalCycles, config?.period ?? null, config?.interval ?? null) && (
+                {formatRenewal(config?.period ?? null, config?.interval ?? null) && (
                   <p className="subscription-checkout__term" data-testid="text-plan-term">
-                    {formatTerm(config?.totalCycles, config?.period ?? null, config?.interval ?? null)}
-                  </p>
-                )}
-                {config?.amountMinor != null && config.currency && config.totalCycles && (
-                  <p className="subscription-checkout__total" data-testid="text-plan-total">
-                    {`Total for ${config.totalCycles} charges: ${formatMoney(config.amountMinor * config.totalCycles, config.currency)} before applicable taxes.`}
+                    {formatRenewal(config?.period ?? null, config?.interval ?? null)}
                   </p>
                 )}
                 <div className="subscription-checkout__divider" />

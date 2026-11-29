@@ -40,7 +40,7 @@ export default function TermsOfUsePage() {
 
         <section className="privacy-policy-section">
           <h2>6. Payments and subscriptions</h2>
-          <p>Free accounts may complete up to five Metro route or fare calculations per Bangkok calendar day. Premium access removes this daily calculation limit. An internet connection is required to check and record the limit before displaying a route or fare; the map and station search remain available offline. Before confirming a subscription, the subscription page shows its price, currency, billing interval, fixed number of billing cycles, and total scheduled charges. Razorpay processes payment details. Premium access is enabled only after payment and subscription status are verified by the service. You may request cancellation through the subscription page; an active subscription is scheduled to end at the end of its current billing period.</p>
+          <p>Premium is billed at US$1.30 per week and renews automatically until cancelled. The subscription page shows the price and billing interval before checkout. Razorpay processes payment details. Premium access is enabled only after payment and subscription status are verified by the service. You may cancel through the subscription page; access remains until the end of the current paid billing period. Free and Premium feature availability will be described on the subscription page before you pay.</p>
         </section>
 
         <section className="privacy-policy-section">

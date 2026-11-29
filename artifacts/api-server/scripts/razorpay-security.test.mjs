@@ -43,6 +43,13 @@ test("Razorpay configuration defaults safely to Test Mode and rejects live keys"
   })?.period, "weekly");
   assert.equal(getRazorpayPlanConfiguration({
     ...validConfig,
+    RAZORPAY_PLAN_PERIOD: "weekly",
+    RAZORPAY_PLAN_CURRENCY: "USD",
+    RAZORPAY_PLAN_AMOUNT_MINOR: "130",
+    RAZORPAY_SUBSCRIPTION_TOTAL_CYCLES: "5200",
+  })?.totalCycles, 5200);
+  assert.equal(getRazorpayPlanConfiguration({
+    ...validConfig,
     RAZORPAY_KEY_ID: "rzp_live_0123456789AbCd",
   }), null);
   assert.equal(getRazorpayCredentials({
