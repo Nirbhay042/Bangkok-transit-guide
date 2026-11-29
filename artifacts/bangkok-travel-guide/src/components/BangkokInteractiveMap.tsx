@@ -3,13 +3,15 @@ import { AlertCircle, Bookmark, Check, Expand, Layers, LocateFixed, MapPin, Navi
 import { useQueryClient } from '@tanstack/react-query';
 import './BangkokInteractiveMap.css';
 import GoogleMapsDashboardCanvas, { type GoogleMapsEngineStatus } from './GoogleMapsDashboardCanvas';
+import MapLibreDashboardCanvas from './MapLibreDashboardCanvas';
 import { BANGKOK_CITY_BOUNDS, bangkokMapPlaces, isPointInBangkok, mapCategories, type BangkokMapPlace, type MapCategory } from '../data/bangkok-map';
 import type { GuideCategory } from '../data/guide';
-import { fetchBangkokMapPlaces, getCachedBangkokMapPlaces, OverpassHotelsError } from '../lib/overpass-hotels';
+import { fetchDashboardMapPlaces, getCachedDashboardMapPlaces, OverpassHotelsError } from '../lib/overpass-hotels';
 import {
   searchBangkokHotelLocations,
   searchBangkokRestaurantLocations,
   searchWorldwideLocations,
+  reverseGeocodeMapLocation,
   type GeocodedBangkokLocation,
 } from '../lib/bangkok-geocoder';
 import { parseNearbySearchIntent, searchNearbyPlaces, type NearbySearchIntent } from '../lib/nearby-places';
@@ -30,7 +32,9 @@ import {
   useListReviewSummaries,
   useSaveMapSavedLocation,
 } from '@workspace/api-client-react';
-import { fetchBangkokRoute, fetchGoogleTransitRoute, formatRouteDistance, formatRouteDuration, type BangkokRoute, type RouteMode } from '../lib/bangkok-routing';
+import { formatRouteDistance, formatRouteDuration, type RouteMode } from '../lib/bangkok-routing';
+import { calculateOpenMapRoute, routeAlternativeCoordinates } from '../lib/open-source-map-api';
+import type { MapRouteAlternative, MapTransitLeg } from '@workspace/api-client-react';
 import RouteComparisonPanel from './RouteComparisonPanel';
 import type { MapTheme } from '../lib/mapbox-styles';
 import type { MapFeatureClickDetails, PinnedMapLocationMarker } from './OpenStreetMapCanvas';
@@ -50,6 +54,13 @@ type RouteView = {
   durationSeconds?: number;
   coordinates?: [number, number][];
   steps?: string[];
+  alternatives?: MapRouteAlternative[];
+  selectedAlternativeIndex?: number;
+  transfers?: number;
+  departureTime?: string;
+  arrivalTime?: string;
+  legs?: MapTransitLeg[];
+  dataNotice?: string | null;
   errorMessage?: string;
 };
 type ClickedMapLocation = {
@@ -207,7 +218,7 @@ function bearingDegrees([lat1, lng1]: [number, number], [lat2, lng2]: [number, n
 export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddressSearch = false }: Props) {
   const { locale } = useLanguage();
   const queryClient = useQueryClient();
-  const [mapPlacesCache] = useState(() => getCachedBangkokMapPlaces());
+  const [mapPlacesCache] = useState(() => getCachedDashboardMapPlaces());
   const [hotels, setHotels] = useState<BangkokMapPlace[]>(() => mapPlacesCache?.places.filter((place) => place.category === 'Hotels') ?? []);
   const [osmGuidePlaces, setOsmGuidePlaces] = useState<BangkokMapPlace[]>(() => mapPlacesCache?.places.filter((place) => place.category !== 'Hotels') ?? []);
   const [hotelState, setHotelState] = useState<'loading' | 'ready' | 'stale' | 'error'>('loading');
@@ -324,6 +335,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const mapLayerToggleRef = useRef<HTMLButtonElement | null>(null);
   const [mapEngineStatus, setMapEngineStatus] = useState<GoogleMapsEngineStatus>('loading');
   const [mapFeatureNotice, setMapFeatureNotice] = useState('');
+  const [mapLibreFailed, setMapLibreFailed] = useState(false);
   useEffect(() => {
     try {
       if (pinnedMapLocations.length) {
@@ -336,9 +348,22 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     }
   }, [pinnedMapLocations]);
   const updateMapEngineStatus = useCallback((status: GoogleMapsEngineStatus) => setMapEngineStatus(status), []);
+  const updateMapLibreEngineStatus = useCallback((status: GoogleMapsEngineStatus) => {
+    setMapEngineStatus(status);
+    if (status === 'error') {
+      setMapLibreFailed(true);
+      setMapFeatureNotice('OpenFreeMap could not load; the existing Google Maps fallback is being used.');
+    }
+  }, []);
   const updateMapFeatureNotice = useCallback((message: string) => setMapFeatureNotice(message), []);
   const chooseMapTheme = useCallback((theme: MapTheme) => {
     setMapTheme(theme);
+    if (theme === 'streets' || theme === 'light' || theme === 'dark') {
+      setMapLibreFailed(false);
+      setMapFeatureNotice('');
+    } else {
+      setMapFeatureNotice('Satellite and terrain styles use the existing Google Maps fallback; street, light, and dark use MapLibre.');
+    }
     window.localStorage.setItem(MAP_THEME_STORAGE_KEY, theme);
   }, []);
 
@@ -416,7 +441,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     let active = true;
     setHotelState('loading');
     setHotelError('');
-    fetchBangkokMapPlaces({ force: hotelAttempt > 0, signal: controller.signal })
+    fetchDashboardMapPlaces({ force: hotelAttempt > 0, signal: controller.signal })
       .then((places) => {
         if (!active) return;
         knownMapPlacesRef.current = places;
@@ -469,6 +494,10 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   }, [selectedMapPlace?.id, selectedGeocodedLocation?.id, clickedMapLocation?.id]);
 
   const allPlaces = useMemo(() => [...bangkokMapPlaces, ...hotels, ...osmGuidePlaces, ...nearbyPlaces], [hotels, nearbyPlaces, osmGuidePlaces]);
+  const railStationPlaces = useMemo(
+    () => osmGuidePlaces.filter((place) => place.category === 'Metro stations'),
+    [osmGuidePlaces],
+  );
   const routePlaces = useMemo(() => [
     ...bangkokMapPlaces,
     ...allPlaces.filter((place) => place.category === 'Hotels' || place.category === 'Metro stations'),
@@ -537,6 +566,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     [reviewSummaries.data?.summaries],
   );
   const selectedRoute = routeResults.find((route) => route.mode === travelMode);
+  const useGoogleMapFallback = mapLibreFailed || mapTheme === 'satellite' || mapTheme === 'custom';
 
   useEffect(() => {
     if (!location || !selectedDestination) {
@@ -565,14 +595,23 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
 
     Promise.all(modes.map(async (mode): Promise<RouteView> => {
       try {
-        const route = await fetchBangkokRoute(origin, destination, mode, controller.signal);
+        const response = await calculateOpenMapRoute(origin, destination, mode, controller.signal);
+        const alternative = response.alternatives[0];
+        if (!alternative) throw new Error('No route was found between these locations.');
         return {
           mode,
           status: 'ready',
-          distanceMeters: route.distanceMeters,
-          durationSeconds: route.durationSeconds,
-          coordinates: route.coordinates,
-          steps: route.steps,
+          distanceMeters: alternative.distanceMeters,
+          durationSeconds: alternative.durationSeconds,
+          coordinates: routeAlternativeCoordinates(alternative),
+          steps: alternative.steps,
+          alternatives: response.alternatives,
+          selectedAlternativeIndex: 0,
+          transfers: alternative.transfers,
+          departureTime: alternative.departureTime,
+          arrivalTime: alternative.arrivalTime,
+          legs: alternative.legs,
+          dataNotice: response.dataNotice,
         };
       } catch (error) {
         return {
@@ -607,6 +646,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       return;
     }
 
+    const controller = new AbortController();
     let currentRequest = true;
     const origin = trackingEnabled && livePosition ? [...livePosition] as [number, number] : [...location] as [number, number];
     const destination = [...selectedDestination.position] as [number, number];
@@ -622,20 +662,36 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       setTransitRoute({
         mode: 'transit',
         status: 'error',
-        errorMessage: 'Google transit directions took too long to respond. Try again shortly.',
+        errorMessage: 'Transit route planning needs a configured private MOTIS service. Try again after it is connected.',
       });
     }, 20_000);
 
-    void fetchGoogleTransitRoute(origin, destination).then((route) => {
+    void calculateOpenMapRoute(origin, destination, 'transit', controller.signal).then((response) => {
       if (!currentRequest) return;
       window.clearTimeout(routeTimeout);
+      const alternative = response.alternatives[0];
+      if (!alternative) {
+        setTransitRoute({
+          mode: 'transit',
+          status: 'unavailable',
+          errorMessage: 'MOTIS returned no scheduled transit journey for these locations.',
+        });
+        return;
+      }
       setTransitRoute({
         mode: 'transit',
         status: 'ready',
-        distanceMeters: route.distanceMeters,
-        durationSeconds: route.durationSeconds,
-        coordinates: route.coordinates,
-        steps: route.steps,
+        distanceMeters: alternative.distanceMeters,
+        durationSeconds: alternative.durationSeconds,
+        coordinates: routeAlternativeCoordinates(alternative),
+        steps: alternative.steps,
+        alternatives: response.alternatives,
+        selectedAlternativeIndex: 0,
+        transfers: alternative.transfers,
+        departureTime: alternative.departureTime,
+        arrivalTime: alternative.arrivalTime,
+        legs: alternative.legs,
+        dataNotice: response.dataNotice,
       });
     }).catch((error: unknown) => {
       if (!currentRequest) return;
@@ -643,13 +699,14 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       setTransitRoute({
         mode: 'transit',
         status: 'error',
-        errorMessage: error instanceof Error ? error.message : 'Google transit directions could not be calculated.',
+        errorMessage: error instanceof Error ? error.message : 'MOTIS transit directions could not be calculated.',
       });
     });
 
     return () => {
       currentRequest = false;
       window.clearTimeout(routeTimeout);
+      controller.abort();
     };
   }, [travelMode, location?.[0], location?.[1], trackingEnabled, selectedDestination?.id, selectedDestination?.position[0], selectedDestination?.position[1]]);
 
@@ -695,15 +752,6 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       return;
     }
     lastReverseLookupAtRef.current = Date.now();
-    const query = new URLSearchParams({
-      format: 'jsonv2',
-      lat: String(point[0]),
-      lon: String(point[1]),
-      zoom: '18',
-      addressdetails: '1',
-      extratags: '1',
-      'accept-language': 'en',
-    });
     const controller = new AbortController();
     reverseLookupRef.current = controller;
     let lookupTimedOut = false;
@@ -711,26 +759,13 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       lookupTimedOut = true;
       controller.abort();
     }, 8_000);
-    fetch(`https://nominatim.openstreetmap.org/reverse?${query}`, { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) throw new Error('Location lookup failed.');
-        return response.json() as Promise<{ name?: string; display_name?: string; category?: string; type?: string; extratags?: Record<string, string> }>;
-      })
+    reverseGeocodeMapLocation(point[0], point[1], controller.signal, locale)
       .then((result) => {
-        const taggedImage = result.extratags?.image;
-        const commonsFile = result.extratags?.wikimedia_commons?.replace(/^File:/i, '').trim();
-        const imageUrl = taggedImage && /^https?:\/\//i.test(taggedImage)
-          ? taggedImage
-          : commonsFile
-            ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(commonsFile)}?width=960`
-            : undefined;
         setClickedMapLocation((current) => current?.id === id ? {
           ...current,
-          name: result.name || result.display_name?.split(',')[0] || current.name,
-          category: result.category || result.type || current.category,
-          address: result.display_name || current.address,
-          imageUrl,
-          imageCredit: imageUrl ? 'OpenStreetMap linked image' : undefined,
+          name: feature?.name || result.name || current.name,
+          category: feature?.category || result.category || current.category,
+          address: result.address || current.address,
           loading: false,
         } : current);
       })
@@ -747,7 +782,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         window.clearTimeout(lookupTimeout);
         if (reverseLookupRef.current === controller) reverseLookupRef.current = null;
       });
-  }, []);
+  }, [locale]);
 
   const selectMapPlace = useCallback((place: BangkokMapPlace) => {
     setSelectedMapPlace(place);
@@ -1863,6 +1898,24 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       setLocationStatus({ kind: 'error', message: 'Choose a destination and set your starting location before requesting bus or train directions.' });
     }
   };
+  const selectRouteAlternative = (mode: TravelMode, index: number) => {
+    setRouteResults((current) => current.map((route) => {
+      if (route.mode !== mode || !route.alternatives?.[index]) return route;
+      const alternative = route.alternatives[index];
+      return {
+        ...route,
+        selectedAlternativeIndex: index,
+        distanceMeters: alternative.distanceMeters,
+        durationSeconds: alternative.durationSeconds,
+        coordinates: routeAlternativeCoordinates(alternative),
+        steps: alternative.steps,
+        transfers: alternative.transfers,
+        departureTime: alternative.departureTime,
+        arrivalTime: alternative.arrivalTime,
+        legs: alternative.legs,
+      };
+    }));
+  };
 
   return (
     <section className="bangkok-map" aria-label="Bangkok City Map">
@@ -2089,6 +2142,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           </>}
         </aside>}
         <div className="bangkok-map__canvas">
+        {mapEngineStatus === 'loading' && <div className="bangkok-map__map-loading" role="status">Loading the interactive map…</div>}
         <button
           className="bangkok-map__view-toggle"
           ref={mapLayerToggleRef}
@@ -2120,8 +2174,8 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
             <strong>Map appearance</strong>
             <button type="button" onClick={() => setMapLayerMenuOpen(false)} aria-label="Close map layers">×</button>
           </header>
-          <span className="bangkok-map__layers-label">Google Maps style</span>
-          <div className="bangkok-map__style-options" role="group" aria-label="Google Maps style">
+          <span className="bangkok-map__layers-label">Map style</span>
+          <div className="bangkok-map__style-options" role="group" aria-label="Map style">
             {MAP_THEME_OPTIONS.map(({ theme, label }) => <button
               type="button"
               key={theme}
@@ -2130,68 +2184,128 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
               onClick={() => chooseMapTheme(theme)}
             >{label}</button>)}
           </div>
-          {mapFeatureNotice && <p className="bangkok-map__layers-note" role="status">{mapFeatureNotice}</p>}
           <p className="bangkok-map__layers-note">Places automatically group into clusters while zoomed out. Click a cluster to zoom into its places.</p>
         </section>}
-        <GoogleMapsDashboardCanvas
-          mapRef={mapRef}
-          locale={locale}
-          mapView={mapTheme === 'satellite' ? 'satellite' : 'street'}
-          theme={mapTheme}
-          maxBounds={WORLD_MAP_BOUNDS}
-          minZoom={MAP_MIN_ZOOM}
-          visiblePlaces={nearbyPanelOpen ? nearbyPlaces : EMPTY_MAP_PLACES}
-          pinnedMapLocations={visiblePinnedMapLocations}
-          routeCoordinates={selectedRoute?.status === 'ready' ? selectedRoute.coordinates : undefined}
-          trackingTrailCoordinates={trackingTrailCoordinates}
-          trackingStartPoint={trackingStartPoint}
-          trackingStartLabel={trackingStartLabel}
-          routeColor={travelMode === 'transit' ? '#0891b2' : routeColors[travelMode]}
-          travelMode={travelMode}
-          location={location}
-          livePosition={livePosition}
-          liveHeading={liveHeading}
-          trackingEnabled={trackingEnabled}
-          locationAccuracy={locationAccuracy}
-          originPlaceId={originPlaceId}
-          originLabel={originLabel}
-          clickedMapLocation={clickedMapLocation}
-          selectedGeocodedLocation={selectedGeocodedLocation}
-          destinationMarker={selectedDestination ? {
-            id: selectedDestination.id,
-            name: selectedDestination.name,
-            position: selectedDestination.position,
-            category: selectedDestination.category as MapCategory,
-          } : null}
-          manualPick={manualMode === 'map'}
-          categoryColors={categoryColors}
-          categorySymbols={categorySymbols}
-          userLocationSymbol={userLocationSymbol}
-          routeOriginSymbol={routeOriginSymbol}
-          onViewportChange={ignoreMapViewportChange}
-          onSelectPlace={selectMapPlace}
-          onSelectPinnedLocation={selectPinnedMapLocation}
-          onMapClick={(point, feature) => {
-            if (manualMode === 'map') {
-              pickMapOrigin(point);
-              return;
-            }
-            const featureName = feature?.name ? normalizePlaceName(feature.name) : '';
-            const matchingPlace = featureName
-              ? allPlaces.find((place) => normalizePlaceName(place.name) === featureName)
-                ?? allPlaces.find((place) => {
-                  const name = normalizePlaceName(place.name);
-                  return name.length >= 5 && featureName.length >= 5 && (name.includes(featureName) || featureName.includes(name));
-                })
-              : undefined;
-            if (matchingPlace) selectMapPlace(matchingPlace);
-            else exploreMapPoint(point, feature);
-          }}
-          onSetStartingPoint={(point, label) => setStartingPoint(point, label, 'Route start set from the selected map location.', 'map-selected')}
-          onRequestDirections={startDirectionsToPoint}
-          onEngineStatus={updateMapEngineStatus}
-          onFeatureNotice={updateMapFeatureNotice}
-        />
+        {useGoogleMapFallback
+          ? <GoogleMapsDashboardCanvas
+            mapRef={mapRef}
+            locale={locale}
+            mapView={mapTheme === 'satellite' ? 'satellite' : 'street'}
+            theme={mapTheme}
+            maxBounds={WORLD_MAP_BOUNDS}
+            minZoom={MAP_MIN_ZOOM}
+            visiblePlaces={nearbyPanelOpen ? nearbyPlaces : EMPTY_MAP_PLACES}
+            pinnedMapLocations={visiblePinnedMapLocations}
+            routeCoordinates={selectedRoute?.status === 'ready' ? selectedRoute.coordinates : undefined}
+            trackingTrailCoordinates={trackingTrailCoordinates}
+            trackingStartPoint={trackingStartPoint}
+            trackingStartLabel={trackingStartLabel}
+            routeColor={travelMode === 'transit' ? '#0891b2' : routeColors[travelMode]}
+            travelMode={travelMode}
+            location={location}
+            livePosition={livePosition}
+            liveHeading={liveHeading}
+            trackingEnabled={trackingEnabled}
+            locationAccuracy={locationAccuracy}
+            originPlaceId={originPlaceId}
+            originLabel={originLabel}
+            clickedMapLocation={clickedMapLocation}
+            selectedGeocodedLocation={selectedGeocodedLocation}
+            destinationMarker={selectedDestination ? {
+              id: selectedDestination.id,
+              name: selectedDestination.name,
+              position: selectedDestination.position,
+              category: selectedDestination.category as MapCategory,
+            } : null}
+            manualPick={manualMode === 'map'}
+            categoryColors={categoryColors}
+            categorySymbols={categorySymbols}
+            userLocationSymbol={userLocationSymbol}
+            routeOriginSymbol={routeOriginSymbol}
+            onViewportChange={ignoreMapViewportChange}
+            onSelectPlace={selectMapPlace}
+            onSelectPinnedLocation={selectPinnedMapLocation}
+            onMapClick={(point, feature) => {
+              if (manualMode === 'map') {
+                pickMapOrigin(point);
+                return;
+              }
+              const featureName = feature?.name ? normalizePlaceName(feature.name) : '';
+              const matchingPlace = featureName
+                ? allPlaces.find((place) => normalizePlaceName(place.name) === featureName)
+                  ?? allPlaces.find((place) => {
+                    const name = normalizePlaceName(place.name);
+                    return name.length >= 5 && featureName.length >= 5 && (name.includes(featureName) || featureName.includes(name));
+                  })
+                : undefined;
+              if (matchingPlace) selectMapPlace(matchingPlace);
+              else exploreMapPoint(point, feature);
+            }}
+            onSetStartingPoint={(point, label) => setStartingPoint(point, label, 'Route start set from the selected map location.', 'map-selected')}
+            onRequestDirections={startDirectionsToPoint}
+            onEngineStatus={updateMapEngineStatus}
+            onFeatureNotice={updateMapFeatureNotice}
+          />
+          : <MapLibreDashboardCanvas
+            mapRef={mapRef}
+            locale={locale}
+            mapView="street"
+            theme={mapTheme}
+            stationPlaces={railStationPlaces}
+            maxBounds={WORLD_MAP_BOUNDS}
+            minZoom={MAP_MIN_ZOOM}
+            visiblePlaces={nearbyPanelOpen ? nearbyPlaces : EMPTY_MAP_PLACES}
+            pinnedMapLocations={visiblePinnedMapLocations}
+            routeCoordinates={selectedRoute?.status === 'ready' ? selectedRoute.coordinates : undefined}
+            trackingTrailCoordinates={trackingTrailCoordinates}
+            trackingStartPoint={trackingStartPoint}
+            trackingStartLabel={trackingStartLabel}
+            routeColor={travelMode === 'transit' ? '#0891b2' : routeColors[travelMode]}
+            travelMode={travelMode}
+            location={location}
+            livePosition={livePosition}
+            liveHeading={liveHeading}
+            trackingEnabled={trackingEnabled}
+            locationAccuracy={locationAccuracy}
+            originPlaceId={originPlaceId}
+            originLabel={originLabel}
+            clickedMapLocation={clickedMapLocation}
+            selectedGeocodedLocation={selectedGeocodedLocation}
+            destinationMarker={selectedDestination ? {
+              id: selectedDestination.id,
+              name: selectedDestination.name,
+              position: selectedDestination.position,
+              category: selectedDestination.category as MapCategory,
+            } : null}
+            manualPick={manualMode === 'map'}
+            categoryColors={categoryColors}
+            categorySymbols={categorySymbols}
+            userLocationSymbol={userLocationSymbol}
+            routeOriginSymbol={routeOriginSymbol}
+            onViewportChange={ignoreMapViewportChange}
+            onSelectPlace={selectMapPlace}
+            onSelectPinnedLocation={selectPinnedMapLocation}
+            onMapClick={(point, feature) => {
+              if (manualMode === 'map') {
+                pickMapOrigin(point);
+                return;
+              }
+              const featureName = feature?.name ? normalizePlaceName(feature.name) : '';
+              const matchingPlace = featureName
+                ? allPlaces.find((place) => normalizePlaceName(place.name) === featureName)
+                  ?? allPlaces.find((place) => {
+                    const name = normalizePlaceName(place.name);
+                    return name.length >= 5 && featureName.length >= 5 && (name.includes(featureName) || featureName.includes(name));
+                  })
+                : undefined;
+              if (matchingPlace) selectMapPlace(matchingPlace);
+              else exploreMapPoint(point, feature);
+            }}
+            onSetStartingPoint={(point, label) => setStartingPoint(point, label, 'Route start set from the selected map location.', 'map-selected')}
+            onRequestDirections={startDirectionsToPoint}
+            onEngineStatus={updateMapLibreEngineStatus}
+            onFeatureNotice={updateMapFeatureNotice}
+          />}
         {manualMode === 'map' && <div className="bangkok-map__pick-banner" role="status">
           <span>Click a point inside Bangkok to set your route start.</span>
           <button type="button" onClick={() => setManualMode(null)}>Cancel</button>
@@ -2245,6 +2359,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         <span className="bangkok-map__status-text"><AlertCircle size={15} />{hotelError}</span>
       </div>}
       {hotelState === 'ready' && hotels.length === 0 && <div className="bangkok-map__status" role="status">OpenStreetMap returned no English-named hotel pins inside Bangkok. Existing map and guide places are still available.</div>}
+      {mapFeatureNotice && <div className="bangkok-map__status" role="status"><span className="bangkok-map__status-text">{mapFeatureNotice}</span></div>}
       {locationStatus && <div className={`bangkok-map__status bangkok-map__status--${locationStatus.kind}`} role={locationStatus.kind === 'error' ? 'alert' : 'status'}>
         <span className="bangkok-map__status-text">{locationStatus.kind === 'success' ? <Check size={15} /> : <AlertCircle size={15} />}{locationStatus.message}</span>
         {locationStatus.kind === 'error' && <button type="button" className="bangkok-map__status-dismiss" aria-label="Dismiss message" onClick={() => setLocationStatus(null)}><X size={14} /></button>}
@@ -2290,6 +2405,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           routes={routeResults}
           selectedMode={travelMode}
           onSelectMode={selectTravelMode}
+          onSelectAlternative={selectRouteAlternative}
         />
         {travelMode !== 'transit' && routeHref && <a className="bangkok-map__button bangkok-map__button--primary" href={routeHref} target="_blank" rel="noopener noreferrer" data-testid="link-open-directions">Open directions in Google Maps</a>}
         {selectedRoute?.status === 'ready' && selectedRoute.steps?.length ? <button

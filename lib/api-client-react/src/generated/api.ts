@@ -97,6 +97,7 @@ import type {
   GetAdminAnalyticsParams,
   GetAdminBrowserPerformanceParams,
   GetAdminSecurityActivityReportParams,
+  GetBangkokMapPlacesParams,
   GetMetroTimetableParams,
   GetPublicSeoOverrideParams,
   GetReviewPhotoParams,
@@ -109,9 +110,14 @@ import type {
   ListReviewPhotosParams,
   ListReviewsParams,
   ListTravelerPhotosParams,
+  MapLocation,
+  MapNearbyResponse,
+  MapRouteRequest,
+  MapRouteResponse,
   MapSavedLocation,
   MapSavedLocationInput,
   MapSavedLocationList,
+  MapSearchResponse,
   MarkMyNotificationRead200,
   MetroLinesResponse,
   MetroTimetableResponse,
@@ -131,6 +137,7 @@ import type {
   PublicSeoOverride,
   RecommendationList,
   RecommendationRequest,
+  ReverseGeocodeMapLocationParams,
   Review,
   ReviewInput,
   ReviewList,
@@ -140,6 +147,8 @@ import type {
   ReviewPhotoUrl,
   ReviewSummary,
   ReviewSummaryRequest,
+  SearchMapLocationsParams,
+  SearchNearbyMapPlacesParams,
   SessionRevocationInput,
   SharedTrip,
   SiteFeedbackInput,
@@ -196,6 +205,606 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getSearchMapLocationsUrl = (params: SearchMapLocationsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/maps/search?${stringifiedParams}` : `/api/maps/search`
+}
+
+/**
+ * @summary Search map locations with Photon
+ */
+export const searchMapLocations = async (params: SearchMapLocationsParams, options?: Parameters<typeof customFetch>[1]): Promise<MapSearchResponse> => {
+
+  return customFetch<MapSearchResponse>(getSearchMapLocationsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSearchMapLocationsQueryKey = (params?: SearchMapLocationsParams,) => {
+    return [
+    `/api/maps/search`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSearchMapLocationsQueryOptions = <TData = Awaited<ReturnType<typeof searchMapLocations>>, TError = ErrorType<void>>(params: SearchMapLocationsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof searchMapLocations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSearchMapLocationsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchMapLocations>>> = ({ signal }) => searchMapLocations(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchMapLocations>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type SearchMapLocationsQueryResult = NonNullable<Awaited<ReturnType<typeof searchMapLocations>>>
+export type SearchMapLocationsQueryError = ErrorType<void>
+
+
+/**
+ * @summary Search map locations with Photon
+ */
+
+export function useSearchMapLocations<TData = Awaited<ReturnType<typeof searchMapLocations>>, TError = ErrorType<void>>(
+ params: SearchMapLocationsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof searchMapLocations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getSearchMapLocationsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReverseGeocodeMapLocationUrl = (params: ReverseGeocodeMapLocationParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/maps/reverse-geocode?${stringifiedParams}` : `/api/maps/reverse-geocode`
+}
+
+/**
+ * @summary Find a place name and address near map coordinates
+ */
+export const reverseGeocodeMapLocation = async (params: ReverseGeocodeMapLocationParams, options?: Parameters<typeof customFetch>[1]): Promise<MapLocation> => {
+
+  return customFetch<MapLocation>(getReverseGeocodeMapLocationUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReverseGeocodeMapLocationQueryKey = (params?: ReverseGeocodeMapLocationParams,) => {
+    return [
+    `/api/maps/reverse-geocode`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getReverseGeocodeMapLocationQueryOptions = <TData = Awaited<ReturnType<typeof reverseGeocodeMapLocation>>, TError = ErrorType<void>>(params: ReverseGeocodeMapLocationParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof reverseGeocodeMapLocation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReverseGeocodeMapLocationQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof reverseGeocodeMapLocation>>> = ({ signal }) => reverseGeocodeMapLocation(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof reverseGeocodeMapLocation>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReverseGeocodeMapLocationQueryResult = NonNullable<Awaited<ReturnType<typeof reverseGeocodeMapLocation>>>
+export type ReverseGeocodeMapLocationQueryError = ErrorType<void>
+
+
+/**
+ * @summary Find a place name and address near map coordinates
+ */
+
+export function useReverseGeocodeMapLocation<TData = Awaited<ReturnType<typeof reverseGeocodeMapLocation>>, TError = ErrorType<void>>(
+ params: ReverseGeocodeMapLocationParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof reverseGeocodeMapLocation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReverseGeocodeMapLocationQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSearchNearbyMapPlacesUrl = (params: SearchNearbyMapPlacesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/maps/nearby?${stringifiedParams}` : `/api/maps/nearby`
+}
+
+/**
+ * @summary Find nearby places from OpenStreetMap
+ */
+export const searchNearbyMapPlaces = async (params: SearchNearbyMapPlacesParams, options?: Parameters<typeof customFetch>[1]): Promise<MapNearbyResponse> => {
+
+  return customFetch<MapNearbyResponse>(getSearchNearbyMapPlacesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSearchNearbyMapPlacesQueryKey = (params?: SearchNearbyMapPlacesParams,) => {
+    return [
+    `/api/maps/nearby`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSearchNearbyMapPlacesQueryOptions = <TData = Awaited<ReturnType<typeof searchNearbyMapPlaces>>, TError = ErrorType<void>>(params: SearchNearbyMapPlacesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof searchNearbyMapPlaces>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSearchNearbyMapPlacesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchNearbyMapPlaces>>> = ({ signal }) => searchNearbyMapPlaces(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchNearbyMapPlaces>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type SearchNearbyMapPlacesQueryResult = NonNullable<Awaited<ReturnType<typeof searchNearbyMapPlaces>>>
+export type SearchNearbyMapPlacesQueryError = ErrorType<void>
+
+
+/**
+ * @summary Find nearby places from OpenStreetMap
+ */
+
+export function useSearchNearbyMapPlaces<TData = Awaited<ReturnType<typeof searchNearbyMapPlaces>>, TError = ErrorType<void>>(
+ params: SearchNearbyMapPlacesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof searchNearbyMapPlaces>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getSearchNearbyMapPlacesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetBangkokMapPlacesUrl = (params?: GetBangkokMapPlacesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/maps/places?${stringifiedParams}` : `/api/maps/places`
+}
+
+/**
+ * @summary List mapped places across Bangkok
+ */
+export const getBangkokMapPlaces = async (params?: GetBangkokMapPlacesParams, options?: Parameters<typeof customFetch>[1]): Promise<MapNearbyResponse> => {
+
+  return customFetch<MapNearbyResponse>(getGetBangkokMapPlacesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetBangkokMapPlacesQueryKey = (params?: GetBangkokMapPlacesParams,) => {
+    return [
+    `/api/maps/places`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetBangkokMapPlacesQueryOptions = <TData = Awaited<ReturnType<typeof getBangkokMapPlaces>>, TError = ErrorType<void>>(params?: GetBangkokMapPlacesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getBangkokMapPlaces>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetBangkokMapPlacesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBangkokMapPlaces>>> = ({ signal }) => getBangkokMapPlaces(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBangkokMapPlaces>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetBangkokMapPlacesQueryResult = NonNullable<Awaited<ReturnType<typeof getBangkokMapPlaces>>>
+export type GetBangkokMapPlacesQueryError = ErrorType<void>
+
+
+/**
+ * @summary List mapped places across Bangkok
+ */
+
+export function useGetBangkokMapPlaces<TData = Awaited<ReturnType<typeof getBangkokMapPlaces>>, TError = ErrorType<void>>(
+ params?: GetBangkokMapPlacesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getBangkokMapPlaces>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetBangkokMapPlacesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetDrivingRouteUrl = () => {
+
+
+
+
+  return `/api/routes/driving`
+}
+
+/**
+ * @summary Calculate a road-driving route with Valhalla
+ */
+export const getDrivingRoute = async (mapRouteRequest: MapRouteRequest, options?: Parameters<typeof customFetch>[1]): Promise<MapRouteResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MapRouteResponse>(getGetDrivingRouteUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(mapRouteRequest)
+  }
+);}
+
+
+
+
+
+export const getGetDrivingRouteMutationKey = () => ['getDrivingRoute'] as const;
+
+export const getGetDrivingRouteMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getDrivingRoute>>, TError,GetDrivingRouteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof getDrivingRoute>>, TError,GetDrivingRouteMutationVariables, TContext> => {
+
+const mutationKey = getGetDrivingRouteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getDrivingRoute>>, GetDrivingRouteMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  getDrivingRoute(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GetDrivingRouteMutationResult = NonNullable<Awaited<ReturnType<typeof getDrivingRoute>>>
+    export type GetDrivingRouteMutationBody = BodyType<MapRouteRequest>
+    export type GetDrivingRouteMutationError = ErrorType<void>
+    export type GetDrivingRouteMutationVariables = {data: BodyType<MapRouteRequest>}
+
+    /**
+ * @summary Calculate a road-driving route with Valhalla
+ */
+export const useGetDrivingRoute = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getDrivingRoute>>, TError,GetDrivingRouteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof getDrivingRoute>>,
+        TError,
+        GetDrivingRouteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getGetDrivingRouteMutationOptions(options));
+    }
+
+export const getGetWalkingRouteUrl = () => {
+
+
+
+
+  return `/api/routes/walking`
+}
+
+/**
+ * @summary Calculate a walking route with Valhalla
+ */
+export const getWalkingRoute = async (mapRouteRequest: MapRouteRequest, options?: Parameters<typeof customFetch>[1]): Promise<MapRouteResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MapRouteResponse>(getGetWalkingRouteUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(mapRouteRequest)
+  }
+);}
+
+
+
+
+
+export const getGetWalkingRouteMutationKey = () => ['getWalkingRoute'] as const;
+
+export const getGetWalkingRouteMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getWalkingRoute>>, TError,GetWalkingRouteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof getWalkingRoute>>, TError,GetWalkingRouteMutationVariables, TContext> => {
+
+const mutationKey = getGetWalkingRouteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getWalkingRoute>>, GetWalkingRouteMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  getWalkingRoute(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GetWalkingRouteMutationResult = NonNullable<Awaited<ReturnType<typeof getWalkingRoute>>>
+    export type GetWalkingRouteMutationBody = BodyType<MapRouteRequest>
+    export type GetWalkingRouteMutationError = ErrorType<void>
+    export type GetWalkingRouteMutationVariables = {data: BodyType<MapRouteRequest>}
+
+    /**
+ * @summary Calculate a walking route with Valhalla
+ */
+export const useGetWalkingRoute = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getWalkingRoute>>, TError,GetWalkingRouteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof getWalkingRoute>>,
+        TError,
+        GetWalkingRouteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getGetWalkingRouteMutationOptions(options));
+    }
+
+export const getGetTransitRouteUrl = () => {
+
+
+
+
+  return `/api/routes/transit`
+}
+
+/**
+ * @summary Calculate a scheduled public-transport journey with MOTIS
+ */
+export const getTransitRoute = async (mapRouteRequest: MapRouteRequest, options?: Parameters<typeof customFetch>[1]): Promise<MapRouteResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MapRouteResponse>(getGetTransitRouteUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(mapRouteRequest)
+  }
+);}
+
+
+
+
+
+export const getGetTransitRouteMutationKey = () => ['getTransitRoute'] as const;
+
+export const getGetTransitRouteMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getTransitRoute>>, TError,GetTransitRouteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof getTransitRoute>>, TError,GetTransitRouteMutationVariables, TContext> => {
+
+const mutationKey = getGetTransitRouteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getTransitRoute>>, GetTransitRouteMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  getTransitRoute(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GetTransitRouteMutationResult = NonNullable<Awaited<ReturnType<typeof getTransitRoute>>>
+    export type GetTransitRouteMutationBody = BodyType<MapRouteRequest>
+    export type GetTransitRouteMutationError = ErrorType<void>
+    export type GetTransitRouteMutationVariables = {data: BodyType<MapRouteRequest>}
+
+    /**
+ * @summary Calculate a scheduled public-transport journey with MOTIS
+ */
+export const useGetTransitRoute = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getTransitRoute>>, TError,GetTransitRouteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof getTransitRoute>>,
+        TError,
+        GetTransitRouteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getGetTransitRouteMutationOptions(options));
+    }
 
 export const getGetSubscriptionConfigUrl = () => {
 

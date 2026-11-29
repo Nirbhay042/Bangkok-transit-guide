@@ -5,6 +5,122 @@
  * Bangkok travel guide API
  * OpenAPI spec version: 0.1.0
  */
+export interface MapLocation {
+  id: string;
+  name: string;
+  address: string;
+  category: string;
+  latitude: number;
+  longitude: number;
+  bounds?: number[][];
+}
+
+export interface MapSearchResponse {
+  results: MapLocation[];
+}
+
+export type MapNearbyPlaceSource = typeof MapNearbyPlaceSource[keyof typeof MapNearbyPlaceSource];
+
+
+export const MapNearbyPlaceSource = {
+  OpenStreetMap: 'OpenStreetMap',
+} as const;
+
+export interface MapNearbyPlace {
+  id: string;
+  name: string;
+  address?: string;
+  category: string;
+  description?: string;
+  latitude: number;
+  longitude: number;
+  source: MapNearbyPlaceSource;
+}
+
+export interface MapNearbyResponse {
+  places: MapNearbyPlace[];
+}
+
+/**
+ * @minItems 2
+ * @maxItems 2
+ */
+export type MapRoutePoint = number[];
+
+export type MapRouteRequestOrigin = {
+  /**
+     * @minimum -90
+     * @maximum 90
+     */
+  latitude: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  longitude: number;
+};
+
+export type MapRouteRequestDestination = {
+  /**
+     * @minimum -90
+     * @maximum 90
+     */
+  latitude: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  longitude: number;
+};
+
+export interface MapRouteRequest {
+  origin: MapRouteRequestOrigin;
+  destination: MapRouteRequestDestination;
+  departureTime?: string;
+}
+
+export interface MapTransitLeg {
+  mode: string;
+  fromName: string;
+  toName: string;
+  /** @nullable */
+  routeName: string | null;
+  /** @nullable */
+  lineColor: string | null;
+  departureTime: string;
+  arrivalTime: string;
+}
+
+export interface MapRouteAlternative {
+  id: string;
+  /** @minimum 0 */
+  distanceMeters?: number;
+  /** @minimum 0 */
+  durationSeconds: number;
+  coordinates: MapRoutePoint[];
+  steps: string[];
+  /** @minimum 0 */
+  transfers?: number;
+  departureTime?: string;
+  arrivalTime?: string;
+  legs?: MapTransitLeg[];
+}
+
+export type MapRouteResponseProvider = typeof MapRouteResponseProvider[keyof typeof MapRouteResponseProvider];
+
+
+export const MapRouteResponseProvider = {
+  valhalla: 'valhalla',
+  motis: 'motis',
+} as const;
+
+export interface MapRouteResponse {
+  provider: MapRouteResponseProvider;
+  alternatives: MapRouteAlternative[];
+  /** @nullable */
+  dataNotice: string | null;
+}
+
 /**
  * @nullable
  */
@@ -3146,6 +3262,125 @@ export interface MetroTimetableResponse {
   sourceUrl: string;
   fetchedAt: string;
 }
+
+export type SearchMapLocationsParams = {
+/**
+ * @minLength 3
+ * @maxLength 160
+ */
+query: string;
+scope?: SearchMapLocationsScope;
+/**
+ * @minimum -90
+ * @maximum 90
+ */
+latitude?: number;
+/**
+ * @minimum -180
+ * @maximum 180
+ */
+longitude?: number;
+/**
+ * @maxLength 16
+ */
+language?: string;
+category?: SearchMapLocationsCategory;
+};
+
+export type SearchMapLocationsScope = typeof SearchMapLocationsScope[keyof typeof SearchMapLocationsScope];
+
+
+export const SearchMapLocationsScope = {
+  worldwide: 'worldwide',
+  bangkok: 'bangkok',
+} as const;
+
+export type SearchMapLocationsCategory = typeof SearchMapLocationsCategory[keyof typeof SearchMapLocationsCategory];
+
+
+export const SearchMapLocationsCategory = {
+  Hotels: 'Hotels',
+  Restaurants: 'Restaurants',
+  Hospitals: 'Hospitals',
+  Pharmacies: 'Pharmacies',
+  Shopping: 'Shopping',
+  Parks: 'Parks',
+  Temples: 'Temples',
+  Attractions: 'Attractions',
+  Metro_stations: 'Metro stations',
+} as const;
+
+export type ReverseGeocodeMapLocationParams = {
+/**
+ * @minimum -90
+ * @maximum 90
+ */
+latitude: number;
+/**
+ * @minimum -180
+ * @maximum 180
+ */
+longitude: number;
+/**
+ * @maxLength 16
+ */
+language?: string;
+};
+
+export type SearchNearbyMapPlacesParams = {
+/**
+ * @minimum -90
+ * @maximum 90
+ */
+latitude: number;
+/**
+ * @minimum -180
+ * @maximum 180
+ */
+longitude: number;
+category: SearchNearbyMapPlacesCategory;
+/**
+ * @minimum 100
+ * @maximum 10000
+ */
+radiusMeters?: number;
+};
+
+export type SearchNearbyMapPlacesCategory = typeof SearchNearbyMapPlacesCategory[keyof typeof SearchNearbyMapPlacesCategory];
+
+
+export const SearchNearbyMapPlacesCategory = {
+  all: 'all',
+  Hotels: 'Hotels',
+  Restaurants: 'Restaurants',
+  Hospitals: 'Hospitals',
+  Pharmacies: 'Pharmacies',
+  Shopping: 'Shopping',
+  Parks: 'Parks',
+  Temples: 'Temples',
+  Attractions: 'Attractions',
+  Metro_stations: 'Metro stations',
+} as const;
+
+export type GetBangkokMapPlacesParams = {
+category?: GetBangkokMapPlacesCategory;
+};
+
+export type GetBangkokMapPlacesCategory = typeof GetBangkokMapPlacesCategory[keyof typeof GetBangkokMapPlacesCategory];
+
+
+export const GetBangkokMapPlacesCategory = {
+  all: 'all',
+  Hotels: 'Hotels',
+  Restaurants: 'Restaurants',
+  Hospitals: 'Hospitals',
+  Pharmacies: 'Pharmacies',
+  Shopping: 'Shopping',
+  Parks: 'Parks',
+  Temples: 'Temples',
+  Attractions: 'Attractions',
+  Metro_stations: 'Metro stations',
+} as const;
 
 export type GetAdminAnalyticsParams = {
 range?: GetAdminAnalyticsRange;

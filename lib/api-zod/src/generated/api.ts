@@ -9,6 +9,331 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Search map locations with Photon
+ */
+export const searchMapLocationsQueryQueryMin = 3;
+export const searchMapLocationsQueryQueryMax = 160;
+
+export const searchMapLocationsQueryScopeDefault = `worldwide`;
+export const searchMapLocationsQueryLatitudeMin = -90;
+export const searchMapLocationsQueryLatitudeMax = 90;
+
+export const searchMapLocationsQueryLongitudeMin = -180;
+export const searchMapLocationsQueryLongitudeMax = 180;
+
+export const searchMapLocationsQueryLanguageDefault = `en`;
+export const searchMapLocationsQueryLanguageMax = 16;
+
+
+
+export const SearchMapLocationsQueryParams = zod.object({
+  "query": zod.coerce.string().min(searchMapLocationsQueryQueryMin).max(searchMapLocationsQueryQueryMax),
+  "scope": zod.enum(['worldwide', 'bangkok']).default(searchMapLocationsQueryScopeDefault),
+  "latitude": zod.coerce.number().min(searchMapLocationsQueryLatitudeMin).max(searchMapLocationsQueryLatitudeMax).optional(),
+  "longitude": zod.coerce.number().min(searchMapLocationsQueryLongitudeMin).max(searchMapLocationsQueryLongitudeMax).optional(),
+  "language": zod.coerce.string().max(searchMapLocationsQueryLanguageMax).default(searchMapLocationsQueryLanguageDefault),
+  "category": zod.enum(['Hotels', 'Restaurants', 'Hospitals', 'Pharmacies', 'Shopping', 'Parks', 'Temples', 'Attractions', 'Metro stations']).optional()
+})
+
+export const SearchMapLocationsResponse = zod.object({
+  "results": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "address": zod.string(),
+  "category": zod.string(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "bounds": zod.array(zod.array(zod.number())).optional()
+}))
+})
+
+
+/**
+ * @summary Find a place name and address near map coordinates
+ */
+export const reverseGeocodeMapLocationQueryLatitudeMin = -90;
+export const reverseGeocodeMapLocationQueryLatitudeMax = 90;
+
+export const reverseGeocodeMapLocationQueryLongitudeMin = -180;
+export const reverseGeocodeMapLocationQueryLongitudeMax = 180;
+
+export const reverseGeocodeMapLocationQueryLanguageDefault = `en`;
+export const reverseGeocodeMapLocationQueryLanguageMax = 16;
+
+
+
+export const ReverseGeocodeMapLocationQueryParams = zod.object({
+  "latitude": zod.coerce.number().min(reverseGeocodeMapLocationQueryLatitudeMin).max(reverseGeocodeMapLocationQueryLatitudeMax),
+  "longitude": zod.coerce.number().min(reverseGeocodeMapLocationQueryLongitudeMin).max(reverseGeocodeMapLocationQueryLongitudeMax),
+  "language": zod.coerce.string().max(reverseGeocodeMapLocationQueryLanguageMax).default(reverseGeocodeMapLocationQueryLanguageDefault)
+})
+
+export const ReverseGeocodeMapLocationResponse = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "address": zod.string(),
+  "category": zod.string(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "bounds": zod.array(zod.array(zod.number())).optional()
+})
+
+
+/**
+ * @summary Find nearby places from OpenStreetMap
+ */
+export const searchNearbyMapPlacesQueryLatitudeMin = -90;
+export const searchNearbyMapPlacesQueryLatitudeMax = 90;
+
+export const searchNearbyMapPlacesQueryLongitudeMin = -180;
+export const searchNearbyMapPlacesQueryLongitudeMax = 180;
+
+export const searchNearbyMapPlacesQueryRadiusMetersDefault = 5000;
+export const searchNearbyMapPlacesQueryRadiusMetersMin = 100;
+export const searchNearbyMapPlacesQueryRadiusMetersMax = 10000;
+
+
+
+export const SearchNearbyMapPlacesQueryParams = zod.object({
+  "latitude": zod.coerce.number().min(searchNearbyMapPlacesQueryLatitudeMin).max(searchNearbyMapPlacesQueryLatitudeMax),
+  "longitude": zod.coerce.number().min(searchNearbyMapPlacesQueryLongitudeMin).max(searchNearbyMapPlacesQueryLongitudeMax),
+  "category": zod.enum(['all', 'Hotels', 'Restaurants', 'Hospitals', 'Pharmacies', 'Shopping', 'Parks', 'Temples', 'Attractions', 'Metro stations']),
+  "radiusMeters": zod.coerce.number().int().min(searchNearbyMapPlacesQueryRadiusMetersMin).max(searchNearbyMapPlacesQueryRadiusMetersMax).default(searchNearbyMapPlacesQueryRadiusMetersDefault)
+})
+
+export const SearchNearbyMapPlacesResponse = zod.object({
+  "places": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "address": zod.string().optional(),
+  "category": zod.string(),
+  "description": zod.string().optional(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "source": zod.enum(['OpenStreetMap'])
+}))
+})
+
+
+/**
+ * @summary List mapped places across Bangkok
+ */
+export const getBangkokMapPlacesQueryCategoryDefault = `all`;
+
+export const GetBangkokMapPlacesQueryParams = zod.object({
+  "category": zod.enum(['all', 'Hotels', 'Restaurants', 'Hospitals', 'Pharmacies', 'Shopping', 'Parks', 'Temples', 'Attractions', 'Metro stations']).default(getBangkokMapPlacesQueryCategoryDefault)
+})
+
+export const GetBangkokMapPlacesResponse = zod.object({
+  "places": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "address": zod.string().optional(),
+  "category": zod.string(),
+  "description": zod.string().optional(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "source": zod.enum(['OpenStreetMap'])
+}))
+})
+
+
+/**
+ * @summary Calculate a road-driving route with Valhalla
+ */
+export const getDrivingRouteBodyOriginLatitudeMin = -90;
+export const getDrivingRouteBodyOriginLatitudeMax = 90;
+
+export const getDrivingRouteBodyOriginLongitudeMin = -180;
+export const getDrivingRouteBodyOriginLongitudeMax = 180;
+
+export const getDrivingRouteBodyDestinationLatitudeMin = -90;
+export const getDrivingRouteBodyDestinationLatitudeMax = 90;
+
+export const getDrivingRouteBodyDestinationLongitudeMin = -180;
+export const getDrivingRouteBodyDestinationLongitudeMax = 180;
+
+
+
+export const GetDrivingRouteBody = zod.object({
+  "origin": zod.object({
+  "latitude": zod.number().min(getDrivingRouteBodyOriginLatitudeMin).max(getDrivingRouteBodyOriginLatitudeMax),
+  "longitude": zod.number().min(getDrivingRouteBodyOriginLongitudeMin).max(getDrivingRouteBodyOriginLongitudeMax)
+}),
+  "destination": zod.object({
+  "latitude": zod.number().min(getDrivingRouteBodyDestinationLatitudeMin).max(getDrivingRouteBodyDestinationLatitudeMax),
+  "longitude": zod.number().min(getDrivingRouteBodyDestinationLongitudeMin).max(getDrivingRouteBodyDestinationLongitudeMax)
+}),
+  "departureTime": zod.string().optional()
+})
+
+export const getDrivingRouteResponseAlternativesItemDistanceMetersMin = 0;
+
+export const getDrivingRouteResponseAlternativesItemDurationSecondsMin = 0;
+
+export const getDrivingRouteResponseAlternativesItemCoordinatesItemMin = 2;
+export const getDrivingRouteResponseAlternativesItemCoordinatesItemMax = 2;
+
+export const getDrivingRouteResponseAlternativesItemTransfersMin = 0;
+
+
+
+export const GetDrivingRouteResponse = zod.object({
+  "provider": zod.enum(['valhalla', 'motis']),
+  "alternatives": zod.array(zod.object({
+  "id": zod.string(),
+  "distanceMeters": zod.number().min(getDrivingRouteResponseAlternativesItemDistanceMetersMin).optional(),
+  "durationSeconds": zod.number().min(getDrivingRouteResponseAlternativesItemDurationSecondsMin),
+  "coordinates": zod.array(zod.array(zod.number()).min(getDrivingRouteResponseAlternativesItemCoordinatesItemMin).max(getDrivingRouteResponseAlternativesItemCoordinatesItemMax)),
+  "steps": zod.array(zod.string()),
+  "transfers": zod.number().int().min(getDrivingRouteResponseAlternativesItemTransfersMin).optional(),
+  "departureTime": zod.string().optional(),
+  "arrivalTime": zod.string().optional(),
+  "legs": zod.array(zod.object({
+  "mode": zod.string(),
+  "fromName": zod.string(),
+  "toName": zod.string(),
+  "routeName": zod.string().nullable(),
+  "lineColor": zod.string().nullable(),
+  "departureTime": zod.string(),
+  "arrivalTime": zod.string()
+})).optional()
+})),
+  "dataNotice": zod.string().nullable()
+})
+
+
+/**
+ * @summary Calculate a walking route with Valhalla
+ */
+export const getWalkingRouteBodyOriginLatitudeMin = -90;
+export const getWalkingRouteBodyOriginLatitudeMax = 90;
+
+export const getWalkingRouteBodyOriginLongitudeMin = -180;
+export const getWalkingRouteBodyOriginLongitudeMax = 180;
+
+export const getWalkingRouteBodyDestinationLatitudeMin = -90;
+export const getWalkingRouteBodyDestinationLatitudeMax = 90;
+
+export const getWalkingRouteBodyDestinationLongitudeMin = -180;
+export const getWalkingRouteBodyDestinationLongitudeMax = 180;
+
+
+
+export const GetWalkingRouteBody = zod.object({
+  "origin": zod.object({
+  "latitude": zod.number().min(getWalkingRouteBodyOriginLatitudeMin).max(getWalkingRouteBodyOriginLatitudeMax),
+  "longitude": zod.number().min(getWalkingRouteBodyOriginLongitudeMin).max(getWalkingRouteBodyOriginLongitudeMax)
+}),
+  "destination": zod.object({
+  "latitude": zod.number().min(getWalkingRouteBodyDestinationLatitudeMin).max(getWalkingRouteBodyDestinationLatitudeMax),
+  "longitude": zod.number().min(getWalkingRouteBodyDestinationLongitudeMin).max(getWalkingRouteBodyDestinationLongitudeMax)
+}),
+  "departureTime": zod.string().optional()
+})
+
+export const getWalkingRouteResponseAlternativesItemDistanceMetersMin = 0;
+
+export const getWalkingRouteResponseAlternativesItemDurationSecondsMin = 0;
+
+export const getWalkingRouteResponseAlternativesItemCoordinatesItemMin = 2;
+export const getWalkingRouteResponseAlternativesItemCoordinatesItemMax = 2;
+
+export const getWalkingRouteResponseAlternativesItemTransfersMin = 0;
+
+
+
+export const GetWalkingRouteResponse = zod.object({
+  "provider": zod.enum(['valhalla', 'motis']),
+  "alternatives": zod.array(zod.object({
+  "id": zod.string(),
+  "distanceMeters": zod.number().min(getWalkingRouteResponseAlternativesItemDistanceMetersMin).optional(),
+  "durationSeconds": zod.number().min(getWalkingRouteResponseAlternativesItemDurationSecondsMin),
+  "coordinates": zod.array(zod.array(zod.number()).min(getWalkingRouteResponseAlternativesItemCoordinatesItemMin).max(getWalkingRouteResponseAlternativesItemCoordinatesItemMax)),
+  "steps": zod.array(zod.string()),
+  "transfers": zod.number().int().min(getWalkingRouteResponseAlternativesItemTransfersMin).optional(),
+  "departureTime": zod.string().optional(),
+  "arrivalTime": zod.string().optional(),
+  "legs": zod.array(zod.object({
+  "mode": zod.string(),
+  "fromName": zod.string(),
+  "toName": zod.string(),
+  "routeName": zod.string().nullable(),
+  "lineColor": zod.string().nullable(),
+  "departureTime": zod.string(),
+  "arrivalTime": zod.string()
+})).optional()
+})),
+  "dataNotice": zod.string().nullable()
+})
+
+
+/**
+ * @summary Calculate a scheduled public-transport journey with MOTIS
+ */
+export const getTransitRouteBodyOriginLatitudeMin = -90;
+export const getTransitRouteBodyOriginLatitudeMax = 90;
+
+export const getTransitRouteBodyOriginLongitudeMin = -180;
+export const getTransitRouteBodyOriginLongitudeMax = 180;
+
+export const getTransitRouteBodyDestinationLatitudeMin = -90;
+export const getTransitRouteBodyDestinationLatitudeMax = 90;
+
+export const getTransitRouteBodyDestinationLongitudeMin = -180;
+export const getTransitRouteBodyDestinationLongitudeMax = 180;
+
+
+
+export const GetTransitRouteBody = zod.object({
+  "origin": zod.object({
+  "latitude": zod.number().min(getTransitRouteBodyOriginLatitudeMin).max(getTransitRouteBodyOriginLatitudeMax),
+  "longitude": zod.number().min(getTransitRouteBodyOriginLongitudeMin).max(getTransitRouteBodyOriginLongitudeMax)
+}),
+  "destination": zod.object({
+  "latitude": zod.number().min(getTransitRouteBodyDestinationLatitudeMin).max(getTransitRouteBodyDestinationLatitudeMax),
+  "longitude": zod.number().min(getTransitRouteBodyDestinationLongitudeMin).max(getTransitRouteBodyDestinationLongitudeMax)
+}),
+  "departureTime": zod.string().optional()
+})
+
+export const getTransitRouteResponseAlternativesItemDistanceMetersMin = 0;
+
+export const getTransitRouteResponseAlternativesItemDurationSecondsMin = 0;
+
+export const getTransitRouteResponseAlternativesItemCoordinatesItemMin = 2;
+export const getTransitRouteResponseAlternativesItemCoordinatesItemMax = 2;
+
+export const getTransitRouteResponseAlternativesItemTransfersMin = 0;
+
+
+
+export const GetTransitRouteResponse = zod.object({
+  "provider": zod.enum(['valhalla', 'motis']),
+  "alternatives": zod.array(zod.object({
+  "id": zod.string(),
+  "distanceMeters": zod.number().min(getTransitRouteResponseAlternativesItemDistanceMetersMin).optional(),
+  "durationSeconds": zod.number().min(getTransitRouteResponseAlternativesItemDurationSecondsMin),
+  "coordinates": zod.array(zod.array(zod.number()).min(getTransitRouteResponseAlternativesItemCoordinatesItemMin).max(getTransitRouteResponseAlternativesItemCoordinatesItemMax)),
+  "steps": zod.array(zod.string()),
+  "transfers": zod.number().int().min(getTransitRouteResponseAlternativesItemTransfersMin).optional(),
+  "departureTime": zod.string().optional(),
+  "arrivalTime": zod.string().optional(),
+  "legs": zod.array(zod.object({
+  "mode": zod.string(),
+  "fromName": zod.string(),
+  "toName": zod.string(),
+  "routeName": zod.string().nullable(),
+  "lineColor": zod.string().nullable(),
+  "departureTime": zod.string(),
+  "arrivalTime": zod.string()
+})).optional()
+})),
+  "dataNotice": zod.string().nullable()
+})
+
+
+/**
  * @summary Get the configured subscription offer and checkout availability
  */
 export const GetSubscriptionConfigResponse = zod.object({

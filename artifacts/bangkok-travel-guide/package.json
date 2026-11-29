@@ -91,6 +91,7 @@
     "firebase": "^13.4.0",
     "leaflet": "^1.9.4",
     "mapbox-gl": "^3.33.0",
+    "maplibre-gl": "^6.20.0",
     "react-leaflet": "^5.0.0",
     "three": "^0.186.1"
   }

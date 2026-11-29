@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import './RouteComparisonPanel.css';
 
 export type RouteMode = 'driving' | 'walking' | 'transit';
@@ -9,12 +10,28 @@ export type RouteComparison = {
   distanceMeters?: number;
   durationSeconds?: number;
   errorMessage?: string;
+  alternatives?: Array<{ distanceMeters?: number; durationSeconds: number }>;
+  selectedAlternativeIndex?: number;
+  transfers?: number;
+  departureTime?: string;
+  arrivalTime?: string;
+  legs?: Array<{
+    mode: string;
+    fromName: string;
+    toName: string;
+    routeName: string | null;
+    lineColor: string | null;
+    departureTime: string;
+    arrivalTime: string;
+  }>;
+  dataNotice?: string | null;
 };
 
 type Props = {
   routes: RouteComparison[];
   selectedMode: RouteMode;
   onSelectMode(mode: RouteMode): void;
+  onSelectAlternative?(mode: RouteMode, index: number): void;
 };
 
 const modes: Array<{ mode: RouteMode; label: string; short: string }> = [
@@ -38,9 +55,16 @@ function formatDuration(seconds?: number) {
   return remainder ? `${hours} hr ${remainder} min` : `${hours} hr`;
 }
 
+function formatTime(value?: string): string | undefined {
+  if (!value) return undefined;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
 function RouteStatusText({ route }: { route?: RouteComparison }) {
   if (!route || route.status === 'idle') return null;
-  if (route.status === 'unavailable') return <span className="route-compare__message route-compare__message--quiet">{route.mode === 'transit' ? 'In-map bus and train routing needs a transit data source.' : 'Routing data unavailable for this mode.'}</span>;
+  if (route.status === 'unavailable') return <span className="route-compare__message route-compare__message--quiet">{route.mode === 'transit' ? 'Transit routing is unavailable until a private MOTIS service is connected.' : 'Routing data unavailable for this mode.'}</span>;
   if (route.status === 'loading') {
     return <span className="route-compare__message route-compare__message--loading" role="status">Finding a route estimate…</span>;
   }
@@ -55,6 +79,12 @@ function RouteStatusText({ route }: { route?: RouteComparison }) {
       <span className="route-compare__metric" data-testid={`route-duration-${route.mode}`}>
         <small>Estimated time</small><strong>{formatDuration(route.durationSeconds)}</strong>
       </span>
+      {route.mode === 'transit' && route.transfers !== undefined && <span className="route-compare__metric">
+        <small>Transfers</small><strong>{route.transfers}</strong>
+      </span>}
+      {route.mode === 'transit' && (route.departureTime || route.arrivalTime) && <span className="route-compare__metric">
+        <small>Scheduled</small><strong>{formatTime(route.departureTime) || "—"} → {formatTime(route.arrivalTime) || "—"}</strong>
+      </span>}
     </div>
   );
 }
@@ -63,6 +93,7 @@ export default function RouteComparisonPanel({
   routes,
   selectedMode,
   onSelectMode,
+  onSelectAlternative,
 }: Props) {
   const routeByMode = new Map(routes.map((route) => [route.mode, route]));
   const selectedRoute = routeByMode.get(selectedMode);
@@ -96,6 +127,42 @@ export default function RouteComparisonPanel({
       {selectedRoute && selectedRoute.status !== 'idle' && (
         <div className="route-compare__result" aria-live="polite">
           <RouteStatusText route={selectedRoute} />
+          {selectedRoute.status === 'ready' && selectedRoute.alternatives && selectedRoute.alternatives.length > 1 && (
+            <div className="route-compare__alternatives" role="group" aria-label="Route alternatives">
+              {selectedRoute.alternatives.map((alternative, index) => (
+                <button
+                  key={index}
+                  type="button"
+                  className={`route-compare__alternative${selectedRoute.selectedAlternativeIndex === index ? ' is-selected' : ''}`}
+                  aria-pressed={selectedRoute.selectedAlternativeIndex === index}
+                  onClick={() => onSelectAlternative?.(selectedMode, index)}
+                >
+                  <strong>Option {index + 1}</strong>
+                  <span>{formatDuration(alternative.durationSeconds)}</span>
+                  <small>{formatDistance(alternative.distanceMeters)}</small>
+                </button>
+              ))}
+            </div>
+          )}
+          {selectedRoute.status === 'ready' && selectedRoute.mode === 'transit' && selectedRoute.legs && selectedRoute.legs.length > 0 && (
+            <ol className="route-compare__legs" aria-label="Transit journey steps">
+              {selectedRoute.legs.map((leg, index) => {
+                const departure = formatTime(leg.departureTime);
+                const arrival = formatTime(leg.arrivalTime);
+                return <li key={`${leg.fromName}-${leg.toName}-${index}`}>
+                  <span className="route-compare__leg-line" style={leg.lineColor ? { "--route-line-color": leg.lineColor } as CSSProperties : undefined} />
+                  <span className="route-compare__leg-copy">
+                    <strong>{leg.routeName || (leg.mode === "WALK" ? "Walk" : leg.mode)}</strong>
+                    <small>{leg.fromName} → {leg.toName}</small>
+                    {(departure || arrival) && <small>{departure || "—"} → {arrival || "—"}</small>}
+                  </span>
+                </li>;
+              })}
+            </ol>
+          )}
+          {selectedRoute.status === 'ready' && selectedRoute.dataNotice && (
+            <p className="route-compare__notice">{selectedRoute.dataNotice}</p>
+          )}
         </div>
       )}
     </section>

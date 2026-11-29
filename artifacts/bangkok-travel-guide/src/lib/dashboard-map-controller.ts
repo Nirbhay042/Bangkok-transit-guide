@@ -87,6 +87,31 @@ export function createMapboxDashboardMapController(map: import('mapbox-gl').Map)
   };
 }
 
+export function createMapLibreDashboardMapController(map: import('maplibre-gl').Map): DashboardMapController {
+  const toMapLibreBounds = (bounds: MapBounds): [[number, number], [number, number]] => [
+    [bounds[0][1], bounds[0][0]],
+    [bounds[1][1], bounds[1][0]],
+  ];
+  const fit = (bounds: MapBounds, options: MapViewportOptions = {}) => {
+    map.fitBounds(toMapLibreBounds(bounds), {
+      padding: options.padding ?? 32,
+      maxZoom: options.maxZoom,
+      duration: 700,
+    });
+  };
+
+  return {
+    getZoom: () => map.getZoom(),
+    setMinZoom: (zoom) => map.setMinZoom(zoom),
+    setMaxBounds: (bounds) => map.setMaxBounds(toMapLibreBounds(bounds)),
+    flyTo: ([latitude, longitude], zoom) => map.flyTo({ center: [longitude, latitude], zoom, duration: 700 }),
+    flyToBounds: fit,
+    panTo: ([latitude, longitude]) => map.easeTo({ center: [longitude, latitude], duration: 400 }),
+    fitBounds: fit,
+    invalidateSize: () => map.resize(),
+  };
+}
+
 export function createGoogleMapsDashboardMapController(map: google.maps.Map): DashboardMapController {
   const toGoogleBounds = (bounds: MapBounds): google.maps.LatLngBoundsLiteral => ({
     south: bounds[0][0],

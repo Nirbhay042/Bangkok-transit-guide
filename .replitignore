@@ -5,6 +5,8 @@
 .local
 /.cache/ms-playwright/
 /generated-artifacts/
+/infra/maps/.env
+/infra/maps/data/
 /artifacts/bangkok-travel-guide/android/.gradle/
 /artifacts/bangkok-travel-guide/android/app/build/
 /artifacts/bangkok-travel-guide/android/build/

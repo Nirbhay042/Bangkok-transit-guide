@@ -1,7 +1,9 @@
 import { isPointInBangkok, type BangkokMapPlace } from '../data/bangkok-map';
 import { guideEntries } from '../data/guide';
+import { getBangkokMapPlaces as getBangkokMapPlacesApi } from '@workspace/api-client-react';
 
 const CACHE_KEY = 'bangkok-field-guide:osm-map-places:bangkok-city:v3';
+const DASHBOARD_CACHE_KEY = 'bangkok-field-guide:dashboard-map-places:osm:v1';
 const LEGACY_HOTEL_CACHE_KEY = 'bangkok-field-guide:osm-hotels:bangkok-city:v2';
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 const STALE_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -59,6 +61,73 @@ export function getCachedBangkokMapPlaces(): { places: BangkokMapPlace[]; stale:
   const record = cachedRecord();
   if (!record) return null;
   return { places: record.places, stale: Date.now() - record.savedAt > CACHE_TTL_MS };
+}
+
+export function getCachedDashboardMapPlaces(): { places: BangkokMapPlace[]; stale: boolean } | null {
+  try {
+    const raw = localStorage.getItem(DASHBOARD_CACHE_KEY);
+    if (!raw) return null;
+    const record = JSON.parse(raw) as CacheRecord;
+    const age = Date.now() - record.savedAt;
+    if (!Number.isFinite(record.savedAt) || age < 0 || age > STALE_CACHE_TTL_MS || !Array.isArray(record.places)) {
+      localStorage.removeItem(DASHBOARD_CACHE_KEY);
+      return null;
+    }
+    return { places: record.places, stale: age > CACHE_TTL_MS };
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchDashboardMapPlaces(options: {
+  force?: boolean;
+  signal?: AbortSignal;
+} = {}): Promise<BangkokMapPlace[]> {
+  if (!options.force) {
+    const cached = getCachedDashboardMapPlaces();
+    if (cached && !cached.stale) return cached.places;
+  }
+  try {
+    const requestOptions = { signal: options.signal, credentials: 'include' as const };
+    const [allPlacesResponse, stationResponse] = await Promise.all([
+      getBangkokMapPlacesApi({ category: 'all' }, requestOptions),
+      getBangkokMapPlacesApi({ category: 'Metro stations' }, requestOptions),
+    ]);
+    const categories: BangkokMapPlace['category'][] = [
+      'Attractions', 'Hotels', 'Shopping', 'Restaurants', 'Parks',
+      'Temples', 'Metro stations', 'Hospitals', 'Pharmacies',
+    ];
+    const places = [...allPlacesResponse.places, ...stationResponse.places].flatMap((place): BangkokMapPlace[] => {
+      const position: [number, number] = [place.latitude, place.longitude];
+      if (!categories.includes(place.category as BangkokMapPlace['category'])
+        || !isPointInBangkok(position)) return [];
+      return [{
+        id: place.id,
+        name: place.name,
+        position,
+        category: place.category as BangkokMapPlace['category'],
+        coordinatesSource: 'osm',
+        ...(place.address ? { address: place.address } : {}),
+        ...(place.description ? { description: place.description } : {}),
+      }];
+    });
+    const uniquePlaces = [...new Map(places.map((place) => [place.id, place])).values()];
+    try {
+      localStorage.setItem(DASHBOARD_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), places: uniquePlaces } satisfies CacheRecord));
+    } catch {
+      // Private browsing can disable storage; the current map response remains usable.
+    }
+    return uniquePlaces;
+  } catch (error) {
+    if (error instanceof OverpassHotelsError) throw error;
+    const status = error && typeof error === 'object' && 'status' in error
+      && typeof error.status === 'number' ? error.status : undefined;
+    const message = error instanceof Error ? error.message : 'OpenStreetMap place data could not be loaded.';
+    throw new OverpassHotelsError(
+      options.signal?.aborted ? 'The map place lookup was cancelled.' : message,
+      status,
+    );
+  }
 }
 
 function cachedPlaces(requireFoodAddressPrecision = false): BangkokMapPlace[] | null {

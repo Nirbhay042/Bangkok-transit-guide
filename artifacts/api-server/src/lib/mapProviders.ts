@@ -1,0 +1,761 @@
+import type {
+  MapLocation,
+  MapNearbyPlace,
+  MapRouteAlternative,
+  MapRouteRequest,
+  MapRouteResponse,
+  MapTransitLeg,
+} from "@workspace/api-zod";
+
+const PHOTON_DEFAULT_URL = "https://photon.komoot.io";
+const OVERPASS_DEFAULT_URL = "https://overpass-api.de/api/interpreter";
+const VALHALLA_DEVELOPMENT_URL = "https://valhalla1.openstreetmap.de";
+const BANGKOK_CENTER = { latitude: 13.7563, longitude: 100.5018 };
+const BANGKOK_BOUNDS = { south: 13.49, west: 100.32, north: 14.02, east: 100.95 };
+const MAP_CATEGORIES = [
+  "Hotels",
+  "Restaurants",
+  "Hospitals",
+  "Pharmacies",
+  "Shopping",
+  "Parks",
+  "Temples",
+  "Attractions",
+  "Metro stations",
+] as const;
+
+export type MapCategory = (typeof MAP_CATEGORIES)[number];
+export type MapNearbyCategory = MapCategory | "all";
+export type RouteCoordinates = [number, number];
+
+export class MapProviderError extends Error {
+  readonly statusCode: number;
+
+  constructor(
+    message: string,
+    statusCode: number,
+  ) {
+    super(message);
+    this.name = "MapProviderError";
+    this.statusCode = statusCode;
+  }
+}
+
+type PhotonFeature = {
+  id?: string | number;
+  properties?: Record<string, unknown>;
+  geometry?: { coordinates?: unknown };
+};
+
+type PhotonResponse = { features?: PhotonFeature[] };
+type OverpassElement = {
+  id?: number;
+  type?: string;
+  lat?: number;
+  lon?: number;
+  center?: { lat?: number; lon?: number };
+  tags?: Record<string, string>;
+};
+
+type ValhallaSummary = { length?: number; time?: number };
+type ValhallaTrip = {
+  status?: number;
+  status_message?: string;
+  summary?: ValhallaSummary;
+  legs?: Array<{
+    shape?: string;
+    summary?: ValhallaSummary;
+    maneuvers?: Array<{ instruction?: string }>;
+  }>;
+};
+type ValhallaResponse = {
+  trip?: ValhallaTrip;
+  alternates?: Array<{ trip?: ValhallaTrip }>;
+};
+
+type MotisPlace = { name?: string; lat?: number; lon?: number };
+type MotisLeg = {
+  mode?: string;
+  from?: MotisPlace;
+  to?: MotisPlace;
+  duration?: number;
+  distance?: number;
+  startTime?: string;
+  endTime?: string;
+  routeShortName?: string;
+  routeLongName?: string;
+  displayName?: string;
+  routeColor?: string;
+  legGeometry?: { points?: string; precision?: number };
+};
+type MotisPlanResponse = {
+  itineraries?: Array<{
+    duration?: number;
+    transfers?: number;
+    startTime?: string;
+    endTime?: string;
+    legs?: MotisLeg[];
+  }>;
+};
+
+const searchCache = new Map<string, { expiresAt: number; results: MapLocation[] }>();
+const nearbyCache = new Map<string, { expiresAt: number; places: MapNearbyPlace[] }>();
+const bangkokPlacesCache = new Map<string, { expiresAt: number; places: MapNearbyPlace[] }>();
+const routeCache = new Map<string, { expiresAt: number; response: MapRouteResponse }>();
+const CACHE_LIMIT = 200;
+const SEARCH_TTL_MS = 10 * 60_000;
+const NEARBY_TTL_MS = 2 * 60_000;
+const ROUTE_TTL_MS = 5 * 60_000;
+const PROVIDER_TIMEOUT_MS = 15_000;
+
+function boundedCacheSet<Entry extends { expiresAt: number }>(
+  cache: Map<string, Entry>,
+  key: string,
+  entry: Entry,
+): void {
+  if (cache.size >= CACHE_LIMIT && !cache.has(key)) {
+    const oldestKey = cache.keys().next().value;
+    if (oldestKey) cache.delete(oldestKey);
+  }
+  cache.set(key, entry);
+}
+
+async function fetchJson<T>(url: URL, init?: RequestInit): Promise<T> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), PROVIDER_TIMEOUT_MS);
+  try {
+    const response = await fetch(url, {
+      ...init,
+      signal: controller.signal,
+      headers: {
+        Accept: "application/json",
+        ...init?.headers,
+      },
+    });
+    if (!response.ok) {
+      throw new MapProviderError("The map data provider returned an error.", 502);
+    }
+    return await response.json() as T;
+  } catch (error) {
+    if (error instanceof MapProviderError) throw error;
+    if (controller.signal.aborted) {
+      throw new MapProviderError("The map data provider took too long to respond.", 502);
+    }
+    throw new MapProviderError("The map data provider could not be reached.", 502);
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function providerBaseUrl(configured: string | undefined, fallback: string, label: string): URL {
+  const raw = configured?.trim() || fallback;
+  try {
+    const url = new URL(raw);
+    if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) {
+      throw new Error("invalid provider URL");
+    }
+    return url;
+  } catch {
+    throw new MapProviderError(`${label} service URL is invalid.`, 503);
+  }
+}
+
+function photonBaseUrl(): URL {
+  return providerBaseUrl(process.env.PHOTON_BASE_URL, PHOTON_DEFAULT_URL, "Photon");
+}
+
+function photonEndpoint(path: "api/" | "reverse"): URL {
+  const base = photonBaseUrl();
+  const basePath = base.pathname.replace(/\/+$/, "");
+  const endpointPath = basePath.endsWith("/api")
+    ? (path === "api/" ? `${basePath}/` : `${basePath.slice(0, -4)}/reverse`)
+    : `${basePath}/${path}`;
+  return new URL(endpointPath.replace(/\/{2,}/g, "/"), base.origin);
+}
+
+function toPhotonFeatureLocation(feature: PhotonFeature, index: number): MapLocation | null {
+  const properties = feature.properties ?? {};
+  const coordinates = feature.geometry?.coordinates;
+  if (!Array.isArray(coordinates) || coordinates.length < 2) return null;
+  const longitude = Number(coordinates[0]);
+  const latitude = Number(coordinates[1]);
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)
+    || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null;
+
+  const rawName = properties.name ?? properties["name:en"] ?? properties["name:th"];
+  const name = typeof rawName === "string" ? rawName.trim() : "";
+  if (!name) return null;
+  const addressParts = [
+    properties.housenumber,
+    properties.street,
+    properties.district,
+    properties.city,
+    properties.state,
+    properties.country,
+  ].filter((part): part is string => typeof part === "string" && part.trim().length > 0);
+  const category = mapCategoryFromOsm(
+    typeof properties.osm_key === "string" ? properties.osm_key : "",
+    typeof properties.osm_value === "string" ? properties.osm_value : "",
+  );
+  const id = `${String(properties.osm_type ?? "osm")}-${String(feature.id ?? index)}`;
+  const extent = properties.extent;
+  let bounds: number[][] | undefined;
+  if (Array.isArray(extent) && extent.length === 4) {
+    const [west, south, east, north] = extent.map(Number);
+    if ([west, south, east, north].every(Number.isFinite)) {
+      bounds = [[south, west], [north, east]];
+    }
+  }
+  return {
+    id: `photon-${id}`,
+    name,
+    address: addressParts.join(", ") || name,
+    category,
+    latitude,
+    longitude,
+    ...(bounds ? { bounds } : {}),
+  };
+}
+
+function mapCategoryFromOsm(key: string, value: string): string {
+  const v = value.toLowerCase();
+  if (key === "tourism" && /hotel|hostel|guest_house|motel|resort|apartment/.test(v)) return "Hotels";
+  if (key === "amenity" && /restaurant|cafe|fast_food|food_court|bar/.test(v)) return "Restaurants";
+  if (key === "amenity" && /hospital|clinic|doctors/.test(v)) return "Hospitals";
+  if (key === "amenity" && v === "pharmacy") return "Pharmacies";
+  if (key === "shop" || (key === "amenity" && /marketplace|supermarket/.test(v))) return "Shopping";
+  if (key === "leisure" && /park|garden/.test(v)) return "Parks";
+  if (key === "amenity" && v === "place_of_worship") return "Temples";
+  if (key === "railway" && /station|halt|tram_stop/.test(v)) return "Metro stations";
+  if (key === "tourism" || key === "historic") return "Attractions";
+  return [key, value].filter(Boolean).join(": ") || "place";
+}
+
+function categoryMatches(location: MapLocation, category: string | undefined): boolean {
+  if (!category) return true;
+  if (location.category === category) return true;
+  if (category === "Hotels") return /hotel|hostel|guest house|motel|resort|accommodation/i.test(location.category);
+  if (category === "Restaurants") return /restaurant|cafe|food|bar/i.test(location.category);
+  return false;
+}
+
+export async function searchMapLocations(params: {
+  query: string;
+  scope?: "worldwide" | "bangkok";
+  latitude?: number;
+  longitude?: number;
+  language?: string;
+  category?: string;
+}): Promise<MapLocation[]> {
+  const query = params.query.trim().replace(/\s+/g, " ");
+  const language = (params.language || "en").slice(0, 16);
+  const cacheKey = [
+    query.toLocaleLowerCase(),
+    params.scope ?? "worldwide",
+    params.latitude?.toFixed(3) ?? "",
+    params.longitude?.toFixed(3) ?? "",
+    language,
+    params.category ?? "",
+  ].join("|");
+  const cached = searchCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) return cached.results;
+
+  const endpoint = photonEndpoint("api/");
+  endpoint.searchParams.set("q", query);
+  endpoint.searchParams.set("limit", "8");
+  endpoint.searchParams.set("lang", language);
+  const center = {
+    latitude: params.latitude ?? BANGKOK_CENTER.latitude,
+    longitude: params.longitude ?? BANGKOK_CENTER.longitude,
+  };
+  endpoint.searchParams.set("lat", String(center.latitude));
+  endpoint.searchParams.set("lon", String(center.longitude));
+  if (params.scope === "bangkok") {
+    endpoint.searchParams.set("bbox", [
+      BANGKOK_BOUNDS.west,
+      BANGKOK_BOUNDS.south,
+      BANGKOK_BOUNDS.east,
+      BANGKOK_BOUNDS.north,
+    ].join(","));
+  }
+  const payload = await fetchJson<PhotonResponse>(endpoint, {
+    headers: { "Accept-Language": language },
+  });
+  const results = (payload.features ?? [])
+    .map(toPhotonFeatureLocation)
+    .filter((location): location is MapLocation => Boolean(location && categoryMatches(location, params.category)));
+  boundedCacheSet(searchCache, cacheKey, { expiresAt: Date.now() + SEARCH_TTL_MS, results });
+  return results;
+}
+
+export async function reverseGeocodeMapLocation(
+  latitude: number,
+  longitude: number,
+  language = "en",
+): Promise<MapLocation> {
+  const endpoint = photonEndpoint("reverse");
+  endpoint.searchParams.set("lat", String(latitude));
+  endpoint.searchParams.set("lon", String(longitude));
+  endpoint.searchParams.set("lang", language);
+  const payload = await fetchJson<PhotonResponse>(endpoint, {
+    headers: { "Accept-Language": language },
+  });
+  const location = payload.features?.map(toPhotonFeatureLocation).find((item) => item !== null);
+  if (!location) throw new MapProviderError("No mapped address was found at this point.", 502);
+  return location;
+}
+
+function osmFilters(category: MapNearbyCategory): string[] {
+  const filters: Record<MapCategory, string[]> = {
+    Hotels: ['[tourism~"hotel|hostel|guest_house|motel|resort|apartment"]'],
+    Restaurants: ['[amenity~"restaurant|cafe|fast_food|food_court"]'],
+    Hospitals: ['[amenity~"hospital|clinic|doctors"]'],
+    Pharmacies: ['[amenity=pharmacy]'],
+    Shopping: ['[shop~"mall|department_store|supermarket"]', '[amenity=marketplace]'],
+    Parks: ['[leisure~"park|garden"]'],
+    Temples: ['[amenity=place_of_worship]'],
+    Attractions: ['[tourism~"attraction|museum|zoo|gallery|theme_park"]', '[historic]'],
+    "Metro stations": ['[railway~"station|subway|halt"]', '[public_transport=station]'],
+  };
+  const categories = category === "all" ? MAP_CATEGORIES : [category];
+  return [...new Set(categories.flatMap((item) => filters[item]))];
+}
+
+function inferNearbyCategory(tags: Record<string, string>, requested: MapNearbyCategory): MapCategory {
+  if (requested !== "all") return requested;
+  const keyValues = Object.entries(tags).map(([key, value]) => `${key} ${value}`).join(" ").toLowerCase();
+  if (/tourism (hotel|hostel|guest_house|motel|resort|apartment)/.test(keyValues)) return "Hotels";
+  if (/amenity (restaurant|cafe|fast_food|food_court)/.test(keyValues)) return "Restaurants";
+  if (/amenity (hospital|clinic|doctors)/.test(keyValues)) return "Hospitals";
+  if (/amenity pharmacy/.test(keyValues)) return "Pharmacies";
+  if (/shop |amenity marketplace/.test(keyValues)) return "Shopping";
+  if (/leisure (park|garden)/.test(keyValues)) return "Parks";
+  if (/amenity place_of_worship/.test(keyValues)) return "Temples";
+  if (/railway (station|subway|halt)|public_transport station/.test(keyValues)) return "Metro stations";
+  return "Attractions";
+}
+
+function greatCircleDistanceMeters(a: RouteCoordinates, b: RouteCoordinates): number {
+  const radians = (degrees: number) => degrees * Math.PI / 180;
+  const [aLat, aLon] = a;
+  const [bLat, bLon] = b;
+  const dLat = radians(bLat - aLat);
+  const dLon = radians(bLon - aLon);
+  const h = Math.sin(dLat / 2) ** 2
+    + Math.cos(radians(aLat)) * Math.cos(radians(bLat)) * Math.sin(dLon / 2) ** 2;
+  return 6_371_000 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+}
+
+export async function searchNearbyMapPlaces(
+  latitude: number,
+  longitude: number,
+  category: MapNearbyCategory,
+  radiusMeters = 5_000,
+): Promise<MapNearbyPlace[]> {
+  const key = `${category}:${latitude.toFixed(3)}:${longitude.toFixed(3)}:${radiusMeters}`;
+  const cached = nearbyCache.get(key);
+  if (cached && cached.expiresAt > Date.now()) return cached.places;
+
+  const filters = osmFilters(category);
+  const query = [
+    "[out:json][timeout:12];",
+    "(",
+    ...filters.map((filter) => `nwr(around:${radiusMeters},${latitude},${longitude})${filter};`),
+    ");",
+    "out center tags 160;",
+  ].join("\n");
+  const base = providerBaseUrl(process.env.OVERPASS_BASE_URL, OVERPASS_DEFAULT_URL, "OpenStreetMap nearby");
+  const endpoint = base.pathname.endsWith("/interpreter")
+    ? base
+    : new URL("/api/interpreter", base);
+  const payload = await fetchJson<{ elements?: OverpassElement[] }>(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+    body: new URLSearchParams({ data: query }).toString(),
+  });
+  const places = (payload.elements ?? []).flatMap((element): MapNearbyPlace[] => {
+    const tags = element.tags ?? {};
+    const name = tags.name?.trim() || tags["name:en"]?.trim() || tags["name:th"]?.trim();
+    const point = element.center ?? element;
+    const lat = Number(point.lat);
+    const lon = Number(point.lon);
+    if (!name || !Number.isFinite(lat) || !Number.isFinite(lon)
+      || Math.abs(lat) > 90 || Math.abs(lon) > 180
+      || greatCircleDistanceMeters([latitude, longitude], [lat, lon]) > radiusMeters) return [];
+    const address = [
+      tags["addr:housenumber"],
+      tags["addr:street"],
+      tags["addr:suburb"],
+      tags["addr:city"],
+    ].filter(Boolean).join(", ");
+    const placeCategory = inferNearbyCategory(tags, category);
+    return [{
+      id: `osm-${element.type ?? "node"}-${element.id ?? `${lat.toFixed(5)}-${lon.toFixed(5)}`}`,
+      name,
+      ...(address ? { address } : {}),
+      category: placeCategory,
+      description: [tags.amenity, tags.tourism, tags.shop, tags.railway].find(Boolean) ?? placeCategory,
+      latitude: lat,
+      longitude: lon,
+      source: "OpenStreetMap",
+    }];
+  });
+  const uniquePlaces = [...new Map(places.map((place) => [place.id, place])).values()]
+    .slice(0, 120);
+  boundedCacheSet(nearbyCache, key, { expiresAt: Date.now() + NEARBY_TTL_MS, places: uniquePlaces });
+  return uniquePlaces;
+}
+
+export async function getBangkokMapPlaces(category: MapNearbyCategory = "all"): Promise<MapNearbyPlace[]> {
+  const key = category;
+  const cached = bangkokPlacesCache.get(key);
+  if (cached && cached.expiresAt > Date.now()) return cached.places;
+
+  const filters = osmFilters(category).map((filter) => (
+    `nwr${filter}(${BANGKOK_BOUNDS.south},${BANGKOK_BOUNDS.west},${BANGKOK_BOUNDS.north},${BANGKOK_BOUNDS.east});`
+  ));
+  const query = [
+    "[out:json][timeout:12];(",
+    ...filters,
+    ");",
+    "out center tags 500;",
+  ].join("\n");
+  const base = providerBaseUrl(process.env.OVERPASS_BASE_URL, OVERPASS_DEFAULT_URL, "OpenStreetMap places");
+  const endpoint = base.pathname.endsWith("/interpreter") ? base : new URL("/api/interpreter", base);
+  const payload = await fetchJson<{ elements?: OverpassElement[] }>(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+    body: new URLSearchParams({ data: query }).toString(),
+  });
+  const places = (payload.elements ?? []).flatMap((element): MapNearbyPlace[] => {
+    const tags = element.tags ?? {};
+    const name = tags["name:en"]?.trim() || tags.int_name?.trim() || tags.name?.trim();
+    const point = element.center ?? element;
+    const latitude = Number(point.lat);
+    const longitude = Number(point.lon);
+    if (!name || !/\p{Script=Latin}/u.test(name)
+      || !Number.isFinite(latitude) || !Number.isFinite(longitude)
+      || latitude < BANGKOK_BOUNDS.south || latitude > BANGKOK_BOUNDS.north
+      || longitude < BANGKOK_BOUNDS.west || longitude > BANGKOK_BOUNDS.east) return [];
+    const address = tags["addr:full"]?.trim() || [
+      tags["addr:housenumber"],
+      tags["addr:street"],
+      tags["addr:suburb"],
+      tags["addr:city"],
+    ].filter(Boolean).join(", ");
+    return [{
+      id: `osm-${element.type ?? "node"}-${element.id ?? `${latitude.toFixed(5)}-${longitude.toFixed(5)}`}`,
+      name,
+      ...(address ? { address } : {}),
+      category: inferNearbyCategory(tags, category),
+      description: [tags.amenity, tags.tourism, tags.shop, tags.railway].find(Boolean) ?? category,
+      latitude,
+      longitude,
+      source: "OpenStreetMap",
+    }];
+  });
+  const uniquePlaces = [...new Map(places.map((place) => [place.id, place])).values()];
+  boundedCacheSet(bangkokPlacesCache, key, { expiresAt: Date.now() + 20 * 60_000, places: uniquePlaces });
+  return uniquePlaces;
+}
+
+function decodePolyline(encoded: string, precision = 6): RouteCoordinates[] {
+  const coordinates: RouteCoordinates[] = [];
+  const factor = 10 ** precision;
+  let index = 0;
+  let latitude = 0;
+  let longitude = 0;
+
+  const nextDelta = () => {
+    let result = 0;
+    let shift = 0;
+    let byte = 0;
+    do {
+      if (index >= encoded.length || shift > 30) throw new Error("Invalid encoded route geometry.");
+      byte = encoded.charCodeAt(index++) - 63;
+      if (byte < 0 || byte > 63) throw new Error("Invalid encoded route geometry.");
+      result |= (byte & 0x1f) << shift;
+      shift += 5;
+    } while (byte >= 0x20);
+    return (result & 1) ? ~(result >> 1) : (result >> 1);
+  };
+
+  while (index < encoded.length) {
+    latitude += nextDelta();
+    longitude += nextDelta();
+    const point: RouteCoordinates = [latitude / factor, longitude / factor];
+    if (Math.abs(point[0]) > 90 || Math.abs(point[1]) > 180) {
+      throw new Error("Route geometry contains coordinates outside the world.");
+    }
+    coordinates.push(point);
+  }
+  return coordinates;
+}
+
+export function decodeValhallaPolyline(encoded: string): RouteCoordinates[] {
+  return decodePolyline(encoded, 6);
+}
+
+function valhallaBaseUrl(): URL {
+  const configured = process.env.VALHALLA_BASE_URL?.trim();
+  if (!configured && process.env.NODE_ENV === "production") {
+    throw new MapProviderError("Valhalla is not configured for production. Set a private VALHALLA_BASE_URL.", 503);
+  }
+  return providerBaseUrl(configured, VALHALLA_DEVELOPMENT_URL, "Valhalla");
+}
+
+function normalizeValhallaTrip(trip: ValhallaTrip | undefined, index: number): MapRouteAlternative | null {
+  if (!trip || (trip.status !== undefined && trip.status !== 0)) return null;
+  const legs = trip.legs ?? [];
+  const coordinates = legs.flatMap((leg, legIndex) => {
+    if (!leg.shape) return [];
+    const points = decodeValhallaPolyline(leg.shape);
+    return legIndex === 0 ? points : points.slice(1);
+  });
+  const lengthKm = trip.summary?.length;
+  const durationSeconds = trip.summary?.time;
+  if (coordinates.length < 2 || !Number.isFinite(lengthKm) || !Number.isFinite(durationSeconds)
+    || lengthKm! < 0 || durationSeconds! < 0) return null;
+  const steps = legs.flatMap((leg) => leg.maneuvers ?? [])
+    .map((maneuver) => maneuver.instruction?.trim())
+    .filter((instruction): instruction is string => Boolean(instruction));
+  return {
+    id: `valhalla-${index + 1}`,
+    distanceMeters: lengthKm! * 1000,
+    durationSeconds: durationSeconds!,
+    coordinates,
+    steps,
+  };
+}
+
+export async function calculateValhallaRoute(
+  request: MapRouteRequest,
+  mode: "driving" | "walking",
+): Promise<MapRouteResponse> {
+  const key = `${mode}:${request.origin.latitude.toFixed(5)},${request.origin.longitude.toFixed(5)}:${request.destination.latitude.toFixed(5)},${request.destination.longitude.toFixed(5)}`;
+  const cached = routeCache.get(key);
+  if (cached && cached.expiresAt > Date.now()) return cached.response;
+
+  const base = valhallaBaseUrl();
+  const endpoint = new URL("/route", base);
+  const providerRequest = {
+    locations: [
+      { lat: request.origin.latitude, lon: request.origin.longitude },
+      { lat: request.destination.latitude, lon: request.destination.longitude },
+    ],
+    costing: mode === "driving" ? "auto" : "pedestrian",
+    units: "kilometers",
+    alternates: 2,
+  };
+  endpoint.searchParams.set("json", JSON.stringify(providerRequest));
+  let payload: ValhallaResponse;
+  try {
+    payload = await fetchJson<ValhallaResponse>(endpoint);
+  } catch (error) {
+    if (error instanceof MapProviderError) throw error;
+    throw new MapProviderError("Valhalla could not calculate this route.", 502);
+  }
+  const candidates = [
+    payload.trip,
+    ...(payload.alternates ?? []).map((alternate) => alternate.trip),
+  ];
+  const alternatives = candidates
+    .map(normalizeValhallaTrip)
+    .filter((route): route is MapRouteAlternative => Boolean(route))
+    .slice(0, 3);
+  if (!alternatives.length) {
+    throw new MapProviderError("Valhalla did not find a connected route for these locations.", 502);
+  }
+  const response: MapRouteResponse = {
+    provider: "valhalla",
+    alternatives,
+    dataNotice: "Road distances and travel times are estimates from the OpenStreetMap road network, not live traffic.",
+  };
+  boundedCacheSet(routeCache, key, { expiresAt: Date.now() + ROUTE_TTL_MS, response });
+  return response;
+}
+
+function validMotisBaseUrl(): URL {
+  const configured = process.env.MOTIS_BASE_URL?.trim();
+  if (!configured) {
+    throw new MapProviderError("Transit routing needs a privately hosted MOTIS service. No transit route has been guessed.", 503);
+  }
+  const base = providerBaseUrl(configured, configured, "MOTIS");
+  if (/(\.|^)transitous\.org$/i.test(base.hostname)) {
+    throw new MapProviderError("Transitous public routing is not available for commercial use. Configure your own MOTIS service.", 503);
+  }
+  return base;
+}
+
+function normalizeMotisItinerary(
+  itinerary: NonNullable<MotisPlanResponse["itineraries"]>[number],
+  index: number,
+): MapRouteAlternative | null {
+  const legs = itinerary.legs ?? [];
+  const transitLegs: MapTransitLeg[] = [];
+  const coordinates: RouteCoordinates[] = [];
+  const steps: string[] = [];
+  for (const leg of legs) {
+    const fromName = leg.from?.name?.trim();
+    const toName = leg.to?.name?.trim();
+    if (!fromName || !toName) continue;
+    const mode = (leg.mode ?? "TRANSIT").toUpperCase();
+    const isTransitLeg = mode !== "WALK";
+    const routeName = leg.displayName?.trim() || leg.routeShortName?.trim() || leg.routeLongName?.trim() || null;
+    const lineColor = leg.routeColor && /^[0-9a-f]{6}$/i.test(leg.routeColor)
+      ? `#${leg.routeColor}`
+      : null;
+    transitLegs.push({
+      mode,
+      fromName,
+      toName,
+      routeName: isTransitLeg ? routeName : null,
+      lineColor: isTransitLeg ? lineColor : null,
+      departureTime: leg.startTime ?? "",
+      arrivalTime: leg.endTime ?? "",
+    });
+    if (isTransitLeg && routeName) {
+      steps.push(`Take ${routeName} from ${fromName} to ${toName}.`);
+    } else {
+      steps.push(`Walk from ${fromName} to ${toName}.`);
+    }
+    if (leg.legGeometry?.points) {
+      const points = decodePolyline(leg.legGeometry.points, leg.legGeometry.precision ?? 6);
+      coordinates.push(...(coordinates.length ? points.slice(1) : points));
+    }
+  }
+  if (coordinates.length < 2 || !Number.isFinite(itinerary.duration) || itinerary.duration! < 0) return null;
+  return {
+    id: `motis-${index + 1}`,
+    durationSeconds: itinerary.duration!,
+    coordinates,
+    steps,
+    transfers: Number.isInteger(itinerary.transfers) ? itinerary.transfers : undefined,
+    departureTime: itinerary.startTime,
+    arrivalTime: itinerary.endTime,
+    legs: transitLegs,
+  };
+}
+
+export async function calculateMotisTransitRoute(request: MapRouteRequest): Promise<MapRouteResponse> {
+  const base = validMotisBaseUrl();
+  const endpoint = new URL("/api/v6/plan", base);
+  endpoint.searchParams.set("fromPlace", `${request.origin.latitude},${request.origin.longitude}`);
+  endpoint.searchParams.set("toPlace", `${request.destination.latitude},${request.destination.longitude}`);
+  endpoint.searchParams.set("radius", "1500");
+  endpoint.searchParams.set("time", request.departureTime ?? new Date().toISOString());
+  endpoint.searchParams.set("numItineraries", "3");
+  endpoint.searchParams.set("maxTransfers", "4");
+  endpoint.searchParams.set("transitModes", "TRAM,SUBWAY,RAIL");
+  endpoint.searchParams.set("directModes", "");
+  endpoint.searchParams.set("detailedLegs", "true");
+  endpoint.searchParams.set("detailedTransfers", "true");
+  endpoint.searchParams.set("useRoutedTransfers", "true");
+  const payload = await fetchJson<MotisPlanResponse>(endpoint);
+  const alternatives = (payload.itineraries ?? [])
+    .slice(0, 3)
+    .map(normalizeMotisItinerary)
+    .filter((route): route is MapRouteAlternative => Boolean(route));
+  return {
+    provider: "motis",
+    alternatives,
+    dataNotice: "Scheduled timetable information only. Live delays are unavailable, and fares are omitted unless their source is verified.",
+  };
+}
+
+export function isMapCategory(value: unknown): value is MapCategory {
+  return typeof value === "string" && MAP_CATEGORIES.includes(value as MapCategory);
+}
+
+export function isNearbyCategory(value: unknown): value is MapNearbyCategory {
+  return value === "all" || isMapCategory(value);
+}
+
+export function isValidCoordinate(latitude: unknown, longitude: unknown): latitude is number {
+  return typeof latitude === "number" && Number.isFinite(latitude)
+    && latitude >= -90 && latitude <= 90
+    && typeof longitude === "number" && Number.isFinite(longitude)
+    && longitude >= -180 && longitude <= 180;
+}
+
+export function parseMapSearchParams(input: Record<string, unknown>): {
+  query: string;
+  scope: "worldwide" | "bangkok";
+  latitude?: number;
+  longitude?: number;
+  language: string;
+  category?: string;
+} | null {
+  const query = typeof input.query === "string" ? input.query.trim() : "";
+  if (query.length < 3 || query.length > 160) return null;
+  const scope = input.scope === undefined ? "worldwide" : input.scope;
+  if (scope !== "worldwide" && scope !== "bangkok") return null;
+  const latitude = input.latitude === undefined ? undefined : Number(input.latitude);
+  const longitude = input.longitude === undefined ? undefined : Number(input.longitude);
+  if ((latitude === undefined) !== (longitude === undefined)) return null;
+  if (latitude !== undefined && !isValidCoordinate(latitude, longitude)) return null;
+  const language = typeof input.language === "string" ? input.language : "en";
+  if (!/^[a-zA-Z-]{2,16}$/.test(language)) return null;
+  const category = input.category === undefined ? undefined : input.category;
+  if (category !== undefined && !isMapCategory(category)) return null;
+  return {
+    query,
+    scope,
+    ...(latitude !== undefined ? { latitude, longitude } : {}),
+    language,
+    ...(category ? { category } : {}),
+  };
+}
+
+export function parseMapRouteRequest(input: unknown): MapRouteRequest | null {
+  if (typeof input !== "object" || input === null) return null;
+  const record = input as Record<string, unknown>;
+  const origin = typeof record.origin === "object" && record.origin !== null
+    ? record.origin as Record<string, unknown>
+    : {};
+  const destination = typeof record.destination === "object" && record.destination !== null
+    ? record.destination as Record<string, unknown>
+    : {};
+  const originLatitude = Number(origin.latitude);
+  const originLongitude = Number(origin.longitude);
+  const destinationLatitude = Number(destination.latitude);
+  const destinationLongitude = Number(destination.longitude);
+  if (!isValidCoordinate(originLatitude, originLongitude)
+    || !isValidCoordinate(destinationLatitude, destinationLongitude)) return null;
+  const departureTime = record.departureTime;
+  if (departureTime !== undefined
+    && (typeof departureTime !== "string" || !Number.isFinite(Date.parse(departureTime)))) return null;
+  return {
+    origin: { latitude: originLatitude, longitude: originLongitude },
+    destination: { latitude: destinationLatitude, longitude: destinationLongitude },
+    ...(typeof departureTime === "string" ? { departureTime } : {}),
+  };
+}
+
+export function parseNearbyMapQuery(input: Record<string, unknown>): {
+  latitude: number;
+  longitude: number;
+  category: MapNearbyCategory;
+  radiusMeters: number;
+} | null {
+  const latitude = Number(input.latitude);
+  const longitude = Number(input.longitude);
+  const category = input.category;
+  const radiusMeters = input.radiusMeters === undefined ? 5_000 : Number(input.radiusMeters);
+  if (!isValidCoordinate(latitude, longitude) || !isNearbyCategory(category)
+    || !Number.isInteger(radiusMeters) || radiusMeters < 100 || radiusMeters > 10_000) return null;
+  return { latitude, longitude, category, radiusMeters };
+}
+
+export function parseReverseGeocodeQuery(input: Record<string, unknown>): {
+  latitude: number;
+  longitude: number;
+  language: string;
+} | null {
+  const latitude = Number(input.latitude);
+  const longitude = Number(input.longitude);
+  const language = typeof input.language === "string" ? input.language : "en";
+  if (!isValidCoordinate(latitude, longitude) || !/^[a-zA-Z-]{2,16}$/.test(language)) return null;
+  return { latitude, longitude, language };
+}
+

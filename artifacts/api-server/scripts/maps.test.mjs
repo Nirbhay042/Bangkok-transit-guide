@@ -1,0 +1,100 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  decodeValhallaPolyline,
+  isNearbyCategory,
+  isValidCoordinate,
+  parseMapRouteRequest,
+  parseMapSearchParams,
+  parseNearbyMapQuery,
+  parseReverseGeocodeQuery,
+} from "../src/lib/mapProviders.ts";
+
+function encodePolyline(points, precision = 6) {
+  let previousLatitude = 0;
+  let previousLongitude = 0;
+  let encoded = "";
+  const encodeValue = (value) => {
+    let result = value < 0 ? ~(value << 1) : value << 1;
+    while (result >= 0x20) {
+      encoded += String.fromCharCode((0x20 | (result & 0x1f)) + 63);
+      result >>= 5;
+    }
+    encoded += String.fromCharCode(result + 63);
+  };
+  for (const [latitude, longitude] of points) {
+    const scaledLatitude = Math.round(latitude * 10 ** precision);
+    const scaledLongitude = Math.round(longitude * 10 ** precision);
+    encodeValue(scaledLatitude - previousLatitude);
+    encodeValue(scaledLongitude - previousLongitude);
+    previousLatitude = scaledLatitude;
+    previousLongitude = scaledLongitude;
+  }
+  return encoded;
+}
+
+test("map coordinate validation accepts zero and rejects invalid ranges", () => {
+  assert.equal(isValidCoordinate(0, 0), true);
+  assert.equal(isValidCoordinate(90, 180), true);
+  assert.equal(isValidCoordinate(90.01, 0), false);
+  assert.equal(isValidCoordinate(13, Number.NaN), false);
+});
+
+test("Photon search parameters are trimmed and bounded", () => {
+  assert.deepEqual(parseMapSearchParams({
+    query: "  Siam BTS  ",
+    scope: "bangkok",
+    latitude: "13.75",
+    longitude: "100.5",
+    language: "en",
+    category: "Metro stations",
+  }), {
+    query: "Siam BTS",
+    scope: "bangkok",
+    latitude: 13.75,
+    longitude: 100.5,
+    language: "en",
+    category: "Metro stations",
+  });
+  assert.equal(parseMapSearchParams({ query: "ok" }), null);
+  assert.equal(parseMapSearchParams({ query: "Siam", category: "unknown" }), null);
+});
+
+test("route, reverse-geocode, and nearby query inputs are validated", () => {
+  assert.deepEqual(parseMapRouteRequest({
+    origin: { latitude: "13.7", longitude: "100.5" },
+    destination: { latitude: 13.8, longitude: 100.6 },
+    departureTime: "2026-11-30T08:00:00+07:00",
+  }), {
+    origin: { latitude: 13.7, longitude: 100.5 },
+    destination: { latitude: 13.8, longitude: 100.6 },
+    departureTime: "2026-11-30T08:00:00+07:00",
+  });
+  assert.equal(parseMapRouteRequest({ origin: { latitude: 200, longitude: 1 }, destination: { latitude: 1, longitude: 1 } }), null);
+  assert.deepEqual(parseReverseGeocodeQuery({ latitude: "13.7", longitude: "100.5" }), {
+    latitude: 13.7,
+    longitude: 100.5,
+    language: "en",
+  });
+  assert.deepEqual(parseNearbyMapQuery({ latitude: "13.7", longitude: "100.5", category: "Hotels" }), {
+    latitude: 13.7,
+    longitude: 100.5,
+    category: "Hotels",
+    radiusMeters: 5_000,
+  });
+  assert.equal(parseNearbyMapQuery({ latitude: 13.7, longitude: 100.5, category: "Hotels", radiusMeters: 20_000 }), null);
+  assert.equal(isNearbyCategory("all"), true);
+  assert.equal(isNearbyCategory("not-a-category"), false);
+});
+
+test("Valhalla polyline decoding preserves Bangkok latitude/longitude order", () => {
+  const expected = [[13.7563, 100.5018], [13.759, 100.504]];
+  const encoded = encodePolyline(expected);
+  const decoded = decodeValhallaPolyline(encoded);
+  assert.equal(decoded.length, expected.length);
+  decoded.forEach(([latitude, longitude], index) => {
+    assert.ok(Math.abs(latitude - expected[index][0]) < 0.000001);
+    assert.ok(Math.abs(longitude - expected[index][1]) < 0.000001);
+  });
+  assert.throws(() => decodeValhallaPolyline("~"), /Invalid encoded route geometry/);
+});

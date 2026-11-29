@@ -40,7 +40,185 @@ tags:
     description: Verified recurring subscriptions and Metro usage
   - name: premium-passes
     description: One-time Premium passes with time-limited access
+  - name: maps
+    description: Open-source Dashboard Map search, nearby places, and routing
 paths:
+  /maps/search:
+    get:
+      operationId: searchMapLocations
+      tags: [maps]
+      summary: Search map locations with Photon
+      parameters:
+        - in: query
+          name: query
+          required: true
+          schema: { type: string, minLength: 3, maxLength: 160 }
+        - in: query
+          name: scope
+          required: false
+          schema: { type: string, enum: [worldwide, bangkok], default: worldwide }
+        - in: query
+          name: latitude
+          required: false
+          schema: { type: number, minimum: -90, maximum: 90 }
+        - in: query
+          name: longitude
+          required: false
+          schema: { type: number, minimum: -180, maximum: 180 }
+        - in: query
+          name: language
+          required: false
+          schema: { type: string, maxLength: 16, default: en }
+        - in: query
+          name: category
+          required: false
+          schema: { type: string, enum: [Hotels, Restaurants, Hospitals, Pharmacies, Shopping, Parks, Temples, Attractions, Metro stations] }
+      responses:
+        "200":
+          description: Place suggestions from OpenStreetMap data
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MapSearchResponse" }
+        "400": { description: Invalid search parameters }
+        "429": { description: Map search rate limit reached }
+        "502": { description: Photon search is temporarily unavailable }
+  /maps/reverse-geocode:
+    get:
+      operationId: reverseGeocodeMapLocation
+      tags: [maps]
+      summary: Find a place name and address near map coordinates
+      parameters:
+        - in: query
+          name: latitude
+          required: true
+          schema: { type: number, minimum: -90, maximum: 90 }
+        - in: query
+          name: longitude
+          required: true
+          schema: { type: number, minimum: -180, maximum: 180 }
+        - in: query
+          name: language
+          required: false
+          schema: { type: string, maxLength: 16, default: en }
+      responses:
+        "200":
+          description: Reverse-geocoded place
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MapLocation" }
+        "400": { description: Invalid coordinates }
+        "429": { description: Reverse-geocoding rate limit reached }
+        "502": { description: Photon reverse geocoding is temporarily unavailable }
+  /maps/nearby:
+    get:
+      operationId: searchNearbyMapPlaces
+      tags: [maps]
+      summary: Find nearby places from OpenStreetMap
+      parameters:
+        - in: query
+          name: latitude
+          required: true
+          schema: { type: number, minimum: -90, maximum: 90 }
+        - in: query
+          name: longitude
+          required: true
+          schema: { type: number, minimum: -180, maximum: 180 }
+        - in: query
+          name: category
+          required: true
+          schema: { type: string, enum: [all, Hotels, Restaurants, Hospitals, Pharmacies, Shopping, Parks, Temples, Attractions, Metro stations] }
+        - in: query
+          name: radiusMeters
+          required: false
+          schema: { type: integer, minimum: 100, maximum: 10000, default: 5000 }
+      responses:
+        "200":
+          description: Nearby OpenStreetMap points of interest
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MapNearbyResponse" }
+        "400": { description: Invalid nearby search parameters }
+        "429": { description: Nearby-search rate limit reached }
+        "502": { description: OpenStreetMap nearby search is temporarily unavailable }
+  /maps/places:
+    get:
+      operationId: getBangkokMapPlaces
+      tags: [maps]
+      summary: List mapped places across Bangkok
+      parameters:
+        - in: query
+          name: category
+          required: false
+          schema: { type: string, enum: [all, Hotels, Restaurants, Hospitals, Pharmacies, Shopping, Parks, Temples, Attractions, Metro stations], default: all }
+      responses:
+        "200":
+          description: Bangkok points of interest from OpenStreetMap
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MapNearbyResponse" }
+        "400": { description: Invalid map-place category }
+        "429": { description: Map-place rate limit reached }
+        "502": { description: OpenStreetMap data is temporarily unavailable }
+  /routes/driving:
+    post:
+      operationId: getDrivingRoute
+      tags: [maps]
+      summary: Calculate a road-driving route with Valhalla
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MapRouteRequest" }
+      responses:
+        "200":
+          description: Route geometry, road distance, time, and instructions
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MapRouteResponse" }
+        "400": { description: Invalid route coordinates }
+        "429": { description: Routing rate limit reached }
+        "502": { description: Valhalla could not calculate this road route }
+        "503": { description: Valhalla is not configured for this environment }
+  /routes/walking:
+    post:
+      operationId: getWalkingRoute
+      tags: [maps]
+      summary: Calculate a walking route with Valhalla
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MapRouteRequest" }
+      responses:
+        "200":
+          description: Walking route geometry, distance, time, and instructions
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MapRouteResponse" }
+        "400": { description: Invalid route coordinates }
+        "429": { description: Routing rate limit reached }
+        "502": { description: Valhalla could not calculate this walking route }
+        "503": { description: Valhalla is not configured for this environment }
+  /routes/transit:
+    post:
+      operationId: getTransitRoute
+      tags: [maps]
+      summary: Calculate a scheduled public-transport journey with MOTIS
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MapRouteRequest" }
+      responses:
+        "200":
+          description: Journey alternatives from the configured MOTIS timetable engine
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MapRouteResponse" }
+        "400": { description: Invalid route coordinates or departure time }
+        "429": { description: Routing rate limit reached }
+        "502": { description: MOTIS could not calculate this transit journey }
+        "503": { description: A privately hosted MOTIS endpoint is not configured }
   /subscriptions/config:
     get:
       operationId: getSubscriptionConfig
@@ -2360,6 +2538,108 @@ paths:
                 $ref: "#/components/schemas/ReviewPhotoUrl"
 components:
   schemas:
+    MapLocation:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        address: { type: string }
+        category: { type: string }
+        latitude: { type: number }
+        longitude: { type: number }
+        bounds:
+          type: array
+          items:
+            type: array
+            items: { type: number }
+      required: [id, name, address, category, latitude, longitude]
+    MapSearchResponse:
+      type: object
+      properties:
+        results:
+          type: array
+          items: { $ref: "#/components/schemas/MapLocation" }
+      required: [results]
+    MapNearbyPlace:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        address: { type: string }
+        category: { type: string }
+        description: { type: string }
+        latitude: { type: number }
+        longitude: { type: number }
+        source: { type: string, enum: [OpenStreetMap] }
+      required: [id, name, category, latitude, longitude, source]
+    MapNearbyResponse:
+      type: object
+      properties:
+        places:
+          type: array
+          items: { $ref: "#/components/schemas/MapNearbyPlace" }
+      required: [places]
+    MapRoutePoint:
+      type: array
+      minItems: 2
+      maxItems: 2
+      items: { type: number }
+    MapRouteRequest:
+      type: object
+      properties:
+        origin:
+          type: object
+          properties:
+            latitude: { type: number, minimum: -90, maximum: 90 }
+            longitude: { type: number, minimum: -180, maximum: 180 }
+          required: [latitude, longitude]
+        destination:
+          type: object
+          properties:
+            latitude: { type: number, minimum: -90, maximum: 90 }
+            longitude: { type: number, minimum: -180, maximum: 180 }
+          required: [latitude, longitude]
+        departureTime: { type: string }
+      required: [origin, destination]
+    MapRouteAlternative:
+      type: object
+      properties:
+        id: { type: string }
+        distanceMeters: { type: number, minimum: 0 }
+        durationSeconds: { type: number, minimum: 0 }
+        coordinates:
+          type: array
+          items: { $ref: "#/components/schemas/MapRoutePoint" }
+        steps:
+          type: array
+          items: { type: string }
+        transfers: { type: integer, minimum: 0 }
+        departureTime: { type: string }
+        arrivalTime: { type: string }
+        legs:
+          type: array
+          items: { $ref: "#/components/schemas/MapTransitLeg" }
+      required: [id, durationSeconds, coordinates, steps]
+    MapTransitLeg:
+      type: object
+      properties:
+        mode: { type: string }
+        fromName: { type: string }
+        toName: { type: string }
+        routeName: { type: ["string", "null"] }
+        lineColor: { type: ["string", "null"] }
+        departureTime: { type: string }
+        arrivalTime: { type: string }
+      required: [mode, fromName, toName, routeName, lineColor, departureTime, arrivalTime]
+    MapRouteResponse:
+      type: object
+      properties:
+        provider: { type: string, enum: [valhalla, motis] }
+        alternatives:
+          type: array
+          items: { $ref: "#/components/schemas/MapRouteAlternative" }
+        dataNotice: { type: ["string", "null"] }
+      required: [provider, alternatives, dataNotice]
     SubscriptionConfig:
       type: object
       properties:
