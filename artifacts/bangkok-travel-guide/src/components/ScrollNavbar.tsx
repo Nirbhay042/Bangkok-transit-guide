@@ -117,6 +117,13 @@ export function ScrollNavbar() {
                 <Link href="/trips" data-testid="link-scroll-plan-trip">Plan a trip</Link>
               </>
             )}
+            {isLoaded && !isSignedIn && (
+              <>
+                <Link href={`/sign-in?redirect_url=${encodeURIComponent('/dashboard')}`} data-testid="link-scroll-guest-map">Map</Link>
+                <Link href={`/sign-in?redirect_url=${encodeURIComponent('/trips')}`} data-testid="link-scroll-guest-plan-trip">Plan a trip</Link>
+                <Link href={`/sign-in?redirect_url=${encodeURIComponent('/profile')}`} data-testid="link-scroll-guest-profile">Profile</Link>
+              </>
+            )}
             <LanguageMenu />
             {isLoaded && isSignedIn ? <ProfileMenu /> : isLoaded && (
               <div className="scroll-nav-auth">

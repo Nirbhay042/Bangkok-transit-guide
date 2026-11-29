@@ -476,16 +476,26 @@ export default function Home() {
         const from = event.data.from.trim();
         const to = event.data.to.trim();
         if (!from || !to) return;
-        trackAnalyticsFeature('route_planner');
         const params = new URLSearchParams({ from, to });
+        const returnTo = `/guide/metro?${params.toString()}`;
+        if (!isLoaded || !isSignedIn) {
+          setLocation(`/sign-in?redirect_url=${encodeURIComponent(returnTo)}`);
+          return;
+        }
+        trackAnalyticsFeature('route_planner');
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-        setLocation(`/guide/metro?${params.toString()}`);
+        setLocation(returnTo);
         return;
       }
 
       if (event.data.type === 'bkk-home-feature-navigation') {
         const allowedPaths = ['/guide/metro', '/guide/places', '/guide/streets', '/guide/hotels', '/about', '/privacy-policy', '/terms-of-use', '/feedback', '/subscribe'];
         if (!allowedPaths.includes(event.data.path)) return;
+        const requiresSignIn = ['/guide/metro', '/guide/places', '/guide/streets', '/guide/hotels', '/subscribe'].includes(event.data.path);
+        if (requiresSignIn && (!isLoaded || !isSignedIn)) {
+          setLocation(`/sign-in?redirect_url=${encodeURIComponent(event.data.path)}`);
+          return;
+        }
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
         setLocation(event.data.path);
         return;
@@ -533,7 +543,7 @@ export default function Home() {
       window.removeEventListener('scroll', updateActiveSection);
       window.removeEventListener('resize', updateActiveSection);
     };
-  }, [setLocation]);
+  }, [isLoaded, isSignedIn, setLocation]);
 
   const sendHomeStationOptions = () => {
     frameRef.current?.contentWindow?.postMessage({
@@ -605,7 +615,7 @@ export default function Home() {
         <nav
           ref={navRef}
           id="home-main-navigation"
-          className={`top-nav ${menuOpen ? 'open' : ''}`}
+          className={`top-nav${menuOpen ? ' open' : ''}${!isTraveler ? ' is-guest' : ''}`}
           aria-label={isTraveler ? 'Traveler navigation' : 'Public navigation'}
         >
           <a href="#top" onClick={(event) => scrollToTarget(event, 'home')} aria-current={activeSection === 'home' ? 'page' : undefined} data-testid="link-home">Home</a>
@@ -613,6 +623,13 @@ export default function Home() {
           <a href="#attractions" onClick={(event) => scrollToTarget(event, 'attractions')} aria-current={activeSection === 'places' ? 'page' : undefined} data-testid="link-attractions">Attractions</a>
           <a href="#pricing" onClick={(event) => scrollToTarget(event, 'pricing')} aria-current={activeSection === 'pricing' ? 'page' : undefined} data-testid="link-pricing">{copy.pricingNav}</a>
           <Link href="/about" onClick={() => setMenuOpen(false)} aria-current={pathname === '/about' ? 'page' : undefined} data-testid="link-about">{copy.aboutNav}</Link>
+          {!isTraveler && isLoaded && (
+            <>
+              <Link href={`/sign-in?redirect_url=${encodeURIComponent('/dashboard')}`} onClick={() => setMenuOpen(false)} data-testid="link-home-guest-map">Map</Link>
+              <Link href={`/sign-in?redirect_url=${encodeURIComponent('/trips')}`} onClick={() => setMenuOpen(false)} data-testid="link-home-guest-plan-trip">Plan a trip</Link>
+              <Link href={`/sign-in?redirect_url=${encodeURIComponent('/profile')}`} onClick={() => setMenuOpen(false)} data-testid="link-home-guest-profile"><UserRound size={16} aria-hidden="true" /> Profile</Link>
+            </>
+          )}
           {isTraveler && (
             <Link href="/dashboard" onClick={() => setMenuOpen(false)} data-testid="link-dashboard">Map</Link>
           )}

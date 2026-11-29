@@ -5085,6 +5085,14 @@ main[style*="min-height: 100dvh"] {
   margin-left: 0;
   gap: clamp(14px, 2vw, 26px);
 }
+@media (min-width: 651px) {
+  #top > .home-topbar #home-main-navigation.is-guest {
+    gap: clamp(7px, .8vw, 11px);
+  }
+  #top > .home-topbar #home-main-navigation.is-guest > a {
+    font-size: 10px;
+  }
+}
 #top > .home-topbar .home-nav-actions {
   display: flex;
   align-items: center;
