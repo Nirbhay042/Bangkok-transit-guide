@@ -338,7 +338,7 @@ export function AnalyticsPreferences() {
   return (
     <div className="analytics-preferences">
       <p>
-        Optional analytics: <strong>{choice === "accepted" ? "on" : choice === "declined" ? "off" : "not chosen"}</strong>.
+        Optional analytics: <strong>{choice === "accepted" ? "enabled" : choice === "declined" ? "disabled" : "not selected"}</strong>.
         Includes country only, approved page/link categories and active session time. No IP address is stored.
       </p>
       <button type="button" disabled={saving} onClick={() => void updateChoice("accepted")}>

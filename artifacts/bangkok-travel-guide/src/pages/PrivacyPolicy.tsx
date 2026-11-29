@@ -51,7 +51,9 @@ export default function PrivacyPolicyPage() {
 
         <section className="privacy-policy-section">
           <h2>5. Storage, requests, and security</h2>
-          <p>Account and submitted content are retained as needed to provide the service, meet operational requirements, and address legal obligations. To ask about access, correction, or deletion of information you submitted, email <a href="mailto:bangkoktransitguide06@gmail.com">bangkoktransitguide06@gmail.com</a>. We use technical safeguards, but no internet transmission or storage system can be guaranteed completely secure.</p>
+          <p>Account and submitted content are retained as needed to provide the service, meet operational requirements, and address legal obligations.</p>
+          <p>To ask about access, correction, or deletion of information you submitted, contact: <a href="mailto:bangkoktransitguide06@gmail.com">bangkoktransitguide06@gmail.com</a>.</p>
+          <p>We use technical safeguards, but no internet transmission or storage system can be guaranteed completely secure.</p>
         </section>
 
         <section className="privacy-policy-section">
