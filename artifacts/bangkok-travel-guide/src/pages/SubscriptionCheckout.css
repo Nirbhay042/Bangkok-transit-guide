@@ -120,3 +120,234 @@
 @media (prefers-reduced-motion:reduce) {
   .subscription-checkout__spin,.subscription-checkout__skeleton span { animation:none; }
 }
+
+/* Match the homepage's cool canvas, blue actions, and ink-blue/purple palette. */
+.subscription-checkout-shell {
+  background: var(--guide-canvas);
+  color: var(--guide-ink);
+}
+.subscription-checkout-shell .planner-main {
+  background: var(--guide-canvas);
+}
+.subscription-checkout-shell .planner-heading {
+  border-color: rgb(255 255 255 / 12%);
+  border-radius: 24px;
+}
+.subscription-checkout-shell .planner-heading h1 {
+  color: #fff !important;
+  font-family: var(--app-font-sans);
+  font-weight: 800;
+}
+.subscription-checkout-shell .planner-heading p {
+  color: #e2e8ff !important;
+}
+.subscription-checkout {
+  color: var(--guide-ink);
+}
+.subscription-checkout__back {
+  color: var(--guide-copy);
+  font-family: var(--app-font-sans);
+  font-size: 12px;
+  letter-spacing: 0;
+}
+.subscription-checkout__back:hover,
+.subscription-checkout__auth-note a {
+  color: var(--guide-blue);
+}
+.subscription-checkout__offer {
+  border-color: var(--guide-line);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 16px 42px rgb(32 38 72 / 8%);
+}
+.subscription-checkout__offer:after {
+  border-color: #dbe5ff;
+  box-shadow: 0 0 0 22px #eef2ff, 0 0 0 23px #dbe5ff, 0 0 0 47px #f7f8ff, 0 0 0 48px #dbe5ff;
+}
+.subscription-checkout__offer-index,
+.subscription-checkout__kicker,
+.subscription-checkout__side-number {
+  color: var(--guide-blue);
+}
+.subscription-checkout__seal {
+  color: var(--guide-copy);
+}
+.subscription-checkout__seal svg,
+.subscription-checkout__trust-icon {
+  color: var(--guide-blue);
+}
+.subscription-checkout__offer h2,
+.subscription-checkout__section-heading h2,
+.subscription-checkout__current-copy h2,
+.subscription-checkout__empty h3,
+.subscription-checkout__payments h3 {
+  color: var(--guide-ink);
+  font-family: var(--app-font-sans);
+}
+.subscription-checkout__description,
+.subscription-checkout__auth-note,
+.subscription-checkout__current-meta,
+.subscription-checkout__empty p,
+.subscription-checkout__payments-empty {
+  color: var(--guide-copy);
+}
+.subscription-checkout__price {
+  color: var(--guide-ink);
+}
+.subscription-checkout__price span,
+.subscription-checkout__term,
+.subscription-checkout__fineprint {
+  color: #68738f;
+}
+.subscription-checkout__divider {
+  background: var(--guide-line);
+}
+.subscription-checkout__pay {
+  border: 0;
+  border-radius: 12px;
+  background: var(--guide-blue);
+  color: #fff;
+  box-shadow: 0 8px 20px rgb(37 99 235 / 20%);
+  font-family: var(--app-font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  transition: background .18s, box-shadow .18s, transform .18s;
+}
+.subscription-checkout__pay:hover:not(:disabled) {
+  background: #1d4ed8;
+  box-shadow: 0 10px 24px rgb(37 99 235 / 26%);
+  transform: translateY(-1px);
+}
+.subscription-checkout__pay:disabled {
+  border: 0;
+  background: #dbe4f8;
+  color: #61708f;
+}
+.subscription-checkout__side {
+  border-color: var(--guide-line);
+  border-radius: 24px;
+  background: var(--guide-lilac);
+}
+.subscription-checkout__trust-icon {
+  border-color: #cbd5f1;
+  background: #fff;
+}
+.subscription-checkout__trust h3 {
+  color: var(--guide-ink);
+  font-family: var(--app-font-sans);
+  font-weight: 700;
+}
+.subscription-checkout__trust p,
+.subscription-checkout__side-note p {
+  color: var(--guide-copy);
+}
+.subscription-checkout__side-note {
+  border-color: #dfe4f1;
+}
+.subscription-checkout__notice {
+  border-radius: 14px;
+}
+.subscription-checkout__notice.is-success {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+  color: #166534;
+}
+.subscription-checkout__notice.is-info {
+  border-color: #c7d2fe;
+  background: #eef2ff;
+  color: #3730a3;
+}
+.subscription-checkout__notice.is-error,
+.subscription-checkout__unavailable,
+.subscription-checkout__query-error {
+  border-color: #fecdd3;
+  background: #fff1f2;
+  color: #9f1239;
+}
+.subscription-checkout__unavailable p,
+.subscription-checkout__query-error p {
+  color: #881337;
+}
+.subscription-checkout__unavailable,
+.subscription-checkout__query-error {
+  border-radius: 14px;
+}
+.subscription-checkout__refresh {
+  border-color: var(--guide-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--guide-copy);
+  font-family: var(--app-font-sans);
+  font-size: 11px;
+}
+.subscription-checkout__current {
+  border-color: var(--guide-line);
+  border-radius: 18px;
+  background: #fff;
+}
+.subscription-checkout__current-mark {
+  background: #eff6ff;
+  color: var(--guide-blue);
+}
+.subscription-checkout__badge {
+  border-color: #c7d2fe;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #4338ca;
+  font-family: var(--app-font-sans);
+}
+.subscription-checkout__badge.is-active {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+  color: #15803d;
+}
+.subscription-checkout__empty {
+  border-color: #cbd5e1;
+  border-radius: 18px;
+  background: #f8fafc;
+}
+.subscription-checkout__empty-line {
+  background: var(--guide-blue);
+}
+.subscription-checkout__payments ul {
+  border-color: var(--guide-line);
+}
+.subscription-checkout__payments li {
+  border-color: var(--guide-line);
+}
+.subscription-checkout__payments li strong,
+.subscription-checkout__payment-amount {
+  color: var(--guide-ink);
+  font-family: var(--app-font-sans);
+}
+.subscription-checkout__payments li small {
+  color: #68738f;
+}
+.subscription-checkout__skeleton span {
+  background: #e5eaf5;
+}
+.subscription-checkout__loading-status {
+  border-color: var(--guide-line);
+  border-radius: 18px;
+  background: #fff;
+}
+.subscription-checkout__loading-status span {
+  background: #e5eaf5;
+}
+.subscription-checkout__loading-status small {
+  color: var(--guide-copy);
+}
+.subscription-checkout__query-error button {
+  border-color: #fda4af;
+  border-radius: 9px;
+  color: #9f1239;
+}
+
+@media (max-width: 520px) {
+  .subscription-checkout__offer,
+  .subscription-checkout__side {
+    border-radius: 20px;
+  }
+}
