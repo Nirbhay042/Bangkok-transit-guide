@@ -34,6 +34,16 @@ export interface RazorpayPlanConfiguration extends RazorpayCredentials {
   totalCycles: number;
 }
 
+export interface RazorpayPlanDetails {
+  planName: string;
+  planDescription: string;
+  amountMinor: number;
+  currency: string;
+  period: SubscriptionPeriod;
+  interval: number;
+  totalCycles: number;
+}
+
 export function isRazorpayTestKeyId(keyId: string | undefined): boolean {
   return typeof keyId === "string" && /^rzp_test_[A-Za-z0-9]+$/.test(keyId.trim());
 }
@@ -46,7 +56,15 @@ export function getRazorpayPlanConfiguration(
   env: NodeJS.ProcessEnv = process.env,
 ): RazorpayPlanConfiguration | null {
   const credentials = getRazorpayCredentials(env);
-  if (!credentials) return null;
+  const planDetails = getRazorpayPlanDetails(env);
+  if (!credentials || !planDetails) return null;
+
+  return { ...credentials, ...planDetails };
+}
+
+export function getRazorpayPlanDetails(
+  env: NodeJS.ProcessEnv = process.env,
+): RazorpayPlanDetails | null {
   const planName = env.RAZORPAY_PLAN_NAME?.trim() ?? "";
   const planDescription = env.RAZORPAY_PLAN_DESCRIPTION?.trim() ?? "";
   const amountMinor = Number(env.RAZORPAY_PLAN_AMOUNT_MINOR);
@@ -73,7 +91,6 @@ export function getRazorpayPlanConfiguration(
   }
 
   return {
-    ...credentials,
     planName: planName.slice(0, 120),
     planDescription: planDescription.slice(0, 240),
     amountMinor,

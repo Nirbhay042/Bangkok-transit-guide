@@ -4,6 +4,7 @@ import test from "node:test";
 
 const {
   getRazorpayPlanConfiguration,
+  getRazorpayPlanDetails,
   getRazorpayCredentials,
   hasVerifiedPremiumAccess,
   isRazorpayLiveKeyId,
@@ -58,6 +59,24 @@ test("Razorpay configuration defaults safely to Test Mode and rejects live keys"
     ...validConfig,
     RAZORPAY_SUBSCRIPTION_TOTAL_CYCLES: "1",
   }), null);
+});
+
+test("subscription offer details remain visible when payment credentials are unavailable", () => {
+  const offer = getRazorpayPlanDetails({
+    RAZORPAY_PLAN_NAME: "Bangkok Transit Guide Premium",
+    RAZORPAY_PLAN_DESCRIPTION: "Premium removes the daily Metro page feature limit.",
+    RAZORPAY_PLAN_AMOUNT_MINOR: "130",
+    RAZORPAY_PLAN_CURRENCY: "USD",
+    RAZORPAY_PLAN_PERIOD: "weekly",
+    RAZORPAY_PLAN_INTERVAL: "1",
+    RAZORPAY_SUBSCRIPTION_TOTAL_CYCLES: "119",
+  });
+
+  assert.equal(offer?.planName, "Bangkok Transit Guide Premium");
+  assert.equal(offer?.amountMinor, 130);
+  assert.equal(offer?.currency, "USD");
+  assert.equal(offer?.period, "weekly");
+  assert.equal(offer?.totalCycles, 119);
 });
 
 test("Live Mode requires production environment, explicit mode, and live credentials", () => {

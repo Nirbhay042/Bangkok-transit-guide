@@ -22,6 +22,7 @@ import {
 import { optionalAuth, requireAuth, requireUserId } from "../middlewares/auth";
 import {
   epochSecondsToDate,
+  getRazorpayPlanDetails,
   hasVerifiedPremiumAccess,
   isValidCheckoutSignature,
   isValidWebhookSignature,
@@ -209,17 +210,24 @@ router.post("/subscriptions/metro-usage", optionalAuth, async (req, res): Promis
 
 router.get("/subscriptions/config", (_req, res): void => {
   const config = getPlanConfiguration();
+  const planDetails = getRazorpayPlanDetails();
+  const isLiveMode = process.env.RAZORPAY_MODE?.trim().toLowerCase() === "live";
+  const previewIsTestOnly = process.env.NODE_ENV !== "production" && !isLiveMode;
   res.json(GetSubscriptionConfigResponse.parse({
     checkoutAvailable: config !== null,
-    testModeOnly: config?.mode !== "live",
-    planName: config?.planName ?? null,
-    planDescription: config?.planDescription ?? null,
-    amountMinor: config?.amountMinor ?? null,
-    currency: config?.currency ?? null,
-    period: config?.period ?? null,
-    interval: config?.interval ?? null,
-    totalCycles: config?.totalCycles ?? null,
-    unavailableReason: config ? null : "Razorpay checkout is not configured for this environment yet.",
+    testModeOnly: !isLiveMode,
+    planName: planDetails?.planName ?? null,
+    planDescription: planDetails?.planDescription ?? null,
+    amountMinor: planDetails?.amountMinor ?? null,
+    currency: planDetails?.currency ?? null,
+    period: planDetails?.period ?? null,
+    interval: planDetails?.interval ?? null,
+    totalCycles: planDetails?.totalCycles ?? null,
+    unavailableReason: config
+      ? null
+      : previewIsTestOnly
+        ? "This development preview does not take live payments. Live checkout is available on the published site after its Production settings are published."
+        : "Razorpay checkout is not fully configured for this environment yet.",
   }));
 });
 
