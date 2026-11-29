@@ -15,10 +15,12 @@ export interface RazorpayEntity {
   id?: string;
   plan_id?: string;
   subscription_id?: string | null;
+  order_id?: string | null;
   status?: string;
   current_end?: number | null;
   amount?: number;
   currency?: string;
+  created_at?: number;
   error_code?: string | null;
   error_description?: string | null;
   [key: string]: unknown;
@@ -144,6 +146,25 @@ export async function fetchProviderPayment(
     `/payments/${encodeURIComponent(paymentId)}`,
     { method: "GET" },
   );
+}
+
+export async function createProviderOrder(
+  config: RazorpayCredentials & {
+    amountMinor: number;
+    currency: string;
+  },
+  receipt: string,
+  userId: string,
+): Promise<RazorpayEntity> {
+  return razorpayRequest<RazorpayEntity>(config, "/orders", {
+    method: "POST",
+    body: JSON.stringify({
+      amount: config.amountMinor,
+      currency: config.currency,
+      receipt,
+      notes: { application: "Bangkok Transit Guide", user_reference: createHash("sha256").update(userId).digest("hex") },
+    }),
+  });
 }
 
 export async function cancelProviderSubscription(

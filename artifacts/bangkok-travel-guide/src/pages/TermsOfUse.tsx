@@ -39,8 +39,8 @@ export default function TermsOfUsePage() {
         </section>
 
         <section className="privacy-policy-section">
-          <h2>6. Payments and subscriptions</h2>
-          <p>Premium is billed at US$1.30 per week and renews automatically until cancelled. The subscription page shows the price and billing interval before checkout. Razorpay processes payment details. Premium access is enabled only after payment and subscription status are verified by the service. You may cancel through the subscription page; access remains until the end of the current paid billing period. Free and Premium feature availability will be described on the subscription page before you pay.</p>
+          <h2>6. Payments and Premium passes</h2>
+          <p>The Premium pass is a one-time US$1.30 payment for seven days of access. Access ends automatically after seven days; no recurring payment is scheduled. The Premium pass page shows the price and access duration before checkout. Razorpay processes payment details. Premium access is enabled only after the payment is verified by the service. The page describes the features included before you pay.</p>
         </section>
 
         <section className="privacy-policy-section">

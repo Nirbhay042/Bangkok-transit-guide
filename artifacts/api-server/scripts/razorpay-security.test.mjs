@@ -5,11 +5,15 @@ import test from "node:test";
 const {
   getRazorpayPlanConfiguration,
   getRazorpayPlanDetails,
+  getRazorpayPremiumPassConfiguration,
+  getRazorpayPremiumPassDetails,
   getRazorpayCredentials,
   hasVerifiedPremiumAccess,
+  hasVerifiedPremiumPassAccess,
   isRazorpayLiveKeyId,
   isRazorpayTestKeyId,
   isValidCheckoutSignature,
+  isValidOrderCheckoutSignature,
   isValidWebhookSignature,
   mapPaymentStatus,
   mapSubscriptionStatus,
@@ -86,6 +90,30 @@ test("subscription offer details remain visible when payment credentials are una
   assert.equal(offer?.totalCycles, 119);
 });
 
+test("one-time Premium pass details remain available without checkout credentials", () => {
+  const offer = getRazorpayPremiumPassDetails({
+    RAZORPAY_PLAN_NAME: "Bangkok Transit Guide Premium 7-Day Pass",
+    RAZORPAY_PLAN_DESCRIPTION: "One-time payment. No recurring charges.",
+    RAZORPAY_PLAN_AMOUNT_MINOR: "130",
+    RAZORPAY_PLAN_CURRENCY: "USD",
+    RAZORPAY_PASS_DURATION_DAYS: "7",
+  });
+  assert.equal(offer?.amountMinor, 130);
+  assert.equal(offer?.currency, "USD");
+  assert.equal(offer?.durationDays, 7);
+  assert.equal(getRazorpayPremiumPassConfiguration({
+    ...validConfig,
+    RAZORPAY_PASS_DURATION_DAYS: "7",
+  })?.durationDays, 7);
+  assert.equal(getRazorpayPremiumPassDetails({
+    RAZORPAY_PLAN_NAME: "Invalid",
+    RAZORPAY_PLAN_DESCRIPTION: "Invalid duration",
+    RAZORPAY_PLAN_AMOUNT_MINOR: "130",
+    RAZORPAY_PLAN_CURRENCY: "USD",
+    RAZORPAY_PASS_DURATION_DAYS: "0",
+  }), null);
+});
+
 test("Live Mode requires production environment, explicit mode, and live credentials", () => {
   const liveConfig = {
     ...validConfig,
@@ -128,6 +156,17 @@ test("Checkout signature accepts only the expected payment and subscription pair
   assert.equal(isValidCheckoutSignature(paymentId, subscriptionId, "not-a-signature", secret), false);
 });
 
+test("one-time Checkout signature binds the Razorpay order and payment", () => {
+  const secret = "server-secret";
+  const orderId = "order_abcdefghijklmn";
+  const paymentId = "pay_abcdefghijklmn";
+  const signature = createHmac("sha256", secret)
+    .update(`${orderId}|${paymentId}`)
+    .digest("hex");
+  assert.equal(isValidOrderCheckoutSignature(orderId, paymentId, signature, secret), true);
+  assert.equal(isValidOrderCheckoutSignature("order_other", paymentId, signature, secret), false);
+});
+
 test("webhook signature is checked against the original raw bytes", () => {
   const raw = Buffer.from('{"event":"subscription.activated"}');
   const secret = "webhook-secret-for-test";
@@ -154,6 +193,34 @@ test("only an active, unexpired subscription grants premium access", () => {
   assert.equal(hasVerifiedPremiumAccess("paused", new Date("2026-12-24T00:00:00.000Z"), true, now), false);
   assert.equal(hasVerifiedPremiumAccess("cancelled", new Date("2026-12-24T00:00:00.000Z"), true, now), false);
   assert.equal(hasVerifiedPremiumAccess("active", new Date("2026-11-23T23:59:59.000Z"), true, now), false);
+});
+
+test("only a captured, currently valid one-time pass grants premium access", () => {
+  const now = new Date("2026-11-24T00:00:00.000Z");
+  assert.equal(hasVerifiedPremiumPassAccess(
+    "captured",
+    new Date("2026-11-23T00:00:00.000Z"),
+    new Date("2026-11-30T00:00:00.000Z"),
+    now,
+  ), true);
+  assert.equal(hasVerifiedPremiumPassAccess(
+    "authorized",
+    new Date("2026-11-23T00:00:00.000Z"),
+    new Date("2026-11-30T00:00:00.000Z"),
+    now,
+  ), false);
+  assert.equal(hasVerifiedPremiumPassAccess(
+    "captured",
+    new Date("2026-11-25T00:00:00.000Z"),
+    new Date("2026-12-02T00:00:00.000Z"),
+    now,
+  ), false);
+  assert.equal(hasVerifiedPremiumPassAccess(
+    "captured",
+    new Date("2026-11-16T00:00:00.000Z"),
+    new Date("2026-11-23T00:00:00.000Z"),
+    now,
+  ), false);
 });
 
 test("subscription/payment status mapping and user ownership remain strict", () => {

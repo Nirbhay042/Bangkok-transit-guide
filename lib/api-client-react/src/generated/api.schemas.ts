@@ -38,6 +38,125 @@ export interface SubscriptionConfig {
   unavailableReason: string | null;
 }
 
+export interface PremiumPassConfig {
+  checkoutAvailable: boolean;
+  testModeOnly: boolean;
+  /** @nullable */
+  planName: string | null;
+  /** @nullable */
+  planDescription: string | null;
+  /** @nullable */
+  amountMinor: number | null;
+  /** @nullable */
+  currency: string | null;
+  /** @nullable */
+  durationDays: number | null;
+  /** @nullable */
+  unavailableReason: string | null;
+}
+
+export interface PremiumPassCheckoutSession {
+  premiumPassId: number;
+  orderId: string;
+  keyId: string;
+  planName: string;
+  planDescription: string;
+  amountMinor: number;
+  currency: string;
+  durationDays: number;
+}
+
+export interface VerifyPremiumPassInput {
+  /**
+     * @minLength 1
+     * @maxLength 64
+     */
+  razorpayOrderId: string;
+  /**
+     * @minLength 1
+     * @maxLength 64
+     */
+  razorpayPaymentId: string;
+  /**
+     * @minLength 1
+     * @maxLength 256
+     */
+  razorpaySignature: string;
+}
+
+export type PremiumPassVerificationStatus = typeof PremiumPassVerificationStatus[keyof typeof PremiumPassVerificationStatus];
+
+
+export const PremiumPassVerificationStatus = {
+  created: 'created',
+  authorized: 'authorized',
+  captured: 'captured',
+  failed: 'failed',
+  refunded: 'refunded',
+  unknown: 'unknown',
+} as const;
+
+export interface PremiumPassVerification {
+  verified: boolean;
+  hasPremiumAccess: boolean;
+  status: PremiumPassVerificationStatus;
+  /** @nullable */
+  expiresAt: string | null;
+  message: string;
+}
+
+export type CurrentPremiumPassStatus = typeof CurrentPremiumPassStatus[keyof typeof CurrentPremiumPassStatus];
+
+
+export const CurrentPremiumPassStatus = {
+  created: 'created',
+  authorized: 'authorized',
+  captured: 'captured',
+  failed: 'failed',
+  refunded: 'refunded',
+  unknown: 'unknown',
+} as const;
+
+export interface CurrentPremiumPass {
+  id: number;
+  planName: string;
+  status: CurrentPremiumPassStatus;
+  amountMinor: number;
+  currency: string;
+  durationDays: number;
+  /** @nullable */
+  startsAt: string | null;
+  /** @nullable */
+  expiresAt: string | null;
+  hasPremiumAccess: boolean;
+  createdAt: string;
+}
+
+export type PremiumPassPaymentStatus = typeof PremiumPassPaymentStatus[keyof typeof PremiumPassPaymentStatus];
+
+
+export const PremiumPassPaymentStatus = {
+  created: 'created',
+  authorized: 'authorized',
+  captured: 'captured',
+  failed: 'failed',
+  refunded: 'refunded',
+  unknown: 'unknown',
+} as const;
+
+export interface PremiumPassPayment {
+  id: number;
+  amountMinor: number;
+  currency: string;
+  status: PremiumPassPaymentStatus;
+  createdAt: string;
+}
+
+export interface CurrentPremiumPassResponse {
+  pass: CurrentPremiumPass | null;
+  payments: PremiumPassPayment[];
+}
+
 export interface MetroUsageInput {
   requestId: string;
 }

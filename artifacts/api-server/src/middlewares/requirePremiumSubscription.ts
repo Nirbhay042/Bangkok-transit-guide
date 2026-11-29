@@ -1,8 +1,8 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, gt, lte } from "drizzle-orm";
 import type { NextFunction, Request, Response } from "express";
-import { db, razorpayPaymentsTable, razorpaySubscriptionsTable } from "@workspace/db";
+import { db, razorpayPremiumPassesTable } from "@workspace/db";
 import { requireUserId } from "./auth";
-import { hasVerifiedPremiumAccess } from "../lib/razorpaySecurity";
+import { hasVerifiedPremiumPassAccess } from "../lib/razorpaySecurity";
 
 export async function requirePremiumSubscription(
   req: Request,
@@ -11,35 +11,27 @@ export async function requirePremiumSubscription(
 ): Promise<void> {
   try {
     const userId = requireUserId(req);
-    const [subscription] = await db.select({
-      id: razorpaySubscriptionsTable.id,
-      status: razorpaySubscriptionsTable.status,
-      currentPeriodEndsAt: razorpaySubscriptionsTable.currentPeriodEndsAt,
+    const [premiumPass] = await db.select({
+      status: razorpayPremiumPassesTable.status,
+      startsAt: razorpayPremiumPassesTable.startsAt,
+      expiresAt: razorpayPremiumPassesTable.expiresAt,
     })
-      .from(razorpaySubscriptionsTable)
+      .from(razorpayPremiumPassesTable)
       .where(and(
-        eq(razorpaySubscriptionsTable.userId, userId),
-        eq(razorpaySubscriptionsTable.status, "active"),
+        eq(razorpayPremiumPassesTable.userId, userId),
+        eq(razorpayPremiumPassesTable.status, "captured"),
+        lte(razorpayPremiumPassesTable.startsAt, new Date()),
+        gt(razorpayPremiumPassesTable.expiresAt, new Date()),
       ))
-      .orderBy(desc(razorpaySubscriptionsTable.createdAt))
+      .orderBy(desc(razorpayPremiumPassesTable.expiresAt))
       .limit(1);
-    const [successfulPayment] = subscription
-      ? await db.select({ id: razorpayPaymentsTable.id })
-        .from(razorpayPaymentsTable)
-        .where(and(
-          eq(razorpayPaymentsTable.subscriptionId, subscription.id),
-          eq(razorpayPaymentsTable.userId, userId),
-          eq(razorpayPaymentsTable.status, "captured"),
-        ))
-        .limit(1)
-      : [];
 
-    if (!subscription || !hasVerifiedPremiumAccess(
-      subscription.status,
-      subscription.currentPeriodEndsAt,
-      Boolean(successfulPayment),
+    if (!premiumPass || !hasVerifiedPremiumPassAccess(
+      premiumPass.status,
+      premiumPass.startsAt,
+      premiumPass.expiresAt,
     )) {
-      res.status(403).json({ error: "An active, verified subscription is required." });
+      res.status(403).json({ error: "An active, verified Premium pass is required." });
       return;
     }
     next();

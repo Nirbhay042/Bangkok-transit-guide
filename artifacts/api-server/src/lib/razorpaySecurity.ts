@@ -44,6 +44,62 @@ export interface RazorpayPlanDetails {
   totalCycles: number;
 }
 
+export interface RazorpayPremiumPassConfiguration extends RazorpayCredentials {
+  planName: string;
+  planDescription: string;
+  amountMinor: number;
+  currency: string;
+  durationDays: number;
+}
+
+export interface RazorpayPremiumPassDetails {
+  planName: string;
+  planDescription: string;
+  amountMinor: number;
+  currency: string;
+  durationDays: number;
+}
+
+export function getRazorpayPremiumPassConfiguration(
+  env: NodeJS.ProcessEnv = process.env,
+): RazorpayPremiumPassConfiguration | null {
+  const credentials = getRazorpayCredentials(env);
+  const details = getRazorpayPremiumPassDetails(env);
+  if (!credentials || !details) return null;
+  return { ...credentials, ...details };
+}
+
+export function getRazorpayPremiumPassDetails(
+  env: NodeJS.ProcessEnv = process.env,
+): RazorpayPremiumPassDetails | null {
+  const planName = env.RAZORPAY_PLAN_NAME?.trim() ?? "";
+  const planDescription = env.RAZORPAY_PLAN_DESCRIPTION?.trim() ?? "";
+  const amountMinor = Number(env.RAZORPAY_PLAN_AMOUNT_MINOR);
+  const currency = env.RAZORPAY_PLAN_CURRENCY?.trim().toUpperCase() ?? "";
+  const durationDays = Number(env.RAZORPAY_PASS_DURATION_DAYS);
+
+  if (
+    !planName
+    || !planDescription
+    || !Number.isSafeInteger(amountMinor)
+    || amountMinor < 1
+    || !/^[A-Z]{3}$/.test(currency)
+    || !Number.isSafeInteger(durationDays)
+    || durationDays < 1
+    || durationDays > 365
+  ) {
+    return null;
+  }
+
+  return {
+    planName: planName.slice(0, 120),
+    planDescription: planDescription.slice(0, 240),
+    amountMinor,
+    currency,
+    durationDays,
+  };
+}
+
 export function isRazorpayTestKeyId(keyId: string | undefined): boolean {
   return typeof keyId === "string" && /^rzp_test_[A-Za-z0-9]+$/.test(keyId.trim());
 }
@@ -133,6 +189,15 @@ export function isValidCheckoutSignature(
   return isValidHmac(`${paymentId}|${subscriptionId}`, signature, keySecret);
 }
 
+export function isValidOrderCheckoutSignature(
+  orderId: string,
+  paymentId: string,
+  signature: string,
+  keySecret: string,
+): boolean {
+  return isValidHmac(`${orderId}|${paymentId}`, signature, keySecret);
+}
+
 export function isValidWebhookSignature(
   rawBody: Buffer,
   signature: string,
@@ -181,6 +246,19 @@ export function hasVerifiedPremiumAccess(
     && hasSuccessfulPayment
     && currentPeriodEndsAt !== null
     && currentPeriodEndsAt.getTime() > now.getTime();
+}
+
+export function hasVerifiedPremiumPassAccess(
+  status: string,
+  startsAt: Date | null,
+  expiresAt: Date | null,
+  now = new Date(),
+): boolean {
+  return status === "captured"
+    && startsAt !== null
+    && startsAt.getTime() <= now.getTime()
+    && expiresAt !== null
+    && expiresAt.getTime() > now.getTime();
 }
 
 export function subscriptionBelongsToUser(

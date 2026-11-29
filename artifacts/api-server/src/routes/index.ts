@@ -24,12 +24,14 @@ import adminPhase3Router from "./adminPhase3";
 import adminSearchConsoleRouter from "./adminSearchConsole";
 import firebaseAuthRouter from "./firebaseAuth";
 import subscriptionsRouter from "./subscriptions";
+import premiumPassesRouter from "./premiumPasses";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(firebaseAuthRouter);
 router.use(subscriptionsRouter);
+router.use(premiumPassesRouter);
 router.use(profileRouter);
 router.use(reviewsRouter);
 router.use(tripsRouter);

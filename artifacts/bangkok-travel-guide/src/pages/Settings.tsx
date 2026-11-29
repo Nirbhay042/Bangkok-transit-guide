@@ -52,12 +52,12 @@ export default function SettingsPage() {
           </Link>
         </section>
 
-        <section className="account-tools-card" aria-labelledby="subscription-setting-title">
+        <section className="account-tools-card" aria-labelledby="premium-pass-setting-title">
           <span className="account-tools-icon"><CreditCard size={21} aria-hidden="true" /></span>
-          <h2 id="subscription-setting-title">Subscription</h2>
-          <p>View subscription details and payment history.</p>
+          <h2 id="premium-pass-setting-title">Premium pass</h2>
+          <p>Review the one-time offer and your current access.</p>
           <Link className="button-secondary" href="/subscribe">
-            Manage subscription
+            Manage your Premium pass.
             <ArrowRight size={15} aria-hidden="true" />
           </Link>
         </section>

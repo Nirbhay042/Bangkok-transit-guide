@@ -1,9 +1,10 @@
-import { and, desc, eq, gt, isNull, lt, or, sql } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, lt, lte, or, sql } from "drizzle-orm";
 import { Router, type IRouter } from "express";
 import {
   db,
   metroDailyUsageTable,
   metroUsageRequestsTable,
+  razorpayPremiumPassesTable,
   razorpayPaymentsTable,
   razorpaySubscriptionsTable,
   razorpayWebhookEventsTable,
@@ -20,10 +21,12 @@ import {
   VerifySubscriptionCheckoutResponse,
 } from "@workspace/api-zod";
 import { optionalAuth, requireAuth, requireUserId } from "../middlewares/auth";
+import { processPremiumPassWebhook } from "./premiumPasses";
 import {
   epochSecondsToDate,
   getRazorpayPlanDetails,
   hasVerifiedPremiumAccess,
+  hasVerifiedPremiumPassAccess,
   isValidCheckoutSignature,
   isValidWebhookSignature,
   mapPaymentStatus,
@@ -209,13 +212,10 @@ router.post("/subscriptions/metro-usage", optionalAuth, async (req, res): Promis
 });
 
 router.get("/subscriptions/config", (_req, res): void => {
-  const config = getPlanConfiguration();
   const planDetails = getRazorpayPlanDetails();
-  const isLiveMode = process.env.RAZORPAY_MODE?.trim().toLowerCase() === "live";
-  const previewIsTestOnly = process.env.NODE_ENV !== "production" && !isLiveMode;
   res.json(GetSubscriptionConfigResponse.parse({
-    checkoutAvailable: config !== null,
-    testModeOnly: !isLiveMode,
+    checkoutAvailable: false,
+    testModeOnly: true,
     planName: planDetails?.planName ?? null,
     planDescription: planDetails?.planDescription ?? null,
     amountMinor: planDetails?.amountMinor ?? null,
@@ -223,12 +223,14 @@ router.get("/subscriptions/config", (_req, res): void => {
     period: planDetails?.period ?? null,
     interval: planDetails?.interval ?? null,
     totalCycles: planDetails?.totalCycles ?? null,
-    unavailableReason: config
-      ? null
-      : previewIsTestOnly
-        ? "This development preview does not take live payments. Live checkout is available on the published site after its Production settings are published."
-        : "Razorpay checkout is not fully configured for this environment yet.",
+    unavailableReason: "Recurring billing is disabled. Premium is available as a one-time, seven-day pass.",
   }));
+});
+
+router.post("/subscriptions", requireAuth, (_req, res): void => {
+  res.status(410).json({
+    error: "Recurring subscriptions are disabled. Use the one-time Premium pass checkout instead.",
+  });
 });
 
 router.post("/subscriptions", requireAuth, async (req, res): Promise<void> => {
@@ -298,6 +300,12 @@ router.post("/subscriptions", requireAuth, async (req, res): Promise<void> => {
     logProviderError(req, error, "Razorpay subscription could not be created");
     res.status(503).json({ error: "Subscription checkout is temporarily unavailable." });
   }
+});
+
+router.post("/subscriptions/verify", requireAuth, (_req, res): void => {
+  res.status(410).json({
+    error: "Recurring subscription checkout is disabled. Use the Premium pass checkout instead.",
+  });
 });
 
 router.post("/subscriptions/verify", requireAuth, async (req, res): Promise<void> => {
@@ -563,7 +571,10 @@ router.post("/payments/razorpay/webhook", async (req, res): Promise<void> => {
         .limit(1);
       if (!savedEvent || savedEvent.processedAt) return false;
 
-      await processWebhookPayload(tx, payload, eventType);
+       const premiumPassEventHandled = await processPremiumPassWebhook(tx, payload, eventType);
+       if (!premiumPassEventHandled) {
+         await processWebhookPayload(tx, payload, eventType);
+       }
       await tx.update(razorpayWebhookEventsTable)
         .set({ processedAt: new Date() })
         .where(eq(razorpayWebhookEventsTable.eventId, eventId));
@@ -723,33 +734,21 @@ async function hasCurrentPremiumAccess(
   tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
   userId: string,
 ): Promise<boolean> {
-  const [subscription] = await tx.select()
-    .from(razorpaySubscriptionsTable)
+  const [premiumPass] = await tx.select()
+    .from(razorpayPremiumPassesTable)
     .where(and(
-      eq(razorpaySubscriptionsTable.userId, userId),
-      eq(razorpaySubscriptionsTable.status, "active"),
-      or(
-        isNull(razorpaySubscriptionsTable.currentPeriodEndsAt),
-        gt(razorpaySubscriptionsTable.currentPeriodEndsAt, new Date()),
-      ),
+      eq(razorpayPremiumPassesTable.userId, userId),
+      eq(razorpayPremiumPassesTable.status, "captured"),
+      lte(razorpayPremiumPassesTable.startsAt, new Date()),
+      gt(razorpayPremiumPassesTable.expiresAt, new Date()),
     ))
-    .orderBy(desc(razorpaySubscriptionsTable.createdAt))
+    .orderBy(desc(razorpayPremiumPassesTable.expiresAt))
     .limit(1);
-  if (!subscription) return false;
-
-  const [successfulPayment] = await tx.select({ id: razorpayPaymentsTable.id })
-    .from(razorpayPaymentsTable)
-    .where(and(
-      eq(razorpayPaymentsTable.subscriptionId, subscription.id),
-      eq(razorpayPaymentsTable.userId, userId),
-      eq(razorpayPaymentsTable.status, "captured"),
-    ))
-    .limit(1);
-  return hasVerifiedPremiumAccess(
-    subscription.status,
-    subscription.currentPeriodEndsAt,
-    Boolean(successfulPayment),
-  );
+  return Boolean(premiumPass && hasVerifiedPremiumPassAccess(
+    premiumPass.status,
+    premiumPass.startsAt,
+    premiumPass.expiresAt,
+  ));
 }
 
 function nestedEntity(payload: Record<string, unknown>, key: "subscription" | "payment"): Record<string, unknown> | null {

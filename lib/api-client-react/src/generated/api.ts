@@ -78,6 +78,7 @@ import type {
   ContentReportInput,
   ContentReportResolutionInput,
   ContentReportResolutionResponse,
+  CurrentPremiumPassResponse,
   CurrentSubscription,
   CurrentSubscriptionResponse,
   DeleteResult,
@@ -119,6 +120,9 @@ import type {
   ModerationReportList,
   PlaceRatingSummaryList,
   PointsSummary,
+  PremiumPassCheckoutSession,
+  PremiumPassConfig,
+  PremiumPassVerification,
   ProfileInput,
   PublicAnnouncementList,
   PublicContentItem,
@@ -159,6 +163,7 @@ import type {
   TripShareInput,
   TripUpdate,
   UserNotificationList,
+  VerifyPremiumPassInput,
   VerifySubscriptionInput
 } from './api.schemas';
 
@@ -254,6 +259,322 @@ export function useGetSubscriptionConfig<TData = Awaited<ReturnType<typeof getSu
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetSubscriptionConfigQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetPremiumPassConfigUrl = () => {
+
+
+
+
+  return `/api/premium-passes/config`
+}
+
+/**
+ * @summary Get the one-time Premium pass offer and checkout availability
+ */
+export const getPremiumPassConfig = async ( options?: Parameters<typeof customFetch>[1]): Promise<PremiumPassConfig> => {
+
+  return customFetch<PremiumPassConfig>(getGetPremiumPassConfigUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPremiumPassConfigQueryKey = () => {
+    return [
+    `/api/premium-passes/config`
+    ] as const;
+    }
+
+
+export const getGetPremiumPassConfigQueryOptions = <TData = Awaited<ReturnType<typeof getPremiumPassConfig>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPremiumPassConfig>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPremiumPassConfigQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPremiumPassConfig>>> = ({ signal }) => getPremiumPassConfig({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPremiumPassConfig>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPremiumPassConfigQueryResult = NonNullable<Awaited<ReturnType<typeof getPremiumPassConfig>>>
+export type GetPremiumPassConfigQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get the one-time Premium pass offer and checkout availability
+ */
+
+export function useGetPremiumPassConfig<TData = Awaited<ReturnType<typeof getPremiumPassConfig>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPremiumPassConfig>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPremiumPassConfigQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreatePremiumPassUrl = () => {
+
+
+
+
+  return `/api/premium-passes`
+}
+
+/**
+ * @summary Create a server-priced one-time Razorpay order
+ */
+export const createPremiumPass = async ( options?: Parameters<typeof customFetch>[1]): Promise<PremiumPassCheckoutSession> => {
+
+  return customFetch<PremiumPassCheckoutSession>(getCreatePremiumPassUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCreatePremiumPassMutationKey = () => ['createPremiumPass'] as const;
+
+export const getCreatePremiumPassMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPremiumPass>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createPremiumPass>>, TError,void, TContext> => {
+
+const mutationKey = getCreatePremiumPassMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPremiumPass>>, void> = () => {
+
+
+          return  createPremiumPass(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreatePremiumPassMutationResult = NonNullable<Awaited<ReturnType<typeof createPremiumPass>>>
+
+    export type CreatePremiumPassMutationError = ErrorType<void>
+
+
+    /**
+ * @summary Create a server-priced one-time Razorpay order
+ */
+export const useCreatePremiumPass = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPremiumPass>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createPremiumPass>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getCreatePremiumPassMutationOptions(options));
+    }
+
+export const getVerifyPremiumPassCheckoutUrl = () => {
+
+
+
+
+  return `/api/premium-passes/verify`
+}
+
+/**
+ * @summary Verify the Checkout signature and captured payment for a one-time order
+ */
+export const verifyPremiumPassCheckout = async (verifyPremiumPassInput: VerifyPremiumPassInput, options?: Parameters<typeof customFetch>[1]): Promise<PremiumPassVerification> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<PremiumPassVerification>(getVerifyPremiumPassCheckoutUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(verifyPremiumPassInput)
+  }
+);}
+
+
+
+
+
+export const getVerifyPremiumPassCheckoutMutationKey = () => ['verifyPremiumPassCheckout'] as const;
+
+export const getVerifyPremiumPassCheckoutMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyPremiumPassCheckout>>, TError,VerifyPremiumPassCheckoutMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof verifyPremiumPassCheckout>>, TError,VerifyPremiumPassCheckoutMutationVariables, TContext> => {
+
+const mutationKey = getVerifyPremiumPassCheckoutMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof verifyPremiumPassCheckout>>, VerifyPremiumPassCheckoutMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  verifyPremiumPassCheckout(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VerifyPremiumPassCheckoutMutationResult = NonNullable<Awaited<ReturnType<typeof verifyPremiumPassCheckout>>>
+    export type VerifyPremiumPassCheckoutMutationBody = BodyType<VerifyPremiumPassInput>
+    export type VerifyPremiumPassCheckoutMutationError = ErrorType<void>
+    export type VerifyPremiumPassCheckoutMutationVariables = {data: BodyType<VerifyPremiumPassInput>}
+
+    /**
+ * @summary Verify the Checkout signature and captured payment for a one-time order
+ */
+export const useVerifyPremiumPassCheckout = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyPremiumPassCheckout>>, TError,VerifyPremiumPassCheckoutMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof verifyPremiumPassCheckout>>,
+        TError,
+        VerifyPremiumPassCheckoutMutationVariables,
+        TContext
+      > => {
+      return useMutation(getVerifyPremiumPassCheckoutMutationOptions(options));
+    }
+
+export const getGetCurrentPremiumPassUrl = () => {
+
+
+
+
+  return `/api/premium-passes/current`
+}
+
+/**
+ * @summary Get the user's current Premium pass and payment history
+ */
+export const getCurrentPremiumPass = async ( options?: Parameters<typeof customFetch>[1]): Promise<CurrentPremiumPassResponse> => {
+
+  return customFetch<CurrentPremiumPassResponse>(getGetCurrentPremiumPassUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCurrentPremiumPassQueryKey = () => {
+    return [
+    `/api/premium-passes/current`
+    ] as const;
+    }
+
+
+export const getGetCurrentPremiumPassQueryOptions = <TData = Awaited<ReturnType<typeof getCurrentPremiumPass>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCurrentPremiumPass>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCurrentPremiumPassQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCurrentPremiumPass>>> = ({ signal }) => getCurrentPremiumPass({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCurrentPremiumPass>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCurrentPremiumPassQueryResult = NonNullable<Awaited<ReturnType<typeof getCurrentPremiumPass>>>
+export type GetCurrentPremiumPassQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get the user's current Premium pass and payment history
+ */
+
+export function useGetCurrentPremiumPass<TData = Awaited<ReturnType<typeof getCurrentPremiumPass>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCurrentPremiumPass>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCurrentPremiumPassQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -678,7 +999,7 @@ export const getReceiveRazorpayWebhookUrl = () => {
 
 /**
  * Razorpay server-to-server callback. The implementation verifies the HMAC against the untouched raw body.
- * @summary Receive signature-verified Razorpay subscription events
+ * @summary Receive signature-verified Razorpay payment events
  */
 export const receiveRazorpayWebhook = async ( options?: Parameters<typeof customFetch>[1]): Promise<void> => {
 
@@ -730,7 +1051,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
     /**
- * @summary Receive signature-verified Razorpay subscription events
+ * @summary Receive signature-verified Razorpay payment events
  */
 export const useReceiveRazorpayWebhook = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof receiveRazorpayWebhook>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}

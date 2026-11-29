@@ -26,6 +26,88 @@ export const GetSubscriptionConfigResponse = zod.object({
 
 
 /**
+ * @summary Get the one-time Premium pass offer and checkout availability
+ */
+export const GetPremiumPassConfigResponse = zod.object({
+  "checkoutAvailable": zod.boolean(),
+  "testModeOnly": zod.boolean(),
+  "planName": zod.string().nullable(),
+  "planDescription": zod.string().nullable(),
+  "amountMinor": zod.number().int().nullable(),
+  "currency": zod.string().nullable(),
+  "durationDays": zod.number().int().nullable(),
+  "unavailableReason": zod.string().nullable()
+})
+
+
+/**
+ * @summary Create a server-priced one-time Razorpay order
+ */
+export const CreatePremiumPassResponse = zod.object({
+  "premiumPassId": zod.number().int(),
+  "orderId": zod.string(),
+  "keyId": zod.string(),
+  "planName": zod.string(),
+  "planDescription": zod.string(),
+  "amountMinor": zod.number().int(),
+  "currency": zod.string(),
+  "durationDays": zod.number().int()
+})
+
+
+/**
+ * @summary Verify the Checkout signature and captured payment for a one-time order
+ */
+export const verifyPremiumPassCheckoutBodyRazorpayOrderIdMax = 64;
+
+export const verifyPremiumPassCheckoutBodyRazorpayPaymentIdMax = 64;
+
+export const verifyPremiumPassCheckoutBodyRazorpaySignatureMax = 256;
+
+
+
+export const VerifyPremiumPassCheckoutBody = zod.object({
+  "razorpayOrderId": zod.string().min(1).max(verifyPremiumPassCheckoutBodyRazorpayOrderIdMax),
+  "razorpayPaymentId": zod.string().min(1).max(verifyPremiumPassCheckoutBodyRazorpayPaymentIdMax),
+  "razorpaySignature": zod.string().min(1).max(verifyPremiumPassCheckoutBodyRazorpaySignatureMax)
+})
+
+export const VerifyPremiumPassCheckoutResponse = zod.object({
+  "verified": zod.boolean(),
+  "hasPremiumAccess": zod.boolean(),
+  "status": zod.enum(['created', 'authorized', 'captured', 'failed', 'refunded', 'unknown']),
+  "expiresAt": zod.coerce.date().nullable(),
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Get the user's current Premium pass and payment history
+ */
+export const GetCurrentPremiumPassResponse = zod.object({
+  "pass": zod.union([zod.object({
+  "id": zod.number().int(),
+  "planName": zod.string(),
+  "status": zod.enum(['created', 'authorized', 'captured', 'failed', 'refunded', 'unknown']),
+  "amountMinor": zod.number().int(),
+  "currency": zod.string(),
+  "durationDays": zod.number().int(),
+  "startsAt": zod.coerce.date().nullable(),
+  "expiresAt": zod.coerce.date().nullable(),
+  "hasPremiumAccess": zod.boolean(),
+  "createdAt": zod.coerce.date()
+}),zod.null()]),
+  "payments": zod.array(zod.object({
+  "id": zod.number().int(),
+  "amountMinor": zod.number().int(),
+  "currency": zod.string(),
+  "status": zod.enum(['created', 'authorized', 'captured', 'failed', 'refunded', 'unknown']),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+/**
  * @summary Create a server-priced Razorpay subscription
  */
 export const CreateSubscriptionResponse = zod.object({
@@ -148,7 +230,7 @@ export const CancelCurrentSubscriptionResponse = zod.object({
 
 /**
  * Razorpay server-to-server callback. The implementation verifies the HMAC against the untouched raw body.
- * @summary Receive signature-verified Razorpay subscription events
+ * @summary Receive signature-verified Razorpay payment events
  */
 export const ReceiveRazorpayWebhookResponse = zod.unknown()
 

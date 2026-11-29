@@ -50,6 +50,61 @@ export const razorpaySubscriptionsTable = pgTable(
   ],
 );
 
+export const razorpayPremiumPassesTable = pgTable(
+  "razorpay_premium_passes",
+  {
+    id: serial("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    providerOrderId: varchar("provider_order_id", { length: 64 }).notNull(),
+    providerPaymentId: varchar("provider_payment_id", { length: 64 }),
+    planName: varchar("plan_name", { length: 120 }).notNull(),
+    planDescription: varchar("plan_description", { length: 240 }).notNull(),
+    amountMinor: integer("amount_minor").notNull(),
+    currency: varchar("currency", { length: 3 }).notNull(),
+    durationDays: integer("duration_days").notNull(),
+    status: varchar("status", { length: 24 }).notNull().default("created"),
+    startsAt: timestamp("starts_at", { withTimezone: true }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    lastWebhookAt: timestamp("last_webhook_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [
+    uniqueIndex("razorpay_premium_passes_order_id_idx").on(table.providerOrderId),
+    uniqueIndex("razorpay_premium_passes_payment_id_idx").on(table.providerPaymentId),
+    index("razorpay_premium_passes_user_created_idx").on(table.userId, table.createdAt),
+    index("razorpay_premium_passes_user_expiry_idx").on(table.userId, table.expiresAt),
+  ],
+);
+
+export const razorpayPremiumPassPaymentsTable = pgTable(
+  "razorpay_premium_pass_payments",
+  {
+    id: serial("id").primaryKey(),
+    premiumPassId: integer("premium_pass_id")
+      .notNull()
+      .references(() => razorpayPremiumPassesTable.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull(),
+    providerPaymentId: varchar("provider_payment_id", { length: 64 }).notNull(),
+    amountMinor: integer("amount_minor").notNull(),
+    currency: varchar("currency", { length: 3 }).notNull(),
+    status: varchar("status", { length: 24 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [
+    uniqueIndex("razorpay_premium_pass_payments_provider_id_idx").on(table.providerPaymentId),
+    index("razorpay_premium_pass_payments_user_created_idx").on(table.userId, table.createdAt),
+    index("razorpay_premium_pass_payments_pass_created_idx").on(table.premiumPassId, table.createdAt),
+  ],
+);
+
 export const razorpayPaymentsTable = pgTable(
   "razorpay_payments",
   {
@@ -130,6 +185,7 @@ export const insertRazorpayPaymentSchema = createInsertSchema(razorpayPaymentsTa
 
 export type RazorpayPlanConfig = typeof razorpayPlanConfigsTable.$inferSelect;
 export type RazorpaySubscription = typeof razorpaySubscriptionsTable.$inferSelect;
+export type RazorpayPremiumPass = typeof razorpayPremiumPassesTable.$inferSelect;
 export type InsertRazorpaySubscription = z.infer<typeof insertRazorpaySubscriptionSchema>;
 export type RazorpayPayment = typeof razorpayPaymentsTable.$inferSelect;
 export type InsertRazorpayPayment = z.infer<typeof insertRazorpayPaymentSchema>;

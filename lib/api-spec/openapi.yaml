@@ -37,7 +37,9 @@ tags:
   - name: admin-intelligence
     description: Read-only administrator AI, health, traffic trends, and alert rules
   - name: subscriptions
-    description: Test-mode recurring subscriptions and verified entitlements
+    description: Verified recurring subscriptions and Metro usage
+  - name: premium-passes
+    description: One-time Premium passes with time-limited access
 paths:
   /subscriptions/config:
     get:
@@ -51,6 +53,67 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/SubscriptionConfig"
+  /premium-passes/config:
+    get:
+      operationId: getPremiumPassConfig
+      tags: [premium-passes]
+      summary: Get the one-time Premium pass offer and checkout availability
+      responses:
+        "200":
+          description: One-time price, access duration, and checkout availability
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PremiumPassConfig"
+  /premium-passes:
+    post:
+      operationId: createPremiumPass
+      tags: [premium-passes]
+      summary: Create a server-priced one-time Razorpay order
+      responses:
+        "201":
+          description: Pending order created for Checkout
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PremiumPassCheckoutSession"
+        "401": { description: Sign-in required }
+        "409": { description: Checkout is unavailable or a Premium pass is already active }
+        "503": { description: Payment service is unavailable }
+  /premium-passes/verify:
+    post:
+      operationId: verifyPremiumPassCheckout
+      tags: [premium-passes]
+      summary: Verify the Checkout signature and captured payment for a one-time order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyPremiumPassInput"
+      responses:
+        "200":
+          description: Signature and provider payment were checked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PremiumPassVerification"
+        "400": { description: Invalid or mismatched Checkout response }
+        "401": { description: Sign-in required }
+        "404": { description: Order not found for this user }
+  /premium-passes/current:
+    get:
+      operationId: getCurrentPremiumPass
+      tags: [premium-passes]
+      summary: Get the user's current Premium pass and payment history
+      responses:
+        "200":
+          description: Pass status and payment history from the application database
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentPremiumPassResponse"
+        "401": { description: Sign-in required }
   /subscriptions:
     post:
       operationId: createSubscription
@@ -147,7 +210,7 @@ paths:
     post:
       operationId: receiveRazorpayWebhook
       tags: [subscriptions]
-      summary: Receive signature-verified Razorpay subscription events
+      summary: Receive signature-verified Razorpay payment events
       description: Razorpay server-to-server callback. The implementation verifies the HMAC against the untouched raw body.
       responses:
         "200": { description: Event accepted or already processed }
@@ -2268,6 +2331,81 @@ components:
         totalCycles: { type: ["integer", "null"] }
         unavailableReason: { type: ["string", "null"] }
       required: [checkoutAvailable, testModeOnly, planName, planDescription, amountMinor, currency, period, interval, totalCycles, unavailableReason]
+    PremiumPassConfig:
+      type: object
+      properties:
+        checkoutAvailable: { type: boolean }
+        testModeOnly: { type: boolean }
+        planName: { type: ["string", "null"] }
+        planDescription: { type: ["string", "null"] }
+        amountMinor: { type: ["integer", "null"] }
+        currency: { type: ["string", "null"] }
+        durationDays: { type: ["integer", "null"] }
+        unavailableReason: { type: ["string", "null"] }
+      required: [checkoutAvailable, testModeOnly, planName, planDescription, amountMinor, currency, durationDays, unavailableReason]
+    PremiumPassCheckoutSession:
+      type: object
+      properties:
+        premiumPassId: { type: integer }
+        orderId: { type: string }
+        keyId: { type: string }
+        planName: { type: string }
+        planDescription: { type: string }
+        amountMinor: { type: integer }
+        currency: { type: string }
+        durationDays: { type: integer }
+      required: [premiumPassId, orderId, keyId, planName, planDescription, amountMinor, currency, durationDays]
+    VerifyPremiumPassInput:
+      type: object
+      properties:
+        razorpayOrderId: { type: string, minLength: 1, maxLength: 64 }
+        razorpayPaymentId: { type: string, minLength: 1, maxLength: 64 }
+        razorpaySignature: { type: string, minLength: 1, maxLength: 256 }
+      required: [razorpayOrderId, razorpayPaymentId, razorpaySignature]
+    PremiumPassVerification:
+      type: object
+      properties:
+        verified: { type: boolean }
+        hasPremiumAccess: { type: boolean }
+        status: { type: string, enum: [created, authorized, captured, failed, refunded, unknown] }
+        expiresAt: { type: ["string", "null"], format: date-time }
+        message: { type: string }
+      required: [verified, hasPremiumAccess, status, expiresAt, message]
+    CurrentPremiumPass:
+      type: object
+      properties:
+        id: { type: integer }
+        planName: { type: string }
+        status: { type: string, enum: [created, authorized, captured, failed, refunded, unknown] }
+        amountMinor: { type: integer }
+        currency: { type: string }
+        durationDays: { type: integer }
+        startsAt: { type: ["string", "null"], format: date-time }
+        expiresAt: { type: ["string", "null"], format: date-time }
+        hasPremiumAccess: { type: boolean }
+        createdAt: { type: string, format: date-time }
+      required: [id, planName, status, amountMinor, currency, durationDays, startsAt, expiresAt, hasPremiumAccess, createdAt]
+    PremiumPassPayment:
+      type: object
+      properties:
+        id: { type: integer }
+        amountMinor: { type: integer }
+        currency: { type: string }
+        status: { type: string, enum: [created, authorized, captured, failed, refunded, unknown] }
+        createdAt: { type: string, format: date-time }
+      required: [id, amountMinor, currency, status, createdAt]
+    CurrentPremiumPassResponse:
+      type: object
+      properties:
+        pass:
+          anyOf:
+            - $ref: "#/components/schemas/CurrentPremiumPass"
+            - type: "null"
+        payments:
+          type: array
+          items:
+            $ref: "#/components/schemas/PremiumPassPayment"
+      required: [pass, payments]
     MetroUsageInput:
       type: object
       properties:

@@ -2,15 +2,14 @@ import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'wouter';
 import {
-  getGetCurrentSubscriptionQueryKey,
-  getGetSubscriptionConfigQueryKey,
-  useCancelCurrentSubscription,
-  useCreateSubscription,
-  useGetCurrentSubscription,
-  useGetSubscriptionConfig,
-  useVerifySubscriptionCheckout,
+  getGetCurrentPremiumPassQueryKey,
+  getGetPremiumPassConfigQueryKey,
+  useCreatePremiumPass,
+  useGetCurrentPremiumPass,
+  useGetPremiumPassConfig,
+  useVerifyPremiumPassCheckout,
 } from '@workspace/api-client-react';
-import type { CurrentSubscription, SubscriptionCheckoutSession } from '@workspace/api-client-react';
+import type { CurrentPremiumPass, PremiumPassCheckoutSession } from '@workspace/api-client-react';
 import { ArrowLeft, CalendarClock, Check, CircleAlert, CreditCard, LoaderCircle, ShieldCheck } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
 import { useAuth } from '../lib/auth-client';
@@ -18,7 +17,7 @@ import './SubscriptionCheckout.css';
 
 type RazorpaySuccess = {
   razorpay_payment_id: string;
-  razorpay_subscription_id: string;
+  razorpay_order_id: string;
   razorpay_signature: string;
 };
 
@@ -29,7 +28,9 @@ type RazorpayInstance = {
 
 type RazorpayOptions = {
   key: string;
-  subscription_id: string;
+  order_id: string;
+  amount: number;
+  currency: string;
   name: string;
   description: string;
   handler: (response: RazorpaySuccess) => void;
@@ -54,18 +55,6 @@ function formatMoney(amountMinor: number, currency: string) {
   } catch {
     return `${(amountMinor / 100).toFixed(2)} ${currency}`;
   }
-}
-
-function formatPeriod(period: string | null, interval: number | null) {
-  if (!period) return null;
-  const unit = period.replace(/ly$/, '');
-  return interval && interval > 1 ? `Every ${interval} ${unit}s` : `Every ${unit}`;
-}
-
-function formatRenewal(period: string | null, interval: number | null) {
-  const billingPeriod = formatPeriod(period, interval);
-  if (!billingPeriod) return null;
-  return `Renews automatically ${billingPeriod.toLowerCase()} until cancelled. Cancel anytime.`;
 }
 
 function formatDate(value: string | null | undefined) {
@@ -104,71 +93,81 @@ async function loadRazorpay() {
   return Boolean(window.Razorpay);
 }
 
-function SubscriptionDetails({ subscription }: { subscription: CurrentSubscription }) {
-  const period = formatPeriod(subscription.period, subscription.interval);
-  const ends = formatDate(subscription.currentPeriodEndsAt);
-  const statusLabel = subscription.cancelAtCycleEnd ? 'Cancellation scheduled' : subscription.status;
+function PremiumPassDetails({ premiumPass }: { premiumPass: CurrentPremiumPass }) {
+  const expires = formatDate(premiumPass.expiresAt);
+  const statusText = premiumPass.hasPremiumAccess
+    ? 'Premium pass active'
+    : premiumPass.status === 'captured'
+      ? 'Premium pass expired'
+      : premiumPass.status === 'created' || premiumPass.status === 'authorized'
+        ? 'Waiting for payment confirmation'
+        : premiumPass.status === 'failed'
+          ? 'Payment failed'
+          : 'No active access';
+
   return (
-    <section className="subscription-checkout__current" aria-labelledby="current-subscription-title" data-testid="panel-current-subscription">
+    <section className="subscription-checkout__current" aria-labelledby="current-pass-title" data-testid="panel-current-premium-pass">
       <div className="subscription-checkout__current-mark" aria-hidden="true"><Check size={20} /></div>
       <div className="subscription-checkout__current-copy">
-        <p className="subscription-checkout__kicker">Your subscription</p>
-        <h2 id="current-subscription-title" data-testid="text-current-plan">{subscription.planName}</h2>
-        <p className="subscription-checkout__current-meta" data-testid="status-current-subscription">
-          {statusLabel}{period ? ` · ${period}` : ''}
+        <p className="subscription-checkout__kicker">Your Premium pass</p>
+        <h2 id="current-pass-title" data-testid="text-current-plan">{premiumPass.planName}</h2>
+        <p className="subscription-checkout__current-meta" data-testid="status-current-premium-pass">
+          <span>{statusText}</span> · <span>7-day access</span>
         </p>
-        {ends && <p className="subscription-checkout__renewal" data-testid="text-current-period-end">
-          {subscription.cancelAtCycleEnd ? 'Access continues through' : 'Current period ends'} {ends}
-        </p>}
+        {expires && (
+          <p className="subscription-checkout__renewal" data-testid="text-current-pass-expiry">
+            {premiumPass.hasPremiumAccess ? 'Access ends' : 'Expired on'} {expires}
+          </p>
+        )}
       </div>
-      <span className={`subscription-checkout__badge${subscription.hasPremiumAccess ? ' is-active' : ''}`} data-testid="status-premium-access">
-        {subscription.hasPremiumAccess ? 'Access active' : 'No active access'}
+      <span className={`subscription-checkout__badge${premiumPass.hasPremiumAccess ? ' is-active' : ''}`} data-testid="status-premium-access">
+        {premiumPass.hasPremiumAccess ? 'Access active' : 'No active access'}
       </span>
     </section>
   );
-}
-
-function canCancelSubscription(subscription: CurrentSubscription) {
-  return !subscription.cancelAtCycleEnd
-    && ['created', 'authenticated', 'active', 'pending', 'halted', 'paused'].includes(subscription.status);
 }
 
 export default function SubscriptionCheckout() {
   const { isLoaded, isSignedIn } = useAuth();
   const queryClient = useQueryClient();
   const [notice, setNotice] = useState<{ type: 'success' | 'error' | 'info'; message: string } | null>(null);
-  const [cancelConfirm, setCancelConfirm] = useState(false);
-  const configQuery = useGetSubscriptionConfig({
-    query: { queryKey: getGetSubscriptionConfigQueryKey(), refetchOnWindowFocus: false },
+  const configQuery = useGetPremiumPassConfig({
+    query: { queryKey: getGetPremiumPassConfigQueryKey(), refetchOnWindowFocus: false },
   });
-  const currentQuery = useGetCurrentSubscription({
+  const currentQuery = useGetCurrentPremiumPass({
     query: {
-      queryKey: getGetCurrentSubscriptionQueryKey(),
+      queryKey: getGetCurrentPremiumPassQueryKey(),
       enabled: Boolean(isLoaded && isSignedIn),
       refetchOnWindowFocus: false,
     },
   });
-  const createSubscription = useCreateSubscription();
-  const verifyCheckout = useVerifySubscriptionCheckout();
-  const cancelSubscription = useCancelCurrentSubscription();
+  const createPass = useCreatePremiumPass();
+  const verifyCheckout = useVerifyPremiumPassCheckout();
   const config = configQuery.data;
-  const subscription = currentQuery.data?.subscription ?? null;
-  const checkoutBusy = createSubscription.isPending || verifyCheckout.isPending;
-  const canStartCheckout = Boolean(config?.checkoutAvailable && isSignedIn && !checkoutBusy && !subscription?.hasPremiumAccess);
+  const premiumPass = currentQuery.data?.pass ?? null;
+  const checkoutBusy = createPass.isPending || verifyCheckout.isPending;
+  const canStartCheckout = Boolean(
+    config?.checkoutAvailable
+    && isSignedIn
+    && !checkoutBusy
+    && !premiumPass?.hasPremiumAccess,
+  );
 
   const refreshStatus = async () => {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: getGetCurrentSubscriptionQueryKey() }),
-      queryClient.invalidateQueries({ queryKey: getGetSubscriptionConfigQueryKey() }),
+      queryClient.invalidateQueries({ queryKey: getGetCurrentPremiumPassQueryKey() }),
+      queryClient.invalidateQueries({ queryKey: getGetPremiumPassConfigQueryKey() }),
     ]);
   };
 
-  const launchCheckout = async (session: SubscriptionCheckoutSession) => {
+  const launchCheckout = async (session: PremiumPassCheckoutSession) => {
     const available = await loadRazorpay();
     if (!available || !window.Razorpay) throw new Error('Checkout is unavailable in this browser. Please try again later.');
     const checkout = new window.Razorpay({
       key: session.keyId,
-      subscription_id: session.razorpaySubscriptionId,
+      order_id: session.orderId,
+      amount: session.amountMinor,
+      currency: session.currency,
       name: 'Bangkok Transit Guide',
       description: session.planDescription || session.planName,
       theme: { color: '#28574f' },
@@ -176,22 +175,24 @@ export default function SubscriptionCheckout() {
         ondismiss: () => setNotice({ type: 'info', message: 'Checkout was closed. No payment was confirmed.' }),
       },
       handler: async (response) => {
-        setNotice({ type: 'info', message: 'Payment received. Confirming the subscription securely…' });
+        setNotice({ type: 'info', message: 'Payment received. Confirming your Premium access securely…' });
         try {
           const result = await verifyCheckout.mutateAsync({
             data: {
+              razorpayOrderId: response.razorpay_order_id,
               razorpayPaymentId: response.razorpay_payment_id,
-              razorpaySubscriptionId: response.razorpay_subscription_id,
               razorpaySignature: response.razorpay_signature,
             },
           });
           await refreshStatus();
           setNotice({
             type: result.verified && result.hasPremiumAccess ? 'success' : 'info',
-            message: result.message || (result.hasPremiumAccess ? 'Your subscription is confirmed.' : 'Payment is being confirmed. Check your status again shortly.'),
+            message: result.message || (result.hasPremiumAccess
+              ? 'Your one-time payment is confirmed. Premium access expires automatically.'
+              : 'Payment is being confirmed. Refresh your pass status shortly.'),
           });
         } catch (error) {
-          setNotice({ type: 'error', message: errorMessage(error, 'We could not verify this checkout. Please retry status refresh.') });
+          setNotice({ type: 'error', message: errorMessage(error, 'We could not verify this payment. Please refresh your pass status.') });
         }
       },
     });
@@ -207,30 +208,18 @@ export default function SubscriptionCheckout() {
   const beginCheckout = async () => {
     setNotice(null);
     try {
-      const session = await createSubscription.mutateAsync(undefined);
+      const session = await createPass.mutateAsync(undefined);
       await launchCheckout(session);
     } catch (error) {
       setNotice({ type: 'error', message: errorMessage(error, 'Checkout could not be started. Please try again.') });
     }
   };
 
-  const cancelCurrent = async () => {
-    if (!subscription) return;
-    try {
-      await cancelSubscription.mutateAsync({ id: subscription.id });
-      setCancelConfirm(false);
-      await refreshStatus();
-      setNotice({ type: 'success', message: 'Cancellation has been scheduled for the end of the current billing period.' });
-    } catch (error) {
-      setNotice({ type: 'error', message: errorMessage(error, 'Cancellation could not be scheduled. Please try again.') });
-    }
-  };
-
   return (
     <AppShell
-      eyebrow="ACCOUNT · SUBSCRIPTION"
-      title="Manage your subscription."
-      intro="Review the configured plan and your current subscription status."
+      eyebrow="ACCOUNT · PREMIUM PASS"
+      title="Manage your Premium pass."
+      intro="Review the one-time offer and your current access."
       className="subscription-checkout-shell"
     >
       <div className="subscription-checkout">
@@ -241,41 +230,41 @@ export default function SubscriptionCheckout() {
         <div className="subscription-checkout__layout">
           <section className="subscription-checkout__offer" aria-labelledby="offer-title">
             <div className="subscription-checkout__offer-top">
-              <span className="subscription-checkout__offer-index">01 / MEMBERSHIP</span>
+              <span className="subscription-checkout__offer-index">01 / PREMIUM PASS</span>
               <span className="subscription-checkout__seal"><ShieldCheck size={17} /> Secure checkout</span>
             </div>
 
             {configQuery.isLoading ? (
-              <div className="subscription-checkout__skeleton" data-testid="status-plan-loading" role="status" aria-label="Loading subscription details">
+              <div className="subscription-checkout__skeleton" data-testid="status-plan-loading" role="status" aria-label="Loading Premium pass details">
                 <span /><span /><span />
               </div>
             ) : configQuery.isError ? (
               <div className="subscription-checkout__query-error" role="alert" data-testid="status-plan-error">
-                <p>{errorMessage(configQuery.error, 'Subscription details could not be loaded.')}</p>
+                <p>{errorMessage(configQuery.error, 'Premium pass details could not be loaded.')}</p>
                 <button type="button" onClick={() => { void configQuery.refetch(); }} data-testid="button-retry-plan">Try again</button>
               </div>
             ) : (
               <>
                 <p className="subscription-checkout__kicker">Bangkok Transit Guide</p>
-                <h2 id="offer-title" data-testid="text-plan-name">{config?.planName || 'Subscription'}</h2>
-                {config?.planDescription && <p className="subscription-checkout__description" data-testid="text-plan-description">{config.planDescription}</p>}
+                <h2 id="offer-title" data-testid="text-plan-name">{config?.planName || 'Premium pass'}</h2>
+                <p className="subscription-checkout__description" data-testid="text-plan-description">
+                  All current website features are included for 7 days.
+                </p>
                 {config?.amountMinor != null && config.currency && (
                   <div className="subscription-checkout__price" data-testid="text-plan-price">
                     <strong>{formatMoney(config.amountMinor, config.currency)}</strong>
-                    {formatPeriod(config.period, config.interval) && <span>{formatPeriod(config.period, config.interval)}</span>}
+                    {config.durationDays && <span>one-time · {config.durationDays} days</span>}
                   </div>
                 )}
-                {formatRenewal(config?.period ?? null, config?.interval ?? null) && (
-                  <p className="subscription-checkout__term" data-testid="text-plan-term">
-                    {formatRenewal(config?.period ?? null, config?.interval ?? null)}
-                  </p>
-                )}
+                <p className="subscription-checkout__term" data-testid="text-plan-term">
+                  One-time payment. Access ends automatically after 7 days. No recurring charges.
+                </p>
                 <div className="subscription-checkout__divider" />
                 {config?.checkoutAvailable && (
                   <p className="subscription-checkout__fineprint">
                     {config.testModeOnly
                       ? 'Checkout is running in test mode. No live payment will be taken.'
-                      : 'Live checkout is enabled. Real payment will be taken by Razorpay if you confirm.'}
+                      : 'One payment of the displayed amount will be taken by Razorpay. No automatic renewal is set up.'}
                   </p>
                 )}
                 {!config?.checkoutAvailable && (
@@ -283,7 +272,7 @@ export default function SubscriptionCheckout() {
                     <CircleAlert size={18} aria-hidden="true" />
                     <div>
                       <strong>Checkout is unavailable</strong>
-                      <p>{config?.unavailableReason || 'The subscription offer cannot be started right now. Please check back later.'}</p>
+                      <p>{config?.unavailableReason || 'The Premium pass cannot be purchased right now. Please check back later.'}</p>
                     </div>
                   </div>
                 )}
@@ -291,8 +280,8 @@ export default function SubscriptionCheckout() {
                   <div className="subscription-checkout__auth-note" role="status" data-testid="status-auth-loading">Checking your account…</div>
                 ) : !isSignedIn ? (
                   <div className="subscription-checkout__auth-note" data-testid="status-sign-in-required">
-                    Sign in to manage a subscription.
-                    <Link href={`/sign-in?redirect_url=${encodeURIComponent(window.location.pathname)}`} data-testid="link-subscription-sign-in">Sign in</Link>
+                    Sign in to get a Premium pass.
+                    <Link href={`/sign-in?redirect_url=${encodeURIComponent(window.location.pathname)}`} data-testid="link-premium-pass-sign-in">Sign in</Link>
                   </div>
                 ) : (
                   <button
@@ -303,7 +292,7 @@ export default function SubscriptionCheckout() {
                     data-testid="button-start-checkout"
                   >
                     {checkoutBusy ? <LoaderCircle size={17} className="subscription-checkout__spin" /> : <CreditCard size={17} />}
-                    {checkoutBusy ? 'Preparing checkout' : subscription?.hasPremiumAccess ? 'Subscription active' : 'Continue to checkout'}
+                    {checkoutBusy ? 'Preparing checkout' : premiumPass?.hasPremiumAccess ? 'Premium pass active' : 'Get the 7-day pass'}
                   </button>
                 )}
               </>
@@ -320,11 +309,11 @@ export default function SubscriptionCheckout() {
             </div>
             <div className="subscription-checkout__side-note">
               <span className="subscription-checkout__side-number">A</span>
-              <p>Subscription status is confirmed by our server after checkout. A browser message alone never activates access.</p>
+              <p>Our server verifies the payment before Premium access is enabled.</p>
             </div>
             <div className="subscription-checkout__side-note">
               <span className="subscription-checkout__side-number">B</span>
-              <p>Keep this page open until verification finishes. You can refresh your status at any time.</p>
+              <p>This is a one-time payment. Access expires automatically after seven days; there are no recurring charges.</p>
             </div>
           </aside>
         </div>
@@ -339,64 +328,42 @@ export default function SubscriptionCheckout() {
           </div>
         )}
 
-        <section className="subscription-checkout__status-area" aria-labelledby="subscription-status-title">
+        <section className="subscription-checkout__status-area" aria-labelledby="premium-pass-status-title">
           <div className="subscription-checkout__section-heading">
             <div>
               <p className="subscription-checkout__kicker">ACCOUNT STATUS</p>
-              <h2 id="subscription-status-title">Subscription details</h2>
+              <h2 id="premium-pass-status-title">Premium pass details</h2>
             </div>
             <button
               type="button"
               className="subscription-checkout__refresh"
               onClick={() => void currentQuery.refetch()}
               disabled={!isSignedIn || currentQuery.isFetching}
-              data-testid="button-refresh-subscription"
+              data-testid="button-refresh-premium-pass"
             >
               {currentQuery.isFetching ? <LoaderCircle size={15} className="subscription-checkout__spin" /> : <CalendarClock size={15} />}
-              Refresh status
+              Refresh pass status
             </button>
           </div>
           {!isLoaded || (isSignedIn && currentQuery.isLoading) ? (
-            <div className="subscription-checkout__loading-status" role="status" data-testid="status-subscription-loading">
-              <span /><span /><small>Loading subscription status</small>
+            <div className="subscription-checkout__loading-status" role="status" data-testid="status-premium-pass-loading">
+              <span /><span /><small>Loading Premium pass status</small>
             </div>
           ) : !isSignedIn ? (
-            <div className="subscription-checkout__empty" data-testid="status-subscription-sign-in">
-              <p>Sign in to see your subscription and payment history.</p>
+            <div className="subscription-checkout__empty" data-testid="status-premium-pass-sign-in">
+              <p>Sign in to see your Premium pass and payment history.</p>
             </div>
           ) : currentQuery.isError ? (
-            <div className="subscription-checkout__query-error" role="alert" data-testid="status-subscription-error">
-              <p>{errorMessage(currentQuery.error, 'Your subscription status could not be loaded.')}</p>
-              <button type="button" onClick={() => { void currentQuery.refetch(); }} data-testid="button-retry-subscription">Try again</button>
+            <div className="subscription-checkout__query-error" role="alert" data-testid="status-premium-pass-error">
+              <p>{errorMessage(currentQuery.error, 'Your Premium pass status could not be loaded.')}</p>
+              <button type="button" onClick={() => { void currentQuery.refetch(); }} data-testid="button-retry-premium-pass">Try again</button>
             </div>
-          ) : subscription ? (
-            <>
-              <SubscriptionDetails subscription={subscription} />
-              {canCancelSubscription(subscription) && (
-                <div className="subscription-checkout__cancel">
-                  {cancelConfirm ? (
-                    <div className="subscription-checkout__confirm" data-testid="panel-cancel-confirm">
-                      <p>Schedule cancellation at the end of the current billing period?</p>
-                      <button type="button" className="subscription-checkout__cancel-confirm" onClick={() => void cancelCurrent()} disabled={cancelSubscription.isPending} data-testid="button-confirm-cancel">
-                        {cancelSubscription.isPending ? 'Scheduling…' : 'Confirm cancellation'}
-                      </button>
-                      <button type="button" className="subscription-checkout__cancel-dismiss" onClick={() => setCancelConfirm(false)} data-testid="button-dismiss-cancel">Keep subscription</button>
-                    </div>
-                  ) : (
-                    <button type="button" className="subscription-checkout__cancel-link" onClick={() => setCancelConfirm(true)} data-testid="button-cancel-subscription">
-                      Cancel subscription
-                    </button>
-                  )}
-                </div>
-              )}
-              {subscription.cancelAtCycleEnd && (
-                <p className="subscription-checkout__scheduled" role="status" data-testid="status-cancellation-scheduled">Cancellation is scheduled. Your access remains until the current period ends.</p>
-              )}
-            </>
+          ) : premiumPass ? (
+            <PremiumPassDetails premiumPass={premiumPass} />
           ) : (
-            <div className="subscription-checkout__empty" data-testid="status-no-subscription">
+            <div className="subscription-checkout__empty" data-testid="status-no-premium-pass">
               <span className="subscription-checkout__empty-line" />
-              <div><h3>No subscription yet</h3><p>When you subscribe, its status and payment history will appear here.</p></div>
+              <div><h3>No Premium pass yet</h3><p>Your one-time purchase and payment history will appear here.</p></div>
             </div>
           )}
 
