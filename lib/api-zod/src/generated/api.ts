@@ -13,7 +13,7 @@ import * as zod from 'zod';
  */
 export const GetSubscriptionConfigResponse = zod.object({
   "checkoutAvailable": zod.boolean(),
-  "testModeOnly": zod.literal(true),
+  "testModeOnly": zod.boolean(),
   "planName": zod.string().nullable(),
   "planDescription": zod.string().nullable(),
   "amountMinor": zod.number().int().nullable(),
@@ -26,7 +26,7 @@ export const GetSubscriptionConfigResponse = zod.object({
 
 
 /**
- * @summary Create a server-priced Razorpay Test Mode subscription
+ * @summary Create a server-priced Razorpay subscription
  */
 export const CreateSubscriptionResponse = zod.object({
   "localSubscriptionId": zod.number().int(),

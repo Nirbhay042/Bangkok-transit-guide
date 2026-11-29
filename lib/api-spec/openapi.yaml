@@ -55,7 +55,7 @@ paths:
     post:
       operationId: createSubscription
       tags: [subscriptions]
-      summary: Create a server-priced Razorpay Test Mode subscription
+      summary: Create a server-priced Razorpay subscription
       responses:
         "201":
           description: Pending subscription created for Checkout
@@ -2258,7 +2258,7 @@ components:
       type: object
       properties:
         checkoutAvailable: { type: boolean }
-        testModeOnly: { type: boolean, enum: [true] }
+        testModeOnly: { type: boolean }
         planName: { type: ["string", "null"] }
         planDescription: { type: ["string", "null"] }
         amountMinor: { type: ["integer", "null"] }

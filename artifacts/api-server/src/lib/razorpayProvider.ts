@@ -39,7 +39,7 @@ export class RazorpayApiError extends Error {
   readonly providerCode: string | null;
 
   constructor(httpStatus: number, providerCode: string | null) {
-    super("The Razorpay Test Mode request failed.");
+    super("The Razorpay request failed.");
     this.name = "RazorpayApiError";
     this.httpStatus = httpStatus;
     this.providerCode = providerCode;

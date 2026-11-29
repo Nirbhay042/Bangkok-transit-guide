@@ -211,7 +211,7 @@ router.get("/subscriptions/config", (_req, res): void => {
   const config = getPlanConfiguration();
   res.json(GetSubscriptionConfigResponse.parse({
     checkoutAvailable: config !== null,
-    testModeOnly: true,
+    testModeOnly: config?.mode !== "live",
     planName: config?.planName ?? null,
     planDescription: config?.planDescription ?? null,
     amountMinor: config?.amountMinor ?? null,
@@ -219,7 +219,7 @@ router.get("/subscriptions/config", (_req, res): void => {
     period: config?.period ?? null,
     interval: config?.interval ?? null,
     totalCycles: config?.totalCycles ?? null,
-    unavailableReason: config ? null : "Test Mode subscription checkout is not configured yet.",
+    unavailableReason: config ? null : "Razorpay checkout is not configured for this environment yet.",
   }));
 });
 
@@ -227,7 +227,7 @@ router.post("/subscriptions", requireAuth, async (req, res): Promise<void> => {
   const userId = requireUserId(req);
   const config = getPlanConfiguration();
   if (!config) {
-    res.status(409).json({ error: "Test Mode subscription checkout is not configured yet." });
+    res.status(409).json({ error: "Razorpay checkout is not configured for this environment yet." });
     return;
   }
 

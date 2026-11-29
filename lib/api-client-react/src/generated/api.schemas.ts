@@ -19,7 +19,7 @@ export const SubscriptionConfigPeriod = {
 
 export interface SubscriptionConfig {
   checkoutAvailable: boolean;
-  testModeOnly: true;
+  testModeOnly: boolean;
   /** @nullable */
   planName: string | null;
   /** @nullable */

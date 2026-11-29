@@ -9,7 +9,7 @@ import type { SubscriptionConfigPeriod } from './subscriptionConfigPeriod';
 
 export interface SubscriptionConfig {
   checkoutAvailable: boolean;
-  testModeOnly: true;
+  testModeOnly: boolean;
   /** @nullable */
   planName: string | null;
   /** @nullable */

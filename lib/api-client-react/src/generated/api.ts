@@ -275,7 +275,7 @@ export const getCreateSubscriptionUrl = () => {
 }
 
 /**
- * @summary Create a server-priced Razorpay Test Mode subscription
+ * @summary Create a server-priced Razorpay subscription
  */
 export const createSubscription = async ( options?: Parameters<typeof customFetch>[1]): Promise<SubscriptionCheckoutSession> => {
 
@@ -327,7 +327,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
     /**
- * @summary Create a server-priced Razorpay Test Mode subscription
+ * @summary Create a server-priced Razorpay subscription
  */
 export const useCreateSubscription = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSubscription>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}

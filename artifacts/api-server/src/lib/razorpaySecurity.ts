@@ -15,11 +15,13 @@ export const SUBSCRIPTION_STATUSES = [
 
 export type SubscriptionStatus = (typeof SUBSCRIPTION_STATUSES)[number];
 export type SubscriptionPeriod = "weekly" | "monthly" | "yearly";
+export type RazorpayMode = "test" | "live";
 
 export interface RazorpayCredentials {
   keyId: string;
   keySecret: string;
   webhookSecret: string;
+  mode: RazorpayMode;
 }
 
 export interface RazorpayPlanConfiguration extends RazorpayCredentials {
@@ -34,6 +36,10 @@ export interface RazorpayPlanConfiguration extends RazorpayCredentials {
 
 export function isRazorpayTestKeyId(keyId: string | undefined): boolean {
   return typeof keyId === "string" && /^rzp_test_[A-Za-z0-9]+$/.test(keyId.trim());
+}
+
+export function isRazorpayLiveKeyId(keyId: string | undefined): boolean {
+  return typeof keyId === "string" && /^rzp_live_[A-Za-z0-9]+$/.test(keyId.trim());
 }
 
 export function getRazorpayPlanConfiguration(
@@ -81,11 +87,24 @@ export function getRazorpayPlanConfiguration(
 export function getRazorpayCredentials(
   env: NodeJS.ProcessEnv = process.env,
 ): RazorpayCredentials | null {
+  const configuredMode = env.RAZORPAY_MODE?.trim().toLowerCase() || "test";
+  const mode: RazorpayMode | null = configuredMode === "test"
+    ? "test"
+    : configuredMode === "live"
+      && env.NODE_ENV === "production"
+      && env.RAZORPAY_LIVE_CHECKOUT_APPROVED === "true"
+      ? "live"
+      : null;
   const keyId = env.RAZORPAY_KEY_ID?.trim() ?? "";
   const keySecret = env.RAZORPAY_KEY_SECRET?.trim() ?? "";
   const webhookSecret = env.RAZORPAY_WEBHOOK_SECRET?.trim() ?? "";
-  if (!isRazorpayTestKeyId(keyId) || !keySecret || !webhookSecret) return null;
-  return { keyId, keySecret, webhookSecret };
+  const keyMatchesMode = mode === "test"
+    ? isRazorpayTestKeyId(keyId)
+    : mode === "live"
+      ? isRazorpayLiveKeyId(keyId)
+      : false;
+  if (!mode || !keyMatchesMode || !keySecret || !webhookSecret) return null;
+  return { keyId, keySecret, webhookSecret, mode };
 }
 
 export function isValidCheckoutSignature(

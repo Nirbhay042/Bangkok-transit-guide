@@ -4,7 +4,9 @@ import test from "node:test";
 
 const {
   getRazorpayPlanConfiguration,
+  getRazorpayCredentials,
   hasVerifiedPremiumAccess,
+  isRazorpayLiveKeyId,
   isRazorpayTestKeyId,
   isValidCheckoutSignature,
   isValidWebhookSignature,
@@ -27,10 +29,12 @@ const validConfig = {
   RAZORPAY_SUBSCRIPTION_TOTAL_CYCLES: "12",
 };
 
-test("Razorpay configuration refuses live keys and incomplete recurring plans", () => {
+test("Razorpay configuration defaults safely to Test Mode and rejects live keys", () => {
   assert.equal(isRazorpayTestKeyId(validConfig.RAZORPAY_KEY_ID), true);
   assert.equal(isRazorpayTestKeyId("rzp_live_0123456789AbCd"), false);
   assert.equal(isRazorpayTestKeyId("rzp_test_"), false);
+  assert.equal(isRazorpayLiveKeyId("rzp_live_0123456789AbCd"), true);
+  assert.equal(isRazorpayLiveKeyId("rzp_test_0123456789AbCd"), false);
   assert.equal(getRazorpayPlanConfiguration(validConfig)?.totalCycles, 12);
   assert.equal(getRazorpayPlanConfiguration({
     ...validConfig,
@@ -40,6 +44,12 @@ test("Razorpay configuration refuses live keys and incomplete recurring plans", 
     ...validConfig,
     RAZORPAY_KEY_ID: "rzp_live_0123456789AbCd",
   }), null);
+  assert.equal(getRazorpayCredentials({
+    ...validConfig,
+    RAZORPAY_MODE: "live",
+    NODE_ENV: "development",
+    RAZORPAY_KEY_ID: "rzp_live_0123456789AbCd",
+  }), null);
   assert.equal(getRazorpayPlanConfiguration({
     ...validConfig,
     RAZORPAY_SUBSCRIPTION_TOTAL_CYCLES: "",
@@ -47,6 +57,35 @@ test("Razorpay configuration refuses live keys and incomplete recurring plans", 
   assert.equal(getRazorpayPlanConfiguration({
     ...validConfig,
     RAZORPAY_SUBSCRIPTION_TOTAL_CYCLES: "1",
+  }), null);
+});
+
+test("Live Mode requires production environment, explicit mode, and live credentials", () => {
+  const liveConfig = {
+    ...validConfig,
+    NODE_ENV: "production",
+    RAZORPAY_MODE: "live",
+    RAZORPAY_LIVE_CHECKOUT_APPROVED: "true",
+    RAZORPAY_KEY_ID: "rzp_live_0123456789AbCd",
+  };
+  assert.equal(getRazorpayCredentials(liveConfig)?.mode, "live");
+  assert.equal(getRazorpayPlanConfiguration(liveConfig)?.mode, "live");
+  assert.equal(getRazorpayCredentials({
+    ...liveConfig,
+    RAZORPAY_LIVE_CHECKOUT_APPROVED: "false",
+  }), null);
+  assert.equal(getRazorpayCredentials({
+    ...liveConfig,
+    RAZORPAY_MODE: "test",
+  }), null);
+  assert.equal(getRazorpayCredentials({
+    ...liveConfig,
+    RAZORPAY_MODE: "live",
+    RAZORPAY_KEY_ID: "rzp_test_0123456789AbCd",
+  }), null);
+  assert.equal(getRazorpayCredentials({
+    ...liveConfig,
+    RAZORPAY_MODE: "invalid",
   }), null);
 });
 
