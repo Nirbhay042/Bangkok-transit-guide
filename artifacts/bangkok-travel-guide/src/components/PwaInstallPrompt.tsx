@@ -158,9 +158,7 @@ export function PwaInstallPrompt() {
     setVisible(false);
   };
 
-  const confirmManualInstall = () => {
-    setInstalled(true);
-    setVisible(true);
+  const closeInstallInstructions = () => {
     setInstructionsOpen(false);
   };
 
@@ -280,10 +278,10 @@ export function PwaInstallPrompt() {
             <button
               className="pwa-install-dialog__done"
               type="button"
-              onClick={confirmManualInstall}
-              data-testid="button-confirm-manual-install"
+              onClick={closeInstallInstructions}
+              data-testid="button-close-install-instructions-done"
             >
-              I installed it
+              Done
             </button>
           </section>
         </div>
