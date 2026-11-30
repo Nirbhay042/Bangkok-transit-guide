@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useLocation } from 'wouter';
+import { OfflinePackDownload } from './OfflinePackDownload';
 import { PWA_INSTALL_REQUEST_EVENT } from './pwaInstallEvents';
 import './PwaInstallPrompt.css';
 
@@ -224,15 +225,18 @@ export function PwaInstallPrompt() {
               : 'Quick home-screen access. The website loads online and updates automatically.'}
           </span>
         </div>
-        <button
-          className="pwa-install-banner__primary"
-          type="button"
-          onClick={beginInstall}
-          disabled={installing || installed}
-          data-testid="button-install-app"
-        >
-          {installed ? 'Already installed' : installing ? 'Opening…' : 'Install app'}
-        </button>
+        <div className="pwa-install-banner__actions">
+          <button
+            className="pwa-install-banner__primary"
+            type="button"
+            onClick={beginInstall}
+            disabled={installing || installed}
+            data-testid="button-install-app"
+          >
+            {installed ? 'Already installed' : installing ? 'Opening…' : 'Install app'}
+          </button>
+          <OfflinePackDownload />
+        </div>
         <button
           className="pwa-install-banner__dismiss"
           type="button"

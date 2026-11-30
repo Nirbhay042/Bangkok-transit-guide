@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bangkok-transit-guide-shell-v6';
+const CACHE_NAME = 'bangkok-transit-guide-shell-v7';
 const APP_SCOPE = new URL(self.registration.scope);
 const APP_SHELL_URL = new URL('index.html', APP_SCOPE).href;
 const ASSETS_PATH = new URL('assets/', APP_SCOPE).pathname;
@@ -14,6 +14,174 @@ const PUBLIC_SHELL_ASSETS = new Set([
   new URL('pwa-512.png', APP_SCOPE).pathname,
   new URL('apple-touch-icon.png', APP_SCOPE).pathname,
 ]);
+const offlinePackDownloads = new Map();
+
+async function loadOfflinePackManifest() {
+  const manifestUrl = new URL('offline-assets.json', APP_SCOPE);
+  const response = await fetch(manifestUrl, { cache: 'no-store' });
+  if (!response.ok) throw new Error(`Offline asset manifest returned ${response.status}.`);
+
+  const manifest = await response.json();
+  if (manifest.cacheName !== CACHE_NAME || !Array.isArray(manifest.assets) || typeof manifest.totalBytes !== 'number') {
+    throw new Error('Offline asset manifest is invalid.');
+  }
+
+  const assets = manifest.assets.filter((asset) => {
+    if (typeof asset.url !== 'string' || !Number.isFinite(asset.bytes) || asset.bytes < 0) return false;
+    const url = new URL(asset.url, APP_SCOPE);
+    return url.origin === APP_SCOPE.origin && url.pathname.startsWith(APP_SCOPE.pathname);
+  });
+
+  return { assets, totalBytes: manifest.totalBytes };
+}
+
+async function getOfflinePackStatus() {
+  const { assets, totalBytes } = await loadOfflinePackManifest();
+  const cache = await caches.open(CACHE_NAME);
+  let cachedFiles = 0;
+  let cachedBytes = 0;
+  let nextIndex = 0;
+
+  await Promise.all(Array.from({ length: 12 }, async () => {
+    while (nextIndex < assets.length) {
+      const asset = assets[nextIndex];
+      nextIndex += 1;
+      if (await cache.match(new URL(asset.url, APP_SCOPE))) {
+        cachedFiles += 1;
+        cachedBytes += asset.bytes;
+      }
+    }
+  }));
+
+  return { cachedFiles, cachedBytes, totalFiles: assets.length, totalBytes };
+}
+
+async function downloadOfflinePack(port, operationId) {
+  const operation = { cancelled: false, controllers: new Set(), quotaExceeded: false };
+  offlinePackDownloads.set(operationId, operation);
+
+  try {
+    const { assets, totalBytes } = await loadOfflinePackManifest();
+    const cache = await caches.open(CACHE_NAME);
+    let nextIndex = 0;
+    let completedFiles = 0;
+    let completedBytes = 0;
+    let failedFiles = 0;
+    const sendProgress = () => port.postMessage({
+      type: 'offline-pack-progress',
+      completedFiles,
+      completedBytes,
+      failedFiles,
+      totalFiles: assets.length,
+      totalBytes,
+    });
+
+    await Promise.all(Array.from({ length: 4 }, async () => {
+      while (nextIndex < assets.length && !operation.cancelled) {
+        const asset = assets[nextIndex];
+        nextIndex += 1;
+        const assetUrl = new URL(asset.url, APP_SCOPE);
+        try {
+          if (!await cache.match(assetUrl)) {
+            const controller = new AbortController();
+            operation.controllers.add(controller);
+            let response;
+            try {
+              response = await fetch(assetUrl, { cache: 'reload', signal: controller.signal });
+            } finally {
+              operation.controllers.delete(controller);
+            }
+            if (!response.ok || response.type !== 'basic') {
+              throw new Error(`Could not download ${asset.url}.`);
+            }
+            await cache.put(assetUrl, response.clone());
+          }
+          completedFiles += 1;
+          completedBytes += asset.bytes;
+        } catch (error) {
+          if (operation.cancelled) break;
+          failedFiles += 1;
+          if (error?.name === 'QuotaExceededError') {
+            operation.quotaExceeded = true;
+            operation.cancelled = true;
+            for (const controller of operation.controllers) controller.abort();
+          }
+        }
+        sendProgress();
+      }
+    }));
+
+    if (operation.quotaExceeded) {
+      port.postMessage({ type: 'offline-pack-error', code: 'quota' });
+    } else if (operation.cancelled) {
+      port.postMessage({ type: 'offline-pack-cancelled', completedFiles, completedBytes, failedFiles, totalFiles: assets.length, totalBytes });
+    } else {
+      port.postMessage({ type: 'offline-pack-complete', completedFiles, completedBytes, failedFiles, totalFiles: assets.length, totalBytes });
+    }
+  } catch (error) {
+    port.postMessage({
+      type: 'offline-pack-error',
+      code: error?.name === 'QuotaExceededError' ? 'quota' : 'download',
+    });
+  } finally {
+    offlinePackDownloads.delete(operationId);
+    port.close();
+  }
+}
+
+async function respondWithCachedRange(response, rangeHeader) {
+  const body = await response.arrayBuffer();
+  const totalBytes = body.byteLength;
+  const range = rangeHeader.match(/^bytes=(\d*)-(\d*)$/);
+  if (!range || (!range[1] && !range[2])) {
+    return new Response(null, {
+      status: 416,
+      headers: { 'Content-Range': `bytes */${totalBytes}` },
+    });
+  }
+
+  const start = range[1] ? Number(range[1]) : Math.max(0, totalBytes - Number(range[2]));
+  const end = range[2] ? Math.min(Number(range[2]), totalBytes - 1) : totalBytes - 1;
+  if (start >= totalBytes || start > end) {
+    return new Response(null, {
+      status: 416,
+      headers: { 'Content-Range': `bytes */${totalBytes}` },
+    });
+  }
+
+  const headers = new Headers(response.headers);
+  headers.set('Accept-Ranges', 'bytes');
+  headers.set('Content-Range', `bytes ${start}-${end}/${totalBytes}`);
+  headers.set('Content-Length', String(end - start + 1));
+  headers.delete('Content-Encoding');
+  return new Response(body.slice(start, end + 1), { status: 206, headers });
+}
+
+self.addEventListener('message', (event) => {
+  const { type, operationId } = event.data ?? {};
+  const port = event.ports?.[0];
+  if (type === 'CHECK_OFFLINE_PACK' && port) {
+    event.waitUntil(
+      getOfflinePackStatus()
+        .then((status) => port.postMessage({ type: 'offline-pack-status', ...status }))
+        .catch(() => port.postMessage({ type: 'offline-pack-error', code: 'manifest' }))
+        .finally(() => port.close()),
+    );
+    return;
+  }
+
+  if (type === 'DOWNLOAD_OFFLINE_PACK' && port && typeof operationId === 'string') {
+    event.waitUntil(downloadOfflinePack(port, operationId));
+    return;
+  }
+
+  if (type === 'CANCEL_OFFLINE_PACK' && typeof operationId === 'string') {
+    const operation = offlinePackDownloads.get(operationId);
+    if (!operation) return;
+    operation.cancelled = true;
+    for (const controller of operation.controllers) controller.abort();
+  }
+});
 
 async function cacheShellAndEntryAssets() {
   let shellResponse;
@@ -101,9 +269,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  const isStaticAppFile = /\.(?:avif|css|gif|html|jpe?g|js|json|mp4|png|svg|webm|webmanifest|webp|woff2?)$/i
+    .test(requestUrl.pathname);
   const isAppAsset = requestUrl.pathname.startsWith(ASSETS_PATH)
-    || PUBLIC_SHELL_ASSETS.has(requestUrl.pathname);
+    || PUBLIC_SHELL_ASSETS.has(requestUrl.pathname)
+    || isStaticAppFile;
   if (!isAppAsset) return;
+
+  const rangeHeader = request.headers.get('Range');
+  if (rangeHeader) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cachedFullResponse = await cache.match(requestUrl.href);
+      if (cachedFullResponse) return respondWithCachedRange(cachedFullResponse, rangeHeader);
+      return fetch(request);
+    })());
+    return;
+  }
 
   event.respondWith((async () => {
     const cached = await caches.match(request);
