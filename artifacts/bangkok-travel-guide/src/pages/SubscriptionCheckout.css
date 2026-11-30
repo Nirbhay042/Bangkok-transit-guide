@@ -3,8 +3,6 @@
 .subscription-checkout-shell .planner-heading h1 { max-width:760px; color:#244b43; font:500 clamp(38px,5vw,64px)/1.03 var(--app-font-serif); letter-spacing:-.045em; }
 .subscription-checkout-shell .planner-heading p { max-width:560px; }
 .subscription-checkout { width:min(1120px,100%); margin:0 auto; padding:8px 5.2vw 78px; color:#263c35; }
-.subscription-checkout__back { display:inline-flex; align-items:center; gap:8px; margin:0 0 22px; color:#52665f; font:10px var(--app-font-mono); text-decoration:none; letter-spacing:.04em; }
-.subscription-checkout__back:hover { color:#28574f; }
 .subscription-checkout__layout { display:grid; grid-template-columns:minmax(0,1.42fr) minmax(235px,.78fr); gap:18px; align-items:stretch; }
 .subscription-checkout__offer { position:relative; min-width:0; padding:clamp(24px,4vw,46px); overflow:hidden; border:1px solid #d9dfd1; border-radius:5px 5px 5px 48px; background:#fffdf6; box-shadow:0 12px 32px #253d3210; }
 .subscription-checkout__offer:after { content:""; position:absolute; top:-118px; right:-90px; width:280px; height:280px; border:1px solid #dce4d6; border-radius:50%; box-shadow:0 0 0 22px #eef2e9,0 0 0 23px #dce4d6,0 0 0 47px #f7f6ef,0 0 0 48px #dce4d6; opacity:.72; pointer-events:none; }
@@ -142,13 +140,6 @@
 .subscription-checkout {
   color: var(--guide-ink);
 }
-.subscription-checkout__back {
-  color: var(--guide-copy);
-  font-family: var(--app-font-sans);
-  font-size: 12px;
-  letter-spacing: 0;
-}
-.subscription-checkout__back:hover,
 .subscription-checkout__auth-note a {
   color: var(--guide-blue);
 }
@@ -359,10 +350,6 @@
   width: min(1160px, 100%);
   padding-top: 14px;
 }
-.subscription-checkout__back {
-  margin-bottom: 25px;
-  font-size: 13px;
-}
 .subscription-checkout__layout {
   grid-template-columns: minmax(0, 1.55fr) minmax(260px, .72fr);
   gap: 20px;
@@ -448,7 +435,6 @@
 }
 .subscription-checkout__pay:focus-visible,
 .subscription-checkout__refresh:focus-visible,
-.subscription-checkout__back:focus-visible,
 .subscription-checkout__query-error button:focus-visible,
 .subscription-checkout__notice button:focus-visible {
   outline: 3px solid #8baaf4;

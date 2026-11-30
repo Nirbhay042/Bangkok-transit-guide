@@ -10,7 +10,7 @@ import {
   useVerifyPremiumPassCheckout,
 } from '@workspace/api-client-react';
 import type { CurrentPremiumPass, PremiumPassCheckoutSession } from '@workspace/api-client-react';
-import { ArrowLeft, CalendarClock, Check, CircleAlert, CreditCard, LoaderCircle, ShieldCheck } from 'lucide-react';
+import { CalendarClock, Check, CircleAlert, CreditCard, LoaderCircle, ShieldCheck } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
 import { useAuth } from '../lib/auth-client';
 import './SubscriptionCheckout.css';
@@ -263,10 +263,6 @@ export default function SubscriptionCheckout() {
       className="subscription-checkout-shell"
     >
       <div className="subscription-checkout">
-        <Link href="/settings" className="subscription-checkout__back" data-testid="link-back-settings">
-          <ArrowLeft size={15} aria-hidden="true" /> Back to settings
-        </Link>
-
         <div className="subscription-checkout__layout">
           <section className="subscription-checkout__offer" aria-labelledby="offer-title">
             <div className="subscription-checkout__offer-top">
