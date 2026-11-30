@@ -4,7 +4,7 @@
   right: max(18px, env(safe-area-inset-right));
   bottom: max(18px, env(safe-area-inset-bottom));
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) 32px;
+  grid-template-columns: minmax(0, 1fr) 32px;
   align-items: center;
   gap: 10px;
   width: min(320px, calc(100vw - 36px));
@@ -50,15 +50,6 @@
 .pwa-install-header-button:focus-visible {
   outline: 3px solid #93c5fd;
   outline-offset: 2px;
-}
-
-.pwa-install-banner__icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  object-fit: contain;
-  background: #f5f1e7;
-  border: 1px solid #e7e1d5;
 }
 
 .pwa-install-banner__copy {
@@ -197,7 +188,7 @@
     left: max(10px, env(safe-area-inset-left));
     bottom: calc(10px + env(safe-area-inset-bottom));
     display: grid;
-    grid-template-columns: 36px minmax(0, 1fr) 28px;
+    grid-template-columns: minmax(0, 1fr) 28px;
     gap: 8px;
     width: auto;
     max-width: none;
@@ -207,12 +198,6 @@
 
   .pwa-install-banner--above-mobile-nav {
     bottom: calc(82px + env(safe-area-inset-bottom));
-  }
-
-  .pwa-install-banner__icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
   }
 
   .pwa-install-banner__copy strong {

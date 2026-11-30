@@ -97,12 +97,6 @@ export function PwaInstallPrompt() {
       data-testid="pwa-install-banner"
       hidden={!visible}
     >
-      <img
-        className="pwa-install-banner__icon"
-        src={`${import.meta.env.BASE_URL}bangkok-transit-guide-app-icon.png`}
-        alt=""
-        aria-hidden="true"
-      />
       <OfflinePackDownload />
       <button
         className="pwa-install-banner__dismiss"
