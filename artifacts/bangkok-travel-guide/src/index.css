@@ -7354,6 +7354,19 @@ main[style*="min-height: 100dvh"] {
   font: 500 13px/1.4 var(--app-font-sans);
 }
 
+.trip-budget-hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  color: #718099;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.trip-budget-hint small {
+  font-size: inherit;
+}
+
 .trip-builder-settings {
   display: grid;
   grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
@@ -7469,6 +7482,13 @@ main[style*="min-height: 100dvh"] {
   gap: 6px;
   color: #6b7891;
   font-size: 10px;
+}
+
+.trip-blank-help {
+  margin: 8px 0 0;
+  color: #68758e;
+  font-size: 11px;
+  line-height: 1.55;
 }
 
 .trip-plan-source {

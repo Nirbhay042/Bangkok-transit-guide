@@ -18,7 +18,7 @@ export interface TripPlan {
      */
   destinations: TripPlannerLocation[];
   /**
-     * @minimum 1
+     * @minimum 500
      * @maximum 5000000
      */
   budgetThb: number;

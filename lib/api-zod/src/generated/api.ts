@@ -4824,7 +4824,9 @@ export const generateTripPlanBodyInterestsItemMax = 60;
 
 export const generateTripPlanBodyInterestsMax = 10;
 
+export const generateTripPlanBodyBudgetThbMin = 500;
 export const generateTripPlanBodyBudgetThbMax = 5000000;
+export const generateTripPlanBodyBudgetThbMultipleOf = 500;
 
 
 
@@ -4848,7 +4850,7 @@ export const GenerateTripPlanBody = zod.object({
   "days": zod.number().int().min(1).max(generateTripPlanBodyDaysMax),
   "interests": zod.array(zod.string().max(generateTripPlanBodyInterestsItemMax)).max(generateTripPlanBodyInterestsMax),
   "travelStyle": zod.enum(['relaxed', 'balanced', 'packed']),
-  "budgetThb": zod.number().int().min(1).max(generateTripPlanBodyBudgetThbMax)
+  "budgetThb": zod.number().int().min(generateTripPlanBodyBudgetThbMin).max(generateTripPlanBodyBudgetThbMax).multipleOf(generateTripPlanBodyBudgetThbMultipleOf)
 })
 
 export const generateTripPlanResponseOriginIdMax = 128;
@@ -4881,7 +4883,9 @@ export const generateTripPlanResponseDestinationsItemLongitudeMax = 100.95;
 
 export const generateTripPlanResponseDestinationsMax = 24;
 
+export const generateTripPlanResponseBudgetThbMin = 500;
 export const generateTripPlanResponseBudgetThbMax = 5000000;
+export const generateTripPlanResponseBudgetThbMultipleOf = 500;
 
 export const generateTripPlanResponseDaysMax = 14;
 
@@ -4906,7 +4910,7 @@ export const GenerateTripPlanResponse = zod.object({
   "latitude": zod.number().min(generateTripPlanResponseDestinationsItemLatitudeMin).max(generateTripPlanResponseDestinationsItemLatitudeMax),
   "longitude": zod.number().min(generateTripPlanResponseDestinationsItemLongitudeMin).max(generateTripPlanResponseDestinationsItemLongitudeMax)
 })).min(1).max(generateTripPlanResponseDestinationsMax),
-  "budgetThb": zod.number().int().min(1).max(generateTripPlanResponseBudgetThbMax),
+  "budgetThb": zod.number().int().min(generateTripPlanResponseBudgetThbMin).max(generateTripPlanResponseBudgetThbMax).multipleOf(generateTripPlanResponseBudgetThbMultipleOf),
   "days": zod.array(zod.object({
   "day": zod.number().int(),
   "title": zod.string(),

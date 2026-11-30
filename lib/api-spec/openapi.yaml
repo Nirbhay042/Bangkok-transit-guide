@@ -5434,7 +5434,8 @@ components:
           enum: [relaxed, balanced, packed]
         budgetThb:
           type: integer
-          minimum: 1
+          minimum: 500
+          multipleOf: 500
           maximum: 5000000
       required: [origin, destinations, days, interests, travelStyle, budgetThb]
     PlannedStop:
@@ -5482,7 +5483,8 @@ components:
             $ref: "#/components/schemas/TripPlannerLocation"
         budgetThb:
           type: integer
-          minimum: 1
+          minimum: 500
+          multipleOf: 500
           maximum: 5000000
         days:
           type: array

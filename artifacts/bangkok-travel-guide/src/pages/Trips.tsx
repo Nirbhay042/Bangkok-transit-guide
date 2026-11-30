@@ -32,7 +32,11 @@ import { useAuth } from "../lib/auth-client";
 const plannerSchema = z.object({
   tripTitle: z.string().trim().max(120, "Trip names can be up to 120 characters."),
   planDays: z.number().int().min(1).max(14),
-  budgetThb: z.number().int().min(1, "Enter a budget greater than zero.").max(5_000_000),
+  budgetThb: z.number()
+    .int()
+    .min(500, "Minimum budget is ฿500.")
+    .max(5_000_000)
+    .refine((value) => value % 500 === 0, "Use ฿500 increments."),
   style: z.enum(["relaxed", "balanced", "packed"]),
   interests: z.string().max(600).superRefine((value, context) => {
     const interests = value.split(",").map((item) => item.trim()).filter(Boolean);
@@ -143,18 +147,20 @@ export default function Trips() {
     setLocationError("");
   }
 
-  function createBlank(values: PlannerValues) {
-    if (!values.tripTitle.trim()) {
-      plannerForm.setError("tripTitle", {
-        type: "required",
-        message: "Add a trip name to start a blank itinerary.",
-      });
-      return;
-    }
+  function focusPlannerLocation(id: string) {
+    window.requestAnimationFrame(() => {
+      const input = document.getElementById(id);
+      input?.scrollIntoView({ behavior: "smooth", block: "center" });
+      input?.focus({ preventScroll: true });
+    });
+  }
+
+  function createBlank() {
+    const title = plannerForm.getValues("tripTitle").trim() || "Bangkok trip";
     setPlanError("");
     createTrip.reset();
     createTrip.mutate(
-      { data: { title: values.tripTitle.trim(), days: [emptyDay(0)] } },
+      { data: { title, days: [emptyDay(0)] } },
       {
         onSuccess: (trip) => {
           cache.invalidateQueries({ queryKey: getListTripsQueryKey() });
@@ -168,11 +174,20 @@ export default function Trips() {
     const selectedDestinations = destinationRows.flatMap((row) => row.location ? [row.location] : []);
     if (!origin || selectedDestinations.length !== destinationRows.length) {
       setLocationError("Choose a Bangkok starting point and every destination from the search results.");
+      const missingRow = destinationRows.find((row) => !row.location);
+      focusPlannerLocation(!origin ? "trip-origin" : missingRow?.key ?? "trip-origin");
       return;
     }
-    const allSelectedLocationIds = [origin.id, ...selectedDestinations.map((place) => place.id)];
-    if (new Set(allSelectedLocationIds).size !== allSelectedLocationIds.length) {
+    const seenLocationIds = new Set([origin.id]);
+    const duplicateRow = destinationRows.find((row) => {
+      if (!row.location) return false;
+      if (seenLocationIds.has(row.location.id)) return true;
+      seenLocationIds.add(row.location.id);
+      return false;
+    });
+    if (duplicateRow) {
       setLocationError("Each destination must be unique. Remove duplicates to continue.");
+      focusPlannerLocation(duplicateRow.key);
       return;
     }
     setLocationError("");
@@ -371,12 +386,17 @@ export default function Trips() {
                         <input
                           id="input-trip-budget"
                           type="number"
-                          min={1}
+                          min={500}
                           max={5_000_000}
                           step={500}
+                          aria-describedby="trip-budget-hint"
                           {...plannerForm.register("budgetThb", { valueAsNumber: true })}
                           data-testid="input-trip-budget"
                         />
+                        <span className="trip-budget-hint" id="trip-budget-hint">
+                          <small>Minimum budget is ฿500.</small>
+                          <small>Use ฿500 increments.</small>
+                        </span>
                       </label>
                     </div>
                     {plannerForm.formState.errors.budgetThb && (
@@ -470,13 +490,14 @@ export default function Trips() {
                   className="button-secondary"
                   type="button"
                   disabled={createTrip.isPending || generate.isPending}
-                  onClick={plannerForm.handleSubmit(createBlank)}
+                  onClick={createBlank}
                   data-testid="button-create-blank-trip"
                 >
-                  Start with a blank trip <ArrowRight size={15} />
+                  Create a blank trip <ArrowRight size={15} />
                 </button>
                 <span><CalendarDays size={14} /> Up to 14 days · 24 destinations</span>
               </div>
+              <p className="trip-blank-help">Creates an empty editable itinerary. Add days and stops yourself; it does not generate an AI plan.</p>
               <p className="trip-plan-source">
                 Search powered by OpenStreetMap. AI suggestions are drafts; verify current hours, fares and timetables before going.
               </p>

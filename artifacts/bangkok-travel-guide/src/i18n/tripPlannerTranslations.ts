@@ -51,6 +51,10 @@ const sources = [
   "Interests",
   "Optional",
   "From",
+  "Minimum budget is ฿500.",
+  "Use ฿500 increments.",
+  "Create a blank trip",
+  "Creates an empty editable itinerary. Add days and stops yourself; it does not generate an AI plan.",
 ] as const;
 
 type PlannerStrings = Record<(typeof sources)[number], string>;
@@ -108,6 +112,10 @@ const translatedValues: Record<AppLocale, readonly string[]> = {
     "दिलचस्पियाँ",
     "वैकल्पिक",
     "शुरुआत",
+    "न्यूनतम बजट ฿500 है।",
+    "बजट ฿500 के चरणों में रखें।",
+    "खाली यात्रा योजना बनाएँ",
+    "इससे खाली, संपादित की जा सकने वाली योजना बनेगी। दिन और जगहें खुद जोड़ें; AI योजना नहीं बनेगी।",
   ],
   "zh-CN": [
     "规划曼谷之旅，一站一站来。",
@@ -160,6 +168,10 @@ const translatedValues: Record<AppLocale, readonly string[]> = {
     "兴趣偏好",
     "可选",
     "出发地",
+    "最低预算为 ฿500。",
+    "预算请按 ฿500 的倍数设置。",
+    "创建空白行程",
+    "创建一个可编辑的空白行程。请自行添加天数和停靠点；此操作不会生成 AI 计划。",
   ],
   "zh-TW": [
     "規劃曼谷之旅，一站一站來。",
@@ -212,6 +224,10 @@ const translatedValues: Record<AppLocale, readonly string[]> = {
     "興趣",
     "選填",
     "出發地",
+    "最低預算為 ฿500。",
+    "預算請以 ฿500 為單位增加。",
+    "建立空白行程",
+    "建立可編輯的空白行程。請自行新增天數和停靠點；此操作不會產生 AI 計畫。",
   ],
   de: [
     "Bangkok planen, Halt für Halt.",
@@ -264,6 +280,10 @@ const translatedValues: Record<AppLocale, readonly string[]> = {
     "Interessen",
     "Optional",
     "Startpunkt",
+    "Das Mindestbudget beträgt ฿500.",
+    "Das Budget muss in ฿500-Schritten angegeben werden.",
+    "Leeren Reiseplan erstellen",
+    "Erstellt einen leeren, bearbeitbaren Reiseplan. Tage und Stopps fügst du selbst hinzu; es wird kein KI-Plan erstellt.",
   ],
   id: [
     "Rencanakan Bangkok, satu perhentian demi satu.",
@@ -316,6 +336,10 @@ const translatedValues: Record<AppLocale, readonly string[]> = {
     "Minat",
     "Opsional",
     "Titik awal",
+    "Anggaran minimum ฿500.",
+    "Gunakan kelipatan ฿500.",
+    "Buat rencana kosong",
+    "Membuat rencana perjalanan kosong yang bisa diedit. Tambahkan hari dan pemberhentian sendiri; AI tidak akan membuat draf.",
   ],
   ja: [
     "バンコクを、ひとつずつ巡る旅に。",
@@ -368,6 +392,10 @@ const translatedValues: Record<AppLocale, readonly string[]> = {
     "興味",
     "任意",
     "出発地",
+    "最低予算は ฿500 です。",
+    "฿500 単位で設定してください。",
+    "空の旅程を作成",
+    "編集可能な空の旅程を作成します。日数や立ち寄り先は自分で追加してください。AIプランは生成されません。",
   ],
   ko: [
     "방콕을 한 곳씩 둘러보세요.",
@@ -420,6 +448,10 @@ const translatedValues: Record<AppLocale, readonly string[]> = {
     "관심사",
     "선택 사항",
     "출발지",
+    "최소 예산은 ฿500입니다.",
+    "฿500 단위로 입력하세요.",
+    "빈 일정 만들기",
+    "편집 가능한 빈 일정을 만듭니다. 날짜와 방문지는 직접 추가하며 AI 초안은 생성되지 않습니다.",
   ],
   ru: [
     "Планируйте Бангкок, шаг за шагом.",
@@ -472,6 +504,10 @@ const translatedValues: Record<AppLocale, readonly string[]> = {
     "Интересы",
     "Необязательно",
     "Начало",
+    "Минимальный бюджет — ฿500.",
+    "Укажите сумму с шагом ฿500.",
+    "Создать пустой план",
+    "Создаёт пустой план поездки, который можно редактировать. Добавьте дни и остановки самостоятельно; план ИИ не создаётся.",
   ],
   th: [
     "วางแผนกรุงเทพฯ ทีละจุด",
@@ -524,6 +560,10 @@ const translatedValues: Record<AppLocale, readonly string[]> = {
     "ความสนใจ",
     "ไม่บังคับ",
     "จุดเริ่มต้น",
+    "งบประมาณขั้นต่ำคือ ฿500",
+    "เพิ่มงบประมาณครั้งละ ฿500",
+    "สร้างแผนเปล่า",
+    "สร้างแผนการเดินทางเปล่าที่แก้ไขได้ คุณเพิ่มวันและจุดแวะเอง โดยจะไม่มีการสร้างแผนจาก AI",
   ],
   vi: [
     "Lên kế hoạch Bangkok, từng điểm dừng một.",
@@ -576,6 +616,10 @@ const translatedValues: Record<AppLocale, readonly string[]> = {
     "Sở thích",
     "Không bắt buộc",
     "Điểm xuất phát",
+    "Ngân sách tối thiểu là ฿500.",
+    "Hãy dùng mức tăng ฿500.",
+    "Tạo lịch trình trống",
+    "Tạo lịch trình trống có thể chỉnh sửa. Bạn tự thêm ngày và điểm dừng; hệ thống không tạo bản nháp AI.",
   ],
 };
 
