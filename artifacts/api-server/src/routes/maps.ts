@@ -1,8 +1,10 @@
 import { Router, type IRouter, type Request, type Response } from "express";
+import { GetAdminMapProviderReadinessResponse } from "@workspace/api-zod";
 import { takeRateLimit } from "../lib/authSecurity";
 import {
   calculateMotisTransitRoute,
   calculateValhallaRoute,
+  getMapProviderReadiness,
   getBangkokMapPlaces,
   isValidCoordinate,
   isNearbyCategory,
@@ -15,8 +17,14 @@ import {
   searchMapLocations,
   searchNearbyMapPlaces,
 } from "../lib/mapProviders";
+import { requireAdmin, requireAuth } from "../middlewares/auth";
 
 const router: IRouter = Router();
+
+router.get("/admin/maps/provider-readiness", requireAuth, requireAdmin, (_req, res): void => {
+  res.setHeader("Cache-Control", "private, no-store");
+  res.json(GetAdminMapProviderReadinessResponse.parse(getMapProviderReadiness()));
+});
 
 async function applyMapRateLimit(
   req: Request,

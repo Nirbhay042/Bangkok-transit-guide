@@ -159,6 +159,19 @@ paths:
         "400": { description: Invalid map-place category }
         "429": { description: Map-place rate limit reached }
         "502": { description: OpenStreetMap data is temporarily unavailable }
+  /admin/maps/provider-readiness:
+    get:
+      operationId: getAdminMapProviderReadiness
+      tags: [maps]
+      summary: Inspect required map-service configuration for administrators
+      responses:
+        "200":
+          description: Configuration readiness only; this does not assert live service health
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminMapProviderReadiness" }
+        "401": { description: Sign-in is required }
+        "403": { description: Administrator access is required }
   /areas:
     get:
       operationId: listBangkokAreaGuides
@@ -2776,7 +2789,27 @@ components:
             longitude: { type: number, minimum: -180, maximum: 180 }
           required: [latitude, longitude]
         departureTime: { type: string }
+        arriveBy: { type: boolean }
       required: [origin, destination]
+    AdminMapProviderService:
+      type: object
+      properties:
+        id: { type: string, enum: [photon, overpass, valhalla, motis] }
+        name: { type: string }
+        status: { type: string, enum: [configured, public-default, not-configured] }
+        productionReady: { type: boolean }
+        detail: { type: string }
+      required: [id, name, status, productionReady, detail]
+    AdminMapProviderReadiness:
+      type: object
+      properties:
+        checkedAt: { type: string, format: date-time }
+        readyForProduction: { type: boolean }
+        services:
+          type: array
+          items: { $ref: "#/components/schemas/AdminMapProviderService" }
+        transitFeedNotice: { type: string }
+      required: [checkedAt, readyForProduction, services, transitFeedNotice]
     MapRouteAlternative:
       type: object
       properties:
@@ -2792,6 +2825,8 @@ components:
         transfers: { type: integer, minimum: 0 }
         departureTime: { type: string }
         arrivalTime: { type: string }
+        walkingDurationSeconds: { type: number, minimum: 0 }
+        waitingDurationSeconds: { type: number, minimum: 0 }
         legs:
           type: array
           items: { $ref: "#/components/schemas/MapTransitLeg" }
@@ -2806,6 +2841,8 @@ components:
         lineColor: { type: ["string", "null"] }
         departureTime: { type: string }
         arrivalTime: { type: string }
+        distanceMeters: { type: number, minimum: 0 }
+        durationSeconds: { type: number, minimum: 0 }
       required: [mode, fromName, toName, routeName, lineColor, departureTime, arrivalTime]
     MapRouteResponse:
       type: object

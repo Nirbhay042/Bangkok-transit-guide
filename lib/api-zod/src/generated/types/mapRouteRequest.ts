@@ -12,4 +12,5 @@ export interface MapRouteRequest {
   origin: MapRouteRequestOrigin;
   destination: MapRouteRequestDestination;
   departureTime?: string;
+  arriveBy?: boolean;
 }

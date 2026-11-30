@@ -16,4 +16,8 @@ export interface MapTransitLeg {
   lineColor: string | null;
   departureTime: string;
   arrivalTime: string;
+  /** @minimum 0 */
+  distanceMeters?: number;
+  /** @minimum 0 */
+  durationSeconds?: number;
 }

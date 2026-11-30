@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   decodeValhallaPolyline,
+  calculateMotisTransitRoute,
+  getMapProviderReadiness,
   isNearbyCategory,
   isValidCoordinate,
   mapCategoryFromOsm,
@@ -41,6 +43,25 @@ test("map coordinate validation accepts zero and rejects invalid ranges", () => 
   assert.equal(isValidCoordinate(13, Number.NaN), false);
 });
 
+test("map provider readiness never treats public defaults or missing route engines as production-ready", () => {
+  const readiness = getMapProviderReadiness({});
+  assert.equal(readiness.readyForProduction, false);
+  assert.deepEqual(readiness.services.map((service) => service.status), [
+    "public-default",
+    "public-default",
+    "not-configured",
+    "not-configured",
+  ]);
+  const configured = getMapProviderReadiness({
+    PHOTON_BASE_URL: "https://photon.example.test",
+    OVERPASS_BASE_URL: "https://overpass.example.test/api/interpreter",
+    VALHALLA_BASE_URL: "https://valhalla.example.test",
+    MOTIS_BASE_URL: "https://motis.example.test",
+  });
+  assert.equal(configured.readyForProduction, true);
+  assert.ok(configured.services.every((service) => service.productionReady));
+});
+
 test("Photon classifies mapped train-station buildings without relabeling bus stops", () => {
   assert.equal(mapCategoryFromOsm("building", "train_station"), "Metro stations");
   assert.equal(mapCategoryFromOsm("public_transport", "station"), "Metro stations");
@@ -72,11 +93,18 @@ test("route, reverse-geocode, and nearby query inputs are validated", () => {
     origin: { latitude: "13.7", longitude: "100.5" },
     destination: { latitude: 13.8, longitude: 100.6 },
     departureTime: "2026-11-30T08:00:00+07:00",
+    arriveBy: true,
   }), {
     origin: { latitude: 13.7, longitude: 100.5 },
     destination: { latitude: 13.8, longitude: 100.6 },
     departureTime: "2026-11-30T08:00:00+07:00",
+    arriveBy: true,
   });
+  assert.equal(parseMapRouteRequest({
+    origin: { latitude: 13.7, longitude: 100.5 },
+    destination: { latitude: 13.8, longitude: 100.6 },
+    arriveBy: "true",
+  }), null);
   assert.equal(parseMapRouteRequest({ origin: { latitude: 200, longitude: 1 }, destination: { latitude: 1, longitude: 1 } }), null);
   assert.deepEqual(parseReverseGeocodeQuery({ latitude: "13.7", longitude: "100.5" }), {
     latitude: 13.7,
@@ -104,4 +132,67 @@ test("Valhalla polyline decoding preserves Bangkok latitude/longitude order", ()
     assert.ok(Math.abs(longitude - expected[index][1]) < 0.000001);
   });
   assert.throws(() => decodeValhallaPolyline("~"), /Invalid encoded route geometry/);
+});
+
+test("MOTIS route requests support arrival-by time and return schedule breakdowns", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalBaseUrl = process.env.MOTIS_BASE_URL;
+  let requestedUrl;
+  globalThis.fetch = async (input) => {
+    requestedUrl = new URL(typeof input === "string" ? input : input.href ?? input.url);
+    return new Response(JSON.stringify({
+      itineraries: [{
+        duration: 540,
+        transfers: 0,
+        startTime: "2026-11-30T08:00:00+07:00",
+        endTime: "2026-11-30T08:09:00+07:00",
+        legs: [
+          {
+            mode: "WALK",
+            from: { name: "Siam" },
+            to: { name: "Siam BTS" },
+            duration: 120,
+            distance: 100,
+            startTime: "2026-11-30T08:00:00+07:00",
+            endTime: "2026-11-30T08:02:00+07:00",
+            legGeometry: { points: encodePolyline([[13.7456, 100.5342], [13.746, 100.535]]) },
+          },
+          {
+            mode: "TRAM",
+            displayName: "BTS Sukhumvit",
+            routeColor: "65b724",
+            from: { name: "Siam" },
+            to: { name: "Asok" },
+            duration: 360,
+            startTime: "2026-11-30T08:03:00+07:00",
+            endTime: "2026-11-30T08:09:00+07:00",
+            legGeometry: { points: encodePolyline([[13.746, 100.535], [13.737, 100.56]]) },
+          },
+        ],
+      }],
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  process.env.MOTIS_BASE_URL = "https://motis.example.test";
+  try {
+    const response = await calculateMotisTransitRoute({
+      origin: { latitude: 13.7456, longitude: 100.5342 },
+      destination: { latitude: 13.737, longitude: 100.56 },
+      departureTime: "2026-11-30T08:09:00+07:00",
+      arriveBy: true,
+    });
+    const route = response.alternatives[0];
+    assert.equal(requestedUrl.searchParams.get("arriveBy"), "true");
+    assert.equal(requestedUrl.searchParams.get("time"), "2026-11-30T08:09:00+07:00");
+    assert.equal(requestedUrl.searchParams.get("transitModes"), "TRAM,SUBWAY,SUBURBAN");
+    assert.equal(route.walkingDurationSeconds, 120);
+    assert.equal(route.waitingDurationSeconds, 60);
+    assert.ok(route.distanceMeters > 0);
+    assert.equal(route.legs[0].durationSeconds, 120);
+    assert.equal(route.legs[1].routeName, "BTS Sukhumvit");
+    assert.match(response.dataNotice, /live delays are unavailable/);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalBaseUrl === undefined) delete process.env.MOTIS_BASE_URL;
+    else process.env.MOTIS_BASE_URL = originalBaseUrl;
+  }
 });

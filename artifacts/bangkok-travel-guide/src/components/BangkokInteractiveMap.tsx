@@ -59,6 +59,8 @@ type RouteView = {
   transfers?: number;
   departureTime?: string;
   arrivalTime?: string;
+  walkingDurationSeconds?: number;
+  waitingDurationSeconds?: number;
   legs?: MapTransitLeg[];
   dataNotice?: string | null;
   errorMessage?: string;
@@ -106,6 +108,27 @@ const MAP_MIN_ZOOM = 0;
 
 const MAP_THEME_STORAGE_KEY = 'bangkok-guide-map-theme';
 const PINNED_MAP_LOCATIONS_SESSION_KEY = 'bangkok-guide-map-pins';
+function bangkokDateTimeInputValue(date = new Date()): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Bangkok',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}T${values.hour}:${values.minute}`;
+}
+
+function bangkokDateTimeToIso(value: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
+  if (!match) return new Date().toISOString();
+  const [, year, month, day, hour, minute] = match;
+  return new Date(Date.UTC(Number(year), Number(month) - 1, Number(day), Number(hour) - 7, Number(minute))).toISOString();
+}
+
 const MAP_THEME_OPTIONS: { theme: MapTheme; label: string }[] = [
   { theme: 'streets', label: 'Streets' },
   { theme: 'light', label: 'Light' },
@@ -388,6 +411,8 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
 
   const [destinationId, setDestinationId] = useState('');
   const [travelMode, setTravelMode] = useState<TravelMode>('walking');
+  const [transitTimeMode, setTransitTimeMode] = useState<'depart' | 'arrive'>('depart');
+  const [transitTimeValue, setTransitTimeValue] = useState(() => bangkokDateTimeInputValue());
   const [fullscreen, setFullscreen] = useState(false);
   const mapWrapRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<DashboardMapController | null>(null);
@@ -666,7 +691,10 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       });
     }, 20_000);
 
-    void calculateOpenMapRoute(origin, destination, 'transit', controller.signal).then((response) => {
+    void calculateOpenMapRoute(origin, destination, 'transit', controller.signal, {
+      time: bangkokDateTimeToIso(transitTimeValue),
+      arriveBy: transitTimeMode === 'arrive',
+    }).then((response) => {
       if (!currentRequest) return;
       window.clearTimeout(routeTimeout);
       const alternative = response.alternatives[0];
@@ -690,6 +718,8 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         transfers: alternative.transfers,
         departureTime: alternative.departureTime,
         arrivalTime: alternative.arrivalTime,
+        walkingDurationSeconds: alternative.walkingDurationSeconds,
+        waitingDurationSeconds: alternative.waitingDurationSeconds,
         legs: alternative.legs,
         dataNotice: response.dataNotice,
       });
@@ -708,7 +738,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       window.clearTimeout(routeTimeout);
       controller.abort();
     };
-  }, [travelMode, location?.[0], location?.[1], trackingEnabled, selectedDestination?.id, selectedDestination?.position[0], selectedDestination?.position[1]]);
+  }, [travelMode, location?.[0], location?.[1], trackingEnabled, selectedDestination?.id, selectedDestination?.position[0], selectedDestination?.position[1], transitTimeMode, transitTimeValue]);
 
   useEffect(() => {
     if (!location || !selectedDestination || routeModeManuallySelected) return;
@@ -1912,6 +1942,8 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         transfers: alternative.transfers,
         departureTime: alternative.departureTime,
         arrivalTime: alternative.arrivalTime,
+        walkingDurationSeconds: alternative.walkingDurationSeconds,
+        waitingDurationSeconds: alternative.waitingDurationSeconds,
         legs: alternative.legs,
       };
     }));
@@ -2406,6 +2438,10 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           selectedMode={travelMode}
           onSelectMode={selectTravelMode}
           onSelectAlternative={selectRouteAlternative}
+          scheduleMode={transitTimeMode}
+          scheduleTime={transitTimeValue}
+          onScheduleModeChange={setTransitTimeMode}
+          onScheduleTimeChange={setTransitTimeValue}
         />
         {travelMode !== 'transit' && routeHref && <a className="bangkok-map__button bangkok-map__button--primary" href={routeHref} target="_blank" rel="noopener noreferrer" data-testid="link-open-directions">Open directions in Google Maps</a>}
         {selectedRoute?.status === 'ready' && selectedRoute.steps?.length ? <button

@@ -27,6 +27,77 @@ const MAP_CATEGORIES = [
 export type MapCategory = (typeof MAP_CATEGORIES)[number];
 export type MapNearbyCategory = MapCategory | "all";
 export type RouteCoordinates = [number, number];
+export type MapProviderReadinessStatus = "configured" | "public-default" | "not-configured";
+
+export function getMapProviderReadiness(environment: NodeJS.ProcessEnv = process.env) {
+  const hasValue = (key: string) => Boolean(environment[key]?.trim());
+  const hostFor = (key: string): string | null => {
+    const raw = environment[key]?.trim();
+    if (!raw) return null;
+    try {
+      return new URL(raw).hostname.toLowerCase();
+    } catch {
+      return null;
+    }
+  };
+  const photonIsShared = !hasValue("PHOTON_BASE_URL") || hostFor("PHOTON_BASE_URL") === "photon.komoot.io";
+  const overpassIsShared = !hasValue("OVERPASS_BASE_URL")
+    || ["overpass-api.de", "overpass.kumi.systems", "overpass.nchc.org.tw"].includes(hostFor("OVERPASS_BASE_URL") ?? "");
+  const valhallaIsShared = ["valhalla1.openstreetmap.de", "valhalla1.openstreetmap.fr"].includes(hostFor("VALHALLA_BASE_URL") ?? "");
+  const motisIsShared = (hostFor("MOTIS_BASE_URL") ?? "").endsWith("transitous.org");
+  const services = [
+    {
+      id: "photon" as const,
+      name: "Photon location search",
+      status: photonIsShared ? "public-default" as const : "configured" as const,
+      productionReady: !photonIsShared,
+      detail: !photonIsShared
+        ? "A dedicated Photon endpoint is configured. This check does not test reachability."
+        : "Using the shared public Photon service; suitable for light testing, not guaranteed for production traffic.",
+    },
+    {
+      id: "overpass" as const,
+      name: "OpenStreetMap nearby places",
+      status: overpassIsShared ? "public-default" as const : "configured" as const,
+      productionReady: !overpassIsShared,
+      detail: !overpassIsShared
+        ? "A dedicated Overpass endpoint is configured. This check does not test reachability."
+        : "Using a shared public Overpass service; rate limits and availability are provider-controlled.",
+    },
+    {
+      id: "valhalla" as const,
+      name: "Driving and walking routes",
+      status: hasValue("VALHALLA_BASE_URL")
+        ? valhallaIsShared ? "public-default" as const : "configured" as const
+        : "not-configured" as const,
+      productionReady: hasValue("VALHALLA_BASE_URL") && !valhallaIsShared,
+      detail: hasValue("VALHALLA_BASE_URL") && !valhallaIsShared
+        ? "A Valhalla endpoint is configured. Test it with real Bangkok routes before relying on it."
+        : hasValue("VALHALLA_BASE_URL")
+          ? "The configured address is a public demo. Use a private Valhalla service for production."
+          : "No private Valhalla service is configured; production driving and walking routes return unavailable.",
+    },
+    {
+      id: "motis" as const,
+      name: "Scheduled public transport",
+      status: hasValue("MOTIS_BASE_URL")
+        ? motisIsShared ? "public-default" as const : "configured" as const
+        : "not-configured" as const,
+      productionReady: hasValue("MOTIS_BASE_URL") && !motisIsShared,
+      detail: hasValue("MOTIS_BASE_URL") && !motisIsShared
+        ? "A private MOTIS endpoint is configured. Its feed import and service coverage must be verified separately."
+        : hasValue("MOTIS_BASE_URL")
+          ? "The configured address is a public shared MOTIS service. Configure a private service before production use."
+          : "No private MOTIS service is configured; scheduled transit routing stays unavailable.",
+    },
+  ];
+  return {
+    checkedAt: new Date().toISOString(),
+    readyForProduction: services.every((service) => service.productionReady),
+    services,
+    transitFeedNotice: "The official OTP Namtang GTFS source was inspected for Bangkok rail coverage. The MOTIS host must import a current validated feed; the feed source alone does not prove the hosted timetable is ready.",
+  };
+}
 
 export class MapProviderError extends Error {
   readonly statusCode: number;
@@ -658,7 +729,12 @@ function valhallaBaseUrl(): URL {
   if (!configured && process.env.NODE_ENV === "production") {
     throw new MapProviderError("Valhalla is not configured for production. Set a private VALHALLA_BASE_URL.", 503);
   }
-  return providerBaseUrl(configured, VALHALLA_DEVELOPMENT_URL, "Valhalla");
+  const base = providerBaseUrl(configured, VALHALLA_DEVELOPMENT_URL, "Valhalla");
+  if (process.env.NODE_ENV === "production"
+    && ["valhalla1.openstreetmap.de", "valhalla1.openstreetmap.fr"].includes(base.hostname.toLowerCase())) {
+    throw new MapProviderError("The public Valhalla demo cannot be used for production. Configure a private VALHALLA_BASE_URL.", 503);
+  }
+  return base;
 }
 
 function normalizeValhallaTrip(trip: ValhallaTrip | undefined, index: number): MapRouteAlternative | null {
@@ -752,6 +828,10 @@ function normalizeMotisItinerary(
   const transitLegs: MapTransitLeg[] = [];
   const coordinates: RouteCoordinates[] = [];
   const steps: string[] = [];
+  let walkingDurationSeconds = 0;
+  let geometryDistanceMeters = 0;
+  let waitingDurationSeconds = 0;
+  let previousLegEndTime: number | null = null;
   for (const leg of legs) {
     const fromName = leg.from?.name?.trim();
     const toName = leg.to?.name?.trim();
@@ -770,7 +850,18 @@ function normalizeMotisItinerary(
       lineColor: isTransitLeg ? lineColor : null,
       departureTime: leg.startTime ?? "",
       arrivalTime: leg.endTime ?? "",
+      ...(Number.isFinite(leg.distance) && leg.distance! >= 0 ? { distanceMeters: leg.distance } : {}),
+      ...(Number.isFinite(leg.duration) && leg.duration! >= 0 ? { durationSeconds: leg.duration } : {}),
     });
+    if (mode === "WALK" && Number.isFinite(leg.duration) && leg.duration! >= 0) {
+      walkingDurationSeconds += leg.duration!;
+    }
+    const legStartTime = leg.startTime ? Date.parse(leg.startTime) : Number.NaN;
+    const legEndTime = leg.endTime ? Date.parse(leg.endTime) : Number.NaN;
+    if (Number.isFinite(legStartTime) && previousLegEndTime !== null && legStartTime > previousLegEndTime) {
+      waitingDurationSeconds += (legStartTime - previousLegEndTime) / 1000;
+    }
+    if (Number.isFinite(legEndTime)) previousLegEndTime = legEndTime;
     if (isTransitLeg && routeName) {
       steps.push(`Take ${routeName} from ${fromName} to ${toName}.`);
     } else {
@@ -778,18 +869,31 @@ function normalizeMotisItinerary(
     }
     if (leg.legGeometry?.points) {
       const points = decodePolyline(leg.legGeometry.points, leg.legGeometry.precision ?? 6);
+      for (let pointIndex = 1; pointIndex < points.length; pointIndex += 1) {
+        const [lat1, lon1] = points[pointIndex - 1];
+        const [lat2, lon2] = points[pointIndex];
+        const radians = Math.PI / 180;
+        const dLat = (lat2 - lat1) * radians;
+        const dLon = (lon2 - lon1) * radians;
+        const a = Math.sin(dLat / 2) ** 2
+          + Math.cos(lat1 * radians) * Math.cos(lat2 * radians) * Math.sin(dLon / 2) ** 2;
+        geometryDistanceMeters += 6_371_000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
       coordinates.push(...(coordinates.length ? points.slice(1) : points));
     }
   }
   if (coordinates.length < 2 || !Number.isFinite(itinerary.duration) || itinerary.duration! < 0) return null;
   return {
     id: `motis-${index + 1}`,
+    ...(geometryDistanceMeters > 0 ? { distanceMeters: geometryDistanceMeters } : {}),
     durationSeconds: itinerary.duration!,
     coordinates,
     steps,
     transfers: Number.isInteger(itinerary.transfers) ? itinerary.transfers : undefined,
     departureTime: itinerary.startTime,
     arrivalTime: itinerary.endTime,
+    ...(walkingDurationSeconds > 0 ? { walkingDurationSeconds } : {}),
+    ...(waitingDurationSeconds > 0 ? { waitingDurationSeconds } : {}),
     legs: transitLegs,
   };
 }
@@ -799,11 +903,11 @@ export async function calculateMotisTransitRoute(request: MapRouteRequest): Prom
   const endpoint = new URL("/api/v6/plan", base);
   endpoint.searchParams.set("fromPlace", `${request.origin.latitude},${request.origin.longitude}`);
   endpoint.searchParams.set("toPlace", `${request.destination.latitude},${request.destination.longitude}`);
-  endpoint.searchParams.set("radius", "1500");
   endpoint.searchParams.set("time", request.departureTime ?? new Date().toISOString());
+  endpoint.searchParams.set("arriveBy", String(request.arriveBy === true));
   endpoint.searchParams.set("numItineraries", "3");
   endpoint.searchParams.set("maxTransfers", "4");
-  endpoint.searchParams.set("transitModes", "TRAM,SUBWAY,RAIL");
+  endpoint.searchParams.set("transitModes", "TRAM,SUBWAY,SUBURBAN");
   endpoint.searchParams.set("directModes", "");
   endpoint.searchParams.set("detailedLegs", "true");
   endpoint.searchParams.set("detailedTransfers", "true");
@@ -816,7 +920,7 @@ export async function calculateMotisTransitRoute(request: MapRouteRequest): Prom
   return {
     provider: "motis",
     alternatives,
-    dataNotice: "Scheduled timetable information only. Live delays are unavailable, and fares are omitted unless their source is verified.",
+    dataNotice: "Scheduled timetable only; live delays are unavailable. Distance follows the returned route geometry, and fares are omitted unless verified.",
   };
 }
 
@@ -882,10 +986,13 @@ export function parseMapRouteRequest(input: unknown): MapRouteRequest | null {
   const departureTime = record.departureTime;
   if (departureTime !== undefined
     && (typeof departureTime !== "string" || !Number.isFinite(Date.parse(departureTime)))) return null;
+  const arriveBy = record.arriveBy;
+  if (arriveBy !== undefined && typeof arriveBy !== "boolean") return null;
   return {
     origin: { latitude: originLatitude, longitude: originLongitude },
     destination: { latitude: destinationLatitude, longitude: destinationLongitude },
     ...(typeof departureTime === "string" ? { departureTime } : {}),
+    ...(typeof arriveBy === "boolean" ? { arriveBy } : {}),
   };
 }
 

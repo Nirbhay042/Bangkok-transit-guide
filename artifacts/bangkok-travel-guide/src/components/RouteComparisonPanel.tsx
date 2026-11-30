@@ -15,6 +15,8 @@ export type RouteComparison = {
   transfers?: number;
   departureTime?: string;
   arrivalTime?: string;
+  walkingDurationSeconds?: number;
+  waitingDurationSeconds?: number;
   legs?: Array<{
     mode: string;
     fromName: string;
@@ -23,6 +25,8 @@ export type RouteComparison = {
     lineColor: string | null;
     departureTime: string;
     arrivalTime: string;
+    distanceMeters?: number;
+    durationSeconds?: number;
   }>;
   dataNotice?: string | null;
 };
@@ -32,6 +36,10 @@ type Props = {
   selectedMode: RouteMode;
   onSelectMode(mode: RouteMode): void;
   onSelectAlternative?(mode: RouteMode, index: number): void;
+  scheduleMode: "depart" | "arrive";
+  scheduleTime: string;
+  onScheduleModeChange(mode: "depart" | "arrive"): void;
+  onScheduleTimeChange(time: string): void;
 };
 
 const modes: Array<{ mode: RouteMode; label: string; short: string }> = [
@@ -59,7 +67,7 @@ function formatTime(value?: string): string | undefined {
   if (!value) return undefined;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZone: "Asia/Bangkok" });
 }
 
 function RouteStatusText({ route }: { route?: RouteComparison }) {
@@ -82,6 +90,12 @@ function RouteStatusText({ route }: { route?: RouteComparison }) {
       {route.mode === 'transit' && route.transfers !== undefined && <span className="route-compare__metric">
         <small>Transfers</small><strong>{route.transfers}</strong>
       </span>}
+      {route.mode === 'transit' && route.walkingDurationSeconds !== undefined && <span className="route-compare__metric">
+        <small>Walking</small><strong>{formatDuration(route.walkingDurationSeconds)}</strong>
+      </span>}
+      {route.mode === 'transit' && route.waitingDurationSeconds !== undefined && <span className="route-compare__metric">
+        <small>Waiting</small><strong>{formatDuration(route.waitingDurationSeconds)}</strong>
+      </span>}
       {route.mode === 'transit' && (route.departureTime || route.arrivalTime) && <span className="route-compare__metric">
         <small>Scheduled</small><strong>{formatTime(route.departureTime) || "—"} → {formatTime(route.arrivalTime) || "—"}</strong>
       </span>}
@@ -94,6 +108,10 @@ export default function RouteComparisonPanel({
   selectedMode,
   onSelectMode,
   onSelectAlternative,
+  scheduleMode,
+  scheduleTime,
+  onScheduleModeChange,
+  onScheduleTimeChange,
 }: Props) {
   const routeByMode = new Map(routes.map((route) => [route.mode, route]));
   const selectedRoute = routeByMode.get(selectedMode);
@@ -123,6 +141,31 @@ export default function RouteComparisonPanel({
           );
         })}
       </div>
+
+      {selectedMode === "transit" && (
+        <div className="route-compare__schedule" aria-label="Transit schedule time">
+          <label>
+            <span>Plan for</span>
+            <select
+              value={scheduleMode}
+              onChange={(event) => onScheduleModeChange(event.target.value as "depart" | "arrive")}
+              data-testid="select-transit-time-mode"
+            >
+              <option value="depart">Depart at</option>
+              <option value="arrive">Arrive by</option>
+            </select>
+          </label>
+          <label>
+            <span>Bangkok local time</span>
+            <input
+              type="datetime-local"
+              value={scheduleTime}
+              onChange={(event) => onScheduleTimeChange(event.target.value)}
+              data-testid="input-transit-time"
+            />
+          </label>
+        </div>
+      )}
 
       {selectedRoute && selectedRoute.status !== 'idle' && (
         <div className="route-compare__result" aria-live="polite">
@@ -155,6 +198,7 @@ export default function RouteComparisonPanel({
                     <strong>{leg.routeName || (leg.mode === "WALK" ? "Walk" : leg.mode)}</strong>
                     <small>{leg.fromName} → {leg.toName}</small>
                     {(departure || arrival) && <small>{departure || "—"} → {arrival || "—"}</small>}
+                    {leg.durationSeconds !== undefined && <small>{formatDuration(leg.durationSeconds)}{leg.distanceMeters !== undefined ? ` · ${formatDistance(leg.distanceMeters)}` : ""}</small>}
                   </span>
                 </li>;
               })}

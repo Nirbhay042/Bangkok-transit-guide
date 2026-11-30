@@ -83,6 +83,10 @@ export * from './adminIntelligenceHealthSnapshotSignalsFrontendCoreWebVitals30Da
 export * from './adminIntelligenceHealthSnapshotSignalsFrontendCoreWebVitals30DaysThresholds';
 export * from './adminIntelligenceHealthSnapshotSignalsRuntime';
 export * from './adminIntelligenceQuestionInput';
+export * from './adminMapProviderReadiness';
+export * from './adminMapProviderService';
+export * from './adminMapProviderServiceId';
+export * from './adminMapProviderServiceStatus';
 export * from './adminMetricAnomaly';
 export * from './adminMetricAnomalyStatus';
 export * from './adminMonitoringSnapshot';

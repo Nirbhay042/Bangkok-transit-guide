@@ -16,10 +16,14 @@ export async function calculateOpenMapRoute(
   destination: [number, number],
   mode: OpenMapRouteMode,
   signal?: AbortSignal,
+  schedule?: { time: string; arriveBy: boolean },
 ): Promise<MapRouteResponse> {
   const request: MapRouteRequest = {
     origin: { latitude: origin[0], longitude: origin[1] },
     destination: { latitude: destination[0], longitude: destination[1] },
+    ...(mode === "transit" && schedule
+      ? { departureTime: schedule.time, arriveBy: schedule.arriveBy }
+      : {}),
   };
   const routeRequest = mode === "walking"
     ? getWalkingRoute

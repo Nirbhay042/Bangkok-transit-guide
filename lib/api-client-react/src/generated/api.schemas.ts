@@ -213,6 +213,41 @@ export interface MapRouteRequest {
   origin: MapRouteRequestOrigin;
   destination: MapRouteRequestDestination;
   departureTime?: string;
+  arriveBy?: boolean;
+}
+
+export type AdminMapProviderServiceId = typeof AdminMapProviderServiceId[keyof typeof AdminMapProviderServiceId];
+
+
+export const AdminMapProviderServiceId = {
+  photon: 'photon',
+  overpass: 'overpass',
+  valhalla: 'valhalla',
+  motis: 'motis',
+} as const;
+
+export type AdminMapProviderServiceStatus = typeof AdminMapProviderServiceStatus[keyof typeof AdminMapProviderServiceStatus];
+
+
+export const AdminMapProviderServiceStatus = {
+  configured: 'configured',
+  'public-default': 'public-default',
+  'not-configured': 'not-configured',
+} as const;
+
+export interface AdminMapProviderService {
+  id: AdminMapProviderServiceId;
+  name: string;
+  status: AdminMapProviderServiceStatus;
+  productionReady: boolean;
+  detail: string;
+}
+
+export interface AdminMapProviderReadiness {
+  checkedAt: string;
+  readyForProduction: boolean;
+  services: AdminMapProviderService[];
+  transitFeedNotice: string;
 }
 
 export interface MapTransitLeg {
@@ -225,6 +260,10 @@ export interface MapTransitLeg {
   lineColor: string | null;
   departureTime: string;
   arrivalTime: string;
+  /** @minimum 0 */
+  distanceMeters?: number;
+  /** @minimum 0 */
+  durationSeconds?: number;
 }
 
 export interface MapRouteAlternative {
@@ -239,6 +278,10 @@ export interface MapRouteAlternative {
   transfers?: number;
   departureTime?: string;
   arrivalTime?: string;
+  /** @minimum 0 */
+  walkingDurationSeconds?: number;
+  /** @minimum 0 */
+  waitingDurationSeconds?: number;
   legs?: MapTransitLeg[];
 }
 

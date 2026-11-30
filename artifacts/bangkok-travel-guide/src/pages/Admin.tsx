@@ -42,6 +42,7 @@ import AdminFeedbackWorkspace from "./AdminFeedbackWorkspace";
 import AdminIntelligencePanel from "./AdminIntelligence";
 import AdminSubscriptions from "./AdminSubscriptions";
 import AdminAreaGuides from "./AdminAreaGuides";
+import AdminMapServices from "./AdminMapServices";
 import { getGetAdminBrowserPerformanceQueryKey, getGetAdminMonitoringSnapshotQueryKey, getListAdminBangkokAreaGuidesQueryKey, getListBangkokAreaGuidesQueryKey, getListAdminFeedbackQueryKey } from "@workspace/api-client-react";
 import "./AdminFeedback.css";
 
@@ -108,7 +109,7 @@ type AuditEvent = {
 };
 type ErrorList = { events: ErrorEvent[] };
 type AuditList = { events: AuditEvent[] };
-type AdminTab = "overview" | "analytics" | "subscriptions" | "intelligence" | "users" | "content" | "notifications" | "monitoring" | "alerts" | "audit" | "feedback" | "areas";
+type AdminTab = "overview" | "analytics" | "subscriptions" | "intelligence" | "users" | "content" | "notifications" | "monitoring" | "alerts" | "audit" | "feedback" | "areas" | "maps";
 
 function initialAdminTab(): AdminTab {
   const requested = new URLSearchParams(window.location.search).get("tab");
@@ -125,6 +126,7 @@ function initialAdminTab(): AdminTab {
     "audit",
     "feedback",
     "areas",
+    "maps",
   ];
   return validTabs.includes(requested as AdminTab) ? requested as AdminTab : "overview";
 }
@@ -414,6 +416,7 @@ export default function Admin() {
     { id: "audit" as const, label: "Admin activity", Icon: FileClock },
     { id: "feedback" as const, label: "Feedback", Icon: MessageSquare },
     { id: "areas" as const, label: "Area guides", Icon: MapPinned },
+    { id: "maps" as const, label: "Map services", Icon: MapPinned },
   ], []);
 
   if (!isLoaded || (isSignedIn && access.isLoading)) {
@@ -674,6 +677,7 @@ export default function Admin() {
 
         {tab === "feedback" && <AdminFeedbackWorkspace />}
         {tab === "areas" && <AdminAreaGuides />}
+        {tab === "maps" && <AdminMapServices />}
       </div>
     </AppShell>
   );

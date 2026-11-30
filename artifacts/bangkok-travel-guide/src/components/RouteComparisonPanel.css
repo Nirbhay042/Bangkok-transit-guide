@@ -233,6 +233,37 @@
 }
 @keyframes route-compare-spin { to { transform: rotate(360deg); } }
 
+.route-compare__schedule {
+  display: grid;
+  grid-template-columns: minmax(112px, .7fr) minmax(180px, 1.3fr);
+  gap: 9px;
+  margin: 0 17px;
+}
+.route-compare__schedule label {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  color: #716a7d;
+  font-size: 9px;
+}
+.route-compare__schedule select,
+.route-compare__schedule input {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  border: 1px solid #ddd5ea;
+  border-radius: 7px;
+  padding: 6px 8px;
+  color: #302b3a;
+  background: #fff;
+  font-size: 11px;
+}
+.route-compare__schedule select:focus-visible,
+.route-compare__schedule input:focus-visible {
+  outline: 2px solid #7045dc;
+  outline-offset: 2px;
+}
+
 .route-compare__note {
   margin: 0;
   padding: 10px 17px 13px;
@@ -251,6 +282,7 @@
   .route-compare__mode-copy small { font-size: 6px; }
   .route-compare__mode-copy strong { font-size: 9px; }
   .route-compare__result { margin-right: 13px; margin-left: 13px; padding: 10px; }
+  .route-compare__schedule { grid-template-columns: 1fr; margin-right: 13px; margin-left: 13px; }
   .route-compare__note { padding-right: 13px; padding-left: 13px; }
 }
 

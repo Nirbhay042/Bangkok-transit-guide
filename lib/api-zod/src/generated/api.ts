@@ -139,6 +139,23 @@ export const GetBangkokMapPlacesResponse = zod.object({
 
 
 /**
+ * @summary Inspect required map-service configuration for administrators
+ */
+export const GetAdminMapProviderReadinessResponse = zod.object({
+  "checkedAt": zod.coerce.date(),
+  "readyForProduction": zod.boolean(),
+  "services": zod.array(zod.object({
+  "id": zod.enum(['photon', 'overpass', 'valhalla', 'motis']),
+  "name": zod.string(),
+  "status": zod.enum(['configured', 'public-default', 'not-configured']),
+  "productionReady": zod.boolean(),
+  "detail": zod.string()
+})),
+  "transitFeedNotice": zod.string()
+})
+
+
+/**
  * @summary List published Bangkok neighborhood guides
  */
 export const listBangkokAreaGuidesResponseAreasItemSourcesItemNameMax = 160;
@@ -280,7 +297,8 @@ export const GetDrivingRouteBody = zod.object({
   "latitude": zod.number().min(getDrivingRouteBodyDestinationLatitudeMin).max(getDrivingRouteBodyDestinationLatitudeMax),
   "longitude": zod.number().min(getDrivingRouteBodyDestinationLongitudeMin).max(getDrivingRouteBodyDestinationLongitudeMax)
 }),
-  "departureTime": zod.string().optional()
+  "departureTime": zod.string().optional(),
+  "arriveBy": zod.boolean().optional()
 })
 
 export const getDrivingRouteResponseAlternativesItemDistanceMetersMin = 0;
@@ -291,6 +309,14 @@ export const getDrivingRouteResponseAlternativesItemCoordinatesItemMin = 2;
 export const getDrivingRouteResponseAlternativesItemCoordinatesItemMax = 2;
 
 export const getDrivingRouteResponseAlternativesItemTransfersMin = 0;
+
+export const getDrivingRouteResponseAlternativesItemWalkingDurationSecondsMin = 0;
+
+export const getDrivingRouteResponseAlternativesItemWaitingDurationSecondsMin = 0;
+
+export const getDrivingRouteResponseAlternativesItemLegsItemDistanceMetersMin = 0;
+
+export const getDrivingRouteResponseAlternativesItemLegsItemDurationSecondsMin = 0;
 
 
 
@@ -305,6 +331,8 @@ export const GetDrivingRouteResponse = zod.object({
   "transfers": zod.number().int().min(getDrivingRouteResponseAlternativesItemTransfersMin).optional(),
   "departureTime": zod.string().optional(),
   "arrivalTime": zod.string().optional(),
+  "walkingDurationSeconds": zod.number().min(getDrivingRouteResponseAlternativesItemWalkingDurationSecondsMin).optional(),
+  "waitingDurationSeconds": zod.number().min(getDrivingRouteResponseAlternativesItemWaitingDurationSecondsMin).optional(),
   "legs": zod.array(zod.object({
   "mode": zod.string(),
   "fromName": zod.string(),
@@ -312,7 +340,9 @@ export const GetDrivingRouteResponse = zod.object({
   "routeName": zod.string().nullable(),
   "lineColor": zod.string().nullable(),
   "departureTime": zod.string(),
-  "arrivalTime": zod.string()
+  "arrivalTime": zod.string(),
+  "distanceMeters": zod.number().min(getDrivingRouteResponseAlternativesItemLegsItemDistanceMetersMin).optional(),
+  "durationSeconds": zod.number().min(getDrivingRouteResponseAlternativesItemLegsItemDurationSecondsMin).optional()
 })).optional()
 })),
   "dataNotice": zod.string().nullable()
@@ -345,7 +375,8 @@ export const GetWalkingRouteBody = zod.object({
   "latitude": zod.number().min(getWalkingRouteBodyDestinationLatitudeMin).max(getWalkingRouteBodyDestinationLatitudeMax),
   "longitude": zod.number().min(getWalkingRouteBodyDestinationLongitudeMin).max(getWalkingRouteBodyDestinationLongitudeMax)
 }),
-  "departureTime": zod.string().optional()
+  "departureTime": zod.string().optional(),
+  "arriveBy": zod.boolean().optional()
 })
 
 export const getWalkingRouteResponseAlternativesItemDistanceMetersMin = 0;
@@ -356,6 +387,14 @@ export const getWalkingRouteResponseAlternativesItemCoordinatesItemMin = 2;
 export const getWalkingRouteResponseAlternativesItemCoordinatesItemMax = 2;
 
 export const getWalkingRouteResponseAlternativesItemTransfersMin = 0;
+
+export const getWalkingRouteResponseAlternativesItemWalkingDurationSecondsMin = 0;
+
+export const getWalkingRouteResponseAlternativesItemWaitingDurationSecondsMin = 0;
+
+export const getWalkingRouteResponseAlternativesItemLegsItemDistanceMetersMin = 0;
+
+export const getWalkingRouteResponseAlternativesItemLegsItemDurationSecondsMin = 0;
 
 
 
@@ -370,6 +409,8 @@ export const GetWalkingRouteResponse = zod.object({
   "transfers": zod.number().int().min(getWalkingRouteResponseAlternativesItemTransfersMin).optional(),
   "departureTime": zod.string().optional(),
   "arrivalTime": zod.string().optional(),
+  "walkingDurationSeconds": zod.number().min(getWalkingRouteResponseAlternativesItemWalkingDurationSecondsMin).optional(),
+  "waitingDurationSeconds": zod.number().min(getWalkingRouteResponseAlternativesItemWaitingDurationSecondsMin).optional(),
   "legs": zod.array(zod.object({
   "mode": zod.string(),
   "fromName": zod.string(),
@@ -377,7 +418,9 @@ export const GetWalkingRouteResponse = zod.object({
   "routeName": zod.string().nullable(),
   "lineColor": zod.string().nullable(),
   "departureTime": zod.string(),
-  "arrivalTime": zod.string()
+  "arrivalTime": zod.string(),
+  "distanceMeters": zod.number().min(getWalkingRouteResponseAlternativesItemLegsItemDistanceMetersMin).optional(),
+  "durationSeconds": zod.number().min(getWalkingRouteResponseAlternativesItemLegsItemDurationSecondsMin).optional()
 })).optional()
 })),
   "dataNotice": zod.string().nullable()
@@ -410,7 +453,8 @@ export const GetTransitRouteBody = zod.object({
   "latitude": zod.number().min(getTransitRouteBodyDestinationLatitudeMin).max(getTransitRouteBodyDestinationLatitudeMax),
   "longitude": zod.number().min(getTransitRouteBodyDestinationLongitudeMin).max(getTransitRouteBodyDestinationLongitudeMax)
 }),
-  "departureTime": zod.string().optional()
+  "departureTime": zod.string().optional(),
+  "arriveBy": zod.boolean().optional()
 })
 
 export const getTransitRouteResponseAlternativesItemDistanceMetersMin = 0;
@@ -421,6 +465,14 @@ export const getTransitRouteResponseAlternativesItemCoordinatesItemMin = 2;
 export const getTransitRouteResponseAlternativesItemCoordinatesItemMax = 2;
 
 export const getTransitRouteResponseAlternativesItemTransfersMin = 0;
+
+export const getTransitRouteResponseAlternativesItemWalkingDurationSecondsMin = 0;
+
+export const getTransitRouteResponseAlternativesItemWaitingDurationSecondsMin = 0;
+
+export const getTransitRouteResponseAlternativesItemLegsItemDistanceMetersMin = 0;
+
+export const getTransitRouteResponseAlternativesItemLegsItemDurationSecondsMin = 0;
 
 
 
@@ -435,6 +487,8 @@ export const GetTransitRouteResponse = zod.object({
   "transfers": zod.number().int().min(getTransitRouteResponseAlternativesItemTransfersMin).optional(),
   "departureTime": zod.string().optional(),
   "arrivalTime": zod.string().optional(),
+  "walkingDurationSeconds": zod.number().min(getTransitRouteResponseAlternativesItemWalkingDurationSecondsMin).optional(),
+  "waitingDurationSeconds": zod.number().min(getTransitRouteResponseAlternativesItemWaitingDurationSecondsMin).optional(),
   "legs": zod.array(zod.object({
   "mode": zod.string(),
   "fromName": zod.string(),
@@ -442,7 +496,9 @@ export const GetTransitRouteResponse = zod.object({
   "routeName": zod.string().nullable(),
   "lineColor": zod.string().nullable(),
   "departureTime": zod.string(),
-  "arrivalTime": zod.string()
+  "arrivalTime": zod.string(),
+  "distanceMeters": zod.number().min(getTransitRouteResponseAlternativesItemLegsItemDistanceMetersMin).optional(),
+  "durationSeconds": zod.number().min(getTransitRouteResponseAlternativesItemLegsItemDurationSecondsMin).optional()
 })).optional()
 })),
   "dataNotice": zod.string().nullable()

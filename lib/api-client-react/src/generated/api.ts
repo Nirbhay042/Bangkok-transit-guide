@@ -45,6 +45,7 @@ import type {
   AdminIntelligenceAnswer,
   AdminIntelligenceHealthSnapshot,
   AdminIntelligenceQuestionInput,
+  AdminMapProviderReadiness,
   AdminMonitoringSnapshot,
   AdminNotification,
   AdminNotificationInput,
@@ -535,6 +536,83 @@ export function useGetBangkokMapPlaces<TData = Awaited<ReturnType<typeof getBang
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetBangkokMapPlacesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdminMapProviderReadinessUrl = () => {
+
+
+
+
+  return `/api/admin/maps/provider-readiness`
+}
+
+/**
+ * @summary Inspect required map-service configuration for administrators
+ */
+export const getAdminMapProviderReadiness = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminMapProviderReadiness> => {
+
+  return customFetch<AdminMapProviderReadiness>(getGetAdminMapProviderReadinessUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminMapProviderReadinessQueryKey = () => {
+    return [
+    `/api/admin/maps/provider-readiness`
+    ] as const;
+    }
+
+
+export const getGetAdminMapProviderReadinessQueryOptions = <TData = Awaited<ReturnType<typeof getAdminMapProviderReadiness>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminMapProviderReadiness>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminMapProviderReadinessQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminMapProviderReadiness>>> = ({ signal }) => getAdminMapProviderReadiness({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminMapProviderReadiness>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminMapProviderReadinessQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminMapProviderReadiness>>>
+export type GetAdminMapProviderReadinessQueryError = ErrorType<void>
+
+
+/**
+ * @summary Inspect required map-service configuration for administrators
+ */
+
+export function useGetAdminMapProviderReadiness<TData = Awaited<ReturnType<typeof getAdminMapProviderReadiness>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminMapProviderReadiness>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminMapProviderReadinessQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

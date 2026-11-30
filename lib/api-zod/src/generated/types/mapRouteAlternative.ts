@@ -20,5 +20,9 @@ export interface MapRouteAlternative {
   transfers?: number;
   departureTime?: string;
   arrivalTime?: string;
+  /** @minimum 0 */
+  walkingDurationSeconds?: number;
+  /** @minimum 0 */
+  waitingDurationSeconds?: number;
   legs?: MapTransitLeg[];
 }
