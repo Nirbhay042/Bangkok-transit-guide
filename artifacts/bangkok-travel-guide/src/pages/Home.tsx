@@ -9,6 +9,10 @@ import { homePricingTranslations } from '../i18n/homePricingTranslations';
 import { trackAnalyticsFeature } from '../lib/siteAnalyticsEvents';
 import { PwaInstallHeaderButton } from '../components/PwaInstallHeaderButton';
 import {
+  getGetSubscriptionAccessPolicyQueryKey,
+  useGetSubscriptionAccessPolicy,
+} from '@workspace/api-client-react';
+import {
   buildMetroPlannerLines,
   buildMetroStationOptions,
   STATION_LINE_LABEL_COLORS,
@@ -152,6 +156,7 @@ const embeddedHomeHtml = sourceHtml
             : null;
           if (featureLink) {
             event.preventDefault();
+            if (featureLink instanceof HTMLButtonElement && featureLink.disabled) return;
             parent.postMessage({
               type: "bkk-home-feature-navigation",
               path: featureLink.dataset.bkkFeaturePath
@@ -166,6 +171,13 @@ const embeddedHomeHtml = sourceHtml
           event.preventDefault();
           requestParentScroll(target);
         }, true);
+        window.addEventListener("message", (event) => {
+          if (event.source !== parent || !event.data || event.data.type !== "bkk-home-subscription-policy") return;
+          const button = document.querySelector('button[data-bkk-feature-path="/subscribe"]');
+          if (!(button instanceof HTMLButtonElement)) return;
+          button.disabled = event.data.enabled !== true;
+          button.setAttribute("aria-disabled", String(button.disabled));
+        });
         window.calculateRoute = (event) => {
           event.preventDefault();
           const from = document.getElementById("from-station")?.value || "";
@@ -391,7 +403,7 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
             </div>
             <div class="p-6 sm:p-8">
               <ul class="space-y-4 text-sm leading-6 text-slate-700">${benefits}</ul>
-              <button type="button" data-bkk-feature-path="/subscribe" aria-describedby="pricing-checkout-note" class="mt-7 w-full rounded-xl bg-bkk-accent px-5 py-3 text-sm font-bold text-white transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bkk-accent">
+              <button type="button" disabled aria-disabled="true" data-bkk-feature-path="/subscribe" aria-describedby="pricing-checkout-note" class="mt-7 w-full rounded-xl bg-bkk-accent px-5 py-3 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bkk-accent">
                 ${escapeHtml(copy.checkout)}
               </button>
               <p id="pricing-checkout-note" class="mt-3 text-center text-xs leading-5 text-slate-500">${escapeHtml(copy.notice)}</p>
@@ -424,6 +436,13 @@ function buildHomeDocument(locale: keyof typeof homePricingTranslations) {
 export default function Home() {
   const { isLoaded, isSignedIn } = useAuth();
   const { locale } = useLanguage();
+  const subscriptionPolicy = useGetSubscriptionAccessPolicy({
+    query: {
+      queryKey: getGetSubscriptionAccessPolicyQueryKey(),
+      staleTime: 15_000,
+      refetchInterval: 30_000,
+    },
+  });
   const copy = homePricingTranslations[locale];
   const homeStationOptions = useMemo(() => {
     return buildMetroStationOptions(buildMetroPlannerLines()).map((option) => ({
@@ -555,8 +574,16 @@ export default function Home() {
     }, '*');
   };
 
+  const sendSubscriptionPolicy = () => {
+    frameRef.current?.contentWindow?.postMessage({
+      type: 'bkk-home-subscription-policy',
+      enabled: subscriptionPolicy.data?.enabled === true,
+    }, '*');
+  };
+
   const handleHomeFrameLoad = () => {
     sendHomeStationOptions();
+    sendSubscriptionPolicy();
     const section = pendingHomeSectionRef.current;
     if (!section) return;
     frameRef.current?.contentWindow?.postMessage({ type: 'bkk-home-goto', id: section }, '*');
@@ -567,6 +594,10 @@ export default function Home() {
   useEffect(() => {
     sendHomeStationOptions();
   }, [homeStationOptions]);
+
+  useEffect(() => {
+    sendSubscriptionPolicy();
+  }, [subscriptionPolicy.data?.enabled]);
 
   const scrollToTarget = (
     event: MouseEvent<HTMLAnchorElement>,
