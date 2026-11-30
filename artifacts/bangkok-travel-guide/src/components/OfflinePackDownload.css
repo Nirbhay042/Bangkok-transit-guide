@@ -2,6 +2,7 @@
   display: grid;
   justify-items: start;
   gap: 5px;
+  width: 100%;
   min-width: 0;
 }
 
@@ -9,6 +10,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
   gap: 6px;
   min-height: 38px;
   padding: 0 11px;
@@ -31,7 +33,6 @@
   opacity: .65;
 }
 
-.offline-pack__hint,
 .offline-pack__status,
 .offline-pack__progress-group span {
   margin: 0;
@@ -82,7 +83,6 @@
     font-size: 10px;
   }
 
-  .offline-pack__hint,
   .offline-pack__status,
   .offline-pack__progress-group {
     width: 100%;

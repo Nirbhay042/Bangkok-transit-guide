@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Download, X } from 'lucide-react';
+import { Download } from 'lucide-react';
+import { PWA_OFFLINE_DOWNLOAD_REQUEST_EVENT } from './pwaInstallEvents';
 import './OfflinePackDownload.css';
 
 type OfflinePackStatus = {
@@ -17,7 +18,6 @@ type PackViewState = 'checking' | 'ready' | 'downloading' | 'complete' | 'partia
 export function OfflinePackDownload() {
   const channelRef = useRef<MessagePort | null>(null);
   const messageTimeoutRef = useRef<number | null>(null);
-  const operationIdRef = useRef<string | null>(null);
   const [viewState, setViewState] = useState<PackViewState>('checking');
   const [packStatus, setPackStatus] = useState<OfflinePackStatus | null>(null);
 
@@ -37,7 +37,6 @@ export function OfflinePackDownload() {
     if (data.type === 'offline-pack-progress') {
       messageTimeoutRef.current = window.setTimeout(() => {
         setViewState('error');
-        operationIdRef.current = null;
         channelRef.current?.close();
         channelRef.current = null;
       }, 120_000);
@@ -60,7 +59,6 @@ export function OfflinePackDownload() {
       setViewState(data.type === 'offline-pack-cancelled'
         ? 'ready'
         : status.failedFiles ? 'partial' : 'complete');
-      operationIdRef.current = null;
       channelRef.current?.close();
       channelRef.current = null;
       return;
@@ -68,7 +66,6 @@ export function OfflinePackDownload() {
 
     if (data.type === 'offline-pack-error') {
       setViewState(data.code === 'quota' ? 'quota-error' : 'error');
-      operationIdRef.current = null;
       channelRef.current?.close();
       channelRef.current = null;
     }
@@ -104,12 +101,13 @@ export function OfflinePackDownload() {
     };
   }, [checkPackStatus]);
 
-  const startDownload = () => {
+  const startDownload = useCallback(() => {
     const controller = navigator.serviceWorker?.controller;
     if (!controller) {
       setViewState('unavailable');
       return;
     }
+    if (viewState === 'downloading' || viewState === 'complete') return;
 
     const operationId = typeof crypto.randomUUID === 'function'
       ? crypto.randomUUID()
@@ -117,23 +115,20 @@ export function OfflinePackDownload() {
     const channel = new MessageChannel();
     channelRef.current?.close();
     channelRef.current = channel.port1;
-    operationIdRef.current = operationId;
     channel.port1.onmessage = (event: MessageEvent<Record<string, unknown>>) => readMessage(event.data);
     setViewState('downloading');
     messageTimeoutRef.current = window.setTimeout(() => {
       setViewState('error');
-      operationIdRef.current = null;
       channel.port1.close();
       channelRef.current = null;
     }, 120_000);
     controller.postMessage({ type: 'DOWNLOAD_OFFLINE_PACK', operationId }, [channel.port2]);
-  };
+  }, [readMessage, viewState]);
 
-  const cancelDownload = () => {
-    const operationId = operationIdRef.current;
-    if (!operationId) return;
-    navigator.serviceWorker?.controller?.postMessage({ type: 'CANCEL_OFFLINE_PACK', operationId });
-  };
+  useEffect(() => {
+    window.addEventListener(PWA_OFFLINE_DOWNLOAD_REQUEST_EVENT, startDownload);
+    return () => window.removeEventListener(PWA_OFFLINE_DOWNLOAD_REQUEST_EVENT, startDownload);
+  }, [startDownload]);
 
   const totalBytes = packStatus?.totalBytes ?? 0;
   const totalFiles = packStatus?.totalFiles ?? 0;
@@ -141,28 +136,22 @@ export function OfflinePackDownload() {
   const downloadedBytes = packStatus?.completedBytes ?? availableBytes;
   const downloadedFiles = packStatus?.completedFiles ?? packStatus?.cachedFiles ?? 0;
   const percent = totalBytes > 0 ? Math.min(100, Math.floor((downloadedBytes / totalBytes) * 100)) : 0;
-  const sizeMb = totalBytes > 0 ? Math.ceil(totalBytes / 1_048_576) : 0;
-
   return (
     <section className="offline-pack">
       <button
         className="offline-pack__button"
         type="button"
-        onClick={viewState === 'downloading' ? cancelDownload : startDownload}
-        disabled={viewState === 'checking' || viewState === 'unavailable' || viewState === 'complete'}
+        onClick={startDownload}
+        disabled={viewState === 'checking' || viewState === 'unavailable' || viewState === 'complete' || viewState === 'downloading'}
+        aria-busy={viewState === 'downloading'}
         data-testid="button-download-offline-pack"
       >
         {viewState === 'downloading'
-          ? <><X size={14} aria-hidden="true" /> Cancel offline download</>
+          ? 'Downloading…'
           : viewState === 'complete'
-            ? <><Download size={14} aria-hidden="true" /> Saved offline</>
-            : <><Download size={14} aria-hidden="true" /> Download offline pack</>}
+            ? 'Downloaded'
+            : <><Download size={15} aria-hidden="true" /> Download</>}
       </button>
-      {sizeMb > 0 && (
-        <p className="offline-pack__hint">
-          {`Offline pack: about ${sizeMb} MB. Photos and videos included; route calculations still need internet.`}
-        </p>
-      )}
       {viewState === 'downloading' && (
         <div className="offline-pack__progress-group">
           <progress
@@ -171,15 +160,14 @@ export function OfflinePackDownload() {
             max={100}
             aria-label="Offline download progress"
           />
-          <span>{`Downloading offline pack: ${percent}% (${downloadedFiles}/${totalFiles})`}</span>
+          <span className="sr-only">{`Downloading offline pack: ${percent}% (${downloadedFiles}/${totalFiles})`}</span>
         </div>
       )}
-      {viewState === 'complete' && <p className="offline-pack__status" role="status">Offline pack ready.</p>}
+      {viewState === 'complete' && <p className="sr-only" role="status">Offline pack ready.</p>}
       {viewState === 'partial' && <p className="offline-pack__status" role="status">Some files failed. Tap retry to finish.</p>}
       {viewState === 'unavailable' && <p className="offline-pack__status" role="status">Offline pack is available on the published website.</p>}
       {viewState === 'quota-error' && <p className="offline-pack__status" role="alert">Not enough device storage. Free space, then retry.</p>}
       {viewState === 'error' && <p className="offline-pack__status" role="alert">Offline download failed. Check the connection and retry.</p>}
-      {viewState === 'checking' && <p className="offline-pack__status">Checking offline pack…</p>}
     </section>
   );
 }

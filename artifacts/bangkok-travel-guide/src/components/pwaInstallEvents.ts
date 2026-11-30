@@ -1,5 +1,5 @@
-export const PWA_INSTALL_REQUEST_EVENT = 'bangkok-guide-install-app-request';
+export const PWA_OFFLINE_DOWNLOAD_REQUEST_EVENT = 'bangkok-guide-offline-download-request';
 
-export function requestPwaInstall() {
-  window.dispatchEvent(new Event(PWA_INSTALL_REQUEST_EVENT));
+export function requestOfflinePackDownload() {
+  window.dispatchEvent(new Event(PWA_OFFLINE_DOWNLOAD_REQUEST_EVENT));
 }

@@ -1,12 +1,12 @@
 ---
-name: PWA install behavior
-description: Product rules for the Bangkok Transit Guide install prompt and offline content pack.
+name: Offline download behavior
+description: Product rules for the Bangkok Transit Guide download prompt and offline content pack.
 ---
 
-**Rule:** Make the install option available to guests and signed-in visitors. Installation belongs to a device/browser, not an account; hide the prompt when the app is running installed or the browser has recorded a successful install. Keep a manual install-instructions path for browsers without a native prompt, especially iOS.
+**Rule:** Show one guest-accessible Download action for the offline pack. The floating prompt and persistent header download icon trigger the same download; the prompt's close button only hides it. Do not show a separate in-site Install app action.
 
-**Rule:** Offer a separate, user-initiated offline download for bundled app assets, photos, and videos. Do not cache live API or account data; Metro route and fare calculations remain online-only.
+**Rule:** A user tap downloads every bundled, same-origin static app asset, including bundled photos and videos. Do not cache live API or account data; Metro route and fare calculations remain online-only.
 
-**Why:** The user wants guests to install the app and explicitly chose an offline pack with all bundled photos and videos, while keeping live calculations online. Requiring a tap avoids using roughly 30 MB of data and storage without notice.
+**Why:** The user chose one simple Download action instead of separate offline-pack and app-install choices, while keeping live calculations online.
 
-**How to apply:** Do not gate installation behind authentication or account fields. Use browser install events and standalone display-mode detection; clearly account for platform-specific limits where the browser cannot report an installation. Never download the offline pack automatically; show its approximate size and progress before caching bundled static assets.
+**How to apply:** Keep the download guest-accessible and user-initiated. Keep the banner copy minimal, show progress and concise completion or error states, and never cache private or live data.

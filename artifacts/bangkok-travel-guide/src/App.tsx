@@ -279,11 +279,9 @@ function AuthPages() {
     <QueryClientProvider client={queryClient}>
       <SiteMotion />
       <AuthQueryClientCacheInvalidator />
+      <PwaInstallPrompt />
       {!isAuthRoute && (
-        <>
-          <PwaInstallPrompt />
-          <SiteAnalyticsManager />
-        </>
+        <SiteAnalyticsManager />
       )}
       <SeoManager />
       <Suspense fallback={

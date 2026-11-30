@@ -4,17 +4,21 @@
   right: max(18px, env(safe-area-inset-right));
   bottom: max(18px, env(safe-area-inset-bottom));
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) auto 32px;
+  grid-template-columns: 42px minmax(0, 1fr) 32px;
   align-items: center;
-  gap: 12px;
-  width: min(520px, calc(100vw - 36px));
-  padding: 13px 12px 13px 14px;
+  gap: 10px;
+  width: min(320px, calc(100vw - 36px));
+  padding: 10px 11px;
   border: 1px solid #d9e1f2;
-  border-radius: 16px;
+  border-radius: 14px;
   background: rgba(255, 255, 255, .97);
   box-shadow: 0 18px 55px rgba(17, 27, 54, .2);
   color: #111b36;
   backdrop-filter: blur(14px);
+}
+
+.pwa-install-banner[hidden] {
+  display: none;
 }
 
 .pwa-install-banner__actions {
@@ -194,20 +198,11 @@
     bottom: calc(10px + env(safe-area-inset-bottom));
     display: grid;
     grid-template-columns: 36px minmax(0, 1fr) 28px;
-    grid-template-rows: auto auto;
     gap: 8px;
     width: auto;
     max-width: none;
     padding: 9px 10px;
     border-radius: 15px;
-  }
-
-  .pwa-install-banner__actions {
-    grid-column: 2 / 4;
-    grid-row: 2;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-    align-items: start;
-    gap: 8px;
   }
 
   .pwa-install-banner--above-mobile-nav {
