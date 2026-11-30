@@ -5497,27 +5497,39 @@ main[style*="min-height: 100dvh"] {
 }
 
 .planner-shell--settings-page > .planner-topbar,
-.planner-shell--category-page > .planner-topbar {
+.planner-shell--category-page > .planner-topbar,
+.planner-shell--map-page > .planner-topbar,
+.planner-shell--trip-page > .planner-topbar {
   justify-content: flex-start;
   gap: clamp(10px, 1.2vw, 18px);
 }
 .planner-shell--settings-page > .planner-topbar > .wordmark,
-.planner-shell--category-page > .planner-topbar > .wordmark {
+.planner-shell--category-page > .planner-topbar > .wordmark,
+.planner-shell--map-page > .planner-topbar > .wordmark,
+.planner-shell--trip-page > .planner-topbar > .wordmark {
   order: 0;
   margin-right: auto;
 }
 .planner-shell--settings-page > .planner-topbar > .planner-nav,
-.planner-shell--category-page > .planner-topbar > .planner-nav {
+.planner-shell--category-page > .planner-topbar > .planner-nav,
+.planner-shell--map-page > .planner-topbar > .planner-nav,
+.planner-shell--trip-page > .planner-topbar > .planner-nav {
   order: 1;
   margin-left: 0;
   gap: clamp(10px, 1.15vw, 17px);
 }
 .planner-shell--settings-page > .planner-topbar > .pwa-install-header-button,
-.planner-shell--category-page > .planner-topbar > .pwa-install-header-button { order: 2; }
+.planner-shell--category-page > .planner-topbar > .pwa-install-header-button,
+.planner-shell--map-page > .planner-topbar > .pwa-install-header-button,
+.planner-shell--trip-page > .planner-topbar > .pwa-install-header-button { order: 2; }
 .planner-shell--settings-page > .planner-topbar > .settings-menu,
-.planner-shell--category-page > .planner-topbar > .settings-menu { order: 3; }
+.planner-shell--category-page > .planner-topbar > .settings-menu,
+.planner-shell--map-page > .planner-topbar > .settings-menu,
+.planner-shell--trip-page > .planner-topbar > .settings-menu { order: 3; }
 .planner-shell--settings-page > .planner-topbar > .planner-menu-toggle,
-.planner-shell--category-page > .planner-topbar > .planner-menu-toggle { order: 4; }
+.planner-shell--category-page > .planner-topbar > .planner-menu-toggle,
+.planner-shell--map-page > .planner-topbar > .planner-menu-toggle,
+.planner-shell--trip-page > .planner-topbar > .planner-menu-toggle { order: 4; }
 
 #top > .home-topbar .home-nav-actions { gap: 8px; }
 #top > .home-topbar .home-icon-action {
