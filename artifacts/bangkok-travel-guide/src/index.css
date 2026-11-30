@@ -7373,6 +7373,194 @@ main[style*="min-height: 100dvh"] {
   gap: 12px;
 }
 
+.trip-builder-settings--stay {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 12px;
+}
+
+.trip-stay-note {
+  margin: 8px 0 14px;
+  color: #718099;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.trip-hotel-research,
+.trip-day-budget {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid #dce4f2;
+  border-radius: 14px;
+  background: #f7f9ff;
+}
+
+.trip-hotel-research-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #345aa4;
+}
+
+.trip-hotel-research-heading > div {
+  display: grid;
+  gap: 3px;
+}
+
+.trip-hotel-research-heading p,
+.trip-cost-disclaimer {
+  margin: 0;
+  color: #66738d;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.trip-cost-disclaimer {
+  margin: 10px 0 12px;
+}
+
+.trip-hotel-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+}
+
+.trip-hotel-option {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #e2e8f5;
+  border-radius: 11px;
+  background: #fff;
+}
+
+.trip-hotel-option-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.trip-hotel-option h3 {
+  margin: 0 0 4px;
+  color: #202e4b;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.trip-hotel-option p,
+.trip-hotel-option small {
+  margin: 0;
+  color: #68758e;
+  font-size: 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.trip-hotel-option-main > strong {
+  max-width: 45%;
+  color: #233d72;
+  font-size: 12px;
+  text-align: right;
+}
+
+.trip-hotel-nightly {
+  font-weight: 600;
+}
+
+.trip-hotel-option details {
+  color: #5f6d86;
+  font-size: 10px;
+}
+
+.trip-hotel-option summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.trip-hotel-option blockquote {
+  margin: 8px 0;
+  padding-left: 9px;
+  border-left: 2px solid #cbd8f3;
+  color: #66738d;
+  line-height: 1.55;
+}
+
+.trip-hotel-option a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  color: #3159a1;
+  font-size: 11px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.trip-hotel-option a:hover {
+  text-decoration: underline;
+}
+
+.trip-day-budget {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 13px 15px;
+}
+
+.trip-day-budget--over_target {
+  border-color: #edc1c1;
+  background: #fff8f7;
+}
+
+.trip-day-budget--within_target {
+  border-color: #cce5d8;
+  background: #f6fbf8;
+}
+
+.trip-day-budget-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.trip-day-budget-heading > strong {
+  color: #364968;
+  font-size: 11px;
+}
+
+.trip-day-budget-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.trip-day-budget-grid > span {
+  display: grid;
+  gap: 4px;
+  color: #728099;
+  font-size: 10px;
+}
+
+.trip-day-budget-grid > span > svg {
+  display: inline;
+  margin-right: 4px;
+  color: #5574af;
+}
+
+.trip-day-budget-grid strong {
+  color: #253857;
+  font-size: 12px;
+}
+
+.trip-day-budget > small {
+  color: #718099;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
 .trip-interest-field {
   display: grid;
   gap: 8px;
@@ -7554,8 +7742,13 @@ main[style*="min-height: 100dvh"] {
   }
 
   .trip-builder-settings,
+  .trip-builder-settings--stay,
   .trip-builder-aside {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .trip-day-budget-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .trip-builder-aside-card {

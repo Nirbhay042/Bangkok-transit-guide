@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { PlannedDay } from './plannedDay';
+import type { TripHotelOption } from './tripHotelOption';
+import type { TripPlanHotelResearchStatus } from './tripPlanHotelResearchStatus';
 import type { TripPlannerLocation } from './tripPlannerLocation';
 
 export interface TripPlan {
@@ -22,6 +24,9 @@ export interface TripPlan {
      * @maximum 5000000
      */
   budgetThb: number;
+  /** @maxItems 5 */
+  hotelOptions: TripHotelOption[];
+  hotelResearchStatus: TripPlanHotelResearchStatus;
   /**
      * @minItems 1
      * @maxItems 14

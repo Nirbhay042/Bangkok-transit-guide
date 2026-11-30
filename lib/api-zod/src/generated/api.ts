@@ -3868,6 +3868,44 @@ export const createTripBodyDaysItemPlannerContextInterestsItemMax = 60;
 
 export const createTripBodyDaysItemPlannerContextInterestsMax = 10;
 
+export const createTripBodyDaysItemPlannerContextCheckInRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createTripBodyDaysItemPlannerContextCheckOutRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createTripBodyDaysItemPlannerContextGuestCountMax = 12;
+
+export const createTripBodyDaysItemPlannerContextHotelOptionsItemNameMax = 200;
+
+export const createTripBodyDaysItemPlannerContextHotelOptionsItemAreaMax = 160;
+
+export const createTripBodyDaysItemPlannerContextHotelOptionsItemNightlyPriceThbMin = 0;
+
+export const createTripBodyDaysItemPlannerContextHotelOptionsItemStayTotalThbMin = 0;
+
+export const createTripBodyDaysItemPlannerContextHotelOptionsItemSourceCurrencyMax = 8;
+
+export const createTripBodyDaysItemPlannerContextHotelOptionsItemSourceAmountMin = 0;
+
+export const createTripBodyDaysItemPlannerContextHotelOptionsItemFxRateToThbMin = 0;
+
+export const createTripBodyDaysItemPlannerContextHotelOptionsItemFxRateDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createTripBodyDaysItemPlannerContextHotelOptionsItemSourceTitleMax = 300;
+
+export const createTripBodyDaysItemPlannerContextHotelOptionsItemSourceUrlMax = 2048;
+
+export const createTripBodyDaysItemPlannerContextHotelOptionsItemSourceQuoteMax = 1200;
+
+export const createTripBodyDaysItemPlannerContextHotelOptionsItemCheckedAtMin = 20;
+export const createTripBodyDaysItemPlannerContextHotelOptionsItemCheckedAtMax = 40;
+
+export const createTripBodyDaysItemPlannerContextHotelOptionsMax = 5;
+
+export const createTripBodyDaysItemBudgetTargetThbMin = 0;
+
+export const createTripBodyDaysItemBudgetHotelThbMin = 0;
+
+export const createTripBodyDaysItemBudgetTransitFareThbMin = 0;
+
+export const createTripBodyDaysItemBudgetKnownCostThbMin = 0;
+
 export const createTripBodyDaysMax = 14;
 
 
@@ -3905,7 +3943,37 @@ export const CreateTripBody = zod.object({
   "budgetThb": zod.number().int().min(1).max(createTripBodyDaysItemPlannerContextBudgetThbMax),
   "durationDays": zod.number().int().min(1).max(createTripBodyDaysItemPlannerContextDurationDaysMax),
   "travelStyle": zod.enum(['relaxed', 'balanced', 'packed']),
-  "interests": zod.array(zod.string().max(createTripBodyDaysItemPlannerContextInterestsItemMax)).max(createTripBodyDaysItemPlannerContextInterestsMax)
+  "interests": zod.array(zod.string().max(createTripBodyDaysItemPlannerContextInterestsItemMax)).max(createTripBodyDaysItemPlannerContextInterestsMax),
+  "checkIn": zod.string().regex(createTripBodyDaysItemPlannerContextCheckInRegExp).optional(),
+  "checkOut": zod.string().regex(createTripBodyDaysItemPlannerContextCheckOutRegExp).optional(),
+  "guestCount": zod.number().int().min(1).max(createTripBodyDaysItemPlannerContextGuestCountMax).optional(),
+  "hotelOptions": zod.array(zod.object({
+  "name": zod.string().min(1).max(createTripBodyDaysItemPlannerContextHotelOptionsItemNameMax),
+  "area": zod.string().max(createTripBodyDaysItemPlannerContextHotelOptionsItemAreaMax),
+  "nightlyPriceThb": zod.number().int().min(createTripBodyDaysItemPlannerContextHotelOptionsItemNightlyPriceThbMin).nullable(),
+  "stayTotalThb": zod.number().int().min(createTripBodyDaysItemPlannerContextHotelOptionsItemStayTotalThbMin).nullable(),
+  "sourceCurrency": zod.string().max(createTripBodyDaysItemPlannerContextHotelOptionsItemSourceCurrencyMax).nullable(),
+  "sourceAmount": zod.number().min(createTripBodyDaysItemPlannerContextHotelOptionsItemSourceAmountMin).nullable(),
+  "fxRateToThb": zod.number().min(createTripBodyDaysItemPlannerContextHotelOptionsItemFxRateToThbMin).nullable(),
+  "fxRateDate": zod.string().regex(createTripBodyDaysItemPlannerContextHotelOptionsItemFxRateDateRegExp).nullable(),
+  "priceBasis": zod.enum(['per_night', 'total_stay', 'unknown']),
+  "priceMatchedDates": zod.boolean(),
+  "sourceTitle": zod.string().max(createTripBodyDaysItemPlannerContextHotelOptionsItemSourceTitleMax),
+  "sourceUrl": zod.string().url().max(createTripBodyDaysItemPlannerContextHotelOptionsItemSourceUrlMax),
+  "sourceQuote": zod.string().max(createTripBodyDaysItemPlannerContextHotelOptionsItemSourceQuoteMax),
+  "checkedAt": zod.string().min(createTripBodyDaysItemPlannerContextHotelOptionsItemCheckedAtMin).max(createTripBodyDaysItemPlannerContextHotelOptionsItemCheckedAtMax),
+  "availabilityStatus": zod.enum(['not_confirmed'])
+})).max(createTripBodyDaysItemPlannerContextHotelOptionsMax).optional(),
+  "hotelResearchStatus": zod.enum(['available', 'no_results', 'unavailable']).optional()
+}).optional(),
+  "budget": zod.object({
+  "targetThb": zod.number().int().min(createTripBodyDaysItemBudgetTargetThbMin),
+  "hotelThb": zod.number().int().min(createTripBodyDaysItemBudgetHotelThbMin).nullable(),
+  "transitFareThb": zod.number().int().min(createTripBodyDaysItemBudgetTransitFareThbMin).nullable(),
+  "knownCostThb": zod.number().int().min(createTripBodyDaysItemBudgetKnownCostThbMin),
+  "remainingThb": zod.number().int().nullable(),
+  "status": zod.enum(['within_target', 'over_target', 'incomplete']),
+  "transitStatus": zod.enum(['available', 'partial', 'unavailable'])
 }).optional()
 })).min(1).max(createTripBodyDaysMax)
 })
@@ -3948,6 +4016,44 @@ export const createTripResponseDaysItemPlannerContextInterestsItemMax = 60;
 
 export const createTripResponseDaysItemPlannerContextInterestsMax = 10;
 
+export const createTripResponseDaysItemPlannerContextCheckInRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createTripResponseDaysItemPlannerContextCheckOutRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createTripResponseDaysItemPlannerContextGuestCountMax = 12;
+
+export const createTripResponseDaysItemPlannerContextHotelOptionsItemNameMax = 200;
+
+export const createTripResponseDaysItemPlannerContextHotelOptionsItemAreaMax = 160;
+
+export const createTripResponseDaysItemPlannerContextHotelOptionsItemNightlyPriceThbMin = 0;
+
+export const createTripResponseDaysItemPlannerContextHotelOptionsItemStayTotalThbMin = 0;
+
+export const createTripResponseDaysItemPlannerContextHotelOptionsItemSourceCurrencyMax = 8;
+
+export const createTripResponseDaysItemPlannerContextHotelOptionsItemSourceAmountMin = 0;
+
+export const createTripResponseDaysItemPlannerContextHotelOptionsItemFxRateToThbMin = 0;
+
+export const createTripResponseDaysItemPlannerContextHotelOptionsItemFxRateDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createTripResponseDaysItemPlannerContextHotelOptionsItemSourceTitleMax = 300;
+
+export const createTripResponseDaysItemPlannerContextHotelOptionsItemSourceUrlMax = 2048;
+
+export const createTripResponseDaysItemPlannerContextHotelOptionsItemSourceQuoteMax = 1200;
+
+export const createTripResponseDaysItemPlannerContextHotelOptionsItemCheckedAtMin = 20;
+export const createTripResponseDaysItemPlannerContextHotelOptionsItemCheckedAtMax = 40;
+
+export const createTripResponseDaysItemPlannerContextHotelOptionsMax = 5;
+
+export const createTripResponseDaysItemBudgetTargetThbMin = 0;
+
+export const createTripResponseDaysItemBudgetHotelThbMin = 0;
+
+export const createTripResponseDaysItemBudgetTransitFareThbMin = 0;
+
+export const createTripResponseDaysItemBudgetKnownCostThbMin = 0;
+
 
 
 export const CreateTripResponse = zod.object({
@@ -3985,7 +4091,37 @@ export const CreateTripResponse = zod.object({
   "budgetThb": zod.number().int().min(1).max(createTripResponseDaysItemPlannerContextBudgetThbMax),
   "durationDays": zod.number().int().min(1).max(createTripResponseDaysItemPlannerContextDurationDaysMax),
   "travelStyle": zod.enum(['relaxed', 'balanced', 'packed']),
-  "interests": zod.array(zod.string().max(createTripResponseDaysItemPlannerContextInterestsItemMax)).max(createTripResponseDaysItemPlannerContextInterestsMax)
+  "interests": zod.array(zod.string().max(createTripResponseDaysItemPlannerContextInterestsItemMax)).max(createTripResponseDaysItemPlannerContextInterestsMax),
+  "checkIn": zod.string().regex(createTripResponseDaysItemPlannerContextCheckInRegExp).optional(),
+  "checkOut": zod.string().regex(createTripResponseDaysItemPlannerContextCheckOutRegExp).optional(),
+  "guestCount": zod.number().int().min(1).max(createTripResponseDaysItemPlannerContextGuestCountMax).optional(),
+  "hotelOptions": zod.array(zod.object({
+  "name": zod.string().min(1).max(createTripResponseDaysItemPlannerContextHotelOptionsItemNameMax),
+  "area": zod.string().max(createTripResponseDaysItemPlannerContextHotelOptionsItemAreaMax),
+  "nightlyPriceThb": zod.number().int().min(createTripResponseDaysItemPlannerContextHotelOptionsItemNightlyPriceThbMin).nullable(),
+  "stayTotalThb": zod.number().int().min(createTripResponseDaysItemPlannerContextHotelOptionsItemStayTotalThbMin).nullable(),
+  "sourceCurrency": zod.string().max(createTripResponseDaysItemPlannerContextHotelOptionsItemSourceCurrencyMax).nullable(),
+  "sourceAmount": zod.number().min(createTripResponseDaysItemPlannerContextHotelOptionsItemSourceAmountMin).nullable(),
+  "fxRateToThb": zod.number().min(createTripResponseDaysItemPlannerContextHotelOptionsItemFxRateToThbMin).nullable(),
+  "fxRateDate": zod.string().regex(createTripResponseDaysItemPlannerContextHotelOptionsItemFxRateDateRegExp).nullable(),
+  "priceBasis": zod.enum(['per_night', 'total_stay', 'unknown']),
+  "priceMatchedDates": zod.boolean(),
+  "sourceTitle": zod.string().max(createTripResponseDaysItemPlannerContextHotelOptionsItemSourceTitleMax),
+  "sourceUrl": zod.string().url().max(createTripResponseDaysItemPlannerContextHotelOptionsItemSourceUrlMax),
+  "sourceQuote": zod.string().max(createTripResponseDaysItemPlannerContextHotelOptionsItemSourceQuoteMax),
+  "checkedAt": zod.string().min(createTripResponseDaysItemPlannerContextHotelOptionsItemCheckedAtMin).max(createTripResponseDaysItemPlannerContextHotelOptionsItemCheckedAtMax),
+  "availabilityStatus": zod.enum(['not_confirmed'])
+})).max(createTripResponseDaysItemPlannerContextHotelOptionsMax).optional(),
+  "hotelResearchStatus": zod.enum(['available', 'no_results', 'unavailable']).optional()
+}).optional(),
+  "budget": zod.object({
+  "targetThb": zod.number().int().min(createTripResponseDaysItemBudgetTargetThbMin),
+  "hotelThb": zod.number().int().min(createTripResponseDaysItemBudgetHotelThbMin).nullable(),
+  "transitFareThb": zod.number().int().min(createTripResponseDaysItemBudgetTransitFareThbMin).nullable(),
+  "knownCostThb": zod.number().int().min(createTripResponseDaysItemBudgetKnownCostThbMin),
+  "remainingThb": zod.number().int().nullable(),
+  "status": zod.enum(['within_target', 'over_target', 'incomplete']),
+  "transitStatus": zod.enum(['available', 'partial', 'unavailable'])
 }).optional()
 })),
   "shareToken": zod.string().nullable(),
@@ -4040,6 +4176,44 @@ export const getTripResponseDaysItemPlannerContextInterestsItemMax = 60;
 
 export const getTripResponseDaysItemPlannerContextInterestsMax = 10;
 
+export const getTripResponseDaysItemPlannerContextCheckInRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getTripResponseDaysItemPlannerContextCheckOutRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getTripResponseDaysItemPlannerContextGuestCountMax = 12;
+
+export const getTripResponseDaysItemPlannerContextHotelOptionsItemNameMax = 200;
+
+export const getTripResponseDaysItemPlannerContextHotelOptionsItemAreaMax = 160;
+
+export const getTripResponseDaysItemPlannerContextHotelOptionsItemNightlyPriceThbMin = 0;
+
+export const getTripResponseDaysItemPlannerContextHotelOptionsItemStayTotalThbMin = 0;
+
+export const getTripResponseDaysItemPlannerContextHotelOptionsItemSourceCurrencyMax = 8;
+
+export const getTripResponseDaysItemPlannerContextHotelOptionsItemSourceAmountMin = 0;
+
+export const getTripResponseDaysItemPlannerContextHotelOptionsItemFxRateToThbMin = 0;
+
+export const getTripResponseDaysItemPlannerContextHotelOptionsItemFxRateDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getTripResponseDaysItemPlannerContextHotelOptionsItemSourceTitleMax = 300;
+
+export const getTripResponseDaysItemPlannerContextHotelOptionsItemSourceUrlMax = 2048;
+
+export const getTripResponseDaysItemPlannerContextHotelOptionsItemSourceQuoteMax = 1200;
+
+export const getTripResponseDaysItemPlannerContextHotelOptionsItemCheckedAtMin = 20;
+export const getTripResponseDaysItemPlannerContextHotelOptionsItemCheckedAtMax = 40;
+
+export const getTripResponseDaysItemPlannerContextHotelOptionsMax = 5;
+
+export const getTripResponseDaysItemBudgetTargetThbMin = 0;
+
+export const getTripResponseDaysItemBudgetHotelThbMin = 0;
+
+export const getTripResponseDaysItemBudgetTransitFareThbMin = 0;
+
+export const getTripResponseDaysItemBudgetKnownCostThbMin = 0;
+
 
 
 export const GetTripResponse = zod.object({
@@ -4077,7 +4251,37 @@ export const GetTripResponse = zod.object({
   "budgetThb": zod.number().int().min(1).max(getTripResponseDaysItemPlannerContextBudgetThbMax),
   "durationDays": zod.number().int().min(1).max(getTripResponseDaysItemPlannerContextDurationDaysMax),
   "travelStyle": zod.enum(['relaxed', 'balanced', 'packed']),
-  "interests": zod.array(zod.string().max(getTripResponseDaysItemPlannerContextInterestsItemMax)).max(getTripResponseDaysItemPlannerContextInterestsMax)
+  "interests": zod.array(zod.string().max(getTripResponseDaysItemPlannerContextInterestsItemMax)).max(getTripResponseDaysItemPlannerContextInterestsMax),
+  "checkIn": zod.string().regex(getTripResponseDaysItemPlannerContextCheckInRegExp).optional(),
+  "checkOut": zod.string().regex(getTripResponseDaysItemPlannerContextCheckOutRegExp).optional(),
+  "guestCount": zod.number().int().min(1).max(getTripResponseDaysItemPlannerContextGuestCountMax).optional(),
+  "hotelOptions": zod.array(zod.object({
+  "name": zod.string().min(1).max(getTripResponseDaysItemPlannerContextHotelOptionsItemNameMax),
+  "area": zod.string().max(getTripResponseDaysItemPlannerContextHotelOptionsItemAreaMax),
+  "nightlyPriceThb": zod.number().int().min(getTripResponseDaysItemPlannerContextHotelOptionsItemNightlyPriceThbMin).nullable(),
+  "stayTotalThb": zod.number().int().min(getTripResponseDaysItemPlannerContextHotelOptionsItemStayTotalThbMin).nullable(),
+  "sourceCurrency": zod.string().max(getTripResponseDaysItemPlannerContextHotelOptionsItemSourceCurrencyMax).nullable(),
+  "sourceAmount": zod.number().min(getTripResponseDaysItemPlannerContextHotelOptionsItemSourceAmountMin).nullable(),
+  "fxRateToThb": zod.number().min(getTripResponseDaysItemPlannerContextHotelOptionsItemFxRateToThbMin).nullable(),
+  "fxRateDate": zod.string().regex(getTripResponseDaysItemPlannerContextHotelOptionsItemFxRateDateRegExp).nullable(),
+  "priceBasis": zod.enum(['per_night', 'total_stay', 'unknown']),
+  "priceMatchedDates": zod.boolean(),
+  "sourceTitle": zod.string().max(getTripResponseDaysItemPlannerContextHotelOptionsItemSourceTitleMax),
+  "sourceUrl": zod.string().url().max(getTripResponseDaysItemPlannerContextHotelOptionsItemSourceUrlMax),
+  "sourceQuote": zod.string().max(getTripResponseDaysItemPlannerContextHotelOptionsItemSourceQuoteMax),
+  "checkedAt": zod.string().min(getTripResponseDaysItemPlannerContextHotelOptionsItemCheckedAtMin).max(getTripResponseDaysItemPlannerContextHotelOptionsItemCheckedAtMax),
+  "availabilityStatus": zod.enum(['not_confirmed'])
+})).max(getTripResponseDaysItemPlannerContextHotelOptionsMax).optional(),
+  "hotelResearchStatus": zod.enum(['available', 'no_results', 'unavailable']).optional()
+}).optional(),
+  "budget": zod.object({
+  "targetThb": zod.number().int().min(getTripResponseDaysItemBudgetTargetThbMin),
+  "hotelThb": zod.number().int().min(getTripResponseDaysItemBudgetHotelThbMin).nullable(),
+  "transitFareThb": zod.number().int().min(getTripResponseDaysItemBudgetTransitFareThbMin).nullable(),
+  "knownCostThb": zod.number().int().min(getTripResponseDaysItemBudgetKnownCostThbMin),
+  "remainingThb": zod.number().int().nullable(),
+  "status": zod.enum(['within_target', 'over_target', 'incomplete']),
+  "transitStatus": zod.enum(['available', 'partial', 'unavailable'])
 }).optional()
 })),
   "shareToken": zod.string().nullable(),
@@ -4134,6 +4338,44 @@ export const updateTripBodyDaysItemPlannerContextInterestsItemMax = 60;
 
 export const updateTripBodyDaysItemPlannerContextInterestsMax = 10;
 
+export const updateTripBodyDaysItemPlannerContextCheckInRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateTripBodyDaysItemPlannerContextCheckOutRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateTripBodyDaysItemPlannerContextGuestCountMax = 12;
+
+export const updateTripBodyDaysItemPlannerContextHotelOptionsItemNameMax = 200;
+
+export const updateTripBodyDaysItemPlannerContextHotelOptionsItemAreaMax = 160;
+
+export const updateTripBodyDaysItemPlannerContextHotelOptionsItemNightlyPriceThbMin = 0;
+
+export const updateTripBodyDaysItemPlannerContextHotelOptionsItemStayTotalThbMin = 0;
+
+export const updateTripBodyDaysItemPlannerContextHotelOptionsItemSourceCurrencyMax = 8;
+
+export const updateTripBodyDaysItemPlannerContextHotelOptionsItemSourceAmountMin = 0;
+
+export const updateTripBodyDaysItemPlannerContextHotelOptionsItemFxRateToThbMin = 0;
+
+export const updateTripBodyDaysItemPlannerContextHotelOptionsItemFxRateDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateTripBodyDaysItemPlannerContextHotelOptionsItemSourceTitleMax = 300;
+
+export const updateTripBodyDaysItemPlannerContextHotelOptionsItemSourceUrlMax = 2048;
+
+export const updateTripBodyDaysItemPlannerContextHotelOptionsItemSourceQuoteMax = 1200;
+
+export const updateTripBodyDaysItemPlannerContextHotelOptionsItemCheckedAtMin = 20;
+export const updateTripBodyDaysItemPlannerContextHotelOptionsItemCheckedAtMax = 40;
+
+export const updateTripBodyDaysItemPlannerContextHotelOptionsMax = 5;
+
+export const updateTripBodyDaysItemBudgetTargetThbMin = 0;
+
+export const updateTripBodyDaysItemBudgetHotelThbMin = 0;
+
+export const updateTripBodyDaysItemBudgetTransitFareThbMin = 0;
+
+export const updateTripBodyDaysItemBudgetKnownCostThbMin = 0;
+
 export const updateTripBodyDaysMax = 14;
 
 
@@ -4171,7 +4413,37 @@ export const UpdateTripBody = zod.object({
   "budgetThb": zod.number().int().min(1).max(updateTripBodyDaysItemPlannerContextBudgetThbMax),
   "durationDays": zod.number().int().min(1).max(updateTripBodyDaysItemPlannerContextDurationDaysMax),
   "travelStyle": zod.enum(['relaxed', 'balanced', 'packed']),
-  "interests": zod.array(zod.string().max(updateTripBodyDaysItemPlannerContextInterestsItemMax)).max(updateTripBodyDaysItemPlannerContextInterestsMax)
+  "interests": zod.array(zod.string().max(updateTripBodyDaysItemPlannerContextInterestsItemMax)).max(updateTripBodyDaysItemPlannerContextInterestsMax),
+  "checkIn": zod.string().regex(updateTripBodyDaysItemPlannerContextCheckInRegExp).optional(),
+  "checkOut": zod.string().regex(updateTripBodyDaysItemPlannerContextCheckOutRegExp).optional(),
+  "guestCount": zod.number().int().min(1).max(updateTripBodyDaysItemPlannerContextGuestCountMax).optional(),
+  "hotelOptions": zod.array(zod.object({
+  "name": zod.string().min(1).max(updateTripBodyDaysItemPlannerContextHotelOptionsItemNameMax),
+  "area": zod.string().max(updateTripBodyDaysItemPlannerContextHotelOptionsItemAreaMax),
+  "nightlyPriceThb": zod.number().int().min(updateTripBodyDaysItemPlannerContextHotelOptionsItemNightlyPriceThbMin).nullable(),
+  "stayTotalThb": zod.number().int().min(updateTripBodyDaysItemPlannerContextHotelOptionsItemStayTotalThbMin).nullable(),
+  "sourceCurrency": zod.string().max(updateTripBodyDaysItemPlannerContextHotelOptionsItemSourceCurrencyMax).nullable(),
+  "sourceAmount": zod.number().min(updateTripBodyDaysItemPlannerContextHotelOptionsItemSourceAmountMin).nullable(),
+  "fxRateToThb": zod.number().min(updateTripBodyDaysItemPlannerContextHotelOptionsItemFxRateToThbMin).nullable(),
+  "fxRateDate": zod.string().regex(updateTripBodyDaysItemPlannerContextHotelOptionsItemFxRateDateRegExp).nullable(),
+  "priceBasis": zod.enum(['per_night', 'total_stay', 'unknown']),
+  "priceMatchedDates": zod.boolean(),
+  "sourceTitle": zod.string().max(updateTripBodyDaysItemPlannerContextHotelOptionsItemSourceTitleMax),
+  "sourceUrl": zod.string().url().max(updateTripBodyDaysItemPlannerContextHotelOptionsItemSourceUrlMax),
+  "sourceQuote": zod.string().max(updateTripBodyDaysItemPlannerContextHotelOptionsItemSourceQuoteMax),
+  "checkedAt": zod.string().min(updateTripBodyDaysItemPlannerContextHotelOptionsItemCheckedAtMin).max(updateTripBodyDaysItemPlannerContextHotelOptionsItemCheckedAtMax),
+  "availabilityStatus": zod.enum(['not_confirmed'])
+})).max(updateTripBodyDaysItemPlannerContextHotelOptionsMax).optional(),
+  "hotelResearchStatus": zod.enum(['available', 'no_results', 'unavailable']).optional()
+}).optional(),
+  "budget": zod.object({
+  "targetThb": zod.number().int().min(updateTripBodyDaysItemBudgetTargetThbMin),
+  "hotelThb": zod.number().int().min(updateTripBodyDaysItemBudgetHotelThbMin).nullable(),
+  "transitFareThb": zod.number().int().min(updateTripBodyDaysItemBudgetTransitFareThbMin).nullable(),
+  "knownCostThb": zod.number().int().min(updateTripBodyDaysItemBudgetKnownCostThbMin),
+  "remainingThb": zod.number().int().nullable(),
+  "status": zod.enum(['within_target', 'over_target', 'incomplete']),
+  "transitStatus": zod.enum(['available', 'partial', 'unavailable'])
 }).optional()
 })).min(1).max(updateTripBodyDaysMax).optional()
 })
@@ -4214,6 +4486,44 @@ export const updateTripResponseDaysItemPlannerContextInterestsItemMax = 60;
 
 export const updateTripResponseDaysItemPlannerContextInterestsMax = 10;
 
+export const updateTripResponseDaysItemPlannerContextCheckInRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateTripResponseDaysItemPlannerContextCheckOutRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateTripResponseDaysItemPlannerContextGuestCountMax = 12;
+
+export const updateTripResponseDaysItemPlannerContextHotelOptionsItemNameMax = 200;
+
+export const updateTripResponseDaysItemPlannerContextHotelOptionsItemAreaMax = 160;
+
+export const updateTripResponseDaysItemPlannerContextHotelOptionsItemNightlyPriceThbMin = 0;
+
+export const updateTripResponseDaysItemPlannerContextHotelOptionsItemStayTotalThbMin = 0;
+
+export const updateTripResponseDaysItemPlannerContextHotelOptionsItemSourceCurrencyMax = 8;
+
+export const updateTripResponseDaysItemPlannerContextHotelOptionsItemSourceAmountMin = 0;
+
+export const updateTripResponseDaysItemPlannerContextHotelOptionsItemFxRateToThbMin = 0;
+
+export const updateTripResponseDaysItemPlannerContextHotelOptionsItemFxRateDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateTripResponseDaysItemPlannerContextHotelOptionsItemSourceTitleMax = 300;
+
+export const updateTripResponseDaysItemPlannerContextHotelOptionsItemSourceUrlMax = 2048;
+
+export const updateTripResponseDaysItemPlannerContextHotelOptionsItemSourceQuoteMax = 1200;
+
+export const updateTripResponseDaysItemPlannerContextHotelOptionsItemCheckedAtMin = 20;
+export const updateTripResponseDaysItemPlannerContextHotelOptionsItemCheckedAtMax = 40;
+
+export const updateTripResponseDaysItemPlannerContextHotelOptionsMax = 5;
+
+export const updateTripResponseDaysItemBudgetTargetThbMin = 0;
+
+export const updateTripResponseDaysItemBudgetHotelThbMin = 0;
+
+export const updateTripResponseDaysItemBudgetTransitFareThbMin = 0;
+
+export const updateTripResponseDaysItemBudgetKnownCostThbMin = 0;
+
 
 
 export const UpdateTripResponse = zod.object({
@@ -4251,7 +4561,37 @@ export const UpdateTripResponse = zod.object({
   "budgetThb": zod.number().int().min(1).max(updateTripResponseDaysItemPlannerContextBudgetThbMax),
   "durationDays": zod.number().int().min(1).max(updateTripResponseDaysItemPlannerContextDurationDaysMax),
   "travelStyle": zod.enum(['relaxed', 'balanced', 'packed']),
-  "interests": zod.array(zod.string().max(updateTripResponseDaysItemPlannerContextInterestsItemMax)).max(updateTripResponseDaysItemPlannerContextInterestsMax)
+  "interests": zod.array(zod.string().max(updateTripResponseDaysItemPlannerContextInterestsItemMax)).max(updateTripResponseDaysItemPlannerContextInterestsMax),
+  "checkIn": zod.string().regex(updateTripResponseDaysItemPlannerContextCheckInRegExp).optional(),
+  "checkOut": zod.string().regex(updateTripResponseDaysItemPlannerContextCheckOutRegExp).optional(),
+  "guestCount": zod.number().int().min(1).max(updateTripResponseDaysItemPlannerContextGuestCountMax).optional(),
+  "hotelOptions": zod.array(zod.object({
+  "name": zod.string().min(1).max(updateTripResponseDaysItemPlannerContextHotelOptionsItemNameMax),
+  "area": zod.string().max(updateTripResponseDaysItemPlannerContextHotelOptionsItemAreaMax),
+  "nightlyPriceThb": zod.number().int().min(updateTripResponseDaysItemPlannerContextHotelOptionsItemNightlyPriceThbMin).nullable(),
+  "stayTotalThb": zod.number().int().min(updateTripResponseDaysItemPlannerContextHotelOptionsItemStayTotalThbMin).nullable(),
+  "sourceCurrency": zod.string().max(updateTripResponseDaysItemPlannerContextHotelOptionsItemSourceCurrencyMax).nullable(),
+  "sourceAmount": zod.number().min(updateTripResponseDaysItemPlannerContextHotelOptionsItemSourceAmountMin).nullable(),
+  "fxRateToThb": zod.number().min(updateTripResponseDaysItemPlannerContextHotelOptionsItemFxRateToThbMin).nullable(),
+  "fxRateDate": zod.string().regex(updateTripResponseDaysItemPlannerContextHotelOptionsItemFxRateDateRegExp).nullable(),
+  "priceBasis": zod.enum(['per_night', 'total_stay', 'unknown']),
+  "priceMatchedDates": zod.boolean(),
+  "sourceTitle": zod.string().max(updateTripResponseDaysItemPlannerContextHotelOptionsItemSourceTitleMax),
+  "sourceUrl": zod.string().url().max(updateTripResponseDaysItemPlannerContextHotelOptionsItemSourceUrlMax),
+  "sourceQuote": zod.string().max(updateTripResponseDaysItemPlannerContextHotelOptionsItemSourceQuoteMax),
+  "checkedAt": zod.string().min(updateTripResponseDaysItemPlannerContextHotelOptionsItemCheckedAtMin).max(updateTripResponseDaysItemPlannerContextHotelOptionsItemCheckedAtMax),
+  "availabilityStatus": zod.enum(['not_confirmed'])
+})).max(updateTripResponseDaysItemPlannerContextHotelOptionsMax).optional(),
+  "hotelResearchStatus": zod.enum(['available', 'no_results', 'unavailable']).optional()
+}).optional(),
+  "budget": zod.object({
+  "targetThb": zod.number().int().min(updateTripResponseDaysItemBudgetTargetThbMin),
+  "hotelThb": zod.number().int().min(updateTripResponseDaysItemBudgetHotelThbMin).nullable(),
+  "transitFareThb": zod.number().int().min(updateTripResponseDaysItemBudgetTransitFareThbMin).nullable(),
+  "knownCostThb": zod.number().int().min(updateTripResponseDaysItemBudgetKnownCostThbMin),
+  "remainingThb": zod.number().int().nullable(),
+  "status": zod.enum(['within_target', 'over_target', 'incomplete']),
+  "transitStatus": zod.enum(['available', 'partial', 'unavailable'])
 }).optional()
 })),
   "shareToken": zod.string().nullable(),
@@ -4348,6 +4688,44 @@ export const getSharedTripResponseTripDaysItemPlannerContextInterestsItemMax = 6
 
 export const getSharedTripResponseTripDaysItemPlannerContextInterestsMax = 10;
 
+export const getSharedTripResponseTripDaysItemPlannerContextCheckInRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getSharedTripResponseTripDaysItemPlannerContextCheckOutRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getSharedTripResponseTripDaysItemPlannerContextGuestCountMax = 12;
+
+export const getSharedTripResponseTripDaysItemPlannerContextHotelOptionsItemNameMax = 200;
+
+export const getSharedTripResponseTripDaysItemPlannerContextHotelOptionsItemAreaMax = 160;
+
+export const getSharedTripResponseTripDaysItemPlannerContextHotelOptionsItemNightlyPriceThbMin = 0;
+
+export const getSharedTripResponseTripDaysItemPlannerContextHotelOptionsItemStayTotalThbMin = 0;
+
+export const getSharedTripResponseTripDaysItemPlannerContextHotelOptionsItemSourceCurrencyMax = 8;
+
+export const getSharedTripResponseTripDaysItemPlannerContextHotelOptionsItemSourceAmountMin = 0;
+
+export const getSharedTripResponseTripDaysItemPlannerContextHotelOptionsItemFxRateToThbMin = 0;
+
+export const getSharedTripResponseTripDaysItemPlannerContextHotelOptionsItemFxRateDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getSharedTripResponseTripDaysItemPlannerContextHotelOptionsItemSourceTitleMax = 300;
+
+export const getSharedTripResponseTripDaysItemPlannerContextHotelOptionsItemSourceUrlMax = 2048;
+
+export const getSharedTripResponseTripDaysItemPlannerContextHotelOptionsItemSourceQuoteMax = 1200;
+
+export const getSharedTripResponseTripDaysItemPlannerContextHotelOptionsItemCheckedAtMin = 20;
+export const getSharedTripResponseTripDaysItemPlannerContextHotelOptionsItemCheckedAtMax = 40;
+
+export const getSharedTripResponseTripDaysItemPlannerContextHotelOptionsMax = 5;
+
+export const getSharedTripResponseTripDaysItemBudgetTargetThbMin = 0;
+
+export const getSharedTripResponseTripDaysItemBudgetHotelThbMin = 0;
+
+export const getSharedTripResponseTripDaysItemBudgetTransitFareThbMin = 0;
+
+export const getSharedTripResponseTripDaysItemBudgetKnownCostThbMin = 0;
+
 
 
 export const GetSharedTripResponse = zod.object({
@@ -4386,7 +4764,37 @@ export const GetSharedTripResponse = zod.object({
   "budgetThb": zod.number().int().min(1).max(getSharedTripResponseTripDaysItemPlannerContextBudgetThbMax),
   "durationDays": zod.number().int().min(1).max(getSharedTripResponseTripDaysItemPlannerContextDurationDaysMax),
   "travelStyle": zod.enum(['relaxed', 'balanced', 'packed']),
-  "interests": zod.array(zod.string().max(getSharedTripResponseTripDaysItemPlannerContextInterestsItemMax)).max(getSharedTripResponseTripDaysItemPlannerContextInterestsMax)
+  "interests": zod.array(zod.string().max(getSharedTripResponseTripDaysItemPlannerContextInterestsItemMax)).max(getSharedTripResponseTripDaysItemPlannerContextInterestsMax),
+  "checkIn": zod.string().regex(getSharedTripResponseTripDaysItemPlannerContextCheckInRegExp).optional(),
+  "checkOut": zod.string().regex(getSharedTripResponseTripDaysItemPlannerContextCheckOutRegExp).optional(),
+  "guestCount": zod.number().int().min(1).max(getSharedTripResponseTripDaysItemPlannerContextGuestCountMax).optional(),
+  "hotelOptions": zod.array(zod.object({
+  "name": zod.string().min(1).max(getSharedTripResponseTripDaysItemPlannerContextHotelOptionsItemNameMax),
+  "area": zod.string().max(getSharedTripResponseTripDaysItemPlannerContextHotelOptionsItemAreaMax),
+  "nightlyPriceThb": zod.number().int().min(getSharedTripResponseTripDaysItemPlannerContextHotelOptionsItemNightlyPriceThbMin).nullable(),
+  "stayTotalThb": zod.number().int().min(getSharedTripResponseTripDaysItemPlannerContextHotelOptionsItemStayTotalThbMin).nullable(),
+  "sourceCurrency": zod.string().max(getSharedTripResponseTripDaysItemPlannerContextHotelOptionsItemSourceCurrencyMax).nullable(),
+  "sourceAmount": zod.number().min(getSharedTripResponseTripDaysItemPlannerContextHotelOptionsItemSourceAmountMin).nullable(),
+  "fxRateToThb": zod.number().min(getSharedTripResponseTripDaysItemPlannerContextHotelOptionsItemFxRateToThbMin).nullable(),
+  "fxRateDate": zod.string().regex(getSharedTripResponseTripDaysItemPlannerContextHotelOptionsItemFxRateDateRegExp).nullable(),
+  "priceBasis": zod.enum(['per_night', 'total_stay', 'unknown']),
+  "priceMatchedDates": zod.boolean(),
+  "sourceTitle": zod.string().max(getSharedTripResponseTripDaysItemPlannerContextHotelOptionsItemSourceTitleMax),
+  "sourceUrl": zod.string().url().max(getSharedTripResponseTripDaysItemPlannerContextHotelOptionsItemSourceUrlMax),
+  "sourceQuote": zod.string().max(getSharedTripResponseTripDaysItemPlannerContextHotelOptionsItemSourceQuoteMax),
+  "checkedAt": zod.string().min(getSharedTripResponseTripDaysItemPlannerContextHotelOptionsItemCheckedAtMin).max(getSharedTripResponseTripDaysItemPlannerContextHotelOptionsItemCheckedAtMax),
+  "availabilityStatus": zod.enum(['not_confirmed'])
+})).max(getSharedTripResponseTripDaysItemPlannerContextHotelOptionsMax).optional(),
+  "hotelResearchStatus": zod.enum(['available', 'no_results', 'unavailable']).optional()
+}).optional(),
+  "budget": zod.object({
+  "targetThb": zod.number().int().min(getSharedTripResponseTripDaysItemBudgetTargetThbMin),
+  "hotelThb": zod.number().int().min(getSharedTripResponseTripDaysItemBudgetHotelThbMin).nullable(),
+  "transitFareThb": zod.number().int().min(getSharedTripResponseTripDaysItemBudgetTransitFareThbMin).nullable(),
+  "knownCostThb": zod.number().int().min(getSharedTripResponseTripDaysItemBudgetKnownCostThbMin),
+  "remainingThb": zod.number().int().nullable(),
+  "status": zod.enum(['within_target', 'over_target', 'incomplete']),
+  "transitStatus": zod.enum(['available', 'partial', 'unavailable'])
 }).optional()
 })),
   "shareToken": zod.string().nullable(),
@@ -4445,6 +4853,44 @@ export const updateSharedTripBodyDaysItemPlannerContextInterestsItemMax = 60;
 
 export const updateSharedTripBodyDaysItemPlannerContextInterestsMax = 10;
 
+export const updateSharedTripBodyDaysItemPlannerContextCheckInRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateSharedTripBodyDaysItemPlannerContextCheckOutRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateSharedTripBodyDaysItemPlannerContextGuestCountMax = 12;
+
+export const updateSharedTripBodyDaysItemPlannerContextHotelOptionsItemNameMax = 200;
+
+export const updateSharedTripBodyDaysItemPlannerContextHotelOptionsItemAreaMax = 160;
+
+export const updateSharedTripBodyDaysItemPlannerContextHotelOptionsItemNightlyPriceThbMin = 0;
+
+export const updateSharedTripBodyDaysItemPlannerContextHotelOptionsItemStayTotalThbMin = 0;
+
+export const updateSharedTripBodyDaysItemPlannerContextHotelOptionsItemSourceCurrencyMax = 8;
+
+export const updateSharedTripBodyDaysItemPlannerContextHotelOptionsItemSourceAmountMin = 0;
+
+export const updateSharedTripBodyDaysItemPlannerContextHotelOptionsItemFxRateToThbMin = 0;
+
+export const updateSharedTripBodyDaysItemPlannerContextHotelOptionsItemFxRateDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateSharedTripBodyDaysItemPlannerContextHotelOptionsItemSourceTitleMax = 300;
+
+export const updateSharedTripBodyDaysItemPlannerContextHotelOptionsItemSourceUrlMax = 2048;
+
+export const updateSharedTripBodyDaysItemPlannerContextHotelOptionsItemSourceQuoteMax = 1200;
+
+export const updateSharedTripBodyDaysItemPlannerContextHotelOptionsItemCheckedAtMin = 20;
+export const updateSharedTripBodyDaysItemPlannerContextHotelOptionsItemCheckedAtMax = 40;
+
+export const updateSharedTripBodyDaysItemPlannerContextHotelOptionsMax = 5;
+
+export const updateSharedTripBodyDaysItemBudgetTargetThbMin = 0;
+
+export const updateSharedTripBodyDaysItemBudgetHotelThbMin = 0;
+
+export const updateSharedTripBodyDaysItemBudgetTransitFareThbMin = 0;
+
+export const updateSharedTripBodyDaysItemBudgetKnownCostThbMin = 0;
+
 export const updateSharedTripBodyDaysMax = 14;
 
 
@@ -4482,7 +4928,37 @@ export const UpdateSharedTripBody = zod.object({
   "budgetThb": zod.number().int().min(1).max(updateSharedTripBodyDaysItemPlannerContextBudgetThbMax),
   "durationDays": zod.number().int().min(1).max(updateSharedTripBodyDaysItemPlannerContextDurationDaysMax),
   "travelStyle": zod.enum(['relaxed', 'balanced', 'packed']),
-  "interests": zod.array(zod.string().max(updateSharedTripBodyDaysItemPlannerContextInterestsItemMax)).max(updateSharedTripBodyDaysItemPlannerContextInterestsMax)
+  "interests": zod.array(zod.string().max(updateSharedTripBodyDaysItemPlannerContextInterestsItemMax)).max(updateSharedTripBodyDaysItemPlannerContextInterestsMax),
+  "checkIn": zod.string().regex(updateSharedTripBodyDaysItemPlannerContextCheckInRegExp).optional(),
+  "checkOut": zod.string().regex(updateSharedTripBodyDaysItemPlannerContextCheckOutRegExp).optional(),
+  "guestCount": zod.number().int().min(1).max(updateSharedTripBodyDaysItemPlannerContextGuestCountMax).optional(),
+  "hotelOptions": zod.array(zod.object({
+  "name": zod.string().min(1).max(updateSharedTripBodyDaysItemPlannerContextHotelOptionsItemNameMax),
+  "area": zod.string().max(updateSharedTripBodyDaysItemPlannerContextHotelOptionsItemAreaMax),
+  "nightlyPriceThb": zod.number().int().min(updateSharedTripBodyDaysItemPlannerContextHotelOptionsItemNightlyPriceThbMin).nullable(),
+  "stayTotalThb": zod.number().int().min(updateSharedTripBodyDaysItemPlannerContextHotelOptionsItemStayTotalThbMin).nullable(),
+  "sourceCurrency": zod.string().max(updateSharedTripBodyDaysItemPlannerContextHotelOptionsItemSourceCurrencyMax).nullable(),
+  "sourceAmount": zod.number().min(updateSharedTripBodyDaysItemPlannerContextHotelOptionsItemSourceAmountMin).nullable(),
+  "fxRateToThb": zod.number().min(updateSharedTripBodyDaysItemPlannerContextHotelOptionsItemFxRateToThbMin).nullable(),
+  "fxRateDate": zod.string().regex(updateSharedTripBodyDaysItemPlannerContextHotelOptionsItemFxRateDateRegExp).nullable(),
+  "priceBasis": zod.enum(['per_night', 'total_stay', 'unknown']),
+  "priceMatchedDates": zod.boolean(),
+  "sourceTitle": zod.string().max(updateSharedTripBodyDaysItemPlannerContextHotelOptionsItemSourceTitleMax),
+  "sourceUrl": zod.string().url().max(updateSharedTripBodyDaysItemPlannerContextHotelOptionsItemSourceUrlMax),
+  "sourceQuote": zod.string().max(updateSharedTripBodyDaysItemPlannerContextHotelOptionsItemSourceQuoteMax),
+  "checkedAt": zod.string().min(updateSharedTripBodyDaysItemPlannerContextHotelOptionsItemCheckedAtMin).max(updateSharedTripBodyDaysItemPlannerContextHotelOptionsItemCheckedAtMax),
+  "availabilityStatus": zod.enum(['not_confirmed'])
+})).max(updateSharedTripBodyDaysItemPlannerContextHotelOptionsMax).optional(),
+  "hotelResearchStatus": zod.enum(['available', 'no_results', 'unavailable']).optional()
+}).optional(),
+  "budget": zod.object({
+  "targetThb": zod.number().int().min(updateSharedTripBodyDaysItemBudgetTargetThbMin),
+  "hotelThb": zod.number().int().min(updateSharedTripBodyDaysItemBudgetHotelThbMin).nullable(),
+  "transitFareThb": zod.number().int().min(updateSharedTripBodyDaysItemBudgetTransitFareThbMin).nullable(),
+  "knownCostThb": zod.number().int().min(updateSharedTripBodyDaysItemBudgetKnownCostThbMin),
+  "remainingThb": zod.number().int().nullable(),
+  "status": zod.enum(['within_target', 'over_target', 'incomplete']),
+  "transitStatus": zod.enum(['available', 'partial', 'unavailable'])
 }).optional()
 })).min(1).max(updateSharedTripBodyDaysMax).optional()
 })
@@ -4525,6 +5001,44 @@ export const updateSharedTripResponseDaysItemPlannerContextInterestsItemMax = 60
 
 export const updateSharedTripResponseDaysItemPlannerContextInterestsMax = 10;
 
+export const updateSharedTripResponseDaysItemPlannerContextCheckInRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateSharedTripResponseDaysItemPlannerContextCheckOutRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateSharedTripResponseDaysItemPlannerContextGuestCountMax = 12;
+
+export const updateSharedTripResponseDaysItemPlannerContextHotelOptionsItemNameMax = 200;
+
+export const updateSharedTripResponseDaysItemPlannerContextHotelOptionsItemAreaMax = 160;
+
+export const updateSharedTripResponseDaysItemPlannerContextHotelOptionsItemNightlyPriceThbMin = 0;
+
+export const updateSharedTripResponseDaysItemPlannerContextHotelOptionsItemStayTotalThbMin = 0;
+
+export const updateSharedTripResponseDaysItemPlannerContextHotelOptionsItemSourceCurrencyMax = 8;
+
+export const updateSharedTripResponseDaysItemPlannerContextHotelOptionsItemSourceAmountMin = 0;
+
+export const updateSharedTripResponseDaysItemPlannerContextHotelOptionsItemFxRateToThbMin = 0;
+
+export const updateSharedTripResponseDaysItemPlannerContextHotelOptionsItemFxRateDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateSharedTripResponseDaysItemPlannerContextHotelOptionsItemSourceTitleMax = 300;
+
+export const updateSharedTripResponseDaysItemPlannerContextHotelOptionsItemSourceUrlMax = 2048;
+
+export const updateSharedTripResponseDaysItemPlannerContextHotelOptionsItemSourceQuoteMax = 1200;
+
+export const updateSharedTripResponseDaysItemPlannerContextHotelOptionsItemCheckedAtMin = 20;
+export const updateSharedTripResponseDaysItemPlannerContextHotelOptionsItemCheckedAtMax = 40;
+
+export const updateSharedTripResponseDaysItemPlannerContextHotelOptionsMax = 5;
+
+export const updateSharedTripResponseDaysItemBudgetTargetThbMin = 0;
+
+export const updateSharedTripResponseDaysItemBudgetHotelThbMin = 0;
+
+export const updateSharedTripResponseDaysItemBudgetTransitFareThbMin = 0;
+
+export const updateSharedTripResponseDaysItemBudgetKnownCostThbMin = 0;
+
 
 
 export const UpdateSharedTripResponse = zod.object({
@@ -4562,7 +5076,37 @@ export const UpdateSharedTripResponse = zod.object({
   "budgetThb": zod.number().int().min(1).max(updateSharedTripResponseDaysItemPlannerContextBudgetThbMax),
   "durationDays": zod.number().int().min(1).max(updateSharedTripResponseDaysItemPlannerContextDurationDaysMax),
   "travelStyle": zod.enum(['relaxed', 'balanced', 'packed']),
-  "interests": zod.array(zod.string().max(updateSharedTripResponseDaysItemPlannerContextInterestsItemMax)).max(updateSharedTripResponseDaysItemPlannerContextInterestsMax)
+  "interests": zod.array(zod.string().max(updateSharedTripResponseDaysItemPlannerContextInterestsItemMax)).max(updateSharedTripResponseDaysItemPlannerContextInterestsMax),
+  "checkIn": zod.string().regex(updateSharedTripResponseDaysItemPlannerContextCheckInRegExp).optional(),
+  "checkOut": zod.string().regex(updateSharedTripResponseDaysItemPlannerContextCheckOutRegExp).optional(),
+  "guestCount": zod.number().int().min(1).max(updateSharedTripResponseDaysItemPlannerContextGuestCountMax).optional(),
+  "hotelOptions": zod.array(zod.object({
+  "name": zod.string().min(1).max(updateSharedTripResponseDaysItemPlannerContextHotelOptionsItemNameMax),
+  "area": zod.string().max(updateSharedTripResponseDaysItemPlannerContextHotelOptionsItemAreaMax),
+  "nightlyPriceThb": zod.number().int().min(updateSharedTripResponseDaysItemPlannerContextHotelOptionsItemNightlyPriceThbMin).nullable(),
+  "stayTotalThb": zod.number().int().min(updateSharedTripResponseDaysItemPlannerContextHotelOptionsItemStayTotalThbMin).nullable(),
+  "sourceCurrency": zod.string().max(updateSharedTripResponseDaysItemPlannerContextHotelOptionsItemSourceCurrencyMax).nullable(),
+  "sourceAmount": zod.number().min(updateSharedTripResponseDaysItemPlannerContextHotelOptionsItemSourceAmountMin).nullable(),
+  "fxRateToThb": zod.number().min(updateSharedTripResponseDaysItemPlannerContextHotelOptionsItemFxRateToThbMin).nullable(),
+  "fxRateDate": zod.string().regex(updateSharedTripResponseDaysItemPlannerContextHotelOptionsItemFxRateDateRegExp).nullable(),
+  "priceBasis": zod.enum(['per_night', 'total_stay', 'unknown']),
+  "priceMatchedDates": zod.boolean(),
+  "sourceTitle": zod.string().max(updateSharedTripResponseDaysItemPlannerContextHotelOptionsItemSourceTitleMax),
+  "sourceUrl": zod.string().url().max(updateSharedTripResponseDaysItemPlannerContextHotelOptionsItemSourceUrlMax),
+  "sourceQuote": zod.string().max(updateSharedTripResponseDaysItemPlannerContextHotelOptionsItemSourceQuoteMax),
+  "checkedAt": zod.string().min(updateSharedTripResponseDaysItemPlannerContextHotelOptionsItemCheckedAtMin).max(updateSharedTripResponseDaysItemPlannerContextHotelOptionsItemCheckedAtMax),
+  "availabilityStatus": zod.enum(['not_confirmed'])
+})).max(updateSharedTripResponseDaysItemPlannerContextHotelOptionsMax).optional(),
+  "hotelResearchStatus": zod.enum(['available', 'no_results', 'unavailable']).optional()
+}).optional(),
+  "budget": zod.object({
+  "targetThb": zod.number().int().min(updateSharedTripResponseDaysItemBudgetTargetThbMin),
+  "hotelThb": zod.number().int().min(updateSharedTripResponseDaysItemBudgetHotelThbMin).nullable(),
+  "transitFareThb": zod.number().int().min(updateSharedTripResponseDaysItemBudgetTransitFareThbMin).nullable(),
+  "knownCostThb": zod.number().int().min(updateSharedTripResponseDaysItemBudgetKnownCostThbMin),
+  "remainingThb": zod.number().int().nullable(),
+  "status": zod.enum(['within_target', 'over_target', 'incomplete']),
+  "transitStatus": zod.enum(['available', 'partial', 'unavailable'])
 }).optional()
 })),
   "shareToken": zod.string().nullable(),
@@ -4828,6 +5372,10 @@ export const generateTripPlanBodyBudgetThbMin = 500;
 export const generateTripPlanBodyBudgetThbMax = 5000000;
 export const generateTripPlanBodyBudgetThbMultipleOf = 500;
 
+export const generateTripPlanBodyCheckInRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const generateTripPlanBodyCheckOutRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const generateTripPlanBodyGuestCountMax = 12;
+
 
 
 export const GenerateTripPlanBody = zod.object({
@@ -4850,7 +5398,10 @@ export const GenerateTripPlanBody = zod.object({
   "days": zod.number().int().min(1).max(generateTripPlanBodyDaysMax),
   "interests": zod.array(zod.string().max(generateTripPlanBodyInterestsItemMax)).max(generateTripPlanBodyInterestsMax),
   "travelStyle": zod.enum(['relaxed', 'balanced', 'packed']),
-  "budgetThb": zod.number().int().min(generateTripPlanBodyBudgetThbMin).max(generateTripPlanBodyBudgetThbMax).multipleOf(generateTripPlanBodyBudgetThbMultipleOf)
+  "budgetThb": zod.number().int().min(generateTripPlanBodyBudgetThbMin).max(generateTripPlanBodyBudgetThbMax).multipleOf(generateTripPlanBodyBudgetThbMultipleOf),
+  "checkIn": zod.string().regex(generateTripPlanBodyCheckInRegExp),
+  "checkOut": zod.string().regex(generateTripPlanBodyCheckOutRegExp),
+  "guestCount": zod.number().int().min(1).max(generateTripPlanBodyGuestCountMax)
 })
 
 export const generateTripPlanResponseOriginIdMax = 128;
@@ -4887,6 +5438,40 @@ export const generateTripPlanResponseBudgetThbMin = 500;
 export const generateTripPlanResponseBudgetThbMax = 5000000;
 export const generateTripPlanResponseBudgetThbMultipleOf = 500;
 
+export const generateTripPlanResponseHotelOptionsItemNameMax = 200;
+
+export const generateTripPlanResponseHotelOptionsItemAreaMax = 160;
+
+export const generateTripPlanResponseHotelOptionsItemNightlyPriceThbMin = 0;
+
+export const generateTripPlanResponseHotelOptionsItemStayTotalThbMin = 0;
+
+export const generateTripPlanResponseHotelOptionsItemSourceCurrencyMax = 8;
+
+export const generateTripPlanResponseHotelOptionsItemSourceAmountMin = 0;
+
+export const generateTripPlanResponseHotelOptionsItemFxRateToThbMin = 0;
+
+export const generateTripPlanResponseHotelOptionsItemFxRateDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const generateTripPlanResponseHotelOptionsItemSourceTitleMax = 300;
+
+export const generateTripPlanResponseHotelOptionsItemSourceUrlMax = 2048;
+
+export const generateTripPlanResponseHotelOptionsItemSourceQuoteMax = 1200;
+
+export const generateTripPlanResponseHotelOptionsItemCheckedAtMin = 20;
+export const generateTripPlanResponseHotelOptionsItemCheckedAtMax = 40;
+
+export const generateTripPlanResponseHotelOptionsMax = 5;
+
+export const generateTripPlanResponseDaysItemBudgetTargetThbMin = 0;
+
+export const generateTripPlanResponseDaysItemBudgetHotelThbMin = 0;
+
+export const generateTripPlanResponseDaysItemBudgetTransitFareThbMin = 0;
+
+export const generateTripPlanResponseDaysItemBudgetKnownCostThbMin = 0;
+
 export const generateTripPlanResponseDaysMax = 14;
 
 
@@ -4911,6 +5496,24 @@ export const GenerateTripPlanResponse = zod.object({
   "longitude": zod.number().min(generateTripPlanResponseDestinationsItemLongitudeMin).max(generateTripPlanResponseDestinationsItemLongitudeMax)
 })).min(1).max(generateTripPlanResponseDestinationsMax),
   "budgetThb": zod.number().int().min(generateTripPlanResponseBudgetThbMin).max(generateTripPlanResponseBudgetThbMax).multipleOf(generateTripPlanResponseBudgetThbMultipleOf),
+  "hotelOptions": zod.array(zod.object({
+  "name": zod.string().min(1).max(generateTripPlanResponseHotelOptionsItemNameMax),
+  "area": zod.string().max(generateTripPlanResponseHotelOptionsItemAreaMax),
+  "nightlyPriceThb": zod.number().int().min(generateTripPlanResponseHotelOptionsItemNightlyPriceThbMin).nullable(),
+  "stayTotalThb": zod.number().int().min(generateTripPlanResponseHotelOptionsItemStayTotalThbMin).nullable(),
+  "sourceCurrency": zod.string().max(generateTripPlanResponseHotelOptionsItemSourceCurrencyMax).nullable(),
+  "sourceAmount": zod.number().min(generateTripPlanResponseHotelOptionsItemSourceAmountMin).nullable(),
+  "fxRateToThb": zod.number().min(generateTripPlanResponseHotelOptionsItemFxRateToThbMin).nullable(),
+  "fxRateDate": zod.string().regex(generateTripPlanResponseHotelOptionsItemFxRateDateRegExp).nullable(),
+  "priceBasis": zod.enum(['per_night', 'total_stay', 'unknown']),
+  "priceMatchedDates": zod.boolean(),
+  "sourceTitle": zod.string().max(generateTripPlanResponseHotelOptionsItemSourceTitleMax),
+  "sourceUrl": zod.string().url().max(generateTripPlanResponseHotelOptionsItemSourceUrlMax),
+  "sourceQuote": zod.string().max(generateTripPlanResponseHotelOptionsItemSourceQuoteMax),
+  "checkedAt": zod.string().min(generateTripPlanResponseHotelOptionsItemCheckedAtMin).max(generateTripPlanResponseHotelOptionsItemCheckedAtMax),
+  "availabilityStatus": zod.enum(['not_confirmed'])
+})).max(generateTripPlanResponseHotelOptionsMax),
+  "hotelResearchStatus": zod.enum(['available', 'no_results', 'unavailable']),
   "days": zod.array(zod.object({
   "day": zod.number().int(),
   "title": zod.string(),
@@ -4921,7 +5524,16 @@ export const GenerateTripPlanResponse = zod.object({
   "time": zod.string(),
   "reason": zod.string(),
   "transitTip": zod.string()
-}))
+})),
+  "budget": zod.object({
+  "targetThb": zod.number().int().min(generateTripPlanResponseDaysItemBudgetTargetThbMin),
+  "hotelThb": zod.number().int().min(generateTripPlanResponseDaysItemBudgetHotelThbMin).nullable(),
+  "transitFareThb": zod.number().int().min(generateTripPlanResponseDaysItemBudgetTransitFareThbMin).nullable(),
+  "knownCostThb": zod.number().int().min(generateTripPlanResponseDaysItemBudgetKnownCostThbMin),
+  "remainingThb": zod.number().int().nullable(),
+  "status": zod.enum(['within_target', 'over_target', 'incomplete']),
+  "transitStatus": zod.enum(['available', 'partial', 'unavailable'])
+})
 })).min(1).max(generateTripPlanResponseDaysMax)
 })
 

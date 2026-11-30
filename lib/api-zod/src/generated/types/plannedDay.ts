@@ -6,10 +6,12 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { PlannedStop } from './plannedStop';
+import type { TripDayBudget } from './tripDayBudget';
 
 export interface PlannedDay {
   day: number;
   title: string;
   area: string;
   stops: PlannedStop[];
+  budget: TripDayBudget;
 }

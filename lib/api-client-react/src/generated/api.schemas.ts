@@ -3156,6 +3156,85 @@ export const TripPlannerContextTravelStyle = {
   packed: 'packed',
 } as const;
 
+export type TripHotelOptionPriceBasis = typeof TripHotelOptionPriceBasis[keyof typeof TripHotelOptionPriceBasis];
+
+
+export const TripHotelOptionPriceBasis = {
+  per_night: 'per_night',
+  total_stay: 'total_stay',
+  unknown: 'unknown',
+} as const;
+
+export type TripHotelOptionAvailabilityStatus = typeof TripHotelOptionAvailabilityStatus[keyof typeof TripHotelOptionAvailabilityStatus];
+
+
+export const TripHotelOptionAvailabilityStatus = {
+  not_confirmed: 'not_confirmed',
+} as const;
+
+export interface TripHotelOption {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  name: string;
+  /** @maxLength 160 */
+  area: string;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  nightlyPriceThb: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  stayTotalThb: number | null;
+  /**
+     * @maxLength 8
+     * @nullable
+     */
+  sourceCurrency: string | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  sourceAmount: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  fxRateToThb: number | null;
+  /**
+     * @nullable
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+  fxRateDate: string | null;
+  priceBasis: TripHotelOptionPriceBasis;
+  priceMatchedDates: boolean;
+  /** @maxLength 300 */
+  sourceTitle: string;
+  /** @maxLength 2048 */
+  sourceUrl: string;
+  /** @maxLength 1200 */
+  sourceQuote: string;
+  /**
+     * @minLength 20
+     * @maxLength 40
+     */
+  checkedAt: string;
+  availabilityStatus: TripHotelOptionAvailabilityStatus;
+}
+
+export type TripPlannerContextHotelResearchStatus = typeof TripPlannerContextHotelResearchStatus[keyof typeof TripPlannerContextHotelResearchStatus];
+
+
+export const TripPlannerContextHotelResearchStatus = {
+  available: 'available',
+  no_results: 'no_results',
+  unavailable: 'unavailable',
+} as const;
+
 export interface TripPlannerContext {
   origin: TripPlannerLocation;
   /**
@@ -3179,6 +3258,57 @@ export interface TripPlannerContext {
      * @items.maxLength 60
      */
   interests: string[];
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  checkIn?: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  checkOut?: string;
+  /**
+     * @minimum 1
+     * @maximum 12
+     */
+  guestCount?: number;
+  /** @maxItems 5 */
+  hotelOptions?: TripHotelOption[];
+  hotelResearchStatus?: TripPlannerContextHotelResearchStatus;
+}
+
+export type TripDayBudgetStatus = typeof TripDayBudgetStatus[keyof typeof TripDayBudgetStatus];
+
+
+export const TripDayBudgetStatus = {
+  within_target: 'within_target',
+  over_target: 'over_target',
+  incomplete: 'incomplete',
+} as const;
+
+export type TripDayBudgetTransitStatus = typeof TripDayBudgetTransitStatus[keyof typeof TripDayBudgetTransitStatus];
+
+
+export const TripDayBudgetTransitStatus = {
+  available: 'available',
+  partial: 'partial',
+  unavailable: 'unavailable',
+} as const;
+
+export interface TripDayBudget {
+  /** @minimum 0 */
+  targetThb: number;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  hotelThb: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  transitFareThb: number | null;
+  /** @minimum 0 */
+  knownCostThb: number;
+  /** @nullable */
+  remainingThb: number | null;
+  status: TripDayBudgetStatus;
+  transitStatus: TripDayBudgetTransitStatus;
 }
 
 export interface TripDay {
@@ -3187,6 +3317,7 @@ export interface TripDay {
   area: string;
   stops: TripStop[];
   plannerContext?: TripPlannerContext;
+  budget?: TripDayBudget;
 }
 
 export interface Trip {
@@ -3364,6 +3495,15 @@ export interface TripPlanRequest {
      * @maximum 5000000
      */
   budgetThb: number;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  checkIn: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  checkOut: string;
+  /**
+     * @minimum 1
+     * @maximum 12
+     */
+  guestCount: number;
 }
 
 export interface PlannedStop {
@@ -3379,7 +3519,17 @@ export interface PlannedDay {
   title: string;
   area: string;
   stops: PlannedStop[];
+  budget: TripDayBudget;
 }
+
+export type TripPlanHotelResearchStatus = typeof TripPlanHotelResearchStatus[keyof typeof TripPlanHotelResearchStatus];
+
+
+export const TripPlanHotelResearchStatus = {
+  available: 'available',
+  no_results: 'no_results',
+  unavailable: 'unavailable',
+} as const;
 
 export interface TripPlan {
   title: string;
@@ -3395,6 +3545,9 @@ export interface TripPlan {
      * @maximum 5000000
      */
   budgetThb: number;
+  /** @maxItems 5 */
+  hotelOptions: TripHotelOption[];
+  hotelResearchStatus: TripPlanHotelResearchStatus;
   /**
      * @minItems 1
      * @maxItems 14

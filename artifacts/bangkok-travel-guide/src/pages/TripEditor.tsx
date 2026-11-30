@@ -7,6 +7,7 @@ import type { TripDay, TripStop } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { AppShell, ErrorPanel, LoadingPanel, SignInNudge } from '../components/AppShell';
 import { guideEntries } from '../data/guide';
+import { TripDayBudgetCard, TripHotelResearch } from '../components/TripCosts';
 
 function newDay(index: number): TripDay { return { id: `day-${Date.now()}-${index}`, title: `Day ${index + 1}`, area: 'Choose an area', stops: [] }; }
 function newStop(placeId: string, title: string): TripStop { return { placeId, title, time: '10:00', note: '', transitTip: '' }; }
@@ -93,14 +94,24 @@ export default function TripEditor() {
           <span aria-hidden="true"> · </span>
           Budget target: {new Intl.NumberFormat(undefined, { style: "currency", currency: "THB", maximumFractionDigits: 0 }).format(trip.days[0].plannerContext.budgetThb)}
         </small>
-        <small>Budget, fares and transport details are not live quotes.</small>
+        <small>Hotel research is not a booking. Rail fares use the site’s formulas, not official live quotes. Food and admission costs are excluded.</small>
       </section>
+    )}
+    {trip.days[0]?.plannerContext && (
+      <TripHotelResearch
+        options={trip.days[0].plannerContext.hotelOptions}
+        status={trip.days[0].plannerContext.hotelResearchStatus}
+        checkIn={trip.days[0].plannerContext.checkIn}
+        checkOut={trip.days[0].plannerContext.checkOut}
+        guestCount={trip.days[0].plannerContext.guestCount}
+      />
     )}
     <section className="share-panel"><div className="share-icon"><Share2 size={18} /></div><div className="share-copy"><span className="mini-label">SHARE ITINERARY</span><h2>Invite people to this trip.</h2><p>Signed-in travelers with the link can view the itinerary. Replacing or revoking the link ends access through the old URL.</p>{trip.shareToken && <p className="share-access-status" role="status">Current link: <strong>{trip.shareEditable ? 'Editable' : 'Read-only'}</strong></p>}</div><label className="toggle-label"><input type="checkbox" checked={shareEditable} onChange={(event) => setShareEditable(event.target.checked)} /> Allow collaborators to edit</label><button className="button-secondary" onClick={share} disabled={shareTrip.isPending || revokeTripShare.isPending}>{shareTrip.isPending ? 'Creating…' : trip.shareToken ? 'Replace link' : 'Create link'} <ArrowUpRight size={14} /></button>{trip.shareToken && <><button className="icon-button" onClick={copyLink} aria-label="Copy sharing link"><Copy size={16} /></button><button className="text-button" onClick={revokeShare} disabled={revokeTripShare.isPending || shareTrip.isPending}>{revokeTripShare.isPending ? 'Revoking…' : 'Revoke link'}</button></>}</section>
     <div className="days-list">
       {days.map((day, dayIndex) => <section className="day-card" key={day.id}>
         <div className="day-head"><span className="day-number">DAY {String(dayIndex + 1).padStart(2, '0')}</span><button className="text-button remove-day" onClick={() => { if (days.length < 2) return; setDays((items) => items.filter((_, index) => index !== dayIndex)); setDirty(true); }}>Remove day</button></div>
         <div className="day-fields"><label>Day title<input value={day.title} onChange={(event) => changeDay(dayIndex, { title: event.target.value })} /></label><label>Neighborhood / area<input value={day.area} onChange={(event) => changeDay(dayIndex, { area: event.target.value })} /></label></div>
+        <TripDayBudgetCard budget={day.budget} />
         <div className="stops-list">{day.stops.map((stop, stopIndex) => <article className="stop-row" key={`${stop.placeId}-${stopIndex}`}>
           <div className="stop-time"><input aria-label="Stop time" value={stop.time} onChange={(event) => changeStop(dayIndex, stopIndex, { time: event.target.value })} /></div><div className="stop-form">
             <label>Place<select value={stop.placeId} onChange={(event) => { const entry = guideEntries.find((item) => item.id === event.target.value); changeStop(dayIndex, stopIndex, { placeId: event.target.value, title: entry?.name ?? event.target.value }); }}><option value={stop.placeId}>{stop.title}</option>{guideEntries.filter((entry) => entry.id !== stop.placeId).map((entry) => <option key={entry.id} value={entry.id}>{entry.name} · {entry.category}</option>)}</select></label>

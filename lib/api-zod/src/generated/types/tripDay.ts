@@ -5,6 +5,7 @@
  * Bangkok travel guide API
  * OpenAPI spec version: 0.1.0
  */
+import type { TripDayBudget } from './tripDayBudget';
 import type { TripPlannerContext } from './tripPlannerContext';
 import type { TripStop } from './tripStop';
 
@@ -14,4 +15,5 @@ export interface TripDay {
   area: string;
   stops: TripStop[];
   plannerContext?: TripPlannerContext;
+  budget?: TripDayBudget;
 }

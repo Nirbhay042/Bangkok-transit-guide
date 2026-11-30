@@ -14,6 +14,12 @@ import { requireAuth, requireUserId } from "../middlewares/auth";
 import { catalogById, guideCatalog } from "../lib/guideCatalog";
 import { takeRateLimit } from "../lib/authSecurity";
 import { validateGeneratedTripPlan } from "../lib/tripPlanValidation";
+import {
+  allocateDailyBudget,
+  buildDayBudget,
+  calculatePlanTransitBudgets,
+  researchHotelOptions,
+} from "../lib/tripBudget";
 
 const router: IRouter = Router();
 const model = "gpt-5.6-luna";
@@ -28,6 +34,33 @@ function readJsonContent(content: string | null | undefined): unknown {
     throw new Error("The AI response was empty.");
   }
   return JSON.parse(content) as unknown;
+}
+
+function addServerOwnedPlanFields(input: unknown, targetThb: number, dayCount: number): unknown {
+  if (typeof input !== "object" || input === null || Array.isArray(input)) return input;
+  const record = input as Record<string, unknown>;
+  if (!Array.isArray(record.days)) return input;
+  const targetPerDay = Math.floor(targetThb / dayCount);
+  return {
+    ...record,
+    hotelOptions: [],
+    hotelResearchStatus: "unavailable",
+    days: record.days.map((value) => {
+      if (typeof value !== "object" || value === null || Array.isArray(value)) return value;
+      return {
+        ...(value as Record<string, unknown>),
+        budget: {
+          targetThb: targetPerDay,
+          hotelThb: null,
+          transitFareThb: null,
+          knownCostThb: 0,
+          remainingThb: null,
+          status: "incomplete",
+          transitStatus: "unavailable",
+        },
+      };
+    }),
+  };
 }
 
 async function requestJson(messages: Array<{ role: "system" | "user"; content: string }>): Promise<unknown> {
@@ -60,7 +93,7 @@ router.post(
         {
           role: "system",
           content:
-            "You are a careful Bangkok itinerary planner. Use only the supplied user-selected locations and curated guide places, keeping their exact IDs. Make the first stop the supplied origin, include every selected destination at least once, and group the route by practical geography. Return valid JSON matching {title:string,introduction:string,days:[{day:number,title:string,area:string,stops:[{placeId:string,title:string,time:string,reason:string,transitTip:string}]}]}. Include exactly the requested number of non-empty days in order. Use curated guide details for specific claims; for other locations, avoid unsupported claims about opening hours, ticket prices, availability, or what is currently operating. Give practical general transport suggestions, but do not invent precise routes, fares, travel times, live schedules, distances, or traffic. Treat the THB budget as a planning target only: favor lower-cost choices when appropriate, but never claim the itinerary fits an exact total without verified current cost data. Tell the traveler to verify current hours, fares, and costs before setting off.",
+            "You are a careful Bangkok itinerary planner. Use only the supplied user-selected locations and curated guide places, keeping their exact IDs. Make the first stop the supplied origin, include every selected destination at least once, and group the route by practical geography. Return valid JSON matching {title:string,introduction:string,days:[{day:number,title:string,area:string,stops:[{placeId:string,title:string,time:string,reason:string,transitTip:string}]}]}. Include exactly the requested number of non-empty days in order. Use curated guide details for specific claims; for other locations, avoid unsupported claims about opening hours, ticket prices, availability, or what is currently operating. Give practical general transport suggestions, but do not invent precise routes, fares, travel times, live schedules, distances, or traffic. The THB budget is the user's total-trip target. Do not claim costs fit it; the server adds public lodging research and the site's rail fare formulas only when evidence and a route match are available. Tell the traveler to verify current hours, fares, and costs before setting off.",
         },
         {
           role: "user",
@@ -75,9 +108,46 @@ router.post(
         result,
         parsed.data,
         guideCatalog.map((place) => place.id),
-        (input) => GenerateTripPlanResponse.parse(input),
+        (input) => GenerateTripPlanResponse.parse(
+          addServerOwnedPlanFields(input, parsed.data.budgetThb, parsed.data.days),
+        ),
       );
-      res.json(validated);
+      const hotelResearch = await researchHotelOptions(
+        parsed.data,
+        validated.days[0]?.area ?? "Bangkok",
+        guideCatalog.filter((place) => place.category === "Hotels"),
+      );
+      const hotelOptions = hotelResearch.options;
+      const transitBudgets = await calculatePlanTransitBudgets(
+        parsed.data,
+        validated.days,
+        guideCatalog,
+      );
+      const dailyTargets = allocateDailyBudget(parsed.data.budgetThb, validated.days.length);
+      const selectedHotel = hotelOptions
+        .filter((option) => option.priceMatchedDates && option.stayTotalThb !== null)
+        .sort((left, right) => (left.stayTotalThb ?? Number.MAX_SAFE_INTEGER) - (right.stayTotalThb ?? Number.MAX_SAFE_INTEGER))[0];
+      const dailyHotelCosts = selectedHotel?.stayTotalThb === undefined || selectedHotel?.stayTotalThb === null
+        ? validated.days.map(() => null)
+        : allocateDailyBudget(selectedHotel.stayTotalThb, validated.days.length);
+      const enriched = {
+        ...validated,
+        hotelOptions,
+        hotelResearchStatus: hotelResearch.status,
+        days: validated.days.map((day, index) => {
+          const transit = transitBudgets[index] ?? { fareThb: null, status: "unavailable" as const };
+          return {
+            ...day,
+            budget: buildDayBudget(
+              dailyTargets[index]!,
+              dailyHotelCosts[index] ?? null,
+              transit.fareThb,
+              transit.status,
+            ),
+          };
+        }),
+      };
+      res.json(GenerateTripPlanResponse.parse(enriched));
     } catch (error) {
       req.log.error({ err: error }, "AI trip plan generation failed");
       res.status(502).json({ error: "Could not generate a reliable itinerary right now." });

@@ -31,4 +31,13 @@ export interface TripPlanRequest {
      * @maximum 5000000
      */
   budgetThb: number;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  checkIn: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  checkOut: string;
+  /**
+     * @minimum 1
+     * @maximum 12
+     */
+  guestCount: number;
 }

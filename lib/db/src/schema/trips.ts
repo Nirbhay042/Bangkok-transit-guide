@@ -36,6 +36,39 @@ export interface TripPlannerContext {
   durationDays: number;
   travelStyle: "relaxed" | "balanced" | "packed";
   interests: string[];
+  checkIn?: string;
+  checkOut?: string;
+  guestCount?: number;
+  hotelOptions?: TripHotelOption[];
+  hotelResearchStatus?: "available" | "no_results" | "unavailable";
+}
+
+export interface TripHotelOption {
+  name: string;
+  area: string;
+  nightlyPriceThb: number | null;
+  stayTotalThb: number | null;
+  sourceCurrency: string | null;
+  sourceAmount: number | null;
+  fxRateToThb: number | null;
+  fxRateDate: string | null;
+  priceBasis: "per_night" | "total_stay" | "unknown";
+  priceMatchedDates: boolean;
+  sourceTitle: string;
+  sourceUrl: string;
+  sourceQuote: string;
+  checkedAt: string;
+  availabilityStatus: "not_confirmed";
+}
+
+export interface TripDayBudget {
+  targetThb: number;
+  hotelThb: number | null;
+  transitFareThb: number | null;
+  knownCostThb: number;
+  remainingThb: number | null;
+  status: "within_target" | "over_target" | "incomplete";
+  transitStatus: "available" | "partial" | "unavailable";
 }
 
 export interface TripDay {
@@ -44,6 +77,7 @@ export interface TripDay {
   area: string;
   stops: TripStop[];
   plannerContext?: TripPlannerContext;
+  budget?: TripDayBudget;
 }
 
 export const tripsTable = pgTable(

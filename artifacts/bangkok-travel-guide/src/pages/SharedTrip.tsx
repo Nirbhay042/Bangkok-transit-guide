@@ -5,6 +5,7 @@ import { ArrowRight, MapPin, PencilLine, TrainFront } from 'lucide-react';
 import { useGetSharedTrip, useUpdateSharedTrip, getGetSharedTripQueryKey } from '@workspace/api-client-react';
 import type { TripDay } from '@workspace/api-client-react';
 import { AppShell, ErrorPanel, LoadingPanel, SignInNudge } from '../components/AppShell';
+import { TripDayBudgetCard, TripHotelResearch } from '../components/TripCosts';
 
 export default function SharedTripPage() {
   const { token = '' } = useParams<{ token: string }>();
@@ -46,12 +47,22 @@ export default function SharedTripPage() {
           <span aria-hidden="true"> · </span>
           Budget target: {new Intl.NumberFormat(undefined, { style: "currency", currency: "THB", maximumFractionDigits: 0 }).format(data.trip.days[0].plannerContext.budgetThb)}
         </small>
-        <small>Budget, fares and transport details are not live quotes.</small>
+        <small>Hotel research is not a booking. Rail fares use the site’s formulas, not official live quotes. Food and admission costs are excluded.</small>
       </section>
+    )}
+    {data.trip.days[0]?.plannerContext && (
+      <TripHotelResearch
+        options={data.trip.days[0].plannerContext.hotelOptions}
+        status={data.trip.days[0].plannerContext.hotelResearchStatus}
+        checkIn={data.trip.days[0].plannerContext.checkIn}
+        checkOut={data.trip.days[0].plannerContext.checkOut}
+        guestCount={data.trip.days[0].plannerContext.guestCount}
+      />
     )}
     <div className="shared-trip-overview"><span><MapPin size={15} />{areaCount} neighborhoods</span><span><TrainFront size={15} />Transit notes included</span><span>Shared by {data.ownerName}</span></div>
     <div className="shared-days">{(editing ? days : data.trip.days).map((day, index) => <section className="shared-day" key={day.id}>
       <div className="shared-day-heading"><span className="day-number">{`Day ${String(index + 1).padStart(2, '0')}`}</span><h2 translate="no">{day.title}</h2><span className="area-chip" translate="no">{day.area}</span></div>
+      <TripDayBudgetCard budget={day.budget} />
       {(day.stops.length > 0 ? day.stops : [{ placeId: '', title: 'Free time', time: 'Any time', note: 'No stops have been added to this day yet.', transitTip: '' }]).map((stop, stopIndex) => {
         const isFallbackStop = !stop.placeId && stop.title === 'Free time';
         return <article className="shared-stop" key={`${stop.placeId}-${stopIndex}`}>

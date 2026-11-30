@@ -5,6 +5,8 @@
  * Bangkok travel guide API
  * OpenAPI spec version: 0.1.0
  */
+import type { TripHotelOption } from './tripHotelOption';
+import type { TripPlannerContextHotelResearchStatus } from './tripPlannerContextHotelResearchStatus';
 import type { TripPlannerContextTravelStyle } from './tripPlannerContextTravelStyle';
 import type { TripPlannerLocation } from './tripPlannerLocation';
 
@@ -31,4 +33,16 @@ export interface TripPlannerContext {
      * @items.maxLength 60
      */
   interests: string[];
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  checkIn?: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  checkOut?: string;
+  /**
+     * @minimum 1
+     * @maximum 12
+     */
+  guestCount?: number;
+  /** @maxItems 5 */
+  hotelOptions?: TripHotelOption[];
+  hotelResearchStatus?: TripPlannerContextHotelResearchStatus;
 }
