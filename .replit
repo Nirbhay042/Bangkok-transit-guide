@@ -152,6 +152,10 @@ RAZORPAY_PLAN_CURRENCY = "USD"
 RAZORPAY_PLAN_DESCRIPTION = "One-time US$1.30 payment for seven days of Premium access. Access expires automatically; no recurring charges."
 RAZORPAY_PLAN_NAME = "Bangkok Transit Guide Premium 7-Day Pass"
 RAZORPAY_PASS_DURATION_DAYS = "7"
+PHOTON_BASE_URL = "https://geocode.bangkoktransitguide.com"
+OVERPASS_BASE_URL = "https://overpass.bangkoktransitguide.com/api/"
+VALHALLA_BASE_URL = "https://routing.bangkoktransitguide.com"
+MOTIS_BASE_URL = "https://transit.bangkoktransitguide.com"
 
 [nix]
 channel = "stable-25_05"
