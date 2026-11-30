@@ -60,6 +60,19 @@ function HomeStyleMobileNavbar({ isTraveler, currentPath, customHeaderLinks, sit
       <Link className="wordmark" href="/" aria-label="Bangkok Transit Guide home" onClick={() => setMenuOpen(false)}>
         <TransitBrandLockup siteName={siteName} />
       </Link>
+      <div className="home-nav-actions">
+        <PwaInstallHeaderButton />
+        <Link className="home-icon-action" href="/notifications" aria-label="Notifications" title="Notifications">
+          <Bell size={18} aria-hidden="true" />
+        </Link>
+        <SettingsMenu />
+        {!isTraveler && (
+          <div className="auth-actions" aria-label="Account">
+            <Link className="auth-link-sign-in" href="/sign-in">Sign in</Link>
+            <Link className="auth-link-sign-up" href="/sign-up">Sign up</Link>
+          </div>
+        )}
+      </div>
       <button
         ref={toggleRef}
         className="menu-toggle"
@@ -87,19 +100,6 @@ function HomeStyleMobileNavbar({ isTraveler, currentPath, customHeaderLinks, sit
         {isTraveler && <Link href="/dashboard" onClick={() => setMenuOpen(false)}>Map</Link>}
         {isTraveler && <Link className="home-mobile-menu-link" href="/trips" onClick={() => setMenuOpen(false)}>Plan a trip</Link>}
       </nav>
-      <div className="home-nav-actions">
-        <PwaInstallHeaderButton />
-        <Link className="home-icon-action" href="/notifications" aria-label="Notifications" title="Notifications">
-          <Bell size={18} aria-hidden="true" />
-        </Link>
-        <SettingsMenu />
-        {!isTraveler && (
-          <div className="auth-actions" aria-label="Account">
-            <Link className="auth-link-sign-in" href="/sign-in">Sign in</Link>
-            <Link className="auth-link-sign-up" href="/sign-up">Sign up</Link>
-          </div>
-        )}
-      </div>
     </header>
   );
 }
@@ -271,6 +271,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
   const shellClasses = [
     'planner-shell',
     currentPath === '/dashboard' ? 'planner-shell--map-page' : '',
+    currentPath === '/settings' ? 'planner-shell--settings-page' : '',
     isGuideCategoryPage ? 'planner-shell--category-page' : '',
     hasMobileGuideNav ? 'planner-shell--mobile-guide-nav' : '',
     useHomeStyleMobileNav ? 'planner-shell--home-mobile-nav' : '',

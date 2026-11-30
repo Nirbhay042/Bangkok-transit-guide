@@ -16,7 +16,7 @@ const countryNames: Record<AppLocale, string[]> = {
   th: ['จีน', 'อินเดีย', 'รัสเซีย', 'เวียดนาม', 'เกาหลีใต้', 'ไต้หวัน', 'อินโดนีเซีย', 'ญี่ปุ่น', 'สหราชอาณาจักร', 'เยอรมนี', 'ประเทศไทย'],
 };
 
-export function LanguageMenu() {
+export function LanguageMenu({ onSelection }: { onSelection?: () => void } = {}) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const { locale, setLocale, languageLabel } = useLanguage();
@@ -76,6 +76,7 @@ export function LanguageMenu() {
                 event.stopPropagation();
                 setLocale(option.locale);
                 setOpen(false);
+                onSelection?.();
               }}
               data-testid={`button-language-${option.locale}`}
             >

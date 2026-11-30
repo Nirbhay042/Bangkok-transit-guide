@@ -75,7 +75,7 @@ export function SettingsMenu() {
               <Globe2 size={16} aria-hidden="true" />
               {getStaticTranslation(locale, 'Language')}
             </span>
-            <LanguageMenu />
+            <LanguageMenu onSelection={close} />
           </div>
           {isSignedIn && <AdminPageLink className="settings-menu__item" onClick={close} />}
         </div>

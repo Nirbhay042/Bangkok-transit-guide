@@ -5442,6 +5442,77 @@ main[style*="min-height: 100dvh"] {
   }
 }
 
+@media (max-width: 650px) {
+  .planner-shell--home-mobile-nav .home-mobile-nav-shell > .home-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+    padding-inline: 12px;
+  }
+  .planner-shell--home-mobile-nav .home-mobile-nav-shell .home-topbar > .wordmark {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-right: auto;
+  }
+  .planner-shell--home-mobile-nav .home-mobile-nav-shell .home-nav-actions {
+    flex: 0 1 auto;
+    gap: 4px;
+    margin: 0;
+  }
+  .planner-shell--home-mobile-nav .home-mobile-nav-shell .home-nav-actions > .pwa-install-header-button,
+  .planner-shell--home-mobile-nav .home-mobile-nav-shell .home-nav-actions > .home-icon-action {
+    width: 34px;
+    height: 34px;
+  }
+  .planner-shell--home-mobile-nav .home-mobile-nav-shell .home-nav-actions .settings-menu__trigger {
+    width: 34px;
+    height: 34px;
+  }
+  .planner-shell--home-mobile-nav .home-mobile-nav-shell .home-nav-actions .auth-actions {
+    gap: 3px;
+  }
+  .planner-shell--home-mobile-nav .home-mobile-nav-shell .home-nav-actions .auth-actions a {
+    min-height: 34px;
+    font-size: 10px;
+  }
+  .planner-shell--home-mobile-nav .home-mobile-nav-shell .home-nav-actions .auth-link-sign-up {
+    padding: 8px 7px;
+  }
+  .planner-shell--home-mobile-nav .home-mobile-nav-shell .home-topbar > .menu-toggle {
+    display: grid;
+    flex: 0 0 36px;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--bkk-gradient, linear-gradient(135deg, #2563eb, #9333ea));
+    color: #fff;
+    box-shadow: 0 5px 14px rgb(112 69 220 / 20%);
+  }
+}
+
+.planner-shell--settings-page > .planner-topbar {
+  justify-content: flex-start;
+  gap: clamp(10px, 1.2vw, 18px);
+}
+.planner-shell--settings-page > .planner-topbar > .wordmark {
+  order: 0;
+  margin-right: auto;
+}
+.planner-shell--settings-page > .planner-topbar > .planner-nav {
+  order: 1;
+  margin-left: 0;
+  gap: clamp(10px, 1.15vw, 17px);
+}
+.planner-shell--settings-page > .planner-topbar > .pwa-install-header-button { order: 2; }
+.planner-shell--settings-page > .planner-topbar > .settings-menu { order: 3; }
+.planner-shell--settings-page > .planner-topbar > .planner-menu-toggle { order: 4; }
+
 #top > .home-topbar .home-nav-actions { gap: 8px; }
 #top > .home-topbar .home-icon-action {
   display: inline-grid;
