@@ -33,6 +33,22 @@ export default function SharedTripPage() {
     {saved && <div className="notice-bar" role="status">Your updates are saved for everyone with this link.</div>}
     {update.isError && <div className="error-panel" role="alert"><strong>Changes did not stick.</strong><p>We could not save the shared itinerary. Please try again.</p></div>}
     {editing && <div className="collab-banner"><PencilLine size={16} /><span>You can edit this itinerary. Changes are visible to everyone using the link.</span><button className="button-primary" onClick={saveEdits} disabled={update.isPending}>{update.isPending ? 'Saving…' : 'Save shared changes'}</button><button className="text-button" onClick={() => setEditing(false)}>Cancel</button></div>}
+    {data.trip.days[0]?.plannerContext && (
+      <section className="trip-saved-context" aria-label="AI planner settings">
+        <span className="mini-label">AI PLAN SETTINGS</span>
+        <p>
+          <strong>From:</strong> <span translate="no">{data.trip.days[0].plannerContext.origin.name}</span>
+          <span aria-hidden="true"> · </span>
+          <strong>Stops:</strong> <span translate="no">{data.trip.days[0].plannerContext.destinations.map((place) => place.name).join(" → ")}</span>
+        </p>
+        <small>
+          {data.trip.days[0].plannerContext.durationDays} days
+          <span aria-hidden="true"> · </span>
+          Budget target: {new Intl.NumberFormat(undefined, { style: "currency", currency: "THB", maximumFractionDigits: 0 }).format(data.trip.days[0].plannerContext.budgetThb)}
+        </small>
+        <small>Budget, fares and transport details are not live quotes.</small>
+      </section>
+    )}
     <div className="shared-trip-overview"><span><MapPin size={15} />{areaCount} neighborhoods</span><span><TrainFront size={15} />Transit notes included</span><span>Shared by {data.ownerName}</span></div>
     <div className="shared-days">{(editing ? days : data.trip.days).map((day, index) => <section className="shared-day" key={day.id}>
       <div className="shared-day-heading"><span className="day-number">{`Day ${String(index + 1).padStart(2, '0')}`}</span><h2 translate="no">{day.title}</h2><span className="area-chip" translate="no">{day.area}</span></div>

@@ -20,11 +20,30 @@ export interface TripStop {
   transitTip: string;
 }
 
+export interface TripPlannerLocation {
+  id: string;
+  name: string;
+  address: string;
+  category: string;
+  latitude: number;
+  longitude: number;
+}
+
+export interface TripPlannerContext {
+  origin: TripPlannerLocation;
+  destinations: TripPlannerLocation[];
+  budgetThb: number;
+  durationDays: number;
+  travelStyle: "relaxed" | "balanced" | "packed";
+  interests: string[];
+}
+
 export interface TripDay {
   id: string;
   title: string;
   area: string;
   stops: TripStop[];
+  plannerContext?: TripPlannerContext;
 }
 
 export const tripsTable = pgTable(

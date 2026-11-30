@@ -80,6 +80,22 @@ export default function TripEditor() {
     <div className="editor-toolbar"><label className="trip-title-field"><span className="mini-label">ITINERARY TITLE</span><input value={title} maxLength={120} onChange={(event) => { setTitle(event.target.value); setDirty(true); }} /></label><div className="toolbar-actions"><button className="button-secondary" onClick={() => { if (window.confirm('Delete this trip and its itinerary? This cannot be undone.')) deleteTrip.mutate({ id }, { onSuccess: () => { cache.invalidateQueries({ queryKey: getListTripsQueryKey() }); navigate('/trips'); } }); }} disabled={deleteTrip.isPending}><Trash2 size={14} /> Delete</button><button className="button-primary" disabled={!dirty || updateTrip.isPending || !title.trim()} onClick={save}>{updateTrip.isPending ? 'Saving…' : <><Check size={14} /> Save plan</>}</button></div></div>
     {notice && <div className="notice-bar" role="status">{notice}</div>}
     {deleteTrip.isError && <p className="form-error">This trip could not be deleted. Please try again.</p>}
+    {trip.days[0]?.plannerContext && (
+      <section className="trip-saved-context" aria-label="AI planner settings">
+        <span className="mini-label">AI PLAN SETTINGS</span>
+        <p>
+          <strong>From:</strong> <span translate="no">{trip.days[0].plannerContext.origin.name}</span>
+          <span aria-hidden="true"> · </span>
+          <strong>Stops:</strong> <span translate="no">{trip.days[0].plannerContext.destinations.map((place) => place.name).join(" → ")}</span>
+        </p>
+        <small>
+          {trip.days[0].plannerContext.durationDays} days
+          <span aria-hidden="true"> · </span>
+          Budget target: {new Intl.NumberFormat(undefined, { style: "currency", currency: "THB", maximumFractionDigits: 0 }).format(trip.days[0].plannerContext.budgetThb)}
+        </small>
+        <small>Budget, fares and transport details are not live quotes.</small>
+      </section>
+    )}
     <section className="share-panel"><div className="share-icon"><Share2 size={18} /></div><div className="share-copy"><span className="mini-label">SHARE ITINERARY</span><h2>Invite people to this trip.</h2><p>Signed-in travelers with the link can view the itinerary. Replacing or revoking the link ends access through the old URL.</p>{trip.shareToken && <p className="share-access-status" role="status">Current link: <strong>{trip.shareEditable ? 'Editable' : 'Read-only'}</strong></p>}</div><label className="toggle-label"><input type="checkbox" checked={shareEditable} onChange={(event) => setShareEditable(event.target.checked)} /> Allow collaborators to edit</label><button className="button-secondary" onClick={share} disabled={shareTrip.isPending || revokeTripShare.isPending}>{shareTrip.isPending ? 'Creating…' : trip.shareToken ? 'Replace link' : 'Create link'} <ArrowUpRight size={14} /></button>{trip.shareToken && <><button className="icon-button" onClick={copyLink} aria-label="Copy sharing link"><Copy size={16} /></button><button className="text-button" onClick={revokeShare} disabled={revokeTripShare.isPending || shareTrip.isPending}>{revokeTripShare.isPending ? 'Revoking…' : 'Revoke link'}</button></>}</section>
     <div className="days-list">
       {days.map((day, dayIndex) => <section className="day-card" key={day.id}>

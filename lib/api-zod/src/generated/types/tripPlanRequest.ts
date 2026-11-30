@@ -5,10 +5,16 @@
  * Bangkok travel guide API
  * OpenAPI spec version: 0.1.0
  */
-import type { TripPlanRequestBudget } from './tripPlanRequestBudget';
+import type { TripPlannerLocation } from './tripPlannerLocation';
 import type { TripPlanRequestTravelStyle } from './tripPlanRequestTravelStyle';
 
 export interface TripPlanRequest {
+  origin: TripPlannerLocation;
+  /**
+     * @minItems 1
+     * @maxItems 24
+     */
+  destinations: TripPlannerLocation[];
   /**
      * @minimum 1
      * @maximum 14
@@ -20,5 +26,9 @@ export interface TripPlanRequest {
      */
   interests: string[];
   travelStyle: TripPlanRequestTravelStyle;
-  budget: TripPlanRequestBudget;
+  /**
+     * @minimum 1
+     * @maximum 5000000
+     */
+  budgetThb: number;
 }

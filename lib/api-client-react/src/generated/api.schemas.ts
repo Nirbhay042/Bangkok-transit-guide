@@ -3117,11 +3117,76 @@ export interface TripStop {
   transitTip: string;
 }
 
+export interface TripPlannerLocation {
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  id: string;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  name: string;
+  /** @maxLength 500 */
+  address: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  category: string;
+  /**
+     * @minimum 13.49
+     * @maximum 14.02
+     */
+  latitude: number;
+  /**
+     * @minimum 100.32
+     * @maximum 100.95
+     */
+  longitude: number;
+}
+
+export type TripPlannerContextTravelStyle = typeof TripPlannerContextTravelStyle[keyof typeof TripPlannerContextTravelStyle];
+
+
+export const TripPlannerContextTravelStyle = {
+  relaxed: 'relaxed',
+  balanced: 'balanced',
+  packed: 'packed',
+} as const;
+
+export interface TripPlannerContext {
+  origin: TripPlannerLocation;
+  /**
+     * @minItems 1
+     * @maxItems 24
+     */
+  destinations: TripPlannerLocation[];
+  /**
+     * @minimum 1
+     * @maximum 5000000
+     */
+  budgetThb: number;
+  /**
+     * @minimum 1
+     * @maximum 14
+     */
+  durationDays: number;
+  travelStyle: TripPlannerContextTravelStyle;
+  /**
+     * @maxItems 10
+     * @items.maxLength 60
+     */
+  interests: string[];
+}
+
 export interface TripDay {
   id: string;
   title: string;
   area: string;
   stops: TripStop[];
+  plannerContext?: TripPlannerContext;
 }
 
 export interface Trip {
@@ -3276,16 +3341,13 @@ export const TripPlanRequestTravelStyle = {
   packed: 'packed',
 } as const;
 
-export type TripPlanRequestBudget = typeof TripPlanRequestBudget[keyof typeof TripPlanRequestBudget];
-
-
-export const TripPlanRequestBudget = {
-  budget: 'budget',
-  midrange: 'midrange',
-  luxury: 'luxury',
-} as const;
-
 export interface TripPlanRequest {
+  origin: TripPlannerLocation;
+  /**
+     * @minItems 1
+     * @maxItems 24
+     */
+  destinations: TripPlannerLocation[];
   /**
      * @minimum 1
      * @maximum 14
@@ -3297,7 +3359,11 @@ export interface TripPlanRequest {
      */
   interests: string[];
   travelStyle: TripPlanRequestTravelStyle;
-  budget: TripPlanRequestBudget;
+  /**
+     * @minimum 1
+     * @maximum 5000000
+     */
+  budgetThb: number;
 }
 
 export interface PlannedStop {
@@ -3318,6 +3384,21 @@ export interface PlannedDay {
 export interface TripPlan {
   title: string;
   introduction: string;
+  origin: TripPlannerLocation;
+  /**
+     * @minItems 1
+     * @maxItems 24
+     */
+  destinations: TripPlannerLocation[];
+  /**
+     * @minimum 1
+     * @maximum 5000000
+     */
+  budgetThb: number;
+  /**
+     * @minItems 1
+     * @maxItems 14
+     */
   days: PlannedDay[];
 }
 

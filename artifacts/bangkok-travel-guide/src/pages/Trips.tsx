@@ -1,47 +1,70 @@
-import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'wouter';
-import { useAuth } from '../lib/auth-client';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
-import { ArrowRight, CalendarDays, Check, Map, Plus, Sparkles, X } from 'lucide-react';
-import { useCreateTrip, useGenerateTripPlan, listTrips, getListTripsQueryKey } from '@workspace/api-client-react';
-import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import type { TripDay } from '@workspace/api-client-react';
-import { AppShell, ErrorPanel, LoadingPanel, SignInNudge } from '../components/AppShell';
-import { Form } from '../components/ui/form';
-import { categories as guideCategories } from '../data/guide';
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "wouter";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import {
+  ArrowRight,
+  CalendarDays,
+  Check,
+  Map,
+  Plus,
+  Sparkles,
+  X,
+} from "lucide-react";
+import {
+  getListTripsQueryKey,
+  listTrips,
+  useCreateTrip,
+  useGenerateTripPlan,
+} from "@workspace/api-client-react";
+import type {
+  TripDay,
+  TripPlannerContext,
+  TripPlannerLocation,
+} from "@workspace/api-client-react";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import { AppShell, ErrorPanel, LoadingPanel, SignInNudge } from "../components/AppShell";
+import { Form } from "../components/ui/form";
+import { TripLocationSearch } from "../components/TripLocationSearch";
+import { useAuth } from "../lib/auth-client";
 
 const plannerSchema = z.object({
-  tripTitle: z.string().trim().max(120, 'Trip names can be up to 120 characters.'),
+  tripTitle: z.string().trim().max(120, "Trip names can be up to 120 characters."),
   planDays: z.number().int().min(1).max(14),
-  style: z.enum(['relaxed', 'balanced', 'packed']),
-  budget: z.enum(['budget', 'midrange', 'luxury']),
+  budgetThb: z.number().int().min(1, "Enter a budget greater than zero.").max(5_000_000),
+  style: z.enum(["relaxed", "balanced", "packed"]),
   interests: z.string().max(600).superRefine((value, context) => {
-    const interests = value.split(',').map((item) => item.trim()).filter(Boolean);
+    const interests = value.split(",").map((item) => item.trim()).filter(Boolean);
     if (interests.length > 10) {
-      context.addIssue({ code: z.ZodIssueCode.custom, message: 'Choose up to 10 interests.' });
+      context.addIssue({ code: z.ZodIssueCode.custom, message: "Choose up to 10 interests." });
     }
     if (interests.some((item) => item.length > 60)) {
-      context.addIssue({ code: z.ZodIssueCode.custom, message: 'Each interest must be 60 characters or fewer.' });
+      context.addIssue({ code: z.ZodIssueCode.custom, message: "Each interest must be 60 characters or fewer." });
     }
   }),
 });
 
 type PlannerValues = z.infer<typeof plannerSchema>;
+type DestinationRow = { key: string; location: TripPlannerLocation | null };
 
 const suggestedInterests = [
-  'Temples & history',
-  'Street food',
-  'Markets',
-  'Riverside',
-  'Shopping',
-  'Parks',
-  'Neighborhood walks',
+  "Temples & history",
+  "Street food",
+  "Markets",
+  "Riverside",
+  "Shopping",
+  "Parks",
+  "Neighborhood walks",
 ];
 
 function emptyDay(index: number): TripDay {
-  return { id: `day-${Date.now()}-${index}`, title: `Day ${index + 1}`, area: 'Choose a neighborhood', stops: [] };
+  return {
+    id: `day-${Date.now()}-${index}`,
+    title: `Day ${index + 1}`,
+    area: "Choose a neighborhood",
+    stops: [],
+  };
 }
 
 export default function Trips() {
@@ -52,21 +75,35 @@ export default function Trips() {
     queryKey: getListTripsQueryKey(),
     enabled: !!isSignedIn,
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam, signal }) => listTrips({ limit: 12, cursor: pageParam }, { credentials: 'include', signal }),
+    queryFn: ({ pageParam, signal }) => listTrips(
+      { limit: 12, cursor: pageParam },
+      { credentials: "include", signal },
+    ),
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
   const savedTrips = trips.data?.pages.flatMap((page) => page.trips) ?? [];
-  const createTrip = useCreateTrip({ request: { credentials: 'include' } });
-  const generate = useGenerateTripPlan({ request: { credentials: 'include' } });
+  const createTrip = useCreateTrip({ request: { credentials: "include" } });
+  const generate = useGenerateTripPlan({ request: { credentials: "include" } });
   const plannerForm = useForm<PlannerValues>({
     resolver: zodResolver(plannerSchema),
-    mode: 'onChange',
-    defaultValues: { tripTitle: '', planDays: 3, style: 'balanced', budget: 'midrange', interests: '' },
+    mode: "onChange",
+    defaultValues: {
+      tripTitle: "",
+      planDays: 3,
+      budgetThb: 15_000,
+      style: "balanced",
+      interests: "",
+    },
   });
-  const [showCreate, setShowCreate] = useState(false);
-  const [planError, setPlanError] = useState('');
-  const interestValue = plannerForm.watch('interests');
-  const selectedInterests = new Set(interestValue.split(',').map((item) => item.trim().toLowerCase()).filter(Boolean));
+  const [showCreate, setShowCreate] = useState(true);
+  const [planError, setPlanError] = useState("");
+  const [locationError, setLocationError] = useState("");
+  const [origin, setOrigin] = useState<TripPlannerLocation | null>(null);
+  const [destinationRows, setDestinationRows] = useState<DestinationRow[]>([
+    { key: "destination-1", location: null },
+  ]);
+  const interestValue = plannerForm.watch("interests");
+  const selectedInterests = new Set(interestValue.split(",").map((item) => item.trim().toLowerCase()).filter(Boolean));
   const tripCount = savedTrips.length;
 
   useEffect(() => {
@@ -74,141 +111,445 @@ export default function Trips() {
   }, [trips.isSuccess, tripCount]);
 
   if (!isLoaded) return <div className="page-shell"><LoadingPanel /></div>;
-  if (!isSignedIn) return <AppShell eyebrow="Plan a trip" title="Create a Bangkok itinerary." intro="Sign in to build and save a trip from places in the guide."><SignInNudge>Sign in to create and save private itineraries.</SignInNudge></AppShell>;
+  if (!isSignedIn) {
+    return (
+      <AppShell
+        eyebrow="Plan a trip"
+        title="Create a Bangkok itinerary."
+        intro="Build a multi-stop plan and keep it private until you choose to share it."
+      >
+        <SignInNudge>Sign in to create and save private itineraries.</SignInNudge>
+      </AppShell>
+    );
+  }
+
+  function setDestinationLocation(key: string, location: TripPlannerLocation | null) {
+    setDestinationRows((rows) => rows.map((row) => row.key === key ? { ...row, location } : row));
+    if (location) setLocationError("");
+  }
+
+  function addDestinationAfter(key: string) {
+    setDestinationRows((rows) => {
+      if (rows.length >= 24) return rows;
+      const index = rows.findIndex((row) => row.key === key);
+      const newRow = { key: `destination-${Date.now()}-${rows.length}`, location: null };
+      if (index < 0) return [...rows, newRow];
+      return [...rows.slice(0, index + 1), newRow, ...rows.slice(index + 1)];
+    });
+  }
+
+  function removeDestination(key: string) {
+    setDestinationRows((rows) => rows.length > 1 ? rows.filter((row) => row.key !== key) : rows);
+    setLocationError("");
+  }
 
   function createBlank(values: PlannerValues) {
     if (!values.tripTitle.trim()) {
-      plannerForm.setError('tripTitle', { type: 'required', message: 'Add a trip name to start a blank itinerary.' });
+      plannerForm.setError("tripTitle", {
+        type: "required",
+        message: "Add a trip name to start a blank itinerary.",
+      });
       return;
     }
-    setPlanError('');
+    setPlanError("");
     createTrip.reset();
-    createTrip.mutate({ data: { title: values.tripTitle.trim(), days: [emptyDay(0)] } }, {
-      onSuccess: (trip) => { cache.invalidateQueries({ queryKey: getListTripsQueryKey() }); navigate(`/trips/${trip.id}`); },
-    });
+    createTrip.mutate(
+      { data: { title: values.tripTitle.trim(), days: [emptyDay(0)] } },
+      {
+        onSuccess: (trip) => {
+          cache.invalidateQueries({ queryKey: getListTripsQueryKey() });
+          navigate(`/trips/${trip.id}`);
+        },
+      },
+    );
   }
 
   function makePlan(values: PlannerValues) {
-    setPlanError('');
+    const selectedDestinations = destinationRows.flatMap((row) => row.location ? [row.location] : []);
+    if (!origin || selectedDestinations.length !== destinationRows.length) {
+      setLocationError("Choose a Bangkok starting point and every destination from the search results.");
+      return;
+    }
+    const allSelectedLocationIds = [origin.id, ...selectedDestinations.map((place) => place.id)];
+    if (new Set(allSelectedLocationIds).size !== allSelectedLocationIds.length) {
+      setLocationError("Each destination must be unique. Remove duplicates to continue.");
+      return;
+    }
+    setLocationError("");
+    setPlanError("");
     generate.reset();
     createTrip.reset();
-    const interests = values.interests.split(',').map((item) => item.trim()).filter(Boolean).slice(0, 10);
-    generate.mutate({ data: { days: values.planDays, interests, travelStyle: values.style, budget: values.budget } }, {
-      onSuccess: (plan) => {
-        const days: TripDay[] = plan.days.map((day) => ({
-          id: `day-${day.day}-${Date.now()}`, title: day.title, area: day.area,
-          stops: day.stops.map((stop) => ({ placeId: stop.placeId, title: stop.title, time: stop.time, note: stop.reason, transitTip: stop.transitTip })),
-        }));
-        createTrip.mutate({ data: { title: values.tripTitle.trim() || plan.title.trim() || 'Bangkok trip', days: days.length ? days : [emptyDay(0)] } }, {
-          onSuccess: (trip) => { cache.invalidateQueries({ queryKey: getListTripsQueryKey() }); navigate(`/trips/${trip.id}`); },
-          onError: () => setPlanError('Your suggested plan was ready, but we could not save it. Please try again.'),
-        });
+    const interests = values.interests.split(",").map((item) => item.trim()).filter(Boolean).slice(0, 10);
+    const plannerContext: TripPlannerContext = {
+      origin,
+      destinations: selectedDestinations,
+      budgetThb: values.budgetThb,
+      durationDays: values.planDays,
+      travelStyle: values.style,
+      interests,
+    };
+    generate.mutate(
+      {
+        data: {
+          origin,
+          destinations: selectedDestinations,
+          days: values.planDays,
+          interests,
+          travelStyle: values.style,
+          budgetThb: values.budgetThb,
+        },
       },
-      onError: () => setPlanError('The planner could not make a route just now. You can still start with a blank itinerary.'),
-    });
+      {
+        onSuccess: (plan) => {
+          const days: TripDay[] = plan.days.map((day) => ({
+            id: `day-${day.day}-${Date.now()}`,
+            title: day.title,
+            area: day.area,
+            stops: day.stops.map((stop) => ({
+              placeId: stop.placeId,
+              title: stop.title,
+              time: stop.time,
+              note: stop.reason,
+              transitTip: stop.transitTip,
+            })),
+            ...(day.day === 1 ? { plannerContext } : {}),
+          }));
+          createTrip.mutate(
+            {
+              data: {
+                title: values.tripTitle.trim() || plan.title.trim() || "Bangkok trip",
+                days: days.length ? days : [emptyDay(0)],
+              },
+            },
+            {
+              onSuccess: (trip) => {
+                cache.invalidateQueries({ queryKey: getListTripsQueryKey() });
+                navigate(`/trips/${trip.id}`);
+              },
+              onError: () => setPlanError("Your suggested plan was ready, but we could not save it. Please try again."),
+            },
+          );
+        },
+        onError: () => setPlanError("The planner could not make a route just now. You can still start with a blank itinerary."),
+      },
+    );
   }
 
   function toggleInterest(interest: string) {
-    const current = plannerForm.getValues('interests').split(',').map((item) => item.trim()).filter(Boolean);
+    const current = plannerForm.getValues("interests").split(",").map((item) => item.trim()).filter(Boolean);
     const isSelected = current.some((item) => item.toLowerCase() === interest.toLowerCase());
     const next = isSelected
       ? current.filter((item) => item.toLowerCase() !== interest.toLowerCase())
       : [...current, interest];
-    plannerForm.setValue('interests', next.join(', '), { shouldDirty: true, shouldValidate: true });
+    plannerForm.setValue("interests", next.join(", "), { shouldDirty: true, shouldValidate: true });
   }
 
   return (
     <AppShell
-      eyebrow=""
-      title="Plan your Bangkok trip."
-      intro="Choose the number of days, your pace, budget and interests. Generate an editable itinerary from guide places, then save or share it."
-      actions={<button className="button-primary" type="button" onClick={() => setShowCreate((value) => !value)} aria-expanded={showCreate} aria-controls="trip-create-panel" data-testid="button-toggle-trip-planner">{showCreate ? <><X size={15} /> Close planner</> : <><Plus size={15} /> New trip</>}</button>}
+      eyebrow="BANGKOK TRIP BUILDER"
+      title="Plan Bangkok, stop by stop."
+      intro="Choose where you’re starting, add every place you want to visit, then get an editable day-by-day draft."
+      actions={(
+        <button
+          className="button-primary"
+          type="button"
+          onClick={() => setShowCreate((value) => !value)}
+          aria-expanded={showCreate}
+          aria-controls="trip-create-panel"
+          data-testid="button-toggle-trip-planner"
+        >
+          {showCreate ? <><X size={15} /> Close planner</> : <><Plus size={15} /> New trip</>}
+        </button>
+      )}
     >
-      <section className="trip-usecase" aria-label="How trip planning works">
-        <article className="trip-usecase-step"><span>01 · CHOOSE</span><h2>Choose trip details</h2><p>Select the length of your trip, your budget, pace and interests.</p></article>
-        <article className="trip-usecase-step"><span>02 · BUILD</span><h2>Generate an itinerary</h2><p>Guide places are grouped into days and neighborhoods, with suggested times and transit notes.</p></article>
-        <article className="trip-usecase-step"><span>03 · EDIT AND SHARE</span><h2>Edit, save and share</h2><p>Change stops and add notes, then keep the itinerary private or share a link.</p></article>
-      </section>
-
-      {showCreate && <section className="create-trip-panel" id="trip-create-panel" aria-labelledby="trip-create-title">
-        <div className="form-panel-heading"><div><span className="mini-label">CREATE A TRIP</span><h2 id="trip-create-title">How do you want to plan?</h2><p>Both options create a private itinerary that you can edit later.</p></div><button className="text-button" type="button" onClick={() => setShowCreate(false)} data-testid="button-close-trip-planner">Close</button></div>
-        <Form {...plannerForm}>
-          <form className="trip-planner-form" onSubmit={plannerForm.handleSubmit(makePlan)}>
-          <div className="planner-shared-field">
-            <label htmlFor="planner-trip-title">Trip name <span>Optional for a generated plan</span></label>
-            <input id="planner-trip-title" placeholder="A long weekend in Bangkok" maxLength={120} {...plannerForm.register('tripTitle')} data-testid="input-trip-title" />
-            {plannerForm.formState.errors.tripTitle && <p className="trip-field-error" role="alert">{plannerForm.formState.errors.tripTitle.message}</p>}
-          </div>
-          <div className="trip-create-columns">
-            <div className="create-option">
-              <span className="option-number">01 · BUILD IT YOURSELF</span>
-              <h3>Build a blank itinerary</h3>
-              <p>Add days, choose neighborhoods and add guide places one stop at a time.</p>
-              {createTrip.isError && <p className="form-error" role="alert">We could not create this trip just now. Please try again.</p>}
-              <button className="button-secondary" type="button" disabled={createTrip.isPending || generate.isPending} onClick={plannerForm.handleSubmit(createBlank)} data-testid="button-create-blank-trip">
-                {createTrip.isPending && !generate.isPending ? 'Creating…' : 'Create blank trip'} <ArrowRight size={14} />
-              </button>
+      {showCreate && (
+        <section className="trip-builder" id="trip-create-panel" aria-labelledby="trip-create-title">
+          <div className="trip-builder-heading">
+            <div>
+              <span className="mini-label">AI TRIP PLANNER</span>
+              <h2 id="trip-create-title">Build your route</h2>
+              <p>Location suggestions are limited to Bangkok. Your saved plan stays editable.</p>
             </div>
-            <div className="create-option generated-option">
-              <span className="option-number">02 · GENERATE AN ITINERARY</span>
-              <h3>Build a day-by-day plan</h3>
-              <p>Choose your trip length, pace, budget and interests. Edit the suggested stops before saving.</p>
-              <div className="form-row">
-                <label>Days
-                  <select {...plannerForm.register('planDays', { valueAsNumber: true })} data-testid="select-trip-days">
-                    {Array.from({ length: 14 }, (_, index) => index + 1).map((number) => <option key={number} value={number}>{number} {number === 1 ? 'day' : 'days'}</option>)}
-                  </select>
-                </label>
-                <label>Travel pace
-                  <select {...plannerForm.register('style')} data-testid="select-trip-pace">
-                    <option value="relaxed">Unhurried</option><option value="balanced">A bit of both</option><option value="packed">See more each day</option>
-                  </select>
-                </label>
-              </div>
-              <div className="form-row">
-                <label>Budget guide
-                  <select {...plannerForm.register('budget')} data-testid="select-trip-budget">
-                    <option value="budget">Budget-conscious</option><option value="midrange">Mid-range</option><option value="luxury">Comfort-first</option>
-                  </select>
-                </label>
-                <div className="trip-interest-field">
-                  <label htmlFor="input-trip-interests">Interests</label>
-                  <input id="input-trip-interests" placeholder="temples, street food, markets" maxLength={600} {...plannerForm.register('interests')} data-testid="input-trip-interests" />
-                  <div className="trip-interest-picker" role="group" aria-label="Interest options">
-                    <div>{suggestedInterests.map((interest) => {
-                      const selected = selectedInterests.has(interest.toLowerCase());
-                      return <button key={interest} className={`trip-interest-chip${selected ? ' is-selected' : ''}`} type="button" aria-pressed={selected} onClick={() => toggleInterest(interest)} data-testid={`button-interest-${interest.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>{interest}</button>;
-                    })}</div>
-                  </div>
+            <button
+              className="text-button"
+              type="button"
+              onClick={() => setShowCreate(false)}
+              data-testid="button-close-trip-planner"
+            >
+              Close
+            </button>
+          </div>
+          <Form {...plannerForm}>
+            <form className="trip-builder-form" onSubmit={plannerForm.handleSubmit(makePlan)}>
+              <div className="trip-builder-grid">
+                <div className="trip-builder-fields">
+                  <section className="trip-builder-card" aria-labelledby="trip-route-title">
+                    <div className="trip-builder-card-heading">
+                      <span className="trip-builder-step">01</span>
+                      <div>
+                        <h3 id="trip-route-title">Your route</h3>
+                        <p>Search and select real Bangkok locations.</p>
+                      </div>
+                    </div>
+                    <TripLocationSearch
+                      id="trip-origin"
+                      label="From"
+                      value={origin}
+                      placeholder="Search a starting point in Bangkok"
+                      required
+                      onSelect={(location) => {
+                        setOrigin(location);
+                        if (location) setLocationError("");
+                      }}
+                    />
+                    <div className="trip-destination-list">
+                      {destinationRows.map((row, index) => (
+                        <div className="trip-destination-row" key={row.key}>
+                          <TripLocationSearch
+                            id={row.key}
+                            label={`Destination ${index + 1}`}
+                            value={row.location}
+                            placeholder={`Search destination ${index + 1}`}
+                            required
+                            onSelect={(location) => setDestinationLocation(row.key, location)}
+                            onRemove={destinationRows.length > 1 ? () => removeDestination(row.key) : undefined}
+                            removeLabel={`Remove destination ${index + 1}`}
+                          />
+                          <button
+                            className="trip-destination-plus"
+                            type="button"
+                            onClick={() => addDestinationAfter(row.key)}
+                            disabled={destinationRows.length >= 24}
+                            aria-label="Add another destination"
+                            title="Add another destination"
+                            data-testid={`button-add-destination-${index + 1}`}
+                          >
+                            <Plus size={17} aria-hidden="true" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                    {locationError && <p className="trip-field-error" role="alert">{locationError}</p>}
+                  </section>
+
+                  <section className="trip-builder-card" aria-labelledby="trip-settings-title">
+                    <div className="trip-builder-card-heading">
+                      <span className="trip-builder-step">02</span>
+                      <div>
+                      <h3 id="trip-settings-title">Trip details</h3>
+                        <p>Set the length and a total budget for the whole trip.</p>
+                      </div>
+                    </div>
+                    <label className="trip-builder-field" htmlFor="planner-trip-title">
+                        Trip name <span>Optional</span>
+                      <input
+                        id="planner-trip-title"
+                        placeholder="A long weekend in Bangkok"
+                        maxLength={120}
+                        {...plannerForm.register("tripTitle")}
+                        data-testid="input-trip-title"
+                      />
+                    </label>
+                    {plannerForm.formState.errors.tripTitle && (
+                      <p className="trip-field-error" role="alert">{plannerForm.formState.errors.tripTitle.message}</p>
+                    )}
+                    <div className="trip-builder-settings">
+                      <label className="trip-builder-field" htmlFor="select-trip-days">
+                        Number of days
+                        <select
+                          id="select-trip-days"
+                          {...plannerForm.register("planDays", { valueAsNumber: true })}
+                          data-testid="select-trip-days"
+                        >
+                          {Array.from({ length: 14 }, (_, index) => index + 1).map((number) => (
+                            <option key={number} value={number}>{number} {number === 1 ? "day" : "days"}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="trip-builder-field" htmlFor="input-trip-budget">
+                        Total trip budget <span>THB</span>
+                        <input
+                          id="input-trip-budget"
+                          type="number"
+                          min={1}
+                          max={5_000_000}
+                          step={500}
+                          {...plannerForm.register("budgetThb", { valueAsNumber: true })}
+                          data-testid="input-trip-budget"
+                        />
+                      </label>
+                    </div>
+                    {plannerForm.formState.errors.budgetThb && (
+                      <p className="trip-field-error" role="alert">{plannerForm.formState.errors.budgetThb.message}</p>
+                    )}
+                    <label className="trip-builder-field" htmlFor="select-trip-pace">
+                      Travel pace
+                      <select
+                        id="select-trip-pace"
+                        {...plannerForm.register("style")}
+                        data-testid="select-trip-pace"
+                      >
+                        <option value="relaxed">Unhurried</option>
+                        <option value="balanced">A bit of both</option>
+                        <option value="packed">See more each day</option>
+                      </select>
+                    </label>
+                    <div className="trip-interest-field">
+                      <label htmlFor="input-trip-interests">Interests</label>
+                      <input
+                        id="input-trip-interests"
+                        placeholder="temples, street food, markets"
+                        maxLength={600}
+                        {...plannerForm.register("interests")}
+                        data-testid="input-trip-interests"
+                      />
+                      <div className="trip-interest-picker" role="group" aria-label="Interest options">
+                        {suggestedInterests.map((interest) => {
+                          const selected = selectedInterests.has(interest.toLowerCase());
+                          return (
+                            <button
+                              key={interest}
+                              className={`trip-interest-chip${selected ? " is-selected" : ""}`}
+                              type="button"
+                              aria-pressed={selected}
+                              onClick={() => toggleInterest(interest)}
+                              data-testid={`button-interest-${interest.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                            >
+                              {interest}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                    {plannerForm.formState.errors.interests && (
+                      <p className="trip-field-error" role="alert">{plannerForm.formState.errors.interests.message}</p>
+                    )}
+                  </section>
                 </div>
-              </div>
-              {plannerForm.formState.errors.interests && <p className="trip-field-error" role="alert">{plannerForm.formState.errors.interests.message}</p>}
-              {planError && <p className="form-error" role="alert">{planError}</p>}
-              <button className="button-primary" type="submit" disabled={generate.isPending || createTrip.isPending} data-testid="button-build-trip-draft">
-                <Sparkles size={15} />{generate.isPending ? 'Finding a good route…' : createTrip.isPending ? 'Saving your itinerary…' : 'Build my itinerary'}
-              </button>
-              <p className="trip-plan-source">Drafts can include {guideCategories.join(', ')}. Suggested hours and transit details are not live updates.</p>
-            </div>
-          </div>
-          </form>
-        </Form>
-      </section>}
 
-      {trips.isLoading ? <LoadingPanel label="Finding your itineraries" /> : trips.isError && !trips.data ? <ErrorPanel message="Your trip list did not load." retry={() => trips.refetch()} /> : tripCount === 0 ? (
-        !showCreate && <div className="empty-panel trip-empty"><CalendarDays size={27} /><span className="mini-label">NO SAVED TRIPS YET</span><h2>Your Bangkok days are still open.</h2><p>Start with a blank plan or let the guide build an editable first draft.</p><button className="button-primary" type="button" onClick={() => setShowCreate(true)} data-testid="button-create-first-trip"><Plus size={15} /> Start planning</button></div>
+                <aside className="trip-builder-aside" aria-label="Trip plan details">
+                  <div className="trip-builder-aside-card">
+                    <span className="mini-label">WHAT YOU’LL GET</span>
+                    <h3>A route you can change</h3>
+                    <ul>
+                      <li><Check size={15} /> All selected destinations included</li>
+                      <li><Check size={15} /> Day-by-day stop order and visit notes</li>
+                      <li><Check size={15} /> General transport suggestions</li>
+                      <li><Check size={15} /> Saved as an editable itinerary</li>
+                    </ul>
+                  </div>
+                  <div className="trip-builder-budget-note">
+                    <strong>About the budget</strong>
+                    <p>The budget is a planning target, not a live quote. Current fares, entry fees, food and hotel costs are not verified here.</p>
+                  </div>
+                  <div className="trip-builder-budget-note">
+                    <strong>About transport</strong>
+                    <p>Transport tips are suggestions, not live routes or timetables. Check current service details before travelling.</p>
+                  </div>
+                </aside>
+              </div>
+              {planError && <p className="form-error" role="alert">{planError}</p>}
+              {createTrip.isError && !planError && (
+                <p className="form-error" role="alert">We could not create this trip just now. Please try again.</p>
+              )}
+              <div className="trip-builder-actions">
+                <button
+                  className="button-primary"
+                  type="submit"
+                  disabled={generate.isPending || createTrip.isPending}
+                  data-testid="button-build-trip-draft"
+                >
+                  <Sparkles size={16} />
+                  {generate.isPending
+                      ? "Planning your Bangkok route…"
+                      : createTrip.isPending
+                        ? "Saving your itinerary…"
+                        : "Plan my trip"}
+                </button>
+                <button
+                  className="button-secondary"
+                  type="button"
+                  disabled={createTrip.isPending || generate.isPending}
+                  onClick={plannerForm.handleSubmit(createBlank)}
+                  data-testid="button-create-blank-trip"
+                >
+                  Start with a blank trip <ArrowRight size={15} />
+                </button>
+                <span><CalendarDays size={14} /> Up to 14 days · 24 destinations</span>
+              </div>
+              <p className="trip-plan-source">
+                Search powered by OpenStreetMap. AI suggestions are drafts; verify current hours, fares and timetables before going.
+              </p>
+            </form>
+          </Form>
+        </section>
+      )}
+
+      {trips.isLoading ? (
+        <LoadingPanel label="Finding your itineraries" />
+      ) : trips.isError && !trips.data ? (
+        <ErrorPanel message="Your trip list did not load." retry={() => trips.refetch()} />
+      ) : tripCount === 0 ? (
+        !showCreate && (
+          <div className="empty-panel trip-empty">
+            <CalendarDays size={27} />
+            <span className="mini-label">NO SAVED TRIPS YET</span>
+            <h2>Your Bangkok days are still open.</h2>
+            <p>Start with a blank plan or let the guide build an editable first draft.</p>
+            <button
+              className="button-primary"
+              type="button"
+              onClick={() => setShowCreate(true)}
+              data-testid="button-create-first-trip"
+            >
+              <Plus size={15} /> Start planning
+            </button>
+          </div>
+        )
       ) : (
         <>
-          <div className="trip-list-heading"><div><span className="mini-label">YOUR SAVED ITINERARIES</span><h2>Your Bangkok trips</h2></div><span>{tripCount}{trips.hasNextPage ? '+' : ''} {tripCount === 1 ? 'plan' : 'plans'}</span></div>
+          <div className="trip-list-heading">
+            <div><span className="mini-label">YOUR SAVED ITINERARIES</span><h2>Your Bangkok trips</h2></div>
+            <span>{tripCount}{trips.hasNextPage ? "+" : ""} {tripCount === 1 ? "plan" : "plans"}</span>
+          </div>
           <div className="trip-list">
-            {savedTrips.map((trip, index) => <Link className="trip-list-card" key={trip.id} href={`/trips/${trip.id}`} data-testid={`card-trip-${trip.id}`}>
-              <span className="trip-index">{String(index + 1).padStart(2, '0')}</span><div className="trip-card-copy"><span className="mini-label">{trip.dayCount} DAYS · {trip.stopCount} STOPS</span><h2>{trip.title}</h2><p>{trip.areas.join('  /  ')}</p><small>Updated {new Date(trip.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</small></div><Map size={20} className="trip-card-icon" /><ArrowRight size={17} className="trip-card-arrow" />
-            </Link>)}
+            {savedTrips.map((trip, index) => (
+              <Link
+                className="trip-list-card"
+                key={trip.id}
+                href={`/trips/${trip.id}`}
+                data-testid={`card-trip-${trip.id}`}
+              >
+                <span className="trip-index">{String(index + 1).padStart(2, "0")}</span>
+                <div className="trip-card-copy">
+                  <span className="mini-label">{trip.dayCount} DAYS · {trip.stopCount} STOPS</span>
+                  <h2>{trip.title}</h2>
+                  <p>{trip.areas.join("  /  ")}</p>
+                  <small>Updated {new Date(trip.updatedAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</small>
+                </div>
+                <Map size={20} className="trip-card-icon" />
+                <ArrowRight size={17} className="trip-card-arrow" />
+              </Link>
+            ))}
           </div>
           {trips.isFetchNextPageError && <p className="form-error" role="alert">More trips could not load. Try again.</p>}
-          {trips.hasNextPage && <button className="button-secondary" disabled={trips.isFetching} onClick={() => trips.fetchNextPage()}>{trips.isFetchingNextPage ? 'Loading…' : 'Load more trips'}</button>}
+          {trips.hasNextPage && (
+            <button
+              className="button-secondary"
+              disabled={trips.isFetching}
+              onClick={() => trips.fetchNextPage()}
+              data-testid="button-load-more-trips"
+            >
+              {trips.isFetchingNextPage ? "Loading…" : "Load more trips"}
+            </button>
+          )}
         </>
       )}
-      <div className="planner-trust-note"><Check size={17} /><span><b>Your plan stays flexible.</b> Draft stops, times and transit notes are editable—not live schedules, reservations or confirmations. Check current hours, fares and access before setting off.</span></div>
+
+      <div className="planner-trust-note">
+        <Check size={17} />
+        <span><b>Your plan stays flexible.</b> Draft stops, times and transit notes are editable—not live schedules, reservations or confirmations. Check current hours, fares and access before setting off.</span>
+      </div>
     </AppShell>
   );
 }

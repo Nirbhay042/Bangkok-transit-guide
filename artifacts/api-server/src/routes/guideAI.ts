@@ -13,6 +13,7 @@ import { openai } from "@workspace/integrations-openai-ai-server";
 import { requireAuth, requireUserId } from "../middlewares/auth";
 import { catalogById, guideCatalog } from "../lib/guideCatalog";
 import { takeRateLimit } from "../lib/authSecurity";
+import { validateGeneratedTripPlan } from "../lib/tripPlanValidation";
 
 const router: IRouter = Router();
 const model = "gpt-5.6-luna";
@@ -49,7 +50,7 @@ router.post(
       res.status(400).json({ error: parsed.error.message });
       return;
     }
-    if (!allowAiRequest(userId)) {
+    if (!(await allowAiRequest(userId))) {
       res.status(429).json({ error: "Please wait a minute before requesting another AI plan." });
       return;
     }
@@ -59,26 +60,23 @@ router.post(
         {
           role: "system",
           content:
-            "You are a careful Bangkok itinerary planner. Use only the supplied guide places and exact place IDs. Return valid JSON matching {title:string,introduction:string,days:[{day:number,title:string,area:string,stops:[{placeId:string,title:string,time:string,reason:string,transitTip:string}]}]}. Include every requested day, group stops by practical geography, avoid implausible transit claims, and tell the traveler to check live hours/fares. Do not invent opening hours or prices.",
+            "You are a careful Bangkok itinerary planner. Use only the supplied user-selected locations and curated guide places, keeping their exact IDs. Make the first stop the supplied origin, include every selected destination at least once, and group the route by practical geography. Return valid JSON matching {title:string,introduction:string,days:[{day:number,title:string,area:string,stops:[{placeId:string,title:string,time:string,reason:string,transitTip:string}]}]}. Include exactly the requested number of non-empty days in order. Use curated guide details for specific claims; for other locations, avoid unsupported claims about opening hours, ticket prices, availability, or what is currently operating. Give practical general transport suggestions, but do not invent precise routes, fares, travel times, live schedules, distances, or traffic. Treat the THB budget as a planning target only: favor lower-cost choices when appropriate, but never claim the itinerary fits an exact total without verified current cost data. Tell the traveler to verify current hours, fares, and costs before setting off.",
         },
         {
           role: "user",
           content: JSON.stringify({
             request: parsed.data,
+            selectedLocations: [parsed.data.origin, ...parsed.data.destinations],
             places: guideCatalog,
           }),
         },
       ]);
-      const validated = GenerateTripPlanResponse.parse(result);
-      const allowed = new Set(guideCatalog.map((place) => place.id));
-      if (
-        validated.days.some((day: { stops: Array<{ placeId: string }> }) =>
-          day.stops.some((stop: { placeId: string }) => !allowed.has(stop.placeId)),
-        )
-      ) {
-        res.status(502).json({ error: "The itinerary contained an unknown guide place. Please try again." });
-        return;
-      }
+      const validated = validateGeneratedTripPlan(
+        result,
+        parsed.data,
+        guideCatalog.map((place) => place.id),
+        (input) => GenerateTripPlanResponse.parse(input),
+      );
       res.json(validated);
     } catch (error) {
       req.log.error({ err: error }, "AI trip plan generation failed");
@@ -97,7 +95,7 @@ router.post(
       res.status(400).json({ error: parsed.error.message });
       return;
     }
-    if (!allowAiRequest(userId)) {
+    if (!(await allowAiRequest(userId))) {
       res.status(429).json({ error: "Please wait a minute before requesting more recommendations." });
       return;
     }
@@ -175,7 +173,7 @@ router.post(
       );
       return;
     }
-    if (!allowAiRequest(userId)) {
+    if (!(await allowAiRequest(userId))) {
       res.status(429).json({ error: "Please wait a minute before requesting another AI summary." });
       return;
     }

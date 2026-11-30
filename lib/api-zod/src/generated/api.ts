@@ -3830,6 +3830,44 @@ export const ListTripsResponse = zod.object({
  */
 export const createTripBodyTitleMax = 120;
 
+export const createTripBodyDaysItemPlannerContextOriginIdMax = 128;
+
+export const createTripBodyDaysItemPlannerContextOriginNameMax = 200;
+
+export const createTripBodyDaysItemPlannerContextOriginAddressMax = 500;
+
+export const createTripBodyDaysItemPlannerContextOriginCategoryMax = 100;
+
+export const createTripBodyDaysItemPlannerContextOriginLatitudeMin = 13.49;
+export const createTripBodyDaysItemPlannerContextOriginLatitudeMax = 14.02;
+
+export const createTripBodyDaysItemPlannerContextOriginLongitudeMin = 100.32;
+export const createTripBodyDaysItemPlannerContextOriginLongitudeMax = 100.95;
+
+export const createTripBodyDaysItemPlannerContextDestinationsItemIdMax = 128;
+
+export const createTripBodyDaysItemPlannerContextDestinationsItemNameMax = 200;
+
+export const createTripBodyDaysItemPlannerContextDestinationsItemAddressMax = 500;
+
+export const createTripBodyDaysItemPlannerContextDestinationsItemCategoryMax = 100;
+
+export const createTripBodyDaysItemPlannerContextDestinationsItemLatitudeMin = 13.49;
+export const createTripBodyDaysItemPlannerContextDestinationsItemLatitudeMax = 14.02;
+
+export const createTripBodyDaysItemPlannerContextDestinationsItemLongitudeMin = 100.32;
+export const createTripBodyDaysItemPlannerContextDestinationsItemLongitudeMax = 100.95;
+
+export const createTripBodyDaysItemPlannerContextDestinationsMax = 24;
+
+export const createTripBodyDaysItemPlannerContextBudgetThbMax = 5000000;
+
+export const createTripBodyDaysItemPlannerContextDurationDaysMax = 14;
+
+export const createTripBodyDaysItemPlannerContextInterestsItemMax = 60;
+
+export const createTripBodyDaysItemPlannerContextInterestsMax = 10;
+
 export const createTripBodyDaysMax = 14;
 
 
@@ -3846,9 +3884,71 @@ export const CreateTripBody = zod.object({
   "time": zod.string(),
   "note": zod.string(),
   "transitTip": zod.string()
-}))
+})),
+  "plannerContext": zod.object({
+  "origin": zod.object({
+  "id": zod.string().min(1).max(createTripBodyDaysItemPlannerContextOriginIdMax),
+  "name": zod.string().min(1).max(createTripBodyDaysItemPlannerContextOriginNameMax),
+  "address": zod.string().max(createTripBodyDaysItemPlannerContextOriginAddressMax),
+  "category": zod.string().min(1).max(createTripBodyDaysItemPlannerContextOriginCategoryMax),
+  "latitude": zod.number().min(createTripBodyDaysItemPlannerContextOriginLatitudeMin).max(createTripBodyDaysItemPlannerContextOriginLatitudeMax),
+  "longitude": zod.number().min(createTripBodyDaysItemPlannerContextOriginLongitudeMin).max(createTripBodyDaysItemPlannerContextOriginLongitudeMax)
+}),
+  "destinations": zod.array(zod.object({
+  "id": zod.string().min(1).max(createTripBodyDaysItemPlannerContextDestinationsItemIdMax),
+  "name": zod.string().min(1).max(createTripBodyDaysItemPlannerContextDestinationsItemNameMax),
+  "address": zod.string().max(createTripBodyDaysItemPlannerContextDestinationsItemAddressMax),
+  "category": zod.string().min(1).max(createTripBodyDaysItemPlannerContextDestinationsItemCategoryMax),
+  "latitude": zod.number().min(createTripBodyDaysItemPlannerContextDestinationsItemLatitudeMin).max(createTripBodyDaysItemPlannerContextDestinationsItemLatitudeMax),
+  "longitude": zod.number().min(createTripBodyDaysItemPlannerContextDestinationsItemLongitudeMin).max(createTripBodyDaysItemPlannerContextDestinationsItemLongitudeMax)
+})).min(1).max(createTripBodyDaysItemPlannerContextDestinationsMax),
+  "budgetThb": zod.number().int().min(1).max(createTripBodyDaysItemPlannerContextBudgetThbMax),
+  "durationDays": zod.number().int().min(1).max(createTripBodyDaysItemPlannerContextDurationDaysMax),
+  "travelStyle": zod.enum(['relaxed', 'balanced', 'packed']),
+  "interests": zod.array(zod.string().max(createTripBodyDaysItemPlannerContextInterestsItemMax)).max(createTripBodyDaysItemPlannerContextInterestsMax)
+}).optional()
 })).min(1).max(createTripBodyDaysMax)
 })
+
+export const createTripResponseDaysItemPlannerContextOriginIdMax = 128;
+
+export const createTripResponseDaysItemPlannerContextOriginNameMax = 200;
+
+export const createTripResponseDaysItemPlannerContextOriginAddressMax = 500;
+
+export const createTripResponseDaysItemPlannerContextOriginCategoryMax = 100;
+
+export const createTripResponseDaysItemPlannerContextOriginLatitudeMin = 13.49;
+export const createTripResponseDaysItemPlannerContextOriginLatitudeMax = 14.02;
+
+export const createTripResponseDaysItemPlannerContextOriginLongitudeMin = 100.32;
+export const createTripResponseDaysItemPlannerContextOriginLongitudeMax = 100.95;
+
+export const createTripResponseDaysItemPlannerContextDestinationsItemIdMax = 128;
+
+export const createTripResponseDaysItemPlannerContextDestinationsItemNameMax = 200;
+
+export const createTripResponseDaysItemPlannerContextDestinationsItemAddressMax = 500;
+
+export const createTripResponseDaysItemPlannerContextDestinationsItemCategoryMax = 100;
+
+export const createTripResponseDaysItemPlannerContextDestinationsItemLatitudeMin = 13.49;
+export const createTripResponseDaysItemPlannerContextDestinationsItemLatitudeMax = 14.02;
+
+export const createTripResponseDaysItemPlannerContextDestinationsItemLongitudeMin = 100.32;
+export const createTripResponseDaysItemPlannerContextDestinationsItemLongitudeMax = 100.95;
+
+export const createTripResponseDaysItemPlannerContextDestinationsMax = 24;
+
+export const createTripResponseDaysItemPlannerContextBudgetThbMax = 5000000;
+
+export const createTripResponseDaysItemPlannerContextDurationDaysMax = 14;
+
+export const createTripResponseDaysItemPlannerContextInterestsItemMax = 60;
+
+export const createTripResponseDaysItemPlannerContextInterestsMax = 10;
+
+
 
 export const CreateTripResponse = zod.object({
   "id": zod.number().int(),
@@ -3864,7 +3964,29 @@ export const CreateTripResponse = zod.object({
   "time": zod.string(),
   "note": zod.string(),
   "transitTip": zod.string()
-}))
+})),
+  "plannerContext": zod.object({
+  "origin": zod.object({
+  "id": zod.string().min(1).max(createTripResponseDaysItemPlannerContextOriginIdMax),
+  "name": zod.string().min(1).max(createTripResponseDaysItemPlannerContextOriginNameMax),
+  "address": zod.string().max(createTripResponseDaysItemPlannerContextOriginAddressMax),
+  "category": zod.string().min(1).max(createTripResponseDaysItemPlannerContextOriginCategoryMax),
+  "latitude": zod.number().min(createTripResponseDaysItemPlannerContextOriginLatitudeMin).max(createTripResponseDaysItemPlannerContextOriginLatitudeMax),
+  "longitude": zod.number().min(createTripResponseDaysItemPlannerContextOriginLongitudeMin).max(createTripResponseDaysItemPlannerContextOriginLongitudeMax)
+}),
+  "destinations": zod.array(zod.object({
+  "id": zod.string().min(1).max(createTripResponseDaysItemPlannerContextDestinationsItemIdMax),
+  "name": zod.string().min(1).max(createTripResponseDaysItemPlannerContextDestinationsItemNameMax),
+  "address": zod.string().max(createTripResponseDaysItemPlannerContextDestinationsItemAddressMax),
+  "category": zod.string().min(1).max(createTripResponseDaysItemPlannerContextDestinationsItemCategoryMax),
+  "latitude": zod.number().min(createTripResponseDaysItemPlannerContextDestinationsItemLatitudeMin).max(createTripResponseDaysItemPlannerContextDestinationsItemLatitudeMax),
+  "longitude": zod.number().min(createTripResponseDaysItemPlannerContextDestinationsItemLongitudeMin).max(createTripResponseDaysItemPlannerContextDestinationsItemLongitudeMax)
+})).min(1).max(createTripResponseDaysItemPlannerContextDestinationsMax),
+  "budgetThb": zod.number().int().min(1).max(createTripResponseDaysItemPlannerContextBudgetThbMax),
+  "durationDays": zod.number().int().min(1).max(createTripResponseDaysItemPlannerContextDurationDaysMax),
+  "travelStyle": zod.enum(['relaxed', 'balanced', 'packed']),
+  "interests": zod.array(zod.string().max(createTripResponseDaysItemPlannerContextInterestsItemMax)).max(createTripResponseDaysItemPlannerContextInterestsMax)
+}).optional()
 })),
   "shareToken": zod.string().nullable(),
   "shareEditable": zod.boolean(),
@@ -3880,6 +4002,46 @@ export const GetTripParams = zod.object({
   "id": zod.coerce.number().int()
 })
 
+export const getTripResponseDaysItemPlannerContextOriginIdMax = 128;
+
+export const getTripResponseDaysItemPlannerContextOriginNameMax = 200;
+
+export const getTripResponseDaysItemPlannerContextOriginAddressMax = 500;
+
+export const getTripResponseDaysItemPlannerContextOriginCategoryMax = 100;
+
+export const getTripResponseDaysItemPlannerContextOriginLatitudeMin = 13.49;
+export const getTripResponseDaysItemPlannerContextOriginLatitudeMax = 14.02;
+
+export const getTripResponseDaysItemPlannerContextOriginLongitudeMin = 100.32;
+export const getTripResponseDaysItemPlannerContextOriginLongitudeMax = 100.95;
+
+export const getTripResponseDaysItemPlannerContextDestinationsItemIdMax = 128;
+
+export const getTripResponseDaysItemPlannerContextDestinationsItemNameMax = 200;
+
+export const getTripResponseDaysItemPlannerContextDestinationsItemAddressMax = 500;
+
+export const getTripResponseDaysItemPlannerContextDestinationsItemCategoryMax = 100;
+
+export const getTripResponseDaysItemPlannerContextDestinationsItemLatitudeMin = 13.49;
+export const getTripResponseDaysItemPlannerContextDestinationsItemLatitudeMax = 14.02;
+
+export const getTripResponseDaysItemPlannerContextDestinationsItemLongitudeMin = 100.32;
+export const getTripResponseDaysItemPlannerContextDestinationsItemLongitudeMax = 100.95;
+
+export const getTripResponseDaysItemPlannerContextDestinationsMax = 24;
+
+export const getTripResponseDaysItemPlannerContextBudgetThbMax = 5000000;
+
+export const getTripResponseDaysItemPlannerContextDurationDaysMax = 14;
+
+export const getTripResponseDaysItemPlannerContextInterestsItemMax = 60;
+
+export const getTripResponseDaysItemPlannerContextInterestsMax = 10;
+
+
+
 export const GetTripResponse = zod.object({
   "id": zod.number().int(),
   "ownerId": zod.string(),
@@ -3894,7 +4056,29 @@ export const GetTripResponse = zod.object({
   "time": zod.string(),
   "note": zod.string(),
   "transitTip": zod.string()
-}))
+})),
+  "plannerContext": zod.object({
+  "origin": zod.object({
+  "id": zod.string().min(1).max(getTripResponseDaysItemPlannerContextOriginIdMax),
+  "name": zod.string().min(1).max(getTripResponseDaysItemPlannerContextOriginNameMax),
+  "address": zod.string().max(getTripResponseDaysItemPlannerContextOriginAddressMax),
+  "category": zod.string().min(1).max(getTripResponseDaysItemPlannerContextOriginCategoryMax),
+  "latitude": zod.number().min(getTripResponseDaysItemPlannerContextOriginLatitudeMin).max(getTripResponseDaysItemPlannerContextOriginLatitudeMax),
+  "longitude": zod.number().min(getTripResponseDaysItemPlannerContextOriginLongitudeMin).max(getTripResponseDaysItemPlannerContextOriginLongitudeMax)
+}),
+  "destinations": zod.array(zod.object({
+  "id": zod.string().min(1).max(getTripResponseDaysItemPlannerContextDestinationsItemIdMax),
+  "name": zod.string().min(1).max(getTripResponseDaysItemPlannerContextDestinationsItemNameMax),
+  "address": zod.string().max(getTripResponseDaysItemPlannerContextDestinationsItemAddressMax),
+  "category": zod.string().min(1).max(getTripResponseDaysItemPlannerContextDestinationsItemCategoryMax),
+  "latitude": zod.number().min(getTripResponseDaysItemPlannerContextDestinationsItemLatitudeMin).max(getTripResponseDaysItemPlannerContextDestinationsItemLatitudeMax),
+  "longitude": zod.number().min(getTripResponseDaysItemPlannerContextDestinationsItemLongitudeMin).max(getTripResponseDaysItemPlannerContextDestinationsItemLongitudeMax)
+})).min(1).max(getTripResponseDaysItemPlannerContextDestinationsMax),
+  "budgetThb": zod.number().int().min(1).max(getTripResponseDaysItemPlannerContextBudgetThbMax),
+  "durationDays": zod.number().int().min(1).max(getTripResponseDaysItemPlannerContextDurationDaysMax),
+  "travelStyle": zod.enum(['relaxed', 'balanced', 'packed']),
+  "interests": zod.array(zod.string().max(getTripResponseDaysItemPlannerContextInterestsItemMax)).max(getTripResponseDaysItemPlannerContextInterestsMax)
+}).optional()
 })),
   "shareToken": zod.string().nullable(),
   "shareEditable": zod.boolean(),
@@ -3912,6 +4096,44 @@ export const UpdateTripParams = zod.object({
 
 export const updateTripBodyTitleMax = 120;
 
+export const updateTripBodyDaysItemPlannerContextOriginIdMax = 128;
+
+export const updateTripBodyDaysItemPlannerContextOriginNameMax = 200;
+
+export const updateTripBodyDaysItemPlannerContextOriginAddressMax = 500;
+
+export const updateTripBodyDaysItemPlannerContextOriginCategoryMax = 100;
+
+export const updateTripBodyDaysItemPlannerContextOriginLatitudeMin = 13.49;
+export const updateTripBodyDaysItemPlannerContextOriginLatitudeMax = 14.02;
+
+export const updateTripBodyDaysItemPlannerContextOriginLongitudeMin = 100.32;
+export const updateTripBodyDaysItemPlannerContextOriginLongitudeMax = 100.95;
+
+export const updateTripBodyDaysItemPlannerContextDestinationsItemIdMax = 128;
+
+export const updateTripBodyDaysItemPlannerContextDestinationsItemNameMax = 200;
+
+export const updateTripBodyDaysItemPlannerContextDestinationsItemAddressMax = 500;
+
+export const updateTripBodyDaysItemPlannerContextDestinationsItemCategoryMax = 100;
+
+export const updateTripBodyDaysItemPlannerContextDestinationsItemLatitudeMin = 13.49;
+export const updateTripBodyDaysItemPlannerContextDestinationsItemLatitudeMax = 14.02;
+
+export const updateTripBodyDaysItemPlannerContextDestinationsItemLongitudeMin = 100.32;
+export const updateTripBodyDaysItemPlannerContextDestinationsItemLongitudeMax = 100.95;
+
+export const updateTripBodyDaysItemPlannerContextDestinationsMax = 24;
+
+export const updateTripBodyDaysItemPlannerContextBudgetThbMax = 5000000;
+
+export const updateTripBodyDaysItemPlannerContextDurationDaysMax = 14;
+
+export const updateTripBodyDaysItemPlannerContextInterestsItemMax = 60;
+
+export const updateTripBodyDaysItemPlannerContextInterestsMax = 10;
+
 export const updateTripBodyDaysMax = 14;
 
 
@@ -3928,9 +4150,71 @@ export const UpdateTripBody = zod.object({
   "time": zod.string(),
   "note": zod.string(),
   "transitTip": zod.string()
-}))
+})),
+  "plannerContext": zod.object({
+  "origin": zod.object({
+  "id": zod.string().min(1).max(updateTripBodyDaysItemPlannerContextOriginIdMax),
+  "name": zod.string().min(1).max(updateTripBodyDaysItemPlannerContextOriginNameMax),
+  "address": zod.string().max(updateTripBodyDaysItemPlannerContextOriginAddressMax),
+  "category": zod.string().min(1).max(updateTripBodyDaysItemPlannerContextOriginCategoryMax),
+  "latitude": zod.number().min(updateTripBodyDaysItemPlannerContextOriginLatitudeMin).max(updateTripBodyDaysItemPlannerContextOriginLatitudeMax),
+  "longitude": zod.number().min(updateTripBodyDaysItemPlannerContextOriginLongitudeMin).max(updateTripBodyDaysItemPlannerContextOriginLongitudeMax)
+}),
+  "destinations": zod.array(zod.object({
+  "id": zod.string().min(1).max(updateTripBodyDaysItemPlannerContextDestinationsItemIdMax),
+  "name": zod.string().min(1).max(updateTripBodyDaysItemPlannerContextDestinationsItemNameMax),
+  "address": zod.string().max(updateTripBodyDaysItemPlannerContextDestinationsItemAddressMax),
+  "category": zod.string().min(1).max(updateTripBodyDaysItemPlannerContextDestinationsItemCategoryMax),
+  "latitude": zod.number().min(updateTripBodyDaysItemPlannerContextDestinationsItemLatitudeMin).max(updateTripBodyDaysItemPlannerContextDestinationsItemLatitudeMax),
+  "longitude": zod.number().min(updateTripBodyDaysItemPlannerContextDestinationsItemLongitudeMin).max(updateTripBodyDaysItemPlannerContextDestinationsItemLongitudeMax)
+})).min(1).max(updateTripBodyDaysItemPlannerContextDestinationsMax),
+  "budgetThb": zod.number().int().min(1).max(updateTripBodyDaysItemPlannerContextBudgetThbMax),
+  "durationDays": zod.number().int().min(1).max(updateTripBodyDaysItemPlannerContextDurationDaysMax),
+  "travelStyle": zod.enum(['relaxed', 'balanced', 'packed']),
+  "interests": zod.array(zod.string().max(updateTripBodyDaysItemPlannerContextInterestsItemMax)).max(updateTripBodyDaysItemPlannerContextInterestsMax)
+}).optional()
 })).min(1).max(updateTripBodyDaysMax).optional()
 })
+
+export const updateTripResponseDaysItemPlannerContextOriginIdMax = 128;
+
+export const updateTripResponseDaysItemPlannerContextOriginNameMax = 200;
+
+export const updateTripResponseDaysItemPlannerContextOriginAddressMax = 500;
+
+export const updateTripResponseDaysItemPlannerContextOriginCategoryMax = 100;
+
+export const updateTripResponseDaysItemPlannerContextOriginLatitudeMin = 13.49;
+export const updateTripResponseDaysItemPlannerContextOriginLatitudeMax = 14.02;
+
+export const updateTripResponseDaysItemPlannerContextOriginLongitudeMin = 100.32;
+export const updateTripResponseDaysItemPlannerContextOriginLongitudeMax = 100.95;
+
+export const updateTripResponseDaysItemPlannerContextDestinationsItemIdMax = 128;
+
+export const updateTripResponseDaysItemPlannerContextDestinationsItemNameMax = 200;
+
+export const updateTripResponseDaysItemPlannerContextDestinationsItemAddressMax = 500;
+
+export const updateTripResponseDaysItemPlannerContextDestinationsItemCategoryMax = 100;
+
+export const updateTripResponseDaysItemPlannerContextDestinationsItemLatitudeMin = 13.49;
+export const updateTripResponseDaysItemPlannerContextDestinationsItemLatitudeMax = 14.02;
+
+export const updateTripResponseDaysItemPlannerContextDestinationsItemLongitudeMin = 100.32;
+export const updateTripResponseDaysItemPlannerContextDestinationsItemLongitudeMax = 100.95;
+
+export const updateTripResponseDaysItemPlannerContextDestinationsMax = 24;
+
+export const updateTripResponseDaysItemPlannerContextBudgetThbMax = 5000000;
+
+export const updateTripResponseDaysItemPlannerContextDurationDaysMax = 14;
+
+export const updateTripResponseDaysItemPlannerContextInterestsItemMax = 60;
+
+export const updateTripResponseDaysItemPlannerContextInterestsMax = 10;
+
+
 
 export const UpdateTripResponse = zod.object({
   "id": zod.number().int(),
@@ -3946,7 +4230,29 @@ export const UpdateTripResponse = zod.object({
   "time": zod.string(),
   "note": zod.string(),
   "transitTip": zod.string()
-}))
+})),
+  "plannerContext": zod.object({
+  "origin": zod.object({
+  "id": zod.string().min(1).max(updateTripResponseDaysItemPlannerContextOriginIdMax),
+  "name": zod.string().min(1).max(updateTripResponseDaysItemPlannerContextOriginNameMax),
+  "address": zod.string().max(updateTripResponseDaysItemPlannerContextOriginAddressMax),
+  "category": zod.string().min(1).max(updateTripResponseDaysItemPlannerContextOriginCategoryMax),
+  "latitude": zod.number().min(updateTripResponseDaysItemPlannerContextOriginLatitudeMin).max(updateTripResponseDaysItemPlannerContextOriginLatitudeMax),
+  "longitude": zod.number().min(updateTripResponseDaysItemPlannerContextOriginLongitudeMin).max(updateTripResponseDaysItemPlannerContextOriginLongitudeMax)
+}),
+  "destinations": zod.array(zod.object({
+  "id": zod.string().min(1).max(updateTripResponseDaysItemPlannerContextDestinationsItemIdMax),
+  "name": zod.string().min(1).max(updateTripResponseDaysItemPlannerContextDestinationsItemNameMax),
+  "address": zod.string().max(updateTripResponseDaysItemPlannerContextDestinationsItemAddressMax),
+  "category": zod.string().min(1).max(updateTripResponseDaysItemPlannerContextDestinationsItemCategoryMax),
+  "latitude": zod.number().min(updateTripResponseDaysItemPlannerContextDestinationsItemLatitudeMin).max(updateTripResponseDaysItemPlannerContextDestinationsItemLatitudeMax),
+  "longitude": zod.number().min(updateTripResponseDaysItemPlannerContextDestinationsItemLongitudeMin).max(updateTripResponseDaysItemPlannerContextDestinationsItemLongitudeMax)
+})).min(1).max(updateTripResponseDaysItemPlannerContextDestinationsMax),
+  "budgetThb": zod.number().int().min(1).max(updateTripResponseDaysItemPlannerContextBudgetThbMax),
+  "durationDays": zod.number().int().min(1).max(updateTripResponseDaysItemPlannerContextDurationDaysMax),
+  "travelStyle": zod.enum(['relaxed', 'balanced', 'packed']),
+  "interests": zod.array(zod.string().max(updateTripResponseDaysItemPlannerContextInterestsItemMax)).max(updateTripResponseDaysItemPlannerContextInterestsMax)
+}).optional()
 })),
   "shareToken": zod.string().nullable(),
   "shareEditable": zod.boolean(),
@@ -4004,6 +4310,46 @@ export const GetSharedTripParams = zod.object({
   "token": zod.coerce.string()
 })
 
+export const getSharedTripResponseTripDaysItemPlannerContextOriginIdMax = 128;
+
+export const getSharedTripResponseTripDaysItemPlannerContextOriginNameMax = 200;
+
+export const getSharedTripResponseTripDaysItemPlannerContextOriginAddressMax = 500;
+
+export const getSharedTripResponseTripDaysItemPlannerContextOriginCategoryMax = 100;
+
+export const getSharedTripResponseTripDaysItemPlannerContextOriginLatitudeMin = 13.49;
+export const getSharedTripResponseTripDaysItemPlannerContextOriginLatitudeMax = 14.02;
+
+export const getSharedTripResponseTripDaysItemPlannerContextOriginLongitudeMin = 100.32;
+export const getSharedTripResponseTripDaysItemPlannerContextOriginLongitudeMax = 100.95;
+
+export const getSharedTripResponseTripDaysItemPlannerContextDestinationsItemIdMax = 128;
+
+export const getSharedTripResponseTripDaysItemPlannerContextDestinationsItemNameMax = 200;
+
+export const getSharedTripResponseTripDaysItemPlannerContextDestinationsItemAddressMax = 500;
+
+export const getSharedTripResponseTripDaysItemPlannerContextDestinationsItemCategoryMax = 100;
+
+export const getSharedTripResponseTripDaysItemPlannerContextDestinationsItemLatitudeMin = 13.49;
+export const getSharedTripResponseTripDaysItemPlannerContextDestinationsItemLatitudeMax = 14.02;
+
+export const getSharedTripResponseTripDaysItemPlannerContextDestinationsItemLongitudeMin = 100.32;
+export const getSharedTripResponseTripDaysItemPlannerContextDestinationsItemLongitudeMax = 100.95;
+
+export const getSharedTripResponseTripDaysItemPlannerContextDestinationsMax = 24;
+
+export const getSharedTripResponseTripDaysItemPlannerContextBudgetThbMax = 5000000;
+
+export const getSharedTripResponseTripDaysItemPlannerContextDurationDaysMax = 14;
+
+export const getSharedTripResponseTripDaysItemPlannerContextInterestsItemMax = 60;
+
+export const getSharedTripResponseTripDaysItemPlannerContextInterestsMax = 10;
+
+
+
 export const GetSharedTripResponse = zod.object({
   "trip": zod.object({
   "id": zod.number().int(),
@@ -4019,7 +4365,29 @@ export const GetSharedTripResponse = zod.object({
   "time": zod.string(),
   "note": zod.string(),
   "transitTip": zod.string()
-}))
+})),
+  "plannerContext": zod.object({
+  "origin": zod.object({
+  "id": zod.string().min(1).max(getSharedTripResponseTripDaysItemPlannerContextOriginIdMax),
+  "name": zod.string().min(1).max(getSharedTripResponseTripDaysItemPlannerContextOriginNameMax),
+  "address": zod.string().max(getSharedTripResponseTripDaysItemPlannerContextOriginAddressMax),
+  "category": zod.string().min(1).max(getSharedTripResponseTripDaysItemPlannerContextOriginCategoryMax),
+  "latitude": zod.number().min(getSharedTripResponseTripDaysItemPlannerContextOriginLatitudeMin).max(getSharedTripResponseTripDaysItemPlannerContextOriginLatitudeMax),
+  "longitude": zod.number().min(getSharedTripResponseTripDaysItemPlannerContextOriginLongitudeMin).max(getSharedTripResponseTripDaysItemPlannerContextOriginLongitudeMax)
+}),
+  "destinations": zod.array(zod.object({
+  "id": zod.string().min(1).max(getSharedTripResponseTripDaysItemPlannerContextDestinationsItemIdMax),
+  "name": zod.string().min(1).max(getSharedTripResponseTripDaysItemPlannerContextDestinationsItemNameMax),
+  "address": zod.string().max(getSharedTripResponseTripDaysItemPlannerContextDestinationsItemAddressMax),
+  "category": zod.string().min(1).max(getSharedTripResponseTripDaysItemPlannerContextDestinationsItemCategoryMax),
+  "latitude": zod.number().min(getSharedTripResponseTripDaysItemPlannerContextDestinationsItemLatitudeMin).max(getSharedTripResponseTripDaysItemPlannerContextDestinationsItemLatitudeMax),
+  "longitude": zod.number().min(getSharedTripResponseTripDaysItemPlannerContextDestinationsItemLongitudeMin).max(getSharedTripResponseTripDaysItemPlannerContextDestinationsItemLongitudeMax)
+})).min(1).max(getSharedTripResponseTripDaysItemPlannerContextDestinationsMax),
+  "budgetThb": zod.number().int().min(1).max(getSharedTripResponseTripDaysItemPlannerContextBudgetThbMax),
+  "durationDays": zod.number().int().min(1).max(getSharedTripResponseTripDaysItemPlannerContextDurationDaysMax),
+  "travelStyle": zod.enum(['relaxed', 'balanced', 'packed']),
+  "interests": zod.array(zod.string().max(getSharedTripResponseTripDaysItemPlannerContextInterestsItemMax)).max(getSharedTripResponseTripDaysItemPlannerContextInterestsMax)
+}).optional()
 })),
   "shareToken": zod.string().nullable(),
   "shareEditable": zod.boolean(),
@@ -4039,6 +4407,44 @@ export const UpdateSharedTripParams = zod.object({
 
 export const updateSharedTripBodyTitleMax = 120;
 
+export const updateSharedTripBodyDaysItemPlannerContextOriginIdMax = 128;
+
+export const updateSharedTripBodyDaysItemPlannerContextOriginNameMax = 200;
+
+export const updateSharedTripBodyDaysItemPlannerContextOriginAddressMax = 500;
+
+export const updateSharedTripBodyDaysItemPlannerContextOriginCategoryMax = 100;
+
+export const updateSharedTripBodyDaysItemPlannerContextOriginLatitudeMin = 13.49;
+export const updateSharedTripBodyDaysItemPlannerContextOriginLatitudeMax = 14.02;
+
+export const updateSharedTripBodyDaysItemPlannerContextOriginLongitudeMin = 100.32;
+export const updateSharedTripBodyDaysItemPlannerContextOriginLongitudeMax = 100.95;
+
+export const updateSharedTripBodyDaysItemPlannerContextDestinationsItemIdMax = 128;
+
+export const updateSharedTripBodyDaysItemPlannerContextDestinationsItemNameMax = 200;
+
+export const updateSharedTripBodyDaysItemPlannerContextDestinationsItemAddressMax = 500;
+
+export const updateSharedTripBodyDaysItemPlannerContextDestinationsItemCategoryMax = 100;
+
+export const updateSharedTripBodyDaysItemPlannerContextDestinationsItemLatitudeMin = 13.49;
+export const updateSharedTripBodyDaysItemPlannerContextDestinationsItemLatitudeMax = 14.02;
+
+export const updateSharedTripBodyDaysItemPlannerContextDestinationsItemLongitudeMin = 100.32;
+export const updateSharedTripBodyDaysItemPlannerContextDestinationsItemLongitudeMax = 100.95;
+
+export const updateSharedTripBodyDaysItemPlannerContextDestinationsMax = 24;
+
+export const updateSharedTripBodyDaysItemPlannerContextBudgetThbMax = 5000000;
+
+export const updateSharedTripBodyDaysItemPlannerContextDurationDaysMax = 14;
+
+export const updateSharedTripBodyDaysItemPlannerContextInterestsItemMax = 60;
+
+export const updateSharedTripBodyDaysItemPlannerContextInterestsMax = 10;
+
 export const updateSharedTripBodyDaysMax = 14;
 
 
@@ -4055,9 +4461,71 @@ export const UpdateSharedTripBody = zod.object({
   "time": zod.string(),
   "note": zod.string(),
   "transitTip": zod.string()
-}))
+})),
+  "plannerContext": zod.object({
+  "origin": zod.object({
+  "id": zod.string().min(1).max(updateSharedTripBodyDaysItemPlannerContextOriginIdMax),
+  "name": zod.string().min(1).max(updateSharedTripBodyDaysItemPlannerContextOriginNameMax),
+  "address": zod.string().max(updateSharedTripBodyDaysItemPlannerContextOriginAddressMax),
+  "category": zod.string().min(1).max(updateSharedTripBodyDaysItemPlannerContextOriginCategoryMax),
+  "latitude": zod.number().min(updateSharedTripBodyDaysItemPlannerContextOriginLatitudeMin).max(updateSharedTripBodyDaysItemPlannerContextOriginLatitudeMax),
+  "longitude": zod.number().min(updateSharedTripBodyDaysItemPlannerContextOriginLongitudeMin).max(updateSharedTripBodyDaysItemPlannerContextOriginLongitudeMax)
+}),
+  "destinations": zod.array(zod.object({
+  "id": zod.string().min(1).max(updateSharedTripBodyDaysItemPlannerContextDestinationsItemIdMax),
+  "name": zod.string().min(1).max(updateSharedTripBodyDaysItemPlannerContextDestinationsItemNameMax),
+  "address": zod.string().max(updateSharedTripBodyDaysItemPlannerContextDestinationsItemAddressMax),
+  "category": zod.string().min(1).max(updateSharedTripBodyDaysItemPlannerContextDestinationsItemCategoryMax),
+  "latitude": zod.number().min(updateSharedTripBodyDaysItemPlannerContextDestinationsItemLatitudeMin).max(updateSharedTripBodyDaysItemPlannerContextDestinationsItemLatitudeMax),
+  "longitude": zod.number().min(updateSharedTripBodyDaysItemPlannerContextDestinationsItemLongitudeMin).max(updateSharedTripBodyDaysItemPlannerContextDestinationsItemLongitudeMax)
+})).min(1).max(updateSharedTripBodyDaysItemPlannerContextDestinationsMax),
+  "budgetThb": zod.number().int().min(1).max(updateSharedTripBodyDaysItemPlannerContextBudgetThbMax),
+  "durationDays": zod.number().int().min(1).max(updateSharedTripBodyDaysItemPlannerContextDurationDaysMax),
+  "travelStyle": zod.enum(['relaxed', 'balanced', 'packed']),
+  "interests": zod.array(zod.string().max(updateSharedTripBodyDaysItemPlannerContextInterestsItemMax)).max(updateSharedTripBodyDaysItemPlannerContextInterestsMax)
+}).optional()
 })).min(1).max(updateSharedTripBodyDaysMax).optional()
 })
+
+export const updateSharedTripResponseDaysItemPlannerContextOriginIdMax = 128;
+
+export const updateSharedTripResponseDaysItemPlannerContextOriginNameMax = 200;
+
+export const updateSharedTripResponseDaysItemPlannerContextOriginAddressMax = 500;
+
+export const updateSharedTripResponseDaysItemPlannerContextOriginCategoryMax = 100;
+
+export const updateSharedTripResponseDaysItemPlannerContextOriginLatitudeMin = 13.49;
+export const updateSharedTripResponseDaysItemPlannerContextOriginLatitudeMax = 14.02;
+
+export const updateSharedTripResponseDaysItemPlannerContextOriginLongitudeMin = 100.32;
+export const updateSharedTripResponseDaysItemPlannerContextOriginLongitudeMax = 100.95;
+
+export const updateSharedTripResponseDaysItemPlannerContextDestinationsItemIdMax = 128;
+
+export const updateSharedTripResponseDaysItemPlannerContextDestinationsItemNameMax = 200;
+
+export const updateSharedTripResponseDaysItemPlannerContextDestinationsItemAddressMax = 500;
+
+export const updateSharedTripResponseDaysItemPlannerContextDestinationsItemCategoryMax = 100;
+
+export const updateSharedTripResponseDaysItemPlannerContextDestinationsItemLatitudeMin = 13.49;
+export const updateSharedTripResponseDaysItemPlannerContextDestinationsItemLatitudeMax = 14.02;
+
+export const updateSharedTripResponseDaysItemPlannerContextDestinationsItemLongitudeMin = 100.32;
+export const updateSharedTripResponseDaysItemPlannerContextDestinationsItemLongitudeMax = 100.95;
+
+export const updateSharedTripResponseDaysItemPlannerContextDestinationsMax = 24;
+
+export const updateSharedTripResponseDaysItemPlannerContextBudgetThbMax = 5000000;
+
+export const updateSharedTripResponseDaysItemPlannerContextDurationDaysMax = 14;
+
+export const updateSharedTripResponseDaysItemPlannerContextInterestsItemMax = 60;
+
+export const updateSharedTripResponseDaysItemPlannerContextInterestsMax = 10;
+
+
 
 export const UpdateSharedTripResponse = zod.object({
   "id": zod.number().int(),
@@ -4073,7 +4541,29 @@ export const UpdateSharedTripResponse = zod.object({
   "time": zod.string(),
   "note": zod.string(),
   "transitTip": zod.string()
-}))
+})),
+  "plannerContext": zod.object({
+  "origin": zod.object({
+  "id": zod.string().min(1).max(updateSharedTripResponseDaysItemPlannerContextOriginIdMax),
+  "name": zod.string().min(1).max(updateSharedTripResponseDaysItemPlannerContextOriginNameMax),
+  "address": zod.string().max(updateSharedTripResponseDaysItemPlannerContextOriginAddressMax),
+  "category": zod.string().min(1).max(updateSharedTripResponseDaysItemPlannerContextOriginCategoryMax),
+  "latitude": zod.number().min(updateSharedTripResponseDaysItemPlannerContextOriginLatitudeMin).max(updateSharedTripResponseDaysItemPlannerContextOriginLatitudeMax),
+  "longitude": zod.number().min(updateSharedTripResponseDaysItemPlannerContextOriginLongitudeMin).max(updateSharedTripResponseDaysItemPlannerContextOriginLongitudeMax)
+}),
+  "destinations": zod.array(zod.object({
+  "id": zod.string().min(1).max(updateSharedTripResponseDaysItemPlannerContextDestinationsItemIdMax),
+  "name": zod.string().min(1).max(updateSharedTripResponseDaysItemPlannerContextDestinationsItemNameMax),
+  "address": zod.string().max(updateSharedTripResponseDaysItemPlannerContextDestinationsItemAddressMax),
+  "category": zod.string().min(1).max(updateSharedTripResponseDaysItemPlannerContextDestinationsItemCategoryMax),
+  "latitude": zod.number().min(updateSharedTripResponseDaysItemPlannerContextDestinationsItemLatitudeMin).max(updateSharedTripResponseDaysItemPlannerContextDestinationsItemLatitudeMax),
+  "longitude": zod.number().min(updateSharedTripResponseDaysItemPlannerContextDestinationsItemLongitudeMin).max(updateSharedTripResponseDaysItemPlannerContextDestinationsItemLongitudeMax)
+})).min(1).max(updateSharedTripResponseDaysItemPlannerContextDestinationsMax),
+  "budgetThb": zod.number().int().min(1).max(updateSharedTripResponseDaysItemPlannerContextBudgetThbMax),
+  "durationDays": zod.number().int().min(1).max(updateSharedTripResponseDaysItemPlannerContextDurationDaysMax),
+  "travelStyle": zod.enum(['relaxed', 'balanced', 'packed']),
+  "interests": zod.array(zod.string().max(updateSharedTripResponseDaysItemPlannerContextInterestsItemMax)).max(updateSharedTripResponseDaysItemPlannerContextInterestsMax)
+}).optional()
 })),
   "shareToken": zod.string().nullable(),
   "shareEditable": zod.boolean(),
@@ -4298,24 +4788,125 @@ export const GetPointsResponse = zod.object({
 /**
  * @summary Generate a Bangkok itinerary
  */
+export const generateTripPlanBodyOriginIdMax = 128;
+
+export const generateTripPlanBodyOriginNameMax = 200;
+
+export const generateTripPlanBodyOriginAddressMax = 500;
+
+export const generateTripPlanBodyOriginCategoryMax = 100;
+
+export const generateTripPlanBodyOriginLatitudeMin = 13.49;
+export const generateTripPlanBodyOriginLatitudeMax = 14.02;
+
+export const generateTripPlanBodyOriginLongitudeMin = 100.32;
+export const generateTripPlanBodyOriginLongitudeMax = 100.95;
+
+export const generateTripPlanBodyDestinationsItemIdMax = 128;
+
+export const generateTripPlanBodyDestinationsItemNameMax = 200;
+
+export const generateTripPlanBodyDestinationsItemAddressMax = 500;
+
+export const generateTripPlanBodyDestinationsItemCategoryMax = 100;
+
+export const generateTripPlanBodyDestinationsItemLatitudeMin = 13.49;
+export const generateTripPlanBodyDestinationsItemLatitudeMax = 14.02;
+
+export const generateTripPlanBodyDestinationsItemLongitudeMin = 100.32;
+export const generateTripPlanBodyDestinationsItemLongitudeMax = 100.95;
+
+export const generateTripPlanBodyDestinationsMax = 24;
+
 export const generateTripPlanBodyDaysMax = 14;
 
 export const generateTripPlanBodyInterestsItemMax = 60;
 
 export const generateTripPlanBodyInterestsMax = 10;
 
+export const generateTripPlanBodyBudgetThbMax = 5000000;
+
 
 
 export const GenerateTripPlanBody = zod.object({
+  "origin": zod.object({
+  "id": zod.string().min(1).max(generateTripPlanBodyOriginIdMax),
+  "name": zod.string().min(1).max(generateTripPlanBodyOriginNameMax),
+  "address": zod.string().max(generateTripPlanBodyOriginAddressMax),
+  "category": zod.string().min(1).max(generateTripPlanBodyOriginCategoryMax),
+  "latitude": zod.number().min(generateTripPlanBodyOriginLatitudeMin).max(generateTripPlanBodyOriginLatitudeMax),
+  "longitude": zod.number().min(generateTripPlanBodyOriginLongitudeMin).max(generateTripPlanBodyOriginLongitudeMax)
+}),
+  "destinations": zod.array(zod.object({
+  "id": zod.string().min(1).max(generateTripPlanBodyDestinationsItemIdMax),
+  "name": zod.string().min(1).max(generateTripPlanBodyDestinationsItemNameMax),
+  "address": zod.string().max(generateTripPlanBodyDestinationsItemAddressMax),
+  "category": zod.string().min(1).max(generateTripPlanBodyDestinationsItemCategoryMax),
+  "latitude": zod.number().min(generateTripPlanBodyDestinationsItemLatitudeMin).max(generateTripPlanBodyDestinationsItemLatitudeMax),
+  "longitude": zod.number().min(generateTripPlanBodyDestinationsItemLongitudeMin).max(generateTripPlanBodyDestinationsItemLongitudeMax)
+})).min(1).max(generateTripPlanBodyDestinationsMax),
   "days": zod.number().int().min(1).max(generateTripPlanBodyDaysMax),
   "interests": zod.array(zod.string().max(generateTripPlanBodyInterestsItemMax)).max(generateTripPlanBodyInterestsMax),
   "travelStyle": zod.enum(['relaxed', 'balanced', 'packed']),
-  "budget": zod.enum(['budget', 'midrange', 'luxury'])
+  "budgetThb": zod.number().int().min(1).max(generateTripPlanBodyBudgetThbMax)
 })
+
+export const generateTripPlanResponseOriginIdMax = 128;
+
+export const generateTripPlanResponseOriginNameMax = 200;
+
+export const generateTripPlanResponseOriginAddressMax = 500;
+
+export const generateTripPlanResponseOriginCategoryMax = 100;
+
+export const generateTripPlanResponseOriginLatitudeMin = 13.49;
+export const generateTripPlanResponseOriginLatitudeMax = 14.02;
+
+export const generateTripPlanResponseOriginLongitudeMin = 100.32;
+export const generateTripPlanResponseOriginLongitudeMax = 100.95;
+
+export const generateTripPlanResponseDestinationsItemIdMax = 128;
+
+export const generateTripPlanResponseDestinationsItemNameMax = 200;
+
+export const generateTripPlanResponseDestinationsItemAddressMax = 500;
+
+export const generateTripPlanResponseDestinationsItemCategoryMax = 100;
+
+export const generateTripPlanResponseDestinationsItemLatitudeMin = 13.49;
+export const generateTripPlanResponseDestinationsItemLatitudeMax = 14.02;
+
+export const generateTripPlanResponseDestinationsItemLongitudeMin = 100.32;
+export const generateTripPlanResponseDestinationsItemLongitudeMax = 100.95;
+
+export const generateTripPlanResponseDestinationsMax = 24;
+
+export const generateTripPlanResponseBudgetThbMax = 5000000;
+
+export const generateTripPlanResponseDaysMax = 14;
+
+
 
 export const GenerateTripPlanResponse = zod.object({
   "title": zod.string(),
   "introduction": zod.string(),
+  "origin": zod.object({
+  "id": zod.string().min(1).max(generateTripPlanResponseOriginIdMax),
+  "name": zod.string().min(1).max(generateTripPlanResponseOriginNameMax),
+  "address": zod.string().max(generateTripPlanResponseOriginAddressMax),
+  "category": zod.string().min(1).max(generateTripPlanResponseOriginCategoryMax),
+  "latitude": zod.number().min(generateTripPlanResponseOriginLatitudeMin).max(generateTripPlanResponseOriginLatitudeMax),
+  "longitude": zod.number().min(generateTripPlanResponseOriginLongitudeMin).max(generateTripPlanResponseOriginLongitudeMax)
+}),
+  "destinations": zod.array(zod.object({
+  "id": zod.string().min(1).max(generateTripPlanResponseDestinationsItemIdMax),
+  "name": zod.string().min(1).max(generateTripPlanResponseDestinationsItemNameMax),
+  "address": zod.string().max(generateTripPlanResponseDestinationsItemAddressMax),
+  "category": zod.string().min(1).max(generateTripPlanResponseDestinationsItemCategoryMax),
+  "latitude": zod.number().min(generateTripPlanResponseDestinationsItemLatitudeMin).max(generateTripPlanResponseDestinationsItemLatitudeMax),
+  "longitude": zod.number().min(generateTripPlanResponseDestinationsItemLongitudeMin).max(generateTripPlanResponseDestinationsItemLongitudeMax)
+})).min(1).max(generateTripPlanResponseDestinationsMax),
+  "budgetThb": zod.number().int().min(1).max(generateTripPlanResponseBudgetThbMax),
   "days": zod.array(zod.object({
   "day": zod.number().int(),
   "title": zod.string(),
@@ -4327,7 +4918,7 @@ export const GenerateTripPlanResponse = zod.object({
   "reason": zod.string(),
   "transitTip": zod.string()
 }))
-}))
+})).min(1).max(generateTripPlanResponseDaysMax)
 })
 
 
