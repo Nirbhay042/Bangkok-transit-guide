@@ -1,12 +1,12 @@
 import { Download } from 'lucide-react';
-import { requestOfflinePackDownload } from './pwaInstallEvents';
+import { requestDownloadAction } from './pwaInstallEvents';
 
 export function PwaInstallHeaderButton() {
   return (
     <button
       className="pwa-install-header-button"
       type="button"
-      onClick={requestOfflinePackDownload}
+      onClick={requestDownloadAction}
       aria-label="Download"
       title="Download"
       data-testid="button-header-download"

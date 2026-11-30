@@ -1,7 +1,7 @@
 - [Bangkok guide product model](booking-and-rewards.md) — traveler-focused; bookings stay with providers; guide points are non-cash.
 - [Premium pass billing](premium-pass-billing.md) — one payment grants seven days; the pass expires automatically and never renews.
 - [Bangkok map provider](osm-map-provider.md) — MapLibre/OpenFreeMap leads Dashboard Streets/Light/Dark; Google remains fallback, and Metro keeps its schematic.
-- [Offline download behavior](pwa-install-behavior.md) — one guest-accessible Download action caches bundled static assets; live data stays online-only.
+- [Offline download behavior](pwa-install-behavior.md) — one Download action caches static assets and offers install when supported; live data stays online-only.
 - [WebGL preview fallback](webgl-preview.md) — the screenshot preview cannot create WebGL contexts; keep a visible non-WebGL scene fallback.
 - [Site-wide motion scope](sitewide-motion-scope.md) — “3D website” means scroll and interaction motion across routes, not only a 3D hero model.
 - [Guest feature sign-in gate](guest-content-access.md) — home stays public; feature clicks and direct feature routes require sign-in and preserve the requested destination.

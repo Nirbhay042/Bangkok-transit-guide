@@ -1,12 +1,34 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { OfflinePackDownload } from './OfflinePackDownload';
-import { PWA_OFFLINE_DOWNLOAD_REQUEST_EVENT } from './pwaInstallEvents';
+import { PWA_DOWNLOAD_REQUEST_EVENT } from './pwaInstallEvents';
 import './PwaInstallPrompt.css';
+
+type InstallPromptChoice = { outcome: 'accepted' | 'dismissed'; platform: string };
+type InstallPromptEvent = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<InstallPromptChoice>;
+};
+type StandaloneNavigator = Navigator & { standalone?: boolean };
 
 const DISMISSED_UNTIL_KEY = 'bkk-guide-download-dismissed-until-v3';
 const DISMISS_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
+
+function isRunningInstalled() {
+  return window.matchMedia('(display-mode: standalone)').matches
+    || window.matchMedia('(display-mode: minimal-ui)').matches
+    || (navigator as StandaloneNavigator).standalone === true;
+}
+
+function installFallbackMessage() {
+  const isAppleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  return isAppleMobile
+    ? 'On iPhone or iPad, open this page in Safari, tap Share, then choose “Add to Home Screen.”'
+    : 'On Android or desktop, open the browser menu and choose “Install app” or “Add to Home screen.”';
+}
 
 function readDismissal() {
   try {
@@ -27,21 +49,77 @@ function saveDismissal() {
 export function PwaInstallPrompt() {
   const [pathname] = useLocation();
   const [visible, setVisible] = useState(false);
+  const [actionMessage, setActionMessage] = useState('');
   const [mobileBannerBottom, setMobileBannerBottom] = useState<number | null>(null);
+  const deferredPrompt = useRef<InstallPromptEvent | null>(null);
+  const messageTimeout = useRef<number | null>(null);
   const hasMobileGuideNav = pathname === '/dashboard'
     || ['/guide/hotels', '/guide/metro', '/guide/food', '/guide/places', '/guide/streets']
       .some((path) => pathname === path || pathname.startsWith(`${path}/`));
 
+  const showActionMessage = useCallback((message: string) => {
+    setActionMessage(message);
+    if (messageTimeout.current !== null) window.clearTimeout(messageTimeout.current);
+    messageTimeout.current = window.setTimeout(() => {
+      setActionMessage('');
+      messageTimeout.current = null;
+    }, 8000);
+  }, []);
+
+  const handleDownloadRequest = useCallback(() => {
+    setVisible(true);
+    if (isRunningInstalled()) {
+      showActionMessage('This app is already downloaded.');
+      return;
+    }
+
+    const promptEvent = deferredPrompt.current;
+    if (!promptEvent) {
+      showActionMessage(installFallbackMessage());
+      return;
+    }
+
+    deferredPrompt.current = null;
+    void (async () => {
+      try {
+        await promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice.outcome === 'accepted') showActionMessage('This app is already downloaded.');
+      } catch {
+        showActionMessage(installFallbackMessage());
+      }
+    })();
+  }, [showActionMessage]);
+
   useEffect(() => {
     if (!readDismissal()) setVisible(true);
 
-    const reopenForDownload = () => setVisible(true);
-    window.addEventListener(PWA_OFFLINE_DOWNLOAD_REQUEST_EVENT, reopenForDownload);
+    const captureInstallPrompt = (event: Event) => {
+      event.preventDefault();
+      deferredPrompt.current = event as InstallPromptEvent;
+    };
+    const onAppInstalled = () => {
+      deferredPrompt.current = null;
+      showActionMessage('This app is already downloaded.');
+    };
+    const displayMode = window.matchMedia('(display-mode: standalone)');
+    const onDisplayModeChange = () => {
+      if (isRunningInstalled()) showActionMessage('This app is already downloaded.');
+    };
+
+    window.addEventListener('beforeinstallprompt', captureInstallPrompt);
+    window.addEventListener('appinstalled', onAppInstalled);
+    window.addEventListener(PWA_DOWNLOAD_REQUEST_EVENT, handleDownloadRequest);
+    displayMode.addEventListener?.('change', onDisplayModeChange);
 
     return () => {
-      window.removeEventListener(PWA_OFFLINE_DOWNLOAD_REQUEST_EVENT, reopenForDownload);
+      window.removeEventListener('beforeinstallprompt', captureInstallPrompt);
+      window.removeEventListener('appinstalled', onAppInstalled);
+      window.removeEventListener(PWA_DOWNLOAD_REQUEST_EVENT, handleDownloadRequest);
+      displayMode.removeEventListener?.('change', onDisplayModeChange);
+      if (messageTimeout.current !== null) window.clearTimeout(messageTimeout.current);
     };
-  }, []);
+  }, [handleDownloadRequest, showActionMessage]);
 
   useEffect(() => {
     const mobileViewport = window.matchMedia('(max-width: 640px)');
@@ -107,6 +185,11 @@ export function PwaInstallPrompt() {
       >
         <X size={17} aria-hidden="true" />
       </button>
+      {actionMessage && (
+        <p className="pwa-install-banner__message" role="status" aria-live="polite">
+          {actionMessage}
+        </p>
+      )}
     </aside>
   );
 }

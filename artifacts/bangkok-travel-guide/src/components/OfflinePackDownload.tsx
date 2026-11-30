@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Download } from 'lucide-react';
-import { PWA_OFFLINE_DOWNLOAD_REQUEST_EVENT } from './pwaInstallEvents';
+import { PWA_DOWNLOAD_REQUEST_EVENT, requestDownloadAction } from './pwaInstallEvents';
 import './OfflinePackDownload.css';
 
 type OfflinePackStatus = {
@@ -126,8 +126,8 @@ export function OfflinePackDownload() {
   }, [readMessage, viewState]);
 
   useEffect(() => {
-    window.addEventListener(PWA_OFFLINE_DOWNLOAD_REQUEST_EVENT, startDownload);
-    return () => window.removeEventListener(PWA_OFFLINE_DOWNLOAD_REQUEST_EVENT, startDownload);
+    window.addEventListener(PWA_DOWNLOAD_REQUEST_EVENT, startDownload);
+    return () => window.removeEventListener(PWA_DOWNLOAD_REQUEST_EVENT, startDownload);
   }, [startDownload]);
 
   const totalBytes = packStatus?.totalBytes ?? 0;
@@ -141,16 +141,14 @@ export function OfflinePackDownload() {
       <button
         className="offline-pack__button"
         type="button"
-        onClick={startDownload}
-        disabled={viewState === 'checking' || viewState === 'unavailable' || viewState === 'complete' || viewState === 'downloading'}
+        onClick={requestDownloadAction}
+        disabled={viewState === 'downloading'}
         aria-busy={viewState === 'downloading'}
         data-testid="button-download-offline-pack"
       >
         {viewState === 'downloading'
           ? 'Downloading…'
-          : viewState === 'complete'
-            ? 'Downloaded'
-            : <><Download size={15} aria-hidden="true" /> Download</>}
+          : <><Download size={15} aria-hidden="true" /> Download</>}
       </button>
       {viewState === 'downloading' && (
         <div className="offline-pack__progress-group">
