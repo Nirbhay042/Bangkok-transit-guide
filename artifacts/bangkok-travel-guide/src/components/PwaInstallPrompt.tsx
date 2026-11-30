@@ -12,7 +12,6 @@ type InstallPromptEvent = Event & {
 type StandaloneNavigator = Navigator & { standalone?: boolean };
 
 const DISMISSED_UNTIL_KEY = 'bkk-guide-install-dismissed-until-v2';
-const INSTALLED_ON_DEVICE_KEY = 'bkk-guide-installed-on-device';
 const DISMISS_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 
 function isRunningInstalled() {
@@ -34,27 +33,11 @@ function readDismissal() {
   }
 }
 
-function readInstalledReceipt() {
+function clearLegacyInstalledReceipt() {
   try {
-    return window.localStorage.getItem(INSTALLED_ON_DEVICE_KEY) === 'yes';
+    window.localStorage.removeItem('bkk-guide-installed-on-device');
   } catch {
-    return false;
-  }
-}
-
-function saveInstalledReceipt() {
-  try {
-    window.localStorage.setItem(INSTALLED_ON_DEVICE_KEY, 'yes');
-  } catch {
-    // Standalone display-mode detection still hides the prompt when storage is unavailable.
-  }
-}
-
-function clearInstalledReceipt() {
-  try {
-    window.localStorage.removeItem(INSTALLED_ON_DEVICE_KEY);
-  } catch {
-    // A future installability event can still show the prompt for this visit.
+    // The install prompt still works when browser storage is unavailable.
   }
 }
 
@@ -81,23 +64,21 @@ export function PwaInstallPrompt() {
       .some((path) => pathname === path || pathname.startsWith(`${path}/`));
 
   useEffect(() => {
+    clearLegacyInstalledReceipt();
     if (isRunningInstalled()) {
-      saveInstalledReceipt();
+      setInstalled(true);
       return;
     }
-    const installedReceipt = readInstalledReceipt();
-    setInstalled(installedReceipt);
+    setInstalled(false);
     if (!readDismissal()) setVisible(true);
 
     const onBeforeInstallPrompt = (event: Event) => {
       event.preventDefault();
       deferredPrompt.current = event as InstallPromptEvent;
-      clearInstalledReceipt();
       setInstalled(false);
       if (!readDismissal()) setVisible(true);
     };
     const onInstalled = () => {
-      saveInstalledReceipt();
       setInstalled(true);
       deferredPrompt.current = null;
       setVisible(true);
@@ -105,7 +86,7 @@ export function PwaInstallPrompt() {
     };
     const onDisplayModeChange = () => {
       if (isRunningInstalled()) {
-        saveInstalledReceipt();
+        setInstalled(true);
         setVisible(false);
       }
     };
@@ -178,7 +159,6 @@ export function PwaInstallPrompt() {
   };
 
   const confirmManualInstall = () => {
-    saveInstalledReceipt();
     setInstalled(true);
     setVisible(true);
     setInstructionsOpen(false);
@@ -203,7 +183,6 @@ export function PwaInstallPrompt() {
       const choice = await promptEvent.userChoice;
       deferredPrompt.current = null;
       if (choice.outcome === 'accepted') {
-        saveInstalledReceipt();
         setInstalled(true);
         setVisible(true);
       } else {
