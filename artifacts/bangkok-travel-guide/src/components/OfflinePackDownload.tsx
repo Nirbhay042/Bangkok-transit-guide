@@ -165,7 +165,6 @@ export function OfflinePackDownload() {
       )}
       {viewState === 'complete' && <p className="sr-only" role="status">Offline pack ready.</p>}
       {viewState === 'partial' && <p className="offline-pack__status" role="status">Some files failed. Tap retry to finish.</p>}
-      {viewState === 'unavailable' && <p className="offline-pack__status" role="status">Offline pack is available on the published website.</p>}
       {viewState === 'quota-error' && <p className="offline-pack__status" role="alert">Not enough device storage. Free space, then retry.</p>}
       {viewState === 'error' && <p className="offline-pack__status" role="alert">Offline download failed. Check the connection and retry.</p>}
     </section>
