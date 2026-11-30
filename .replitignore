@@ -1,11 +1,10 @@
 # The format of this file is identical to `.dockerignore`.
 # It is used to reduce the size of deployed images to make the process of publishing faster.
 
-# Workspace caches and installed dependencies are recreated during the publish build.
+# Workspace caches are not needed in the published image. Keep node_modules:
+# the API production bundle externalizes runtime packages such as Zod.
 .local
 /.cache/
-/node_modules/
-**/node_modules/
 /.pythonlibs/
 /.git/
 /generated-artifacts/
