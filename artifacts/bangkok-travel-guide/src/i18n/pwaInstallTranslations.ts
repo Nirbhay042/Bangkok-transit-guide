@@ -10,6 +10,8 @@ const sources = {
   otherSteps: 'On Android or desktop, open the browser menu and choose “Install app” or “Add to Home screen.”',
   confirmation: 'Your browser may ask you to confirm installation.',
   installed: 'I installed it',
+  alreadyInstalled: 'This website is already installed on this device.',
+  alreadyInstalledShort: 'Already installed',
   close: 'Close install instructions',
 } as const;
 
@@ -26,6 +28,8 @@ export const pwaInstallTranslations: Record<AppLocale, InstallStrings> = {
     [sources.otherSteps]: sources.otherSteps,
     [sources.confirmation]: sources.confirmation,
     [sources.installed]: sources.installed,
+    [sources.alreadyInstalled]: sources.alreadyInstalled,
+    [sources.alreadyInstalledShort]: sources.alreadyInstalledShort,
     [sources.close]: sources.close,
   },
   hi: {
@@ -38,6 +42,8 @@ export const pwaInstallTranslations: Record<AppLocale, InstallStrings> = {
     [sources.otherSteps]: 'Android या कंप्यूटर पर ब्राउज़र मेन्यू खोलें और “Install app” या “Add to Home screen” चुनें।',
     [sources.confirmation]: 'ब्राउज़र आपसे इंस्टॉल की पुष्टि करने के लिए कह सकता है।',
     [sources.installed]: 'मैंने इंस्टॉल कर लिया',
+    [sources.alreadyInstalled]: 'यह वेबसाइट इस डिवाइस पर पहले से इंस्टॉल है।',
+    [sources.alreadyInstalledShort]: 'पहले से इंस्टॉल है',
     [sources.close]: 'इंस्टॉल निर्देश बंद करें',
   },
   'zh-CN': {
@@ -50,6 +56,8 @@ export const pwaInstallTranslations: Record<AppLocale, InstallStrings> = {
     [sources.otherSteps]: '在 Android 或电脑上打开浏览器菜单，选择“安装应用”或“添加到主屏幕”。',
     [sources.confirmation]: '浏览器可能会要求你确认安装。',
     [sources.installed]: '我已安装',
+    [sources.alreadyInstalled]: '此网站已安装在这台设备上。',
+    [sources.alreadyInstalledShort]: '已安装',
     [sources.close]: '关闭安装说明',
   },
   'zh-TW': {
@@ -62,6 +70,8 @@ export const pwaInstallTranslations: Record<AppLocale, InstallStrings> = {
     [sources.otherSteps]: '在 Android 或電腦上開啟瀏覽器選單，選擇「安裝應用程式」或「加入主畫面」。',
     [sources.confirmation]: '瀏覽器可能會要求你確認安裝。',
     [sources.installed]: '我已安裝',
+    [sources.alreadyInstalled]: '此網站已安裝在這部裝置上。',
+    [sources.alreadyInstalledShort]: '已安裝',
     [sources.close]: '關閉安裝說明',
   },
   de: {
@@ -74,6 +84,8 @@ export const pwaInstallTranslations: Record<AppLocale, InstallStrings> = {
     [sources.otherSteps]: 'Öffne auf Android oder am Computer das Browsermenü und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.',
     [sources.confirmation]: 'Dein Browser bittet dich möglicherweise, die Installation zu bestätigen.',
     [sources.installed]: 'Ich habe es installiert',
+    [sources.alreadyInstalled]: 'Diese Website ist bereits auf diesem Gerät installiert.',
+    [sources.alreadyInstalledShort]: 'Bereits installiert',
     [sources.close]: 'Installationshinweise schließen',
   },
   id: {
@@ -86,6 +98,8 @@ export const pwaInstallTranslations: Record<AppLocale, InstallStrings> = {
     [sources.otherSteps]: 'Di Android atau desktop, buka menu browser lalu pilih “Instal aplikasi” atau “Tambahkan ke Layar Utama”.',
     [sources.confirmation]: 'Browser mungkin meminta Anda mengonfirmasi instalasi.',
     [sources.installed]: 'Saya sudah menginstalnya',
+    [sources.alreadyInstalled]: 'Situs web ini sudah terinstal di perangkat ini.',
+    [sources.alreadyInstalledShort]: 'Sudah terinstal',
     [sources.close]: 'Tutup petunjuk instalasi',
   },
   ja: {
@@ -98,6 +112,8 @@ export const pwaInstallTranslations: Record<AppLocale, InstallStrings> = {
     [sources.otherSteps]: 'Androidまたはパソコンでブラウザーのメニューを開き、「アプリをインストール」または「ホーム画面に追加」を選びます。',
     [sources.confirmation]: 'ブラウザーでインストールの確認が表示される場合があります。',
     [sources.installed]: 'インストールしました',
+    [sources.alreadyInstalled]: 'このウェブサイトはこの端末にすでにインストールされています。',
+    [sources.alreadyInstalledShort]: 'インストール済み',
     [sources.close]: 'インストール手順を閉じる',
   },
   ko: {
@@ -110,6 +126,8 @@ export const pwaInstallTranslations: Record<AppLocale, InstallStrings> = {
     [sources.otherSteps]: 'Android 또는 데스크톱에서 브라우저 메뉴를 열고 “앱 설치” 또는 “홈 화면에 추가”를 선택하세요.',
     [sources.confirmation]: '브라우저에서 설치 확인을 요청할 수 있습니다.',
     [sources.installed]: '설치했습니다',
+    [sources.alreadyInstalled]: '이 웹사이트는 이 기기에 이미 설치되어 있습니다.',
+    [sources.alreadyInstalledShort]: '이미 설치됨',
     [sources.close]: '설치 안내 닫기',
   },
   ru: {
@@ -122,6 +140,8 @@ export const pwaInstallTranslations: Record<AppLocale, InstallStrings> = {
     [sources.otherSteps]: 'На Android или компьютере откройте меню браузера и выберите «Установить приложение» или «Добавить на главный экран».',
     [sources.confirmation]: 'Браузер может попросить подтвердить установку.',
     [sources.installed]: 'Я установил приложение',
+    [sources.alreadyInstalled]: 'Этот сайт уже установлен на этом устройстве.',
+    [sources.alreadyInstalledShort]: 'Уже установлено',
     [sources.close]: 'Закрыть инструкции',
   },
   th: {
@@ -134,6 +154,8 @@ export const pwaInstallTranslations: Record<AppLocale, InstallStrings> = {
     [sources.otherSteps]: 'บน Android หรือคอมพิวเตอร์ ให้เปิดเมนูเบราว์เซอร์แล้วเลือก “Install app” หรือ “Add to Home screen”',
     [sources.confirmation]: 'เบราว์เซอร์อาจขอให้ยืนยันการติดตั้ง',
     [sources.installed]: 'ติดตั้งแล้ว',
+    [sources.alreadyInstalled]: 'เว็บไซต์นี้ติดตั้งบนอุปกรณ์นี้แล้ว',
+    [sources.alreadyInstalledShort]: 'ติดตั้งแล้ว',
     [sources.close]: 'ปิดคำแนะนำการติดตั้ง',
   },
   vi: {
@@ -146,6 +168,8 @@ export const pwaInstallTranslations: Record<AppLocale, InstallStrings> = {
     [sources.otherSteps]: 'Trên Android hoặc máy tính, mở menu trình duyệt rồi chọn “Cài đặt ứng dụng” hoặc “Thêm vào Màn hình chính”.',
     [sources.confirmation]: 'Trình duyệt có thể yêu cầu bạn xác nhận cài đặt.',
     [sources.installed]: 'Tôi đã cài đặt',
+    [sources.alreadyInstalled]: 'Trang web này đã được cài đặt trên thiết bị này.',
+    [sources.alreadyInstalledShort]: 'Đã cài đặt',
     [sources.close]: 'Đóng hướng dẫn cài đặt',
   },
 };

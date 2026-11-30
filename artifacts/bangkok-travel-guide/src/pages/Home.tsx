@@ -8,6 +8,7 @@ import { LanguageMenu } from '../i18n/LanguageMenu';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { homePricingTranslations } from '../i18n/homePricingTranslations';
 import { trackAnalyticsFeature } from '../lib/siteAnalyticsEvents';
+import { PwaInstallHeaderButton } from '../components/PwaInstallHeaderButton';
 import {
   buildMetroPlannerLines,
   buildMetroStationOptions,
@@ -653,6 +654,7 @@ export default function Home() {
         </nav>
         {isTraveler ? (
           <div className="home-nav-actions">
+            <PwaInstallHeaderButton />
             <Link className="home-icon-action" href="/notifications" aria-label="Notifications" title="Notifications" data-testid="link-home-notifications">
               <Bell size={18} aria-hidden="true" />
             </Link>
@@ -663,6 +665,7 @@ export default function Home() {
           </div>
         ) : isLoaded && !isSignedIn && (
           <div className="home-nav-actions">
+            <PwaInstallHeaderButton />
             <Link className="home-icon-action" href="/notifications" aria-label="Notifications" title="Notifications" data-testid="link-home-notifications">
               <Bell size={18} aria-hidden="true" />
             </Link>

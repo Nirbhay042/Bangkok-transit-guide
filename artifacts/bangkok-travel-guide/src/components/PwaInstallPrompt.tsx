@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useLocation } from 'wouter';
+import { PWA_INSTALL_REQUEST_EVENT } from './pwaInstallEvents';
 import './PwaInstallPrompt.css';
 
 type InstallChoice = { outcome: 'accepted' | 'dismissed'; platform: string };
@@ -70,9 +71,11 @@ export function PwaInstallPrompt() {
   const deferredPrompt = useRef<InstallPromptEvent | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [visible, setVisible] = useState(false);
+  const [installed, setInstalled] = useState(false);
   const [instructionsOpen, setInstructionsOpen] = useState(false);
   const [appleInstructions, setAppleInstructions] = useState(false);
   const [installing, setInstalling] = useState(false);
+  const [mobileBannerBottom, setMobileBannerBottom] = useState<number | null>(null);
   const hasMobileGuideNav = pathname === '/dashboard'
     || ['/guide/hotels', '/guide/metro', '/guide/food', '/guide/places', '/guide/streets']
       .some((path) => pathname === path || pathname.startsWith(`${path}/`));
@@ -82,20 +85,22 @@ export function PwaInstallPrompt() {
       saveInstalledReceipt();
       return;
     }
-    if (readDismissal()) return;
-    if (!readInstalledReceipt()) setVisible(true);
+    const installedReceipt = readInstalledReceipt();
+    setInstalled(installedReceipt);
+    if (!readDismissal()) setVisible(true);
 
     const onBeforeInstallPrompt = (event: Event) => {
       event.preventDefault();
-      if (readDismissal()) return;
       deferredPrompt.current = event as InstallPromptEvent;
       clearInstalledReceipt();
-      setVisible(true);
+      setInstalled(false);
+      if (!readDismissal()) setVisible(true);
     };
     const onInstalled = () => {
       saveInstalledReceipt();
+      setInstalled(true);
       deferredPrompt.current = null;
-      setVisible(false);
+      setVisible(true);
       setInstructionsOpen(false);
     };
     const onDisplayModeChange = () => {
@@ -127,6 +132,46 @@ export function PwaInstallPrompt() {
     return () => window.removeEventListener('keydown', closeOnEscape);
   }, [instructionsOpen]);
 
+  useEffect(() => {
+    const mobileViewport = window.matchMedia('(max-width: 640px)');
+    let observedBanner: Element | null = null;
+    let resizeObserver: ResizeObserver | null = null;
+
+    const updatePosition = () => {
+      const consentBanner = document.querySelector('.analytics-consent-banner');
+      if (consentBanner !== observedBanner) {
+        resizeObserver?.disconnect();
+        observedBanner = consentBanner;
+        if (consentBanner && typeof ResizeObserver !== 'undefined') {
+          resizeObserver = new ResizeObserver(updatePosition);
+          resizeObserver.observe(consentBanner);
+        }
+      }
+
+      if (!mobileViewport.matches || !consentBanner) {
+        setMobileBannerBottom(null);
+        return;
+      }
+
+      const top = consentBanner.getBoundingClientRect().top;
+      const offsetAboveConsent = Math.ceil(window.innerHeight - top + 8);
+      setMobileBannerBottom(Math.max(hasMobileGuideNav ? 82 : 10, offsetAboveConsent));
+    };
+
+    const mutationObserver = new MutationObserver(updatePosition);
+    mutationObserver.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('resize', updatePosition);
+    mobileViewport.addEventListener('change', updatePosition);
+    updatePosition();
+
+    return () => {
+      mutationObserver.disconnect();
+      resizeObserver?.disconnect();
+      window.removeEventListener('resize', updatePosition);
+      mobileViewport.removeEventListener('change', updatePosition);
+    };
+  }, [hasMobileGuideNav]);
+
   const dismiss = () => {
     saveDismissal();
     setVisible(false);
@@ -134,13 +179,19 @@ export function PwaInstallPrompt() {
 
   const confirmManualInstall = () => {
     saveInstalledReceipt();
-    setVisible(false);
+    setInstalled(true);
+    setVisible(true);
     setInstructionsOpen(false);
   };
 
-  const beginInstall = async () => {
+  const beginInstall = useCallback(async () => {
+    if (installed) {
+      setVisible(true);
+      return;
+    }
     const promptEvent = deferredPrompt.current;
     if (!promptEvent) {
+      setVisible(true);
       setAppleInstructions(isAppleMobileDevice());
       setInstructionsOpen(true);
       return;
@@ -153,7 +204,8 @@ export function PwaInstallPrompt() {
       deferredPrompt.current = null;
       if (choice.outcome === 'accepted') {
         saveInstalledReceipt();
-        setVisible(false);
+        setInstalled(true);
+        setVisible(true);
       } else {
         dismiss();
       }
@@ -163,7 +215,12 @@ export function PwaInstallPrompt() {
     } finally {
       setInstalling(false);
     }
-  };
+  }, [installed]);
+
+  useEffect(() => {
+    window.addEventListener(PWA_INSTALL_REQUEST_EVENT, beginInstall);
+    return () => window.removeEventListener(PWA_INSTALL_REQUEST_EVENT, beginInstall);
+  }, [beginInstall]);
 
   if (!visible) return null;
 
@@ -171,6 +228,7 @@ export function PwaInstallPrompt() {
     <>
       <aside
         className={`pwa-install-banner${hasMobileGuideNav ? ' pwa-install-banner--above-mobile-nav' : ''}`}
+        style={mobileBannerBottom === null ? undefined : { bottom: `${mobileBannerBottom}px` }}
         role="region"
         aria-label="Install app"
         data-testid="pwa-install-banner"
@@ -183,16 +241,20 @@ export function PwaInstallPrompt() {
         />
         <div className="pwa-install-banner__copy">
           <strong>Install Bangkok Transit Guide</strong>
-          <span>Quick home-screen access. The website loads online and updates automatically.</span>
+          <span>
+            {installed
+              ? 'This website is already installed on this device.'
+              : 'Quick home-screen access. The website loads online and updates automatically.'}
+          </span>
         </div>
         <button
           className="pwa-install-banner__primary"
           type="button"
           onClick={beginInstall}
-          disabled={installing}
+          disabled={installing || installed}
           data-testid="button-install-app"
         >
-          {installing ? 'Opening…' : 'Install app'}
+          {installed ? 'Already installed' : installing ? 'Opening…' : 'Install app'}
         </button>
         <button
           className="pwa-install-banner__dismiss"

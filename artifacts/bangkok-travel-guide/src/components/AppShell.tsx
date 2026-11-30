@@ -15,6 +15,7 @@ import { travelerNavigationCategories, type GuideCategory } from '../data/guide'
 import { AdminPageLink, ProfileMenu } from './ProfileMenu';
 import { TransitBrandLockup, TransitBrandMark } from './TransitBrandMark';
 import { MobileGuideNav } from './MobileGuideNav';
+import { PwaInstallHeaderButton } from './PwaInstallHeaderButton';
 import { LanguageMenu } from '../i18n/LanguageMenu';
 import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
 
@@ -103,6 +104,7 @@ function HomeStyleMobileNavbar({ isTraveler, currentPath, customHeaderLinks, sit
         <LanguageMenu />
       </nav>
       <div className="home-nav-actions">
+        <PwaInstallHeaderButton />
         <Link className="home-icon-action" href="/notifications" aria-label="Notifications" title="Notifications">
           <Bell size={18} aria-hidden="true" />
         </Link>
@@ -315,6 +317,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
       )}
       <header className="planner-topbar">
         <Link className="wordmark" href="/" aria-label={`${siteSettings?.siteName || 'Bangkok Transit Guide'} home`}><TransitBrandLockup siteName={siteSettings?.siteName || 'Bangkok Transit Guide'} /></Link>
+        <PwaInstallHeaderButton />
         <button
           ref={menuToggleRef}
           type="button"
