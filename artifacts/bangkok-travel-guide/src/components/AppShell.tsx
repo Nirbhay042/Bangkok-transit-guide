@@ -10,13 +10,12 @@ import { LANGUAGE_OPTIONS, type AppLocale } from '../i18n/LanguageProvider';
 import { Link, useLocation } from 'wouter';
 import { useAuth } from '../lib/auth-client';
 import { adminFetch } from '../lib/admin-fetch';
-import { ArrowUpRight, Bell, Camera, Menu, MessageCircle, Settings, UserRound, X } from 'lucide-react';
+import { ArrowUpRight, Bell, Camera, Menu, MessageCircle, UserRound, X } from 'lucide-react';
 import { travelerNavigationCategories, type GuideCategory } from '../data/guide';
-import { AdminPageLink, ProfileMenu } from './ProfileMenu';
+import { SettingsMenu } from './SettingsMenu';
 import { TransitBrandLockup, TransitBrandMark } from './TransitBrandMark';
 import { MobileGuideNav } from './MobileGuideNav';
 import { PwaInstallHeaderButton } from './PwaInstallHeaderButton';
-import { LanguageMenu } from '../i18n/LanguageMenu';
 import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
 
 const categoryIds: Record<GuideCategory, string> = {
@@ -87,27 +86,13 @@ function HomeStyleMobileNavbar({ isTraveler, currentPath, customHeaderLinks, sit
         {customHeaderLinks.map((link) => <CustomNavigationLink key={`${link.label}-${link.href}`} link={link} onClick={() => setMenuOpen(false)} />)}
         {isTraveler && <Link href="/dashboard" onClick={() => setMenuOpen(false)}>Map</Link>}
         {isTraveler && <Link className="home-mobile-menu-link" href="/trips" onClick={() => setMenuOpen(false)}>Plan a trip</Link>}
-        {isTraveler && <AdminPageLink className="home-mobile-menu-link" onClick={() => setMenuOpen(false)} />}
-        {isTraveler && (
-          <Link className="home-mobile-menu-link" href="/profile" onClick={() => setMenuOpen(false)}>
-            <UserRound size={16} aria-hidden="true" /> Profile
-          </Link>
-        )}
-        <Link
-          className="home-mobile-menu-link"
-          href="/settings"
-          onClick={() => setMenuOpen(false)}
-          aria-current={currentPath === '/settings' ? 'page' : undefined}
-        >
-          <Settings size={16} aria-hidden="true" /> Settings
-        </Link>
-        <LanguageMenu />
       </nav>
       <div className="home-nav-actions">
         <PwaInstallHeaderButton />
         <Link className="home-icon-action" href="/notifications" aria-label="Notifications" title="Notifications">
           <Bell size={18} aria-hidden="true" />
         </Link>
+        <SettingsMenu />
         {!isTraveler && (
           <div className="auth-actions" aria-label="Account">
             <Link className="auth-link-sign-in" href="/sign-in">Sign in</Link>
@@ -318,6 +303,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
       <header className="planner-topbar">
         <Link className="wordmark" href="/" aria-label={`${siteSettings?.siteName || 'Bangkok Transit Guide'} home`}><TransitBrandLockup siteName={siteSettings?.siteName || 'Bangkok Transit Guide'} /></Link>
         <PwaInstallHeaderButton />
+        <SettingsMenu />
         <button
           ref={menuToggleRef}
           type="button"
@@ -348,11 +334,9 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
                 </Link>
               ))}
               <Link href="/trips" onClick={() => setMobileNavOpen(false)} aria-current={isTripPath ? 'page' : undefined} className={isTripPath ? 'nav-current' : undefined} data-testid="link-plan-trip" data-nav-plan-trip="true">Plan a trip</Link>
-              <ProfileMenu />
             </>
           ) : (
             <>
-              <LanguageMenu />
               <Link className="nav-signin" href={`/sign-in${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} onClick={() => setMobileNavOpen(false)} data-testid="link-sign-in">Sign in</Link>
               <Link className="nav-signup" href={`/sign-up${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} onClick={() => setMobileNavOpen(false)} data-testid="link-sign-up">Sign up</Link>
             </>

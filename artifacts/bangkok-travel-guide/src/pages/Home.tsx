@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { useAuth } from '../lib/auth-client';
-import { Bell, Menu, Settings, UserRound, X } from 'lucide-react';
+import { Bell, Menu, X } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
-import { AdminPageLink, ProfileMenu } from '../components/ProfileMenu';
 import { TransitBrandLockup } from '../components/TransitBrandMark';
-import { LanguageMenu } from '../i18n/LanguageMenu';
+import { SettingsMenu } from '../components/SettingsMenu';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { homePricingTranslations } from '../i18n/homePricingTranslations';
 import { trackAnalyticsFeature } from '../lib/siteAnalyticsEvents';
@@ -631,7 +630,6 @@ export default function Home() {
             <>
               <Link href={`/sign-in?redirect_url=${encodeURIComponent('/dashboard')}`} onClick={() => setMenuOpen(false)} data-testid="link-home-guest-map">Map</Link>
               <Link href={`/sign-in?redirect_url=${encodeURIComponent('/trips')}`} onClick={() => setMenuOpen(false)} data-testid="link-home-guest-plan-trip">Plan a trip</Link>
-              <Link href={`/sign-in?redirect_url=${encodeURIComponent('/profile')}`} onClick={() => setMenuOpen(false)} data-testid="link-home-guest-profile"><UserRound size={16} aria-hidden="true" /> Profile</Link>
             </>
           )}
           {isTraveler && (
@@ -642,18 +640,6 @@ export default function Home() {
               Plan a trip
             </Link>
           )}
-          {isTraveler && (
-            <AdminPageLink className="home-mobile-menu-link" onClick={() => setMenuOpen(false)} />
-          )}
-          {isTraveler && (
-            <Link className="home-mobile-menu-link" href="/profile" onClick={() => setMenuOpen(false)} data-testid="link-home-mobile-profile">
-              <UserRound size={16} aria-hidden="true" /> Profile
-            </Link>
-          )}
-          <Link className="home-mobile-menu-link" href="/settings" onClick={() => setMenuOpen(false)} data-testid="link-home-mobile-settings">
-            <Settings size={16} aria-hidden="true" /> Settings
-          </Link>
-          <LanguageMenu />
         </nav>
         {isTraveler ? (
           <div className="home-nav-actions">
@@ -661,10 +647,7 @@ export default function Home() {
             <Link className="home-icon-action" href="/notifications" aria-label="Notifications" title="Notifications" data-testid="link-home-notifications">
               <Bell size={18} aria-hidden="true" />
             </Link>
-            <Link className="home-icon-action" href="/settings" aria-label="Settings" title="Settings" data-testid="link-home-settings">
-              <Settings size={18} aria-hidden="true" />
-            </Link>
-            <ProfileMenu iconOnly />
+            <SettingsMenu />
           </div>
         ) : isLoaded && !isSignedIn && (
           <div className="home-nav-actions">
@@ -672,9 +655,7 @@ export default function Home() {
             <Link className="home-icon-action" href="/notifications" aria-label="Notifications" title="Notifications" data-testid="link-home-notifications">
               <Bell size={18} aria-hidden="true" />
             </Link>
-            <Link className="home-icon-action" href="/settings" aria-label="Settings" title="Settings" data-testid="link-home-settings">
-              <Settings size={18} aria-hidden="true" />
-            </Link>
+            <SettingsMenu />
             <div className="auth-actions" aria-label="Account">
               <Link className="auth-link-sign-in" href="/sign-in" data-testid="link-sign-in">Sign in</Link>
               <Link className="auth-link-sign-up" href="/sign-up" data-testid="link-sign-up">Sign up</Link>
