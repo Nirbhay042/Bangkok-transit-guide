@@ -169,9 +169,8 @@ const embeddedHomeHtml = sourceHtml
         }, true);
         window.calculateRoute = (event) => {
           event.preventDefault();
-          const from = document.getElementById("from-station")?.value;
-          const to = document.getElementById("to-station")?.value;
-          if (!from || !to) return;
+          const from = document.getElementById("from-station")?.value || "";
+          const to = document.getElementById("to-station")?.value || "";
           parent.postMessage({ type: "bkk-home-route-search", from, to }, "*");
         };
         const initializeStationPicker = (select) => {
@@ -476,13 +475,17 @@ export default function Home() {
       if (event.data.type === 'bkk-home-route-search') {
         const from = event.data.from.trim();
         const to = event.data.to.trim();
+        if (!isLoaded || !isSignedIn) {
+          const params = new URLSearchParams();
+          if (from) params.set('from', from);
+          if (to) params.set('to', to);
+          const route = params.toString() ? `/guide/metro?${params.toString()}` : '/guide/metro';
+          setLocation(`/sign-in?redirect_url=${encodeURIComponent(route)}`);
+          return;
+        }
         if (!from || !to) return;
         const params = new URLSearchParams({ from, to });
         const returnTo = `/guide/metro?${params.toString()}`;
-        if (!isLoaded || !isSignedIn) {
-          setLocation(`/sign-in?redirect_url=${encodeURIComponent(returnTo)}`);
-          return;
-        }
         trackAnalyticsFeature('route_planner');
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
         setLocation(returnTo);
