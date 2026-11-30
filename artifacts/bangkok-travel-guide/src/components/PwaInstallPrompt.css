@@ -17,18 +17,13 @@
   backdrop-filter: blur(14px);
 }
 
-.pwa-install-banner__icon,
-.pwa-install-dialog__icon {
-  display: grid;
-  place-items: center;
-  color: #fff;
-  background: linear-gradient(135deg, #2563eb, #7c3aed);
-}
-
 .pwa-install-banner__icon {
   width: 42px;
   height: 42px;
   border-radius: 12px;
+  object-fit: contain;
+  background: #f5f1e7;
+  border: 1px solid #e7e1d5;
 }
 
 .pwa-install-banner__copy {
@@ -47,24 +42,6 @@
   color: #58657f;
   font-size: 11px;
   line-height: 1.4;
-}
-
-.pwa-install-banner__apk {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  width: fit-content;
-  margin-top: 2px;
-  color: #1d4ed8;
-  font-size: 11px;
-  font-weight: 750;
-  line-height: 1.35;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.pwa-install-banner__apk:hover {
-  color: #1e40af;
 }
 
 .pwa-install-banner__primary,
@@ -147,6 +124,9 @@
   width: 46px;
   height: 46px;
   border-radius: 14px;
+  object-fit: contain;
+  background: #f5f1e7;
+  border: 1px solid #e7e1d5;
 }
 
 .pwa-install-dialog h2 {

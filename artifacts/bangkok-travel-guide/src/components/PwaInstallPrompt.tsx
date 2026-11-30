@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Download, Share, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useLocation } from 'wouter';
 import './PwaInstallPrompt.css';
 
@@ -73,7 +73,6 @@ export function PwaInstallPrompt() {
   const [instructionsOpen, setInstructionsOpen] = useState(false);
   const [appleInstructions, setAppleInstructions] = useState(false);
   const [installing, setInstalling] = useState(false);
-  const showAndroidApk = !isAppleMobileDevice();
   const hasMobileGuideNav = pathname === '/dashboard'
     || ['/guide/hotels', '/guide/metro', '/guide/food', '/guide/places', '/guide/streets']
       .some((path) => pathname === path || pathname.startsWith(`${path}/`));
@@ -176,21 +175,15 @@ export function PwaInstallPrompt() {
         aria-label="Install app"
         data-testid="pwa-install-banner"
       >
-        <span className="pwa-install-banner__icon" aria-hidden="true"><Download size={19} /></span>
+        <img
+          className="pwa-install-banner__icon"
+          src={`${import.meta.env.BASE_URL}bangkok-transit-guide-app-icon.png`}
+          alt=""
+          aria-hidden="true"
+        />
         <div className="pwa-install-banner__copy">
           <strong>Install Bangkok Transit Guide</strong>
-          <span>Open maps and plan trips from your home screen.</span>
-          {showAndroidApk && (
-            <a
-              className="pwa-install-banner__apk"
-              href="/api/storage/public-objects/downloads/bangkok-transit-guide.apk"
-              download="bangkok-transit-guide.apk"
-              data-testid="link-download-android-apk"
-            >
-              <Download size={14} aria-hidden="true" />
-              Download Android APK
-            </a>
-          )}
+          <span>Quick home-screen access. The website loads online and updates automatically.</span>
         </div>
         <button
           className="pwa-install-banner__primary"
@@ -230,7 +223,12 @@ export function PwaInstallPrompt() {
             >
               <X size={19} aria-hidden="true" />
             </button>
-            <span className="pwa-install-dialog__icon" aria-hidden="true"><Share size={21} /></span>
+            <img
+              className="pwa-install-dialog__icon"
+              src={`${import.meta.env.BASE_URL}bangkok-transit-guide-app-icon.png`}
+              alt=""
+              aria-hidden="true"
+            />
             <h2 id="pwa-install-title">How to install</h2>
             <p>
               {appleInstructions

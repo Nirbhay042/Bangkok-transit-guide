@@ -2,7 +2,7 @@ import type { AppLocale } from './LanguageProvider';
 
 const sources = {
   title: 'Install Bangkok Transit Guide',
-  message: 'Open maps and plan trips from your home screen.',
+  message: 'Quick home-screen access. The website loads online and updates automatically.',
   install: 'Install app',
   notNow: 'Not now',
   instructionsTitle: 'How to install',
@@ -30,7 +30,7 @@ export const pwaInstallTranslations: Record<AppLocale, InstallStrings> = {
   },
   hi: {
     [sources.title]: 'Bangkok Transit Guide इंस्टॉल करें',
-    [sources.message]: 'मैप और ट्रिप प्लानिंग को होम स्क्रीन से जल्दी खोलें।',
+    [sources.message]: 'होम स्क्रीन से जल्दी खोलें। वेबसाइट ऑनलाइन लोड होती है और अपने-आप अपडेट रहती है।',
     [sources.install]: 'ऐप इंस्टॉल करें',
     [sources.notNow]: 'अभी नहीं',
     [sources.instructionsTitle]: 'इंस्टॉल कैसे करें',
@@ -42,7 +42,7 @@ export const pwaInstallTranslations: Record<AppLocale, InstallStrings> = {
   },
   'zh-CN': {
     [sources.title]: '安装 Bangkok Transit Guide',
-    [sources.message]: '将地图和行程规划添加到主屏幕，方便快速打开。',
+    [sources.message]: '将地图和行程规划添加到主屏幕，方便快速打开。网站会在线加载并自动更新。',
     [sources.install]: '安装应用',
     [sources.notNow]: '暂不',
     [sources.instructionsTitle]: '安装方法',
@@ -54,7 +54,7 @@ export const pwaInstallTranslations: Record<AppLocale, InstallStrings> = {
   },
   'zh-TW': {
     [sources.title]: '安裝 Bangkok Transit Guide',
-    [sources.message]: '將地圖和行程規劃加入主畫面，方便快速開啟。',
+    [sources.message]: '將地圖和行程規劃加入主畫面，方便快速開啟。網站會在線載入並自動更新。',
     [sources.install]: '安裝應用程式',
     [sources.notNow]: '暫不',
     [sources.instructionsTitle]: '安裝方式',
@@ -66,7 +66,7 @@ export const pwaInstallTranslations: Record<AppLocale, InstallStrings> = {
   },
   de: {
     [sources.title]: 'Bangkok Transit Guide installieren',
-    [sources.message]: 'Öffne Karten und Reiseplanung direkt über deinen Startbildschirm.',
+    [sources.message]: 'Öffne Karten und Reiseplanung direkt vom Startbildschirm. Die Website lädt online und aktualisiert sich automatisch.',
     [sources.install]: 'App installieren',
     [sources.notNow]: 'Nicht jetzt',
     [sources.instructionsTitle]: 'So installierst du die App',
@@ -78,7 +78,7 @@ export const pwaInstallTranslations: Record<AppLocale, InstallStrings> = {
   },
   id: {
     [sources.title]: 'Instal Bangkok Transit Guide',
-    [sources.message]: 'Buka peta dan rencanakan perjalanan langsung dari layar utama.',
+    [sources.message]: 'Buka peta dan rencanakan perjalanan dari layar utama. Situs dimuat secara online dan diperbarui otomatis.',
     [sources.install]: 'Instal aplikasi',
     [sources.notNow]: 'Nanti saja',
     [sources.instructionsTitle]: 'Cara menginstal',
@@ -90,7 +90,7 @@ export const pwaInstallTranslations: Record<AppLocale, InstallStrings> = {
   },
   ja: {
     [sources.title]: 'Bangkok Transit Guideをインストール',
-    [sources.message]: 'ホーム画面から地図や旅行プランをすぐに開けます。',
+    [sources.message]: 'ホーム画面から地図や旅行プランをすぐに開けます。サイトはオンラインで読み込まれ、自動更新されます。',
     [sources.install]: 'アプリをインストール',
     [sources.notNow]: '今はしない',
     [sources.instructionsTitle]: 'インストール方法',
@@ -102,7 +102,7 @@ export const pwaInstallTranslations: Record<AppLocale, InstallStrings> = {
   },
   ko: {
     [sources.title]: 'Bangkok Transit Guide 설치',
-    [sources.message]: '홈 화면에서 지도와 여행 계획을 빠르게 열어 보세요.',
+    [sources.message]: '홈 화면에서 지도와 여행 계획을 빠르게 열어 보세요. 웹사이트가 온라인으로 열리고 자동 업데이트됩니다.',
     [sources.install]: '앱 설치',
     [sources.notNow]: '나중에',
     [sources.instructionsTitle]: '설치 방법',
@@ -114,7 +114,7 @@ export const pwaInstallTranslations: Record<AppLocale, InstallStrings> = {
   },
   ru: {
     [sources.title]: 'Установить Bangkok Transit Guide',
-    [sources.message]: 'Открывайте карты и планируйте поездки прямо с главного экрана.',
+    [sources.message]: 'Открывайте карты и планируйте поездки с главного экрана. Сайт загружается онлайн и обновляется автоматически.',
     [sources.install]: 'Установить приложение',
     [sources.notNow]: 'Не сейчас',
     [sources.instructionsTitle]: 'Как установить',
@@ -126,7 +126,7 @@ export const pwaInstallTranslations: Record<AppLocale, InstallStrings> = {
   },
   th: {
     [sources.title]: 'ติดตั้ง Bangkok Transit Guide',
-    [sources.message]: 'เปิดแผนที่และวางแผนการเดินทางได้อย่างรวดเร็วจากหน้าจอหลัก',
+    [sources.message]: 'เปิดแผนที่และวางแผนการเดินทางจากหน้าจอหลัก เว็บไซต์โหลดออนไลน์และอัปเดตอัตโนมัติ',
     [sources.install]: 'ติดตั้งแอป',
     [sources.notNow]: 'ไว้ทีหลัง',
     [sources.instructionsTitle]: 'วิธีติดตั้ง',
@@ -138,7 +138,7 @@ export const pwaInstallTranslations: Record<AppLocale, InstallStrings> = {
   },
   vi: {
     [sources.title]: 'Cài đặt Bangkok Transit Guide',
-    [sources.message]: 'Mở bản đồ và lên kế hoạch chuyến đi nhanh chóng từ màn hình chính.',
+    [sources.message]: 'Mở bản đồ và lên kế hoạch chuyến đi từ màn hình chính. Trang web tải trực tuyến và tự động cập nhật.',
     [sources.install]: 'Cài đặt ứng dụng',
     [sources.notNow]: 'Để sau',
     [sources.instructionsTitle]: 'Cách cài đặt',
