@@ -36,8 +36,7 @@
 .subscription-checkout__trust { display:flex; gap:13px; align-items:flex-start; }
 .subscription-checkout__trust-icon { display:grid; width:37px; height:37px; flex:none; place-items:center; border:1px solid #b8c9b8; border-radius:50%; color:#28574f; }
 .subscription-checkout__trust h3 { margin:1px 0 7px; color:#244b43; font:500 19px/1.16 var(--app-font-serif); }
-.subscription-checkout__trust p,.subscription-checkout__side-note p { margin:0; color:#62746c; font-size:10px; line-height:1.7; }
-.subscription-checkout__side-note { display:grid; grid-template-columns:23px 1fr; gap:10px; padding-top:16px; border-top:1px solid #d1dbcf; }
+.subscription-checkout__trust p { margin:0; color:#62746c; font-size:10px; line-height:1.7; }
 .subscription-checkout__side-number { color:#bc6949; font:10px var(--app-font-mono); }
 .subscription-checkout__notice { display:flex; align-items:flex-start; gap:11px; margin-top:16px; padding:15px 17px; border:1px solid; border-radius:3px; }
 .subscription-checkout__notice svg { flex:none; margin-top:1px; }
@@ -100,7 +99,6 @@
   .subscription-checkout__layout { grid-template-columns:1fr; }
   .subscription-checkout__side { display:grid; grid-template-columns:1fr 1fr; padding:21px; }
   .subscription-checkout__trust { grid-column:1/-1; }
-  .subscription-checkout__side-note { padding-top:13px; }
 }
 @media (max-width:520px) {
   .subscription-checkout-shell .planner-heading { padding-right:6vw; padding-left:6vw; }
@@ -239,12 +237,8 @@
   font-family: var(--app-font-sans);
   font-weight: 700;
 }
-.subscription-checkout__trust p,
-.subscription-checkout__side-note p {
+.subscription-checkout__trust p {
   color: var(--guide-copy);
-}
-.subscription-checkout__side-note {
-  border-color: #dfe4f1;
 }
 .subscription-checkout__notice {
   border-radius: 14px;
@@ -349,5 +343,301 @@
   .subscription-checkout__offer,
   .subscription-checkout__side {
     border-radius: 20px;
+  }
+}
+
+/* Checkout refinement: quiet blue paper, legible type, and an explicit payment hand-off. */
+.subscription-checkout-shell .planner-heading h1 {
+  font-size: clamp(36px, 4.2vw, 54px);
+  letter-spacing: -.04em;
+}
+.subscription-checkout-shell .planner-heading p {
+  font-size: 15px;
+  line-height: 1.65;
+}
+.subscription-checkout {
+  width: min(1160px, 100%);
+  padding-top: 14px;
+}
+.subscription-checkout__back {
+  margin-bottom: 25px;
+  font-size: 13px;
+}
+.subscription-checkout__layout {
+  grid-template-columns: minmax(0, 1.55fr) minmax(260px, .72fr);
+  gap: 20px;
+}
+.subscription-checkout__offer {
+  padding: clamp(28px, 4.2vw, 52px);
+  border-radius: 22px;
+  background: #fbfcff;
+  box-shadow: 0 18px 48px rgb(29 43 80 / 8%);
+}
+.subscription-checkout__offer:after {
+  opacity: .38;
+}
+.subscription-checkout__offer-top {
+  margin-bottom: 42px;
+}
+.subscription-checkout__offer-index,
+.subscription-checkout__kicker,
+.subscription-checkout__seal {
+  font-size: 11px;
+}
+.subscription-checkout__offer h2 {
+  max-width: 570px;
+  font-size: clamp(34px, 4vw, 48px);
+  letter-spacing: -.045em;
+  line-height: 1.08;
+}
+.subscription-checkout__description {
+  max-width: 560px;
+  margin-top: 17px;
+  color: #43516e;
+  font-size: 16px;
+  line-height: 1.7;
+}
+.subscription-checkout__price {
+  gap: 13px;
+  margin-top: 29px;
+}
+.subscription-checkout__price strong {
+  font-size: clamp(34px, 3.5vw, 43px);
+}
+.subscription-checkout__price span,
+.subscription-checkout__term {
+  color: #58657f;
+  font-family: var(--app-font-sans);
+  font-size: 14px;
+}
+.subscription-checkout__term {
+  margin-top: 11px;
+  line-height: 1.6;
+}
+.subscription-checkout__divider {
+  margin: 27px 0 16px;
+}
+.subscription-checkout__fineprint {
+  max-width: 510px;
+  color: #43516e;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.subscription-checkout__unavailable {
+  margin-top: 20px;
+  padding: 16px 17px;
+  border-radius: 12px;
+}
+.subscription-checkout__unavailable strong {
+  font-size: 14px;
+}
+.subscription-checkout__unavailable p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.subscription-checkout__auth-note {
+  margin-top: 22px;
+  font-size: 15px;
+}
+.subscription-checkout__pay {
+  min-height: 54px;
+  margin-top: 25px;
+  padding-inline: 22px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.subscription-checkout__pay:focus-visible,
+.subscription-checkout__refresh:focus-visible,
+.subscription-checkout__back:focus-visible,
+.subscription-checkout__query-error button:focus-visible,
+.subscription-checkout__notice button:focus-visible {
+  outline: 3px solid #8baaf4;
+  outline-offset: 3px;
+}
+.subscription-checkout__side {
+  justify-content: flex-start;
+  gap: 23px;
+  padding: 28px 25px;
+  border-radius: 22px;
+  background: #e9eefb;
+}
+.subscription-checkout__trust {
+  gap: 14px;
+}
+.subscription-checkout__trust-icon {
+  width: 42px;
+  height: 42px;
+  border-color: #c7d3ef;
+}
+.subscription-checkout__trust h3 {
+  margin: 2px 0 8px;
+  font-size: 20px;
+  line-height: 1.25;
+}
+.subscription-checkout__trust p,
+.subscription-checkout__payment-flow p {
+  color: #43516e;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.subscription-checkout__payment-flow {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  align-items: start;
+  gap: 12px;
+  padding-top: 19px;
+  border-top: 1px solid #d4ddef;
+}
+.subscription-checkout__payment-flow > svg {
+  margin-top: 3px;
+  color: #2563eb;
+}
+.subscription-checkout__payment-flow p {
+  margin: 2px 0 0;
+}
+.subscription-checkout__notice {
+  gap: 13px;
+  padding: 16px 18px;
+  border-radius: 12px;
+}
+.subscription-checkout__notice p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.subscription-checkout__notice button {
+  font-size: 13px;
+}
+.subscription-checkout__status-area {
+  margin-top: 48px;
+  padding-top: 31px;
+  border-top: 1px solid var(--guide-line);
+}
+.subscription-checkout__section-heading {
+  margin-bottom: 18px;
+}
+.subscription-checkout__section-heading .subscription-checkout__kicker {
+  font-size: 11px;
+}
+.subscription-checkout__section-heading h2 {
+  font-size: clamp(26px, 3vw, 35px);
+}
+.subscription-checkout__refresh {
+  min-height: 42px;
+  padding-inline: 13px;
+  font-size: 13px;
+}
+.subscription-checkout__current {
+  gap: 16px;
+  padding: 21px 23px;
+  border-radius: 17px;
+  box-shadow: 0 8px 24px rgb(29 43 80 / 4%);
+}
+.subscription-checkout__current-copy .subscription-checkout__kicker {
+  font-size: 10px;
+}
+.subscription-checkout__current-copy h2 {
+  font-size: 23px;
+}
+.subscription-checkout__current-meta,
+.subscription-checkout__renewal {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.subscription-checkout__badge {
+  padding: 8px 11px;
+  font-size: 11px;
+}
+.subscription-checkout__empty {
+  min-height: 112px;
+  padding: 22px;
+  border-radius: 16px;
+}
+.subscription-checkout__empty h3,
+.subscription-checkout__payments h3 {
+  font-size: 20px;
+}
+.subscription-checkout__empty p,
+.subscription-checkout__payments-empty {
+  font-size: 14px;
+  line-height: 1.65;
+}
+.subscription-checkout__payments {
+  margin-top: 29px;
+}
+.subscription-checkout__payments h3 {
+  margin-bottom: 12px;
+}
+.subscription-checkout__payments li {
+  padding: 15px 4px;
+}
+.subscription-checkout__payments li strong,
+.subscription-checkout__payment-amount {
+  font-size: 14px;
+}
+.subscription-checkout__payments li small {
+  font-size: 13px;
+}
+.subscription-checkout__loading-status {
+  max-width: none;
+  padding: 22px;
+}
+.subscription-checkout__loading-status small {
+  font-size: 13px;
+}
+.subscription-checkout__query-error {
+  padding: 18px 20px;
+}
+.subscription-checkout__query-error p {
+  font-size: 14px;
+}
+.subscription-checkout__query-error button {
+  padding: 9px 13px;
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  .subscription-checkout__layout {
+    grid-template-columns: 1fr;
+  }
+  .subscription-checkout__side {
+    display: grid;
+    grid-template-columns: 1fr;
+    padding: 23px;
+  }
+  .subscription-checkout__trust {
+    grid-column: auto;
+  }
+}
+@media (max-width: 520px) {
+  .subscription-checkout {
+    padding: 8px 5vw 48px;
+  }
+  .subscription-checkout-shell .planner-heading h1 {
+    font-size: 35px;
+  }
+  .subscription-checkout__offer {
+    padding: 24px 20px 27px;
+  }
+  .subscription-checkout__offer-top {
+    align-items: flex-start;
+    margin-bottom: 32px;
+  }
+  .subscription-checkout__offer-index,
+  .subscription-checkout__seal {
+    font-size: 10px;
+  }
+  .subscription-checkout__section-heading {
+    align-items: flex-start;
+  }
+  .subscription-checkout__current {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    padding: 17px;
+  }
+  .subscription-checkout__badge {
+    margin-left: 54px;
+  }
+  .subscription-checkout__notice {
+    flex-wrap: wrap;
   }
 }

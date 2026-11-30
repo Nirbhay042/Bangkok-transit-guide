@@ -116,7 +116,7 @@ function PremiumPassDetails({ premiumPass }: { premiumPass: CurrentPremiumPass }
         <p className="subscription-checkout__kicker">Your Premium pass</p>
         <h2 id="current-pass-title" data-testid="text-current-plan">{premiumPass.planName}</h2>
         <p className="subscription-checkout__current-meta" data-testid="status-current-premium-pass">
-          <span>{statusText}</span> · <span>7-day access</span>
+          <span>{statusText}</span> · <span>{premiumPass.durationDays}-day access</span>
         </p>
         {expires && (
           <p className="subscription-checkout__renewal" data-testid="text-current-pass-expiry">
@@ -151,8 +151,9 @@ export default function SubscriptionCheckout() {
   const config = configQuery.data;
   const premiumPass = currentQuery.data?.pass ?? null;
   const checkoutBusy = createPass.isPending || verifyCheckout.isPending || awaitingPaymentVerification;
+  const checkoutReady = Boolean(config?.checkoutAvailable && !config.testModeOnly);
   const canStartCheckout = Boolean(
-    config?.checkoutAvailable
+    checkoutReady
     && isSignedIn
     && !checkoutBusy
     && !premiumPass?.hasPremiumAccess,
@@ -175,7 +176,7 @@ export default function SubscriptionCheckout() {
       currency: session.currency,
       name: 'Bangkok Transit Guide',
       description: session.planDescription || session.planName,
-      theme: { color: '#28574f' },
+      theme: { color: '#2563eb' },
       modal: {
         ondismiss: () => {
           setAwaitingPaymentVerification(false);
@@ -265,8 +266,12 @@ export default function SubscriptionCheckout() {
         <div className="subscription-checkout__layout">
           <section className="subscription-checkout__offer" aria-labelledby="offer-title">
             <div className="subscription-checkout__offer-top">
-              <span className="subscription-checkout__offer-index">01 / PREMIUM PASS</span>
-              <span className="subscription-checkout__seal"><ShieldCheck size={17} /> Secure checkout</span>
+              <span className="subscription-checkout__offer-index">
+                {config?.durationDays != null ? `${config.durationDays}-DAY PREMIUM PASS` : 'PREMIUM PASS'}
+              </span>
+              <span className="subscription-checkout__seal">
+                <ShieldCheck size={17} /> {checkoutReady ? 'Razorpay checkout' : 'One-time access'}
+              </span>
             </div>
 
             {configQuery.isLoading ? (
@@ -283,31 +288,35 @@ export default function SubscriptionCheckout() {
                 <p className="subscription-checkout__kicker">Bangkok Transit Guide</p>
                 <h2 id="offer-title" data-testid="text-plan-name">{config?.planName || 'Premium pass'}</h2>
                 <p className="subscription-checkout__description" data-testid="text-plan-description">
-                  All current website features are included for 7 days.
+                  Unlock all Premium features across the guide.
                 </p>
                 {config?.amountMinor != null && config.currency && (
                   <div className="subscription-checkout__price" data-testid="text-plan-price">
                     <strong>{formatMoney(config.amountMinor, config.currency)}</strong>
-                    {config.durationDays && <span>one-time · {config.durationDays} days</span>}
+                    {config.durationDays != null && <span>one-time · {config.durationDays} days</span>}
                   </div>
                 )}
-                <p className="subscription-checkout__term" data-testid="text-plan-term">
-                  One-time payment. Access ends automatically after 7 days. No recurring charges.
-                </p>
-                <div className="subscription-checkout__divider" />
-                {config?.checkoutAvailable && (
-                  <p className="subscription-checkout__fineprint">
-                    {config.testModeOnly
-                      ? 'Checkout is running in test mode. No live payment will be taken.'
-                      : 'One payment of the displayed amount will be taken by Razorpay. No automatic renewal is set up.'}
+                {config?.durationDays != null && (
+                  <p className="subscription-checkout__term" data-testid="text-plan-term">
+                    One-time payment. Access ends automatically after {config.durationDays} days. No automatic renewal.
                   </p>
                 )}
-                {!config?.checkoutAvailable && (
+                <div className="subscription-checkout__divider" />
+                {checkoutReady && (
+                  <p className="subscription-checkout__fineprint">
+                    Continue to open Razorpay checkout. Payment is processed there, and access starts after our server verifies it.
+                  </p>
+                )}
+                {!checkoutReady && (
                   <div className="subscription-checkout__unavailable" role="status" data-testid="status-checkout-unavailable">
                     <CircleAlert size={18} aria-hidden="true" />
                     <div>
-                      <strong>Checkout is unavailable</strong>
-                      <p>{config?.unavailableReason || 'The Premium pass cannot be purchased right now. Please check back later.'}</p>
+                      <strong>{config?.checkoutAvailable && config.testModeOnly ? 'Live payment is unavailable in Preview' : 'Checkout is unavailable'}</strong>
+                      <p>
+                        {config?.checkoutAvailable && config.testModeOnly
+                          ? 'This environment is in Razorpay test mode. Use the published Production site to make a real payment.'
+                          : config?.unavailableReason || 'The Premium pass cannot be purchased right now. Please check back later.'}
+                      </p>
                     </div>
                   </div>
                 )}
@@ -325,9 +334,18 @@ export default function SubscriptionCheckout() {
                     disabled={!canStartCheckout}
                     onClick={() => void beginCheckout()}
                     data-testid="button-start-checkout"
+                    aria-label={checkoutReady ? 'Continue to Razorpay checkout' : 'Checkout unavailable'}
                   >
                     {checkoutBusy ? <LoaderCircle size={17} className="subscription-checkout__spin" /> : <CreditCard size={17} />}
-                    {checkoutBusy ? 'Preparing checkout' : premiumPass?.hasPremiumAccess ? 'Premium pass active' : 'Get the 7-day pass'}
+                    {checkoutBusy
+                      ? 'Preparing checkout'
+                      : premiumPass?.hasPremiumAccess
+                        ? 'Premium pass active'
+                        : checkoutReady
+                          ? 'Continue to Razorpay'
+                          : config?.checkoutAvailable && config.testModeOnly
+                            ? 'Live payment on published site'
+                            : 'Checkout unavailable'}
                   </button>
                 )}
               </>
@@ -338,17 +356,21 @@ export default function SubscriptionCheckout() {
             <div className="subscription-checkout__trust">
               <span className="subscription-checkout__trust-icon"><ShieldCheck size={19} /></span>
               <div>
-                <h3>Payment handled securely</h3>
-                <p>Checkout opens directly with Razorpay. Card details are never stored by this page.</p>
+                <h3>{checkoutReady ? 'Pay securely with Razorpay' : 'Payments on the published site'}</h3>
+                <p>
+                  {checkoutReady
+                    ? 'Continue opens Razorpay checkout. Payment details are handled there, and our server verifies payment before access begins.'
+                    : 'Live checkout is available on the published Production site. This Preview does not take real payments.'}
+                </p>
               </div>
             </div>
-            <div className="subscription-checkout__side-note">
-              <span className="subscription-checkout__side-number">A</span>
-              <p>Our server verifies the payment before Premium access is enabled.</p>
-            </div>
-            <div className="subscription-checkout__side-note">
-              <span className="subscription-checkout__side-number">B</span>
-              <p>This is a one-time payment. Access expires automatically after seven days; there are no recurring charges.</p>
+            <div className="subscription-checkout__payment-flow">
+              <Check size={18} aria-hidden="true" />
+              <p>
+                {config?.durationDays != null
+                  ? `One payment gives ${config.durationDays} days of access, with no automatic renewal.`
+                  : 'Payment is verified before Premium access is enabled.'}
+              </p>
             </div>
           </aside>
         </div>
