@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import { verifyFirebaseIdToken } from "../lib/firebaseAdmin";
+import { resolveFirebaseAppUserId } from "../lib/firebaseIdentity";
 
 declare global {
   namespace Express {
@@ -34,7 +35,6 @@ export async function firebaseAuthMiddleware(
 
   try {
     const decoded = await verifyFirebaseIdToken(token);
-    req.userId = decoded.uid;
     req.firebaseUser = {
       uid: decoded.uid,
       email: decoded.email ?? null,
@@ -42,6 +42,9 @@ export async function firebaseAuthMiddleware(
       emailVerified: decoded.email_verified === true,
     };
     req.authProvider = "firebase";
+    if (req.firebaseUser.emailVerified) {
+      req.userId = await resolveFirebaseAppUserId(req.firebaseUser);
+    }
     next();
   } catch {
     res.status(401).json({ error: "Your sign-in has expired. Please sign in again." });

@@ -21,8 +21,11 @@ export function requireAuth(
   res: Response,
   next: NextFunction,
 ): void {
-  const userId = req.firebaseUser?.uid
-    ?? (process.env.AUTH_PROVIDER === "firebase" ? null : getAuth(req).userId);
+  const userId = req.firebaseUser
+    ? req.userId ?? req.firebaseUser.uid
+    : process.env.AUTH_PROVIDER === "firebase"
+      ? null
+      : getAuth(req).userId;
   if (!userId) {
     res.status(401).json({ error: "Unauthorized" });
     return;
@@ -44,8 +47,11 @@ export function optionalAuth(
     next();
     return;
   }
-  const userId = req.firebaseUser?.uid
-    ?? (process.env.AUTH_PROVIDER === "firebase" ? null : getAuth(req).userId);
+  const userId = req.firebaseUser
+    ? req.userId ?? req.firebaseUser.uid
+    : process.env.AUTH_PROVIDER === "firebase"
+      ? null
+      : getAuth(req).userId;
   if (userId) req.userId = userId;
   next();
 }
@@ -67,7 +73,9 @@ export async function hasModeratorAccess(userId: string): Promise<boolean> {
 async function getIdentityEmail(userId: string): Promise<string | null> {
   if (process.env.AUTH_PROVIDER === "firebase") {
     const { getFirebaseAdminAuth } = await import("../lib/firebaseAdmin");
-    const user = await getFirebaseAdminAuth().getUser(userId);
+    const { getFirebaseUidForAppUser } = await import("../lib/firebaseIdentity");
+    const firebaseUid = await getFirebaseUidForAppUser(userId) ?? userId;
+    const user = await getFirebaseAdminAuth().getUser(firebaseUid);
     return user.email?.trim().toLowerCase() ?? null;
   }
   const user = await clerkClient.users.getUser(userId);

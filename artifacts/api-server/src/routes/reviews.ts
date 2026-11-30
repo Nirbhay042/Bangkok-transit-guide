@@ -49,7 +49,9 @@ async function getPublicPhotoUsername(
   try {
     let email: string | undefined;
     if (usesFirebaseAuth()) {
-      email = (await getFirebaseAdminAuth().getUser(userId)).email;
+      const { getFirebaseUidForAppUser } = await import("../lib/firebaseIdentity");
+      const firebaseUid = await getFirebaseUidForAppUser(userId) ?? userId;
+      email = (await getFirebaseAdminAuth().getUser(firebaseUid)).email;
     } else {
       const user = await clerkClient.users.getUser(userId);
       email = user.emailAddresses
