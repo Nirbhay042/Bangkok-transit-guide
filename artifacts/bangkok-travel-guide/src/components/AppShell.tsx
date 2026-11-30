@@ -272,7 +272,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
     'planner-shell',
     currentPath === '/dashboard' ? 'planner-shell--map-page' : '',
     isTripPath ? 'planner-shell--trip-page' : '',
-    currentPath === '/settings' ? 'planner-shell--settings-page' : '',
+    currentPath === '/settings' || currentPath === '/admin' || currentPath === '/subscribe' ? 'planner-shell--settings-page' : '',
     isGuideCategoryPage ? 'planner-shell--category-page' : '',
     hasMobileGuideNav ? 'planner-shell--mobile-guide-nav' : '',
     useHomeStyleMobileNav ? 'planner-shell--home-mobile-nav' : '',
