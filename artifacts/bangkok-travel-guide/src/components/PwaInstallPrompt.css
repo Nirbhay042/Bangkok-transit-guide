@@ -7,7 +7,7 @@
   grid-template-columns: minmax(0, 1fr) 32px;
   align-items: center;
   gap: 10px;
-  width: min(320px, calc(100vw - 36px));
+  width: min(240px, calc(100vw - 36px));
   padding: 10px 11px;
   border: 1px solid #d9e1f2;
   border-radius: 14px;
@@ -185,13 +185,13 @@
 @media (max-width: 640px) {
   .pwa-install-banner {
     right: max(10px, env(safe-area-inset-right));
-    left: max(10px, env(safe-area-inset-left));
+    left: auto;
     bottom: calc(10px + env(safe-area-inset-bottom));
     display: grid;
     grid-template-columns: minmax(0, 1fr) 28px;
     gap: 8px;
-    width: auto;
-    max-width: none;
+    width: min(240px, calc(100vw - 20px));
+    max-width: 240px;
     padding: 9px 10px;
     border-radius: 15px;
   }
