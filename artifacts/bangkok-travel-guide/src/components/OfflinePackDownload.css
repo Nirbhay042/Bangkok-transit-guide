@@ -11,7 +11,7 @@
   align-items: center;
   justify-content: center;
   width: auto;
-  min-width: 148px;
+  min-width: 110px;
   gap: 6px;
   min-height: 38px;
   padding: 0 11px;
@@ -80,8 +80,8 @@
   .offline-pack__button {
     min-height: 42px;
     width: auto;
-    min-width: 148px;
-    padding: 0 12px;
+    min-width: 110px;
+    padding: 0 8px;
     font-size: 10px;
   }
 

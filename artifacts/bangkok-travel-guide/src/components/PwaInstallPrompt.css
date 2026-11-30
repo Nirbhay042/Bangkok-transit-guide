@@ -7,7 +7,7 @@
   grid-template-columns: minmax(0, 1fr) 32px;
   align-items: center;
   gap: 10px;
-  width: min(240px, calc(100vw - 36px));
+  width: min(190px, calc(100vw - 36px));
   padding: 10px 11px;
   border: 1px solid #d9e1f2;
   border-radius: 14px;
@@ -190,8 +190,8 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) 28px;
     gap: 8px;
-    width: min(240px, calc(100vw - 20px));
-    max-width: 240px;
+    width: min(190px, calc(100vw - 20px));
+    max-width: 190px;
     padding: 9px 10px;
     border-radius: 15px;
   }
