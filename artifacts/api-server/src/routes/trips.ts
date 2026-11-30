@@ -11,6 +11,7 @@ import {
   GetTripParams,
   GetTripResponse,
   ListTripsResponse,
+  ListTripsQueryParams,
   RevokeTripShareParams,
   ShareTripBody,
   ShareTripParams,
@@ -25,17 +26,30 @@ import {
 import { db, travelerProfilesTable, tripsTable } from "@workspace/db";
 import type { TripDay } from "@workspace/db";
 import { requireAuth, requireUserId } from "../middlewares/auth";
+import { decodePageCursor, pageResult } from "../lib/pageCursor";
+import { tripSummaryPageQuery, type TripSummaryRow } from "../lib/tripSummaryPage";
 
 const router: IRouter = Router();
 
 router.get("/trips", requireAuth, async (req, res): Promise<void> => {
   const userId = requireUserId(req);
-  const trips = await db
-    .select()
-    .from(tripsTable)
-    .where(eq(tripsTable.ownerId, userId))
-    .orderBy(tripsTable.updatedAt);
-  res.json(ListTripsResponse.parse({ trips }));
+  const query = ListTripsQueryParams.safeParse(req.query);
+  if (!query.success) {
+    res.status(400).json({ error: query.error.message });
+    return;
+  }
+  let cursor;
+  try {
+    cursor = decodePageCursor(query.data.cursor, "trips");
+  } catch {
+    res.status(400).json({ error: "Invalid pagination cursor" });
+    return;
+  }
+  const rows = await db.execute<TripSummaryRow>(
+    tripSummaryPageQuery(userId, query.data.limit, cursor),
+  );
+  const { page: trips, nextCursor } = pageResult(rows.rows, query.data.limit, "trips");
+  res.json(ListTripsResponse.parse({ trips, nextCursor }));
 });
 
 router.post("/trips", requireAuth, async (req, res): Promise<void> => {

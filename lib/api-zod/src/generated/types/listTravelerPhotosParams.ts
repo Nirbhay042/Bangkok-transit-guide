@@ -18,8 +18,8 @@ placeId?: string;
  */
 limit?: number;
 /**
- * @minimum 0
- * @maximum 5000
+ * Opaque continuation token from nextCursor; newest photos first.
+ * @maxLength 512
  */
-offset?: number;
+cursor?: string;
 };

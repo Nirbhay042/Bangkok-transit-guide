@@ -25,7 +25,8 @@ export default function Photos() {
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
   const [placeId, setPlaceId] = useState('');
-  const [offset, setOffset] = useState(0);
+  const [cursors, setCursors] = useState<(string | undefined)[]>([undefined]);
+  const cursor = cursors.at(-1);
   const [selectedPhoto, setSelectedPhoto] = useState<TravelerPhoto | null>(null);
   const [showUpload, setShowUpload] = useState(false);
   const [showCaption, setShowCaption] = useState(false);
@@ -48,8 +49,8 @@ export default function Photos() {
   const previewUrl = useMemo(() => file ? URL.createObjectURL(file) : null, [file]);
   useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
   const params = useMemo(
-    () => ({ ...(placeId ? { placeId } : {}), limit: PAGE_SIZE, offset }),
-    [placeId, offset],
+    () => ({ ...(placeId ? { placeId } : {}), limit: PAGE_SIZE, cursor }),
+    [placeId, cursor],
   );
   const gallery = useListTravelerPhotos(params, {
     query: {
@@ -61,7 +62,7 @@ export default function Photos() {
   });
   const photos = gallery.data?.photos ?? [];
   const total = gallery.data?.total ?? 0;
-  const currentPage = Math.floor(offset / PAGE_SIZE) + 1;
+  const currentPage = cursors.length;
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const selectedPlace = guideEntries.find((entry) => entry.id === placeId);
   const placeName = (id: string) => guideEntries.find((entry) => entry.id === id)?.name ?? 'Bangkok place';
@@ -110,6 +111,7 @@ export default function Photos() {
           ...(caption.trim() ? { caption: caption.trim() } : {}),
         },
       });
+      setCursors([undefined]);
       await queryClient.invalidateQueries({ queryKey: getListTravelerPhotosQueryKey() });
       setShowUpload(false);
       setUploadPlaceId('');
@@ -148,6 +150,9 @@ export default function Photos() {
     setDeletingPhotoId(target.id);
     try {
       await deletePhoto.mutateAsync({ photoKey: target.id });
+      if (photos.length === 1 && cursors.length > 1) {
+        setCursors((pages) => pages.slice(0, -1));
+      }
       await queryClient.invalidateQueries({ queryKey: getListTravelerPhotosQueryKey() });
       if (selectedPhoto?.id === target.id) setSelectedPhoto(null);
       setPhotoToDelete(null);
@@ -185,7 +190,7 @@ export default function Photos() {
               <span>PLACE</span>
               <select
                 value={placeId}
-                onChange={(event) => { setPlaceId(event.target.value); setOffset(0); setOpenPhotoMenuId(null); }}
+                onChange={(event) => { setPlaceId(event.target.value); setCursors([undefined]); setOpenPhotoMenuId(null); }}
                 aria-label="Filter photos by place"
                 data-testid="select-photo-place"
               >
@@ -270,7 +275,8 @@ export default function Photos() {
             <span className="mini-label">NO PHOTOS HERE YET</span>
             <h2>{placeId ? 'No traveler photos for this place yet.' : 'No traveler photos yet.'}</h2>
             <p>{placeId ? 'Choose another place to see its traveler photos.' : 'Travelers can upload a memory and attach it to a place.'}</p>
-            {placeId && <button type="button" className="button-secondary" onClick={() => { setPlaceId(''); setOffset(0); }} data-testid="button-clear-photo-place">See every place</button>}
+            {cursors.length > 1 && <button type="button" className="button-secondary" onClick={() => setCursors((pages) => pages.slice(0, -1))}><ArrowLeft size={14} /> Previous photos</button>}
+            {placeId && <button type="button" className="button-secondary" onClick={() => { setPlaceId(''); setCursors([undefined]); }} data-testid="button-clear-photo-place">See every place</button>}
           </div>
         ) : (
           <>
@@ -295,8 +301,8 @@ export default function Photos() {
             <nav className="photo-pagination" aria-label="Photo gallery pages">
               <span className="photo-page-note">PAGE {String(currentPage).padStart(2, '0')} <i /> {String(pageCount).padStart(2, '0')}</span>
               <div>
-                <button type="button" className="button-secondary" onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))} disabled={offset === 0} aria-label="Previous photos" data-testid="button-photos-previous"><ArrowLeft size={14} /> Previous</button>
-                <button type="button" className="button-secondary" onClick={() => setOffset(offset + PAGE_SIZE)} disabled={offset + PAGE_SIZE >= total} aria-label="Next photos" data-testid="button-photos-next">Next <ArrowRight size={14} /></button>
+                <button type="button" className="button-secondary" onClick={() => setCursors((pages) => pages.slice(0, -1))} disabled={cursors.length === 1 || gallery.isFetching} aria-label="Previous photos" data-testid="button-photos-previous"><ArrowLeft size={14} /> Previous</button>
+                <button type="button" className="button-secondary" onClick={() => { if (gallery.data?.nextCursor) setCursors((pages) => [...pages, gallery.data.nextCursor!]); }} disabled={!gallery.data?.nextCursor || gallery.isFetching} aria-label="Next photos" data-testid="button-photos-next">Next <ArrowRight size={14} /></button>
               </div>
             </nav>
           </>

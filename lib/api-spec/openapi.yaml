@@ -1931,13 +1931,12 @@ paths:
             maximum: 48
             default: 12
         - in: query
-          name: offset
+          name: cursor
           required: false
+          description: Opaque continuation token from nextCursor; newest photos first.
           schema:
-            type: integer
-            minimum: 0
-            maximum: 5000
-            default: 0
+            type: string
+            maxLength: 512
       responses:
         "200":
           description: Public traveler photos and their like counts
@@ -1945,6 +1944,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/TravelerPhotoList"
+        "400":
+          description: Invalid page size, filter, or cursor
     post:
       operationId: createTravelerPhoto
       tags: [reviews]
@@ -2183,7 +2184,14 @@ paths:
     get:
       operationId: listTrips
       tags: [trips]
-      summary: List the signed-in user's trips
+      summary: List paged trip summaries, most recently updated first
+      parameters:
+        - in: query
+          name: cursor
+          schema: { type: string, maxLength: 512 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 48, default: 12 }
       responses:
         "200":
           description: Trips
@@ -2191,6 +2199,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/TripList"
+        "400":
+          description: Invalid page size or cursor
     post:
       operationId: createTrip
       tags: [trips]
@@ -2477,8 +2487,14 @@ paths:
     get:
       operationId: listForumComments
       tags: [forum]
-      summary: List replies to a discussion
+      summary: List paged replies to a discussion, newest first
       parameters:
+        - in: query
+          name: cursor
+          schema: { type: string, maxLength: 512 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 50, default: 30 }
         - in: path
           name: id
           required: true
@@ -2491,6 +2507,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ForumCommentList"
+        "400":
+          description: Invalid discussion ID, page size, or cursor
+        "404":
+          description: Discussion not found
     post:
       operationId: createForumComment
       tags: [forum]
@@ -4786,13 +4806,15 @@ components:
     TravelerPhotoList:
       type: object
       properties:
+        nextCursor:
+          type: ["string", "null"]
         photos:
           type: array
           items:
             $ref: "#/components/schemas/TravelerPhoto"
         total:
           type: integer
-      required: [photos, total]
+      required: [photos, total, nextCursor]
     TravelerPhotoInput:
       type: object
       properties:
@@ -5147,14 +5169,29 @@ components:
           type: string
           format: date-time
       required: [id, ownerId, title, days, shareToken, shareEditable, createdAt, updatedAt]
+    TripSummary:
+      type: object
+      required: [id, title, updatedAt, dayCount, stopCount, areas]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        updatedAt: { type: string, format: date-time }
+        dayCount: { type: integer, minimum: 0 }
+        stopCount: { type: integer, minimum: 0 }
+        areas:
+          type: array
+          maxItems: 3
+          items: { type: string }
     TripList:
       type: object
       properties:
+        nextCursor:
+          type: ["string", "null"]
         trips:
           type: array
           items:
-            $ref: "#/components/schemas/Trip"
-      required: [trips]
+            $ref: "#/components/schemas/TripSummary"
+      required: [trips, nextCursor]
     TripInput:
       type: object
       properties:
@@ -5281,11 +5318,13 @@ components:
     ForumCommentList:
       type: object
       properties:
+        nextCursor:
+          type: ["string", "null"]
         comments:
           type: array
           items:
             $ref: "#/components/schemas/ForumComment"
-      required: [comments]
+      required: [comments, nextCursor]
     PointEvent:
       type: object
       properties:

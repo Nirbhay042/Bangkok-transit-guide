@@ -33,6 +33,8 @@ import { optionalAuth, requireAuth, requireUserId } from "../middlewares/auth";
 import { ObjectNotFoundError, ObjectStorageService } from "../lib/objectStorage";
 import { getFirebaseAdminAuth } from "../lib/firebaseAdmin";
 import { usesFirebaseAuth } from "../lib/firebaseAdminUsers";
+import { decodePageCursor, pageResult } from "../lib/pageCursor";
+import { travelerPhotoPageQuery, type PhotoPageRow } from "../lib/travelerPhotoPage";
 
 const router: IRouter = Router();
 const objectStorage = new ObjectStorageService();
@@ -149,6 +151,14 @@ router.get("/traveler-photos", optionalAuth, async (req, res): Promise<void> => 
     return;
   }
   const viewerUserId = req.userId;
+  const cursorKind = `photos:${parsed.data.placeId ?? ""}`;
+  let cursor;
+  try {
+    cursor = decodePageCursor(parsed.data.cursor, cursorKind, true);
+  } catch {
+    res.status(400).json({ error: "Invalid pagination cursor" });
+    return;
+  }
 
   const placeFilter = parsed.data.placeId
     ? eq(reviewsTable.placeId, parsed.data.placeId)
@@ -156,42 +166,9 @@ router.get("/traveler-photos", optionalAuth, async (req, res): Promise<void> => 
   const memoryPlaceFilter = parsed.data.placeId
     ? eq(travelerPhotosTable.placeId, parsed.data.placeId)
     : undefined;
-  const rowLimit = parsed.data.offset + parsed.data.limit;
-  const [reviewPhotos, memoryPhotos, [reviewCount], [memoryCount]] =
+  const [photoRows, [reviewCount], [memoryCount]] =
     await Promise.all([
-      db
-        .select({
-          id: reviewsTable.id,
-          placeId: reviewsTable.placeId,
-          userId: reviewsTable.userId,
-          rating: reviewsTable.rating,
-          body: reviewsTable.body,
-          photoPath: reviewsTable.photoPath,
-          createdAt: reviewsTable.createdAt,
-        })
-        .from(reviewsTable)
-        .where(
-          and(
-            eq(reviewsTable.isHidden, false),
-            isNotNull(reviewsTable.photoPath),
-            placeFilter,
-          ),
-        )
-        .orderBy(desc(reviewsTable.createdAt), desc(reviewsTable.id))
-        .limit(rowLimit),
-      db
-        .select({
-          id: travelerPhotosTable.id,
-          placeId: travelerPhotosTable.placeId,
-          userId: travelerPhotosTable.userId,
-          body: travelerPhotosTable.caption,
-          photoPath: travelerPhotosTable.photoPath,
-          createdAt: travelerPhotosTable.createdAt,
-        })
-        .from(travelerPhotosTable)
-        .where(memoryPlaceFilter)
-        .orderBy(desc(travelerPhotosTable.createdAt), desc(travelerPhotosTable.id))
-        .limit(rowLimit),
+      db.execute<PhotoPageRow>(travelerPhotoPageQuery(parsed.data.limit, parsed.data.placeId, cursor)),
       db
         .select({ total: count() })
         .from(reviewsTable)
@@ -208,35 +185,7 @@ router.get("/traveler-photos", optionalAuth, async (req, res): Promise<void> => 
         .where(memoryPlaceFilter),
     ]);
 
-  const merged = [
-    ...reviewPhotos.flatMap((photo) =>
-      photo.photoPath
-        ? [{
-            id: `review:${photo.id}`,
-            source: "review" as const,
-            placeId: photo.placeId,
-            userId: photo.userId,
-            rating: photo.rating,
-            body: photo.body,
-            photoPath: photo.photoPath,
-            createdAt: photo.createdAt,
-          }]
-        : [],
-    ),
-    ...memoryPhotos.map((photo) => ({
-      id: `memory:${photo.id}`,
-      source: "memory" as const,
-      placeId: photo.placeId,
-      userId: photo.userId,
-      rating: null,
-      body: photo.body,
-      photoPath: photo.photoPath,
-      createdAt: photo.createdAt,
-    })),
-  ].sort((a, b) =>
-    b.createdAt.getTime() - a.createdAt.getTime() || b.id.localeCompare(a.id),
-  );
-  const page = merged.slice(parsed.data.offset, parsed.data.offset + parsed.data.limit);
+  const { page, nextCursor } = pageResult(photoRows.rows, parsed.data.limit, cursorKind);
   const userIds = [...new Set(page.map((photo) => photo.userId))];
   const photoKeys = page.map((photo) => photo.id);
   const [profiles, likeCounts, viewerLikes] = await Promise.all([
@@ -281,6 +230,7 @@ router.get("/traveler-photos", optionalAuth, async (req, res): Promise<void> => 
 
   res.json(
     ListTravelerPhotosResponse.parse({
+      nextCursor,
       photos: await Promise.all(page.map(async (photo) => ({
         id: photo.id,
         source: photo.source,

@@ -5,8 +5,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { ArrowRight, CalendarDays, Check, Map, Plus, Sparkles, X } from 'lucide-react';
-import { useCreateTrip, useGenerateTripPlan, useListTrips, getListTripsQueryKey } from '@workspace/api-client-react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useCreateTrip, useGenerateTripPlan, listTrips, getListTripsQueryKey } from '@workspace/api-client-react';
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import type { TripDay } from '@workspace/api-client-react';
 import { AppShell, ErrorPanel, LoadingPanel, SignInNudge } from '../components/AppShell';
 import { Form } from '../components/ui/form';
@@ -48,7 +48,14 @@ export default function Trips() {
   const { isLoaded, isSignedIn } = useAuth();
   const [, navigate] = useLocation();
   const cache = useQueryClient();
-  const trips = useListTrips({ query: { enabled: !!isSignedIn, queryKey: getListTripsQueryKey() }, request: { credentials: 'include' } });
+  const trips = useInfiniteQuery({
+    queryKey: getListTripsQueryKey(),
+    enabled: !!isSignedIn,
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam, signal }) => listTrips({ limit: 12, cursor: pageParam }, { credentials: 'include', signal }),
+    getNextPageParam: (page) => page.nextCursor ?? undefined,
+  });
+  const savedTrips = trips.data?.pages.flatMap((page) => page.trips) ?? [];
   const createTrip = useCreateTrip({ request: { credentials: 'include' } });
   const generate = useGenerateTripPlan({ request: { credentials: 'include' } });
   const plannerForm = useForm<PlannerValues>({
@@ -60,7 +67,7 @@ export default function Trips() {
   const [planError, setPlanError] = useState('');
   const interestValue = plannerForm.watch('interests');
   const selectedInterests = new Set(interestValue.split(',').map((item) => item.trim().toLowerCase()).filter(Boolean));
-  const tripCount = trips.data?.trips.length ?? 0;
+  const tripCount = savedTrips.length;
 
   useEffect(() => {
     if (trips.isSuccess && tripCount === 0) setShowCreate(true);
@@ -187,16 +194,18 @@ export default function Trips() {
         </Form>
       </section>}
 
-      {trips.isLoading ? <LoadingPanel label="Finding your itineraries" /> : trips.isError ? <ErrorPanel message="Your trip list did not load." retry={() => trips.refetch()} /> : tripCount === 0 ? (
+      {trips.isLoading ? <LoadingPanel label="Finding your itineraries" /> : trips.isError && !trips.data ? <ErrorPanel message="Your trip list did not load." retry={() => trips.refetch()} /> : tripCount === 0 ? (
         !showCreate && <div className="empty-panel trip-empty"><CalendarDays size={27} /><span className="mini-label">NO SAVED TRIPS YET</span><h2>Your Bangkok days are still open.</h2><p>Start with a blank plan or let the guide build an editable first draft.</p><button className="button-primary" type="button" onClick={() => setShowCreate(true)} data-testid="button-create-first-trip"><Plus size={15} /> Start planning</button></div>
       ) : (
         <>
-          <div className="trip-list-heading"><div><span className="mini-label">YOUR SAVED ITINERARIES</span><h2>Your Bangkok trips</h2></div><span>{tripCount} {tripCount === 1 ? 'plan' : 'plans'}</span></div>
+          <div className="trip-list-heading"><div><span className="mini-label">YOUR SAVED ITINERARIES</span><h2>Your Bangkok trips</h2></div><span>{tripCount}{trips.hasNextPage ? '+' : ''} {tripCount === 1 ? 'plan' : 'plans'}</span></div>
           <div className="trip-list">
-            {trips.data?.trips.map((trip, index) => <Link className="trip-list-card" key={trip.id} href={`/trips/${trip.id}`} data-testid={`card-trip-${trip.id}`}>
-              <span className="trip-index">{String(index + 1).padStart(2, '0')}</span><div className="trip-card-copy"><span className="mini-label">{trip.days.length} DAYS · {trip.days.reduce((sum, day) => sum + day.stops.length, 0)} STOPS</span><h2>{trip.title}</h2><p>{trip.days.map((day) => day.area).filter((area, i, all) => all.indexOf(area) === i).slice(0, 3).join('  /  ')}</p><small>Updated {new Date(trip.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</small></div><Map size={20} className="trip-card-icon" /><ArrowRight size={17} className="trip-card-arrow" />
+            {savedTrips.map((trip, index) => <Link className="trip-list-card" key={trip.id} href={`/trips/${trip.id}`} data-testid={`card-trip-${trip.id}`}>
+              <span className="trip-index">{String(index + 1).padStart(2, '0')}</span><div className="trip-card-copy"><span className="mini-label">{trip.dayCount} DAYS · {trip.stopCount} STOPS</span><h2>{trip.title}</h2><p>{trip.areas.join('  /  ')}</p><small>Updated {new Date(trip.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</small></div><Map size={20} className="trip-card-icon" /><ArrowRight size={17} className="trip-card-arrow" />
             </Link>)}
           </div>
+          {trips.isFetchNextPageError && <p className="form-error" role="alert">More trips could not load. Try again.</p>}
+          {trips.hasNextPage && <button className="button-secondary" disabled={trips.isFetching} onClick={() => trips.fetchNextPage()}>{trips.isFetchingNextPage ? 'Loading…' : 'Load more trips'}</button>}
         </>
       )}
       <div className="planner-trust-note"><Check size={17} /><span><b>Your plan stays flexible.</b> Draft stops, times and transit notes are editable—not live schedules, reservations or confirmations. Check current hours, fares and access before setting off.</span></div>

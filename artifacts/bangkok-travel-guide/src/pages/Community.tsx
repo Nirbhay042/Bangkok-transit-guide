@@ -1,9 +1,9 @@
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { useAuth } from '../lib/auth-client';
-import { useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { ArrowUpRight, MessageCircle, Plus, Send, Users } from 'lucide-react';
-import { getListForumCommentsQueryKey, getListForumPostsQueryKey, getGetPointsQueryKey, useCreateForumComment, useCreateForumPost, useListForumComments, useListForumPosts } from '@workspace/api-client-react';
+import { listForumComments, getListForumCommentsQueryKey, getListForumPostsQueryKey, getGetPointsQueryKey, useCreateForumComment, useCreateForumPost, useListForumPosts, type ForumCommentList } from '@workspace/api-client-react';
 import { AppShell, ErrorPanel, LoadingPanel, SignInNudge } from '../components/AppShell';
 import { ReportControl } from '../components/ReportControl';
 import { useLanguage } from '../i18n/LanguageProvider';
@@ -23,7 +23,14 @@ export default function Community() {
   const [reply, setReply] = useState('');
   const params = topic === 'All notes' ? { limit: 60 } : { topic, limit: 60 };
   const posts = useListForumPosts(params, { query: { enabled: Boolean(isLoaded && isSignedIn), queryKey: getListForumPostsQueryKey(params) }, request: { credentials: 'include' } });
-  const comments = useListForumComments(selectedPost ?? 0, { query: { enabled: Boolean(isLoaded && isSignedIn && selectedPost), queryKey: getListForumCommentsQueryKey(selectedPost ?? 0) }, request: { credentials: 'include' } });
+  const comments = useInfiniteQuery({
+    queryKey: getListForumCommentsQueryKey(selectedPost ?? 0),
+    enabled: Boolean(isLoaded && isSignedIn && selectedPost),
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam, signal }) => listForumComments(selectedPost ?? 0, { limit: 30, cursor: pageParam }, { credentials: 'include', signal }),
+    getNextPageParam: (page) => page.nextCursor ?? undefined,
+  });
+  const replies = comments.data?.pages.flatMap((page) => page.comments) ?? [];
   const createPost = useCreateForumPost({ request: { credentials: 'include' } });
   const createComment = useCreateForumComment({ request: { credentials: 'include' } });
 
@@ -40,7 +47,15 @@ export default function Community() {
     event.preventDefault();
     if (!selectedPost || reply.trim().length < 2) return;
     createComment.mutate({ id: selectedPost, data: { body: reply.trim() } }, {
-      onSuccess: () => { cache.invalidateQueries({ queryKey: getListForumCommentsQueryKey(selectedPost) }); cache.invalidateQueries({ queryKey: getListForumPostsQueryKey(params) }); cache.invalidateQueries({ queryKey: getGetPointsQueryKey() }); setReply(''); },
+      onSuccess: async () => {
+        const key = getListForumCommentsQueryKey(selectedPost);
+        await cache.cancelQueries({ queryKey: key });
+        // Refresh only the newest page, not every previously opened reply.
+        cache.setQueryData<InfiniteData<ForumCommentList>>(key, (data) => data ? { pages: data.pages.slice(0, 1), pageParams: data.pageParams.slice(0, 1) } : data);
+        cache.invalidateQueries({ queryKey: key });
+        cache.invalidateQueries({ queryKey: getListForumPostsQueryKey(params) });
+        cache.invalidateQueries({ queryKey: getGetPointsQueryKey() }); setReply('');
+      },
     });
   }
   return <AppShell eyebrow="Notes from people who have just been" title="Ask the small questions." intro="Good travel advice is usually specific: which pier, what time to arrive, where to take a breather. Share what you learned." actions={<button className="button-primary" onClick={() => setShowComposer((value) => !value)}><Plus size={15} /> Start a conversation</button>}>
@@ -60,8 +75,10 @@ export default function Community() {
           <button className="discussion-open" onClick={() => setSelectedPost(selectedPost === post.id ? null : post.id)}><span className="topic-pill" translate="no">{post.topic}</span><span className="discussion-date">{new Date(post.createdAt).toLocaleDateString(locale, { month: 'short', day: 'numeric' })}</span><h2 translate="no">{post.title}</h2><p translate="no">{post.body}</p><span className="discussion-meta"><span className="avatar-initial">{post.authorName.slice(0, 1)}</span><span translate="no">{post.authorName}</span><span className="reply-count"><MessageCircle size={13} />{post.replyCount} replies</span></span></button>
          <div className="discussion-report"><ReportControl targetType="forum_post" targetId={post.id} testId={`post-${post.id}`} /></div>
          {selectedPost === post.id && <div className="replies-panel">
-            <div className="replies-title"><span className="mini-label">TRAVELER REPLIES</span><button className="text-button" onClick={() => setSelectedPost(null)}>Close</button></div>
-             {comments.isLoading ? <div className="reply-loading">Loading replies…</div> : comments.isError ? <ErrorPanel message="Replies did not load." retry={() => comments.refetch()} /> : (comments.data?.comments.length ?? 0) === 0 ? <p className="no-replies">No replies yet. A specific answer can make the next day easier.</p> : comments.data?.comments.map((comment) => <div className="comment-row" key={comment.id}><span className="avatar-initial">{comment.authorName.slice(0, 1)}</span><div><b translate="no">{comment.authorName}</b><time>{new Date(comment.createdAt).toLocaleDateString(locale, { month: 'short', day: 'numeric' })}</time><p translate="no">{comment.body}</p></div><ReportControl targetType="forum_comment" targetId={comment.id} testId={`reply-${comment.id}`} /></div>)}
+            <div className="replies-title"><span className="mini-label">TRAVELER REPLIES · NEWEST FIRST</span><button className="text-button" onClick={() => setSelectedPost(null)}>Close</button></div>
+             {comments.isLoading ? <div className="reply-loading">Loading replies…</div> : comments.isError && !comments.data ? <ErrorPanel message="Replies did not load." retry={() => comments.refetch()} /> : replies.length === 0 ? <p className="no-replies">No replies yet. A specific answer can make the next day easier.</p> : replies.map((comment) => <div className="comment-row" key={comment.id}><span className="avatar-initial">{comment.authorName.slice(0, 1)}</span><div><b translate="no">{comment.authorName}</b><time>{new Date(comment.createdAt).toLocaleDateString(locale, { month: 'short', day: 'numeric' })}</time><p translate="no">{comment.body}</p></div><ReportControl targetType="forum_comment" targetId={comment.id} testId={`reply-${comment.id}`} /></div>)}
+            {comments.isFetchNextPageError && <p className="form-error" role="alert">Older replies could not load. Try again.</p>}
+            {comments.hasNextPage && <button className="button-secondary" disabled={comments.isFetching} onClick={() => comments.fetchNextPage()}>{comments.isFetchingNextPage ? 'Loading…' : 'Load older replies'}</button>}
             <form className="reply-form" onSubmit={submitReply}><input value={reply} onChange={(event) => setReply(event.target.value)} placeholder={isSignedIn ? 'Add a useful detail…' : 'Sign in to reply'} disabled={!isSignedIn} minLength={2} maxLength={3000} /><button aria-label="Send reply" disabled={!isSignedIn || createComment.isPending || reply.trim().length < 2}><Send size={15} /></button></form>{createComment.isError && <span className="form-error">Your reply could not be sent. Try again.</span>}
           </div>}
         </article>)}

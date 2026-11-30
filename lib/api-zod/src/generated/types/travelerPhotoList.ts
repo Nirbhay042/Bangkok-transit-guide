@@ -8,6 +8,8 @@
 import type { TravelerPhoto } from './travelerPhoto';
 
 export interface TravelerPhotoList {
+  /** @nullable */
+  nextCursor: string | null;
   photos: TravelerPhoto[];
   total: number;
 }

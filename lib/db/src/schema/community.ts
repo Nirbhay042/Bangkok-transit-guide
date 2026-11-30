@@ -42,6 +42,7 @@ export const forumCommentsTable = pgTable(
   },
   (table) => [
     index("forum_comments_post_created_idx").on(table.postId, table.createdAt),
+    index("forum_comments_post_visible_created_id_idx").on(table.postId, table.isHidden, table.createdAt, table.id),
   ],
 );
 

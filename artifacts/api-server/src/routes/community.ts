@@ -7,6 +7,7 @@ import {
   CreateForumPostBody,
   CreateForumPostResponse,
   ListForumCommentsParams,
+  ListForumCommentsQueryParams,
   ListForumCommentsResponse,
   ListForumPostsQueryParams,
   ListForumPostsResponse,
@@ -19,6 +20,8 @@ import {
   travelerProfilesTable,
 } from "@workspace/db";
 import { requireAuth, requireUserId } from "../middlewares/auth";
+import { decodePageCursor, pageResult } from "../lib/pageCursor";
+import { forumCommentPageQuery, type CommentPageRow } from "../lib/forumCommentPage";
 
 const router: IRouter = Router();
 
@@ -164,6 +167,19 @@ router.get(
       res.status(400).json({ error: params.error.message });
       return;
     }
+    const query = ListForumCommentsQueryParams.safeParse(req.query);
+    if (!query.success) {
+      res.status(400).json({ error: query.error.message });
+      return;
+    }
+    let cursor;
+    try {
+      cursor = decodePageCursor(query.data.cursor, `comments:${params.data.id}`);
+    } catch {
+      res.status(400).json({ error: "Invalid pagination cursor" });
+      return;
+    }
+    const limit = query.data.limit;
     const [post] = await db
       .select({ id: forumPostsTable.id })
       .from(forumPostsTable)
@@ -178,21 +194,16 @@ router.get(
       res.status(404).json({ error: "Discussion not found" });
       return;
     }
-    const comments = await db
-      .select()
-      .from(forumCommentsTable)
-      .where(
-        and(
-          eq(forumCommentsTable.postId, params.data.id),
-          eq(forumCommentsTable.isHidden, false),
-        ),
-      )
-      .orderBy(forumCommentsTable.createdAt);
+    const rows = await db.execute<CommentPageRow>(
+      forumCommentPageQuery(params.data.id, limit, cursor),
+    );
+    const { page: comments, nextCursor } = pageResult(rows.rows, limit, `comments:${params.data.id}`);
     const profiles = await getProfiles([
       ...new Set(comments.map((comment) => comment.userId)),
     ]);
     res.json(
       ListForumCommentsResponse.parse({
+        nextCursor,
         comments: comments.map((comment) => ({
           ...comment,
           authorName: profiles.get(comment.userId)?.displayName ?? "Bangkok traveler",

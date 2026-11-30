@@ -3479,16 +3479,14 @@ export const listTravelerPhotosQueryPlaceIdMax = 180;
 export const listTravelerPhotosQueryLimitDefault = 12;
 export const listTravelerPhotosQueryLimitMax = 48;
 
-export const listTravelerPhotosQueryOffsetDefault = 0;
-export const listTravelerPhotosQueryOffsetMin = 0;
-export const listTravelerPhotosQueryOffsetMax = 5000;
+export const listTravelerPhotosQueryCursorMax = 512;
 
 
 
 export const ListTravelerPhotosQueryParams = zod.object({
   "placeId": zod.coerce.string().min(1).max(listTravelerPhotosQueryPlaceIdMax).optional(),
   "limit": zod.coerce.number().int().min(1).max(listTravelerPhotosQueryLimitMax).default(listTravelerPhotosQueryLimitDefault),
-  "offset": zod.coerce.number().int().min(listTravelerPhotosQueryOffsetMin).max(listTravelerPhotosQueryOffsetMax).default(listTravelerPhotosQueryOffsetDefault)
+  "cursor": zod.coerce.string().max(listTravelerPhotosQueryCursorMax).optional().describe('Opaque continuation token from nextCursor; newest photos first.')
 })
 
 export const listTravelerPhotosResponsePhotosItemRatingMax = 5;
@@ -3498,6 +3496,7 @@ export const listTravelerPhotosResponsePhotosItemLikesCountMin = 0;
 
 
 export const ListTravelerPhotosResponse = zod.object({
+  "nextCursor": zod.string().nullable(),
   "photos": zod.array(zod.object({
   "id": zod.string(),
   "source": zod.enum(['review', 'memory']),
@@ -3791,29 +3790,37 @@ export const RemoveMapSavedLocationResponse = zod.object({
 
 
 /**
- * @summary List the signed-in user's trips
+ * @summary List paged trip summaries, most recently updated first
  */
+export const listTripsQueryCursorMax = 512;
+
+export const listTripsQueryLimitDefault = 12;
+export const listTripsQueryLimitMax = 48;
+
+
+
+export const ListTripsQueryParams = zod.object({
+  "cursor": zod.coerce.string().max(listTripsQueryCursorMax).optional(),
+  "limit": zod.coerce.number().int().min(1).max(listTripsQueryLimitMax).default(listTripsQueryLimitDefault)
+})
+
+export const listTripsResponseTripsItemDayCountMin = 0;
+
+export const listTripsResponseTripsItemStopCountMin = 0;
+
+export const listTripsResponseTripsItemAreasMax = 3;
+
+
+
 export const ListTripsResponse = zod.object({
+  "nextCursor": zod.string().nullable(),
   "trips": zod.array(zod.object({
   "id": zod.number().int(),
-  "ownerId": zod.string(),
   "title": zod.string(),
-  "days": zod.array(zod.object({
-  "id": zod.string(),
-  "title": zod.string(),
-  "area": zod.string(),
-  "stops": zod.array(zod.object({
-  "placeId": zod.string(),
-  "title": zod.string(),
-  "time": zod.string(),
-  "note": zod.string(),
-  "transitTip": zod.string()
-}))
-})),
-  "shareToken": zod.string().nullable(),
-  "shareEditable": zod.boolean(),
-  "createdAt": zod.coerce.date(),
-  "updatedAt": zod.coerce.date()
+  "updatedAt": zod.coerce.date(),
+  "dayCount": zod.number().int().min(listTripsResponseTripsItemDayCountMin),
+  "stopCount": zod.number().int().min(listTripsResponseTripsItemStopCountMin),
+  "areas": zod.array(zod.string()).max(listTripsResponseTripsItemAreasMax)
 }))
 })
 
@@ -4216,13 +4223,26 @@ export const ResolveContentReportResponse = zod.object({
 
 
 /**
- * @summary List replies to a discussion
+ * @summary List paged replies to a discussion, newest first
  */
 export const ListForumCommentsParams = zod.object({
   "id": zod.coerce.number().int()
 })
 
+export const listForumCommentsQueryCursorMax = 512;
+
+export const listForumCommentsQueryLimitDefault = 30;
+export const listForumCommentsQueryLimitMax = 50;
+
+
+
+export const ListForumCommentsQueryParams = zod.object({
+  "cursor": zod.coerce.string().max(listForumCommentsQueryCursorMax).optional(),
+  "limit": zod.coerce.number().int().min(1).max(listForumCommentsQueryLimitMax).default(listForumCommentsQueryLimitDefault)
+})
+
 export const ListForumCommentsResponse = zod.object({
+  "nextCursor": zod.string().nullable(),
   "comments": zod.array(zod.object({
   "id": zod.number().int(),
   "postId": zod.number().int(),

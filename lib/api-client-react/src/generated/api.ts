@@ -111,11 +111,13 @@ import type {
   ListAdminContentParams,
   ListAdminFeedbackParams,
   ListAdminUsersParams,
+  ListForumCommentsParams,
   ListForumPostsParams,
   ListModerationReportsParams,
   ListReviewPhotosParams,
   ListReviewsParams,
   ListTravelerPhotosParams,
+  ListTripsParams,
   MapLocation,
   MapNearbyResponse,
   MapRouteRequest,
@@ -8013,7 +8015,7 @@ export const getListTravelerPhotosQueryKey = (params?: ListTravelerPhotosParams,
     }
 
 
-export const getListTravelerPhotosQueryOptions = <TData = Awaited<ReturnType<typeof listTravelerPhotos>>, TError = ErrorType<unknown>>(params?: ListTravelerPhotosParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listTravelerPhotos>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getListTravelerPhotosQueryOptions = <TData = Awaited<ReturnType<typeof listTravelerPhotos>>, TError = ErrorType<void>>(params?: ListTravelerPhotosParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listTravelerPhotos>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -8032,14 +8034,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type ListTravelerPhotosQueryResult = NonNullable<Awaited<ReturnType<typeof listTravelerPhotos>>>
-export type ListTravelerPhotosQueryError = ErrorType<unknown>
+export type ListTravelerPhotosQueryError = ErrorType<void>
 
 
 /**
  * @summary Browse public traveler photos and memories, optionally for one place
  */
 
-export function useListTravelerPhotos<TData = Awaited<ReturnType<typeof listTravelerPhotos>>, TError = ErrorType<unknown>>(
+export function useListTravelerPhotos<TData = Awaited<ReturnType<typeof listTravelerPhotos>>, TError = ErrorType<void>>(
  params?: ListTravelerPhotosParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listTravelerPhotos>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -9004,20 +9006,27 @@ export const useRemoveMapSavedLocation = <TError = ErrorType<unknown>,
       return useMutation(getRemoveMapSavedLocationMutationOptions(options));
     }
 
-export const getListTripsUrl = () => {
+export const getListTripsUrl = (params?: ListTripsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/trips`
+  return stringifiedParams.length > 0 ? `/api/trips?${stringifiedParams}` : `/api/trips`
 }
 
 /**
- * @summary List the signed-in user's trips
+ * @summary List paged trip summaries, most recently updated first
  */
-export const listTrips = async ( options?: Parameters<typeof customFetch>[1]): Promise<TripList> => {
+export const listTrips = async (params?: ListTripsParams, options?: Parameters<typeof customFetch>[1]): Promise<TripList> => {
 
-  return customFetch<TripList>(getListTripsUrl(),
+  return customFetch<TripList>(getListTripsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -9030,23 +9039,23 @@ export const listTrips = async ( options?: Parameters<typeof customFetch>[1]): P
 
 
 
-export const getListTripsQueryKey = () => {
+export const getListTripsQueryKey = (params?: ListTripsParams,) => {
     return [
-    `/api/trips`
+    `/api/trips`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListTripsQueryOptions = <TData = Awaited<ReturnType<typeof listTrips>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listTrips>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getListTripsQueryOptions = <TData = Awaited<ReturnType<typeof listTrips>>, TError = ErrorType<void>>(params?: ListTripsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listTrips>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListTripsQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getListTripsQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTrips>>> = ({ signal }) => listTrips({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTrips>>> = ({ signal }) => listTrips(params, { signal, ...requestOptions });
 
 
 
@@ -9056,19 +9065,19 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type ListTripsQueryResult = NonNullable<Awaited<ReturnType<typeof listTrips>>>
-export type ListTripsQueryError = ErrorType<unknown>
+export type ListTripsQueryError = ErrorType<void>
 
 
 /**
- * @summary List the signed-in user's trips
+ * @summary List paged trip summaries, most recently updated first
  */
 
-export function useListTrips<TData = Awaited<ReturnType<typeof listTrips>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listTrips>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export function useListTrips<TData = Awaited<ReturnType<typeof listTrips>>, TError = ErrorType<void>>(
+ params?: ListTripsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listTrips>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getListTripsQueryOptions(options)
+  const queryOptions = getListTripsQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -10248,20 +10257,29 @@ export const useResolveContentReport = <TError = ErrorType<void>,
       return useMutation(getResolveContentReportMutationOptions(options));
     }
 
-export const getListForumCommentsUrl = (id: number,) => {
+export const getListForumCommentsUrl = (id: number,
+    params?: ListForumCommentsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/forum/posts/${id}/comments`
+  return stringifiedParams.length > 0 ? `/api/forum/posts/${id}/comments?${stringifiedParams}` : `/api/forum/posts/${id}/comments`
 }
 
 /**
- * @summary List replies to a discussion
+ * @summary List paged replies to a discussion, newest first
  */
-export const listForumComments = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<ForumCommentList> => {
+export const listForumComments = async (id: number,
+    params?: ListForumCommentsParams, options?: Parameters<typeof customFetch>[1]): Promise<ForumCommentList> => {
 
-  return customFetch<ForumCommentList>(getListForumCommentsUrl(id),
+  return customFetch<ForumCommentList>(getListForumCommentsUrl(id,params),
   {
     ...options,
     method: 'GET'
@@ -10274,23 +10292,25 @@ export const listForumComments = async (id: number, options?: Parameters<typeof 
 
 
 
-export const getListForumCommentsQueryKey = (id: number,) => {
+export const getListForumCommentsQueryKey = (id: number,
+    params?: ListForumCommentsParams,) => {
     return [
-    `/api/forum/posts/${id}/comments`
+    `/api/forum/posts/${id}/comments`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListForumCommentsQueryOptions = <TData = Awaited<ReturnType<typeof listForumComments>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listForumComments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getListForumCommentsQueryOptions = <TData = Awaited<ReturnType<typeof listForumComments>>, TError = ErrorType<void>>(id: number,
+    params?: ListForumCommentsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listForumComments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListForumCommentsQueryKey(id);
+  const queryKey =  queryOptions?.queryKey ?? getListForumCommentsQueryKey(id,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listForumComments>>> = ({ signal }) => listForumComments(id, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listForumComments>>> = ({ signal }) => listForumComments(id,params, { signal, ...requestOptions });
 
 
 
@@ -10300,19 +10320,20 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type ListForumCommentsQueryResult = NonNullable<Awaited<ReturnType<typeof listForumComments>>>
-export type ListForumCommentsQueryError = ErrorType<unknown>
+export type ListForumCommentsQueryError = ErrorType<void>
 
 
 /**
- * @summary List replies to a discussion
+ * @summary List paged replies to a discussion, newest first
  */
 
-export function useListForumComments<TData = Awaited<ReturnType<typeof listForumComments>>, TError = ErrorType<unknown>>(
- id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listForumComments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export function useListForumComments<TData = Awaited<ReturnType<typeof listForumComments>>, TError = ErrorType<void>>(
+ id: number,
+    params?: ListForumCommentsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listForumComments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getListForumCommentsQueryOptions(id,options)
+  const queryOptions = getListForumCommentsQueryOptions(id,params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

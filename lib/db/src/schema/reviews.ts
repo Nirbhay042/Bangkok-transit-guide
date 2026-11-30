@@ -35,6 +35,10 @@ export const reviewsTable = pgTable(
       table.placeId,
       sql`${table.createdAt} desc`,
     ),
+    index("travel_reviews_photo_cursor_idx").on(
+      table.createdAt,
+      sql`('review:' || ${table.id}::text) collate "C"`,
+    ).where(sql`${table.isHidden} = false and ${table.photoPath} is not null`),
   ],
 );
 

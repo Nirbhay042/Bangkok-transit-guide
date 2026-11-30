@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   index,
   pgTable,
@@ -28,6 +29,10 @@ export const travelerPhotosTable = pgTable(
       table.createdAt,
     ),
     index("traveler_photos_created_idx").on(table.createdAt),
+    index("traveler_photos_cursor_idx").on(
+      table.createdAt,
+      sql`('memory:' || ${table.id}::text) collate "C"`,
+    ),
   ],
 );
 

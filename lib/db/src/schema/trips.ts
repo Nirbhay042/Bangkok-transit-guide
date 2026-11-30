@@ -46,6 +46,7 @@ export const tripsTable = pgTable(
   },
   (table) => [
     index("travel_trips_owner_created_idx").on(table.ownerId, table.createdAt),
+    index("travel_trips_owner_updated_id_idx").on(table.ownerId, table.updatedAt, table.id),
     uniqueIndex("travel_trips_share_token_unique").on(table.shareToken),
   ],
 );

@@ -2743,6 +2743,8 @@ export interface TravelerPhoto {
 }
 
 export interface TravelerPhotoList {
+  /** @nullable */
+  nextCursor: string | null;
   photos: TravelerPhoto[];
   total: number;
 }
@@ -3134,8 +3136,22 @@ export interface Trip {
   updatedAt: string;
 }
 
+export interface TripSummary {
+  id: number;
+  title: string;
+  updatedAt: string;
+  /** @minimum 0 */
+  dayCount: number;
+  /** @minimum 0 */
+  stopCount: number;
+  /** @maxItems 3 */
+  areas: string[];
+}
+
 export interface TripList {
-  trips: Trip[];
+  /** @nullable */
+  nextCursor: string | null;
+  trips: TripSummary[];
 }
 
 export interface TripInput {
@@ -3233,6 +3249,8 @@ export interface ForumCommentInput {
 }
 
 export interface ForumCommentList {
+  /** @nullable */
+  nextCursor: string | null;
   comments: ForumComment[];
 }
 
@@ -3824,10 +3842,10 @@ placeId?: string;
  */
 limit?: number;
 /**
- * @minimum 0
- * @maximum 5000
+ * Opaque continuation token from nextCursor; newest photos first.
+ * @maxLength 512
  */
-offset?: number;
+cursor?: string;
 };
 
 export type ListReviewsParams = {
@@ -3841,6 +3859,18 @@ limit?: number;
  * @minimum 0
  */
 offset?: number;
+};
+
+export type ListTripsParams = {
+/**
+ * @maxLength 512
+ */
+cursor?: string;
+/**
+ * @minimum 1
+ * @maximum 48
+ */
+limit?: number;
 };
 
 export type ListForumPostsParams = {
@@ -3863,6 +3893,18 @@ export const ListModerationReportsStatus = {
   pending: 'pending',
   resolved: 'resolved',
 } as const;
+
+export type ListForumCommentsParams = {
+/**
+ * @maxLength 512
+ */
+cursor?: string;
+/**
+ * @minimum 1
+ * @maximum 50
+ */
+limit?: number;
+};
 
 export type GetReviewPhotoParams = {
 objectPath: string;

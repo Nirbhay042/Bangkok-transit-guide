@@ -8,5 +8,7 @@
 import type { ForumComment } from './forumComment';
 
 export interface ForumCommentList {
+  /** @nullable */
+  nextCursor: string | null;
   comments: ForumComment[];
 }

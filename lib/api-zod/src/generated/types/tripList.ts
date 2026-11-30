@@ -5,8 +5,10 @@
  * Bangkok travel guide API
  * OpenAPI spec version: 0.1.0
  */
-import type { Trip } from './trip';
+import type { TripSummary } from './tripSummary';
 
 export interface TripList {
-  trips: Trip[];
+  /** @nullable */
+  nextCursor: string | null;
+  trips: TripSummary[];
 }
