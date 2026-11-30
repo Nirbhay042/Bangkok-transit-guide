@@ -38,38 +38,37 @@ export function SettingsMenu() {
       <button
         className="settings-menu__trigger"
         type="button"
-        aria-label={getStaticTranslation(locale, 'Settings')}
-        title={getStaticTranslation(locale, 'Settings')}
+        aria-label={getStaticTranslation(locale, 'Profile')}
+        title={getStaticTranslation(locale, 'Profile')}
         aria-haspopup="true"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
-        data-testid="button-settings-menu"
+        data-testid="button-profile-menu"
       >
-        <Settings size={18} aria-hidden="true" />
+        <UserRound size={18} aria-hidden="true" />
       </button>
       {open && (
         <div className="settings-menu__panel" id={panelId}>
-          <Link
-            href="/settings"
-            className={`settings-menu__item${currentPath === '/settings' ? ' is-current' : ''}`}
-            aria-current={currentPath === '/settings' ? 'page' : undefined}
-            onClick={close}
-            data-testid="link-settings-menu-settings"
-          >
-            <Settings size={16} aria-hidden="true" />
-            <span>{getStaticTranslation(locale, 'Settings')}</span>
-          </Link>
-          {isSignedIn && <AdminPageLink className="settings-menu__item" onClick={close} />}
           <Link
             href="/profile"
             className={`settings-menu__item${currentPath === '/profile' ? ' is-current' : ''}`}
             aria-current={currentPath === '/profile' ? 'page' : undefined}
             onClick={close}
-            data-testid="link-settings-menu-profile"
+            data-testid="link-profile-menu-profile"
           >
             <UserRound size={16} aria-hidden="true" />
             <span>{getStaticTranslation(locale, 'Profile')}</span>
+          </Link>
+          <Link
+            href="/settings"
+            className={`settings-menu__item${currentPath === '/settings' ? ' is-current' : ''}`}
+            aria-current={currentPath === '/settings' ? 'page' : undefined}
+            onClick={close}
+            data-testid="link-profile-menu-settings"
+          >
+            <Settings size={16} aria-hidden="true" />
+            <span>{getStaticTranslation(locale, 'Settings')}</span>
           </Link>
           <div className="settings-menu__language">
             <span className="settings-menu__language-label">
@@ -78,6 +77,7 @@ export function SettingsMenu() {
             </span>
             <LanguageMenu />
           </div>
+          {isSignedIn && <AdminPageLink className="settings-menu__item" onClick={close} />}
         </div>
       )}
     </div>
