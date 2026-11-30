@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import { Readable } from 'stream';
-import { File, Storage } from '@google-cloud/storage';
+import { File, Storage, type FileMetadata } from '@google-cloud/storage';
 
 import {
   canAccessObject,
@@ -91,9 +91,10 @@ export class ObjectStorageService {
   async downloadObject(
     file: File,
     cacheTtlSec: number = 3600,
+    suppliedMetadata?: FileMetadata,
   ): Promise<Response> {
-    const [metadata] = await file.getMetadata();
-    const aclPolicy = await getObjectAclPolicy(file);
+    const metadata = suppliedMetadata ?? (await file.getMetadata())[0];
+    const aclPolicy = await getObjectAclPolicy(file, metadata);
     const isPublic = aclPolicy?.visibility === 'public';
 
     const nodeStream = file.createReadStream();
@@ -134,6 +135,25 @@ export class ObjectStorageService {
   }
 
   async getObjectEntityFile(objectPath: string): Promise<File> {
+    const objectFile = this.resolveObjectEntityFile(objectPath);
+    const [exists] = await objectFile.exists();
+    if (!exists) throw new ObjectNotFoundError();
+    return objectFile;
+  }
+
+  /** Request-local metadata serves existence, ACL, and response headers together. */
+  async getObjectEntityWithMetadata(objectPath: string): Promise<{ file: File; metadata: FileMetadata }> {
+    const file = this.resolveObjectEntityFile(objectPath);
+    try {
+      const [metadata] = await file.getMetadata();
+      return { file, metadata };
+    } catch (error) {
+      if ((error as { code?: number }).code === 404) throw new ObjectNotFoundError();
+      throw error;
+    }
+  }
+
+  private resolveObjectEntityFile(objectPath: string): File {
     if (!objectPath.startsWith('/objects/')) {
       throw new ObjectNotFoundError();
     }
@@ -152,10 +172,6 @@ export class ObjectStorageService {
     const { bucketName, objectName } = parseObjectPath(objectEntityPath);
     const bucket = objectStorageClient.bucket(bucketName);
     const objectFile = bucket.file(objectName);
-    const [exists] = await objectFile.exists();
-    if (!exists) {
-      throw new ObjectNotFoundError();
-    }
     return objectFile;
   }
 
@@ -203,15 +219,18 @@ export class ObjectStorageService {
     userId,
     objectFile,
     requestedPermission,
+    metadata,
   }: {
     userId?: string;
     objectFile: File;
     requestedPermission?: ObjectPermission;
+    metadata?: FileMetadata;
   }): Promise<boolean> {
     return canAccessObject({
       userId,
       objectFile,
       requestedPermission: requestedPermission ?? ObjectPermission.READ,
+      metadata,
     });
   }
 }

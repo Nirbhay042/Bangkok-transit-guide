@@ -23,13 +23,11 @@ import {
   getListReviewsQueryKey,
   getListReviewSummariesQueryKey,
   getGetPointsQueryKey,
-  getGetReviewPhotoQueryKey,
   useCreateReview,
   useDeleteReview,
   useListReviews,
   useRequestReviewPhotoUpload,
   useSummarizePlaceReviews,
-  useGetReviewPhoto,
 } from '@workspace/api-client-react';
 import type { GuideEntry } from '../data/guide';
 import type { HotelRateSnapshot } from '../data/hotel-rate-snapshot';
@@ -37,6 +35,7 @@ import { getCategoryPhotoFallback, type CategoryPhotoFallback } from '../data/ca
 import { SignInNudge } from './AppShell';
 import { ReportControl } from './ReportControl';
 import { HotelRateSnapshotPanel } from './HotelRateSnapshot';
+import { StoredPhoto } from './StoredPhoto';
 
 const categoryIcons = {
   Hotels: BedDouble,
@@ -282,10 +281,5 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
 }
 
 function ReviewPhoto({ objectPath }: { objectPath: string }) {
-  const params = { objectPath };
-  const photo = useGetReviewPhoto(params, { query: { queryKey: getGetReviewPhotoQueryKey(params) }, request: { credentials: 'include' } });
-  if (photo.isError) return <span className="review-photo-skeleton">Photo unavailable</span>;
-  return photo.data?.photoUrl
-    ? <img className="review-photo" src={photo.data.photoUrl} alt="Traveler-submitted place note" />
-    : <span className="review-photo-skeleton" aria-label="Loading traveler photo" />;
+  return <StoredPhoto objectPath={objectPath} className="review-photo" alt="Traveler-submitted place note" unavailable={<span className="review-photo-skeleton">Photo unavailable</span>} />;
 }

@@ -63,11 +63,12 @@ router.get("/storage/objects", optionalAuth, async (req, res): Promise<void> => 
   }
 
   try {
-    const file = await objectStorage.getObjectEntityFile(parsed.data.objectPath);
+    const { file, metadata } = await objectStorage.getObjectEntityWithMetadata(parsed.data.objectPath);
     const userId = req.userId;
     const canRead = await objectStorage.canAccessObjectEntity({
       userId,
       objectFile: file,
+      metadata,
       requestedPermission: ObjectPermission.READ,
     });
     if (!canRead) {
@@ -103,11 +104,12 @@ router.get("/storage/objects/content", optionalAuth, async (req, res): Promise<v
   }
 
   try {
-    const file = await objectStorage.getObjectEntityFile(parsed.data.objectPath);
+    const { file, metadata } = await objectStorage.getObjectEntityWithMetadata(parsed.data.objectPath);
     const userId = req.userId;
     const canRead = await objectStorage.canAccessObjectEntity({
       userId,
       objectFile: file,
+      metadata,
       requestedPermission: ObjectPermission.READ,
     });
     if (!canRead) {
@@ -115,7 +117,7 @@ router.get("/storage/objects/content", optionalAuth, async (req, res): Promise<v
       return;
     }
 
-    const response = await objectStorage.downloadObject(file);
+    const response = await objectStorage.downloadObject(file, 3600, metadata);
     response.headers.forEach((value, key) => res.setHeader(key, value));
     res.status(response.status);
     if (response.body) {

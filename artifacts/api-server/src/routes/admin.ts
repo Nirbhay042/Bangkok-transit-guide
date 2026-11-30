@@ -25,6 +25,7 @@ import { getFirebaseAdminAuth } from "../lib/firebaseAdmin";
 import { sendAuthActionEmail } from "../lib/authEmail";
 import {
   firebaseUserSummary,
+  invalidateFirebaseUserSnapshot,
   listFirebaseUsers,
   usesFirebaseAuth,
 } from "../lib/firebaseAdminUsers";
@@ -56,6 +57,7 @@ import { isAllowedOrigin } from "../lib/originPolicy";
 import { getUserDeletionBlock } from "../lib/adminUserDeletionPolicy";
 import { ObjectNotFoundError, ObjectStorageService } from "../lib/objectStorage";
 import { isResendConfigured } from "../lib/resend";
+import { mapConcurrent, withRateLimitRetry } from "../lib/asyncReads";
 
 const router: IRouter = Router();
 const objectStorage = new ObjectStorageService();
@@ -395,16 +397,17 @@ router.get("/admin/users/export", requireAuth, requireAdmin, async (req, res): P
       res.status(413).json({ error: "This export is larger than the safe limit. Narrow the search first." });
       return;
     }
-    const pages = [firstPage];
-    for (let page = 1; page < pageCount; page += 1) {
-      pages.push(await clerkClient.users.getUserList({
+    const pages = [firstPage, ...await mapConcurrent(
+      Array.from({ length: Math.max(0, pageCount - 1) }, (_, index) => index + 1),
+      4,
+      (page) => withRateLimitRetry(() => clerkClient.users.getUserList({
         limit: USER_EXPORT_PAGE_SIZE,
         offset: page * USER_EXPORT_PAGE_SIZE,
         ...(query ? { query } : {}),
         ...(status === "all" ? {} : { banned: status === "suspended" }),
         orderBy: sort as "-created_at" | "created_at" | "-last_sign_in_at" | "last_sign_in_at" | "first_name" | "-first_name",
-      }));
-    }
+      })),
+    )];
     const rows = [
       ["User ID", "Name", "Username", "Email", "Email verified", "Status", "Registered", "Last sign-in"],
       ...pages.flatMap((page) => page.data.map((user) => {
@@ -514,6 +517,7 @@ router.post("/admin/users/invitations", requireAuth, requireAdmin, requireSameOr
     if (usesFirebaseAuth()) {
       const auth = getFirebaseAdminAuth();
       const invited = await auth.createUser({ email, emailVerified: false, disabled: false });
+      invalidateFirebaseUserSnapshot();
       try {
         const setupLink = await auth.generatePasswordResetLink(email, {
           url: new URL("/sign-in", redirectOrigin).toString(),
@@ -556,6 +560,7 @@ router.patch("/admin/users/:userId/profile", requireAuth, requireAdmin, requireS
       const updated = await getFirebaseAdminAuth().updateUser(userId, {
         displayName: [firstName, lastName].filter(Boolean).join(" "),
       });
+      invalidateFirebaseUserSnapshot();
       await writeAdminAuditEvent(requireUserId(req), "user.profile_update", userId);
       res.json(firebaseUserSummary(updated));
       return;
@@ -607,6 +612,7 @@ router.post("/admin/users/:userId/delete", requireAuth, requireAdmin, requireSam
     if (!targetIsBanned) {
       if (firebaseMode) {
         await getFirebaseAdminAuth().updateUser(targetId, { disabled: true });
+        invalidateFirebaseUserSnapshot();
         await getFirebaseAdminAuth().revokeRefreshTokens(targetId);
       } else {
         await clerkClient.users.banUser(targetId);
@@ -668,7 +674,10 @@ router.post("/admin/users/:userId/delete", requireAuth, requireAdmin, requireSam
     privateDataRemoved = true;
 
     await writeAdminAuditEvent(actorUserId, "user.delete", anonymousUserId);
-    if (firebaseMode) await getFirebaseAdminAuth().deleteUser(targetId);
+    if (firebaseMode) {
+      await getFirebaseAdminAuth().deleteUser(targetId);
+      invalidateFirebaseUserSnapshot();
+    }
     else await clerkClient.users.deleteUser(targetId);
     res.json(DeleteAdminUserResponse.parse({
       success: true,
@@ -711,6 +720,7 @@ router.post("/admin/users/:userId/:action", requireAuth, requireAdmin, requireSa
 
     if (firebaseMode) {
       await getFirebaseAdminAuth().updateUser(userId, { disabled: action === "ban" });
+      invalidateFirebaseUserSnapshot();
       if (action === "ban") await getFirebaseAdminAuth().revokeRefreshTokens(userId);
     } else if (action === "ban") {
       await clerkClient.users.banUser(userId);

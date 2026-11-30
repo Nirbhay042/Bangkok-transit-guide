@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, gt, isNull, lt, lte, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, gt, isNull, lte, or, sql } from "drizzle-orm";
 import { Router, type IRouter, type NextFunction, type Request, type Response } from "express";
 import {
   db,
@@ -60,7 +60,6 @@ import {
   createSignedMetroVisitorId,
   getBangkokUsageDate,
   getMetroUsageDecision,
-  getMetroUsageRetentionCutoff,
   getNextBangkokMidnight,
   hashMetroIdentity,
   hashMetroSubject,
@@ -68,10 +67,8 @@ import {
 } from "../lib/metroQuotaSecurity";
 
 const router: IRouter = Router();
-const METRO_USAGE_CLEANUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const PREMIUM_ACCESS_POLICY_KEY = "premium_access_policy";
 const PREMIUM_ACCESS_ENABLED_BY_DEFAULT = true;
-let lastMetroUsageCleanupAt = 0;
 
 const subscriptionFreeLimits = {
   hotels: 100,
@@ -146,9 +143,6 @@ router.post("/subscriptions/metro-usage", optionalAuth, async (req, res): Promis
     accountHash ? [visitorHash, accountHash] : [visitorHash],
     secret,
   );
-  const retentionCutoff = getMetroUsageRetentionCutoff(usageDate);
-  const shouldCleanupOldMetroUsage = Date.now() - lastMetroUsageCleanupAt >= METRO_USAGE_CLEANUP_INTERVAL_MS;
-  if (shouldCleanupOldMetroUsage) lastMetroUsageCleanupAt = Date.now();
   const subjects = [
     { type: "visitor" as const, hash: visitorHash },
     ...(accountHash ? [{ type: "account" as const, hash: accountHash }] : []),
@@ -176,13 +170,6 @@ router.post("/subscriptions/metro-usage", optionalAuth, async (req, res): Promis
           remaining: duplicate.remaining,
           resetsAt: duplicate.resetsAt,
         };
-      }
-
-      if (shouldCleanupOldMetroUsage) {
-        await tx.delete(metroDailyUsageTable)
-          .where(lt(metroDailyUsageTable.usageDate, retentionCutoff));
-        await tx.delete(metroUsageRequestsTable)
-          .where(lt(metroUsageRequestsTable.usageDate, retentionCutoff));
       }
 
       const premium = accountHash

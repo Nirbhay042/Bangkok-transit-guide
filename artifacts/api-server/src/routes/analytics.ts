@@ -13,7 +13,6 @@ import {
 } from "@workspace/api-zod";
 import { takeRateLimit } from "../lib/authSecurity";
 import { hashAnalyticsId, normalizeAnalyticsCountryCode } from "../lib/siteAnalytics";
-import { pruneExpiredAnalytics } from "../lib/siteAnalyticsRetention";
 
 const router: IRouter = Router();
 const MAX_SESSION_DURATION_SECONDS = 16 * 60 * 60;
@@ -21,12 +20,6 @@ const SESSION_EVENT_LIMIT = 180;
 const SESSION_EVENT_WINDOW_MS = 60 * 60 * 1000;
 const FORGET_LIMIT = 5;
 const FORGET_WINDOW_MS = 60 * 60 * 1000;
-const retentionCleanupTimer = setInterval(() => {
-  void pruneExpiredAnalytics().catch((error) => {
-    console.error("Anonymous analytics retention cleanup failed.", error);
-  });
-}, 6 * 60 * 60 * 1000);
-retentionCleanupTimer.unref();
 
 router.post("/analytics/events", async (req, res): Promise<void> => {
   const parsed = RecordSiteAnalyticsEventBody.safeParse(req.body);
@@ -67,7 +60,6 @@ router.post("/analytics/events", async (req, res): Promise<void> => {
       return;
     }
 
-    await pruneExpiredAnalytics();
     const pageKey = event.pageKey ?? "other";
 
     if (event.eventType === "session_start") {

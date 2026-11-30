@@ -1,6 +1,5 @@
 import { and, avg, count, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { Router, type IRouter } from "express";
-import { clerkClient } from "@clerk/express";
 import {
   CreateTravelerPhotoBody,
   CreateTravelerPhotoResponse,
@@ -31,51 +30,13 @@ import {
 } from "@workspace/db";
 import { optionalAuth, requireAuth, requireUserId } from "../middlewares/auth";
 import { ObjectNotFoundError, ObjectStorageService } from "../lib/objectStorage";
-import { getFirebaseAdminAuth } from "../lib/firebaseAdmin";
-import { usesFirebaseAuth } from "../lib/firebaseAdminUsers";
 import { decodePageCursor, pageResult } from "../lib/pageCursor";
 import { travelerPhotoPageQuery, type PhotoPageRow } from "../lib/travelerPhotoPage";
+import { getPublicPhotoUsername } from "../lib/publicPhotoNames";
 
 const router: IRouter = Router();
 const objectStorage = new ObjectStorageService();
 const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
-const photoUsernameCache = new Map<string, { username: string; expiresAt: number }>();
-
-async function getPublicPhotoUsername(
-  userId: string,
-  fallbackName?: string,
-): Promise<string> {
-  const cached = photoUsernameCache.get(userId);
-  if (cached && cached.expiresAt > Date.now()) return cached.username;
-
-  try {
-    let email: string | undefined;
-    if (usesFirebaseAuth()) {
-      const { getFirebaseUidForAppUser } = await import("../lib/firebaseIdentity");
-      const firebaseUid = await getFirebaseUidForAppUser(userId) ?? userId;
-      email = (await getFirebaseAdminAuth().getUser(firebaseUid)).email;
-    } else {
-      const user = await clerkClient.users.getUser(userId);
-      email = user.emailAddresses
-        .find((address) => address.id === user.primaryEmailAddressId)
-        ?.emailAddress;
-    }
-    const atIndex = email?.lastIndexOf("@") ?? -1;
-    const username = atIndex > 0 ? email!.slice(0, atIndex).trim() : "";
-    if (username) {
-      photoUsernameCache.set(userId, {
-        username,
-        expiresAt: Date.now() + 15 * 60 * 1000,
-      });
-      return username;
-    }
-  } catch {
-    // Public photo browsing must still work if the identity service is temporarily unavailable.
-  }
-
-  const safeFallback = fallbackName?.trim();
-  return safeFallback ? safeFallback.split("@", 1)[0] : "Bangkok traveler";
-}
 
 router.get("/reviews/photos", async (req, res): Promise<void> => {
   const parsed = ListReviewPhotosQueryParams.safeParse(req.query);
@@ -231,11 +192,11 @@ router.get("/traveler-photos", optionalAuth, async (req, res): Promise<void> => 
   res.json(
     ListTravelerPhotosResponse.parse({
       nextCursor,
-      photos: await Promise.all(page.map(async (photo) => ({
+      photos: page.map((photo) => ({
         id: photo.id,
         source: photo.source,
         placeId: photo.placeId,
-        authorName: await getPublicPhotoUsername(
+        authorName: getPublicPhotoUsername(
           photo.userId,
           profileByUser.get(photo.userId),
         ),
@@ -246,7 +207,7 @@ router.get("/traveler-photos", optionalAuth, async (req, res): Promise<void> => 
         likesCount: likesByPhoto.get(photo.id) ?? 0,
         likedByMe: likedPhotoKeys.has(photo.id),
         isMine: photo.userId === viewerUserId,
-      }))),
+      })),
       total: Number(reviewCount?.total ?? 0) + Number(memoryCount?.total ?? 0),
     }),
   );
@@ -364,7 +325,7 @@ router.post("/traveler-photos", requireAuth, async (req, res): Promise<void> => 
       id: `memory:${photo.id}`,
       source: "memory",
       placeId: photo.placeId,
-      authorName: await getPublicPhotoUsername(userId, profile?.displayName),
+      authorName: getPublicPhotoUsername(userId, profile?.displayName),
       rating: null,
       body: photo.caption,
       photoPath: photo.photoPath,

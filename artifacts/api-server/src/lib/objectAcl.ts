@@ -1,4 +1,4 @@
-import { File } from '@google-cloud/storage';
+import { File, type FileMetadata } from '@google-cloud/storage';
 
 const ACL_POLICY_METADATA_KEY = 'custom:aclPolicy';
 
@@ -85,8 +85,9 @@ export async function setObjectAclPolicy(
 
 export async function getObjectAclPolicy(
   objectFile: File,
+  suppliedMetadata?: FileMetadata,
 ): Promise<ObjectAclPolicy | null> {
-  const [metadata] = await objectFile.getMetadata();
+  const metadata = suppliedMetadata ?? (await objectFile.getMetadata())[0];
   const aclPolicy = metadata?.metadata?.[ACL_POLICY_METADATA_KEY];
   if (!aclPolicy) {
     return null;
@@ -98,12 +99,14 @@ export async function canAccessObject({
   userId,
   objectFile,
   requestedPermission,
+  metadata,
 }: {
   userId?: string;
   objectFile: File;
   requestedPermission: ObjectPermission;
+  metadata?: FileMetadata;
 }): Promise<boolean> {
-  const aclPolicy = await getObjectAclPolicy(objectFile);
+  const aclPolicy = await getObjectAclPolicy(objectFile, metadata);
   if (!aclPolicy) {
     return false;
   }

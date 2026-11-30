@@ -20,8 +20,8 @@ import {
   getBangkokMonthStart,
   parseAnalyticsDateParam,
 } from "../lib/siteAnalytics";
-import { pruneExpiredAnalytics } from "../lib/siteAnalyticsRetention";
 import { listFirebaseUsers, usesFirebaseAuth } from "../lib/firebaseAdminUsers";
+import { mapConcurrent, withRateLimitRetry } from "../lib/asyncReads";
 
 const router: IRouter = Router();
 const REGISTRATION_PAGE_SIZE = 500;
@@ -337,12 +337,23 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
   const periodComparisonAvailable = periodComparisonStart >= retentionStart;
 
   try {
-    await pruneExpiredAnalytics();
-    const firebaseUsers = usesFirebaseAuth() ? await listFirebaseUsers() : null;
-    const firebaseRegistrationUsers = firebaseUsers?.filter((user) => {
-      const createdAt = new Date(user.metadata.creationTime).getTime();
-      return createdAt >= rangeStart.getTime() && createdAt < rangeEndExclusive.getTime();
-    }) ?? null;
+    // Start the directory load alongside SQL, not before the query batch.
+    const firebaseDirectoryPromise = usesFirebaseAuth() ? listFirebaseUsers() : null;
+    const registrationPromise = firebaseDirectoryPromise
+      ? firebaseDirectoryPromise.then((users) => {
+          const data = users.filter((user) => {
+            const createdAt = new Date(user.metadata.creationTime).getTime();
+            return createdAt >= rangeStart.getTime() && createdAt < rangeEndExclusive.getTime();
+          }).map((user) => ({ id: user.uid, createdAt: new Date(user.metadata.creationTime).getTime() }));
+          return { totalCount: data.length, data };
+        })
+      : clerkClient.users.getUserList({
+          limit: REGISTRATION_PAGE_SIZE,
+          offset: 0,
+          createdAtAfter: rangeStart.getTime(),
+          createdAtBefore: rangeEndExclusive.getTime() - 1,
+          orderBy: "-created_at",
+        });
     const [
       analyticsSummaryResult,
       [activeSummary],
@@ -424,21 +435,7 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
           gte(siteAnalyticsSessionsTable.lastSeenAt, activeSince),
           isNull(siteAnalyticsSessionsTable.endedAt),
         )),
-      firebaseRegistrationUsers
-        ? Promise.resolve({
-            totalCount: firebaseRegistrationUsers.length,
-            data: firebaseRegistrationUsers.map((user) => ({
-              id: user.uid,
-              createdAt: new Date(user.metadata.creationTime).getTime(),
-            })),
-          })
-        : clerkClient.users.getUserList({
-            limit: REGISTRATION_PAGE_SIZE,
-            offset: 0,
-            createdAtAfter: rangeStart.getTime(),
-            createdAtBefore: rangeEndExclusive.getTime() - 1,
-            orderBy: "-created_at",
-          }),
+      registrationPromise,
       countVisitorsSince(todayStart),
       countVisitorsSince(weekStart),
       countVisitorsSince(monthStart),
@@ -705,8 +702,8 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
         ))
         .orderBy(desc(siteAnalyticsEventsTable.createdAt))
         .limit(20),
-      firebaseUsers
-        ? Promise.resolve({ totalCount: firebaseUsers.length })
+      firebaseDirectoryPromise
+        ? firebaseDirectoryPromise.then((users) => ({ totalCount: users.length }))
         : clerkClient.users.getUserList({ limit: 1 }),
       db.select({ total: sql<number>`count(*)::int` })
         .from(siteAnalyticsSessionsTable)
@@ -767,30 +764,25 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
     );
     const registrationCounts = new Map<string, number>();
 
-    if (firebaseRegistrationUsers) {
-      for (const user of firebaseRegistrationUsers) {
-        const day = getBangkokDateKey(new Date(user.metadata.creationTime));
-        registrationCounts.set(day, (registrationCounts.get(day) ?? 0) + 1);
-      }
-    } else {
-      for (let pageIndex = 0; pageIndex < registrationPages; pageIndex += 1) {
-        const page = pageIndex === 0
-          ? registrationSummary
-          : await clerkClient.users.getUserList({
+    const registrationResults = [registrationSummary, ...await mapConcurrent(
+      usesFirebaseAuth() ? [] : Array.from({ length: Math.max(0, registrationPages - 1) }, (_, i) => i + 1),
+      4,
+      (pageIndex) => withRateLimitRetry(() => clerkClient.users.getUserList({
               limit: REGISTRATION_PAGE_SIZE,
               offset: pageIndex * REGISTRATION_PAGE_SIZE,
               createdAtAfter: rangeStart.getTime(),
               createdAtBefore: rangeEndExclusive.getTime() - 1,
               orderBy: "-created_at",
-            });
+            })),
+    )];
+    for (const page of registrationResults) {
         for (const user of page.data) {
           const day = getBangkokDateKey(new Date(user.createdAt));
           registrationCounts.set(day, (registrationCounts.get(day) ?? 0) + 1);
         }
-      }
     }
 
-    const registrationsComplete = registrationTotal <= registrationPages * REGISTRATION_PAGE_SIZE;
+    const registrationsComplete = usesFirebaseAuth() || registrationTotal <= registrationPages * REGISTRATION_PAGE_SIZE;
     const sessionsByDay = new Map(asRows(sessionDailyResult).map((row) => [
       String(row.day),
       {

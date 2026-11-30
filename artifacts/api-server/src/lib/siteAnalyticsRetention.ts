@@ -1,22 +1,29 @@
-import { lt } from "drizzle-orm";
-import { browserTelemetrySamplesTable, db, siteAnalyticsEventsTable, siteAnalyticsSessionsTable } from "@workspace/db";
+import { pool } from "@workspace/db";
+import { logger } from "./logger";
+import { runRetentionSweep } from "./retentionMaintenance";
+import { getBangkokUsageDate, getMetroUsageRetentionCutoff } from "./metroQuotaSecurity";
 import { ANALYTICS_RETENTION_DAYS } from "./siteAnalytics";
 
-let nextCleanupAt = 0;
-
-export async function pruneExpiredAnalytics(): Promise<void> {
-  if (Date.now() < nextCleanupAt) return;
-  nextCleanupAt = Date.now() + 6 * 60 * 60 * 1000;
-  const cutoff = new Date(Date.now() - ANALYTICS_RETENTION_DAYS * 24 * 60 * 60 * 1000);
-  try {
-    await db.delete(siteAnalyticsEventsTable)
-      .where(lt(siteAnalyticsEventsTable.createdAt, cutoff));
-    await db.delete(siteAnalyticsSessionsTable)
-      .where(lt(siteAnalyticsSessionsTable.startedAt, cutoff));
-    await db.delete(browserTelemetrySamplesTable)
-      .where(lt(browserTelemetrySamplesTable.recordedAt, cutoff));
-  } catch (error) {
-    nextCleanupAt = 0;
-    throw error;
-  }
+/** Scheduled at startup, never called by a visitor or reporting handler. */
+export function startRetentionMaintenance(): () => void {
+  let running = false;
+  const tick = async () => {
+    if (running) return;
+    running = true;
+    try {
+      const cutoff = new Date(Date.now() - ANALYTICS_RETENTION_DAYS * 86_400_000);
+      const result = await runRetentionSweep(pool, cutoff, getMetroUsageRetentionCutoff(getBangkokUsageDate()));
+      if (result.ran) logger.info(result, "Retention maintenance sweep finished");
+    } catch (error) {
+      // No completion checkpoint is written on failure; the next minute retries.
+      logger.error({ err: error }, "Retention maintenance failed; retry scheduled");
+    } finally {
+      running = false;
+    }
+  };
+  const initial = setTimeout(() => { void tick(); }, 0);
+  const timer = setInterval(() => { void tick(); }, 60_000);
+  initial.unref();
+  timer.unref();
+  return () => { clearTimeout(initial); clearInterval(timer); };
 }

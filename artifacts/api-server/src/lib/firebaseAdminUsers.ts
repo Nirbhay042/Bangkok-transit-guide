@@ -1,5 +1,6 @@
 import type { UserRecord } from "firebase-admin/auth";
 import { getFirebaseAdminAuth } from "./firebaseAdmin";
+import { createSnapshot } from "./asyncReads";
 
 const USER_PAGE_SIZE = 1000;
 const MAX_USERS = 50_000;
@@ -33,7 +34,7 @@ export function firebaseUserSummary(user: UserRecord) {
   };
 }
 
-export async function listFirebaseUsers(): Promise<UserRecord[]> {
+async function fetchFirebaseUsers(): Promise<UserRecord[]> {
   const auth = getFirebaseAdminAuth();
   const users: UserRecord[] = [];
   let pageToken: string | undefined;
@@ -46,4 +47,11 @@ export async function listFirebaseUsers(): Promise<UserRecord[]> {
     }
   } while (pageToken);
   return users;
+}
+
+// Shared only by admin reporting endpoints. Return an array copy because callers sort it.
+const directory = createSnapshot(fetchFirebaseUsers, 60_000);
+export const invalidateFirebaseUserSnapshot = () => directory.invalidate();
+export async function listFirebaseUsers(): Promise<UserRecord[]> {
+  return [...await directory.get()];
 }

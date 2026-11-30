@@ -233,7 +233,7 @@ export default function Admin() {
   const overview = useQuery({
     queryKey: ["admin-overview"],
     queryFn: () => requestJson<AdminOverview>("/api/admin/overview"),
-    enabled: allowed,
+    enabled: allowed && tab === "overview",
     refetchInterval: 30_000,
   });
   const users = useQuery({

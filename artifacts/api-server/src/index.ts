@@ -1,6 +1,7 @@
 import app from "./app";
 import { logger } from "./lib/logger";
 import { validateDatabaseConnection } from "@workspace/db";
+import { startRetentionMaintenance } from "./lib/siteAnalyticsRetention";
 
 const rawPort = process.env["PORT"];
 
@@ -24,6 +25,7 @@ async function startServer(): Promise<void> {
   );
 
   app.listen(port, () => {
+    startRetentionMaintenance();
     logger.info({ port }, "Server listening");
   });
 }

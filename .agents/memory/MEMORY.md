@@ -38,3 +38,4 @@
 - [Bangkok guide auth migration](auth-provider-migration.md) — use Firebase Authentication with Resend for auth emails; preserve account data and reset passwords if hashes cannot migrate.
 - [API server Zod runtime](api-zod-runtime.md) — keep Zod external; bundled v4 coercion crashed at startup while the external runtime passed.
 - [Pagination contracts](pagination-contracts.md) — preserve database timestamp precision in cursors; disambiguate generated path/query export collisions.
+- [Latency boundaries](latency-boundaries.md) — reporting may briefly lag identity changes; public photo browsing must not wait on identity providers.

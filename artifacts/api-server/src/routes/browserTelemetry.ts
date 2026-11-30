@@ -6,7 +6,6 @@ import {
   SubmitBrowserTelemetryBody,
 } from "@workspace/api-zod";
 import { requireAdmin, requireAuth } from "../middlewares/auth";
-import { pruneExpiredAnalytics } from "../lib/siteAnalyticsRetention";
 import { normalizeBrowserReportDays, validBrowserMetricValues } from "../lib/browserTelemetryPolicy";
 
 const router: IRouter = Router();
@@ -21,7 +20,6 @@ router.post("/telemetry/browser", async (req, res): Promise<void> => {
     res.status(400).json({ error: "Performance samples are outside the supported range." });
     return;
   }
-  await pruneExpiredAnalytics();
   await db.insert(browserTelemetrySamplesTable).values(body.data.metrics.map((metric) => ({
     pageKey: body.data.pageKey,
     device: body.data.device,
@@ -40,7 +38,6 @@ router.get("/admin/performance", requireAuth, requireAdmin, async (req, res): Pr
     return;
   }
   const days = query.data.days ?? 30;
-  await pruneExpiredAnalytics();
   const [metrics, reliability] = await Promise.all([
     pool.query<{ page_key: string; device: string; metric: string; samples: string; p75: number; maximum: number }>(`
       SELECT page_key, device, metric, count(*)::text AS samples,

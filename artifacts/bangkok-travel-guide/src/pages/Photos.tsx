@@ -4,11 +4,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import { ArrowLeft, ArrowRight, Camera, Heart, ImageOff, MapPin, MoreHorizontal, Star, Trash2, X } from 'lucide-react';
 import {
-  getGetReviewPhotoQueryKey,
   getListTravelerPhotosQueryKey,
   useCreateTravelerPhoto,
   useDeleteTravelerPhoto,
-  useGetReviewPhoto,
   useListTravelerPhotos,
   useRequestReviewPhotoUpload,
   useToggleTravelerPhotoLike,
@@ -17,6 +15,7 @@ import type { TravelerPhoto } from '@workspace/api-client-react';
 import { AppShell, LoadingPanel } from '../components/AppShell';
 import { guideEntries } from '../data/guide';
 import { useLanguage } from '../i18n/LanguageProvider';
+import { StoredPhoto } from '../components/StoredPhoto';
 
 const PAGE_SIZE = 12;
 
@@ -386,16 +385,11 @@ function LikeButton({ photo, isSignedIn, isPending, onLike, overlay = false }: {
 }
 
 function PhotoCard({ photo, index, placeName, isSignedIn, isLikePending, canDelete, isMenuOpen, onLike, onOpen, onToggleMenu, onRequestDelete }: { photo: TravelerPhoto; index: number; placeName: string; isSignedIn: boolean; isLikePending: boolean; canDelete: boolean; isMenuOpen: boolean; onLike: () => void; onOpen: () => void; onToggleMenu: () => void; onRequestDelete: () => void }) {
-  const photoParams = { objectPath: photo.photoPath };
-  const resolved = useGetReviewPhoto(photoParams, {
-    query: { queryKey: getGetReviewPhotoQueryKey(photoParams) },
-    request: { credentials: 'include' },
-  });
   return (
     <article className={`photo-card photo-card-${index % 5}${isMenuOpen ? ' photo-card-menu-open' : ''}`} data-testid={`photo-card-${photo.id}`}>
       <div className="photo-image-wrap">
         <button type="button" className="photo-image-button" onClick={onOpen} onContextMenu={(event) => event.preventDefault()} aria-label={`Open traveler photo from ${placeName}`} data-testid={`button-open-photo-${photo.id}`}>
-          {resolved.data?.photoUrl ? <img src={resolved.data.photoUrl} alt={`Traveler photo from ${placeName}`} loading={index > 3 ? 'lazy' : 'eager'} draggable={false} onDragStart={(event) => event.preventDefault()} /> : resolved.isError ? <span className="photo-unavailable"><ImageOff size={20} />Photo unavailable</span> : <span className="photo-image-loading" aria-label="Loading traveler photo" />}
+          <StoredPhoto objectPath={photo.photoPath} alt={`Traveler photo from ${placeName}`} loading={index > 3 ? 'lazy' : 'eager'} draggable={false} onDragStart={(event) => event.preventDefault()} unavailable={<span className="photo-unavailable"><ImageOff size={20} />Photo unavailable</span>} />
         </button>
         <span className="photo-location-badge"><MapPin size={13} /><strong>{placeName}</strong></span>
         <LikeButton photo={photo} isSignedIn={isSignedIn} isPending={isLikePending} onLike={onLike} overlay />
@@ -436,17 +430,12 @@ function PhotoCard({ photo, index, placeName, isSignedIn, isLikePending, canDele
 
 function PhotoLightbox({ photo, placeName, isSignedIn, isLikePending, onLike, onClose }: { photo: TravelerPhoto; placeName: string; isSignedIn: boolean; isLikePending: boolean; onLike: () => void; onClose: () => void }) {
   const { locale } = useLanguage();
-  const photoParams = { objectPath: photo.photoPath };
-  const resolved = useGetReviewPhoto(photoParams, {
-    query: { queryKey: getGetReviewPhotoQueryKey(photoParams) },
-    request: { credentials: 'include' },
-  });
   return (
     <div className="photo-lightbox" role="presentation" onContextMenu={(event) => event.preventDefault()} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }} data-testid={`photo-lightbox-${photo.id}`}>
       <section className="photo-lightbox-panel" role="dialog" aria-modal="true" aria-label={`Traveler review photo at ${placeName}`}>
         <button className="photo-lightbox-close" type="button" onClick={onClose} aria-label="Close photo" data-testid="button-close-photo"><X size={19} /></button>
         <div className="photo-lightbox-image">
-          {resolved.data?.photoUrl ? <img src={resolved.data.photoUrl} alt={`Traveler photo from ${placeName}`} draggable={false} onDragStart={(event) => event.preventDefault()} onContextMenu={(event) => event.preventDefault()} /> : <span className="photo-image-loading" />}
+          <StoredPhoto objectPath={photo.photoPath} alt={`Traveler photo from ${placeName}`} draggable={false} onDragStart={(event) => event.preventDefault()} onContextMenu={(event) => event.preventDefault()} unavailable={<span className="photo-unavailable">Photo unavailable</span>} />
         </div>
         <div className="photo-lightbox-review">
           <span className="mini-label">A TRAVELER’S NOTE</span>
