@@ -150,6 +150,10 @@ export default function SubscriptionCheckout() {
   const verifyCheckout = useVerifyPremiumPassCheckout();
   const config = configQuery.data;
   const premiumPass = currentQuery.data?.pass ?? null;
+  const passDurationDays = config?.durationDays ?? 7;
+  const passPrice = config?.amountMinor != null && config.currency
+    ? formatMoney(config.amountMinor, config.currency)
+    : null;
   const checkoutBusy = createPass.isPending || verifyCheckout.isPending || awaitingPaymentVerification;
   const checkoutReady = Boolean(config?.checkoutAvailable && !config.testModeOnly);
   const canStartCheckout = Boolean(
@@ -441,6 +445,60 @@ export default function SubscriptionCheckout() {
               )}
             </section>
           )}
+        </section>
+
+        <section className="subscription-checkout__faq" aria-labelledby="premium-pass-faq-title">
+          <div className="subscription-checkout__section-heading">
+            <div>
+              <p className="subscription-checkout__kicker">PREMIUM PASS</p>
+              <h2 id="premium-pass-faq-title">Frequently asked questions</h2>
+            </div>
+          </div>
+          <div className="subscription-checkout__faq-list">
+            <details className="subscription-checkout__faq-item" data-testid="faq-premium-duration">
+              <summary>How long does the Premium pass last?</summary>
+              <p>{`The pass lasts ${passDurationDays} days from confirmed payment.`}</p>
+            </details>
+            <details className="subscription-checkout__faq-item" data-testid="faq-premium-renewal">
+              <summary>Does the pass renew automatically?</summary>
+              <p>Premium is a one-time seven-day pass; it does not renew automatically.</p>
+            </details>
+            <details className="subscription-checkout__faq-item" data-testid="faq-premium-features">
+              <summary>What does the pass unlock?</summary>
+              <p>The Map stays free. Free allowances are 100 hotels, 50 Eat listings, 10 attractions, 50 markets, and five Metro route/fare calculations each Bangkok day. A valid seven-day Premium pass unlocks the rest.</p>
+            </details>
+            <details className="subscription-checkout__faq-item" data-testid="faq-premium-refunds">
+              <summary>What is the refund policy?</summary>
+              <p>Successful Premium pass payments are non-refundable.</p>
+            </details>
+            <details className="subscription-checkout__faq-item" data-testid="faq-premium-cancellation">
+              <summary>What is the cancellation policy?</summary>
+              <p>{`No cancellation is needed. The pass ends after ${passDurationDays} days. You can close Razorpay checkout before completing payment.`}</p>
+            </details>
+            <details className="subscription-checkout__faq-item" data-testid="faq-premium-payment-methods">
+              <summary>Which payment methods can I use?</summary>
+              <p>Razorpay shows the methods available for your location at checkout; options can vary.</p>
+            </details>
+          </div>
+        </section>
+
+        <section className="subscription-checkout__terms" aria-labelledby="premium-pass-terms-title">
+          <div className="subscription-checkout__terms-heading">
+            <div>
+              <p className="subscription-checkout__kicker">BEFORE YOU PAY</p>
+              <h2 id="premium-pass-terms-title">Terms and conditions</h2>
+              <p>Review these terms before payment.</p>
+            </div>
+          </div>
+          <ul className="subscription-checkout__terms-list">
+            <li>{`One-time amount: ${passPrice ?? 'the displayed amount'} for ${passDurationDays} days. Access begins after payment is verified.`}</li>
+            <li>No automatic renewal; access expires when the pass period ends.</li>
+            <li>Successful Premium pass payments are non-refundable.</li>
+            <li>Razorpay shows the methods available for your location at checkout; options can vary.</li>
+          </ul>
+          <Link href="/terms-of-use" className="subscription-checkout__terms-link" data-testid="link-full-terms">
+            Read the full Terms of Use
+          </Link>
         </section>
       </div>
     </AppShell>
