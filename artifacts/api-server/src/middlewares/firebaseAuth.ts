@@ -33,20 +33,33 @@ export async function firebaseAuthMiddleware(
     return;
   }
 
+  let decoded;
   try {
-    const decoded = await verifyFirebaseIdToken(token);
-    req.firebaseUser = {
-      uid: decoded.uid,
-      email: decoded.email ?? null,
-      displayName: decoded.name ?? null,
-      emailVerified: decoded.email_verified === true,
-    };
-    req.authProvider = "firebase";
-    if (req.firebaseUser.emailVerified) {
-      req.userId = await resolveFirebaseAppUserId(req.firebaseUser);
-    }
-    next();
+    decoded = await verifyFirebaseIdToken(token);
   } catch {
     res.status(401).json({ error: "Your sign-in has expired. Please sign in again." });
+    return;
   }
+
+  req.firebaseUser = {
+    uid: decoded.uid,
+    email: decoded.email ?? null,
+    displayName: decoded.name ?? null,
+    emailVerified: decoded.email_verified === true,
+  };
+  req.authProvider = "firebase";
+
+  if (req.firebaseUser.emailVerified) {
+    try {
+      req.userId = await resolveFirebaseAppUserId(req.firebaseUser);
+    } catch (error) {
+      req.log.error({ err: error }, "Firebase account identity could not be linked");
+      res.status(503).json({
+        error: "Sign-in is temporarily unavailable while your account is verified. Please try again shortly.",
+      });
+      return;
+    }
+  }
+
+  next();
 }

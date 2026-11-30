@@ -36,3 +36,4 @@
 - [Android TWA builds](android-twa-builds.md) — check Bubblewrap's resolved Android helper minSdk and avoid its interactive initializer in non-TTY builds.
 - [Bangkok guide password length](auth-password-length.md) — require at least six characters, with no maximum, in sign-in, signup, and reset forms.
 - [Bangkok guide auth migration](auth-provider-migration.md) — use Firebase Authentication with Resend for auth emails; preserve account data and reset passwords if hashes cannot migrate.
+- [API server Zod runtime](api-zod-runtime.md) — keep Zod external; bundled v4 coercion crashed at startup while the external runtime passed.

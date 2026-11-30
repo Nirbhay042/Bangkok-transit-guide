@@ -1,6 +1,7 @@
 import { clerkClient } from "@clerk/express";
 import { db, firebaseIdentityLinksTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
+import { chooseFirebaseAppUserId } from "./firebaseIdentityPolicy";
 
 type FirebaseIdentity = {
   uid: string;
@@ -18,20 +19,20 @@ export async function resolveFirebaseAppUserId(
     .limit(1);
   if (existingLink) return existingLink.appUserId;
 
-  let appUserId = identity.uid;
   const email = identity.email?.trim().toLowerCase();
+  let clerkUserIds: string[] = [];
   if (identity.emailVerified && email) {
     const { data: clerkUsers } = await clerkClient.users.getUserList({
       emailAddress: [email],
       limit: 2,
     });
-    if (clerkUsers.length > 1) {
-      throw new Error("More than one existing account matches this verified email.");
-    }
-    if (clerkUsers.length === 1) {
-      appUserId = clerkUsers[0].id;
-    }
+    clerkUserIds = clerkUsers.map((user) => user.id);
   }
+  const appUserId = chooseFirebaseAppUserId({
+    firebaseUid: identity.uid,
+    emailVerified: identity.emailVerified,
+    clerkUserIds,
+  });
 
   await db
     .insert(firebaseIdentityLinksTable)
