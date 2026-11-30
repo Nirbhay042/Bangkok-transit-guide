@@ -155,8 +155,8 @@ router.post("/auth/signup", async (req, res): Promise<void> => {
     res.status(400).json({ error: "Enter a password." });
     return;
   }
-  if (Array.from(password).length < 8) {
-    res.status(400).json({ error: "Use at least 8 characters." });
+  if (Array.from(password).length < 6) {
+    res.status(400).json({ error: "Use at least 6 characters." });
     return;
   }
   if (!isPasswordLengthAllowed(password)) {
@@ -324,8 +324,8 @@ router.post("/auth/password/reset", async (req, res): Promise<void> => {
     res.status(400).json({ error: "Enter your email, six-digit code and new password." });
     return;
   }
-  if (Array.from(password).length < 8) {
-    res.status(400).json({ error: "Use at least 8 characters." });
+  if (Array.from(password).length < 6) {
+    res.status(400).json({ error: "Use at least 6 characters." });
     return;
   }
   if (!isPasswordLengthAllowed(password)) {

@@ -43,7 +43,7 @@ export function passwordLength(password: string): number {
 export function isPasswordLengthAllowed(password: unknown): password is string {
   if (typeof password !== "string") return false;
   const length = passwordLength(password);
-  return length >= 8 && length <= 15;
+  return length >= 6;
 }
 
 export function hashOpaqueToken(value: string): string {
