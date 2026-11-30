@@ -11,6 +11,8 @@ import { hasSignupConsent, SIGNUP_CONSENT_SESSION_KEY, storeSignupConsent } from
 const Home = lazy(() => import('./pages/Home'));
 const MetroSections = lazy(() => import('./components/MetroSections').then((module) => ({ default: module.MetroSections })));
 const GuideCategoryPage = lazy(() => import('./pages/GuideCategoryPage'));
+const AreaGuidesPage = lazy(() => import('./pages/AreaGuidesPage'));
+const AreaGuideDetailPage = lazy(() => import('./pages/AreaGuideDetailPage'));
 const HotelDetailsPage = lazy(() => import('./pages/HotelDetailsPage'));
 const PhotoCreditsPage = lazy(() => import('./pages/PhotoCreditsPage'));
 const Trips = lazy(() => import('./pages/Trips'));
@@ -310,6 +312,8 @@ function AuthPages() {
           <Route path="/guide/metro/timings"><FeatureAccessGate feature="Metro timings"><MetroSections section="timings" /></FeatureAccessGate></Route>
           <Route path="/guide/metro/info"><FeatureAccessGate feature="Metro information"><MetroSections section="info" /></FeatureAccessGate></Route>
           <Route path="/guide/streets"><FeatureAccessGate feature="Markets"><GuideCategoryPage category="Streets & neighborhoods" /></FeatureAccessGate></Route>
+          <Route path="/guide/areas/:slug">{(params) => <FeatureAccessGate feature="Area guides"><AreaGuideDetailPage slug={decodeURIComponent(params.slug)} /></FeatureAccessGate>}</Route>
+          <Route path="/guide/areas"><FeatureAccessGate feature="Area guides"><AreaGuidesPage /></FeatureAccessGate></Route>
           <Route path="/guide/places/:entryId">{(params) => <FeatureAccessGate feature="Attraction details"><GuideEntryDetailsPage category="Places to see" entryId={decodeURIComponent(params.entryId)} /></FeatureAccessGate>}</Route>
           <Route path="/guide/places"><FeatureAccessGate feature="Attractions"><GuideCategoryPage category="Places to see" /></FeatureAccessGate></Route>
           <Route path="/dashboard"><FeatureAccessGate feature="Dashboard"><Profile showProfileSummary={false} /></FeatureAccessGate></Route>

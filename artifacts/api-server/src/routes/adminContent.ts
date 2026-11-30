@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, isNull, lte } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, lte, ne } from "drizzle-orm";
 import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
 import {
   CreateAdminContentBody,
@@ -177,7 +177,10 @@ router.get("/admin/content", requireAuth, requireAdmin, async (req, res): Promis
   }
   try {
     await publishDueItems();
-    const conditions = [isNull(siteContentItemsTable.deletedAt)];
+    const conditions = [
+      isNull(siteContentItemsTable.deletedAt),
+      ne(siteContentItemsTable.category, "area-guide"),
+    ];
     if (type) conditions.push(eq(siteContentItemsTable.contentType, type));
     if (status) conditions.push(eq(siteContentItemsTable.status, status));
     const items = await db.select().from(siteContentItemsTable)
@@ -198,6 +201,10 @@ router.post("/admin/content", requireAuth, requireAdmin, requireSameOrigin, asyn
     return;
   }
   const input = parsed.data;
+  if (input.category === "area-guide" || input.slug.startsWith("area-guide-")) {
+    res.status(400).json({ error: "Use the Area Guides workspace to manage neighborhood content." });
+    return;
+  }
   if (!isSafeExternalUrl(input.imageUrl) || !isSafeExternalUrl(input.videoUrl) || !isSafeExternalUrl(input.canonicalUrl) || !isSafeExternalUrl(input.ogImageUrl)) {
     res.status(400).json({ error: "Media and metadata URLs must use HTTP or HTTPS." });
     return;
@@ -249,6 +256,10 @@ router.patch("/admin/content/:id", requireAuth, requireAdmin, requireSameOrigin,
     return;
   }
   const input = parsed.data;
+  if (input.category === "area-guide" || input.slug.startsWith("area-guide-")) {
+    res.status(400).json({ error: "Use the Area Guides workspace to manage neighborhood content." });
+    return;
+  }
   if (!isSafeExternalUrl(input.imageUrl) || !isSafeExternalUrl(input.videoUrl) || !isSafeExternalUrl(input.canonicalUrl) || !isSafeExternalUrl(input.ogImageUrl)) {
     res.status(400).json({ error: "Media and metadata URLs must use HTTP or HTTPS." });
     return;
@@ -267,6 +278,10 @@ router.patch("/admin/content/:id", requireAuth, requireAdmin, requireSameOrigin,
       .where(and(eq(siteContentItemsTable.id, id), isNull(siteContentItemsTable.deletedAt))).limit(1);
     if (!current) {
       res.status(404).json({ error: "Content item not found." });
+      return;
+    }
+    if (current.category === "area-guide" || current.slug.startsWith("area-guide-")) {
+      res.status(409).json({ error: "Use the Area Guides workspace to manage neighborhood content." });
       return;
     }
     const userId = requireUserId(req);
@@ -310,6 +325,14 @@ router.delete("/admin/content/:id", requireAuth, requireAdmin, requireSameOrigin
     return;
   }
   try {
+    const [current] = await db.select({ category: siteContentItemsTable.category, slug: siteContentItemsTable.slug })
+      .from(siteContentItemsTable)
+      .where(and(eq(siteContentItemsTable.id, id), isNull(siteContentItemsTable.deletedAt)))
+      .limit(1);
+    if (current?.category === "area-guide" || current?.slug.startsWith("area-guide-")) {
+      res.status(409).json({ error: "Use the Area Guides workspace to manage neighborhood content." });
+      return;
+    }
     const userId = requireUserId(req);
     const [item] = await db.update(siteContentItemsTable)
       .set({ deletedAt: new Date(), status: "draft", updatedAt: new Date(), updatedBy: userId })
@@ -352,7 +375,12 @@ router.get("/content/:slug", async (req, res): Promise<void> => {
   try {
     await publishDueItems();
     const [item] = await db.select().from(siteContentItemsTable)
-      .where(and(eq(siteContentItemsTable.slug, slug), eq(siteContentItemsTable.status, "published"), isNull(siteContentItemsTable.deletedAt)))
+      .where(and(
+        eq(siteContentItemsTable.slug, slug),
+        eq(siteContentItemsTable.status, "published"),
+        isNull(siteContentItemsTable.deletedAt),
+        ne(siteContentItemsTable.category, "area-guide"),
+      ))
       .limit(1);
     if (!item) {
       res.status(404).json({ error: "Content not found." });
@@ -400,7 +428,11 @@ router.get("/cms-sitemap.xml", async (req, res): Promise<void> => {
         noIndex: siteContentItemsTable.noIndex,
         updatedAt: siteContentItemsTable.updatedAt,
       }).from(siteContentItemsTable)
-        .where(and(eq(siteContentItemsTable.status, "published"), isNull(siteContentItemsTable.deletedAt))),
+        .where(and(
+          eq(siteContentItemsTable.status, "published"),
+          isNull(siteContentItemsTable.deletedAt),
+          ne(siteContentItemsTable.category, "area-guide"),
+        )),
       db.select({
         path: siteSeoOverridesTable.path,
         noIndex: siteSeoOverridesTable.noIndex,

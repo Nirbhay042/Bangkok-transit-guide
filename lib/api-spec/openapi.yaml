@@ -159,6 +159,35 @@ paths:
         "400": { description: Invalid map-place category }
         "429": { description: Map-place rate limit reached }
         "502": { description: OpenStreetMap data is temporarily unavailable }
+  /areas:
+    get:
+      operationId: listBangkokAreaGuides
+      tags: [areas]
+      summary: List published Bangkok neighborhood guides
+      responses:
+        "200":
+          description: Published neighborhood guides
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AreaGuideList" }
+  /areas/{slug}:
+    get:
+      operationId: getBangkokAreaGuide
+      tags: [areas]
+      summary: Get a Bangkok neighborhood guide and nearby mapped places
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string, minLength: 2, maxLength: 80 }
+      responses:
+        "200":
+          description: Neighborhood guide with nearby OpenStreetMap places
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AreaGuideDetail" }
+        "404": { description: Neighborhood guide not found }
+        "502": { description: Neighborhood guide data is temporarily unavailable }
   /routes/driving:
     post:
       operationId: getDrivingRoute
@@ -1166,6 +1195,44 @@ paths:
         "400": { description: Invalid content item }
         "401": { description: Sign-in required }
         "403": { description: Administrator access required }
+  /admin/areas:
+    get:
+      operationId: listAdminBangkokAreaGuides
+      tags: [admin-areas]
+      summary: List editable Bangkok area guides
+      responses:
+        "200":
+          description: Built-in and saved area guides, including draft status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminAreaGuideList" }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+  /admin/areas/{slug}:
+    put:
+      operationId: upsertAdminBangkokAreaGuide
+      tags: [admin-areas]
+      summary: Create or update a Bangkok area guide
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string, minLength: 2, maxLength: 80 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AreaGuideInput" }
+      responses:
+        "200":
+          description: Area guide saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminAreaGuide" }
+        "400": { description: Invalid area guide data }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "409": { description: Area guide could not be saved }
   /admin/content/media/uploads/request-url:
     post:
       operationId: requestAdminContentMediaUpload
@@ -2579,6 +2646,115 @@ components:
           type: array
           items: { $ref: "#/components/schemas/MapNearbyPlace" }
       required: [places]
+    AreaGuideTranslation:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        summary: { type: string, maxLength: 320 }
+        description: { type: string, maxLength: 6000 }
+        transportTips:
+          type: array
+          maxItems: 12
+          items: { type: string, maxLength: 400 }
+      required: [name, summary, description, transportTips]
+    AreaGuideVerificationStatus:
+      type: string
+      enum: [unverified, partially-verified, verified]
+    AreaGuideSource:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 160 }
+        url: { type: ["string", "null"], maxLength: 500 }
+        checkedAt: { type: ["string", "null"], format: date-time }
+      required: [name, url, checkedAt]
+    AreaGuide:
+      type: object
+      properties:
+        slug: { type: string }
+        name: { type: string }
+        summary: { type: string }
+        description: { type: string }
+        latitude: { type: number }
+        longitude: { type: number }
+        radiusMeters: { type: integer }
+        transportTips:
+          type: array
+          items: { type: string }
+        featuredPlaceIds:
+          type: array
+          items: { type: string }
+        sources:
+          type: array
+          items: { $ref: "#/components/schemas/AreaGuideSource" }
+        verificationStatus: { $ref: "#/components/schemas/AreaGuideVerificationStatus" }
+        verifiedAt: { type: ["string", "null"], format: date-time }
+        updatedAt: { type: string, format: date-time }
+        translations:
+          type: object
+          additionalProperties: { $ref: "#/components/schemas/AreaGuideTranslation" }
+      required: [slug, name, summary, description, latitude, longitude, radiusMeters, transportTips, featuredPlaceIds, sources, verificationStatus, verifiedAt, updatedAt, translations]
+    AreaGuideDetail:
+      allOf:
+        - $ref: "#/components/schemas/AreaGuide"
+        - type: object
+          properties:
+            nearbyPlaces:
+              type: array
+              items: { $ref: "#/components/schemas/MapNearbyPlace" }
+            nearbyFetchedAt: { type: ["string", "null"], format: date-time }
+            nearbyNotice: { type: ["string", "null"] }
+          required: [nearbyPlaces, nearbyFetchedAt, nearbyNotice]
+    AreaGuideList:
+      type: object
+      properties:
+        areas:
+          type: array
+          items: { $ref: "#/components/schemas/AreaGuide" }
+      required: [areas]
+    AdminAreaGuide:
+      allOf:
+        - $ref: "#/components/schemas/AreaGuide"
+        - type: object
+          properties:
+            published: { type: boolean }
+            isBuiltIn: { type: boolean }
+          required: [published, isBuiltIn]
+    AdminAreaGuideList:
+      type: object
+      properties:
+        areas:
+          type: array
+          items: { $ref: "#/components/schemas/AdminAreaGuide" }
+      required: [areas]
+    AreaGuideInput:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        summary: { type: string, minLength: 1, maxLength: 320 }
+        description: { type: string, minLength: 1, maxLength: 6000 }
+        latitude: { type: number, minimum: 13.49, maximum: 14.02 }
+        longitude: { type: number, minimum: 100.32, maximum: 100.95 }
+        radiusMeters: { type: integer, minimum: 100, maximum: 10000 }
+        transportTips:
+          type: array
+          maxItems: 12
+          items: { type: string, minLength: 1, maxLength: 400 }
+        featuredPlaceIds:
+          type: array
+          maxItems: 80
+          items: { type: string, minLength: 1, maxLength: 160 }
+        sources:
+          type: array
+          maxItems: 12
+          items: { $ref: "#/components/schemas/AreaGuideSource" }
+        verificationStatus: { $ref: "#/components/schemas/AreaGuideVerificationStatus" }
+        verifiedAt: { type: ["string", "null"], format: date-time }
+        translations:
+          type: object
+          maxProperties: 11
+          additionalProperties: { $ref: "#/components/schemas/AreaGuideTranslation" }
+        published: { type: boolean }
+      required: [name, summary, description, latitude, longitude, radiusMeters, transportTips, featuredPlaceIds, sources, verificationStatus, verifiedAt, translations, published]
     MapRoutePoint:
       type: array
       minItems: 2

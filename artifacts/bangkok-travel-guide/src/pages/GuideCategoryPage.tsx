@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'wouter';
+import { Link } from 'wouter';
 import { useAuth } from '../lib/auth-client';
 import { useQueryClient } from '@tanstack/react-query';
-import { Bookmark, Building2, LocateFixed, LoaderCircle, MapPin, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowUpRight, Bookmark, Building2, LocateFixed, LoaderCircle, MapPin, Search, SlidersHorizontal, X } from 'lucide-react';
 import {
   getGetCurrentPremiumPassQueryKey,
   getGetSubscriptionAccessPolicyQueryKey,
@@ -901,6 +902,13 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       intro={categoryIntro[category]}
       className={category === 'Metro & transit' ? 'planner-shell--metro' : undefined}
     >
+      {category === 'Streets & neighborhoods' && (
+        <Link href="/guide/areas" className="area-directory-entry" data-testid="link-area-guide-directory">
+          <span className="area-directory-entry__index">FIELD NOTES / BANGKOK</span>
+          <span><strong>Explore area guides</strong><small>Local orientation, transport tips and nearby mapped places</small></span>
+          <span className="area-directory-entry__arrow" aria-hidden="true"><ArrowUpRight size={19} /></span>
+        </Link>
+      )}
       {reviewSummaries.isError && <p className="rating-load-note" role="status">Traveler ratings are temporarily unavailable.</p>}
       {category === 'Hotels' ? <>
         {limitsEnabled && !premiumUnlocked && <p className="premium-free-limit-note" role="status">

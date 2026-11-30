@@ -24,6 +24,8 @@ import type {
   AdminAlertThresholdsResponse,
   AdminAnalyticsJourneysPage,
   AdminAnalyticsReport,
+  AdminAreaGuide,
+  AdminAreaGuideList,
   AdminAutomationInput,
   AdminAutomationList,
   AdminAutomationUpdate,
@@ -74,6 +76,9 @@ import type {
   AnalyticsEventReceipt,
   AnalyticsForgetInput,
   AnalyticsForgetReceipt,
+  AreaGuideDetail,
+  AreaGuideInput,
+  AreaGuideList,
   BrowserTelemetryInput,
   ContentReport,
   ContentReportInput,
@@ -530,6 +535,160 @@ export function useGetBangkokMapPlaces<TData = Awaited<ReturnType<typeof getBang
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetBangkokMapPlacesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListBangkokAreaGuidesUrl = () => {
+
+
+
+
+  return `/api/areas`
+}
+
+/**
+ * @summary List published Bangkok neighborhood guides
+ */
+export const listBangkokAreaGuides = async ( options?: Parameters<typeof customFetch>[1]): Promise<AreaGuideList> => {
+
+  return customFetch<AreaGuideList>(getListBangkokAreaGuidesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListBangkokAreaGuidesQueryKey = () => {
+    return [
+    `/api/areas`
+    ] as const;
+    }
+
+
+export const getListBangkokAreaGuidesQueryOptions = <TData = Awaited<ReturnType<typeof listBangkokAreaGuides>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listBangkokAreaGuides>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListBangkokAreaGuidesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listBangkokAreaGuides>>> = ({ signal }) => listBangkokAreaGuides({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listBangkokAreaGuides>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListBangkokAreaGuidesQueryResult = NonNullable<Awaited<ReturnType<typeof listBangkokAreaGuides>>>
+export type ListBangkokAreaGuidesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List published Bangkok neighborhood guides
+ */
+
+export function useListBangkokAreaGuides<TData = Awaited<ReturnType<typeof listBangkokAreaGuides>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listBangkokAreaGuides>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListBangkokAreaGuidesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetBangkokAreaGuideUrl = (slug: string,) => {
+
+
+
+
+  return `/api/areas/${slug}`
+}
+
+/**
+ * @summary Get a Bangkok neighborhood guide and nearby mapped places
+ */
+export const getBangkokAreaGuide = async (slug: string, options?: Parameters<typeof customFetch>[1]): Promise<AreaGuideDetail> => {
+
+  return customFetch<AreaGuideDetail>(getGetBangkokAreaGuideUrl(slug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetBangkokAreaGuideQueryKey = (slug: string,) => {
+    return [
+    `/api/areas/${slug}`
+    ] as const;
+    }
+
+
+export const getGetBangkokAreaGuideQueryOptions = <TData = Awaited<ReturnType<typeof getBangkokAreaGuide>>, TError = ErrorType<void>>(slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getBangkokAreaGuide>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetBangkokAreaGuideQueryKey(slug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBangkokAreaGuide>>> = ({ signal }) => getBangkokAreaGuide(slug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBangkokAreaGuide>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetBangkokAreaGuideQueryResult = NonNullable<Awaited<ReturnType<typeof getBangkokAreaGuide>>>
+export type GetBangkokAreaGuideQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get a Bangkok neighborhood guide and nearby mapped places
+ */
+
+export function useGetBangkokAreaGuide<TData = Awaited<ReturnType<typeof getBangkokAreaGuide>>, TError = ErrorType<void>>(
+ slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getBangkokAreaGuide>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetBangkokAreaGuideQueryOptions(slug,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -4652,6 +4811,172 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getCreateAdminContentMutationOptions(options));
+    }
+
+export const getListAdminBangkokAreaGuidesUrl = () => {
+
+
+
+
+  return `/api/admin/areas`
+}
+
+/**
+ * @summary List editable Bangkok area guides
+ */
+export const listAdminBangkokAreaGuides = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminAreaGuideList> => {
+
+  return customFetch<AdminAreaGuideList>(getListAdminBangkokAreaGuidesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdminBangkokAreaGuidesQueryKey = () => {
+    return [
+    `/api/admin/areas`
+    ] as const;
+    }
+
+
+export const getListAdminBangkokAreaGuidesQueryOptions = <TData = Awaited<ReturnType<typeof listAdminBangkokAreaGuides>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminBangkokAreaGuides>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminBangkokAreaGuidesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminBangkokAreaGuides>>> = ({ signal }) => listAdminBangkokAreaGuides({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminBangkokAreaGuides>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAdminBangkokAreaGuidesQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminBangkokAreaGuides>>>
+export type ListAdminBangkokAreaGuidesQueryError = ErrorType<void>
+
+
+/**
+ * @summary List editable Bangkok area guides
+ */
+
+export function useListAdminBangkokAreaGuides<TData = Awaited<ReturnType<typeof listAdminBangkokAreaGuides>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminBangkokAreaGuides>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAdminBangkokAreaGuidesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpsertAdminBangkokAreaGuideUrl = (slug: string,) => {
+
+
+
+
+  return `/api/admin/areas/${slug}`
+}
+
+/**
+ * @summary Create or update a Bangkok area guide
+ */
+export const upsertAdminBangkokAreaGuide = async (slug: string,
+    areaGuideInput: AreaGuideInput, options?: Parameters<typeof customFetch>[1]): Promise<AdminAreaGuide> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminAreaGuide>(getUpsertAdminBangkokAreaGuideUrl(slug),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(areaGuideInput)
+  }
+);}
+
+
+
+
+
+export const getUpsertAdminBangkokAreaGuideMutationKey = () => ['upsertAdminBangkokAreaGuide'] as const;
+
+export const getUpsertAdminBangkokAreaGuideMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof upsertAdminBangkokAreaGuide>>, TError,UpsertAdminBangkokAreaGuideMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof upsertAdminBangkokAreaGuide>>, TError,UpsertAdminBangkokAreaGuideMutationVariables, TContext> => {
+
+const mutationKey = getUpsertAdminBangkokAreaGuideMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof upsertAdminBangkokAreaGuide>>, UpsertAdminBangkokAreaGuideMutationVariables> = (props) => {
+          const {slug,data} = props ?? {};
+
+          return  upsertAdminBangkokAreaGuide(slug,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpsertAdminBangkokAreaGuideMutationResult = NonNullable<Awaited<ReturnType<typeof upsertAdminBangkokAreaGuide>>>
+    export type UpsertAdminBangkokAreaGuideMutationBody = BodyType<AreaGuideInput>
+    export type UpsertAdminBangkokAreaGuideMutationError = ErrorType<void>
+    export type UpsertAdminBangkokAreaGuideMutationVariables = {slug: string;data: BodyType<AreaGuideInput>}
+
+    /**
+ * @summary Create or update a Bangkok area guide
+ */
+export const useUpsertAdminBangkokAreaGuide = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof upsertAdminBangkokAreaGuide>>, TError,UpsertAdminBangkokAreaGuideMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof upsertAdminBangkokAreaGuide>>,
+        TError,
+        UpsertAdminBangkokAreaGuideMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpsertAdminBangkokAreaGuideMutationOptions(options));
     }
 
 export const getRequestAdminContentMediaUploadUrl = () => {

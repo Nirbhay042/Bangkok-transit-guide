@@ -139,6 +139,122 @@ export const GetBangkokMapPlacesResponse = zod.object({
 
 
 /**
+ * @summary List published Bangkok neighborhood guides
+ */
+export const listBangkokAreaGuidesResponseAreasItemSourcesItemNameMax = 160;
+
+export const listBangkokAreaGuidesResponseAreasItemSourcesItemUrlMax = 500;
+
+export const listBangkokAreaGuidesResponseAreasItemTranslationsNameMax = 120;
+
+export const listBangkokAreaGuidesResponseAreasItemTranslationsSummaryMax = 320;
+
+export const listBangkokAreaGuidesResponseAreasItemTranslationsDescriptionMax = 6000;
+
+export const listBangkokAreaGuidesResponseAreasItemTranslationsTransportTipsItemMax = 400;
+
+export const listBangkokAreaGuidesResponseAreasItemTranslationsTransportTipsMax = 12;
+
+
+
+export const ListBangkokAreaGuidesResponse = zod.object({
+  "areas": zod.array(zod.object({
+  "slug": zod.string(),
+  "name": zod.string(),
+  "summary": zod.string(),
+  "description": zod.string(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "radiusMeters": zod.number().int(),
+  "transportTips": zod.array(zod.string()),
+  "featuredPlaceIds": zod.array(zod.string()),
+  "sources": zod.array(zod.object({
+  "name": zod.string().min(1).max(listBangkokAreaGuidesResponseAreasItemSourcesItemNameMax),
+  "url": zod.string().max(listBangkokAreaGuidesResponseAreasItemSourcesItemUrlMax).nullable(),
+  "checkedAt": zod.coerce.date().nullable()
+})),
+  "verificationStatus": zod.enum(['unverified', 'partially-verified', 'verified']),
+  "verifiedAt": zod.coerce.date().nullable(),
+  "updatedAt": zod.coerce.date(),
+  "translations": zod.record(zod.string(), zod.object({
+  "name": zod.string().min(1).max(listBangkokAreaGuidesResponseAreasItemTranslationsNameMax),
+  "summary": zod.string().max(listBangkokAreaGuidesResponseAreasItemTranslationsSummaryMax),
+  "description": zod.string().max(listBangkokAreaGuidesResponseAreasItemTranslationsDescriptionMax),
+  "transportTips": zod.array(zod.string().max(listBangkokAreaGuidesResponseAreasItemTranslationsTransportTipsItemMax)).max(listBangkokAreaGuidesResponseAreasItemTranslationsTransportTipsMax)
+}))
+}))
+})
+
+
+/**
+ * @summary Get a Bangkok neighborhood guide and nearby mapped places
+ */
+export const getBangkokAreaGuidePathSlugMin = 2;
+export const getBangkokAreaGuidePathSlugMax = 80;
+
+
+
+export const GetBangkokAreaGuideParams = zod.object({
+  "slug": zod.coerce.string().min(getBangkokAreaGuidePathSlugMin).max(getBangkokAreaGuidePathSlugMax)
+})
+
+export const getBangkokAreaGuideResponseOneSourcesItemNameMax = 160;
+
+export const getBangkokAreaGuideResponseOneSourcesItemUrlMax = 500;
+
+export const getBangkokAreaGuideResponseOneTranslationsNameMax = 120;
+
+export const getBangkokAreaGuideResponseOneTranslationsSummaryMax = 320;
+
+export const getBangkokAreaGuideResponseOneTranslationsDescriptionMax = 6000;
+
+export const getBangkokAreaGuideResponseOneTranslationsTransportTipsItemMax = 400;
+
+export const getBangkokAreaGuideResponseOneTranslationsTransportTipsMax = 12;
+
+
+
+export const GetBangkokAreaGuideResponse = zod.object({
+  "slug": zod.string(),
+  "name": zod.string(),
+  "summary": zod.string(),
+  "description": zod.string(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "radiusMeters": zod.number().int(),
+  "transportTips": zod.array(zod.string()),
+  "featuredPlaceIds": zod.array(zod.string()),
+  "sources": zod.array(zod.object({
+  "name": zod.string().min(1).max(getBangkokAreaGuideResponseOneSourcesItemNameMax),
+  "url": zod.string().max(getBangkokAreaGuideResponseOneSourcesItemUrlMax).nullable(),
+  "checkedAt": zod.coerce.date().nullable()
+})),
+  "verificationStatus": zod.enum(['unverified', 'partially-verified', 'verified']),
+  "verifiedAt": zod.coerce.date().nullable(),
+  "updatedAt": zod.coerce.date(),
+  "translations": zod.record(zod.string(), zod.object({
+  "name": zod.string().min(1).max(getBangkokAreaGuideResponseOneTranslationsNameMax),
+  "summary": zod.string().max(getBangkokAreaGuideResponseOneTranslationsSummaryMax),
+  "description": zod.string().max(getBangkokAreaGuideResponseOneTranslationsDescriptionMax),
+  "transportTips": zod.array(zod.string().max(getBangkokAreaGuideResponseOneTranslationsTransportTipsItemMax)).max(getBangkokAreaGuideResponseOneTranslationsTransportTipsMax)
+}))
+}).and(zod.object({
+  "nearbyPlaces": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "address": zod.string().optional(),
+  "category": zod.string(),
+  "description": zod.string().optional(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "source": zod.enum(['OpenStreetMap'])
+})),
+  "nearbyFetchedAt": zod.coerce.date().nullable(),
+  "nearbyNotice": zod.string().nullable()
+}))
+
+
+/**
  * @summary Calculate a road-driving route with Valhalla
  */
 export const getDrivingRouteBodyOriginLatitudeMin = -90;
@@ -2128,6 +2244,181 @@ export const CreateAdminContentResponse = zod.object({
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
+
+
+/**
+ * @summary List editable Bangkok area guides
+ */
+export const listAdminBangkokAreaGuidesResponseAreasItemOneSourcesItemNameMax = 160;
+
+export const listAdminBangkokAreaGuidesResponseAreasItemOneSourcesItemUrlMax = 500;
+
+export const listAdminBangkokAreaGuidesResponseAreasItemOneTranslationsNameMax = 120;
+
+export const listAdminBangkokAreaGuidesResponseAreasItemOneTranslationsSummaryMax = 320;
+
+export const listAdminBangkokAreaGuidesResponseAreasItemOneTranslationsDescriptionMax = 6000;
+
+export const listAdminBangkokAreaGuidesResponseAreasItemOneTranslationsTransportTipsItemMax = 400;
+
+export const listAdminBangkokAreaGuidesResponseAreasItemOneTranslationsTransportTipsMax = 12;
+
+
+
+export const ListAdminBangkokAreaGuidesResponse = zod.object({
+  "areas": zod.array(zod.object({
+  "slug": zod.string(),
+  "name": zod.string(),
+  "summary": zod.string(),
+  "description": zod.string(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "radiusMeters": zod.number().int(),
+  "transportTips": zod.array(zod.string()),
+  "featuredPlaceIds": zod.array(zod.string()),
+  "sources": zod.array(zod.object({
+  "name": zod.string().min(1).max(listAdminBangkokAreaGuidesResponseAreasItemOneSourcesItemNameMax),
+  "url": zod.string().max(listAdminBangkokAreaGuidesResponseAreasItemOneSourcesItemUrlMax).nullable(),
+  "checkedAt": zod.coerce.date().nullable()
+})),
+  "verificationStatus": zod.enum(['unverified', 'partially-verified', 'verified']),
+  "verifiedAt": zod.coerce.date().nullable(),
+  "updatedAt": zod.coerce.date(),
+  "translations": zod.record(zod.string(), zod.object({
+  "name": zod.string().min(1).max(listAdminBangkokAreaGuidesResponseAreasItemOneTranslationsNameMax),
+  "summary": zod.string().max(listAdminBangkokAreaGuidesResponseAreasItemOneTranslationsSummaryMax),
+  "description": zod.string().max(listAdminBangkokAreaGuidesResponseAreasItemOneTranslationsDescriptionMax),
+  "transportTips": zod.array(zod.string().max(listAdminBangkokAreaGuidesResponseAreasItemOneTranslationsTransportTipsItemMax)).max(listAdminBangkokAreaGuidesResponseAreasItemOneTranslationsTransportTipsMax)
+}))
+}).and(zod.object({
+  "published": zod.boolean(),
+  "isBuiltIn": zod.boolean()
+})))
+})
+
+
+/**
+ * @summary Create or update a Bangkok area guide
+ */
+export const upsertAdminBangkokAreaGuidePathSlugMin = 2;
+export const upsertAdminBangkokAreaGuidePathSlugMax = 80;
+
+
+
+export const UpsertAdminBangkokAreaGuideParams = zod.object({
+  "slug": zod.coerce.string().min(upsertAdminBangkokAreaGuidePathSlugMin).max(upsertAdminBangkokAreaGuidePathSlugMax)
+})
+
+export const upsertAdminBangkokAreaGuideBodyNameMax = 120;
+
+export const upsertAdminBangkokAreaGuideBodySummaryMax = 320;
+
+export const upsertAdminBangkokAreaGuideBodyDescriptionMax = 6000;
+
+export const upsertAdminBangkokAreaGuideBodyLatitudeMin = 13.49;
+export const upsertAdminBangkokAreaGuideBodyLatitudeMax = 14.02;
+
+export const upsertAdminBangkokAreaGuideBodyLongitudeMin = 100.32;
+export const upsertAdminBangkokAreaGuideBodyLongitudeMax = 100.95;
+
+export const upsertAdminBangkokAreaGuideBodyRadiusMetersMin = 100;
+export const upsertAdminBangkokAreaGuideBodyRadiusMetersMax = 10000;
+
+export const upsertAdminBangkokAreaGuideBodyTransportTipsItemMax = 400;
+
+export const upsertAdminBangkokAreaGuideBodyTransportTipsMax = 12;
+
+export const upsertAdminBangkokAreaGuideBodyFeaturedPlaceIdsItemMax = 160;
+
+export const upsertAdminBangkokAreaGuideBodyFeaturedPlaceIdsMax = 80;
+
+export const upsertAdminBangkokAreaGuideBodySourcesItemNameMax = 160;
+
+export const upsertAdminBangkokAreaGuideBodySourcesItemUrlMax = 500;
+
+export const upsertAdminBangkokAreaGuideBodySourcesMax = 12;
+
+export const upsertAdminBangkokAreaGuideBodyTranslationsNameMax = 120;
+
+export const upsertAdminBangkokAreaGuideBodyTranslationsSummaryMax = 320;
+
+export const upsertAdminBangkokAreaGuideBodyTranslationsDescriptionMax = 6000;
+
+export const upsertAdminBangkokAreaGuideBodyTranslationsTransportTipsItemMax = 400;
+
+export const upsertAdminBangkokAreaGuideBodyTranslationsTransportTipsMax = 12;
+
+
+
+export const UpsertAdminBangkokAreaGuideBody = zod.object({
+  "name": zod.string().min(1).max(upsertAdminBangkokAreaGuideBodyNameMax),
+  "summary": zod.string().min(1).max(upsertAdminBangkokAreaGuideBodySummaryMax),
+  "description": zod.string().min(1).max(upsertAdminBangkokAreaGuideBodyDescriptionMax),
+  "latitude": zod.number().min(upsertAdminBangkokAreaGuideBodyLatitudeMin).max(upsertAdminBangkokAreaGuideBodyLatitudeMax),
+  "longitude": zod.number().min(upsertAdminBangkokAreaGuideBodyLongitudeMin).max(upsertAdminBangkokAreaGuideBodyLongitudeMax),
+  "radiusMeters": zod.number().int().min(upsertAdminBangkokAreaGuideBodyRadiusMetersMin).max(upsertAdminBangkokAreaGuideBodyRadiusMetersMax),
+  "transportTips": zod.array(zod.string().min(1).max(upsertAdminBangkokAreaGuideBodyTransportTipsItemMax)).max(upsertAdminBangkokAreaGuideBodyTransportTipsMax),
+  "featuredPlaceIds": zod.array(zod.string().min(1).max(upsertAdminBangkokAreaGuideBodyFeaturedPlaceIdsItemMax)).max(upsertAdminBangkokAreaGuideBodyFeaturedPlaceIdsMax),
+  "sources": zod.array(zod.object({
+  "name": zod.string().min(1).max(upsertAdminBangkokAreaGuideBodySourcesItemNameMax),
+  "url": zod.string().max(upsertAdminBangkokAreaGuideBodySourcesItemUrlMax).nullable(),
+  "checkedAt": zod.coerce.date().nullable()
+})).max(upsertAdminBangkokAreaGuideBodySourcesMax),
+  "verificationStatus": zod.enum(['unverified', 'partially-verified', 'verified']),
+  "verifiedAt": zod.coerce.date().nullable(),
+  "translations": zod.record(zod.string(), zod.object({
+  "name": zod.string().min(1).max(upsertAdminBangkokAreaGuideBodyTranslationsNameMax),
+  "summary": zod.string().max(upsertAdminBangkokAreaGuideBodyTranslationsSummaryMax),
+  "description": zod.string().max(upsertAdminBangkokAreaGuideBodyTranslationsDescriptionMax),
+  "transportTips": zod.array(zod.string().max(upsertAdminBangkokAreaGuideBodyTranslationsTransportTipsItemMax)).max(upsertAdminBangkokAreaGuideBodyTranslationsTransportTipsMax)
+})),
+  "published": zod.boolean()
+})
+
+export const upsertAdminBangkokAreaGuideResponseOneSourcesItemNameMax = 160;
+
+export const upsertAdminBangkokAreaGuideResponseOneSourcesItemUrlMax = 500;
+
+export const upsertAdminBangkokAreaGuideResponseOneTranslationsNameMax = 120;
+
+export const upsertAdminBangkokAreaGuideResponseOneTranslationsSummaryMax = 320;
+
+export const upsertAdminBangkokAreaGuideResponseOneTranslationsDescriptionMax = 6000;
+
+export const upsertAdminBangkokAreaGuideResponseOneTranslationsTransportTipsItemMax = 400;
+
+export const upsertAdminBangkokAreaGuideResponseOneTranslationsTransportTipsMax = 12;
+
+
+
+export const UpsertAdminBangkokAreaGuideResponse = zod.object({
+  "slug": zod.string(),
+  "name": zod.string(),
+  "summary": zod.string(),
+  "description": zod.string(),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "radiusMeters": zod.number().int(),
+  "transportTips": zod.array(zod.string()),
+  "featuredPlaceIds": zod.array(zod.string()),
+  "sources": zod.array(zod.object({
+  "name": zod.string().min(1).max(upsertAdminBangkokAreaGuideResponseOneSourcesItemNameMax),
+  "url": zod.string().max(upsertAdminBangkokAreaGuideResponseOneSourcesItemUrlMax).nullable(),
+  "checkedAt": zod.coerce.date().nullable()
+})),
+  "verificationStatus": zod.enum(['unverified', 'partially-verified', 'verified']),
+  "verifiedAt": zod.coerce.date().nullable(),
+  "updatedAt": zod.coerce.date(),
+  "translations": zod.record(zod.string(), zod.object({
+  "name": zod.string().min(1).max(upsertAdminBangkokAreaGuideResponseOneTranslationsNameMax),
+  "summary": zod.string().max(upsertAdminBangkokAreaGuideResponseOneTranslationsSummaryMax),
+  "description": zod.string().max(upsertAdminBangkokAreaGuideResponseOneTranslationsDescriptionMax),
+  "transportTips": zod.array(zod.string().max(upsertAdminBangkokAreaGuideResponseOneTranslationsTransportTipsItemMax)).max(upsertAdminBangkokAreaGuideResponseOneTranslationsTransportTipsMax)
+}))
+}).and(zod.object({
+  "published": zod.boolean(),
+  "isBuiltIn": zod.boolean()
+}))
 
 
 /**

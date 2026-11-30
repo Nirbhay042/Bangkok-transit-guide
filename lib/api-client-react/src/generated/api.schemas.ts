@@ -41,6 +41,142 @@ export interface MapNearbyResponse {
   places: MapNearbyPlace[];
 }
 
+export interface AreaGuideTranslation {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  name: string;
+  /** @maxLength 320 */
+  summary: string;
+  /** @maxLength 6000 */
+  description: string;
+  /**
+     * @maxItems 12
+     * @items.maxLength 400
+     */
+  transportTips: string[];
+}
+
+export type AreaGuideVerificationStatus = typeof AreaGuideVerificationStatus[keyof typeof AreaGuideVerificationStatus];
+
+
+export const AreaGuideVerificationStatus = {
+  unverified: 'unverified',
+  'partially-verified': 'partially-verified',
+  verified: 'verified',
+} as const;
+
+export interface AreaGuideSource {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  name: string;
+  /**
+     * @maxLength 500
+     * @nullable
+     */
+  url: string | null;
+  /** @nullable */
+  checkedAt: string | null;
+}
+
+export type AreaGuideTranslations = {[key: string]: AreaGuideTranslation};
+
+export interface AreaGuide {
+  slug: string;
+  name: string;
+  summary: string;
+  description: string;
+  latitude: number;
+  longitude: number;
+  radiusMeters: number;
+  transportTips: string[];
+  featuredPlaceIds: string[];
+  sources: AreaGuideSource[];
+  verificationStatus: AreaGuideVerificationStatus;
+  /** @nullable */
+  verifiedAt: string | null;
+  updatedAt: string;
+  translations: AreaGuideTranslations;
+}
+
+export type AreaGuideDetail = AreaGuide & ({
+  nearbyPlaces: MapNearbyPlace[];
+  /** @nullable */
+  nearbyFetchedAt: string | null;
+  /** @nullable */
+  nearbyNotice: string | null;
+});
+
+export interface AreaGuideList {
+  areas: AreaGuide[];
+}
+
+export type AdminAreaGuide = AreaGuide & {
+  published: boolean;
+  isBuiltIn: boolean;
+};
+
+export interface AdminAreaGuideList {
+  areas: AdminAreaGuide[];
+}
+
+export type AreaGuideInputTranslations = {[key: string]: AreaGuideTranslation};
+
+export interface AreaGuideInput {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  name: string;
+  /**
+     * @minLength 1
+     * @maxLength 320
+     */
+  summary: string;
+  /**
+     * @minLength 1
+     * @maxLength 6000
+     */
+  description: string;
+  /**
+     * @minimum 13.49
+     * @maximum 14.02
+     */
+  latitude: number;
+  /**
+     * @minimum 100.32
+     * @maximum 100.95
+     */
+  longitude: number;
+  /**
+     * @minimum 100
+     * @maximum 10000
+     */
+  radiusMeters: number;
+  /**
+     * @maxItems 12
+     * @items.minLength 1
+     * @items.maxLength 400
+     */
+  transportTips: string[];
+  /**
+     * @maxItems 80
+     * @items.minLength 1
+     * @items.maxLength 160
+     */
+  featuredPlaceIds: string[];
+  /** @maxItems 12 */
+  sources: AreaGuideSource[];
+  verificationStatus: AreaGuideVerificationStatus;
+  /** @nullable */
+  verifiedAt: string | null;
+  translations: AreaGuideInputTranslations;
+  published: boolean;
+}
+
 /**
  * @minItems 2
  * @maxItems 2

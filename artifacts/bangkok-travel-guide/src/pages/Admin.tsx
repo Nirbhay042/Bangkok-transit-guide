@@ -26,6 +26,7 @@ import {
   ShieldCheck,
   Users,
   UserPlus,
+  MapPinned,
 } from "lucide-react";
 import { Link } from "wouter";
 import { AppShell, ErrorPanel, LoadingPanel } from "../components/AppShell";
@@ -40,7 +41,8 @@ import AdminUserSessions from "./AdminUserSessions";
 import AdminFeedbackWorkspace from "./AdminFeedbackWorkspace";
 import AdminIntelligencePanel from "./AdminIntelligence";
 import AdminSubscriptions from "./AdminSubscriptions";
-import { getGetAdminBrowserPerformanceQueryKey, getGetAdminMonitoringSnapshotQueryKey, getListAdminFeedbackQueryKey } from "@workspace/api-client-react";
+import AdminAreaGuides from "./AdminAreaGuides";
+import { getGetAdminBrowserPerformanceQueryKey, getGetAdminMonitoringSnapshotQueryKey, getListAdminBangkokAreaGuidesQueryKey, getListBangkokAreaGuidesQueryKey, getListAdminFeedbackQueryKey } from "@workspace/api-client-react";
 import "./AdminFeedback.css";
 
 type AdminAccess = { canAdmin: boolean };
@@ -106,7 +108,7 @@ type AuditEvent = {
 };
 type ErrorList = { events: ErrorEvent[] };
 type AuditList = { events: AuditEvent[] };
-type AdminTab = "overview" | "analytics" | "subscriptions" | "intelligence" | "users" | "content" | "notifications" | "monitoring" | "alerts" | "audit" | "feedback";
+type AdminTab = "overview" | "analytics" | "subscriptions" | "intelligence" | "users" | "content" | "notifications" | "monitoring" | "alerts" | "audit" | "feedback" | "areas";
 
 function initialAdminTab(): AdminTab {
   const requested = new URLSearchParams(window.location.search).get("tab");
@@ -122,6 +124,7 @@ function initialAdminTab(): AdminTab {
     "alerts",
     "audit",
     "feedback",
+    "areas",
   ];
   return validTabs.includes(requested as AdminTab) ? requested as AdminTab : "overview";
 }
@@ -363,6 +366,8 @@ export default function Admin() {
         cache.invalidateQueries({ queryKey: ["admin-errors"] }),
         cache.invalidateQueries({ queryKey: ["admin-users"] }),
         cache.invalidateQueries({ queryKey: getListAdminFeedbackQueryKey() }),
+        cache.invalidateQueries({ queryKey: getListAdminBangkokAreaGuidesQueryKey() }),
+        cache.invalidateQueries({ queryKey: getListBangkokAreaGuidesQueryKey() }),
         cache.invalidateQueries({ queryKey: ["admin-audit"] }),
         cache.invalidateQueries({ queryKey: ["admin-analytics"] }),
         cache.invalidateQueries({ queryKey: ["/api/admin/content"] }),
@@ -408,6 +413,7 @@ export default function Admin() {
     { id: "alerts" as const, label: "Errors & alerts", Icon: AlertTriangle },
     { id: "audit" as const, label: "Admin activity", Icon: FileClock },
     { id: "feedback" as const, label: "Feedback", Icon: MessageSquare },
+    { id: "areas" as const, label: "Area guides", Icon: MapPinned },
   ], []);
 
   if (!isLoaded || (isSignedIn && access.isLoading)) {
@@ -667,6 +673,7 @@ export default function Admin() {
         )}
 
         {tab === "feedback" && <AdminFeedbackWorkspace />}
+        {tab === "areas" && <AdminAreaGuides />}
       </div>
     </AppShell>
   );
