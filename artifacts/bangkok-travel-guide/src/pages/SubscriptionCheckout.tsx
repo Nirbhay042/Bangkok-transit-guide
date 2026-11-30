@@ -71,6 +71,10 @@ function errorMessage(error: unknown, fallback: string) {
   return fallback;
 }
 
+function waitFor(milliseconds: number) {
+  return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+}
+
 async function loadRazorpay() {
   if (window.Razorpay) return true;
   const existing = document.querySelector<HTMLScriptElement>('script[data-razorpay-checkout]');
@@ -131,6 +135,7 @@ export default function SubscriptionCheckout() {
   const { isLoaded, isSignedIn } = useAuth();
   const queryClient = useQueryClient();
   const [notice, setNotice] = useState<{ type: 'success' | 'error' | 'info'; message: string } | null>(null);
+  const [awaitingPaymentVerification, setAwaitingPaymentVerification] = useState(false);
   const configQuery = useGetPremiumPassConfig({
     query: { queryKey: getGetPremiumPassConfigQueryKey(), refetchOnWindowFocus: false },
   });
@@ -145,7 +150,7 @@ export default function SubscriptionCheckout() {
   const verifyCheckout = useVerifyPremiumPassCheckout();
   const config = configQuery.data;
   const premiumPass = currentQuery.data?.pass ?? null;
-  const checkoutBusy = createPass.isPending || verifyCheckout.isPending;
+  const checkoutBusy = createPass.isPending || verifyCheckout.isPending || awaitingPaymentVerification;
   const canStartCheckout = Boolean(
     config?.checkoutAvailable
     && isSignedIn
@@ -172,27 +177,57 @@ export default function SubscriptionCheckout() {
       description: session.planDescription || session.planName,
       theme: { color: '#28574f' },
       modal: {
-        ondismiss: () => setNotice({ type: 'info', message: 'Checkout was closed. No payment was confirmed.' }),
+        ondismiss: () => {
+          setAwaitingPaymentVerification(false);
+          setNotice({ type: 'info', message: 'Checkout was closed. No payment was confirmed.' });
+        },
       },
       handler: async (response) => {
+        const verificationInput = {
+          razorpayOrderId: response.razorpay_order_id,
+          razorpayPaymentId: response.razorpay_payment_id,
+          razorpaySignature: response.razorpay_signature,
+        };
+        setAwaitingPaymentVerification(true);
         setNotice({ type: 'info', message: 'Payment received. Confirming your Premium access securely…' });
         try {
-          const result = await verifyCheckout.mutateAsync({
-            data: {
-              razorpayOrderId: response.razorpay_order_id,
-              razorpayPaymentId: response.razorpay_payment_id,
-              razorpaySignature: response.razorpay_signature,
-            },
-          });
+          let result: Awaited<ReturnType<typeof verifyCheckout.mutateAsync>> | null = null;
+          for (let attempt = 0; attempt < 8; attempt += 1) {
+            result = await verifyCheckout.mutateAsync({ data: verificationInput });
+            if (
+              result.hasPremiumAccess
+              || result.status === 'captured'
+              || result.status === 'failed'
+              || result.status === 'refunded'
+            ) break;
+            if (attempt < 7) {
+              setNotice({
+                type: 'info',
+                message: 'Razorpay is confirming the payment. Checking again automatically…',
+              });
+              await waitFor(2000);
+            }
+          }
           await refreshStatus();
+          if (!result) throw new Error('Payment verification did not return a result.');
           setNotice({
             type: result.verified && result.hasPremiumAccess ? 'success' : 'info',
             message: result.message || (result.hasPremiumAccess
               ? 'Your one-time payment is confirmed. Premium access expires automatically.'
-              : 'Payment is being confirmed. Refresh your pass status shortly.'),
+              : 'Payment has not been captured yet. We checked automatically; refresh the status again shortly.'),
           });
         } catch (error) {
-          setNotice({ type: 'error', message: errorMessage(error, 'We could not verify this payment. Please refresh your pass status.') });
+          const refreshed = await currentQuery.refetch().catch(() => null);
+          if (refreshed?.data?.pass?.hasPremiumAccess) {
+            setNotice({
+              type: 'success',
+              message: 'Your payment is confirmed and Premium access is active for seven days.',
+            });
+          } else {
+            setNotice({ type: 'error', message: errorMessage(error, 'We could not verify this payment. Please refresh your pass status.') });
+          }
+        } finally {
+          setAwaitingPaymentVerification(false);
         }
       },
     });
