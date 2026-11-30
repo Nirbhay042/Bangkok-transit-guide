@@ -6870,3 +6870,253 @@ main[style*="min-height: 100dvh"] {
     padding: 11px 16px;
   }
 }
+
+/* Keep the long admin and Premium pages' navigation grouped and scannable. */
+.planner-shell.admin-console-shell > .planner-topbar,
+.planner-shell.subscription-checkout-shell > .planner-topbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  grid-template-areas:
+    "brand install settings toggle"
+    "navigation navigation navigation navigation";
+  align-items: center;
+  gap: 8px 18px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.planner-shell.admin-console-shell > .planner-topbar > .wordmark,
+.planner-shell.subscription-checkout-shell > .planner-topbar > .wordmark {
+  grid-area: brand;
+  min-width: 0;
+}
+
+.planner-shell.admin-console-shell > .planner-topbar > .pwa-install-header-button,
+.planner-shell.subscription-checkout-shell > .planner-topbar > .pwa-install-header-button {
+  grid-area: install;
+}
+
+.planner-shell.admin-console-shell > .planner-topbar > .settings-menu,
+.planner-shell.subscription-checkout-shell > .planner-topbar > .settings-menu {
+  grid-area: settings;
+}
+
+.planner-shell.admin-console-shell > .planner-topbar > .planner-menu-toggle,
+.planner-shell.subscription-checkout-shell > .planner-topbar > .planner-menu-toggle {
+  grid-area: toggle;
+}
+
+.planner-shell.admin-console-shell > .planner-topbar > .planner-nav,
+.planner-shell.subscription-checkout-shell > .planner-topbar > .planner-nav {
+  grid-area: navigation;
+  display: flex;
+  width: 100%;
+  max-width: none;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 9px;
+  border-top: 1px solid #e3ddcf;
+}
+
+.planner-shell.admin-console-shell > .planner-topbar > .planner-nav a,
+.planner-shell.subscription-checkout-shell > .planner-topbar > .planner-nav a {
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+}
+
+.planner-shell.admin-console-shell > .planner-topbar > .planner-nav a[aria-current="page"],
+.planner-shell.subscription-checkout-shell > .planner-topbar > .planner-nav a[aria-current="page"],
+.planner-shell.admin-console-shell > .planner-topbar > .planner-nav a.nav-current,
+.planner-shell.subscription-checkout-shell > .planner-topbar > .planner-nav a.nav-current {
+  border-color: #c5d5c7;
+  background: #eaf1e9;
+  color: #28574f;
+}
+
+.admin-navigation {
+  display: grid;
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid var(--guide-line, #ded7c7);
+  border-radius: 15px;
+  background: #f8f5ec;
+}
+
+.admin-navigation__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 2px;
+}
+
+.admin-navigation__heading > span {
+  color: #718078;
+  font: 9px var(--app-font-mono, monospace);
+  letter-spacing: .12em;
+}
+
+.admin-navigation .admin-refresh {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid #d8dfd3;
+  border-radius: 9px;
+  background: #fffdf8;
+  color: #405b50;
+  font: 600 11px var(--app-font-sans, sans-serif);
+  cursor: pointer;
+}
+
+.admin-navigation .admin-refresh:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.admin-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.admin-tabs button {
+  min-width: 0;
+  min-height: 44px;
+  justify-content: flex-start;
+  gap: 9px;
+  padding: 8px 11px;
+  border: 1px solid #e5e0d5;
+  border-radius: 10px;
+  background: #fffdf8;
+  color: #52665f;
+  font-size: 11px;
+  line-height: 1.25;
+  text-align: left;
+  white-space: normal;
+}
+
+.admin-tabs button svg {
+  flex: 0 0 auto;
+  color: #688273;
+}
+
+.admin-tabs button.is-active {
+  border-color: #28574f;
+  background: #28574f;
+  color: #fffdf8;
+  box-shadow: 0 4px 12px #28574f20;
+}
+
+.admin-tabs button.is-active svg {
+  color: currentColor;
+}
+
+.subscription-checkout__back {
+  min-height: 40px;
+  align-items: center;
+  padding: 0 13px;
+  border: 1px solid #d7dfd4;
+  border-radius: 999px;
+  background: #fffdf7;
+}
+
+@media (max-width: 900px) {
+  .admin-tabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .planner-shell.admin-console-shell > .planner-topbar,
+  .planner-shell.subscription-checkout-shell > .planner-topbar {
+    position: relative;
+    display: flex;
+    min-height: 64px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 5vw;
+  }
+
+  .planner-shell.admin-console-shell > .planner-topbar > .wordmark,
+  .planner-shell.subscription-checkout-shell > .planner-topbar > .wordmark {
+    flex: 1 1 auto;
+    margin-right: auto;
+  }
+
+  .planner-shell.admin-console-shell > .planner-topbar > .planner-menu-toggle,
+  .planner-shell.subscription-checkout-shell > .planner-topbar > .planner-menu-toggle {
+    display: inline-grid;
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
+    place-items: center;
+    border: 1px solid #d7dfd4;
+    border-radius: 11px;
+    background: #fffdf8;
+    color: #28574f;
+  }
+
+  .planner-shell.admin-console-shell > .planner-topbar > .planner-nav,
+  .planner-shell.subscription-checkout-shell > .planner-topbar > .planner-nav {
+    position: absolute;
+    z-index: 80;
+    top: calc(100% + 5px);
+    right: 5vw;
+    left: 5vw;
+    display: none;
+    width: auto;
+    max-width: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 10px;
+    border: 1px solid #d9dfd3;
+    border-radius: 15px;
+    background: #fffdf8;
+    box-shadow: 0 16px 34px #203e3826;
+  }
+
+  .planner-shell.admin-console-shell > .planner-topbar > .planner-nav.open,
+  .planner-shell.subscription-checkout-shell > .planner-topbar > .planner-nav.open {
+    display: flex;
+  }
+
+  .planner-shell.admin-console-shell > .planner-topbar > .planner-nav a,
+  .planner-shell.subscription-checkout-shell > .planner-topbar > .planner-nav a {
+    min-height: 44px;
+    justify-content: flex-start;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+  }
+
+  .admin-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .admin-tabs button {
+    min-height: 44px;
+    padding: 8px 9px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .admin-tabs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -420,16 +420,16 @@ export default function Admin() {
   ], []);
 
   if (!isLoaded || (isSignedIn && access.isLoading)) {
-    return <AppShell eyebrow="Admin console" title="Checking access"><LoadingPanel label="Checking admin access" /></AppShell>;
+    return <AppShell eyebrow="Admin console" title="Checking access" className="admin-console-shell"><LoadingPanel label="Checking admin access" /></AppShell>;
   }
   if (!isSignedIn) {
-    return <AppShell eyebrow="Admin console" title="Sign in to continue"><p className="admin-notice">Sign in with an authorized administrator account to open this console.</p><Link href="/sign-in">Sign in <ArrowRight size={15} /></Link></AppShell>;
+    return <AppShell eyebrow="Admin console" title="Sign in to continue" className="admin-console-shell"><p className="admin-notice">Sign in with an authorized administrator account to open this console.</p><Link href="/sign-in">Sign in <ArrowRight size={15} /></Link></AppShell>;
   }
   if (access.isError) {
-    return <AppShell eyebrow="Admin console" title="Access check unavailable"><ErrorPanel message={adminErrorMessage(access.error, "Admin permissions could not be checked.")} retry={() => access.refetch()} /></AppShell>;
+    return <AppShell eyebrow="Admin console" title="Access check unavailable" className="admin-console-shell"><ErrorPanel message={adminErrorMessage(access.error, "Admin permissions could not be checked.")} retry={() => access.refetch()} /></AppShell>;
   }
   if (!allowed) {
-    return <AppShell eyebrow="Admin console" title="Administrator access required"><div className="admin-notice"><ShieldCheck size={20} /><p>This area is restricted to designated administrators.</p></div></AppShell>;
+    return <AppShell eyebrow="Admin console" title="Administrator access required" className="admin-console-shell"><div className="admin-notice"><ShieldCheck size={20} /><p>This area is restricted to designated administrators.</p></div></AppShell>;
   }
 
   const summary = overview.data;
@@ -443,19 +443,40 @@ export default function Admin() {
   ];
 
   return (
-    <AppShell eyebrow="Bangkok Transit Guide · Admin" title="Admin console" intro="Review site activity, manage accounts and monitor server incidents.">
+    <AppShell eyebrow="Bangkok Transit Guide · Admin" title="Admin console" intro="Review site activity, manage accounts and monitor server incidents." className="admin-console-shell">
       <div className="admin-console">
-        <nav className="admin-tabs" aria-label="Admin sections">
-          {tabs.map(({ id, label, Icon }) => (
-            <button className={tab === id ? "is-active" : ""} type="button" key={id} onClick={() => selectTab(id)}>
-              <Icon size={16} aria-hidden="true" />{label}
+        <section className="admin-navigation" aria-label="Admin console navigation">
+          <div className="admin-navigation__heading">
+            <span>CONSOLE SECTIONS</span>
+            <button
+              className="admin-refresh"
+              type="button"
+              onClick={() => void refreshAdminData()}
+              disabled={refreshing}
+              aria-label="Refresh admin data"
+              title="Refresh"
+              data-testid="button-refresh-admin-data"
+            >
+              <RefreshCw size={15} className={refreshing ? "is-spinning" : undefined} />
+              <span>{refreshing ? "Refreshing…" : "Refresh"}</span>
             </button>
-          ))}
-          <button className="admin-refresh" type="button" onClick={() => void refreshAdminData()} disabled={refreshing} aria-label="Refresh admin data" title="Refresh">
-            <RefreshCw size={15} className={refreshing ? "is-spinning" : undefined} />
-            <span>{refreshing ? "Refreshing…" : "Refresh"}</span>
-          </button>
-        </nav>
+          </div>
+          <nav className="admin-tabs" aria-label="Admin sections">
+            {tabs.map(({ id, label, Icon }) => (
+              <button
+                className={tab === id ? "is-active" : ""}
+                type="button"
+                key={id}
+                onClick={() => selectTab(id)}
+                aria-current={tab === id ? "page" : undefined}
+                data-testid={`button-admin-tab-${id}`}
+              >
+                <Icon size={16} aria-hidden="true" />
+                <span>{label}</span>
+              </button>
+            ))}
+          </nav>
+        </section>
         {feedback && <p className="admin-feedback" role="status">{feedback}</p>}
 
         {tab === "overview" && (
