@@ -10,7 +10,7 @@ import { LANGUAGE_OPTIONS, type AppLocale } from '../i18n/LanguageProvider';
 import { Link, useLocation } from 'wouter';
 import { useAuth } from '../lib/auth-client';
 import { adminFetch } from '../lib/admin-fetch';
-import { ArrowUpRight, Bell, Camera, Menu, MessageCircle, UserRound, X } from 'lucide-react';
+import { ArrowUpRight, Bell, Camera, Map, Menu, MessageCircle, X } from 'lucide-react';
 import { travelerNavigationCategories, type GuideCategory } from '../data/guide';
 import { SettingsMenu } from './SettingsMenu';
 import { TransitBrandLockup, TransitBrandMark } from './TransitBrandMark';
@@ -248,7 +248,6 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
     siteSettings?.maintenanceMode
     && !(currentPath === '/admin' && maintenanceAdminAccess.data?.canAdmin),
   );
-  const isTravelerHub = ['/profile', '/community', '/photos'].some((path) => currentPath === path || currentPath.startsWith(`${path}/`));
   const guideCategoryPaths = ['/guide/hotels', '/guide/metro', '/guide/food', '/guide/places', '/guide/streets'];
   const isGuideCategoryPage = guideCategoryPaths.some((path) => currentPath === path || currentPath.startsWith(`${path}/`));
   const shouldHideFooter = hideFooter || isGuideCategoryPage;
@@ -268,6 +267,8 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
   const isTripPath = currentPath === '/trips'
     || currentPath.startsWith('/trips/')
     || currentPath.startsWith('/shared-trips/');
+  const isTripCommunitySection = isTripPath || currentPath === '/community' || currentPath.startsWith('/community/')
+    || currentPath === '/photos' || currentPath.startsWith('/photos/');
   const shellClasses = [
     'planner-shell',
     currentPath === '/dashboard' ? 'planner-shell--map-page' : '',
@@ -366,30 +367,36 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
         </aside>
       )}
       <main className="planner-main" id="main-content" tabIndex={-1}>
-        <div className={isTravelerHub ? 'traveler-hub-layout' : undefined}>
-          {isTravelerHub && <nav className="traveler-hub-nav" aria-label={getStaticTranslation(locale, 'Traveler sections')}>
-            <span className="traveler-hub-nav__label">{getStaticTranslation(locale, 'YOUR BANGKOK')}</span>
-            <Link href="/profile" aria-current={currentPath === '/profile' ? 'page' : undefined} className={currentPath === '/profile' ? 'active' : ''} data-testid="link-hub-profile"><UserRound size={16} /><span>{getStaticTranslation(locale, 'Your Profile')}</span></Link>
-            <Link href="/community" aria-current={currentPath === '/community' ? 'page' : undefined} className={currentPath === '/community' ? 'active' : ''} data-testid="link-hub-community"><MessageCircle size={16} /><span>{getStaticTranslation(locale, 'Community')}</span></Link>
-            <Link href="/photos" aria-current={currentPath === '/photos' ? 'page' : undefined} className={currentPath === '/photos' ? 'active' : ''} data-testid="link-hub-photos"><Camera size={16} /><span>{getStaticTranslation(locale, 'Traveler Photos')}</span></Link>
-          </nav>}
-          <div className="traveler-hub-content">
-            {maintenanceBlocksPage ? (
-              <>
-                <div className="planner-heading"><div><div className="eyebrow">Temporarily unavailable</div><h1>We’re making improvements</h1><p>Bangkok Transit Guide is in maintenance mode. Please check back soon.</p></div></div>
-                {siteSettings?.contactEmail && <a className="button-secondary" href={`mailto:${siteSettings.contactEmail}`}>Contact the site team</a>}
-              </>
-            ) : (
-              <>
-                <div className="planner-heading">
-                  <div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h1 translate={preserveTitle ? 'no' : undefined}>{title}</h1>{intro && <p>{intro}</p>}</div>
-                  {actions && <div className="planner-heading-actions">{actions}</div>}
-                </div>
-                {children}
-              </>
-            )}
-          </div>
-        </div>
+        {isTripCommunitySection && (
+          <nav className="trip-community-switcher" aria-label="Trip planning sections">
+            <span className="trip-community-switcher__label">{getStaticTranslation(locale, 'PLAN YOUR TRIP')}</span>
+            <div className="trip-community-switcher__links">
+              <Link href="/trips" aria-current={isTripPath ? 'page' : undefined} className={isTripPath ? 'active' : ''} data-testid="link-trip-section-planner">
+                <Map size={16} aria-hidden="true" /><span>{getStaticTranslation(locale, 'Plan a trip')}</span>
+              </Link>
+              <Link href="/community" aria-current={currentPath.startsWith('/community') ? 'page' : undefined} className={currentPath.startsWith('/community') ? 'active' : ''} data-testid="link-trip-section-community">
+                <MessageCircle size={16} aria-hidden="true" /><span>{getStaticTranslation(locale, 'Community')}</span>
+              </Link>
+              <Link href="/photos" aria-current={currentPath.startsWith('/photos') ? 'page' : undefined} className={currentPath.startsWith('/photos') ? 'active' : ''} data-testid="link-trip-section-photos">
+                <Camera size={16} aria-hidden="true" /><span>{getStaticTranslation(locale, 'Traveler Photos')}</span>
+              </Link>
+            </div>
+          </nav>
+        )}
+        {maintenanceBlocksPage ? (
+          <>
+            <div className="planner-heading"><div><div className="eyebrow">Temporarily unavailable</div><h1>We’re making improvements</h1><p>Bangkok Transit Guide is in maintenance mode. Please check back soon.</p></div></div>
+            {siteSettings?.contactEmail && <a className="button-secondary" href={`mailto:${siteSettings.contactEmail}`}>Contact the site team</a>}
+          </>
+        ) : (
+          <>
+            <div className="planner-heading">
+              <div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h1 translate={preserveTitle ? 'no' : undefined}>{title}</h1>{intro && <p>{intro}</p>}</div>
+              {actions && <div className="planner-heading-actions">{actions}</div>}
+            </div>
+            {children}
+          </>
+        )}
       </main>
       {!shouldHideFooter && <footer className="planner-footer">
         <div className="planner-footer__intro">
