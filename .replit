@@ -167,6 +167,8 @@ VITE_FIREBASE_PROJECT_ID = "bangkok-transit-guide-2c0ba"
 RAZORPAY_PREMIUM_PASS_AMOUNT_MINOR = "199"
 RAZORPAY_PREMIUM_PASS_CURRENCY = "USD"
 RAZORPAY_PREMIUM_PASS_DESCRIPTION = "One-time $1.99/week payment for seven days of Premium access. Access expires automatically; no recurring charges."
+AUTH_PROVIDER = "firebase"
+VITE_AUTH_PROVIDER = "firebase"
 
 [nix]
 channel = "stable-25_05"
