@@ -8,8 +8,7 @@ import type {
   TripPlannerLocation,
   TripPlanRequest,
 } from "@workspace/api-zod";
-import { calculateMotisTransitRoute } from "./mapProviders";
-import { getMetroLines, type MetroLine } from "./metroTimetable";
+import type { MetroLine } from "./metroTimetable";
 import type { CatalogPlace } from "./guideCatalog";
 
 const HOTEL_PRICE_FX = {
@@ -360,6 +359,7 @@ function lineForLeg(leg: MapTransitLeg, lines: MetroLine[]): MetroLine | null {
     stationIndex(line, leg.fromName) !== null && stationIndex(line, leg.toName) !== null,
   );
   if (validByName.length === 1) return validByName[0]!;
+  if (routeName && !/^(transit|rail|metro|train|subway|train service)$/.test(routeName)) return null;
   const byStations = lines.filter((line) =>
     stationIndex(line, leg.fromName) !== null && stationIndex(line, leg.toName) !== null,
   );
@@ -441,12 +441,22 @@ type CoordinateLocation = Pick<TripPlannerLocation, "id" | "latitude" | "longitu
 type TransitRouteRunner = (request: MapRouteRequest) => Promise<{ alternatives: Array<{ legs?: MapTransitLeg[] }> }>;
 type MetroLineLoader = () => Promise<{ lines: MetroLine[] }>;
 
+const defaultTransitRouteRunner: TransitRouteRunner = async (request) => {
+  const { calculateMotisTransitRoute } = await import("./mapProviders");
+  return calculateMotisTransitRoute(request);
+};
+
+const defaultMetroLineLoader: MetroLineLoader = async () => {
+  const { getMetroLines } = await import("./metroTimetable");
+  return getMetroLines();
+};
+
 export async function calculatePlanTransitBudgets(
   request: TripPlanRequest,
   planDays: PlannedDay[],
   guidePlaces: CatalogPlace[],
-  routeRunner: TransitRouteRunner = calculateMotisTransitRoute,
-  loadMetroLines: MetroLineLoader = getMetroLines,
+  routeRunner: TransitRouteRunner = defaultTransitRouteRunner,
+  loadMetroLines: MetroLineLoader = defaultMetroLineLoader,
 ): Promise<Array<{ fareThb: number | null; status: "available" | "partial" | "unavailable" }>> {
   const coordinates = new Map<string, CoordinateLocation>();
   coordinates.set(request.origin.id, request.origin);
