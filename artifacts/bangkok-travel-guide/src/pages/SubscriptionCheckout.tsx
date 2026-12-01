@@ -267,9 +267,11 @@ export default function SubscriptionCheckout() {
         <div className="subscription-checkout__layout">
           <section className="subscription-checkout__offer" aria-labelledby="offer-title">
             <div className="subscription-checkout__offer-top">
-              <span className="subscription-checkout__offer-index">
-                {config?.durationDays != null ? `${config.durationDays}-DAY PREMIUM PASS` : 'PREMIUM PASS'}
-              </span>
+              <img
+                className="subscription-checkout__brand-logo"
+                src={`${import.meta.env.BASE_URL}bangkok-transit-guide-symbol.png`}
+                alt="Bangkok Transit Guide"
+              />
               <span className="subscription-checkout__seal">
                 <ShieldCheck size={17} /> {checkoutReady ? 'Razorpay checkout' : 'One-time access'}
               </span>
@@ -286,7 +288,6 @@ export default function SubscriptionCheckout() {
               </div>
             ) : (
               <>
-                <p className="subscription-checkout__kicker">Bangkok Transit Guide</p>
                 <h2 id="offer-title" data-testid="text-plan-name">{config?.planName || 'Premium pass'}</h2>
                 <p className="subscription-checkout__description" data-testid="text-plan-description">
                   Unlock all Premium features across the guide.

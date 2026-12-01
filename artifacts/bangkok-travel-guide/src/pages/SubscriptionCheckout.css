@@ -366,6 +366,12 @@
 .subscription-checkout__offer-top {
   margin-bottom: 42px;
 }
+.subscription-checkout__brand-logo {
+  display: block;
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+}
 .subscription-checkout__offer-index,
 .subscription-checkout__kicker,
 .subscription-checkout__seal {
@@ -607,6 +613,10 @@
   .subscription-checkout__offer-top {
     align-items: flex-start;
     margin-bottom: 32px;
+  }
+  .subscription-checkout__brand-logo {
+    width: 48px;
+    height: 48px;
   }
   .subscription-checkout__offer-index,
   .subscription-checkout__seal {
