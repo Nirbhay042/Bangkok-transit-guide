@@ -51,8 +51,13 @@ function formatMoney(amountMinor: number, currency: string) {
       style: 'currency',
       currency,
     }).resolvedOptions().maximumFractionDigits ?? 2;
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency })
-      .format(amountMinor / (10 ** fractionDigits))
+    const amount = amountMinor / (10 ** fractionDigits);
+    return new Intl.NumberFormat(undefined, {
+      style: 'currency',
+      currency,
+      ...(Number.isInteger(amount) ? { maximumFractionDigits: 0 } : {}),
+    })
+      .format(amount)
       .replace(/^US(?=\$)/u, '');
   } catch {
     return `${(amountMinor / 100).toFixed(2)} ${currency}`;

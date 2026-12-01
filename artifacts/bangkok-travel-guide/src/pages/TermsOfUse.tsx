@@ -40,7 +40,7 @@ export default function TermsOfUsePage() {
 
         <section className="privacy-policy-section">
           <h2>6. Payments and Premium passes</h2>
-          <p>The Premium pass is a one-time $1.99 payment for seven days of access. Access ends automatically after seven days; no recurring payment is scheduled. The Premium pass page shows the price and access duration before checkout. Razorpay processes payment details. Premium access is enabled only after the payment is verified by the service. The page describes the features included before you pay.</p>
+          <p>The Premium pass is a one-time ₹199 payment for seven days of access. Access ends automatically after seven days; no recurring payment is scheduled. The Premium pass page shows the price and access duration before checkout. Razorpay processes payment details. Premium access is enabled only after the payment is verified by the service. The page describes the features included before you pay.</p>
           <p>Successful Premium pass payments are non-refundable.</p>
           <p>No cancellation is needed. The pass ends after 7 days. You can close Razorpay checkout before completing payment.</p>
           <p>Razorpay shows the methods available for your location at checkout; options can vary.</p>
