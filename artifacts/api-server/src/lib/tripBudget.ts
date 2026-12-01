@@ -11,67 +11,47 @@ import type {
 import type { MetroLine } from "./metroTimetable";
 import type { CatalogPlace } from "./guideCatalog";
 
-const HOTEL_PRICE_FX = {
-  checkedAt: "2026-11-10",
-  ratesToThb: {
-    THB: 1,
-    USD: 33.3527,
-    INR: 0.356294,
-    CAD: 23.6287,
-    AUD: 23.1009,
-  },
-} as const;
-
 const hotelResearchResultSchema = z.object({
   options: z.array(z.object({
     name: z.string().trim().min(1).max(200),
     area: z.string().trim().max(160),
-    sourceUrl: z.string().url().max(2048),
-    sourceAmount: z.number().nonnegative().nullable(),
-    sourceCurrency: z.string().trim().max(8).nullable(),
-    priceBasis: z.enum(["per_night", "total_stay", "unknown"]),
+    sourceTitle: z.string().trim().min(1).max(300),
   })).max(5),
 });
 
-const HOTEL_RESEARCH_FORMAT = {
-  type: "json_schema" as const,
-  name: "bangkok_hotel_research",
-  strict: true,
-  schema: {
-    type: "object",
-    properties: {
-      options: {
-        type: "array",
-        maxItems: 5,
-        items: {
-          type: "object",
-          properties: {
-            name: { type: "string" },
-            area: { type: "string" },
-            sourceUrl: { type: "string" },
-            sourceAmount: { type: ["number", "null"] },
-            sourceCurrency: { type: ["string", "null"] },
-            priceBasis: { type: "string", enum: ["per_night", "total_stay", "unknown"] },
-          },
-          required: ["name", "area", "sourceUrl", "sourceAmount", "sourceCurrency", "priceBasis"],
-          additionalProperties: false,
+const HOTEL_RESEARCH_JSON_SCHEMA = {
+  type: "object",
+  properties: {
+    options: {
+      type: "array",
+      maxItems: 5,
+      items: {
+        type: "object",
+        properties: {
+          name: { type: "string" },
+          area: { type: "string" },
+          sourceTitle: { type: "string" },
         },
+        required: ["name", "area", "sourceTitle"],
+        additionalProperties: false,
       },
     },
-    required: ["options"],
-    additionalProperties: false,
   },
-};
+  required: ["options"],
+  additionalProperties: false,
+} as const;
 
-type WebResult = { title?: string; url?: string; snippet?: string };
 type ResearchCandidate = z.infer<typeof hotelResearchResultSchema>["options"][number];
-type PriceToken = { amount: number; currency: string };
+type GroundingChunk = { web?: { title?: string; uri?: string } };
 type HotelResearchStatus = "available" | "no_results" | "unavailable";
+type HotelSearchResponse = { text?: string | null; groundingChunks?: unknown[] };
+type HotelSearchRunner = (prompt: string) => Promise<HotelSearchResponse>;
 
 const lodgingCache = new Map<string, { expiresAt: number; options: TripHotelOption[]; status: HotelResearchStatus }>();
 const MAX_LODGING_CACHE_ITEMS = 100;
 const LODGING_CACHE_TTL_MS = 30 * 60 * 1000;
 const MAX_TRANSIT_LEGS = 8;
+export const GUIDE_HOTEL_SOURCE_TITLE = "Bangkok Transit Guide curated hotel";
 
 function normalizeText(value: string): string {
   return value
@@ -83,6 +63,7 @@ function normalizeText(value: string): string {
 }
 
 function canonicalSourceUrl(value: string): string | null {
+  if (value.length > 2048) return null;
   try {
     const url = new URL(value);
     if (url.protocol !== "https:") return null;
@@ -92,96 +73,136 @@ function canonicalSourceUrl(value: string): string | null {
   }
 }
 
-function formatDateParts(value: string): { iso: string; month: string; day: number; year: number } | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
-  const [year, month, day] = value.split("-").map(Number);
-  const date = new Date(Date.UTC(year!, month! - 1, day!));
-  if (date.toISOString().slice(0, 10) !== value) return null;
-  return {
-    iso: value,
-    month: new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" }).format(date),
-    day: day!,
-    year: year!,
-  };
-}
-
-function evidenceMatchesStay(
-  evidence: string,
-  sourceUrl: string,
-  checkIn: string,
-  checkOut: string,
-  guestCount: number,
-): boolean {
-  const text = `${evidence} ${sourceUrl}`;
-  const normalized = normalizeText(text);
-  const checkInDate = formatDateParts(checkIn);
-  const checkOutDate = formatDateParts(checkOut);
-  if (!checkInDate || !checkOutDate) return false;
-  const hasBothIsoDates = text.includes(checkInDate.iso) && text.includes(checkOutDate.iso);
-  const monthRange = new RegExp(
-    `\\b${checkInDate.month}\\s+${checkInDate.day}\\s*(?:-|–|—|to)\\s*(?:${checkOutDate.month}\\s+)?${checkOutDate.day}(?:,?\\s*${checkOutDate.year})?\\b`,
-    "i",
-  );
-  const hasDateRange = monthRange.test(text)
-    || (
-      normalized.includes(`${checkInDate.month} ${checkInDate.day} ${checkInDate.year}`.toLocaleLowerCase())
-      && normalized.includes(`${checkOutDate.month} ${checkOutDate.day} ${checkOutDate.year}`.toLocaleLowerCase())
-    );
-  const hasGuestCount = new RegExp(`\\b${guestCount}\\s*(?:adult|adults|guest|guests|people)\\b`, "i").test(text)
-    || new RegExp(`(?:adults|guests|occupancies)[=:/_-]+${guestCount}\\b`, "i").test(text);
-  return (hasBothIsoDates || hasDateRange) && hasGuestCount;
-}
-
-function priceTokens(value: string): PriceToken[] {
-  const tokens: PriceToken[] = [];
-  const patterns: Array<{ currency: string; expression: RegExp }> = [
-    { currency: "THB", expression: /(?:฿\s*|THB\s*)(\d[\d,]*(?:\.\d+)?)/gi },
-    { currency: "USD", expression: /(?:US\$\s*|USD\s*|\$\s*)(\d[\d,]*(?:\.\d+)?)/gi },
-    { currency: "INR", expression: /(?:₹\s*|INR\s*|Rs\.?\s*)(\d[\d,]*(?:\.\d+)?)/gi },
-    { currency: "CAD", expression: /(?:CA\$\s*|CAD\s*)(\d[\d,]*(?:\.\d+)?)/gi },
-    { currency: "AUD", expression: /(?:AU\$\s*|AUD\s*)(\d[\d,]*(?:\.\d+)?)/gi },
-  ];
-  for (const pattern of patterns) {
-    for (const match of value.matchAll(pattern.expression)) {
-      const amount = Number(match[1]!.replaceAll(",", ""));
-      if (Number.isFinite(amount) && amount > 0) tokens.push({ amount, currency: pattern.currency });
-    }
-  }
-  return tokens;
-}
-
-function rateBasisIsVisible(value: string, basis: ResearchCandidate["priceBasis"], nights: number): boolean {
-  const normalized = value.toLocaleLowerCase();
-  if (basis === "per_night") {
-    return /per night|\/\s*night|nightly|a night/.test(normalized);
-  }
-  if (basis === "total_stay") {
-    return new RegExp(`\\b${nights}\\s*nights?\\b`, "i").test(value)
-      || /total for (?:the )?stay|stay total|entire stay/.test(normalized);
-  }
-  return false;
-}
-
-function isAmbiguousPrice(value: string): boolean {
-  return /\d[\d,]*(?:\.\d+)?\s*(?:-|–|—|to)\s*(?:฿|THB|USD|US\$|₹|INR|CAD|CA\$|AUD|AU\$)?\s*\d/i.test(value)
-    || /\bfrom\b.{0,24}(?:฿|THB|USD|US\$|₹|INR|CAD|CA\$|AUD|AU\$|\$)\s*\d/i.test(value);
-}
-
-function ratesToThb(currency: string): number | null {
-  const key = currency.trim().toUpperCase() as keyof typeof HOTEL_PRICE_FX.ratesToThb;
-  return HOTEL_PRICE_FX.ratesToThb[key] ?? null;
-}
-
 function clampCache() {
   if (lodgingCache.size <= MAX_LODGING_CACHE_ITEMS) return;
   const oldestKey = lodgingCache.keys().next().value;
   if (oldestKey) lodgingCache.delete(oldestKey);
 }
 
+function makeHotelOption({
+  name,
+  area,
+  sourceTitle,
+  sourceUrl,
+  sourceQuote,
+  checkedAt,
+}: {
+  name: string;
+  area: string;
+  sourceTitle: string;
+  sourceUrl: string;
+  sourceQuote: string;
+  checkedAt: string;
+}): TripHotelOption {
+  return {
+    name,
+    area,
+    nightlyPriceThb: null,
+    stayTotalThb: null,
+    sourceCurrency: null,
+    sourceAmount: null,
+    fxRateToThb: null,
+    fxRateDate: null,
+    priceBasis: "unknown",
+    priceMatchedDates: false,
+    sourceTitle,
+    sourceUrl,
+    sourceQuote: sourceQuote.slice(0, 1200),
+    checkedAt,
+    availabilityStatus: "not_confirmed",
+  };
+}
+
+function curatedHotelFallback(
+  websiteHotels: CatalogPlace[],
+  firstArea: string,
+  checkedAt: string,
+): TripHotelOption[] {
+  const wanted = new Set(normalizeText(firstArea).split(" ").filter((word) => word.length > 2));
+  return websiteHotels
+    .map((hotel) => {
+      const hotelWords = new Set(normalizeText(`${hotel.area} ${hotel.station}`).split(" "));
+      const relevance = [...wanted].filter((word) => hotelWords.has(word)).length;
+      return { hotel, relevance };
+    })
+    .sort((left, right) => right.relevance - left.relevance)
+    .slice(0, 5)
+    .map(({ hotel }) => {
+      const searchUrl = new URL("https://www.google.com/search");
+      searchUrl.searchParams.set("q", `${hotel.name} ${hotel.area} Bangkok hotel`);
+      return makeHotelOption({
+        name: hotel.name,
+        area: hotel.area,
+        sourceTitle: GUIDE_HOTEL_SOURCE_TITLE,
+        sourceUrl: searchUrl.toString(),
+        sourceQuote: `${hotel.detail} Nearest rail: ${hotel.station}. Curated guide suggestion; current dates, prices, and availability are not verified.`,
+        checkedAt,
+      });
+    });
+}
+
+function groundedHotelOptions(
+  research: unknown,
+  chunks: unknown[],
+  fallbackArea: string,
+  checkedAt: string,
+): TripHotelOption[] {
+  const parsed = hotelResearchResultSchema.parse(research);
+  const sources = chunks
+    .map((chunk) => (chunk && typeof chunk === "object" ? chunk as GroundingChunk : {}))
+    .map((chunk) => ({
+      title: chunk.web?.title?.trim().slice(0, 300) ?? "",
+      url: chunk.web?.uri?.trim() ?? "",
+      canonicalUrl: chunk.web?.uri ? canonicalSourceUrl(chunk.web.uri) : null,
+    }));
+  const seen = new Set<string>();
+  const options: TripHotelOption[] = [];
+
+  for (const candidate of parsed.options) {
+    const source = sources.find((entry) =>
+      entry.title
+      && normalizeText(entry.title) === normalizeText(candidate.sourceTitle)
+      && entry.canonicalUrl,
+    );
+    if (!source?.canonicalUrl || !source.url || seen.has(source.canonicalUrl)) continue;
+    seen.add(source.canonicalUrl);
+    options.push(makeHotelOption({
+      name: candidate.name,
+      area: candidate.area || fallbackArea,
+      sourceTitle: source.title,
+      sourceUrl: source.url,
+      sourceQuote: "Google Search grounded this hotel suggestion. Exact rates for the selected dates and guests, and room availability, are not independently verified. Check the source before booking.",
+      checkedAt,
+    }));
+    if (options.length >= 5) break;
+  }
+  return options;
+}
+
+async function searchHotelsWithGemini(prompt: string): Promise<HotelSearchResponse> {
+  const { DIRECT_GEMINI_MODEL, generateDirectGeminiContent } = await import("./directGemini.ts");
+  const response = await generateDirectGeminiContent({
+    model: DIRECT_GEMINI_MODEL,
+    contents: prompt,
+    config: {
+      systemInstruction: "Use Google Search grounding. Return only properties supported by a cited web source. Do not invent current rates or availability.",
+      tools: [{ googleSearch: {} }],
+      responseMimeType: "application/json",
+      responseJsonSchema: HOTEL_RESEARCH_JSON_SCHEMA,
+      maxOutputTokens: 8192,
+    },
+  });
+  return {
+    text: response.text,
+    groundingChunks: response.candidates?.[0]?.groundingMetadata?.groundingChunks ?? [],
+  };
+}
+
 export async function researchHotelOptions(
   request: TripPlanRequest,
   firstArea: string,
   websiteHotels: CatalogPlace[],
+  searchHotels: HotelSearchRunner = searchHotelsWithGemini,
 ): Promise<{ options: TripHotelOption[]; status: HotelResearchStatus }> {
   const cacheKey = JSON.stringify([
     normalizeText(firstArea),
@@ -194,16 +215,16 @@ export async function researchHotelOptions(
   const cached = lodgingCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) return { options: cached.options, status: cached.status };
 
+  const checkedAt = new Date().toISOString();
+  const fallback = () => curatedHotelFallback(websiteHotels, firstArea, checkedAt);
   const knownHotels = websiteHotels.map(({ id, name, area, station }) => ({ id, name, area, station }));
   const prompt = [
-    "Find up to five Bangkok hotel options close to the first itinerary area for the exact stay below.",
-    "Search broadly for budget-appropriate stays such as hotels, guesthouses, or hostels; the supplied site directory is a reference, not the only source.",
-    "Rank options with exact verified rates at or below the daily budget target first; if none are verifiable, return useful source-backed alternatives without saying they fit the budget.",
-    "Use only a source result whose title or snippet identifies the hotel. Copy the source URL exactly.",
-    "Only return sourceAmount when the exact dates, guest count, currency amount, and whether the price is per night or total stay are visible in that source result.",
-    "If the exact dates, guest count, or price basis is not visible, use null for sourceAmount and sourceCurrency and set priceBasis to unknown.",
-    "Never invent a price, convert currencies, claim room availability, or claim that a booking is confirmed.",
-    "The trip budget is total for all days; use it to rank options only when an exact stay total is visible.",
+    "Find up to five Bangkok hotel, guesthouse, or hostel suggestions near the first itinerary area for the requested stay dates and guests.",
+    "Use Google Search grounding and only include a property clearly supported by a grounded web source.",
+    "For sourceTitle, copy the exact title of one cited web source. Do not make up a title, URL, property, neighborhood, price, or availability.",
+    "Prefer affordable stays relevant to the daily budget target, but never claim that a property fits the budget without a verifiable exact rate.",
+    "Do not return prices or availability. The application marks both unverified unless it can independently validate the booking source.",
+    "If a source does not identify the hotel's area, use the requested search area rather than guessing.",
     JSON.stringify({
       area: firstArea,
       checkIn: request.checkIn,
@@ -217,101 +238,25 @@ export async function researchHotelOptions(
   ].join("\n");
 
   try {
-    const { openai } = await import("@workspace/integrations-openai-ai-server");
-    const response = await openai.responses.create({
-      model: "gpt-5.6-luna",
-      input: prompt,
-      tools: [{
-        type: "web_search",
-        search_context_size: "low",
-        user_location: { type: "approximate", country: "TH", city: "Bangkok" },
-      }],
-      max_output_tokens: 1800,
-      include: ["web_search_call.results", "web_search_call.action.sources"],
-      text: { format: HOTEL_RESEARCH_FORMAT },
-    });
-    if (response.status !== "completed" || !response.output_text) {
-      return { options: [], status: "unavailable" };
-    }
-
-    const research = hotelResearchResultSchema.parse(JSON.parse(response.output_text));
-    const results = (response.output as unknown as Array<{ type: string; results?: WebResult[] }>).flatMap((item): WebResult[] =>
-      item.type === "web_search_call"
-        ? (item.results ?? [])
-        : [],
+    const response = await searchHotels(prompt);
+    const research = hotelResearchResultSchema.parse(JSON.parse(response.text ?? ""));
+    const liveOptions = groundedHotelOptions(
+      research,
+      response.groundingChunks ?? [],
+      firstArea,
+      checkedAt,
     );
-    const nights = Math.max(1, Math.round(
-      (Date.parse(`${request.checkOut}T00:00:00Z`) - Date.parse(`${request.checkIn}T00:00:00Z`)) / 86_400_000,
-    ));
-    const checkedAt = new Date().toISOString();
-    const options: TripHotelOption[] = [];
-
-    for (const candidate of research.options) {
-      const candidateCanonicalUrl = canonicalSourceUrl(candidate.sourceUrl);
-      if (!candidateCanonicalUrl) continue;
-      const source = results.find((result) => canonicalSourceUrl(result.url ?? "") === candidateCanonicalUrl);
-      if (!source?.url || !source.snippet || !source.title) continue;
-      const sourceText = `${source.title} ${source.snippet}`;
-      if (!normalizeText(sourceText).includes(normalizeText(candidate.name))) continue;
-
-      const priceMatchedDates = evidenceMatchesStay(
-        source.snippet,
-        source.url,
-        request.checkIn,
-        request.checkOut,
-        request.guestCount,
-      );
-      const matchingToken = candidate.sourceAmount === null || !candidate.sourceCurrency
-        || isAmbiguousPrice(source.snippet)
-        ? null
-        : priceTokens(source.snippet).find((token) =>
-            token.currency === candidate.sourceCurrency!.toUpperCase()
-            && Math.abs(token.amount - candidate.sourceAmount!) < 0.01,
-          ) ?? null;
-      const amountIsSupported = priceMatchedDates
-        && matchingToken !== null
-        && rateBasisIsVisible(source.snippet, candidate.priceBasis, nights);
-      const currency = amountIsSupported ? matchingToken.currency : null;
-      const sourceAmount = amountIsSupported ? matchingToken.amount : null;
-      const fxRate = currency ? ratesToThb(currency) : null;
-      let nightlyPriceThb: number | null = null;
-      let stayTotalThb: number | null = null;
-      if (amountIsSupported && sourceAmount !== null && fxRate !== null) {
-        const amountInThb = Math.round(sourceAmount * fxRate);
-        if (candidate.priceBasis === "per_night") {
-          nightlyPriceThb = amountInThb;
-          stayTotalThb = amountInThb * nights;
-        } else if (candidate.priceBasis === "total_stay") {
-          stayTotalThb = amountInThb;
-          nightlyPriceThb = Math.round(amountInThb / nights);
-        }
-      }
-      options.push({
-        name: candidate.name,
-        area: candidate.area || firstArea,
-        nightlyPriceThb,
-        stayTotalThb,
-        sourceCurrency: currency,
-        sourceAmount,
-        fxRateToThb: currency && currency !== "THB" ? fxRate : null,
-        fxRateDate: currency && currency !== "THB" ? HOTEL_PRICE_FX.checkedAt : null,
-        priceBasis: amountIsSupported ? candidate.priceBasis : "unknown",
-        priceMatchedDates: amountIsSupported,
-        sourceTitle: source.title.slice(0, 300),
-        sourceUrl: source.url,
-        sourceQuote: source.snippet.slice(0, 1200),
-        checkedAt,
-        availabilityStatus: "not_confirmed",
-      });
-      if (options.length >= 5) break;
-    }
-
-    const status = options.length ? "available" : "no_results";
+    const options = liveOptions.length ? liveOptions : fallback();
+    const status = options.length ? "available" : "unavailable";
     lodgingCache.set(cacheKey, { expiresAt: Date.now() + LODGING_CACHE_TTL_MS, options, status });
     clampCache();
     return { options, status };
   } catch {
-    return { options: [], status: "unavailable" };
+    const options = fallback();
+    const status = options.length ? "available" : "unavailable";
+    lodgingCache.set(cacheKey, { expiresAt: Date.now() + LODGING_CACHE_TTL_MS, options, status });
+    clampCache();
+    return { options, status };
   }
 }
 

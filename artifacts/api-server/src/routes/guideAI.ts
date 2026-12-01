@@ -8,13 +8,17 @@ import {
   SummarizePlaceReviewsBody,
   SummarizePlaceReviewsResponse,
 } from "@workspace/api-zod";
-import { GoogleGenAI } from "@google/genai";
 import { db, reviewsTable } from "@workspace/db";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { requireAuth, requireUserId } from "../middlewares/auth";
 import { catalogById, guideCatalog } from "../lib/guideCatalog";
 import { takeRateLimit } from "../lib/authSecurity";
 import { validateGeneratedTripPlan } from "../lib/tripPlanValidation";
+import {
+  DIRECT_GEMINI_MODEL,
+  generateDirectGeminiContent,
+  getGoogleApiErrorStatus,
+} from "../lib/directGemini";
 import {
   allocateDailyBudget,
   buildDayBudget,
@@ -24,23 +28,6 @@ import {
 
 const router: IRouter = Router();
 const openAiModel = "gpt-5.6-luna";
-const tripPlannerModel = "gemini-3.8-flash";
-let directGeminiClient: GoogleGenAI | undefined;
-
-function getDirectGeminiClient(): GoogleGenAI {
-  const apiKey = process.env.GOOGLE_GEMINI_API_KEY;
-  if (!apiKey) {
-    throw new Error("GOOGLE_GEMINI_API_KEY is not configured.");
-  }
-  directGeminiClient ??= new GoogleGenAI({ apiKey });
-  return directGeminiClient;
-}
-
-function getProviderStatus(error: unknown): number | undefined {
-  if (typeof error !== "object" || error === null || !("status" in error)) return undefined;
-  const status = (error as { status?: unknown }).status;
-  return typeof status === "number" ? status : undefined;
-}
 
 async function allowAiRequest(userId: string): Promise<boolean> {
   const limit = await takeRateLimit("guide-ai:user", userId, 5, 60_000);
@@ -104,28 +91,15 @@ async function requestTripPlanJson(
       role: "user" as const,
       parts: [{ text: message.content }],
     }));
-  const request = {
-    model: tripPlannerModel,
+  const response = await generateDirectGeminiContent({
+    model: DIRECT_GEMINI_MODEL,
     contents,
     config: {
       systemInstruction,
       responseMimeType: "application/json",
       maxOutputTokens: 8192,
     },
-  };
-  let response: { text?: string | null } | undefined;
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    try {
-      response = await getDirectGeminiClient().models.generateContent(request);
-      break;
-    } catch (error) {
-      const status = getProviderStatus(error);
-      const isTransientServerError = status === 500 || status === 502 || status === 503 || status === 504;
-      if (!isTransientServerError || attempt === 2) throw error;
-      await new Promise((resolve) => setTimeout(resolve, 750 * 2 ** attempt));
-    }
-  }
-  if (!response) throw new Error("The Gemini response was not available.");
+  });
   return readJsonContent(response.text);
 }
 
@@ -206,7 +180,7 @@ router.post(
       res.json(GenerateTripPlanResponse.parse(enriched));
     } catch (error) {
       req.log.error({ err: error }, "AI trip plan generation failed");
-      if (getProviderStatus(error) === 429) {
+      if (getGoogleApiErrorStatus(error) === 429) {
         res.status(429).json({
           error: "Google Gemini reached a rate or quota limit. Please wait and try again later.",
         });

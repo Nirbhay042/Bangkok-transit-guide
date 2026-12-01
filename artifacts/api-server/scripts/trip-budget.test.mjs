@@ -4,6 +4,8 @@ import {
   allocateDailyBudget,
   buildDayBudget,
   calculateFareFromTransitLegs,
+  GUIDE_HOTEL_SOURCE_TITLE,
+  researchHotelOptions,
 } from "../src/lib/tripBudget.ts";
 
 function line(id, name, stations) {
@@ -40,6 +42,87 @@ test("daily budget does not claim remaining funds when a component is unknown", 
   assert.equal(budget.status, "incomplete");
   assert.equal(budget.knownCostThb, 80);
   assert.equal(budget.remainingThb, null);
+});
+
+test("Gemini hotel results must map to a grounded source and never invent rates", async () => {
+  const result = await researchHotelOptions(
+    {
+      checkIn: "2027-02-11",
+      checkOut: "2027-02-13",
+      guestCount: 2,
+      budgetThb: 9000,
+      days: 2,
+    },
+    "Sukhumvit",
+    [],
+    async () => ({
+      text: JSON.stringify({
+        options: [{ name: "Example Hotel", area: "Sukhumvit", sourceTitle: "example hotel booking" }],
+      }),
+      groundingChunks: [
+        { web: { title: "Example Hotel Booking", uri: "https://hotels.example/hotel/1" } },
+      ],
+    }),
+  );
+
+  assert.equal(result.status, "available");
+  assert.equal(result.options.length, 1);
+  assert.equal(result.options[0].sourceUrl, "https://hotels.example/hotel/1");
+  assert.equal(result.options[0].nightlyPriceThb, null);
+  assert.equal(result.options[0].stayTotalThb, null);
+  assert.equal(result.options[0].priceMatchedDates, false);
+});
+
+test("hotel search falls back to curated guide hotels when Gemini is unavailable", async () => {
+  const hotels = [{
+    id: "ad-lib",
+    name: "Ad Lib Bangkok",
+    category: "Hotels",
+    area: "Nana · Sukhumvit Soi 1",
+    detail: "Green, tucked-away hotel close to the Sukhumvit corridor.",
+    station: "BTS Nana / Phloen Chit",
+    coordinates: [13.7473, 100.5518],
+  }];
+  const result = await researchHotelOptions(
+    {
+      checkIn: "2027-02-21",
+      checkOut: "2027-02-23",
+      guestCount: 1,
+      budgetThb: 4000,
+      days: 2,
+    },
+    "Sukhumvit",
+    hotels,
+    async () => {
+      throw new Error("Gemini unavailable");
+    },
+  );
+
+  assert.equal(result.status, "available");
+  assert.equal(result.options.length, 1);
+  assert.equal(result.options[0].name, "Ad Lib Bangkok");
+  assert.equal(result.options[0].sourceTitle, GUIDE_HOTEL_SOURCE_TITLE);
+  assert.equal(result.options[0].nightlyPriceThb, null);
+  assert.match(result.options[0].sourceUrl, /^https:\/\/www\.google\.com\/search\?/);
+});
+
+test("hotel research is unavailable when Gemini and the guide catalog have no results", async () => {
+  const result = await researchHotelOptions(
+    {
+      checkIn: "2027-03-01",
+      checkOut: "2027-03-02",
+      guestCount: 1,
+      budgetThb: 3000,
+      days: 1,
+    },
+    "Sukhumvit",
+    [],
+    async () => {
+      throw new Error("Gemini unavailable");
+    },
+  );
+
+  assert.deepEqual(result, { options: [], status: "unavailable" });
 });
 
 test("BTS fare uses supplied station-hop formulas", () => {

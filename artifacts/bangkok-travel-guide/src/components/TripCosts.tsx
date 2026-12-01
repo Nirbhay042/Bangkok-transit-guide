@@ -57,6 +57,9 @@ export function TripHotelResearch({
   guestCount?: number;
 }) {
   if (!options?.length && !status) return null;
+  const showingGuideFallback = !!options?.some(
+    (option) => option.sourceTitle === "Bangkok Transit Guide curated hotel",
+  );
 
   return (
     <section className="trip-hotel-research" aria-label="Hotel research">
@@ -70,44 +73,52 @@ export function TripHotelResearch({
           </p>
         </div>
       </div>
-      <p className="trip-cost-disclaimer">Public research only. Room availability and final price are not confirmed. Non-THB conversions use the site’s dated reference rate; verify directly before booking.</p>
+      <p className="trip-cost-disclaimer">Public hotel sources only. Rates for these dates and guests, room availability, and final prices are not confirmed; verify directly before booking.</p>
       {status === "unavailable" && (
         <p className="trip-hotel-empty" role="status">Live hotel research was unavailable for this request. No date-specific price has been added to the budget.</p>
       )}
       {status === "no_results" && (
         <p className="trip-hotel-empty" role="status">No hotel result had a source we could verify for these dates and guests. No hotel price has been added to the budget.</p>
       )}
+      {showingGuideFallback && (
+        <p className="trip-hotel-empty" role="status">
+          Live Gemini search was unavailable. Showing curated guide hotels instead; dates, prices, and availability are not verified.
+        </p>
+      )}
       {!!options?.length && <div className="trip-hotel-list">
-        {options.map((option, index) => (
-          <article className="trip-hotel-option" key={`${option.sourceUrl}-${option.name}-${index}`}>
-            <div className="trip-hotel-option-main">
-              <div>
-                <h3>{option.name}</h3>
-                <p>{option.area}</p>
+        {options.map((option, index) => {
+          const isGuideFallback = option.sourceTitle === "Bangkok Transit Guide curated hotel";
+          return (
+            <article className="trip-hotel-option" key={`${option.sourceUrl}-${option.name}-${index}`}>
+              <div className="trip-hotel-option-main">
+                <div>
+                  <h3>{option.name}</h3>
+                  <p>{option.area}</p>
+                </div>
+                <strong>{option.stayTotalThb === null ? "Price not verified" : money(option.stayTotalThb)}</strong>
               </div>
-              <strong>{option.stayTotalThb === null ? "Price not verified" : money(option.stayTotalThb)}</strong>
-            </div>
-            {option.stayTotalThb !== null && option.nightlyPriceThb !== null && (
-              <p className="trip-hotel-nightly">{money(option.nightlyPriceThb)} / night · stay total</p>
-            )}
-            {option.sourceAmount !== null && option.sourceCurrency && (
-              <small className="trip-hotel-fx">
-                Source quote: {option.sourceCurrency} {option.sourceAmount}
-                {option.fxRateDate && option.fxRateToThb
-                  ? ` · converted at ${option.fxRateToThb} THB per ${option.sourceCurrency} (${option.fxRateDate})`
-                  : ""}
-              </small>
-            )}
-            <details>
-              <summary>View source and price notes</summary>
-              <blockquote>{option.sourceQuote}</blockquote>
-              <small>Checked {new Date(option.checkedAt).toLocaleString()}</small>
-            </details>
-            <a href={option.sourceUrl} target="_blank" rel="noopener noreferrer nofollow">
-              Check with source <ExternalLink size={13} aria-hidden="true" />
-            </a>
-          </article>
-        ))}
+              {option.stayTotalThb !== null && option.nightlyPriceThb !== null && (
+                <p className="trip-hotel-nightly">{money(option.nightlyPriceThb)} / night · stay total</p>
+              )}
+              {option.sourceAmount !== null && option.sourceCurrency && (
+                <small className="trip-hotel-fx">
+                  Source quote: {option.sourceCurrency} {option.sourceAmount}
+                  {option.fxRateDate && option.fxRateToThb
+                    ? ` · converted at ${option.fxRateToThb} THB per ${option.sourceCurrency} (${option.fxRateDate})`
+                    : ""}
+                </small>
+              )}
+              <details>
+                <summary>{isGuideFallback ? "View guide hotel note" : "View source and price notes"}</summary>
+                <blockquote>{option.sourceQuote}</blockquote>
+                <small>Checked {new Date(option.checkedAt).toLocaleString()}</small>
+              </details>
+              <a href={option.sourceUrl} target="_blank" rel="noopener noreferrer nofollow">
+                {isGuideFallback ? "Search for this hotel" : "Check with source"} <ExternalLink size={13} aria-hidden="true" />
+              </a>
+            </article>
+          );
+        })}
       </div>}
     </section>
   );
