@@ -9,6 +9,7 @@ import {
   SummarizePlaceReviewsResponse,
 } from "@workspace/api-zod";
 import { db, reviewsTable } from "@workspace/db";
+import { ai as gemini } from "@workspace/integrations-gemini-ai";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { requireAuth, requireUserId } from "../middlewares/auth";
 import { catalogById, guideCatalog } from "../lib/guideCatalog";
@@ -22,7 +23,8 @@ import {
 } from "../lib/tripBudget";
 
 const router: IRouter = Router();
-const model = "gpt-5.6-luna";
+const openAiModel = "gpt-5.6-luna";
+const tripPlannerModel = "gemini-3.8-flash";
 
 async function allowAiRequest(userId: string): Promise<boolean> {
   const limit = await takeRateLimit("guide-ai:user", userId, 5, 60_000);
@@ -65,12 +67,37 @@ function addServerOwnedPlanFields(input: unknown, targetThb: number, dayCount: n
 
 async function requestJson(messages: Array<{ role: "system" | "user"; content: string }>): Promise<unknown> {
   const completion = await openai.chat.completions.create({
-    model,
+    model: openAiModel,
     max_completion_tokens: 8192,
     response_format: { type: "json_object" },
     messages,
   });
   return readJsonContent(completion.choices[0]?.message?.content);
+}
+
+async function requestTripPlanJson(
+  messages: Array<{ role: "system" | "user"; content: string }>,
+): Promise<unknown> {
+  const systemInstruction = messages
+    .filter((message) => message.role === "system")
+    .map((message) => message.content)
+    .join("\n\n");
+  const contents = messages
+    .filter((message) => message.role === "user")
+    .map((message) => ({
+      role: "user" as const,
+      parts: [{ text: message.content }],
+    }));
+  const response = await gemini.models.generateContent({
+    model: tripPlannerModel,
+    contents,
+    config: {
+      systemInstruction,
+      responseMimeType: "application/json",
+      maxOutputTokens: 8192,
+    },
+  });
+  return readJsonContent(response.text);
 }
 
 router.post(
@@ -89,7 +116,7 @@ router.post(
     }
 
     try {
-      const result = await requestJson([
+      const result = await requestTripPlanJson([
         {
           role: "system",
           content:
