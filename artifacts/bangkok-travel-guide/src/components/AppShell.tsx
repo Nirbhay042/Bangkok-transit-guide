@@ -14,7 +14,6 @@ import { ArrowUpRight, Bell, Camera, Menu, MessageCircle, UserRound, X } from 'l
 import { travelerNavigationCategories, type GuideCategory } from '../data/guide';
 import { SettingsMenu } from './SettingsMenu';
 import { TransitBrandLockup, TransitBrandMark } from './TransitBrandMark';
-import { MobileGuideNav } from './MobileGuideNav';
 import { PwaInstallHeaderButton } from './PwaInstallHeaderButton';
 import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
 
@@ -99,6 +98,8 @@ function HomeStyleMobileNavbar({ isTraveler, currentPath, customHeaderLinks, sit
         {customHeaderLinks.map((link) => <CustomNavigationLink key={`${link.label}-${link.href}`} link={link} onClick={() => setMenuOpen(false)} />)}
         {isTraveler && <Link href="/dashboard" onClick={() => setMenuOpen(false)}>Map</Link>}
         {isTraveler && <Link className="home-mobile-menu-link" href="/trips" onClick={() => setMenuOpen(false)}>Plan a trip</Link>}
+        {isTraveler && <Link className="home-mobile-menu-link" href="/profile" onClick={() => setMenuOpen(false)}>Profile</Link>}
+        {!isTraveler && <Link className="home-mobile-menu-link" href={`/sign-in?redirect_url=${encodeURIComponent('/profile')}`} onClick={() => setMenuOpen(false)}>Profile</Link>}
       </nav>
     </header>
   );
@@ -251,7 +252,6 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
   const guideCategoryPaths = ['/guide/hotels', '/guide/metro', '/guide/food', '/guide/places', '/guide/streets'];
   const isGuideCategoryPage = guideCategoryPaths.some((path) => currentPath === path || currentPath.startsWith(`${path}/`));
   const shouldHideFooter = hideFooter || isGuideCategoryPage;
-  const hasMobileGuideNav = currentPath === '/dashboard' || isGuideCategoryPage;
   const useHomeStyleMobileNav = currentPath === '/about' || currentPath === '/settings';
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
@@ -274,7 +274,6 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
     isTripPath ? 'planner-shell--trip-page' : '',
     currentPath === '/settings' || currentPath === '/admin' || currentPath === '/subscribe' ? 'planner-shell--settings-page' : '',
     isGuideCategoryPage ? 'planner-shell--category-page' : '',
-    hasMobileGuideNav ? 'planner-shell--mobile-guide-nav' : '',
     useHomeStyleMobileNav ? 'planner-shell--home-mobile-nav' : '',
     className ?? '',
   ].filter(Boolean).join(' ');
@@ -336,11 +335,13 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
                 </Link>
               ))}
               <Link href="/trips" onClick={() => setMobileNavOpen(false)} aria-current={isTripPath ? 'page' : undefined} className={isTripPath ? 'nav-current' : undefined} data-testid="link-plan-trip" data-nav-plan-trip="true">Plan a trip</Link>
+              <Link href="/profile" onClick={() => setMobileNavOpen(false)} aria-current={currentPath === '/profile' ? 'page' : undefined} className={`planner-mobile-profile-link${currentPath === '/profile' ? ' nav-current' : ''}`} data-testid="link-mobile-profile">Profile</Link>
             </>
           ) : (
             <>
               <Link className="nav-signin" href={`/sign-in${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} onClick={() => setMobileNavOpen(false)} data-testid="link-sign-in">Sign in</Link>
               <Link className="nav-signup" href={`/sign-up${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} onClick={() => setMobileNavOpen(false)} data-testid="link-sign-up">Sign up</Link>
+              <Link href={`/sign-in?redirect_url=${encodeURIComponent('/profile')}`} onClick={() => setMobileNavOpen(false)} className="planner-mobile-profile-link" data-testid="link-mobile-profile">Profile</Link>
             </>
           )}
           {siteSettings?.customHeaderLinks?.map((link) => (
@@ -390,7 +391,6 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
           </div>
         </div>
       </main>
-      {hasMobileGuideNav && <MobileGuideNav currentPath={currentPath} />}
       {!shouldHideFooter && <footer className="planner-footer">
         <div className="planner-footer__intro">
           <Link className="planner-footer__brand" href="/" aria-label={`${siteSettings?.siteName || 'Bangkok Transit Guide'} home`}>

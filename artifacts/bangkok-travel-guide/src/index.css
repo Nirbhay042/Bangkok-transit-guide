@@ -823,6 +823,7 @@
 .planner-topbar { min-height:70px; display:flex; align-items:center; justify-content:space-between; gap:24px; padding:12px max(5.2vw, calc((100vw - 1180px)/2)); border-bottom:1px solid #ddd6c6; background:#f8f4e9; }
 .planner-menu-toggle { display:none; }
 .planner-nav { display:flex; align-items:center; gap:18px; }
+.planner-mobile-profile-link { display:none !important; }
 .planner-nav a,.signout-link { display:inline-flex; gap:7px; align-items:center; text-decoration:none; color:#52665f; font-size:11px; font-weight:600; transition:color .2s; }
 .planner-nav a:hover,.signout-link:hover { color:#bd704e; }
 .planner-nav .nav-signin { color:#28574f; border-bottom:1px solid #bd704e; padding:8px 0; }
@@ -4732,6 +4733,9 @@ main[style*="min-height: 100dvh"] {
     font-size:14px !important;
     white-space:normal;
   }
+  .planner-shell > .planner-topbar .planner-nav > a.planner-mobile-profile-link {
+    display:flex !important;
+  }
   .planner-shell > .planner-topbar .planner-nav > .language-menu,
   .planner-shell > .planner-topbar .planner-nav > .profile-menu {
     position:relative;
@@ -7765,5 +7769,11 @@ main[style*="min-height: 100dvh"] {
 
   .trip-builder-actions > span {
     justify-content: center;
+  }
+}
+
+@media (max-width: 767px) {
+  .planner-footer__features {
+    display: none !important;
   }
 }

@@ -140,6 +140,54 @@
 .subscription-checkout {
   color: var(--guide-ink);
 }
+.subscription-checkout__payment-method-switch {
+  margin-top: 13px;
+}
+.subscription-checkout__payment-method-switch summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 7px 0;
+  color: var(--guide-blue);
+  font: 650 13px/1.4 var(--app-font-sans);
+  text-align: left;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  list-style: none;
+}
+.subscription-checkout__payment-method-switch summary::-webkit-details-marker {
+  display: none;
+}
+.subscription-checkout__payment-method-switch summary:hover {
+  color: #1d4ed8;
+}
+.subscription-checkout__payment-method-switch summary:focus-visible {
+  border-radius: 4px;
+  outline: 3px solid rgb(37 99 235 / 24%);
+  outline-offset: 3px;
+}
+.subscription-checkout__payment-region-switch {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 4px;
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  color: var(--guide-blue);
+  font: 600 13px/1.4 var(--app-font-sans);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.subscription-checkout__payment-region-switch:hover {
+  color: #1d4ed8;
+}
+.subscription-checkout__payment-region-switch:focus-visible {
+  border-radius: 4px;
+  outline: 3px solid rgb(37 99 235 / 24%);
+  outline-offset: 3px;
+}
 .subscription-checkout__auth-note a {
   color: var(--guide-blue);
 }

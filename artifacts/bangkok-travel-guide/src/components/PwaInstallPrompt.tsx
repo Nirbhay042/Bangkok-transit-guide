@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
-import { useLocation } from 'wouter';
 import { OfflinePackDownload } from './OfflinePackDownload';
 import { PWA_DOWNLOAD_REQUEST_EVENT } from './pwaInstallEvents';
+import {
+  isPwaRunningInstalled,
+  notifyPwaInstalled,
+  usePwaInstalledState,
+} from './usePwaInstalledState';
 import './PwaInstallPrompt.css';
 
 type InstallPromptChoice = { outcome: 'accepted' | 'dismissed'; platform: string };
@@ -10,16 +14,8 @@ type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<InstallPromptChoice>;
 };
-type StandaloneNavigator = Navigator & { standalone?: boolean };
-
 const DISMISSED_UNTIL_KEY = 'bkk-guide-download-dismissed-until-v3';
 const DISMISS_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
-
-function isRunningInstalled() {
-  return window.matchMedia('(display-mode: standalone)').matches
-    || window.matchMedia('(display-mode: minimal-ui)').matches
-    || (navigator as StandaloneNavigator).standalone === true;
-}
 
 function installFallbackMessage() {
   const isAppleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent)
@@ -47,15 +43,12 @@ function saveDismissal() {
 }
 
 export function PwaInstallPrompt() {
-  const [pathname] = useLocation();
+  const installed = usePwaInstalledState();
   const [visible, setVisible] = useState(false);
   const [actionMessage, setActionMessage] = useState('');
   const [mobileBannerBottom, setMobileBannerBottom] = useState<number | null>(null);
   const deferredPrompt = useRef<InstallPromptEvent | null>(null);
   const messageTimeout = useRef<number | null>(null);
-  const hasMobileGuideNav = pathname === '/dashboard'
-    || ['/guide/hotels', '/guide/metro', '/guide/food', '/guide/places', '/guide/streets']
-      .some((path) => pathname === path || pathname.startsWith(`${path}/`));
 
   const showActionMessage = useCallback((message: string) => {
     setActionMessage(message);
@@ -68,7 +61,7 @@ export function PwaInstallPrompt() {
 
   const handleDownloadRequest = useCallback(() => {
     setVisible(true);
-    if (isRunningInstalled()) {
+    if (installed || isPwaRunningInstalled()) {
       showActionMessage('This app is already downloaded.');
       return;
     }
@@ -84,12 +77,12 @@ export function PwaInstallPrompt() {
       try {
         await promptEvent.prompt();
         const choice = await promptEvent.userChoice;
-        if (choice.outcome === 'accepted') showActionMessage('This app is already downloaded.');
+        if (choice.outcome === 'accepted') notifyPwaInstalled();
       } catch {
         showActionMessage(installFallbackMessage());
       }
     })();
-  }, [showActionMessage]);
+  }, [installed, showActionMessage]);
 
   useEffect(() => {
     if (!readDismissal()) setVisible(true);
@@ -100,23 +93,17 @@ export function PwaInstallPrompt() {
     };
     const onAppInstalled = () => {
       deferredPrompt.current = null;
-      showActionMessage('This app is already downloaded.');
-    };
-    const displayMode = window.matchMedia('(display-mode: standalone)');
-    const onDisplayModeChange = () => {
-      if (isRunningInstalled()) showActionMessage('This app is already downloaded.');
+      notifyPwaInstalled();
     };
 
     window.addEventListener('beforeinstallprompt', captureInstallPrompt);
     window.addEventListener('appinstalled', onAppInstalled);
     window.addEventListener(PWA_DOWNLOAD_REQUEST_EVENT, handleDownloadRequest);
-    displayMode.addEventListener?.('change', onDisplayModeChange);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', captureInstallPrompt);
       window.removeEventListener('appinstalled', onAppInstalled);
       window.removeEventListener(PWA_DOWNLOAD_REQUEST_EVENT, handleDownloadRequest);
-      displayMode.removeEventListener?.('change', onDisplayModeChange);
       if (messageTimeout.current !== null) window.clearTimeout(messageTimeout.current);
     };
   }, [handleDownloadRequest, showActionMessage]);
@@ -144,7 +131,7 @@ export function PwaInstallPrompt() {
 
       const top = consentBanner.getBoundingClientRect().top;
       const offsetAboveConsent = Math.ceil(window.innerHeight - top + 8);
-      setMobileBannerBottom(Math.max(hasMobileGuideNav ? 82 : 10, offsetAboveConsent));
+      setMobileBannerBottom(Math.max(10, offsetAboveConsent));
     };
 
     const mutationObserver = new MutationObserver(updatePosition);
@@ -159,7 +146,7 @@ export function PwaInstallPrompt() {
       window.removeEventListener('resize', updatePosition);
       mobileViewport.removeEventListener('change', updatePosition);
     };
-  }, [hasMobileGuideNav]);
+  }, []);
 
   const dismiss = () => {
     saveDismissal();
@@ -167,8 +154,8 @@ export function PwaInstallPrompt() {
   };
 
   return (
-    <aside
-      className={`pwa-install-banner${hasMobileGuideNav ? ' pwa-install-banner--above-mobile-nav' : ''}`}
+    installed ? null : <aside
+      className="pwa-install-banner"
       style={mobileBannerBottom === null ? undefined : { bottom: `${mobileBannerBottom}px` }}
       role="region"
       aria-label="Download"

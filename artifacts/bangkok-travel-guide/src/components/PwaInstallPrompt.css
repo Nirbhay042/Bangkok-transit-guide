@@ -204,10 +204,6 @@
     border-radius: 15px;
   }
 
-  .pwa-install-banner--above-mobile-nav {
-    bottom: calc(82px + env(safe-area-inset-bottom));
-  }
-
   .pwa-install-banner__copy strong {
     font-size: 12px;
   }

@@ -1,7 +1,11 @@
 import { Download } from 'lucide-react';
 import { requestDownloadAction } from './pwaInstallEvents';
+import { usePwaInstalledState } from './usePwaInstalledState';
 
 export function PwaInstallHeaderButton() {
+  const installed = usePwaInstalledState();
+  if (installed) return null;
+
   return (
     <button
       className="pwa-install-header-button"
