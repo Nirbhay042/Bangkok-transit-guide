@@ -51,7 +51,8 @@ function formatMoney(amountMinor: number, currency: string) {
       currency,
     }).resolvedOptions().maximumFractionDigits ?? 2;
     return new Intl.NumberFormat(undefined, { style: 'currency', currency })
-      .format(amountMinor / (10 ** fractionDigits));
+      .format(amountMinor / (10 ** fractionDigits))
+      .replace(/^US(?=\$)/u, '');
   } catch {
     return `${(amountMinor / 100).toFixed(2)} ${currency}`;
   }
@@ -292,7 +293,7 @@ export default function SubscriptionCheckout() {
                 </p>
                 {config?.amountMinor != null && config.currency && (
                   <div className="subscription-checkout__price" data-testid="text-plan-price">
-                    <strong>{formatMoney(config.amountMinor, config.currency)}</strong>
+                    <strong>{formatMoney(config.amountMinor, config.currency)}/week</strong>
                     {config.durationDays != null && <span>one-time · {config.durationDays} days</span>}
                   </div>
                 )}

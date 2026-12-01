@@ -397,7 +397,7 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
               <span class="inline-flex rounded-full border border-white/30 bg-white/15 px-3 py-1 text-xs font-semibold">${escapeHtml(copy.duration)}</span>
               <h3 class="mt-5 text-2xl font-extrabold leading-tight">${escapeHtml(copy.passName)}</h3>
               <div class="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span class="text-4xl font-extrabold tracking-tight">US$2.00</span>
+                <span class="text-4xl font-extrabold tracking-tight">$2.00/week</span>
                 <span class="text-sm text-blue-100">${escapeHtml(copy.oneTime)}</span>
               </div>
             </div>
