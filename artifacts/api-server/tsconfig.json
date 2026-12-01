@@ -18,8 +18,5 @@
     {
       "path": "../../lib/integrations-openai-ai-server"
     },
-    {
-      "path": "../../lib/integrations-gemini-ai"
-    }
   ]
 }
