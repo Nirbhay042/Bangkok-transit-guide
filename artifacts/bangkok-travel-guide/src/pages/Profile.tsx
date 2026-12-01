@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useAuth } from '../lib/auth-client';
-import { ArrowRight, Bookmark, LogOut, MapPin, Medal, Settings2, X } from 'lucide-react';
-import { useGetPoints, useGetProfile, useListFavorites, useListMapSavedLocations, useRemoveFavorite, useRemoveMapSavedLocation, useSaveProfile, getGetProfileQueryKey, getGetPointsQueryKey, getListFavoritesQueryKey, getListMapSavedLocationsQueryKey } from '@workspace/api-client-react';
+import { ArrowRight, Bookmark, LogOut, MapPin, Settings2, X } from 'lucide-react';
+import { useGetProfile, useListFavorites, useListMapSavedLocations, useRemoveFavorite, useRemoveMapSavedLocation, useSaveProfile, getGetProfileQueryKey, getListFavoritesQueryKey, getListMapSavedLocationsQueryKey } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { AppShell, ErrorPanel, LoadingPanel, SignInNudge } from '../components/AppShell';
 import { guideEntries } from '../data/guide';
@@ -25,7 +25,6 @@ export default function Profile({ showProfileSummary = true }: { showProfileSumm
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
   const profile = useGetProfile({ query: { enabled: !!isSignedIn, queryKey: getGetProfileQueryKey() }, request: { credentials: 'include' } });
-  const points = useGetPoints({ query: { enabled: !!isSignedIn && showProfileSummary, queryKey: getGetPointsQueryKey() }, request: { credentials: 'include' } });
   const favorites = useListFavorites({ query: { enabled: !!isSignedIn, queryKey: getListFavoritesQueryKey() }, request: { credentials: 'include' } });
   const savedMapLocations = useListMapSavedLocations({ query: { enabled: !!isSignedIn, queryKey: getListMapSavedLocationsQueryKey() }, request: { credentials: 'include' } });
   const removeFavorite = useRemoveFavorite({ request: { credentials: 'include' } });
@@ -79,7 +78,7 @@ export default function Profile({ showProfileSummary = true }: { showProfileSumm
   }
 
   if (!isLoaded) return <div className="page-shell"><LoadingPanel /></div>;
-  if (!isSignedIn) return <AppShell eyebrow="Your corner of the city" title="A trip that feels like yours." intro="Sign in to see your saved places, trip plans and traveler points."><SignInNudge>Sign in to open your private traveler profile.</SignInNudge></AppShell>;
+  if (!isSignedIn) return <AppShell eyebrow="Your corner of the city" title="A trip that feels like yours." intro="Sign in to see your saved places and trip plans."><SignInNudge>Sign in to open your private traveler profile.</SignInNudge></AppShell>;
   if (profile.isLoading) return <AppShell eyebrow="Your corner of the city" title="Welcome back."><LoadingPanel /></AppShell>;
   const saveName = () => {
     if (!displayName.trim()) return;
@@ -101,12 +100,6 @@ export default function Profile({ showProfileSummary = true }: { showProfileSumm
           {saveProfile.isError && <p className="form-error">Your profile could not be saved. Please try again.</p>}
           {profile.isError && <ErrorPanel message="Your profile is not available right now." retry={() => profile.refetch()} />}
           <button className="text-button account-link" onClick={() => openUserProfile()}>Change password <ArrowRight size={14} /></button>
-        </section>
-        <section className="points-card">
-          <div className="points-top"><div className="points-icon"><Medal size={20} /></div><span className="mini-label">TRAVELER POINTS</span></div>
-          <strong className="points-total">{points.data?.balance ?? '—'}</strong><p>Share helpful local notes to earn points.</p>
-          <small>Non-cash points: 10 per review, 3 per discussion, 2 per reply. No cash value.</small>
-          <div className="points-activity">{(points.data?.events ?? []).slice(0, 3).map((event) => <div key={event.id}><span><b>+{event.points}</b> {event.reason}</span><time>{new Date(event.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</time></div>)}</div>
         </section>
       </div>}
       {!showProfileSummary && (

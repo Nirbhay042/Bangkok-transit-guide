@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -127,6 +127,8 @@ export default function Trips() {
   const [showCreate, setShowCreate] = useState(true);
   const [planError, setPlanError] = useState("");
   const [locationError, setLocationError] = useState("");
+  const [interestOpen, setInterestOpen] = useState(false);
+  const interestFieldRef = useRef<HTMLDivElement>(null);
   const [origin, setOrigin] = useState<TripPlannerLocation | null>(null);
   const [destinationRows, setDestinationRows] = useState<DestinationRow[]>([
     { key: "destination-1", location: null },
@@ -138,6 +140,16 @@ export default function Trips() {
   useEffect(() => {
     if (trips.isSuccess && tripCount === 0) setShowCreate(true);
   }, [trips.isSuccess, tripCount]);
+
+  useEffect(() => {
+    const closeInterestPickerOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !interestFieldRef.current?.contains(event.target)) {
+        setInterestOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", closeInterestPickerOutside);
+    return () => document.removeEventListener("pointerdown", closeInterestPickerOutside);
+  }, []);
 
   if (!isLoaded) return <div className="page-shell"><LoadingPanel /></div>;
   if (!isSignedIn) {
@@ -489,32 +501,44 @@ export default function Trips() {
                         <option value="packed">See more each day</option>
                       </select>
                     </label>
-                    <div className="trip-interest-field">
+                    <div className="trip-interest-field" ref={interestFieldRef}>
                       <label htmlFor="input-trip-interests">Interests</label>
                       <input
                         id="input-trip-interests"
                         placeholder="temples, street food, markets"
                         maxLength={600}
                         {...plannerForm.register("interests")}
+                        onFocus={() => setInterestOpen(true)}
+                        onClick={() => setInterestOpen(true)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Escape") setInterestOpen(false);
+                        }}
+                        aria-expanded={interestOpen}
+                        aria-controls="trip-interest-options"
                         data-testid="input-trip-interests"
                       />
-                      <div className="trip-interest-picker" role="group" aria-label="Interest options">
-                        {suggestedInterests.map((interest) => {
-                          const selected = selectedInterests.has(interest.toLowerCase());
-                          return (
-                            <button
-                              key={interest}
-                              className={`trip-interest-chip${selected ? " is-selected" : ""}`}
-                              type="button"
-                              aria-pressed={selected}
-                              onClick={() => toggleInterest(interest)}
-                              data-testid={`button-interest-${interest.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-                            >
-                              {interest}
-                            </button>
-                          );
-                        })}
-                      </div>
+                      {interestOpen && (
+                        <div id="trip-interest-options" className="trip-interest-picker" role="group" aria-label="Interest options">
+                          <p className="trip-interest-picker__hint">Choose one or more interests.</p>
+                          <div>
+                            {suggestedInterests.map((interest) => {
+                              const selected = selectedInterests.has(interest.toLowerCase());
+                              return (
+                                <button
+                                  key={interest}
+                                  className={`trip-interest-chip${selected ? " is-selected" : ""}`}
+                                  type="button"
+                                  aria-pressed={selected}
+                                  onClick={() => toggleInterest(interest)}
+                                  data-testid={`button-interest-${interest.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                                >
+                                  {interest}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
                     </div>
                     {plannerForm.formState.errors.interests && (
                       <p className="trip-field-error" role="alert">{plannerForm.formState.errors.interests.message}</p>
@@ -532,14 +556,6 @@ export default function Trips() {
                       <li><Check size={15} /> General transport suggestions</li>
                       <li><Check size={15} /> Saved as an editable itinerary</li>
                     </ul>
-                  </div>
-                  <div className="trip-builder-budget-note">
-                    <strong>About the budget</strong>
-                    <p>Your total trip budget is split across days. The plan shows hotel research and the site’s rail fare estimates where available; food and entry costs are not included.</p>
-                  </div>
-                  <div className="trip-builder-budget-note">
-                    <strong>About transport</strong>
-                    <p>Rail fares use the site’s current formulas when a matching route is available. They are not official live quotes; confirm with the operator before travelling.</p>
                   </div>
                 </aside>
               </div>

@@ -1,0 +1,49 @@
+@media (max-width: 767px) {
+  .profile-nav-preview--arranged .traveler-hub-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    overflow: visible;
+    padding: 0 0 14px;
+    border-right: 0;
+    border-bottom: 1px solid var(--guide-line);
+  }
+
+  .profile-nav-preview--arranged .traveler-hub-nav a {
+    display: flex;
+    min-width: 0;
+    min-height: 70px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 5px;
+    border: 1px solid var(--guide-line);
+    border-radius: 14px;
+    background: #fff;
+    font-size: 11px;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .profile-nav-preview--arranged .traveler-hub-nav a svg {
+    color: #64748b;
+  }
+
+  .profile-nav-preview--arranged .traveler-hub-nav a:hover {
+    border-color: #b7c9f5;
+    background: #f7f9ff;
+    color: var(--guide-ink);
+  }
+
+  .profile-nav-preview--arranged .traveler-hub-nav a.active {
+    border-color: var(--guide-blue);
+    background: #edf3ff;
+    color: var(--guide-blue);
+  }
+
+  .profile-nav-preview--arranged .traveler-hub-nav a.active svg {
+    color: var(--guide-blue);
+  }
+}
