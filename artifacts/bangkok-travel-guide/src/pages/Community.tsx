@@ -136,16 +136,19 @@ export default function Community() {
         />
         <span id="community-message-hint" className="sr-only">Write at least 10 characters. A short title will be created from the start of your message.</span>
         <div className="community-composer-footer">
-          <label htmlFor="community-post-topic">Category <span>optional</span></label>
-          <select
-            id="community-post-topic"
-            value={postTopic}
-            onChange={(event) => setPostTopic(event.target.value)}
-            data-testid="select-community-topic"
-          >
-            <option value="">Choose a topic</option>
-            {postTopics.map((item) => <option key={item} value={item}>{item}</option>)}
-          </select>
+          <div className="community-category-control">
+            <label className="sr-only" htmlFor="community-post-topic">Category</label>
+            <select
+              id="community-post-topic"
+              value={postTopic}
+              onChange={(event) => setPostTopic(event.target.value)}
+              data-testid="select-community-topic"
+            >
+              <option value="">Category</option>
+              {postTopics.map((item) => <option key={item} value={item}>{item}</option>)}
+            </select>
+            <span className="community-category-hint">Optional</span>
+          </div>
           <button
             type="submit"
             className="community-send-button"
