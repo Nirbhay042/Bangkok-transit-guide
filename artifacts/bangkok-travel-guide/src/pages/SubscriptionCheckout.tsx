@@ -32,6 +32,7 @@ type RazorpayOptions = {
   amount: number;
   currency: string;
   name: string;
+  image: string;
   description: string;
   handler: (response: RazorpaySuccess) => void;
   modal: { ondismiss: () => void };
@@ -180,6 +181,7 @@ export default function SubscriptionCheckout() {
       amount: session.amountMinor,
       currency: session.currency,
       name: 'Bangkok Transit Guide',
+      image: new URL(`${import.meta.env.BASE_URL}bangkok-transit-guide-symbol.png`, window.location.origin).toString(),
       description: session.planDescription || session.planName,
       theme: { color: '#2563eb' },
       modal: {
