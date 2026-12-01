@@ -1,5 +1,6 @@
 const allowedOrigins = new Set(
   [
+    "https://bangkoktransitguide.com",
     "https://bangkoktransitguide.replit.app",
     ...(process.env.ALLOWED_ORIGINS ?? "").split(","),
     ...(process.env.REPLIT_DOMAINS ?? "").split(","),

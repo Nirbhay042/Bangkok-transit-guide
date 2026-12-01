@@ -799,7 +799,7 @@ export default function AdminContentWorkspace() {
                   <Field label="Keywords" wide hint="Comma-separated · up to 20"><input data-testid="input-seo-keywords" value={seoDraft.keywords} onChange={(event) => changeSeo("keywords", event.target.value)} placeholder="Bangkok, transit, travel guide" /></Field>
                   <label className="cw-check"><input type="checkbox" data-testid="check-seo-noindex" checked={seoDraft.noIndex} onChange={(event) => changeSeo("noIndex", event.target.checked)} />Tell search engines not to index this page</label>
                   <div className="cw-seo-preview cw-field--wide" aria-label="Search result preview">
-                    <small>{selectedPath === "/" ? "BangkokTransitGuide.replit.app" : `BangkokTransitGuide.replit.app${selectedPath}`}</small>
+                    <small>{selectedPath === "/" ? "bangkoktransitguide.com" : `bangkoktransitguide.com${selectedPath}`}</small>
                     <strong>{seoDraft.title || "Page title preview"}</strong>
                     <p>{seoDraft.description || "Your search description will appear here once added."}</p>
                   </div>

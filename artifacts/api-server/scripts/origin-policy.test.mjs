@@ -9,8 +9,9 @@ delete process.env.REPLIT_DEV_DOMAIN;
 const { isAllowedApiRequestOrigin, isAllowedOrigin } = await import("../src/lib/originPolicy.ts");
 
 test("allows the canonical published site", () => {
+  assert.equal(isAllowedOrigin("https://bangkoktransitguide.com"), true);
+  assert.equal(isAllowedOrigin("https://BANGKOKTRANSITGUIDE.COM"), true);
   assert.equal(isAllowedOrigin("https://bangkoktransitguide.replit.app"), true);
-  assert.equal(isAllowedOrigin("https://BANGKOKTRANSITGUIDE.REPLIT.APP"), true);
 });
 
 test("allows explicitly configured preview origins", () => {
@@ -19,7 +20,7 @@ test("allows explicitly configured preview origins", () => {
 });
 
 test("does not allow lookalike or malformed origins", () => {
-  assert.equal(isAllowedOrigin("https://bangkoktransitguide.replit.app.attacker.invalid"), false);
+  assert.equal(isAllowedOrigin("https://bangkoktransitguide.com.attacker.invalid"), false);
   assert.equal(isAllowedOrigin("not-an-origin"), false);
   assert.equal(isAllowedOrigin("null"), false);
 });
@@ -32,6 +33,6 @@ test("blocks cross-site unsafe API methods before route handlers", () => {
 
 test("allows safe methods and requests from approved origins", () => {
   assert.equal(isAllowedApiRequestOrigin("GET", "https://attacker.invalid", "cross-site"), true);
-  assert.equal(isAllowedApiRequestOrigin("POST", "https://bangkoktransitguide.replit.app", "same-origin"), true);
+  assert.equal(isAllowedApiRequestOrigin("POST", "https://bangkoktransitguide.com", "same-origin"), true);
   assert.equal(isAllowedApiRequestOrigin("PUT", null, null), true);
 });

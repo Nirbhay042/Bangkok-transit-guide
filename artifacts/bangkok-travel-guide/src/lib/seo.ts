@@ -1,6 +1,6 @@
 import { guideEntries, type GuideEntry } from '../data/guide';
 
-export const SITE_ORIGIN = 'https://BangkokTransitGuide.replit.app';
+export const SITE_ORIGIN = 'https://bangkoktransitguide.com';
 export const DEFAULT_SOCIAL_IMAGE = `${SITE_ORIGIN}/og-image.png`;
 
 export type SeoFaq = {

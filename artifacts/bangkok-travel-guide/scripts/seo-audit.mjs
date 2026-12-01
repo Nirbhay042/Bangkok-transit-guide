@@ -8,8 +8,8 @@ const socialImage = await readFile(path.join(outputRoot, 'og-image.png'));
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 if (urls.length < 20) throw new Error(`Expected at least 20 useful public URLs in sitemap; found ${urls.length}.`);
 if (new Set(urls).size !== urls.length) throw new Error('Sitemap contains duplicate canonical URLs.');
-if (!robots.includes('https://BangkokTransitGuide.replit.app/sitemap.xml')) throw new Error('robots.txt does not declare the production sitemap.');
-if (!robots.includes('https://BangkokTransitGuide.replit.app/api/cms-sitemap.xml')) throw new Error('robots.txt does not declare the dynamic CMS sitemap.');
+if (!robots.includes('https://bangkoktransitguide.com/sitemap.xml')) throw new Error('robots.txt does not declare the production sitemap.');
+if (!robots.includes('https://bangkoktransitguide.com/api/cms-sitemap.xml')) throw new Error('robots.txt does not declare the dynamic CMS sitemap.');
 if (socialImage.toString('ascii', 1, 4) !== 'PNG') throw new Error('Open Graph image is not a PNG file.');
 if (socialImage.readUInt32BE(16) !== 1200 || socialImage.readUInt32BE(20) !== 630) {
   throw new Error('Open Graph image must be 1200×630 pixels.');
@@ -45,7 +45,7 @@ for (const url of urls) {
   if (renderedFaqCount !== structuredFaqCount) {
     throw new Error(`FAQ content and structured data do not match on ${parsed.pathname}.`);
   }
-  if (ogImage !== 'https://BangkokTransitGuide.replit.app/og-image.png' || twitterImage !== ogImage || ogImageType !== 'image/png') {
+  if (ogImage !== 'https://bangkoktransitguide.com/og-image.png' || twitterImage !== ogImage || ogImageType !== 'image/png') {
     throw new Error(`Missing or inconsistent PNG social image tags on ${parsed.pathname}`);
   }
 

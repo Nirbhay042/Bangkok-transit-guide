@@ -9,6 +9,7 @@ import { isAllowedApiRequestOrigin, isAllowedOrigin } from "./lib/originPolicy";
 import { recordApiError } from "./lib/errorMonitoring";
 import { apiMetricsMiddleware, startApiMonitoring } from "./lib/apiMonitoring";
 import { apiRouteLabel } from "./lib/apiMetricPolicy";
+import { canonicalRedirectForHost } from "./lib/canonicalDomain";
 import { apiWriteRateLimit } from "./middlewares/apiWriteRateLimit";
 import { firebaseAuthMiddleware } from "./middlewares/firebaseAuth";
 
@@ -17,6 +18,19 @@ startApiMonitoring();
 
 const isProduction = process.env.NODE_ENV === "production";
 app.disable("x-powered-by");
+app.set("trust proxy", 1);
+app.use((req, res, next) => {
+  const redirectUrl = canonicalRedirectForHost(
+    req.hostname,
+    req.originalUrl,
+    isProduction,
+  );
+  if (!redirectUrl) {
+    next();
+    return;
+  }
+  res.redirect(308, redirectUrl);
+});
 
 app.use(helmet({
   contentSecurityPolicy: {
@@ -85,7 +99,6 @@ app.use(
   }),
 );
 app.use(apiMetricsMiddleware);
-app.set("trust proxy", 1);
 app.use((req, res, next) => {
   const isApiRequest = req.path.startsWith("/api/");
   res.once("finish", () => {

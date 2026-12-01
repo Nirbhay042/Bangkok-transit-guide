@@ -16,11 +16,27 @@ import { writeAdminAuditEvent } from "../lib/errorMonitoring";
 import { isAllowedOrigin } from "../lib/originPolicy";
 
 const router: IRouter = Router();
-const siteOrigin = "https://BangkokTransitGuide.replit.app";
+const siteOrigin = "https://bangkoktransitguide.com";
+const legacySiteHost = "bangkoktransitguide.replit.app";
+
+function canonicalDestination(value: string): string {
+  try {
+    const url = new URL(value);
+    if (url.hostname.toLowerCase() === legacySiteHost) {
+      url.protocol = "https:";
+      url.hostname = new URL(siteOrigin).hostname;
+      url.port = "";
+    }
+    return url.href;
+  } catch {
+    return value;
+  }
+}
 
 function redirectResponse(item: typeof siteRedirectsTable.$inferSelect) {
   return {
     ...item,
+    destinationPath: canonicalDestination(item.destinationPath),
     createdAt: item.createdAt.toISOString(),
     updatedAt: item.updatedAt.toISOString(),
   };
@@ -53,7 +69,7 @@ function normalizeDestination(value: string): { value: string; internalPath: str
   try {
     const url = new URL(value);
     if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) return null;
-    return { value: url.href, internalPath: null };
+    return { value: canonicalDestination(url.href), internalPath: null };
   } catch {
     return null;
   }

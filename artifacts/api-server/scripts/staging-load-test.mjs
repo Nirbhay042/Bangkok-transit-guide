@@ -1,6 +1,6 @@
 import { performance } from "node:perf_hooks";
 
-const productionHost = "bangkoktransitguide.replit.app";
+const productionHost = "bangkoktransitguide.com";
 const stagingUrlValue = process.env.STAGING_BASE_URL;
 const confirmation = process.env.STAGING_LOAD_TEST_CONFIRM;
 const confirmationPhrase = "I_OWN_THIS_STAGING_DEPLOYMENT";

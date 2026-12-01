@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://BangkokTransitGuide.replit.app/sitemap.xml
-Sitemap: https://BangkokTransitGuide.replit.app/api/cms-sitemap.xml
+Sitemap: https://bangkoktransitguide.com/sitemap.xml
+Sitemap: https://bangkoktransitguide.com/api/cms-sitemap.xml

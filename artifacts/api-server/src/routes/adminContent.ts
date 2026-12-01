@@ -32,7 +32,8 @@ import { writeAdminAuditEvent } from "../lib/errorMonitoring";
 import { isAllowedOrigin } from "../lib/originPolicy";
 
 const router: IRouter = Router();
-const PUBLIC_SITE_ORIGIN = "https://BangkokTransitGuide.replit.app";
+const PUBLIC_SITE_ORIGIN = "https://bangkoktransitguide.com";
+const LEGACY_REPLIT_HOST = "bangkoktransitguide.replit.app";
 type SiteNavigationLink = { label: string; href: string };
 
 const defaultSettings = {
@@ -56,6 +57,39 @@ const defaultSettings = {
 
 const allowedContentTypes = new Set(["page", "blog", "announcement", "faq", "banner", "media"]);
 const allowedStatuses = new Set(["draft", "published", "scheduled"]);
+
+function canonicalPublicUrl(value: string | null | undefined): string | null | undefined {
+  if (!value) return value;
+  try {
+    const url = new URL(value);
+    if (url.hostname.toLowerCase() !== LEGACY_REPLIT_HOST) return value;
+    url.protocol = "https:";
+    url.hostname = "bangkoktransitguide.com";
+    url.port = "";
+    return url.toString();
+  } catch {
+    return value;
+  }
+}
+
+function canonicalizeSettings(settings: typeof defaultSettings): typeof defaultSettings {
+  const canonicalizeLinks = (links: SiteNavigationLink[]) =>
+    links.map((link) => ({ ...link, href: canonicalPublicUrl(link.href) ?? link.href }));
+  return {
+    ...settings,
+    logoUrl: canonicalPublicUrl(settings.logoUrl) ?? settings.logoUrl,
+    faviconUrl: canonicalPublicUrl(settings.faviconUrl) ?? settings.faviconUrl,
+    socialLinks: {
+      instagram: canonicalPublicUrl(settings.socialLinks.instagram) ?? settings.socialLinks.instagram,
+      facebook: canonicalPublicUrl(settings.socialLinks.facebook) ?? settings.socialLinks.facebook,
+      youtube: canonicalPublicUrl(settings.socialLinks.youtube) ?? settings.socialLinks.youtube,
+      x: canonicalPublicUrl(settings.socialLinks.x) ?? settings.socialLinks.x,
+    },
+    customHeaderLinks: canonicalizeLinks(settings.customHeaderLinks),
+    customFooterLinks: canonicalizeLinks(settings.customFooterLinks),
+  };
+}
+
 const seoPaths = new Set([
   "/", "/about", "/privacy-policy", "/terms-of-use", "/photo-credits", "/feedback",
   "/guide/hotels", "/guide/food", "/guide/metro", "/guide/metro/info",
@@ -79,6 +113,8 @@ function requireSameOrigin(
 function contentResponse(item: typeof siteContentItemsTable.$inferSelect) {
   return {
     ...item,
+    canonicalUrl: canonicalPublicUrl(item.canonicalUrl),
+    ogImageUrl: canonicalPublicUrl(item.ogImageUrl),
     noIndex: item.noIndex === "true",
     scheduledAt: item.scheduledAt?.toISOString() ?? null,
     publishedAt: item.publishedAt?.toISOString() ?? null,
@@ -100,8 +136,8 @@ function publicContentResponse(item: typeof siteContentItemsTable.$inferSelect) 
     imageAlt: item.imageAlt,
     seoTitle: item.seoTitle,
     metaDescription: item.metaDescription,
-    canonicalUrl: item.canonicalUrl,
-    ogImageUrl: item.ogImageUrl,
+    canonicalUrl: canonicalPublicUrl(item.canonicalUrl),
+    ogImageUrl: canonicalPublicUrl(item.ogImageUrl),
     noIndex: item.noIndex === "true",
     publishedAt: item.publishedAt?.toISOString() ?? item.scheduledAt?.toISOString() ?? null,
   };
@@ -110,7 +146,7 @@ function publicContentResponse(item: typeof siteContentItemsTable.$inferSelect) 
 function isSafeExternalUrl(value: string | null | undefined): boolean {
   if (!value) return true;
   try {
-    const parsed = new URL(value, "https://BangkokTransitGuide.replit.app");
+    const parsed = new URL(value, PUBLIC_SITE_ORIGIN);
     return parsed.protocol === "https:" || parsed.protocol === "http:";
   } catch {
     return false;
@@ -159,13 +195,13 @@ async function readSettings(): Promise<typeof defaultSettings> {
     .where(eq(siteSettingsTable.key, "public"))
     .limit(1);
   const candidate = row?.value ?? {};
-  return {
+  return canonicalizeSettings({
     ...defaultSettings,
     ...candidate,
     socialLinks: { ...defaultSettings.socialLinks, ...(candidate.socialLinks as object ?? {}) },
     customHeaderLinks: Array.isArray(candidate.customHeaderLinks) ? candidate.customHeaderLinks : [],
     customFooterLinks: Array.isArray(candidate.customFooterLinks) ? candidate.customFooterLinks : [],
-  } as typeof defaultSettings;
+  } as typeof defaultSettings);
 }
 
 router.get("/admin/content", requireAuth, requireAdmin, async (req, res): Promise<void> => {
@@ -443,7 +479,7 @@ router.get("/cms-sitemap.xml", async (req, res): Promise<void> => {
       if (!["page", "blog", "faq"].includes(item.contentType) || item.noIndex === "true") return [];
       const route = `/content/${encodeURIComponent(item.slug)}`;
       if (blockedPaths.has(route)) return [];
-      const url = new URL(item.canonicalUrl || route, PUBLIC_SITE_ORIGIN);
+      const url = new URL(canonicalPublicUrl(item.canonicalUrl) || route, PUBLIC_SITE_ORIGIN);
       if (url.origin !== new URL(PUBLIC_SITE_ORIGIN).origin || url.search || url.hash) return [];
       return [`  <url><loc>${escapeXml(url.href)}</loc><lastmod>${item.updatedAt.toISOString().slice(0, 10)}</lastmod></url>`];
     }).join("\n");
@@ -647,7 +683,13 @@ router.get("/seo", async (req, res): Promise<void> => {
     const [item] = await db.select().from(siteSeoOverridesTable).where(eq(siteSeoOverridesTable.path, path)).limit(1);
     res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
     res.json(GetPublicSeoOverrideResponse.parse({
-      override: item ? { ...item, noIndex: item.noIndex === "true", updatedAt: item.updatedAt.toISOString() } : null,
+      override: item ? {
+        ...item,
+        canonicalUrl: canonicalPublicUrl(item.canonicalUrl),
+        socialImageUrl: canonicalPublicUrl(item.socialImageUrl),
+        noIndex: item.noIndex === "true",
+        updatedAt: item.updatedAt.toISOString(),
+      } : null,
     }));
   } catch (error) {
     req.log.error({ err: error }, "Public SEO metadata lookup failed");
