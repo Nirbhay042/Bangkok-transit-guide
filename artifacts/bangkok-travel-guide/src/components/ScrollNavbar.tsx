@@ -121,11 +121,10 @@ export function ScrollNavbar() {
               <>
                 <Link href={`/sign-in?redirect_url=${encodeURIComponent('/dashboard')}`} data-testid="link-scroll-guest-map">Map</Link>
                 <Link href={`/sign-in?redirect_url=${encodeURIComponent('/trips')}`} data-testid="link-scroll-guest-plan-trip">Plan a trip</Link>
-                <Link href={`/sign-in?redirect_url=${encodeURIComponent('/profile')}`} data-testid="link-scroll-guest-profile">Profile</Link>
               </>
             )}
             <LanguageMenu />
-            {isLoaded && isSignedIn ? <ProfileMenu /> : isLoaded && (
+            {isLoaded && isSignedIn ? <ProfileMenu iconOnly /> : isLoaded && (
               <div className="scroll-nav-auth">
                 <Link href="/sign-in" data-testid="link-scroll-sign-in">Sign in</Link>
                 <Link className="scroll-nav-signup" href="/sign-up" data-testid="link-scroll-sign-up">Sign up</Link>
@@ -144,7 +143,7 @@ export function ScrollNavbar() {
               >{categoryLabels[category]}</Link>
             ))}
             <Link href="/trips" aria-current={currentPath === '/trips' || currentPath.startsWith('/trips/') || currentPath.startsWith('/shared-trips/') ? 'page' : undefined} data-testid="link-scroll-plan-trip">Plan a trip</Link>
-            <ProfileMenu />
+            <ProfileMenu iconOnly />
           </>
         ) : (
           <>

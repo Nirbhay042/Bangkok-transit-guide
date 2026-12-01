@@ -661,7 +661,6 @@ export default function Home() {
             <>
               <Link href={`/sign-in?redirect_url=${encodeURIComponent('/dashboard')}`} onClick={() => setMenuOpen(false)} data-testid="link-home-guest-map">Map</Link>
               <Link href={`/sign-in?redirect_url=${encodeURIComponent('/trips')}`} onClick={() => setMenuOpen(false)} data-testid="link-home-guest-plan-trip">Plan a trip</Link>
-              <Link className="home-mobile-menu-link" href={`/sign-in?redirect_url=${encodeURIComponent('/profile')}`} onClick={() => setMenuOpen(false)} data-testid="link-home-guest-profile">Profile</Link>
             </>
           )}
           {isTraveler && (
@@ -670,11 +669,6 @@ export default function Home() {
           {isTraveler && (
             <Link className="home-mobile-menu-link" href="/trips" onClick={() => setMenuOpen(false)} data-testid="link-home-mobile-plan-trip">
               Plan a trip
-            </Link>
-          )}
-          {isTraveler && (
-            <Link className="home-mobile-menu-link" href="/profile" onClick={() => setMenuOpen(false)} data-testid="link-home-mobile-profile">
-              Profile
             </Link>
           )}
         </nav>
@@ -692,11 +686,11 @@ export default function Home() {
             <Link className="home-icon-action" href="/notifications" aria-label="Notifications" title="Notifications" data-testid="link-home-notifications">
               <Bell size={18} aria-hidden="true" />
             </Link>
-            <SettingsMenu />
             <div className="auth-actions" aria-label="Account">
               <Link className="auth-link-sign-in" href="/sign-in" data-testid="link-sign-in">Sign in</Link>
               <Link className="auth-link-sign-up" href="/sign-up" data-testid="link-sign-up">Sign up</Link>
             </div>
+            <SettingsMenu />
           </div>
         )}
       </header>

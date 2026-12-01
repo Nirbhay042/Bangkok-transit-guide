@@ -64,13 +64,13 @@ function HomeStyleMobileNavbar({ isTraveler, currentPath, customHeaderLinks, sit
         <Link className="home-icon-action" href="/notifications" aria-label="Notifications" title="Notifications">
           <Bell size={18} aria-hidden="true" />
         </Link>
-        <SettingsMenu />
         {!isTraveler && (
           <div className="auth-actions" aria-label="Account">
             <Link className="auth-link-sign-in" href="/sign-in">Sign in</Link>
             <Link className="auth-link-sign-up" href="/sign-up">Sign up</Link>
           </div>
         )}
+        <SettingsMenu />
       </div>
       <button
         ref={toggleRef}
@@ -98,8 +98,6 @@ function HomeStyleMobileNavbar({ isTraveler, currentPath, customHeaderLinks, sit
         {customHeaderLinks.map((link) => <CustomNavigationLink key={`${link.label}-${link.href}`} link={link} onClick={() => setMenuOpen(false)} />)}
         {isTraveler && <Link href="/dashboard" onClick={() => setMenuOpen(false)}>Map</Link>}
         {isTraveler && <Link className="home-mobile-menu-link" href="/trips" onClick={() => setMenuOpen(false)}>Plan a trip</Link>}
-        {isTraveler && <Link className="home-mobile-menu-link" href="/profile" onClick={() => setMenuOpen(false)}>Profile</Link>}
-        {!isTraveler && <Link className="home-mobile-menu-link" href={`/sign-in?redirect_url=${encodeURIComponent('/profile')}`} onClick={() => setMenuOpen(false)}>Profile</Link>}
       </nav>
     </header>
   );
@@ -336,13 +334,11 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
                 </Link>
               ))}
               <Link href="/trips" onClick={() => setMobileNavOpen(false)} aria-current={isTripPath ? 'page' : undefined} className={isTripPath ? 'nav-current' : undefined} data-testid="link-plan-trip" data-nav-plan-trip="true">Plan a trip</Link>
-              <Link href="/profile" onClick={() => setMobileNavOpen(false)} aria-current={currentPath === '/profile' ? 'page' : undefined} className={`planner-mobile-profile-link${currentPath === '/profile' ? ' nav-current' : ''}`} data-testid="link-mobile-profile">Profile</Link>
             </>
           ) : (
             <>
               <Link className="nav-signin" href={`/sign-in${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} onClick={() => setMobileNavOpen(false)} data-testid="link-sign-in">Sign in</Link>
               <Link className="nav-signup" href={`/sign-up${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} onClick={() => setMobileNavOpen(false)} data-testid="link-sign-up">Sign up</Link>
-              <Link href={`/sign-in?redirect_url=${encodeURIComponent('/profile')}`} onClick={() => setMobileNavOpen(false)} className="planner-mobile-profile-link" data-testid="link-mobile-profile">Profile</Link>
             </>
           )}
           {siteSettings?.customHeaderLinks?.map((link) => (
