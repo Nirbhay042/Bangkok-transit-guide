@@ -162,7 +162,6 @@ export default function Community() {
 
       <div className="community-intro">
         <Users size={19} aria-hidden="true" />
-        <span>A traveler-to-traveler space. Be kind, be specific and verify time-sensitive details with the official operator.</span>
         <span className="community-count" data-testid="text-community-count">{posts.data?.total ?? 0} field notes</span>
       </div>
 
