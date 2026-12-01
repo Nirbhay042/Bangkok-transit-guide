@@ -533,7 +533,12 @@ export const GetPremiumPassConfigResponse = zod.object({
   "amountMinor": zod.number().int().nullable(),
   "currency": zod.string().nullable(),
   "durationDays": zod.number().int().nullable(),
-  "unavailableReason": zod.string().nullable()
+  "unavailableReason": zod.string().nullable(),
+  "internationalCheckoutAvailable": zod.boolean(),
+  "internationalAmountMinor": zod.number().int().nullable(),
+  "internationalCurrency": zod.string().nullable(),
+  "internationalDurationDays": zod.number().int().nullable(),
+  "internationalUnavailableReason": zod.string().nullable()
 })
 
 
@@ -541,6 +546,21 @@ export const GetPremiumPassConfigResponse = zod.object({
  * @summary Create a server-priced one-time Razorpay order
  */
 export const CreatePremiumPassResponse = zod.object({
+  "premiumPassId": zod.number().int(),
+  "orderId": zod.string(),
+  "keyId": zod.string(),
+  "planName": zod.string(),
+  "planDescription": zod.string(),
+  "amountMinor": zod.number().int(),
+  "currency": zod.string(),
+  "durationDays": zod.number().int()
+})
+
+
+/**
+ * @summary Create a server-priced USD Razorpay order for PayPal Checkout
+ */
+export const CreateInternationalPremiumPassResponse = zod.object({
   "premiumPassId": zod.number().int(),
   "orderId": zod.string(),
   "keyId": zod.string(),

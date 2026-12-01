@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { and, desc, eq, gt, sql } from "drizzle-orm";
-import { Router, type IRouter } from "express";
+import { Router, type IRouter, type RequestHandler } from "express";
 import {
   db,
   razorpayPremiumPassesTable,
@@ -16,10 +16,13 @@ import {
 import { requireAuth, requireUserId } from "../middlewares/auth";
 import {
   getRazorpayPremiumPassConfiguration,
+  getRazorpayInternationalPremiumPassConfiguration,
+  getRazorpayInternationalPremiumPassDetails,
   getRazorpayPremiumPassDetails,
   hasVerifiedPremiumPassAccess,
   isValidOrderCheckoutSignature,
   mapPaymentStatus,
+  type RazorpayPremiumPassConfiguration,
 } from "../lib/razorpaySecurity";
 import {
   createProviderOrder,
@@ -37,8 +40,18 @@ type DbTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 router.get("/premium-passes/config", (_req, res): void => {
   const config = getRazorpayPremiumPassConfiguration();
   const details = getRazorpayPremiumPassDetails();
+  const internationalConfig = getRazorpayInternationalPremiumPassConfiguration();
+  const internationalDetails = getRazorpayInternationalPremiumPassDetails();
   const isLiveMode = process.env.RAZORPAY_MODE?.trim().toLowerCase() === "live";
   const previewIsTestOnly = process.env.NODE_ENV !== "production" && !isLiveMode;
+  const internationalEnabled = process.env.RAZORPAY_PREMIUM_PASS_INTERNATIONAL_ENABLED === "true";
+  const internationalUnavailableReason = internationalConfig
+    ? null
+    : !internationalDetails
+      ? "International PayPal pricing is not configured."
+      : !internationalEnabled
+        ? "Link and activate PayPal in Razorpay before enabling international checkout."
+        : "International PayPal checkout requires an approved Live Razorpay account.";
   res.json(GetPremiumPassConfigResponse.parse({
     checkoutAvailable: config !== null,
     testModeOnly: !isLiveMode,
@@ -52,104 +65,125 @@ router.get("/premium-passes/config", (_req, res): void => {
       : previewIsTestOnly
         ? "This development preview does not take live payments. Live checkout is available on the published site after its Production settings are published."
         : "Razorpay checkout is not fully configured for this environment yet.",
+    internationalCheckoutAvailable: internationalConfig !== null,
+    internationalAmountMinor: internationalDetails?.amountMinor ?? null,
+    internationalCurrency: internationalDetails?.currency ?? null,
+    internationalDurationDays: internationalDetails?.durationDays ?? null,
+    internationalUnavailableReason,
   }));
 });
 
-router.post("/premium-passes", requireAuth, async (req, res): Promise<void> => {
-  const userId = requireUserId(req);
-  const config = getRazorpayPremiumPassConfiguration();
-  if (!config) {
-    res.status(409).json({ error: "Razorpay checkout is not configured for this environment yet." });
-    return;
-  }
-
-  try {
-    const now = new Date();
-    const [activePass] = await db.select()
-      .from(razorpayPremiumPassesTable)
-      .where(and(
-        eq(razorpayPremiumPassesTable.userId, userId),
-        eq(razorpayPremiumPassesTable.status, "captured"),
-        gt(razorpayPremiumPassesTable.expiresAt, now),
-      ))
-      .orderBy(desc(razorpayPremiumPassesTable.expiresAt))
-      .limit(1);
-
-    if (activePass && activePass.expiresAt && activePass.startsAt) {
-      returnPassConflict(res, activePass.expiresAt);
+function createPassOrderHandler(
+  getConfig: () => RazorpayPremiumPassConfiguration | null,
+  unavailableMessage: string,
+  logMessage: string,
+): RequestHandler {
+  return async (req, res): Promise<void> => {
+    const userId = requireUserId(req);
+    const config = getConfig();
+    if (!config) {
+      res.status(409).json({ error: unavailableMessage });
       return;
     }
 
-    const [pendingPass] = await db.select()
-      .from(razorpayPremiumPassesTable)
-      .where(and(
-        eq(razorpayPremiumPassesTable.userId, userId),
-        eq(razorpayPremiumPassesTable.status, "created"),
-        gt(razorpayPremiumPassesTable.createdAt, new Date(now.getTime() - PENDING_ORDER_REUSE_MS)),
-      ))
-      .orderBy(desc(razorpayPremiumPassesTable.createdAt))
-      .limit(1);
+    try {
+      const now = new Date();
+      const [activePass] = await db.select()
+        .from(razorpayPremiumPassesTable)
+        .where(and(
+          eq(razorpayPremiumPassesTable.userId, userId),
+          eq(razorpayPremiumPassesTable.status, "captured"),
+          gt(razorpayPremiumPassesTable.expiresAt, now),
+        ))
+        .orderBy(desc(razorpayPremiumPassesTable.expiresAt))
+        .limit(1);
 
-    if (pendingPass) {
+      if (activePass && activePass.expiresAt && activePass.startsAt) {
+        returnPassConflict(res, activePass.expiresAt);
+        return;
+      }
+
+      const [pendingPass] = await db.select()
+        .from(razorpayPremiumPassesTable)
+        .where(and(
+          eq(razorpayPremiumPassesTable.userId, userId),
+          eq(razorpayPremiumPassesTable.status, "created"),
+          eq(razorpayPremiumPassesTable.amountMinor, config.amountMinor),
+          eq(razorpayPremiumPassesTable.currency, config.currency),
+          eq(razorpayPremiumPassesTable.durationDays, config.durationDays),
+          gt(razorpayPremiumPassesTable.createdAt, new Date(now.getTime() - PENDING_ORDER_REUSE_MS)),
+        ))
+        .orderBy(desc(razorpayPremiumPassesTable.createdAt))
+        .limit(1);
+
+      if (pendingPass) {
+        res.status(201).json(CreatePremiumPassResponse.parse({
+          premiumPassId: pendingPass.id,
+          orderId: pendingPass.providerOrderId,
+          keyId: config.keyId,
+          planName: pendingPass.planName,
+          planDescription: pendingPass.planDescription,
+          amountMinor: pendingPass.amountMinor,
+          currency: pendingPass.currency,
+          durationDays: pendingPass.durationDays,
+        }));
+        return;
+      }
+
+      const receipt = `btg_${randomUUID()}`;
+      const providerOrder = await createProviderOrder(config, receipt, userId);
+      if (
+        typeof providerOrder.id !== "string"
+        || !/^order_[A-Za-z0-9]{14}$/.test(providerOrder.id)
+        || providerOrder.amount !== config.amountMinor
+        || providerOrder.currency !== config.currency
+        || providerOrder.status !== "created"
+      ) {
+        req.log.error({ providerStatus: providerOrder.status ?? "unknown" }, "Razorpay created an order with unexpected details");
+        res.status(503).json({ error: "A Premium pass checkout could not be started. Please try again." });
+        return;
+      }
+
+      const [pass] = await db.insert(razorpayPremiumPassesTable)
+        .values({
+          userId,
+          providerOrderId: providerOrder.id,
+          planName: config.planName,
+          planDescription: config.planDescription,
+          amountMinor: config.amountMinor,
+          currency: config.currency,
+          durationDays: config.durationDays,
+          status: "created",
+        })
+        .returning();
+
       res.status(201).json(CreatePremiumPassResponse.parse({
-        premiumPassId: pendingPass.id,
-        orderId: pendingPass.providerOrderId,
+        premiumPassId: pass.id,
+        orderId: pass.providerOrderId,
         keyId: config.keyId,
-        planName: pendingPass.planName,
-        planDescription: pendingPass.planDescription,
-        amountMinor: pendingPass.amountMinor,
-        currency: pendingPass.currency,
-        durationDays: pendingPass.durationDays,
+        planName: pass.planName,
+        planDescription: pass.planDescription,
+        amountMinor: pass.amountMinor,
+        currency: pass.currency,
+        durationDays: pass.durationDays,
       }));
-      return;
+    } catch (error) {
+      logProviderError(req, error, logMessage);
+      res.status(503).json({ error: "Checkout is temporarily unavailable. Please try again." });
     }
+  };
+}
 
-    const receipt = `btg_${randomUUID()}`;
-    const providerOrder = await createProviderOrder(
-      config,
-      receipt,
-      userId,
-    );
-    if (
-      typeof providerOrder.id !== "string"
-      || !/^order_[A-Za-z0-9]{14}$/.test(providerOrder.id)
-      || providerOrder.amount !== config.amountMinor
-      || providerOrder.currency !== config.currency
-      || providerOrder.status !== "created"
-    ) {
-      req.log.error({ providerStatus: providerOrder.status ?? "unknown" }, "Razorpay created an order with unexpected details");
-      res.status(503).json({ error: "A Premium pass checkout could not be started. Please try again." });
-      return;
-    }
-
-    const [pass] = await db.insert(razorpayPremiumPassesTable)
-      .values({
-        userId,
-        providerOrderId: providerOrder.id,
-        planName: config.planName,
-        planDescription: config.planDescription,
-        amountMinor: config.amountMinor,
-        currency: config.currency,
-        durationDays: config.durationDays,
-        status: "created",
-      })
-      .returning();
-
-    res.status(201).json(CreatePremiumPassResponse.parse({
-      premiumPassId: pass.id,
-      orderId: pass.providerOrderId,
-      keyId: config.keyId,
-      planName: pass.planName,
-      planDescription: pass.planDescription,
-      amountMinor: pass.amountMinor,
-      currency: pass.currency,
-      durationDays: pass.durationDays,
-    }));
-  } catch (error) {
-    logProviderError(req, error, "Razorpay Premium pass order could not be created");
-    res.status(503).json({ error: "Checkout is temporarily unavailable. Please try again." });
-  }
-});
+router.post("/premium-passes", requireAuth, createPassOrderHandler(
+  getRazorpayPremiumPassConfiguration,
+  "Razorpay checkout is not configured for this environment yet.",
+  "Razorpay Premium pass order could not be created",
+));
+router.post("/premium-passes/international", requireAuth, createPassOrderHandler(
+  getRazorpayInternationalPremiumPassConfiguration,
+  "PayPal checkout is not enabled for this account yet.",
+  "Razorpay international Premium pass order could not be created",
+));
 
 router.post("/premium-passes/verify", requireAuth, async (req, res): Promise<void> => {
   const userId = requireUserId(req);

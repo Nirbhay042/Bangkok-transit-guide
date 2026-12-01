@@ -337,6 +337,120 @@
   }
 }
 
+.subscription-checkout__international {
+  grid-column: 1;
+  min-width: 0;
+  padding: clamp(22px, 3.2vw, 34px);
+  border: 1px solid #cdd8ec;
+  border-radius: 20px;
+  background: #f0f3fb;
+}
+.subscription-checkout__international-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #d9dfed;
+}
+.subscription-checkout__international-label {
+  color: #465c8c;
+  font: 600 10px/1.4 var(--app-font-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.subscription-checkout__international-days {
+  color: #68738f;
+  font-size: 12px;
+}
+.subscription-checkout__international h2 {
+  margin: 22px 0 0;
+  color: var(--guide-ink);
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 750;
+  letter-spacing: -.035em;
+}
+.subscription-checkout__international-copy {
+  max-width: 510px;
+  margin: 9px 0 0;
+  color: var(--guide-copy);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.subscription-checkout__international-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 9px;
+  margin: 22px 0 0;
+  color: var(--guide-ink);
+  font-size: clamp(27px, 3vw, 35px);
+  font-weight: 750;
+  letter-spacing: -.04em;
+}
+.subscription-checkout__international-price span {
+  color: #68738f;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.subscription-checkout__international-note,
+.subscription-checkout__international-unavailable {
+  margin: 14px 0 0;
+  color: #43516e;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.subscription-checkout__international-unavailable {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 14px;
+  border: 1px solid #d8c9aa;
+  border-radius: 10px;
+  background: #fbf7ec;
+  color: #755d31;
+}
+.subscription-checkout__international-unavailable svg {
+  flex: none;
+  margin-top: 1px;
+}
+.subscription-checkout__international-unavailable p {
+  margin: 0;
+}
+.subscription-checkout__pay--international {
+  border: 1px solid #536890;
+  background: #536890;
+  box-shadow: none;
+}
+.subscription-checkout__pay--international:hover:not(:disabled) {
+  border-color: #405679;
+  background: #405679;
+  box-shadow: none;
+}
+.subscription-checkout__pay--international:disabled {
+  border-color: #ccd3e2;
+  background: #e0e4ee;
+  color: #707b93;
+  box-shadow: none;
+}
+@media (max-width: 760px) {
+  .subscription-checkout__international {
+    grid-column: auto;
+  }
+}
+@media (max-width: 520px) {
+  .subscription-checkout__international {
+    padding: 21px 19px 24px;
+    border-radius: 20px;
+  }
+  .subscription-checkout__international-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+}
+
 /* Checkout refinement: quiet blue paper, legible type, and an explicit payment hand-off. */
 .subscription-checkout-shell .planner-heading h1 {
   font-size: clamp(36px, 4.2vw, 54px);

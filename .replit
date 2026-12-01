@@ -145,6 +145,10 @@ RAZORPAY_PREMIUM_PASS_CURRENCY = "INR"
 RAZORPAY_PREMIUM_PASS_DESCRIPTION = "One-time INR 199 payment for seven days of Premium access. Access expires automatically; no recurring charges."
 AUTH_PROVIDER = "firebase"
 VITE_AUTH_PROVIDER = "firebase"
+RAZORPAY_PREMIUM_PASS_INTERNATIONAL_AMOUNT_MINOR = "199"
+RAZORPAY_PREMIUM_PASS_INTERNATIONAL_CURRENCY = "USD"
+RAZORPAY_PREMIUM_PASS_INTERNATIONAL_DESCRIPTION = "One-time $1.99 USD payment for seven days of Premium access. Access ends automatically; no recurring charges."
+RAZORPAY_PREMIUM_PASS_INTERNATIONAL_ENABLED = "false"
 
 [userenv.production]
 AUTH_EMAIL_FROM = "Bangkok Transit Guide <alerts@mail.bangkoktransitguide.com>"
@@ -169,6 +173,10 @@ RAZORPAY_PREMIUM_PASS_CURRENCY = "INR"
 RAZORPAY_PREMIUM_PASS_DESCRIPTION = "One-time INR 199 payment for seven days of Premium access. Access expires automatically; no recurring charges."
 AUTH_PROVIDER = "firebase"
 VITE_AUTH_PROVIDER = "firebase"
+RAZORPAY_PREMIUM_PASS_INTERNATIONAL_AMOUNT_MINOR = "199"
+RAZORPAY_PREMIUM_PASS_INTERNATIONAL_CURRENCY = "USD"
+RAZORPAY_PREMIUM_PASS_INTERNATIONAL_DESCRIPTION = "One-time $1.99 USD payment for seven days of Premium access. Access ends automatically; no recurring charges."
+RAZORPAY_PREMIUM_PASS_INTERNATIONAL_ENABLED = "false"
 
 [nix]
 channel = "stable-25_05"

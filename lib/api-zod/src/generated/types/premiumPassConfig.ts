@@ -21,4 +21,13 @@ export interface PremiumPassConfig {
   durationDays: number | null;
   /** @nullable */
   unavailableReason: string | null;
+  internationalCheckoutAvailable: boolean;
+  /** @nullable */
+  internationalAmountMinor: number | null;
+  /** @nullable */
+  internationalCurrency: string | null;
+  /** @nullable */
+  internationalDurationDays: number | null;
+  /** @nullable */
+  internationalUnavailableReason: string | null;
 }

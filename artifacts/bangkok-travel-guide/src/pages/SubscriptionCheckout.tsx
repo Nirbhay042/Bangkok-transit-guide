@@ -4,6 +4,7 @@ import { Link } from 'wouter';
 import {
   getGetCurrentPremiumPassQueryKey,
   getGetPremiumPassConfigQueryKey,
+  useCreateInternationalPremiumPass,
   useCreatePremiumPass,
   useGetCurrentPremiumPass,
   useGetPremiumPassConfig,
@@ -154,6 +155,7 @@ export default function SubscriptionCheckout() {
     },
   });
   const createPass = useCreatePremiumPass();
+  const createInternationalPass = useCreateInternationalPremiumPass();
   const verifyCheckout = useVerifyPremiumPassCheckout();
   const config = configQuery.data;
   const premiumPass = currentQuery.data?.pass ?? null;
@@ -161,8 +163,9 @@ export default function SubscriptionCheckout() {
   const passPrice = config?.amountMinor != null && config.currency
     ? formatMoney(config.amountMinor, config.currency)
     : null;
-  const checkoutBusy = createPass.isPending || verifyCheckout.isPending || awaitingPaymentVerification;
+  const checkoutBusy = createPass.isPending || createInternationalPass.isPending || verifyCheckout.isPending || awaitingPaymentVerification;
   const checkoutReady = Boolean(config?.checkoutAvailable && !config.testModeOnly);
+  const internationalCheckoutReady = Boolean(config?.internationalCheckoutAvailable);
   const canStartCheckout = Boolean(
     checkoutReady
     && isSignedIn
@@ -256,10 +259,20 @@ export default function SubscriptionCheckout() {
   const beginCheckout = async () => {
     setNotice(null);
     try {
-      const session = await createPass.mutateAsync(undefined);
+      const session = await createPass.mutateAsync();
       await launchCheckout(session);
     } catch (error) {
       setNotice({ type: 'error', message: errorMessage(error, 'Checkout could not be started. Please try again.') });
+    }
+  };
+
+  const beginInternationalCheckout = async () => {
+    setNotice(null);
+    try {
+      const session = await createInternationalPass.mutateAsync();
+      await launchCheckout(session);
+    } catch (error) {
+      setNotice({ type: 'error', message: errorMessage(error, 'International checkout could not be started. Please try again.') });
     }
   };
 
@@ -295,13 +308,14 @@ export default function SubscriptionCheckout() {
               </div>
             ) : (
               <>
+                <p className="subscription-checkout__offer-index">India offer · Razorpay</p>
                 <h2 id="offer-title" data-testid="text-plan-name">{config?.planName || 'Premium pass'}</h2>
                 <p className="subscription-checkout__description" data-testid="text-plan-description">
                   Unlock all Premium features across the guide.
                 </p>
                 {config?.amountMinor != null && config.currency && (
                   <div className="subscription-checkout__price" data-testid="text-plan-price">
-                    <strong>{formatMoney(config.amountMinor, config.currency)}/week</strong>
+                    <strong>{formatMoney(config.amountMinor, config.currency)} {config.currency}</strong>
                     {config.durationDays != null && <span>one-time · {config.durationDays} days</span>}
                   </div>
                 )}
@@ -358,6 +372,61 @@ export default function SubscriptionCheckout() {
                   </button>
                 )}
               </>
+            )}
+          </section>
+
+          <section className="subscription-checkout__international" aria-labelledby="international-offer-title" data-testid="panel-international-offer">
+            <div className="subscription-checkout__international-heading">
+              <span className="subscription-checkout__international-label">For travelers outside India</span>
+              <span className="subscription-checkout__international-days">7 days · one-time</span>
+            </div>
+            <h2 id="international-offer-title">International pass</h2>
+            <p className="subscription-checkout__international-copy">
+              The same Bangkok guide, with a separate international checkout route.
+            </p>
+            <p className="subscription-checkout__international-price" data-testid="text-international-plan-price">
+              {config?.internationalAmountMinor != null && config.internationalCurrency
+                ? `${formatMoney(config.internationalAmountMinor, config.internationalCurrency)} ${config.internationalCurrency}`
+                : '$1.99 USD'}
+              <span> for 7 days</span>
+            </p>
+            {!internationalCheckoutReady ? (
+              <div className="subscription-checkout__international-unavailable" role="status" data-testid="status-international-checkout-unavailable">
+                <CircleAlert size={17} aria-hidden="true" />
+                <p>{config?.internationalUnavailableReason || 'International checkout is not available yet. Please use the India offer if it applies to you.'}</p>
+              </div>
+            ) : (
+              <p className="subscription-checkout__international-note">
+                Payment is handled in Razorpay Checkout and Premium access begins after verification.
+              </p>
+            )}
+            {!isLoaded ? (
+              <div className="subscription-checkout__auth-note" role="status">Checking your account…</div>
+            ) : !isSignedIn ? (
+              <div className="subscription-checkout__auth-note">
+                Sign in to get a Premium pass.
+                <Link href={`/sign-in?redirect_url=${encodeURIComponent(window.location.pathname)}`} data-testid="link-international-sign-in">Sign in</Link>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="subscription-checkout__pay subscription-checkout__pay--international"
+                disabled={!internationalCheckoutReady || checkoutBusy || Boolean(premiumPass?.hasPremiumAccess)}
+                onClick={() => void beginInternationalCheckout()}
+                data-testid="button-start-international-checkout"
+                aria-label={internationalCheckoutReady ? 'Continue to international checkout' : 'International checkout unavailable'}
+              >
+                {createInternationalPass.isPending || verifyCheckout.isPending || awaitingPaymentVerification
+                  ? <LoaderCircle size={17} className="subscription-checkout__spin" />
+                  : <CreditCard size={17} />}
+                {premiumPass?.hasPremiumAccess
+                  ? 'Premium pass active'
+                  : createInternationalPass.isPending
+                    ? 'Preparing checkout'
+                    : internationalCheckoutReady
+                      ? 'Continue to checkout'
+                      : 'International checkout unavailable'}
+              </button>
             )}
           </section>
 

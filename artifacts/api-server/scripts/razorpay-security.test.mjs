@@ -7,6 +7,8 @@ const {
   getRazorpayPlanDetails,
   getRazorpayPremiumPassConfiguration,
   getRazorpayPremiumPassDetails,
+  getRazorpayInternationalPremiumPassConfiguration,
+  getRazorpayInternationalPremiumPassDetails,
   getRazorpayCredentials,
   hasVerifiedPremiumAccess,
   hasVerifiedPremiumPassAccess,
@@ -124,6 +126,47 @@ test("one-time Premium pass details remain available without checkout credential
     RAZORPAY_PLAN_CURRENCY: "USD",
     RAZORPAY_PASS_DURATION_DAYS: "7",
   })?.amountMinor, 130);
+});
+
+test("international Premium pass stays USD-priced and requires enabled Live PayPal", () => {
+  const internationalOffer = {
+    ...validConfig,
+    RAZORPAY_PREMIUM_PASS_DESCRIPTION: "One-time INR 199 payment for seven days.",
+    RAZORPAY_PREMIUM_PASS_AMOUNT_MINOR: "19900",
+    RAZORPAY_PREMIUM_PASS_CURRENCY: "INR",
+    RAZORPAY_PASS_DURATION_DAYS: "7",
+    RAZORPAY_PREMIUM_PASS_INTERNATIONAL_AMOUNT_MINOR: "199",
+    RAZORPAY_PREMIUM_PASS_INTERNATIONAL_CURRENCY: "USD",
+    RAZORPAY_PREMIUM_PASS_INTERNATIONAL_DESCRIPTION: "One-time $1.99 USD payment for seven days.",
+  };
+
+  const details = getRazorpayInternationalPremiumPassDetails(internationalOffer);
+  assert.equal(details?.amountMinor, 199);
+  assert.equal(details?.currency, "USD");
+  assert.equal(details?.durationDays, 7);
+  assert.match(details?.planDescription ?? "", /\$1\.99 USD/u);
+  assert.equal(getRazorpayInternationalPremiumPassConfiguration({
+    ...internationalOffer,
+    RAZORPAY_PREMIUM_PASS_INTERNATIONAL_ENABLED: "true",
+  }), null);
+
+  const livePayPalConfig = {
+    ...internationalOffer,
+    NODE_ENV: "production",
+    RAZORPAY_MODE: "live",
+    RAZORPAY_LIVE_CHECKOUT_APPROVED: "true",
+    RAZORPAY_KEY_ID: "rzp_live_0123456789AbCd",
+    RAZORPAY_PREMIUM_PASS_INTERNATIONAL_ENABLED: "true",
+  };
+  const config = getRazorpayInternationalPremiumPassConfiguration(livePayPalConfig);
+  assert.equal(config?.mode, "live");
+  assert.equal(config?.amountMinor, 199);
+  assert.equal(config?.currency, "USD");
+
+  assert.equal(getRazorpayInternationalPremiumPassDetails({
+    ...internationalOffer,
+    RAZORPAY_PREMIUM_PASS_INTERNATIONAL_CURRENCY: "INR",
+  }), null);
 });
 
 test("Live Mode requires production environment, explicit mode, and live credentials", () => {

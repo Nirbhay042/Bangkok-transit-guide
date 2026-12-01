@@ -69,6 +69,16 @@ export function getRazorpayPremiumPassConfiguration(
   return { ...credentials, ...details };
 }
 
+export function getRazorpayInternationalPremiumPassConfiguration(
+  env: NodeJS.ProcessEnv = process.env,
+): RazorpayPremiumPassConfiguration | null {
+  if (env.RAZORPAY_PREMIUM_PASS_INTERNATIONAL_ENABLED !== "true") return null;
+  const credentials = getRazorpayCredentials(env);
+  const details = getRazorpayInternationalPremiumPassDetails(env);
+  if (!credentials || credentials.mode !== "live" || !details) return null;
+  return { ...credentials, ...details };
+}
+
 export function getRazorpayPremiumPassDetails(
   env: NodeJS.ProcessEnv = process.env,
 ): RazorpayPremiumPassDetails | null {
@@ -106,6 +116,32 @@ export function getRazorpayPremiumPassDetails(
     amountMinor,
     currency,
     durationDays,
+  };
+}
+
+export function getRazorpayInternationalPremiumPassDetails(
+  env: NodeJS.ProcessEnv = process.env,
+): RazorpayPremiumPassDetails | null {
+  const baseDetails = getRazorpayPremiumPassDetails(env);
+  const amountMinor = Number(env.RAZORPAY_PREMIUM_PASS_INTERNATIONAL_AMOUNT_MINOR?.trim());
+  const currency = env.RAZORPAY_PREMIUM_PASS_INTERNATIONAL_CURRENCY?.trim().toUpperCase() ?? "";
+  const planDescription = env.RAZORPAY_PREMIUM_PASS_INTERNATIONAL_DESCRIPTION?.trim() ?? "";
+
+  if (
+    !baseDetails
+    || !Number.isSafeInteger(amountMinor)
+    || amountMinor < 1
+    || currency !== "USD"
+    || !planDescription
+  ) {
+    return null;
+  }
+
+  return {
+    ...baseDetails,
+    planDescription: planDescription.slice(0, 240),
+    amountMinor,
+    currency,
   };
 }
 

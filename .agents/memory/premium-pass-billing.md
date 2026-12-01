@@ -3,8 +3,8 @@ name: Premium pass billing
 description: User-chosen price, duration, renewal, and refund rules for Premium access.
 ---
 
-Premium is a one-time ₹199 payment for exactly seven days of access. Access expires automatically and is never charged again unless the user deliberately buys another pass. Successful Premium pass payments are non-refundable.
+The India Premium pass is a one-time ₹199 INR payment for exactly seven days of access. The separate international offer is $1.99 USD for seven days through Razorpay PayPal, only after PayPal is activated for the merchant account. Both passes expire automatically and never renew; successful Premium pass payments are non-refundable.
 
-**Why:** The user set the pass at ₹199 in INR to support India-focused payment methods, clarified that they do not want a charge every week, and chose a no-refund policy after payment.
+**Why:** The user chose ₹199 INR for Indian payment methods and $1.99 USD for a separate international PayPal checkout, both one-time seven-day passes, with no automatic renewal and no refunds.
 
-**How to apply:** Use one-time Razorpay orders in INR, verify captured payments before enabling access, and enforce the expiry time on every Premium entitlement check. State that successful pass payments are non-refundable. Do not create Razorpay recurring subscriptions for this offer.
+**How to apply:** Use server-priced one-time Razorpay orders with the India pass in INR and the international pass in USD. Keep international checkout disabled until the linked PayPal merchant account is activated; verify captured payments before enabling access and enforce expiry on every Premium entitlement check. State that successful pass payments are non-refundable. Do not create Razorpay recurring subscriptions for these offers.

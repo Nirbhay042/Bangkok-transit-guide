@@ -300,6 +300,21 @@ paths:
         "401": { description: Sign-in required }
         "409": { description: Checkout is unavailable or a Premium pass is already active }
         "503": { description: Payment service is unavailable }
+  /premium-passes/international:
+    post:
+      operationId: createInternationalPremiumPass
+      tags: [premium-passes]
+      summary: Create a server-priced USD Razorpay order for PayPal Checkout
+      responses:
+        "201":
+          description: Pending international order created for Checkout
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PremiumPassCheckoutSession"
+        "401": { description: Sign-in required }
+        "409": { description: PayPal checkout is not enabled or a Premium pass is already active }
+        "503": { description: Payment service is unavailable }
   /premium-passes/verify:
     post:
       operationId: verifyPremiumPassCheckout
@@ -2898,7 +2913,12 @@ components:
         currency: { type: ["string", "null"] }
         durationDays: { type: ["integer", "null"] }
         unavailableReason: { type: ["string", "null"] }
-      required: [checkoutAvailable, testModeOnly, planName, planDescription, amountMinor, currency, durationDays, unavailableReason]
+        internationalCheckoutAvailable: { type: boolean }
+        internationalAmountMinor: { type: ["integer", "null"] }
+        internationalCurrency: { type: ["string", "null"] }
+        internationalDurationDays: { type: ["integer", "null"] }
+        internationalUnavailableReason: { type: ["string", "null"] }
+      required: [checkoutAvailable, testModeOnly, planName, planDescription, amountMinor, currency, durationDays, unavailableReason, internationalCheckoutAvailable, internationalAmountMinor, internationalCurrency, internationalDurationDays, internationalUnavailableReason]
     PremiumPassCheckoutSession:
       type: object
       properties:

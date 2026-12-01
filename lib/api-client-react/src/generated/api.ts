@@ -1273,6 +1273,80 @@ export const useCreatePremiumPass = <TError = ErrorType<void>,
       return useMutation(getCreatePremiumPassMutationOptions(options));
     }
 
+export const getCreateInternationalPremiumPassUrl = () => {
+
+
+
+
+  return `/api/premium-passes/international`
+}
+
+/**
+ * @summary Create a server-priced USD Razorpay order for PayPal Checkout
+ */
+export const createInternationalPremiumPass = async ( options?: Parameters<typeof customFetch>[1]): Promise<PremiumPassCheckoutSession> => {
+
+  return customFetch<PremiumPassCheckoutSession>(getCreateInternationalPremiumPassUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCreateInternationalPremiumPassMutationKey = () => ['createInternationalPremiumPass'] as const;
+
+export const getCreateInternationalPremiumPassMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createInternationalPremiumPass>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createInternationalPremiumPass>>, TError,void, TContext> => {
+
+const mutationKey = getCreateInternationalPremiumPassMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createInternationalPremiumPass>>, void> = () => {
+
+
+          return  createInternationalPremiumPass(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateInternationalPremiumPassMutationResult = NonNullable<Awaited<ReturnType<typeof createInternationalPremiumPass>>>
+
+    export type CreateInternationalPremiumPassMutationError = ErrorType<void>
+
+
+    /**
+ * @summary Create a server-priced USD Razorpay order for PayPal Checkout
+ */
+export const useCreateInternationalPremiumPass = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createInternationalPremiumPass>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createInternationalPremiumPass>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getCreateInternationalPremiumPassMutationOptions(options));
+    }
+
 export const getVerifyPremiumPassCheckoutUrl = () => {
 
 
