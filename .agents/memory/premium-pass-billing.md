@@ -3,7 +3,7 @@ name: Premium pass billing
 description: User-chosen price, duration, renewal, and refund rules for Premium access.
 ---
 
-Premium is a one-time US$2.00 payment for exactly seven days of access. Access expires automatically and is never charged again unless the user deliberately buys another pass. Successful Premium pass payments are non-refundable.
+Premium is a one-time $1.99 payment for exactly seven days of access. Access expires automatically and is never charged again unless the user deliberately buys another pass. Successful Premium pass payments are non-refundable.
 
 **Why:** The user clarified that they do not want a charge every week; “weekly subscription” means a seven-day pass, not recurring billing. The user also chose a no-refund policy after payment.
 
