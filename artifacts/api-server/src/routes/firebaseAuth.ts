@@ -158,10 +158,6 @@ async function verifyCodeWithoutConsuming(input: {
 }
 
 router.post("/auth/email/verification", async (req, res): Promise<void> => {
-  if (process.env.AUTH_PROVIDER !== "firebase") {
-    res.status(404).json({ error: "This authentication route is not enabled." });
-    return;
-  }
   const user = req.firebaseUser;
   if (!user?.uid || !user.email) {
     res.status(401).json({ error: "Sign in to request an email verification code." });
@@ -185,10 +181,6 @@ router.post("/auth/email/verification", async (req, res): Promise<void> => {
 });
 
 router.post("/auth/email/verification/resend", async (req, res): Promise<void> => {
-  if (process.env.AUTH_PROVIDER !== "firebase") {
-    res.status(404).json({ error: "This authentication route is not enabled." });
-    return;
-  }
   const email = normalizeEmail(req.body?.email);
   if (!email) {
     res.status(400).json({ error: "Enter a valid email address." });
@@ -214,10 +206,6 @@ router.post("/auth/email/verification/resend", async (req, res): Promise<void> =
 });
 
 router.post("/auth/email/verification/confirm", async (req, res): Promise<void> => {
-  if (process.env.AUTH_PROVIDER !== "firebase") {
-    res.status(404).json({ error: "This authentication route is not enabled." });
-    return;
-  }
   const user = req.firebaseUser;
   const email = normalizeEmail(user?.email) ?? normalizeEmail(req.body?.email);
   const code = typeof req.body?.code === "string" ? req.body.code.trim() : "";
@@ -256,10 +244,6 @@ router.post("/auth/email/verification/confirm", async (req, res): Promise<void> 
 });
 
 router.post("/auth/password-reset", async (req, res): Promise<void> => {
-  if (process.env.AUTH_PROVIDER !== "firebase") {
-    res.status(404).json({ error: "This authentication route is not enabled." });
-    return;
-  }
   const email = normalizeEmail(req.body?.email);
   if (!email) {
     res.status(400).json({ error: "Enter a valid email address." });
@@ -282,10 +266,6 @@ router.post("/auth/password-reset", async (req, res): Promise<void> => {
 });
 
 router.post("/auth/password-reset/verify", async (req, res): Promise<void> => {
-  if (process.env.AUTH_PROVIDER !== "firebase") {
-    res.status(404).json({ error: "This authentication route is not enabled." });
-    return;
-  }
   const email = normalizeEmail(req.body?.email);
   const code = typeof req.body?.code === "string" ? req.body.code.trim() : "";
   if (!email || !/^\d{6}$/.test(code)) {
@@ -313,10 +293,6 @@ router.post("/auth/password-reset/verify", async (req, res): Promise<void> => {
 });
 
 router.post("/auth/password-reset/confirm", async (req, res): Promise<void> => {
-  if (process.env.AUTH_PROVIDER !== "firebase") {
-    res.status(404).json({ error: "This authentication route is not enabled." });
-    return;
-  }
   const email = normalizeEmail(req.body?.email);
   const code = typeof req.body?.code === "string" ? req.body.code.trim() : "";
   const password = req.body?.password;

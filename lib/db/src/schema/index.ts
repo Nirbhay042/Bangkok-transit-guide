@@ -30,6 +30,7 @@ export * from "./mapSavedLocations";
 export * from "./auth";
 export * from "./firebaseAuthChallenges";
 export * from "./firebaseIdentityLinks";
+export * from "./firebaseLegacyIdentityEmails";
 export * from "./systemErrorEvents";
 export * from "./adminAuditEvents";
 export * from "./siteFeedback";

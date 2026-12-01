@@ -1,17 +1,11 @@
-type FirebaseIdentityMatchInput = {
-  firebaseUid: string;
-  emailVerified: boolean;
-  clerkUserIds: string[];
-};
+import { createHmac } from "node:crypto";
 
-export function chooseFirebaseAppUserId({
-  firebaseUid,
-  emailVerified,
-  clerkUserIds,
-}: FirebaseIdentityMatchInput): string {
-  if (!emailVerified) return firebaseUid;
-  if (clerkUserIds.length > 1) {
-    throw new Error("More than one existing account matches this verified email.");
+export function legacyIdentityEmailHash(email: string, secret: string): string {
+  const normalized = email.trim().toLowerCase();
+  if (!normalized || !secret) {
+    throw new Error("A verified email and stable identity secret are required.");
   }
-  return clerkUserIds[0] ?? firebaseUid;
+  return createHmac("sha256", secret)
+    .update(normalized)
+    .digest("hex");
 }

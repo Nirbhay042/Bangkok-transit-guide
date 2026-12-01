@@ -26,7 +26,6 @@ const MAX_PENDING_BUCKETS = 5_000;
 
 export function apiMetricsMiddleware(req: Request, res: Response, next: NextFunction): void {
   const shouldCapture = req.path.startsWith("/api/")
-    && !req.path.startsWith("/api/__clerk/")
     && req.method !== "OPTIONS";
   const startedAt = process.hrtime.bigint();
   res.once("finish", () => {

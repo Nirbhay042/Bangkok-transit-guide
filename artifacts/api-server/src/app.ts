@@ -1,8 +1,6 @@
 import express, { type Express } from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
-import { clerkMiddleware } from "@clerk/express";
-import { publishableKeyFromHost } from "@clerk/shared/keys";
 import helmet from "helmet";
 import pinoHttp from "pino-http";
 import router from "./routes";
@@ -13,11 +11,6 @@ import { apiMetricsMiddleware, startApiMonitoring } from "./lib/apiMonitoring";
 import { apiRouteLabel } from "./lib/apiMetricPolicy";
 import { apiWriteRateLimit } from "./middlewares/apiWriteRateLimit";
 import { firebaseAuthMiddleware } from "./middlewares/firebaseAuth";
-import {
-  CLERK_PROXY_PATH,
-  clerkProxyMiddleware,
-  getClerkProxyHost,
-} from "./middlewares/clerkProxyMiddleware";
 
 const app: Express = express();
 startApiMonitoring();
@@ -38,8 +31,6 @@ app.use(helmet({
         "'unsafe-inline'",
         "'unsafe-eval'",
         "https://maps.googleapis.com",
-        "https://*.clerk.accounts.dev",
-        "https://*.clerk.com",
         "https://checkout.razorpay.com",
       ],
       styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
@@ -51,9 +42,6 @@ app.use(helmet({
         "https://events.mapbox.com",
         "https://maps.googleapis.com",
         "https://*.googleapis.com",
-        "https://*.clerk.accounts.dev",
-        "https://*.clerk.com",
-        "https://frontend-api.clerk.dev",
         "https://storage.googleapis.com",
         "https://api.razorpay.com",
         "https://checkout.razorpay.com",
@@ -61,8 +49,6 @@ app.use(helmet({
       ],
       frameSrc: [
         "'self'",
-        "https://*.clerk.accounts.dev",
-        "https://*.clerk.com",
         "https://accounts.google.com",
         "https://checkout.razorpay.com",
         "https://api.razorpay.com",
@@ -116,8 +102,6 @@ app.use((req, res, next) => {
   });
   next();
 });
-app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
-
 // Razorpay signs the original bytes. This parser must run before express.json().
 app.use(
   "/api/payments/razorpay/webhook",
@@ -158,16 +142,7 @@ app.use("/api", (_req, res, next) => {
 app.use(express.json({ limit: "256kb" }));
 app.use(express.urlencoded({ extended: false, limit: "32kb" }));
 app.use(cookieParser());
-if (process.env.AUTH_PROVIDER === "firebase") {
-  app.use(firebaseAuthMiddleware);
-} else {
-  app.use(clerkMiddleware((req) => ({
-    publishableKey: publishableKeyFromHost(
-      getClerkProxyHost(req) ?? "",
-      process.env.CLERK_PUBLISHABLE_KEY,
-    ),
-  })));
-}
+app.use(firebaseAuthMiddleware);
 
 app.use("/api", apiWriteRateLimit);
 app.use("/api", router);

@@ -1,4 +1,3 @@
-import { getAuth } from "@clerk/express";
 import type { NextFunction, Request, Response } from "express";
 import { takeRateLimit } from "../lib/authSecurity";
 import { isAllowedOrigin } from "../lib/originPolicy";
@@ -34,8 +33,7 @@ export async function apiWriteRateLimit(
   }
 
   try {
-    const userId = req.userId
-      ?? (process.env.AUTH_PROVIDER === "firebase" ? null : getAuth(req).userId);
+    const userId = req.userId ?? null;
     const identity = userId ? `user:${userId}` : `ip:${req.ip || "unknown"}`;
     const limit = await takeRateLimit(
       userId ? "api:write:user" : "api:write:anonymous",

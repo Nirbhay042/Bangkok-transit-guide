@@ -20,14 +20,12 @@ import {
 } from "@workspace/db";
 import { adminAuditEventsTable } from "@workspace/db/schema/adminAuditEvents";
 import { systemErrorEventsTable } from "@workspace/db/schema/systemErrorEvents";
-import { clerkClient, getAuth } from "@clerk/express";
 import { getFirebaseAdminAuth } from "../lib/firebaseAdmin";
 import { sendAuthActionEmail } from "../lib/authEmail";
 import {
   firebaseUserSummary,
   invalidateFirebaseUserSnapshot,
   listFirebaseUsers,
-  usesFirebaseAuth,
 } from "../lib/firebaseAdminUsers";
 import {
   DeleteAdminUserBody,
@@ -44,7 +42,6 @@ import {
   UpdateAdminFeedbackTriageParams,
   UpdateAdminFeedbackTriageResponse,
 } from "@workspace/api-zod";
-import { sessionRevocationBlock } from "../lib/adminSessionPolicy";
 import {
   getConfiguredAdminCount,
   hasAdminAccess,
@@ -57,7 +54,6 @@ import { isAllowedOrigin } from "../lib/originPolicy";
 import { getUserDeletionBlock } from "../lib/adminUserDeletionPolicy";
 import { ObjectNotFoundError, ObjectStorageService } from "../lib/objectStorage";
 import { isResendConfigured } from "../lib/resend";
-import { mapConcurrent, withRateLimitRetry } from "../lib/asyncReads";
 
 const router: IRouter = Router();
 const objectStorage = new ObjectStorageService();
@@ -72,23 +68,6 @@ const USER_SORTS = new Set([
   "first_name",
   "-first_name",
 ]);
-
-function adminUserSummary(user: Awaited<ReturnType<typeof clerkClient.users.getUser>>) {
-  const email = user.emailAddresses.find((address) => address.id === user.primaryEmailAddressId);
-  return {
-    id: user.id,
-    email: email?.emailAddress ?? null,
-    name: [user.firstName, user.lastName].filter(Boolean).join(" ") || "Traveler",
-    firstName: user.firstName ?? "",
-    lastName: user.lastName ?? "",
-    username: user.username ?? null,
-    createdAt: user.createdAt,
-    lastSignInAt: user.lastSignInAt,
-    banned: user.banned,
-    locked: user.locked,
-    emailVerified: email?.verification?.status === "verified",
-  };
-}
 
 function escapeCsv(value: unknown): string {
   let text = String(value ?? "");
@@ -108,12 +87,6 @@ function requireSameOriginAdminMutation(
     return;
   }
   next();
-}
-
-function primaryEmail(user: Awaited<ReturnType<typeof clerkClient.users.getUser>>): string | null {
-  return user.emailAddresses
-    .find((address) => address.id === user.primaryEmailAddressId)
-    ?.emailAddress ?? null;
 }
 
 function filterAndSortFirebaseUsers(

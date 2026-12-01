@@ -22,7 +22,7 @@ export function getAdminReportEmailConfig(
   const fromAddress = senderAddress(from);
   const configuredRecipients = [
     env.ADMIN_EMAILS ?? "",
-    ...(env.AUTH_PROVIDER === "firebase" ? [env.FIREBASE_ADMIN_EMAILS ?? ""] : []),
+    env.FIREBASE_ADMIN_EMAILS ?? "",
   ].join(",")
     .split(",")
     .map((email) => email.trim().toLowerCase())

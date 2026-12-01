@@ -1,7 +1,11 @@
-import { clerkClient } from "@clerk/express";
-import { db, firebaseIdentityLinksTable } from "@workspace/db";
+import {
+  db,
+  FIREBASE_LEGACY_IDENTITY_MIGRATION_MARKER,
+  firebaseIdentityLinksTable,
+  firebaseLegacyIdentityEmailsTable,
+} from "@workspace/db";
 import { eq } from "drizzle-orm";
-import { chooseFirebaseAppUserId } from "./firebaseIdentityPolicy";
+import { legacyIdentityEmailHash } from "./firebaseIdentityPolicy";
 
 type FirebaseIdentity = {
   uid: string;
@@ -20,19 +24,40 @@ export async function resolveFirebaseAppUserId(
   if (existingLink) return existingLink.appUserId;
 
   const email = identity.email?.trim().toLowerCase();
-  let clerkUserIds: string[] = [];
+  let appUserId = identity.uid;
   if (identity.emailVerified && email) {
-    const { data: clerkUsers } = await clerkClient.users.getUserList({
-      emailAddress: [email],
-      limit: 2,
-    });
-    clerkUserIds = clerkUsers.map((user) => user.id);
+    const hashSecret = process.env.SESSION_SECRET?.trim();
+    if (!hashSecret) {
+      throw new Error("SESSION_SECRET is required to link a Firebase account.");
+    }
+    const emailHash = legacyIdentityEmailHash(email, hashSecret);
+    const [legacyLink] = await db
+      .select({
+        appUserId: firebaseLegacyIdentityEmailsTable.appUserId,
+        isAmbiguous: firebaseLegacyIdentityEmailsTable.isAmbiguous,
+      })
+      .from(firebaseLegacyIdentityEmailsTable)
+      .where(eq(firebaseLegacyIdentityEmailsTable.emailHash, emailHash))
+      .limit(1);
+    if (legacyLink?.isAmbiguous) {
+      throw new Error("This verified email matches multiple existing app accounts.");
+    }
+    if (legacyLink?.appUserId) {
+      appUserId = legacyLink.appUserId;
+    } else {
+      const [snapshot] = await db
+        .select({ emailHash: firebaseLegacyIdentityEmailsTable.emailHash })
+        .from(firebaseLegacyIdentityEmailsTable)
+        .where(eq(
+          firebaseLegacyIdentityEmailsTable.emailHash,
+          FIREBASE_LEGACY_IDENTITY_MIGRATION_MARKER,
+        ))
+        .limit(1);
+      if (!snapshot) {
+        throw new Error("Existing account mapping must finish before Firebase sign-in can continue.");
+      }
+    }
   }
-  const appUserId = chooseFirebaseAppUserId({
-    firebaseUid: identity.uid,
-    emailVerified: identity.emailVerified,
-    clerkUserIds,
-  });
 
   await db
     .insert(firebaseIdentityLinksTable)

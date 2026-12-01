@@ -5,10 +5,6 @@ import { createSnapshot } from "./asyncReads";
 const USER_PAGE_SIZE = 1000;
 const MAX_USERS = 50_000;
 
-export function usesFirebaseAuth(): boolean {
-  return process.env.AUTH_PROVIDER === "firebase";
-}
-
 export function firebaseUserDate(value: string | undefined): number | null {
   if (!value) return null;
   const timestamp = new Date(value).getTime();

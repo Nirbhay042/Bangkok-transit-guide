@@ -1,5 +1,4 @@
 import type { NextFunction, Request, Response } from "express";
-import { clerkClient, getAuth } from "@clerk/express";
 
 declare global {
   namespace Express {
@@ -21,11 +20,7 @@ export function requireAuth(
   res: Response,
   next: NextFunction,
 ): void {
-  const userId = req.firebaseUser
-    ? req.userId ?? req.firebaseUser.uid
-    : process.env.AUTH_PROVIDER === "firebase"
-      ? null
-      : getAuth(req).userId;
+  const userId = req.firebaseUser ? req.userId ?? req.firebaseUser.uid : null;
   if (!userId) {
     res.status(401).json({ error: "Unauthorized" });
     return;
@@ -47,11 +42,7 @@ export function optionalAuth(
     next();
     return;
   }
-  const userId = req.firebaseUser
-    ? req.userId ?? req.firebaseUser.uid
-    : process.env.AUTH_PROVIDER === "firebase"
-      ? null
-      : getAuth(req).userId;
+  const userId = req.firebaseUser ? req.userId ?? req.firebaseUser.uid : null;
   if (userId) req.userId = userId;
   next();
 }
@@ -71,22 +62,16 @@ export async function hasModeratorAccess(userId: string): Promise<boolean> {
 }
 
 async function getIdentityEmail(userId: string): Promise<string | null> {
-  if (process.env.AUTH_PROVIDER === "firebase") {
-    const { getFirebaseAdminAuth } = await import("../lib/firebaseAdmin");
-    const { getFirebaseUidForAppUser } = await import("../lib/firebaseIdentity");
-    const firebaseUid = await getFirebaseUidForAppUser(userId) ?? userId;
-    const user = await getFirebaseAdminAuth().getUser(firebaseUid);
-    return user.email?.trim().toLowerCase() ?? null;
-  }
-  const user = await clerkClient.users.getUser(userId);
-  return user.emailAddresses
-    .find((address) => address.id === user.primaryEmailAddressId)
-    ?.emailAddress.trim().toLowerCase() ?? null;
+  const { getFirebaseAdminAuth } = await import("../lib/firebaseAdmin");
+  const { getFirebaseUidForAppUser } = await import("../lib/firebaseIdentity");
+  const firebaseUid = await getFirebaseUidForAppUser(userId) ?? userId;
+  const user = await getFirebaseAdminAuth().getUser(firebaseUid);
+  return user.email?.trim().toLowerCase() ?? null;
 }
 
 function getConfiguredEmails(key: "ADMIN_EMAILS" | "MODERATOR_EMAILS"): Set<string> {
-  const providerKey = process.env.AUTH_PROVIDER === "firebase" ? `FIREBASE_${key}` : "";
-  return new Set([process.env[key] ?? "", providerKey ? process.env[providerKey] ?? "" : ""]
+  const providerKey = `FIREBASE_${key}`;
+  return new Set([process.env[key] ?? "", process.env[providerKey] ?? ""]
     .join(",")
     .split(",")
     .map((email) => email.trim().toLowerCase())

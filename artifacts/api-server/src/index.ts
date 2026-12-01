@@ -2,6 +2,7 @@ import app from "./app";
 import { logger } from "./lib/logger";
 import { validateDatabaseConnection } from "@workspace/db";
 import { startRetentionMaintenance } from "./lib/siteAnalyticsRetention";
+import { snapshotLegacyClerkIdentityEmails } from "./lib/legacyIdentityMigration";
 
 const rawPort = process.env["PORT"];
 
@@ -19,8 +20,9 @@ if (Number.isNaN(port) || port <= 0) {
 
 async function startServer(): Promise<void> {
   const database = await validateDatabaseConnection();
+  const identitySnapshot = await snapshotLegacyClerkIdentityEmails();
   logger.info(
-    { environment: database.environment },
+    { environment: database.environment, identitySnapshot },
     "Database connection and environment validated",
   );
 
