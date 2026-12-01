@@ -1081,7 +1081,7 @@ paths:
     post:
       operationId: inviteAdminUser
       tags: [admin]
-      summary: Send a Clerk-managed invitation to a traveler
+      summary: Send a Firebase account setup invitation to a traveler
       requestBody:
         required: true
         content:

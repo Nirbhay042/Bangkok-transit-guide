@@ -1,7 +1,6 @@
-@layer theme, base, clerk, components, utilities;
+@layer theme, base, components, utilities;
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Lora:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
-@import '@clerk/themes/shadcn.css';
 @import 'tw-animate-css';
 @plugin "@tailwindcss/typography";
 
@@ -4189,7 +4188,7 @@ main[style*="min-height: 100dvh"] {
   font-weight: 700 !important;
 }
 
-/* Keep Clerk's six verification-code cells separate on narrow screens. */
+/* Keep the six email verification-code cells separate on narrow screens. */
 .cl-otpCodeFieldInputs {
   display: flex !important;
   align-items: center !important;

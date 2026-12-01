@@ -8,7 +8,7 @@
 ## Hot paths
 - Map search/nearby/road/transit handlers call external providers; `lib/mapProviders.ts` has bounded result caches and timeouts. Official rail catalogs in `lib/metroTimetable.ts` already coalesce pending refreshes.
 - Public traveler photo gallery normally requests 12 items (API max 48), then resolves each image through the storage URL endpoint and content endpoint. Identity-name enrichment and repeated storage metadata reads are request dependencies.
-- Admin overview polls every 30 seconds whenever the admin console is authorized. Firebase user lists, overview, and analytics currently enumerate the directory on request; Clerk registration analytics and exports page through provider records.
+- Admin overview polls every 30 seconds whenever the admin console is authorized. Firebase user lists, overview, and analytics enumerate the directory on request.
 - Consented analytics ingestion and browser telemetry write continuously during opted-in browsing. Retention should not gate ingestion or report responses.
 - Metro usage decisions use per-subject advisory locks; keep global maintenance outside those quota transactions.
 - Saved-trip lists and forum comment threads need bounded summary/page contracts as user collections grow.

@@ -30,7 +30,6 @@ test("scheduled report delivery is only configured in production with a valid se
   assert.deepEqual(getAdminReportEmailConfig({
     NODE_ENV: "production",
     APP_ENV: "production",
-    AUTH_PROVIDER: "firebase",
     RESEND_API_KEY: "test-resend-key",
     AUTH_EMAIL_FROM: "Bangkok Guide <reports@example.com>",
     ADMIN_EMAILS: "owner@example.org",

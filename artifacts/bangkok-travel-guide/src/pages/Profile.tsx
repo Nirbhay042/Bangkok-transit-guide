@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'wouter';
-import { useAuth, useClerk, useUser } from '../lib/auth-client';
+import { useAuth } from '../lib/auth-client';
 import { ArrowRight, Bookmark, LogOut, MapPin, Medal, Settings2, X } from 'lucide-react';
 import { useGetPoints, useGetProfile, useListFavorites, useListMapSavedLocations, useRemoveFavorite, useRemoveMapSavedLocation, useSaveProfile, getGetProfileQueryKey, getGetPointsQueryKey, getListFavoritesQueryKey, getListMapSavedLocationsQueryKey } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -21,9 +21,7 @@ const guideCategorySlugs: Record<GuideCategory, string> = {
 };
 
 export default function Profile({ showProfileSummary = true }: { showProfileSummary?: boolean }) {
-  const { isLoaded, isSignedIn } = useAuth();
-  const { user } = useUser();
-  const { openUserProfile, signOut } = useClerk();
+  const { isLoaded, isSignedIn, user, openUserProfile, signOut } = useAuth();
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
   const profile = useGetProfile({ query: { enabled: !!isSignedIn, queryKey: getGetProfileQueryKey() }, request: { credentials: 'include' } });

@@ -585,7 +585,7 @@ export default function Admin() {
               <label htmlFor="admin-invite-email">Invite a traveler</label>
               <input id="admin-invite-email" type="email" required maxLength={254} value={inviteEmail} onChange={(event) => setInviteEmail(event.target.value)} placeholder="traveler@example.com" />
               <button className="admin-action" type="submit" disabled={inviteUser.isPending}><UserPlus size={15} />{inviteUser.isPending ? "Sending…" : "Send invite"}</button>
-              <p>Clerk sends the invitation; travelers set their own credentials. Admins cannot view or set passwords.</p>
+              <p>Firebase sends account setup instructions; travelers choose their own password. Admins cannot view or set passwords.</p>
             </form>
             {editUser && (
               <form className="admin-edit-user" onSubmit={(event) => {

@@ -5,7 +5,6 @@ import { monitorEventLoopDelay } from "node:perf_hooks";
 import { databaseEnvironment, pool } from "@workspace/db";
 import { GetAdminMonitoringSnapshotResponse } from "@workspace/api-zod";
 import { requireAdmin, requireAuth } from "../middlewares/auth";
-import { usesFirebaseAuth } from "../lib/firebaseAdminUsers";
 import { getConfiguredAdminCount } from "../middlewares/auth";
 import { isResendConfigured } from "../lib/resend";
 
@@ -371,7 +370,7 @@ router.get("/admin/monitoring", requireAuth, requireAdmin, async (req, res): Pro
         })),
       },
       security: {
-        authentication: usesFirebaseAuth() ? "Firebase Authentication" : "Clerk",
+        authentication: "Firebase Authentication",
         configuredAdminCount: envAdminCount,
         sameOriginWriteGuard: true,
         apiWriteRateLimit: true,
@@ -384,10 +383,8 @@ router.get("/admin/monitoring", requireAuth, requireAdmin, async (req, res): Pro
       integrations: [
         { name: "PostgreSQL", configured: true, status: "healthy" },
         {
-          name: usesFirebaseAuth() ? "Firebase Authentication" : "Clerk authentication",
-          configured: usesFirebaseAuth()
-            ? isSet("FIREBASE_SERVICE_ACCOUNT_JSON")
-            : isSet("CLERK_SECRET_KEY") && isSet("CLERK_PUBLISHABLE_KEY"),
+          name: "Firebase Authentication",
+          configured: isSet("FIREBASE_SERVICE_ACCOUNT_JSON"),
           status: "provider health not independently probed",
         },
         { name: "Resend authentication email", configured: isResendConfigured() && isSet("AUTH_EMAIL_FROM"), status: "sender and project API key presence only" },

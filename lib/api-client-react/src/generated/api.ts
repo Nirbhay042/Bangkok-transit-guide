@@ -4400,7 +4400,7 @@ export const getInviteAdminUserUrl = () => {
 }
 
 /**
- * @summary Send a Clerk-managed invitation to a traveler
+ * @summary Send a Firebase account setup invitation to a traveler
  */
 export const inviteAdminUser = async (adminUserInviteInput: AdminUserInviteInput, options?: Parameters<typeof customFetch>[1]): Promise<AdminUserInvitation> => {
 
@@ -4466,7 +4466,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type InviteAdminUserMutationVariables = {data: BodyType<AdminUserInviteInput>}
 
     /**
- * @summary Send a Clerk-managed invitation to a traveler
+ * @summary Send a Firebase account setup invitation to a traveler
  */
 export const useInviteAdminUser = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof inviteAdminUser>>, TError,InviteAdminUserMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}

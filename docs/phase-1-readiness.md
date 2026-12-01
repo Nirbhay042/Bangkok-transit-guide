@@ -14,10 +14,11 @@ separate owner action.
   source categories, device/browser categories, recent anonymous events and
   configurable local dashboard widgets. Date filters cover today, 7/30/90 days
   and custom ranges up to 90 days. CSV, Excel and print/PDF export are available.
-- **User administration:** searchable, sortable and paginated Clerk directory;
+- **User administration:** searchable, sortable and paginated Firebase directory;
   account status, email-verification state, registration and last sign-in;
-  profile-name edits; invitation; suspend/restore; active-session inspection
-  and explicit session revocation; CSV/Excel export. Admin deletion requires the
+  profile-name edits; Firebase account setup invitations; suspend/restore;
+  CSV/Excel export. Firebase does not expose per-device session inspection or
+  revocation; suspending an account blocks all devices. Admin deletion requires the
   target's exact email, blocks self/admin deletion, removes private traveler
   records, anonymizes public contributions, and audits the action without
   retaining the deleted account's identity.
@@ -42,7 +43,7 @@ separate owner action.
 - User activity shows provider-reported last sign-in and current active sessions;
   it does not keep per-user page history or a full historical login/logout log.
 - Passwords and password-change history are never available to admins. Password
-  resets must stay in Clerk's secure account-recovery flow. Email verification
+  resets use Firebase's email-code recovery flow. Email verification
   status is displayed, but admins cannot override the identity provider's
   verification.
 - Subscription/conversion metrics are unavailable because payment integration
@@ -74,7 +75,7 @@ The owner has already verified the production property and reported a successful
 `sitemap.xml` submission. To enable the Admin report:
 
 1. In Google Cloud, enable the Search Console API and create a separate OAuth
-   client of type **Web application**; do not reuse the Clerk sign-in client.
+   client of type **Web application**; do not reuse the Firebase sign-in client.
 2. Add this exact authorized redirect URI:
    `https://bangkoktransitguide.replit.app/api/admin/search-console/callback`
 3. Configure the Google OAuth consent screen for the property owner and grant

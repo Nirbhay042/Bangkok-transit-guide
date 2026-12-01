@@ -17,7 +17,7 @@ import {
 import { useEffect, useState } from 'react';
 import { Link } from 'wouter';
 import { useLanguage } from '../i18n/LanguageProvider';
-import { useAuth, useUser } from '../lib/auth-client';
+import { useAuth } from '../lib/auth-client';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   getListReviewsQueryKey,
@@ -56,8 +56,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
   const showEarlyReviewAction = entry.category === 'Food & drink'
     || entry.category === 'Streets & neighborhoods'
     || entry.category === 'Places to see';
-  const { isSignedIn } = useAuth();
-  const { user } = useUser();
+  const { isSignedIn, user } = useAuth();
   const cache = useQueryClient();
   const [reviewsOpen, setReviewsOpen] = useState(false);
   const [reviewBody, setReviewBody] = useState('');

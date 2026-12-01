@@ -1,12 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { Link, Route, Router as WouterRouter, Switch, useLocation } from 'wouter';
-import { ClerkProvider } from '@clerk/react';
-import { publishableKeyFromHost } from '@clerk/react/internal';
-import { shadcn } from '@clerk/themes';
 import Profile from './pages/Profile';
-import { ClerkAuthBridge, FirebaseAuthProvider, useAuth } from './lib/auth-client';
-import { firebaseAuthEnabled } from './lib/firebase';
+import { FirebaseAuthProvider, useAuth } from './lib/auth-client';
 import { hasSignupConsent, SIGNUP_CONSENT_SESSION_KEY, storeSignupConsent } from './lib/auth-consent';
 const Home = lazy(() => import('./pages/Home'));
 const MetroSections = lazy(() => import('./components/MetroSections').then((module) => ({ default: module.MetroSections })));
@@ -31,9 +27,6 @@ const AboutPage = lazy(() => import('./pages/AboutPage'));
 const FeedbackPage = lazy(() => import('./pages/FeedbackPage'));
 const ManagedContentPage = lazy(() => import('./pages/ManagedContentPage'));
 const GuideEntryDetailsPage = lazy(() => import('./pages/GuideEntryDetailsPage').then((module) => ({ default: module.GuideEntryDetailsPage })));
-const CustomSignInForm = lazy(() => import('./pages/AuthFlows').then((module) => ({ default: module.CustomSignInForm })));
-const CustomSignUpForm = lazy(() => import('./pages/AuthFlows').then((module) => ({ default: module.CustomSignUpForm })));
-const AuthSsoCallback = lazy(() => import('./pages/AuthFlows').then((module) => ({ default: module.AuthSsoCallback })));
 const FirebaseSignInForm = lazy(() => import('./pages/FirebaseAuthFlows').then((module) => ({ default: module.FirebaseSignInForm })));
 const FirebaseSignUpForm = lazy(() => import('./pages/FirebaseAuthFlows').then((module) => ({ default: module.FirebaseSignUpForm })));
 import { SiteMotion } from './components/SiteMotion';
@@ -45,59 +38,9 @@ import { LanguageProvider } from './i18n/LanguageProvider';
 import { LanguageMenu } from './i18n/LanguageMenu';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
-const clerkPubKey = publishableKeyFromHost(
-  window.location.hostname,
-  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
-);
-const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000, refetchOnWindowFocus: false } },
 });
-
-if (!firebaseAuthEnabled && !clerkPubKey) {
-  throw new Error('Missing VITE_CLERK_PUBLISHABLE_KEY.');
-}
-
-const clerkAppearance = {
-  theme: shadcn,
-  cssLayerName: 'clerk',
-  options: {
-    logoPlacement: 'inside' as const,
-    logoLinkUrl: basePath || '/',
-    logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
-    socialButtonsPlacement: 'top' as const,
-    socialButtonsVariant: 'blockButton' as const,
-  },
-  variables: {
-    colorPrimary: '#1d4ed8',
-    colorForeground: '#111b36',
-    colorMutedForeground: '#58657f',
-    colorDanger: '#dc2626',
-    colorBackground: '#ffffff',
-    colorInput: '#ffffff',
-    colorInputForeground: '#111b36',
-    colorNeutral: '#d8dfed',
-    fontFamily: "'Plus Jakarta Sans', sans-serif",
-    borderRadius: '1rem',
-  },
-  elements: {
-    rootBox: 'w-full flex justify-center',
-    cardBox: 'bg-white rounded-[24px] w-[440px] max-w-full overflow-hidden shadow-xl',
-    card: '!shadow-none !border-0 !bg-transparent !rounded-none',
-    footer: '!shadow-none !border-0 !bg-transparent !rounded-none',
-    headerTitle: 'text-slate-900',
-    headerSubtitle: 'text-slate-600',
-    socialButtonsBlockButtonText: 'text-slate-800',
-    formFieldLabel: 'text-slate-800',
-    footerActionLink: 'text-blue-700',
-    footerActionText: 'text-slate-600',
-    dividerText: 'text-slate-500',
-    formFieldInput: '!bg-white !border-slate-200 !text-slate-900',
-    formButtonPrimary: '!bg-blue-700 !text-white hover:!bg-blue-800',
-    alertText: 'text-slate-800',
-    formFieldSuccessText: 'text-emerald-700',
-  },
-};
 
 function stripBase(path: string) {
   return basePath && path.startsWith(basePath) ? path.slice(basePath.length) || '/' : path;
@@ -179,9 +122,7 @@ function SignInPage() {
   const redirectUrl = getAuthRedirectUrl();
   return (
     <AuthLayout mode="sign-in">
-      {firebaseAuthEnabled
-        ? <FirebaseSignInForm redirectUrl={redirectUrl} />
-        : <CustomSignInForm redirectUrl={redirectUrl} />}
+      <FirebaseSignInForm redirectUrl={redirectUrl} />
     </AuthLayout>
   );
 }
@@ -254,26 +195,14 @@ function SignUpPage() {
 
   return (
     <AuthLayout mode="sign-up">
-        {firebaseAuthEnabled
-          ? <FirebaseSignUpForm redirectUrl={redirectUrl} />
-          : <CustomSignUpForm redirectUrl={redirectUrl} />}
-    </AuthLayout>
-  );
-}
-
-function SsoCallbackPage() {
-  return (
-    <AuthLayout mode="sign-in">
-      {firebaseAuthEnabled
-        ? <FirebaseSignInForm redirectUrl={getAuthRedirectUrl()} />
-        : <AuthSsoCallback />}
+      <FirebaseSignUpForm redirectUrl={redirectUrl} />
     </AuthLayout>
   );
 }
 
 function AuthPages() {
   const [location] = useLocation();
-  const isAuthRoute = location.startsWith('/sign-in') || location.startsWith('/sign-up') || location.startsWith('/sso-callback');
+  const isAuthRoute = location.startsWith('/sign-in') || location.startsWith('/sign-up');
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -317,7 +246,6 @@ function AuthPages() {
           <Route path="/dashboard"><FeatureAccessGate feature="Dashboard"><Profile showProfileSummary={false} /></FeatureAccessGate></Route>
           <Route path="/sign-in/*?" component={SignInPage} />
           <Route path="/sign-up/*?" component={SignUpPage} />
-          <Route path="/sso-callback" component={SsoCallbackPage} />
           <Route path="/profile"><FeatureAccessGate feature="Profile"><Profile /></FeatureAccessGate></Route>
           <Route path="/notifications"><FeatureAccessGate feature="Notifications"><NotificationsPage /></FeatureAccessGate></Route>
           <Route path="/settings"><FeatureAccessGate feature="Settings"><SettingsPage /></FeatureAccessGate></Route>
@@ -355,43 +283,12 @@ function AuthQueryClientCacheInvalidator() {
   return null;
 }
 
-function ClerkProviderWithRoutes() {
-  const [, setLocation] = useLocation();
-  return (
-    <ClerkProvider
-      publishableKey={clerkPubKey}
-      proxyUrl={clerkProxyUrl}
-      appearance={clerkAppearance}
-      signInUrl={`${basePath}/sign-in`}
-      signUpUrl={`${basePath}/sign-up`}
-      localization={{
-        signIn: { start: { title: 'Welcome back', subtitle: 'Sign in to access your Bangkok guide.' } },
-        signUp: {
-          start: {
-            title: 'Create your account',
-            subtitle: 'Save places and plan your Bangkok trip. We’ll email a code to verify your address.',
-          },
-        },
-      }}
-      routerPush={(to) => setLocation(stripBase(to))}
-      routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
-    >
-      <ClerkAuthBridge>
-        <AuthPages />
-      </ClerkAuthBridge>
-    </ClerkProvider>
-  );
-}
-
 function AuthProviderWithRoutes() {
-  if (firebaseAuthEnabled) {
-    return (
-      <FirebaseAuthProvider>
-        <AuthPages />
-      </FirebaseAuthProvider>
-    );
-  }
-  return <ClerkProviderWithRoutes />;
+  return (
+    <FirebaseAuthProvider>
+      <AuthPages />
+    </FirebaseAuthProvider>
+  );
 }
 
 function NotFound() {

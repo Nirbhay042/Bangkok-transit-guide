@@ -155,7 +155,7 @@ export default function AdminSearchConsole() {
             <p>OAuth credentials are set. For safety, connect the Google account from the published production admin page, not Preview.</p>
           ) : (
             <>
-              <p>One-time Google Cloud setup is still needed. Create a separate Web application OAuth client and enable the Search Console API. Do not reuse the Clerk sign-in client.</p>
+              <p>One-time Google Cloud setup is still needed. Create a separate Web application OAuth client and enable the Search Console API. Do not reuse the Firebase sign-in client.</p>
               <div><span>Authorized redirect URI</span><code>{status.data.redirectUri}</code></div>
               <div><span>Read-only scope</span><code>{status.data.scope}</code></div>
               <small>Save the client ID and client secret as server-side Replit Secrets. Never put them in frontend code or send them in chat.</small>

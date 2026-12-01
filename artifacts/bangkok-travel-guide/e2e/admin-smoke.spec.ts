@@ -34,22 +34,9 @@ async function signInAsStagingAdmin(
   const authResponses: string[] = [];
   page.on("response", async (response) => {
     const url = new URL(response.url());
-    if (
-      url.origin === stagingOrigin &&
-      (url.pathname.includes("/__clerk/") || url.pathname.startsWith("/api/admin/access"))
-    ) {
-      let errorCodes: string[] = [];
-      if (url.pathname.endsWith("/client/sign_ins") && response.status() >= 400) {
-        const body = await response.json().catch(() => ({})) as {
-          errors?: Array<{ code?: unknown }>;
-        };
-        errorCodes = (body.errors ?? [])
-          .map((error) => error.code)
-          .filter((code): code is string => typeof code === "string")
-          .slice(0, 5);
-      }
+    if (url.origin === stagingOrigin && url.pathname.startsWith("/api/admin/access")) {
       authResponses.push(
-        `${response.request().method()} ${url.pathname} ${response.status()}${errorCodes.length ? ` [${errorCodes.join(", ")}]` : ""}`,
+        `${response.request().method()} ${url.pathname} ${response.status()}`,
       );
     }
   });
@@ -78,7 +65,7 @@ async function signInAsStagingAdmin(
   const identifier = page.locator(
     'input[name="identifier"], input[type="email"]',
   ).first();
-  await expect(identifier, "Clerk email sign-in field should be visible").toBeVisible();
+  await expect(identifier, "Firebase email sign-in field should be visible").toBeVisible();
   await identifier.fill(email);
 
   const passwordField = page.locator('input[name="password"], input[type="password"]').first();

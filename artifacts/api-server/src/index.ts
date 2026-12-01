@@ -20,7 +20,18 @@ if (Number.isNaN(port) || port <= 0) {
 
 async function startServer(): Promise<void> {
   const database = await validateDatabaseConnection();
-  const identitySnapshot = await snapshotLegacyClerkIdentityEmails();
+  let identitySnapshot:
+    | Awaited<ReturnType<typeof snapshotLegacyClerkIdentityEmails>>
+    | { status: "pending" };
+  try {
+    identitySnapshot = await snapshotLegacyClerkIdentityEmails();
+  } catch (error) {
+    identitySnapshot = { status: "pending" };
+    logger.error(
+      { err: error },
+      "Legacy account mapping is incomplete; Firebase account data access will remain blocked until the snapshot succeeds",
+    );
+  }
   logger.info(
     { environment: database.environment, identitySnapshot },
     "Database connection and environment validated",

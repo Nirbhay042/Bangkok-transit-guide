@@ -7,9 +7,9 @@ records, send email, run AI prompts, or trigger payment actions.
 ## One-time setup
 
 1. The staging deployment must allow browser access to its sign-in page. A
-   private Replit deployment's access shield is separate from Clerk sign-in;
+   private Replit deployment's access shield is separate from Firebase sign-in;
    Replit's external access token is for automated service requests and
-   conflicts with Clerk's browser sign-in header.
+   conflicts with the Firebase browser sign-in flow.
 2. In the Repl containing this test suite, add these values under Tools → Secrets:
    - `STAGING_ADMIN_EMAIL` — the dedicated, verified staging administrator.
    - `STAGING_ADMIN_PASSWORD` — that account's password.

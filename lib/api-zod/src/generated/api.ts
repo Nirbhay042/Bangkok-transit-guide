@@ -2108,7 +2108,7 @@ export const ExportAdminUsersResponse = zod.unknown()
 
 
 /**
- * @summary Send a Clerk-managed invitation to a traveler
+ * @summary Send a Firebase account setup invitation to a traveler
  */
 export const inviteAdminUserBodyEmailMax = 254;
 

@@ -1,48 +1,28 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { chooseFirebaseAppUserId } from "../src/lib/firebaseIdentityPolicy.ts";
+import { legacyIdentityEmailHash } from "../src/lib/firebaseIdentityPolicy.ts";
 
-test("verified Firebase email keeps the matching existing app account id", () => {
+test("legacy email mapping normalizes case and surrounding whitespace", () => {
   assert.equal(
-    chooseFirebaseAppUserId({
-      firebaseUid: "firebase-new-uid",
-      emailVerified: true,
-      clerkUserIds: ["clerk-existing-id"],
-    }),
-    "clerk-existing-id",
+    legacyIdentityEmailHash("  Traveler@Example.com ", "stable-secret"),
+    legacyIdentityEmailHash("traveler@example.com", "stable-secret"),
   );
 });
 
-test("Firebase-only accounts use their Firebase uid", () => {
-  assert.equal(
-    chooseFirebaseAppUserId({
-      firebaseUid: "firebase-new-uid",
-      emailVerified: true,
-      clerkUserIds: [],
-    }),
-    "firebase-new-uid",
+test("legacy email mapping is keyed so hashes cannot be compared across environments", () => {
+  assert.notEqual(
+    legacyIdentityEmailHash("traveler@example.com", "development-secret"),
+    legacyIdentityEmailHash("traveler@example.com", "production-secret"),
   );
 });
 
-test("unverified Firebase emails cannot claim a matching existing app account", () => {
-  assert.equal(
-    chooseFirebaseAppUserId({
-      firebaseUid: "firebase-new-uid",
-      emailVerified: false,
-      clerkUserIds: ["clerk-existing-id"],
-    }),
-    "firebase-new-uid",
-  );
-});
-
-test("ambiguous verified-email matches fail closed", () => {
+test("legacy email mapping rejects empty email or secret values", () => {
   assert.throws(
-    () =>
-      chooseFirebaseAppUserId({
-        firebaseUid: "firebase-new-uid",
-        emailVerified: true,
-        clerkUserIds: ["clerk-account-1", "clerk-account-2"],
-      }),
-    /More than one existing account/,
+    () => legacyIdentityEmailHash(" ", "stable-secret"),
+    /verified email and stable identity secret/,
+  );
+  assert.throws(
+    () => legacyIdentityEmailHash("traveler@example.com", ""),
+    /verified email and stable identity secret/,
   );
 });

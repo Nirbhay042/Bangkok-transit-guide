@@ -8,8 +8,6 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
-export const firebaseAuthEnabled = import.meta.env.VITE_AUTH_PROVIDER === "firebase";
-
 export function getFirebaseAuth() {
   if (!firebaseConfig.apiKey || !firebaseConfig.authDomain || !firebaseConfig.projectId || !firebaseConfig.appId) {
     throw new Error("Firebase web authentication is not configured for this environment.");
