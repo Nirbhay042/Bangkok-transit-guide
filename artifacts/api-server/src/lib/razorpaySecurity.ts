@@ -73,9 +73,18 @@ export function getRazorpayPremiumPassDetails(
   env: NodeJS.ProcessEnv = process.env,
 ): RazorpayPremiumPassDetails | null {
   const planName = env.RAZORPAY_PLAN_NAME?.trim() ?? "";
-  const planDescription = env.RAZORPAY_PLAN_DESCRIPTION?.trim() ?? "";
-  const amountMinor = Number(env.RAZORPAY_PLAN_AMOUNT_MINOR);
-  const currency = env.RAZORPAY_PLAN_CURRENCY?.trim().toUpperCase() ?? "";
+  const planDescription = env.RAZORPAY_PREMIUM_PASS_DESCRIPTION?.trim()
+    || env.RAZORPAY_PLAN_DESCRIPTION?.trim()
+    || "";
+  const amountMinor = Number(
+    env.RAZORPAY_PREMIUM_PASS_AMOUNT_MINOR?.trim()
+    || env.RAZORPAY_PLAN_AMOUNT_MINOR,
+  );
+  const currency = (
+    env.RAZORPAY_PREMIUM_PASS_CURRENCY?.trim()
+    || env.RAZORPAY_PLAN_CURRENCY
+    || ""
+  ).toUpperCase();
   const durationDays = Number(env.RAZORPAY_PASS_DURATION_DAYS);
 
   if (

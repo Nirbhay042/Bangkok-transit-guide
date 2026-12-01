@@ -93,18 +93,23 @@ test("subscription offer details remain visible when payment credentials are una
 test("one-time Premium pass details remain available without checkout credentials", () => {
   const offer = getRazorpayPremiumPassDetails({
     RAZORPAY_PLAN_NAME: "Bangkok Transit Guide Premium 7-Day Pass",
-    RAZORPAY_PLAN_DESCRIPTION: "One-time payment. No recurring charges.",
+    RAZORPAY_PREMIUM_PASS_DESCRIPTION: "One-time US$2.00 payment. No recurring charges.",
+    RAZORPAY_PREMIUM_PASS_AMOUNT_MINOR: "200",
+    RAZORPAY_PREMIUM_PASS_CURRENCY: "USD",
     RAZORPAY_PLAN_AMOUNT_MINOR: "130",
     RAZORPAY_PLAN_CURRENCY: "USD",
     RAZORPAY_PASS_DURATION_DAYS: "7",
   });
-  assert.equal(offer?.amountMinor, 130);
+  assert.equal(offer?.amountMinor, 200);
   assert.equal(offer?.currency, "USD");
   assert.equal(offer?.durationDays, 7);
+  assert.match(offer?.planDescription ?? "", /US\$2\.00/u);
   assert.equal(getRazorpayPremiumPassConfiguration({
     ...validConfig,
+    RAZORPAY_PREMIUM_PASS_AMOUNT_MINOR: "200",
+    RAZORPAY_PREMIUM_PASS_CURRENCY: "USD",
     RAZORPAY_PASS_DURATION_DAYS: "7",
-  })?.durationDays, 7);
+  })?.amountMinor, 200);
   assert.equal(getRazorpayPremiumPassDetails({
     RAZORPAY_PLAN_NAME: "Invalid",
     RAZORPAY_PLAN_DESCRIPTION: "Invalid duration",
@@ -112,6 +117,13 @@ test("one-time Premium pass details remain available without checkout credential
     RAZORPAY_PLAN_CURRENCY: "USD",
     RAZORPAY_PASS_DURATION_DAYS: "0",
   }), null);
+  assert.equal(getRazorpayPremiumPassDetails({
+    RAZORPAY_PLAN_NAME: "Legacy pass",
+    RAZORPAY_PLAN_DESCRIPTION: "Legacy config fallback",
+    RAZORPAY_PLAN_AMOUNT_MINOR: "130",
+    RAZORPAY_PLAN_CURRENCY: "USD",
+    RAZORPAY_PASS_DURATION_DAYS: "7",
+  })?.amountMinor, 130);
 });
 
 test("Live Mode requires production environment, explicit mode, and live credentials", () => {
