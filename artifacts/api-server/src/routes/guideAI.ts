@@ -142,11 +142,13 @@ router.post(
           addServerOwnedPlanFields(input, parsed.data.budgetThb, parsed.data.days),
         ),
       );
-      const hotelResearch = await researchHotelOptions(
-        parsed.data,
-        validated.days[0]?.area ?? "Bangkok",
-        guideCatalog.filter((place) => place.category === "Hotels"),
-      );
+      const hotelResearch = parsed.data.checkIn && parsed.data.checkOut && parsed.data.guestCount
+        ? await researchHotelOptions(
+            parsed.data,
+            validated.days[0]?.area ?? "Bangkok",
+            guideCatalog.filter((place) => place.category === "Hotels"),
+          )
+        : { options: [], status: "unavailable" as const };
       const hotelOptions = hotelResearch.options;
       const transitBudgets = await calculatePlanTransitBudgets(
         parsed.data,

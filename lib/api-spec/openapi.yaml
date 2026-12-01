@@ -5562,7 +5562,7 @@ components:
           type: integer
           minimum: 1
           maximum: 12
-      required: [origin, destinations, days, interests, travelStyle, budgetThb, checkIn, checkOut, guestCount]
+      required: [origin, destinations, days, interests, travelStyle, budgetThb]
     PlannedStop:
       type: object
       properties:

@@ -3505,14 +3505,14 @@ export interface TripPlanRequest {
      */
   budgetThb: number;
   /** @pattern ^\d{4}-\d{2}-\d{2}$ */
-  checkIn: string;
+  checkIn?: string;
   /** @pattern ^\d{4}-\d{2}-\d{2}$ */
-  checkOut: string;
+  checkOut?: string;
   /**
      * @minimum 1
      * @maximum 12
      */
-  guestCount: number;
+  guestCount?: number;
 }
 
 export interface PlannedStop {

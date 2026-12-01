@@ -38,9 +38,6 @@ const plannerSchema = z.object({
     .max(5_000_000)
     .refine((value) => value % 500 === 0, "Use ฿500 increments."),
   style: z.enum(["relaxed", "balanced", "packed"]),
-  checkIn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid check-in date."),
-  checkOut: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid check-out date."),
-  guestCount: z.number().int().min(1).max(12),
   interests: z.string().max(600).superRefine((value, context) => {
     const interests = value.split(",").map((item) => item.trim()).filter(Boolean);
     if (interests.length > 10) {
@@ -50,24 +47,7 @@ const plannerSchema = z.object({
       context.addIssue({ code: z.ZodIssueCode.custom, message: "Each interest must be 60 characters or fewer." });
     }
   }),
-}).superRefine((values, context) => {
-  if (values.checkOut <= values.checkIn) {
-    context.addIssue({ code: z.ZodIssueCode.custom, path: ["checkOut"], message: "Check-out must be after check-in." });
-  }
 });
-
-function localDateString(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
-function localDateAfter(value: string, days: number): string {
-  const date = new Date(`${value}T12:00:00`);
-  date.setDate(date.getDate() + days);
-  return localDateString(date);
-}
 
 type PlannerValues = z.infer<typeof plannerSchema>;
 type DestinationRow = { key: string; location: TripPlannerLocation | null };
@@ -106,8 +86,6 @@ export default function Trips() {
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
   const savedTrips = trips.data?.pages.flatMap((page) => page.trips) ?? [];
-  const today = localDateString(new Date());
-  const defaultCheckIn = today;
   const createTrip = useCreateTrip({ request: { credentials: "include" } });
   const generate = useGenerateTripPlan({ request: { credentials: "include" } });
   const plannerForm = useForm<PlannerValues>({
@@ -118,9 +96,6 @@ export default function Trips() {
       planDays: 3,
       budgetThb: 15_000,
       style: "balanced",
-      checkIn: defaultCheckIn,
-      checkOut: localDateAfter(defaultCheckIn, 2),
-      guestCount: 2,
       interests: "",
     },
   });
@@ -239,9 +214,6 @@ export default function Trips() {
       durationDays: values.planDays,
       travelStyle: values.style,
       interests,
-      checkIn: values.checkIn,
-      checkOut: values.checkOut,
-      guestCount: values.guestCount,
     };
     generate.mutate(
       {
@@ -252,9 +224,6 @@ export default function Trips() {
           interests,
           travelStyle: values.style,
           budgetThb: values.budgetThb,
-          checkIn: values.checkIn,
-          checkOut: values.checkOut,
-          guestCount: values.guestCount,
         },
       },
       {
@@ -451,44 +420,6 @@ export default function Trips() {
                     {plannerForm.formState.errors.budgetThb && (
                       <p className="trip-field-error" role="alert">{plannerForm.formState.errors.budgetThb.message}</p>
                     )}
-                    <div className="trip-builder-settings trip-builder-settings--stay">
-                      <label className="trip-builder-field" htmlFor="input-trip-check-in">
-                        Check-in date
-                        <input
-                          id="input-trip-check-in"
-                          type="date"
-                          min={today}
-                          {...plannerForm.register("checkIn")}
-                          data-testid="input-trip-check-in"
-                        />
-                      </label>
-                      <label className="trip-builder-field" htmlFor="input-trip-check-out">
-                        Check-out date
-                        <input
-                          id="input-trip-check-out"
-                          type="date"
-                          min={localDateAfter(plannerForm.watch("checkIn"), 1)}
-                          {...plannerForm.register("checkOut")}
-                          data-testid="input-trip-check-out"
-                        />
-                      </label>
-                      <label className="trip-builder-field" htmlFor="input-trip-guests">
-                        Guests
-                        <input
-                          id="input-trip-guests"
-                          type="number"
-                          min={1}
-                          max={12}
-                          step={1}
-                          {...plannerForm.register("guestCount", { valueAsNumber: true })}
-                          data-testid="input-trip-guests"
-                        />
-                      </label>
-                    </div>
-                    {plannerForm.formState.errors.checkOut && (
-                      <p className="trip-field-error" role="alert">{plannerForm.formState.errors.checkOut.message}</p>
-                    )}
-                    <p className="trip-stay-note">Hotel research uses these dates and guest count. Any room availability and final price must be confirmed with the provider.</p>
                     <label className="trip-builder-field" htmlFor="select-trip-pace">
                       Travel pace
                       <select

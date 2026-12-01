@@ -56,6 +56,7 @@ export function TripHotelResearch({
   checkOut?: string;
   guestCount?: number;
 }) {
+  if (!checkIn || !checkOut || !guestCount) return null;
   if (!options?.length && !status) return null;
   const showingGuideFallback = !!options?.some(
     (option) => option.sourceTitle === "Bangkok Transit Guide curated hotel",

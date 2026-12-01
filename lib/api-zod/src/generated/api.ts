@@ -5419,9 +5419,9 @@ export const GenerateTripPlanBody = zod.object({
   "interests": zod.array(zod.string().max(generateTripPlanBodyInterestsItemMax)).max(generateTripPlanBodyInterestsMax),
   "travelStyle": zod.enum(['relaxed', 'balanced', 'packed']),
   "budgetThb": zod.number().int().min(generateTripPlanBodyBudgetThbMin).max(generateTripPlanBodyBudgetThbMax).multipleOf(generateTripPlanBodyBudgetThbMultipleOf),
-  "checkIn": zod.string().regex(generateTripPlanBodyCheckInRegExp),
-  "checkOut": zod.string().regex(generateTripPlanBodyCheckOutRegExp),
-  "guestCount": zod.number().int().min(1).max(generateTripPlanBodyGuestCountMax)
+  "checkIn": zod.string().regex(generateTripPlanBodyCheckInRegExp).optional(),
+  "checkOut": zod.string().regex(generateTripPlanBodyCheckOutRegExp).optional(),
+  "guestCount": zod.number().int().min(1).max(generateTripPlanBodyGuestCountMax).optional()
 })
 
 export const generateTripPlanResponseOriginIdMax = 128;
