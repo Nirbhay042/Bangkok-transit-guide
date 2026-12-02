@@ -7865,7 +7865,7 @@ main[style*="min-height: 100dvh"] {
 .community-message-composer textarea::placeholder {
   color: #78839a;
 }
-.community-message-composer:focus-within {
+.community-message-composer:has(textarea:focus-visible) {
   border-color: #b9cbf8;
   box-shadow: 0 0 0 3px rgb(37 99 235 / 9%);
 }
