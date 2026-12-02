@@ -409,9 +409,7 @@ export default function Community() {
                     <div className="reply-loading" role="status">Loading replies…</div>
                   ) : comments.isError && !comments.data ? (
                     <ErrorPanel message="Replies did not load." retry={() => comments.refetch()} />
-                  ) : replies.length === 0 ? (
-                    <p className="no-replies" data-testid={`empty-replies-${post.id}`}>No replies yet. A specific answer can make the next day easier.</p>
-                  ) : replies.map((comment) => (
+                  ) : replies.length === 0 ? null : replies.map((comment) => (
                     <div className="comment-row" key={comment.id} data-testid={`comment-${comment.id}`}>
                       <span className="avatar-initial" aria-hidden="true">{comment.authorName.slice(0, 1)}</span>
                       <div className="comment-content">
