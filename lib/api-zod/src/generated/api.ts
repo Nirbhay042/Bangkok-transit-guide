@@ -5197,6 +5197,54 @@ export const CreateForumPostResponse = zod.object({
 
 
 /**
+ * @summary Edit an owned traveler discussion within ten minutes
+ */
+
+
+
+export const UpdateForumPostParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const updateForumPostBodyBodyMin = 10;
+export const updateForumPostBodyBodyMax = 4000;
+
+export const updateForumPostBodyTopicMax = 60;
+
+
+
+export const UpdateForumPostBody = zod.object({
+  "body": zod.string().min(updateForumPostBodyBodyMin).max(updateForumPostBodyBodyMax),
+  "topic": zod.string().min(1).max(updateForumPostBodyTopicMax)
+})
+
+export const UpdateForumPostResponse = zod.object({
+  "id": zod.number().int(),
+  "userId": zod.string(),
+  "authorName": zod.string(),
+  "avatarUrl": zod.string().nullable(),
+  "title": zod.string(),
+  "body": zod.string(),
+  "topic": zod.string(),
+  "replyCount": zod.number().int(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete an owned traveler discussion
+ */
+
+
+
+export const DeleteForumPostParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const DeleteForumPostResponse = zod.void()
+
+
+/**
  * @summary Report a review, discussion, or reply
  */
 

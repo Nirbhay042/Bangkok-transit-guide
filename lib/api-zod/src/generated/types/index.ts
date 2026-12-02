@@ -232,6 +232,7 @@ export * from './forumCommentList';
 export * from './forumPost';
 export * from './forumPostInput';
 export * from './forumPostList';
+export * from './forumPostUpdate';
 export * from './getAdminAnalyticsJourneysParams';
 export * from './getAdminAnalyticsJourneysRange';
 export * from './getAdminAnalyticsParams';

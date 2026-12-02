@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
-import { MessageCircle, Send, Users } from 'lucide-react';
+import { Check, MessageCircle, Pencil, Send, Trash2, Users, X } from 'lucide-react';
 import {
   getGetPointsQueryKey,
   getListForumCommentsQueryKey,
@@ -8,7 +8,9 @@ import {
   listForumComments,
   useCreateForumComment,
   useCreateForumPost,
+  useDeleteForumPost,
   useListForumPosts,
+  useUpdateForumPost,
   type ForumCommentList,
 } from '@workspace/api-client-react';
 import { AppShell, ErrorPanel, LoadingPanel, SignInNudge } from '../components/AppShell';
@@ -27,16 +29,22 @@ const topics = [
   'Airports',
 ];
 const postTopics = topics.slice(1);
+const POST_EDIT_WINDOW_MS = 10 * 60 * 1000;
 
 export default function Community() {
   const { locale } = useLanguage();
-  const { isLoaded, isSignedIn } = useAuth();
+  const { isLoaded, isSignedIn, userId } = useAuth();
   const cache = useQueryClient();
   const [topic, setTopic] = useState('All notes');
   const [selectedPost, setSelectedPost] = useState<number | null>(null);
   const [message, setMessage] = useState('');
   const [postTopic, setPostTopic] = useState('');
   const [reply, setReply] = useState('');
+  const [editingPost, setEditingPost] = useState<number | null>(null);
+  const [editBody, setEditBody] = useState('');
+  const [editTopic, setEditTopic] = useState('');
+  const [deleteErrorPost, setDeleteErrorPost] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
   const params = topic === 'All notes' ? { limit: 60 } : { topic, limit: 60 };
   const posts = useListForumPosts(params, {
     query: {
@@ -59,6 +67,27 @@ export default function Community() {
   const replies = comments.data?.pages.flatMap((page) => page.comments) ?? [];
   const createPost = useCreateForumPost({ request: { credentials: 'include' } });
   const createComment = useCreateForumComment({ request: { credentials: 'include' } });
+  const updatePost = useUpdateForumPost({ request: { credentials: 'include' } });
+  const deletePost = useDeleteForumPost({ request: { credentials: 'include' } });
+
+  useEffect(() => {
+    const refreshNow = () => setNow(Date.now());
+    const nextExpiry = posts.data?.posts
+      .filter((post) => post.userId === userId)
+      .map((post) => new Date(post.createdAt).getTime() + POST_EDIT_WINDOW_MS)
+      .filter((expiry) => expiry > now)
+      .sort((a, b) => a - b)[0];
+    const timeout = nextExpiry
+      ? window.setTimeout(refreshNow, Math.max(1, nextExpiry - now))
+      : undefined;
+    window.addEventListener('focus', refreshNow);
+    document.addEventListener('visibilitychange', refreshNow);
+    return () => {
+      if (timeout !== undefined) window.clearTimeout(timeout);
+      window.removeEventListener('focus', refreshNow);
+      document.removeEventListener('visibilitychange', refreshNow);
+    };
+  }, [now, posts.data?.posts, userId]);
 
   if (!isLoaded) return <div className="page-shell"><LoadingPanel /></div>;
   if (!isSignedIn) {
@@ -110,6 +139,53 @@ export default function Community() {
           cache.invalidateQueries({ queryKey: getGetPointsQueryKey() });
           setReply('');
         },
+      },
+    );
+  }
+
+  function beginEdit(postId: number, body: string, currentTopic: string) {
+    setEditingPost(postId);
+    setEditBody(body);
+    setEditTopic(currentTopic === 'All notes' ? '' : currentTopic);
+  }
+
+  function submitPostEdit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (editingPost === null || editBody.trim().length < 10 || updatePost.isPending) return;
+    updatePost.mutate(
+      {
+        id: editingPost,
+        data: {
+          body: editBody.trim(),
+          topic: editTopic || 'All notes',
+        },
+      },
+      {
+        onSuccess: () => {
+          cache.invalidateQueries({ queryKey: getListForumPostsQueryKey() });
+          setEditingPost(null);
+          setEditBody('');
+          setEditTopic('');
+        },
+      },
+    );
+  }
+
+  function deleteOwnPost(postId: number) {
+    if (deletePost.isPending || !window.confirm('Delete this post and its replies? This cannot be undone.')) return;
+    setDeleteErrorPost(null);
+    deletePost.mutate(
+      { id: postId },
+      {
+        onSuccess: () => {
+          cache.invalidateQueries({ queryKey: getListForumPostsQueryKey() });
+          cache.invalidateQueries({ queryKey: getGetPointsQueryKey() });
+          cache.removeQueries({ queryKey: getListForumCommentsQueryKey(postId) });
+          if (selectedPost === postId) setSelectedPost(null);
+          if (editingPost === postId) setEditingPost(null);
+          setDeleteErrorPost(null);
+        },
+        onError: () => setDeleteErrorPost(postId),
       },
     );
   }
@@ -207,32 +283,96 @@ export default function Community() {
               data-testid={`card-discussion-${post.id}`}
             >
               <div className="discussion-post-content">
-                <button
-                  type="button"
-                  className="discussion-open"
-                  aria-expanded={selectedPost === post.id}
-                  aria-label={`${selectedPost === post.id ? 'Close' : 'Open'} replies for ${post.authorName}'s post`}
-                  onClick={() => {
-                    setSelectedPost(selectedPost === post.id ? null : post.id);
-                    setReply('');
-                  }}
-                  data-testid={`button-open-discussion-${post.id}`}
-                >
-                  {post.topic !== 'All notes' && <span className="topic-pill" translate="no">{post.topic}</span>}
-                  <time className="discussion-date" dateTime={post.createdAt}>
-                    {new Date(post.createdAt).toLocaleDateString(locale, { month: 'short', day: 'numeric' })}
-                  </time>
-                  <p className="discussion-body" translate="no">{post.body}</p>
-                  <span className="discussion-meta">
+                <div className="discussion-header">
+                  <div className="discussion-author-line">
                     <span className="avatar-initial" aria-hidden="true">{post.authorName.slice(0, 1)}</span>
                     <span className="discussion-author" translate="no">{post.authorName}</span>
-                    <span className="reply-count"><MessageCircle size={13} aria-hidden="true" />{post.replyCount} replies</span>
-                    <span className="discussion-reply-action">Reply</span>
-                  </span>
-                </button>
-                <div className="discussion-report">
+                    <span className="topic-pill" translate="no">{post.topic}</span>
+                    <time className="discussion-date" dateTime={post.createdAt}>
+                      {new Date(post.createdAt).toLocaleDateString(locale, { month: 'short', day: 'numeric' })}
+                    </time>
+                  </div>
+                  {post.userId === userId && (
+                    <div className="discussion-own-actions">
+                      {now - new Date(post.createdAt).getTime() < POST_EDIT_WINDOW_MS && (
+                        <button
+                          type="button"
+                          className="discussion-icon-action"
+                          aria-label="Edit your post"
+                          title="Edit post"
+                          onClick={() => beginEdit(post.id, post.body, post.topic)}
+                          data-testid={`button-edit-post-${post.id}`}
+                        >
+                          <Pencil size={15} aria-hidden="true" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="discussion-icon-action discussion-icon-action--delete"
+                        aria-label="Delete your post"
+                        title="Delete post"
+                        disabled={deletePost.isPending}
+                        onClick={() => deleteOwnPost(post.id)}
+                        data-testid={`button-delete-post-${post.id}`}
+                      >
+                        <Trash2 size={15} aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {editingPost === post.id ? (
+                  <form className="discussion-edit-form" onSubmit={submitPostEdit} data-testid={`form-edit-post-${post.id}`}>
+                    <label className="sr-only" htmlFor={`edit-post-body-${post.id}`}>Edit your message</label>
+                    <textarea
+                      id={`edit-post-body-${post.id}`}
+                      value={editBody}
+                      onChange={(event) => setEditBody(event.target.value)}
+                      minLength={10}
+                      maxLength={4000}
+                      rows={4}
+                      data-testid={`input-edit-post-${post.id}`}
+                    />
+                    <label className="sr-only" htmlFor={`edit-post-topic-${post.id}`}>Category</label>
+                    <select
+                      id={`edit-post-topic-${post.id}`}
+                      value={editTopic}
+                      onChange={(event) => setEditTopic(event.target.value)}
+                      data-testid={`select-edit-post-topic-${post.id}`}
+                    >
+                      <option value="">All notes</option>
+                      {postTopics.map((item) => <option key={item} value={item}>{item}</option>)}
+                    </select>
+                    {updatePost.isError && <p className="form-error" role="alert" data-testid={`status-edit-post-error-${post.id}`}>This post could not be edited. The 10-minute edit window may have ended.</p>}
+                    <div className="discussion-edit-actions">
+                      <button type="button" className="button-secondary" onClick={() => setEditingPost(null)} data-testid={`button-cancel-edit-post-${post.id}`}><X size={14} /> Cancel</button>
+                      <button type="submit" className="button-primary" disabled={editBody.trim().length < 10 || updatePost.isPending} data-testid={`button-save-edit-post-${post.id}`}>
+                        <Check size={14} /> {updatePost.isPending ? 'Saving…' : 'Save'}
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <p className="discussion-body" translate="no">{post.body}</p>
+                )}
+
+                <div className="discussion-actions">
+                  <button
+                    type="button"
+                    className="discussion-reply-action"
+                    aria-expanded={selectedPost === post.id}
+                    aria-label={`${selectedPost === post.id ? 'Close' : 'Reply to'} ${post.authorName}'s post`}
+                    onClick={() => {
+                      setSelectedPost(selectedPost === post.id ? null : post.id);
+                      setReply('');
+                    }}
+                    data-testid={`button-open-discussion-${post.id}`}
+                  >
+                    Reply
+                  </button>
+                  <span className="reply-count"><MessageCircle size={13} aria-hidden="true" />{post.replyCount} replies</span>
                   <ReportControl targetType="forum_post" targetId={post.id} testId={`post-${post.id}`} />
                 </div>
+                {deleteErrorPost === post.id && <p className="form-error" role="alert" data-testid={`status-delete-post-error-${post.id}`}>This post could not be deleted. Please try again.</p>}
               </div>
 
               {selectedPost === post.id && (

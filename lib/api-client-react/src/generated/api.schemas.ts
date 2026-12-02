@@ -3431,6 +3431,19 @@ export interface ForumPostInput {
   topic: string;
 }
 
+export interface ForumPostUpdate {
+  /**
+     * @minLength 10
+     * @maxLength 4000
+     */
+  body: string;
+  /**
+     * @minLength 1
+     * @maxLength 60
+     */
+  topic: string;
+}
+
 export interface ForumPostList {
   posts: ForumPost[];
   total: number;

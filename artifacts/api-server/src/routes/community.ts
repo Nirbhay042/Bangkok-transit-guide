@@ -1,4 +1,4 @@
-import { and, count, desc, eq, inArray } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray } from "drizzle-orm";
 import { Router, type IRouter } from "express";
 import {
   CreateForumCommentBody,
@@ -6,6 +6,10 @@ import {
   CreateForumCommentResponse,
   CreateForumPostBody,
   CreateForumPostResponse,
+  DeleteForumPostParams,
+  UpdateForumPostBody,
+  UpdateForumPostParams,
+  UpdateForumPostResponse,
   ListForumCommentsParams,
   ListForumCommentsQueryParams,
   ListForumCommentsResponse,
@@ -14,6 +18,7 @@ import {
 } from "@workspace/api-zod";
 import {
   db,
+  contentReportsTable,
   forumCommentsTable,
   forumPostsTable,
   pointEventsTable,
@@ -156,6 +161,174 @@ router.post(
         replyCount: 0,
       }),
     );
+  },
+);
+
+router.patch(
+  "/forum/posts/:id",
+  requireAuth,
+  async (req, res): Promise<void> => {
+    const userId = requireUserId(req);
+    const params = UpdateForumPostParams.safeParse(req.params);
+    const parsed = UpdateForumPostBody.safeParse(req.body);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const body = parsed.data.body.trim();
+    if (body.length < 10) {
+      res.status(400).json({ error: "Post messages must contain at least ten characters." });
+      return;
+    }
+
+    const editCutoff = new Date(Date.now() - 10 * 60 * 1000);
+    const [post] = await db
+      .update(forumPostsTable)
+      .set({
+        body,
+        title: body.slice(0, 160).trim(),
+        topic: parsed.data.topic.trim(),
+      })
+      .where(
+        and(
+          eq(forumPostsTable.id, params.data.id),
+          eq(forumPostsTable.userId, userId),
+          eq(forumPostsTable.isHidden, false),
+          gte(forumPostsTable.createdAt, editCutoff),
+        ),
+      )
+      .returning();
+
+    if (!post) {
+      const [ownedPost] = await db
+        .select({
+          id: forumPostsTable.id,
+          isHidden: forumPostsTable.isHidden,
+        })
+        .from(forumPostsTable)
+        .where(
+          and(
+            eq(forumPostsTable.id, params.data.id),
+            eq(forumPostsTable.userId, userId),
+          ),
+        )
+        .limit(1);
+      if (!ownedPost || ownedPost.isHidden) {
+        res.status(404).json({ error: "Discussion not found" });
+        return;
+      }
+      res.status(403).json({ error: "Posts can only be edited for ten minutes after posting." });
+      return;
+    }
+
+    const [[profile], [replyCountRow]] = await Promise.all([
+      db
+        .select({
+          displayName: travelerProfilesTable.displayName,
+          avatarUrl: travelerProfilesTable.avatarUrl,
+        })
+        .from(travelerProfilesTable)
+        .where(eq(travelerProfilesTable.userId, userId))
+        .limit(1),
+      db
+        .select({ total: count() })
+        .from(forumCommentsTable)
+        .where(
+          and(
+            eq(forumCommentsTable.postId, post.id),
+            eq(forumCommentsTable.isHidden, false),
+          ),
+        ),
+    ]);
+
+    res.json(
+      UpdateForumPostResponse.parse({
+        ...post,
+        authorName: profile?.displayName ?? "Bangkok traveler",
+        avatarUrl: profile?.avatarUrl ?? null,
+        replyCount: Number(replyCountRow?.total ?? 0),
+      }),
+    );
+  },
+);
+
+router.delete(
+  "/forum/posts/:id",
+  requireAuth,
+  async (req, res): Promise<void> => {
+    const userId = requireUserId(req);
+    const params = DeleteForumPostParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+
+    const [post] = await db
+      .select({ id: forumPostsTable.id })
+      .from(forumPostsTable)
+      .where(
+        and(
+          eq(forumPostsTable.id, params.data.id),
+          eq(forumPostsTable.userId, userId),
+        ),
+      )
+      .limit(1);
+    if (!post) {
+      res.status(404).json({ error: "Discussion not found" });
+      return;
+    }
+
+    await db.transaction(async (tx) => {
+      const comments = await tx
+        .select({ id: forumCommentsTable.id })
+        .from(forumCommentsTable)
+        .where(eq(forumCommentsTable.postId, post.id));
+      const commentIds = comments.map((comment) => comment.id);
+      if (commentIds.length) {
+        await tx
+          .delete(contentReportsTable)
+          .where(
+            and(
+              eq(contentReportsTable.targetType, "forum_comment"),
+              inArray(contentReportsTable.targetId, commentIds),
+            ),
+          );
+        await tx
+          .delete(forumCommentsTable)
+          .where(inArray(forumCommentsTable.id, commentIds));
+      }
+      await tx
+        .delete(contentReportsTable)
+        .where(
+          and(
+            eq(contentReportsTable.targetType, "forum_post"),
+            eq(contentReportsTable.targetId, post.id),
+          ),
+        );
+      await tx
+        .delete(pointEventsTable)
+        .where(
+          and(
+            eq(pointEventsTable.userId, userId),
+            eq(pointEventsTable.referenceType, "forum-post"),
+            eq(pointEventsTable.referenceId, String(post.id)),
+          ),
+        );
+      await tx
+        .delete(forumPostsTable)
+        .where(
+          and(
+            eq(forumPostsTable.id, post.id),
+            eq(forumPostsTable.userId, userId),
+          ),
+        );
+    });
+
+    res.status(204).end();
   },
 );
 

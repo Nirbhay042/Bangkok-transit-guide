@@ -2415,6 +2415,46 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ForumPost"
+  /forum/posts/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    patch:
+      operationId: updateForumPost
+      tags: [forum]
+      summary: Edit an owned traveler discussion within ten minutes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForumPostUpdate"
+      responses:
+        "200":
+          description: Updated discussion
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumPost"
+        "400":
+          description: Invalid post update
+        "403":
+          description: The edit window has expired
+        "404":
+          description: Discussion not found
+    delete:
+      operationId: deleteForumPost
+      tags: [forum]
+      summary: Delete an owned traveler discussion
+      responses:
+        "204":
+          description: Discussion and its replies deleted
+        "404":
+          description: Discussion not found
   /reports:
     post:
       operationId: createContentReport
@@ -5426,6 +5466,18 @@ components:
           minLength: 1
           maxLength: 60
       required: [title, body, topic]
+    ForumPostUpdate:
+      type: object
+      properties:
+        body:
+          type: string
+          minLength: 10
+          maxLength: 4000
+        topic:
+          type: string
+          minLength: 1
+          maxLength: 60
+      required: [body, topic]
     ForumPostList:
       type: object
       properties:
