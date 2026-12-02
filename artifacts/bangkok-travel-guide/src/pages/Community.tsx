@@ -30,6 +30,7 @@ const topics = [
 ];
 const postTopics = topics.slice(1);
 const POST_EDIT_WINDOW_MS = 10 * 60 * 1000;
+const mentionFor = (authorName: string) => `@${authorName.trim().replace(/\s+/g, '_')}`;
 
 export default function Community() {
   const { locale } = useLanguage();
@@ -37,6 +38,7 @@ export default function Community() {
   const cache = useQueryClient();
   const [topic, setTopic] = useState('All notes');
   const [selectedPost, setSelectedPost] = useState<number | null>(null);
+  const [replyFocusPost, setReplyFocusPost] = useState<number | null>(null);
   const [message, setMessage] = useState('');
   const [postTopic, setPostTopic] = useState('');
   const [reply, setReply] = useState('');
@@ -89,6 +91,15 @@ export default function Community() {
     };
   }, [now, posts.data?.posts, userId]);
 
+  useEffect(() => {
+    if (replyFocusPost === null || selectedPost !== replyFocusPost) return;
+    const input = document.getElementById(`reply-input-${replyFocusPost}`);
+    if (!(input instanceof HTMLInputElement)) return;
+    input.focus();
+    input.setSelectionRange(input.value.length, input.value.length);
+    setReplyFocusPost(null);
+  }, [replyFocusPost, selectedPost]);
+
   if (!isLoaded) return <div className="page-shell"><LoadingPanel /></div>;
   if (!isSignedIn) {
     return (
@@ -124,6 +135,9 @@ export default function Community() {
   function submitReply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selectedPost || reply.trim().length < 2 || createComment.isPending) return;
+    const post = posts.data?.posts.find((item) => item.id === selectedPost);
+    const mention = post ? mentionFor(post.authorName) : '';
+    if (mention && reply.trim() === mention) return;
     createComment.mutate(
       { id: selectedPost, data: { body: reply.trim() } },
       {
@@ -360,16 +374,30 @@ export default function Community() {
                     type="button"
                     className="discussion-reply-action"
                     aria-expanded={selectedPost === post.id}
-                    aria-label={`${selectedPost === post.id ? 'Close' : 'Reply to'} ${post.authorName}'s post`}
+                    aria-label={`Reply to ${post.authorName}'s post`}
                     onClick={() => {
-                      setSelectedPost(selectedPost === post.id ? null : post.id);
-                      setReply('');
+                      setSelectedPost(post.id);
+                      setReply(`${mentionFor(post.authorName)} `);
+                      setReplyFocusPost(post.id);
                     }}
                     data-testid={`button-open-discussion-${post.id}`}
                   >
                     Reply
                   </button>
-                  <span className="reply-count"><MessageCircle size={13} aria-hidden="true" />{post.replyCount} replies</span>
+                  <button
+                    type="button"
+                    className="reply-count"
+                    aria-expanded={selectedPost === post.id}
+                    aria-label={`${selectedPost === post.id ? 'Hide' : 'Show'} ${post.replyCount} replies`}
+                    onClick={() => {
+                      setSelectedPost(selectedPost === post.id ? null : post.id);
+                      setReplyFocusPost(null);
+                      setReply('');
+                    }}
+                    data-testid={`button-toggle-replies-${post.id}`}
+                  >
+                    <MessageCircle size={13} aria-hidden="true" />{post.replyCount} replies
+                  </button>
                   <ReportControl targetType="forum_post" targetId={post.id} testId={`post-${post.id}`} />
                 </div>
                 {deleteErrorPost === post.id && <p className="form-error" role="alert" data-testid={`status-delete-post-error-${post.id}`}>This post could not be deleted. Please try again.</p>}
@@ -377,17 +405,6 @@ export default function Community() {
 
               {selectedPost === post.id && (
                 <div className="replies-panel" data-testid={`panel-replies-${post.id}`}>
-                  <div className="replies-title">
-                    <span className="mini-label">TRAVELER REPLIES · NEWEST FIRST</span>
-                    <button
-                      type="button"
-                      className="text-button"
-                      onClick={() => { setSelectedPost(null); setReply(''); }}
-                      data-testid={`button-close-replies-${post.id}`}
-                    >
-                      Close
-                    </button>
-                  </div>
                   {comments.isLoading ? (
                     <div className="reply-loading" role="status">Loading replies…</div>
                   ) : comments.isError && !comments.data ? (
@@ -423,7 +440,7 @@ export default function Community() {
                       id={`reply-input-${post.id}`}
                       value={reply}
                       onChange={(event) => setReply(event.target.value)}
-                      placeholder="Add a useful detail…"
+                      placeholder={`Reply to ${mentionFor(post.authorName)}…`}
                       disabled={!isSignedIn || createComment.isPending}
                       minLength={2}
                       maxLength={3000}
@@ -432,7 +449,7 @@ export default function Community() {
                     <button
                       type="submit"
                       aria-label="Send reply"
-                      disabled={!isSignedIn || createComment.isPending || reply.trim().length < 2}
+                      disabled={!isSignedIn || createComment.isPending || reply.trim().length < 2 || reply.trim() === mentionFor(post.authorName)}
                       data-testid={`button-send-reply-${post.id}`}
                     >
                       <Send size={15} aria-hidden="true" />

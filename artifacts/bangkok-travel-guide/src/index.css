@@ -8042,7 +8042,19 @@ main[style*="min-height: 100dvh"] {
 }
 .community-page .discussion-actions .reply-count {
   margin-left: 0;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
   color: var(--guide-copy);
+  font: 11px var(--app-font-sans);
+  cursor: pointer;
+}
+.community-page .discussion-actions .reply-count:hover {
+  color: var(--guide-blue);
+}
+.community-page .discussion-actions .reply-count:focus-visible {
+  outline: 2px solid var(--guide-blue);
+  outline-offset: 2px;
 }
 .community-page .discussion-actions .report-control {
   margin-left: auto;
