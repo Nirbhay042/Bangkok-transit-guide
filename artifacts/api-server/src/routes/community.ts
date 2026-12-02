@@ -19,12 +19,14 @@ import {
 import {
   db,
   contentReportsTable,
+  firebaseIdentityLinksTable,
   forumCommentsTable,
   forumPostsTable,
   pointEventsTable,
   travelerProfilesTable,
 } from "@workspace/db";
 import { requireAuth, requireUserId } from "../middlewares/auth";
+import { getFirebaseAdminAuth } from "../lib/firebaseAdmin";
 import { decodePageCursor, pageResult } from "../lib/pageCursor";
 import { forumCommentPageQuery, type CommentPageRow } from "../lib/forumCommentPage";
 
@@ -53,6 +55,7 @@ async function awardPoints(
 
 async function getProfiles(
   userIds: string[],
+  onLookupError?: (error: unknown) => void,
 ): Promise<Map<string, { displayName: string; avatarUrl: string | null }>> {
   if (!userIds.length) return new Map();
   const profiles = await db
@@ -60,10 +63,65 @@ async function getProfiles(
       userId: travelerProfilesTable.userId,
       displayName: travelerProfilesTable.displayName,
       avatarUrl: travelerProfilesTable.avatarUrl,
+      createdAt: travelerProfilesTable.createdAt,
+      updatedAt: travelerProfilesTable.updatedAt,
     })
     .from(travelerProfilesTable)
     .where(inArray(travelerProfilesTable.userId, userIds));
-  return new Map(profiles.map((profile) => [profile.userId, profile]));
+  const profileByUser = new Map(profiles.map((profile) => [profile.userId, profile]));
+  const fallbackUserIds = userIds.filter((userId) => {
+    const profile = profileByUser.get(userId);
+    if (!profile) return true;
+    const isUntouchedFallback = profile.displayName.trim() === "Bangkok traveler"
+      && profile.updatedAt.getTime() <= profile.createdAt.getTime();
+    return isUntouchedFallback;
+  });
+  const emailNameByUser = new Map<string, string>();
+
+  if (fallbackUserIds.length) {
+    try {
+      const links = await db
+        .select({
+          userId: firebaseIdentityLinksTable.appUserId,
+          firebaseUid: firebaseIdentityLinksTable.firebaseUid,
+        })
+        .from(firebaseIdentityLinksTable)
+        .where(inArray(firebaseIdentityLinksTable.appUserId, fallbackUserIds));
+      const uidByUser = new Map(links.map((link) => [link.userId, link.firebaseUid]));
+      const uidByFallbackUser = new Map(
+        fallbackUserIds.map((userId) => [userId, uidByUser.get(userId) ?? userId]),
+      );
+      const firebaseUsers = await getFirebaseAdminAuth().getUsers(
+        [...new Set(uidByFallbackUser.values())].map((uid) => ({ uid })),
+      );
+      const emailNameByUid = new Map(
+        firebaseUsers.users.flatMap((user) => {
+          const at = user.email?.lastIndexOf("@") ?? -1;
+          const localPart = at > 0 ? user.email?.slice(0, at).trim() : "";
+          return localPart ? [[user.uid, localPart] as const] : [];
+        }),
+      );
+      for (const userId of fallbackUserIds) {
+        const localPart = emailNameByUid.get(uidByFallbackUser.get(userId) ?? userId);
+        if (localPart) emailNameByUser.set(userId, localPart);
+      }
+    } catch (error) {
+      onLookupError?.(error);
+    }
+  }
+
+  return new Map(userIds.map((userId) => {
+    const profile = profileByUser.get(userId);
+    const isUntouchedFallback = !profile
+      || (profile.displayName.trim() === "Bangkok traveler"
+        && profile.updatedAt.getTime() <= profile.createdAt.getTime());
+    return [userId, {
+      displayName: isUntouchedFallback
+        ? emailNameByUser.get(userId) ?? profile?.displayName ?? "Bangkok traveler"
+        : profile.displayName,
+      avatarUrl: profile?.avatarUrl ?? null,
+    }];
+  }));
 }
 
 router.get("/forum/posts", async (req, res): Promise<void> => {
@@ -101,7 +159,10 @@ router.get("/forum/posts", async (req, res): Promise<void> => {
   const commentCountByPost = new Map(
     commentCounts.map((row) => [row.postId, Number(row.total)]),
   );
-  const profiles = await getProfiles([...new Set(posts.map((post) => post.userId))]);
+  const profiles = await getProfiles(
+    [...new Set(posts.map((post) => post.userId))],
+    (error) => req.log.warn({ err: error }, "Community email username lookup failed"),
+  );
 
   res.json(
     ListForumPostsResponse.parse({
@@ -135,14 +196,10 @@ router.post(
         topic: parsed.data.topic.trim(),
       })
       .returning();
-    const [profile] = await db
-      .select({
-        displayName: travelerProfilesTable.displayName,
-        avatarUrl: travelerProfilesTable.avatarUrl,
-      })
-      .from(travelerProfilesTable)
-      .where(eq(travelerProfilesTable.userId, userId))
-      .limit(1);
+    const profile = (await getProfiles(
+      [userId],
+      (error) => req.log.warn({ err: error }, "Community email username lookup failed"),
+    )).get(userId);
 
     await awardPoints(
       userId,
@@ -225,15 +282,11 @@ router.patch(
       return;
     }
 
-    const [[profile], [replyCountRow]] = await Promise.all([
-      db
-        .select({
-          displayName: travelerProfilesTable.displayName,
-          avatarUrl: travelerProfilesTable.avatarUrl,
-        })
-        .from(travelerProfilesTable)
-        .where(eq(travelerProfilesTable.userId, userId))
-        .limit(1),
+    const [profile, [replyCountRow]] = await Promise.all([
+      getProfiles(
+        [userId],
+        (error) => req.log.warn({ err: error }, "Community email username lookup failed"),
+      ).then((profiles) => profiles.get(userId)),
       db
         .select({ total: count() })
         .from(forumCommentsTable)
@@ -371,9 +424,10 @@ router.get(
       forumCommentPageQuery(params.data.id, limit, cursor),
     );
     const { page: comments, nextCursor } = pageResult(rows.rows, limit, `comments:${params.data.id}`);
-    const profiles = await getProfiles([
-      ...new Set(comments.map((comment) => comment.userId)),
-    ]);
+    const profiles = await getProfiles(
+      [...new Set(comments.map((comment) => comment.userId))],
+      (error) => req.log.warn({ err: error }, "Community email username lookup failed"),
+    );
     res.json(
       ListForumCommentsResponse.parse({
         nextCursor,
@@ -424,11 +478,10 @@ router.post(
         body: parsed.data.body.trim(),
       })
       .returning();
-    const [profile] = await db
-      .select({ displayName: travelerProfilesTable.displayName })
-      .from(travelerProfilesTable)
-      .where(eq(travelerProfilesTable.userId, userId))
-      .limit(1);
+    const profile = (await getProfiles(
+      [userId],
+      (error) => req.log.warn({ err: error }, "Community email username lookup failed"),
+    )).get(userId);
 
     await awardPoints(
       userId,
