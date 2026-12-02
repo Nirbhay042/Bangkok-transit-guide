@@ -7,9 +7,13 @@ import {
   CreateForumPostBody,
   CreateForumPostResponse,
   DeleteForumPostParams,
+  DeleteForumCommentParams,
   UpdateForumPostBody,
   UpdateForumPostParams,
   UpdateForumPostResponse,
+  UpdateForumCommentBody,
+  UpdateForumCommentParams,
+  UpdateForumCommentResponse,
   ListForumCommentsParams,
   ListForumCommentsQueryParams,
   ListForumCommentsResponse,
@@ -377,6 +381,134 @@ router.delete(
           and(
             eq(forumPostsTable.id, post.id),
             eq(forumPostsTable.userId, userId),
+          ),
+        );
+    });
+
+    res.status(204).end();
+  },
+);
+
+router.patch(
+  "/forum/comments/:id",
+  requireAuth,
+  async (req, res): Promise<void> => {
+    const userId = requireUserId(req);
+    const params = UpdateForumCommentParams.safeParse(req.params);
+    const parsed = UpdateForumCommentBody.safeParse(req.body);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const body = parsed.data.body.trim();
+    if (body.length < 2) {
+      res.status(400).json({ error: "Replies must contain at least two characters." });
+      return;
+    }
+
+    const editCutoff = new Date(Date.now() - 10 * 60 * 1000);
+    const [comment] = await db
+      .update(forumCommentsTable)
+      .set({ body })
+      .where(
+        and(
+          eq(forumCommentsTable.id, params.data.id),
+          eq(forumCommentsTable.userId, userId),
+          eq(forumCommentsTable.isHidden, false),
+          gte(forumCommentsTable.createdAt, editCutoff),
+        ),
+      )
+      .returning();
+
+    if (!comment) {
+      const [ownedComment] = await db
+        .select({
+          id: forumCommentsTable.id,
+          isHidden: forumCommentsTable.isHidden,
+        })
+        .from(forumCommentsTable)
+        .where(
+          and(
+            eq(forumCommentsTable.id, params.data.id),
+            eq(forumCommentsTable.userId, userId),
+          ),
+        )
+        .limit(1);
+      if (!ownedComment || ownedComment.isHidden) {
+        res.status(404).json({ error: "Reply not found" });
+        return;
+      }
+      res.status(403).json({ error: "Replies can only be edited for ten minutes after posting." });
+      return;
+    }
+
+    const profile = (await getProfiles(
+      [userId],
+      (error) => req.log.warn({ err: error }, "Community email username lookup failed"),
+    )).get(userId);
+    res.json(
+      UpdateForumCommentResponse.parse({
+        ...comment,
+        authorName: profile?.displayName ?? "Bangkok traveler",
+      }),
+    );
+  },
+);
+
+router.delete(
+  "/forum/comments/:id",
+  requireAuth,
+  async (req, res): Promise<void> => {
+    const userId = requireUserId(req);
+    const params = DeleteForumCommentParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+
+    const [comment] = await db
+      .select({ id: forumCommentsTable.id })
+      .from(forumCommentsTable)
+      .where(
+        and(
+          eq(forumCommentsTable.id, params.data.id),
+          eq(forumCommentsTable.userId, userId),
+        ),
+      )
+      .limit(1);
+    if (!comment) {
+      res.status(404).json({ error: "Reply not found" });
+      return;
+    }
+
+    await db.transaction(async (tx) => {
+      await tx
+        .delete(contentReportsTable)
+        .where(
+          and(
+            eq(contentReportsTable.targetType, "forum_comment"),
+            eq(contentReportsTable.targetId, comment.id),
+          ),
+        );
+      await tx
+        .delete(pointEventsTable)
+        .where(
+          and(
+            eq(pointEventsTable.userId, userId),
+            eq(pointEventsTable.referenceType, "forum-comment"),
+            eq(pointEventsTable.referenceId, String(comment.id)),
+          ),
+        );
+      await tx
+        .delete(forumCommentsTable)
+        .where(
+          and(
+            eq(forumCommentsTable.id, comment.id),
+            eq(forumCommentsTable.userId, userId),
           ),
         );
     });

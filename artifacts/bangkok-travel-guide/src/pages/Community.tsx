@@ -8,8 +8,10 @@ import {
   listForumComments,
   useCreateForumComment,
   useCreateForumPost,
+  useDeleteForumComment,
   useDeleteForumPost,
   useListForumPosts,
+  useUpdateForumComment,
   useUpdateForumPost,
   type ForumCommentList,
 } from '@workspace/api-client-react';
@@ -42,6 +44,9 @@ export default function Community() {
   const [message, setMessage] = useState('');
   const [postTopic, setPostTopic] = useState('');
   const [reply, setReply] = useState('');
+  const [editingComment, setEditingComment] = useState<number | null>(null);
+  const [editCommentBody, setEditCommentBody] = useState('');
+  const [deleteErrorComment, setDeleteErrorComment] = useState<number | null>(null);
   const [editingPost, setEditingPost] = useState<number | null>(null);
   const [editBody, setEditBody] = useState('');
   const [editTopic, setEditTopic] = useState('');
@@ -71,12 +76,20 @@ export default function Community() {
   const createComment = useCreateForumComment({ request: { credentials: 'include' } });
   const updatePost = useUpdateForumPost({ request: { credentials: 'include' } });
   const deletePost = useDeleteForumPost({ request: { credentials: 'include' } });
+  const updateComment = useUpdateForumComment({ request: { credentials: 'include' } });
+  const deleteComment = useDeleteForumComment({ request: { credentials: 'include' } });
 
   useEffect(() => {
     const refreshNow = () => setNow(Date.now());
-    const nextExpiry = posts.data?.posts
-      .filter((post) => post.userId === userId)
-      .map((post) => new Date(post.createdAt).getTime() + POST_EDIT_WINDOW_MS)
+    const editExpiries = [
+      ...(posts.data?.posts ?? [])
+        .filter((post) => post.userId === userId)
+        .map((post) => new Date(post.createdAt).getTime() + POST_EDIT_WINDOW_MS),
+      ...(comments.data?.pages.flatMap((page) => page.comments) ?? [])
+        .filter((comment) => comment.userId === userId)
+        .map((comment) => new Date(comment.createdAt).getTime() + POST_EDIT_WINDOW_MS),
+    ];
+    const nextExpiry = editExpiries
       .filter((expiry) => expiry > now)
       .sort((a, b) => a - b)[0];
     const timeout = nextExpiry
@@ -89,7 +102,7 @@ export default function Community() {
       window.removeEventListener('focus', refreshNow);
       document.removeEventListener('visibilitychange', refreshNow);
     };
-  }, [now, posts.data?.posts, userId]);
+  }, [comments.data?.pages, now, posts.data?.posts, userId]);
 
   useEffect(() => {
     if (replyFocusPost === null || selectedPost !== replyFocusPost) return;
@@ -200,6 +213,46 @@ export default function Community() {
           setDeleteErrorPost(null);
         },
         onError: () => setDeleteErrorPost(postId),
+      },
+    );
+  }
+
+  function beginEditComment(commentId: number, body: string) {
+    updateComment.reset();
+    setEditingComment(commentId);
+    setEditCommentBody(body);
+  }
+
+  function submitCommentEdit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (editingComment === null || selectedPost === null || editCommentBody.trim().length < 2 || updateComment.isPending) return;
+    const postId = selectedPost;
+    updateComment.mutate(
+      { id: editingComment, data: { body: editCommentBody.trim() } },
+      {
+        onSuccess: async () => {
+          await cache.invalidateQueries({ queryKey: getListForumCommentsQueryKey(postId) });
+          setEditingComment(null);
+          setEditCommentBody('');
+        },
+      },
+    );
+  }
+
+  function deleteOwnComment(commentId: number, postId: number) {
+    if (deleteComment.isPending || !window.confirm('Delete this reply? This cannot be undone.')) return;
+    setDeleteErrorComment(null);
+    deleteComment.mutate(
+      { id: commentId },
+      {
+        onSuccess: async () => {
+          await cache.invalidateQueries({ queryKey: getListForumCommentsQueryKey(postId) });
+          await cache.invalidateQueries({ queryKey: getListForumPostsQueryKey() });
+          await cache.invalidateQueries({ queryKey: getGetPointsQueryKey() });
+          if (editingComment === commentId) setEditingComment(null);
+          setDeleteErrorComment(null);
+        },
+        onError: () => setDeleteErrorComment(commentId),
       },
     );
   }
@@ -413,11 +466,65 @@ export default function Community() {
                     <div className="comment-row" key={comment.id} data-testid={`comment-${comment.id}`}>
                       <span className="avatar-initial" aria-hidden="true">{comment.authorName.slice(0, 1)}</span>
                       <div className="comment-content">
-                        <b translate="no">{comment.authorName}</b>
-                        <time dateTime={comment.createdAt}>{new Date(comment.createdAt).toLocaleDateString(locale, { month: 'short', day: 'numeric' })}</time>
-                        <p translate="no">{comment.body}</p>
+                        <div className="comment-heading">
+                          <b translate="no">{comment.authorName}</b>
+                          <time dateTime={comment.createdAt}>{new Date(comment.createdAt).toLocaleDateString(locale, { month: 'short', day: 'numeric' })}</time>
+                        </div>
+                        {editingComment === comment.id ? (
+                          <form className="discussion-edit-form comment-edit-form" onSubmit={submitCommentEdit} data-testid={`form-edit-reply-${comment.id}`}>
+                            <label className="sr-only" htmlFor={`edit-reply-body-${comment.id}`}>Edit your reply</label>
+                            <textarea
+                              id={`edit-reply-body-${comment.id}`}
+                              value={editCommentBody}
+                              onChange={(event) => setEditCommentBody(event.target.value)}
+                              minLength={2}
+                              maxLength={3000}
+                              rows={3}
+                              data-testid={`input-edit-reply-${comment.id}`}
+                            />
+                            {updateComment.isError && <p className="form-error" role="alert" data-testid={`status-edit-reply-error-${comment.id}`}>This reply could not be edited. The 10-minute edit window may have ended.</p>}
+                            <div className="discussion-edit-actions">
+                              <button type="button" className="button-secondary" onClick={() => { setEditingComment(null); updateComment.reset(); }} data-testid={`button-cancel-edit-reply-${comment.id}`}><X size={14} /> Cancel</button>
+                              <button type="submit" className="button-primary" disabled={editCommentBody.trim().length < 2 || updateComment.isPending} data-testid={`button-save-edit-reply-${comment.id}`}>
+                                <Check size={14} /> {updateComment.isPending ? 'Saving…' : 'Save'}
+                              </button>
+                            </div>
+                          </form>
+                        ) : (
+                          <p translate="no">{comment.body}</p>
+                        )}
+                        {deleteErrorComment === comment.id && <p className="form-error" role="alert" data-testid={`status-delete-reply-error-${comment.id}`}>This reply could not be deleted. Please try again.</p>}
                       </div>
-                      <ReportControl targetType="forum_comment" targetId={comment.id} testId={`reply-${comment.id}`} />
+                      <div className="comment-actions">
+                        <ReportControl targetType="forum_comment" targetId={comment.id} testId={`reply-${comment.id}`} />
+                        {comment.userId === userId && (
+                          <div className="discussion-own-actions">
+                            {now - new Date(comment.createdAt).getTime() < POST_EDIT_WINDOW_MS && (
+                              <button
+                                type="button"
+                                className="discussion-icon-action"
+                                aria-label="Edit your reply"
+                                title="Edit reply"
+                                onClick={() => beginEditComment(comment.id, comment.body)}
+                                data-testid={`button-edit-reply-${comment.id}`}
+                              >
+                                <Pencil size={14} aria-hidden="true" />
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              className="discussion-icon-action discussion-icon-action--delete"
+                              aria-label="Delete your reply"
+                              title="Delete reply"
+                              disabled={deleteComment.isPending}
+                              onClick={() => deleteOwnComment(comment.id, post.id)}
+                              data-testid={`button-delete-reply-${comment.id}`}
+                            >
+                              <Trash2 size={14} aria-hidden="true" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   ))}
                   {comments.isFetchNextPageError && <p className="form-error" role="alert">Older replies could not load. Try again.</p>}

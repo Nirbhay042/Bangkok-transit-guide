@@ -5245,6 +5245,48 @@ export const DeleteForumPostResponse = zod.void()
 
 
 /**
+ * @summary Edit an owned reply within ten minutes
+ */
+
+
+
+export const UpdateForumCommentParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const updateForumCommentBodyBodyMin = 2;
+export const updateForumCommentBodyBodyMax = 3000;
+
+
+
+export const UpdateForumCommentBody = zod.object({
+  "body": zod.string().min(updateForumCommentBodyBodyMin).max(updateForumCommentBodyBodyMax)
+})
+
+export const UpdateForumCommentResponse = zod.object({
+  "id": zod.number().int(),
+  "postId": zod.number().int(),
+  "userId": zod.string(),
+  "authorName": zod.string(),
+  "body": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete an owned reply
+ */
+
+
+
+export const DeleteForumCommentParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const DeleteForumCommentResponse = zod.void()
+
+
+/**
  * @summary Report a review, discussion, or reply
  */
 

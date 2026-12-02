@@ -8097,8 +8097,29 @@ main[style*="min-height: 100dvh"] {
   border-top-color: #d9d5c8;
 }
 .community-page .comment-content {
+  flex: 1 1 auto;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+.community-page .comment-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.community-page .comment-heading time {
+  margin-left: 0;
+}
+.community-page .comment-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+}
+.community-page .comment-edit-form {
+  margin: 9px 0 0;
+}
+.community-page .comment-edit-form textarea {
+  min-height: 68px;
 }
 .community-page .community-message-composer textarea:focus-visible {
   border: 0 !important;

@@ -229,6 +229,7 @@ export * from './favoriteList';
 export * from './forumComment';
 export * from './forumCommentInput';
 export * from './forumCommentList';
+export * from './forumCommentUpdate';
 export * from './forumPost';
 export * from './forumPostInput';
 export * from './forumPostList';

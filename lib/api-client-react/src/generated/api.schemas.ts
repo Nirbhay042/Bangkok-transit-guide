@@ -3466,6 +3466,14 @@ export interface ForumCommentInput {
   body: string;
 }
 
+export interface ForumCommentUpdate {
+  /**
+     * @minLength 2
+     * @maxLength 3000
+     */
+  body: string;
+}
+
 export interface ForumCommentList {
   /** @nullable */
   nextCursor: string | null;

@@ -2455,6 +2455,46 @@ paths:
           description: Discussion and its replies deleted
         "404":
           description: Discussion not found
+  /forum/comments/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    patch:
+      operationId: updateForumComment
+      tags: [forum]
+      summary: Edit an owned reply within ten minutes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForumCommentUpdate"
+      responses:
+        "200":
+          description: Updated reply
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumComment"
+        "400":
+          description: Invalid reply update
+        "403":
+          description: The edit window has expired
+        "404":
+          description: Reply not found
+    delete:
+      operationId: deleteForumComment
+      tags: [forum]
+      summary: Delete an owned reply
+      responses:
+        "204":
+          description: Reply deleted
+        "404":
+          description: Reply not found
   /reports:
     post:
       operationId: createContentReport
@@ -5506,6 +5546,14 @@ components:
           format: date-time
       required: [id, postId, userId, authorName, body, createdAt]
     ForumCommentInput:
+      type: object
+      properties:
+        body:
+          type: string
+          minLength: 2
+          maxLength: 3000
+      required: [body]
+    ForumCommentUpdate:
       type: object
       properties:
         body:

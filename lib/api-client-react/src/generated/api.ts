@@ -96,6 +96,7 @@ import type {
   ForumComment,
   ForumCommentInput,
   ForumCommentList,
+  ForumCommentUpdate,
   ForumPost,
   ForumPostInput,
   ForumPostList,
@@ -10155,6 +10156,169 @@ export const useDeleteForumPost = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getDeleteForumPostMutationOptions(options));
+    }
+
+export const getUpdateForumCommentUrl = (id: number,) => {
+
+
+
+
+  return `/api/forum/comments/${id}`
+}
+
+/**
+ * @summary Edit an owned reply within ten minutes
+ */
+export const updateForumComment = async (id: number,
+    forumCommentUpdate: ForumCommentUpdate, options?: Parameters<typeof customFetch>[1]): Promise<ForumComment> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ForumComment>(getUpdateForumCommentUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(forumCommentUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateForumCommentMutationKey = () => ['updateForumComment'] as const;
+
+export const getUpdateForumCommentMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateForumComment>>, TError,UpdateForumCommentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateForumComment>>, TError,UpdateForumCommentMutationVariables, TContext> => {
+
+const mutationKey = getUpdateForumCommentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateForumComment>>, UpdateForumCommentMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateForumComment(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateForumCommentMutationResult = NonNullable<Awaited<ReturnType<typeof updateForumComment>>>
+    export type UpdateForumCommentMutationBody = BodyType<ForumCommentUpdate>
+    export type UpdateForumCommentMutationError = ErrorType<void>
+    export type UpdateForumCommentMutationVariables = {id: number;data: BodyType<ForumCommentUpdate>}
+
+    /**
+ * @summary Edit an owned reply within ten minutes
+ */
+export const useUpdateForumComment = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateForumComment>>, TError,UpdateForumCommentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateForumComment>>,
+        TError,
+        UpdateForumCommentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateForumCommentMutationOptions(options));
+    }
+
+export const getDeleteForumCommentUrl = (id: number,) => {
+
+
+
+
+  return `/api/forum/comments/${id}`
+}
+
+/**
+ * @summary Delete an owned reply
+ */
+export const deleteForumComment = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteForumCommentUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteForumCommentMutationKey = () => ['deleteForumComment'] as const;
+
+export const getDeleteForumCommentMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteForumComment>>, TError,DeleteForumCommentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteForumComment>>, TError,DeleteForumCommentMutationVariables, TContext> => {
+
+const mutationKey = getDeleteForumCommentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteForumComment>>, DeleteForumCommentMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteForumComment(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteForumCommentMutationResult = NonNullable<Awaited<ReturnType<typeof deleteForumComment>>>
+
+    export type DeleteForumCommentMutationError = ErrorType<void>
+    export type DeleteForumCommentMutationVariables = {id: number}
+
+    /**
+ * @summary Delete an owned reply
+ */
+export const useDeleteForumComment = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteForumComment>>, TError,DeleteForumCommentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteForumComment>>,
+        TError,
+        DeleteForumCommentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteForumCommentMutationOptions(options));
     }
 
 export const getCreateContentReportUrl = () => {
