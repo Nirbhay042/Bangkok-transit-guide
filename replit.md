@@ -10,6 +10,7 @@ Bangkok Transit Guide helps travelers plan trips, find practical city informatio
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - Required env: `DATABASE_URL` — Postgres connection string
+- Optional production DB override: `NEON_PRODUCTION_DATABASE_URL` — Neon connection string; only the production runtime uses it, and it must target a `*.neon.tech` host. Until configured, production continues using Replit-managed `DATABASE_URL`.
 - R2 monitoring: `CLOUDFLARE_API_TOKEN` — Cloudflare Account Analytics:Read token, separate from the S3-compatible R2 keys
 - R2 bucket: `R2_BUCKET_NAME` is `bangkok-transit-guide-media` in the configured environment
 

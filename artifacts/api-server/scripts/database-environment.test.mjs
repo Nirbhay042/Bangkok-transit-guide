@@ -9,7 +9,7 @@ const {
 const productionUrl =
   "postgresql://user:pass@prod.example:5432/bangkok_prod?sslmode=require";
 
-test("keeps the existing DATABASE_URL flow in development and production", () => {
+test("keeps the existing DATABASE_URL flow when no Neon production URL is set", () => {
   assert.equal(
     resolveDatabaseConnectionConfig({
       NODE_ENV: "development",
@@ -27,6 +27,33 @@ test("keeps the existing DATABASE_URL flow in development and production", () =>
   );
 });
 
+test("production uses the Neon URL only when it is explicitly configured", () => {
+  const neonProductionUrl =
+    "postgresql://user:pass@ep-example-pooler.c-2.us-east-2.aws.neon.tech/neondb?sslmode=require";
+
+  assert.equal(
+    resolveDatabaseConnectionConfig({
+      APP_ENV: "production",
+      NODE_ENV: "production",
+      DATABASE_URL: productionUrl,
+      NEON_PRODUCTION_DATABASE_URL: neonProductionUrl,
+    }).connectionString,
+    neonProductionUrl,
+  );
+
+  assert.throws(
+    () =>
+      resolveDatabaseConnectionConfig({
+        APP_ENV: "production",
+        NODE_ENV: "production",
+        DATABASE_URL: productionUrl,
+        NEON_PRODUCTION_DATABASE_URL:
+          "postgresql://user:pass@db.example.com:5432/neondb",
+      }),
+    /must point to a Neon PostgreSQL endpoint/,
+  );
+});
+
 test("staging refuses to fall back to the generic production database URL", () => {
   assert.throws(
     () =>
@@ -36,6 +63,8 @@ test("staging refuses to fall back to the generic production database URL", () =
         DATABASE_URL: productionUrl,
         STAGING_DATABASE_NAME: "bangkok_stage",
         PRODUCTION_DATABASE_NAME: "bangkok_prod",
+      NEON_PRODUCTION_DATABASE_URL:
+        "postgresql://user:pass@ep-example.neon.tech/neondb",
       }),
     /STAGING_DATABASE_URL must be configured/,
   );

@@ -79,6 +79,27 @@ export function resolveDatabaseConnectionConfig(
     };
   }
 
+  if (environment === "production") {
+    const neonProductionConnectionString =
+      env.NEON_PRODUCTION_DATABASE_URL?.trim();
+
+    if (neonProductionConnectionString) {
+      const parsedUrl = new URL(neonProductionConnectionString);
+      databaseNameFromUrl(neonProductionConnectionString);
+
+      if (!parsedUrl.hostname.toLowerCase().endsWith(".neon.tech")) {
+        throw new Error(
+          "NEON_PRODUCTION_DATABASE_URL must point to a Neon PostgreSQL endpoint.",
+        );
+      }
+
+      return {
+        connectionString: neonProductionConnectionString,
+        environment,
+      };
+    }
+  }
+
   return {
     connectionString: requiredValue(env, "DATABASE_URL"),
     environment,
