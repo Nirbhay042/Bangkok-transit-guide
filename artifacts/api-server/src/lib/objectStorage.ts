@@ -271,7 +271,13 @@ export class ObjectStorageService {
   }
 
   async searchPublicObject(filePath: string): Promise<ObjectStorageFile | null> {
-    for (const searchPath of this.getPublicObjectSearchPaths()) {
+    const paths = this.getPublicObjectSearchPaths();
+    for (const [index, searchPath] of paths.entries()) {
+      if (getR2Config()) {
+        const r2File = new R2ObjectFile(`public/${index}/${filePath}`);
+        const [r2Exists] = await r2File.exists();
+        if (r2Exists) return r2File;
+      }
       const fullPath = `${searchPath}/${filePath}`;
 
       const { bucketName, objectName } = parseObjectPath(fullPath);
