@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { useAuth } from "../lib/auth-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Workbook } from "exceljs";
@@ -33,20 +33,21 @@ import { Link } from "wouter";
 import { AppShell, ErrorPanel, LoadingPanel } from "../components/AppShell";
 import { adminErrorMessage } from "../lib/adminErrorMessage";
 import { adminFetch } from "../lib/admin-fetch";
-import AdminAnalyticsPanel from "./AdminAnalytics";
-import AdminContentWorkspace from "./AdminContentWorkspace";
-import AdminNotificationsWorkspace from "./AdminNotificationsWorkspace";
-import AdminMonitoring from "./AdminMonitoring";
-import AdminBrowserPerformance from "./AdminBrowserPerformance";
-import AdminUserSessions from "./AdminUserSessions";
-import AdminFeedbackWorkspace from "./AdminFeedbackWorkspace";
-import AdminIntelligencePanel from "./AdminIntelligence";
-import AdminSubscriptions from "./AdminSubscriptions";
-import AdminAreaGuides from "./AdminAreaGuides";
-import AdminMapServices from "./AdminMapServices";
-import AdminStorageManagement from "./AdminStorageManagement";
 import { getGetAdminBrowserPerformanceQueryKey, getGetAdminMonitoringSnapshotQueryKey, getListAdminBangkokAreaGuidesQueryKey, getListBangkokAreaGuidesQueryKey, getListAdminFeedbackQueryKey } from "@workspace/api-client-react";
 import "./AdminFeedback.css";
+
+const AdminAnalyticsPanel = lazy(() => import("./AdminAnalytics"));
+const AdminContentWorkspace = lazy(() => import("./AdminContentWorkspace"));
+const AdminNotificationsWorkspace = lazy(() => import("./AdminNotificationsWorkspace"));
+const AdminMonitoring = lazy(() => import("./AdminMonitoring"));
+const AdminBrowserPerformance = lazy(() => import("./AdminBrowserPerformance"));
+const AdminUserSessions = lazy(() => import("./AdminUserSessions"));
+const AdminFeedbackWorkspace = lazy(() => import("./AdminFeedbackWorkspace"));
+const AdminIntelligencePanel = lazy(() => import("./AdminIntelligence"));
+const AdminSubscriptions = lazy(() => import("./AdminSubscriptions"));
+const AdminAreaGuides = lazy(() => import("./AdminAreaGuides"));
+const AdminMapServices = lazy(() => import("./AdminMapServices"));
+const AdminStorageManagement = lazy(() => import("./AdminStorageManagement"));
 
 type AdminAccess = { canAdmin: boolean };
 type AdminOverview = {
@@ -548,12 +549,14 @@ export default function Admin() {
           </section>
         )}
 
-        {tab === "analytics" && <AdminAnalyticsPanel />}
-        {tab === "subscriptions" && <AdminSubscriptions />}
-        {tab === "intelligence" && <AdminIntelligencePanel />}
-        {tab === "content" && <AdminContentWorkspace />}
-        {tab === "notifications" && <AdminNotificationsWorkspace />}
-        {tab === "monitoring" && <><AdminMonitoring /><AdminBrowserPerformance /></>}
+        <Suspense fallback={<LoadingPanel label="Loading admin section" />}>
+          {tab === "analytics" && <AdminAnalyticsPanel />}
+          {tab === "subscriptions" && <AdminSubscriptions />}
+          {tab === "intelligence" && <AdminIntelligencePanel />}
+          {tab === "content" && <AdminContentWorkspace />}
+          {tab === "notifications" && <AdminNotificationsWorkspace />}
+          {tab === "monitoring" && <><AdminMonitoring /><AdminBrowserPerformance /></>}
+        </Suspense>
 
         {tab === "users" && (
           <section className="admin-section" aria-label="User directory">
@@ -603,7 +606,11 @@ export default function Admin() {
                 <button className="admin-action" type="button" onClick={() => setEditUser(null)}>Cancel</button>
               </form>
             )}
-            {sessionUser && <AdminUserSessions key={sessionUser.id} userId={sessionUser.id} label={sessionUser.email ?? sessionUser.name} onClose={() => setSessionUser(null)} />}
+            {sessionUser && (
+              <Suspense fallback={<LoadingPanel label="Loading account sessions" />}>
+                <AdminUserSessions key={sessionUser.id} userId={sessionUser.id} label={sessionUser.email ?? sessionUser.name} onClose={() => setSessionUser(null)} />
+              </Suspense>
+            )}
             {users.isLoading ? <LoadingPanel label="Loading accounts" /> : users.isError ? <ErrorPanel message={adminErrorMessage(users.error, "User accounts could not be loaded.")} retry={() => users.refetch()} /> : (
               <>
                 <div className="admin-table-wrap">
@@ -700,10 +707,12 @@ export default function Admin() {
           </section>
         )}
 
-        {tab === "feedback" && <AdminFeedbackWorkspace />}
-        {tab === "areas" && <AdminAreaGuides />}
-        {tab === "maps" && <AdminMapServices />}
-        {tab === "storage" && <AdminStorageManagement />}
+        <Suspense fallback={<LoadingPanel label="Loading admin section" />}>
+          {tab === "feedback" && <AdminFeedbackWorkspace />}
+          {tab === "areas" && <AdminAreaGuides />}
+          {tab === "maps" && <AdminMapServices />}
+          {tab === "storage" && <AdminStorageManagement />}
+        </Suspense>
       </div>
     </AppShell>
   );
