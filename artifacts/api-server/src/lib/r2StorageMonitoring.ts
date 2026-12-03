@@ -148,8 +148,41 @@ type GraphQLResponse = {
       }>;
     };
   };
-  errors?: Array<{ message?: unknown }>;
+  errors?: Array<{ code?: unknown; message?: unknown; extensions?: { code?: unknown } }>;
 };
+
+function getCloudflareFailureHint(
+  status: number,
+  payload: GraphQLResponse | null,
+): string {
+  if (status === 401) return "authentication_failed";
+  if (status === 403) return "account_permission_denied";
+  const errors = payload?.errors ?? [];
+  const codes = errors
+    .map((error) => error.extensions?.code ?? error.code)
+    .map((code) => String(code ?? ""))
+    .filter((code) => /^[A-Z0-9_]{1,64}$/.test(code) || /^\d{1,8}$/.test(code));
+  if (status === 429) {
+    return codes.length ? `rate_limited_cf_${codes[0]}` : "rate_limited";
+  }
+  if (codes.some((code) => /AUTH|PERMISSION|FORBIDDEN|UNAUTH/i.test(code))) {
+    return "graphql_auth_or_permission_error";
+  }
+  if (codes.some((code) => /VALIDATION|SYNTAX|QUERY/i.test(code))) {
+    return "graphql_query_validation_error";
+  }
+  const messages = errors
+    .map((error) => typeof error.message === "string" ? error.message.toLowerCase() : "")
+    .join(" ");
+  if (/permission|not authorized|unauthorized|forbidden|invalid token/.test(messages)) {
+    return "graphql_auth_or_permission_error";
+  }
+  if (/unknown field|cannot query field|syntax|validation/.test(messages)) {
+    return "graphql_query_validation_error";
+  }
+  if (!payload) return "invalid_response";
+  return status === 200 ? "graphql_error" : `http_${status}`;
+}
 
 function safeInteger(value: unknown): number | null {
   const parsed = typeof value === "number" ? value : Number(value);
@@ -222,7 +255,13 @@ async function fetchAnalyticsWithRetry(
       });
       const payload = await response.json().catch(() => null) as GraphQLResponse | null;
       if (!response.ok || !payload || payload.errors?.length) {
-        throw new Error("Cloudflare metrics request was rejected.");
+        const hint = getCloudflareFailureHint(response.status, payload);
+        const retryAfter = response.headers.get("retry-after");
+        const retrySeconds = retryAfter && /^\d{1,4}$/.test(retryAfter) ? Number(retryAfter) : null;
+        const safeRetry = retrySeconds !== null && retrySeconds > 0 && retrySeconds <= 86_400
+          ? `; retry_after_${retrySeconds}s`
+          : "";
+        throw new Error(`Cloudflare metrics request rejected (${hint}${safeRetry}).`);
       }
       const account = payload.data?.viewer?.accounts?.[0];
       if (!account) throw new Error("Cloudflare returned no analytics for the configured account.");
