@@ -20,6 +20,7 @@ import {
   getUsagePhase,
   type UploadProtectionDecision,
 } from "./r2StoragePolicy";
+import { classifyR2Operations } from "./r2OperationPolicy";
 
 const GIGABYTE = 1_000_000_000;
 const R2_GRAPHQL_URL = "https://api.cloudflare.com/client/v4/graphql";
@@ -76,34 +77,6 @@ query StorageManagement($accountTag: string!, $startDate: Time!, $endDate: Time!
   }
 }`;
 
-const CLASS_A_ACTIONS = new Set([
-  "listbuckets",
-  "putbucket",
-  "listobjects",
-  "putobject",
-  "copyobject",
-  "completemultipartupload",
-  "createmultipartupload",
-  "lifecyclestoragetiertransition",
-  "listmultipartuploads",
-  "uploadpart",
-  "uploadpartcopy",
-  "listparts",
-  "putbucketencryption",
-  "putbucketcors",
-  "putbucketlifecycleconfiguration",
-]);
-const CLASS_B_ACTIONS = new Set([
-  "headbucket",
-  "headobject",
-  "getobject",
-  "usagesummary",
-  "getbucketencryption",
-  "getbucketlocation",
-  "getbucketcors",
-  "getbucketlifecycleconfiguration",
-]);
-const FREE_ACTIONS = new Set(["deleteobject", "deletebucket", "abortmultipartupload"]);
 const OPERATION_ALLOWANCE = { class_a: 1_000_000, class_b: 10_000_000 } as const;
 
 type AnalyticsPoint = {
@@ -204,35 +177,8 @@ function parseDate(value: unknown): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-function actionName(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  return value.split(/[.:/]/).at(-1)?.toLowerCase().replace(/[^a-z0-9]/g, "") ?? null;
-}
-
 function firstDayOfCurrentMonth(now: Date): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
-}
-
-function classifyOperations(rows: AnalyticsOperationRow[]) {
-  let classA = 0;
-  let classB = 0;
-  let unknown = 0;
-  for (const row of rows) {
-    const name = actionName(row.dimensions?.actionType);
-    const requests = safeInteger(row.sum?.requests);
-    if (!name || requests === null) {
-      unknown += 1;
-      continue;
-    }
-    if (CLASS_A_ACTIONS.has(name)) classA += requests;
-    else if (CLASS_B_ACTIONS.has(name)) classB += requests;
-    else if (!FREE_ACTIONS.has(name)) unknown += 1;
-  }
-  return {
-    classAOperations: unknown ? null : classA,
-    classBOperations: unknown ? null : classB,
-    unknownActionGroups: unknown,
-  };
 }
 
 async function fetchAnalyticsWithRetry(
@@ -306,10 +252,13 @@ async function fetchAnalyticsWithRetry(
       if (!points.length) throw new Error("Cloudflare returned no valid storage samples.");
       points.sort((left, right) => left.datetime.getTime() - right.datetime.getTime());
 
-      const operations = classifyOperations(account.operations ?? []);
+      const operations = classifyR2Operations(account.operations ?? []);
       if (operations.unknownActionGroups) {
         logger.warn(
-          { count: operations.unknownActionGroups },
+          {
+            count: operations.unknownActionGroups,
+            actionTypes: operations.unknownActionTypes,
+          },
           "Cloudflare returned operation types not yet classified; operation totals are marked unavailable",
         );
       }
