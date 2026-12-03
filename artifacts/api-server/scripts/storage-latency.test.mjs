@@ -29,7 +29,8 @@ function fixture(visibility = "public") {
     createReadStream() { calls.streams++; return Readable.from([Buffer.from("image")]); },
   };
   const service = new ObjectStorageService();
-  service.resolveObjectEntityFile = () => file;
+  service.resolveR2ObjectFile = () => null;
+  service.resolveGcsObjectFile = () => file;
   return { calls, file, service, setPolicy: (value) => { policy = value; } };
 }
 

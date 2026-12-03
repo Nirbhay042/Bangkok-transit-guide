@@ -31,7 +31,7 @@ router.post(
     }
 
     try {
-      const uploadUrl = await objectStorage.getObjectEntityUploadURL();
+      const uploadUrl = await objectStorage.getObjectEntityUploadURL(parsed.data.contentType);
       const objectPath = objectStorage.normalizeObjectEntityPath(uploadUrl);
       await db.insert(photoUploadsTable).values({
         objectPath,

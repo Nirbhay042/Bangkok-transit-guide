@@ -1,6 +1,19 @@
-import { File, type FileMetadata } from '@google-cloud/storage';
-
 const ACL_POLICY_METADATA_KEY = 'custom:aclPolicy';
+
+export interface ObjectStorageMetadata {
+  size?: number | string;
+  contentType?: string;
+  metadata?: Record<string, string>;
+}
+
+export interface ObjectStorageFile {
+  readonly name?: string;
+  exists(): Promise<[boolean]>;
+  getMetadata(): Promise<[ObjectStorageMetadata]>;
+  setMetadata(options: { metadata: Record<string, string> }): Promise<unknown>;
+  createReadStream(options?: { start?: number; end?: number }): NodeJS.ReadableStream;
+  delete(options?: { ignoreNotFound?: boolean }): Promise<unknown>;
+}
 
 // Can be flexibly defined according to the use case.
 //
@@ -68,7 +81,7 @@ function createObjectAccessGroup(
 }
 
 export async function setObjectAclPolicy(
-  objectFile: File,
+  objectFile: ObjectStorageFile,
   aclPolicy: ObjectAclPolicy,
 ): Promise<void> {
   const [exists] = await objectFile.exists();
@@ -84,8 +97,8 @@ export async function setObjectAclPolicy(
 }
 
 export async function getObjectAclPolicy(
-  objectFile: File,
-  suppliedMetadata?: FileMetadata,
+  objectFile: ObjectStorageFile,
+  suppliedMetadata?: ObjectStorageMetadata,
 ): Promise<ObjectAclPolicy | null> {
   const metadata = suppliedMetadata ?? (await objectFile.getMetadata())[0];
   const aclPolicy = metadata?.metadata?.[ACL_POLICY_METADATA_KEY];
@@ -102,9 +115,9 @@ export async function canAccessObject({
   metadata,
 }: {
   userId?: string;
-  objectFile: File;
+  objectFile: ObjectStorageFile;
   requestedPermission: ObjectPermission;
-  metadata?: FileMetadata;
+  metadata?: ObjectStorageMetadata;
 }): Promise<boolean> {
   const aclPolicy = await getObjectAclPolicy(objectFile, metadata);
   if (!aclPolicy) {

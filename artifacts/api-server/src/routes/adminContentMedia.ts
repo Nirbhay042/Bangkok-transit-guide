@@ -91,7 +91,7 @@ router.post("/admin/content/media/uploads/request-url", requireAuth, requireAdmi
 
   try {
     const userId = requireUserId(req);
-    const uploadUrl = await storage.getObjectEntityUploadURL();
+    const uploadUrl = await storage.getObjectEntityUploadURL(contentType);
     const objectPath = storage.normalizeObjectEntityPath(uploadUrl);
     const assetId = randomUUID();
     const mediaUrl = `/api/content-media/${assetId}`;
