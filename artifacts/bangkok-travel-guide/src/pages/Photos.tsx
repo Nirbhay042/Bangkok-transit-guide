@@ -100,6 +100,7 @@ export default function Photos() {
       const response = await fetch(signed.uploadUrl, {
         method: 'PUT',
         headers: { 'Content-Type': file.type },
+        credentials: 'include',
         body: file,
       });
       if (!response.ok) throw new Error('Upload failed');

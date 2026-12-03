@@ -3,6 +3,7 @@ import { logger } from "./lib/logger";
 import { validateDatabaseConnection } from "@workspace/db";
 import { startRetentionMaintenance } from "./lib/siteAnalyticsRetention";
 import { snapshotLegacyClerkIdentityEmails } from "./lib/legacyIdentityMigration";
+import { startR2StorageMonitoring } from "./lib/r2StorageMonitoring";
 
 const rawPort = process.env["PORT"];
 
@@ -39,6 +40,7 @@ async function startServer(): Promise<void> {
 
   app.listen(port, () => {
     startRetentionMaintenance();
+    startR2StorageMonitoring();
     logger.info({ port }, "Server listening");
   });
 }

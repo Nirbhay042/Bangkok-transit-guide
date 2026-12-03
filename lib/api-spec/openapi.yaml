@@ -1849,6 +1849,97 @@ paths:
         "401": { description: Sign-in required }
         "403": { description: Administrator access required }
         "404": { description: Feedback not found }
+  /admin/storage-management:
+    get:
+      operationId: getAdminStorageManagement
+      tags: [admin-storage]
+      summary: Read R2 storage usage, protection status, and recent history
+      responses:
+        "200":
+          description: R2 storage management snapshot for an administrator
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStorageManagement"
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+    post:
+      operationId: syncAdminStorageManagement
+      tags: [admin-storage]
+      summary: Request an immediate R2 metrics synchronization
+      responses:
+        "200":
+          description: Updated R2 storage management snapshot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStorageManagement"
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "503": { description: Cloudflare metrics are not available }
+  /admin/storage-management/settings:
+    patch:
+      operationId: updateAdminStorageManagementSettings
+      tags: [admin-storage]
+      summary: Update safe storage thresholds and monitoring settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminStorageSettingsInput"
+      responses:
+        "200":
+          description: Updated storage settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStorageManagement"
+        "400": { description: Invalid or unsafe threshold configuration }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+  /admin/storage-management/pause:
+    post:
+      operationId: pauseAdminStorageUploads
+      tags: [admin-storage]
+      summary: Manually pause new uploads
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminStoragePauseInput"
+      responses:
+        "200":
+          description: Uploads paused
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStorageManagement"
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+  /admin/storage-management/resume:
+    post:
+      operationId: resumeAdminStorageUploads
+      tags: [admin-storage]
+      summary: Resume uploads in safe or administrator-approved paid mode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminStorageResumeInput"
+      responses:
+        "200":
+          description: Upload protection status after the resume request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStorageManagement"
+        "400": { description: Missing reason or invalid resume request }
+        "409": { description: Safe resume refused because usage is too high or metrics are stale }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
   /profile:
     get:
       operationId: getProfile
@@ -2733,6 +2824,164 @@ paths:
                 $ref: "#/components/schemas/ReviewPhotoUrl"
 components:
   schemas:
+    AdminStorageManagement:
+      type: object
+      properties:
+        configured: { type: boolean }
+        bucketName: { type: ["string", "null"] }
+        cloudflareApiConfigured: { type: boolean }
+        emailConfigured: { type: boolean }
+        monitorStatus: { type: string, enum: [healthy, failed, unconfigured, stale] }
+        lastSuccessfulSyncAt: { type: ["string", "null"], format: date-time }
+        lastFailureAt: { type: ["string", "null"], format: date-time }
+        lastFailureMessage: { type: ["string", "null"] }
+        currentBytes: { type: ["integer", "null"], minimum: 0 }
+        currentMetadataBytes: { type: ["integer", "null"], minimum: 0 }
+        objectCount: { type: ["integer", "null"], minimum: 0 }
+        pendingMultipartUploads: { type: ["integer", "null"], minimum: 0 }
+        currentStoragePercent: { type: ["number", "null"], minimum: 0 }
+        allowanceGbMonth: { type: integer, minimum: 1 }
+        observedGbMonthEstimate: { type: ["number", "null"], minimum: 0 }
+        projectedGbMonthEstimate: { type: ["number", "null"], minimum: 0 }
+        classAOperations: { type: ["integer", "null"], minimum: 0 }
+        classBOperations: { type: ["integer", "null"], minimum: 0 }
+        bytesUploaded: { type: ["integer", "null"], minimum: 0 }
+        bytesDownloaded: { type: ["integer", "null"], minimum: 0 }
+        operationWindowStart: { type: ["string", "null"], format: date-time }
+        operationWindowEnd: { type: ["string", "null"], format: date-time }
+        history:
+          type: array
+          items: { $ref: "#/components/schemas/AdminStorageHistoryPoint" }
+        alerts:
+          type: array
+          items: { $ref: "#/components/schemas/AdminStorageAlert" }
+        protectionEvents:
+          type: array
+          items: { $ref: "#/components/schemas/AdminStorageProtectionEvent" }
+        settings:
+          $ref: "#/components/schemas/AdminStorageSettings"
+        protection:
+          $ref: "#/components/schemas/AdminStorageProtectionStatus"
+      required:
+        - configured
+        - bucketName
+        - cloudflareApiConfigured
+        - emailConfigured
+        - monitorStatus
+        - lastSuccessfulSyncAt
+        - lastFailureAt
+        - lastFailureMessage
+        - currentBytes
+        - currentMetadataBytes
+        - objectCount
+        - pendingMultipartUploads
+        - currentStoragePercent
+        - allowanceGbMonth
+        - observedGbMonthEstimate
+        - projectedGbMonthEstimate
+        - classAOperations
+        - classBOperations
+        - bytesUploaded
+        - bytesDownloaded
+        - operationWindowStart
+        - operationWindowEnd
+        - history
+        - alerts
+        - protectionEvents
+        - settings
+        - protection
+    AdminStorageHistoryPoint:
+      type: object
+      properties:
+        sampledAt: { type: string, format: date-time }
+        storedBytes: { type: integer, minimum: 0 }
+        objectCount: { type: integer, minimum: 0 }
+        classAOperations: { type: ["integer", "null"], minimum: 0 }
+        classBOperations: { type: ["integer", "null"], minimum: 0 }
+      required: [sampledAt, storedBytes, objectCount, classAOperations, classBOperations]
+    AdminStorageAlert:
+      type: object
+      properties:
+        id: { type: integer }
+        metric: { type: string, enum: [storage, class_a, class_b] }
+        thresholdPercent: { type: integer }
+        observedValue: { type: integer, minimum: 0 }
+        emailStatus: { type: string, enum: [pending, sent, failed, disabled] }
+        createdAt: { type: string, format: date-time }
+        sentAt: { type: ["string", "null"], format: date-time }
+      required: [id, metric, thresholdPercent, observedValue, emailStatus, createdAt, sentAt]
+    AdminStorageProtectionEvent:
+      type: object
+      properties:
+        id: { type: integer }
+        actorUserId: { type: string }
+        action: { type: string }
+        mode: { type: ["string", "null"], enum: [safe, paid, null] }
+        reason: { type: ["string", "null"] }
+        paidUsageApproved: { type: boolean }
+        usageBytesAtAction: { type: ["integer", "null"], minimum: 0 }
+        createdAt: { type: string, format: date-time }
+      required: [id, actorUserId, action, mode, reason, paidUsageApproved, usageBytesAtAction, createdAt]
+    AdminStorageSettings:
+      type: object
+      properties:
+        warningPercent: { type: integer }
+        criticalPercent: { type: integer }
+        blockPercent: { type: integer }
+        fullPercent: { type: integer }
+        allowanceGbMonth: { type: integer }
+        notificationEmail: { type: ["string", "null"] }
+        monitoringFrequencyMinutes: { type: integer }
+        automaticProtectionEnabled: { type: boolean }
+        manualUploadsPaused: { type: boolean }
+        paidUsageApproved: { type: boolean }
+        paidUsageReason: { type: ["string", "null"] }
+        paidUsageApprovedAt: { type: ["string", "null"], format: date-time }
+      required:
+        - warningPercent
+        - criticalPercent
+        - blockPercent
+        - fullPercent
+        - allowanceGbMonth
+        - notificationEmail
+        - monitoringFrequencyMinutes
+        - automaticProtectionEnabled
+        - manualUploadsPaused
+        - paidUsageApproved
+        - paidUsageReason
+        - paidUsageApprovedAt
+    AdminStorageProtectionStatus:
+      type: object
+      properties:
+        uploadsBlocked: { type: boolean }
+        mode: { type: string, enum: [automatic, manual_pause, safe, paid_approved, monitoring_unavailable] }
+        reason: { type: ["string", "null"] }
+      required: [uploadsBlocked, mode, reason]
+    AdminStorageSettingsInput:
+      type: object
+      properties:
+        warningPercent: { type: integer, minimum: 1, maximum: 99 }
+        criticalPercent: { type: integer, minimum: 2, maximum: 99 }
+        blockPercent: { type: integer, minimum: 3, maximum: 99 }
+        fullPercent: { type: integer, minimum: 4, maximum: 100 }
+        notificationEmail: { type: ["string", "null"], format: email }
+        monitoringFrequencyMinutes: { type: integer, minimum: 15, maximum: 1440 }
+        automaticProtectionEnabled: { type: boolean }
+      additionalProperties: false
+    AdminStoragePauseInput:
+      type: object
+      properties:
+        reason: { type: string, minLength: 3, maxLength: 500 }
+      required: [reason]
+      additionalProperties: false
+    AdminStorageResumeInput:
+      type: object
+      properties:
+        mode: { type: string, enum: [safe, paid] }
+        reason: { type: ["string", "null"], maxLength: 500 }
+        confirmation: { type: boolean }
+      required: [mode, confirmation]
+      additionalProperties: false
     MapLocation:
       type: object
       properties:

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { Readable } from "node:stream";
-import { and, eq, isNull, or } from "drizzle-orm";
+import { and, eq, gt, isNull, or } from "drizzle-orm";
 import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
 import {
   CompleteAdminContentMediaUploadParams,
@@ -10,11 +10,18 @@ import {
   RequestAdminContentMediaUploadBody,
   RequestAdminContentMediaUploadResponse,
 } from "@workspace/api-zod";
-import { db, siteContentItemsTable, siteMediaAssetsTable } from "@workspace/db";
+import {
+  db,
+  r2StorageUploadReservationsTable,
+  siteContentItemsTable,
+  siteMediaAssetsTable,
+} from "@workspace/db";
 import { ObjectStorageService } from "../lib/objectStorage";
 import { requireAdmin, requireAuth, requireUserId } from "../middlewares/auth";
 import { writeAdminAuditEvent } from "../lib/errorMonitoring";
 import { isAllowedOrigin } from "../lib/originPolicy";
+import { getUploadProtection, releaseR2UploadReservation, reserveR2Upload } from "../lib/r2StorageMonitoring";
+import { R2UploadSizeError, streamRequestToR2 } from "../lib/r2UploadStream";
 
 const router: IRouter = Router();
 const storage = new ObjectStorageService();
@@ -89,10 +96,16 @@ router.post("/admin/content/media/uploads/request-url", requireAuth, requireAdmi
     return;
   }
 
+  let reservedPath: string | undefined;
   try {
     const userId = requireUserId(req);
-    const uploadUrl = await storage.getObjectEntityUploadURL(contentType);
-    const objectPath = storage.normalizeObjectEntityPath(uploadUrl);
+    const objectPath = storage.createObjectEntityUploadPath();
+    const reservation = await reserveR2Upload({ objectPath, ownerUserId: requireUserId(req), size });
+    if (!reservation.allowed) {
+      res.status(503).json({ error: reservation.message });
+      return;
+    }
+    reservedPath = objectPath;
     const assetId = randomUUID();
     const mediaUrl = `/api/content-media/${assetId}`;
     await db.insert(siteMediaAssetsTable).values({
@@ -104,11 +117,102 @@ router.post("/admin/content/media/uploads/request-url", requireAuth, requireAdmi
       status: "pending",
       createdBy: userId,
     });
+    reservedPath = undefined;
     await writeAdminAuditEvent(userId, "content.media.upload.requested", assetId);
-    res.json(RequestAdminContentMediaUploadResponse.parse({ assetId, uploadUrl, objectPath, mediaUrl }));
+    res.json(RequestAdminContentMediaUploadResponse.parse({
+      assetId,
+      uploadUrl: `/api/admin/content/media/uploads/${assetId}/content`,
+      objectPath,
+      mediaUrl,
+    }));
   } catch (error) {
+    if (reservedPath) await releaseR2UploadReservation(reservedPath).catch(() => undefined);
     req.log.error({ err: error }, "CMS media upload URL request failed");
     res.status(503).json({ error: "Could not prepare the media upload." });
+  }
+});
+
+router.put("/admin/content/media/uploads/:assetId/content", requireAuth, requireAdmin, requireSameOrigin, async (req, res): Promise<void> => {
+  const params = CompleteAdminContentMediaUploadParams.safeParse({ assetId: req.params.assetId });
+  if (!params.success || !UUID_PATTERN.test(params.success ? params.data.assetId : "")) {
+    res.status(400).json({ error: "Invalid media upload reference." });
+    return;
+  }
+  const userId = requireUserId(req);
+  let claimedReservationId: number | null = null;
+  let objectPath: string | null = null;
+  try {
+    const [asset] = await db.select().from(siteMediaAssetsTable)
+      .where(and(
+        eq(siteMediaAssetsTable.assetId, params.data.assetId),
+        eq(siteMediaAssetsTable.status, "pending"),
+        eq(siteMediaAssetsTable.createdBy, userId),
+      ))
+      .limit(1);
+    if (!asset) {
+      res.status(404).json({ error: "Upload not found or no longer available." });
+      return;
+    }
+    objectPath = asset.objectPath;
+    const [reservation] = await db.select().from(r2StorageUploadReservationsTable)
+      .where(and(
+        eq(r2StorageUploadReservationsTable.objectPath, asset.objectPath),
+        eq(r2StorageUploadReservationsTable.ownerUserId, userId),
+        isNull(r2StorageUploadReservationsTable.uploadStartedAt),
+        isNull(r2StorageUploadReservationsTable.uploadedAt),
+        isNull(r2StorageUploadReservationsTable.releasedAt),
+        gt(r2StorageUploadReservationsTable.expiresAt, new Date()),
+      ))
+      .limit(1);
+    if (!reservation) {
+      res.status(409).json({ error: "This upload has already started or expired." });
+      return;
+    }
+    if (req.get("content-type")?.split(";", 1)[0].trim() !== asset.contentType) {
+      res.status(400).json({ error: "Uploaded file type does not match the reserved type." });
+      return;
+    }
+    const protection = await getUploadProtection();
+    if (protection.uploadsBlocked) {
+      res.status(503).json({ error: protection.reason ?? "Uploads are temporarily unavailable due to storage capacity limits. Please try again later." });
+      return;
+    }
+    const [claimed] = await db.update(r2StorageUploadReservationsTable)
+      .set({ uploadStartedAt: new Date() })
+      .where(and(
+        eq(r2StorageUploadReservationsTable.id, reservation.id),
+        isNull(r2StorageUploadReservationsTable.uploadStartedAt),
+        isNull(r2StorageUploadReservationsTable.uploadedAt),
+        isNull(r2StorageUploadReservationsTable.releasedAt),
+      ))
+      .returning({ id: r2StorageUploadReservationsTable.id });
+    if (!claimed) {
+      res.status(409).json({ error: "This upload has already started or expired." });
+      return;
+    }
+    claimedReservationId = claimed.id;
+    await streamRequestToR2(req, storage, asset.objectPath, asset.contentType, asset.size);
+    const [marked] = await db.update(r2StorageUploadReservationsTable)
+      .set({ uploadedAt: new Date() })
+      .where(and(
+        eq(r2StorageUploadReservationsTable.id, reservation.id),
+        isNull(r2StorageUploadReservationsTable.uploadedAt),
+        isNull(r2StorageUploadReservationsTable.releasedAt),
+      ))
+      .returning({ id: r2StorageUploadReservationsTable.id });
+    if (!marked) throw new Error("Upload reservation could not be completed.");
+    res.status(201).json({ uploaded: true });
+  } catch (error) {
+    if (claimedReservationId !== null && objectPath) {
+      await storage.deleteObjectEntity(objectPath).catch(() => undefined);
+      await releaseR2UploadReservation(objectPath).catch(() => undefined);
+    }
+    if (error instanceof R2UploadSizeError) {
+      res.status(400).json({ error: "The uploaded file does not match the reserved size." });
+      return;
+    }
+    req.log.error({ err: error, assetId: params.data.assetId }, "CMS media upload stream failed");
+    res.status(503).json({ error: "The media file could not be uploaded. Please try again." });
   }
 });
 
@@ -119,6 +223,13 @@ router.post("/admin/content/media/uploads/:assetId/complete", requireAuth, requi
     return;
   }
   try {
+    const protection = await getUploadProtection();
+    if (protection.uploadsBlocked) {
+      res.status(503).json({
+        error: protection.reason ?? "Uploads are temporarily unavailable due to storage capacity limits. Please try again later.",
+      });
+      return;
+    }
     const [asset] = await db.select().from(siteMediaAssetsTable)
       .where(and(eq(siteMediaAssetsTable.assetId, params.data.assetId), eq(siteMediaAssetsTable.status, "pending"))).limit(1);
     if (!asset) {

@@ -3413,6 +3413,606 @@ export const UpdateAdminFeedbackTriageResponse = zod.object({
 
 
 /**
+ * @summary Read R2 storage usage, protection status, and recent history
+ */
+export const getAdminStorageManagementResponseCurrentBytesMin = 0;
+
+export const getAdminStorageManagementResponseCurrentMetadataBytesMin = 0;
+
+export const getAdminStorageManagementResponseObjectCountMin = 0;
+
+export const getAdminStorageManagementResponsePendingMultipartUploadsMin = 0;
+
+export const getAdminStorageManagementResponseCurrentStoragePercentMin = 0;
+
+
+export const getAdminStorageManagementResponseObservedGbMonthEstimateMin = 0;
+
+export const getAdminStorageManagementResponseProjectedGbMonthEstimateMin = 0;
+
+export const getAdminStorageManagementResponseClassAOperationsMin = 0;
+
+export const getAdminStorageManagementResponseClassBOperationsMin = 0;
+
+export const getAdminStorageManagementResponseBytesUploadedMin = 0;
+
+export const getAdminStorageManagementResponseBytesDownloadedMin = 0;
+
+export const getAdminStorageManagementResponseHistoryItemStoredBytesMin = 0;
+
+export const getAdminStorageManagementResponseHistoryItemObjectCountMin = 0;
+
+export const getAdminStorageManagementResponseHistoryItemClassAOperationsMin = 0;
+
+export const getAdminStorageManagementResponseHistoryItemClassBOperationsMin = 0;
+
+export const getAdminStorageManagementResponseAlertsItemObservedValueMin = 0;
+
+export const getAdminStorageManagementResponseProtectionEventsItemUsageBytesAtActionMin = 0;
+
+
+
+export const GetAdminStorageManagementResponse = zod.object({
+  "configured": zod.boolean(),
+  "bucketName": zod.string().nullable(),
+  "cloudflareApiConfigured": zod.boolean(),
+  "emailConfigured": zod.boolean(),
+  "monitorStatus": zod.enum(['healthy', 'failed', 'unconfigured', 'stale']),
+  "lastSuccessfulSyncAt": zod.coerce.date().nullable(),
+  "lastFailureAt": zod.coerce.date().nullable(),
+  "lastFailureMessage": zod.string().nullable(),
+  "currentBytes": zod.number().int().min(getAdminStorageManagementResponseCurrentBytesMin).nullable(),
+  "currentMetadataBytes": zod.number().int().min(getAdminStorageManagementResponseCurrentMetadataBytesMin).nullable(),
+  "objectCount": zod.number().int().min(getAdminStorageManagementResponseObjectCountMin).nullable(),
+  "pendingMultipartUploads": zod.number().int().min(getAdminStorageManagementResponsePendingMultipartUploadsMin).nullable(),
+  "currentStoragePercent": zod.number().min(getAdminStorageManagementResponseCurrentStoragePercentMin).nullable(),
+  "allowanceGbMonth": zod.number().int().min(1),
+  "observedGbMonthEstimate": zod.number().min(getAdminStorageManagementResponseObservedGbMonthEstimateMin).nullable(),
+  "projectedGbMonthEstimate": zod.number().min(getAdminStorageManagementResponseProjectedGbMonthEstimateMin).nullable(),
+  "classAOperations": zod.number().int().min(getAdminStorageManagementResponseClassAOperationsMin).nullable(),
+  "classBOperations": zod.number().int().min(getAdminStorageManagementResponseClassBOperationsMin).nullable(),
+  "bytesUploaded": zod.number().int().min(getAdminStorageManagementResponseBytesUploadedMin).nullable(),
+  "bytesDownloaded": zod.number().int().min(getAdminStorageManagementResponseBytesDownloadedMin).nullable(),
+  "operationWindowStart": zod.coerce.date().nullable(),
+  "operationWindowEnd": zod.coerce.date().nullable(),
+  "history": zod.array(zod.object({
+  "sampledAt": zod.coerce.date(),
+  "storedBytes": zod.number().int().min(getAdminStorageManagementResponseHistoryItemStoredBytesMin),
+  "objectCount": zod.number().int().min(getAdminStorageManagementResponseHistoryItemObjectCountMin),
+  "classAOperations": zod.number().int().min(getAdminStorageManagementResponseHistoryItemClassAOperationsMin).nullable(),
+  "classBOperations": zod.number().int().min(getAdminStorageManagementResponseHistoryItemClassBOperationsMin).nullable()
+})),
+  "alerts": zod.array(zod.object({
+  "id": zod.number().int(),
+  "metric": zod.enum(['storage', 'class_a', 'class_b']),
+  "thresholdPercent": zod.number().int(),
+  "observedValue": zod.number().int().min(getAdminStorageManagementResponseAlertsItemObservedValueMin),
+  "emailStatus": zod.enum(['pending', 'sent', 'failed', 'disabled']),
+  "createdAt": zod.coerce.date(),
+  "sentAt": zod.coerce.date().nullable()
+})),
+  "protectionEvents": zod.array(zod.object({
+  "id": zod.number().int(),
+  "actorUserId": zod.string(),
+  "action": zod.string(),
+  "mode": zod.union([zod.literal('safe'),zod.literal('paid'),zod.literal(null)]).nullable(),
+  "reason": zod.string().nullable(),
+  "paidUsageApproved": zod.boolean(),
+  "usageBytesAtAction": zod.number().int().min(getAdminStorageManagementResponseProtectionEventsItemUsageBytesAtActionMin).nullable(),
+  "createdAt": zod.coerce.date()
+})),
+  "settings": zod.object({
+  "warningPercent": zod.number().int(),
+  "criticalPercent": zod.number().int(),
+  "blockPercent": zod.number().int(),
+  "fullPercent": zod.number().int(),
+  "allowanceGbMonth": zod.number().int(),
+  "notificationEmail": zod.string().nullable(),
+  "monitoringFrequencyMinutes": zod.number().int(),
+  "automaticProtectionEnabled": zod.boolean(),
+  "manualUploadsPaused": zod.boolean(),
+  "paidUsageApproved": zod.boolean(),
+  "paidUsageReason": zod.string().nullable(),
+  "paidUsageApprovedAt": zod.coerce.date().nullable()
+}),
+  "protection": zod.object({
+  "uploadsBlocked": zod.boolean(),
+  "mode": zod.enum(['automatic', 'manual_pause', 'safe', 'paid_approved', 'monitoring_unavailable']),
+  "reason": zod.string().nullable()
+})
+})
+
+
+/**
+ * @summary Request an immediate R2 metrics synchronization
+ */
+export const syncAdminStorageManagementResponseCurrentBytesMin = 0;
+
+export const syncAdminStorageManagementResponseCurrentMetadataBytesMin = 0;
+
+export const syncAdminStorageManagementResponseObjectCountMin = 0;
+
+export const syncAdminStorageManagementResponsePendingMultipartUploadsMin = 0;
+
+export const syncAdminStorageManagementResponseCurrentStoragePercentMin = 0;
+
+
+export const syncAdminStorageManagementResponseObservedGbMonthEstimateMin = 0;
+
+export const syncAdminStorageManagementResponseProjectedGbMonthEstimateMin = 0;
+
+export const syncAdminStorageManagementResponseClassAOperationsMin = 0;
+
+export const syncAdminStorageManagementResponseClassBOperationsMin = 0;
+
+export const syncAdminStorageManagementResponseBytesUploadedMin = 0;
+
+export const syncAdminStorageManagementResponseBytesDownloadedMin = 0;
+
+export const syncAdminStorageManagementResponseHistoryItemStoredBytesMin = 0;
+
+export const syncAdminStorageManagementResponseHistoryItemObjectCountMin = 0;
+
+export const syncAdminStorageManagementResponseHistoryItemClassAOperationsMin = 0;
+
+export const syncAdminStorageManagementResponseHistoryItemClassBOperationsMin = 0;
+
+export const syncAdminStorageManagementResponseAlertsItemObservedValueMin = 0;
+
+export const syncAdminStorageManagementResponseProtectionEventsItemUsageBytesAtActionMin = 0;
+
+
+
+export const SyncAdminStorageManagementResponse = zod.object({
+  "configured": zod.boolean(),
+  "bucketName": zod.string().nullable(),
+  "cloudflareApiConfigured": zod.boolean(),
+  "emailConfigured": zod.boolean(),
+  "monitorStatus": zod.enum(['healthy', 'failed', 'unconfigured', 'stale']),
+  "lastSuccessfulSyncAt": zod.coerce.date().nullable(),
+  "lastFailureAt": zod.coerce.date().nullable(),
+  "lastFailureMessage": zod.string().nullable(),
+  "currentBytes": zod.number().int().min(syncAdminStorageManagementResponseCurrentBytesMin).nullable(),
+  "currentMetadataBytes": zod.number().int().min(syncAdminStorageManagementResponseCurrentMetadataBytesMin).nullable(),
+  "objectCount": zod.number().int().min(syncAdminStorageManagementResponseObjectCountMin).nullable(),
+  "pendingMultipartUploads": zod.number().int().min(syncAdminStorageManagementResponsePendingMultipartUploadsMin).nullable(),
+  "currentStoragePercent": zod.number().min(syncAdminStorageManagementResponseCurrentStoragePercentMin).nullable(),
+  "allowanceGbMonth": zod.number().int().min(1),
+  "observedGbMonthEstimate": zod.number().min(syncAdminStorageManagementResponseObservedGbMonthEstimateMin).nullable(),
+  "projectedGbMonthEstimate": zod.number().min(syncAdminStorageManagementResponseProjectedGbMonthEstimateMin).nullable(),
+  "classAOperations": zod.number().int().min(syncAdminStorageManagementResponseClassAOperationsMin).nullable(),
+  "classBOperations": zod.number().int().min(syncAdminStorageManagementResponseClassBOperationsMin).nullable(),
+  "bytesUploaded": zod.number().int().min(syncAdminStorageManagementResponseBytesUploadedMin).nullable(),
+  "bytesDownloaded": zod.number().int().min(syncAdminStorageManagementResponseBytesDownloadedMin).nullable(),
+  "operationWindowStart": zod.coerce.date().nullable(),
+  "operationWindowEnd": zod.coerce.date().nullable(),
+  "history": zod.array(zod.object({
+  "sampledAt": zod.coerce.date(),
+  "storedBytes": zod.number().int().min(syncAdminStorageManagementResponseHistoryItemStoredBytesMin),
+  "objectCount": zod.number().int().min(syncAdminStorageManagementResponseHistoryItemObjectCountMin),
+  "classAOperations": zod.number().int().min(syncAdminStorageManagementResponseHistoryItemClassAOperationsMin).nullable(),
+  "classBOperations": zod.number().int().min(syncAdminStorageManagementResponseHistoryItemClassBOperationsMin).nullable()
+})),
+  "alerts": zod.array(zod.object({
+  "id": zod.number().int(),
+  "metric": zod.enum(['storage', 'class_a', 'class_b']),
+  "thresholdPercent": zod.number().int(),
+  "observedValue": zod.number().int().min(syncAdminStorageManagementResponseAlertsItemObservedValueMin),
+  "emailStatus": zod.enum(['pending', 'sent', 'failed', 'disabled']),
+  "createdAt": zod.coerce.date(),
+  "sentAt": zod.coerce.date().nullable()
+})),
+  "protectionEvents": zod.array(zod.object({
+  "id": zod.number().int(),
+  "actorUserId": zod.string(),
+  "action": zod.string(),
+  "mode": zod.union([zod.literal('safe'),zod.literal('paid'),zod.literal(null)]).nullable(),
+  "reason": zod.string().nullable(),
+  "paidUsageApproved": zod.boolean(),
+  "usageBytesAtAction": zod.number().int().min(syncAdminStorageManagementResponseProtectionEventsItemUsageBytesAtActionMin).nullable(),
+  "createdAt": zod.coerce.date()
+})),
+  "settings": zod.object({
+  "warningPercent": zod.number().int(),
+  "criticalPercent": zod.number().int(),
+  "blockPercent": zod.number().int(),
+  "fullPercent": zod.number().int(),
+  "allowanceGbMonth": zod.number().int(),
+  "notificationEmail": zod.string().nullable(),
+  "monitoringFrequencyMinutes": zod.number().int(),
+  "automaticProtectionEnabled": zod.boolean(),
+  "manualUploadsPaused": zod.boolean(),
+  "paidUsageApproved": zod.boolean(),
+  "paidUsageReason": zod.string().nullable(),
+  "paidUsageApprovedAt": zod.coerce.date().nullable()
+}),
+  "protection": zod.object({
+  "uploadsBlocked": zod.boolean(),
+  "mode": zod.enum(['automatic', 'manual_pause', 'safe', 'paid_approved', 'monitoring_unavailable']),
+  "reason": zod.string().nullable()
+})
+})
+
+
+/**
+ * @summary Update safe storage thresholds and monitoring settings
+ */
+export const updateAdminStorageManagementSettingsBodyWarningPercentMax = 99;
+
+export const updateAdminStorageManagementSettingsBodyCriticalPercentMin = 2;
+export const updateAdminStorageManagementSettingsBodyCriticalPercentMax = 99;
+
+export const updateAdminStorageManagementSettingsBodyBlockPercentMin = 3;
+export const updateAdminStorageManagementSettingsBodyBlockPercentMax = 99;
+
+export const updateAdminStorageManagementSettingsBodyFullPercentMin = 4;
+export const updateAdminStorageManagementSettingsBodyFullPercentMax = 100;
+
+export const updateAdminStorageManagementSettingsBodyMonitoringFrequencyMinutesMin = 15;
+export const updateAdminStorageManagementSettingsBodyMonitoringFrequencyMinutesMax = 1440;
+
+
+
+export const UpdateAdminStorageManagementSettingsBody = zod.object({
+  "warningPercent": zod.number().int().min(1).max(updateAdminStorageManagementSettingsBodyWarningPercentMax).optional(),
+  "criticalPercent": zod.number().int().min(updateAdminStorageManagementSettingsBodyCriticalPercentMin).max(updateAdminStorageManagementSettingsBodyCriticalPercentMax).optional(),
+  "blockPercent": zod.number().int().min(updateAdminStorageManagementSettingsBodyBlockPercentMin).max(updateAdminStorageManagementSettingsBodyBlockPercentMax).optional(),
+  "fullPercent": zod.number().int().min(updateAdminStorageManagementSettingsBodyFullPercentMin).max(updateAdminStorageManagementSettingsBodyFullPercentMax).optional(),
+  "notificationEmail": zod.string().email().nullish(),
+  "monitoringFrequencyMinutes": zod.number().int().min(updateAdminStorageManagementSettingsBodyMonitoringFrequencyMinutesMin).max(updateAdminStorageManagementSettingsBodyMonitoringFrequencyMinutesMax).optional(),
+  "automaticProtectionEnabled": zod.boolean().optional()
+})
+
+export const updateAdminStorageManagementSettingsResponseCurrentBytesMin = 0;
+
+export const updateAdminStorageManagementSettingsResponseCurrentMetadataBytesMin = 0;
+
+export const updateAdminStorageManagementSettingsResponseObjectCountMin = 0;
+
+export const updateAdminStorageManagementSettingsResponsePendingMultipartUploadsMin = 0;
+
+export const updateAdminStorageManagementSettingsResponseCurrentStoragePercentMin = 0;
+
+
+export const updateAdminStorageManagementSettingsResponseObservedGbMonthEstimateMin = 0;
+
+export const updateAdminStorageManagementSettingsResponseProjectedGbMonthEstimateMin = 0;
+
+export const updateAdminStorageManagementSettingsResponseClassAOperationsMin = 0;
+
+export const updateAdminStorageManagementSettingsResponseClassBOperationsMin = 0;
+
+export const updateAdminStorageManagementSettingsResponseBytesUploadedMin = 0;
+
+export const updateAdminStorageManagementSettingsResponseBytesDownloadedMin = 0;
+
+export const updateAdminStorageManagementSettingsResponseHistoryItemStoredBytesMin = 0;
+
+export const updateAdminStorageManagementSettingsResponseHistoryItemObjectCountMin = 0;
+
+export const updateAdminStorageManagementSettingsResponseHistoryItemClassAOperationsMin = 0;
+
+export const updateAdminStorageManagementSettingsResponseHistoryItemClassBOperationsMin = 0;
+
+export const updateAdminStorageManagementSettingsResponseAlertsItemObservedValueMin = 0;
+
+export const updateAdminStorageManagementSettingsResponseProtectionEventsItemUsageBytesAtActionMin = 0;
+
+
+
+export const UpdateAdminStorageManagementSettingsResponse = zod.object({
+  "configured": zod.boolean(),
+  "bucketName": zod.string().nullable(),
+  "cloudflareApiConfigured": zod.boolean(),
+  "emailConfigured": zod.boolean(),
+  "monitorStatus": zod.enum(['healthy', 'failed', 'unconfigured', 'stale']),
+  "lastSuccessfulSyncAt": zod.coerce.date().nullable(),
+  "lastFailureAt": zod.coerce.date().nullable(),
+  "lastFailureMessage": zod.string().nullable(),
+  "currentBytes": zod.number().int().min(updateAdminStorageManagementSettingsResponseCurrentBytesMin).nullable(),
+  "currentMetadataBytes": zod.number().int().min(updateAdminStorageManagementSettingsResponseCurrentMetadataBytesMin).nullable(),
+  "objectCount": zod.number().int().min(updateAdminStorageManagementSettingsResponseObjectCountMin).nullable(),
+  "pendingMultipartUploads": zod.number().int().min(updateAdminStorageManagementSettingsResponsePendingMultipartUploadsMin).nullable(),
+  "currentStoragePercent": zod.number().min(updateAdminStorageManagementSettingsResponseCurrentStoragePercentMin).nullable(),
+  "allowanceGbMonth": zod.number().int().min(1),
+  "observedGbMonthEstimate": zod.number().min(updateAdminStorageManagementSettingsResponseObservedGbMonthEstimateMin).nullable(),
+  "projectedGbMonthEstimate": zod.number().min(updateAdminStorageManagementSettingsResponseProjectedGbMonthEstimateMin).nullable(),
+  "classAOperations": zod.number().int().min(updateAdminStorageManagementSettingsResponseClassAOperationsMin).nullable(),
+  "classBOperations": zod.number().int().min(updateAdminStorageManagementSettingsResponseClassBOperationsMin).nullable(),
+  "bytesUploaded": zod.number().int().min(updateAdminStorageManagementSettingsResponseBytesUploadedMin).nullable(),
+  "bytesDownloaded": zod.number().int().min(updateAdminStorageManagementSettingsResponseBytesDownloadedMin).nullable(),
+  "operationWindowStart": zod.coerce.date().nullable(),
+  "operationWindowEnd": zod.coerce.date().nullable(),
+  "history": zod.array(zod.object({
+  "sampledAt": zod.coerce.date(),
+  "storedBytes": zod.number().int().min(updateAdminStorageManagementSettingsResponseHistoryItemStoredBytesMin),
+  "objectCount": zod.number().int().min(updateAdminStorageManagementSettingsResponseHistoryItemObjectCountMin),
+  "classAOperations": zod.number().int().min(updateAdminStorageManagementSettingsResponseHistoryItemClassAOperationsMin).nullable(),
+  "classBOperations": zod.number().int().min(updateAdminStorageManagementSettingsResponseHistoryItemClassBOperationsMin).nullable()
+})),
+  "alerts": zod.array(zod.object({
+  "id": zod.number().int(),
+  "metric": zod.enum(['storage', 'class_a', 'class_b']),
+  "thresholdPercent": zod.number().int(),
+  "observedValue": zod.number().int().min(updateAdminStorageManagementSettingsResponseAlertsItemObservedValueMin),
+  "emailStatus": zod.enum(['pending', 'sent', 'failed', 'disabled']),
+  "createdAt": zod.coerce.date(),
+  "sentAt": zod.coerce.date().nullable()
+})),
+  "protectionEvents": zod.array(zod.object({
+  "id": zod.number().int(),
+  "actorUserId": zod.string(),
+  "action": zod.string(),
+  "mode": zod.union([zod.literal('safe'),zod.literal('paid'),zod.literal(null)]).nullable(),
+  "reason": zod.string().nullable(),
+  "paidUsageApproved": zod.boolean(),
+  "usageBytesAtAction": zod.number().int().min(updateAdminStorageManagementSettingsResponseProtectionEventsItemUsageBytesAtActionMin).nullable(),
+  "createdAt": zod.coerce.date()
+})),
+  "settings": zod.object({
+  "warningPercent": zod.number().int(),
+  "criticalPercent": zod.number().int(),
+  "blockPercent": zod.number().int(),
+  "fullPercent": zod.number().int(),
+  "allowanceGbMonth": zod.number().int(),
+  "notificationEmail": zod.string().nullable(),
+  "monitoringFrequencyMinutes": zod.number().int(),
+  "automaticProtectionEnabled": zod.boolean(),
+  "manualUploadsPaused": zod.boolean(),
+  "paidUsageApproved": zod.boolean(),
+  "paidUsageReason": zod.string().nullable(),
+  "paidUsageApprovedAt": zod.coerce.date().nullable()
+}),
+  "protection": zod.object({
+  "uploadsBlocked": zod.boolean(),
+  "mode": zod.enum(['automatic', 'manual_pause', 'safe', 'paid_approved', 'monitoring_unavailable']),
+  "reason": zod.string().nullable()
+})
+})
+
+
+/**
+ * @summary Manually pause new uploads
+ */
+export const pauseAdminStorageUploadsBodyReasonMin = 3;
+export const pauseAdminStorageUploadsBodyReasonMax = 500;
+
+
+
+export const PauseAdminStorageUploadsBody = zod.object({
+  "reason": zod.string().min(pauseAdminStorageUploadsBodyReasonMin).max(pauseAdminStorageUploadsBodyReasonMax)
+})
+
+export const pauseAdminStorageUploadsResponseCurrentBytesMin = 0;
+
+export const pauseAdminStorageUploadsResponseCurrentMetadataBytesMin = 0;
+
+export const pauseAdminStorageUploadsResponseObjectCountMin = 0;
+
+export const pauseAdminStorageUploadsResponsePendingMultipartUploadsMin = 0;
+
+export const pauseAdminStorageUploadsResponseCurrentStoragePercentMin = 0;
+
+
+export const pauseAdminStorageUploadsResponseObservedGbMonthEstimateMin = 0;
+
+export const pauseAdminStorageUploadsResponseProjectedGbMonthEstimateMin = 0;
+
+export const pauseAdminStorageUploadsResponseClassAOperationsMin = 0;
+
+export const pauseAdminStorageUploadsResponseClassBOperationsMin = 0;
+
+export const pauseAdminStorageUploadsResponseBytesUploadedMin = 0;
+
+export const pauseAdminStorageUploadsResponseBytesDownloadedMin = 0;
+
+export const pauseAdminStorageUploadsResponseHistoryItemStoredBytesMin = 0;
+
+export const pauseAdminStorageUploadsResponseHistoryItemObjectCountMin = 0;
+
+export const pauseAdminStorageUploadsResponseHistoryItemClassAOperationsMin = 0;
+
+export const pauseAdminStorageUploadsResponseHistoryItemClassBOperationsMin = 0;
+
+export const pauseAdminStorageUploadsResponseAlertsItemObservedValueMin = 0;
+
+export const pauseAdminStorageUploadsResponseProtectionEventsItemUsageBytesAtActionMin = 0;
+
+
+
+export const PauseAdminStorageUploadsResponse = zod.object({
+  "configured": zod.boolean(),
+  "bucketName": zod.string().nullable(),
+  "cloudflareApiConfigured": zod.boolean(),
+  "emailConfigured": zod.boolean(),
+  "monitorStatus": zod.enum(['healthy', 'failed', 'unconfigured', 'stale']),
+  "lastSuccessfulSyncAt": zod.coerce.date().nullable(),
+  "lastFailureAt": zod.coerce.date().nullable(),
+  "lastFailureMessage": zod.string().nullable(),
+  "currentBytes": zod.number().int().min(pauseAdminStorageUploadsResponseCurrentBytesMin).nullable(),
+  "currentMetadataBytes": zod.number().int().min(pauseAdminStorageUploadsResponseCurrentMetadataBytesMin).nullable(),
+  "objectCount": zod.number().int().min(pauseAdminStorageUploadsResponseObjectCountMin).nullable(),
+  "pendingMultipartUploads": zod.number().int().min(pauseAdminStorageUploadsResponsePendingMultipartUploadsMin).nullable(),
+  "currentStoragePercent": zod.number().min(pauseAdminStorageUploadsResponseCurrentStoragePercentMin).nullable(),
+  "allowanceGbMonth": zod.number().int().min(1),
+  "observedGbMonthEstimate": zod.number().min(pauseAdminStorageUploadsResponseObservedGbMonthEstimateMin).nullable(),
+  "projectedGbMonthEstimate": zod.number().min(pauseAdminStorageUploadsResponseProjectedGbMonthEstimateMin).nullable(),
+  "classAOperations": zod.number().int().min(pauseAdminStorageUploadsResponseClassAOperationsMin).nullable(),
+  "classBOperations": zod.number().int().min(pauseAdminStorageUploadsResponseClassBOperationsMin).nullable(),
+  "bytesUploaded": zod.number().int().min(pauseAdminStorageUploadsResponseBytesUploadedMin).nullable(),
+  "bytesDownloaded": zod.number().int().min(pauseAdminStorageUploadsResponseBytesDownloadedMin).nullable(),
+  "operationWindowStart": zod.coerce.date().nullable(),
+  "operationWindowEnd": zod.coerce.date().nullable(),
+  "history": zod.array(zod.object({
+  "sampledAt": zod.coerce.date(),
+  "storedBytes": zod.number().int().min(pauseAdminStorageUploadsResponseHistoryItemStoredBytesMin),
+  "objectCount": zod.number().int().min(pauseAdminStorageUploadsResponseHistoryItemObjectCountMin),
+  "classAOperations": zod.number().int().min(pauseAdminStorageUploadsResponseHistoryItemClassAOperationsMin).nullable(),
+  "classBOperations": zod.number().int().min(pauseAdminStorageUploadsResponseHistoryItemClassBOperationsMin).nullable()
+})),
+  "alerts": zod.array(zod.object({
+  "id": zod.number().int(),
+  "metric": zod.enum(['storage', 'class_a', 'class_b']),
+  "thresholdPercent": zod.number().int(),
+  "observedValue": zod.number().int().min(pauseAdminStorageUploadsResponseAlertsItemObservedValueMin),
+  "emailStatus": zod.enum(['pending', 'sent', 'failed', 'disabled']),
+  "createdAt": zod.coerce.date(),
+  "sentAt": zod.coerce.date().nullable()
+})),
+  "protectionEvents": zod.array(zod.object({
+  "id": zod.number().int(),
+  "actorUserId": zod.string(),
+  "action": zod.string(),
+  "mode": zod.union([zod.literal('safe'),zod.literal('paid'),zod.literal(null)]).nullable(),
+  "reason": zod.string().nullable(),
+  "paidUsageApproved": zod.boolean(),
+  "usageBytesAtAction": zod.number().int().min(pauseAdminStorageUploadsResponseProtectionEventsItemUsageBytesAtActionMin).nullable(),
+  "createdAt": zod.coerce.date()
+})),
+  "settings": zod.object({
+  "warningPercent": zod.number().int(),
+  "criticalPercent": zod.number().int(),
+  "blockPercent": zod.number().int(),
+  "fullPercent": zod.number().int(),
+  "allowanceGbMonth": zod.number().int(),
+  "notificationEmail": zod.string().nullable(),
+  "monitoringFrequencyMinutes": zod.number().int(),
+  "automaticProtectionEnabled": zod.boolean(),
+  "manualUploadsPaused": zod.boolean(),
+  "paidUsageApproved": zod.boolean(),
+  "paidUsageReason": zod.string().nullable(),
+  "paidUsageApprovedAt": zod.coerce.date().nullable()
+}),
+  "protection": zod.object({
+  "uploadsBlocked": zod.boolean(),
+  "mode": zod.enum(['automatic', 'manual_pause', 'safe', 'paid_approved', 'monitoring_unavailable']),
+  "reason": zod.string().nullable()
+})
+})
+
+
+/**
+ * @summary Resume uploads in safe or administrator-approved paid mode
+ */
+export const resumeAdminStorageUploadsBodyReasonMax = 500;
+
+
+
+export const ResumeAdminStorageUploadsBody = zod.object({
+  "mode": zod.enum(['safe', 'paid']),
+  "reason": zod.string().max(resumeAdminStorageUploadsBodyReasonMax).nullish(),
+  "confirmation": zod.boolean()
+})
+
+export const resumeAdminStorageUploadsResponseCurrentBytesMin = 0;
+
+export const resumeAdminStorageUploadsResponseCurrentMetadataBytesMin = 0;
+
+export const resumeAdminStorageUploadsResponseObjectCountMin = 0;
+
+export const resumeAdminStorageUploadsResponsePendingMultipartUploadsMin = 0;
+
+export const resumeAdminStorageUploadsResponseCurrentStoragePercentMin = 0;
+
+
+export const resumeAdminStorageUploadsResponseObservedGbMonthEstimateMin = 0;
+
+export const resumeAdminStorageUploadsResponseProjectedGbMonthEstimateMin = 0;
+
+export const resumeAdminStorageUploadsResponseClassAOperationsMin = 0;
+
+export const resumeAdminStorageUploadsResponseClassBOperationsMin = 0;
+
+export const resumeAdminStorageUploadsResponseBytesUploadedMin = 0;
+
+export const resumeAdminStorageUploadsResponseBytesDownloadedMin = 0;
+
+export const resumeAdminStorageUploadsResponseHistoryItemStoredBytesMin = 0;
+
+export const resumeAdminStorageUploadsResponseHistoryItemObjectCountMin = 0;
+
+export const resumeAdminStorageUploadsResponseHistoryItemClassAOperationsMin = 0;
+
+export const resumeAdminStorageUploadsResponseHistoryItemClassBOperationsMin = 0;
+
+export const resumeAdminStorageUploadsResponseAlertsItemObservedValueMin = 0;
+
+export const resumeAdminStorageUploadsResponseProtectionEventsItemUsageBytesAtActionMin = 0;
+
+
+
+export const ResumeAdminStorageUploadsResponse = zod.object({
+  "configured": zod.boolean(),
+  "bucketName": zod.string().nullable(),
+  "cloudflareApiConfigured": zod.boolean(),
+  "emailConfigured": zod.boolean(),
+  "monitorStatus": zod.enum(['healthy', 'failed', 'unconfigured', 'stale']),
+  "lastSuccessfulSyncAt": zod.coerce.date().nullable(),
+  "lastFailureAt": zod.coerce.date().nullable(),
+  "lastFailureMessage": zod.string().nullable(),
+  "currentBytes": zod.number().int().min(resumeAdminStorageUploadsResponseCurrentBytesMin).nullable(),
+  "currentMetadataBytes": zod.number().int().min(resumeAdminStorageUploadsResponseCurrentMetadataBytesMin).nullable(),
+  "objectCount": zod.number().int().min(resumeAdminStorageUploadsResponseObjectCountMin).nullable(),
+  "pendingMultipartUploads": zod.number().int().min(resumeAdminStorageUploadsResponsePendingMultipartUploadsMin).nullable(),
+  "currentStoragePercent": zod.number().min(resumeAdminStorageUploadsResponseCurrentStoragePercentMin).nullable(),
+  "allowanceGbMonth": zod.number().int().min(1),
+  "observedGbMonthEstimate": zod.number().min(resumeAdminStorageUploadsResponseObservedGbMonthEstimateMin).nullable(),
+  "projectedGbMonthEstimate": zod.number().min(resumeAdminStorageUploadsResponseProjectedGbMonthEstimateMin).nullable(),
+  "classAOperations": zod.number().int().min(resumeAdminStorageUploadsResponseClassAOperationsMin).nullable(),
+  "classBOperations": zod.number().int().min(resumeAdminStorageUploadsResponseClassBOperationsMin).nullable(),
+  "bytesUploaded": zod.number().int().min(resumeAdminStorageUploadsResponseBytesUploadedMin).nullable(),
+  "bytesDownloaded": zod.number().int().min(resumeAdminStorageUploadsResponseBytesDownloadedMin).nullable(),
+  "operationWindowStart": zod.coerce.date().nullable(),
+  "operationWindowEnd": zod.coerce.date().nullable(),
+  "history": zod.array(zod.object({
+  "sampledAt": zod.coerce.date(),
+  "storedBytes": zod.number().int().min(resumeAdminStorageUploadsResponseHistoryItemStoredBytesMin),
+  "objectCount": zod.number().int().min(resumeAdminStorageUploadsResponseHistoryItemObjectCountMin),
+  "classAOperations": zod.number().int().min(resumeAdminStorageUploadsResponseHistoryItemClassAOperationsMin).nullable(),
+  "classBOperations": zod.number().int().min(resumeAdminStorageUploadsResponseHistoryItemClassBOperationsMin).nullable()
+})),
+  "alerts": zod.array(zod.object({
+  "id": zod.number().int(),
+  "metric": zod.enum(['storage', 'class_a', 'class_b']),
+  "thresholdPercent": zod.number().int(),
+  "observedValue": zod.number().int().min(resumeAdminStorageUploadsResponseAlertsItemObservedValueMin),
+  "emailStatus": zod.enum(['pending', 'sent', 'failed', 'disabled']),
+  "createdAt": zod.coerce.date(),
+  "sentAt": zod.coerce.date().nullable()
+})),
+  "protectionEvents": zod.array(zod.object({
+  "id": zod.number().int(),
+  "actorUserId": zod.string(),
+  "action": zod.string(),
+  "mode": zod.union([zod.literal('safe'),zod.literal('paid'),zod.literal(null)]).nullable(),
+  "reason": zod.string().nullable(),
+  "paidUsageApproved": zod.boolean(),
+  "usageBytesAtAction": zod.number().int().min(resumeAdminStorageUploadsResponseProtectionEventsItemUsageBytesAtActionMin).nullable(),
+  "createdAt": zod.coerce.date()
+})),
+  "settings": zod.object({
+  "warningPercent": zod.number().int(),
+  "criticalPercent": zod.number().int(),
+  "blockPercent": zod.number().int(),
+  "fullPercent": zod.number().int(),
+  "allowanceGbMonth": zod.number().int(),
+  "notificationEmail": zod.string().nullable(),
+  "monitoringFrequencyMinutes": zod.number().int(),
+  "automaticProtectionEnabled": zod.boolean(),
+  "manualUploadsPaused": zod.boolean(),
+  "paidUsageApproved": zod.boolean(),
+  "paidUsageReason": zod.string().nullable(),
+  "paidUsageApprovedAt": zod.coerce.date().nullable()
+}),
+  "protection": zod.object({
+  "uploadsBlocked": zod.boolean(),
+  "mode": zod.enum(['automatic', 'manual_pause', 'safe', 'paid_approved', 'monitoring_unavailable']),
+  "reason": zod.string().nullable()
+})
+})
+
+
+/**
  * @summary Get the signed-in traveler's profile
  */
 export const GetProfileResponse = zod.object({

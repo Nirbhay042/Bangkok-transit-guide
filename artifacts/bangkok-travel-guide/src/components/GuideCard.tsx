@@ -111,7 +111,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
     setUploading(true); setUploadMessage('');
     try {
       const signed = await photoUpload.mutateAsync({ data: { fileName: file.name, contentType: file.type as 'image/jpeg' | 'image/png' | 'image/webp', size: file.size } });
-      const response = await fetch(signed.uploadUrl, { method: 'PUT', headers: { 'Content-Type': file.type }, body: file });
+      const response = await fetch(signed.uploadUrl, { method: 'PUT', headers: { 'Content-Type': file.type }, credentials: 'include', body: file });
       if (!response.ok) throw new Error('Upload failed');
       setPhotoPath(signed.objectPath);
       setUploadMessage('Photo added to your note.');

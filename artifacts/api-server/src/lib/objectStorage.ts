@@ -9,7 +9,6 @@ import {
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 import {
   canAccessObject,
@@ -317,19 +316,25 @@ export class ObjectStorageService {
     return new Response(webStream, { headers });
   }
 
-  async getObjectEntityUploadURL(contentType?: string): Promise<string> {
-    const objectId = randomUUID();
+  createObjectEntityUploadPath(): string {
+    return `/objects/uploads/${randomUUID()}`;
+  }
+
+  async uploadObjectEntity(
+    objectPath: string,
+    body: Readable,
+    contentType: string,
+    contentLength: number,
+  ): Promise<void> {
     const config = getR2Config();
     if (!config) throw new Error('Cloudflare R2 is not configured.');
-    return getSignedUrl(
-      getR2Client(),
-      new PutObjectCommand({
-        Bucket: config.bucketName,
-        Key: `uploads/${objectId}`,
-        ...(contentType ? { ContentType: contentType } : {}),
-      }),
-      { expiresIn: 900 },
-    );
+    await getR2Client().send(new PutObjectCommand({
+      Bucket: config.bucketName,
+      Key: this.getObjectKey(objectPath),
+      Body: body,
+      ContentLength: contentLength,
+      ContentType: contentType,
+    }));
   }
 
   async getObjectEntityFile(objectPath: string): Promise<ObjectStorageFile> {

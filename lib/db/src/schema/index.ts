@@ -40,3 +40,4 @@ export * from "./adminContent";
 export * from "./apiMetricBuckets";
 export * from "./browserTelemetry";
 export * from "./razorpay";
+export * from "./r2StorageManagement";

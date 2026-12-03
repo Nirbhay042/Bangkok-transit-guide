@@ -10,6 +10,7 @@ import {
   BrainCircuit,
   CheckCircle2,
   CreditCard,
+  Cloud,
   Database,
   Download,
   Eye,
@@ -43,6 +44,7 @@ import AdminIntelligencePanel from "./AdminIntelligence";
 import AdminSubscriptions from "./AdminSubscriptions";
 import AdminAreaGuides from "./AdminAreaGuides";
 import AdminMapServices from "./AdminMapServices";
+import AdminStorageManagement from "./AdminStorageManagement";
 import { getGetAdminBrowserPerformanceQueryKey, getGetAdminMonitoringSnapshotQueryKey, getListAdminBangkokAreaGuidesQueryKey, getListBangkokAreaGuidesQueryKey, getListAdminFeedbackQueryKey } from "@workspace/api-client-react";
 import "./AdminFeedback.css";
 
@@ -109,7 +111,7 @@ type AuditEvent = {
 };
 type ErrorList = { events: ErrorEvent[] };
 type AuditList = { events: AuditEvent[] };
-type AdminTab = "overview" | "analytics" | "subscriptions" | "intelligence" | "users" | "content" | "notifications" | "monitoring" | "alerts" | "audit" | "feedback" | "areas" | "maps";
+type AdminTab = "overview" | "analytics" | "subscriptions" | "intelligence" | "users" | "content" | "notifications" | "monitoring" | "alerts" | "audit" | "feedback" | "areas" | "maps" | "storage";
 
 function initialAdminTab(): AdminTab {
   const requested = new URLSearchParams(window.location.search).get("tab");
@@ -127,6 +129,7 @@ function initialAdminTab(): AdminTab {
     "feedback",
     "areas",
     "maps",
+    "storage",
   ];
   return validTabs.includes(requested as AdminTab) ? requested as AdminTab : "overview";
 }
@@ -417,6 +420,7 @@ export default function Admin() {
     { id: "feedback" as const, label: "Feedback", Icon: MessageSquare },
     { id: "areas" as const, label: "Area guides", Icon: MapPinned },
     { id: "maps" as const, label: "Map services", Icon: MapPinned },
+    { id: "storage" as const, label: "Storage", Icon: Cloud },
   ], []);
 
   if (!isLoaded || (isSignedIn && access.isLoading)) {
@@ -699,6 +703,7 @@ export default function Admin() {
         {tab === "feedback" && <AdminFeedbackWorkspace />}
         {tab === "areas" && <AdminAreaGuides />}
         {tab === "maps" && <AdminMapServices />}
+        {tab === "storage" && <AdminStorageManagement />}
       </div>
     </AppShell>
   );

@@ -65,6 +65,10 @@ import type {
   AdminSeoReviewResponse,
   AdminSessionList,
   AdminSessionRevocation,
+  AdminStorageManagement,
+  AdminStoragePauseInput,
+  AdminStorageResumeInput,
+  AdminStorageSettingsInput,
   AdminSubscriptionSummary,
   AdminUser,
   AdminUserDeleteInput,
@@ -7723,6 +7727,421 @@ export const useUpdateAdminFeedbackTriage = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getUpdateAdminFeedbackTriageMutationOptions(options));
+    }
+
+export const getGetAdminStorageManagementUrl = () => {
+
+
+
+
+  return `/api/admin/storage-management`
+}
+
+/**
+ * @summary Read R2 storage usage, protection status, and recent history
+ */
+export const getAdminStorageManagement = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminStorageManagement> => {
+
+  return customFetch<AdminStorageManagement>(getGetAdminStorageManagementUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminStorageManagementQueryKey = () => {
+    return [
+    `/api/admin/storage-management`
+    ] as const;
+    }
+
+
+export const getGetAdminStorageManagementQueryOptions = <TData = Awaited<ReturnType<typeof getAdminStorageManagement>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminStorageManagement>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminStorageManagementQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminStorageManagement>>> = ({ signal }) => getAdminStorageManagement({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminStorageManagement>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminStorageManagementQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminStorageManagement>>>
+export type GetAdminStorageManagementQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read R2 storage usage, protection status, and recent history
+ */
+
+export function useGetAdminStorageManagement<TData = Awaited<ReturnType<typeof getAdminStorageManagement>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminStorageManagement>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminStorageManagementQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSyncAdminStorageManagementUrl = () => {
+
+
+
+
+  return `/api/admin/storage-management`
+}
+
+/**
+ * @summary Request an immediate R2 metrics synchronization
+ */
+export const syncAdminStorageManagement = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminStorageManagement> => {
+
+  return customFetch<AdminStorageManagement>(getSyncAdminStorageManagementUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getSyncAdminStorageManagementMutationKey = () => ['syncAdminStorageManagement'] as const;
+
+export const getSyncAdminStorageManagementMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof syncAdminStorageManagement>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof syncAdminStorageManagement>>, TError,void, TContext> => {
+
+const mutationKey = getSyncAdminStorageManagementMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof syncAdminStorageManagement>>, void> = () => {
+
+
+          return  syncAdminStorageManagement(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SyncAdminStorageManagementMutationResult = NonNullable<Awaited<ReturnType<typeof syncAdminStorageManagement>>>
+
+    export type SyncAdminStorageManagementMutationError = ErrorType<void>
+
+
+    /**
+ * @summary Request an immediate R2 metrics synchronization
+ */
+export const useSyncAdminStorageManagement = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof syncAdminStorageManagement>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof syncAdminStorageManagement>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getSyncAdminStorageManagementMutationOptions(options));
+    }
+
+export const getUpdateAdminStorageManagementSettingsUrl = () => {
+
+
+
+
+  return `/api/admin/storage-management/settings`
+}
+
+/**
+ * @summary Update safe storage thresholds and monitoring settings
+ */
+export const updateAdminStorageManagementSettings = async (adminStorageSettingsInput: AdminStorageSettingsInput, options?: Parameters<typeof customFetch>[1]): Promise<AdminStorageManagement> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminStorageManagement>(getUpdateAdminStorageManagementSettingsUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminStorageSettingsInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateAdminStorageManagementSettingsMutationKey = () => ['updateAdminStorageManagementSettings'] as const;
+
+export const getUpdateAdminStorageManagementSettingsMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminStorageManagementSettings>>, TError,UpdateAdminStorageManagementSettingsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminStorageManagementSettings>>, TError,UpdateAdminStorageManagementSettingsMutationVariables, TContext> => {
+
+const mutationKey = getUpdateAdminStorageManagementSettingsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminStorageManagementSettings>>, UpdateAdminStorageManagementSettingsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateAdminStorageManagementSettings(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminStorageManagementSettingsMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminStorageManagementSettings>>>
+    export type UpdateAdminStorageManagementSettingsMutationBody = BodyType<AdminStorageSettingsInput>
+    export type UpdateAdminStorageManagementSettingsMutationError = ErrorType<void>
+    export type UpdateAdminStorageManagementSettingsMutationVariables = {data: BodyType<AdminStorageSettingsInput>}
+
+    /**
+ * @summary Update safe storage thresholds and monitoring settings
+ */
+export const useUpdateAdminStorageManagementSettings = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminStorageManagementSettings>>, TError,UpdateAdminStorageManagementSettingsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminStorageManagementSettings>>,
+        TError,
+        UpdateAdminStorageManagementSettingsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateAdminStorageManagementSettingsMutationOptions(options));
+    }
+
+export const getPauseAdminStorageUploadsUrl = () => {
+
+
+
+
+  return `/api/admin/storage-management/pause`
+}
+
+/**
+ * @summary Manually pause new uploads
+ */
+export const pauseAdminStorageUploads = async (adminStoragePauseInput: AdminStoragePauseInput, options?: Parameters<typeof customFetch>[1]): Promise<AdminStorageManagement> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminStorageManagement>(getPauseAdminStorageUploadsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminStoragePauseInput)
+  }
+);}
+
+
+
+
+
+export const getPauseAdminStorageUploadsMutationKey = () => ['pauseAdminStorageUploads'] as const;
+
+export const getPauseAdminStorageUploadsMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pauseAdminStorageUploads>>, TError,PauseAdminStorageUploadsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof pauseAdminStorageUploads>>, TError,PauseAdminStorageUploadsMutationVariables, TContext> => {
+
+const mutationKey = getPauseAdminStorageUploadsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof pauseAdminStorageUploads>>, PauseAdminStorageUploadsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  pauseAdminStorageUploads(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PauseAdminStorageUploadsMutationResult = NonNullable<Awaited<ReturnType<typeof pauseAdminStorageUploads>>>
+    export type PauseAdminStorageUploadsMutationBody = BodyType<AdminStoragePauseInput>
+    export type PauseAdminStorageUploadsMutationError = ErrorType<void>
+    export type PauseAdminStorageUploadsMutationVariables = {data: BodyType<AdminStoragePauseInput>}
+
+    /**
+ * @summary Manually pause new uploads
+ */
+export const usePauseAdminStorageUploads = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pauseAdminStorageUploads>>, TError,PauseAdminStorageUploadsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof pauseAdminStorageUploads>>,
+        TError,
+        PauseAdminStorageUploadsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPauseAdminStorageUploadsMutationOptions(options));
+    }
+
+export const getResumeAdminStorageUploadsUrl = () => {
+
+
+
+
+  return `/api/admin/storage-management/resume`
+}
+
+/**
+ * @summary Resume uploads in safe or administrator-approved paid mode
+ */
+export const resumeAdminStorageUploads = async (adminStorageResumeInput: AdminStorageResumeInput, options?: Parameters<typeof customFetch>[1]): Promise<AdminStorageManagement> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminStorageManagement>(getResumeAdminStorageUploadsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminStorageResumeInput)
+  }
+);}
+
+
+
+
+
+export const getResumeAdminStorageUploadsMutationKey = () => ['resumeAdminStorageUploads'] as const;
+
+export const getResumeAdminStorageUploadsMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resumeAdminStorageUploads>>, TError,ResumeAdminStorageUploadsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof resumeAdminStorageUploads>>, TError,ResumeAdminStorageUploadsMutationVariables, TContext> => {
+
+const mutationKey = getResumeAdminStorageUploadsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resumeAdminStorageUploads>>, ResumeAdminStorageUploadsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  resumeAdminStorageUploads(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ResumeAdminStorageUploadsMutationResult = NonNullable<Awaited<ReturnType<typeof resumeAdminStorageUploads>>>
+    export type ResumeAdminStorageUploadsMutationBody = BodyType<AdminStorageResumeInput>
+    export type ResumeAdminStorageUploadsMutationError = ErrorType<void>
+    export type ResumeAdminStorageUploadsMutationVariables = {data: BodyType<AdminStorageResumeInput>}
+
+    /**
+ * @summary Resume uploads in safe or administrator-approved paid mode
+ */
+export const useResumeAdminStorageUploads = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resumeAdminStorageUploads>>, TError,ResumeAdminStorageUploadsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof resumeAdminStorageUploads>>,
+        TError,
+        ResumeAdminStorageUploadsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getResumeAdminStorageUploadsMutationOptions(options));
     }
 
 export const getGetProfileUrl = () => {

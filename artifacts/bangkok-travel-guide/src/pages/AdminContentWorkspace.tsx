@@ -468,6 +468,7 @@ export default function AdminContentWorkspace() {
       const uploadResponse = await fetch(signed.uploadUrl, {
         method: "PUT",
         headers: { "Content-Type": file.type },
+        credentials: "include",
         body: file,
       });
       if (!uploadResponse.ok) throw new Error("The file upload did not finish.");

@@ -1,6 +1,6 @@
-# [Project name]
+# Bangkok Transit Guide
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Bangkok Transit Guide helps travelers plan trips, find practical city information, and share travel photos and experiences.
 
 ## Run & Operate
 
@@ -10,6 +10,8 @@ _Replace the heading above with the project's name, and this line with one sente
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - Required env: `DATABASE_URL` — Postgres connection string
+- R2 monitoring: `CLOUDFLARE_API_TOKEN` — Cloudflare Account Analytics:Read token, separate from the S3-compatible R2 keys
+- R2 bucket: `R2_BUCKET_NAME` is `bangkok-transit-guide-media` in the configured environment
 
 ## Stack
 
@@ -22,24 +24,34 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/bangkok-travel-guide/src/pages/` — traveler pages and the existing Admin Panel
+- `artifacts/api-server/src/routes/` — API route handlers; `lib/r2StorageMonitoring.ts` owns R2 monitoring and upload protection
+- `lib/db/src/schema/` — Drizzle database schema, including R2 history and protection records
+- `lib/api-spec/openapi.yaml` — API contract source; regenerate clients with the codegen command above
+- `artifacts/bangkok-travel-guide/src/index.css` — shared visual theme
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Cloudflare GraphQL analytics support storage, operations, and bandwidth metrics, but they are not invoice data; application thresholds are not a Cloudflare hard spending cap.
+- Upload protection checks server-side and fails closed when R2 monitoring is missing, stale, or failing; existing downloads remain available.
+- New R2 uploads stream through authenticated API routes with one-use reservations instead of exposing presigned object URLs.
+- The R2 monitoring token uses Account Analytics:Read and is separate from the bucket's S3-compatible access keys.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+The site includes trip planning, transit and hotel guidance, food and community features, and an Admin Panel. Admins can review R2 capacity, alerts, monitoring health, and upload-protection controls.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Keep the original Replit media files; do not delete them during R2 migration.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- The Cloudflare analytics token is not the same credential as `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`. Until monitoring is configured and fresh, R2 upload requests are intentionally blocked.
+- Keep new upload routes behind the storage policy and reservation checks; do not return direct R2 presigned upload URLs to browsers.
+- Cloudflare bandwidth analytics omit transfers below 100 KiB; storage GB-month figures are estimates, not invoice amounts.
 
 ## Pointers
 
 - See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- See `lib/api-spec/openapi.yaml` for the generated API contract source

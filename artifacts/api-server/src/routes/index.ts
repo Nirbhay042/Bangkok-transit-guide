@@ -23,6 +23,7 @@ import browserTelemetryRouter from "./browserTelemetry";
 import adminIntelligenceRouter from "./adminIntelligence";
 import adminAutomationsRouter from "./adminAutomations";
 import adminPhase3Router from "./adminPhase3";
+import adminStorageManagementRouter from "./adminStorageManagement";
 import adminSearchConsoleRouter from "./adminSearchConsole";
 import firebaseAuthRouter from "./firebaseAuth";
 import subscriptionsRouter from "./subscriptions";
@@ -56,6 +57,7 @@ router.use(browserTelemetryRouter);
 router.use(adminIntelligenceRouter);
 router.use(adminAutomationsRouter);
 router.use(adminPhase3Router);
+router.use(adminStorageManagementRouter);
 router.use(adminSearchConsoleRouter);
 router.use(feedbackRouter);
 

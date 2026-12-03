@@ -30,6 +30,7 @@ import {
 } from "@workspace/db";
 import { optionalAuth, requireAuth, requireUserId } from "../middlewares/auth";
 import { ObjectNotFoundError, ObjectStorageService } from "../lib/objectStorage";
+import { getUploadProtection } from "../lib/r2StorageMonitoring";
 import { decodePageCursor, pageResult } from "../lib/pageCursor";
 import { travelerPhotoPageQuery, type PhotoPageRow } from "../lib/travelerPhotoPage";
 import { getPublicPhotoUsername } from "../lib/publicPhotoNames";
@@ -215,6 +216,13 @@ router.get("/traveler-photos", optionalAuth, async (req, res): Promise<void> => 
 
 router.post("/traveler-photos", requireAuth, async (req, res): Promise<void> => {
   const userId = requireUserId(req);
+  const protection = await getUploadProtection();
+  if (protection.uploadsBlocked) {
+    res.status(503).json({
+      error: protection.reason ?? "Uploads are temporarily unavailable due to storage capacity limits. Please try again later.",
+    });
+    return;
+  }
   const parsed = CreateTravelerPhotoBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });

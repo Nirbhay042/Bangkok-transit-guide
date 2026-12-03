@@ -5,6 +5,267 @@
  * Bangkok travel guide API
  * OpenAPI spec version: 0.1.0
  */
+export type AdminStorageManagementMonitorStatus = typeof AdminStorageManagementMonitorStatus[keyof typeof AdminStorageManagementMonitorStatus];
+
+
+export const AdminStorageManagementMonitorStatus = {
+  healthy: 'healthy',
+  failed: 'failed',
+  unconfigured: 'unconfigured',
+  stale: 'stale',
+} as const;
+
+export interface AdminStorageHistoryPoint {
+  sampledAt: string;
+  /** @minimum 0 */
+  storedBytes: number;
+  /** @minimum 0 */
+  objectCount: number;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  classAOperations: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  classBOperations: number | null;
+}
+
+export type AdminStorageAlertMetric = typeof AdminStorageAlertMetric[keyof typeof AdminStorageAlertMetric];
+
+
+export const AdminStorageAlertMetric = {
+  storage: 'storage',
+  class_a: 'class_a',
+  class_b: 'class_b',
+} as const;
+
+export type AdminStorageAlertEmailStatus = typeof AdminStorageAlertEmailStatus[keyof typeof AdminStorageAlertEmailStatus];
+
+
+export const AdminStorageAlertEmailStatus = {
+  pending: 'pending',
+  sent: 'sent',
+  failed: 'failed',
+  disabled: 'disabled',
+} as const;
+
+export interface AdminStorageAlert {
+  id: number;
+  metric: AdminStorageAlertMetric;
+  thresholdPercent: number;
+  /** @minimum 0 */
+  observedValue: number;
+  emailStatus: AdminStorageAlertEmailStatus;
+  createdAt: string;
+  /** @nullable */
+  sentAt: string | null;
+}
+
+/**
+ * @nullable
+ */
+export type AdminStorageProtectionEventMode = typeof AdminStorageProtectionEventMode[keyof typeof AdminStorageProtectionEventMode] | null;
+
+
+export const AdminStorageProtectionEventMode = {
+  safe: 'safe',
+  paid: 'paid',
+} as const;
+
+export interface AdminStorageProtectionEvent {
+  id: number;
+  actorUserId: string;
+  action: string;
+  /** @nullable */
+  mode: AdminStorageProtectionEventMode;
+  /** @nullable */
+  reason: string | null;
+  paidUsageApproved: boolean;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  usageBytesAtAction: number | null;
+  createdAt: string;
+}
+
+export interface AdminStorageSettings {
+  warningPercent: number;
+  criticalPercent: number;
+  blockPercent: number;
+  fullPercent: number;
+  allowanceGbMonth: number;
+  /** @nullable */
+  notificationEmail: string | null;
+  monitoringFrequencyMinutes: number;
+  automaticProtectionEnabled: boolean;
+  manualUploadsPaused: boolean;
+  paidUsageApproved: boolean;
+  /** @nullable */
+  paidUsageReason: string | null;
+  /** @nullable */
+  paidUsageApprovedAt: string | null;
+}
+
+export type AdminStorageProtectionStatusMode = typeof AdminStorageProtectionStatusMode[keyof typeof AdminStorageProtectionStatusMode];
+
+
+export const AdminStorageProtectionStatusMode = {
+  automatic: 'automatic',
+  manual_pause: 'manual_pause',
+  safe: 'safe',
+  paid_approved: 'paid_approved',
+  monitoring_unavailable: 'monitoring_unavailable',
+} as const;
+
+export interface AdminStorageProtectionStatus {
+  uploadsBlocked: boolean;
+  mode: AdminStorageProtectionStatusMode;
+  /** @nullable */
+  reason: string | null;
+}
+
+export interface AdminStorageManagement {
+  configured: boolean;
+  /** @nullable */
+  bucketName: string | null;
+  cloudflareApiConfigured: boolean;
+  emailConfigured: boolean;
+  monitorStatus: AdminStorageManagementMonitorStatus;
+  /** @nullable */
+  lastSuccessfulSyncAt: string | null;
+  /** @nullable */
+  lastFailureAt: string | null;
+  /** @nullable */
+  lastFailureMessage: string | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  currentBytes: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  currentMetadataBytes: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  objectCount: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  pendingMultipartUploads: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  currentStoragePercent: number | null;
+  /** @minimum 1 */
+  allowanceGbMonth: number;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  observedGbMonthEstimate: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  projectedGbMonthEstimate: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  classAOperations: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  classBOperations: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  bytesUploaded: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  bytesDownloaded: number | null;
+  /** @nullable */
+  operationWindowStart: string | null;
+  /** @nullable */
+  operationWindowEnd: string | null;
+  history: AdminStorageHistoryPoint[];
+  alerts: AdminStorageAlert[];
+  protectionEvents: AdminStorageProtectionEvent[];
+  settings: AdminStorageSettings;
+  protection: AdminStorageProtectionStatus;
+}
+
+export interface AdminStorageSettingsInput {
+  /**
+     * @minimum 1
+     * @maximum 99
+     */
+  warningPercent?: number;
+  /**
+     * @minimum 2
+     * @maximum 99
+     */
+  criticalPercent?: number;
+  /**
+     * @minimum 3
+     * @maximum 99
+     */
+  blockPercent?: number;
+  /**
+     * @minimum 4
+     * @maximum 100
+     */
+  fullPercent?: number;
+  /** @nullable */
+  notificationEmail?: string | null;
+  /**
+     * @minimum 15
+     * @maximum 1440
+     */
+  monitoringFrequencyMinutes?: number;
+  automaticProtectionEnabled?: boolean;
+}
+
+export interface AdminStoragePauseInput {
+  /**
+     * @minLength 3
+     * @maxLength 500
+     */
+  reason: string;
+}
+
+export type AdminStorageResumeInputMode = typeof AdminStorageResumeInputMode[keyof typeof AdminStorageResumeInputMode];
+
+
+export const AdminStorageResumeInputMode = {
+  safe: 'safe',
+  paid: 'paid',
+} as const;
+
+export interface AdminStorageResumeInput {
+  mode: AdminStorageResumeInputMode;
+  /**
+     * @maxLength 500
+     * @nullable
+     */
+  reason?: string | null;
+  confirmation: boolean;
+}
+
 export interface MapLocation {
   id: string;
   name: string;
