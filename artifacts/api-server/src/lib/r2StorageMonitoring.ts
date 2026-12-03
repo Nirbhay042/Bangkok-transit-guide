@@ -162,9 +162,6 @@ function getCloudflareFailureHint(
     .map((error) => error.extensions?.code ?? error.code)
     .map((code) => String(code ?? ""))
     .filter((code) => /^[A-Z0-9_]{1,64}$/.test(code) || /^\d{1,8}$/.test(code));
-  if (status === 429) {
-    return codes.length ? `rate_limited_cf_${codes[0]}` : "rate_limited";
-  }
   if (codes.some((code) => /AUTH|PERMISSION|FORBIDDEN|UNAUTH/i.test(code))) {
     return "graphql_auth_or_permission_error";
   }
@@ -174,11 +171,23 @@ function getCloudflareFailureHint(
   const messages = errors
     .map((error) => typeof error.message === "string" ? error.message.toLowerCase() : "")
     .join(" ");
+  if (status === 429 && /rate limiter budget depleted/.test(messages)) {
+    return "graphql_rate_budget_depleted";
+  }
+  if (status === 429 && /too many nodes|too many .*accounts|too many .*zones/.test(messages)) {
+    return "graphql_query_scope_limit";
+  }
+  if (status === 429 && /excessive resources|query consumed/.test(messages)) {
+    return "graphql_query_resource_limit";
+  }
   if (/permission|not authorized|unauthorized|forbidden|invalid token/.test(messages)) {
     return "graphql_auth_or_permission_error";
   }
   if (/unknown field|cannot query field|syntax|validation/.test(messages)) {
     return "graphql_query_validation_error";
+  }
+  if (status === 429) {
+    return codes.length ? `rate_limited_cf_${codes[0]}` : "rate_limited";
   }
   if (!payload) return "invalid_response";
   return status === 200 ? "graphql_error" : `http_${status}`;
@@ -257,7 +266,19 @@ async function fetchAnalyticsWithRetry(
       if (!response.ok || !payload || payload.errors?.length) {
         const hint = getCloudflareFailureHint(response.status, payload);
         const retryAfter = response.headers.get("retry-after");
-        const retrySeconds = retryAfter && /^\d{1,4}$/.test(retryAfter) ? Number(retryAfter) : null;
+        let retrySeconds = retryAfter && /^\d{1,4}$/.test(retryAfter) ? Number(retryAfter) : null;
+        if (retrySeconds === null) {
+          const message = payload?.errors
+            ?.map((error) => typeof error.message === "string" ? error.message.toLowerCase() : "")
+            .join(" ") ?? "";
+          const wait = message.match(/try again after\s+(\d{1,4})\s+(seconds?|minutes?|hours?)/);
+          if (wait) {
+            const amount = Number(wait[1]);
+            retrySeconds = wait[2].startsWith("minute") ? amount * 60
+              : wait[2].startsWith("hour") ? amount * 3_600
+                : amount;
+          }
+        }
         const safeRetry = retrySeconds !== null && retrySeconds > 0 && retrySeconds <= 86_400
           ? `; retry_after_${retrySeconds}s`
           : "";
@@ -311,6 +332,7 @@ async function fetchAnalyticsWithRetry(
       };
     } catch (error) {
       lastError = error;
+      if (error instanceof Error && error.message.includes("rate_limited")) break;
       if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 400 * (2 ** attempt)));
     }
   }
@@ -525,7 +547,9 @@ async function syncWithLock(): Promise<{ success: boolean; error?: string }> {
     const message = error instanceof Error ? error.message : "Cloudflare metrics could not be loaded.";
     const failureCode = message.includes("not configured")
       ? "configuration_missing"
-      : "metrics_unavailable";
+      : message.includes("rate_limited")
+        ? "rate_limited"
+        : "metrics_unavailable";
     if (runId) {
       await db.update(r2StorageMonitorRunsTable)
         .set({ status: "failed", completedAt: new Date(), failureCode })
@@ -556,13 +580,16 @@ export function startR2StorageMonitoring(): () => void {
       const [lastRun] = await db.select({
         completedAt: r2StorageMonitorRunsTable.completedAt,
         status: r2StorageMonitorRunsTable.status,
+        failureCode: r2StorageMonitorRunsTable.failureCode,
       })
         .from(r2StorageMonitorRunsTable)
         .orderBy(desc(r2StorageMonitorRunsTable.startedAt))
         .limit(1);
       const intervalMs = (settings?.monitoringFrequencyMinutes ?? 15) * 60_000;
       const lastAt = lastRun?.completedAt?.getTime() ?? 0;
-      if (force || !lastAt || lastRun?.status === "failed" || Date.now() - lastAt >= intervalMs) {
+      const failureBackoffMs = Math.max(intervalMs, 5 * 60_000);
+      const requiredWaitMs = lastRun?.status === "failed" ? failureBackoffMs : intervalMs;
+      if (force || !lastAt || Date.now() - lastAt >= requiredWaitMs) {
         await runR2StorageMonitor();
       }
     } catch (error) {
