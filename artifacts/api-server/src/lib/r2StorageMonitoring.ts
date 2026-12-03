@@ -547,6 +547,8 @@ async function syncWithLock(): Promise<{ success: boolean; error?: string }> {
     const message = error instanceof Error ? error.message : "Cloudflare metrics could not be loaded.";
     const failureCode = message.includes("not configured")
       ? "configuration_missing"
+      : message.includes("authentication_failed")
+        ? "authentication_failed"
       : message.includes("rate_limited")
         ? "rate_limited"
         : "metrics_unavailable";
@@ -589,7 +591,9 @@ export function startR2StorageMonitoring(): () => void {
       const lastAt = lastRun?.completedAt?.getTime() ?? 0;
       const failureBackoffMs = Math.max(intervalMs, 5 * 60_000);
       const requiredWaitMs = lastRun?.status === "failed" ? failureBackoffMs : intervalMs;
-      if (force || !lastAt || Date.now() - lastAt >= requiredWaitMs) {
+      const awaitingCredentials = lastRun?.status === "failed" &&
+        ["authentication_failed", "configuration_missing"].includes(lastRun.failureCode ?? "");
+      if (force || !lastAt || (!awaitingCredentials && Date.now() - lastAt >= requiredWaitMs)) {
         await runR2StorageMonitor();
       }
     } catch (error) {
