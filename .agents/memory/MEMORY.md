@@ -33,6 +33,7 @@
 - [Admin AI safety](admin-ai-safety.md) — AI insights use bounded aggregates; never grant the assistant direct SQL or mutation authority.
 - [Search Console connection](search-console-integration.md) — use a separate read-only Google OAuth client; keep tokens encrypted server-side and never reuse Clerk sign-in credentials.
 - [Staging environment](staging-environment.md) — staging is intended for a separate Replit project and external PostgreSQL database; never point it at production.
+- [PostgreSQL client versions](postgres-client-version.md) — Replit's pinned Nix channel may lag Neon’s server version; use a matching temporary client for migrations.
 - [Android TWA builds](android-twa-builds.md) — check Bubblewrap's resolved Android helper minSdk and avoid its interactive initializer in non-TTY builds.
 - [Bangkok guide password length](auth-password-length.md) — require at least six characters, with no maximum, in sign-in, signup, and reset forms.
 - [Bangkok guide auth migration](auth-provider-migration.md) — use Firebase Authentication with Resend for auth emails; preserve account data and reset passwords if hashes cannot migrate.
