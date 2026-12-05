@@ -9,9 +9,12 @@ import { homePricingTranslations } from '../i18n/homePricingTranslations';
 import { trackAnalyticsFeature } from '../lib/siteAnalyticsEvents';
 import { PwaInstallHeaderButton } from '../components/PwaInstallHeaderButton';
 import {
+  getGetPublicSiteSettingsQueryKey,
   getGetSubscriptionAccessPolicyQueryKey,
+  useGetPublicSiteSettings,
   useGetSubscriptionAccessPolicy,
 } from '@workspace/api-client-react';
+import { AppShell } from '../components/AppShell';
 import {
   buildMetroPlannerLines,
   buildMetroStationOptions,
@@ -436,11 +439,19 @@ function buildHomeDocument(locale: keyof typeof homePricingTranslations) {
 export default function Home() {
   const { isLoaded, isSignedIn } = useAuth();
   const { locale } = useLanguage();
+  const publicSettings = useGetPublicSiteSettings({
+    query: {
+      queryKey: getGetPublicSiteSettingsQueryKey(),
+      staleTime: 60_000,
+      refetchOnWindowFocus: false,
+    },
+  });
   const subscriptionPolicy = useGetSubscriptionAccessPolicy({
     query: {
       queryKey: getGetSubscriptionAccessPolicyQueryKey(),
       staleTime: 15_000,
       refetchInterval: 30_000,
+      enabled: publicSettings.data?.maintenanceMode !== true,
     },
   });
   const copy = homePricingTranslations[locale];
@@ -623,6 +634,18 @@ export default function Home() {
   };
 
   const frameKey = useMemo(() => pathname, [pathname]);
+
+  if (publicSettings.data?.maintenanceMode) {
+    return (
+      <AppShell
+        eyebrow="Temporarily unavailable"
+        title="We’re making improvements"
+        intro="Bangkok Transit Guide is in maintenance mode. Please check back soon."
+      >
+        {null}
+      </AppShell>
+    );
+  }
 
   return (
     <div className="page-shell" id="top">
