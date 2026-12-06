@@ -95,6 +95,16 @@ def pgpass_line(connection: Connection) -> str:
     return ":".join(escape_pgpass(field) for field in fields)
 
 
+def postgres_client_env(
+    passfile: Path, base_env: dict[str, str] | None = None
+) -> dict[str, str]:
+    env = os.environ.copy() if base_env is None else base_env.copy()
+    # Replit may expose PGPASSWORD for its managed DB; libpq prefers it over PGPASSFILE.
+    env.pop("PGPASSWORD", None)
+    env["PGPASSFILE"] = str(passfile)
+    return env
+
+
 def validate_target(connection: Connection) -> None:
     if "-pooler" in connection.host:
         raise MigrationError("Use the direct Neon URL without the -pooler host.")
@@ -167,8 +177,7 @@ def main() -> int:
         )
         passfile.chmod(0o600)
 
-        env = os.environ.copy()
-        env["PGPASSFILE"] = str(passfile)
+        env = postgres_client_env(passfile)
         target_objects = run_tool(
             [
                 "psql",

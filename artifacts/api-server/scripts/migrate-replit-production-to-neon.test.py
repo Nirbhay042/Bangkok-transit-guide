@@ -13,6 +13,16 @@ SPEC.loader.exec_module(MIGRATION)
 
 
 class NeonMigrationUrlTests(unittest.TestCase):
+    def test_client_env_ignores_inherited_database_password(self):
+        env = MIGRATION.postgres_client_env(
+            Path("/tmp/migration-pgpass"),
+            {"PGPASSWORD": "workspace-password", "PGHOST": "workspace-host"},
+        )
+
+        self.assertNotIn("PGPASSWORD", env)
+        self.assertEqual(env["PGPASSFILE"], "/tmp/migration-pgpass")
+        self.assertEqual(env["PGHOST"], "workspace-host")
+
     def test_connection_url_password_is_removed_from_safe_url(self):
         connection = MIGRATION.parse_connection_url(
             "postgresql://user:p%40ss%3Aword@db.example:5432/neondb"
