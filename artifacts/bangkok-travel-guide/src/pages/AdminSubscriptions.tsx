@@ -92,7 +92,7 @@ export default function AdminSubscriptions() {
       <section className="admin-section" aria-labelledby="admin-subscription-months-title">
         <div className="admin-section-heading">
           <div><span className="mini-label">LAST 12 MONTHS</span><h2 id="admin-subscription-months-title">Paid pass activity</h2></div>
-          <span>Counts include successful one-time Premium pass payments.</span>
+          <span>Only captured one-time payments count; months with no purchases show 0.</span>
         </div>
         <div className="admin-table-wrap">
           <table className="admin-table">
