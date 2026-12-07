@@ -30,65 +30,81 @@ export type RouteCoordinates = [number, number];
 export type MapProviderReadinessStatus = "configured" | "public-default" | "not-configured";
 
 export function getMapProviderReadiness(environment: NodeJS.ProcessEnv = process.env) {
-  const hasValue = (key: string) => Boolean(environment[key]?.trim());
-  const hostFor = (key: string): string | null => {
+  const endpointFor = (key: string) => {
     const raw = environment[key]?.trim();
-    if (!raw) return null;
+    if (!raw) return { configured: false, valid: true, hostname: null };
     try {
-      return new URL(raw).hostname.toLowerCase();
+      const url = new URL(raw);
+      return {
+        configured: true,
+        valid: ["http:", "https:"].includes(url.protocol) && !url.username && !url.password,
+        hostname: url.hostname.toLowerCase(),
+      };
     } catch {
-      return null;
+      return { configured: true, valid: false, hostname: null };
     }
   };
-  const photonIsShared = !hasValue("PHOTON_BASE_URL") || hostFor("PHOTON_BASE_URL") === "photon.komoot.io";
-  const overpassIsShared = !hasValue("OVERPASS_BASE_URL")
-    || ["overpass-api.de", "overpass.kumi.systems", "overpass.nchc.org.tw"].includes(hostFor("OVERPASS_BASE_URL") ?? "");
-  const valhallaIsShared = ["valhalla1.openstreetmap.de", "valhalla1.openstreetmap.fr"].includes(hostFor("VALHALLA_BASE_URL") ?? "");
-  const motisIsShared = (hostFor("MOTIS_BASE_URL") ?? "").endsWith("transitous.org");
+  const photon = endpointFor("PHOTON_BASE_URL");
+  const overpass = endpointFor("OVERPASS_BASE_URL");
+  const valhalla = endpointFor("VALHALLA_BASE_URL");
+  const motis = endpointFor("MOTIS_BASE_URL");
+  const photonIsShared = !photon.configured || photon.hostname === "photon.komoot.io";
+  const overpassIsShared = !overpass.configured
+    || ["overpass-api.de", "overpass.kumi.systems", "overpass.nchc.org.tw"].includes(overpass.hostname ?? "");
+  const valhallaIsShared = ["valhalla1.openstreetmap.de", "valhalla1.openstreetmap.fr"].includes(valhalla.hostname ?? "");
+  const motisIsShared = motis.hostname === "transitous.org" || Boolean(motis.hostname?.endsWith(".transitous.org"));
   const services = [
     {
       id: "photon" as const,
       name: "Photon location search",
-      status: photonIsShared ? "public-default" as const : "configured" as const,
-      productionReady: !photonIsShared,
-      detail: !photonIsShared
-        ? "A dedicated Photon endpoint is configured. This check does not test reachability."
-        : "Using the shared public Photon service; suitable for light testing, not guaranteed for production traffic.",
+      status: !photon.valid ? "not-configured" as const : photonIsShared ? "public-default" as const : "configured" as const,
+      productionReady: photon.valid && !photonIsShared,
+      detail: !photon.valid
+        ? "The configured Photon endpoint is invalid. Use an HTTP or HTTPS URL without embedded credentials."
+        : !photonIsShared
+          ? "A custom Photon endpoint is configured. This check does not test reachability."
+          : "Using the shared public Photon service; suitable for light testing, not guaranteed for production traffic.",
     },
     {
       id: "overpass" as const,
       name: "OpenStreetMap nearby places",
-      status: overpassIsShared ? "public-default" as const : "configured" as const,
-      productionReady: !overpassIsShared,
-      detail: !overpassIsShared
-        ? "A dedicated Overpass endpoint is configured. This check does not test reachability."
-        : "Using a shared public Overpass service; rate limits and availability are provider-controlled.",
+      status: !overpass.valid ? "not-configured" as const : overpassIsShared ? "public-default" as const : "configured" as const,
+      productionReady: overpass.valid && !overpassIsShared,
+      detail: !overpass.valid
+        ? "The configured Overpass endpoint is invalid. Use an HTTP or HTTPS URL without embedded credentials."
+        : !overpassIsShared
+          ? "A custom Overpass endpoint is configured. This check does not test reachability."
+          : "Using a shared public Overpass service; rate limits and availability are provider-controlled.",
     },
     {
       id: "valhalla" as const,
       name: "Driving and walking routes",
-      status: hasValue("VALHALLA_BASE_URL")
-        ? valhallaIsShared ? "public-default" as const : "configured" as const
-        : "not-configured" as const,
-      productionReady: hasValue("VALHALLA_BASE_URL") && !valhallaIsShared,
-      detail: hasValue("VALHALLA_BASE_URL") && !valhallaIsShared
-        ? "A Valhalla endpoint is configured. Test it with real Bangkok routes before relying on it."
-        : hasValue("VALHALLA_BASE_URL")
-          ? "The configured address is a public demo. Use a private Valhalla service for production."
-          : "No private Valhalla service is configured; production driving and walking routes return unavailable.",
+      status: !valhalla.configured || !valhalla.valid
+        ? "not-configured" as const
+        : valhallaIsShared ? "public-default" as const : "configured" as const,
+      productionReady: valhalla.configured && valhalla.valid && !valhallaIsShared,
+      detail: !valhalla.configured
+        ? "No Valhalla service is configured; production driving and walking routes return unavailable."
+        : !valhalla.valid
+          ? "The configured Valhalla endpoint is invalid. Use an HTTP or HTTPS URL without embedded credentials."
+          : valhallaIsShared
+            ? "The configured address is a public demo. Use a custom Valhalla service for production."
+            : "A custom Valhalla endpoint is configured. Test it with real Bangkok routes before relying on it.",
     },
     {
       id: "motis" as const,
       name: "Scheduled public transport",
-      status: hasValue("MOTIS_BASE_URL")
-        ? motisIsShared ? "public-default" as const : "configured" as const
-        : "not-configured" as const,
-      productionReady: hasValue("MOTIS_BASE_URL") && !motisIsShared,
-      detail: hasValue("MOTIS_BASE_URL") && !motisIsShared
-        ? "A private MOTIS endpoint is configured. Its feed import and service coverage must be verified separately."
-        : hasValue("MOTIS_BASE_URL")
-          ? "The configured address is a public shared MOTIS service. Configure a private service before production use."
-          : "No private MOTIS service is configured; scheduled transit routing stays unavailable.",
+      status: !motis.configured || !motis.valid
+        ? "not-configured" as const
+        : motisIsShared ? "public-default" as const : "configured" as const,
+      productionReady: motis.configured && motis.valid && !motisIsShared,
+      detail: !motis.configured
+        ? "No MOTIS service is configured; scheduled transit routing stays unavailable."
+        : !motis.valid
+          ? "The configured MOTIS endpoint is invalid. Use an HTTP or HTTPS URL without embedded credentials."
+          : motisIsShared
+            ? "The configured address is a shared MOTIS service. Configure a custom service before production use."
+            : "A custom MOTIS endpoint is configured. Its feed import and service coverage must be verified separately.",
     },
   ];
   return {

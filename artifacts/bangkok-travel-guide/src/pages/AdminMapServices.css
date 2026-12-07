@@ -84,10 +84,24 @@
 @keyframes admin-map-spin { to { transform: rotate(360deg); } }
 @media (max-width: 650px) {
   .admin-map-services__header { flex-direction: column; }
+  .admin-map-services__header > div { width: 100%; min-width: 0; }
+  .admin-map-services__header .admin-action {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
   .admin-map-services__summary { grid-template-columns: 22px minmax(0, 1fr); }
-  .admin-map-services__summary time { grid-column: 2; }
+  .admin-map-services__summary time { grid-column: 2; min-width: 0; overflow-wrap: anywhere; }
   .admin-map-services__grid { grid-template-columns: 1fr; }
+  .admin-map-services__card { min-width: 0; }
   .admin-map-services__feed { flex-direction: column; }
+  .admin-map-services__feed > div { min-width: 0; }
+  .admin-map-services__feed a {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+    box-sizing: border-box;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .admin-map-services .is-spinning { animation-duration: 1.6s; }

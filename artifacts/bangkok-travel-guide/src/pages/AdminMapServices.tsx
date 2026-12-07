@@ -10,7 +10,7 @@ import "./AdminMapServices.css";
 function statusCopy(status: "configured" | "public-default" | "not-configured") {
   if (status === "configured") return { label: "Endpoint configured", Icon: CheckCircle2, className: "is-configured" };
   if (status === "public-default") return { label: "Shared public service", Icon: AlertTriangle, className: "is-public" };
-  return { label: "Not configured", Icon: XCircle, className: "is-missing" };
+  return { label: "Missing / invalid", Icon: XCircle, className: "is-missing" };
 }
 
 export default function AdminMapServices() {

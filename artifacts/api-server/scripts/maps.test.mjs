@@ -62,6 +62,30 @@ test("map provider readiness never treats public defaults or missing route engin
   assert.ok(configured.services.every((service) => service.productionReady));
 });
 
+test("map provider readiness rejects malformed or unsupported endpoint URLs", () => {
+  const readiness = getMapProviderReadiness({
+    PHOTON_BASE_URL: "not-a-url",
+    OVERPASS_BASE_URL: "ftp://overpass.example.test",
+    VALHALLA_BASE_URL: "/relative/path",
+    MOTIS_BASE_URL: "https://[invalid",
+  });
+  assert.equal(readiness.readyForProduction, false);
+  assert.deepEqual(readiness.services.map((service) => service.status), [
+    "not-configured",
+    "not-configured",
+    "not-configured",
+    "not-configured",
+  ]);
+  assert.ok(readiness.services.every((service) => service.detail.includes("invalid")));
+});
+
+test("map provider readiness recognizes Transitous subdomains without matching lookalike hosts", () => {
+  const shared = getMapProviderReadiness({ MOTIS_BASE_URL: "https://api.transitous.org" });
+  assert.equal(shared.services.find((service) => service.id === "motis")?.status, "public-default");
+  const lookalike = getMapProviderReadiness({ MOTIS_BASE_URL: "https://nottransitous.org" });
+  assert.equal(lookalike.services.find((service) => service.id === "motis")?.status, "configured");
+});
+
 test("Photon classifies mapped train-station buildings without relabeling bus stops", () => {
   assert.equal(mapCategoryFromOsm("building", "train_station"), "Metro stations");
   assert.equal(mapCategoryFromOsm("public_transport", "station"), "Metro stations");
