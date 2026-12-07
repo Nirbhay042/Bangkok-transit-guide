@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 type StandaloneNavigator = Navigator & { standalone?: boolean };
-type RelatedWebApp = { platform?: string; url?: string };
+type RelatedInstalledApp = { id?: string; platform?: string; url?: string };
 type RelatedAppsNavigator = Navigator & {
-  getInstalledRelatedApps?: () => Promise<RelatedWebApp[]>;
+  getInstalledRelatedApps?: () => Promise<RelatedInstalledApp[]>;
 };
 
 export const PWA_INSTALLED_STATE_EVENT = 'bkk-guide-pwa-installed';
+export const ANDROID_TWA_PACKAGE_ID = 'com.bangkoktransitguide.app';
+
+export type InstalledAppKind = 'android-twa' | 'webapp';
 
 export function isPwaRunningInstalled() {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
@@ -22,21 +25,32 @@ export function notifyPwaInstalled() {
 }
 
 export function usePwaInstalledState() {
-  const [installed, setInstalled] = useState(isPwaRunningInstalled);
-  const [checkComplete, setCheckComplete] = useState(isPwaRunningInstalled);
+  const initialStandalone = isPwaRunningInstalled();
+  const installConfirmedRef = useRef(false);
+  const [installed, setInstalled] = useState(initialStandalone);
+  const [runningInstalled, setRunningInstalled] = useState(initialStandalone);
+  const [installedAppKind, setInstalledAppKind] = useState<InstalledAppKind | null>(
+    initialStandalone ? 'webapp' : null,
+  );
+  const [checkComplete, setCheckComplete] = useState(initialStandalone);
 
   useEffect(() => {
     let active = true;
     const onConfirmedInstall = () => {
+      installConfirmedRef.current = true;
       setInstalled(true);
+      setInstalledAppKind('webapp');
       setCheckComplete(true);
     };
     const checkRelatedWebApp = async () => {
       if (isPwaRunningInstalled()) {
         setInstalled(true);
+        setRunningInstalled(true);
+        setInstalledAppKind((current) => current ?? 'webapp');
         setCheckComplete(true);
         return;
       }
+      setRunningInstalled(false);
 
       const getInstalledRelatedApps = (navigator as RelatedAppsNavigator).getInstalledRelatedApps;
       if (typeof getInstalledRelatedApps !== 'function') {
@@ -51,7 +65,10 @@ export function usePwaInstalledState() {
       try {
         const relatedApps = await getInstalledRelatedApps.call(navigator);
         const expectedManifest = new URL('manifest.webmanifest', document.baseURI);
-        const thisAppIsInstalled = relatedApps.some((app) => {
+        const installedTwa = relatedApps.some(
+          (app) => app.platform === 'play' && app.id === ANDROID_TWA_PACKAGE_ID,
+        );
+        const installedWebApp = relatedApps.some((app) => {
           if (app.platform !== 'webapp' || !app.url) return false;
           try {
             const appManifest = new URL(app.url, document.baseURI);
@@ -61,7 +78,16 @@ export function usePwaInstalledState() {
             return false;
           }
         });
-        if (active && thisAppIsInstalled) setInstalled(true);
+        if (active) {
+          const kind = installedTwa ? 'android-twa' : installedWebApp ? 'webapp' : null;
+          if (kind) {
+            setInstalled(true);
+            setInstalledAppKind(kind);
+          } else if (!installConfirmedRef.current) {
+            setInstalled(false);
+            setInstalledAppKind(null);
+          }
+        }
       } catch {
         // Browsers can expose the API but deny or fail the related-app check.
       } finally {
@@ -70,7 +96,7 @@ export function usePwaInstalledState() {
       }
     };
     const syncDisplayMode = () => {
-      if (isPwaRunningInstalled()) setInstalled(true);
+      setRunningInstalled(isPwaRunningInstalled());
       void checkRelatedWebApp();
     };
 
@@ -96,5 +122,5 @@ export function usePwaInstalledState() {
     };
   }, []);
 
-  return { installed, checkComplete };
+  return { installed, runningInstalled, installedAppKind, checkComplete };
 }

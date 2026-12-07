@@ -2,7 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { OfflinePackDownload } from './OfflinePackDownload';
 import { PWA_DOWNLOAD_REQUEST_EVENT } from './pwaInstallEvents';
+import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
 import {
+  ANDROID_TWA_PACKAGE_ID,
   isPwaRunningInstalled,
   notifyPwaInstalled,
   usePwaInstalledState,
@@ -43,7 +45,8 @@ function saveDismissal() {
 }
 
 export function PwaInstallPrompt() {
-  const { installed, checkComplete } = usePwaInstalledState();
+  const { locale } = useLanguage();
+  const { installed, runningInstalled, installedAppKind, checkComplete } = usePwaInstalledState();
   const [visible, setVisible] = useState(false);
   const [actionMessage, setActionMessage] = useState('');
   const deferredPrompt = useRef<InstallPromptEvent | null>(null);
@@ -75,8 +78,7 @@ export function PwaInstallPrompt() {
     void (async () => {
       try {
         await promptEvent.prompt();
-        const choice = await promptEvent.userChoice;
-        if (choice.outcome === 'accepted') notifyPwaInstalled();
+        await promptEvent.userChoice;
       } catch {
         showActionMessage(installFallbackMessage());
       }
@@ -85,6 +87,7 @@ export function PwaInstallPrompt() {
 
   useEffect(() => {
     if (!readDismissal()) setVisible(true);
+    if (installed && !runningInstalled) setVisible(true);
 
     const captureInstallPrompt = (event: Event) => {
       event.preventDefault();
@@ -105,32 +108,49 @@ export function PwaInstallPrompt() {
       window.removeEventListener(PWA_DOWNLOAD_REQUEST_EVENT, handleDownloadRequest);
       if (messageTimeout.current !== null) window.clearTimeout(messageTimeout.current);
     };
-  }, [handleDownloadRequest, showActionMessage]);
+  }, [handleDownloadRequest, installed, runningInstalled, showActionMessage]);
 
   const dismiss = () => {
     saveDismissal();
     setVisible(false);
   };
 
+  const openInstalledApp = () => {
+    const appUrl = new URL(import.meta.env.BASE_URL, window.location.origin);
+    if (installedAppKind === 'android-twa') {
+      const fallbackUrl = encodeURIComponent(appUrl.href);
+      const intentUrl = `intent://${appUrl.host}${appUrl.pathname}#Intent;scheme=${appUrl.protocol.slice(0, -1)};package=${ANDROID_TWA_PACKAGE_ID};S.browser_fallback_url=${fallbackUrl};end`;
+      window.location.assign(intentUrl);
+      return;
+    }
+    window.location.assign(appUrl.href);
+  };
+
+  if (!checkComplete || runningInstalled) return null;
+
   return (
-    installed || !checkComplete ? null : <aside
+    <aside
       className="pwa-install-banner"
       role="region"
-      aria-label="Download"
+      aria-label={installed ? getStaticTranslation(locale, 'Open in app') : getStaticTranslation(locale, 'Download as app')}
       data-testid="pwa-install-banner"
-      hidden={!visible}
+      hidden={!installed && !visible}
     >
-      <OfflinePackDownload />
-      <button
-        className="pwa-install-banner__dismiss"
-        type="button"
-        onClick={dismiss}
-        aria-label="Not now"
-        data-testid="button-dismiss-install"
-      >
-        <X size={17} aria-hidden="true" />
-      </button>
-      {actionMessage && (
+      <>
+        <OfflinePackDownload installed={installed} onOpenApp={openInstalledApp} />
+        {!installed && (
+          <button
+            className="pwa-install-banner__dismiss"
+            type="button"
+            onClick={dismiss}
+            aria-label="Not now"
+            data-testid="button-dismiss-install"
+          >
+            <X size={17} aria-hidden="true" />
+          </button>
+        )}
+      </>
+      {!installed && actionMessage && (
         <p className="pwa-install-banner__message" role="status" aria-live="polite">
           {actionMessage}
         </p>
