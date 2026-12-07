@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Download } from 'lucide-react';
+import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
 import { PWA_DOWNLOAD_REQUEST_EVENT, requestDownloadAction } from './pwaInstallEvents';
 import './OfflinePackDownload.css';
 
@@ -15,13 +16,83 @@ type OfflinePackStatus = {
 
 type PackViewState = 'checking' | 'ready' | 'downloading' | 'complete' | 'partial' | 'unavailable' | 'quota-error' | 'error';
 
+const SERVICE_WORKER_READY_TIMEOUT_MS = 30_000;
+const DOWNLOAD_IDLE_TIMEOUT_MS = 300_000;
+
+function formatMegabytes(bytes: number, locale: string) {
+  return (bytes / 1_000_000).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
+
+function translatedTemplate(locale: string, source: string, values: string[]) {
+  return values.reduce(
+    (text, value, index) => text.replaceAll(`{{${index}}}`, value),
+    getStaticTranslation(locale as Parameters<typeof getStaticTranslation>[0], source),
+  );
+}
+
+async function getActiveServiceWorker() {
+  if (!('serviceWorker' in navigator)) throw new Error('Service workers are not supported.');
+
+  let timeoutId: number | null = null;
+  try {
+    const registration = await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise<never>((_, reject) => {
+        timeoutId = window.setTimeout(
+          () => reject(new Error('The offline app is still starting.')),
+          SERVICE_WORKER_READY_TIMEOUT_MS,
+        );
+      }),
+    ]);
+    if (timeoutId !== null) window.clearTimeout(timeoutId);
+    timeoutId = null;
+
+    // Refresh the registration first so an existing v7 worker cannot read a v8 manifest.
+    await registration.update().catch(() => undefined);
+    const installingWorker = registration.installing ?? registration.waiting;
+    if (installingWorker && installingWorker.state !== 'activated') {
+      await Promise.race([
+        new Promise<void>((resolve, reject) => {
+          const onStateChange = () => {
+            if (installingWorker.state === 'activated') {
+              installingWorker.removeEventListener('statechange', onStateChange);
+              resolve();
+            } else if (installingWorker.state === 'redundant') {
+              installingWorker.removeEventListener('statechange', onStateChange);
+              reject(new Error('The updated offline service worker could not activate.'));
+            }
+          };
+          installingWorker.addEventListener('statechange', onStateChange);
+          onStateChange();
+        }),
+        new Promise<never>((_, reject) => {
+          timeoutId = window.setTimeout(
+            () => reject(new Error('The offline service worker update is still activating.')),
+            SERVICE_WORKER_READY_TIMEOUT_MS,
+          );
+        }),
+      ]);
+    }
+
+    const worker = registration.active ?? navigator.serviceWorker.controller;
+    if (!worker) throw new Error('The offline service worker is not active yet.');
+    return worker;
+  } finally {
+    if (timeoutId !== null) window.clearTimeout(timeoutId);
+  }
+}
+
 export function OfflinePackDownload() {
+  const { locale } = useLanguage();
   const channelRef = useRef<MessagePort | null>(null);
   const messageTimeoutRef = useRef<number | null>(null);
+  const downloadRequestedRef = useRef(false);
+  const statusCheckIdRef = useRef(0);
   const [viewState, setViewState] = useState<PackViewState>('checking');
   const [packStatus, setPackStatus] = useState<OfflinePackStatus | null>(null);
 
   const readMessage = useCallback((data: Record<string, unknown>) => {
+    if (data.type === 'offline-pack-status' && downloadRequestedRef.current) return;
     if (messageTimeoutRef.current !== null) {
       window.clearTimeout(messageTimeoutRef.current);
       messageTimeoutRef.current = null;
@@ -39,7 +110,7 @@ export function OfflinePackDownload() {
         setViewState('error');
         channelRef.current?.close();
         channelRef.current = null;
-      }, 120_000);
+      }, DOWNLOAD_IDLE_TIMEOUT_MS);
       setPackStatus((current) => ({
         cachedFiles: current?.cachedFiles ?? 0,
         cachedBytes: current?.cachedBytes ?? 0,
@@ -55,6 +126,7 @@ export function OfflinePackDownload() {
 
     if (data.type === 'offline-pack-complete' || data.type === 'offline-pack-cancelled') {
       const status = data as unknown as OfflinePackStatus;
+      downloadRequestedRef.current = false;
       setPackStatus(status);
       setViewState(data.type === 'offline-pack-cancelled'
         ? 'ready'
@@ -65,6 +137,7 @@ export function OfflinePackDownload() {
     }
 
     if (data.type === 'offline-pack-error') {
+      downloadRequestedRef.current = false;
       setViewState(data.code === 'quota' ? 'quota-error' : 'error');
       channelRef.current?.close();
       channelRef.current = null;
@@ -72,29 +145,40 @@ export function OfflinePackDownload() {
   }, []);
 
   const checkPackStatus = useCallback(() => {
-    const controller = navigator.serviceWorker?.controller;
-    if (!controller) {
+    const checkId = ++statusCheckIdRef.current;
+    if (!('serviceWorker' in navigator)) {
       setViewState('unavailable');
       return;
     }
 
     setViewState('checking');
-    const channel = new MessageChannel();
-    channelRef.current?.close();
-    channelRef.current = channel.port1;
-    channel.port1.onmessage = (event: MessageEvent<Record<string, unknown>>) => readMessage(event.data);
-    messageTimeoutRef.current = window.setTimeout(() => {
-      setViewState('error');
-      channel.port1.close();
-      channelRef.current = null;
-    }, 10_000);
-    controller.postMessage({ type: 'CHECK_OFFLINE_PACK' }, [channel.port2]);
+    void getActiveServiceWorker().then((worker) => {
+      if (checkId !== statusCheckIdRef.current || downloadRequestedRef.current) return;
+      if (messageTimeoutRef.current !== null) window.clearTimeout(messageTimeoutRef.current);
+      const channel = new MessageChannel();
+      channelRef.current?.close();
+      channelRef.current = channel.port1;
+      channel.port1.onmessage = (event: MessageEvent<Record<string, unknown>>) => {
+        if (!downloadRequestedRef.current) readMessage(event.data);
+      };
+      messageTimeoutRef.current = window.setTimeout(() => {
+        if (checkId !== statusCheckIdRef.current || downloadRequestedRef.current) return;
+        messageTimeoutRef.current = null;
+        setViewState('error');
+        channel.port1.close();
+        if (channelRef.current === channel.port1) channelRef.current = null;
+      }, 10_000);
+      worker.postMessage({ type: 'CHECK_OFFLINE_PACK' }, [channel.port2]);
+    }).catch(() => {
+      if (checkId === statusCheckIdRef.current && !downloadRequestedRef.current) setViewState('unavailable');
+    });
   }, [readMessage]);
 
   useEffect(() => {
     checkPackStatus();
     navigator.serviceWorker?.addEventListener('controllerchange', checkPackStatus);
     return () => {
+      statusCheckIdRef.current += 1;
       navigator.serviceWorker?.removeEventListener('controllerchange', checkPackStatus);
       if (messageTimeoutRef.current !== null) window.clearTimeout(messageTimeoutRef.current);
       channelRef.current?.close();
@@ -102,27 +186,39 @@ export function OfflinePackDownload() {
   }, [checkPackStatus]);
 
   const startDownload = useCallback(() => {
-    const controller = navigator.serviceWorker?.controller;
-    if (!controller) {
+    if (!('serviceWorker' in navigator)) {
       setViewState('unavailable');
       return;
     }
     if (viewState === 'downloading' || viewState === 'complete') return;
-
-    const operationId = typeof crypto.randomUUID === 'function'
-      ? crypto.randomUUID()
-      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-    const channel = new MessageChannel();
-    channelRef.current?.close();
-    channelRef.current = channel.port1;
-    channel.port1.onmessage = (event: MessageEvent<Record<string, unknown>>) => readMessage(event.data);
+    downloadRequestedRef.current = true;
     setViewState('downloading');
-    messageTimeoutRef.current = window.setTimeout(() => {
-      setViewState('error');
-      channel.port1.close();
+
+    void getActiveServiceWorker().then((worker) => {
+      const operationId = typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+      if (messageTimeoutRef.current !== null) window.clearTimeout(messageTimeoutRef.current);
+      const channel = new MessageChannel();
+      channelRef.current?.close();
+      channelRef.current = channel.port1;
+      channel.port1.onmessage = (event: MessageEvent<Record<string, unknown>>) => readMessage(event.data);
+      messageTimeoutRef.current = window.setTimeout(() => {
+        downloadRequestedRef.current = false;
+        messageTimeoutRef.current = null;
+        setViewState('error');
+        channel.port1.close();
+        if (channelRef.current === channel.port1) channelRef.current = null;
+      }, DOWNLOAD_IDLE_TIMEOUT_MS);
+      worker.postMessage({ type: 'DOWNLOAD_OFFLINE_PACK', operationId }, [channel.port2]);
+    }).catch(() => {
+      downloadRequestedRef.current = false;
+      if (messageTimeoutRef.current !== null) window.clearTimeout(messageTimeoutRef.current);
+      messageTimeoutRef.current = null;
+      channelRef.current?.close();
       channelRef.current = null;
-    }, 120_000);
-    controller.postMessage({ type: 'DOWNLOAD_OFFLINE_PACK', operationId }, [channel.port2]);
+      setViewState('error');
+    });
   }, [readMessage, viewState]);
 
   useEffect(() => {
@@ -136,6 +232,12 @@ export function OfflinePackDownload() {
   const downloadedBytes = packStatus?.completedBytes ?? availableBytes;
   const downloadedFiles = packStatus?.completedFiles ?? packStatus?.cachedFiles ?? 0;
   const percent = totalBytes > 0 ? Math.min(100, Math.floor((downloadedBytes / totalBytes) * 100)) : 0;
+  const totalMegabytes = formatMegabytes(totalBytes, locale);
+  const progressText = translatedTemplate(locale, 'Downloading offline pack: {{0}}% ({{1}}/{{2}})', [
+    String(percent),
+    downloadedFiles.toLocaleString(locale),
+    totalFiles.toLocaleString(locale),
+  ]);
   return (
     <section className="offline-pack">
       <button
@@ -147,9 +249,13 @@ export function OfflinePackDownload() {
         data-testid="button-download-offline-pack"
       >
         {viewState === 'downloading'
-          ? 'Downloading…'
-          : <><Download size={15} aria-hidden="true" /> Download</>}
+          ? getStaticTranslation(locale, 'Downloading…')
+          : <><Download size={15} aria-hidden="true" /> {getStaticTranslation(locale, 'Download')}</>}
       </button>
+      {viewState === 'checking' && <p className="offline-pack__status">{getStaticTranslation(locale, 'Checking offline pack…')}</p>}
+      {viewState === 'ready' && totalBytes > 0 && <p className="offline-pack__status">
+        {translatedTemplate(locale, 'Offline pack: about {{0}} MB. Photos and videos included; route calculations still need internet.', [totalMegabytes])}
+      </p>}
       {viewState === 'downloading' && (
         <div className="offline-pack__progress-group">
           <progress
@@ -158,13 +264,19 @@ export function OfflinePackDownload() {
             max={100}
             aria-label="Offline download progress"
           />
-          <span className="sr-only">{`Downloading offline pack: ${percent}% (${downloadedFiles}/${totalFiles})`}</span>
+          <span>{`${progressText} · ${formatMegabytes(downloadedBytes, locale)} / ${totalMegabytes} MB`}</span>
         </div>
       )}
-      {viewState === 'complete' && <p className="sr-only" role="status">Offline pack ready.</p>}
-      {viewState === 'partial' && <p className="offline-pack__status" role="status">Some files failed. Tap retry to finish.</p>}
-      {viewState === 'quota-error' && <p className="offline-pack__status" role="alert">Not enough device storage. Free space, then retry.</p>}
-      {viewState === 'error' && <p className="offline-pack__status" role="alert">Offline download failed. Check the connection and retry.</p>}
+      {viewState === 'complete' && <p className="offline-pack__status" role="status">
+        {`${getStaticTranslation(locale, 'Offline pack ready.')} ${totalMegabytes} MB`}
+      </p>}
+      {viewState === 'partial' && <p className="offline-pack__status" role="status">
+        {`${getStaticTranslation(locale, 'Some files failed. Tap retry to finish.')} (${packStatus?.failedFiles ?? 0})`}
+      </p>}
+      {viewState === 'quota-error' && <p className="offline-pack__status" role="alert">{getStaticTranslation(locale, 'Not enough device storage. Free space, then retry.')}</p>}
+      {(viewState === 'unavailable' || viewState === 'error') && <p className="offline-pack__status" role="alert">
+        {getStaticTranslation(locale, 'Offline download failed. Check the connection and retry.')}
+      </p>}
     </section>
   );
 }

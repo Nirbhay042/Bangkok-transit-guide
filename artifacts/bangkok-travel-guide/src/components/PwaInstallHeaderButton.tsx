@@ -3,8 +3,8 @@ import { requestDownloadAction } from './pwaInstallEvents';
 import { usePwaInstalledState } from './usePwaInstalledState';
 
 export function PwaInstallHeaderButton() {
-  const installed = usePwaInstalledState();
-  if (installed) return null;
+  const { installed, checkComplete } = usePwaInstalledState();
+  if (installed || !checkComplete) return null;
 
   return (
     <button

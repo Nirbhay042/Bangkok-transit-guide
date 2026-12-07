@@ -43,7 +43,7 @@ function saveDismissal() {
 }
 
 export function PwaInstallPrompt() {
-  const installed = usePwaInstalledState();
+  const { installed, checkComplete } = usePwaInstalledState();
   const [visible, setVisible] = useState(false);
   const [actionMessage, setActionMessage] = useState('');
   const [mobileBannerBottom, setMobileBannerBottom] = useState<number | null>(null);
@@ -154,7 +154,7 @@ export function PwaInstallPrompt() {
   };
 
   return (
-    installed ? null : <aside
+    installed || !checkComplete ? null : <aside
       className="pwa-install-banner"
       style={mobileBannerBottom === null ? undefined : { bottom: `${mobileBannerBottom}px` }}
       role="region"

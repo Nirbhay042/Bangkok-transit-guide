@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bangkok-transit-guide-shell-v7';
+const CACHE_NAME = 'bangkok-transit-guide-shell-v8';
 const APP_SCOPE = new URL(self.registration.scope);
 const APP_SHELL_URL = new URL('index.html', APP_SCOPE).href;
 const ASSETS_PATH = new URL('assets/', APP_SCOPE).pathname;
@@ -15,6 +15,15 @@ const PUBLIC_SHELL_ASSETS = new Set([
   new URL('apple-touch-icon.png', APP_SCOPE).pathname,
 ]);
 const offlinePackDownloads = new Map();
+
+function postMessageSafely(port, message) {
+  try {
+    port.postMessage(message);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 async function loadOfflinePackManifest() {
   const manifestUrl = new URL('offline-assets.json', APP_SCOPE);
@@ -67,7 +76,7 @@ async function downloadOfflinePack(port, operationId) {
     let completedFiles = 0;
     let completedBytes = 0;
     let failedFiles = 0;
-    const sendProgress = () => port.postMessage({
+    const sendProgress = () => postMessageSafely(port, {
       type: 'offline-pack-progress',
       completedFiles,
       completedBytes,
@@ -112,14 +121,14 @@ async function downloadOfflinePack(port, operationId) {
     }));
 
     if (operation.quotaExceeded) {
-      port.postMessage({ type: 'offline-pack-error', code: 'quota' });
+      postMessageSafely(port, { type: 'offline-pack-error', code: 'quota' });
     } else if (operation.cancelled) {
-      port.postMessage({ type: 'offline-pack-cancelled', completedFiles, completedBytes, failedFiles, totalFiles: assets.length, totalBytes });
+      postMessageSafely(port, { type: 'offline-pack-cancelled', completedFiles, completedBytes, failedFiles, totalFiles: assets.length, totalBytes });
     } else {
-      port.postMessage({ type: 'offline-pack-complete', completedFiles, completedBytes, failedFiles, totalFiles: assets.length, totalBytes });
+      postMessageSafely(port, { type: 'offline-pack-complete', completedFiles, completedBytes, failedFiles, totalFiles: assets.length, totalBytes });
     }
   } catch (error) {
-    port.postMessage({
+    postMessageSafely(port, {
       type: 'offline-pack-error',
       code: error?.name === 'QuotaExceededError' ? 'quota' : 'download',
     });
@@ -163,8 +172,8 @@ self.addEventListener('message', (event) => {
   if (type === 'CHECK_OFFLINE_PACK' && port) {
     event.waitUntil(
       getOfflinePackStatus()
-        .then((status) => port.postMessage({ type: 'offline-pack-status', ...status }))
-        .catch(() => port.postMessage({ type: 'offline-pack-error', code: 'manifest' }))
+        .then((status) => postMessageSafely(port, { type: 'offline-pack-status', ...status }))
+        .catch(() => postMessageSafely(port, { type: 'offline-pack-error', code: 'manifest' }))
         .finally(() => port.close()),
     );
     return;

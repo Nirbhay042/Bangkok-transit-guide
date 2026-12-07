@@ -3,6 +3,12 @@
   "name": "Bangkok Transit Guide",
   "short_name": "Bangkok Transit",
   "description": "Plan routes, find places and explore Bangkok with Bangkok Transit Guide.",
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "./manifest.webmanifest"
+    }
+  ],
   "lang": "en",
   "start_url": "./",
   "scope": "./",
