@@ -8553,7 +8553,7 @@ export const getDeleteTravelerPhotoUrl = (photoKey: string,) => {
 }
 
 /**
- * @summary Permanently delete an owned traveler memory photo
+ * @summary Delete an owned memory photo or any traveler photo as an admin
  */
 export const deleteTravelerPhoto = async (photoKey: string, options?: Parameters<typeof customFetch>[1]): Promise<TravelerPhotoDeleteResult> => {
 
@@ -8605,7 +8605,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteTravelerPhotoMutationVariables = {photoKey: string}
 
     /**
- * @summary Permanently delete an owned traveler memory photo
+ * @summary Delete an owned memory photo or any traveler photo as an admin
  */
 export const useDeleteTravelerPhoto = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTravelerPhoto>>, TError,DeleteTravelerPhotoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -10414,7 +10414,7 @@ export const getDeleteForumPostUrl = (id: number,) => {
 }
 
 /**
- * @summary Delete an owned traveler discussion
+ * @summary Delete an owned discussion or any discussion as an admin
  */
 export const deleteForumPost = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
 
@@ -10466,7 +10466,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteForumPostMutationVariables = {id: number}
 
     /**
- * @summary Delete an owned traveler discussion
+ * @summary Delete an owned discussion or any discussion as an admin
  */
 export const useDeleteForumPost = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteForumPost>>, TError,DeleteForumPostMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -10577,7 +10577,7 @@ export const getDeleteForumCommentUrl = (id: number,) => {
 }
 
 /**
- * @summary Delete an owned reply
+ * @summary Delete an owned reply or any reply as an admin
  */
 export const deleteForumComment = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
 
@@ -10629,7 +10629,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteForumCommentMutationVariables = {id: number}
 
     /**
- * @summary Delete an owned reply
+ * @summary Delete an owned reply or any reply as an admin
  */
 export const useDeleteForumComment = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteForumComment>>, TError,DeleteForumCommentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}

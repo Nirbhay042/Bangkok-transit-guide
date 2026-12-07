@@ -1,5 +1,5 @@
 import { and, avg, count, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
-import { Router, type IRouter } from "express";
+import { Router, type IRouter, type Request } from "express";
 import {
   CreateTravelerPhotoBody,
   CreateTravelerPhotoResponse,
@@ -28,7 +28,7 @@ import {
   travelerPhotosTable,
   travelerProfilesTable,
 } from "@workspace/db";
-import { optionalAuth, requireAuth, requireUserId } from "../middlewares/auth";
+import { hasAdminAccess, optionalAuth, requireAuth, requireUserId } from "../middlewares/auth";
 import { ObjectNotFoundError, ObjectStorageService } from "../lib/objectStorage";
 import { getUploadProtection } from "../lib/r2StorageMonitoring";
 import { decodePageCursor, pageResult } from "../lib/pageCursor";
@@ -38,6 +38,15 @@ import { getPublicPhotoUsername } from "../lib/publicPhotoNames";
 const router: IRouter = Router();
 const objectStorage = new ObjectStorageService();
 const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+async function checkAdminAccess(req: Request, userId: string): Promise<boolean | null> {
+  try {
+    return await hasAdminAccess(userId);
+  } catch (error) {
+    req.log.warn({ err: error }, "Traveler photo admin access check failed");
+    return null;
+  }
+}
 
 router.get("/reviews/photos", async (req, res): Promise<void> => {
   const parsed = ListReviewPhotosQueryParams.safeParse(req.query);
@@ -113,6 +122,9 @@ router.get("/traveler-photos", optionalAuth, async (req, res): Promise<void> => 
     return;
   }
   const viewerUserId = req.userId;
+  const viewerIsAdmin = viewerUserId
+    ? (await checkAdminAccess(req, viewerUserId)) === true
+    : false;
   const cursorKind = `photos:${parsed.data.placeId ?? ""}`;
   let cursor;
   try {
@@ -208,6 +220,7 @@ router.get("/traveler-photos", optionalAuth, async (req, res): Promise<void> => 
         likesCount: likesByPhoto.get(photo.id) ?? 0,
         likedByMe: likedPhotoKeys.has(photo.id),
         isMine: photo.userId === viewerUserId,
+        canDelete: viewerIsAdmin || (photo.source === "memory" && photo.userId === viewerUserId),
       })),
       total: Number(reviewCount?.total ?? 0) + Number(memoryCount?.total ?? 0),
     }),
@@ -341,6 +354,7 @@ router.post("/traveler-photos", requireAuth, async (req, res): Promise<void> => 
       likesCount: 0,
       likedByMe: false,
       isMine: true,
+      canDelete: true,
     }),
   );
 });
@@ -356,25 +370,52 @@ router.delete(
       return;
     }
 
-    const photoId = Number(parsed.data.photoKey.slice("memory:".length));
-    const [photo] = await db
-      .select({
-        id: travelerPhotosTable.id,
-        userId: travelerPhotosTable.userId,
-        photoPath: travelerPhotosTable.photoPath,
-      })
-      .from(travelerPhotosTable)
-      .where(
-        and(
-          eq(travelerPhotosTable.id, photoId),
-          eq(travelerPhotosTable.userId, userId),
-        ),
-      )
-      .limit(1);
+    const [source, rawId] = parsed.data.photoKey.split(":");
+    const photoId = Number(rawId);
+    let photo: { id: number; userId: string; photoPath: string } | undefined;
+    if (source === "memory") {
+      const [memoryPhoto] = await db
+        .select({
+          id: travelerPhotosTable.id,
+          userId: travelerPhotosTable.userId,
+          photoPath: travelerPhotosTable.photoPath,
+        })
+        .from(travelerPhotosTable)
+        .where(eq(travelerPhotosTable.id, photoId))
+        .limit(1);
+      photo = memoryPhoto;
+    } else {
+      const [reviewPhoto] = await db
+        .select({
+          id: reviewsTable.id,
+          userId: reviewsTable.userId,
+          photoPath: reviewsTable.photoPath,
+        })
+        .from(reviewsTable)
+        .where(
+          and(
+            eq(reviewsTable.id, photoId),
+            isNotNull(reviewsTable.photoPath),
+          ),
+        )
+        .limit(1);
+      photo = reviewPhoto as { id: number; userId: string; photoPath: string } | undefined;
+    }
 
     if (!photo) {
       res.status(404).json({ error: "Traveler photo not found." });
       return;
+    }
+    if (source !== "memory" || photo.userId !== userId) {
+      const isAdmin = await checkAdminAccess(req, userId);
+      if (isAdmin === null) {
+        res.status(503).json({ error: "Admin access could not be checked right now." });
+        return;
+      }
+      if (!isAdmin) {
+        res.status(404).json({ error: "Traveler photo not found." });
+        return;
+      }
     }
 
     // Remove the stored image first; keep the public listing intact if storage
@@ -391,16 +432,34 @@ router.delete(
 
     try {
       const deleted = await db.transaction(async (tx) => {
-        const [removedPhoto] = await tx
-          .delete(travelerPhotosTable)
-          .where(
-            and(
-              eq(travelerPhotosTable.id, photo.id),
-              eq(travelerPhotosTable.userId, userId),
-            ),
-          )
-          .returning({ id: travelerPhotosTable.id });
-        if (!removedPhoto) return false;
+        let removed = false;
+        if (source === "memory") {
+          const [removedPhoto] = await tx
+            .delete(travelerPhotosTable)
+            .where(
+              and(
+                eq(travelerPhotosTable.id, photo.id),
+                eq(travelerPhotosTable.userId, photo.userId),
+                eq(travelerPhotosTable.photoPath, photo.photoPath),
+              ),
+            )
+            .returning({ id: travelerPhotosTable.id });
+          removed = Boolean(removedPhoto);
+        } else {
+          const [removedPhoto] = await tx
+            .update(reviewsTable)
+            .set({ photoPath: null })
+            .where(
+              and(
+                eq(reviewsTable.id, photo.id),
+                eq(reviewsTable.userId, photo.userId),
+                eq(reviewsTable.photoPath, photo.photoPath),
+              ),
+            )
+            .returning({ id: reviewsTable.id });
+          removed = Boolean(removedPhoto);
+        }
+        if (!removed) return false;
 
         await tx
           .delete(travelerPhotoLikesTable)
@@ -410,7 +469,7 @@ router.delete(
           .where(
             and(
               eq(photoUploadsTable.objectPath, photo.photoPath),
-              eq(photoUploadsTable.ownerId, userId),
+              eq(photoUploadsTable.ownerId, photo.userId),
             ),
           );
         return true;

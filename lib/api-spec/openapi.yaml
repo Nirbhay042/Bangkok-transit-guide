@@ -1992,7 +1992,7 @@ paths:
     delete:
       operationId: deleteTravelerPhoto
       tags: [reviews]
-      summary: Permanently delete an owned traveler memory photo
+      summary: Delete an owned memory photo or any traveler photo as an admin
       parameters:
         - in: path
           name: photoKey
@@ -2001,7 +2001,7 @@ paths:
             type: string
             minLength: 8
             maxLength: 80
-            pattern: "^memory:[1-9][0-9]*$"
+            pattern: "^(memory|review):[1-9][0-9]*$"
       responses:
         "200":
           description: Traveler photo and likes deleted
@@ -2014,7 +2014,7 @@ paths:
         "401":
           description: Sign-in required
         "404":
-          description: Photo not found or not owned by the caller
+          description: Photo not found or caller lacks permission
   /traveler-photos/{photoKey}/like:
     post:
       operationId: toggleTravelerPhotoLike
@@ -2459,7 +2459,7 @@ paths:
     delete:
       operationId: deleteForumPost
       tags: [forum]
-      summary: Delete an owned traveler discussion
+      summary: Delete an owned discussion or any discussion as an admin
       responses:
         "204":
           description: Discussion and its replies deleted
@@ -2499,7 +2499,7 @@ paths:
     delete:
       operationId: deleteForumComment
       tags: [forum]
-      summary: Delete an owned reply
+      summary: Delete an owned reply or any reply as an admin
       responses:
         "204":
           description: Reply deleted
@@ -5087,7 +5087,9 @@ components:
           type: boolean
         isMine:
           type: boolean
-      required: [id, source, placeId, authorName, rating, body, photoPath, createdAt, likesCount, likedByMe, isMine]
+        canDelete:
+          type: boolean
+      required: [id, source, placeId, authorName, rating, body, photoPath, createdAt, likesCount, likedByMe, isMine, canDelete]
     TravelerPhotoList:
       type: object
       properties:
@@ -5671,10 +5673,12 @@ components:
           type: string
         replyCount:
           type: integer
+        canDelete:
+          type: boolean
         createdAt:
           type: string
           format: date-time
-      required: [id, userId, authorName, avatarUrl, title, body, topic, replyCount, createdAt]
+      required: [id, userId, authorName, avatarUrl, title, body, topic, replyCount, canDelete, createdAt]
     ForumPostInput:
       type: object
       properties:
@@ -5726,10 +5730,12 @@ components:
           type: string
         body:
           type: string
+        canDelete:
+          type: boolean
         createdAt:
           type: string
           format: date-time
-      required: [id, postId, userId, authorName, body, createdAt]
+      required: [id, postId, userId, authorName, body, canDelete, createdAt]
     ForumCommentInput:
       type: object
       properties:

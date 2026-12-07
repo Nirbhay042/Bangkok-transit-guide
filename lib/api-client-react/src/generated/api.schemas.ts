@@ -2903,6 +2903,7 @@ export interface TravelerPhoto {
   likesCount: number;
   likedByMe: boolean;
   isMine: boolean;
+  canDelete: boolean;
 }
 
 export interface TravelerPhotoList {
@@ -3564,6 +3565,7 @@ export interface ForumPost {
   body: string;
   topic: string;
   replyCount: number;
+  canDelete: boolean;
   createdAt: string;
 }
 
@@ -3609,6 +3611,7 @@ export interface ForumComment {
   userId: string;
   authorName: string;
   body: string;
+  canDelete: boolean;
   createdAt: string;
 }
 

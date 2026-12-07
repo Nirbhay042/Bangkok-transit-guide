@@ -33,6 +33,9 @@ const topics = [
 const postTopics = topics.slice(1);
 const POST_EDIT_WINDOW_MS = 10 * 60 * 1000;
 const mentionFor = (authorName: string) => `@${authorName.trim().replace(/\s+/g, '_')}`;
+type CommunityDeleteTarget =
+  | { kind: 'post'; id: number; isMine: boolean }
+  | { kind: 'reply'; id: number; postId: number; isMine: boolean };
 
 export default function Community() {
   const { locale } = useLanguage();
@@ -47,6 +50,7 @@ export default function Community() {
   const [editingComment, setEditingComment] = useState<number | null>(null);
   const [editCommentBody, setEditCommentBody] = useState('');
   const [deleteErrorComment, setDeleteErrorComment] = useState<number | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<CommunityDeleteTarget | null>(null);
   const [editingPost, setEditingPost] = useState<number | null>(null);
   const [editBody, setEditBody] = useState('');
   const [editTopic, setEditTopic] = useState('');
@@ -198,21 +202,59 @@ export default function Community() {
     );
   }
 
-  function deleteOwnPost(postId: number) {
-    if (deletePost.isPending || !window.confirm('Delete this post and its replies? This cannot be undone.')) return;
+  function requestPostDelete(postId: number, isMine: boolean) {
+    if (deletePost.isPending) return;
     setDeleteErrorPost(null);
-    deletePost.mutate(
-      { id: postId },
-      {
-        onSuccess: () => {
-          cache.invalidateQueries({ queryKey: getListForumPostsQueryKey() });
-          cache.invalidateQueries({ queryKey: getGetPointsQueryKey() });
-          cache.removeQueries({ queryKey: getListForumCommentsQueryKey(postId) });
-          if (selectedPost === postId) setSelectedPost(null);
-          if (editingPost === postId) setEditingPost(null);
-          setDeleteErrorPost(null);
+    setDeleteTarget({ kind: 'post', id: postId, isMine });
+  }
+
+  function requestReplyDelete(commentId: number, postId: number, isMine: boolean) {
+    if (deleteComment.isPending) return;
+    setDeleteErrorComment(null);
+    setDeleteTarget({ kind: 'reply', id: commentId, postId, isMine });
+  }
+
+  function confirmCommunityDelete() {
+    const target = deleteTarget;
+    if (!target) return;
+
+    if (target.kind === 'post') {
+      if (deletePost.isPending) return;
+      deletePost.mutate(
+        { id: target.id },
+        {
+          onSuccess: () => {
+            cache.invalidateQueries({ queryKey: getListForumPostsQueryKey() });
+            cache.invalidateQueries({ queryKey: getGetPointsQueryKey() });
+            cache.removeQueries({ queryKey: getListForumCommentsQueryKey(target.id) });
+            if (selectedPost === target.id) setSelectedPost(null);
+            if (editingPost === target.id) setEditingPost(null);
+            setDeleteTarget(null);
+          },
+          onError: () => {
+            setDeleteErrorPost(target.id);
+            setDeleteTarget(null);
+          },
         },
-        onError: () => setDeleteErrorPost(postId),
+      );
+      return;
+    }
+
+    if (deleteComment.isPending) return;
+    deleteComment.mutate(
+      { id: target.id },
+      {
+        onSuccess: async () => {
+          await cache.invalidateQueries({ queryKey: getListForumCommentsQueryKey(target.postId) });
+          await cache.invalidateQueries({ queryKey: getListForumPostsQueryKey() });
+          await cache.invalidateQueries({ queryKey: getGetPointsQueryKey() });
+          if (editingComment === target.id) setEditingComment(null);
+          setDeleteTarget(null);
+        },
+        onError: () => {
+          setDeleteErrorComment(target.id);
+          setDeleteTarget(null);
+        },
       },
     );
   }
@@ -235,24 +277,6 @@ export default function Community() {
           setEditingComment(null);
           setEditCommentBody('');
         },
-      },
-    );
-  }
-
-  function deleteOwnComment(commentId: number, postId: number) {
-    if (deleteComment.isPending || !window.confirm('Delete this reply? This cannot be undone.')) return;
-    setDeleteErrorComment(null);
-    deleteComment.mutate(
-      { id: commentId },
-      {
-        onSuccess: async () => {
-          await cache.invalidateQueries({ queryKey: getListForumCommentsQueryKey(postId) });
-          await cache.invalidateQueries({ queryKey: getListForumPostsQueryKey() });
-          await cache.invalidateQueries({ queryKey: getGetPointsQueryKey() });
-          if (editingComment === commentId) setEditingComment(null);
-          setDeleteErrorComment(null);
-        },
-        onError: () => setDeleteErrorComment(commentId),
       },
     );
   }
@@ -359,9 +383,9 @@ export default function Community() {
                       {new Date(post.createdAt).toLocaleDateString(locale, { month: 'short', day: 'numeric' })}
                     </time>
                   </div>
-                  {post.userId === userId && (
+                  {(post.userId === userId || post.canDelete) && (
                     <div className="discussion-own-actions">
-                      {now - new Date(post.createdAt).getTime() < POST_EDIT_WINDOW_MS && (
+                      {post.userId === userId && now - new Date(post.createdAt).getTime() < POST_EDIT_WINDOW_MS && (
                         <button
                           type="button"
                           className="discussion-icon-action"
@@ -373,17 +397,19 @@ export default function Community() {
                           <Pencil size={15} aria-hidden="true" />
                         </button>
                       )}
-                      <button
-                        type="button"
-                        className="discussion-icon-action discussion-icon-action--delete"
-                        aria-label="Delete your post"
-                        title="Delete post"
-                        disabled={deletePost.isPending}
-                        onClick={() => deleteOwnPost(post.id)}
-                        data-testid={`button-delete-post-${post.id}`}
-                      >
-                        <Trash2 size={15} aria-hidden="true" />
-                      </button>
+                      {post.canDelete && (
+                        <button
+                          type="button"
+                          className="discussion-icon-action discussion-icon-action--delete"
+                          aria-label="Delete post"
+                          title={post.userId === userId ? 'Delete your post' : 'Delete this post as admin'}
+                          disabled={deletePost.isPending}
+                          onClick={() => requestPostDelete(post.id, post.userId === userId)}
+                          data-testid={`button-delete-post-${post.id}`}
+                        >
+                          <Trash2 size={15} aria-hidden="true" />
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
@@ -497,9 +523,9 @@ export default function Community() {
                       </div>
                       <div className="comment-actions">
                         <ReportControl targetType="forum_comment" targetId={comment.id} testId={`reply-${comment.id}`} />
-                        {comment.userId === userId && (
+                        {(comment.userId === userId || comment.canDelete) && (
                           <div className="discussion-own-actions">
-                            {now - new Date(comment.createdAt).getTime() < POST_EDIT_WINDOW_MS && (
+                            {comment.userId === userId && now - new Date(comment.createdAt).getTime() < POST_EDIT_WINDOW_MS && (
                               <button
                                 type="button"
                                 className="discussion-icon-action"
@@ -511,17 +537,19 @@ export default function Community() {
                                 <Pencil size={14} aria-hidden="true" />
                               </button>
                             )}
-                            <button
-                              type="button"
-                              className="discussion-icon-action discussion-icon-action--delete"
-                              aria-label="Delete your reply"
-                              title="Delete reply"
-                              disabled={deleteComment.isPending}
-                              onClick={() => deleteOwnComment(comment.id, post.id)}
-                              data-testid={`button-delete-reply-${comment.id}`}
-                            >
-                              <Trash2 size={14} aria-hidden="true" />
-                            </button>
+                            {comment.canDelete && (
+                              <button
+                                type="button"
+                                className="discussion-icon-action discussion-icon-action--delete"
+                                aria-label="Delete reply"
+                                title={comment.userId === userId ? 'Delete your reply' : 'Delete this reply as admin'}
+                                disabled={deleteComment.isPending}
+                                onClick={() => requestReplyDelete(comment.id, post.id, comment.userId === userId)}
+                                data-testid={`button-delete-reply-${comment.id}`}
+                              >
+                                <Trash2 size={14} aria-hidden="true" />
+                              </button>
+                            )}
                           </div>
                         )}
                       </div>
@@ -567,6 +595,64 @@ export default function Community() {
           ))}
         </section>
       </div>
+      {deleteTarget && (
+        <div
+          className="community-delete-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !deletePost.isPending && !deleteComment.isPending) {
+              setDeleteTarget(null);
+            }
+          }}
+        >
+          <section
+            className="community-delete-dialog"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="community-delete-title"
+            aria-describedby="community-delete-description"
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && !deletePost.isPending && !deleteComment.isPending) {
+                setDeleteTarget(null);
+              }
+            }}
+          >
+            <span className="mini-label">DELETE COMMUNITY CONTENT</span>
+            <h2 id="community-delete-title">Confirm deletion</h2>
+            <p id="community-delete-description">
+              {deleteTarget.kind === 'reply'
+                ? deleteTarget.isMine
+                  ? 'Do you want to delete your comment?'
+                  : 'Do you want to delete this comment as an admin?'
+                : deleteTarget.isMine
+                  ? 'Do you want to delete your post? All replies to this post will also be deleted.'
+                  : 'Do you want to delete this post as an admin? All replies will also be deleted.'}
+            </p>
+            <div className="community-delete-actions">
+              <button
+                type="button"
+                className="button-secondary"
+                autoFocus
+                disabled={deletePost.isPending || deleteComment.isPending}
+                onClick={() => setDeleteTarget(null)}
+                data-testid="button-cancel-community-delete"
+              >
+                No
+              </button>
+              <button
+                type="button"
+                className="community-delete-confirm"
+                disabled={deletePost.isPending || deleteComment.isPending}
+                onClick={confirmCommunityDelete}
+                data-testid="button-confirm-community-delete"
+              >
+                <Trash2 size={15} aria-hidden="true" />
+                {deletePost.isPending || deleteComment.isPending ? 'Deleting…' : 'Yes'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </AppShell>
   );
 }

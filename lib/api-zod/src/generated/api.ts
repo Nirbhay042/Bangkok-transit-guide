@@ -3894,7 +3894,8 @@ export const ListTravelerPhotosResponse = zod.object({
   "createdAt": zod.coerce.date(),
   "likesCount": zod.number().int().min(listTravelerPhotosResponsePhotosItemLikesCountMin),
   "likedByMe": zod.boolean(),
-  "isMine": zod.boolean()
+  "isMine": zod.boolean(),
+  "canDelete": zod.boolean()
 })),
   "total": zod.number().int()
 })
@@ -3936,18 +3937,19 @@ export const CreateTravelerPhotoResponse = zod.object({
   "createdAt": zod.coerce.date(),
   "likesCount": zod.number().int().min(createTravelerPhotoResponseLikesCountMin),
   "likedByMe": zod.boolean(),
-  "isMine": zod.boolean()
+  "isMine": zod.boolean(),
+  "canDelete": zod.boolean()
 })
 
 
 /**
- * @summary Permanently delete an owned traveler memory photo
+ * @summary Delete an owned memory photo or any traveler photo as an admin
  */
 export const deleteTravelerPhotoPathPhotoKeyMin = 8;
 export const deleteTravelerPhotoPathPhotoKeyMax = 80;
 
 
-export const deleteTravelerPhotoPathPhotoKeyRegExp = new RegExp('^memory:[1-9][0-9]*$');
+export const deleteTravelerPhotoPathPhotoKeyRegExp = new RegExp('^(memory|review):[1-9][0-9]*$');
 
 
 export const DeleteTravelerPhotoParams = zod.object({
@@ -5524,6 +5526,7 @@ export const ListForumPostsResponse = zod.object({
   "body": zod.string(),
   "topic": zod.string(),
   "replyCount": zod.number().int(),
+  "canDelete": zod.boolean(),
   "createdAt": zod.coerce.date()
 })),
   "total": zod.number().int()
@@ -5558,6 +5561,7 @@ export const CreateForumPostResponse = zod.object({
   "body": zod.string(),
   "topic": zod.string(),
   "replyCount": zod.number().int(),
+  "canDelete": zod.boolean(),
   "createdAt": zod.coerce.date()
 })
 
@@ -5593,12 +5597,13 @@ export const UpdateForumPostResponse = zod.object({
   "body": zod.string(),
   "topic": zod.string(),
   "replyCount": zod.number().int(),
+  "canDelete": zod.boolean(),
   "createdAt": zod.coerce.date()
 })
 
 
 /**
- * @summary Delete an owned traveler discussion
+ * @summary Delete an owned discussion or any discussion as an admin
  */
 
 
@@ -5635,12 +5640,13 @@ export const UpdateForumCommentResponse = zod.object({
   "userId": zod.string(),
   "authorName": zod.string(),
   "body": zod.string(),
+  "canDelete": zod.boolean(),
   "createdAt": zod.coerce.date()
 })
 
 
 /**
- * @summary Delete an owned reply
+ * @summary Delete an owned reply or any reply as an admin
  */
 
 
@@ -5759,6 +5765,7 @@ export const ListForumCommentsResponse = zod.object({
   "userId": zod.string(),
   "authorName": zod.string(),
   "body": zod.string(),
+  "canDelete": zod.boolean(),
   "createdAt": zod.coerce.date()
 }))
 })
@@ -5786,6 +5793,7 @@ export const CreateForumCommentResponse = zod.object({
   "userId": zod.string(),
   "authorName": zod.string(),
   "body": zod.string(),
+  "canDelete": zod.boolean(),
   "createdAt": zod.coerce.date()
 })
 

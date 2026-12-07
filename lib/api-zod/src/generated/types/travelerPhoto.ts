@@ -25,4 +25,5 @@ export interface TravelerPhoto {
   likesCount: number;
   likedByMe: boolean;
   isMine: boolean;
+  canDelete: boolean;
 }

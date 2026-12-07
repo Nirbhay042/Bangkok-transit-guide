@@ -16,5 +16,6 @@ export interface ForumPost {
   body: string;
   topic: string;
   replyCount: number;
+  canDelete: boolean;
   createdAt: Date;
 }

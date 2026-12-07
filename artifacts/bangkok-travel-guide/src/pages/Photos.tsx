@@ -289,7 +289,7 @@ export default function Photos() {
                   placeName={placeName(photo.placeId)}
                   isSignedIn={Boolean(isSignedIn)}
                   isLikePending={toggleLike.isPending && toggleLike.variables?.photoKey === photo.id}
-                  canDelete={photo.source === 'memory' && photo.isMine}
+                  canDelete={photo.canDelete}
                   isMenuOpen={openPhotoMenuId === photo.id}
                   onLike={() => handleLike(photo.id)}
                   onOpen={() => { setSelectedPhoto(photo); setOpenPhotoMenuId(null); }}
@@ -339,7 +339,11 @@ export default function Photos() {
           >
             <span className="mini-label">{placeName(photoToDelete.placeId)}</span>
             <h2 id="photo-delete-title">Delete this photo?</h2>
-            <p id="photo-delete-description">This will permanently remove this photo, its likes, and its stored image.</p>
+            <p id="photo-delete-description">
+              {photoToDelete.source === 'review'
+                ? 'This removes the photo and its likes but keeps the review.'
+                : 'This will permanently remove this photo, its likes, and its stored image.'}
+            </p>
             {deleteError && <p className="photo-delete-error" role="alert">{deleteError}</p>}
             <div className="photo-delete-actions">
               <button

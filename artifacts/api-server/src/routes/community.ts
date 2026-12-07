@@ -1,5 +1,5 @@
 import { and, count, desc, eq, gte, inArray } from "drizzle-orm";
-import { Router, type IRouter } from "express";
+import { Router, type IRouter, type Request } from "express";
 import {
   CreateForumCommentBody,
   CreateForumCommentParams,
@@ -29,12 +29,21 @@ import {
   pointEventsTable,
   travelerProfilesTable,
 } from "@workspace/db";
-import { requireAuth, requireUserId } from "../middlewares/auth";
+import { hasAdminAccess, optionalAuth, requireAuth, requireUserId } from "../middlewares/auth";
 import { getFirebaseAdminAuth } from "../lib/firebaseAdmin";
 import { decodePageCursor, pageResult } from "../lib/pageCursor";
 import { forumCommentPageQuery, type CommentPageRow } from "../lib/forumCommentPage";
 
 const router: IRouter = Router();
+
+async function checkAdminAccess(req: Request, userId: string): Promise<boolean | null> {
+  try {
+    return await hasAdminAccess(userId);
+  } catch (error) {
+    req.log.warn({ err: error }, "Community admin access check failed");
+    return null;
+  }
+}
 
 async function awardPoints(
   userId: string,
@@ -128,7 +137,7 @@ async function getProfiles(
   }));
 }
 
-router.get("/forum/posts", async (req, res): Promise<void> => {
+router.get("/forum/posts", optionalAuth, async (req, res): Promise<void> => {
   const parsed = ListForumPostsQueryParams.safeParse(req.query);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -167,6 +176,9 @@ router.get("/forum/posts", async (req, res): Promise<void> => {
     [...new Set(posts.map((post) => post.userId))],
     (error) => req.log.warn({ err: error }, "Community email username lookup failed"),
   );
+  const viewerIsAdmin = req.userId
+    ? (await checkAdminAccess(req, req.userId)) === true
+    : false;
 
   res.json(
     ListForumPostsResponse.parse({
@@ -176,6 +188,7 @@ router.get("/forum/posts", async (req, res): Promise<void> => {
         authorName: profiles.get(post.userId)?.displayName ?? "Bangkok traveler",
         avatarUrl: profiles.get(post.userId)?.avatarUrl ?? null,
         replyCount: commentCountByPost.get(post.id) ?? 0,
+        canDelete: post.userId === req.userId || viewerIsAdmin,
       })),
     }),
   );
@@ -220,6 +233,7 @@ router.post(
         authorName: profile?.displayName ?? "Bangkok traveler",
         avatarUrl: profile?.avatarUrl ?? null,
         replyCount: 0,
+        canDelete: true,
       }),
     );
   },
@@ -308,6 +322,7 @@ router.patch(
         authorName: profile?.displayName ?? "Bangkok traveler",
         avatarUrl: profile?.avatarUrl ?? null,
         replyCount: Number(replyCountRow?.total ?? 0),
+        canDelete: true,
       }),
     );
   },
@@ -325,7 +340,7 @@ router.delete(
     }
 
     const [post] = await db
-      .select({ id: forumPostsTable.id })
+      .select({ id: forumPostsTable.id, userId: forumPostsTable.userId })
       .from(forumPostsTable)
       .where(
         and(
@@ -337,6 +352,17 @@ router.delete(
     if (!post) {
       res.status(404).json({ error: "Discussion not found" });
       return;
+    }
+    if (post.userId !== userId) {
+      const isAdmin = await checkAdminAccess(req, userId);
+      if (isAdmin === null) {
+        res.status(503).json({ error: "Admin access could not be checked right now." });
+        return;
+      }
+      if (!isAdmin) {
+        res.status(404).json({ error: "Discussion not found" });
+        return;
+      }
     }
 
     await db.transaction(async (tx) => {
@@ -357,6 +383,14 @@ router.delete(
         await tx
           .delete(forumCommentsTable)
           .where(inArray(forumCommentsTable.id, commentIds));
+        await tx
+          .delete(pointEventsTable)
+          .where(
+            and(
+              eq(pointEventsTable.referenceType, "forum-comment"),
+              inArray(pointEventsTable.referenceId, commentIds.map(String)),
+            ),
+          );
       }
       await tx
         .delete(contentReportsTable)
@@ -370,7 +404,7 @@ router.delete(
         .delete(pointEventsTable)
         .where(
           and(
-            eq(pointEventsTable.userId, userId),
+            eq(pointEventsTable.userId, post.userId),
             eq(pointEventsTable.referenceType, "forum-post"),
             eq(pointEventsTable.referenceId, String(post.id)),
           ),
@@ -380,7 +414,7 @@ router.delete(
         .where(
           and(
             eq(forumPostsTable.id, post.id),
-            eq(forumPostsTable.userId, userId),
+            eq(forumPostsTable.userId, post.userId),
           ),
         );
     });
@@ -454,6 +488,7 @@ router.patch(
       UpdateForumCommentResponse.parse({
         ...comment,
         authorName: profile?.displayName ?? "Bangkok traveler",
+        canDelete: true,
       }),
     );
   },
@@ -471,7 +506,7 @@ router.delete(
     }
 
     const [comment] = await db
-      .select({ id: forumCommentsTable.id })
+      .select({ id: forumCommentsTable.id, userId: forumCommentsTable.userId })
       .from(forumCommentsTable)
       .where(
         and(
@@ -483,6 +518,17 @@ router.delete(
     if (!comment) {
       res.status(404).json({ error: "Reply not found" });
       return;
+    }
+    if (comment.userId !== userId) {
+      const isAdmin = await checkAdminAccess(req, userId);
+      if (isAdmin === null) {
+        res.status(503).json({ error: "Admin access could not be checked right now." });
+        return;
+      }
+      if (!isAdmin) {
+        res.status(404).json({ error: "Reply not found" });
+        return;
+      }
     }
 
     await db.transaction(async (tx) => {
@@ -498,7 +544,7 @@ router.delete(
         .delete(pointEventsTable)
         .where(
           and(
-            eq(pointEventsTable.userId, userId),
+            eq(pointEventsTable.userId, comment.userId),
             eq(pointEventsTable.referenceType, "forum-comment"),
             eq(pointEventsTable.referenceId, String(comment.id)),
           ),
@@ -508,7 +554,7 @@ router.delete(
         .where(
           and(
             eq(forumCommentsTable.id, comment.id),
-            eq(forumCommentsTable.userId, userId),
+            eq(forumCommentsTable.userId, comment.userId),
           ),
         );
     });
@@ -519,6 +565,7 @@ router.delete(
 
 router.get(
   "/forum/posts/:id/comments",
+  optionalAuth,
   async (req, res): Promise<void> => {
     const params = ListForumCommentsParams.safeParse(req.params);
     if (!params.success) {
@@ -560,12 +607,16 @@ router.get(
       [...new Set(comments.map((comment) => comment.userId))],
       (error) => req.log.warn({ err: error }, "Community email username lookup failed"),
     );
+    const viewerIsAdmin = req.userId
+      ? (await checkAdminAccess(req, req.userId)) === true
+      : false;
     res.json(
       ListForumCommentsResponse.parse({
         nextCursor,
         comments: comments.map((comment) => ({
           ...comment,
           authorName: profiles.get(comment.userId)?.displayName ?? "Bangkok traveler",
+          canDelete: comment.userId === req.userId || viewerIsAdmin,
         })),
       }),
     );
@@ -628,6 +679,7 @@ router.post(
       CreateForumCommentResponse.parse({
         ...comment,
         authorName: profile?.displayName ?? "Bangkok traveler",
+        canDelete: true,
       }),
     );
   },

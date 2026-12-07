@@ -12,5 +12,6 @@ export interface ForumComment {
   userId: string;
   authorName: string;
   body: string;
+  canDelete: boolean;
   createdAt: Date;
 }
