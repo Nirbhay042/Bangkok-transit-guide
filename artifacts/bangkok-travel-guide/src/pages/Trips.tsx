@@ -508,9 +508,6 @@ export default function Trips() {
                 <span><CalendarDays size={14} /> Up to 14 days · 24 destinations</span>
               </div>
               <p className="trip-blank-help">Creates an empty editable itinerary. Add days and stops yourself; it does not generate an AI plan.</p>
-              <p className="trip-plan-source">
-                Search powered by OpenStreetMap. AI suggestions are drafts; verify current hours, fares and timetables before going.
-              </p>
             </form>
           </Form>
         </section>

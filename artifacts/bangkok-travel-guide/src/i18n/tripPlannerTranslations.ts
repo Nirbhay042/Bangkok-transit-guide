@@ -37,8 +37,6 @@ const sources = [
   "Location search is unavailable. Try again shortly.",
   "No Bangkok locations found. Try another name.",
   "Type at least 3 characters to search Bangkok.",
-  "Bangkok place search · OpenStreetMap",
-  "Search powered by OpenStreetMap. AI suggestions are drafts; verify current hours, fares and timetables before going.",
   "AI PLAN SETTINGS",
   "From:",
   "Stops:",

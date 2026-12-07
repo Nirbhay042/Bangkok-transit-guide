@@ -153,7 +153,6 @@ export function TripLocationSearch({
           ))}
         </div>
       )}
-      <span className="trip-location-source">Bangkok place search · OpenStreetMap</span>
     </div>
   );
 }
