@@ -80,7 +80,7 @@ export default function AdminFeedbackWorkspace() {
   const [page, setPage] = useState(0);
   const [status, setStatus] = useState<StatusFilter>("all");
   const params: ListAdminFeedbackParams = { page, status };
-  const feedback = useListAdminFeedback(params, { query: { queryKey: getListAdminFeedbackQueryKey(params), placeholderData: (previous) => previous } });
+  const feedback = useListAdminFeedback(params, { query: { queryKey: getListAdminFeedbackQueryKey(params) } });
   const data = feedback.data;
   const pageSize = data?.pageSize ?? 30;
 
@@ -88,7 +88,7 @@ export default function AdminFeedbackWorkspace() {
     <section className="admin-section" aria-label="Visitor feedback triage">
       <div className="admin-section-heading">
         <div><span className="mini-label">PRIVATE ADMIN TRIAGE</span><h2>Visitor feedback</h2></div>
-        <span>{data?.total ?? 0} submissions</span>
+        <span>{(data?.total ?? 0).toLocaleString()} matching submissions</span>
       </div>
       <p className="admin-sessions-note">Feedback is anonymous. Triage is for internal tracking only; there is no way to reply to the person who submitted it.</p>
       <div className="admin-user-tools">
@@ -104,8 +104,8 @@ export default function AdminFeedbackWorkspace() {
       ) : (
         <>
           <div className="admin-feedback-summary">
-            <article><span>Average rating</span><strong>{data?.averageRating?.toFixed(1) ?? "—"} <small>/ 5</small></strong></article>
-            <article><span>Rated submissions</span><strong>{(data?.ratedCount ?? 0).toLocaleString()}</strong></article>
+            <article><span>Average rating in results</span><strong>{data?.averageRating?.toFixed(1) ?? "—"} <small>/ 5</small></strong></article>
+            <article><span>Rated submissions in results</span><strong>{(data?.ratedCount ?? 0).toLocaleString()}</strong></article>
           </div>
           {(data?.entries.length ?? 0) === 0 ? (
             <p className="admin-empty">{status === "all" ? "No feedback has been submitted yet." : `No feedback is marked ${STATUS_LABEL[status as Status].toLowerCase()}.`}</p>
@@ -125,7 +125,7 @@ export default function AdminFeedbackWorkspace() {
                     <span className="admin-triage-badges">
                       <span className={`admin-status ${entry.status === "resolved" || entry.status === "closed" ? "is-healthy" : "is-unavailable"}`}>{STATUS_LABEL[entry.status]}</span>
                       <span className={`admin-triage-priority is-${entry.priority}`}>{PRIORITY_LABEL[entry.priority]} priority</span>
-                      <span className="admin-triage-assignee">{entry.assignedToUserId ? `Assigned ${entry.assignedToUserId}` : "Unassigned"}</span>
+                       <span className="admin-triage-assignee">{entry.assignedToUserId ? `Assigned admin ID: ${entry.assignedToUserId}` : "Unassigned"}</span>
                     </span>
                     <time dateTime={entry.createdAt}>{fmt(entry.createdAt)}</time>
                   </div>

@@ -258,3 +258,78 @@
   .admin-triage > label { flex: 1 1 100%; }
   .admin-triage select { width: 100%; }
 }
+
+@media (max-width: 560px) {
+  .admin-section[aria-label="Visitor feedback triage"] .admin-user-tools {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-section[aria-label="Visitor feedback triage"] .admin-user-filter,
+  .admin-section[aria-label="Visitor feedback triage"] .admin-user-filter select {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .admin-section[aria-label="Visitor feedback triage"] .admin-user-filter select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .admin-section[aria-label="Visitor feedback triage"] .admin-feedback-entry {
+    min-width: 0;
+  }
+
+  .admin-section[aria-label="Visitor feedback triage"] .admin-feedback-entry-heading > time {
+    flex-basis: 100%;
+  }
+
+  .admin-section[aria-label="Visitor feedback triage"] .admin-triage {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-section[aria-label="Visitor feedback triage"] .admin-triage > label {
+    width: 100%;
+  }
+
+  .admin-section[aria-label="Visitor feedback triage"] .admin-triage select,
+  .admin-section[aria-label="Visitor feedback triage"] .admin-triage textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    box-sizing: border-box;
+    font-size: 16px;
+  }
+
+  .admin-section[aria-label="Visitor feedback triage"] .admin-triage textarea {
+    min-height: 88px;
+  }
+
+  .admin-section[aria-label="Visitor feedback triage"] .admin-triage-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-section[aria-label="Visitor feedback triage"] .admin-triage-actions .admin-action {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .admin-section[aria-label="Visitor feedback triage"] .admin-triage-actions .admin-error {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .admin-section[aria-label="Visitor feedback triage"] .admin-pagination {
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .admin-section[aria-label="Visitor feedback triage"] .admin-pagination button {
+    min-height: 44px;
+    flex: 1 1 0;
+  }
+}
