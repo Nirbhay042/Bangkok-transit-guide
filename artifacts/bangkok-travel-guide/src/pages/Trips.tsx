@@ -10,7 +10,6 @@ import {
   Map,
   Plus,
   Sparkles,
-  X,
 } from "lucide-react";
 import {
   getListTripsQueryKey,
@@ -279,21 +278,10 @@ export default function Trips() {
 
   return (
     <AppShell
+      hideHeading
       eyebrow="BANGKOK TRIP BUILDER"
       title="Plan Bangkok, stop by stop."
       intro="Choose where you’re starting, add every place you want to visit, then get an editable day-by-day draft."
-      actions={(
-        <button
-          className="button-primary"
-          type="button"
-          onClick={() => setShowCreate((value) => !value)}
-          aria-expanded={showCreate}
-          aria-controls="trip-create-panel"
-          data-testid="button-toggle-trip-planner"
-        >
-          {showCreate ? <><X size={15} /> Close planner</> : <><Plus size={15} /> New trip</>}
-        </button>
-      )}
     >
       {showCreate && (
         <section className="trip-builder" id="trip-create-panel" aria-labelledby="trip-create-title">
@@ -553,7 +541,21 @@ export default function Trips() {
         <>
           <div className="trip-list-heading">
             <div><span className="mini-label">YOUR SAVED ITINERARIES</span><h2>Your Bangkok trips</h2></div>
-            <span>{tripCount}{trips.hasNextPage ? "+" : ""} {tripCount === 1 ? "plan" : "plans"}</span>
+            <div className="trip-list-heading-actions">
+              <span>{tripCount}{trips.hasNextPage ? "+" : ""} {tripCount === 1 ? "plan" : "plans"}</span>
+              {!showCreate && (
+                <button
+                  className="button-primary"
+                  type="button"
+                  onClick={() => setShowCreate(true)}
+                  aria-expanded={showCreate}
+                  aria-controls="trip-create-panel"
+                  data-testid="button-toggle-trip-planner"
+                >
+                  <Plus size={15} aria-hidden="true" /> New trip
+                </button>
+              )}
+            </div>
           </div>
           <div className="trip-list">
             {savedTrips.map((trip, index) => (

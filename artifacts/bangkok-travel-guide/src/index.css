@@ -1109,8 +1109,9 @@
 .trip-interest-chip:focus-visible { outline:2px solid #28574f; outline-offset:2px; }
 .trip-plan-source { margin:11px 0 0; color:#7b877d; font-size:9px; line-height:1.6; }
 .trip-list-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin:30px 0 13px; }
+.trip-list-heading-actions { display:flex; align-items:center; gap:12px; }
 .trip-list-heading h2 { margin:5px 0 0; color:#28574f; font:500 28px var(--app-font-serif); }
-.trip-list-heading > span { color:#7b877d; font:9px var(--app-font-mono); text-transform:uppercase; }
+.trip-list-heading-actions > span { color:#7b877d; font:9px var(--app-font-mono); text-transform:uppercase; }
 .trip-list { display:grid; gap:10px; }
 .trip-list-card { display:grid; grid-template-columns:60px 1fr 28px 20px; align-items:center; gap:19px; padding:22px; border:1px solid #ddd6c6; background:#f8f4e9; color:#28574f; text-decoration:none; transition:transform .2s,border-color .2s; }
 .trip-list-card:hover { transform:none; border-color:#aeb9a7; }
@@ -1620,6 +1621,7 @@
   .trip-usecase-step { min-height:auto; padding:15px; }
   .trip-usecase-step h2 { margin:8px 0 5px; font-size:19px; }
   .trip-list-heading h2 { font-size:24px; }
+  .trip-list-heading-actions { flex-wrap:wrap; justify-content:flex-end; gap:8px; }
   .trip-create-columns { grid-template-columns:1fr; }
   .create-option { padding:16px; }
   .form-row { grid-template-columns:1fr 1fr; }

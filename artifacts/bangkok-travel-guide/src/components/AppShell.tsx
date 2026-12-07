@@ -111,7 +111,7 @@ function categoryLabel(category: GuideCategory) {
   return category;
 }
 
-export function AppShell({ children, eyebrow, title, intro, actions, authRedirectTo, preserveTitle = false, className, hideFooter = false }: {
+export function AppShell({ children, eyebrow, title, intro, actions, authRedirectTo, preserveTitle = false, className, hideFooter = false, hideHeading = false }: {
   children: ReactNode;
   eyebrow: string;
   title: string;
@@ -121,6 +121,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
   preserveTitle?: boolean;
   className?: string;
   hideFooter?: boolean;
+  hideHeading?: boolean;
 }) {
   const [pathname] = useLocation();
   const { locale, setLocale } = useLanguage();
@@ -386,10 +387,14 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
           </>
         ) : (
           <>
-            <div className="planner-heading">
-              <div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h1 translate={preserveTitle ? 'no' : undefined}>{title}</h1>{intro && <p>{intro}</p>}</div>
-              {actions && <div className="planner-heading-actions">{actions}</div>}
-            </div>
+            {hideHeading
+              ? <h1 className="sr-only" translate={preserveTitle ? 'no' : undefined}>{title}</h1>
+              : (
+                <div className="planner-heading">
+                  <div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h1 translate={preserveTitle ? 'no' : undefined}>{title}</h1>{intro && <p>{intro}</p>}</div>
+                  {actions && <div className="planner-heading-actions">{actions}</div>}
+                </div>
+              )}
             {children}
           </>
         )}
