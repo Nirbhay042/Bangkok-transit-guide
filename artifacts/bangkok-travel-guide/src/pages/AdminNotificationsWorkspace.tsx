@@ -115,12 +115,15 @@ export default function AdminNotificationsWorkspace() {
         <section className="admin-notifications__history">
           <div className="admin-notifications__history-head"><div><h3>History</h3><p>Latest 200 items</p></div><FileClock size={18} /></div>
           {query.isLoading ? <LoadingPanel label="Loading notification history" /> : query.isError ? (
-          <div role="alert" className="admin-notifications__error">{adminErrorMessage(query.error, "Notification history could not be loaded.")}<button type="button" onClick={() => void query.refetch()}>Try again</button></div>
+          <div role="alert" className="admin-notifications__error">{adminErrorMessage(query.error, "Notification history could not be loaded.")}<button type="button" className="admin-action" onClick={() => void query.refetch()}>Try again</button></div>
           ) : query.data?.items.length ? (
             <div className="admin-notifications__list">
-              {query.data.items.map((item) => (
-                <article className="admin-notification-card" key={item.id}>
-                  <div className="admin-notification-card__heading"><span className={`admin-status ${item.status === "published" ? "is-healthy" : "is-unavailable"}`}>{item.status}</span><small>{item.readCount} read</small></div>
+              {query.data.items.map((item) => {
+                const expired = item.status === "published" && item.expiresAt !== null && new Date(item.expiresAt).getTime() <= Date.now();
+                const statusLabel = expired ? "expired" : item.status;
+                return (
+                  <article className="admin-notification-card" key={item.id}>
+                  <div className="admin-notification-card__heading"><span className={`admin-status ${item.status === "published" && !expired ? "is-healthy" : "is-unavailable"}`}>{statusLabel}</span><small>{item.readCount} {item.readCount === 1 ? "read" : "reads"}</small></div>
                   <h4>{item.title}</h4><p>{item.body}</p>
                   <small>{item.publishedAt ? `Published ${new Date(item.publishedAt).toLocaleString()}` : `Draft saved ${new Date(item.updatedAt).toLocaleString()}`}{item.expiresAt ? ` · Expires ${new Date(item.expiresAt).toLocaleString()}` : ""}</small>
                   <div className="admin-notifications__actions">
@@ -138,8 +141,9 @@ export default function AdminNotificationsWorkspace() {
                       if (window.confirm("Archive this notification? It will no longer appear to users.")) archive.mutate(item.id);
                     }}><Trash2 size={14} />Archive</button>}
                   </div>
-                </article>
-              ))}
+                  </article>
+                );
+              })}
             </div>
           ) : <p className="admin-notifications__empty">No notifications yet.</p>}
         </section>

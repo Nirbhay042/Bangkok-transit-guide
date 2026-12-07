@@ -178,4 +178,33 @@
   .admin-notifications__controls {
     grid-template-columns: 1fr;
   }
+
+  .admin-notifications__form,
+  .admin-notifications__history {
+    padding: 14px;
+  }
+
+  .admin-notifications__form input,
+  .admin-notifications__form textarea,
+  .admin-notifications__form select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .admin-notifications__form textarea {
+    min-height: 120px;
+  }
+
+  .admin-notifications__actions {
+    align-items: stretch;
+  }
+
+  .admin-notifications__actions .admin-action {
+    min-height: 44px;
+    flex: 1 1 120px;
+  }
+
+  .admin-notifications__error {
+    flex-wrap: wrap;
+  }
 }
