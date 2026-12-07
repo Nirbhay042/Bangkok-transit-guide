@@ -129,13 +129,16 @@
 @media(max-width:560px) {
   .storage-header { align-items:flex-start; flex-direction:column; padding:19px; }
   .storage-header .storage-button { width:100%; }
+  .storage-button { min-height:44px; }
   .storage-health { align-items:flex-start; flex-wrap:wrap; }
   .storage-health__config { width:100%; margin:0 0 0 42px; text-align:left; }
+  .storage-health__config,.storage-health p { overflow-wrap:anywhere; }
   .storage-metrics { gap:7px; }
   .storage-metric { min-height:108px; padding:12px; }
   .storage-metric strong { font-size:17px; }
   .storage-detail-grid--lower { grid-template-columns:1fr; }
   .storage-card { padding:14px; }
+  .storage-card__heading { align-items:flex-start; gap:8px; }
   .storage-settings__grid { grid-template-columns:1fr 1fr; gap:11px 8px; }
   .storage-settings__email,.storage-toggle { grid-column:span 2; }
   .storage-settings__footer { align-items:stretch; flex-direction:column; }
@@ -144,8 +147,18 @@
   .storage-footnote { flex-direction:column; }
   .storage-chart__bars { gap:4px; }
   .storage-chart__column small { font-size:7px; }
+  .storage-chart__caption { align-items:flex-start; flex-direction:column; }
+  .storage-action-form textarea,.storage-resume-actions textarea { min-height:88px; }
+  .storage-action-form .storage-button,.storage-resume-actions > .storage-button {
+    width:100%;
+    justify-self:stretch;
+  }
+  .storage-input-suffix { min-height:44px; }
+  .storage-input-suffix input { height:42px; }
+  .storage-settings__email > input { min-height:44px; }
+  .storage-check,.storage-toggle { min-height:44px; }
   .storage-error { align-items:flex-start; flex-wrap:wrap; }
-  .storage-error .storage-button { margin-left:36px; }
+  .storage-error .storage-button { width:100%; margin-left:0; }
 }
 @media(prefers-reduced-motion:reduce) {
   .storage-button,.storage-chart__bar { transition:none; }
