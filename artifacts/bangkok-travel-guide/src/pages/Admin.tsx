@@ -35,6 +35,7 @@ import { adminFetch } from "../lib/admin-fetch";
 import { getGetAdminBrowserPerformanceQueryKey, getGetAdminMonitoringSnapshotQueryKey, getListAdminBangkokAreaGuidesQueryKey, getListBangkokAreaGuidesQueryKey, getListAdminFeedbackQueryKey } from "@workspace/api-client-react";
 import "./AdminFeedback.css";
 import "./AdminErrorAlerts.css";
+import "./AdminActivity.css";
 
 const AdminAnalyticsPanel = lazy(() => import("./AdminAnalytics"));
 const AdminContentWorkspace = lazy(() => import("./AdminContentWorkspace"));
@@ -117,6 +118,11 @@ function emailAlertLabel(status: string): string {
   if (status === "sent") return "Sent";
   if (status === "failed") return "Failed";
   return "Status unavailable";
+}
+
+function auditActionLabel(action: string): string {
+  const readable = action.replace(/[._]+/g, " ").replace(/\s+/g, " ").trim();
+  return readable ? readable[0].toUpperCase() + readable.slice(1) : "Unknown action";
 }
 
 function initialAdminTab(): AdminTab {
@@ -711,11 +717,11 @@ export default function Admin() {
                 </select>
               </label>
               <a className="admin-action" href={`/api/admin/audit/export?days=${auditDays}`} download data-testid="link-audit-export"><Download size={15} />Export CSV</a>
-              <p className="admin-sessions-note">Private CSV of admin actions, newest 10,000 rows. Contains no IP, device or browsing history.</p>
+              <p className="admin-sessions-note">CSV for the selected period, up to 10,000 rows. Contains no IP, device or browsing history.</p>
             </div>
             {audit.isLoading ? <LoadingPanel label="Loading admin activity" /> : audit.isError ? <ErrorPanel message={adminErrorMessage(audit.error, "Admin activity could not be loaded.")} retry={() => audit.refetch()} /> : (audit.data?.events.length ?? 0) === 0 ? <p className="admin-empty">No administrator actions have been recorded.</p> : (
               <div className="admin-audit-list">{audit.data?.events.map((event) => (
-                <article key={event.id}><span><strong>{event.action}</strong><small>Admin {event.actorUserId}</small></span><span>{event.subjectUserId ? `Target ${event.subjectUserId}` : "System event"}<time>{formatDate(event.createdAt)}</time></span></article>
+                <article key={event.id}><span><strong title={event.action}>{auditActionLabel(event.action)}</strong><small>Admin ID: {event.actorUserId}</small></span><span>{event.subjectUserId ? `Target ${event.subjectUserId}` : "System event"}<time>{formatDate(event.createdAt)}</time></span></article>
               ))}</div>
             )}
           </section>

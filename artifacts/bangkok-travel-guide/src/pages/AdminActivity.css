@@ -1,0 +1,45 @@
+@media (max-width: 760px) {
+  .admin-section[aria-label="Admin activity audit"] .admin-audit-export {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .admin-section[aria-label="Admin activity audit"] .admin-audit-export .admin-user-filter,
+  .admin-section[aria-label="Admin activity audit"] .admin-audit-export .admin-user-filter select {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .admin-section[aria-label="Admin activity audit"] .admin-audit-export .admin-user-filter select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .admin-section[aria-label="Admin activity audit"] .admin-audit-export > .admin-action {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+
+  .admin-section[aria-label="Admin activity audit"] .admin-audit-export > p {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-section[aria-label="Admin activity audit"] .admin-audit-list article,
+  .admin-section[aria-label="Admin activity audit"] .admin-audit-list article > span {
+    width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-section[aria-label="Admin activity audit"] .admin-audit-list article > span:last-child {
+    display: grid;
+    gap: 5px;
+  }
+}
