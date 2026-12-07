@@ -2720,13 +2720,6 @@ export interface AdminSecurityAlertReviewResponse {
   alert: AdminSecurityAlertReviewResponseAlert;
 }
 
-export type AdminAnalyticsMetricsSubscriptionStatus = typeof AdminAnalyticsMetricsSubscriptionStatus[keyof typeof AdminAnalyticsMetricsSubscriptionStatus];
-
-
-export const AdminAnalyticsMetricsSubscriptionStatus = {
-  not_configured: 'not_configured',
-} as const;
-
 export interface AdminAnalyticsMetrics {
   registeredUsers: number;
   visitors: number;
@@ -2742,10 +2735,8 @@ export interface AdminAnalyticsMetrics {
   averageSessionSeconds: number;
   bounceRate: number;
   newRegistrations: number;
-  subscriptionStatus: AdminAnalyticsMetricsSubscriptionStatus;
   linkClicks: number;
   buttonClicks: number;
-  passwordValuesStored: boolean;
 }
 
 export type AdminAnalyticsReportRange = typeof AdminAnalyticsReportRange[keyof typeof AdminAnalyticsReportRange];

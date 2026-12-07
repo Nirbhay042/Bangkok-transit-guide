@@ -866,8 +866,6 @@ router.get("/admin/analytics", requireAuth, requireAdmin, async (req, res): Prom
         averageSessionSeconds: numberValue(analyticsSummary.average_session_seconds),
         bounceRate: numberValue(asRows(bounceResult)[0]?.rate),
         newRegistrations: registrationTotal,
-        subscriptionStatus: "not_configured" as const,
-        passwordValuesStored: false,
       },
       previousPeriod: periodComparisonAvailable && previousPeriodHasData
         ? {

@@ -902,10 +902,8 @@ export const GetAdminAnalyticsResponse = zod.object({
   "averageSessionSeconds": zod.number(),
   "bounceRate": zod.number(),
   "newRegistrations": zod.number().int(),
-  "subscriptionStatus": zod.enum(['not_configured']),
   "linkClicks": zod.number().int(),
-  "buttonClicks": zod.number().int(),
-  "passwordValuesStored": zod.boolean()
+  "buttonClicks": zod.number().int()
 }),
   "previousPeriod": zod.union([zod.object({
   "startDate": zod.coerce.date(),

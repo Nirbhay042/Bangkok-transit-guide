@@ -4714,15 +4714,10 @@ components:
           type: number
         newRegistrations:
           type: integer
-        subscriptionStatus:
-          type: string
-          enum: [not_configured]
         linkClicks:
           type: integer
         buttonClicks:
           type: integer
-        passwordValuesStored:
-          type: boolean
       required:
         - registeredUsers
         - visitors
@@ -4738,10 +4733,8 @@ components:
         - averageSessionSeconds
         - bounceRate
         - newRegistrations
-        - subscriptionStatus
         - linkClicks
         - buttonClicks
-        - passwordValuesStored
     AdminAnalyticsReport:
       type: object
       properties:

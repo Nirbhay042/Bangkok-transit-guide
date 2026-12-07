@@ -257,8 +257,6 @@ function reportRows(
     ["Registered accounts", report.metrics.registeredUsers],
     ["Returning visitors", report.metrics.returningVisitors],
     ["Live sessions", report.metrics.activeSessions],
-    ["Subscription status", report.metrics.subscriptionStatus],
-    ["Password values stored", report.metrics.passwordValuesStored ? "Reported present" : "No"],
     [],
     ["Previous period comparison"],
   ];
@@ -883,8 +881,6 @@ export function AdminAnalyticsPanel() {
         <div className="aa-integrity-grid">
           <div><span>Registered accounts</span><strong>{formatNumber(data.metrics.registeredUsers)}</strong></div>
           <div><span>New visitors</span><strong>{formatNumber(data.metrics.newVisitors)}</strong></div>
-          <div><span>Subscription reporting</span><strong>{data.metrics.subscriptionStatus === "not_configured" ? "Not configured" : data.metrics.subscriptionStatus}</strong></div>
-          <div className={data.metrics.passwordValuesStored ? "is-warning" : ""}><span>Password values</span><strong>{data.metrics.passwordValuesStored ? "Reported present" : "Never stored"}</strong></div>
         </div>
         <p className="aa-integrity-note"><ShieldCheck size={14} /> Authentication credentials are not part of anonymous analytics. This report exposes no password content or history.</p>
       </section>}

@@ -120,10 +120,8 @@ test("validates country, click, device, timeline, and paginated analytics report
       averageSessionSeconds: 0,
       bounceRate: 0,
       newRegistrations: 0,
-      subscriptionStatus: "not_configured",
       linkClicks: 0,
       buttonClicks: 0,
-      passwordValuesStored: false,
     },
     daily: [{
       day: "2026-11-19",

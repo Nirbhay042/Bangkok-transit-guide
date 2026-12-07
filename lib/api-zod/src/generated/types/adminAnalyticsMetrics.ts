@@ -5,7 +5,6 @@
  * Bangkok travel guide API
  * OpenAPI spec version: 0.1.0
  */
-import type { AdminAnalyticsMetricsSubscriptionStatus } from './adminAnalyticsMetricsSubscriptionStatus';
 
 export interface AdminAnalyticsMetrics {
   registeredUsers: number;
@@ -22,8 +21,6 @@ export interface AdminAnalyticsMetrics {
   averageSessionSeconds: number;
   bounceRate: number;
   newRegistrations: number;
-  subscriptionStatus: AdminAnalyticsMetricsSubscriptionStatus;
   linkClicks: number;
   buttonClicks: number;
-  passwordValuesStored: boolean;
 }
