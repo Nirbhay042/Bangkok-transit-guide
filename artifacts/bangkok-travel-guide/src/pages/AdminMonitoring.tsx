@@ -61,6 +61,7 @@ const CAVEATS = [
   "Aggregates may lag up to 15 seconds; row counts marked as estimates come from database statistics.",
   "Bytes are HTTP Content-Length counts, not whole-deployment bandwidth.",
   "CPU and memory describe one runtime instance, not total published deployment capacity. Runtime disk is ephemeral and is not App Storage.",
+  "Runtime status means this monitoring request completed; it is not a capacity or availability guarantee.",
   "A 401 or 403 API response is not a failed-password login. Content Security Policy is currently report-only, not enforced.",
   "No IP addresses, account identifiers, query strings, request bodies or raw user-agents are collected.",
   "Index counters are since the last PostgreSQL stats reset; low scans alone are not a reason to drop an index. Slow-query aggregates require pg_stat_statements.",
@@ -83,7 +84,8 @@ function buildCsv(s: AdminMonitoringSnapshot): string {
   add("service", "status", sv.status); add("service", "processUptimeSeconds", sv.processUptimeSeconds);
   add("service", "nodeVersion", sv.nodeVersion); add("service", "environment", sv.environment);
   add("service", "cpuPercentOfHostCores", sv.cpuPercent); add("service", "cpuQuotaCores", sv.cpuQuotaCores);
-  add("service", "cpuHostCoreCount", sv.cpuHostCoreCount); add("service", "eventLoopDelayMs", sv.eventLoopDelayMs);
+  add("service", "cpuHostCoreCount", sv.cpuHostCoreCount);
+  add("service", "eventLoopDelayMs", sv.eventLoopDelayMs > 0 ? sv.eventLoopDelayMs : "not reported");
   Object.entries(sv.memory).forEach(([k, v]) => add("service.memory", k, v));
   add("service.filesystem", "totalBytes", sv.filesystem?.totalBytes); add("service.filesystem", "usedBytes", sv.filesystem?.usedBytes);
   add("service.filesystem", "freeBytes", sv.filesystem?.freeBytes); add("service.filesystem", "note", sv.filesystemNote);
@@ -100,8 +102,9 @@ function buildCsv(s: AdminMonitoringSnapshot): string {
   db.diagnostics.indexes.forEach((i) => add("database.index", `${i.table}.${i.index}`, `bytes=${i.sizeBytes}; scans=${i.scans}; tuplesRead=${i.tuplesRead}; tuplesFetched=${i.tuplesFetched}`));
   db.diagnostics.slowQueries.entries.forEach((q) => add("database.slowQueryAggregate", q.queryId, `calls=${q.calls}; meanMs=${q.meanMs}; maxMs=${q.maxMs}; totalMs=${q.totalMs}`));
   const a = s.api;
-  (["requests24h", "requests30d", "errors24h", "rateLimited24h", "unauthorizedResponses24h", "forbiddenResponses24h", "averageLatencyMs24h", "requestBytes24h", "responseBytes24h"] as const)
+  (["requests24h", "requests30d", "errors24h", "rateLimited24h", "unauthorizedResponses24h", "forbiddenResponses24h", "requestBytes24h", "responseBytes24h"] as const)
     .forEach((k) => add("api", k, a[k]));
+  add("api", "averageLatencyMs24h", a.requests24h > 0 ? a.averageLatencyMs24h : "not reported");
   a.routes.forEach((r) => add("api.route", `${r.method} ${r.route}`, `requests=${r.requests}; errors=${r.errors}; avgMs=${r.averageLatencyMs}; maxMs=${r.maxLatencyMs}`));
   a.daily.forEach((d) => add("api.daily", d.day, `requests=${d.requests}; errors=${d.errors}`));
   Object.entries(s.security).forEach(([k, v]) => add("security (configured controls)", k, v));
@@ -171,7 +174,7 @@ export default function AdminMonitoring() {
             <article><span>API runtime</span><strong>{s.service.status}</strong><small>Up {duration(s.service.processUptimeSeconds)} on this instance</small></article>
             <article><span>Database probe (SELECT 1)</span><strong>{s.database.status}</strong><small>{ms(s.database.probeLatencyMs)} round trip</small></article>
             <article><span>API requests, 24h</span><strong>{num(s.api.requests24h)}</strong><small>{num(s.api.errors24h)} 4xx/5xx responses</small></article>
-            <article><span>Average latency, 24h</span><strong>{ms(s.api.averageLatencyMs24h)}</strong><small>{num(s.api.requests30d)} requests in 30 days</small></article>
+            <article><span>Average latency, 24h</span><strong>{s.api.requests24h > 0 ? ms(s.api.averageLatencyMs24h) : NA}</strong><small>{num(s.api.requests30d)} requests in 30 days</small></article>
           </div>
 
           <Group id="service" eyebrow="SERVICE" title="This runtime instance" aside={`${s.service.environment} · Node ${s.service.nodeVersion}`}
@@ -180,7 +183,7 @@ export default function AdminMonitoring() {
               <Fact label="Process uptime" value={duration(s.service.processUptimeSeconds)} />
               <Fact label="CPU usage" value={pct(s.service.cpuPercent)} hint={`Normalized to ${s.service.cpuHostCoreCount} host cores`} />
               <Fact label="CPU quota" value={s.service.cpuQuotaCores === null ? NA : `${s.service.cpuQuotaCores} cores`} hint="From cgroup, when exposed" />
-              <Fact label="Event loop delay" value={ms(s.service.eventLoopDelayMs)} />
+              <Fact label="Event loop delay" value={s.service.eventLoopDelayMs > 0 ? ms(s.service.eventLoopDelayMs) : NA} />
               <Fact label="Resident memory (RSS)" value={bytes(s.service.memory.rssBytes)} />
               <Fact label="Heap used / total" value={`${bytes(s.service.memory.heapUsedBytes)} / ${bytes(s.service.memory.heapTotalBytes)}`} />
               <Fact label="Memory limit (cgroup)" value={bytes(s.service.memory.cgroupLimitBytes)} />
@@ -274,7 +277,7 @@ export default function AdminMonitoring() {
               <Fact label="401 Unauthorized" value={num(s.api.unauthorizedResponses24h)} />
               <Fact label="403 Forbidden" value={num(s.api.forbiddenResponses24h)} />
               <Fact label="429 Rate limited" value={num(s.api.rateLimited24h)} />
-              <Fact label="Average latency" value={ms(s.api.averageLatencyMs24h)} />
+              <Fact label="Average latency" value={s.api.requests24h > 0 ? ms(s.api.averageLatencyMs24h) : NA} />
               <Fact label="Request bytes" value={bytes(s.api.requestBytes24h)} />
               <Fact label="Response bytes" value={bytes(s.api.responseBytes24h)} />
             </dl>

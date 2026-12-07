@@ -307,7 +307,7 @@ router.get("/admin/monitoring", requireAuth, requireAdmin, async (req, res): Pro
     res.json(GetAdminMonitoringSnapshotResponse.parse({
       sampledAt: new Date().toISOString(),
       service: {
-        status: "healthy",
+        status: "responding",
         processUptimeSeconds: Math.floor(process.uptime()),
         nodeVersion: process.version,
         environment: databaseEnvironment,

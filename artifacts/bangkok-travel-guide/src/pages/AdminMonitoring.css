@@ -39,9 +39,17 @@
   .admin-monitor-summary { gap: 8px; }
   .admin-monitor-summary article { padding: 12px; }
   .admin-monitor-summary strong { font-size: 17px; }
-  .admin-monitor-dl { grid-template-columns: 1fr 1fr; }
-  .admin-monitor-actions { width: 100%; }
-  .admin-monitor-actions .admin-action { flex: 1 1 auto; }
+  .admin-monitor-dl { grid-template-columns: 1fr; }
+  .admin-monitor-group > header > span:last-child { overflow-wrap: anywhere; }
+  .admin-monitor-actions { display: grid; grid-template-columns: 1fr; width: 100%; }
+  .admin-monitor-actions .admin-action { width: 100%; min-height: 44px; }
+  .admin-monitor .admin-table-wrap::after {
+    display: block;
+    padding: 8px 10px;
+    color: #65738a;
+    font-size: 11px;
+    content: "Swipe sideways to see all columns";
+  }
 }
 
 @media print {
