@@ -1,0 +1,43 @@
+.admin-section[aria-label="Server errors and alerts"] .admin-error-card {
+  min-width: 0;
+}
+
+.admin-section[aria-label="Server errors and alerts"] .admin-error-card-heading,
+.admin-section[aria-label="Server errors and alerts"] .admin-error-meta {
+  min-width: 0;
+}
+
+@media (max-width: 760px) {
+  .admin-section[aria-label="Server errors and alerts"] .admin-section-heading {
+    align-items: flex-start;
+  }
+
+  .admin-section[aria-label="Server errors and alerts"] .admin-section-heading > span {
+    overflow-wrap: anywhere;
+  }
+
+  .admin-section[aria-label="Server errors and alerts"] .admin-error-card-heading {
+    align-items: flex-start;
+  }
+
+  .admin-section[aria-label="Server errors and alerts"] .admin-error-card-heading time {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+
+  .admin-section[aria-label="Server errors and alerts"] .admin-error-meta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .admin-section[aria-label="Server errors and alerts"] .admin-error-meta > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-section[aria-label="Server errors and alerts"] .admin-error-card .admin-action {
+    width: 100%;
+    min-height: 44px;
+  }
+}

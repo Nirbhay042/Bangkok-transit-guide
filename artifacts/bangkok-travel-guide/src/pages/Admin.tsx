@@ -34,6 +34,7 @@ import { adminErrorMessage } from "../lib/adminErrorMessage";
 import { adminFetch } from "../lib/admin-fetch";
 import { getGetAdminBrowserPerformanceQueryKey, getGetAdminMonitoringSnapshotQueryKey, getListAdminBangkokAreaGuidesQueryKey, getListBangkokAreaGuidesQueryKey, getListAdminFeedbackQueryKey } from "@workspace/api-client-react";
 import "./AdminFeedback.css";
+import "./AdminErrorAlerts.css";
 
 const AdminAnalyticsPanel = lazy(() => import("./AdminAnalytics"));
 const AdminContentWorkspace = lazy(() => import("./AdminContentWorkspace"));
@@ -109,6 +110,14 @@ type AuditEvent = {
 type ErrorList = { events: ErrorEvent[] };
 type AuditList = { events: AuditEvent[] };
 type AdminTab = "overview" | "analytics" | "subscriptions" | "intelligence" | "users" | "content" | "notifications" | "monitoring" | "alerts" | "audit" | "feedback" | "areas" | "maps" | "storage";
+
+function emailAlertLabel(status: string): string {
+  if (status === "off") return "Not configured";
+  if (status === "pending") return "Pending";
+  if (status === "sent") return "Sent";
+  if (status === "failed") return "Failed";
+  return "Status unavailable";
+}
 
 function initialAdminTab(): AdminTab {
   const requested = new URLSearchParams(window.location.search).get("tab");
@@ -675,7 +684,7 @@ export default function Admin() {
 
         {tab === "alerts" && (
           <section className="admin-section" aria-label="Server errors and alerts">
-            <div className="admin-section-heading"><div><span className="mini-label">SERVER MONITORING</span><h2>Error incidents</h2></div><span>Refreshes every 30 seconds</span></div>
+            <div className="admin-section-heading"><div><span className="mini-label">SERVER MONITORING</span><h2>Error incidents</h2></div><span>Up to 100 grouped HTTP 5xx events · open first · refreshes every 30 seconds</span></div>
             {errorEvents.isLoading ? <LoadingPanel label="Loading server incidents" /> : errorEvents.isError ? <ErrorPanel message={adminErrorMessage(errorEvents.error, "Server incidents could not be loaded.")} retry={() => errorEvents.refetch()} /> : (errorEvents.data?.events.length ?? 0) === 0 ? (
               <div className="admin-empty"><CheckCircle2 size={20} />No server errors have been recorded.</div>
             ) : (
@@ -683,7 +692,7 @@ export default function Admin() {
                 <article className={`admin-error-card${event.resolvedAt ? " is-resolved" : ""}`} key={event.id}>
                   <div className="admin-error-card-heading"><span className={`admin-status ${event.resolvedAt ? "is-healthy" : "is-unavailable"}`}>{event.resolvedAt ? "resolved" : "open"}</span><span>HTTP {event.statusCode} · {event.occurrenceCount} occurrence{event.occurrenceCount === 1 ? "" : "s"}</span><time>{formatDate(event.lastSeenAt)}</time></div>
                   <code>{event.method} {event.route}</code>
-                  <div className="admin-error-meta"><span>First seen {formatDate(event.firstSeenAt)}</span><span>Email alert: {event.alertStatus}</span>{event.requestId && <span>Request {event.requestId}</span>}</div>
+                  <div className="admin-error-meta"><span>First seen {formatDate(event.firstSeenAt)}</span><span>Email delivery: {emailAlertLabel(event.alertStatus)}</span>{event.requestId && <span>Request {event.requestId}</span>}</div>
                   {!event.resolvedAt && <button type="button" className="admin-action" disabled={resolveEvent.isPending} onClick={() => resolveEvent.mutate(event.id)}>Mark resolved</button>}
                 </article>
               ))}</div>
