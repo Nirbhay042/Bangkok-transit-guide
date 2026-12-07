@@ -137,6 +137,7 @@ export default function AdminIntelligencePanel() {
   const submit = (value: string) => {
     const trimmed = value.trim();
     if (!trimmed || ask.isPending) return;
+    ask.reset();
     ask.mutate(trimmed);
   };
   const data = snapshot.data;

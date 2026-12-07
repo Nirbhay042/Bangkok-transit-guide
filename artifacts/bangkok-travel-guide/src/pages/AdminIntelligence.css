@@ -177,6 +177,7 @@
 .admin-assistant-privacy { display: flex; align-items: flex-start; gap: 5px; margin: 0; }
 .admin-assistant-privacy svg { flex: 0 0 auto; color: #397950; }
 @media (max-width: 740px) {
+  .admin-intelligence { gap: 14px; }
   .admin-intelligence-header { align-items: flex-start; flex-direction: column; }
   .admin-intelligence-health { grid-template-columns: 1fr; padding: 12px; }
   .admin-intelligence-components { grid-template-columns: 1fr; }
@@ -195,9 +196,24 @@
   .admin-intelligence-automation-list > article { grid-template-columns: minmax(0, 1fr) auto; }
   .admin-intelligence-automation-main { grid-column: 1 / -1; }
   .admin-assistant { padding: 13px; }
+  .admin-intelligence input:not([type="checkbox"]),
+  .admin-intelligence select { min-height: 44px; font-size: 16px; }
+  .admin-intelligence textarea { min-height: 100px; font-size: 16px; }
+  .admin-intelligence button,
+  .admin-gsc-setup button,
+  .admin-gsc-toolbar button { min-height: 44px; }
+  .admin-assistant-prompts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-assistant-prompts button { align-items: flex-start; justify-content: space-between; min-width: 0; padding: 9px; font-size: 12px; }
+  .admin-assistant-prompts button svg { flex: 0 0 auto; margin-top: 2px; }
+  .admin-assistant-submit button { min-height: 46px; }
+  .admin-assistant-answer > div { align-items: flex-start; flex-wrap: wrap; }
+  .admin-assistant-answer time { flex-basis: 100%; margin-left: 21px; }
+  .admin-intelligence-rule-actions { align-items: stretch; flex-direction: column; }
+  .admin-intelligence-rule-actions button { width: 100%; }
 }
 @media (max-width: 420px) {
   .admin-intelligence-signals { grid-template-columns: 1fr; }
+  .admin-assistant-prompts { grid-template-columns: 1fr; }
   .admin-assistant-submit { align-items: flex-start; flex-direction: column; }
   .admin-assistant-submit button { width: 100%; }
 }

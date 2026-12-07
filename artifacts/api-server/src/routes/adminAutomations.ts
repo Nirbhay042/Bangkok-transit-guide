@@ -29,7 +29,7 @@ const router: IRouter = Router();
 const AUTOMATION_SETTINGS_KEY = "admin_intelligence_automations";
 const MAX_AUTOMATIONS = 20;
 const MAX_RUNS = 50;
-const SCHEDULING_NOTE = "Schedules run only when the separate worker is invoked. Health snapshots may email admins about new alerts. An analytics report emails its aggregate summary to the configured admin email allowlist only when you enable that schedule or choose Run now; the production sender and Resend integration must be configured.";
+const SCHEDULING_NOTE = "Schedules do not run inside the website. A separate Replit Scheduled Deployment must invoke the admin-automation worker; enabling a schedule alone does not run it. Use Run now for a manual run. Health snapshots may email admins about new alerts. An analytics report emails its aggregate summary to the configured admin email allowlist only when run; production sender and Resend must be configured.";
 const EMPTY_STORE: AdminAutomationList = {
   automations: [],
   recentRuns: [],
