@@ -174,9 +174,9 @@ function toSettingsDraft(settings?: SiteSettings): SettingsDraft {
     contactEmail: settings?.contactEmail ?? "",
     logoUrl: settings?.logoUrl ?? "",
     faviconUrl: settings?.faviconUrl ?? "",
-    primaryColor: settings?.primaryColor ?? "#28574f",
-    secondaryColor: settings?.secondaryColor ?? "#b96548",
-    themeMode: settings?.themeMode ?? "light",
+    primaryColor: settings?.primaryColor ?? "#153a64",
+    secondaryColor: settings?.secondaryColor ?? "#1aa276",
+    themeMode: settings?.themeMode ?? "system",
     fontFamily: settings?.fontFamily ?? "plus-jakarta-sans",
     language: settings?.language === "en" ? "en-GB" : settings?.language ?? "en-GB",
     timezone: settings?.timezone ?? "Asia/Bangkok",
@@ -755,7 +755,7 @@ export default function AdminContentWorkspace() {
                 <div className="cw-card-head"><h3>Identity preview</h3><p>Approximate public masthead colors.</p></div>
                 <div className="cw-brand-preview" style={{ "--preview-primary": settingsDraft.primaryColor } as CSSProperties}>
                   {settingsDraft.logoUrl && <img src={settingsDraft.logoUrl} alt="" />}
-                  <span><strong>{settingsDraft.siteName || "Bangkok Transit Guide"}</strong><span>{settingsDraft.description || "A practical guide to Bangkok."}</span></span>
+                  <span><strong>{settingsDraft.siteName || "Bangkok Transit Guide"}</strong><span>{settingsDraft.description || "Plan Bangkok journeys and explore practical city guides."}</span></span>
                 </div>
                 <div className="cw-preview-caption"><span style={{ width: 13, height: 13, background: settingsDraft.secondaryColor, borderRadius: "50%" }} /> Secondary accent color</div>
                 <div className="cw-preview-caption"><Clock3 size={14} /> Defaults use {settingsDraft.timezone || "a selected timezone"} · {settingsDraft.currency || "currency"}</div>
@@ -768,7 +768,12 @@ export default function AdminContentWorkspace() {
 
       {tab === "seo" && (
         <section className="cw-panel" role="tabpanel" aria-label="SEO overrides">
-          <div className="cw-toolbar"><div><h2>Search appearance</h2><p>Set titles, descriptions and sharing metadata for public routes.</p></div><span className="cw-badge">{seoItems.length} saved overrides</span></div>
+          <div className="cw-toolbar">
+            <div><h2>Search appearance</h2><p>Set titles, descriptions and sharing metadata for public routes.</p></div>
+            <span className="cw-badge">
+              {seoQuery.isLoading ? "Loading overrides…" : seoQuery.isError ? "Overrides unavailable" : `${seoItems.length} saved overrides`}
+            </span>
+          </div>
           {seoQuery.isLoading ? <div className="cw-card"><WorkspaceLoading rows={6} /></div> : seoQuery.isError ? (
             <div className="cw-error" role="alert">{errorMessage(seoQuery.error, "SEO metadata could not be loaded.")} <button type="button" className="cw-button" onClick={() => void seoQuery.refetch()}>Try again</button></div>
           ) : (
@@ -801,8 +806,8 @@ export default function AdminContentWorkspace() {
                   <label className="cw-check"><input type="checkbox" data-testid="check-seo-noindex" checked={seoDraft.noIndex} onChange={(event) => changeSeo("noIndex", event.target.checked)} />Tell search engines not to index this page</label>
                   <div className="cw-seo-preview cw-field--wide" aria-label="Search result preview">
                     <small>{selectedPath === "/" ? "bangkoktransitguide.com" : `bangkoktransitguide.com${selectedPath}`}</small>
-                    <strong>{seoDraft.title || "Page title preview"}</strong>
-                    <p>{seoDraft.description || "Your search description will appear here once added."}</p>
+                    <strong>{seoDraft.title || "No title entered yet"}</strong>
+                    <p>{seoDraft.description || "No description entered yet."}</p>
                   </div>
                 </div>
                 <div className="cw-form-footer">
@@ -842,7 +847,10 @@ export default function AdminContentWorkspace() {
               {redirectNotice && <p className="cw-feedback" role="status">{redirectNotice}</p>}
             </form>
             <section className="cw-card" aria-label="Saved redirect rules">
-              <div className="cw-card-head"><h3>Saved rules</h3><p>{redirectsQuery.data?.items.length ?? 0} rules</p></div>
+                <div className="cw-card-head">
+                  <h3>Saved rules</h3>
+                  <p>{redirectsQuery.isLoading ? "Loading rules…" : redirectsQuery.isError ? "Rules unavailable" : `${redirectsQuery.data?.items.length ?? 0} rules`}</p>
+                </div>
               {redirectsQuery.isLoading ? <WorkspaceLoading rows={4} /> : redirectsQuery.isError ? (
                 <div className="cw-error" role="alert">{errorMessage(redirectsQuery.error, "Redirects could not be loaded.")}<button type="button" className="cw-button" onClick={() => void redirectsQuery.refetch()}>Try again</button></div>
               ) : redirectsQuery.data?.items.length ? (
