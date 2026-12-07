@@ -26,7 +26,7 @@
 - [Transit PDF redactions](metro-pdf-redaction.md) — capture Pink Line geometry before redacting corner panels; redaction removes its original path.
 - [Load-test environment](load-test-environment.md) — Replit Preview is not a rigorous load-test target; use a separate isolated deployment/project for staging load tests.
 - [Mobile performance measurement](mobile-performance-measurement.md) — PageSpeed quota is separate from Search Console; report browser lab results as lab data, not field metrics.
-- [Privacy-first website analytics](site-analytics-privacy.md) — analytics are opt-in, pseudonymous, limited to approved metrics, and retained for up to 90 days.
+- [Privacy-first website analytics](site-analytics-privacy.md) — no popup; daily aggregates only, low-count suppression, opt-out/DNT/GPC, and 90-day retention.
 - [Admin recovery safety](admin-recovery-safety.md) — destructive database controls require explicit confirmation, permission checks and recoverable backups.
 - [Numeric query enums](openapi-query-enums.md) — generated literal enums may not coerce URL strings; validate real query-string inputs.
 - [OpenAPI path UUID validation](openapi-path-uuid-validation.md) — avoid generated coerced-string `.uuid()` schemas; validate UUID path IDs explicitly on the server.

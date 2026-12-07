@@ -46,7 +46,6 @@ export function PwaInstallPrompt() {
   const { installed, checkComplete } = usePwaInstalledState();
   const [visible, setVisible] = useState(false);
   const [actionMessage, setActionMessage] = useState('');
-  const [mobileBannerBottom, setMobileBannerBottom] = useState<number | null>(null);
   const deferredPrompt = useRef<InstallPromptEvent | null>(null);
   const messageTimeout = useRef<number | null>(null);
 
@@ -108,46 +107,6 @@ export function PwaInstallPrompt() {
     };
   }, [handleDownloadRequest, showActionMessage]);
 
-  useEffect(() => {
-    const mobileViewport = window.matchMedia('(max-width: 640px)');
-    let observedBanner: Element | null = null;
-    let resizeObserver: ResizeObserver | null = null;
-
-    const updatePosition = () => {
-      const consentBanner = document.querySelector('.analytics-consent-banner');
-      if (consentBanner !== observedBanner) {
-        resizeObserver?.disconnect();
-        observedBanner = consentBanner;
-        if (consentBanner && typeof ResizeObserver !== 'undefined') {
-          resizeObserver = new ResizeObserver(updatePosition);
-          resizeObserver.observe(consentBanner);
-        }
-      }
-
-      if (!mobileViewport.matches || !consentBanner) {
-        setMobileBannerBottom(null);
-        return;
-      }
-
-      const top = consentBanner.getBoundingClientRect().top;
-      const offsetAboveConsent = Math.ceil(window.innerHeight - top + 8);
-      setMobileBannerBottom(Math.max(10, offsetAboveConsent));
-    };
-
-    const mutationObserver = new MutationObserver(updatePosition);
-    mutationObserver.observe(document.body, { childList: true, subtree: true });
-    window.addEventListener('resize', updatePosition);
-    mobileViewport.addEventListener('change', updatePosition);
-    updatePosition();
-
-    return () => {
-      mutationObserver.disconnect();
-      resizeObserver?.disconnect();
-      window.removeEventListener('resize', updatePosition);
-      mobileViewport.removeEventListener('change', updatePosition);
-    };
-  }, []);
-
   const dismiss = () => {
     saveDismissal();
     setVisible(false);
@@ -156,7 +115,6 @@ export function PwaInstallPrompt() {
   return (
     installed || !checkComplete ? null : <aside
       className="pwa-install-banner"
-      style={mobileBannerBottom === null ? undefined : { bottom: `${mobileBannerBottom}px` }}
       role="region"
       aria-label="Download"
       data-testid="pwa-install-banner"

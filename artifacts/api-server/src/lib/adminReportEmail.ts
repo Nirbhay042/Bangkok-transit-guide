@@ -54,8 +54,8 @@ export function makeAdminReportEmail(
   const safeSummary = escapeHtml(summary);
   return {
     subject: `[Bangkok Transit Guide] ${label} admin report`,
-    text: `${label} privacy-limited admin report\n\n${summary}\n\nThis email contains aggregate analytics only. Counts include only visitors who consented to anonymous analytics.`,
-    html: `<!doctype html><html><body style="font-family:Arial,sans-serif;color:#17243a"><main style="max-width:620px;margin:24px auto;padding:24px;border:1px solid #dce4ef;border-radius:14px"><h1 style="font-size:20px">${label} admin report</h1><p style="white-space:pre-wrap;line-height:1.6">${safeSummary}</p><p style="color:#66738a;font-size:12px">Privacy-limited aggregate analytics only. Counts include only visitors who consented to anonymous analytics.</p></main></body></html>`,
+    text: `${label} aggregate admin report\n\n${summary}\n\nThis email contains daily aggregate page-view, feature-use, and country counts, not unique visitor counts. Breakdown groups under five events are omitted.`,
+    html: `<!doctype html><html><body style="font-family:Arial,sans-serif;color:#17243a"><main style="max-width:620px;margin:24px auto;padding:24px;border:1px solid #dce4ef;border-radius:14px"><h1 style="font-size:20px">${label} admin report</h1><p style="white-space:pre-wrap;line-height:1.6">${safeSummary}</p><p style="color:#66738a;font-size:12px">Daily aggregate page-view, feature-use, and country counts; not unique visitors. Breakdown groups under five events are omitted.</p></main></body></html>`,
   };
 }
 

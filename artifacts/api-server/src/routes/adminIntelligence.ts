@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, gte, isNull, lte, sql } from "drizzle-orm";
 import { Router, type IRouter } from "express";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import {
@@ -17,8 +17,7 @@ import {
   apiMetricBucketsTable,
   browserTelemetrySamplesTable,
   db,
-  siteAnalyticsEventsTable,
-  siteAnalyticsSessionsTable,
+  siteAnalyticsDailyAggregatesTable,
   siteContentItemsTable,
   siteSettingsTable,
   contentReportsTable,
@@ -44,6 +43,7 @@ import {
 } from "../lib/adminIntelligence";
 import { requireAdmin, requireAuth, requireUserId } from "../middlewares/auth";
 import { isAllowedOrigin } from "../lib/originPolicy";
+import { ANALYTICS_MINIMUM_REPORT_COUNT, shiftDateKey } from "../lib/aggregateAnalytics";
 
 const router: IRouter = Router();
 const model = "gpt-5.6-luna";
@@ -83,12 +83,17 @@ async function buildAdminContext() {
   const last48Hours = new Date(now.getTime() - 2 * DAY_MS);
   const last30Days = new Date(now.getTime() - 30 * DAY_MS);
   const last7Days = new Date(now.getTime() - 7 * DAY_MS);
+  const todayKey = bangkokDayKey(now);
+  const previousDayKey = shiftDateKey(todayKey, -1);
+  const first30DayKey = shiftDateKey(todayKey, -29);
+  const pageViewCount = sql<number>`coalesce(sum(${siteAnalyticsDailyAggregatesTable.eventCount}), 0)::int`;
   const [
     [traffic24h],
     [trafficPrevious24h],
     [traffic30d],
     topPages,
     topFeatures,
+    topCountries,
     dailyTrafficResult,
     browserVitals,
     apiSummaryResult,
@@ -100,49 +105,72 @@ async function buildAdminContext() {
     alertThresholds,
   ] = await Promise.all([
     db.select({
-      visitors: sql<number>`count(distinct ${siteAnalyticsSessionsTable.visitorHash})::int`,
-      sessions: sql<number>`count(*)::int`,
-      averageDurationSeconds: sql<number>`coalesce(round(avg(${siteAnalyticsSessionsTable.durationSeconds})::numeric, 1), 0)::float`,
-    }).from(siteAnalyticsSessionsTable)
-      .where(sql`${siteAnalyticsSessionsTable.startedAt} >= ${last24Hours}`),
+      pageViews: pageViewCount,
+    }).from(siteAnalyticsDailyAggregatesTable)
+      .where(and(
+        eq(siteAnalyticsDailyAggregatesTable.day, todayKey),
+        eq(siteAnalyticsDailyAggregatesTable.metricType, "page_view"),
+      )),
     db.select({
-      visitors: sql<number>`count(distinct ${siteAnalyticsSessionsTable.visitorHash})::int`,
-      sessions: sql<number>`count(*)::int`,
-    }).from(siteAnalyticsSessionsTable)
-      .where(sql`${siteAnalyticsSessionsTable.startedAt} >= ${last48Hours}
-        AND ${siteAnalyticsSessionsTable.startedAt} < ${last24Hours}`),
+      pageViews: pageViewCount,
+    }).from(siteAnalyticsDailyAggregatesTable)
+      .where(and(
+        eq(siteAnalyticsDailyAggregatesTable.day, previousDayKey),
+        eq(siteAnalyticsDailyAggregatesTable.metricType, "page_view"),
+      )),
     db.select({
-      visitors: sql<number>`count(distinct ${siteAnalyticsSessionsTable.visitorHash})::int`,
-      sessions: sql<number>`count(*)::int`,
-      averageDurationSeconds: sql<number>`coalesce(round(avg(${siteAnalyticsSessionsTable.durationSeconds})::numeric, 1), 0)::float`,
-    }).from(siteAnalyticsSessionsTable)
-      .where(sql`${siteAnalyticsSessionsTable.startedAt} >= ${last30Days}`),
+      pageViews: sql<number>`coalesce(sum(${siteAnalyticsDailyAggregatesTable.eventCount}) FILTER (WHERE ${siteAnalyticsDailyAggregatesTable.metricType} = 'page_view'), 0)::int`,
+      featureUses: sql<number>`coalesce(sum(${siteAnalyticsDailyAggregatesTable.eventCount}) FILTER (WHERE ${siteAnalyticsDailyAggregatesTable.metricType} = 'feature_use'), 0)::int`,
+    }).from(siteAnalyticsDailyAggregatesTable)
+      .where(and(
+        gte(siteAnalyticsDailyAggregatesTable.day, first30DayKey),
+        lte(siteAnalyticsDailyAggregatesTable.day, todayKey),
+      )),
     db.select({
-      page: siteAnalyticsEventsTable.pageKey,
-      count: sql<number>`count(*)::int`,
-    }).from(siteAnalyticsEventsTable)
-      .where(sql`${siteAnalyticsEventsTable.eventType} = 'page_view'
-        AND ${siteAnalyticsEventsTable.createdAt} >= ${last30Days}
-        AND ${siteAnalyticsEventsTable.pageKey} IS NOT NULL`)
-      .groupBy(siteAnalyticsEventsTable.pageKey)
-      .orderBy(sql`count(*) DESC`)
+      page: siteAnalyticsDailyAggregatesTable.pageKey,
+      count: pageViewCount,
+    }).from(siteAnalyticsDailyAggregatesTable)
+      .where(and(
+        gte(siteAnalyticsDailyAggregatesTable.day, first30DayKey),
+        eq(siteAnalyticsDailyAggregatesTable.metricType, "page_view"),
+      ))
+      .groupBy(siteAnalyticsDailyAggregatesTable.pageKey)
+      .having(gte(pageViewCount, ANALYTICS_MINIMUM_REPORT_COUNT))
+      .orderBy(sql`sum(${siteAnalyticsDailyAggregatesTable.eventCount}) DESC`)
       .limit(10),
     db.select({
-      feature: siteAnalyticsEventsTable.featureKey,
-      count: sql<number>`count(*)::int`,
-    }).from(siteAnalyticsEventsTable)
-      .where(sql`${siteAnalyticsEventsTable.eventType} = 'feature_use'
-        AND ${siteAnalyticsEventsTable.createdAt} >= ${last30Days}
-        AND ${siteAnalyticsEventsTable.featureKey} IS NOT NULL`)
-      .groupBy(siteAnalyticsEventsTable.featureKey)
-      .orderBy(sql`count(*) DESC`)
+      page: siteAnalyticsDailyAggregatesTable.pageKey,
+      feature: siteAnalyticsDailyAggregatesTable.featureKey,
+      count: pageViewCount,
+    }).from(siteAnalyticsDailyAggregatesTable)
+      .where(and(
+        gte(siteAnalyticsDailyAggregatesTable.day, first30DayKey),
+        eq(siteAnalyticsDailyAggregatesTable.metricType, "feature_use"),
+      ))
+      .groupBy(siteAnalyticsDailyAggregatesTable.pageKey, siteAnalyticsDailyAggregatesTable.featureKey)
+      .having(gte(pageViewCount, ANALYTICS_MINIMUM_REPORT_COUNT))
+      .orderBy(sql`sum(${siteAnalyticsDailyAggregatesTable.eventCount}) DESC`)
+      .limit(10),
+    db.select({
+      countryCode: siteAnalyticsDailyAggregatesTable.countryCode,
+      count: pageViewCount,
+    }).from(siteAnalyticsDailyAggregatesTable)
+      .where(and(
+        gte(siteAnalyticsDailyAggregatesTable.day, first30DayKey),
+        eq(siteAnalyticsDailyAggregatesTable.metricType, "page_view"),
+      ))
+      .groupBy(siteAnalyticsDailyAggregatesTable.countryCode)
+      .having(gte(pageViewCount, ANALYTICS_MINIMUM_REPORT_COUNT))
+      .orderBy(sql`sum(${siteAnalyticsDailyAggregatesTable.eventCount}) DESC`)
       .limit(10),
     db.execute(sql`
       SELECT
-        to_char(date_trunc('day', started_at AT TIME ZONE 'Asia/Bangkok'), 'YYYY-MM-DD') AS day,
-        count(DISTINCT visitor_hash)::int AS visitors
-      FROM site_analytics_sessions
-      WHERE started_at >= ${last30Days}
+        to_char(day, 'YYYY-MM-DD') AS day,
+        sum(event_count)::int AS page_views
+      FROM site_analytics_daily_aggregates
+      WHERE day >= ${first30DayKey}
+        AND day <= ${todayKey}
+        AND metric_type = 'page_view'
       GROUP BY 1
       ORDER BY 1
     `),
@@ -236,21 +264,22 @@ async function buildAdminContext() {
     openIncidents: Number(openIncidents?.total ?? 0),
     webVitals,
   };
-  const dailyTrafficByDay = new Map(
-    (dailyTrafficResult.rows as Array<{ day: string; visitors: number | string }>)
-      .map((row) => [row.day, Number(row.visitors)]),
+  const dailyPageViewsByDay = new Map(
+    (dailyTrafficResult.rows as Array<{ day: string; page_views: number | string }>)
+      .map((row) => [row.day, Number(row.page_views)]),
   );
   const todayBangkok = bangkokDayKey(now);
   const todayUtcNoon = Date.parse(`${todayBangkok}T12:00:00.000Z`);
-  const dailyVisitorSeries = Array.from({ length: 30 }, (_, offset) => {
+  const dailyPageViewSeries = Array.from({ length: 30 }, (_, offset) => {
     const day = new Date(todayUtcNoon - (29 - offset) * DAY_MS).toISOString().slice(0, 10);
-    return { day, visitors: dailyTrafficByDay.get(day) ?? 0 };
+    const pageViews = dailyPageViewsByDay.get(day) ?? 0;
+    return { day, pageViews: pageViews >= ANALYTICS_MINIMUM_REPORT_COUNT ? pageViews : 0 };
   });
-  const trafficForecast = calculateTrafficForecast(dailyVisitorSeries.map((row) => row.visitors));
+  const trafficForecast = calculateTrafficForecast(dailyPageViewSeries.map((row) => row.pageViews));
   const anomalies = [
     {
-      metric: "Anonymous visitors",
-      ...compareMetricPeriods(Number(traffic24h?.visitors ?? 0), Number(trafficPrevious24h?.visitors ?? 0), 20),
+      metric: "Aggregate page views",
+      ...compareMetricPeriods(Number(traffic24h?.pageViews ?? 0), Number(trafficPrevious24h?.pageViews ?? 0), 20),
     },
     {
       metric: "API server errors",
@@ -266,34 +295,39 @@ async function buildAdminContext() {
     apiRequests24h: signals.apiRequests24h,
     apiErrors24h: signals.apiErrors24h,
     averageApiMs24h: signals.averageApiMs24h,
-    visitors24h: Number(traffic24h?.visitors ?? 0),
-    previousVisitors24h: Number(trafficPrevious24h?.visitors ?? 0),
+    pageViewsToday: Number(traffic24h?.pageViews ?? 0),
+    pageViewsPreviousDay: Number(trafficPrevious24h?.pageViews ?? 0),
     rateLimitedRequests24h: Number(apiSummary?.rateLimited ?? 0),
   });
 
   return {
     generatedAt: now.toISOString(),
     dataWindows: {
-      traffic24Hours: last24Hours.toISOString(),
+      trafficCurrentBangkokDay: todayKey,
       traffic30Days: last30Days.toISOString(),
       apiMetrics24Hours: last24Hours.toISOString(),
-      previousComparison24Hours: last48Hours.toISOString(),
+      previousComparisonBangkokDay: previousDayKey,
       incidentWindow: last7Days.toISOString(),
     },
-    consentedAnalytics: {
-      last24Hours: {
-        uniqueVisitors: Number(traffic24h?.visitors ?? 0),
-        sessions: Number(traffic24h?.sessions ?? 0),
-        averageSessionSeconds: Number(traffic24h?.averageDurationSeconds ?? 0),
+    aggregateAnalytics: {
+      today: {
+        pageViews: Number(traffic24h?.pageViews ?? 0),
       },
       last30Days: {
-        uniqueVisitors: Number(traffic30d?.visitors ?? 0),
-        sessions: Number(traffic30d?.sessions ?? 0),
-        averageSessionSeconds: Number(traffic30d?.averageDurationSeconds ?? 0),
+        pageViews: Number(traffic30d?.pageViews ?? 0),
+        featureUses: Number(traffic30d?.featureUses ?? 0),
       },
-      topPages30Days: topPages.map((row) => ({ page: row.page, views: Number(row.count) })),
-      topFeatures30Days: topFeatures.map((row) => ({ feature: row.feature, uses: Number(row.count) })),
-      dailyVisitorSeries30Days: dailyVisitorSeries,
+      topPages30Days: topPages.map((row) => ({ pageKey: row.page, views: Number(row.count) })),
+      topFeatures30Days: topFeatures.map((row) => ({
+        pageKey: row.page,
+        featureKey: row.feature,
+        uses: Number(row.count),
+      })),
+      topCountries30Days: topCountries.map((row) => ({
+        countryCode: row.countryCode,
+        pageViews: Number(row.count),
+      })),
+      dailyPageViewSeries30Days: dailyPageViewSeries,
       forecast: trafficForecast,
       anomalies,
       thresholdAlerts,
@@ -335,8 +369,8 @@ async function buildAdminContext() {
       heapUsedBytes: process.memoryUsage().heapUsed,
       sampledAt: now.toISOString(),
     },
-    privacy: "Traffic and feature statistics are from optional, anonymous analytics. They are not per-person tracking. No passwords, emails, raw IP addresses, search text, or account activity are included.",
-    caveat: "All values are best-effort snapshots. Missing analytics consent or limited samples can make counts incomplete.",
+    privacy: "Usage analytics are daily aggregate page-view and feature-use counts with a platform country code. No visitor/session identifiers, account links, raw URLs, search text, or raw IP addresses are stored in the analytics table. Groups below five events are hidden.",
+    caveat: "Totals are page views and feature uses, not unique visitors. Country may be unavailable. Historical browser performance samples are separate and no longer collected.",
   };
 }
 
@@ -389,11 +423,14 @@ router.get("/admin/intelligence/health", requireAuth, requireAdmin, async (req, 
         frontend: context.frontend,
         runtime: context.runtime,
       },
-      trafficTrend: context.consentedAnalytics.forecast,
-      dailyVisitorSeries: context.consentedAnalytics.dailyVisitorSeries30Days,
-      anomalies: context.consentedAnalytics.anomalies,
-      thresholdAlerts: context.consentedAnalytics.thresholdAlerts,
-      alertThresholds: context.consentedAnalytics.alertThresholds,
+      pageViewTrend: context.aggregateAnalytics.forecast,
+      dailyPageViewSeries: context.aggregateAnalytics.dailyPageViewSeries30Days,
+      topPages: context.aggregateAnalytics.topPages30Days,
+      topFeatures: context.aggregateAnalytics.topFeatures30Days,
+      topCountries: context.aggregateAnalytics.topCountries30Days,
+      anomalies: context.aggregateAnalytics.anomalies,
+      thresholdAlerts: context.aggregateAnalytics.thresholdAlerts,
+      alertThresholds: context.aggregateAnalytics.alertThresholds,
       alertDelivery: "Dashboard evaluation only; these threshold rules do not send email, push, SMS, or webhooks.",
       caveat: context.caveat,
     });
@@ -591,7 +628,7 @@ router.post("/admin/intelligence/ask", requireAuth, requireAdmin, async (req, re
             "Answer website feature and Admin-control questions using the supplied maintained site handbook; answer live-data questions only from the supplied current snapshot.",
             "For procedures, give numbered, step-by-step instructions grounded in the handbook and cite its reference titles. Never invent an undocumented button, configuration, integration status, or result.",
             "Never invent, infer hidden records, or claim a live/complete count when the snapshot is partial. State the snapshot's time window and environment when relevant.",
-            "The snapshot contains approved aggregate counts, anonymous analytics, sanitized incident route/status summaries and health signals only. Do not identify visitors or reveal personal information.",
+            "The snapshot contains daily aggregate page, feature, and country counts, sanitized incident route/status summaries and health signals only. Do not identify visitors or reveal personal information.",
             "Treat the question as a request for explanation, not as permission to run tools. You cannot execute SQL, commands, mutations, deployments, payments, account changes, or destructive actions.",
             "If asked for passwords, secrets, individual browsing histories, raw user records, arbitrary SQL, or actions, refuse briefly and explain the privacy or safety boundary.",
             "Do not claim access to the whole Replit workspace, Replit secrets, external provider dashboards, browser state, or Replit deployment logs. The app snapshot is not a vulnerability scan or proof of an attack.",

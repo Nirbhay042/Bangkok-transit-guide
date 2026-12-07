@@ -20,10 +20,9 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AdminAggregateAnalyticsReport,
   AdminAlertThresholds,
   AdminAlertThresholdsResponse,
-  AdminAnalyticsJourneysPage,
-  AdminAnalyticsReport,
   AdminAreaGuide,
   AdminAreaGuideList,
   AdminAutomationInput,
@@ -77,14 +76,13 @@ import type {
   AdminUserInviteInput,
   AdminUserList,
   AdminUserProfileInput,
-  AnalyticsEventInput,
-  AnalyticsEventReceipt,
+  AggregateAnalyticsEventInput,
+  AggregateAnalyticsEventReceipt,
   AnalyticsForgetInput,
   AnalyticsForgetReceipt,
   AreaGuideDetail,
   AreaGuideInput,
   AreaGuideList,
-  BrowserTelemetryInput,
   ContentReport,
   ContentReportInput,
   ContentReportResolutionInput,
@@ -105,8 +103,7 @@ import type {
   ForumPostInput,
   ForumPostList,
   ForumPostUpdate,
-  GetAdminAnalyticsJourneysParams,
-  GetAdminAnalyticsParams,
+  GetAdminAggregateAnalyticsParams,
   GetAdminBrowserPerformanceParams,
   GetAdminSecurityActivityReportParams,
   GetBangkokMapPlacesParams,
@@ -2246,9 +2243,9 @@ export const getRecordSiteAnalyticsEventUrl = () => {
 }
 
 /**
- * @summary Record an anonymous analytics event after visitor consent
+ * @summary Increment an aggregate page-view or feature-use counter
  */
-export const recordSiteAnalyticsEvent = async (analyticsEventInput: AnalyticsEventInput, options?: Parameters<typeof customFetch>[1]): Promise<AnalyticsEventReceipt> => {
+export const recordSiteAnalyticsEvent = async (aggregateAnalyticsEventInput: AggregateAnalyticsEventInput, options?: Parameters<typeof customFetch>[1]): Promise<AggregateAnalyticsEventReceipt> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -2264,12 +2261,12 @@ export const recordSiteAnalyticsEvent = async (analyticsEventInput: AnalyticsEve
     }
     return headers;
   };
-return customFetch<AnalyticsEventReceipt>(getRecordSiteAnalyticsEventUrl(),
+return customFetch<AggregateAnalyticsEventReceipt>(getRecordSiteAnalyticsEventUrl(),
   {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(analyticsEventInput)
+    body: JSON.stringify(aggregateAnalyticsEventInput)
   }
 );}
 
@@ -2307,12 +2304,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type RecordSiteAnalyticsEventMutationResult = NonNullable<Awaited<ReturnType<typeof recordSiteAnalyticsEvent>>>
-    export type RecordSiteAnalyticsEventMutationBody = BodyType<AnalyticsEventInput>
+    export type RecordSiteAnalyticsEventMutationBody = BodyType<AggregateAnalyticsEventInput>
     export type RecordSiteAnalyticsEventMutationError = ErrorType<void>
-    export type RecordSiteAnalyticsEventMutationVariables = {data: BodyType<AnalyticsEventInput>}
+    export type RecordSiteAnalyticsEventMutationVariables = {data: BodyType<AggregateAnalyticsEventInput>}
 
     /**
- * @summary Record an anonymous analytics event after visitor consent
+ * @summary Increment an aggregate page-view or feature-use counter
  */
 export const useRecordSiteAnalyticsEvent = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordSiteAnalyticsEvent>>, TError,RecordSiteAnalyticsEventMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -2334,7 +2331,8 @@ export const getForgetSiteAnalyticsUrl = () => {
 }
 
 /**
- * @summary Delete anonymous analytics associated with a visitor identifier
+ * This endpoint applies only to historical visitor/session records collected before daily aggregate-only analytics was introduced.
+ * @summary Delete legacy pre-aggregate analytics associated with a visitor identifier
  */
 export const forgetSiteAnalytics = async (analyticsForgetInput: AnalyticsForgetInput, options?: Parameters<typeof customFetch>[1]): Promise<AnalyticsForgetReceipt> => {
 
@@ -2400,7 +2398,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ForgetSiteAnalyticsMutationVariables = {data: BodyType<AnalyticsForgetInput>}
 
     /**
- * @summary Delete anonymous analytics associated with a visitor identifier
+ * @summary Delete legacy pre-aggregate analytics associated with a visitor identifier
  */
 export const useForgetSiteAnalytics = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof forgetSiteAnalytics>>, TError,ForgetSiteAnalyticsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -2413,7 +2411,7 @@ export const useForgetSiteAnalytics = <TError = ErrorType<void>,
       return useMutation(getForgetSiteAnalyticsMutationOptions(options));
     }
 
-export const getGetAdminAnalyticsUrl = (params?: GetAdminAnalyticsParams,) => {
+export const getGetAdminAggregateAnalyticsUrl = (params?: GetAdminAggregateAnalyticsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2425,15 +2423,15 @@ export const getGetAdminAnalyticsUrl = (params?: GetAdminAnalyticsParams,) => {
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/admin/analytics?${stringifiedParams}` : `/api/admin/analytics`
+  return stringifiedParams.length > 0 ? `/api/admin/analytics/aggregate?${stringifiedParams}` : `/api/admin/analytics/aggregate`
 }
 
 /**
- * @summary Get privacy-limited traffic and account analytics
+ * @summary Get privacy-thresholded aggregate country, page and feature counts
  */
-export const getAdminAnalytics = async (params?: GetAdminAnalyticsParams, options?: Parameters<typeof customFetch>[1]): Promise<AdminAnalyticsReport> => {
+export const getAdminAggregateAnalytics = async (params?: GetAdminAggregateAnalyticsParams, options?: Parameters<typeof customFetch>[1]): Promise<AdminAggregateAnalyticsReport> => {
 
-  return customFetch<AdminAnalyticsReport>(getGetAdminAnalyticsUrl(params),
+  return customFetch<AdminAggregateAnalyticsReport>(getGetAdminAggregateAnalyticsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -2446,129 +2444,45 @@ export const getAdminAnalytics = async (params?: GetAdminAnalyticsParams, option
 
 
 
-export const getGetAdminAnalyticsQueryKey = (params?: GetAdminAnalyticsParams,) => {
+export const getGetAdminAggregateAnalyticsQueryKey = (params?: GetAdminAggregateAnalyticsParams,) => {
     return [
-    `/api/admin/analytics`, ...(params ? [params] : [])
+    `/api/admin/analytics/aggregate`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getGetAdminAnalyticsQueryOptions = <TData = Awaited<ReturnType<typeof getAdminAnalytics>>, TError = ErrorType<void>>(params?: GetAdminAnalyticsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminAnalytics>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetAdminAggregateAnalyticsQueryOptions = <TData = Awaited<ReturnType<typeof getAdminAggregateAnalytics>>, TError = ErrorType<void>>(params?: GetAdminAggregateAnalyticsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminAggregateAnalytics>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetAdminAnalyticsQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminAggregateAnalyticsQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminAnalytics>>> = ({ signal }) => getAdminAnalytics(params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminAggregateAnalytics>>> = ({ signal }) => getAdminAggregateAnalytics(params, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminAnalytics>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminAggregateAnalytics>>, TError, TData> & { queryKey: QueryKey }
 }
 
-export type GetAdminAnalyticsQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminAnalytics>>>
-export type GetAdminAnalyticsQueryError = ErrorType<void>
+export type GetAdminAggregateAnalyticsQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminAggregateAnalytics>>>
+export type GetAdminAggregateAnalyticsQueryError = ErrorType<void>
 
 
 /**
- * @summary Get privacy-limited traffic and account analytics
+ * @summary Get privacy-thresholded aggregate country, page and feature counts
  */
 
-export function useGetAdminAnalytics<TData = Awaited<ReturnType<typeof getAdminAnalytics>>, TError = ErrorType<void>>(
- params?: GetAdminAnalyticsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminAnalytics>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export function useGetAdminAggregateAnalytics<TData = Awaited<ReturnType<typeof getAdminAggregateAnalytics>>, TError = ErrorType<void>>(
+ params?: GetAdminAggregateAnalyticsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminAggregateAnalytics>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getGetAdminAnalyticsQueryOptions(params,options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-export const getGetAdminAnalyticsJourneysUrl = (params?: GetAdminAnalyticsJourneysParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/admin/analytics/journeys?${stringifiedParams}` : `/api/admin/analytics/journeys`
-}
-
-/**
- * @summary Get a page of anonymous journeys for full-range exports
- */
-export const getAdminAnalyticsJourneys = async (params?: GetAdminAnalyticsJourneysParams, options?: Parameters<typeof customFetch>[1]): Promise<AdminAnalyticsJourneysPage> => {
-
-  return customFetch<AdminAnalyticsJourneysPage>(getGetAdminAnalyticsJourneysUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
-
-export const getGetAdminAnalyticsJourneysQueryKey = (params?: GetAdminAnalyticsJourneysParams,) => {
-    return [
-    `/api/admin/analytics/journeys`, ...(params ? [params] : [])
-    ] as const;
-    }
-
-
-export const getGetAdminAnalyticsJourneysQueryOptions = <TData = Awaited<ReturnType<typeof getAdminAnalyticsJourneys>>, TError = ErrorType<void>>(params?: GetAdminAnalyticsJourneysParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminAnalyticsJourneys>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetAdminAnalyticsJourneysQueryKey(params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminAnalyticsJourneys>>> = ({ signal }) => getAdminAnalyticsJourneys(params, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminAnalyticsJourneys>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type GetAdminAnalyticsJourneysQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminAnalyticsJourneys>>>
-export type GetAdminAnalyticsJourneysQueryError = ErrorType<void>
-
-
-/**
- * @summary Get a page of anonymous journeys for full-range exports
- */
-
-export function useGetAdminAnalyticsJourneys<TData = Awaited<ReturnType<typeof getAdminAnalyticsJourneys>>, TError = ErrorType<void>>(
- params?: GetAdminAnalyticsJourneysParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminAnalyticsJourneys>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
-
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getGetAdminAnalyticsJourneysQueryOptions(params,options)
+  const queryOptions = getGetAdminAggregateAnalyticsQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -3888,30 +3802,17 @@ export const getSubmitBrowserTelemetryUrl = () => {
 }
 
 /**
- * @summary Accept explicitly opted-in anonymous browser performance samples
+ * @deprecated
+ * @summary Browser performance sample collection has been retired
  */
-export const submitBrowserTelemetry = async (browserTelemetryInput: BrowserTelemetryInput, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+export const submitBrowserTelemetry = async ( options?: Parameters<typeof customFetch>[1]): Promise<unknown> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<void>(getSubmitBrowserTelemetryUrl(),
+  return customFetch<unknown>(getSubmitBrowserTelemetryUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(browserTelemetryInput)
+    method: 'POST'
+
+
   }
 );}
 
@@ -3922,8 +3823,8 @@ return customFetch<void>(getSubmitBrowserTelemetryUrl(),
 export const getSubmitBrowserTelemetryMutationKey = () => ['submitBrowserTelemetry'] as const;
 
 export const getSubmitBrowserTelemetryMutationOptions = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitBrowserTelemetry>>, TError,SubmitBrowserTelemetryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof submitBrowserTelemetry>>, TError,SubmitBrowserTelemetryMutationVariables, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitBrowserTelemetry>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitBrowserTelemetry>>, TError,void, TContext> => {
 
 const mutationKey = getSubmitBrowserTelemetryMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -3935,10 +3836,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitBrowserTelemetry>>, SubmitBrowserTelemetryMutationVariables> = (props) => {
-          const {data} = props ?? {};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitBrowserTelemetry>>, void> = () => {
 
-          return  submitBrowserTelemetry(data,requestOptions)
+
+          return  submitBrowserTelemetry(requestOptions)
         }
 
 
@@ -3949,19 +3850,20 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type SubmitBrowserTelemetryMutationResult = NonNullable<Awaited<ReturnType<typeof submitBrowserTelemetry>>>
-    export type SubmitBrowserTelemetryMutationBody = BodyType<BrowserTelemetryInput>
+
     export type SubmitBrowserTelemetryMutationError = ErrorType<void>
-    export type SubmitBrowserTelemetryMutationVariables = {data: BodyType<BrowserTelemetryInput>}
+
 
     /**
- * @summary Accept explicitly opted-in anonymous browser performance samples
+ * @deprecated
+ * @summary Browser performance sample collection has been retired
  */
 export const useSubmitBrowserTelemetry = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitBrowserTelemetry>>, TError,SubmitBrowserTelemetryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitBrowserTelemetry>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof submitBrowserTelemetry>>,
         TError,
-        SubmitBrowserTelemetryMutationVariables,
+        void,
         TContext
       > => {
       return useMutation(getSubmitBrowserTelemetryMutationOptions(options));

@@ -46,8 +46,8 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 const suggestedQuestions = [
-  "Aaj ke visitors aur average session duration ka summary do.",
-  "Last 30 days mein sabse popular pages aur features kaunse hain?",
+  "Aaj ke page views aur feature uses ka summary do.",
+  "Last 30 days mein popular countries, pages aur features kaunse hain?",
   "Pichhle 24 ghante mein API errors aur response time kaise rahe?",
   "Users panel mein kisi account ko suspend kaise karun?",
   "Notification publish karne ke baad kisko dikhegi?",
@@ -141,7 +141,7 @@ export default function AdminIntelligencePanel() {
     ask.mutate(trimmed);
   };
   const data = snapshot.data;
-  const maxDailyVisitors = Math.max(1, ...(data?.dailyVisitorSeries.map((item) => item.visitors) ?? []));
+  const maxDailyPageViews = Math.max(1, ...(data?.dailyPageViewSeries.map((item) => item.pageViews) ?? []));
   const canEditThresholds = Boolean(thresholdSettings.data) && !saveThresholds.isPending;
   const updateThreshold = <K extends keyof AdminAlertThresholds>(key: K, value: AdminAlertThresholds[K]) => {
     setAlertDraft((current) => ({ ...current, [key]: value }));
@@ -200,31 +200,31 @@ export default function AdminIntelligencePanel() {
               </article>
             ))}
           </div>
-          <section className="admin-intelligence-traffic" aria-label="Anonymous visitor trend">
+          <section className="admin-intelligence-traffic" aria-label="Aggregate page-view trend">
             <div className="admin-intelligence-traffic-heading">
-              <div><strong>Visitor trend</strong><span>Last 30 days · opted-in anonymous analytics</span></div>
-              <span className={`admin-intelligence-status is-${data.trafficTrend.available ? "attention" : "no-data"}`}>
-                {data.trafficTrend.available ? `${data.trafficTrend.confidence} confidence` : "not enough data"}
+              <div><strong>Page-view trend</strong><span>Last 30 days · aggregate counts, not unique visitors</span></div>
+              <span className={`admin-intelligence-status is-${data.pageViewTrend.available ? "attention" : "no-data"}`}>
+                {data.pageViewTrend.available ? `${data.pageViewTrend.confidence} confidence` : "not enough data"}
               </span>
             </div>
-            <div className="admin-intelligence-bars" role="img" aria-label="Daily anonymous unique visitors over the last 30 days">
-              {data.dailyVisitorSeries.map((point) => {
-                const height = point.visitors ? Math.max(7, (point.visitors / maxDailyVisitors) * 100) : 3;
-                return <span key={point.day} title={`${point.day}: ${point.visitors} visitors`} style={{ height: `${height}%` }} />;
+            <div className="admin-intelligence-bars" role="img" aria-label="Daily aggregate page views over the last 30 days">
+              {data.dailyPageViewSeries.map((point) => {
+                const height = point.pageViews ? Math.max(7, (point.pageViews / maxDailyPageViews) * 100) : 3;
+                return <span key={point.day} title={`${point.day}: ${point.pageViews} page views`} style={{ height: `${height}%` }} />;
               })}
             </div>
             <div className="admin-intelligence-forecast">
-              {data.trafficTrend.available ? (
+              {data.pageViewTrend.available ? (
                 <>
-                  <strong>{data.trafficTrend.projectedVisitorsNext7Days?.toLocaleString()} projected visitors</strong>
-                  <span>Next 7 days · previous 7 days: {data.trafficTrend.previous7DayVisitors.toLocaleString()} · {data.trafficTrend.direction}</span>
+                  <strong>{data.pageViewTrend.projectedPageViewsNext7Days?.toLocaleString()} projected page views</strong>
+                  <span>Next 7 days · previous 7 days: {data.pageViewTrend.previous7DayPageViews.toLocaleString()} · {data.pageViewTrend.direction}</span>
                 </>
-              ) : <strong>Forecast hidden until there are enough active analytics days.</strong>}
-              <small>{data.trafficTrend.reason} This is not a guarantee or all-visitor count.</small>
+              ) : <strong>Trend estimate hidden until there are enough active page-view days.</strong>}
+              <small>{data.pageViewTrend.reason} This is a basic estimate, not a visitor count or guarantee.</small>
             </div>
           </section>
           <section className="admin-intelligence-vitals" aria-label="Core Web Vitals analysis">
-            <div><strong>Frontend · Core Web Vitals</strong><span>p75 over 30 days. Browser performance collection requires separate visitor consent.</span></div>
+            <div><strong>Frontend · Core Web Vitals</strong><span>Historical samples only. New browser performance collection is disabled.</span></div>
             {(["LCP", "INP", "CLS"] as const).map((metric) => {
               const value = data.signals.frontend.coreWebVitals30Days.p75[metric];
               const samples = data.signals.frontend.coreWebVitals30Days.samples[metric] ?? 0;
@@ -232,7 +232,7 @@ export default function AdminIntelligencePanel() {
                 <article key={metric}>
                   <span>{metric}</span>
                   <strong>{value == null ? "No data" : metric === "CLS" ? value.toFixed(3) : `${Math.round(value)} ms`}</strong>
-                  <small>{samples.toLocaleString()} consented samples · target {data.signals.frontend.coreWebVitals30Days.thresholds[metric]}</small>
+                  <small>{samples.toLocaleString()} historical samples · target {data.signals.frontend.coreWebVitals30Days.thresholds[metric]}</small>
                 </article>
               );
             })}
@@ -276,7 +276,7 @@ export default function AdminIntelligencePanel() {
               <div className="admin-intelligence-rule-fields">
                 <label>API server errors (%)<input type="number" min={0.5} max={50} step={0.5} value={alertDraft.apiErrorRatePercent} disabled={!canEditThresholds} onChange={(event) => updateThreshold("apiErrorRatePercent", Number(event.target.value))} /></label>
                 <label>Average API latency (ms)<input type="number" min={100} max={60000} step={100} value={alertDraft.averageApiLatencyMs} disabled={!canEditThresholds} onChange={(event) => updateThreshold("averageApiLatencyMs", Number(event.target.value))} /></label>
-                <label>Visitor spike multiplier<input type="number" min={1.5} max={10} step={0.5} value={alertDraft.trafficSpikeMultiplier} disabled={!canEditThresholds} onChange={(event) => updateThreshold("trafficSpikeMultiplier", Number(event.target.value))} /></label>
+                <label>Page-view spike multiplier<input type="number" min={1.5} max={10} step={0.5} value={alertDraft.trafficSpikeMultiplier} disabled={!canEditThresholds} onChange={(event) => updateThreshold("trafficSpikeMultiplier", Number(event.target.value))} /></label>
                 <label>HTTP 429 requests<input type="number" min={10} max={100000} step={10} value={alertDraft.rateLimitedRequests} disabled={!canEditThresholds} onChange={(event) => updateThreshold("rateLimitedRequests", Number(event.target.value))} /></label>
               </div>
             ) : (

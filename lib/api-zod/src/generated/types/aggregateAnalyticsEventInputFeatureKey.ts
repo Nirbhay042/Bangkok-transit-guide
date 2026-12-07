@@ -6,10 +6,10 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type AnalyticsEventInputFeatureKey = typeof AnalyticsEventInputFeatureKey[keyof typeof AnalyticsEventInputFeatureKey];
+export type AggregateAnalyticsEventInputFeatureKey = typeof AggregateAnalyticsEventInputFeatureKey[keyof typeof AggregateAnalyticsEventInputFeatureKey];
 
 
-export const AnalyticsEventInputFeatureKey = {
+export const AggregateAnalyticsEventInputFeatureKey = {
   route_planner: 'route_planner',
   directory_search: 'directory_search',
   nearby_places: 'nearby_places',

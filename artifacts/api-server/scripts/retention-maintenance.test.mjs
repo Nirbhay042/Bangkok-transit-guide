@@ -28,9 +28,9 @@ test("maintenance uses bounded deletes, original cutoffs and a cross-instance co
   const result = await runRetentionSweep(pool, cutoff, "2026-08-02", () => 100);
   assert.deepEqual(result, { ran: true, deleted: 501, complete: true });
   const deletes = pool.queries.filter(({ text }) => text.startsWith("DELETE"));
-  assert.equal(deletes.length, 6);
+  assert.equal(deletes.length, 7);
   assert.match(deletes[0].text, /LIMIT 500/);
-  assert.match(deletes[2].text, /LIMIT 50/);
+  assert.match(deletes[3].text, /LIMIT 50/);
   assert.equal(deletes[0].values[0], cutoff);
   assert.equal(deletes.at(-1).values[0], "2026-08-02");
   assert.ok(pool.queries.some(({ text }) => text.startsWith("INSERT INTO site_settings")));

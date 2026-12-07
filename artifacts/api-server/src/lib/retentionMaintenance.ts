@@ -7,6 +7,7 @@ type Pool = { connect: () => Promise<Client> };
 const LOCK_ID = 3649021;
 const CHECKPOINT_KEY = "maintenance_retention";
 const TABLES = [
+  ["site_analytics_daily_aggregates", "day", 500],
   ["site_analytics_events", "created_at", 500],
   // Cascaded event deletion can add work, so use a smaller session batch.
   ["site_analytics_sessions", "started_at", 50],

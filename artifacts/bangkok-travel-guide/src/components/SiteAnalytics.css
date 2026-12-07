@@ -1,70 +1,35 @@
-.analytics-performance-choice {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin-top: 10px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: #475569;
+.analytics-preferences {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 15px;
+  border: 1px solid #dce5f1;
+  border-radius: 12px;
+  background: #f8faff;
 }
 
-.analytics-performance-choice input {
-  flex: 0 0 auto;
-  margin-top: 3px;
-  width: 16px;
-  height: 16px;
-  accent-color: #1648d8;
+.analytics-preferences p {
+  margin: 0;
+  color: #42516a;
+  font-size: 13px;
+  line-height: 1.55;
 }
 
-.analytics-consent-banner {
-  position: fixed;
-  z-index: 10000;
-  inset: auto auto 16px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  width: min(680px, calc(100vw - 32px));
-  padding: 18px 20px;
-  border: 1px solid #d7e1ef;
-  border-radius: 18px;
-  background: #fff;
-  color: #1c2b43;
-  box-shadow: 0 18px 60px rgb(15 23 42 / 22%);
-  font-family: var(--app-font-sans, sans-serif);
-}
-
-.analytics-consent-banner strong {
-  display: block;
-  font-size: 14px;
-  font-weight: 800;
-}
-
-.analytics-consent-banner p {
-  max-width: 500px;
-  margin: 6px 0;
-  color: #5d6a7d;
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.analytics-consent-banner a {
+.analytics-preferences a {
   color: #1d4ed8;
-  font-size: 12px;
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
-.analytics-consent-actions {
+.analytics-preferences-actions {
   display: flex;
-  flex: 0 0 auto;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
-.analytics-consent-actions button,
 .analytics-preferences button {
-  min-height: 38px;
+  min-height: 40px;
   padding: 0 13px;
   border: 1px solid #d3dce8;
   border-radius: 10px;
@@ -74,67 +39,23 @@
   cursor: pointer;
 }
 
-.analytics-consent-actions .analytics-consent-accept {
-  border-color: #1d4ed8;
-  background: #1d4ed8;
-  color: #fff;
-}
-
-.analytics-consent-actions button:focus-visible,
 .analytics-preferences button:focus-visible {
   outline: 3px solid #93c5fd;
   outline-offset: 2px;
 }
 
-.analytics-preferences {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 9px;
-  margin-top: 14px;
-  padding: 14px;
-  border: 1px solid #dce5f1;
-  border-radius: 12px;
-  background: #f8faff;
+.analytics-preferences button:disabled {
+  cursor: default;
+  opacity: .55;
 }
 
-.analytics-preferences p {
-  flex: 1 1 100%;
-  margin: 0;
-  color: #42516a;
-  font-size: 13px;
-}
-
+.analytics-preferences .analytics-preferences-note,
 .analytics-preferences .analytics-preferences-status {
-  flex: 1 1 100%;
-  color: #596a81;
+  color: #64748b;
   font-size: 12px;
 }
 
-.analytics-preferences button {
-  min-height: 34px;
-}
-
-.analytics-preferences button:disabled {
-  cursor: wait;
-  opacity: .65;
-}
-
 @media (max-width: 640px) {
-  .analytics-consent-banner {
-    inset: auto 10px max(10px, env(safe-area-inset-bottom));
-    display: grid;
-    width: calc(100vw - 20px);
-    gap: 12px;
-    padding: 15px;
-  }
-
-  .analytics-consent-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .analytics-consent-actions button {
-    min-height: 42px;
-  }
+  .analytics-preferences-actions { display: grid; }
+  .analytics-preferences-actions button { min-height: 44px; }
 }

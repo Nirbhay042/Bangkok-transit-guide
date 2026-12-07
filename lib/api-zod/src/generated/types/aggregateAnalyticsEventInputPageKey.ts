@@ -6,10 +6,10 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type BrowserTelemetryInputPageKey = typeof BrowserTelemetryInputPageKey[keyof typeof BrowserTelemetryInputPageKey];
+export type AggregateAnalyticsEventInputPageKey = typeof AggregateAnalyticsEventInputPageKey[keyof typeof AggregateAnalyticsEventInputPageKey];
 
 
-export const BrowserTelemetryInputPageKey = {
+export const AggregateAnalyticsEventInputPageKey = {
   home: 'home',
   metro: 'metro',
   hotels: 'hotels',
@@ -17,6 +17,9 @@ export const BrowserTelemetryInputPageKey = {
   attractions: 'attractions',
   markets: 'markets',
   dashboard: 'dashboard',
+  profile: 'profile',
+  trips: 'trips',
+  community: 'community',
   feedback: 'feedback',
   other: 'other',
 } as const;

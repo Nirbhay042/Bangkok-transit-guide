@@ -11,8 +11,8 @@ import type { AdminTrafficForecastDirection } from './adminTrafficForecastDirect
 export interface AdminTrafficForecast {
   available: boolean;
   /** @nullable */
-  projectedVisitorsNext7Days: number | null;
-  previous7DayVisitors: number;
+  projectedPageViewsNext7Days: number | null;
+  previous7DayPageViews: number;
   direction: AdminTrafficForecastDirection;
   confidence: AdminTrafficForecastConfidence;
   activeDays: number;

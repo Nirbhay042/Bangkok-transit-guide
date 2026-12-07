@@ -81,7 +81,7 @@ export default function AdminBrowserPerformance() {
   return (
     <section className="admin-monitor-group admin-bperf" aria-labelledby="bperf-title">
       <header>
-        <div><span className="mini-label">BROWSER PERFORMANCE</span><h3 id="bperf-title">Field measurements from opted-in visitors</h3></div>
+        <div><span className="mini-label">BROWSER PERFORMANCE</span><h3 id="bperf-title">Historical performance samples</h3></div>
         <div className="admin-bperf-tools">
           <label className="admin-user-filter">Range
             <select value={days} onChange={(e) => setDays(Number(e.target.value) as GetAdminBrowserPerformanceDays)} data-testid="select-bperf-days">
@@ -98,10 +98,10 @@ export default function AdminBrowserPerformance() {
       </header>
 
       <ul className="admin-monitor-caveats" aria-label="How this data is collected">
-        <li>Collected only from visitors who turn on the separate performance option in analytics preferences. It is off by default, even when older analytics consent was accepted.</li>
+        <li>New browser performance samples are no longer collected. Existing samples were collected only from visitors who previously enabled the separate performance option and will expire under the 90-day retention limit.</li>
         <li>{pct
-          ? `Only ${pct} of opted-in initial document loads are sampled. Single-page navigations after the first load are not measured.`
-          : "The sampling rate appears after the browser report loads. Single-page navigations after the first load are not measured."}</li>
+          ? `Historical sample rate was ${pct} of opted-in initial document loads. Single-page navigations after the first load were not measured.`
+          : "Historical samples measured the initial document only; single-page navigations after the first load were not measured."}</li>
         <li>No visitor, session or account identifiers, full URLs, raw error messages, stacks or device details are stored. Only an approved page key and a coarse device class are kept. Admin, profile, sign-in and other private routes send nothing.</li>
         <li>Browser support varies. INP appears only after an interaction, and some metrics are finalized when the page is hidden. This is browser-reported field data, not an independent lab audit. Data is retained for 90 days.</li>
         <li>An empty table means no qualifying samples yet, not zero problems.</li>

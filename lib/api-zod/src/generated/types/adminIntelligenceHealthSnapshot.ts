@@ -6,19 +6,25 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { AdminAlertThresholds } from './adminAlertThresholds';
-import type { AdminDailyVisitorPoint } from './adminDailyVisitorPoint';
+import type { AdminDailyPageViewPoint } from './adminDailyPageViewPoint';
 import type { AdminHealthAssessment } from './adminHealthAssessment';
 import type { AdminIntelligenceHealthSnapshotSignals } from './adminIntelligenceHealthSnapshotSignals';
 import type { AdminMetricAnomaly } from './adminMetricAnomaly';
 import type { AdminThresholdAlert } from './adminThresholdAlert';
 import type { AdminTrafficForecast } from './adminTrafficForecast';
+import type { AggregateAnalyticsCountry } from './aggregateAnalyticsCountry';
+import type { AggregateAnalyticsFeature } from './aggregateAnalyticsFeature';
+import type { AggregateAnalyticsPage } from './aggregateAnalyticsPage';
 
 export interface AdminIntelligenceHealthSnapshot {
   generatedAt: Date;
   health: AdminHealthAssessment;
   signals: AdminIntelligenceHealthSnapshotSignals;
-  trafficTrend: AdminTrafficForecast;
-  dailyVisitorSeries: AdminDailyVisitorPoint[];
+  pageViewTrend: AdminTrafficForecast;
+  dailyPageViewSeries: AdminDailyPageViewPoint[];
+  topPages: AggregateAnalyticsPage[];
+  topFeatures: AggregateAnalyticsFeature[];
+  topCountries: AggregateAnalyticsCountry[];
   anomalies: AdminMetricAnomaly[];
   thresholdAlerts: AdminThresholdAlert[];
   alertThresholds: AdminAlertThresholds;

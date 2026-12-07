@@ -12,6 +12,6 @@ export type AdminThresholdAlertKey = typeof AdminThresholdAlertKey[keyof typeof 
 export const AdminThresholdAlertKey = {
   'api-error-rate': 'api-error-rate',
   'api-latency': 'api-latency',
-  'visitor-spike': 'visitor-spike',
+  'page-view-spike': 'page-view-spike',
   'rate-limited-volume': 'rate-limited-volume',
 } as const;

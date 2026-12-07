@@ -107,7 +107,7 @@ export function assessAdminHealth(signals: AdminHealthSignals): AdminHealthAsses
       status: "no-data",
       summary: availableVitals.length
         ? `Only ${availableVitals.length} of 3 Core Web Vitals have samples; enable the separate performance-consent option and collect more data.`
-        : "No consented Core Web Vitals samples are available.",
+        : "No historical Core Web Vitals samples are available.",
     });
   } else {
     const goodCount = Number(vitals.lcpP75! <= 2500)
@@ -153,8 +153,8 @@ export function assessAdminHealth(signals: AdminHealthSignals): AdminHealthAsses
 
 export type TrafficForecast = {
   available: boolean;
-  projectedVisitorsNext7Days: number | null;
-  previous7DayVisitors: number;
+  projectedPageViewsNext7Days: number | null;
+  previous7DayPageViews: number;
   direction: "increasing" | "stable" | "decreasing" | "insufficient-data";
   confidence: "low" | "medium" | "insufficient-data";
   activeDays: number;
@@ -178,7 +178,7 @@ export type AdminAlertThresholds = {
 };
 
 export type AdminThresholdAlert = {
-  key: "api-error-rate" | "api-latency" | "visitor-spike" | "rate-limited-volume";
+  key: "api-error-rate" | "api-latency" | "page-view-spike" | "rate-limited-volume";
   label: string;
   state: "triggered" | "normal" | "no-data" | "disabled";
   currentValue: number | null;
@@ -223,8 +223,8 @@ export function evaluateAdminThresholds(input: {
   apiRequests24h: number;
   apiErrors24h: number;
   averageApiMs24h: number | null;
-  visitors24h: number;
-  previousVisitors24h: number;
+  pageViewsToday: number;
+  pageViewsPreviousDay: number;
   rateLimitedRequests24h: number;
 }): AdminThresholdAlert[] {
   const { settings } = input;
@@ -232,9 +232,9 @@ export function evaluateAdminThresholds(input: {
   const apiErrorRatePercent = input.apiRequests24h > 0
     ? (input.apiErrors24h / input.apiRequests24h) * 100
     : null;
-  const hasVisitorBaseline = input.previousVisitors24h >= 20;
-  const visitorRatio = hasVisitorBaseline && input.previousVisitors24h > 0
-    ? input.visitors24h / input.previousVisitors24h
+  const hasPageViewBaseline = input.pageViewsPreviousDay >= 20;
+  const pageViewRatio = hasPageViewBaseline && input.pageViewsPreviousDay > 0
+    ? input.pageViewsToday / input.pageViewsPreviousDay
     : null;
   return [
     {
@@ -256,13 +256,13 @@ export function evaluateAdminThresholds(input: {
       unit: "ms",
     },
     {
-      key: "visitor-spike",
-      label: "Anonymous visitor increase",
-      state: disabled ? "disabled" : visitorRatio === null ? "no-data"
-        : visitorRatio >= settings.trafficSpikeMultiplier ? "triggered" : "normal",
-      currentValue: visitorRatio === null ? null : Math.round(visitorRatio * 100) / 100,
+      key: "page-view-spike",
+      label: "Page-view increase",
+      state: disabled ? "disabled" : pageViewRatio === null ? "no-data"
+        : pageViewRatio >= settings.trafficSpikeMultiplier ? "triggered" : "normal",
+      currentValue: pageViewRatio === null ? null : Math.round(pageViewRatio * 100) / 100,
       threshold: settings.trafficSpikeMultiplier,
-      unit: "× previous 24h",
+      unit: "× previous Bangkok day",
     },
     {
       key: "rate-limited-volume",
@@ -276,22 +276,22 @@ export function evaluateAdminThresholds(input: {
   ];
 }
 
-export function calculateTrafficForecast(dailyVisitors: number[]): TrafficForecast {
-  const values = dailyVisitors.slice(-30).map((value) =>
+export function calculateTrafficForecast(dailyPageViews: number[]): TrafficForecast {
+  const values = dailyPageViews.slice(-30).map((value) =>
     Number.isFinite(value) && value > 0 ? value : 0,
   );
   const activeDays = values.filter((value) => value > 0).length;
-  const previous7DayVisitors = values.slice(-7).reduce((sum, value) => sum + value, 0);
+  const previous7DayPageViews = values.slice(-7).reduce((sum, value) => sum + value, 0);
   if (values.length < 14 || activeDays < 14) {
     return {
       available: false,
-      projectedVisitorsNext7Days: null,
-      previous7DayVisitors,
+      projectedPageViewsNext7Days: null,
+      previous7DayPageViews,
       direction: "insufficient-data",
       confidence: "insufficient-data",
       activeDays,
       historicalDays: values.length,
-      reason: "At least 14 active analytics days are needed; sparse or non-consented analytics are not forecast.",
+      reason: "At least 14 active page-view days are needed for a basic trend estimate.",
     };
   }
 
@@ -308,7 +308,7 @@ export function calculateTrafficForecast(dailyVisitors: number[]): TrafficForeca
     return sum + (value - predicted) ** 2;
   }, 0);
   const fit = observedVariance === 0 ? 0 : Math.max(0, Math.min(1, 1 - residualVariance / observedVariance));
-  const projectedVisitorsNext7Days = Math.max(0, Math.round(
+  const projectedPageViewsNext7Days = Math.max(0, Math.round(
     Array.from({ length: 7 }, (_, offset) => Math.max(0, intercept + slope * (n + offset)))
       .reduce((sum, value) => sum + value, 0),
   ));
@@ -320,8 +320,8 @@ export function calculateTrafficForecast(dailyVisitors: number[]): TrafficForeca
 
   return {
     available: true,
-    projectedVisitorsNext7Days,
-    previous7DayVisitors,
+    projectedPageViewsNext7Days,
+    previous7DayPageViews,
     direction,
     confidence: n >= 28 && fit >= 0.6 ? "medium" : "low",
     activeDays,

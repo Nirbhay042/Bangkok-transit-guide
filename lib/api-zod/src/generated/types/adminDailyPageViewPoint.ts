@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export interface AnalyticsEventReceipt {
-  accepted: boolean;
+export interface AdminDailyPageViewPoint {
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  day: string;
+  pageViews: number;
 }

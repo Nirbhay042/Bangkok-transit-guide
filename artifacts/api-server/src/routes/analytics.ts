@@ -1,8 +1,9 @@
+import { createHash } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 import { Router, type IRouter } from "express";
 import {
   db,
-  siteAnalyticsEventsTable,
+  siteAnalyticsDailyAggregatesTable,
   siteAnalyticsSessionsTable,
 } from "@workspace/db";
 import {
@@ -11,188 +12,124 @@ import {
   RecordSiteAnalyticsEventBody,
   RecordSiteAnalyticsEventResponse,
 } from "@workspace/api-zod";
-import { takeRateLimit } from "../lib/authSecurity";
 import { hashAnalyticsId, normalizeAnalyticsCountryCode } from "../lib/siteAnalytics";
+import {
+  hasOnlyAggregateAnalyticsFields,
+  isConsistentAggregateAnalyticsEvent,
+} from "../lib/aggregateAnalyticsPolicy";
 
 const router: IRouter = Router();
-const MAX_SESSION_DURATION_SECONDS = 16 * 60 * 60;
-const SESSION_EVENT_LIMIT = 180;
-const SESSION_EVENT_WINDOW_MS = 60 * 60 * 1000;
-const FORGET_LIMIT = 5;
-const FORGET_WINDOW_MS = 60 * 60 * 1000;
+const REQUEST_WINDOW_MS = 60_000;
+const MAX_REQUESTS_PER_WINDOW = 120;
+const MAX_BUCKET_COUNT = 1_000_000;
+const transientRequestBuckets = new Map<string, { count: number; expiresAt: number }>();
+
+function bangkokDayKey(date = new Date()): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Bangkok",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const part = (type: string) => parts.find((item) => item.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
+function takeTransientRequestLimit(address: string, now = Date.now()): boolean {
+  // The keyed request bucket exists only in memory; it is never written to the analytics database.
+  const key = createHash("sha256").update(address).digest("hex");
+  const current = transientRequestBuckets.get(key);
+  if (!current || current.expiresAt <= now) {
+    if (transientRequestBuckets.size >= 4096) {
+      for (const [bucketKey, bucket] of transientRequestBuckets) {
+        if (bucket.expiresAt <= now) transientRequestBuckets.delete(bucketKey);
+      }
+      if (transientRequestBuckets.size >= 4096) {
+        const oldestKey = transientRequestBuckets.keys().next().value;
+        if (oldestKey) transientRequestBuckets.delete(oldestKey);
+      }
+    }
+    transientRequestBuckets.set(key, { count: 1, expiresAt: now + REQUEST_WINDOW_MS });
+    return true;
+  }
+  current.count += 1;
+  return current.count <= MAX_REQUESTS_PER_WINDOW;
+}
 
 router.post("/analytics/events", async (req, res): Promise<void> => {
+  if (!hasOnlyAggregateAnalyticsFields(req.body)) {
+    res.status(400).json({ error: "Only approved aggregate analytics fields are accepted." });
+    return;
+  }
   const parsed = RecordSiteAnalyticsEventBody.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ error: "Invalid analytics event." });
+    res.status(400).json({ error: "Send only an approved page-view or feature-use category." });
+    return;
+  }
+  const event = parsed.data;
+  if (!isConsistentAggregateAnalyticsEvent(event)) {
+    res.status(400).json({ error: "Feature-use events require exactly one approved feature category." });
     return;
   }
 
-  const event = parsed.data;
-  if (event.eventType === "link_click" && (!event.pageKey || !event.linkKey)) {
-    res.status(400).json({ error: "A page and approved link category are required." });
+  if (!takeTransientRequestLimit(req.ip || req.socket.remoteAddress || "unknown")) {
+    res.setHeader("Retry-After", "60");
+    res.status(429).json({ error: "Please wait before sending more aggregate analytics events." });
     return;
   }
-  if (event.eventType === "button_click" && (!event.pageKey || !event.featureKey)) {
-    res.status(400).json({ error: "A page and approved action category are required." });
-    return;
-  }
-  if (event.eventType === "page_duration"
-    && (!event.pageKey || !event.durationSeconds || event.durationSeconds < 1)) {
-    res.status(400).json({ error: "A page and positive duration are required." });
-    return;
-  }
-  const sessionHash = hashAnalyticsId(event.sessionId);
-  const visitorHash = hashAnalyticsId(event.visitorId);
-  const countryCode = normalizeAnalyticsCountryCode(req.get("X-Country-Code"));
-  const now = new Date();
+
+  const metricType = event.eventType;
+  const featureKey = event.featureKey ?? "";
+  const countryCode = normalizeAnalyticsCountryCode(req.get("X-Country-Code")) ?? "ZZ";
+  const day = bangkokDayKey();
+  const aggregates = siteAnalyticsDailyAggregatesTable;
 
   try {
-    const limit = await takeRateLimit(
-      "site-analytics-session",
-      sessionHash,
-      SESSION_EVENT_LIMIT,
-      SESSION_EVENT_WINDOW_MS,
-    );
-    if (!limit.allowed) {
-      res.setHeader("Retry-After", String(limit.retryAfterSeconds));
-      res.status(429).json({ error: "Analytics event limit reached." });
-      return;
-    }
-
-    const pageKey = event.pageKey ?? "other";
-
-    if (event.eventType === "session_start") {
-      const [createdSession] = await db.insert(siteAnalyticsSessionsTable)
-        .values({
-          sessionHash,
-          visitorHash,
-          startedAt: now,
-          lastSeenAt: now,
-          durationSeconds: 0,
-          landingPage: pageKey,
-          currentPage: pageKey,
-          countryCode,
-          deviceCategory: event.deviceCategory ?? "unknown",
-          browserCategory: event.browserCategory ?? "other",
-          sourceCategory: event.sourceCategory ?? "unknown",
-        })
-        .onConflictDoNothing()
-        .returning({ sessionHash: siteAnalyticsSessionsTable.sessionHash });
-      if (createdSession) {
-        await db.insert(siteAnalyticsEventsTable).values({
-          sessionHash,
-          eventType: "session_start",
-          pageKey,
-        });
-      }
-    } else {
-      await db.insert(siteAnalyticsSessionsTable)
-        .values({
-          sessionHash,
-          visitorHash,
-          startedAt: now,
-          lastSeenAt: now,
-          durationSeconds: 0,
-          landingPage: pageKey,
-          currentPage: pageKey,
-          countryCode,
-          deviceCategory: event.deviceCategory ?? "unknown",
-          browserCategory: event.browserCategory ?? "other",
-          sourceCategory: event.sourceCategory ?? "unknown",
-        })
-        .onConflictDoUpdate({
-          target: siteAnalyticsSessionsTable.sessionHash,
-          set: {
-            lastSeenAt: now,
-            currentPage: pageKey,
-            countryCode: sql`coalesce(${siteAnalyticsSessionsTable.countryCode}, ${countryCode})`,
-          },
-        });
-
-      if (
-        event.eventType === "page_view"
-        || event.eventType === "feature_use"
-        || event.eventType === "link_click"
-        || event.eventType === "button_click"
-        || event.eventType === "page_duration"
-      ) {
-        await db.insert(siteAnalyticsEventsTable).values({
-          sessionHash,
-          eventType: event.eventType,
-          pageKey: event.pageKey ?? null,
-          featureKey: event.featureKey ?? null,
-          linkKey: event.linkKey ?? null,
-          durationSeconds: event.eventType === "page_duration"
-            ? Math.min(event.durationSeconds ?? 0, 60)
-            : null,
-        });
-      } else {
-        const [session] = await db.select({
-          startedAt: siteAnalyticsSessionsTable.startedAt,
-          durationSeconds: siteAnalyticsSessionsTable.durationSeconds,
-        })
-          .from(siteAnalyticsSessionsTable)
-          .where(eq(siteAnalyticsSessionsTable.sessionHash, sessionHash))
-          .limit(1);
-
-        if (session) {
-          const elapsedSeconds = Math.max(
-            0,
-            Math.floor((now.getTime() - session.startedAt.getTime()) / 1000),
-          );
-          const reportedSeconds = Math.min(
-            event.durationSeconds ?? session.durationSeconds,
-            elapsedSeconds,
-            MAX_SESSION_DURATION_SECONDS,
-          );
-          await db.update(siteAnalyticsSessionsTable)
-            .set({
-              lastSeenAt: now,
-              currentPage: pageKey,
-              durationSeconds: Math.max(session.durationSeconds, reportedSeconds),
-              endedAt: event.eventType === "session_end" ? now : null,
-            })
-            .where(eq(siteAnalyticsSessionsTable.sessionHash, sessionHash));
-        }
-      }
-    }
-
+    await db.insert(aggregates)
+      .values({
+        day,
+        countryCode,
+        pageKey: event.pageKey,
+        metricType,
+        featureKey,
+        eventCount: 1,
+      })
+      .onConflictDoUpdate({
+        target: [
+          aggregates.day,
+          aggregates.countryCode,
+          aggregates.pageKey,
+          aggregates.metricType,
+          aggregates.featureKey,
+        ],
+        set: {
+          eventCount: sql`LEAST(${aggregates.eventCount} + 1, ${MAX_BUCKET_COUNT})`,
+          updatedAt: new Date(),
+        },
+      });
     res.status(202).json(RecordSiteAnalyticsEventResponse.parse({ accepted: true }));
   } catch (error) {
-    req.log.error({ err: error }, "Anonymous site analytics event could not be stored");
-    res.status(503).json({ error: "Analytics is temporarily unavailable." });
+    req.log.error({ err: error }, "Aggregate site analytics could not be recorded");
+    res.status(503).json({ error: "Aggregate analytics are temporarily unavailable." });
   }
 });
 
 router.post("/analytics/forget", async (req, res): Promise<void> => {
   const parsed = ForgetSiteAnalyticsBody.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ error: "Invalid analytics visitor identifier." });
+    res.status(400).json({ error: "Invalid legacy analytics identifier." });
     return;
   }
-
-  const visitorHash = hashAnalyticsId(parsed.data.visitorId);
   try {
-    const limit = await takeRateLimit(
-      "site-analytics-forget",
-      visitorHash,
-      FORGET_LIMIT,
-      FORGET_WINDOW_MS,
-    );
-    if (!limit.allowed) {
-      res.setHeader("Retry-After", String(limit.retryAfterSeconds));
-      res.status(429).json({ error: "Please wait before changing analytics preferences again." });
-      return;
-    }
-
-      await db.delete(siteAnalyticsSessionsTable)
-        .where(eq(siteAnalyticsSessionsTable.visitorHash, visitorHash));
-
+    await db.delete(siteAnalyticsSessionsTable)
+      .where(
+        // Legacy consented records remain deletable while their normal retention window expires.
+        eq(siteAnalyticsSessionsTable.visitorHash, hashAnalyticsId(parsed.data.visitorId)),
+      );
     res.json(ForgetSiteAnalyticsResponse.parse({ deleted: true }));
   } catch (error) {
-    req.log.error({ err: error }, "Visitor analytics deletion failed");
-    res.status(503).json({ error: "Analytics data could not be deleted right now." });
+    req.log.error({ err: error }, "Legacy analytics deletion failed");
+    res.status(503).json({ error: "Legacy analytics could not be deleted right now." });
   }
 });
 

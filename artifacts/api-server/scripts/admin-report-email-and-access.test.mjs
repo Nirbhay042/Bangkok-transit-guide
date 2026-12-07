@@ -52,7 +52,8 @@ test("scheduled report email markup escapes aggregate text", () => {
   assert.match(message.text, /<script>alert\(1\)<\/script>/);
   assert.doesNotMatch(message.html, /<script>/);
   assert.match(message.html, /&lt;script&gt;/);
-  assert.match(message.text, /consented to anonymous analytics/);
+  assert.match(message.text, /not unique visitor counts/);
+  assert.match(message.html, /groups under five events are omitted/);
 });
 
 function createResponseRecorder() {

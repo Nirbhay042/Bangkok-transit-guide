@@ -498,20 +498,20 @@ paths:
     post:
       operationId: recordSiteAnalyticsEvent
       tags: [analytics]
-      summary: Record an anonymous analytics event after visitor consent
+      summary: Increment an aggregate page-view or feature-use counter
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/AnalyticsEventInput"
+              $ref: "#/components/schemas/AggregateAnalyticsEventInput"
       responses:
         "202":
           description: Event accepted
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AnalyticsEventReceipt"
+                $ref: "#/components/schemas/AggregateAnalyticsEventReceipt"
         "400":
           description: Invalid event
         "429":
@@ -520,7 +520,8 @@ paths:
     post:
       operationId: forgetSiteAnalytics
       tags: [analytics]
-      summary: Delete anonymous analytics associated with a visitor identifier
+      summary: Delete legacy pre-aggregate analytics associated with a visitor identifier
+      description: This endpoint applies only to historical visitor/session records collected before daily aggregate-only analytics was introduced.
       requestBody:
         required: true
         content:
@@ -536,106 +537,30 @@ paths:
                 $ref: "#/components/schemas/AnalyticsForgetReceipt"
         "400":
           description: Invalid visitor identifier
-  /admin/analytics:
+  /admin/analytics/aggregate:
     get:
-      operationId: getAdminAnalytics
+      operationId: getAdminAggregateAnalytics
       tags: [analytics]
-      summary: Get privacy-limited traffic and account analytics
+      summary: Get privacy-thresholded aggregate country, page and feature counts
       parameters:
         - in: query
-          name: range
+          name: days
           required: false
-          schema:
-            type: string
-            enum: [today, yesterday, 7d, 30d, 90d, thisMonth, lastMonth, custom]
-            default: 30d
-        - in: query
-          name: startDate
-          required: false
-          description: Bangkok calendar date for a custom report range, inclusive
-          schema:
-            type: string
-            format: date
-        - in: query
-          name: endDate
-          required: false
-          description: Bangkok calendar date for a custom report range, inclusive
-          schema:
-            type: string
-            format: date
-        - in: query
-          name: sessionPage
-          required: false
-          description: Page number for the anonymous session drill-down
           schema:
             type: integer
-            minimum: 1
-            maximum: 100000
-            default: 1
+            enum: [7, 30, 90]
+            default: 30
       responses:
         "200":
-          description: Aggregated traffic and account analytics
+          description: Aggregate analytics with low-count groups suppressed
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AdminAnalyticsReport"
-        "401":
-          description: Sign-in required
-        "403":
-          description: Administrator access required
-  /admin/analytics/journeys:
-    get:
-      operationId: getAdminAnalyticsJourneys
-      tags: [analytics]
-      summary: Get a page of anonymous journeys for full-range exports
-      parameters:
-        - in: query
-          name: range
-          required: false
-          schema:
-            type: string
-            enum: [today, yesterday, 7d, 30d, 90d, thisMonth, lastMonth, custom]
-            default: 30d
-        - in: query
-          name: startDate
-          required: false
-          description: Bangkok calendar date for a custom report range, inclusive
-          schema:
-            type: string
-            format: date
-        - in: query
-          name: endDate
-          required: false
-          description: Bangkok calendar date for a custom report range, inclusive
-          schema:
-            type: string
-            format: date
-        - in: query
-          name: sessionPage
-          required: false
-          description: Page number for the anonymous session export
-          schema:
-            type: integer
-            minimum: 1
-            maximum: 100000
-            default: 1
-        - in: query
-          name: asOf
-          required: false
-          description: Fixes the export snapshot so new sessions do not shift later pages
-          schema:
-            type: string
-            format: date-time
-      responses:
-        "200":
-          description: A page of privacy-limited anonymous journeys
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AdminAnalyticsJourneysPage"
-        "400": { description: Invalid range or custom dates }
+                $ref: "#/components/schemas/AdminAggregateAnalyticsReport"
+        "400": { description: Unsupported reporting period }
         "401": { description: Sign-in required }
         "403": { description: Administrator access required }
+        "503": { description: Aggregate report is temporarily unavailable }
   /admin/overview:
     get:
       operationId: getAdminOverview
@@ -752,7 +677,7 @@ paths:
       summary: Get privacy-limited health signals and traffic trend analysis
       responses:
         "200":
-          description: Rule-based health snapshot, visitor trend, and threshold evaluations
+          description: Rule-based health snapshot, aggregate page-view trend, and threshold evaluations
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AdminIntelligenceHealthSnapshot" }
@@ -948,16 +873,10 @@ paths:
     post:
       operationId: submitBrowserTelemetry
       tags: [analytics]
-      summary: Accept explicitly opted-in anonymous browser performance samples
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/BrowserTelemetryInput" }
+      deprecated: true
+      summary: Browser performance sample collection has been retired
       responses:
-        "204": { description: Samples recorded }
-        "400": { description: Invalid sample or no explicit consent }
-        "429": { description: Too many submissions }
+        "410": { description: Browser performance samples are no longer collected }
   /admin/performance:
     get:
       operationId: getAdminBrowserPerformance
@@ -3429,47 +3348,82 @@ components:
           items:
             $ref: "#/components/schemas/SubscriptionPayment"
       required: [subscription, payments]
-    AnalyticsEventInput:
+    AggregateAnalyticsEventInput:
       type: object
+      additionalProperties: false
       properties:
-        visitorId:
-          type: string
-          format: uuid
-        sessionId:
-          type: string
-          format: uuid
         eventType:
           type: string
-          enum: [session_start, page_view, feature_use, heartbeat, session_end, page_duration, link_click, button_click]
+          enum: [page_view, feature_use]
         pageKey:
           type: string
           enum: [home, metro, hotels, food, attractions, markets, dashboard, profile, trips, community, feedback, other]
         featureKey:
           type: string
           enum: [route_planner, directory_search, nearby_places, metro_route, trip_planner, save_favorite, review, community]
-        linkKey:
-          type: string
-          enum: [home, metro, hotels, food, attractions, markets, dashboard, profile, trips, community, feedback, other, external, google_maps, hotel_booking, download, social, route_planner, other_button]
-        durationSeconds:
-          type: integer
-          minimum: 0
-          maximum: 86400
-        deviceCategory:
-          type: string
-          enum: [mobile, tablet, desktop, unknown]
-        browserCategory:
-          type: string
-          enum: [chrome, safari, firefox, edge, other]
-        sourceCategory:
-          type: string
-          enum: [direct, search, social, referral, unknown]
-      required: [visitorId, sessionId, eventType]
-    AnalyticsEventReceipt:
+      required: [eventType, pageKey]
+    AggregateAnalyticsEventReceipt:
       type: object
       properties:
         accepted:
           type: boolean
       required: [accepted]
+    AdminAggregateAnalyticsReport:
+      type: object
+      properties:
+        days:
+          type: integer
+        fromDay:
+          type: string
+          pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+        throughDay:
+          type: string
+          pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+        pageViews:
+          type: integer
+        featureUses:
+          type: integer
+        countries:
+          type: array
+          items:
+            $ref: "#/components/schemas/AggregateAnalyticsCountry"
+        pages:
+          type: array
+          items:
+            $ref: "#/components/schemas/AggregateAnalyticsPage"
+        features:
+          type: array
+          items:
+            $ref: "#/components/schemas/AggregateAnalyticsFeature"
+      required: [days, fromDay, throughDay, pageViews, featureUses, countries, pages, features]
+    AggregateAnalyticsCountry:
+      type: object
+      properties:
+        countryCode:
+          type: string
+          minLength: 2
+          maxLength: 2
+        pageViews:
+          type: integer
+      required: [countryCode, pageViews]
+    AggregateAnalyticsPage:
+      type: object
+      properties:
+        pageKey:
+          type: string
+        views:
+          type: integer
+      required: [pageKey, views]
+    AggregateAnalyticsFeature:
+      type: object
+      properties:
+        pageKey:
+          type: string
+        featureKey:
+          type: string
+        uses:
+          type: integer
+      required: [pageKey, featureKey, uses]
     AnalyticsForgetInput:
       type: object
       properties:
@@ -4163,12 +4117,12 @@ components:
         dataWindows:
           type: object
           properties:
-            traffic24Hours: { type: string, format: date-time }
+            trafficCurrentBangkokDay: { type: string, format: date }
             traffic30Days: { type: string, format: date-time }
             apiMetrics24Hours: { type: string, format: date-time }
-            previousComparison24Hours: { type: string, format: date-time }
+            previousComparisonBangkokDay: { type: string, format: date }
             incidentWindow: { type: string, format: date-time }
-          required: [traffic24Hours, traffic30Days, apiMetrics24Hours, previousComparison24Hours, incidentWindow]
+          required: [trafficCurrentBangkokDay, traffic30Days, apiMetrics24Hours, previousComparisonBangkokDay, incidentWindow]
         health: { $ref: "#/components/schemas/AdminHealthAssessment" }
         disclaimer: { type: string }
       required: [answer, generatedAt, dataWindows, health, disclaimer]
@@ -4227,10 +4181,19 @@ components:
                 heapUsedBytes: { type: integer }
               required: [uptimeSeconds, heapUsedBytes]
           required: [database, api, frontend, runtime]
-        trafficTrend: { $ref: "#/components/schemas/AdminTrafficForecast" }
-        dailyVisitorSeries:
+        pageViewTrend: { $ref: "#/components/schemas/AdminTrafficForecast" }
+        dailyPageViewSeries:
           type: array
-          items: { $ref: "#/components/schemas/AdminDailyVisitorPoint" }
+          items: { $ref: "#/components/schemas/AdminDailyPageViewPoint" }
+        topPages:
+          type: array
+          items: { $ref: "#/components/schemas/AggregateAnalyticsPage" }
+        topFeatures:
+          type: array
+          items: { $ref: "#/components/schemas/AggregateAnalyticsFeature" }
+        topCountries:
+          type: array
+          items: { $ref: "#/components/schemas/AggregateAnalyticsCountry" }
         anomalies:
           type: array
           items: { $ref: "#/components/schemas/AdminMetricAnomaly" }
@@ -4240,7 +4203,7 @@ components:
         alertThresholds: { $ref: "#/components/schemas/AdminAlertThresholds" }
         alertDelivery: { type: string }
         caveat: { type: string }
-      required: [generatedAt, health, signals, trafficTrend, dailyVisitorSeries, anomalies, thresholdAlerts, alertThresholds, alertDelivery, caveat]
+      required: [generatedAt, health, signals, pageViewTrend, dailyPageViewSeries, topPages, topFeatures, topCountries, anomalies, thresholdAlerts, alertThresholds, alertDelivery, caveat]
     AdminHealthAssessment:
       type: object
       properties:
@@ -4264,20 +4227,20 @@ components:
       type: object
       properties:
         available: { type: boolean }
-        projectedVisitorsNext7Days: { type: ["integer", "null"] }
-        previous7DayVisitors: { type: integer }
+        projectedPageViewsNext7Days: { type: ["integer", "null"] }
+        previous7DayPageViews: { type: integer }
         direction: { type: string, enum: [increasing, stable, decreasing, insufficient-data] }
         confidence: { type: string, enum: [low, medium, insufficient-data] }
         activeDays: { type: integer }
         historicalDays: { type: integer }
         reason: { type: string }
-      required: [available, projectedVisitorsNext7Days, previous7DayVisitors, direction, confidence, activeDays, historicalDays, reason]
-    AdminDailyVisitorPoint:
+      required: [available, projectedPageViewsNext7Days, previous7DayPageViews, direction, confidence, activeDays, historicalDays, reason]
+    AdminDailyPageViewPoint:
       type: object
       properties:
-        day: { type: string, format: date }
-        visitors: { type: integer }
-      required: [day, visitors]
+        day: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        pageViews: { type: integer }
+      required: [day, pageViews]
     AdminMetricAnomaly:
       type: object
       properties:
@@ -4290,7 +4253,7 @@ components:
     AdminThresholdAlert:
       type: object
       properties:
-        key: { type: string, enum: [api-error-rate, api-latency, visitor-spike, rate-limited-volume] }
+        key: { type: string, enum: [api-error-rate, api-latency, page-view-spike, rate-limited-volume] }
         label: { type: string }
         state: { type: string, enum: [triggered, normal, no-data, disabled] }
         currentValue: { type: ["number", "null"] }
@@ -4379,24 +4342,6 @@ components:
           type: array
           items: { type: string }
       required: [sampledAt, service, database, api, security, integrations, restarts, retentionDays, notes]
-    BrowserTelemetryInput:
-      type: object
-      properties:
-        consent: { type: boolean, enum: [true] }
-        pageKey: { type: string, enum: [home, metro, hotels, food, attractions, markets, dashboard, feedback, other] }
-        device: { type: string, enum: [mobile, tablet, desktop] }
-        metrics:
-          type: array
-          minItems: 1
-          maxItems: 5
-          items: { $ref: "#/components/schemas/BrowserTelemetryMetric" }
-      required: [consent, pageKey, device, metrics]
-    BrowserTelemetryMetric:
-      type: object
-      properties:
-        name: { type: string, enum: [FCP, LCP, INP, CLS, TTFB, JS_ERROR, REJECTION, IMAGE_ERROR] }
-        value: { type: number, minimum: 0, maximum: 3600000 }
-      required: [name, value]
     AdminBrowserPerformance:
       type: object
       properties:

@@ -7,9 +7,9 @@
  */
 
 export type AdminIntelligenceAnswerDataWindows = {
-  traffic24Hours: Date;
+  trafficCurrentBangkokDay: Date;
   traffic30Days: Date;
   apiMetrics24Hours: Date;
-  previousComparison24Hours: Date;
+  previousComparisonBangkokDay: Date;
   incidentWindow: Date;
 };

@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFile } from "node:fs/promises";
 import {
   ExportAdminAuditQueryParams,
   GetAdminBrowserPerformanceQueryParams,
   RevokeAdminUserSessionBody,
   RevokeAdminUserSessionParams,
-  SubmitBrowserTelemetryBody,
   UpdateAdminFeedbackTriageBody,
 } from "../../../lib/api-zod/src/generated/api.ts";
 import { sessionRevocationBlock } from "../src/lib/adminSessionPolicy.ts";
-import { normalizeBrowserReportDays, validBrowserMetricValues } from "../src/lib/browserTelemetryPolicy.ts";
+import { normalizeBrowserReportDays } from "../src/lib/browserTelemetryPolicy.ts";
 
 test("session revocation needs explicit confirmation and valid identifiers", () => {
   assert.equal(RevokeAdminUserSessionBody.safeParse({ confirm: true }).success, true);
@@ -39,27 +39,12 @@ test("feedback triage allows fixed states, bounded internal notes and self-assig
   assert.equal(UpdateAdminFeedbackTriageBody.safeParse({ ...body, internalNote: "x".repeat(2001) }).success, false);
 });
 
-test("browser telemetry is opt-in and strips identity, URLs and raw error payloads", () => {
-  const body = { consent: true, pageKey: "metro", device: "mobile", metrics: [{ name: "LCP", value: 1200 }] };
-  const parsed = SubmitBrowserTelemetryBody.parse({ ...body, email: "not-stored", url: "not-stored", stack: "not-stored" });
-  assert.deepEqual(Object.keys(parsed).sort(), ["consent", "device", "metrics", "pageKey"]);
-  assert.equal(SubmitBrowserTelemetryBody.safeParse({ ...body, consent: false }).success, false);
-  for (const pageKey of ["admin", "profile", "trips", "sign-in", "/private?email=anything"]) {
-    assert.equal(SubmitBrowserTelemetryBody.safeParse({ ...body, pageKey }).success, false);
-  }
-  assert.equal(SubmitBrowserTelemetryBody.safeParse({ ...body, metrics: [{ name: "raw_error", value: 1 }] }).success, false);
-});
-
-test("browser metrics reject duplicates, invalid values and exaggerated counters", () => {
-  assert.equal(validBrowserMetricValues([{ name: "CLS", value: 0.1 }, { name: "JS_ERROR", value: 1 }]), true);
-  for (const metrics of [
-    [{ name: "LCP", value: 10 }, { name: "LCP", value: 20 }],
-    [{ name: "CLS", value: 11 }],
-    [{ name: "JS_ERROR", value: 2 }],
-    [{ name: "TTFB", value: Infinity }],
-    [{ name: "FCP", value: -1 }],
-    [{ name: "INP", value: 600001 }],
-  ]) assert.equal(validBrowserMetricValues(metrics), false);
+test("browser performance telemetry is retired from both implementation and API contract", async () => {
+  const route = await readFile(new URL("../src/routes/browserTelemetry.ts", import.meta.url), "utf8");
+  const contract = await readFile(new URL("../../../lib/api-spec/openapi.yaml", import.meta.url), "utf8");
+  assert.match(route, /res\.status\(410\)/);
+  assert.match(contract, /deprecated: true\s+summary: Browser performance sample collection has been retired\s+responses:\s+"410"/);
+  assert.doesNotMatch(contract, /BrowserTelemetryInput:/);
 });
 
 test("audit export ranges are bounded to 90 days", () => {

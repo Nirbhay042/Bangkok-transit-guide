@@ -3,30 +3,14 @@ import { browserTelemetrySamplesTable, db, pool } from "@workspace/db";
 import {
   GetAdminBrowserPerformanceQueryParams,
   GetAdminBrowserPerformanceResponse,
-  SubmitBrowserTelemetryBody,
 } from "@workspace/api-zod";
 import { requireAdmin, requireAuth } from "../middlewares/auth";
-import { normalizeBrowserReportDays, validBrowserMetricValues } from "../lib/browserTelemetryPolicy";
+import { normalizeBrowserReportDays } from "../lib/browserTelemetryPolicy";
 
 const router: IRouter = Router();
 
-router.post("/telemetry/browser", async (req, res): Promise<void> => {
-  const body = SubmitBrowserTelemetryBody.safeParse(req.body);
-  if (!body.success) {
-    res.status(400).json({ error: "Explicit performance consent and valid anonymous samples are required." });
-    return;
-  }
-  if (!validBrowserMetricValues(body.data.metrics)) {
-    res.status(400).json({ error: "Performance samples are outside the supported range." });
-    return;
-  }
-  await db.insert(browserTelemetrySamplesTable).values(body.data.metrics.map((metric) => ({
-    pageKey: body.data.pageKey,
-    device: body.data.device,
-    metric: metric.name,
-    value: metric.value,
-  })));
-  res.sendStatus(204);
+router.post("/telemetry/browser", (_req, res): void => {
+  res.status(410).json({ error: "Browser performance telemetry is no longer collected." });
 });
 
 router.get("/admin/performance", requireAuth, requireAdmin, async (req, res): Promise<void> => {

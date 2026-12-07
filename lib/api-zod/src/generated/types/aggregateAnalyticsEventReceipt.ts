@@ -6,7 +6,6 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export interface AdminDailyVisitorPoint {
-  day: Date;
-  visitors: number;
+export interface AggregateAnalyticsEventReceipt {
+  accepted: boolean;
 }

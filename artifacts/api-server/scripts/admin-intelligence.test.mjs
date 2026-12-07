@@ -79,17 +79,17 @@ test("admin health assessment flags database failure, elevated errors, and incid
   assert.ok(result.score < 60);
 });
 
-test("traffic forecast requires at least 14 active days", () => {
+test("page-view trend estimate requires at least 14 active days", () => {
   const result = calculateTrafficForecast([1, 2, 3, 0, 4, 0, 2]);
   assert.equal(result.available, false);
-  assert.equal(result.projectedVisitorsNext7Days, null);
+  assert.equal(result.projectedPageViewsNext7Days, null);
   assert.equal(result.confidence, "insufficient-data");
 });
 
-test("traffic forecast returns a bounded low-or-medium confidence trend", () => {
+test("page-view trend estimate returns a bounded low-or-medium confidence trend", () => {
   const result = calculateTrafficForecast(Array.from({ length: 30 }, (_, index) => 20 + index));
   assert.equal(result.available, true);
-  assert.ok((result.projectedVisitorsNext7Days ?? 0) > result.previous7DayVisitors);
+  assert.ok((result.projectedPageViewsNext7Days ?? 0) > result.previous7DayPageViews);
   assert.equal(result.direction, "increasing");
   assert.ok(["low", "medium"].includes(result.confidence));
   assert.match(result.reason, /Not a seasonal or guaranteed prediction/);
@@ -107,12 +107,13 @@ test("threshold rules are disabled by default and evaluate only when explicitly 
     apiRequests24h: 100,
     apiErrors24h: 5,
     averageApiMs24h: 1200,
-    visitors24h: 100,
-    previousVisitors24h: 30,
+    pageViewsToday: 100,
+    pageViewsPreviousDay: 30,
     rateLimitedRequests24h: 60,
   };
   const active = evaluateAdminThresholds(input);
   assert.ok(active.every((alert) => alert.state === "triggered"));
+  assert.equal(active.find((alert) => alert.key === "page-view-spike")?.label, "Page-view increase");
   const disabled = evaluateAdminThresholds({ ...input, settings: DEFAULT_ADMIN_ALERT_THRESHOLDS });
   assert.ok(disabled.every((alert) => alert.state === "disabled"));
 });

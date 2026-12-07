@@ -907,24 +907,18 @@ export interface CurrentSubscriptionResponse {
   payments: SubscriptionPayment[];
 }
 
-export type AnalyticsEventInputEventType = typeof AnalyticsEventInputEventType[keyof typeof AnalyticsEventInputEventType];
+export type AggregateAnalyticsEventInputEventType = typeof AggregateAnalyticsEventInputEventType[keyof typeof AggregateAnalyticsEventInputEventType];
 
 
-export const AnalyticsEventInputEventType = {
-  session_start: 'session_start',
+export const AggregateAnalyticsEventInputEventType = {
   page_view: 'page_view',
   feature_use: 'feature_use',
-  heartbeat: 'heartbeat',
-  session_end: 'session_end',
-  page_duration: 'page_duration',
-  link_click: 'link_click',
-  button_click: 'button_click',
 } as const;
 
-export type AnalyticsEventInputPageKey = typeof AnalyticsEventInputPageKey[keyof typeof AnalyticsEventInputPageKey];
+export type AggregateAnalyticsEventInputPageKey = typeof AggregateAnalyticsEventInputPageKey[keyof typeof AggregateAnalyticsEventInputPageKey];
 
 
-export const AnalyticsEventInputPageKey = {
+export const AggregateAnalyticsEventInputPageKey = {
   home: 'home',
   metro: 'metro',
   hotels: 'hotels',
@@ -939,10 +933,10 @@ export const AnalyticsEventInputPageKey = {
   other: 'other',
 } as const;
 
-export type AnalyticsEventInputFeatureKey = typeof AnalyticsEventInputFeatureKey[keyof typeof AnalyticsEventInputFeatureKey];
+export type AggregateAnalyticsEventInputFeatureKey = typeof AggregateAnalyticsEventInputFeatureKey[keyof typeof AggregateAnalyticsEventInputFeatureKey];
 
 
-export const AnalyticsEventInputFeatureKey = {
+export const AggregateAnalyticsEventInputFeatureKey = {
   route_planner: 'route_planner',
   directory_search: 'directory_search',
   nearby_places: 'nearby_places',
@@ -953,82 +947,47 @@ export const AnalyticsEventInputFeatureKey = {
   community: 'community',
 } as const;
 
-export type AnalyticsEventInputLinkKey = typeof AnalyticsEventInputLinkKey[keyof typeof AnalyticsEventInputLinkKey];
-
-
-export const AnalyticsEventInputLinkKey = {
-  home: 'home',
-  metro: 'metro',
-  hotels: 'hotels',
-  food: 'food',
-  attractions: 'attractions',
-  markets: 'markets',
-  dashboard: 'dashboard',
-  profile: 'profile',
-  trips: 'trips',
-  community: 'community',
-  feedback: 'feedback',
-  other: 'other',
-  external: 'external',
-  google_maps: 'google_maps',
-  hotel_booking: 'hotel_booking',
-  download: 'download',
-  social: 'social',
-  route_planner: 'route_planner',
-  other_button: 'other_button',
-} as const;
-
-export type AnalyticsEventInputDeviceCategory = typeof AnalyticsEventInputDeviceCategory[keyof typeof AnalyticsEventInputDeviceCategory];
-
-
-export const AnalyticsEventInputDeviceCategory = {
-  mobile: 'mobile',
-  tablet: 'tablet',
-  desktop: 'desktop',
-  unknown: 'unknown',
-} as const;
-
-export type AnalyticsEventInputBrowserCategory = typeof AnalyticsEventInputBrowserCategory[keyof typeof AnalyticsEventInputBrowserCategory];
-
-
-export const AnalyticsEventInputBrowserCategory = {
-  chrome: 'chrome',
-  safari: 'safari',
-  firefox: 'firefox',
-  edge: 'edge',
-  other: 'other',
-} as const;
-
-export type AnalyticsEventInputSourceCategory = typeof AnalyticsEventInputSourceCategory[keyof typeof AnalyticsEventInputSourceCategory];
-
-
-export const AnalyticsEventInputSourceCategory = {
-  direct: 'direct',
-  search: 'search',
-  social: 'social',
-  referral: 'referral',
-  unknown: 'unknown',
-} as const;
-
-export interface AnalyticsEventInput {
-  visitorId: string;
-  sessionId: string;
-  eventType: AnalyticsEventInputEventType;
-  pageKey?: AnalyticsEventInputPageKey;
-  featureKey?: AnalyticsEventInputFeatureKey;
-  linkKey?: AnalyticsEventInputLinkKey;
-  /**
-     * @minimum 0
-     * @maximum 86400
-     */
-  durationSeconds?: number;
-  deviceCategory?: AnalyticsEventInputDeviceCategory;
-  browserCategory?: AnalyticsEventInputBrowserCategory;
-  sourceCategory?: AnalyticsEventInputSourceCategory;
+export interface AggregateAnalyticsEventInput {
+  eventType: AggregateAnalyticsEventInputEventType;
+  pageKey: AggregateAnalyticsEventInputPageKey;
+  featureKey?: AggregateAnalyticsEventInputFeatureKey;
 }
 
-export interface AnalyticsEventReceipt {
+export interface AggregateAnalyticsEventReceipt {
   accepted: boolean;
+}
+
+export interface AggregateAnalyticsCountry {
+  /**
+     * @minLength 2
+     * @maxLength 2
+     */
+  countryCode: string;
+  pageViews: number;
+}
+
+export interface AggregateAnalyticsPage {
+  pageKey: string;
+  views: number;
+}
+
+export interface AggregateAnalyticsFeature {
+  pageKey: string;
+  featureKey: string;
+  uses: number;
+}
+
+export interface AdminAggregateAnalyticsReport {
+  days: number;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  fromDay: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  throughDay: string;
+  pageViews: number;
+  featureUses: number;
+  countries: AggregateAnalyticsCountry[];
+  pages: AggregateAnalyticsPage[];
+  features: AggregateAnalyticsFeature[];
 }
 
 export interface AnalyticsForgetInput {
@@ -2069,10 +2028,10 @@ export interface AdminIntelligenceQuestionInput {
 }
 
 export type AdminIntelligenceAnswerDataWindows = {
-  traffic24Hours: string;
+  trafficCurrentBangkokDay: string;
   traffic30Days: string;
   apiMetrics24Hours: string;
-  previousComparison24Hours: string;
+  previousComparisonBangkokDay: string;
   incidentWindow: string;
 };
 
@@ -2197,8 +2156,8 @@ export const AdminTrafficForecastConfidence = {
 export interface AdminTrafficForecast {
   available: boolean;
   /** @nullable */
-  projectedVisitorsNext7Days: number | null;
-  previous7DayVisitors: number;
+  projectedPageViewsNext7Days: number | null;
+  previous7DayPageViews: number;
   direction: AdminTrafficForecastDirection;
   confidence: AdminTrafficForecastConfidence;
   activeDays: number;
@@ -2206,9 +2165,10 @@ export interface AdminTrafficForecast {
   reason: string;
 }
 
-export interface AdminDailyVisitorPoint {
+export interface AdminDailyPageViewPoint {
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
   day: string;
-  visitors: number;
+  pageViews: number;
 }
 
 export type AdminMetricAnomalyStatus = typeof AdminMetricAnomalyStatus[keyof typeof AdminMetricAnomalyStatus];
@@ -2236,7 +2196,7 @@ export type AdminThresholdAlertKey = typeof AdminThresholdAlertKey[keyof typeof 
 export const AdminThresholdAlertKey = {
   'api-error-rate': 'api-error-rate',
   'api-latency': 'api-latency',
-  'visitor-spike': 'visitor-spike',
+  'page-view-spike': 'page-view-spike',
   'rate-limited-volume': 'rate-limited-volume',
 } as const;
 
@@ -2264,8 +2224,11 @@ export interface AdminIntelligenceHealthSnapshot {
   generatedAt: string;
   health: AdminHealthAssessment;
   signals: AdminIntelligenceHealthSnapshotSignals;
-  trafficTrend: AdminTrafficForecast;
-  dailyVisitorSeries: AdminDailyVisitorPoint[];
+  pageViewTrend: AdminTrafficForecast;
+  dailyPageViewSeries: AdminDailyPageViewPoint[];
+  topPages: AggregateAnalyticsPage[];
+  topFeatures: AggregateAnalyticsFeature[];
+  topCountries: AggregateAnalyticsCountry[];
   anomalies: AdminMetricAnomaly[];
   thresholdAlerts: AdminThresholdAlert[];
   alertThresholds: AdminAlertThresholds;
@@ -2462,64 +2425,6 @@ export interface AdminMonitoringSnapshot {
   restarts: AdminMonitoringSnapshotRestartsItem[];
   retentionDays: number;
   notes: string[];
-}
-
-export type BrowserTelemetryInputPageKey = typeof BrowserTelemetryInputPageKey[keyof typeof BrowserTelemetryInputPageKey];
-
-
-export const BrowserTelemetryInputPageKey = {
-  home: 'home',
-  metro: 'metro',
-  hotels: 'hotels',
-  food: 'food',
-  attractions: 'attractions',
-  markets: 'markets',
-  dashboard: 'dashboard',
-  feedback: 'feedback',
-  other: 'other',
-} as const;
-
-export type BrowserTelemetryInputDevice = typeof BrowserTelemetryInputDevice[keyof typeof BrowserTelemetryInputDevice];
-
-
-export const BrowserTelemetryInputDevice = {
-  mobile: 'mobile',
-  tablet: 'tablet',
-  desktop: 'desktop',
-} as const;
-
-export type BrowserTelemetryMetricName = typeof BrowserTelemetryMetricName[keyof typeof BrowserTelemetryMetricName];
-
-
-export const BrowserTelemetryMetricName = {
-  FCP: 'FCP',
-  LCP: 'LCP',
-  INP: 'INP',
-  CLS: 'CLS',
-  TTFB: 'TTFB',
-  JS_ERROR: 'JS_ERROR',
-  REJECTION: 'REJECTION',
-  IMAGE_ERROR: 'IMAGE_ERROR',
-} as const;
-
-export interface BrowserTelemetryMetric {
-  name: BrowserTelemetryMetricName;
-  /**
-     * @minimum 0
-     * @maximum 3600000
-     */
-  value: number;
-}
-
-export interface BrowserTelemetryInput {
-  consent: true;
-  pageKey: BrowserTelemetryInputPageKey;
-  device: BrowserTelemetryInputDevice;
-  /**
-     * @minItems 1
-     * @maxItems 5
-     */
-  metrics: BrowserTelemetryMetric[];
 }
 
 export interface BrowserPerformanceAggregate {
@@ -4092,72 +3997,17 @@ export const GetBangkokMapPlacesCategory = {
   Metro_stations: 'Metro stations',
 } as const;
 
-export type GetAdminAnalyticsParams = {
-range?: GetAdminAnalyticsRange;
-/**
- * Bangkok calendar date for a custom report range, inclusive
- */
-startDate?: string;
-/**
- * Bangkok calendar date for a custom report range, inclusive
- */
-endDate?: string;
-/**
- * Page number for the anonymous session drill-down
- * @minimum 1
- * @maximum 100000
- */
-sessionPage?: number;
+export type GetAdminAggregateAnalyticsParams = {
+days?: GetAdminAggregateAnalyticsDays;
 };
 
-export type GetAdminAnalyticsRange = typeof GetAdminAnalyticsRange[keyof typeof GetAdminAnalyticsRange];
+export type GetAdminAggregateAnalyticsDays = typeof GetAdminAggregateAnalyticsDays[keyof typeof GetAdminAggregateAnalyticsDays];
 
 
-export const GetAdminAnalyticsRange = {
-  today: 'today',
-  yesterday: 'yesterday',
-  '7d': '7d',
-  '30d': '30d',
-  '90d': '90d',
-  thisMonth: 'thisMonth',
-  lastMonth: 'lastMonth',
-  custom: 'custom',
-} as const;
-
-export type GetAdminAnalyticsJourneysParams = {
-range?: GetAdminAnalyticsJourneysRange;
-/**
- * Bangkok calendar date for a custom report range, inclusive
- */
-startDate?: string;
-/**
- * Bangkok calendar date for a custom report range, inclusive
- */
-endDate?: string;
-/**
- * Page number for the anonymous session export
- * @minimum 1
- * @maximum 100000
- */
-sessionPage?: number;
-/**
- * Fixes the export snapshot so new sessions do not shift later pages
- */
-asOf?: string;
-};
-
-export type GetAdminAnalyticsJourneysRange = typeof GetAdminAnalyticsJourneysRange[keyof typeof GetAdminAnalyticsJourneysRange];
-
-
-export const GetAdminAnalyticsJourneysRange = {
-  today: 'today',
-  yesterday: 'yesterday',
-  '7d': '7d',
-  '30d': '30d',
-  '90d': '90d',
-  thisMonth: 'thisMonth',
-  lastMonth: 'lastMonth',
-  custom: 'custom',
+export const GetAdminAggregateAnalyticsDays = {
+  NUMBER_7: 7,
+  NUMBER_30: 30,
+  NUMBER_90: 90,
 } as const;
 
 export type GetAdminSecurityActivityReportParams = {
