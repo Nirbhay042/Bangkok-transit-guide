@@ -6356,6 +6356,13 @@ main[style*="min-height: 100dvh"] {
   gap: 12px;
 }
 
+.admin-overview-meta {
+  margin: -4px 0 0;
+  color: #69766a;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
 .admin-subscriptions-shortcut {
   display: flex;
   align-items: center;
@@ -6573,6 +6580,11 @@ main[style*="min-height: 100dvh"] {
   font-size: 11px;
 }
 
+.admin-overview-registrations .admin-table {
+  min-width: 0;
+  table-layout: fixed;
+}
+
 .admin-table th,
 .admin-table td {
   padding: 12px 14px;
@@ -6777,9 +6789,39 @@ main[style*="min-height: 100dvh"] {
     padding: 12px;
   }
 
+  .admin-overview .admin-metric {
+    min-height: 88px;
+    gap: 10px;
+  }
+
+  .admin-overview .admin-metric strong {
+    font-size: 22px;
+  }
+
   .admin-metric > span {
     align-items: flex-start;
     font-size: 10px;
+  }
+
+  .admin-overview-registrations .admin-table th,
+  .admin-overview-registrations .admin-table td {
+    padding: 9px 8px;
+  }
+
+  .admin-overview-registrations .admin-table th:first-child {
+    width: 62%;
+  }
+
+  .admin-overview-registrations .admin-table th:nth-child(2) {
+    width: 38%;
+  }
+
+  .admin-overview-registrations .admin-table td:first-child {
+    min-width: 0;
+  }
+
+  .admin-overview-registrations .admin-table td:nth-child(2) {
+    overflow-wrap: anywhere;
   }
 
   .admin-system-grid {

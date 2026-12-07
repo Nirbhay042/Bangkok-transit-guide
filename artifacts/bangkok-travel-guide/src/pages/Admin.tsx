@@ -209,6 +209,16 @@ function formatDuration(seconds: number): string {
   return days ? `${days}d ${hours}h` : hours ? `${hours}h ${minutes}m` : `${minutes}m`;
 }
 
+function formatAdminCount(value: number | undefined): string {
+  return typeof value === "number" && Number.isFinite(value) ? value.toLocaleString() : "—";
+}
+
+function formatHeapSize(bytes: number | undefined): string {
+  return typeof bytes === "number" && Number.isFinite(bytes) && bytes >= 0
+    ? `${Math.floor(bytes / 1024 / 1024)} MB`
+    : "—";
+}
+
 export default function Admin() {
   const { isLoaded, isSignedIn } = useAuth();
   const cache = useQueryClient();
@@ -442,6 +452,9 @@ export default function Admin() {
     { label: "Registered accounts", value: summary?.users, Icon: Users },
     { label: "Saved traveler profiles", value: summary?.travelerProfiles, Icon: ShieldCheck },
     { label: "Trip plans", value: summary?.tripPlans, Icon: Activity },
+    { label: "Published reviews", value: summary?.publishedReviews, Icon: CheckCircle2 },
+    { label: "Discussions", value: summary?.discussions, Icon: MessageSquare },
+    { label: "Traveler photos", value: summary?.travelerPhotos, Icon: Eye },
     { label: "Open content reports", value: summary?.pendingReports, Icon: Flag },
     { label: "Open server incidents", value: summary?.activeErrors, Icon: AlertTriangle },
     { label: "Errors in 24 hours", value: summary?.errorsLast24Hours, Icon: FileClock },
@@ -485,14 +498,15 @@ export default function Admin() {
         {feedback && <p className="admin-feedback" role="status">{feedback}</p>}
 
         {tab === "overview" && (
-          <section className="admin-section" aria-label="Site overview">
+          <section className="admin-section admin-overview" aria-label="Site overview">
             {overview.isLoading ? <LoadingPanel label="Loading site activity" /> : overview.isError ? <ErrorPanel message={adminErrorMessage(overview.error, "The site overview could not be loaded.")} retry={() => overview.refetch()} /> : (
               <>
+                <p className="admin-overview-meta">Database counts refresh every 30 seconds; account-directory counts may lag up to 60 seconds · Updated {formatDate(overview.dataUpdatedAt)}</p>
                 <div className="admin-metrics">
                   {metrics.map(({ label, value, Icon }) => (
-                    <article className="admin-metric" key={label}>
+                    <article className="admin-metric" key={label} data-testid={`admin-overview-metric-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>
                       <span><Icon size={17} aria-hidden="true" />{label}</span>
-                      <strong>{(value ?? 0).toLocaleString()}</strong>
+                      <strong>{formatAdminCount(value)}</strong>
                     </article>
                   ))}
                 </div>
@@ -512,13 +526,13 @@ export default function Admin() {
                   </article>
                   <article className="admin-system-card">
                     <span className="admin-system-icon"><Activity size={18} /></span>
-                    <div><strong>API process</strong><span className="admin-status is-healthy">running</span></div>
-                    <small>Uptime {formatDuration(summary?.system.uptimeSeconds ?? 0)} · Heap {(summary?.system.heapUsedBytes ?? 0) / 1024 / 1024 | 0} MB</small>
+                    <div><strong>Overview API</strong><span className={`admin-status ${overview.isSuccess ? "is-healthy" : "is-unavailable"}`}>{overview.isSuccess ? "responding" : "unavailable"}</span></div>
+                    <small>Uptime {typeof summary?.system.uptimeSeconds === "number" ? formatDuration(summary.system.uptimeSeconds) : "—"} · Heap {formatHeapSize(summary?.system.heapUsedBytes)}</small>
                   </article>
                   <article className="admin-system-card">
                     <span className="admin-system-icon"><AlertTriangle size={18} /></span>
-                    <div><strong>Email error alerts</strong><span className={`admin-status ${summary?.system.emailAlertsConfigured ? "is-healthy" : "is-unavailable"}`}>{summary?.system.emailAlertsConfigured ? "configured" : "not configured"}</span></div>
-                    <small>{summary?.system.emailAlertsConfigured ? "Resend alerts are enabled in production." : "Incidents are saved here; a verified sender is required for email."}</small>
+                    <div><strong>Email alert setup</strong><span className={`admin-status ${summary?.system.emailAlertsConfigured ? "is-healthy" : "is-unavailable"}`}>{summary?.system.emailAlertsConfigured ? "configured" : "not configured"}</span></div>
+                    <small>{summary?.system.emailAlertsConfigured ? "Provider, sender, and admin recipient are configured; delivery is not tested here." : "Incidents are saved here; provider, sender, and admin recipient setup is required for email."}</small>
                   </article>
                 </div>
                 <section className="admin-section" aria-label="Recent registrations">
@@ -527,12 +541,12 @@ export default function Admin() {
                     <button type="button" className="admin-action" onClick={() => selectTab("users")}>Open user management</button>
                   </div>
                   {summary?.recentRegistrations.length ? (
-                    <div className="admin-table-wrap">
+                    <div className="admin-table-wrap admin-overview-registrations">
                       <table className="admin-table">
                         <thead><tr><th>Traveler</th><th>Registered</th></tr></thead>
                         <tbody>{summary.recentRegistrations.map((user) => (
                           <tr key={user.id}>
-                            <td><strong>{user.name}</strong><span>{user.email ?? "No email address"}</span></td>
+                            <td><strong>{user.name === "Traveler" ? "Name not set" : user.name}</strong><span>{user.email ?? "No email address"}</span></td>
                             <td>{formatDate(user.createdAt)}</td>
                           </tr>
                         ))}</tbody>
