@@ -35,6 +35,7 @@ export * from "./systemErrorEvents";
 export * from "./adminAuditEvents";
 export * from "./siteFeedback";
 export * from "./siteAnalytics";
+export * from "./siteAnalyticsAggregates";
 export * from "./siteNotifications";
 export * from "./adminContent";
 export * from "./apiMetricBuckets";
