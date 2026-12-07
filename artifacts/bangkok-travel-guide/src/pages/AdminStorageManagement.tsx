@@ -98,6 +98,8 @@ export default function AdminStorageManagement() {
     return "";
   }, [currentIsFresh, data]);
   const currentNumbersAvailable = Boolean(data && currentIsFresh);
+  const hasRecordedMetrics = Boolean(data && data.currentBytes != null);
+  const latestSampleAt = data?.history.at(-1)?.sampledAt ?? null;
   const storagePhase = data && currentNumbersAvailable && data.currentStoragePercent != null
     ? data.currentStoragePercent >= data.settings.fullPercent ? 4
       : data.currentStoragePercent >= data.settings.blockPercent ? 3
@@ -202,6 +204,9 @@ export default function AdminStorageManagement() {
       </p></div>
       <span className="storage-health__config">{data.cloudflareApiConfigured ? "Cloudflare API ready" : "Cloudflare API not configured"} · {data.emailConfigured ? "Email ready" : "Email unavailable"}</span>
     </div>
+    {hasRecordedMetrics && !currentNumbersAvailable && <div className="storage-stale-note" role="status" data-testid="status-storage-last-reading">
+      Showing the last recorded sample from {formatDate(latestSampleAt)} for reference only. Cloudflare has not supplied a fresh sample yet; safe upload resumption remains disabled.
+    </div>}
 
     {data.protection.uploadsBlocked && <div className="storage-paused-banner" role="alert" data-testid="status-uploads-paused">
       <Pause size={17} /><div><strong>New uploads are paused</strong><p>{data.protection.reason || "Uploads are currently blocked by storage protection."} <span>Mode: {data.protection.mode.replaceAll("_", " ")}.</span></p></div>
@@ -225,11 +230,11 @@ export default function AdminStorageManagement() {
     </div>}
 
     <div className="storage-metrics">
-      <Metric label="Current storage used" value={currentNumbersAvailable ? formatGigabytes(data.currentBytes) : "Unavailable"} detail={currentNumbersAvailable ? `${formatBytes(data.currentMetadataBytes)} metadata · ${formatNumber(data.objectCount)} objects` : "Requires a fresh successful sync"} icon={HardDrive} testId="metric-storage-current-bytes" />
-      <Metric label="Observed GB-month estimate" value={currentNumbersAvailable && data.observedGbMonthEstimate != null ? `${data.observedGbMonthEstimate.toLocaleString(undefined, { maximumFractionDigits: 2 })} GB` : "Unavailable"} detail="Average of observed daily peaks so far" icon={Activity} testId="metric-storage-gb-month" />
+      <Metric label={currentNumbersAvailable ? "Current storage used" : "Last recorded storage"} value={hasRecordedMetrics ? formatGigabytes(data.currentBytes) : "Unavailable"} detail={currentNumbersAvailable ? `${formatBytes(data.currentMetadataBytes)} metadata · ${formatNumber(data.objectCount)} objects` : hasRecordedMetrics ? `${formatBytes(data.currentMetadataBytes)} metadata · ${formatNumber(data.objectCount)} objects · stale` : "Requires a fresh successful sync"} icon={HardDrive} testId="metric-storage-current-bytes" />
+      <Metric label="Observed GB-month estimate" value={data.observedGbMonthEstimate != null ? `${data.observedGbMonthEstimate.toLocaleString(undefined, { maximumFractionDigits: 2 })} GB` : "Unavailable"} detail={currentNumbersAvailable ? "Average of observed daily peaks so far" : "Historical estimate · not a current reading"} icon={Activity} testId="metric-storage-gb-month" />
       <Metric label="Projected remaining allowance" value={currentNumbersAvailable && data.projectedGbMonthEstimate != null ? `${Math.max(0, data.allowanceGbMonth - data.projectedGbMonthEstimate).toFixed(2)} GB` : "Unavailable"} detail="Assumes today's storage level persists" icon={Database} testId="metric-storage-remaining-estimate" />
-      <Metric label="Current bytes vs allowance" value={currentNumbersAvailable && data.currentStoragePercent != null ? `${data.currentStoragePercent.toFixed(1)}%` : "Unavailable"} detail={currentNumbersAvailable ? "Point-in-time capacity, not billing usage" : "Not presenting old samples as current"} icon={HardDrive} testId="metric-storage-percent" />
-      <Metric label="Pending multipart uploads" value={currentNumbersAvailable ? formatNumber(data.pendingMultipartUploads) : "Unavailable"} detail={data.bucketName ? `Bucket ${data.bucketName}` : "Bucket not configured"} icon={UploadCloud} testId="metric-storage-multipart" />
+      <Metric label={currentNumbersAvailable ? "Current bytes vs allowance" : "Last sample vs allowance"} value={data.currentStoragePercent != null ? `${data.currentStoragePercent.toFixed(1)}%` : "Unavailable"} detail={currentNumbersAvailable ? "Point-in-time capacity, not billing usage" : hasRecordedMetrics ? `Historical only · ${formatDate(latestSampleAt)}` : "No storage sample recorded"} icon={HardDrive} testId="metric-storage-percent" />
+      <Metric label="Pending multipart uploads" value={hasRecordedMetrics ? formatNumber(data.pendingMultipartUploads) : "Unavailable"} detail={data.bucketName ? `Bucket ${data.bucketName}${currentNumbersAvailable ? "" : " · last sample"}` : "Bucket not configured"} icon={UploadCloud} testId="metric-storage-multipart" />
     </div>
     <p className="storage-explainer" data-testid="text-storage-estimate-note"><CircleHelp size={15} /> Stored bytes are the latest point-in-time volume. Observed GB-month is the average of daily peaks seen so far; the level-held projection assumes today's volume persists. Neither is a forecast of future changes or an invoice. Cloudflare analytics may be delayed, so uploads fail closed when readings are missing or stale.</p>
 
@@ -244,12 +249,12 @@ export default function AdminStorageManagement() {
           <div className="storage-chart__caption"><span>Historical samples only</span><span>Latest {formatDate(chartPoints.at(-1)?.sampledAt)}</span></div>
         </div> : <div className="storage-empty" data-testid="storage-history-empty"><Activity size={19} /><p>No storage samples yet. Sync metrics to begin the history.</p></div>}
         <div className="storage-operations">
-          <span><b>Class A · 1M free monthly</b>{formatNumber(currentNumbersAvailable ? data.classAOperations : null)}</span>
-          <span><b>Class B · 10M free monthly</b>{formatNumber(currentNumbersAvailable ? data.classBOperations : null)}</span>
-          <span><b>Uploaded</b>{currentNumbersAvailable ? formatBytes(data.bytesUploaded) : "Unavailable"}</span>
-          <span><b>Downloaded</b>{currentNumbersAvailable ? formatBytes(data.bytesDownloaded) : "Unavailable"}</span>
+          <span><b>Class A · 1M free monthly</b>{formatNumber(data.classAOperations)}</span>
+          <span><b>Class B · 10M free monthly</b>{formatNumber(data.classBOperations)}</span>
+          <span><b>Uploaded</b>{formatBytes(data.bytesUploaded)}</span>
+          <span><b>Downloaded</b>{formatBytes(data.bytesDownloaded)}</span>
         </div>
-        <p className="storage-operations-note" data-testid="text-storage-bandwidth-limit">Cloudflare bandwidth analytics omit transfers smaller than 100 KiB; operation and bandwidth totals are not invoice amounts.</p>
+        <p className="storage-operations-note" data-testid="text-storage-bandwidth-limit">{currentNumbersAvailable ? "" : "Last recorded totals only. "}Cloudflare bandwidth analytics omit transfers smaller than 100 KiB; operation and bandwidth totals are not invoice amounts.</p>
       </section>
       <section className="storage-card" aria-label="Storage protection controls">
         <div className="storage-card__heading"><div><span className="storage-overline">UPLOAD SAFEGUARDS</span><h3>Protection state</h3></div><ShieldCheck size={19} /></div>

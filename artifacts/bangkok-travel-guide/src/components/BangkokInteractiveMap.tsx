@@ -75,7 +75,6 @@ type ClickedMapLocation = {
   imageCredit?: string;
   loading: boolean;
 };
-const EMPTY_MAP_PLACES: BangkokMapPlace[] = [];
 const ignoreMapViewportChange = () => {};
 
 function normalizePlaceName(name: string) {
@@ -249,6 +248,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const [hotelAttempt, setHotelAttempt] = useState(0);
   const knownMapPlacesRef = useRef<BangkokMapPlace[]>(mapPlacesCache?.places ?? []);
   const [search, setSearch] = useState('');
+  const [activeCategory, setActiveCategory] = useState<MapCategory | 'All'>('All');
   const [searchOpen, setSearchOpen] = useState(false);
   const [geocodedResults, setGeocodedResults] = useState<GeocodedBangkokLocation[]>([]);
   const [geocodeStatus, setGeocodeStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
@@ -535,6 +535,16 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const availableCategories = useMemo(
     () => mapCategories.filter((category) => category === 'Hotels' || allPlaces.some((place) => place.category === category)),
     [allPlaces],
+  );
+  const visibleMapPlaces = useMemo(() => {
+    const places = nearbyPanelOpen ? nearbyPlaces : allPlaces;
+    return activeCategory === 'All'
+      ? places
+      : places.filter((place) => place.category === activeCategory);
+  }, [activeCategory, allPlaces, nearbyPanelOpen, nearbyPlaces]);
+  const visibleMapStations = useMemo(
+    () => railStationPlaces.filter((place) => activeCategory === 'All' || place.category === activeCategory),
+    [activeCategory, railStationPlaces],
   );
   const matchingPlaces = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
@@ -2002,6 +2012,35 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         <button type="button" onClick={() => setSelectedGeocodedLocation(null)}>Clear pin</button>
       </div>}
 
+      <section className="bangkok-map__filter-panel" aria-label="Filter map places">
+        <div className="bangkok-map__filter-heading">
+          <span>Explore by category</span>
+          <span>{activeCategory === 'All' ? 'All places' : activeCategory}</span>
+        </div>
+        <div className="bangkok-map__filters" role="group" aria-label="Map place categories">
+          <button
+            type="button"
+            className="bangkok-map__filter"
+            aria-pressed={activeCategory === 'All'}
+            onClick={() => setActiveCategory('All')}
+            data-testid="button-map-category-all"
+          >All</button>
+          {availableCategories.map((category) => (
+            <button
+              type="button"
+              className="bangkok-map__filter"
+              key={category}
+              aria-pressed={activeCategory === category}
+              onClick={() => setActiveCategory(category)}
+              data-testid={`button-map-category-${category.toLowerCase().replaceAll(' ', '-')}`}
+            >
+              <CategorySymbol category={category} className="bangkok-map__filter-mark" />
+              {category}
+            </button>
+          ))}
+        </div>
+      </section>
+
       <div className={`bangkok-map__workspace${selectedMapPlace || selectedGeocodedLocation || clickedMapLocation ? ' has-selection' : ''}`} ref={mapWrapRef}>
         {(selectedMapPlace || selectedGeocodedLocation || clickedMapLocation) && <aside
           className={`bangkok-map__side-panel${mobileDetailPanelCollapsed ? ' is-collapsed' : ''}`}
@@ -2226,7 +2265,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
             theme={mapTheme}
             maxBounds={WORLD_MAP_BOUNDS}
             minZoom={MAP_MIN_ZOOM}
-            visiblePlaces={nearbyPanelOpen ? nearbyPlaces : EMPTY_MAP_PLACES}
+            visiblePlaces={visibleMapPlaces}
             pinnedMapLocations={visiblePinnedMapLocations}
             routeCoordinates={selectedRoute?.status === 'ready' ? selectedRoute.coordinates : undefined}
             trackingTrailCoordinates={trackingTrailCoordinates}
@@ -2283,10 +2322,10 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
             locale={locale}
             mapView="street"
             theme={mapTheme}
-            stationPlaces={railStationPlaces}
+            stationPlaces={visibleMapStations}
             maxBounds={WORLD_MAP_BOUNDS}
             minZoom={MAP_MIN_ZOOM}
-            visiblePlaces={nearbyPanelOpen ? nearbyPlaces : EMPTY_MAP_PLACES}
+            visiblePlaces={visibleMapPlaces.filter((place) => place.category !== 'Metro stations')}
             pinnedMapLocations={visiblePinnedMapLocations}
             routeCoordinates={selectedRoute?.status === 'ready' ? selectedRoute.coordinates : undefined}
             trackingTrailCoordinates={trackingTrailCoordinates}

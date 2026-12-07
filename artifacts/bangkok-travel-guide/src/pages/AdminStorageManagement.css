@@ -31,6 +31,7 @@
 .storage-health strong,.storage-paused-banner strong { display:block; font-size:12px; }
 .storage-health p,.storage-paused-banner p { margin:3px 0 0; font-size:11px; line-height:1.5; overflow-wrap:anywhere; }
 .storage-health__config { margin-left:auto; color:var(--storage-muted); font:9px var(--app-font-mono); text-align:right; }
+.storage-stale-note { padding:10px 12px; border:1px solid #ead5ae; background:#fff8e9; color:#755526; font-size:11px; line-height:1.5; }
 .storage-threshold-banner { display:flex; align-items:flex-start; gap:11px; padding:12px 15px; border:1px solid; }
 .storage-threshold-banner > svg { flex:none; margin-top:1px; }
 .storage-threshold-banner strong { display:block; font-size:11px; }
