@@ -3659,13 +3659,11 @@ components:
         name: { type: string }
         firstName: { type: string }
         lastName: { type: string }
-        username: { type: ["string", "null"] }
         createdAt: { type: integer }
         lastSignInAt: { type: ["integer", "null"] }
         banned: { type: boolean }
-        locked: { type: boolean }
         emailVerified: { type: boolean }
-      required: [id, email, name, firstName, lastName, username, createdAt, lastSignInAt, banned, locked, emailVerified]
+      required: [id, email, name, firstName, lastName, createdAt, lastSignInAt, banned, emailVerified]
     AdminUserList:
       type: object
       properties:

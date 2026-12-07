@@ -278,7 +278,13 @@ router.get("/admin/users", requireAuth, requireAdmin, async (req, res): Promise<
     }
     const users = filterAndSortFirebaseUsers(await listFirebaseUsers(), query, status, sort);
     res.json({
-      users: users.slice(page * USER_PAGE_SIZE, (page + 1) * USER_PAGE_SIZE).map(firebaseUserSummary),
+      users: users.slice(page * USER_PAGE_SIZE, (page + 1) * USER_PAGE_SIZE).map((user) => {
+        const summary = firebaseUserSummary(user);
+        return {
+          ...summary,
+          name: summary.firstName || summary.lastName ? summary.name : "Name not set",
+        };
+      }),
       total: users.length,
       page,
       pageSize: USER_PAGE_SIZE,
@@ -300,17 +306,16 @@ router.get("/admin/users/export", requireAuth, requireAdmin, async (req, res): P
   try {
     const users = filterAndSortFirebaseUsers(await listFirebaseUsers(), query, status, sort);
     const rows = [
-      ["User ID", "Name", "Username", "Email", "Email verified", "Status", "Registered", "Last sign-in"],
+      ["User ID", "Name", "Email", "Email verified", "Status", "Registered", "Last sign-in"],
       ...users.map((user) => {
         const summary = firebaseUserSummary(user);
         return [
           summary.id,
-          summary.name,
-          summary.username,
+          summary.firstName || summary.lastName ? summary.name : "Name not set",
           summary.email,
           summary.emailVerified ? "Yes" : "No",
-          summary.banned ? "Suspended" : summary.locked ? "Locked" : "Active",
-          new Date(summary.createdAt).toISOString(),
+          summary.banned ? "Suspended" : "Active",
+          summary.createdAt ? new Date(summary.createdAt).toISOString() : "",
           summary.lastSignInAt ? new Date(summary.lastSignInAt).toISOString() : "",
         ];
       }),

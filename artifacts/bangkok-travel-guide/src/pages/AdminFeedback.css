@@ -189,13 +189,42 @@
   gap: 6px;
 }
 
+.admin-section[aria-label="User directory"] .admin-user-capability-note {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f1;
+  border-radius: 9px;
+  background: #f7f9fc;
+  color: #617089;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.admin-section[aria-label="User directory"] .admin-user-mobile-hint {
+  display: none;
+}
+
 @media (max-width: 560px) {
   .admin-feedback-summary { grid-template-columns: 1fr 1fr; gap: 8px; }
   .admin-feedback-summary article { padding: 13px; }
   .admin-feedback-entry { padding: 13px; }
-  .admin-user-tools { align-items: stretch; flex-direction: column; }
-  .admin-user-filter select { width: 100%; }
-  .admin-invite-form > input { flex-basis: 100%; }
+  .admin-section[aria-label="User directory"] .admin-user-tools { align-items: stretch; flex-direction: column; }
+  .admin-section[aria-label="User directory"] .admin-user-filter select { width: 100%; min-height: 44px; font-size: 16px; }
+  .admin-section[aria-label="User directory"] .admin-search input { min-height: 44px; font-size: 16px; }
+  .admin-section[aria-label="User directory"] .admin-invite-form,
+  .admin-section[aria-label="User directory"] .admin-edit-user { align-items: stretch; }
+  .admin-section[aria-label="User directory"] .admin-invite-form > label { flex-basis: 100%; }
+  .admin-section[aria-label="User directory"] .admin-invite-form > input { flex-basis: 100%; min-height: 44px; font-size: 16px; }
+  .admin-section[aria-label="User directory"] .admin-edit-user > label { flex-basis: 100%; }
+  .admin-section[aria-label="User directory"] .admin-edit-user input { min-height: 44px; font-size: 16px; }
+  .admin-section[aria-label="User directory"] .admin-action { min-height: 44px; }
+  .admin-section[aria-label="User directory"] .admin-user-tools .admin-action,
+  .admin-section[aria-label="User directory"] .admin-invite-form .admin-action,
+  .admin-section[aria-label="User directory"] .admin-edit-user .admin-action { width: 100%; }
+  .admin-section[aria-label="User directory"] .admin-user-actions { min-width: 390px; }
+  .admin-section[aria-label="User directory"] .admin-user-mobile-hint { display: block; margin: 0; color: #69778c; font-size: 10px; }
+  .admin-section[aria-label="User directory"] .admin-pagination { justify-content: space-between; }
+  .admin-section[aria-label="User directory"] .admin-pagination button { min-height: 44px; flex: 1 1 100px; }
 }
 
 .admin-sessions { display: grid; gap: 10px; margin: 14px 0; padding: 14px; border: 1px solid #dce3ec; border-radius: 12px; background: #f7f9fc; }

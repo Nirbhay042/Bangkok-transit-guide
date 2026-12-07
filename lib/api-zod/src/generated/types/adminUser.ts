@@ -13,12 +13,9 @@ export interface AdminUser {
   name: string;
   firstName: string;
   lastName: string;
-  /** @nullable */
-  username: string | null;
   createdAt: number;
   /** @nullable */
   lastSignInAt: number | null;
   banned: boolean;
-  locked: boolean;
   emailVerified: boolean;
 }

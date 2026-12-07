@@ -13,19 +13,18 @@ export function firebaseUserDate(value: string | undefined): number | null {
 
 export function firebaseUserSummary(user: UserRecord) {
   const email = user.email ?? null;
-  const name = user.displayName?.trim() || "Traveler";
-  const [firstName = "", ...lastNameParts] = name === "Traveler" ? [] : name.split(/\s+/);
+  const displayName = user.displayName?.trim() ?? "";
+  const name = displayName || "Traveler";
+  const [firstName = "", ...lastNameParts] = displayName ? displayName.split(/\s+/) : [];
   return {
     id: user.uid,
     email,
     name,
     firstName,
     lastName: lastNameParts.join(" "),
-    username: email?.split("@", 1)[0] ?? null,
     createdAt: firebaseUserDate(user.metadata.creationTime) ?? 0,
     lastSignInAt: firebaseUserDate(user.metadata.lastSignInTime),
     banned: user.disabled,
-    locked: false,
     emailVerified: user.emailVerified,
   };
 }

@@ -21,7 +21,6 @@ import {
   Flag,
   MessageSquare,
   Pencil,
-  MonitorSmartphone,
   RefreshCw,
   Search,
   ShieldCheck,
@@ -41,7 +40,6 @@ const AdminContentWorkspace = lazy(() => import("./AdminContentWorkspace"));
 const AdminNotificationsWorkspace = lazy(() => import("./AdminNotificationsWorkspace"));
 const AdminMonitoring = lazy(() => import("./AdminMonitoring"));
 const AdminBrowserPerformance = lazy(() => import("./AdminBrowserPerformance"));
-const AdminUserSessions = lazy(() => import("./AdminUserSessions"));
 const AdminFeedbackWorkspace = lazy(() => import("./AdminFeedbackWorkspace"));
 const AdminIntelligencePanel = lazy(() => import("./AdminIntelligence"));
 const AdminSubscriptions = lazy(() => import("./AdminSubscriptions"));
@@ -79,11 +77,9 @@ type AdminUser = {
   name: string;
   firstName: string;
   lastName: string;
-  username: string | null;
   createdAt: number;
   lastSignInAt: number | null;
   banned: boolean;
-  locked: boolean;
   emailVerified: boolean;
 };
 type UserList = { users: AdminUser[]; total: number; page: number; pageSize: number };
@@ -232,7 +228,6 @@ export default function Admin() {
   const [editUser, setEditUser] = useState<AdminUser | null>(null);
   const [editFirstName, setEditFirstName] = useState("");
   const [editLastName, setEditLastName] = useState("");
-  const [sessionUser, setSessionUser] = useState<AdminUser | null>(null);
   const [auditDays, setAuditDays] = useState("30");
   const [refreshing, setRefreshing] = useState(false);
 
@@ -576,7 +571,7 @@ export default function Admin() {
           <section className="admin-section" aria-label="User directory">
             <div className="admin-section-heading">
               <div><span className="mini-label">ACCOUNT MANAGEMENT</span><h2>Traveler accounts</h2></div>
-              <span>{users.data?.total ?? 0} matching accounts</span>
+              <span>{users.isLoading ? "Loading accounts…" : users.isError ? "Account count unavailable" : `${users.data?.total ?? 0} matching accounts`}</span>
             </div>
             <div className="admin-user-tools">
               <label className="admin-search"><Search size={16} /><input value={search} onChange={(event) => { setSearch(event.target.value); setPage(0); }} placeholder="Search name, email, or user ID" aria-label="Search user accounts" /></label>
@@ -608,6 +603,7 @@ export default function Admin() {
               <button className="admin-action" type="submit" disabled={inviteUser.isPending}><UserPlus size={15} />{inviteUser.isPending ? "Sending…" : "Send invite"}</button>
               <p>Firebase sends account setup instructions; travelers choose their own password. Admins cannot view or set passwords.</p>
             </form>
+            <p className="admin-user-capability-note">Firebase Auth does not provide per-device session details. Suspend an account to block sign-in across devices.</p>
             {editUser && (
               <form className="admin-edit-user" onSubmit={(event) => {
                 event.preventDefault();
@@ -620,31 +616,26 @@ export default function Admin() {
                 <button className="admin-action" type="button" onClick={() => setEditUser(null)}>Cancel</button>
               </form>
             )}
-            {sessionUser && (
-              <Suspense fallback={<LoadingPanel label="Loading account sessions" />}>
-                <AdminUserSessions key={sessionUser.id} userId={sessionUser.id} label={sessionUser.email ?? sessionUser.name} onClose={() => setSessionUser(null)} />
-              </Suspense>
-            )}
             {users.isLoading ? <LoadingPanel label="Loading accounts" /> : users.isError ? <ErrorPanel message={adminErrorMessage(users.error, "User accounts could not be loaded.")} retry={() => users.refetch()} /> : (
               <>
+                <p className="admin-user-mobile-hint">On a phone, swipe the account table sideways to reach all actions.</p>
                 <div className="admin-table-wrap">
                   <table className="admin-table">
                     <thead><tr><th>Traveler</th><th>Joined</th><th>Last sign-in</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead>
                     <tbody>{users.data?.users.map((user) => (
                       <tr key={user.id}>
-                        <td><strong>{user.name}</strong><span>{user.username ? `@${user.username} · ` : ""}{user.id}</span></td>
-                        <td>{formatDate(user.createdAt)}</td>
+                        <td><strong>{user.name}</strong><span>{user.id}</span></td>
+                        <td>{user.createdAt ? formatDate(user.createdAt) : "Not reported"}</td>
                         <td>{formatDate(user.lastSignInAt)}</td>
                         <td><span>{user.email ?? "No email"}</span><span className={`admin-status ${user.emailVerified ? "is-healthy" : "is-unavailable"}`}>{user.emailVerified ? "verified" : "unverified"}</span></td>
-                        <td><span className={`admin-status ${user.banned || user.locked ? "is-unavailable" : "is-healthy"}`}>{user.banned ? "suspended" : user.locked ? "locked" : "active"}</span></td>
+                        <td><span className={`admin-status ${user.banned ? "is-unavailable" : "is-healthy"}`}>{user.banned ? "suspended" : "active"}</span></td>
                         <td className="admin-user-actions">
                           <button className="admin-action" type="button" onClick={() => {
                             setEditUser(user);
                             setEditFirstName(user.firstName);
                             setEditLastName(user.lastName);
                           }}><Pencil size={14} />Edit</button>
-                          <button className="admin-action" type="button" onClick={() => setSessionUser(user)} data-testid={`button-sessions-${user.id}`}><MonitorSmartphone size={14} />Active sessions</button>
-                          <button className={user.banned ? "admin-action" : "admin-action is-danger"} type="button" disabled={userAction.isPending || user.locked} onClick={() => {
+                          <button className={user.banned ? "admin-action" : "admin-action is-danger"} type="button" disabled={userAction.isPending} onClick={() => {
                           const action = user.banned ? "unban" : "ban";
                           const confirmed = window.confirm(user.banned ? "Restore this traveler account?" : "Suspend this traveler account? The traveler will lose sign-in access until restored.");
                           if (confirmed) userAction.mutate({ id: user.id, action });

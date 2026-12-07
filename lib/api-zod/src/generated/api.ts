@@ -2095,11 +2095,9 @@ export const ListAdminUsersResponse = zod.object({
   "name": zod.string(),
   "firstName": zod.string(),
   "lastName": zod.string(),
-  "username": zod.string().nullable(),
   "createdAt": zod.number().int(),
   "lastSignInAt": zod.number().int().nullable(),
   "banned": zod.boolean(),
-  "locked": zod.boolean(),
   "emailVerified": zod.boolean()
 })),
   "total": zod.number().int(),
@@ -2166,11 +2164,9 @@ export const UpdateAdminUserProfileResponse = zod.object({
   "name": zod.string(),
   "firstName": zod.string(),
   "lastName": zod.string(),
-  "username": zod.string().nullable(),
   "createdAt": zod.number().int(),
   "lastSignInAt": zod.number().int().nullable(),
   "banned": zod.boolean(),
-  "locked": zod.boolean(),
   "emailVerified": zod.boolean()
 })
 
