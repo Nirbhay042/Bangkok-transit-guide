@@ -714,27 +714,14 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const fromAnchor = firstRoutePoint ?? (selectedFrom ? getStationAnchor(selectedFrom.name) : null);
   const toAnchor = lastRoutePoint ?? (selectedTo ? getStationAnchor(selectedTo.name) : null);
 
-  function clampMapPan(x: number, y: number, zoom: number) {
-    const viewport = mapViewportRef.current;
-    const canvas = mapCanvasRef.current;
-    if (!viewport || !canvas) return { x, y };
-    const maxX = Math.max(0, (canvas.offsetWidth * zoom - viewport.clientWidth) / 2);
-    const maxY = Math.max(0, (canvas.offsetHeight * zoom - viewport.clientHeight) / 2);
-    return {
-      x: Math.max(-maxX, Math.min(maxX, x)),
-      y: Math.max(-maxY, Math.min(maxY, y)),
-    };
-  }
-
   function applyMapTransform(zoom: number, pan: { x: number; y: number }, syncState = true) {
     const boundedZoom = Math.max(MIN_MAP_ZOOM, Math.min(MAX_MAP_ZOOM, Number(zoom.toFixed(2))));
-    const boundedPan = clampMapPan(pan.x, pan.y, boundedZoom);
     mapZoomRef.current = boundedZoom;
-    mapPanRef.current = boundedPan;
+    mapPanRef.current = pan;
     const canvas = mapCanvasRef.current;
     canvas?.style.setProperty('--map-zoom', String(boundedZoom));
-    canvas?.style.setProperty('--map-pan-x', `${boundedPan.x}px`);
-    canvas?.style.setProperty('--map-pan-y', `${boundedPan.y}px`);
+    canvas?.style.setProperty('--map-pan-x', `${pan.x}px`);
+    canvas?.style.setProperty('--map-pan-y', `${pan.y}px`);
     if (syncState) setMapZoom(boundedZoom);
   }
 
@@ -836,8 +823,11 @@ export function MetroSections({ section }: { section: MetroSection }) {
       const zoom = Math.max(MIN_MAP_ZOOM, Math.min(MAX_MAP_ZOOM, pinchStart.zoom * distance / pinchStart.distance));
       const mapPointX = (pinchStart.midpointX - pinchStart.panX) / pinchStart.zoom;
       const mapPointY = (pinchStart.midpointY - pinchStart.panY) / pinchStart.zoom;
-      const pan = clampMapPan(midpointX - mapPointX * zoom, midpointY - mapPointY * zoom, zoom);
-      pendingTransform = { zoom, ...pan };
+      pendingTransform = {
+        zoom,
+        x: midpointX - mapPointX * zoom,
+        y: midpointY - mapPointY * zoom,
+      };
       if (zoomFrame !== null) return;
       zoomFrame = window.requestAnimationFrame(() => {
         zoomFrame = null;
@@ -1026,8 +1016,11 @@ export function MetroSections({ section }: { section: MetroSection }) {
       }
     }
     if (drag.moved) {
-      const pan = clampMapPan(drag.panX + deltaX, drag.panY + deltaY, mapZoomRef.current);
-      pendingMapPanRef.current = { pointerId: event.pointerId, ...pan };
+      pendingMapPanRef.current = {
+        pointerId: event.pointerId,
+        x: drag.panX + deltaX,
+        y: drag.panY + deltaY,
+      };
       if (mapPanFrameRef.current === null) {
         mapPanFrameRef.current = window.requestAnimationFrame(() => {
           mapPanFrameRef.current = null;
@@ -1286,7 +1279,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 onPointerUp={handleMapPointerEnd}
                 onPointerCancel={handleMapPointerEnd}
                 role="region"
-                aria-label="Bangkok transit map. Click a location to show its name. Select labels to copy. Pinch to zoom on touchscreens, or hold Control or Command while scrolling."
+                aria-label="Bangkok transit map. Drag to move the map. Click a location to show its name. Select labels to copy. Pinch to zoom on touchscreens, or hold Control or Command while scrolling."
               >
                 <div
                   className={`metro-timings-map-canvas${route ? ' has-active-route' : ''}`}
@@ -1323,11 +1316,15 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 <button type="button" onClick={() => zoomMapBy(-0.5)} disabled={mapZoom <= MIN_MAP_ZOOM} aria-label="Zoom map out">
                   −
                 </button>
-                <span aria-live="polite">{Math.round(mapZoom * 100)}%</span>
                 <button type="button" onClick={() => zoomMapBy(0.5)} disabled={mapZoom >= MAX_MAP_ZOOM} aria-label="Zoom in to read map labels">
                   +
                 </button>
-                <button type="button" onClick={resetMapZoom} disabled={mapZoom === 1} aria-label="Reset map zoom">
+                <button
+                  type="button"
+                  onClick={resetMapZoom}
+                  disabled={mapZoom === 1 && mapPanRef.current.x === 0 && mapPanRef.current.y === 0}
+                  aria-label="Reset map position and zoom"
+                >
                   ↺
                 </button>
               </div>

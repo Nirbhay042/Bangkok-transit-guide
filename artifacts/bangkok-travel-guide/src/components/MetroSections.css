@@ -687,13 +687,6 @@
   opacity: 0.42;
 }
 
-.metro-map-zoom-controls span {
-  min-width: 42px;
-  color: #fff;
-  font: 500 11px/1 var(--app-font-sans, sans-serif);
-  text-align: center;
-}
-
 .metro-map-copy-status {
   min-height: 1.35em;
   margin-top: 3px;
