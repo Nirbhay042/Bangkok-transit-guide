@@ -134,6 +134,10 @@ function looksLikeJson(text: string): boolean {
   return trimmed.startsWith("{") || trimmed.startsWith("[");
 }
 
+function looksLikeMarkup(text: string): boolean {
+  return /^\s*(?:<!doctype\b|<!--|<[a-z][\w:-]*(?:\s|>|\/))/i.test(text);
+}
+
 function buildErrorMessage(response: Response): string {
   if (response.status === 401) return "Please sign in to continue.";
   if (response.status === 403) return "You do not have permission to complete this action.";
@@ -214,8 +218,7 @@ async function parseJsonBody(
   try {
     return JSON.parse(normalized);
   } catch (cause) {
-    const isHtml = /^(?:<!doctype\s+html|<html[\s>])/i.test(normalized.trimStart());
-    throw new ResponseParseError(response, isHtml ? "" : raw, cause, requestInfo);
+    throw new ResponseParseError(response, looksLikeMarkup(normalized) ? "" : raw, cause, requestInfo);
   }
 }
 
@@ -239,7 +242,7 @@ async function parseErrorBody(response: Response, method: string): Promise<unkno
     return null;
   }
 
-  if (getMediaType(response.headers) === "text/html" || /^(?:<!doctype\s+html|<html[\s>])/i.test(trimmed)) {
+  if (getMediaType(response.headers) === "text/html" || looksLikeMarkup(trimmed)) {
     return null;
   }
 
@@ -269,6 +272,10 @@ async function parseSuccessBody(
 ): Promise<unknown> {
   if (hasNoBody(response, requestInfo.method)) {
     return null;
+  }
+
+  if (getMediaType(response.headers) === "text/html") {
+    throw new ResponseParseError(response, "", null, requestInfo);
   }
 
   const effectiveType =

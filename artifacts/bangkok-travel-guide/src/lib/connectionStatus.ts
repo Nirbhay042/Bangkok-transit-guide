@@ -81,6 +81,6 @@ export function useConnectionStatus(): ConnectionStatus {
 
 export function routeNeedsLiveConnection(path: string): boolean {
   const pathname = path.split(/[?#]/, 1)[0].replace(/\/+$/, '') || '/';
-  return /^\/(?:sign-in|sign-up|dashboard|profile|notifications|settings|subscribe|trips|shared-trips|community|photos|moderation|admin|content)(?:\/|$)/i
+  return /^\/(?:sign-in|sign-up|dashboard|profile|notifications|settings|subscribe|trips|shared-trips|community|photos|moderation|admin|content|guide\/areas)(?:\/|$)/i
     .test(pathname);
 }
