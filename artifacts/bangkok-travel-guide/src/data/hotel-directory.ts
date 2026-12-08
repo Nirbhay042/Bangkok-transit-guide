@@ -57,6 +57,14 @@ const licensedHotelPhotos: Record<string, {
     license: 'CC BY 2.0',
     licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
   },
+  'agoda-baiyokeskyhotel': {
+    file: 'hotel-licensed/baiyoke-sky-hotel.webp',
+    alt: 'Baiyoke Sky Hotel tower in Bangkok',
+    creator: 'Khaosaming',
+    source: 'https://commons.wikimedia.org/wiki/File:Baiyoke_Tower_II_Bangkok_Thailand.jpg',
+    license: 'CC BY-SA 3.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+  },
   'agoda-citadinessukhumvit11': {
     file: 'hotel-licensed/citadines-sukhumvit-11.webp',
     alt: 'Pool and fitness area at Citadines Bangkok Sukhumvit 11',
@@ -64,6 +72,14 @@ const licensedHotelPhotos: Record<string, {
     source: 'https://commons.wikimedia.org/wiki/File:Citadines_Bangkok_Sukhumvit_11.jpg',
     license: 'Public domain',
     licenseUrl: 'https://en.wikipedia.org/wiki/Public_domain',
+  },
+  'agoda-centuryparkhotelbangkok': {
+    file: 'hotel-licensed/century-park-hotel.webp',
+    alt: 'Century Park Hotel in Bangkok',
+    creator: 'Jen Hunter',
+    source: 'https://commons.wikimedia.org/wiki/File:Century_Park_Hotel_Bangkok.jpg',
+    license: 'CC BY 2.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
   },
   'agoda-holidayinnbangkokbyihg': {
     file: 'hotel-licensed/holiday-inn-bangkok.webp',
@@ -73,6 +89,30 @@ const licensedHotelPhotos: Record<string, {
     license: 'CC0 1.0',
     licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
   },
+  'agoda-hotelroyalbangkok': {
+    file: 'hotel-licensed/hotel-royal-bangkok.webp',
+    alt: 'Hotel Royal Bangkok entrance',
+    creator: 'Syced',
+    source: 'https://commons.wikimedia.org/wiki/File:Hotel_Royal_Bangkok.jpg',
+    license: 'CC0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  },
+  'agoda-khaosanpalacehotel': {
+    file: 'hotel-licensed/khaosan-palace-hotel.webp',
+    alt: 'Khaosan Palace Hotel exterior on Khaosan Road',
+    creator: 'calflier001',
+    source: 'https://commons.wikimedia.org/wiki/File:KHOSAN_PALACE_HOTEL_BANGKOK_THAILAND_FEB_2012_(6840975860).jpg',
+    license: 'CC BY-SA 2.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0/',
+  },
+  'agoda-nanahotelbangkok': {
+    file: 'hotel-licensed/nana-hotel-bangkok.webp',
+    alt: 'Nana Hotel Bangkok entrance on Sukhumvit Road',
+    creator: 'Blemished Paradise',
+    source: 'https://commons.wikimedia.org/wiki/File:Nana_Hotel,_Bangkok_(37572118150).jpg',
+    license: 'CC BY-SA 2.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0/',
+  },
   'agoda-ibisbangkoksiam': {
     file: 'hotel-licensed/ibis-bangkok-siam.webp',
     alt: 'Ibis Siam Hotel on a Bangkok street',
@@ -80,6 +120,14 @@ const licensedHotelPhotos: Record<string, {
     source: 'https://www.flickr.com/photos/44098626@N00/2174356223',
     license: 'CC BY-SA 2.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0/',
+  },
+  'agoda-lebuaatstatetower': {
+    file: 'hotel-licensed/lebua-state-tower.webp',
+    alt: 'The Dome rooftop at lebua at State Tower in Bangkok',
+    creator: 'Na derdingseben',
+    source: 'https://commons.wikimedia.org/wiki/File:Lebua_at_State_Tower_IMG_1402_01.jpg',
+    license: 'CC BY-SA 3.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
   },
   'agoda-novotelbangkokonsiamsquarehotel': {
     file: 'hotel-licensed/novotel-bangkok-siam-square.webp',
@@ -97,6 +145,14 @@ const licensedHotelPhotos: Record<string, {
     license: 'Public domain',
     licenseUrl: 'https://en.wikipedia.org/wiki/Public_domain',
   },
+  'agoda-zaynhotelbangkok': {
+    file: 'hotel-licensed/zayn-hotel-bangkok.webp',
+    alt: 'Zayn Hotel Bangkok building and entrance',
+    creator: 'Syced',
+    source: 'https://commons.wikimedia.org/wiki/File:Zayn_Hotel_Bangkok.jpg',
+    license: 'CC0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  },
   'agoda-thegrandfourwingsconventionhotel': {
     file: 'hotel-licensed/grand-fourwings.webp',
     alt: 'Grand Fourwings Convention Hotel building',
@@ -104,6 +160,14 @@ const licensedHotelPhotos: Record<string, {
     source: 'https://commons.wikimedia.org/wiki/File:The_Grand_Fourwings_Convention_Hotel_Bangkok.jpg',
     license: 'CC0 1.0',
     licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  },
+  'agoda-tongtarariverviewhotel': {
+    file: 'hotel-licensed/tongtara-riverview-hotel.webp',
+    alt: 'Tongtara Riverview Hotel building in Bangkok',
+    creator: 'Mj-bird',
+    source: 'https://commons.wikimedia.org/wiki/File:Tongtara_Riverview_Hotel_in_Bangkok%2C.jpg',
+    license: 'CC BY-SA 3.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
   },
 };
 
