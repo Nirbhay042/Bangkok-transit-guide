@@ -134,41 +134,11 @@ function looksLikeJson(text: string): boolean {
   return trimmed.startsWith("{") || trimmed.startsWith("[");
 }
 
-function getStringField(value: unknown, key: string): string | undefined {
-  if (!value || typeof value !== "object") return undefined;
-
-  const candidate = (value as Record<string, unknown>)[key];
-  if (typeof candidate !== "string") return undefined;
-
-  const trimmed = candidate.trim();
-  return trimmed === "" ? undefined : trimmed;
-}
-
-function truncate(text: string, maxLength = 300): string {
-  return text.length > maxLength ? `${text.slice(0, maxLength - 1)}…` : text;
-}
-
-function buildErrorMessage(response: Response, data: unknown): string {
-  const prefix = `HTTP ${response.status} ${response.statusText}`;
-
-  if (typeof data === "string") {
-    const text = data.trim();
-    return text ? `${prefix}: ${truncate(text)}` : prefix;
-  }
-
-  const title = getStringField(data, "title");
-  const detail = getStringField(data, "detail");
-  const message =
-    getStringField(data, "message") ??
-    getStringField(data, "error_description") ??
-    getStringField(data, "error");
-
-  if (title && detail) return `${prefix}: ${title} — ${detail}`;
-  if (detail) return `${prefix}: ${detail}`;
-  if (message) return `${prefix}: ${message}`;
-  if (title) return `${prefix}: ${title}`;
-
-  return prefix;
+function buildErrorMessage(response: Response): string {
+  if (response.status === 401) return "Please sign in to continue.";
+  if (response.status === 403) return "You do not have permission to complete this action.";
+  if (response.status >= 500) return "The service is temporarily unavailable. Please try again.";
+  return "The request could not be completed. Check your details and try again.";
 }
 
 export class ApiError<T = unknown> extends Error {
@@ -186,7 +156,7 @@ export class ApiError<T = unknown> extends Error {
     data: T | null,
     requestInfo: { method: string; url: string },
   ) {
-    super(buildErrorMessage(response, data));
+    super(buildErrorMessage(response));
     Object.setPrototypeOf(this, new.target.prototype);
 
     this.status = response.status;
@@ -216,10 +186,7 @@ export class ResponseParseError extends Error {
     cause: unknown,
     requestInfo: { method: string; url: string },
   ) {
-    super(
-      `Failed to parse response from ${requestInfo.method} ${response.url || requestInfo.url} ` +
-        `(${response.status} ${response.statusText}) as JSON`,
-    );
+    super("The server response could not be read. Please try again.");
     Object.setPrototypeOf(this, new.target.prototype);
 
     this.status = response.status;
@@ -247,7 +214,8 @@ async function parseJsonBody(
   try {
     return JSON.parse(normalized);
   } catch (cause) {
-    throw new ResponseParseError(response, raw, cause, requestInfo);
+    const isHtml = /^(?:<!doctype\s+html|<html[\s>])/i.test(normalized.trimStart());
+    throw new ResponseParseError(response, isHtml ? "" : raw, cause, requestInfo);
   }
 }
 
@@ -268,6 +236,10 @@ async function parseErrorBody(response: Response, method: string): Promise<unkno
   const trimmed = normalized.trim();
 
   if (trimmed === "") {
+    return null;
+  }
+
+  if (getMediaType(response.headers) === "text/html" || /^(?:<!doctype\s+html|<html[\s>])/i.test(trimmed)) {
     return null;
   }
 

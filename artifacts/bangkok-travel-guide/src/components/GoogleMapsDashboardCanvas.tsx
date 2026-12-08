@@ -709,16 +709,7 @@ export default function GoogleMapsDashboardCanvas(props: Props) {
       } catch (error) {
         if (disposed || authFailed || window.__bangkokTransitGuideGoogleMapsAuthFailed) return;
         console.error('Google Maps could not initialize.', error);
-        const message = error instanceof Error ? error.message : '';
-        if (message.includes('API key is not configured')) {
-          showError('Google Maps API key is missing from this app environment. Set VITE_GOOGLE_MAPS_API_KEY in Replit Secrets, then restart the web workflow.');
-        } else if (/not authorized|referer|api key|billing|ApiTargetBlocked|ApiNotActivated/i.test(message)) {
-          showError('Google rejected this Maps key. Allow this site’s HTTPS referrer and permit Maps JavaScript API, Geocoding API, and Routes API in the key restrictions, then reload.');
-        } else {
-          showError(message.includes('failed to download')
-            ? message
-            : 'Google Maps loaded unsuccessfully. Check the restricted key selected for this app, Maps JavaScript API, billing, and allowed website domains.');
-        }
+        showError('The map could not be loaded. Check your connection and try again.');
       }
     })();
 

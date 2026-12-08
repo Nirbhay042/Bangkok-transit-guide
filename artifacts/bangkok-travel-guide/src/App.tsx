@@ -1,9 +1,18 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
-import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { Link, Route, Router as WouterRouter, Switch, useLocation } from 'wouter';
 import Profile from './pages/Profile';
+import { ErrorBoundary, type ErrorFallbackProps } from './components/error-boundary';
+import { ConnectionStatusNotice } from './components/ConnectionStatusNotice';
 import { FirebaseAuthProvider, useAuth } from './lib/auth-client';
 import { hasSignupConsent, SIGNUP_CONSENT_SESSION_KEY, storeSignupConsent } from './lib/auth-consent';
+import {
+  isConnectionFailure,
+  reportConnectionIssue,
+  reportConnectionRestored,
+  routeNeedsLiveConnection,
+  useConnectionStatus,
+} from './lib/connectionStatus';
 const Home = lazy(() => import('./pages/Home'));
 const MetroSections = lazy(() => import('./components/MetroSections').then((module) => ({ default: module.MetroSections })));
 const GuideCategoryPage = lazy(() => import('./pages/GuideCategoryPage'));
@@ -37,9 +46,22 @@ import { SiteAnalyticsManager } from './components/SiteAnalytics';
 import { SeoManager } from './components/SeoManager';
 import { LanguageProvider } from './i18n/LanguageProvider';
 import { LanguageMenu } from './i18n/LanguageMenu';
+import './components/OfflineRouteNotice.css';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 const queryClient = new QueryClient({
+  queryCache: new QueryCache({
+    onError: (error) => {
+      if (isConnectionFailure(error)) reportConnectionIssue();
+    },
+    onSuccess: reportConnectionRestored,
+  }),
+  mutationCache: new MutationCache({
+    onError: (error) => {
+      if (isConnectionFailure(error)) reportConnectionIssue();
+    },
+    onSuccess: reportConnectionRestored,
+  }),
   defaultOptions: { queries: { retry: 1, staleTime: 30_000, refetchOnWindowFocus: false } },
 });
 
@@ -201,31 +223,97 @@ function SignUpPage() {
   );
 }
 
+function OfflineRouteNotice() {
+  return (
+    <main className="offline-route-notice" data-testid="offline-route-notice">
+      <section>
+        <span className="offline-route-notice__icon" aria-hidden="true">!</span>
+        <p className="offline-route-notice__eyebrow">CONNECTION NEEDED</p>
+        <h1>This page needs an internet connection</h1>
+        <p>Check your Wi-Fi and try again. Saved guide pages may still be available while you are offline.</p>
+        <button type="button" onClick={() => window.location.reload()} data-testid="button-retry-offline-route">
+          Try again
+        </button>
+        <nav aria-label="Pages available from the guide">
+          <Link href="/">Home</Link>
+          <Link href="/guide/metro">Metro guide</Link>
+          <Link href="/guide/areas">Area guides</Link>
+        </nav>
+      </section>
+    </main>
+  );
+}
+
+function RouteLoadFallback({ resetError }: ErrorFallbackProps) {
+  const offline = typeof navigator !== 'undefined' && !navigator.onLine;
+  return (
+    <main className="offline-route-notice" role="alert" data-testid="route-load-error">
+      <section>
+        <span className="offline-route-notice__icon" aria-hidden="true">!</span>
+        <p className="offline-route-notice__eyebrow">{offline ? 'CONNECTION NEEDED' : 'PAGE UNAVAILABLE'}</p>
+        <h1>{offline ? "You're offline" : "This page couldn't be opened"}</h1>
+        <p>
+          {offline
+            ? 'This page needs files or live data that are not available offline. Check your Wi-Fi and try again.'
+            : 'The page did not finish loading. Reload it or return to the guide.'}
+        </p>
+        <button type="button" onClick={() => { resetError(); window.location.reload(); }} data-testid="button-reload-page">
+          Reload page
+        </button>
+        <Link className="offline-route-notice__home" href="/">Back to the guide</Link>
+      </section>
+    </main>
+  );
+}
+
+function RouteLoadingFallback() {
+  const [slowConnection, setSlowConnection] = useState(false);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setSlowConnection(true), 8_000);
+    return () => window.clearTimeout(timeout);
+  }, []);
+
+  return (
+    <div className="route-loading" role="status" aria-live="polite" aria-label="Loading Bangkok Transit Guide">
+      <span className="route-loading__loader" aria-hidden="true">
+        <span className="route-loading__brand">
+          <img src={`${import.meta.env.BASE_URL}bangkok-transit-guide-logo.png`} alt="" />
+        </span>
+        <span className="route-loading__spinner" />
+      </span>
+      {slowConnection && (
+        <p className="route-loading__slow-notice" data-testid="slow-load-notice">
+          This page is taking longer to load. Check your Wi-Fi, or retry.
+          <button type="button" onClick={() => window.location.reload()}>Retry</button>
+        </p>
+      )}
+    </div>
+  );
+}
+
 function AuthPages() {
   const [location] = useLocation();
   const isAuthRoute = location.startsWith('/sign-in') || location.startsWith('/sign-up');
   const [offlineAppReady, setOfflineAppReady] = useState(() => !isPwaRunningInstalled());
+  const connectionStatus = useConnectionStatus();
+  const requiresLiveConnection = routeNeedsLiveConnection(stripBase(location));
+  const offlineRoute = connectionStatus === 'offline' && requiresLiveConnection;
 
   return (
     <QueryClientProvider client={queryClient}>
       <SiteMotion />
       <AuthQueryClientCacheInvalidator />
       <PwaInstallPrompt onAppReadyChange={setOfflineAppReady} />
+      {!offlineRoute && <ConnectionStatusNotice status={connectionStatus} />}
       {!isAuthRoute && (
         <SiteAnalyticsManager />
       )}
       <SeoManager />
-      {offlineAppReady && <Suspense fallback={
-        <div className="route-loading" role="status" aria-label="Loading Bangkok Transit Guide">
-          <span className="route-loading__loader" aria-hidden="true">
-            <span className="route-loading__brand">
-              <img src={`${import.meta.env.BASE_URL}bangkok-transit-guide-logo.png`} alt="" />
-            </span>
-            <span className="route-loading__spinner" />
-          </span>
-        </div>
-      }>
-        <Switch>
+      {offlineAppReady && (
+        <ErrorBoundary resetKey={location} FallbackComponent={RouteLoadFallback}>
+          <Suspense fallback={<RouteLoadingFallback />}>
+            {offlineRoute ? <OfflineRouteNotice /> : <Switch>
           <Route path="/"><Home /></Route>
           <Route path="/photo-credits"><PhotoCreditsPage /></Route>
           <Route path="/privacy-policy"><PrivacyPolicyPage /></Route>
@@ -260,8 +348,10 @@ function AuthPages() {
           <Route path="/moderation"><FeatureAccessGate feature="Moderation"><Moderation /></FeatureAccessGate></Route>
           <Route path="/admin"><Admin /></Route>
           <Route component={NotFound} />
-        </Switch>
-      </Suspense>}
+            </Switch>}
+          </Suspense>
+        </ErrorBoundary>
+      )}
     </QueryClientProvider>
   );
 }

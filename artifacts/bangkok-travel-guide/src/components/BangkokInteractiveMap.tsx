@@ -6,7 +6,7 @@ import GoogleMapsDashboardCanvas, { type GoogleMapsEngineStatus } from './Google
 import MapLibreDashboardCanvas from './MapLibreDashboardCanvas';
 import { BANGKOK_CITY_BOUNDS, bangkokMapPlaces, isPointInBangkok, mapCategories, type BangkokMapPlace, type MapCategory } from '../data/bangkok-map';
 import type { GuideCategory } from '../data/guide';
-import { fetchDashboardMapPlaces, getCachedDashboardMapPlaces, OverpassHotelsError } from '../lib/overpass-hotels';
+import { fetchDashboardMapPlaces, getCachedDashboardMapPlaces } from '../lib/overpass-hotels';
 import {
   searchBangkokHotelLocations,
   searchBangkokRestaurantLocations,
@@ -25,6 +25,7 @@ import {
 import { consumeSavedPlaceMapFocus, SAVED_PLACE_MAP_FOCUS_EVENT, type PendingSavedPlaceMapFocus } from '../lib/saved-place-map-handoff';
 import { boundsForPoints, extendMapBounds, padMapBounds, type DashboardMapController, type MapBounds } from '../lib/dashboard-map-controller';
 import { useLanguage } from '../i18n/LanguageProvider';
+import { getSafeErrorMessage } from '../lib/connectionStatus';
 import {
   getListMapSavedLocationsQueryKey,
   getListReviewSummariesQueryKey,
@@ -486,16 +487,10 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           return;
         }
         setHotelState('error');
-        const message = error instanceof OverpassHotelsError
-          ? error.message
-          : 'Bangkok listings could not be loaded from OpenStreetMap. The base map is still available.';
-        setHotelError(
-          message.includes('took too long')
-            || message.includes('The OpenStreetMap listings service is temporarily unavailable')
-            || message.includes('Could not reach the OpenStreetMap listings service')
-            ? ''
-            : message,
-        );
+        setHotelError(getSafeErrorMessage(
+          error,
+          'Bangkok listings could not be loaded. The base map is still available.',
+        ));
       });
     return () => {
       active = false;
@@ -652,7 +647,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
         return {
           mode,
           status: 'error',
-          errorMessage: error instanceof Error ? error.message : 'Route could not be calculated.',
+          errorMessage: getSafeErrorMessage(error, 'Route could not be calculated. Check your connection and try again.'),
         };
       }
     })).then((results) => {
@@ -739,7 +734,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
       setTransitRoute({
         mode: 'transit',
         status: 'error',
-        errorMessage: error instanceof Error ? error.message : 'MOTIS transit directions could not be calculated.',
+        errorMessage: getSafeErrorMessage(error, 'Transit directions could not be calculated. Check your connection and try again.'),
       });
     });
 
@@ -1851,7 +1846,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     } catch (error) {
       if (controller.signal.aborted) return;
       setNearbySearchStatus('error');
-      setNearbySearchError(error instanceof Error ? error.message : 'Nearby places could not be loaded. Please try again.');
+      setNearbySearchError(getSafeErrorMessage(error, 'Nearby places could not be loaded. Check your connection and try again.'));
     }
   };
 

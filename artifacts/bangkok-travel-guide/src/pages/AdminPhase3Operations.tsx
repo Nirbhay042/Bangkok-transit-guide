@@ -305,7 +305,7 @@ export default function AdminPhase3Operations() {
                   setExcelExportError("");
                   setExcelExporting(true);
                   void downloadExcelReport(report).catch((error: unknown) => {
-                    setExcelExportError(error instanceof Error ? error.message : "Excel export failed.");
+                    setExcelExportError(adminErrorMessage(error, "The Excel export could not be created. Check your connection and try again."));
                   }).finally(() => setExcelExporting(false));
                 }}><FileSpreadsheet size={14} /> {excelExporting ? "Preparing…" : "Download Excel"}</button>
                 <button type="button" onClick={() => window.print()}><Printer size={14} /> Print / PDF</button>

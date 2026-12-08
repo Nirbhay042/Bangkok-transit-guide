@@ -14,6 +14,7 @@ import type { CurrentPremiumPass, PremiumPassCheckoutSession } from '@workspace/
 import { CalendarClock, Check, CircleAlert, CreditCard, LoaderCircle, ShieldCheck } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
 import { useAuth } from '../lib/auth-client';
+import { getSafeErrorMessage } from '../lib/connectionStatus';
 import './SubscriptionCheckout.css';
 
 type RazorpaySuccess = {
@@ -74,9 +75,7 @@ function formatDate(value: string | null | undefined) {
 }
 
 function errorMessage(error: unknown, fallback: string) {
-  if (error instanceof Error && error.message) return error.message;
-  if (error && typeof error === 'object' && 'message' in error && typeof error.message === 'string') return error.message;
-  return fallback;
+  return getSafeErrorMessage(error, fallback);
 }
 
 function waitFor(milliseconds: number) {

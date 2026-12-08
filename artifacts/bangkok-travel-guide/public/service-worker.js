@@ -15,6 +15,29 @@ const PUBLIC_SHELL_ASSETS = new Set([
   new URL('apple-touch-icon.png', APP_SCOPE).pathname,
 ]);
 const offlinePackDownloads = new Map();
+const OFFLINE_NAVIGATION_HTML = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6fb">
+  <title>Connection needed · Bangkok Transit Guide</title>
+  <style>
+    :root{color-scheme:light;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#172033;background:#f4f6fb}
+    *{box-sizing:border-box}body{min-height:100vh;margin:0;display:grid;place-items:center;padding:20px}
+    main{width:min(100%,520px);padding:32px;border:1px solid #dfe5f0;border-radius:20px;background:#fff;box-shadow:0 18px 52px #1f2f8417;text-align:center}
+    h1{margin:0;font-size:clamp(1.5rem,5vw,2rem)}p{color:#5b6474;line-height:1.6}
+    a{display:inline-flex;min-height:44px;align-items:center;padding:0 18px;border-radius:10px;background:#2457d6;color:#fff;font-weight:700;text-decoration:none}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>You're offline</h1>
+    <p>This page has not been saved on this device. Check your Wi-Fi and try again.</p>
+    <a href="${APP_SCOPE.href}">Retry</a>
+  </main>
+</body>
+</html>`;
 
 function postMessageSafely(port, message) {
   try {
@@ -281,7 +304,14 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       } catch {
-        return (await caches.match(APP_SHELL_URL)) ?? Response.error();
+        return (await caches.match(APP_SHELL_URL)) ?? new Response(OFFLINE_NAVIGATION_HTML, {
+          status: 503,
+          headers: {
+            'Content-Type': 'text/html; charset=utf-8',
+            'Cache-Control': 'no-store',
+            'X-Content-Type-Options': 'nosniff',
+          },
+        });
       }
     })());
     return;

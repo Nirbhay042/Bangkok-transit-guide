@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, Check, Clock3, ExternalLink } from "lucide-react";
 import { Link } from "wouter";
 import { AppShell, LoadingPanel } from "../components/AppShell";
+import { getSafeErrorMessage } from "../lib/connectionStatus";
 import "./Notifications.css";
 
 type Notification = {
@@ -17,7 +18,11 @@ type NotificationList = { items: Notification[]; unreadCount: number };
 
 async function getNotifications(): Promise<NotificationList> {
   const response = await fetch("/api/notifications", { credentials: "include", headers: { Accept: "application/json" } });
-  if (!response.ok) throw new Error(response.status === 401 ? "Sign in to view your notifications." : "Notifications could not be loaded.");
+  if (!response.ok) {
+    const error = new Error("Notifications could not be loaded.");
+    Object.assign(error, { status: response.status });
+    throw error;
+  }
   return response.json() as Promise<NotificationList>;
 }
 
@@ -61,7 +66,7 @@ export default function NotificationsPage() {
           </label>
         </div>
         {query.isLoading ? <LoadingPanel label="Loading notifications" /> : query.isError ? (
-          <div className="notification-empty" role="alert">{query.error.message}<button type="button" onClick={() => void query.refetch()}>Try again</button></div>
+          <div className="notification-empty" role="alert">{getSafeErrorMessage(query.error, "Notifications need an internet connection. Check your Wi-Fi and retry.")}<button type="button" onClick={() => void query.refetch()}>Try again</button></div>
         ) : items.length ? (
           <div className="notification-list">
             {items.map((item) => (
@@ -79,7 +84,7 @@ export default function NotificationsPage() {
             ))}
           </div>
         ) : <div className="notification-empty"><Bell size={22} /><strong>{filter === "unread" ? "No unread notifications." : "You're all caught up."}</strong><p>New updates will appear here.</p><Link href="/">Back to the guide <ExternalLink size={14} /></Link></div>}
-        {markRead.isError && <p className="notification-error" role="alert">{markRead.error.message}</p>}
+        {markRead.isError && <p className="notification-error" role="alert">{getSafeErrorMessage(markRead.error, "This notification could not be updated. Check your connection and retry.")}</p>}
       </section>
     </AppShell>
   );
