@@ -1,6 +1,7 @@
 import type { HotelVideoListing } from '../components/HotelVideoDirectory';
+import { followupHotelRows } from './hotel-video-listings-followup';
 
-type VideoHotelRow = readonly [
+export type VideoHotelRow = readonly [
   name: string,
   directoryId: string | null,
   starClass: string,
@@ -111,7 +112,12 @@ function formatInr(value: number | null) {
   return value === null ? '' : `₹${value.toLocaleString('en-IN')}`;
 }
 
-export const hotelVideoListings: HotelVideoListing[] = sourceRows.map(([
+const combinedRows = new Map<string, VideoHotelRow>();
+const rowKey = (row: VideoHotelRow) => row[1] ? `directory:${row[1]}` : `name:${slugify(row[0])}`;
+for (const row of sourceRows) combinedRows.set(rowKey(row), row);
+for (const row of followupHotelRows) combinedRows.set(rowKey(row), row);
+
+export const hotelVideoListings: HotelVideoListing[] = [...combinedRows.values()].map(([
   name,
   directoryId,
   starClass,
