@@ -32,6 +32,7 @@ const FirebaseSignUpForm = lazy(() => import('./pages/FirebaseAuthFlows').then((
 import { SiteMotion } from './components/SiteMotion';
 import { FeatureAccessGate } from './components/FeatureAccessGate';
 import { PwaInstallPrompt } from './components/PwaInstallPrompt';
+import { isPwaRunningInstalled } from './components/usePwaInstalledState';
 import { SiteAnalyticsManager } from './components/SiteAnalytics';
 import { SeoManager } from './components/SeoManager';
 import { LanguageProvider } from './i18n/LanguageProvider';
@@ -203,17 +204,18 @@ function SignUpPage() {
 function AuthPages() {
   const [location] = useLocation();
   const isAuthRoute = location.startsWith('/sign-in') || location.startsWith('/sign-up');
+  const [offlineAppReady, setOfflineAppReady] = useState(() => !isPwaRunningInstalled());
 
   return (
     <QueryClientProvider client={queryClient}>
       <SiteMotion />
       <AuthQueryClientCacheInvalidator />
-      <PwaInstallPrompt />
+      <PwaInstallPrompt onAppReadyChange={setOfflineAppReady} />
       {!isAuthRoute && (
         <SiteAnalyticsManager />
       )}
       <SeoManager />
-      <Suspense fallback={
+      {offlineAppReady && <Suspense fallback={
         <div className="route-loading" role="status" aria-label="Loading Bangkok Transit Guide">
           <span className="route-loading__loader" aria-hidden="true">
             <span className="route-loading__brand">
@@ -259,7 +261,7 @@ function AuthPages() {
           <Route path="/admin"><Admin /></Route>
           <Route component={NotFound} />
         </Switch>
-      </Suspense>
+      </Suspense>}
     </QueryClientProvider>
   );
 }

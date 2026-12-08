@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { OfflinePackDownload } from './OfflinePackDownload';
-import { PWA_DOWNLOAD_REQUEST_EVENT } from './pwaInstallEvents';
+import { PWA_DOWNLOAD_REQUEST_EVENT, requestOfflinePackDownload } from './pwaInstallEvents';
 import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
 import {
   ANDROID_TWA_PACKAGE_ID,
@@ -10,6 +10,10 @@ import {
   usePwaInstalledState,
 } from './usePwaInstalledState';
 import './PwaInstallPrompt.css';
+
+type PwaInstallPromptProps = {
+  onAppReadyChange?: (ready: boolean) => void;
+};
 
 const DISMISSED_UNTIL_KEY = 'bkk-guide-download-dismissed-until-v3';
 const DISMISS_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
@@ -35,27 +39,41 @@ function saveDismissal() {
   }
 }
 
-export function PwaInstallPrompt() {
+export function PwaInstallPrompt({ onAppReadyChange }: PwaInstallPromptProps) {
   const { locale } = useLanguage();
   const { installed, runningInstalled, installedAppKind, checkComplete } = usePwaInstalledState();
   const [visible, setVisible] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<InstallPromptEvent | null>(null);
+  const [showInstallHelp, setShowInstallHelp] = useState(false);
 
   const handleDownloadRequest = useCallback(() => {
     setVisible(true);
     const promptEvent = deferredPrompt;
-    if (!promptEvent) return;
+    if (!promptEvent) {
+      setShowInstallHelp(true);
+      return;
+    }
 
     setDeferredPrompt(null);
+    setShowInstallHelp(false);
     try {
       void promptEvent.prompt()
         .then(() => promptEvent.userChoice)
         .then((choice) => {
-          if (choice.outcome === 'accepted') notifyPwaInstalled();
+          if (choice.outcome === 'accepted') {
+            notifyPwaInstalled();
+            requestOfflinePackDownload();
+          } else {
+            setShowInstallHelp(true);
+          }
         })
-        .catch(() => setVisible(true));
+        .catch(() => {
+          setVisible(true);
+          setShowInstallHelp(true);
+        });
     } catch {
       setVisible(true);
+      setShowInstallHelp(true);
     }
   }, [deferredPrompt]);
 
@@ -66,6 +84,7 @@ export function PwaInstallPrompt() {
     const captureInstallPrompt = (event: Event) => {
       event.preventDefault();
       setDeferredPrompt(event as InstallPromptEvent);
+      setShowInstallHelp(false);
     };
     const onAppInstalled = () => {
       setDeferredPrompt(null);
@@ -99,18 +118,31 @@ export function PwaInstallPrompt() {
     window.location.assign(appUrl.href);
   };
 
-  if (!checkComplete || runningInstalled) return null;
+  if (!checkComplete) return null;
+
+  if (runningInstalled) {
+    return (
+      <OfflinePackDownload
+        installed
+        launchGate
+        onLaunchReadyChange={onAppReadyChange}
+      />
+    );
+  }
 
   return (
     <aside
       className="pwa-install-banner"
       role="region"
-      aria-label={installed ? getStaticTranslation(locale, 'Open in app') : getStaticTranslation(locale, 'Download as app')}
+      aria-label={installed ? getStaticTranslation(locale, 'Open as app') : getStaticTranslation(locale, 'Download as app')}
       data-testid="pwa-install-banner"
       hidden={!installed && !visible}
     >
       <>
         <OfflinePackDownload installed={installed} onOpenApp={openInstalledApp} />
+        {showInstallHelp && !installed && <p className="pwa-install-banner__help">
+          {getStaticTranslation(locale, 'On Android or desktop, open the browser menu and choose “Install app” or “Add to Home screen.”')}
+        </p>}
         {!installed && (
           <button
             className="pwa-install-banner__dismiss"

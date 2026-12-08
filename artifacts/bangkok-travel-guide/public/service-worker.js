@@ -62,7 +62,13 @@ async function getOfflinePackStatus() {
     }
   }));
 
-  return { cachedFiles, cachedBytes, totalFiles: assets.length, totalBytes };
+  return {
+    cachedFiles,
+    cachedBytes,
+    totalFiles: assets.length,
+    totalBytes,
+    downloadInProgress: offlinePackDownloads.size > 0,
+  };
 }
 
 async function downloadOfflinePack(port, operationId) {
@@ -184,11 +190,14 @@ self.addEventListener('message', (event) => {
     return;
   }
 
-  if (type === 'CANCEL_OFFLINE_PACK' && typeof operationId === 'string') {
-    const operation = offlinePackDownloads.get(operationId);
-    if (!operation) return;
-    operation.cancelled = true;
-    for (const controller of operation.controllers) controller.abort();
+  if (type === 'CANCEL_OFFLINE_PACK') {
+    const operations = typeof operationId === 'string'
+      ? [offlinePackDownloads.get(operationId)].filter(Boolean)
+      : [...offlinePackDownloads.values()];
+    for (const operation of operations) {
+      operation.cancelled = true;
+      for (const controller of operation.controllers) controller.abort();
+    }
   }
 });
 

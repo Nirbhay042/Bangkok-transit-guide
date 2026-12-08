@@ -34,6 +34,22 @@
   opacity: .65;
 }
 
+.offline-pack__cancel {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid #d6ddeb;
+  border-radius: 9px;
+  background: #fff;
+  color: #52617a;
+  font: 650 11px var(--app-font-sans, sans-serif);
+  cursor: pointer;
+}
+
+.offline-pack__cancel:hover {
+  border-color: #aab8ce;
+  background: #f6f8fc;
+}
+
 .offline-pack__status,
 .offline-pack__progress-group span {
   margin: 0;
@@ -71,6 +87,46 @@
   background: #1d4ed8;
 }
 
+.offline-pack-launch-gate {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(10, 20, 46, .92);
+  color: #172033;
+}
+
+.offline-pack-launch-gate__card {
+  display: grid;
+  gap: 14px;
+  width: min(100%, 440px);
+  padding: 28px;
+  border: 1px solid #d8e1ef;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .24);
+}
+
+.offline-pack-launch-gate__card h1 {
+  margin: 0;
+  font: 800 24px/1.15 var(--app-font-sans, sans-serif);
+  letter-spacing: -.03em;
+}
+
+.offline-pack-launch-gate__card > p {
+  margin: 0;
+  color: #5b6780;
+  font: 500 14px/1.5 var(--app-font-sans, sans-serif);
+}
+
+.offline-pack-launch-gate__card .offline-pack__button {
+  width: 100%;
+  min-height: 48px;
+  font-size: 13px;
+}
+
 @media (max-width: 640px) {
   .offline-pack {
     display: grid;
@@ -93,5 +149,18 @@
 
   .offline-pack__progress {
     width: 100%;
+  }
+
+  .offline-pack-launch-gate {
+    padding: 16px;
+  }
+
+  .offline-pack-launch-gate__card {
+    padding: 22px;
+    border-radius: 16px;
+  }
+
+  .offline-pack-launch-gate__card h1 {
+    font-size: 21px;
   }
 }
