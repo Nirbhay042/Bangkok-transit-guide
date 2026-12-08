@@ -8004,12 +8004,6 @@ main[style*="min-height: 100dvh"] {
 .community-message-composer textarea::placeholder {
   color: #78839a;
 }
-.community-composer-hint {
-  grid-column: 1 / -1;
-  margin-top: -10px;
-  color: var(--guide-copy);
-  font: 11px/1.35 var(--app-font-sans);
-}
 .community-composer-footer {
   display: flex;
   align-items: flex-end;

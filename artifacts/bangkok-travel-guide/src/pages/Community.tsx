@@ -298,10 +298,8 @@ export default function Community() {
           minLength={2}
           maxLength={4000}
           rows={2}
-          aria-describedby="community-message-hint"
           data-testid="input-community-message"
         />
-        <span id="community-message-hint" className="community-composer-hint">Write at least 2 characters to post.</span>
         <div className="community-composer-footer">
           <div className="community-category-control">
             <label className="sr-only" htmlFor="community-post-topic">Category</label>
