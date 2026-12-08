@@ -1,7 +1,10 @@
 import type { HotelVideoListing } from '../components/HotelVideoDirectory';
 import { followupHotelRows } from './hotel-video-listings-followup';
-import { recordingBatchHotelRows } from './hotel-video-listings-recording-batch';
-import { recordingBatchTwoHotelRows } from './hotel-video-listings-recording-batch';
+import {
+  recordingBatchHotelRows,
+  recordingBatchThreeHotelRows,
+  recordingBatchTwoHotelRows,
+} from './hotel-video-listings-recording-batch';
 
 export type VideoHotelRow = readonly [
   name: string,
@@ -120,6 +123,7 @@ for (const row of sourceRows) combinedRows.set(rowKey(row), row);
 for (const row of followupHotelRows) combinedRows.set(rowKey(row), row);
 for (const row of recordingBatchHotelRows) combinedRows.set(rowKey(row), row);
 for (const row of recordingBatchTwoHotelRows) combinedRows.set(rowKey(row), row);
+for (const row of recordingBatchThreeHotelRows) combinedRows.set(rowKey(row), row);
 
 export const hotelVideoListings: HotelVideoListing[] = [...combinedRows.values()].map(([
   name,
