@@ -1,0 +1,4928 @@
+[
+  [
+    "At Hua Lamphong Hotel",
+    null,
+    "3-star Hostel",
+    "China Town, Bangkok - 0.2 km to center",
+    "44 m from Hua Lamphong MRT Station",
+    [
+      "1.7 km from MBK Center (Ma Boon Khrong Center)",
+      "1.8 km from Jim Thompson House",
+      "MBK Center (Ma Boon Khrong Center)"
+    ],
+    3386,
+    3546,
+    5,
+    160,
+    160,
+    [
+      "Strong Wi Signai",
+      "Steps from Hua Lamphong MRT",
+      "Strong W.FI Signal",
+      "Newly renovated"
+    ],
+    [
+      "Agoda Preferred",
+      "Festival Season Special Price - Limited time only!",
+      "Festival Season Special Price"
+    ],
+    false,
+    ""
+  ],
+  [
+    "24 Inn at BTS Phrom Phong",
+    null,
+    "3-star Inn",
+    "Sukhumvit, Bangkok - City center",
+    "57 m from Phrom Phong BTS Station",
+    [
+      "4.2 km from Siam Paragon",
+      "4.6 km from MBK Center (Ma Boon Khrong Center)",
+      "Siam Paragon",
+      "MBK Center (Ma Boon Khrong Center)"
+    ],
+    5685,
+    11676,
+    49,
+    1151,
+    1151,
+    [
+      "Steps from Phrom Phong BTS",
+      "Emporium and major malls nearby",
+      "Newly renovated"
+    ],
+    [
+      "Boosted",
+      "Festival Season",
+      "Trip Savings discount applied!"
+    ],
+    false,
+    "Last booked 2 hrs ago"
+  ],
+  [
+    "Ratchada 17 Place",
+    null,
+    "3-star Serviced apartment",
+    "Ratchada, Bangkok - 3.7 km to center",
+    "623 m from Sutthisan MRT Station",
+    [
+      "2.8 km from Chatuchak Weekend Market",
+      "Chatuchak Weekend Market"
+    ],
+    1306,
+    2480,
+    40,
+    null,
+    1306,
+    [
+      "Aquarium View Outdoor Pool",
+      "Surrounded by 7-Elevens",
+      "Surrounded by 7-Elevens and Bars"
+    ],
+    [
+      "Best price for 3-star properties"
+    ],
+    false,
+    "Booked 28 times today"
+  ],
+  [
+    "P Residence Thonglor",
+    null,
+    "3-star Serviced apartment",
+    "Sukhumvit, Bangkok - City center",
+    "1.0 km from Khlong Tan",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    [
+      "Aquarium View Outdoor Pool",
+      "Surrounded by 7-Elevens and Bars"
+    ],
+    [
+      "Best price for 3-star properties"
+    ],
+    true,
+    "Booked 26 times today"
+  ],
+  [
+    "Marquis Hotel",
+    "agoda-marquishotel",
+    "5-star Hotel",
+    "Bang Kapi, Bangkok - 8.7 km to center",
+    "2.7 km from Yellow line Train station Lad Prao 101",
+    null,
+    3363,
+    3940,
+    15,
+    577,
+    577,
+    null,
+    [
+      "Best price for 5-star properties",
+      "Last booked 2 hrs ago"
+    ],
+    false,
+    "Last booked 2 hrs ago"
+  ],
+  [
+    "Nap Hotel Bangkok",
+    "agoda-naphotelbangkok",
+    "3-star Hotel",
+    "Pratunam, Bangkok - City center",
+    "379 m from Phaya Thai Train Station",
+    [
+      "745 m from Siam Paragon",
+      "971 m from Jim Thompson House",
+      "Siam Paragon",
+      "Jim Thompson House"
+    ],
+    2795,
+    14480,
+    75,
+    475,
+    475,
+    [
+      "24-hour Free Buggy Shuttle Service",
+      "Central Location",
+      "Central Location Near Attractions"
+    ],
+    [
+      "Special Price - Limited time only!"
+    ],
+    false,
+    "Booked 14 times today"
+  ],
+  [
+    "Ostay Asoke Bangkok",
+    "agoda-ostayasokebangkok",
+    "4-star Hotel",
+    "Sukhumvit, Bangkok - City center",
+    "557 m from Sukhumvit MRT Station",
+    [
+      "3.0 km from Siam Paragon",
+      "3.5 km from MBK Center (Ma Boon Khrong Center)",
+      "5.5 km fom MeK Center"
+    ],
+    1923,
+    4310,
+    55,
+    364,
+    364,
+    [
+      "Walking Distance to Asok BTS",
+      "Spacious Family Rooms"
+    ],
+    [
+      "Best price for 4-star properties",
+      "ABROAD"
+    ],
+    false,
+    "Booked 13 times today"
+  ],
+  [
+    "Don Mueang Place Hotel",
+    "agoda-donmueangplacehotel",
+    "2.5-star Hotel",
+    "Don Mueang International Airport, Bangkok - 19.1 km to center",
+    "501 m from Don Muang Railway Station",
+    null,
+    1959,
+    3389,
+    42,
+    181,
+    181,
+    [
+      "10-Minute Walk to DMK Airport",
+      "Shuttle Service to DMK",
+      "Shuttle Service to DMK Airport"
+    ],
+    [
+      "Limited Time Sale"
+    ],
+    false,
+    "Booked 16 times today"
+  ],
+  [
+    "Renaissance Bangkok Ratchaprasong Hotel",
+    null,
+    "5-star Hotel",
+    "Siam, Bangkok - City center",
+    "220 m from Chit Lom BTS Station",
+    [
+      "802 m from Siam Paragon",
+      "1.3 km from MBK Center (Ma Boon Khrong Center)",
+      "502 m fom Siam Paragon",
+      "1.3 km from MBK Center"
+    ],
+    16427,
+    null,
+    null,
+    null,
+    null,
+    [
+      "Walking Distance to Chit Lom BTS",
+      "On-site Quan Spa"
+    ],
+    null,
+    false,
+    "Booked 13 imes today"
+  ],
+  [
+    "ABC@48 Hotel & Service Apartment",
+    null,
+    "4-star Serviced apartment",
+    "Ratchada, Bangkok - 4.8 km to center",
+    "776 m from Phawana MRT Station",
+    [
+      "3.9 km from Chatuchak Weekend Market",
+      ".6 km fiom Chatuchak Weekend Market"
+    ],
+    2063,
+    2476,
+    5,
+    113,
+    113,
+    [
+      "In-room Netflix and YouTube",
+      "Family-sized rooms with kitchens"
+    ],
+    [
+      "2024 Award",
+      "Boosted"
+    ],
+    false,
+    "Booked 17 times today"
+  ],
+  [
+    "Hotel Bangkokian",
+    null,
+    "4-star Hotel",
+    "Pratunam, Bangkok - 0.1 km to center",
+    "412 m from Airport Rail Link Ratchaprarop Station",
+    [
+      "1.5 km from Siam Paragon",
+      "1.9 km from Jim Thompson House"
+    ],
+    3810,
+    8831,
+    57,
+    750,
+    750,
+    null,
+    null,
+    false,
+    ""
+  ],
+  [
+    "Vismaya Hotel Suvarnabhumi",
+    "agoda-vismayahotelsuvarnabhumi",
+    "3.5-star Hotel",
+    "Suvarnabhumi Airport, Bangkok - 16.0 km to center",
+    "2.4 km from Airport Rail Link Suvarnabhumi Station",
+    null,
+    3294,
+    4420,
+    20,
+    null,
+    null,
+    [
+      "Hourly Airport Shuttle Service",
+      "7-20 Minute Drive to Airport"
+    ],
+    [
+      "International Deals"
+    ],
+    false,
+    "Last booked 7 mins ago"
+  ],
+  [
+    "Amarin Hotel Rama 8",
+    null,
+    "3-star Hotel",
+    "Thonburi, Bangkok - 4.2 km to center",
+    "713 m from Bang Yi Khan MRT Station",
+    [
+      "1.7 km from Khaosan Road",
+      "2.3 km from Temple of the Emerald Buddha (Wat Phra Kaew)",
+      "Khaosan Road",
+      "Temple of the Emerald Buddha (Wat Phra Kaew)"
+    ],
+    2560,
+    3042,
+    10,
+    406,
+    430,
+    [
+      "7-Eleven Store Adjacent",
+      "Smart TV with Netflix"
+    ],
+    null,
+    false,
+    "Last booked 6 hrs ago"
+  ],
+  [
+    "NK Guesthouse 2",
+    null,
+    "2.5-star Guesthouse/bed and breakfast",
+    "Sukhumvit, Bangkok - City center",
+    "465 m from Nana BTS Station",
+    [
+      "2.3 km from Siam Paragon",
+      "2.7 km from MBK Center (Ma Boon Khrong Center)"
+    ],
+    2560,
+    3042,
+    16,
+    436,
+    null,
+    [
+      "Walking Distance to Nana BTS",
+      "One-site Laundry Service",
+      "On-site Laundry Service"
+    ],
+    null,
+    true,
+    "Last booked 6 hrs ago"
+  ],
+  [
+    "Triple Y Hotel",
+    null,
+    "3.5-star Hotel",
+    "Siam, Bangkok - City center",
+    "353 m from Sam Yan MRT Station",
+    [
+      "1.2 km from MBK Center (Ma Boon Khrong Center)",
+      "1.5 km from Siam Paragon"
+    ],
+    7479,
+    14530,
+    76,
+    1053,
+    1053,
+    [
+      "Direct Link to Samyan Mitrtown Mall"
+    ],
+    null,
+    true,
+    "Booked 10 times today"
+  ],
+  [
+    "The Kasem House Bangkok",
+    null,
+    "5-star Hotel",
+    "Sukhumvit, Bangkok - City center",
+    "220 m from Phrom Phong BTS Station",
+    [
+      "4.2 km from Siam Paragon",
+      "4.6 km from MBK Center (Ma Boon Khrong Center)"
+    ],
+    14664,
+    35240,
+    56,
+    null,
+    null,
+    [
+      "Location wise very near to BTS station and shopping",
+      "Location wise very near to BTS station and shopping mall"
+    ],
+    [
+      "Festival Season Special Price - Limited time only!"
+    ],
+    false,
+    ""
+  ],
+  [
+    "Exoresidence The Heart of China Town",
+    "agoda-exoresidencetheheartofchinatown",
+    "4-star Serviced apartment",
+    "China Town, Bangkok - 1.2 km to center",
+    "119 m from Wat Mangkon MRT Station",
+    [
+      "1.8 km from Wat Phra Chetuphon",
+      "2.0 km from Temple of the Emerald Buddha (Wat Phra Kaew)"
+    ],
+    4072,
+    7832,
+    48,
+    685,
+    685,
+    [
+      "Hotel location very near to mrt station less than 5mins"
+    ],
+    [
+      "Festival Season"
+    ],
+    false,
+    "Booked 12 times today"
+  ],
+  [
+    "Centre Point Plus Hotel Pratunam",
+    null,
+    "4.5-star Hotel",
+    "Pratunam, Bangkok - City center",
+    "528 m from Airport Rail Link Ratchaprarop Station",
+    [
+      "639 m from Siam Paragon",
+      "1.0 km from Jim Thompson House"
+    ],
+    8558,
+    24463,
+    60,
+    685,
+    8558,
+    [
+      "Walking Distance to Pratunam Market",
+      "Free Ferry to CentraWorld",
+      "Free Ferry to CentralWorld"
+    ],
+    null,
+    false,
+    "Booked 27 times today"
+  ],
+  [
+    "QURO Bangkok Riverside, part of Unscripted by Hyatt",
+    null,
+    "4-star Hotel",
+    "Bangkok Riverside, Bangkok - 3.3 km to center",
+    "1.7 km from Thonburi Station",
+    [
+      "533 m from Khaosan Road",
+      "1.3 km from Temple of the Emerald Buddha (Wat Phra Kaew)",
+      "Road - 1.3 km from Temple of the Emerald Buddha (Wat Phra Kaew)"
+    ],
+    10072,
+    32696,
+    69,
+    2665,
+    2065,
+    [
+      "Excellent hotel with good location and helpful staff"
+    ],
+    [
+      "Agoda Preferred",
+      "Last booked 1 hr ago"
+    ],
+    false,
+    "Last booked 1 hr ago"
+  ],
+  [
+    "NT Place Sukhumvit Suites",
+    null,
+    "3-star Hotel",
+    "Sukhumvit, Bangkok - City center",
+    "388 m from Thong Lo BTS Station",
+    null,
+    10660,
+    21468,
+    45,
+    1690,
+    1500,
+    [
+      "Three-Bedroom Suites",
+      "Complimentary Tuk-Tuk Shuttle",
+      "Sparkling clean"
+    ],
+    null,
+    false,
+    "Last booked 4 hrs ago"
+  ],
+  [
+    "MO Hotel Bangkok",
+    null,
+    "3-star Hotel",
+    "Siam, Bangkok - City center",
+    "217 m from Ratchathewi BTS Station",
+    [
+      "538 m from Jim Thompson House",
+      "868 m from Siam Paragon"
+    ],
+    4901,
+    14666,
+    66,
+    733,
+    733,
+    [
+      "2-6 min walk to Ratchathewi BTS, Airport rail link",
+      "2-6 min walk to Ratchathewi BTS",
+      "Airport rail link access nearby"
+    ],
+    null,
+    false,
+    "Booked 15 times today"
+  ],
+  [
+    "Daraya Boutique Hotel",
+    null,
+    "4-star Hotel",
+    "Siam, Bangkok - City center",
+    "267 m from National Stadium BTS Station",
+    [
+      "180 m from Jim Thompson House",
+      "441 m from MBK Center (Ma Boon Khrong Center)"
+    ],
+    6586,
+    18043,
+    63,
+    1164,
+    1184,
+    [
+      "Proximity to Major Malls",
+      "Family Rooms with En-suite",
+      "Free cancellation"
+    ],
+    null,
+    false,
+    ""
+  ],
+  [
+    "Oakwood Residence Sukhumvit Thonglor Bangkok",
+    null,
+    "4-star Hotel",
+    "Sukhumvit, Bangkok - City center",
+    "1.2 km from Thong Lo BTS Station",
+    null,
+    8791,
+    26658,
+    67,
+    1164,
+    null,
+    [
+      "Complimentary Tuk-Tuk Shuttle to BTS",
+      "Fully Equipped In-Room Kitchens"
+    ],
+    [
+      "International Deals",
+      "Value Pick"
+    ],
+    false,
+    ""
+  ],
+  [
+    "BB House Phra Athit",
+    null,
+    "3-star Guesthouse/bed and breakfast",
+    "Khaosan, Bangkok - 3.3 km to center",
+    "1.7 km from Thonburi Station",
+    [
+      "478 m from Khaosan Road",
+      "1.2 km from Temple of the Emerald Buddha (Wat Phra Kaew)",
+      "478 m from Khaosan"
+    ],
+    null,
+    null,
+    null,
+    null,
+    null,
+    [
+      "bed and breakfast"
+    ],
+    null,
+    true,
+    ""
+  ],
+  [
+    "Muang Phol Hotel Bangkok Siam",
+    null,
+    "3-star Hotel",
+    "Siam, Bangkok - City center",
+    "38 m from National Stadium BTS Station",
+    [
+      "176 m from MBK Center (Ma Boon Khrong Center)",
+      "321 m from Jim Thompson House"
+    ],
+    6733,
+    null,
+    null,
+    162,
+    162,
+    [
+      "1-3 Minute Walk to BTS National Stadium",
+      "High-speed",
+      "Newly renovated",
+      "High-speed WiFi on Upper Floors"
+    ],
+    [
+      "2025 Award"
+    ],
+    true,
+    "Booked 10 times today"
+  ],
+  [
+    "fyn hotel",
+    null,
+    "3-star Hotel",
+    "Pratunam, Bangkok - 0.7 km to center",
+    "m from Victory Monument BTS Station",
+    [
+      "1.9 km from Siam Paragon",
+      "1.9 km from Jim Thompson House",
+      "Victory Monument BTS Access",
+      "Centre One Mall"
+    ],
+    3354,
+    6434,
+    48,
+    502,
+    502,
+    [
+      "Victory Monument BTS Access",
+      "Centre One Mall",
+      "Centre One Mall Skywalk"
+    ],
+    [
+      "2025 Award"
+    ],
+    false,
+    "Booked 17 times today"
+  ],
+  [
+    "SCENE Bangkoknoi hotel",
+    null,
+    "4-star Hotel",
+    "Bangkok Riverside, Bangkok - 4.5 km to center",
+    "688 m from Thonburi Station",
+    [
+      "1.7 km from Khaosan Road",
+      "1.9 km from Temple of the Emerald Buddha (Wat Phra Kaew)"
+    ],
+    3148,
+    3550,
+    11,
+    402,
+    402,
+    [
+      "European and Western Restaurants",
+      "Central Location Next to Siriraj Hospital",
+      "On-site European and Wester Restaurants"
+    ],
+    null,
+    false,
+    "Booked 26 times today"
+  ],
+  [
+    "Nishitetsu Hotel Croom Bangkok Silom",
+    "agoda-nishitetsuhotelcroombangkoksilom",
+    "3.5-star Hotel",
+    "Silom, Bangkok - City center",
+    "121 m from Sala Daeng BTS Station",
+    [
+      "1.9 km from MBK Center (Ma Boon Khrong Center)",
+      "2.1 km from Siam Paragon",
+      "Siam Paragon"
+    ],
+    6693,
+    24547,
+    73,
+    401,
+    401,
+    [
+      "Central Location Next to Siriraj Hospital",
+      "Recommended hotel",
+      "location is superb",
+      "clean room"
+    ],
+    [
+      "Newly built in 2024"
+    ],
+    false,
+    "Booked 14 times today"
+  ],
+  [
+    "515 VICTORY Hotel",
+    null,
+    "4-star Hotel",
+    "Pratunam, Bangkok - 0.6 km to center",
+    "26 m from Victory Monument BTS Station",
+    [
+      "1.6 km from Jim Thompson House",
+      "1.8 km from Siam Paragon",
+      "Victory Tower BTS"
+    ],
+    4564,
+    9787,
+    53,
+    272,
+    272,
+    [
+      "Steps from Victory Monument BTS",
+      "3-minute walk to Victory Tower BTS"
+    ],
+    [
+      "International Deals"
+    ],
+    false,
+    "Last booked 8 s ago"
+  ],
+  [
+    "Royal View Resort",
+    null,
+    "3.5-star Hotel",
+    "Pratunam, Bangkok - 0.5 km to center",
+    "345 m from Victory Monument BTS Station",
+    [
+      "1.7 km from Siam Paragon",
+      "1.8 km from Jim Thompson House"
+    ],
+    3710,
+    14842,
+    75,
+    746,
+    746,
+    [
+      "5-min Walk to Victory Monument BTS",
+      "Daily Rotating Buffet Breakfast"
+    ],
+    [
+      "Hello Asia Special Price"
+    ],
+    false,
+    "Last booked 12 hrs ago"
+  ],
+  [
+    "Pas Cher Hotel De Bangkok",
+    "agoda-pascherhoteldebangkok",
+    "3.5-star Hotel",
+    "Sathorn, Bangkok - 0.2 km to center",
+    "367 m from Saphan Taksin BTS Station",
+    [
+      "2.3 km from Asiatique - The Riverfront",
+      "3.2 km from MBK Center (Ma Boon Khrong Center)",
+      "3.2 km from MBK Center"
+    ],
+    2716,
+    10863,
+    75,
+    795,
+    795,
+    [
+      "5-minute walk to BTS Saphan Taksin",
+      "Steps from Robinson Mall"
+    ],
+    [
+      "Hello Asia",
+      "Special Price - Limited time only!",
+      "Agoda Preferred",
+      "Boosted",
+      "Booked 12 times today"
+    ],
+    false,
+    "Booked 12 times today"
+  ],
+  [
+    "Cape House Hotel, Bangkok",
+    null,
+    "5-star Serviced apartment",
+    "Siam, Bangkok - City center",
+    "340 m from Chit Lom BTS Station",
+    [
+      "1.1 km from Siam Paragon",
+      "1.5 km from MBK Center (Ma Boon Khrong Center)",
+      "1.6 km from MBK Center"
+    ],
+    9555,
+    21963,
+    56,
+    1691,
+    1631,
+    [
+      "5-minute walk to Chit Lom BTS",
+      "Rooftop swimming pool with skyline views"
+    ],
+    [
+      "Coupon applicable"
+    ],
+    false,
+    "Last booked 8 hrs ago"
+  ],
+  [
+    "Nantra Sukhumvit 39",
+    null,
+    "3-star Serviced apartment",
+    "Sukhumvit, Bangkok - City center",
+    "84 m from Phrom Phong BTS Station",
+    [
+      "4.2 km from Siam Paragon",
+      "4.6 km from MBK Center (Ma Boon Khrong Center)",
+      "4.6 km from MBK Center"
+    ],
+    2698,
+    6642,
+    59,
+    174,
+    174,
+    [
+      "2-Minute Walk to Phrom Phong BTS",
+      "Free 24/7 Coffee and Tea"
+    ],
+    [
+      "Coupon applicable"
+    ],
+    false,
+    "Booked 18 times today"
+  ],
+  [
+    "Oun Hotel Bangkok",
+    null,
+    "3-star Hotel",
+    "Ratchada, Bangkok - 8.7 km to center",
+    "3.6 km from Lat Phrao 71 MRT Station",
+    [
+      "Close to Liab Duan Night Market"
+    ],
+    null,
+    null,
+    null,
+    null,
+    null,
+    [
+      "On-site Café with Varied Dishes",
+      "Close to Liab Duan Night Market"
+    ],
+    null,
+    true,
+    ""
+  ],
+  [
+    "Easy Planet Bangkok Surawong",
+    null,
+    "3-star Hotel",
+    "Silom, Bangkok - City center",
+    "497 m from Sam Yan MRT Station",
+    [
+      "1.9 km from MBK Center (Ma Boon Khrong Center)",
+      "2.2 km from Siam Paragon",
+      "1.9 km from MBK Center"
+    ],
+    3561,
+    13689,
+    74,
+    null,
+    null,
+    [
+      "Convenient BTS Chong Nonsi Access",
+      "On-site Parking",
+      "On-site Parking Available"
+    ],
+    [
+      "2024 Award"
+    ],
+    false,
+    "Booked 56 times today"
+  ],
+  [
+    "Royal Asia Hotel Pratunam",
+    "agoda-royalasiahotelpratunam",
+    "3-star Hotel",
+    "Pratunam, Bangkok - City center",
+    "199 m from Airport Rail Link Ratchaprarop Station",
+    [
+      "936 m from Siam Paragon",
+      "1.3 km from Jim Thompson House",
+      "550 m from Siam Paragon"
+    ],
+    1872,
+    2784,
+    33,
+    599,
+    599,
+    [
+      "Heart of Pratunam Location",
+      "Seven-eight Minute Walk",
+      "Free cancellation",
+      "Seven-eight Minute Walk to ARL"
+    ],
+    [
+      "Agoda Preferred"
+    ],
+    false,
+    "Booked 11 times today"
+  ],
+  [
+    "Citadines Sukhumvit 11 Bangkok",
+    null,
+    "3.5-star Hotel",
+    "Sukhumvit, Bangkok - City center",
+    "424 m from Nana BTS Station",
+    [
+      "2.4 km from Siam Paragon",
+      "2.9 km from MBK Center (Ma Boon Khrong Center)",
+      "2.5 km from MBK Center (Ma Boon Khlong Center)"
+    ],
+    1872,
+    2784,
+    33,
+    599,
+    null,
+    [
+      "Prime Sukhumvit Soi 11 Location",
+      "On-site Saffron",
+      "On-site Saffron Indian Restaurant",
+      "Newly renovated"
+    ],
+    null,
+    false,
+    "Booked 10 times today"
+  ],
+  [
+    "Gate43 airport hotel",
+    "agoda-gate43airporthotel",
+    "4-star Hotel",
+    "Suvarnabhumi Airport, Bangkok - 15.5 km to center",
+    "2.5 km from Soi Wat Lan Boon Station",
+    null,
+    3454,
+    3642,
+    4,
+    158,
+    168,
+    [
+      "River / Lake View",
+      "Two-Level Garden Villas",
+      "10-15 Minute Drive from Suvarnabhumi Airport"
+    ],
+    [
+      "Hello Asia Special Price"
+    ],
+    false,
+    "Booked 52 mins ago"
+  ],
+  [
+    "The Riche Boutique Hotel Don Mueang Airport",
+    null,
+    "4-star Hotel",
+    "Don Mueang International Airport, Bangkok - 12.5 km to center",
+    "1.4 km from Thung Song Hong SR Station",
+    null,
+    2034,
+    8436,
+    75,
+    901,
+    891,
+    [
+      "Well-equipped Fitness Center",
+      "Free Shuttle to Don Mueang Airport"
+    ],
+    [
+      "Boosted",
+      "Agoda Preferred",
+      "Hello Asia",
+      "Value Pick"
+    ],
+    false,
+    "Booked 11 times today"
+  ],
+  [
+    "UMA Residence",
+    null,
+    "3-star Hotel",
+    "Chatuchak, Bangkok - 2.8 km to center",
+    "3 km from Bang lat MRT Station",
+    [
+      "3.3 km from Khaosan Road",
+      "4.2 km from Chatuchak Weekend Market",
+      "3.3 km from Knaosan Road",
+      ".2 km from Chatuchak Weekend Market"
+    ],
+    2175,
+    null,
+    null,
+    null,
+    null,
+    [
+      "Quiet Location Near Amenties",
+      "Outdoor Pool",
+      "Sumounded by Greenery",
+      "Quiet Location Near Amenities",
+      "Outdoor Pool Surrounded by Greenery"
+    ],
+    null,
+    false,
+    "Booked 28 times today"
+  ],
+  [
+    "HOP INN Bangkok Bangna",
+    null,
+    "2-star Hotel",
+    "Sukhumvit, Bangkok - 5.9 km to center",
+    "1.1 km from Udom Suk BTS Station",
+    null,
+    2330,
+    4381,
+    47,
+    null,
+    null,
+    [
+      "5-12Minute Walk to BITEC",
+      "On-site 7-Eleven"
+    ],
+    null,
+    false,
+    "Booked 18 times today"
+  ],
+  [
+    "I Residence Hotel Sathorn",
+    null,
+    "3-star Hotel",
+    "Sathorn, Bangkok - 0.5 km to center",
+    "955 m from Lumphini MRT Station",
+    [
+      "2.9 km from MBK Center (Ma Boon Khrong Center)",
+      "3.0 km from Siam Paragon",
+      "2.9 km from MBK Center"
+    ],
+    3720,
+    9322,
+    60,
+    754,
+    754,
+    [
+      "Walking Distance to Sala Daeng BTS",
+      "In-suite Kitchen",
+      "In-suite Kitchen Setups"
+    ],
+    [
+      "Agoda Preferred"
+    ],
+    false,
+    "Last booked 32 mins ago"
+  ],
+  [
+    "SD Avenue Hotel",
+    null,
+    "4-star Hotel",
+    "Thonburi, Bangkok - 5.2 km to center",
+    "622 m from Bang Yi Khan MRT Station",
+    [
+      "2.7 km from Khaosan Road",
+      "3.1 km from Temple of the Emerald Buddha (Wat Phra Kaew)"
+    ],
+    3720,
+    9322,
+    60,
+    754,
+    126,
+    [
+      "Prime Pinklao Location",
+      "Central Pinklao Mall Proximity",
+      "Newly built in 2026"
+    ],
+    null,
+    false,
+    "Booked 10 times today"
+  ],
+  [
+    "LILYBETH HOTEL PRATUNAM",
+    "agoda-lilybethhotelpratunam",
+    "4-star Hotel",
+    "Pratunam, Bangkok - City center",
+    "476 m from Makkasan Train Station",
+    [
+      "1.2 km from Siam Paragon",
+      "1.7 km from MBK Center (Ma Boon Khrong Center)"
+    ],
+    4308,
+    4595,
+    6,
+    267,
+    267,
+    null,
+    null,
+    false,
+    "null"
+  ],
+  [
+    "C U Inn Bangkok",
+    null,
+    "3-star Hotel",
+    "Chatuchak, Bangkok - 6.1 km to center",
+    "470 m from Phahon Yothin MRT Station",
+    [
+      "1.7 km from Chatuchak Weekend Market"
+    ],
+    2687,
+    null,
+    null,
+    478,
+    2687,
+    [
+      "Convenient Access to DMK Airport",
+      "Standout Fried Rice Breakfast"
+    ],
+    null,
+    false,
+    "null"
+  ],
+  [
+    "Aim House Bangkok Hotel",
+    "agoda-aimhousebangkokhotel",
+    "3-star Hotel",
+    "Thonburi, Bangkok - 1.5 km to center",
+    "238 m from Krung Thonburi Golden Line Station",
+    [
+      "2.0 km from Asiatique - The Riverfront",
+      "3.0 km from Wat Arun"
+    ],
+    2174,
+    7596,
+    71,
+    163,
+    163,
+    [
+      "3-15 Minute Walk to BTS",
+      "Nearby ICONSIAM Mall"
+    ],
+    [
+      "International Deals"
+    ],
+    false,
+    "null"
+  ],
+  [
+    "B-your home Hotel Donmueang Airport Bangkok",
+    null,
+    "3-star Hotel",
+    "Don Mueang International Airport, Bangkok - 19.5 km to center",
+    "953 m from Don Muang Railway Station",
+    null,
+    1531,
+    1654,
+    7,
+    123,
+    123,
+    [
+      "Rooftop Pool with Bar",
+      "Shuttle to Don Mueang Airport"
+    ],
+    null,
+    false,
+    "null"
+  ],
+  [
+    "iCheck inn Nana by Aspira",
+    "agoda-icheckinnnanabyaspira",
+    "3-star Hotel",
+    "Sukhumvit, Bangkok - City center",
+    "122 m from Nana BTS Station",
+    [
+      "2.3 km from Siam Paragon",
+      "2.8 km from MBK Center (Ma Boon Khrong Center)"
+    ],
+    4391,
+    17662,
+    75,
+    746,
+    746,
+    [
+      "Busting Soi 7/1 Location",
+      "Complimentary Morning Coffee"
+    ],
+    null,
+    false,
+    "null"
+  ],
+  [
+    "Merchant's Gate Songwat",
+    null,
+    "3-star Hotel",
+    "Bangkok Riverside, Bangkok - 1.3 km to center",
+    "537 m from Wat Mangkon MRT Station",
+    [
+      "1.7 km from Wat Phra Chetuphon",
+      "2.0 km from Wat Arun"
+    ],
+    5556,
+    13415,
+    50,
+    1127,
+    1127,
+    [
+      "Newly built in 2026"
+    ],
+    [
+      "Hello Asia",
+      "Special Price - Limited time only!"
+    ],
+    false,
+    "Booked 10 times today"
+  ],
+  [
+    "City Park Hotel Bangkok",
+    null,
+    "3-star Hotel",
+    "Pratunam, Bangkok - City center",
+    "369 m from Phaya Thai Train Station",
+    [
+      "929 m from Siam Paragon",
+      "1.2 km from Jim Thompson House"
+    ],
+    3314,
+    13255,
+    75,
+    634,
+    634,
+    [
+      "Walking Distance to Pratunam Market",
+      "Complimentary Dental Kits"
+    ],
+    [
+      "2024 Award",
+      "Hello Asia"
+    ],
+    false,
+    "Booked 16 times today"
+  ],
+  [
+    "I Residence Hotel Silom",
+    null,
+    "4-star Hotel",
+    "Silom, Bangkok - City center",
+    "15 m from Chong Nonsi BTS Station",
+    [
+      "2.4 km from MBK Center (Ma Boon Khrong Center)",
+      "2.6 km from Siam Paragon"
+    ],
+    6422,
+    13253,
+    52,
+    905,
+    905,
+    [
+      "Steps from Chong Nonsi BTS",
+      "Rooftop swimming pool views"
+    ],
+    [
+      "International Deals"
+    ],
+    false,
+    "Booked 16 times today"
+  ],
+  [
+    "Baron Zotel",
+    null,
+    "3.5-star Hotel",
+    "Bang Kapi, Bangkok - 6.2 km to center",
+    "276 m from Bang Kapi MRT Station",
+    null,
+    1361,
+    5442,
+    75,
+    229,
+    229,
+    [
+      "5-10 min walk to Bang Kapi Yellow Line",
+      "5-10 min walk to The Mall Bangkapi"
+    ],
+    [
+      "Boosted",
+      "Agoda Preferred"
+    ],
+    false,
+    "Booked 41 times today"
+  ],
+  [
+    "N & B Home Hotel",
+    null,
+    "2-star Hotel",
+    "Pratunam, Bangkok - City center",
+    "343 m from Airport Rail Link Ratchaprarop Station",
+    [
+      "1.2 km from Siam Paragon",
+      "1.7 km from MBK Center (Ma Boon Khrong Center)"
+    ],
+    null,
+    null,
+    null,
+    null,
+    null,
+    [
+      "Newly built in 2024"
+    ],
+    null,
+    false,
+    ""
+  ],
+  [
+    "AVALAN PhayaThai airport link/bts",
+    null,
+    "4-star Hotel",
+    "Pratunam, Bangkok - City center",
+    "73 m from Phaya Thai BTS Station",
+    [
+      "1.0 km from Jim Thompson House",
+      "1.1 km from Siam Paragon",
+      "1.0 km from Jim"
+    ],
+    2869,
+    8243,
+    65,
+    514,
+    514,
+    [
+      "Newy buitin 2024",
+      "Walking distance to Phaya Thai BTS",
+      "Dual shower areas for groups"
+    ],
+    null,
+    true,
+    "Last booked 2 hrs ago"
+  ],
+  [
+    "Livotel Hotel Kaset Nawamin Bangkok",
+    null,
+    "4-star Hotel",
+    "Chatuchak, Bangkok - 9.8 km to center",
+    "666 m from Kasetsart University BTS Station",
+    null,
+    2869,
+    8243,
+    65,
+    514,
+    2869,
+    [
+      "Direct 10-15 Minute Airport Access",
+      "Convenient",
+      "Convenient Location Near Transport"
+    ],
+    [
+      "International Deals"
+    ],
+    false,
+    "Booked 75 times today"
+  ],
+  [
+    "W22 by Burasari",
+    null,
+    "3-star Hotel",
+    "China Town, Bangkok - 0.7 km to center",
+    "365 m from Wat Mangkon MRT Station",
+    [
+      "1.8 km from Jim Thompson House",
+      "1.9 km from MBK Center (Ma Boon Khrong Center)",
+      "365 m from Wat Mangkon MRT Station",
+      "1.9 km from MBK Ceter"
+    ],
+    1919,
+    3875,
+    50,
+    176,
+    176,
+    [
+      "Direct 10-16 Minute Airport Access",
+      "Convenient",
+      "1-minute walk to Wat Mangkon MRT",
+      "Rooms under 170 THB for breakfast"
+    ],
+    [
+      "SHA"
+    ],
+    false,
+    "170 booked"
+  ],
+  [
+    "Waldorf Astoria Bangkok",
+    null,
+    "5-star Hotel",
+    "Siam, Bangkok - City center",
+    "355 m from Chit Lom BTS Station",
+    [
+      "775 m from Siam Paragon",
+      "1.1 km from MBK Center (Ma Boon Khrong Center)",
+      "1.1 km from MK Center"
+    ],
+    32854,
+    51422,
+    36,
+    null,
+    null,
+    [
+      "Rooftop and Outdoor Pools",
+      "Outstanding Breakfast",
+      "Outstanding Breakfast Buffet"
+    ],
+    [
+      "Best rated 5-star hotels",
+      "Best price for 5-star properties",
+      "DOUBLE DAY Special Price - Limited time only!",
+      "DOUBLE DAY",
+      "Special Price - Limited time only!"
+    ],
+    false,
+    ""
+  ],
+  [
+    "SO Zen Hotel Silom Bangkok",
+    null,
+    "3-star Hotel",
+    "Silom, Bangkok - City center",
+    "659 m from Surasak BTS Station",
+    [
+      "2.5 km from MBK Center (Ma Boon Khrong Center)",
+      "2.8 km from Jim Thompson House",
+      "2.5 km from MBK Center"
+    ],
+    3939,
+    9457,
+    57,
+    669,
+    669,
+    [
+      "Central Silom Location",
+      "On-site Café Discount"
+    ],
+    [
+      "DOUBLE DAY"
+    ],
+    false,
+    "Last booked 8 s ago"
+  ],
+  [
+    "The Park Residence",
+    null,
+    "3.5-star Hotel",
+    "Ratchada, Bangkok - 3.0 km to center",
+    "164 m from Huai Khwang MRT Station",
+    [
+      "3.5 km from Chatuchak Weekend Market"
+    ],
+    3229,
+    8213,
+    61,
+    649,
+    640,
+    [
+      "Huai Khwang MRT Access",
+      "Ganesha Temple Nearby"
+    ],
+    null,
+    false,
+    "Last booked 1 hr ago"
+  ],
+  [
+    "Sora Hotel Silom",
+    null,
+    "4-star Hotel",
+    "Silom, Bangkok - City center",
+    "21 m from Chong Nonsi BTS Station",
+    [
+      "2.4 km from MBK Center (Ma Boon Khrong Center)",
+      "2.6 km from Siam Paragon",
+      "2.4 km from MBK Center",
+      "2.6 km from Jim Thompson House"
+    ],
+    4325,
+    15289,
+    72,
+    728,
+    728,
+    [
+      "Rooftop Pool with City Views",
+      "Steps from BTS Chong",
+      "Steps from BTS Chong Nonsi Station"
+    ],
+    null,
+    false,
+    "Booked 11 times today"
+  ],
+  [
+    "Lune bangkok",
+    null,
+    "4-star Hotel",
+    "Bang Na, Bangkok - 6.9 km to center",
+    "611 m from Suan Luang Rama IX MRT Station",
+    null,
+    4325,
+    15289,
+    72,
+    726,
+    655,
+    [
+      "MRT and Train Access",
+      "Restaurants and 7-Eleven Nearby",
+      "Sparkling clean"
+    ],
+    [
+      "Boosted"
+    ],
+    false,
+    "Booked 13 times today"
+  ],
+  [
+    "ZENNIQ",
+    null,
+    "3-star Hotel",
+    "Thonburi, Bangkok - 3.1 km to center",
+    "428 m from Wongwian Yai",
+    [
+      "2.3 km from Asiatique - The Riverfront",
+      "2.5 km from Wat Arun"
+    ],
+    2074,
+    3695,
+    42,
+    655,
+    655,
+    [
+      "MRT and Train Access",
+      "Restaurant",
+      "7-Eleven",
+      "Free cancellation",
+      "5-10 Minute Walk to BTS Stations",
+      "Rooftop Scenic Evening Views"
+    ],
+    null,
+    false,
+    ""
+  ],
+  [
+    "Sleep Lab Hostel",
+    null,
+    "3-star Hostel",
+    "Pratunam, Bangkok - City center",
+    "74 m from Phaya Thai BTS Station",
+    [
+      "969 m from Jim Thompson House",
+      "1.1 km from Siam Paragon"
+    ],
+    3337,
+    5569,
+    40,
+    209,
+    null,
+    [
+      "5-10 Minute Walk to BTS Stations",
+      "Rooftop Scenic Evening Views"
+    ],
+    null,
+    true,
+    "200 booked"
+  ],
+  [
+    "LIT BANGKOK Residence",
+    null,
+    "4.5-star Serviced apartment",
+    "Siam, Bangkok - City center",
+    "118 m from National Stadium BTS Station",
+    [
+      "246 m from Jim Thompson House",
+      "248 m from MBK Center (Ma Boon Khrong Center)",
+      "248 m from MBK Center"
+    ],
+    13572,
+    38669,
+    65,
+    2539,
+    2539,
+    [
+      "Value Pick",
+      "5-Minute Walk to Major Malls",
+      "In-Room Kitchens with Appliances"
+    ],
+    null,
+    false,
+    "Last booked 7 s ago"
+  ],
+  [
+    "Teja Hotel",
+    null,
+    "3-star Serviced apartment",
+    "Sukhumvit, Bangkok - City center",
+    "558 m from Nana BTS Station",
+    [
+      "2.5 km from Siam Paragon",
+      "2.9 km from MBK Center (Ma Boon Khrong Center)",
+      "2.9 km from MBK Center"
+    ],
+    4177,
+    16768,
+    75,
+    625,
+    625,
+    [
+      "Prime Proximity to Nana BTS",
+      "In-suite Kitchens for Self-Catering"
+    ],
+    [
+      "Hello Asia Special Price - Limited time only!"
+    ],
+    false,
+    "Last booked 45 s ago"
+  ],
+  [
+    "Icare Residence & Hotel",
+    null,
+    "3-star Hotel",
+    "Thonburi, Bangkok - 11.8 km to center",
+    "455 m from Lak Song MRT Station",
+    null,
+    2250,
+    4395,
+    49,
+    557,
+    337,
+    [
+      "Lak Song MRT Station Proximity",
+      "Golf Cart Shuttle Service"
+    ],
+    [
+      "Boosted",
+      "Hello Asia",
+      "Special Price - Limited time only!",
+      "Hello Asia Special Price - Limited time only!"
+    ],
+    false,
+    "Booked 14 times today"
+  ],
+  [
+    "UTD8 Hotel & Residence",
+    null,
+    "3-star Hotel",
+    "Sukhumvit, Bangkok - 2.7 km to center",
+    "849 m from On Nut BTS Station",
+    null,
+    2149,
+    4395,
+    49,
+    421,
+    421,
+    [
+      "GolfCart Shuttle Service",
+      "Newly renovated"
+    ],
+    [
+      "Festival Season",
+      "Festival Season Special Price"
+    ],
+    false,
+    "Booked 10 times today"
+  ],
+  [
+    "Gateway Hotel Pratunam",
+    "agoda-gatewayhotelpratunam",
+    "3-star Hotel",
+    "Pratunam, Bangkok - City center",
+    "324 m from Airport Rail Link Ratchaprarop Station",
+    [
+      "802 m from Siam Paragon",
+      "1.3 km from MBK Center (Ma Boon Khrong Center)",
+      "1.3 km from MBK Center"
+    ],
+    2212,
+    3660,
+    39,
+    null,
+    null,
+    [
+      "Visiting Distance to Major Malls",
+      "10-Minute Walk to Ratchaprarop Station",
+      "Walking Distance to Major Malls"
+    ],
+    null,
+    false,
+    "Booked 14 times today"
+  ],
+  [
+    "Greenpoint Residence",
+    null,
+    "3-star Hotel",
+    "Ratchada, Bangkok - 7.6 km to center",
+    "2.4 km from Lat Phrao 71 MRT Station",
+    [
+      "802 m from Siam Paragon",
+      "1.3 km from MBK Center"
+    ],
+    3579,
+    3600,
+    39,
+    700,
+    700,
+    [
+      "Distance to Major Malls",
+      "10-Minute Walk to Ratchaprarop Station",
+      "Walking Distance to Central Eastville Mall",
+      "Close to CDC Events"
+    ],
+    null,
+    false,
+    "Last booked 8 mins ago"
+  ],
+  [
+    "Golden House BTS Chidlom",
+    null,
+    "3-star Hotel",
+    "Siam, Bangkok - City center",
+    "30 m from Chit Lom BTS Station",
+    [
+      "918 m from Siam Paragon",
+      "1.4 km from MBK Center (Ma Boon Khrong Center)",
+      "1.4 km from MBK Center"
+    ],
+    4225,
+    12320,
+    66,
+    502,
+    502,
+    [
+      "Under 5-Minute Walk to Chit Lom BTS",
+      "Lobby Café with Coffee and Pastries"
+    ],
+    [
+      "Hello Asia Special Price"
+    ],
+    false,
+    "Booked 7 times ago"
+  ],
+  [
+    "Patra Boutique Hotel",
+    "agoda-patraboutiquehotel",
+    "3.5-star Hotel",
+    "Pratunam, Bangkok - City center",
+    "211 m from Airport Rail Link Ratchaprarop Station",
+    [
+      "976 m from Siam Paragon",
+      "1.3 km from Jim Thompson House"
+    ],
+    2439,
+    9758,
+    75,
+    462,
+    462,
+    [
+      "5-minute walk to Ratchaprarop Airport Rail Link",
+      "5-15 minute walk to Pratunam Market and malls"
+    ],
+    [
+      "Hello Asia",
+      "Special Price - Limited time only!",
+      "Hello Asia Special Price"
+    ],
+    false,
+    "Booked 15 times today"
+  ],
+  [
+    "Best Western Matter Tiwanon Hotel",
+    null,
+    "3-star Hotel",
+    "Don Mueang International Airport, Bangkok - 20.1 km to center",
+    "4.6 km from Chaeng Watthana - Pak Kret 28 MRT Station",
+    null,
+    4448,
+    10636,
+    58,
+    null,
+    null,
+    [
+      "Early Booking Saver"
+    ],
+    [
+      "Boosted",
+      "Early Booking Saver"
+    ],
+    false,
+    "Last booked 1 hr ago"
+  ],
+  [
+    "Wonderful Bangkok",
+    null,
+    "2-star Hostel",
+    "Ratchada, Bangkok - 5.9 km to center",
+    "205 m from Lat Phrao MRT Station",
+    [
+      "3.0 km from Chatuchak Weekend Market",
+      "Chatuchak Weekend Market"
+    ],
+    4448,
+    10636,
+    58,
+    null,
+    null,
+    null,
+    [
+      "DOUBLE DAY Special Price - Limited time only!",
+      "Newly built in 2025",
+      "Early Booking Saver"
+    ],
+    true,
+    "Last booked 1 hr ago"
+  ],
+  [
+    "IU Hotel Don Mueang Airport",
+    null,
+    "3-star Hotel",
+    "Don Mueang International Airport, Bangkok - 18.1 km to center",
+    "358 m from Don Mueang New Market",
+    null,
+    1991,
+    4027,
+    51,
+    117,
+    117,
+    null,
+    [
+      "DOUBLE DAY"
+    ],
+    false,
+    "Booked 23 times today"
+  ],
+  [
+    "Wellness Stay & Hotel Sukhumvit 107",
+    null,
+    "4-star Hotel",
+    "Bang Na, Bangkok - 6.9 km to center",
+    "668 m from Bearing BTS Station",
+    null,
+    2369,
+    9477,
+    75,
+    null,
+    2369,
+    [
+      "Free Shuttle",
+      "Kitchenette",
+      "Washer/Dryer",
+      "Free Shuttle to BTS Bearing",
+      "In-room Kitchenette with Washer/Dryer"
+    ],
+    null,
+    false,
+    "Last booked 1 hr ago"
+  ],
+  [
+    "Imm Hotel Ladprao Bangkapi Bangkok",
+    null,
+    "4-star Hotel",
+    "Bang Kapi, Bangkok - 6.6 km to center",
+    "566 m from Yaek Lam Sali MRT Station",
+    null,
+    1738,
+    8854,
+    75,
+    349,
+    348,
+    [
+      "Direct Wet Market Access",
+      "Oversized 42m2 Rooms"
+    ],
+    null,
+    false,
+    "Booked 27 times today"
+  ],
+  [
+    "Diamond Residence Ratchada",
+    null,
+    "3-star Serviced apartment",
+    "Ratchada, Bangkok - 4.0 km to center",
+    "385 m from Sutthisan MRT Station",
+    [
+      "3.3 km from Chatuchak Weekend Market",
+      "Chatuchak Weekend Market"
+    ],
+    1925,
+    4923,
+    61,
+    0,
+    97,
+    [
+      "Free 24/7 GolfCart Shuttle",
+      "7-Minute Walk to Sutthisan MRT"
+    ],
+    null,
+    false,
+    "Booked 20 times today"
+  ],
+  [
+    "Pongsatorn Mansion",
+    "agoda-pongsatornmansion",
+    "3-star Hotel",
+    "Ratchada, Bangkok - 7.0 km to center",
+    "1.4 km from Lat Phrao MRT Station",
+    [
+      "4.1 km from Chatuchak Weekend Market",
+      "Chatuchak Weekend Market"
+    ],
+    915,
+    3660,
+    75,
+    264,
+    null,
+    [
+      "Private Rooms with Balcony",
+      "Walking Distance to 7-Eleven"
+    ],
+    [
+      "Best price for 3-star properties"
+    ],
+    false,
+    "Booked 23 times today"
+  ],
+  [
+    "B2 Huai Khwang Grand Boutique Hotel",
+    null,
+    "3-star Hotel",
+    "Ratchada, Bangkok - 2.4 km to center",
+    "787 m from Huai Khwang MRT Station",
+    [
+      "4.4 km from Chatuchak Weekend Market"
+    ],
+    2484,
+    4785,
+    48,
+    171,
+    171,
+    [
+      "MRT Station Steps Away",
+      "Grab Ride Service 24/7"
+    ],
+    null,
+    false,
+    "Booked 23 times today"
+  ],
+  [
+    "Dwella Suvarnabhumi Hotel",
+    "agoda-dwellasuvarnabhumihotel",
+    "3.5-star Hotel",
+    "Suvarnabhumi Airport, Bangkok - 16.0 km to center",
+    "2.3 km from Ladkrabang Railway Station",
+    null,
+    1653,
+    6394,
+    74,
+    171,
+    171,
+    [
+      "Dependable Airport Shuttle",
+      "On-site Restaurant"
+    ],
+    null,
+    false,
+    "Booked 23 times today"
+  ],
+  [
+    "SURANG MANSION",
+    "agoda-surangmansion",
+    "3-star Hotel",
+    "Chatuchak, Bangkok - 10.4 km to center",
+    "2.2 km from Khae Rai MRT Station",
+    null,
+    1141,
+    4563,
+    75,
+    194,
+    194,
+    [
+      "Steps from The Mall Ngamwongwan",
+      "Quick access to Don Mueang Airport"
+    ],
+    [
+      "Boosted",
+      "Agoda Preferred"
+    ],
+    false,
+    "Booked 15 times today"
+  ],
+  [
+    "VELA Dhi GLOW Pratunam",
+    null,
+    "4-star Hotel",
+    "Pratunam, Bangkok - City center",
+    "527 m from Airport Rail Link Ratchaprarop Station",
+    [
+      "598 m from Siam Paragon",
+      "1.1 km from MBK Center (Ma Boon Khrong Center)",
+      "1.1 km from MBK Center"
+    ],
+    6487,
+    14431,
+    54,
+    127,
+    127,
+    [
+      "Prime Location Near Shopping",
+      "Top-Floor Bathtub Suite",
+      "Newly built in 2025"
+    ],
+    null,
+    false,
+    "Last booked 9 hrs ago"
+  ],
+  [
+    "AREA81 HIDEOUT Hostel",
+    null,
+    "2-star Hostel",
+    "Khaosan, Bangkok - 2.9 km to center",
+    "1.6 km from Wang Burapha",
+    [
+      "212 m from Khaosan Road",
+      "1.2 km from Temple of the Emerald Buddha (Wat Phra Kaew)"
+    ],
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    true,
+    ""
+  ],
+  [
+    "Lucky House Khaosan",
+    null,
+    "2.5-star Guesthouse/bed and breakfast",
+    "Khaosan, Bangkok - 3.1 km to center",
+    "1.6 km from Wang Burapha",
+    [
+      "209 m from Khaosan Road",
+      "876 m from Temple of the Emerald Buddha (Wat Phra Kaew)",
+      "976 m from Temple of the Emerald Buddha (Wat Phra Kaew)"
+    ],
+    1828,
+    2893,
+    37,
+    415,
+    415,
+    [
+      "2-minute walk to Khaosan Road",
+      "Free rooftop pool access"
+    ],
+    [
+      "Boosted"
+    ],
+    false,
+    "Last booked 35 mins ago"
+  ],
+  [
+    "Big Bird Palace",
+    "agoda-bigbirdpalace",
+    "3-star Hotel",
+    "Ratchada, Bangkok - 7.5 km to center",
+    "2.1 km from Chok Chai 4 MRT Station",
+    null,
+    728,
+    null,
+    null,
+    124,
+    124,
+    [
+      "7111 Convenience Store Nearby",
+      "Large Comfortable Bed"
+    ],
+    null,
+    false,
+    "Booked 10 times today"
+  ],
+  [
+    "Kritthai Residence",
+    null,
+    "3-star Hotel",
+    "Siam, Bangkok - City center",
+    "92 m from National Stadium BTS Station",
+    [
+      "266 m from MBK Center (Ma Boon Khrong Center)",
+      "274 m from Jim Thompson House"
+    ],
+    5674,
+    13653,
+    57,
+    849,
+    5674,
+    [
+      "Next to National Stadium BTS",
+      "Halal and meat-free breakfast"
+    ],
+    [
+      "Best rated 4-star hotels"
+    ],
+    false,
+    "Booked 14 times today"
+  ],
+  [
+    "Marwin Terra Hotel",
+    null,
+    "4-star Hotel",
+    "Pratunam, Bangkok - City center",
+    "471 m from Airport Rail Link Ratchaprarop Station",
+    [
+      "1.1 km from Siam Paragon",
+      "1.6 km from MBK Center (Ma Boon Khrong Center)"
+    ],
+    15203,
+    22490,
+    32,
+    2167,
+    5674,
+    null,
+    [
+      "Best rated 4-star hotels"
+    ],
+    false,
+    "Booked 10 times today"
+  ],
+  [
+    "Aspira One Sutthisan",
+    null,
+    "3.5-star Hotel",
+    "Ratchada, Bangkok - 4.3 km to center",
+    "86 m from Sutthisan MRT Station",
+    [
+      "3.0 km from Chatuchak Weekend Market"
+    ],
+    15203,
+    22490,
+    32,
+    2167,
+    2755,
+    [
+      "Steps from Sutthisan MRT",
+      "Street food stalls nearby"
+    ],
+    [
+      "Hello Asia",
+      "Special Price - Limited time only!"
+    ],
+    false,
+    "Booked 16 times today"
+  ],
+  [
+    "Suk41 Bangkok Hotel",
+    null,
+    "3-star Hotel",
+    "Sukhumvit, Bangkok - City center",
+    "249 m from Phrom Phong BTS Station",
+    [
+      "4.4 km from Siam Paragon",
+      "4.8 km from MBK Center (Ma Boon Khrong Center)"
+    ],
+    3405,
+    11048,
+    75,
+    504,
+    2755,
+    null,
+    [
+      "Festival Season",
+      "Festival Season Special Price"
+    ],
+    false,
+    "Booked 16 times today"
+  ],
+  [
+    "CASA VIMAYA RIVERSIDE",
+    null,
+    "4-star Hotel",
+    "Khaosan, Bangkok - 2.8 km to center",
+    "1.6 km from Wang Burapha",
+    [
+      "371 m from Khaosan Road",
+      "1.4 km from Temple of the Emerald Buddha (Wat Phra Kaew)",
+      "1.4 km from Temple of the Emerald Buddha"
+    ],
+    6849,
+    13689,
+    50,
+    1155,
+    6849,
+    [
+      "River/Lake View",
+      "Canalview Rooms with Balconies",
+      "Rooftop Pool with Happy Hour"
+    ],
+    [
+      "River / Lake View"
+    ],
+    false,
+    "Last booked 7 s ago"
+  ],
+  [
+    "Rest@Ratchada hotel",
+    "agoda-restratchadahotel",
+    "4-star Hotel",
+    "Ratchada, Bangkok - 3.8 km to center",
+    "557 m from Sutthisan MRT Station",
+    [
+      "3.4 km from Chatuchak Weekend Market",
+      "Chatuchak Weekend Market"
+    ],
+    1539,
+    null,
+    null,
+    133,
+    133,
+    [
+      "Nearby Chatuchak Market",
+      "Convenient Sutthisan MRT Access"
+    ],
+    [
+      "Agoda Preferred",
+      "Best price for 4-star properties",
+      "Hello Asia Special Price - Limited time only!"
+    ],
+    false,
+    "1 times today"
+  ],
+  [
+    "Livotel Express Hotel Ramkhamhaeng 50 Bangkok",
+    null,
+    "3-star Hotel",
+    "Ramkhamhaeng, Bangkok - 5.9 km to center",
+    "380 m from Yaek Lam Sali MRT Station",
+    [
+      "Yellow Line Yack Lam Sail Station"
+    ],
+    1314,
+    2490,
+    46,
+    176,
+    1176,
+    [
+      "In-room Fridge",
+      "Balconies",
+      "Yellow Line Yaek Lam Sali Station",
+      "In-room Fridge and Balconies"
+    ],
+    [
+      "Hello Asia",
+      "Special Price - Limited time only!"
+    ],
+    false,
+    "Booked 42 times today"
+  ],
+  [
+    "VELA Dhi GLOW Bangkok Siam",
+    null,
+    "4-star Hotel",
+    "Siam, Bangkok - City center",
+    "318 m from National Stadium BTS Station",
+    [
+      "78 m from Jim Thompson House",
+      "485 m from MBK Center (Ma Boon Khrong Center)",
+      "Jim Thompson House",
+      "MBK Center"
+    ],
+    4932,
+    15665,
+    69,
+    959,
+    959,
+    [
+      "Newly built in 2025"
+    ],
+    [
+      "Hello Asia",
+      "Special Price - Limited time only!",
+      "Value Pick"
+    ],
+    false,
+    "Last booked 1 hr ago"
+  ],
+  [
+    "Marwin Villa",
+    null,
+    "3-star Hotel",
+    "Pratunam, Bangkok - City center",
+    "494 m from Phaya Thai Train Station",
+    [
+      "674 m from Siam Paragon",
+      "1.0 km from Jim Thompson House",
+      "Siam Paragon",
+      "Jim Thompson House"
+    ],
+    2451,
+    6642,
+    63,
+    417,
+    959,
+    [
+      "Walking Distance to Shopping",
+      "Triple Rooms with Extra space",
+      "Newly renovated"
+    ],
+    null,
+    false,
+    "Last booked 6 hrs ago"
+  ],
+  [
+    "Onix Hotel Bangkok",
+    null,
+    "3.5-star Hotel",
+    "Ramkhamhaeng, Bangkok - 4.8 km to center",
+    "901 m from Hua Mak Station",
+    null,
+    2847,
+    11388,
+    75,
+    207,
+    207,
+    [
+      "20-minute Drive to Suvamabhumi Airport",
+      "Restaurant with BBQ and Craft Beers",
+      "20-minute Drive to Suvarnabhumi Airport",
+      "On-site Restaurant with BBQ and Craft Beers"
+    ],
+    [
+      "2024 Award"
+    ],
+    false,
+    "Booked 18 times today"
+  ],
+  [
+    "Blue Hippo Hotel",
+    null,
+    "4-star Hotel",
+    "Bang Na, Bangkok - 7.7 km to center",
+    "1.7 km from Bearing BTS Station",
+    null,
+    2404,
+    10628,
+    77,
+    450,
+    450,
+    [
+      "Free Shutte to Bearing BTS",
+      "On-site Café and Bistro",
+      "Free Shuttle to Bearing BTS"
+    ],
+    [
+      "Hello Asia",
+      "Special Price - Limited time only!"
+    ],
+    false,
+    "Booked 18 times today"
+  ],
+  [
+    "NORN Riverside Bangkok Hotel",
+    null,
+    "3-star Hotel",
+    "Bangkok Riverside, Bangkok",
+    "km from Thonburi Station",
+    [
+      "m from Khaosan Road",
+      "m from Temple of the Emerald Buddha (Wat Phra Kaew)",
+      "1-minute walk to pier",
+      "Cheap boat services to Grand"
+    ],
+    2404,
+    10628,
+    77,
+    456,
+    527,
+    [
+      "1-minute walk to pier",
+      "Cheap boat services to Grand Palace"
+    ],
+    [
+      "Hello Asia",
+      "Special Price - Limited time only!",
+      "Hello Asia Special Price - Limited time only!"
+    ],
+    false,
+    "Booked 13 times today"
+  ],
+  [
+    "BLU 395 Ari-Saphan Khwai",
+    null,
+    "3-star Serviced apartment",
+    "Chatuchak, Bangkok - 3.8 km to center",
+    "361 m from Saphan Khwai BTS Station",
+    [
+      "862 m from Chatuchak Weekend Market",
+      "3-Minute Walk to BTS Saphan Khwai",
+      "Opposite Big C Hypermarket"
+    ],
+    2550,
+    5007,
+    49,
+    433,
+    433,
+    [
+      "3-Minute Walk to BTS Saphan Khwai",
+      "Opposite Big C Hypermarket"
+    ],
+    [
+      "2025 Award",
+      "Festival Season",
+      "Festival Season Special Price - Limited time only!"
+    ],
+    false,
+    "Booked 14 times today"
+  ],
+  [
+    "Cross Vibe Bangkok Srinakarin",
+    null,
+    "4-star",
+    "Bang Na, Bangkok - 7.1 km to center",
+    "441 m from Suan Luang Rama IX MRT Station",
+    [
+      "Spacious Rooftop Pool",
+      "Walking Distance to Seacon Square",
+      "Walking Distance to Seacon"
+    ],
+    2185,
+    8740,
+    75,
+    393,
+    2185,
+    [
+      "Spacious Rooftop Pool",
+      "Walking Distance to Seacon",
+      "Walking Distance to Seacon Square"
+    ],
+    [
+      "Hello Asia Special Price - Limited time only"
+    ],
+    false,
+    "Last booked 1 hr ago"
+  ],
+  [
+    "Mowa Bangkok",
+    null,
+    "4-star",
+    "Bangkok Riverside, Bangkok - 3.8 km to center",
+    "1.0 km from Thonburi Station",
+    [
+      "Steps from Wang Lang Market",
+      "Riverside Pool Area"
+    ],
+    7285,
+    18697,
+    61,
+    507,
+    507,
+    [
+      "HelloAsia 3 River / Lake View",
+      "Steps from Wang Lang Market",
+      "Riverside Pool Area",
+      "River / Lake View"
+    ],
+    [
+      "Best rated 4-star hotels",
+      "Exceptional"
+    ],
+    false,
+    "Last booked 6 s ago"
+  ],
+  [
+    "iCheck inn Thapra",
+    "agoda-icheckinnthapra",
+    "5-star",
+    "Thonburi, Bangkok - 4.8 km to center",
+    "299 m from Talat Phiu BTS Station",
+    [
+      "Asiatique - The Riverfront",
+      "Wat Arun",
+      "5-Minute Walk o Talat Phiu BTS",
+      "Rooms with Netflix-enabled TV"
+    ],
+    1993,
+    2414,
+    6,
+    121,
+    121,
+    [
+      "5-Minute Walk o Talat Phiu BTS",
+      "Rooms with Netflix-enabled TV",
+      "5-Minute Walk to Talat Phiu BTS"
+    ],
+    [
+      "International Deals",
+      "Best rated 5-star hotels",
+      "Excellent"
+    ],
+    false,
+    "Booked 10 times today"
+  ],
+  [
+    "AHouse",
+    null,
+    "1-star",
+    "Thonburi, Bangkok - 6.0 km to center",
+    "664 m from Bang Wa BTS Station",
+    [
+      "Wat Arun",
+      "Wat Phra Chetuphon"
+    ],
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    [
+      "Cood"
+    ],
+    true,
+    ""
+  ],
+  [
+    "The Queen Palace",
+    null,
+    "4-star",
+    "Don Mueang International Airport, Bangkok - 12.6 km to center",
+    "147 m from Sanambin Nam MRT Station",
+    [
+      "Steps from MRT Pink Line",
+      "Steps flom MRT Pink Line",
+      "Smart TV with Streaming"
+    ],
+    1552,
+    1843,
+    14,
+    261,
+    261,
+    [
+      "Steps flom MRT Pink Line",
+      "Smart TV with Streaming",
+      "Steps from MRT Pink Line",
+      "Smart TVs with Streaming"
+    ],
+    [
+      "Agoda Preferred",
+      "2025 Award",
+      "Exceltent"
+    ],
+    false,
+    "Booked 49 times today"
+  ],
+  [
+    "SHIN Hotel Victory Monument",
+    "agoda-shinhotelvictorymonument",
+    "3-star",
+    "Pratunam, Bangkok - 0.7 km to center",
+    "591 m from Victory Monument BTS Station",
+    [
+      "Siam Paragon",
+      "Jim Thompson House"
+    ],
+    2178,
+    8742,
+    75,
+    334,
+    334,
+    null,
+    [
+      "Hello Asia Special Price - Limited time only",
+      "Newy renovated",
+      "Exceltent",
+      "Great location"
+    ],
+    false,
+    "Booked 33 times today"
+  ],
+  [
+    "The Spring",
+    "agoda-thespring",
+    "5-star",
+    "Bang Na, Bangkok - 6.6 km to center",
+    "921 m from Suan Luang Rama IX MRT Station",
+    null,
+    1500,
+    3427,
+    52,
+    383,
+    null,
+    null,
+    [
+      "Agoda Preferred",
+      "Hello Asia",
+      "Best price for 5-star properties",
+      "Hello Asia Special Price"
+    ],
+    false,
+    "Booked 38 mes toda"
+  ],
+  [
+    "Uno Express Asoke Sukhumvit",
+    null,
+    "3-star",
+    "Sukhumvit, Bangkok - City center",
+    "213 m from Sukhumvit MRT Station",
+    [
+      "Siam Paragon",
+      "MBK Center",
+      "2.k fiom Siam Paragon",
+      "3.3 km from MBK Center"
+    ],
+    3516,
+    14065,
+    75,
+    806,
+    806,
+    [
+      "On-site ltallan café Gigi's",
+      "Just minutes to Asok BTS",
+      "On-site Italian café Gigis"
+    ],
+    [
+      "Limited Time Sale"
+    ],
+    false,
+    "Last booked 8 hrs ago"
+  ],
+  [
+    "Jace Siam Hotel",
+    "agoda-jacesiamhotel",
+    "3-star",
+    "Siam, Bangkok - City center",
+    "60 m from National Stadium BTS Station",
+    [
+      "MBK Center",
+      "Jim Thompson House",
+      "197 m from MBK Center",
+      "267 m from"
+    ],
+    7194,
+    11992,
+    40,
+    1048,
+    1048,
+    null,
+    [
+      "Best rated 3-star hotels"
+    ],
+    false,
+    "Last booked 3 hrs ago"
+  ],
+  [
+    "VIX Bangkok @ Victory Monument",
+    null,
+    "3-star",
+    "Chatuchak, Bangkok - 0.9 km to center",
+    "371 m from Victory Monument BTS Station",
+    [
+      "Siam Paragon",
+      "Jim Thompson House",
+      "2.1 km from Siam Paragon",
+      "2.1m fom Jim Thempeon House"
+    ],
+    5403,
+    6629,
+    17,
+    276,
+    276,
+    [
+      "Shelered Skywalk o BTS",
+      "On-site VX Bar with Live",
+      "Sheltered Skywalk to BTS",
+      "On-site VIX Bar with Live Music"
+    ],
+    [
+      "2024 Award"
+    ],
+    false,
+    ""
+  ],
+  [
+    "41 Suite Bangkok Hotel",
+    null,
+    "3-star",
+    "Sukhumvit, Bangkok - City center",
+    "306 m from Phrom Phong BTS Station",
+    [
+      "Siam Paragon",
+      "MBK Center",
+      "4.k from Siam Paragon",
+      "4.9k ffom MBK Genter"
+    ],
+    4126,
+    12640,
+    67,
+    701,
+    701,
+    [
+      "5 minute walk 0 BTS Phrom Phong",
+      "Free tuk-tuk shutte servce",
+      "5-minute walk to BTS Phrom Phong",
+      "Free tuk-tuk shuttle service"
+    ],
+    null,
+    false,
+    "bookes 1 v ago"
+  ],
+  [
+    "14 Resort",
+    "agoda-14resort",
+    "3-star",
+    "South Thonburi, Bangkok - 9.4 km to center",
+    "275 m from Phasi Charoen MRT Station",
+    [
+      "Seacon Bangkae mall"
+    ],
+    2064,
+    2389,
+    14,
+    309,
+    2064,
+    [
+      "Lobby restaurant delivers meals"
+    ],
+    [
+      "Hello Asia Special Price",
+      "Limited time only"
+    ],
+    false,
+    "cost ook 1 g ago"
+  ],
+  [
+    "The Lodge @ Min Residence",
+    null,
+    "3-star",
+    "Suvarnabhumi Airport, Bangkok - 16.2 km to center",
+    "441 m from Min Buri Market MRT Station",
+    [
+      "7-Eleven",
+      "Big C"
+    ],
+    1553,
+    3335,
+    53,
+    408,
+    468,
+    [
+      "30-minute Drive to Suvarnabhumi Airport",
+      "7-Eleven and Big C Nearby"
+    ],
+    [
+      "Agoda Preferred",
+      "Hello Asia",
+      "Best price for 3-star properties",
+      "Boosted"
+    ],
+    false,
+    "Booked 13 times today"
+  ],
+  [
+    "United Tower Thonglor by Aspira",
+    null,
+    "3.5-star",
+    "Sukhumvit, Bangkok - City center",
+    "1.3 km from Khlong Tan",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    [
+      "Festival Season Special"
+    ],
+    true,
+    ""
+  ],
+  [
+    "Tinidee Hotel Bangkok Golf Club",
+    null,
+    "4-star",
+    "Rangsit, Bangkok - 24.4 km to center",
+    "",
+    [
+      "MBK golf courses",
+      "Free golf-cart shuttle to mall",
+      "Adjacent MBK golf courses"
+    ],
+    3864,
+    7433,
+    48,
+    188,
+    188,
+    [
+      "Free golf-cart shuttle to mall",
+      "Adjacent MBK golf courses"
+    ],
+    [
+      "Festival Season"
+    ],
+    false,
+    "Booked 16 times today"
+  ],
+  [
+    "TK. Palace Hotel & Convention Bangkok",
+    null,
+    "4-star",
+    "Don Mueang International Airport, Bangkok - 14.9 km to center",
+    "171 m from Chaeng Watthana 14 MRT Station",
+    [
+      "BTS Station within 300 m",
+      "Quick Access to Don Mueang Airport"
+    ],
+    5095,
+    18492,
+    72,
+    249,
+    249,
+    [
+      "Quick Access to Don Mueang Airport",
+      "BTS Station within 300 m"
+    ],
+    [
+      "Value Pick"
+    ],
+    false,
+    "Last booked 1 hr ago"
+  ],
+  [
+    "BEAT. Warii Hostel @ Chaophraya River",
+    null,
+    "2-star",
+    "Bangkok Riverside, Bangkok - 0.9 km to center",
+    "499 m from Saphan Taksin BTS Station",
+    [
+      "Asiatique - The Riverfront",
+      "MBK Center",
+      "1.6 km from Asiatique - The Riverfront",
+      "3.9 km from MBK Center"
+    ],
+    1218,
+    2482,
+    42,
+    null,
+    1218,
+    [
+      "Scenic River View",
+      "10-15 Min Walk to BTS",
+      "5 Min Walk to BTS"
+    ],
+    [
+      "Newly builtin",
+      "Newly built in 2025"
+    ],
+    false,
+    "Booked 3 times today"
+  ],
+  [
+    "RQ Bangkok Sukhumvit 107 by Collection O",
+    null,
+    "2-star",
+    "Bangkok - 1.5 km to center",
+    "Bearing MRT Station",
+    null,
+    1228,
+    1945,
+    36,
+    63,
+    1228,
+    null,
+    [
+      "Agoda Preferred",
+      "Newly built in 2025"
+    ],
+    false,
+    "Booked 27 times today"
+  ],
+  [
+    "Togayther Hostel Bangkok (Silom)",
+    null,
+    "3-star",
+    "Silom, Bangkok - City center",
+    "245 m from Sala Daeng BTS Station",
+    [
+      "MBK Center",
+      "Siam Paragon",
+      "1.8 km from MBK Center",
+      "2.0 km from Siam Paragon"
+    ],
+    4090,
+    null,
+    null,
+    741,
+    null,
+    [
+      "Good location and vive"
+    ],
+    [
+      "Newly built in 2024",
+      "Newly buit in 2025"
+    ],
+    false,
+    ""
+  ],
+  [
+    "Port Canary Hotel",
+    "agoda-portcanaryhotel",
+    "4-star",
+    "Suvarnabhumi Airport, Bangkok - 15.6 km to center",
+    "1.8 km from Ladkrabang Railway Station",
+    [
+      "Robinson Lifestyle",
+      "15 Minute Airport Shuttle"
+    ],
+    2801,
+    4654,
+    40,
+    472,
+    2801,
+    [
+      "15 Minute Airport Shuttle",
+      "Robinson Lifestyle",
+      "Robinson Lifestyle Nearby"
+    ],
+    null,
+    false,
+    "Last booked 1 hr ago"
+  ],
+  [
+    "Aliz Hotel",
+    null,
+    "3-star",
+    "Chatuchak, Bangkok - 10.4 km to center",
+    "2.0 km from Khae Rai MRT Station",
+    [
+      "Nearby Malls and Stadiums",
+      "Neary Mais and Staciums",
+      "Grab App Transportaon"
+    ],
+    1083,
+    3534,
+    69,
+    162,
+    1083,
+    [
+      "Neary Mais and Staciums",
+      "Grab App Transportaon",
+      "Nearby Malls and Stadiums",
+      "Grab App Transportation"
+    ],
+    null,
+    false,
+    "Booked 52 times today"
+  ],
+  [
+    "Jace Ratchada Hotel",
+    null,
+    "3-star",
+    "Ratchada, Bangkok - 2.5 km to center",
+    "1.0 km from Huai Khwang MRT Station",
+    [
+      "Chatuchak Weekend Market",
+      "Siam Paragon",
+      "3.1 km from Chatuchak Weekend Market",
+      "4.5 km from Siam Paragon"
+    ],
+    3376,
+    5476,
+    38,
+    584,
+    5476,
+    [
+      "Free shuttle and tuk-tuk rides",
+      "Steps from 7-Eleven",
+      "Steps from 7-Eleven stores"
+    ],
+    [
+      "Newly built in 2024"
+    ],
+    false,
+    "Last booked 1 hr ago"
+  ],
+  [
+    "9TY Hotel",
+    "agoda-9tyhotel",
+    "2-star",
+    "Don Mueang International Airport, Bangkok - 19.4 km to center",
+    "706 m from Don Muang Railway Station",
+    [
+      "Don Mueang Airport",
+      "10-Minute Walk from Don Mueang Airport",
+      "Walkuay Access"
+    ],
+    1376,
+    2860,
+    52,
+    263,
+    263,
+    [
+      "10-Minute Walk from Don Mueang Airport",
+      "Walkuay Access",
+      "Amari Hotel Walkway Access"
+    ],
+    [
+      "Boosted"
+    ],
+    false,
+    "Booked 14 times today"
+  ],
+  [
+    "The Staytion Hotel at Sukhumvit",
+    null,
+    "3-star",
+    "Sukhumvit, Bangkok - 1.0 km to center",
+    "43 m from Phra Khanong BTS Station",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    [
+      "NIGHT OWL Special Price"
+    ],
+    true,
+    ""
+  ],
+  [
+    "Matini Grand Station Hostel",
+    null,
+    "5-star",
+    "Chatuchak, Bangkok - 4.2 km to center",
+    "622 m from Bang Sue Junction",
+    [
+      "Chatuchak Weekend Market"
+    ],
+    1673,
+    2397,
+    30,
+    82,
+    82,
+    [
+      "10-minute walk to Krung Thep Aphiwat Bang Sue station",
+      "Shared Kitchen with espresso machine"
+    ],
+    [
+      "NIGHT OWL",
+      "Special Price - Limited time only!"
+    ],
+    false,
+    "Booked 33 times today"
+  ],
+  [
+    "Frame Hotel Bangkok",
+    null,
+    "4-star",
+    "Don Mueang International Airport, Bangkok - 12.2 km to center",
+    "1.5 km from Thung Song Hong SRT Station",
+    null,
+    2915,
+    7272,
+    60,
+    491,
+    2915,
+    [
+      "Art-inspired Interiors",
+      "Rooftop Pool Oasis"
+    ],
+    null,
+    false,
+    "Lastbooked 2hrs ago"
+  ],
+  [
+    "Shewin de Bangkok",
+    null,
+    "4-star",
+    "Thonburi, Bangkok - 5.7 km to center",
+    "450 m from Bang Bamru SRT Station",
+    [
+      "Khaosan Road",
+      "Temple of the Emerald Buddha",
+      "3.8 km from Khaosan Road",
+      "4.4 km from Temple of the Emerald Buddha (Wat Phra Kaew)"
+    ],
+    3734,
+    null,
+    null,
+    null,
+    null,
+    [
+      "Swing and Private Jacuzzi",
+      "Huge Pool Over 30 M Long",
+      "Garden Room with Swing and Private Jacuzzi"
+    ],
+    null,
+    false,
+    "Lastbooked 1hr ago"
+  ],
+  [
+    "Wall Street Inn Hotel",
+    "agoda-wallstreetinnhotel",
+    "3-star",
+    "Silom, Bangkok - City center",
+    "240 m from Sala Daeng BTS Station",
+    [
+      "MBK Center",
+      "Siam Paragon",
+      "Patpong Night Market",
+      "1.8 km from Siam Paragon"
+    ],
+    2245,
+    6845,
+    67,
+    382,
+    382,
+    [
+      "Adjacent to Patpong Night Market",
+      "Silom Area Location"
+    ],
+    null,
+    false,
+    "Booked 16 times today"
+  ],
+  [
+    "IMPRESS Hotel HUAI Khwang",
+    "agoda-impresshotelhuaikhwang",
+    "3-star",
+    "Ratchada, Bangkok - 3.5 km to center",
+    "928 m from Sutthisan MRT Station",
+    [
+      "Chatuchak Weekend Market",
+      "2.6 km from Siam Paragon"
+    ],
+    2547,
+    8243,
+    69,
+    833,
+    null,
+    [
+      "Agoda Preferred",
+      "Newly built in 2025"
+    ],
+    [
+      "Agoda Preferred",
+      "Hello Asia"
+    ],
+    false,
+    "Booked 22 times today"
+  ],
+  [
+    "Hotel Holm Bangkok",
+    null,
+    "3-star",
+    "Chatuchak, Bangkok - 0.8 km to center",
+    "744 m from Victory Monument BTS Station",
+    [
+      "Siam Paragon",
+      "Jim Thompson House",
+      "2.2 km from Siam Paragon",
+      "2 km from Jim Thompson House"
+    ],
+    6156,
+    12368,
+    50,
+    522,
+    null,
+    [
+      "Newly builtin 2025",
+      "International Deals"
+    ],
+    [
+      "International Deals",
+      "Agoda Preferred"
+    ],
+    false,
+    "Booked 14 times today"
+  ],
+  [
+    "House of Papa Bangkok Siam",
+    null,
+    "2.5-star",
+    "Siam, Bangkok - City center",
+    "701 m from National Stadium BTS Station",
+    [
+      "MBK Center",
+      "Jim Thompson House",
+      "MBK Center (Ma Boon Khrong Center)"
+    ],
+    4262,
+    6331,
+    33,
+    null,
+    4262,
+    [
+      "Central Location Near Atiactions",
+      "Under-Hotel Parking",
+      "Central Location Near Attractions",
+      "Under-Hoel Parking"
+    ],
+    null,
+    false,
+    "Last booked 8 hrs ago"
+  ],
+  [
+    "Pratunam Atrium Hotel",
+    "agoda-pratunamatriumhotel",
+    "3-star",
+    "Pratunam, Bangkok - City center",
+    "398 m from Phaya Thai Train Station",
+    [
+      "Siam Paragon",
+      "Jim Thompson House",
+      "Phaya Thai Train Station"
+    ],
+    3118,
+    4451,
+    30,
+    632,
+    4451,
+    [
+      "Walking Distance to Pratunam Market",
+      "Seamless BTS",
+      "Seamless BTS Transport Links"
+    ],
+    null,
+    false,
+    "Last booked 5 hrs ago"
+  ],
+  [
+    "Pula Silom",
+    null,
+    "3-star",
+    "Silom, Bangkok - City center",
+    "99 m from Sala Daeng BTS Station",
+    [
+      "MBK Center",
+      "Siam Paragon",
+      "Sala Daeng BTS Station",
+      "MBK Center (Ma Boon Khong Center)"
+    ],
+    3192,
+    6944,
+    54,
+    647,
+    647,
+    [
+      "Central Silom Road Location",
+      "Steps from Sala Daeng",
+      "Steps from Sala Daeng BTS"
+    ],
+    null,
+    false,
+    "Last booked 2 s ago"
+  ],
+  [
+    "Lamurr Sukhumvit 41 Hostel",
+    "agoda-lamurrsukhumvit41hostel",
+    "2.5-star",
+    "Sukhumvit, Bangkok - City center",
+    "274 m from Phrom Phong BTS Station",
+    [
+      "Siam Paragon",
+      "MBK Center",
+      "Phvom Phong BTS Station",
+      "MBK Center (Ma Boon Khrong Center)"
+    ],
+    null,
+    null,
+    null,
+    null,
+    null,
+    [
+      "Walking Distance to EmQuatier",
+      "On-site Laundry Service"
+    ],
+    [
+      "Hello Asia",
+      "Limited time only",
+      "Hello Asia_Special Pice - Limied time oniy!",
+      "Newly buitt in 2026"
+    ],
+    true,
+    ""
+  ],
+  [
+    "Le Hong Hotel, Pratunam",
+    null,
+    "3-star",
+    "Pratunam, Bangkok - City center",
+    "341 m from Phaya Thai Train Station",
+    [
+      "Siam Paragon",
+      "Jim Thompson House",
+      "Phaya ThaiTran Station"
+    ],
+    2378,
+    5688,
+    56,
+    114,
+    114,
+    null,
+    [
+      "Newly built in 2026",
+      "Hello Asia Special Price - Limited time only!",
+      "butt in 2026"
+    ],
+    false,
+    "Last booked 55 s ago"
+  ],
+  [
+    "Thong Ta Resort Suvarnabhumi",
+    null,
+    "3.5-star",
+    "Suvarnabhumi Airport, Bangkok - 20.2 km to center",
+    "949 m from Phra Chom Kiao",
+    [
+      "Night Markets",
+      "Phra Chom Kiao"
+    ],
+    null,
+    null,
+    null,
+    null,
+    1640,
+    [
+      "10-Minute Dt to Atport",
+      "Niht Mtkets",
+      "10-Minute Drive to Airport",
+      "Night Markets Nearby"
+    ],
+    null,
+    false,
+    "Booked 11 times today"
+  ],
+  [
+    "Botanic Service Room @ Impact Muang Thong Thani",
+    null,
+    "3-star",
+    "Don Mueang International Airport, Bangkok - 15.4 km to center",
+    "565 m from Muang Thong Thani MRT Station",
+    [
+      "Impact Arena"
+    ],
+    1640,
+    11480,
+    75,
+    475,
+    11480,
+    [
+      "Free Shuttle to Impact Arena",
+      "5-10 Minutes to Impact Arena"
+    ],
+    null,
+    false,
+    "Booked 13 times today"
+  ],
+  [
+    "Viva Residence",
+    "agoda-vivaresidence",
+    "4-star",
+    "Don Mueang International Airport, Bangkok - 13.7 km to center",
+    "688 m from Khu Khot MRT Station",
+    [
+      "Walking Distance to 7-Eleven",
+      "Short Drive to Airports"
+    ],
+    1290,
+    11480,
+    75,
+    475,
+    59,
+    [
+      "Short Drive to Airport"
+    ],
+    [
+      "2025 Award",
+      "Best price for 4-star properties",
+      "Value Pick"
+    ],
+    false,
+    "Booked 22 times today"
+  ],
+  [
+    "U sabai hotel",
+    "agoda-usabaihotel",
+    "3-star",
+    "Bangkok Riverside, Bangkok - 1.4 km to center",
+    "584 m from Krung Thonburi Golden Line Station",
+    [
+      "Asiatique - The Riverfront",
+      "Wat Arun",
+      "Walking Distance to IconSiam",
+      "Grab-bikes to IconSiam"
+    ],
+    3860,
+    11226,
+    66,
+    678,
+    578,
+    [
+      "River / Lake View",
+      "Walking Distance to Iconsiam",
+      "Grab-bikes to Iconsiam"
+    ],
+    [
+      "Hello Asia",
+      "Hello Asia Special Price - Limited time only!"
+    ],
+    false,
+    "Booked 11 times today"
+  ],
+  [
+    "Naga Residence",
+    null,
+    "3-star",
+    "Bangkok Riverside, Bangkok - 1.1 km to center",
+    "556 m from Saphan Taksin BTS Station",
+    [
+      "Asiatique - The Riverfront",
+      "Wat Arun",
+      "Walking Distance to IconSiam"
+    ],
+    3981,
+    15926,
+    75,
+    350,
+    350,
+    [
+      "River / Lake View",
+      "Family Suite with Kitchenette",
+      "Walking Distance to IconSiam"
+    ],
+    null,
+    false,
+    "Last booked 41 mins ago"
+  ],
+  [
+    "Townhouse Siam Privi Hotel",
+    "agoda-townhousesiamprivihotel",
+    "3-star",
+    "Ratchada, Bangkok - 2.6 km to center",
+    "976 m from Huai Khwang MRT Station",
+    [
+      "Chatuchak Weekend Market",
+      "4.6 km from Chatuchak Weekend Market"
+    ],
+    1970,
+    2272,
+    13,
+    117,
+    117,
+    null,
+    [
+      "Agoda Preferred",
+      "Boosted"
+    ],
+    false,
+    "Booked 38 times today"
+  ],
+  [
+    "Mintel Huamark",
+    null,
+    "3-star",
+    "Ramkhamhaeng, Bangkok - 5.2 km to center",
+    "714 m from Si Kritha MRT Station",
+    null,
+    2332,
+    5636,
+    59,
+    349,
+    2332,
+    [
+      "Convenient Airport Link",
+      "Convenient Airport Rail Link Access",
+      "Steps from Hua Mak Area"
+    ],
+    null,
+    false,
+    "Booked 10 times today"
+  ],
+  [
+    "Sleep box By Miracle",
+    "agoda-sleepboxbymiracle",
+    "3-star",
+    "Don Mueang International Airport, Bangkok - 18.9 km to center",
+    "106 m from Don Muang Railway Station",
+    [
+      "DMK Airport Terminal 2",
+      "Wheelchair-Friendly"
+    ],
+    2332,
+    5636,
+    59,
+    349,
+    null,
+    [
+      "Inside DMK Airport Terminal 2",
+      "Wheelchair-Friendly Rooms"
+    ],
+    null,
+    false,
+    ""
+  ],
+  [
+    "MY LOFT HOTEL",
+    null,
+    "4-star",
+    "Ratchada, Bangkok - 7.9 km to center",
+    "1.9 km from Ratchayothin BTS Station",
+    [
+      "Chatuchak Weekend Market",
+      "4.6 km from Chatuchak Weekend Market"
+    ],
+    1846,
+    2738,
+    33,
+    154,
+    154,
+    [
+      "High-speed WIFi 950Mbps",
+      "Steps from local markets"
+    ],
+    [
+      "Newly renovated",
+      "Sparkling clean",
+      "Sparking clean"
+    ],
+    false,
+    "18 times today"
+  ],
+  [
+    "De Botan Srinakarin Hotel & Residence",
+    null,
+    "3-star",
+    "Bang Na, Bangkok - 7.3 km to center",
+    "545 m from Suan Luang Rama IX MRT Station",
+    [
+      "Directink bridge to Seacon Square",
+      "20-30 minute drive to Suvamabhumi Aitport"
+    ],
+    2498,
+    6845,
+    64,
+    448,
+    2498,
+    [
+      "20 minute drive",
+      "Link bridge to Suvarnabhumi Airport"
+    ],
+    null,
+    false,
+    "Last booked 6 hrs ago"
+  ],
+  [
+    "Lub d Bangkok Siam",
+    null,
+    "3-star",
+    "Siam, Bangkok - City center",
+    "41 m from National Stadium BTS Station",
+    [
+      "MBK Center",
+      "Jim Thompson House",
+      "202 m flom MBK Center (Ma Boon Khvong Genter)",
+      "298 m fom Jim Thompson House"
+    ],
+    4244,
+    12696,
+    66,
+    82,
+    82,
+    [
+      "Skytrain Access",
+      "Steps from National Stadium BTS",
+      "Co-working Space in Lobby"
+    ],
+    [
+      "New Look",
+      "Across from MBK & Skytrain Access",
+      "New"
+    ],
+    false,
+    "Last booked 39 mins ago"
+  ],
+  [
+    "KOS Hotel Suvarnabhumi Airport",
+    "agoda-koshotelsuvarnabhumiairport",
+    "3-star",
+    "Suvarnabhumi Airport, Bangkok - 17.6 km to center",
+    "1.1 km from Min Buri MRT Station",
+    [
+      "KBU Test Centers",
+      "Walking distance to KBU Test Genters",
+      "25-minute taxi to Suvamaphumi Atport"
+    ],
+    1905,
+    7620,
+    75,
+    324,
+    1905,
+    [
+      "Walking distance to KBU Test Centers",
+      "25-minute taxi to Suvarnabhumi Airport"
+    ],
+    null,
+    false,
+    "Booked 15 times today"
+  ],
+  [
+    "Three Sukhumvit Hotel",
+    null,
+    "3-star",
+    "Sukhumvit, Bangkok - City center",
+    "598 m from Phloen Chit BTS Station",
+    [
+      "Siam Paragon",
+      "MBK Center",
+      "2.0 km from Siam Paragon",
+      "2.6 km from MBK Center",
+      "One-minute walk to Bumrungrad Hospital"
+    ],
+    5986,
+    13601,
+    56,
+    853,
+    853,
+    [
+      "In-room microwave for medical tourism",
+      "One-minute walk to Bumrungrad Hospital"
+    ],
+    null,
+    false,
+    "Last booked 4 hrs ago"
+  ],
+  [
+    "The Aim Sathorn Hotel",
+    null,
+    "3-star",
+    "Sathorn, Bangkok - 0.5 km to center",
+    "666 m from Khlong Toei MRT Station",
+    [
+      "Siam Paragon",
+      "MBK Center"
+    ],
+    2474,
+    9897,
+    75,
+    320,
+    110,
+    [
+      "Walking Distance to 7-Eleven",
+      "Spacious Rooms with Balconies"
+    ],
+    [
+      "Festival Season Special Price - Limited time only"
+    ],
+    false,
+    "Last booked 3 hrs ago"
+  ],
+  [
+    "CMYK Boutique Hotel",
+    null,
+    "3-star",
+    "Ratchada, Bangkok - 3.1 km to center",
+    "269 m from Huai Khwang MRT Station",
+    [
+      "Chatuchak Weekend Market"
+    ],
+    2778,
+    2456,
+    61,
+    563,
+    563,
+    [
+      "5-Minute Walk to MRT",
+      "On-site 7-Eleven"
+    ],
+    [
+      "Festival Season",
+      "Festvalseason"
+    ],
+    false,
+    "Booked 15 mes tosay"
+  ],
+  [
+    "Kaya Heritage Hotel",
+    null,
+    "4-star",
+    "Thonburi, Bangkok - 4.9 km to center",
+    "638 m from Thonburi Station",
+    [
+      "The Grand Palace",
+      "Temple of the Emerald Buddha",
+      "1.15 km fom Temple ofhe Emerai Buddha (Wat P Kaow)"
+    ],
+    3052,
+    5054,
+    40,
+    615,
+    156,
+    [
+      "Complimentary Tuktuk Shutteto Hospta",
+      "10-Minute Walk to Thonburi Station",
+      "Complimentary Tuk-tuk Shuttle to Hospital"
+    ],
+    [
+      "Hello Asia Special Price - Limited time only"
+    ],
+    false,
+    "Booked 20 times today"
+  ],
+  [
+    "Travelier Hostel",
+    "agoda-travelierhostel",
+    "2.5-star",
+    "Siam, Bangkok - City center",
+    "434 m from Ratchathewi BTS Station",
+    [
+      "Jim Thompson House",
+      "MBK Center",
+      "1.0 km from MBK Center"
+    ],
+    7209,
+    12623,
+    42,
+    69,
+    558,
+    [
+      "Walking Distance to Major Malls",
+      "3-10 Minute Walk to BTS Ratchathewi"
+    ],
+    [
+      "Hello Asia Special Price - Limited time only"
+    ],
+    false,
+    "Booked 4 times today"
+  ],
+  [
+    "Once Again Hostel",
+    null,
+    "2-star",
+    "Khaosan, Bangkok - 2.1 km to center",
+    "658 m from Wang Burapha",
+    [
+      "Khaosan Road",
+      "Temple of the Emerald Buddha"
+    ],
+    null,
+    null,
+    null,
+    null,
+    null,
+    [
+      "Rooftop Bar with City Views",
+      "Walking Distance to Bangkok Old Town"
+    ],
+    null,
+    true,
+    ""
+  ],
+  [
+    "At 21 Saladaeng",
+    null,
+    "3.5-star",
+    "Silom, Bangkok - City center",
+    "262 m from Si Lom MRT Station",
+    [
+      "MBK Center",
+      "Siam Paragon"
+    ],
+    5812,
+    13681,
+    57,
+    1045,
+    1045,
+    [
+      "Walking Distance to Sala Daeng BTS",
+      "On-site allan Restaurant",
+      "On-site Italian Restaurant"
+    ],
+    null,
+    false,
+    "Booked 10 times today"
+  ],
+  [
+    "I'm Chinatown Residence",
+    null,
+    "4-star",
+    "China Town, Bangkok - 0.9 km to center",
+    "186 m from Wat Mangkon MRT Station",
+    [
+      "Jim Thompson House",
+      "Wat Phra Chetuphon",
+      "2.0 km from Jim Thompson House",
+      "2.1 km from Wat Phra Chetuphon"
+    ],
+    3582,
+    7026,
+    49,
+    1104,
+    1104,
+    [
+      "Walking Distance to Chinatown Night Market",
+      "In-room Pantry Setup"
+    ],
+    [
+      "Boosted"
+    ],
+    false,
+    "Last booked 7 s ago"
+  ],
+  [
+    "Leela Orchid Hotel",
+    "agoda-leelaorchidhotel",
+    "3-star",
+    "Pratunam, Bangkok - City center",
+    "553 m from Airport Rail Link Ratchaprarop Station",
+    [
+      "Siam Paragon",
+      "MBK Center",
+      "586 m from Siam Paragon",
+      "1.0 km from MBK Center"
+    ],
+    3008,
+    8243,
+    63,
+    511,
+    511,
+    [
+      "Walkable Access to Major Malls",
+      "Free Lobby Drinks and Snacks"
+    ],
+    null,
+    false,
+    "Last booked 21 s ago"
+  ],
+  [
+    "SPENZA HOTEL",
+    null,
+    "3-star",
+    "Pratunam, Bangkok - City center",
+    "382 m from Airport Rail Link Ratchaprarop Station",
+    [
+      "Siam Paragon",
+      "Jim Thompson House",
+      "881 m from Siam Paragon",
+      "1.2 km from Jim Thompson House"
+    ],
+    4573,
+    11641,
+    60,
+    777,
+    777,
+    [
+      "Walking Distance to Pratunam Market",
+      "Airport Rail Link",
+      "Airport Rail Link and BTS Access"
+    ],
+    [
+      "2025 Award",
+      "Festival Season",
+      "Festival Season Special Price"
+    ],
+    false,
+    "Booked 16 times today"
+  ],
+  [
+    "Citin Pratunam Bangkok by Compass Hospitality",
+    "agoda-citinpratunambangkokbycompasshospitality",
+    "3-star",
+    "Pratunam, Bangkok - City center",
+    "222 m from Airport Rail Link Ratchaprarop Station",
+    [
+      "Siam Paragon",
+      "Jim Thompson House",
+      "987 m from Siam Paragon",
+      "1.3 km from Jim Thompson House"
+    ],
+    2704,
+    10844,
+    75,
+    269,
+    299,
+    [
+      "Walking Distance to Major Malls",
+      "Reliable Hot Water",
+      "Reliable Hot Water Supply"
+    ],
+    null,
+    false,
+    "Last booked 13 mins ago"
+  ],
+  [
+    "S Bangkok Hotel Navamin",
+    null,
+    "4-star",
+    "Bang Kapi, Bangkok - 10.4 km to center",
+    "2.6 km from Ram Inthra Kor Mor 8 MRT Station",
+    [
+      "Chocolate Ville",
+      "Short walk to Chocolate Ville"
+    ],
+    2512,
+    10047,
+    75,
+    206,
+    205,
+    [
+      "Short walk to Chocolate Ville",
+      "20- to 30-minute drive to Suvarnabhumi and Don Mueang Airports"
+    ],
+    [
+      "2024 Award"
+    ],
+    false,
+    "Booked 15 times today"
+  ],
+  [
+    "Bed By Tha-Pra",
+    null,
+    "3-star",
+    "Thonburi, Bangkok - 5.9 km to center",
+    "253 m from Bang Phai MRT Station",
+    [
+      "Wat Arun",
+      "Wat Phra Chetuphon",
+      "3.6 km from Wat Arun",
+      "4.1 km from Wat Phra Chetuphon"
+    ],
+    1732,
+    2740,
+    37,
+    514,
+    514,
+    [
+      "Walking Distance to MRT",
+      "On-site Halal Restaurant"
+    ],
+    [
+      "BOOK EARLY",
+      "Special Price - Limited time only",
+      "BOOK EARLY Special Price"
+    ],
+    false,
+    "Booked 10 times today"
+  ],
+  [
+    "NORN Canalside Bangkok Hotel",
+    null,
+    "3-star",
+    "Bangkok",
+    "518 m from Southern Bus Terminal - 3.8 km from Buddha (Wat Phra Kaew)",
+    [
+      "Temple of the Emerald Buddha"
+    ],
+    2854,
+    6845,
+    58,
+    485,
+    485,
+    [
+      "Panoramic River Views",
+      "On-site Pork BBQ Dinner",
+      "Panoramic River View",
+      "Pork BBQ",
+      "Dinner"
+    ],
+    [
+      "BOOK EARLY"
+    ],
+    false,
+    "Last booked 34 mins ago"
+  ],
+  [
+    "Atelier Suites",
+    null,
+    "3.5-star",
+    "Bang Kapi, Bangkok - 8.4 km to center",
+    "1.1 km from Lat Phrao 101 MRT Station",
+    null,
+    1932,
+    7392,
+    74,
+    122,
+    122,
+    [
+      "10-15 Minute Walk to Rajamangala",
+      "Easy Access to Transportation Services"
+    ],
+    [
+      "2024 Award",
+      "2025 Award"
+    ],
+    false,
+    "Booked 13 times today"
+  ],
+  [
+    "River Home Bangkok",
+    null,
+    "3-star",
+    "Bangkok Riverside, Bangkok - 0.8 km to center",
+    "510 m from Saphan Taksin BTS Station",
+    [
+      "Asiatique - The Riverfront",
+      "Wat Phra Chetuphon"
+    ],
+    null,
+    null,
+    null,
+    null,
+    null,
+    [
+      "Access to BTS",
+      "5 Minute Walk to ICONSIAM",
+      "Ferry Access to BTS",
+      "8-15 Minute Walk to ICONSIAM"
+    ],
+    null,
+    true,
+    ""
+  ],
+  [
+    "Cozi Inn Hotel",
+    "agoda-coziinnhotel",
+    "3-star",
+    "Pratunam, Bangkok - City center",
+    "167 m from Airport Rail Link Ratchaprarop Station",
+    [
+      "Siam Paragon",
+      "Jim Thompson House"
+    ],
+    2310,
+    2570,
+    10,
+    130,
+    2310,
+    [
+      "Steps from Pratunam Night Market",
+      "Budget-friendly",
+      "Budget friendly rates"
+    ],
+    null,
+    false,
+    "Last booked 2 hrs ago"
+  ],
+  [
+    "Lee Nova Hotel",
+    "agoda-leenovahotel",
+    "5-star",
+    "Bang Na, Bangkok - 6.9 km to center",
+    "909 m from Suan Luang Rama IX MRT Station",
+    null,
+    1866,
+    null,
+    null,
+    149,
+    1866,
+    [
+      "Best price for 5-star properties",
+      "2nd Floor Pool",
+      "Yellow Line Station Access",
+      "Quiet Second Floor Pool"
+    ],
+    [
+      "Best price for 5-star properties"
+    ],
+    false,
+    "Booked 13 times today"
+  ],
+  [
+    "Tara Lake Hotel",
+    "agoda-taralakehotel",
+    "3-star",
+    "Suvarnabhumi Airport, Bangkok - 13.3 km to center",
+    "2.8 km from Bang Chan MRT Station",
+    null,
+    1310,
+    4828,
+    73,
+    169,
+    1310,
+    [
+      "Yellow Line Station Access",
+      "Quiet Second Floor Pool",
+      "Agoda Preferred",
+      "River / Lake View",
+      "Best price for 3-star properties",
+      "Convenient Shopping Nearby",
+      "Convenient Location",
+      "Convenient Location Near Transport"
+    ],
+    [
+      "Agoda Preferred",
+      "Best price for 3-star properties",
+      "Newy renovated"
+    ],
+    false,
+    "Last booked 1 hr ago"
+  ],
+  [
+    "Nature Boutique Hotel Ratchayothin",
+    null,
+    "3-star",
+    "Chatuchak, Bangkok - 8.4 km to center",
+    "1.1 km from Wat Samian Nari SRT Station",
+    [
+      "Chatuchak Weekend Market"
+    ],
+    1310,
+    4928,
+    73,
+    169,
+    281,
+    [
+      "Free Shuttle to BTS",
+      "15-Minute Walk to BTS"
+    ],
+    [
+      "Newly renovated"
+    ],
+    false,
+    "Booked 25 times today"
+  ],
+  [
+    "Hotel De Bangkok",
+    "agoda-hoteldebangkok",
+    "3-star",
+    "Pratunam, Bangkok - 0.1 km to center",
+    "306 m from Airport Rail Link Ratchaprarop Station",
+    [
+      "Siam Paragon",
+      "Jim Thompson House"
+    ],
+    3112,
+    3347,
+    7,
+    235,
+    205,
+    [
+      "Walking Distance to Major M",
+      "Butet Breaktastwitn",
+      "Walking Distance to Major Malls",
+      "Buffet Breakfast with Daily Variety"
+    ],
+    [
+      "2024 Award"
+    ],
+    false,
+    "Last booked 1 hr ago"
+  ],
+  [
+    "The Journey Hotel Laksi",
+    null,
+    "3-star",
+    "Don Mueang International Airport, Bangkok - 12.5 km to center",
+    "1.5 km from Thung Song Hong SRT Station",
+    null,
+    2048,
+    4343,
+    53,
+    306,
+    2048,
+    [
+      "Walking Distance to Don Mueang Atpor",
+      "In-room Pantry Setups",
+      "Walking Distance to Don Mueang Airport"
+    ],
+    [
+      "2024 Award"
+    ],
+    false,
+    "Booked 16 times today"
+  ],
+  [
+    "Siam Eco Hostel",
+    null,
+    "2-star",
+    "Siam, Bangkok - City center",
+    "142 m from Ratchathewi BTS Station",
+    [
+      "Jim Thompson House",
+      "Siam Paragon"
+    ],
+    2717,
+    2964,
+    8,
+    66,
+    0,
+    [
+      "One-minute walk to BTS Ratchathewi",
+      "Rooftop laundry with Selfservice"
+    ],
+    [
+      "2024 Award",
+      "Festival Season Special Price"
+    ],
+    false,
+    "Booked 19 times today"
+  ],
+  [
+    "The Key Bangkok",
+    null,
+    "3.5-star",
+    "Sukhumvit, Bangkok - City center",
+    "108 m from Sukhumvit MRT Station",
+    [
+      "Siam Paragon",
+      "MBK Center"
+    ],
+    4350,
+    15926,
+    73,
+    874,
+    674,
+    [
+      "Walking Distance to Asok BTS",
+      "Grab Ride Code",
+      "Grab Ride Code HAN"
+    ],
+    [
+      "Festival Season",
+      "Special Price - Limited time only"
+    ],
+    false,
+    ""
+  ],
+  [
+    "Le Siam Hotel Silom Bangkok by PCL",
+    null,
+    "4-star",
+    "Silom, Bangkok - City center",
+    "787 m from Sala Daeng BTS Station",
+    [
+      "MBK Center",
+      "Siam Paragon"
+    ],
+    5452,
+    16427,
+    67,
+    1096,
+    1096,
+    [
+      "Walking Distance to Sala Daeng BTS",
+      "Rare-in-Asia In-Room Bathtubs"
+    ],
+    [
+      "Hello Asia",
+      "Value Pick"
+    ],
+    false,
+    "Last booked 8 s ago"
+  ],
+  [
+    "Les Fleurs Bangkok Hostel",
+    null,
+    "2-star",
+    "Silom, Bangkok - City center",
+    "398 m from Sala Daeng BTS Station",
+    [
+      "MBK Center",
+      "Siam Paragon",
+      "Sala Daeng BTS"
+    ],
+    5452,
+    16427,
+    67,
+    1096,
+    1096,
+    [
+      "Walking Distance",
+      "Rare-in-Asia In-Room Bathtubs",
+      "Steps from BTS Sala Daeng",
+      "Private bunks with curtains"
+    ],
+    [
+      "Value Pick"
+    ],
+    true,
+    ""
+  ],
+  [
+    "Ladprao 83 Hotel",
+    null,
+    "3-star",
+    "Ratchada, Bangkok - 5.6 km to center",
+    "569 m from Lat Phrao 83 MRT Station",
+    [
+      "Big C",
+      "7-Eleven"
+    ],
+    1625,
+    3042,
+    46,
+    387,
+    37,
+    [
+      "Direct MRT Yellow Line Access",
+      "Steps from Big C and 7-Eleven"
+    ],
+    [
+      "Boosted"
+    ],
+    true,
+    "Booked 25 times today"
+  ],
+  [
+    "The Prima Residence",
+    null,
+    "3-star",
+    "Don Mueang International Airport, Bangkok - 17.9 km to center",
+    "532 m from Don Mueang New Market",
+    [
+      "Major Cinema"
+    ],
+    1625,
+    3384,
+    33,
+    387,
+    340,
+    [
+      "Complimentary Airport Shuttle",
+      "Direct Chao Phraya River Access"
+    ],
+    [
+      "Festival Season",
+      "Special Price - Limited time only",
+      "Excellent"
+    ],
+    false,
+    "Last booked 53 mins ago"
+  ],
+  [
+    "Sachas Hotel Uno Asoke Sukhumvit Bangkok",
+    null,
+    "3.5-star",
+    "Sukhumvit, Bangkok - City center",
+    "MRT Station",
+    [
+      "MBK Center",
+      "Asoke BTS"
+    ],
+    4792,
+    13447,
+    64,
+    1073,
+    2270,
+    [
+      "4-5 Minute Walk to Asoke BTS",
+      "Free Airport Shuttle Van Service",
+      "Free Airport Shuttle Van"
+    ],
+    [
+      "Festival Season",
+      "Special Price - Limited time only",
+      "Festival Season Special Price"
+    ],
+    false,
+    "Last booked 8 s ago"
+  ],
+  [
+    "Wealth 30th Apartments",
+    "agoda-wealth30thapartments",
+    "2-star",
+    "Bang Na, Bangkok - 3.9 km to center",
+    "1.9 km from Bang Chak BTS Station",
+    [
+      "On Nut Road"
+    ],
+    2029,
+    2661,
+    22,
+    1073,
+    2029,
+    [
+      "Walking Distance to On Nut Road",
+      "Express Check-in/Out",
+      "Express Check-in/Out Until 9 PM"
+    ],
+    [
+      "Agoda Preferred"
+    ],
+    false,
+    "Booked 14 times today"
+  ],
+  [
+    "The Xtreme Hotel",
+    "agoda-thextremehotel",
+    "5-star",
+    "Ramkhamhaeng, Bangkok - 4.8 km to center",
+    "1.2 km from Si Kritha MRT Station",
+    [
+      "Rajamangala Stadium"
+    ],
+    1900,
+    4595,
+    50,
+    null,
+    1900,
+    [
+      "Rooftop Pool with Skyline Views",
+      "16-20 Minute Walk to Rajamangala Stadium"
+    ],
+    [
+      "International Deals"
+    ],
+    false,
+    "Last booked 6 hrs ago"
+  ],
+  [
+    "Space Station Hostel",
+    null,
+    "2-star",
+    "Don Mueang International Airport, Bangkok - 18.4 km to center",
+    "136 m from Don Mueang SRT Station",
+    [
+      "Don Mueang Airport",
+      "5-minute walk to Don Mueang Airport"
+    ],
+    1880,
+    3869,
+    39,
+    42,
+    1880,
+    [
+      "Individual sleep capsules with privacy",
+      "5-minute walk to Don Mueang Airport"
+    ],
+    null,
+    false,
+    "Last booked 2 hrs ago"
+  ],
+  [
+    "iCheck inn Residence Sathorn",
+    null,
+    "4-star",
+    "Sathorn, Bangkok - 2.5 km to center",
+    "2.1 km from Mae Nam",
+    [
+      "Asiatique - The Riverfront",
+      "MBK Center",
+      "Walking distance to Central Rama III",
+      "Central Sathorn"
+    ],
+    3229,
+    null,
+    null,
+    649,
+    649,
+    [
+      "Value Pick",
+      "Walking distance to Central Rama II",
+      "Central Sathorn location"
+    ],
+    null,
+    false,
+    "Lastbooked 7 s ago"
+  ],
+  [
+    "The House Pratunam",
+    null,
+    "3-star",
+    "Pratunam, Bangkok - City center",
+    "351 m from Airport Rail Link Ratchaprarop Station",
+    [
+      "Siam Paragon",
+      "Jim Thompson House",
+      "866 m from Siam Paragon",
+      "1.2 km from Jim Thompson House"
+    ],
+    3096,
+    14626,
+    78,
+    463,
+    463,
+    [
+      "Walking Distance to Major Malls",
+      "Nearby Ratchaprarop ARL Station"
+    ],
+    null,
+    false,
+    "Booked 19 times today"
+  ],
+  [
+    "PASSA Hotel Bangkok",
+    null,
+    "4-star",
+    "Silom, Bangkok - City center",
+    "238 m from Sala Daeng BTS Station",
+    [
+      "MBK Center",
+      "Siam Paragon",
+      "2.1 km from MBK Center",
+      "2.2 km from Jim Thompson House"
+    ],
+    8352,
+    20888,
+    60,
+    1499,
+    1499,
+    [
+      "Rooftop Bar with City Views",
+      "5-Minute Walk to Sala Daeng BTS"
+    ],
+    [
+      "2024 Award",
+      "International Deals"
+    ],
+    false,
+    "Last booked 3 hrs ago"
+  ],
+  [
+    "41Cafetel",
+    null,
+    "2.5-star",
+    "Chatuchak, Bangkok - 2.8 km to center",
+    "894 m from Sam Sen",
+    [
+      "Chatuchak Weekend Market",
+      "Jim Thompson House",
+      "4.0 km from Jim Thompson House"
+    ],
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    true,
+    ""
+  ],
+  [
+    "The Raya Surawong Hotel Plus+",
+    null,
+    "3-star",
+    "Silom, Bangkok - City center",
+    "273 m from Sala Daeng BTS Station",
+    [
+      "MBK Center",
+      "Siam Paragon",
+      "1.7 km from MBK Center",
+      "1.6 km from Siam Paragon"
+    ],
+    4786,
+    7060,
+    32,
+    2274,
+    4786,
+    [
+      "Walking Distance to Sala Daeng BTS/MRT",
+      "Jacuzzi",
+      "Jacuzzi Bathtubs in Some Rooms"
+    ],
+    [
+      "Festival Season",
+      "Special Price - Limited time only",
+      "Festival Season Special Price - Limited time only!"
+    ],
+    false,
+    "Last booked 23 mins ago"
+  ],
+  [
+    "Mybed Ratchada Hotel",
+    null,
+    "2-star",
+    "Ratchada, Bangkok - 5.9 km to center",
+    "143 m from Lat Phrao MRT Station",
+    [
+      "Chatuchak Weekend Market",
+      "2.9 km from Lat Phrao MRT",
+      "Multiple 7-Eleven shops"
+    ],
+    4898,
+    4898,
+    54,
+    null,
+    169,
+    [
+      "Festival Season",
+      "200m to Lat Phrao MRT",
+      "Multiple 7-Eleven shops nearby"
+    ],
+    [
+      "Festival Season",
+      "2024 Award"
+    ],
+    false,
+    "Booked 26 times"
+  ],
+  [
+    "Hotel Rue De Siam",
+    "agoda-hotelruedesiam",
+    "3-star",
+    "Bangkok Riverside, Bangkok - 0.2 km to center",
+    "751 m from Charoen Nakhon BTS Station",
+    [
+      "MBK Center",
+      "Asiatique - The Riverfront",
+      "2.7 km from MBK Center (Ma Boon Khrong Center)",
+      "2.7 km from Asiatique - The Riverfront"
+    ],
+    3311,
+    6845,
+    52,
+    507,
+    507,
+    null,
+    [
+      "Hello Asia",
+      "International Deals"
+    ],
+    false,
+    ""
+  ],
+  [
+    "All Day Residence @BTS Bangchak",
+    null,
+    "3-star",
+    "Sukhumvit, Bangkok - 3.3 km to center",
+    "125 m from Bang Chak BTS Station",
+    [
+      "Walking Distance to BTS Statons",
+      "On-site Agrabah"
+    ],
+    3752,
+    3752,
+    52,
+    85,
+    85,
+    [
+      "Walking Distance to BTS Stations",
+      "On-site Agrabah cafe"
+    ],
+    [
+      "Hello Asia"
+    ],
+    false,
+    "Booked 26 times today"
+  ],
+  [
+    "Nidhra",
+    "agoda-nidhra",
+    "3-star",
+    "Don Mueang International Airport, Bangkok - 22.3 km to center",
+    "1.5 km from Khu Khot BTS Station",
+    null,
+    2325,
+    9298,
+    75,
+    348,
+    348,
+    null,
+    null,
+    false,
+    "Booked 11 times today"
+  ],
+  [
+    "35 Bow Hotel",
+    null,
+    "4-star",
+    "Thonburi, Bangkok - 4.9 km to center",
+    "Bang Yi Khan MRT Station",
+    [
+      "Khaosan Road",
+      "Temple of the Emerald Buddha",
+      "2.3 km from Khaosan Road",
+      "2.8 km from Temple of the Emerald Buddha (Wat Phra Kaew)",
+      "Close to Bang Yi Khan MRT",
+      "Upper floors with city views"
+    ],
+    2958,
+    8747,
+    66,
+    54,
+    544,
+    [
+      "Value Pick",
+      "Close to Bang Yi Khan MRT",
+      "Upper floors with city skyline views"
+    ],
+    [
+      "Value Pick"
+    ],
+    false,
+    "Booked 12 times today"
+  ],
+  [
+    "Ebina House",
+    null,
+    "4-star",
+    "Don Mueang International Airport, Bangkok - 14.6 km to center",
+    "59 m from Lak Si Railway Station",
+    [
+      "Don Mueang Airport",
+      "Quick Taxi to Don Mueang Airport",
+      "Steps to Tesco Lotus"
+    ],
+    2863,
+    5425,
+    47,
+    52,
+    52,
+    [
+      "Agoda Preferred",
+      "Taxi to Don Mueang Airport"
+    ],
+    [
+      "Agoda Preferred",
+      "Boosted"
+    ],
+    false,
+    "Last booked 5 ago"
+  ],
+  [
+    "Silom SPACE Hostel",
+    null,
+    "2.5-star",
+    "Silom, Bangkok - City center",
+    "117 m from Si Lom MRT Station",
+    [
+      "MBK Center",
+      "Siam Paragon",
+      "1.9 km from MBK Center (Ma Boon Khrong Center)",
+      "2.0 km from Siam"
+    ],
+    2408,
+    4987,
+    52,
+    358,
+    355,
+    [
+      "Steps to Silom Nightlife",
+      "5-Minute Walk to BTS/MRT"
+    ],
+    [
+      "2025 Award"
+    ],
+    false,
+    "Booked 15 times today"
+  ],
+  [
+    "VELA be Bangkok Ratchathewi",
+    null,
+    "4-star",
+    "Siam, Bangkok - City center",
+    "529 m from Ratchathewi BTS Station",
+    [
+      "Jim Thompson House",
+      "MBK Center",
+      "74 m from Jim Thompson House",
+      "867 m from MBK Center (Ma Boon Khrong Center)"
+    ],
+    4636,
+    null,
+    null,
+    420,
+    420,
+    [
+      "5-min walk to Ratchathewi BTS",
+      "3 nearby 7-Eleven",
+      "Value Pick",
+      "3 nearby 7-Eleven stores"
+    ],
+    null,
+    false,
+    ""
+  ],
+  [
+    "130 Hotel & Residence Bangkok",
+    null,
+    "4-star",
+    "Bang Kapi, Bangkok - 5.5 km to center",
+    "245 m from Lat Phrao 101 MRT Station",
+    [
+      "Rajamangala Stadium",
+      "BTS Lat Phrao 101",
+      "Waking Distance to Rajamangala Stadium",
+      "Steps from BTS Lat Phrao 101"
+    ],
+    2008,
+    4568,
+    56,
+    297,
+    207,
+    [
+      "Walking Distance to Rajamangala Stadium",
+      "Steps from BTS Lat Phrao 101"
+    ],
+    null,
+    false,
+    "Booked 20 times today"
+  ],
+  [
+    "Lemontea Hotel Bangkok",
+    null,
+    "3.5-star",
+    "Pratunam, Bangkok - City center",
+    "404 m from Airport Rail Link Ratchaprarop Station",
+    [
+      "Siam Paragon",
+      "Jim Thompson House",
+      "837 m from Siam Paragon",
+      "1.1 km from Jim Thompson House"
+    ],
+    4328,
+    17342,
+    75,
+    1353,
+    1353,
+    [
+      "Waiking Distance to Major Malls",
+      "7-Eleven and Food Options Nearby",
+      "Walking Distance to Major Malls"
+    ],
+    [
+      "Agoda Preferred"
+    ],
+    false,
+    "Booked 11 times today"
+  ],
+  [
+    "VillaBaron",
+    null,
+    "4.5-star",
+    "Don Mueang International Airport, Bangkok - 16.6 km to center",
+    "555 m from Yack Pak Kret MRT Station",
+    [
+      "Major Cinema",
+      "20-25 min Bolt ride to Don Mueang Airport",
+      "Walking distance to Major Cinema"
+    ],
+    1958,
+    7834,
+    75,
+    329,
+    329,
+    [
+      "Best price for 4-star properties",
+      "Value Pick",
+      "20-25 min Boltride to Don Mueang Airport",
+      "Walking distance to Major Cinema"
+    ],
+    [
+      "2024 Award",
+      "Best price for 4-star properties",
+      "Boosted"
+    ],
+    false,
+    "Last booked 8 s ago"
+  ],
+  [
+    "My Hotel Pratunam",
+    "agoda-myhotelpratunam",
+    "3-star",
+    "Pratunam, Bangkok - City center",
+    "341 m from Airport Rail Link Ratchaprarop Station",
+    [
+      "Siam Paragon",
+      "Jim Thompson House",
+      "998 m from Siam Paragon",
+      "1.3 km from Jim Thompson House"
+    ],
+    2872,
+    9749,
+    70,
+    213,
+    213,
+    [
+      "Walking Distance to Pratunam Market",
+      "On-site Tour Desk"
+    ],
+    [
+      "Festival Season",
+      "Special Price - Limited time only",
+      "Festval Season"
+    ],
+    false,
+    "Last booked 11 hrs ago"
+  ],
+  [
+    "Yello Rooms Hotel Victory Monument",
+    null,
+    "3-star",
+    "Pratunam, Bangkok - 0.7 km to center",
+    "211 m from Victory Monument BTS Station",
+    [
+      "Siam Paragon",
+      "Jim Thompson House",
+      "Victory Monument BTS"
+    ],
+    3594,
+    12477,
+    10,
+    611,
+    611,
+    [
+      "On-site laundry",
+      "Steps from Victory Monument BTS",
+      "On-site laundry facility at 90 THB"
+    ],
+    null,
+    false,
+    "Last booked 4 hrs ago"
+  ],
+  [
+    "Sky Dome Resotel",
+    null,
+    "4-star",
+    "Ratchada, Bangkok - 10.2 km to center",
+    "2.3 km from Royal Forest Department BTS Station",
+    [
+      "Rooftop Bar with ity Views",
+      "Swimming Pool with Sides"
+    ],
+    3037,
+    9858,
+    69,
+    56,
+    56,
+    [
+      "Rooftop Bar with ity Views",
+      "Swimming Pool with Sides",
+      "Rooftop Bar with City Views",
+      "Swimming Pool with Slides"
+    ],
+    [
+      "2024 Award"
+    ],
+    false,
+    "Booked 34 times today"
+  ]
+]
