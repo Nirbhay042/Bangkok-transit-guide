@@ -14,7 +14,7 @@ const sources = {
   alreadyInstalledShort: 'Already installed',
   download: 'Download as app',
   openInApp: 'Open in app',
-  downloading: 'Downloading…',
+  downloading: 'Downloading',
   downloaded: 'Downloaded',
   offlineDownload: 'Download offline pack',
   offlineCancel: 'Cancel offline download',

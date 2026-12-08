@@ -3,7 +3,7 @@ name: Offline download behavior
 description: Product rules for the Bangkok Transit Guide download prompt and offline content pack.
 ---
 
-**Rule:** Show a guest-accessible “Download as app” action in the floating prompt and header while no installation is detected; both controls trigger the full offline pack only, never the browser install prompt. Keep byte-based percentage progress, but do not show offline-pack descriptions or size text beneath the idle button. Once installation is detected, hide the header download control and show “Open in app” in the floating prompt.
+**Rule:** Show a guest-accessible “Download as app” action in the floating prompt and header while no installation is detected; both controls trigger the full offline pack only, never the browser install prompt. Show “Downloading” during transfer, “Downloaded” only when every asset is cached, and hide the navbar download control after full completion. Keep byte-based percentage progress, but do not show offline-pack descriptions or size text beneath the idle button. Preserve “Open in app” for devices where a PWA installation already exists.
 
 **Rule:** A user tap downloads every bundled, same-origin static app asset, including bundled photos and videos. Do not cache live API or account data; Metro route and fare calculations remain online-only. Detect installed web apps/native related apps only where the browser exposes that information; do not persist an install flag because the user can uninstall later.
 

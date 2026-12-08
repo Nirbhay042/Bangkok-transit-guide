@@ -1,12 +1,25 @@
+import { useEffect, useState } from 'react';
 import { Download } from 'lucide-react';
 import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
-import { requestDownloadAction } from './pwaInstallEvents';
+import {
+  getOfflinePackComplete,
+  PWA_OFFLINE_PACK_STATUS_EVENT,
+  requestDownloadAction,
+} from './pwaInstallEvents';
 import { usePwaInstalledState } from './usePwaInstalledState';
 
 export function PwaInstallHeaderButton() {
   const { locale } = useLanguage();
   const { installed, checkComplete } = usePwaInstalledState();
-  if (installed || !checkComplete) return null;
+  const [offlinePackComplete, setOfflinePackComplete] = useState(getOfflinePackComplete);
+
+  useEffect(() => {
+    const syncOfflinePackStatus = () => setOfflinePackComplete(getOfflinePackComplete());
+    window.addEventListener(PWA_OFFLINE_PACK_STATUS_EVENT, syncOfflinePackStatus);
+    return () => window.removeEventListener(PWA_OFFLINE_PACK_STATUS_EVENT, syncOfflinePackStatus);
+  }, []);
+
+  if (installed || !checkComplete || offlinePackComplete) return null;
 
   return (
     <button
