@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { OfflinePackDownload } from './OfflinePackDownload';
 import { PWA_DOWNLOAD_REQUEST_EVENT } from './pwaInstallEvents';
@@ -11,22 +11,8 @@ import {
 } from './usePwaInstalledState';
 import './PwaInstallPrompt.css';
 
-type InstallPromptChoice = { outcome: 'accepted' | 'dismissed'; platform: string };
-type InstallPromptEvent = Event & {
-  prompt: () => Promise<void>;
-  userChoice: Promise<InstallPromptChoice>;
-};
 const DISMISSED_UNTIL_KEY = 'bkk-guide-download-dismissed-until-v3';
 const DISMISS_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
-
-function installFallbackMessage() {
-  const isAppleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent)
-    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-
-  return isAppleMobile
-    ? 'On iPhone or iPad, open this page in Safari, tap Share, then choose “Add to Home Screen.”'
-    : 'On Android or desktop, open the browser menu and choose “Install app” or “Add to Home screen.”';
-}
 
 function readDismissal() {
   try {
@@ -48,42 +34,8 @@ export function PwaInstallPrompt() {
   const { locale } = useLanguage();
   const { installed, runningInstalled, installedAppKind, checkComplete } = usePwaInstalledState();
   const [visible, setVisible] = useState(false);
-  const [actionMessage, setActionMessage] = useState('');
-  const deferredPrompt = useRef<InstallPromptEvent | null>(null);
-  const messageTimeout = useRef<number | null>(null);
 
-  const showActionMessage = useCallback((message: string) => {
-    setActionMessage(message);
-    if (messageTimeout.current !== null) window.clearTimeout(messageTimeout.current);
-    messageTimeout.current = window.setTimeout(() => {
-      setActionMessage('');
-      messageTimeout.current = null;
-    }, 8000);
-  }, []);
-
-  const handleDownloadRequest = useCallback(() => {
-    setVisible(true);
-    if (installed || isPwaRunningInstalled()) {
-      showActionMessage('This app is already downloaded.');
-      return;
-    }
-
-    const promptEvent = deferredPrompt.current;
-    if (!promptEvent) {
-      showActionMessage(installFallbackMessage());
-      return;
-    }
-
-    deferredPrompt.current = null;
-    void (async () => {
-      try {
-        await promptEvent.prompt();
-        await promptEvent.userChoice;
-      } catch {
-        showActionMessage(installFallbackMessage());
-      }
-    })();
-  }, [installed, showActionMessage]);
+  const handleDownloadRequest = useCallback(() => setVisible(true), []);
 
   useEffect(() => {
     if (!readDismissal()) setVisible(true);
@@ -91,10 +43,8 @@ export function PwaInstallPrompt() {
 
     const captureInstallPrompt = (event: Event) => {
       event.preventDefault();
-      deferredPrompt.current = event as InstallPromptEvent;
     };
     const onAppInstalled = () => {
-      deferredPrompt.current = null;
       notifyPwaInstalled();
     };
 
@@ -106,9 +56,8 @@ export function PwaInstallPrompt() {
       window.removeEventListener('beforeinstallprompt', captureInstallPrompt);
       window.removeEventListener('appinstalled', onAppInstalled);
       window.removeEventListener(PWA_DOWNLOAD_REQUEST_EVENT, handleDownloadRequest);
-      if (messageTimeout.current !== null) window.clearTimeout(messageTimeout.current);
     };
-  }, [handleDownloadRequest, installed, runningInstalled, showActionMessage]);
+  }, [handleDownloadRequest, installed, runningInstalled]);
 
   const dismiss = () => {
     saveDismissal();
@@ -150,11 +99,6 @@ export function PwaInstallPrompt() {
           </button>
         )}
       </>
-      {!installed && actionMessage && (
-        <p className="pwa-install-banner__message" role="status" aria-live="polite">
-          {actionMessage}
-        </p>
-      )}
     </aside>
   );
 }
