@@ -20,10 +20,12 @@ import { AppShell } from '../components/AppShell';
 import { DirectoryAutocomplete, type DirectorySearchSuggestion } from '../components/DirectoryAutocomplete';
 import { GuideCard } from '../components/GuideCard';
 import { HotelListingCard } from '../components/HotelListingCard';
+import HotelVideoDirectory from '../components/HotelVideoDirectory';
 import { MetroMapPlanner } from '../components/MetroMapPlanner';
 import { PremiumLockedCard, PremiumUnlockDialog, type LockedPremiumItem } from '../components/PremiumUnlock';
 import { SeoFaqSection } from '../components/SeoFaqSection';
 import { buildHotelDirectory, hasHotelRateSnapshot, type HotelDirectoryListing } from '../data/hotel-directory';
+import { hotelVideoListings } from '../data/hotel-video-listings';
 import { getSnapshotPriceInThb } from '../data/hotel-rate-snapshot';
 import { buildFoodDirectory } from '../data/food-directory';
 import { isPointInBangkok, type BangkokMapPlace } from '../data/bangkok-map';
@@ -572,10 +574,42 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       : hotelFacetListings,
     [favoriteIds, hotelFacetListings, hotelSavedOnly],
   );
+  const showVideoHotelDirectory = !hotelSavedOnly
+    && !nearbyActive
+    && hotelMinimumRating === 'all'
+    && hotelMinimumPrice === ''
+    && hotelMaximumPrice === '';
+  const videoMappedHotelIds = useMemo(
+    () => new Set(hotelVideoListings.flatMap((hotel) => hotel.directoryId ? [hotel.directoryId] : [])),
+    [],
+  );
+  const visibleVideoHotelListings = useMemo(() => {
+    const query = hotelSearch.trim().toLocaleLowerCase();
+    return hotelVideoListings
+      .filter((hotel) => hotelAreaFilter === 'all'
+        || hotel.areaName === hotelAreaFilter
+        || hotel.location.toLocaleLowerCase().includes(hotelAreaFilter.toLocaleLowerCase()))
+      .filter((hotel) => !query || [
+        hotel.name,
+        hotel.areaName,
+        hotel.location,
+        hotel.transit,
+        ...hotel.nearby,
+        ...hotel.perks,
+        ...hotel.promoLabels,
+      ].some((value) => value.toLocaleLowerCase().includes(query)))
+      .map((hotel) => ({
+        ...hotel,
+        saved: hotel.directoryId ? favoriteIds.has(hotel.directoryId) : false,
+        locked: limitsEnabled && !premiumUnlocked
+          && (!hotel.directoryId || !freeHotelIds.has(hotel.directoryId)),
+      }));
+  }, [favoriteIds, freeHotelIds, hotelAreaFilter, hotelSearch, limitsEnabled, premiumUnlocked]);
   const displayedHotelListings = useMemo(() => {
     const listings = (hotelSavedOnly
       ? filteredHotelListings.filter((listing) => favoriteIds.has(listing.id))
-      : filteredHotelListings);
+      : filteredHotelListings)
+      .filter((listing) => !showVideoHotelDirectory || !videoMappedHotelIds.has(listing.id));
     const ordered = !nearbyActive || !nearbyPosition
       ? shuffleForRefresh(listings, refreshShuffleSeed)
       : [...listings].sort((a, b) => {
@@ -584,7 +618,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       return distanceA - distanceB || shuffleKey(a.id, refreshShuffleSeed) - shuffleKey(b.id, refreshShuffleSeed);
     });
     return prioritizeFreeListings(ordered, freeHotelIds, selectedHotelSearchId);
-  }, [favoriteIds, filteredHotelListings, freeHotelIds, hotelSavedOnly, nearbyActive, nearbyPosition, refreshShuffleSeed, selectedHotelSearchId]);
+  }, [favoriteIds, filteredHotelListings, freeHotelIds, hotelSavedOnly, nearbyActive, nearbyPosition, refreshShuffleSeed, selectedHotelSearchId, showVideoHotelDirectory, videoMappedHotelIds]);
   const hotelSearchSuggestions = useMemo(
     () => rankSearchSuggestions(
       hotelSearchCandidates,
@@ -764,6 +798,12 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     }
     setHotelHandoffError(false);
     navigate('/dashboard');
+  }
+
+  function findVideoHotel(directoryId: string) {
+    const listing = hotelListings.find((hotel) => hotel.id === directoryId);
+    if (listing) findHotel(listing);
+    else setHotelHandoffError(true);
   }
 
   function findFoodPlace(entry: GuideEntry) {
@@ -1027,6 +1067,12 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         {nearbyError && <p className="street-nearby-message" role="status">{nearbyError}</p>}
         {nearbyActive && nearbyPosition && <p className="street-nearby-message" role="status">Sorted by straight-line distance from your device location. Listings without mapped coordinates appear last with distance unavailable.</p>}
         {hotelHandoffError && <p className="form-error" role="alert">Could not open this hotel on the dashboard map. Please try again.</p>}
+        {showVideoHotelDirectory && <HotelVideoDirectory
+          hotels={visibleVideoHotelListings}
+          onUnlock={setLockedPremiumItem}
+          onSaveHotel={toggleFavorite}
+          onFindHotel={findVideoHotel}
+        />}
         {displayedHotelListings.length ? <>
           <section className="hotel-directory-list" aria-label="Bangkok hotel search results">
           {displayedHotelListings.slice(0, hotelResultLimit).map((listing, index) => {
@@ -1078,7 +1124,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           })}
           </section>
           {displayedHotelListings.length > hotelResultLimit && <button className="hotel-show-more" type="button" onClick={() => setHotelResultLimit((limit) => limit + 12)} data-testid="button-show-more-hotels">Show more hotels</button>}
-        </> : (
+        </> : !showVideoHotelDirectory ? (
           <div className="hotel-directory-empty">
             <strong>{hotelSavedOnly
               ? favoriteQuery.isLoading ? 'Loading saved hotels…' : favoriteQuery.isError ? 'Saved hotels are unavailable right now.' : 'No saved hotels yet.'
@@ -1087,7 +1133,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               {hotelSavedOnly ? 'Use Save on a hotel card to keep it in this list.' : 'Try another hotel name or area.'}
             </p>
           </div>
-        )}
+        ) : null}
       </> : category === 'Food & drink' ? <>
         {limitsEnabled && !premiumUnlocked && <p className="premium-free-limit-note" role="status">
           {`The first ${freeLimits?.eat ?? 50} Eat listings are free. Other listings are Premium.`}
