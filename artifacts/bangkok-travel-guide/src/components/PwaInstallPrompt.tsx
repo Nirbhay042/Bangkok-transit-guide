@@ -14,6 +14,11 @@ import './PwaInstallPrompt.css';
 const DISMISSED_UNTIL_KEY = 'bkk-guide-download-dismissed-until-v3';
 const DISMISS_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 
+type InstallPromptEvent = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+};
+
 function readDismissal() {
   try {
     return Number(window.localStorage.getItem(DISMISSED_UNTIL_KEY) ?? 0) > Date.now();
@@ -34,8 +39,25 @@ export function PwaInstallPrompt() {
   const { locale } = useLanguage();
   const { installed, runningInstalled, installedAppKind, checkComplete } = usePwaInstalledState();
   const [visible, setVisible] = useState(false);
+  const [deferredPrompt, setDeferredPrompt] = useState<InstallPromptEvent | null>(null);
 
-  const handleDownloadRequest = useCallback(() => setVisible(true), []);
+  const handleDownloadRequest = useCallback(() => {
+    setVisible(true);
+    const promptEvent = deferredPrompt;
+    if (!promptEvent) return;
+
+    setDeferredPrompt(null);
+    try {
+      void promptEvent.prompt()
+        .then(() => promptEvent.userChoice)
+        .then((choice) => {
+          if (choice.outcome === 'accepted') notifyPwaInstalled();
+        })
+        .catch(() => setVisible(true));
+    } catch {
+      setVisible(true);
+    }
+  }, [deferredPrompt]);
 
   useEffect(() => {
     if (!readDismissal()) setVisible(true);
@@ -43,8 +65,10 @@ export function PwaInstallPrompt() {
 
     const captureInstallPrompt = (event: Event) => {
       event.preventDefault();
+      setDeferredPrompt(event as InstallPromptEvent);
     };
     const onAppInstalled = () => {
+      setDeferredPrompt(null);
       notifyPwaInstalled();
     };
 

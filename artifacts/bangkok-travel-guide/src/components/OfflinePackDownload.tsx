@@ -253,25 +253,27 @@ export function OfflinePackDownload({ installed = false, onOpenApp }: OfflinePac
   const downloadedBytes = packStatus?.completedBytes ?? availableBytes;
   const percent = totalBytes > 0 ? Math.min(100, Math.floor((downloadedBytes / totalBytes) * 100)) : 0;
   const totalMegabytes = formatMegabytes(totalBytes, locale);
+  const isDownloading = viewState === 'downloading';
+  const canOpenApp = installed && viewState === 'complete';
   return (
     <section className="offline-pack">
       <button
         className="offline-pack__button"
         type="button"
-        onClick={installed ? onOpenApp : requestDownloadAction}
-        disabled={!installed && (viewState === 'downloading' || viewState === 'complete')}
-        aria-busy={!installed && viewState === 'downloading'}
-        data-testid={installed ? 'button-open-in-app' : 'button-download-offline-pack'}
+        onClick={canOpenApp ? onOpenApp : requestDownloadAction}
+        disabled={isDownloading || (!installed && viewState === 'complete')}
+        aria-busy={isDownloading}
+        data-testid={canOpenApp ? 'button-open-in-app' : 'button-download-offline-pack'}
       >
-        {installed
+        {canOpenApp
           ? getStaticTranslation(locale, 'Open in app')
-          : viewState === 'downloading'
+          : isDownloading
           ? getStaticTranslation(locale, 'Downloading')
           : viewState === 'complete'
           ? getStaticTranslation(locale, 'Downloaded')
           : <><Download size={15} aria-hidden="true" /> {getStaticTranslation(locale, 'Download as app')}</>}
       </button>
-      {viewState === 'downloading' && (
+      {isDownloading && (
         <div className="offline-pack__progress-group">
           <progress
             className="offline-pack__progress"
@@ -282,11 +284,11 @@ export function OfflinePackDownload({ installed = false, onOpenApp }: OfflinePac
           <span>{`${translatedTemplate(locale, 'Downloading: {{0}}%', [String(percent)])} · ${formatMegabytes(downloadedBytes, locale)} / ${totalMegabytes} MB`}</span>
         </div>
       )}
-      {!installed && viewState === 'partial' && <p className="offline-pack__status" role="status">
+      {viewState === 'partial' && <p className="offline-pack__status" role="status">
         {`${getStaticTranslation(locale, 'Some files could not be downloaded. Tap to retry.')} (${packStatus?.failedFiles ?? 0})`}
       </p>}
-      {!installed && viewState === 'quota-error' && <p className="offline-pack__status" role="alert">{getStaticTranslation(locale, 'Not enough device storage. Free space, then retry.')}</p>}
-      {!installed && (viewState === 'unavailable' || viewState === 'error') && <p className="offline-pack__status" role="alert">
+      {viewState === 'quota-error' && <p className="offline-pack__status" role="alert">{getStaticTranslation(locale, 'Not enough device storage. Free space, then retry.')}</p>}
+      {(viewState === 'unavailable' || viewState === 'error') && <p className="offline-pack__status" role="alert">
         {getStaticTranslation(locale, 'Download failed. Check the connection and retry.')}
       </p>}
     </section>
