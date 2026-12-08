@@ -635,58 +635,6 @@
   to { opacity: 1; }
 }
 
-.metro-map-zoom-controls {
-  position: absolute;
-  z-index: 4;
-  top: 12px;
-  right: 12px;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 4px;
-  border: 1px solid rgb(255 255 255 / 18%);
-  border-radius: 999px;
-  background: rgb(38 33 47 / 90%);
-  box-shadow: 0 5px 16px rgb(20 16 28 / 22%);
-  color: #fff;
-  line-height: 1;
-  backdrop-filter: blur(8px);
-}
-
-.metro-map-zoom-controls button {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  flex: 0 0 auto;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  font: 500 24px/1 var(--app-font-sans, sans-serif);
-  touch-action: manipulation;
-}
-
-.metro-map-zoom-controls button:last-child {
-  font-size: 20px;
-}
-
-.metro-map-zoom-controls button:hover:not(:disabled) {
-  background: rgb(255 255 255 / 15%);
-}
-
-.metro-map-zoom-controls button:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: -3px;
-}
-
-.metro-map-zoom-controls button:disabled {
-  cursor: default;
-  opacity: 0.42;
-}
-
 .metro-map-copy-status {
   min-height: 1.35em;
   margin-top: 3px;
@@ -834,15 +782,6 @@
     font-size: 10px;
   }
 
-  .metro-map-zoom-controls {
-    top: 132px;
-    right: 8px;
-  }
-
-  .metro-map-zoom-controls button {
-    width: 38px;
-    height: 38px;
-  }
 }
 
 @media (max-width: 760px) {

@@ -741,10 +741,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
     });
   }
 
-  function resetMapZoom() {
-    applyMapTransform(1, { x: 0, y: 0 });
-  }
-
   useEffect(() => {
     if (section !== 'timings') return;
     const viewport = mapViewportRef.current;
@@ -858,10 +854,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
       if (zoomFrame !== null) window.cancelAnimationFrame(zoomFrame);
     };
   }, [section]);
-
-  function zoomMapBy(amount: number) {
-    changeMapZoom((current) => current + amount);
-  }
 
   async function copyMapText(text: string) {
     let copied = false;
@@ -1311,22 +1303,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
                     </div>
                   )}
                 </div>
-              </div>
-              <div className="metro-map-zoom-controls" role="group" aria-label="Map zoom controls">
-                <button type="button" onClick={() => zoomMapBy(-0.5)} disabled={mapZoom <= MIN_MAP_ZOOM} aria-label="Zoom map out">
-                  −
-                </button>
-                <button type="button" onClick={() => zoomMapBy(0.5)} disabled={mapZoom >= MAX_MAP_ZOOM} aria-label="Zoom in to read map labels">
-                  +
-                </button>
-                <button
-                  type="button"
-                  onClick={resetMapZoom}
-                  disabled={mapZoom === 1 && mapPanRef.current.x === 0 && mapPanRef.current.y === 0}
-                  aria-label="Reset map position and zoom"
-                >
-                  ↺
-                </button>
               </div>
             </div>
             <div className="metro-map-copy-status" aria-live="polite" data-testid="status-map">
