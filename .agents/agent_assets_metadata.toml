@@ -28,3 +28,17 @@ mtime_ms = 1792784724595
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/beadde77-08f1-4f50-bacd-76bafd4bfa35/dd34a7f6-0925-4999-b08c-cd235fa12d5c"
 storage_version_token = "1792784802641576"
 content_type = "video/mp4"
+
+[[outputs]]
+id = "TRpFKdqg0WWkClxz7l23N"
+uri = "file://attached_assets/thee-bangkok-cleaned.png"
+type = "image"
+title = "Cleaned hotel photo sample"
+description = "Sample with embedded badge, heart, and floating UI removed; reconstructed background is approximate."
+logical_id = "6feaeef3-11f3-4ae9-b89d-49c4f107622f"
+content_hash = "sha256:34558a40e1393441117e5131787a62223362d1bff9bc7c21bb2e58de5618f076"
+size = 1372234
+mtime_ms = 1796758651009
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/6feaeef3-11f3-4ae9-b89d-49c4f107622f/ecb26120-1d08-4eb4-8376-589910c0378e"
+storage_version_token = "1796758706091208"
+content_type = "image/png"
