@@ -186,7 +186,7 @@
                             Navigate Bangkok's Rail System <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">Like a Local</span>
                         </h1>
                         <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl">
-                            Bangkok's transit is fast and efficient but split across multiple independent operators. Master the BTS Skytrain, MRT Metro, and Airport Rail Link with our interactive fare calculator and live departure schedules.
+                            Bangkok's transit is split across multiple operators. Use the route-and-fare planner, and check operator sources for current service updates.
                         </p>
 
                         <!-- Key Takeaway Badges -->
@@ -194,15 +194,15 @@
                             <div class="bg-slate-800/60 border border-slate-700/60 p-3 rounded-xl flex items-center space-x-3">
                                 <i class="fa-solid fa-bolt text-amber-400 text-xl"></i>
                                 <div>
-                                    <div class="text-xs text-slate-400">Punctuality</div>
-                                    <div class="text-sm font-semibold text-white">99% On-Time</div>
+                                    <div class="text-xs text-slate-400">Service updates</div>
+                                    <div class="text-sm font-semibold text-white">Check operator sources</div>
                                 </div>
                             </div>
                             <div class="bg-slate-800/60 border border-slate-700/60 p-3 rounded-xl flex items-center space-x-3">
                                 <i class="fa-solid fa-clock text-emerald-400 text-xl"></i>
                                 <div>
-                                    <div class="text-xs text-slate-400">Frequency</div>
-                                    <div class="text-sm font-semibold text-white">2 - 5 Mins</div>
+                                    <div class="text-xs text-slate-400">Departure times</div>
+                                    <div class="text-sm font-semibold text-white">Use official timetables</div>
                                 </div>
                             </div>
                             <div class="bg-slate-800/60 border border-slate-700/60 p-3 rounded-xl flex items-center space-x-3 col-span-2 sm:col-span-1">
@@ -265,7 +265,7 @@
                         <div class="bg-gradient-to-r from-emerald-600 to-teal-600 p-4 text-white">
                             <div class="flex items-center justify-between">
                                 <span class="font-bold tracking-wide text-xs uppercase opacity-90">Elevated Metro</span>
-                                <span class="bg-white/20 backdrop-blur-sm text-white text-xs px-2 py-0.5 rounded-full font-semibold">99% On-time</span>
+                                <span class="bg-white/20 backdrop-blur-sm text-white text-xs px-2 py-0.5 rounded-full font-semibold">Multiple rail lines</span>
                             </div>
                             <h3 class="text-2xl font-extrabold mt-1">BTS Skytrain</h3>
                             <p class="text-xs text-emerald-100 mt-1">Bangkok Mass Transit System (BTSC)</p>
@@ -335,7 +335,7 @@
                     <div class="p-5 pt-0 border-t border-slate-100 bg-slate-50/50">
                         <div class="flex justify-between items-center text-xs text-slate-500 mt-3">
                             <span><i class="fa-solid fa-credit-card text-blue-600 mr-1"></i> Visa / Mastercard / Token</span>
-                            <span class="font-semibold text-slate-800">17 - 43 THB</span>
+                            <span class="font-semibold text-slate-800">17 - 45 THB</span>
                         </div>
                     </div>
                 </div>
@@ -346,7 +346,7 @@
                         <div class="bg-gradient-to-r from-red-600 to-rose-700 p-4 text-white">
                             <div class="flex items-center justify-between">
                                 <span class="font-bold tracking-wide text-xs uppercase opacity-90">Airport Express</span>
-                                <span class="bg-white/20 backdrop-blur-sm text-white text-xs px-2 py-0.5 rounded-full font-semibold">26 Min Express</span>
+                                <span class="bg-white/20 backdrop-blur-sm text-white text-xs px-2 py-0.5 rounded-full font-semibold">Airport connection</span>
                             </div>
                             <h3 class="text-2xl font-extrabold mt-1">ARL Express</h3>
                             <p class="text-xs text-red-100 mt-1">Airport Rail Link (Asia Era One)</p>
@@ -524,54 +524,6 @@
             </div>
         </section>
 
-        <!-- LIVE DEPARTURE BOARD SIMULATOR -->
-        <section id="live-board" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <div class="inline-flex items-center space-x-2 text-emerald-600 text-xs font-semibold tracking-wider uppercase mb-1">
-                        <i class="fa-solid fa-tower-broadcast animate-pulse"></i>
-                        <span>Dynamic Headway Tracker</span>
-                    </div>
-                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Live Station Departure Board</h2>
-                </div>
-                
-                <!-- Station Selector Tabs -->
-                <div class="flex bg-slate-200/80 p-1 rounded-xl text-xs font-semibold space-x-1" id="boardStationTabs">
-                    <button data-station="Siam" class="board-tab bg-white text-slate-800 px-3.5 py-2 rounded-lg shadow-xs transition-all">Siam Hub</button>
-                    <button data-station="Asok" class="board-tab text-slate-600 hover:text-slate-900 px-3.5 py-2 rounded-lg transition-all">Asok / Sukhumvit</button>
-                    <button data-station="Phaya Thai" class="board-tab text-slate-600 hover:text-slate-900 px-3.5 py-2 rounded-lg transition-all">Phaya Thai</button>
-                    <button data-station="Bang Sue" class="board-tab text-slate-600 hover:text-slate-900 px-3.5 py-2 rounded-lg transition-all">Krung Thep Central</button>
-                </div>
-            </div>
-
-            <div class="bg-slate-900 text-white rounded-2xl border border-slate-800 shadow-xl overflow-hidden">
-                <div class="bg-slate-950 px-6 py-4 flex items-center justify-between border-b border-slate-800 text-xs">
-                    <div class="flex items-center space-x-2">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-                        <span class="font-mono text-slate-400">STATUS: OPERATIONAL</span>
-                    </div>
-                    <div class="text-slate-400" id="liveClock">Current Time: --:--:--</div>
-                </div>
-
-                <div class="p-4 sm:p-6 overflow-x-auto custom-scrollbar">
-                    <table class="w-full text-left border-collapse min-w-[600px]">
-                        <thead>
-                            <tr class="text-slate-400 text-xs uppercase tracking-wider border-b border-slate-800">
-                                <th class="pb-3 font-semibold">Line</th>
-                                <th class="pb-3 font-semibold">Destination Station</th>
-                                <th class="pb-3 font-semibold">Platform</th>
-                                <th class="pb-3 font-semibold">Status</th>
-                                <th class="pb-3 font-semibold text-right">Next Arrival</th>
-                            </tr>
-                        </thead>
-                        <tbody id="departureTableBody" class="divide-y divide-slate-800/60 font-mono text-xs sm:text-sm">
-                            <!-- Dynamically generated rows -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
         <!-- TRAVELER TIPS & FAQ ACCORDION -->
         <section id="faq" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <div class="text-center max-w-3xl mx-auto space-y-3">
@@ -608,7 +560,7 @@
                         <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200"></i>
                     </button>
                     <div class="faq-content hidden px-5 pb-5 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
-                        Both BTS and MRT operate daily from <strong>06:00 AM to 24:00 (Midnight)</strong>. During peak hours (07:30 – 09:30 AM and 17:00 – 19:30 PM), trains run at maximum frequency (every 2-3 minutes).
+                        Operating hours and train frequency vary by operator and line. Check the relevant operator's official timetable for current service times.
                     </div>
                 </div>
 
@@ -656,7 +608,7 @@
                 <span>Bangkok Transit & Metro Interactive Guide</span>
             </div>
             <p class="max-w-xl mx-auto text-slate-400">
-                Independent guide for tourists and residents in Bangkok. Data compiled from official BTSC, BEM, and SRT transit schedules.
+                Check each rail operator's official source for current schedules and service updates.
             </p>
             <div class="text-slate-500 pt-2">
                 © 2026 Bangkok Transit Guide. All rights reserved.
@@ -669,38 +621,12 @@
         // --- 1. TRANSIT DATA MATRIX ---
         let metroStationOptions = [];
         let currentPlannerState = null;
-
-        // --- 2. LIVE DEPARTURES DATA MATRIX ---
-        const liveDepartures = {
-            "Siam": [
-                { line: "BTS Sukhumvit Line", dest: "Khu Khot", platform: "PF 1", timeSec: 110, status: "On Time", color: "bg-btsSukhumvit" },
-                { line: "BTS Sukhumvit Line", dest: "Kheha", platform: "PF 2", timeSec: 230, status: "On Time", color: "bg-btsSukhumvit" },
-                { line: "BTS Silom Line", dest: "National Stadium", platform: "PF 3", timeSec: 75, status: "Approaching", color: "bg-btsSilom" },
-                { line: "BTS Silom Line", dest: "Bang Wa", platform: "PF 4", timeSec: 320, status: "On Time", color: "bg-btsSilom" }
-            ],
-            "Asok": [
-                { line: "BTS Sukhumvit Line", dest: "Kheha", platform: "PF 2", timeSec: 90, status: "Approaching", color: "bg-btsSukhumvit" },
-                { line: "MRT Blue Line", dest: "Lak Song (Via Silom)", platform: "PF 1", timeSec: 180, status: "On Time", color: "bg-mrtBlue" },
-                { line: "MRT Blue Line", dest: "Tao Poon (Via Bang Sue)", platform: "PF 2", timeSec: 290, status: "On Time", color: "bg-mrtBlue" }
-            ],
-            "Phaya Thai": [
-                { line: "Airport Rail Link", dest: "Suvarnabhumi Airport (BKK)", platform: "PF 1", timeSec: 240, status: "On Time", color: "bg-arlRed" },
-                { line: "BTS Sukhumvit Line", dest: "Khu Khot", platform: "PF 1", timeSec: 120, status: "On Time", color: "bg-btsSukhumvit" }
-            ],
-            "Bang Sue": [
-                { line: "SRT Red Line", dest: "Don Mueang Airport (DMK)", platform: "PF 3", timeSec: 300, status: "On Time", color: "bg-red-800" },
-                { line: "MRT Blue Line", dest: "Tha Phra Loop", platform: "PF 1", timeSec: 150, status: "On Time", color: "bg-mrtBlue" }
-            ]
-        };
-
-        let selectedStation = "Siam";
+        let supportedStationsFrom = [];
+        let supportedStationsTo = [];
+        let stationListsReady = false;
 
         // --- 3. DOM INIT & POPULATION ---
         document.addEventListener("DOMContentLoaded", () => {
-            renderDepartureBoard(selectedStation);
-            startLiveClock();
-            startCountdownLoop();
-
             // Event Listeners
             setupStationPicker("origin");
             setupStationPicker("destination");
@@ -711,20 +637,6 @@
                 });
             });
             document.getElementById("swapStationsBtn").addEventListener("click", swapStations);
-
-            // Tab listeners for departures
-            document.querySelectorAll(".board-tab").forEach(tab => {
-                tab.addEventListener("click", (e) => {
-                    document.querySelectorAll(".board-tab").forEach(t => {
-                        t.classList.remove("bg-white", "text-slate-800", "shadow-xs");
-                        t.classList.add("text-slate-600");
-                    });
-                    e.target.classList.add("bg-white", "text-slate-800", "shadow-xs");
-                    e.target.classList.remove("text-slate-600");
-                    selectedStation = e.target.getAttribute("data-station");
-                    renderDepartureBoard(selectedStation);
-                });
-            });
 
             // Accordion Toggles
             document.querySelectorAll(".faq-toggle").forEach(btn => {
@@ -812,11 +724,20 @@
         function getFilteredStations(direction) {
             const { input } = getPickerElements(direction);
             const term = input.value.trim().toLocaleLowerCase();
+            if (!stationListsReady) return [];
+            const supportedNames = direction === "origin" ? supportedStationsFrom : supportedStationsTo;
+            const supported = new Set(supportedNames.map(normalizeStationName));
             return metroStationOptions.filter((station) => {
                 const lineNames = (station.lines || []).map((line) => typeof line === "string" ? line : line.name);
-                return !term || [station.name, ...lineNames]
-                    .some((value) => String(value || "").toLocaleLowerCase().includes(term));
+                const names = [station.name, ...(station.aliases || []), ...lineNames];
+                return supported.has(normalizeStationName(station.name))
+                    && (!term || names.some((value) => String(value || "").toLocaleLowerCase().includes(term)));
             });
+        }
+
+        function normalizeStationName(value) {
+            return String(value || "").normalize("NFD").replace(/\p{Diacritic}/gu, "")
+                .toLocaleLowerCase().replace(/[^a-z0-9]/g, "");
         }
 
         function renderStationOptions(direction) {
@@ -824,10 +745,18 @@
             const stations = getFilteredStations(direction);
             const activeIndex = Number(input.dataset.activeIndex || "-1");
             options.replaceChildren();
+            if (!stationListsReady) {
+                const loading = document.createElement("div");
+                loading.className = "info-station-field__empty";
+                loading.textContent = "Loading supported stations…";
+                options.appendChild(loading);
+                input.removeAttribute("aria-activedescendant");
+                return;
+            }
             if (!stations.length) {
                 const empty = document.createElement("div");
                 empty.className = "info-station-field__empty";
-                empty.textContent = "No matching stations.";
+                empty.textContent = "No supported station matches this search.";
                 options.appendChild(empty);
                 input.removeAttribute("aria-activedescendant");
                 return;
@@ -992,12 +921,17 @@
             if (!state || !Array.isArray(state.stations)) return;
             currentPlannerState = state;
             metroStationOptions = state.stations;
+            supportedStationsFrom = Array.isArray(state.supportedStationsFrom) ? state.supportedStationsFrom : [];
+            supportedStationsTo = Array.isArray(state.supportedStationsTo) ? state.supportedStationsTo : [];
+            stationListsReady = state.stationListsReady === true;
             populateStationSelects(metroStationOptions);
 
             const originSelect = document.getElementById("originSelect");
             const destinationSelect = document.getElementById("destinationSelect");
             if (document.activeElement !== originSelect) originSelect.value = state.fromName || "";
             if (document.activeElement !== destinationSelect) destinationSelect.value = state.toName || "";
+            if (isStationPickerOpen("origin")) renderStationOptions("origin");
+            if (isStationPickerOpen("destination")) renderStationOptions("destination");
 
             const routeTitle = document.getElementById("routeTitle");
             const transferBadge = document.getElementById("transferBadge");
@@ -1062,62 +996,6 @@
             renderPlannerState(event.data);
         });
 
-        // Live Departure Board Render Function
-        function renderDepartureBoard(stationName) {
-            const tbody = document.getElementById("departureTableBody");
-            const list = liveDepartures[stationName] || [];
-
-            tbody.innerHTML = "";
-            list.forEach(item => {
-                const mins = Math.floor(item.timeSec / 60);
-                const secs = item.timeSec % 60;
-                const formattedTime = item.timeSec <= 30 ? "APPROACHING" : `${mins} min ${secs < 10 ? '0' : ''}${secs} sec`;
-
-                const tr = document.createElement("tr");
-                tr.className = "border-b border-slate-800/60 hover:bg-slate-800/30 transition-colors";
-                tr.innerHTML = `
-                    <td class="py-3.5 flex items-center space-x-2">
-                        <span class="w-2.5 h-2.5 rounded-full ${item.color}"></span>
-                        <span class="font-bold text-slate-200">${item.line}</span>
-                    </td>
-                    <td class="py-3.5 text-slate-300 font-medium">${item.dest}</td>
-                    <td class="py-3.5 text-slate-400">${item.platform}</td>
-                    <td class="py-3.5">
-                        <span class="bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded text-xs border border-emerald-500/20">
-                            ${item.status}
-                        </span>
-                    </td>
-                    <td class="py-3.5 text-right font-bold ${item.timeSec <= 30 ? 'text-amber-400 animate-pulse' : 'text-emerald-400'}">
-                        ${formattedTime}
-                    </td>
-                `;
-                tbody.appendChild(tr);
-            });
-        }
-
-        // Countdown tick loop handler
-        function startCountdownLoop() {
-            setInterval(() => {
-                Object.keys(liveDepartures).forEach(stKey => {
-                    liveDepartures[stKey].forEach(item => {
-                        if (item.timeSec > 5) {
-                            item.timeSec -= 1;
-                        } else {
-                            item.timeSec = Math.floor(Math.random() * 180) + 120; // reset loop dynamic
-                        }
-                    });
-                });
-                renderDepartureBoard(selectedStation);
-            }, 1000);
-        }
-
-        // Clock timer display
-        function startLiveClock() {
-            setInterval(() => {
-                const now = new Date();
-                document.getElementById("liveClock").innerText = `Current Time: ${now.toLocaleTimeString()}`;
-            }, 1000);
-        }
     </script>
     <script>
         (() => {
