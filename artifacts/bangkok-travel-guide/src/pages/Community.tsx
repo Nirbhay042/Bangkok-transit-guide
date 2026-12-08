@@ -134,7 +134,7 @@ export default function Community() {
   function submitPost(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const body = message.trim();
-    if (body.length < 10 || createPost.isPending) return;
+    if (body.length < 2 || createPost.isPending) return;
     const title = body.slice(0, 160).trim();
     createPost.mutate(
       { data: { title, body, topic: postTopic || 'All notes' } },
@@ -295,13 +295,13 @@ export default function Community() {
           value={message}
           onChange={(event) => setMessage(event.target.value)}
           placeholder="Share your experience…"
-          minLength={10}
+          minLength={2}
           maxLength={4000}
           rows={2}
           aria-describedby="community-message-hint"
           data-testid="input-community-message"
         />
-        <span id="community-message-hint" className="sr-only">Write at least 10 characters. A short title will be created from the start of your message.</span>
+        <span id="community-message-hint" className="community-composer-hint">Write at least 2 characters to post.</span>
         <div className="community-composer-footer">
           <div className="community-category-control">
             <label className="sr-only" htmlFor="community-post-topic">Category</label>
@@ -321,7 +321,7 @@ export default function Community() {
             className="community-send-button"
             aria-label="Send post"
             title="Send post"
-            disabled={message.trim().length < 10 || createPost.isPending}
+            disabled={message.trim().length < 2 || createPost.isPending}
             data-testid="button-send-community-post"
           >
             <Send size={17} aria-hidden="true" />

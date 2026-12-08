@@ -5684,11 +5684,11 @@ components:
       properties:
         title:
           type: string
-          minLength: 4
+          minLength: 2
           maxLength: 160
         body:
           type: string
-          minLength: 10
+          minLength: 2
           maxLength: 4000
         topic:
           type: string

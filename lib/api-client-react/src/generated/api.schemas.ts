@@ -3571,12 +3571,12 @@ export interface ForumPost {
 
 export interface ForumPostInput {
   /**
-     * @minLength 4
+     * @minLength 2
      * @maxLength 160
      */
   title: string;
   /**
-     * @minLength 10
+     * @minLength 2
      * @maxLength 4000
      */
   body: string;

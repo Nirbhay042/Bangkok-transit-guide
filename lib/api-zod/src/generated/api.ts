@@ -5536,10 +5536,10 @@ export const ListForumPostsResponse = zod.object({
 /**
  * @summary Start a traveler discussion
  */
-export const createForumPostBodyTitleMin = 4;
+export const createForumPostBodyTitleMin = 2;
 export const createForumPostBodyTitleMax = 160;
 
-export const createForumPostBodyBodyMin = 10;
+export const createForumPostBodyBodyMin = 2;
 export const createForumPostBodyBodyMax = 4000;
 
 export const createForumPostBodyTopicMax = 60;
