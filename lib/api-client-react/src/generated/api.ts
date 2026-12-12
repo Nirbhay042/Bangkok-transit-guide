@@ -311,7 +311,7 @@ export const getSearchMapLocationsUrl = (params: SearchMapLocationsParams,) => {
 }
 
 /**
- * @summary Search map locations with Photon
+ * @summary Search map locations with Geoapify
  */
 export const searchMapLocations = async (params: SearchMapLocationsParams, options?: Parameters<typeof customFetch>[1]): Promise<MapSearchResponse> => {
 
@@ -358,7 +358,7 @@ export type SearchMapLocationsQueryError = ErrorType<void>
 
 
 /**
- * @summary Search map locations with Photon
+ * @summary Search map locations with Geoapify
  */
 
 export function useSearchMapLocations<TData = Awaited<ReturnType<typeof searchMapLocations>>, TError = ErrorType<void>>(
@@ -479,7 +479,7 @@ export const getSearchNearbyMapPlacesUrl = (params: SearchNearbyMapPlacesParams,
 }
 
 /**
- * @summary Find nearby places from OpenStreetMap
+ * @summary Find nearby places from Geoapify
  */
 export const searchNearbyMapPlaces = async (params: SearchNearbyMapPlacesParams, options?: Parameters<typeof customFetch>[1]): Promise<MapNearbyResponse> => {
 
@@ -526,7 +526,7 @@ export type SearchNearbyMapPlacesQueryError = ErrorType<void>
 
 
 /**
- * @summary Find nearby places from OpenStreetMap
+ * @summary Find nearby places from Geoapify
  */
 
 export function useSearchNearbyMapPlaces<TData = Awaited<ReturnType<typeof searchNearbyMapPlaces>>, TError = ErrorType<void>>(
@@ -563,7 +563,7 @@ export const getGetBangkokMapPlacesUrl = (params?: GetBangkokMapPlacesParams,) =
 }
 
 /**
- * @summary List mapped places across Bangkok
+ * @summary List Geoapify places across Bangkok
  */
 export const getBangkokMapPlaces = async (params?: GetBangkokMapPlacesParams, options?: Parameters<typeof customFetch>[1]): Promise<MapNearbyResponse> => {
 
@@ -610,7 +610,7 @@ export type GetBangkokMapPlacesQueryError = ErrorType<void>
 
 
 /**
- * @summary List mapped places across Bangkok
+ * @summary List Geoapify places across Bangkok
  */
 
 export function useGetBangkokMapPlaces<TData = Awaited<ReturnType<typeof getBangkokMapPlaces>>, TError = ErrorType<void>>(

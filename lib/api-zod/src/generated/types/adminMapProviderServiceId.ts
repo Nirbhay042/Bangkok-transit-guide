@@ -10,8 +10,7 @@ export type AdminMapProviderServiceId = typeof AdminMapProviderServiceId[keyof t
 
 
 export const AdminMapProviderServiceId = {
-  photon: 'photon',
-  overpass: 'overpass',
+  geoapify: 'geoapify',
   valhalla: 'valhalla',
   motis: 'motis',
 } as const;

@@ -6,7 +6,7 @@ import {
 import type { SiteContentItem } from "@workspace/db";
 
 const BUILT_IN_UPDATED_AT = new Date("2026-11-30T00:00:00.000Z");
-const OSM_COPYRIGHT_URL = "https://www.openstreetmap.org/copyright";
+const GEOAPIFY_PLACES_URL = "https://www.geoapify.com/places-api";
 
 export const AREA_GUIDE_CATEGORY = "area-guide";
 export const AREA_GUIDE_CONTENT_PREFIX = "area-guide-";
@@ -23,7 +23,7 @@ export const builtInAreaGuides: AdminAreaGuide[] = [
     transportTips: ["BTS Siam is the main rail landmark for this area.", "Check the exact destination entrance before choosing a walking route."],
     featuredPlaceIds: [],
     sources: [
-      { name: "OpenStreetMap location search via Photon", url: OSM_COPYRIGHT_URL, checkedAt: null },
+      { name: "Geoapify Places API", url: GEOAPIFY_PLACES_URL, checkedAt: null },
       { name: "Bangkok Transit Guide editorial overview", url: null, checkedAt: null },
     ],
     verificationStatus: "partially-verified",
@@ -44,7 +44,7 @@ export const builtInAreaGuides: AdminAreaGuide[] = [
     transportTips: ["Phrom Phong is the reference point for nearby results on this guide.", "Sukhumvit spans multiple stations; choose a stop based on the exact address."],
     featuredPlaceIds: [],
     sources: [
-      { name: "OpenStreetMap location search via Photon", url: OSM_COPYRIGHT_URL, checkedAt: null },
+      { name: "Geoapify Places API", url: GEOAPIFY_PLACES_URL, checkedAt: null },
       { name: "Bangkok Transit Guide editorial overview", url: null, checkedAt: null },
     ],
     verificationStatus: "partially-verified",
@@ -58,7 +58,7 @@ export const builtInAreaGuides: AdminAreaGuide[] = [
     slug: "silom",
     name: "Silom",
     summary: "A central business, dining and nightlife area in Bang Rak.",
-    description: "Silom is a busy central Bangkok district with offices, restaurants, hotels and evening venues. Nearby place results are drawn from OpenStreetMap and may not include every business or current opening detail.",
+    description: "Silom is a busy central Bangkok district with offices, restaurants, hotels and evening venues. Geoapify nearby place results may not include every business or current opening detail.",
     latitude: 13.727,
     longitude: 100.526,
     radiusMeters: 1_800,
@@ -86,7 +86,7 @@ export const builtInAreaGuides: AdminAreaGuide[] = [
     transportTips: ["BTS Asok and MRT Sukhumvit are the principal interchange landmarks.", "Check current operator information for service times, fares and accessibility."],
     featuredPlaceIds: [],
     sources: [
-      { name: "OpenStreetMap location search via Photon", url: OSM_COPYRIGHT_URL, checkedAt: null },
+      { name: "Geoapify Places API", url: GEOAPIFY_PLACES_URL, checkedAt: null },
       { name: "Bangkok Transit Guide editorial overview", url: null, checkedAt: null },
     ],
     verificationStatus: "partially-verified",
@@ -100,14 +100,14 @@ export const builtInAreaGuides: AdminAreaGuide[] = [
     slug: "chatuchak",
     name: "Chatuchak",
     summary: "A northern Bangkok area known for its parks, market district and rail connections.",
-    description: "Chatuchak includes large public green spaces and a popular market district. The nearby list is limited to mapped OpenStreetMap records; market hours and event schedules are not inferred.",
+    description: "Chatuchak includes large public green spaces and a popular market district. The nearby list is limited to Geoapify mapped records; market hours and event schedules are not inferred.",
     latitude: 13.808487,
     longitude: 100.5560011,
     radiusMeters: 2_200,
     transportTips: ["Mo Chit BTS and Chatuchak Park MRT are nearby rail landmarks.", "Confirm market opening days and current rail service before travelling."],
     featuredPlaceIds: [],
     sources: [
-      { name: "OpenStreetMap location search via Photon", url: OSM_COPYRIGHT_URL, checkedAt: null },
+      { name: "Geoapify Places API", url: GEOAPIFY_PLACES_URL, checkedAt: null },
       { name: "Bangkok Transit Guide editorial overview", url: null, checkedAt: null },
     ],
     verificationStatus: "partially-verified",
@@ -128,7 +128,7 @@ export const builtInAreaGuides: AdminAreaGuide[] = [
     transportTips: ["Ratchaprarop Airport Rail Link and nearby central rail stations are useful landmarks.", "Check the precise shop address and walking access before setting off."],
     featuredPlaceIds: [],
     sources: [
-      { name: "OpenStreetMap location search via Photon", url: OSM_COPYRIGHT_URL, checkedAt: null },
+      { name: "Geoapify Places API", url: GEOAPIFY_PLACES_URL, checkedAt: null },
       { name: "Bangkok Transit Guide editorial overview", url: null, checkedAt: null },
     ],
     verificationStatus: "partially-verified",
@@ -170,7 +170,7 @@ export const builtInAreaGuides: AdminAreaGuide[] = [
     transportTips: ["BTS Thong Lo is the main rail landmark.", "The soi network is extensive; confirm the destination address before walking or booking a ride."],
     featuredPlaceIds: [],
     sources: [
-      { name: "OpenStreetMap location search via Photon", url: OSM_COPYRIGHT_URL, checkedAt: null },
+      { name: "Geoapify Places API", url: GEOAPIFY_PLACES_URL, checkedAt: null },
       { name: "Bangkok Transit Guide editorial overview", url: null, checkedAt: null },
     ],
     verificationStatus: "partially-verified",

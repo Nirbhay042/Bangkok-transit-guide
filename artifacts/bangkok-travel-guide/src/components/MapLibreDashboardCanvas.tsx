@@ -592,6 +592,7 @@ export default function MapLibreDashboardCanvas(props: Props) {
       <div className="bangkok-map__maplibre-attribution">
         Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>
         {" · "}OpenFreeMap
+        {" · "}Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noreferrer">Geoapify</a>
       </div>
     </div>
   );

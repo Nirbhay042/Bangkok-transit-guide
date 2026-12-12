@@ -137,14 +137,14 @@ router.get("/areas/:slug", requireAuth, async (req, res): Promise<void> => {
       );
       nearbyFetchedAt = new Date();
       if (nearbyPlaces.length === 0) {
-        nearbyNotice = "No nearby OpenStreetMap records were returned. Coverage may be incomplete.";
+        nearbyNotice = "No nearby Geoapify records were returned. Coverage may be incomplete.";
       }
     } catch (error) {
       req.log.warn(
         { err: error instanceof MapProviderError ? error.message : error, areaSlug: area.slug },
         "Nearby places are unavailable for area guide",
       );
-      nearbyNotice = "Nearby OpenStreetMap results are temporarily unavailable. The area guide is still available.";
+      nearbyNotice = "Geoapify nearby search is temporarily unavailable. The area guide is still available.";
     }
 
     const detail = {

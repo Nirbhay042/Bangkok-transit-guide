@@ -75,13 +75,13 @@ router.get("/maps/search", async (req, res): Promise<void> => {
     if (stale) {
       res.setHeader("X-Map-Data-Stale", "true");
       res.setHeader("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
-      req.log.warn({ staleCache: true }, "Served cached Photon search results after provider failure");
+      req.log.warn({ staleCache: true }, "Served cached Geoapify search results after provider failure");
     } else {
       res.setHeader("Cache-Control", "public, max-age=120, stale-while-revalidate=600");
     }
     res.json({ results });
   } catch (error) {
-    sendProviderError(req, res, error, "Photon map search failed");
+    sendProviderError(req, res, error, "Geoapify map search failed");
   }
 });
 
@@ -97,7 +97,7 @@ router.get("/maps/reverse-geocode", async (req, res): Promise<void> => {
     res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=1800");
     res.json(location);
   } catch (error) {
-    sendProviderError(req, res, error, "Photon reverse geocoding failed");
+    sendProviderError(req, res, error, "Geoapify reverse geocoding failed");
   }
 });
 
@@ -118,7 +118,7 @@ router.get("/maps/nearby", async (req, res): Promise<void> => {
     res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
     res.json({ places });
   } catch (error) {
-    sendProviderError(req, res, error, "OpenStreetMap nearby search failed");
+    sendProviderError(req, res, error, "Geoapify nearby search failed");
   }
 });
 
@@ -126,7 +126,7 @@ router.get("/maps/places", async (req, res): Promise<void> => {
   const rawCategory = req.query.category;
   const category = rawCategory === undefined ? "all" : rawCategory;
   if (!isNearbyCategory(category)) {
-    res.status(400).json({ error: "Choose a supported OpenStreetMap place category." });
+    res.status(400).json({ error: "Choose a supported map place category." });
     return;
   }
   if (!await applyMapRateLimit(req, res, "bangkok-places", 5)) return;
@@ -135,13 +135,13 @@ router.get("/maps/places", async (req, res): Promise<void> => {
     if (stale) {
       res.setHeader("X-Map-Data-Stale", "true");
       res.setHeader("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
-      req.log.warn({ category, staleCache: true }, "Served cached Bangkok map places after provider failure");
+      req.log.warn({ category, staleCache: true }, "Served cached Geoapify places after provider failure");
     } else {
       res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=1200");
     }
     res.json({ places });
   } catch (error) {
-    sendProviderError(req, res, error, "OpenStreetMap Bangkok place list failed");
+    sendProviderError(req, res, error, "Geoapify Bangkok place list failed");
   }
 });
 

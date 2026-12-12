@@ -13,6 +13,7 @@ import {
   parseNearbyMapQuery,
   parseReverseGeocodeQuery,
   searchMapLocations,
+  searchNearbyMapPlaces,
 } from "../src/lib/mapProviders.ts";
 
 function encodePolyline(points, precision = 6) {
@@ -45,18 +46,16 @@ test("map coordinate validation accepts zero and rejects invalid ranges", () => 
   assert.equal(isValidCoordinate(13, Number.NaN), false);
 });
 
-test("map provider readiness never treats public defaults or missing route engines as production-ready", () => {
+test("map provider readiness requires a Geoapify key and private route engines", () => {
   const readiness = getMapProviderReadiness({});
   assert.equal(readiness.readyForProduction, false);
   assert.deepEqual(readiness.services.map((service) => service.status), [
-    "public-default",
-    "public-default",
+    "not-configured",
     "not-configured",
     "not-configured",
   ]);
   const configured = getMapProviderReadiness({
-    PHOTON_BASE_URL: "https://photon.example.test",
-    OVERPASS_BASE_URL: "https://overpass.example.test/api/interpreter",
+    GEOAPIFY_API_KEY: "test-geoapify-key",
     VALHALLA_BASE_URL: "https://valhalla.example.test",
     MOTIS_BASE_URL: "https://motis.example.test",
   });
@@ -66,8 +65,7 @@ test("map provider readiness never treats public defaults or missing route engin
 
 test("map provider readiness rejects malformed or unsupported endpoint URLs", () => {
   const readiness = getMapProviderReadiness({
-    PHOTON_BASE_URL: "not-a-url",
-    OVERPASS_BASE_URL: "ftp://overpass.example.test",
+    GEOAPIFY_API_KEY: " ",
     VALHALLA_BASE_URL: "/relative/path",
     MOTIS_BASE_URL: "https://[invalid",
   });
@@ -76,9 +74,9 @@ test("map provider readiness rejects malformed or unsupported endpoint URLs", ()
     "not-configured",
     "not-configured",
     "not-configured",
-    "not-configured",
   ]);
-  assert.ok(readiness.services.every((service) => service.detail.includes("invalid")));
+  assert.ok(readiness.services.slice(1).every((service) => service.detail.includes("invalid")));
+  assert.ok(readiness.services[0]?.detail.includes("GEOAPIFY_API_KEY"));
 });
 
 test("map provider readiness recognizes Transitous subdomains without matching lookalike hosts", () => {
@@ -223,29 +221,54 @@ test("MOTIS route requests support arrival-by time and return schedule breakdown
   }
 });
 
-test("Photon search serves bounded stale results after an upstream failure", async () => {
+test("Geoapify search sends scoped requests and serves bounded stale results", async () => {
   const originalFetch = globalThis.fetch;
   const originalNow = Date.now;
-  const originalBaseUrl = process.env.PHOTON_BASE_URL;
+  const originalApiKey = process.env.GEOAPIFY_API_KEY;
   let now = 1_000;
   Date.now = () => now;
-  process.env.PHOTON_BASE_URL = "https://photon.example.test";
-  globalThis.fetch = async () => new Response(JSON.stringify({
+  process.env.GEOAPIFY_API_KEY = "test-geoapify-key";
+  let requestedUrl;
+  globalThis.fetch = async (input) => {
+    requestedUrl = new URL(typeof input === "string" ? input : input.href ?? input.url);
+    return new Response(JSON.stringify({
     features: [{
-      id: 42,
-      properties: { name: "Siam", osm_key: "place", osm_value: "city" },
+      properties: {
+        place_id: "geoapify-siam",
+        name: "Siam",
+        formatted: "Siam, Bangkok, Thailand",
+        categories: ["public_transport.subway"],
+        lat: 13.7563,
+        lon: 100.5018,
+      },
       geometry: { coordinates: [100.5018, 13.7563] },
     }],
-  }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
 
   try {
-    const params = { query: "Siam station resilience test" };
+    const params = {
+      query: "Siam station resilience test",
+      scope: "bangkok",
+      latitude: 13.75,
+      longitude: 100.5,
+      language: "en",
+      category: "Metro stations",
+    };
     const fresh = await searchMapLocations(params);
     assert.equal(fresh.stale, false);
     assert.equal(fresh.data[0]?.name, "Siam");
+    assert.equal(fresh.data[0]?.category, "Metro stations");
+    assert.equal(requestedUrl?.hostname, "api.geoapify.com");
+    assert.equal(requestedUrl?.pathname, "/v1/geocode/search");
+    assert.equal(requestedUrl?.searchParams.get("text"), params.query);
+    assert.equal(requestedUrl?.searchParams.get("format"), "geojson");
+    assert.equal(requestedUrl?.searchParams.get("bias"), "proximity:100.5,13.75");
+    assert.match(requestedUrl?.searchParams.get("filter") ?? "", /^rect:/);
+    assert.equal(requestedUrl?.searchParams.get("apiKey"), "test-geoapify-key");
 
     now += 11 * 60_000;
-    globalThis.fetch = async () => { throw new Error("simulated Photon outage"); };
+    globalThis.fetch = async () => { throw new Error("simulated Geoapify outage"); };
     const stale = await searchMapLocations(params);
     assert.equal(stale.stale, true);
     assert.equal(stale.data[0]?.name, "Siam");
@@ -256,41 +279,110 @@ test("Photon search serves bounded stale results after an upstream failure", asy
       (error) => error?.statusCode === 502,
     );
     await assert.rejects(
-      searchMapLocations({ query: "uncached Photon outage test" }),
+      searchMapLocations({ query: "uncached Geoapify outage test" }),
       (error) => error?.statusCode === 502,
+    );
+    delete process.env.GEOAPIFY_API_KEY;
+    await assert.rejects(
+      searchMapLocations({ query: "missing Geoapify key test" }),
+      (error) => error?.statusCode === 503,
     );
   } finally {
     globalThis.fetch = originalFetch;
     Date.now = originalNow;
-    if (originalBaseUrl === undefined) delete process.env.PHOTON_BASE_URL;
-    else process.env.PHOTON_BASE_URL = originalBaseUrl;
+    if (originalApiKey === undefined) delete process.env.GEOAPIFY_API_KEY;
+    else process.env.GEOAPIFY_API_KEY = originalApiKey;
   }
 });
 
-test("Bangkok place list serves bounded stale results after an Overpass failure", async () => {
+test("Geoapify nearby search maps categories and applies the requested radius", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalApiKey = process.env.GEOAPIFY_API_KEY;
+  let requestedUrl;
+  process.env.GEOAPIFY_API_KEY = "test-geoapify-key";
+  globalThis.fetch = async (input) => {
+    requestedUrl = new URL(typeof input === "string" ? input : input.href ?? input.url);
+    return new Response(JSON.stringify({
+      features: [
+        {
+          properties: {
+            place_id: "nearby-restaurant",
+            name: "Siam Map Test Restaurant",
+            formatted: "Siam, Bangkok",
+            categories: ["catering.restaurant"],
+            lat: 13.7563,
+            lon: 100.5018,
+          },
+          geometry: { coordinates: [100.5018, 13.7563] },
+        },
+        {
+          properties: {
+            place_id: "outside-radius",
+            name: "Outside",
+            formatted: "Bangkok",
+            categories: ["catering.restaurant"],
+            lat: 13.9,
+            lon: 100.7,
+          },
+          geometry: { coordinates: [100.7, 13.9] },
+        },
+      ],
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+
+  try {
+    const places = await searchNearbyMapPlaces(13.7563, 100.5018, "Restaurants", 1_000);
+    assert.equal(places.length, 1);
+    assert.equal(places[0]?.name, "Siam Map Test Restaurant");
+    assert.equal(places[0]?.category, "Restaurants");
+    assert.equal(places[0]?.source, "Geoapify");
+    assert.equal(requestedUrl?.pathname, "/v2/places");
+    assert.equal(requestedUrl?.searchParams.get("filter"), "circle:100.5018,13.7563,1000");
+    assert.ok(requestedUrl?.searchParams.get("categories")?.includes("catering.restaurant"));
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalApiKey === undefined) delete process.env.GEOAPIFY_API_KEY;
+    else process.env.GEOAPIFY_API_KEY = originalApiKey;
+  }
+});
+
+test("Bangkok Geoapify place list serves bounded stale results after an upstream failure", async () => {
   const originalFetch = globalThis.fetch;
   const originalNow = Date.now;
-  const originalBaseUrl = process.env.OVERPASS_BASE_URL;
+  const originalApiKey = process.env.GEOAPIFY_API_KEY;
   let now = 2_000;
   Date.now = () => now;
-  process.env.OVERPASS_BASE_URL = "https://overpass.example.test/api/interpreter";
-  globalThis.fetch = async () => new Response(JSON.stringify({
-    elements: [{
-      id: 84,
-      type: "node",
-      lat: 13.7563,
-      lon: 100.5018,
-      tags: { name: "Siam Map Test Place", amenity: "restaurant" },
-    }],
-  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  process.env.GEOAPIFY_API_KEY = "test-geoapify-key";
+  let requestedUrl;
+  globalThis.fetch = async (input) => {
+    requestedUrl = new URL(typeof input === "string" ? input : input.href ?? input.url);
+    return new Response(JSON.stringify({
+      features: [{
+        properties: {
+          place_id: "siam-map-test-place",
+          name: "Siam Map Test Place",
+          formatted: "Siam, Bangkok, Thailand",
+          categories: ["catering.restaurant"],
+          lat: 13.7563,
+          lon: 100.5018,
+        },
+        geometry: { coordinates: [100.5018, 13.7563] },
+      }],
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
 
   try {
     const fresh = await getBangkokMapPlaces("all");
     assert.equal(fresh.stale, false);
     assert.equal(fresh.data[0]?.name, "Siam Map Test Place");
+    assert.equal(fresh.data[0]?.category, "Restaurants");
+    assert.equal(fresh.data[0]?.source, "Geoapify");
+    assert.equal(requestedUrl?.pathname, "/v2/places");
+    assert.match(requestedUrl?.searchParams.get("filter") ?? "", /^rect:/);
+    assert.ok(requestedUrl?.searchParams.get("categories")?.includes("catering.restaurant"));
 
     now += 21 * 60_000;
-    globalThis.fetch = async () => { throw new Error("simulated Overpass outage"); };
+    globalThis.fetch = async () => { throw new Error("simulated Geoapify outage"); };
     const stale = await getBangkokMapPlaces("all");
     assert.equal(stale.stale, true);
     assert.equal(stale.data[0]?.name, "Siam Map Test Place");
@@ -307,7 +399,7 @@ test("Bangkok place list serves bounded stale results after an Overpass failure"
   } finally {
     globalThis.fetch = originalFetch;
     Date.now = originalNow;
-    if (originalBaseUrl === undefined) delete process.env.OVERPASS_BASE_URL;
-    else process.env.OVERPASS_BASE_URL = originalBaseUrl;
+    if (originalApiKey === undefined) delete process.env.GEOAPIFY_API_KEY;
+    else process.env.GEOAPIFY_API_KEY = originalApiKey;
   }
 });

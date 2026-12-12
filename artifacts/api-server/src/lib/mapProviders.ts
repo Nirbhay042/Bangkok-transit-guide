@@ -7,8 +7,7 @@ import type {
   MapTransitLeg,
 } from "@workspace/api-zod";
 
-const PHOTON_DEFAULT_URL = "https://photon.komoot.io";
-const OVERPASS_DEFAULT_URL = "https://overpass-api.de/api/interpreter";
+const GEOAPIFY_BASE_URL = "https://api.geoapify.com";
 const VALHALLA_DEVELOPMENT_URL = "https://valhalla1.openstreetmap.de";
 const BANGKOK_CENTER = { latitude: 13.7563, longitude: 100.5018 };
 const BANGKOK_BOUNDS = { south: 13.49, west: 100.32, north: 14.02, east: 100.95 };
@@ -44,37 +43,20 @@ export function getMapProviderReadiness(environment: NodeJS.ProcessEnv = process
       return { configured: true, valid: false, hostname: null };
     }
   };
-  const photon = endpointFor("PHOTON_BASE_URL");
-  const overpass = endpointFor("OVERPASS_BASE_URL");
+  const geoapifyConfigured = Boolean(environment.GEOAPIFY_API_KEY?.trim());
   const valhalla = endpointFor("VALHALLA_BASE_URL");
   const motis = endpointFor("MOTIS_BASE_URL");
-  const photonIsShared = !photon.configured || photon.hostname === "photon.komoot.io";
-  const overpassIsShared = !overpass.configured
-    || ["overpass-api.de", "overpass.kumi.systems", "overpass.nchc.org.tw"].includes(overpass.hostname ?? "");
   const valhallaIsShared = ["valhalla1.openstreetmap.de", "valhalla1.openstreetmap.fr"].includes(valhalla.hostname ?? "");
   const motisIsShared = motis.hostname === "transitous.org" || Boolean(motis.hostname?.endsWith(".transitous.org"));
   const services = [
     {
-      id: "photon" as const,
-      name: "Photon location search",
-      status: !photon.valid ? "not-configured" as const : photonIsShared ? "public-default" as const : "configured" as const,
-      productionReady: photon.valid && !photonIsShared,
-      detail: !photon.valid
-        ? "The configured Photon endpoint is invalid. Use an HTTP or HTTPS URL without embedded credentials."
-        : !photonIsShared
-          ? "A custom Photon endpoint is configured. This check does not test reachability."
-          : "Using the shared public Photon service; suitable for light testing, not guaranteed for production traffic.",
-    },
-    {
-      id: "overpass" as const,
-      name: "OpenStreetMap nearby places",
-      status: !overpass.valid ? "not-configured" as const : overpassIsShared ? "public-default" as const : "configured" as const,
-      productionReady: overpass.valid && !overpassIsShared,
-      detail: !overpass.valid
-        ? "The configured Overpass endpoint is invalid. Use an HTTP or HTTPS URL without embedded credentials."
-        : !overpassIsShared
-          ? "A custom Overpass endpoint is configured. This check does not test reachability."
-          : "Using a shared public Overpass service; rate limits and availability are provider-controlled.",
+      id: "geoapify" as const,
+      name: "Geoapify search and places",
+      status: geoapifyConfigured ? "configured" as const : "not-configured" as const,
+      productionReady: geoapifyConfigured,
+      detail: geoapifyConfigured
+        ? "A server-side Geoapify API key is configured. This check does not test reachability or quota."
+        : "Set GEOAPIFY_API_KEY in Replit Secrets to enable hosted geocoding and place search.",
     },
     {
       id: "valhalla" as const,
@@ -131,21 +113,11 @@ export class MapProviderError extends Error {
   }
 }
 
-type PhotonFeature = {
-  id?: string | number;
+type GeoapifyFeature = {
   properties?: Record<string, unknown>;
   geometry?: { coordinates?: unknown };
 };
-
-type PhotonResponse = { features?: PhotonFeature[] };
-type OverpassElement = {
-  id?: number;
-  type?: string;
-  lat?: number;
-  lon?: number;
-  center?: { lat?: number; lon?: number };
-  tags?: Record<string, string>;
-};
+type GeoapifyResponse = { features?: GeoapifyFeature[] };
 
 type ValhallaSummary = { length?: number; time?: number };
 type ValhallaTrip = {
@@ -253,81 +225,130 @@ function providerBaseUrl(configured: string | undefined, fallback: string, label
   }
 }
 
-function photonBaseUrl(): URL {
-  return providerBaseUrl(process.env.PHOTON_BASE_URL, PHOTON_DEFAULT_URL, "Photon");
+const GEOAPIFY_CATEGORY_FILTERS: Record<MapCategory, string[]> = {
+  Hotels: [
+    "accommodation.hotel",
+    "accommodation.hostel",
+    "accommodation.guest_house",
+    "accommodation.motel",
+    "accommodation.apartment",
+  ],
+  Restaurants: [
+    "catering.restaurant",
+    "catering.cafe",
+    "catering.fast_food",
+    "catering.food_court",
+    "catering.bar",
+  ],
+  Hospitals: ["healthcare.hospital", "healthcare.clinic_or_praxis"],
+  Pharmacies: ["healthcare.pharmacy", "commercial.health_and_beauty.pharmacy"],
+  Shopping: [
+    "commercial.shopping_mall",
+    "commercial.supermarket",
+    "commercial.department_store",
+    "commercial.marketplace",
+  ],
+  Parks: ["leisure.park", "leisure.park.garden"],
+  Temples: ["religion.place_of_worship", "tourism.sights.place_of_worship.temple"],
+  Attractions: [
+    "tourism.attraction",
+    "tourism.sights",
+    "entertainment.museum",
+    "entertainment.zoo",
+    "entertainment.theme_park",
+    "historic",
+  ],
+  "Metro stations": [
+    "public_transport.subway",
+    "public_transport.train",
+    "railway.subway",
+    "railway.train",
+  ],
+};
+
+function geoapifyEndpoint(path: string): URL {
+  const apiKey = process.env.GEOAPIFY_API_KEY?.trim();
+  if (!apiKey) {
+    throw new MapProviderError("Geoapify map search is not configured.", 503);
+  }
+  const endpoint = new URL(path, GEOAPIFY_BASE_URL);
+  endpoint.searchParams.set("apiKey", apiKey);
+  return endpoint;
 }
 
-function preferOverpassPrimary(): boolean {
-  return process.env.OVERPASS_PREFER_OVERPASS?.trim().toLowerCase() === "true";
+function stringProperty(properties: Record<string, unknown>, key: string): string | undefined {
+  const value = properties[key];
+  return typeof value === "string" && value.trim() ? value.trim() : undefined;
 }
 
-function photonEndpoint(path: "api/" | "reverse"): URL {
-  const base = photonBaseUrl();
-  const basePath = base.pathname.replace(/\/+$/, "");
-  const endpointPath = basePath.endsWith("/api")
-    ? (path === "api/" ? `${basePath}/` : `${basePath.slice(0, -4)}/reverse`)
-    : `${basePath}/${path}`;
-  return new URL(endpointPath.replace(/\/{2,}/g, "/"), base.origin);
+function geoapifyCategories(properties: Record<string, unknown>): string[] {
+  const categories = properties["categories"];
+  return Array.isArray(categories)
+    ? categories.filter((category): category is string => typeof category === "string")
+    : [];
 }
 
-function toPhotonFeatureLocation(feature: PhotonFeature, index: number): MapLocation | null {
+function categoryFromGeoapify(categories: string[], fallback = "Attractions"): MapCategory | string {
+  for (const category of MAP_CATEGORIES) {
+    if (GEOAPIFY_CATEGORY_FILTERS[category].some((candidate) =>
+      categories.some((value) => value === candidate || value.startsWith(`${candidate}.`)),
+    )) return category;
+  }
+  if (categories.some((value) => value === "accommodation" || value.startsWith("accommodation."))) return "Hotels";
+  if (categories.some((value) => value === "catering" || value.startsWith("catering."))) return "Restaurants";
+  if (categories.some((value) => /^(healthcare\.(hospital|clinic_or_praxis))/.test(value))) return "Hospitals";
+  if (categories.some((value) => value.includes("pharmacy"))) return "Pharmacies";
+  if (categories.some((value) => value === "commercial" || value.startsWith("commercial."))) return "Shopping";
+  if (categories.some((value) => value === "leisure" || value.startsWith("leisure."))) return "Parks";
+  if (categories.some((value) =>
+    value.startsWith("religion.") || value.includes("place_of_worship"),
+  )) return "Temples";
+  if (categories.some((value) =>
+    value.startsWith("public_transport.") || value.startsWith("railway."),
+  )) return "Metro stations";
+  if (categories.some((value) =>
+    value.startsWith("tourism.") || value.startsWith("entertainment.") || value === "historic",
+  )) return "Attractions";
+  return fallback;
+}
+
+function toGeoapifyFeatureLocation(feature: GeoapifyFeature): MapLocation | null {
   const properties = feature.properties ?? {};
   const coordinates = feature.geometry?.coordinates;
-  if (!Array.isArray(coordinates) || coordinates.length < 2) return null;
-  const longitude = Number(coordinates[0]);
-  const latitude = Number(coordinates[1]);
+  const longitude = Number(properties["lon"] ?? (Array.isArray(coordinates) ? coordinates[0] : NaN));
+  const latitude = Number(properties["lat"] ?? (Array.isArray(coordinates) ? coordinates[1] : NaN));
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude)
     || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null;
 
-  const rawName = properties.name ?? properties["name:en"] ?? properties["name:th"];
-  const name = typeof rawName === "string" ? rawName.trim() : "";
+  const name = stringProperty(properties, "name")
+    ?? stringProperty(properties, "address_line1")
+    ?? stringProperty(properties, "formatted");
   if (!name) return null;
-  const addressParts = [
-    properties.housenumber,
-    properties.street,
-    properties.district,
-    properties.city,
-    properties.state,
-    properties.country,
-  ].filter((part): part is string => typeof part === "string" && part.trim().length > 0);
-  const category = mapCategoryFromOsm(
-    typeof properties.osm_key === "string" ? properties.osm_key : "",
-    typeof properties.osm_value === "string" ? properties.osm_value : "",
-  );
-  const id = `${String(properties.osm_type ?? "osm")}-${String(feature.id ?? index)}`;
-  const extent = properties.extent;
+
+  const address = stringProperty(properties, "formatted")
+    ?? stringProperty(properties, "address_line2")
+    ?? name;
+  const resultType = stringProperty(properties, "result_type") ?? "place";
+  const category = categoryFromGeoapify(geoapifyCategories(properties), resultType);
+  const providerId = stringProperty(properties, "place_id");
+  const id = providerId ?? `${latitude.toFixed(5)}-${longitude.toFixed(5)}-${name}`;
+  const boundsValue = properties["bbox"];
   let bounds: number[][] | undefined;
-  if (Array.isArray(extent) && extent.length === 4) {
-    const [west, south, east, north] = extent.map(Number);
+  if (Array.isArray(boundsValue) && boundsValue.length === 4) {
+    const [west, south, east, north] = boundsValue.map(Number);
     if ([west, south, east, north].every(Number.isFinite)) {
       bounds = [[south, west], [north, east]];
     }
   }
   return {
-    id: `photon-${id}`,
+    id: `geoapify-${id}`,
     name,
-    address: addressParts.join(", ") || name,
+    address,
     category,
     latitude,
     longitude,
     ...(bounds ? { bounds } : {}),
   };
-}
-
-export function mapCategoryFromOsm(key: string, value: string): string {
-  const v = value.toLowerCase();
-  if (key === "tourism" && /hotel|hostel|guest_house|motel|resort|apartment/.test(v)) return "Hotels";
-  if (key === "amenity" && /restaurant|cafe|fast_food|food_court|bar/.test(v)) return "Restaurants";
-  if (key === "amenity" && /hospital|clinic|doctors/.test(v)) return "Hospitals";
-  if (key === "amenity" && v === "pharmacy") return "Pharmacies";
-  if (key === "shop" || (key === "amenity" && /marketplace|supermarket/.test(v))) return "Shopping";
-  if (key === "leisure" && /park|garden/.test(v)) return "Parks";
-  if (key === "amenity" && v === "place_of_worship") return "Temples";
-  if ((key === "railway" && /station|halt|tram_stop/.test(v))
-    || (key === "building" && /train_station/.test(v))
-    || (key === "public_transport" && /station|platform/.test(v))) return "Metro stations";
-  if (key === "tourism" || key === "historic") return "Attractions";
-  return [key, value].filter(Boolean).join(": ") || "place";
 }
 
 function categoryMatches(location: MapLocation, category: string | undefined): boolean {
@@ -359,30 +380,28 @@ export async function searchMapLocations(params: {
   const cached = searchCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) return { data: cached.results, stale: false };
 
-  const endpoint = photonEndpoint("api/");
-  endpoint.searchParams.set("q", query);
+  const endpoint = geoapifyEndpoint("/v1/geocode/search");
+  endpoint.searchParams.set("text", query);
   endpoint.searchParams.set("limit", "8");
   endpoint.searchParams.set("lang", language);
+  endpoint.searchParams.set("format", "geojson");
   const center = {
     latitude: params.latitude ?? BANGKOK_CENTER.latitude,
     longitude: params.longitude ?? BANGKOK_CENTER.longitude,
   };
-  endpoint.searchParams.set("lat", String(center.latitude));
-  endpoint.searchParams.set("lon", String(center.longitude));
+  endpoint.searchParams.set("bias", `proximity:${center.longitude},${center.latitude}`);
   if (params.scope === "bangkok") {
-    endpoint.searchParams.set("bbox", [
+    endpoint.searchParams.set("filter", `rect:${[
       BANGKOK_BOUNDS.west,
       BANGKOK_BOUNDS.south,
       BANGKOK_BOUNDS.east,
       BANGKOK_BOUNDS.north,
-    ].join(","));
+    ].join(",")}`);
   }
   try {
-    const payload = await fetchJson<PhotonResponse>(endpoint, {
-      headers: { "Accept-Language": language },
-    });
+    const payload = await fetchJson<GeoapifyResponse>(endpoint);
     const results = (payload.features ?? [])
-      .map(toPhotonFeatureLocation)
+      .map(toGeoapifyFeatureLocation)
       .filter((location): location is MapLocation => Boolean(location && categoryMatches(location, params.category)));
     const expiresAt = Date.now() + SEARCH_TTL_MS;
     boundedCacheSet(searchCache, cacheKey, {
@@ -402,144 +421,60 @@ export async function reverseGeocodeMapLocation(
   longitude: number,
   language = "en",
 ): Promise<MapLocation> {
-  const endpoint = photonEndpoint("reverse");
+  const endpoint = geoapifyEndpoint("/v1/geocode/reverse");
   endpoint.searchParams.set("lat", String(latitude));
   endpoint.searchParams.set("lon", String(longitude));
   endpoint.searchParams.set("lang", language);
-  const payload = await fetchJson<PhotonResponse>(endpoint, {
-    headers: { "Accept-Language": language },
-  });
-  const location = payload.features?.map(toPhotonFeatureLocation).find((item) => item !== null);
-  if (!location) throw new MapProviderError("No mapped address was found at this point.", 502);
+  endpoint.searchParams.set("format", "geojson");
+  const payload = await fetchJson<GeoapifyResponse>(endpoint);
+  const location = payload.features?.map(toGeoapifyFeatureLocation).find((item) => item !== null);
+  if (!location) throw new MapProviderError("No mapped address was found at this point.", 404);
   return location;
 }
 
-function osmFilters(category: MapNearbyCategory): string[] {
-  const filters: Record<MapCategory, string[]> = {
-    Hotels: ['[tourism~"hotel|hostel|guest_house|motel|resort|apartment"]'],
-    Restaurants: ['[amenity~"restaurant|cafe|fast_food|food_court"]'],
-    Hospitals: ['[amenity~"hospital|clinic|doctors"]'],
-    Pharmacies: ['[amenity=pharmacy]'],
-    Shopping: ['[shop~"mall|department_store|supermarket"]', '[amenity=marketplace]'],
-    Parks: ['[leisure~"park|garden"]'],
-    Temples: ['[amenity=place_of_worship]'],
-    Attractions: ['[tourism~"attraction|museum|zoo|gallery|theme_park"]', '[historic]'],
-    "Metro stations": ['[railway~"station|subway|halt"]', '[public_transport=station]'],
-  };
-  const categories = category === "all" ? MAP_CATEGORIES : [category];
-  return [...new Set(categories.flatMap((item) => filters[item]))];
+function geoapifyCategoriesFor(category: MapNearbyCategory): string[] {
+  const categories = category === "all"
+    ? MAP_CATEGORIES.flatMap((item) => GEOAPIFY_CATEGORY_FILTERS[item])
+    : GEOAPIFY_CATEGORY_FILTERS[category];
+  return [...new Set(categories)];
 }
 
-async function photonStationFallback(): Promise<MapNearbyPlace[]> {
-  const queries = ["BTS station", "MRT station", "Airport Rail Link station"];
-  const results = await Promise.allSettled(queries.map(async (query) => {
-    const endpoint = photonEndpoint("api/");
-    endpoint.searchParams.set("q", query);
-    endpoint.searchParams.set("limit", "100");
-    endpoint.searchParams.set("lang", "en");
-    endpoint.searchParams.set("lat", String(BANGKOK_CENTER.latitude));
-    endpoint.searchParams.set("lon", String(BANGKOK_CENTER.longitude));
-    endpoint.searchParams.set("bbox", [
-      BANGKOK_BOUNDS.west,
-      BANGKOK_BOUNDS.south,
-      BANGKOK_BOUNDS.east,
-      BANGKOK_BOUNDS.north,
-    ].join(","));
-    const payload = await fetchJson<PhotonResponse>(endpoint, { headers: { "Accept-Language": "en" } });
-    return (payload.features ?? []).flatMap((feature, index): MapNearbyPlace[] => {
-      const location = toPhotonFeatureLocation(feature, index);
-      if (!location || location.category !== "Metro stations"
-        || location.latitude < BANGKOK_BOUNDS.south || location.latitude > BANGKOK_BOUNDS.north
-        || location.longitude < BANGKOK_BOUNDS.west || location.longitude > BANGKOK_BOUNDS.east) return [];
-      return [{
-        id: location.id,
-        name: location.name,
-        ...(location.address ? { address: location.address } : {}),
-        category: "Metro stations",
-        description: "Station search result from Photon using OpenStreetMap data.",
-        latitude: location.latitude,
-        longitude: location.longitude,
-        source: "OpenStreetMap",
-      }];
-    });
-  }));
-  const places = results.flatMap((result) => result.status === "fulfilled" ? result.value : []);
-  if (places.length === 0) throw new MapProviderError("Photon could not find Bangkok station results.", 502);
-  return [...new Map(places.map((place) => [place.id, place])).values()];
-}
-
-const PHOTON_NEARBY_TERMS: Record<MapCategory, string[]> = {
-  Hotels: ["hotel", "hostel"],
-  Restaurants: ["restaurant", "cafe"],
-  Hospitals: ["hospital", "clinic"],
-  Pharmacies: ["pharmacy"],
-  Shopping: ["shopping mall", "market"],
-  Parks: ["park"],
-  Temples: ["temple"],
-  Attractions: ["attraction", "museum"],
-  "Metro stations": ["BTS station", "MRT station", "Airport Rail Link station"],
-};
-
-async function photonNearbyFallback(
-  latitude: number,
-  longitude: number,
+function geoapifyPlacesEndpoint(
   category: MapNearbyCategory,
-  radiusMeters: number,
-): Promise<MapNearbyPlace[]> {
-  const latitudeDelta = radiusMeters / 111_320;
-  const longitudeDelta = radiusMeters / (111_320 * Math.max(0.1, Math.cos(latitude * Math.PI / 180)));
-  const bbox = [
-    longitude - longitudeDelta,
-    latitude - latitudeDelta,
-    longitude + longitudeDelta,
-    latitude + latitudeDelta,
-  ].join(",");
-  const queries = category === "all"
-    ? MAP_CATEGORIES.map((item) => PHOTON_NEARBY_TERMS[item][0])
-    : PHOTON_NEARBY_TERMS[category];
-  const results = await Promise.allSettled(queries.map(async (query) => {
-    const endpoint = photonEndpoint("api/");
-    endpoint.searchParams.set("q", query);
-    endpoint.searchParams.set("limit", category === "all" ? "20" : "50");
-    endpoint.searchParams.set("lang", "en");
-    endpoint.searchParams.set("lat", String(latitude));
-    endpoint.searchParams.set("lon", String(longitude));
-    endpoint.searchParams.set("bbox", bbox);
-    const payload = await fetchJson<PhotonResponse>(endpoint, { headers: { "Accept-Language": "en" } });
-    return (payload.features ?? []).flatMap((feature, index): MapNearbyPlace[] => {
-      const location = toPhotonFeatureLocation(feature, index);
-      if (!location || !MAP_CATEGORIES.includes(location.category as MapCategory)
-        || (category !== "all" && location.category !== category)
-        || greatCircleDistanceMeters([latitude, longitude], [location.latitude, location.longitude]) > radiusMeters) return [];
-      return [{
-        id: location.id,
-        name: location.name,
-        ...(location.address ? { address: location.address } : {}),
-        category: location.category as MapCategory,
-        description: "OpenStreetMap search result via Photon; results may be incomplete.",
-        latitude: location.latitude,
-        longitude: location.longitude,
-        source: "OpenStreetMap",
-      }];
-    });
-  }));
-  const places = results.flatMap((result) => result.status === "fulfilled" ? result.value : []);
-  if (places.length === 0) throw new MapProviderError("Photon could not find nearby place results.", 502);
-  return [...new Map(places.map((place) => [place.id, place])).values()].slice(0, 120);
+  filter: string,
+  limit: number,
+): URL {
+  const endpoint = geoapifyEndpoint("/v2/places");
+  endpoint.searchParams.set("categories", geoapifyCategoriesFor(category).join(","));
+  endpoint.searchParams.set("filter", filter);
+  endpoint.searchParams.set("limit", String(limit));
+  endpoint.searchParams.set("lang", "en");
+  return endpoint;
 }
 
-function inferNearbyCategory(tags: Record<string, string>, requested: MapNearbyCategory): MapCategory {
-  if (requested !== "all") return requested;
-  const keyValues = Object.entries(tags).map(([key, value]) => `${key} ${value}`).join(" ").toLowerCase();
-  if (/tourism (hotel|hostel|guest_house|motel|resort|apartment)/.test(keyValues)) return "Hotels";
-  if (/amenity (restaurant|cafe|fast_food|food_court)/.test(keyValues)) return "Restaurants";
-  if (/amenity (hospital|clinic|doctors)/.test(keyValues)) return "Hospitals";
-  if (/amenity pharmacy/.test(keyValues)) return "Pharmacies";
-  if (/shop |amenity marketplace/.test(keyValues)) return "Shopping";
-  if (/leisure (park|garden)/.test(keyValues)) return "Parks";
-  if (/amenity place_of_worship/.test(keyValues)) return "Temples";
-  if (/railway (station|subway|halt)|public_transport station/.test(keyValues)) return "Metro stations";
-  return "Attractions";
+function toGeoapifyNearbyPlace(
+  feature: GeoapifyFeature,
+  requested: MapNearbyCategory,
+): MapNearbyPlace | null {
+  const location = toGeoapifyFeatureLocation(feature);
+  if (!location) return null;
+  const properties = feature.properties ?? {};
+  const categories = geoapifyCategories(properties);
+  const inferred = categoryFromGeoapify(categories, location.category);
+  const category = requested === "all"
+    ? MAP_CATEGORIES.includes(inferred as MapCategory) ? inferred as MapCategory : "Attractions"
+    : requested;
+  const description = categories[0]?.replaceAll(".", " ") ?? category;
+  return {
+    id: location.id,
+    name: location.name,
+    ...(location.address ? { address: location.address } : {}),
+    category,
+    description,
+    latitude: location.latitude,
+    longitude: location.longitude,
+    source: "Geoapify",
+  };
 }
 
 function greatCircleDistanceMeters(a: RouteCoordinates, b: RouteCoordinates): number {
@@ -563,75 +498,19 @@ export async function searchNearbyMapPlaces(
   const cached = nearbyCache.get(key);
   if (cached && cached.expiresAt > Date.now()) return cached.places;
 
-  let photonFallbackAttempted = false;
-  if (!preferOverpassPrimary()) {
-    photonFallbackAttempted = true;
-    try {
-      const places = await photonNearbyFallback(latitude, longitude, category, radiusMeters);
-      if (places.length > 0) {
-        boundedCacheSet(nearbyCache, key, { expiresAt: Date.now() + NEARBY_TTL_MS, places });
-        return places;
-      }
-    } catch {
-      // If Photon has no result or is unavailable, continue to Overpass.
-    }
-  }
-
-  const filters = osmFilters(category);
-  const query = [
-    "[out:json][timeout:12];",
-    "(",
-    ...filters.map((filter) => `nwr(around:${radiusMeters},${latitude},${longitude})${filter};`),
-    ");",
-    "out center tags 160;",
-  ].join("\n");
-  const base = providerBaseUrl(process.env.OVERPASS_BASE_URL, OVERPASS_DEFAULT_URL, "OpenStreetMap nearby");
-  const endpoint = base.pathname.endsWith("/interpreter")
-    ? base
-    : new URL("/api/interpreter", base);
-  let payload: { elements?: OverpassElement[] };
-  try {
-    payload = await fetchJson<{ elements?: OverpassElement[] }>(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
-        "User-Agent": "BangkokTransitGuide/1.0",
-      },
-      body: new URLSearchParams({ data: query }).toString(),
-    });
-  } catch (error) {
-    if (photonFallbackAttempted) throw error;
-    const places = await photonNearbyFallback(latitude, longitude, category, radiusMeters);
-    if (places.length === 0) throw error;
-    boundedCacheSet(nearbyCache, key, { expiresAt: Date.now() + NEARBY_TTL_MS, places });
-    return places;
-  }
-  const places = (payload.elements ?? []).flatMap((element): MapNearbyPlace[] => {
-    const tags = element.tags ?? {};
-    const name = tags.name?.trim() || tags["name:en"]?.trim() || tags["name:th"]?.trim();
-    const point = element.center ?? element;
-    const lat = Number(point.lat);
-    const lon = Number(point.lon);
-    if (!name || !Number.isFinite(lat) || !Number.isFinite(lon)
-      || Math.abs(lat) > 90 || Math.abs(lon) > 180
-      || greatCircleDistanceMeters([latitude, longitude], [lat, lon]) > radiusMeters) return [];
-    const address = [
-      tags["addr:housenumber"],
-      tags["addr:street"],
-      tags["addr:suburb"],
-      tags["addr:city"],
-    ].filter(Boolean).join(", ");
-    const placeCategory = inferNearbyCategory(tags, category);
-    return [{
-      id: `osm-${element.type ?? "node"}-${element.id ?? `${lat.toFixed(5)}-${lon.toFixed(5)}`}`,
-      name,
-      ...(address ? { address } : {}),
-      category: placeCategory,
-      description: [tags.amenity, tags.tourism, tags.shop, tags.railway].find(Boolean) ?? placeCategory,
-      latitude: lat,
-      longitude: lon,
-      source: "OpenStreetMap",
-    }];
+  const endpoint = geoapifyPlacesEndpoint(
+    category,
+    `circle:${longitude},${latitude},${radiusMeters}`,
+    120,
+  );
+  const payload = await fetchJson<GeoapifyResponse>(endpoint);
+  const places = (payload.features ?? []).flatMap((feature): MapNearbyPlace[] => {
+    const place = toGeoapifyNearbyPlace(feature, category);
+    if (!place || greatCircleDistanceMeters(
+      [latitude, longitude],
+      [place.latitude, place.longitude],
+    ) > radiusMeters) return [];
+    return [place];
   });
   const uniquePlaces = [...new Map(places.map((place) => [place.id, place])).values()]
     .slice(0, 120);
@@ -651,105 +530,33 @@ export async function getBangkokMapPlaces(
       : null
   );
 
-  if (category === "Metro stations" && !preferOverpassPrimary()) {
-    try {
-      const places = await photonStationFallback();
-      if (places.length > 0) {
-        const expiresAt = Date.now() + BANGKOK_PLACES_TTL_MS;
-        boundedCacheSet(bangkokPlacesCache, key, {
-          expiresAt,
-          staleUntil: expiresAt + BANGKOK_PLACES_STALE_GRACE_MS,
-          places,
-        });
-        return { data: places, stale: false };
-      }
-    } catch {
-      // If Photon is unavailable, try the configured public Overpass endpoint below.
-    }
-  }
-
-  const filters = osmFilters(category).map((filter) => (
-    `nwr${filter}(${BANGKOK_BOUNDS.south},${BANGKOK_BOUNDS.west},${BANGKOK_BOUNDS.north},${BANGKOK_BOUNDS.east});`
-  ));
-  const query = [
-    "[out:json][timeout:12];(",
-    ...filters,
-    ");",
-    "out center tags 500;",
-  ].join("\n");
-  const base = providerBaseUrl(process.env.OVERPASS_BASE_URL, OVERPASS_DEFAULT_URL, "OpenStreetMap places");
-  const endpoint = base.pathname.endsWith("/interpreter") ? base : new URL("/api/interpreter", base);
-  let payload: { elements?: OverpassElement[] };
   try {
-    payload = await fetchJson<{ elements?: OverpassElement[] }>(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
-        "User-Agent": "BangkokTransitGuide/1.0",
-      },
-      body: new URLSearchParams({ data: query }).toString(),
+    const endpoint = geoapifyPlacesEndpoint(
+      category,
+      `rect:${BANGKOK_BOUNDS.west},${BANGKOK_BOUNDS.south},${BANGKOK_BOUNDS.east},${BANGKOK_BOUNDS.north}`,
+      500,
+    );
+    const payload = await fetchJson<GeoapifyResponse>(endpoint);
+    const places = (payload.features ?? []).flatMap((feature): MapNearbyPlace[] => {
+      const place = toGeoapifyNearbyPlace(feature, category);
+      if (!place
+        || place.latitude < BANGKOK_BOUNDS.south || place.latitude > BANGKOK_BOUNDS.north
+        || place.longitude < BANGKOK_BOUNDS.west || place.longitude > BANGKOK_BOUNDS.east) return [];
+      return [place];
     });
+    const uniquePlaces = [...new Map(places.map((place) => [place.id, place])).values()];
+    const expiresAt = Date.now() + BANGKOK_PLACES_TTL_MS;
+    boundedCacheSet(bangkokPlacesCache, key, {
+      expiresAt,
+      staleUntil: expiresAt + BANGKOK_PLACES_STALE_GRACE_MS,
+      places: uniquePlaces,
+    });
+    return { data: uniquePlaces, stale: false };
   } catch (error) {
-    if (category !== "Metro stations") {
-      const stale = staleCacheResult();
-      if (stale) return stale;
-      throw error;
-    }
-    try {
-      const places = await photonStationFallback();
-      if (places.length > 0) {
-        const expiresAt = Date.now() + BANGKOK_PLACES_TTL_MS;
-        boundedCacheSet(bangkokPlacesCache, key, {
-          expiresAt,
-          staleUntil: expiresAt + BANGKOK_PLACES_STALE_GRACE_MS,
-          places,
-        });
-        return { data: places, stale: false };
-      }
-    } catch (fallbackError) {
-      const stale = staleCacheResult();
-      if (stale) return stale;
-      throw fallbackError;
-    }
     const stale = staleCacheResult();
     if (stale) return stale;
     throw error;
   }
-  const places = (payload.elements ?? []).flatMap((element): MapNearbyPlace[] => {
-    const tags = element.tags ?? {};
-    const name = tags["name:en"]?.trim() || tags.int_name?.trim() || tags.name?.trim();
-    const point = element.center ?? element;
-    const latitude = Number(point.lat);
-    const longitude = Number(point.lon);
-    if (!name || !/\p{Script=Latin}/u.test(name)
-      || !Number.isFinite(latitude) || !Number.isFinite(longitude)
-      || latitude < BANGKOK_BOUNDS.south || latitude > BANGKOK_BOUNDS.north
-      || longitude < BANGKOK_BOUNDS.west || longitude > BANGKOK_BOUNDS.east) return [];
-    const address = tags["addr:full"]?.trim() || [
-      tags["addr:housenumber"],
-      tags["addr:street"],
-      tags["addr:suburb"],
-      tags["addr:city"],
-    ].filter(Boolean).join(", ");
-    return [{
-      id: `osm-${element.type ?? "node"}-${element.id ?? `${latitude.toFixed(5)}-${longitude.toFixed(5)}`}`,
-      name,
-      ...(address ? { address } : {}),
-      category: inferNearbyCategory(tags, category),
-      description: [tags.amenity, tags.tourism, tags.shop, tags.railway].find(Boolean) ?? category,
-      latitude,
-      longitude,
-      source: "OpenStreetMap",
-    }];
-  });
-  const uniquePlaces = [...new Map(places.map((place) => [place.id, place])).values()];
-  const expiresAt = Date.now() + BANGKOK_PLACES_TTL_MS;
-  boundedCacheSet(bangkokPlacesCache, key, {
-    expiresAt,
-    staleUntil: expiresAt + BANGKOK_PLACES_STALE_GRACE_MS,
-    places: uniquePlaces,
-  });
-  return { data: uniquePlaces, stale: false };
 }
 
 function decodePolyline(encoded: string, precision = 6): RouteCoordinates[] {

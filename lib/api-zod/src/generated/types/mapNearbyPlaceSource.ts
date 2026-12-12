@@ -10,5 +10,5 @@ export type MapNearbyPlaceSource = typeof MapNearbyPlaceSource[keyof typeof MapN
 
 
 export const MapNearbyPlaceSource = {
-  OpenStreetMap: 'OpenStreetMap',
+  Geoapify: 'Geoapify',
 } as const;

@@ -8,7 +8,7 @@ import { adminErrorMessage } from "../lib/adminErrorMessage";
 import "./AdminMapServices.css";
 
 function statusCopy(status: "configured" | "public-default" | "not-configured") {
-  if (status === "configured") return { label: "Endpoint configured", Icon: CheckCircle2, className: "is-configured" };
+  if (status === "configured") return { label: "Provider configured", Icon: CheckCircle2, className: "is-configured" };
   if (status === "public-default") return { label: "Shared public service", Icon: AlertTriangle, className: "is-public" };
   return { label: "Missing / invalid", Icon: XCircle, className: "is-missing" };
 }
@@ -65,7 +65,7 @@ export default function AdminMapServices() {
                 </span>
               </div>
               <p>{service.detail}</p>
-              {!service.productionReady && <small>For production, configure this provider endpoint in the deployment environment.</small>}
+          {!service.productionReady && <small>For production, configure this provider in the deployment environment.</small>}
             </article>
           );
         })}

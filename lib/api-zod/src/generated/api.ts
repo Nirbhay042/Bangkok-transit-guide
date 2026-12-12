@@ -39,7 +39,7 @@ export const GetCurrencyDisplayResponse = zod.object({
 
 
 /**
- * @summary Search map locations with Photon
+ * @summary Search map locations with Geoapify
  */
 export const searchMapLocationsQueryQueryMin = 3;
 export const searchMapLocationsQueryQueryMax = 160;
@@ -110,7 +110,7 @@ export const ReverseGeocodeMapLocationResponse = zod.object({
 
 
 /**
- * @summary Find nearby places from OpenStreetMap
+ * @summary Find nearby places from Geoapify
  */
 export const searchNearbyMapPlacesQueryLatitudeMin = -90;
 export const searchNearbyMapPlacesQueryLatitudeMax = 90;
@@ -140,13 +140,13 @@ export const SearchNearbyMapPlacesResponse = zod.object({
   "description": zod.string().optional(),
   "latitude": zod.number(),
   "longitude": zod.number(),
-  "source": zod.enum(['OpenStreetMap'])
+  "source": zod.enum(['Geoapify'])
 }))
 })
 
 
 /**
- * @summary List mapped places across Bangkok
+ * @summary List Geoapify places across Bangkok
  */
 export const getBangkokMapPlacesQueryCategoryDefault = `all`;
 
@@ -163,7 +163,7 @@ export const GetBangkokMapPlacesResponse = zod.object({
   "description": zod.string().optional(),
   "latitude": zod.number(),
   "longitude": zod.number(),
-  "source": zod.enum(['OpenStreetMap'])
+  "source": zod.enum(['Geoapify'])
 }))
 })
 
@@ -175,7 +175,7 @@ export const GetAdminMapProviderReadinessResponse = zod.object({
   "checkedAt": zod.coerce.date(),
   "readyForProduction": zod.boolean(),
   "services": zod.array(zod.object({
-  "id": zod.enum(['photon', 'overpass', 'valhalla', 'motis']),
+  "id": zod.enum(['geoapify', 'valhalla', 'motis']),
   "name": zod.string(),
   "status": zod.enum(['configured', 'public-default', 'not-configured']),
   "productionReady": zod.boolean(),
@@ -294,7 +294,7 @@ export const GetBangkokAreaGuideResponse = zod.object({
   "description": zod.string().optional(),
   "latitude": zod.number(),
   "longitude": zod.number(),
-  "source": zod.enum(['OpenStreetMap'])
+  "source": zod.enum(['Geoapify'])
 })),
   "nearbyFetchedAt": zod.coerce.date().nullable(),
   "nearbyNotice": zod.string().nullable()
