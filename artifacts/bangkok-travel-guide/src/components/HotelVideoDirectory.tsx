@@ -71,14 +71,8 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
   };
 
   return (
-    <section className="hotel-video-directory" aria-label={text('Hotels shown in your video')} data-testid="hotel-video-directory">
+    <section className="hotel-video-directory" aria-label={text('Hotel listings')} data-testid="hotel-video-directory">
       <div className="hotel-video-directory__main">
-        <header className="hotel-video-directory__intro">
-          <p>{text('From the video')}</p>
-          <h2>{text('Hotels shown in your video')}</h2>
-          <span>{text('Prices and availability are from the recording; check the provider for current details.')}</span>
-        </header>
-
         <div className="hotel-video-results">
           <aside className="hotel-video-budget" aria-label={text('Nightly budget filter')}>
             <div className="hotel-video-budget__eyebrow">{text('Price filter')}</div>
@@ -222,10 +216,10 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
                   {(hotel.bookingActivity.trim() || hotel.soldOutText.trim()) && (
                     <div className="hotel-video-card__recording-notes">
                       {hotel.bookingActivity.trim() && (
-                        <p data-testid={`text-hotel-video-activity-${hotel.id}`}><span>{text('Booking activity in video')}</span>{hotel.bookingActivity}</p>
+                        <p data-testid={`text-hotel-video-activity-${hotel.id}`}><span>{text('Booking activity')}</span>{hotel.bookingActivity}</p>
                       )}
                       {hotel.soldOutText.trim() && (
-                        <p className="hotel-video-card__availability" data-testid={`text-hotel-video-availability-${hotel.id}`}><span>{text('Availability in video')}</span>{text(hotel.soldOutText)}</p>
+                        <p className="hotel-video-card__availability" data-testid={`text-hotel-video-availability-${hotel.id}`}><span>{text('Availability')}</span>{text('Listed as sold out')}</p>
                       )}
                     </div>
                   )}
@@ -255,8 +249,8 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
         ) : (
           <div className="hotel-video-empty" role="status" data-testid="empty-hotel-video-results">
             <span className="hotel-video-empty__mark" aria-hidden="true">—</span>
-            <h3>{hotels.length ? text('No hotels in this budget') : text('No video hotels match this search')}</h3>
-            <p>{hotels.length ? text('Adjust or reset your nightly range to see more recorded prices.') : text('Try another hotel name or area.')}</p>
+            <h3>{hotels.length ? text('No hotels in this budget') : text('No hotels match this search')}</h3>
+            <p>{hotels.length ? text('Adjust or reset your nightly range to see more prices.') : text('Try another hotel name or area.')}</p>
             {hotels.length > 0 && budgetActive && (
               <button type="button" onClick={resetBudget} data-testid="button-reset-hotel-video-budget-empty">{text('Reset budget')}</button>
             )}
@@ -264,7 +258,7 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
         )}
 
         <p className="hotel-video-rate-note" data-testid="text-hotel-video-rate-basis">
-          {text('Prices are a video snapshot; stay dates are not shown. Per night, before taxes and fees. Verify with the provider.')}
+          {text('Prices are per night before taxes and fees. Prices, availability and booking activity can change; check with the provider.')}
         </p>
           </div>
         </div>
