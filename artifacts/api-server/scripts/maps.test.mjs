@@ -246,7 +246,6 @@ test("Geoapify search sends scoped requests and serves bounded stale results", a
       latitude: 13.75,
       longitude: 100.5,
       language: "en",
-      category: "Metro stations",
     };
     const fresh = await searchMapLocations(params);
     assert.equal(fresh.stale, false);
@@ -283,6 +282,49 @@ test("Geoapify search sends scoped requests and serves bounded stale results", a
   } finally {
     globalThis.fetch = originalFetch;
     Date.now = originalNow;
+    if (originalApiKey === undefined) delete process.env.GEOAPIFY_API_KEY;
+    else process.env.GEOAPIFY_API_KEY = originalApiKey;
+  }
+});
+
+test("Geoapify category search uses Places API names and the selected category filter", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalApiKey = process.env.GEOAPIFY_API_KEY;
+  let requestedUrl;
+  process.env.GEOAPIFY_API_KEY = "test-geoapify-key";
+  globalThis.fetch = async (input) => {
+    requestedUrl = new URL(typeof input === "string" ? input : input.href ?? input.url);
+    return new Response(JSON.stringify({
+      features: [{
+        properties: {
+          place_id: "geoapify-siam-bts",
+          name: "Siam BTS Station",
+          formatted: "Siam, Bangkok, Thailand",
+          categories: ["public_transport.subway"],
+          lat: 13.7456,
+          lon: 100.5345,
+        },
+        geometry: { coordinates: [100.5345, 13.7456] },
+      }],
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+
+  try {
+    const result = await searchMapLocations({
+      query: "Siam BTS",
+      category: "Metro stations",
+      latitude: 13.75,
+      longitude: 100.5,
+    });
+    assert.equal(result.data[0]?.name, "Siam BTS Station");
+    assert.equal(result.data[0]?.category, "Metro stations");
+    assert.equal(requestedUrl?.pathname, "/v2/places");
+    assert.equal(requestedUrl?.searchParams.get("name"), "Siam BTS");
+    assert.ok(requestedUrl?.searchParams.get("categories")?.includes("public_transport.subway"));
+    assert.equal(requestedUrl?.searchParams.get("bias"), "proximity:100.5,13.75");
+    assert.equal(requestedUrl?.searchParams.get("apiKey"), "test-geoapify-key");
+  } finally {
+    globalThis.fetch = originalFetch;
     if (originalApiKey === undefined) delete process.env.GEOAPIFY_API_KEY;
     else process.env.GEOAPIFY_API_KEY = originalApiKey;
   }

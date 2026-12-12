@@ -380,16 +380,23 @@ export async function searchMapLocations(params: {
   const cached = searchCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) return { data: cached.results, stale: false };
 
-  const endpoint = geoapifyEndpoint("/v1/geocode/search");
-  endpoint.searchParams.set("text", query);
-  endpoint.searchParams.set("limit", "8");
-  endpoint.searchParams.set("lang", language);
-  endpoint.searchParams.set("format", "geojson");
   const center = {
     latitude: params.latitude ?? BANGKOK_CENTER.latitude,
     longitude: params.longitude ?? BANGKOK_CENTER.longitude,
   };
-  endpoint.searchParams.set("bias", `proximity:${center.longitude},${center.latitude}`);
+  const category = params.category && MAP_CATEGORIES.includes(params.category as MapCategory)
+    ? params.category as MapCategory
+    : undefined;
+  const endpoint = geoapifyEndpoint(category ? "/v2/places" : "/v1/geocode/search");
+  endpoint.searchParams.set("limit", "8");
+  endpoint.searchParams.set("lang", language);
+  if (category) {
+    endpoint.searchParams.set("name", query);
+    endpoint.searchParams.set("categories", geoapifyCategoriesFor(category).join(","));
+  } else {
+    endpoint.searchParams.set("text", query);
+    endpoint.searchParams.set("format", "geojson");
+  }
   if (params.scope === "bangkok") {
     endpoint.searchParams.set("filter", `rect:${[
       BANGKOK_BOUNDS.west,
@@ -397,6 +404,9 @@ export async function searchMapLocations(params: {
       BANGKOK_BOUNDS.east,
       BANGKOK_BOUNDS.north,
     ].join(",")}`);
+    endpoint.searchParams.set("bias", `proximity:${center.longitude},${center.latitude}`);
+  } else {
+    endpoint.searchParams.set("bias", `proximity:${center.longitude},${center.latitude}`);
   }
   try {
     const payload = await fetchJson<GeoapifyResponse>(endpoint);
