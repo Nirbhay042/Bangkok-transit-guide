@@ -145,7 +145,7 @@ export const hotelVideoListings: HotelVideoListing[] = [...combinedRows.values()
   id: `video-${slugify(name)}`,
   ...(directoryId ? { directoryId } : {}),
   name,
-  imageUrl: `/hotel-video-snapshots/${slugify(name)}.webp`,
+  imageUrl: `/api/storage/public-objects/hotel-photos/video/${slugify(name)}.webp`,
   starClass,
   areaName: location.split(',')[0]?.trim() ?? '',
   location,

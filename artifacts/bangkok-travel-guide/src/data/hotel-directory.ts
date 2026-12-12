@@ -3,6 +3,9 @@ import { guideCoordinates } from './coordinates';
 import { guideEntries, type GuideEntry } from './guide';
 import { formatSnapshotPrice, hotelRateSnapshots, type HotelRateSnapshot } from './hotel-rate-snapshot';
 import hotelMapLocationData from './hotel-map-location-overrides.json';
+import uploadedAgodaHotelPhotoIds from './uploaded-agoda-hotel-photo-ids.json';
+
+const uploadedAgodaHotelPhotoIdSet = new Set(uploadedAgodaHotelPhotoIds as string[]);
 
 export type HotelDirectoryListing = {
   id: string;
@@ -214,6 +217,9 @@ function hotelListing(place: BangkokMapPlace, guideEntry?: GuideEntry): HotelDir
   const rateSnapshot = rateSnapshotFor(guideEntry?.name ?? place.name) ?? rateSnapshotFor(place.name);
   const licensedPhoto = rateSnapshot ? licensedHotelPhotos[rateSnapshot.id] : undefined;
   const verifiedHotelPhotoUrl = licensedPhoto ? `${import.meta.env.BASE_URL}${licensedPhoto.file}` : undefined;
+  const uploadedAgodaPhotoUrl = rateSnapshot && uploadedAgodaHotelPhotoIdSet.has(rateSnapshot.id)
+    ? `/api/storage/public-objects/hotel-photos/agoda/${rateSnapshot.id}.webp`
+    : undefined;
   const resolvedGuideEntry = guideEntry ? {
     ...guideEntry,
     position,
@@ -252,12 +258,15 @@ function hotelListing(place: BangkokMapPlace, guideEntry?: GuideEntry): HotelDir
     singleBed: guideEntry?.singleBed ?? (rateSnapshot ? 'Not listed' : 'Check with hotel'),
     doubleBed: guideEntry?.doubleBed ?? (rateSnapshot ? 'Not listed' : 'Check with hotel'),
     position,
-    imageUrl: verifiedHotelPhotoUrl ?? place.imageUrl ?? guideEntry?.imageUrl,
-    imageAlt: licensedPhoto?.alt ?? place.imageAlt ?? guideEntry?.imageAlt ?? `Photo of ${place.name}`,
+    imageUrl: verifiedHotelPhotoUrl ?? uploadedAgodaPhotoUrl ?? place.imageUrl ?? guideEntry?.imageUrl,
+    imageAlt: licensedPhoto?.alt ?? (uploadedAgodaPhotoUrl ? `Photo of ${rateSnapshot?.name ?? place.name}` : undefined)
+      ?? place.imageAlt ?? guideEntry?.imageAlt ?? `Photo of ${place.name}`,
     imageCredit: licensedPhoto
       ? `${licensedPhoto.creator} · ${licensedPhoto.license}`
-      : place.imageCredit ?? guideEntry?.imageCredit,
-    imageSource: licensedPhoto?.source ?? place.imageSource ?? guideEntry?.imageSource,
+      : uploadedAgodaPhotoUrl
+        ? 'Agoda snapshot supplied by the project owner'
+        : place.imageCredit ?? guideEntry?.imageCredit,
+    imageSource: licensedPhoto?.source ?? (uploadedAgodaPhotoUrl ? undefined : place.imageSource ?? guideEntry?.imageSource),
     ...(licensedPhoto ? { imageLicense: licensedPhoto.license, imageLicenseUrl: licensedPhoto.licenseUrl } : {}),
     website: place.website ?? guideEntry?.link,
     sourceName: place.coordinatesSource === 'osm'
@@ -331,6 +340,9 @@ export function buildHotelDirectory(osmHotels: BangkokMapPlace[]): HotelDirector
     }
 
     const licensedPhoto = licensedHotelPhotos[snapshot.id];
+    const uploadedAgodaPhotoUrl = uploadedAgodaHotelPhotoIdSet.has(snapshot.id)
+      ? `/api/storage/public-objects/hotel-photos/agoda/${snapshot.id}.webp`
+      : undefined;
     listings.push({
       id: snapshot.id,
       name: snapshot.name,
@@ -352,6 +364,10 @@ export function buildHotelDirectory(osmHotels: BangkokMapPlace[]): HotelDirector
       imageLicense: licensedPhoto.license,
       imageLicenseUrl: licensedPhoto.licenseUrl,
       imageAlt: licensedPhoto.alt,
+    } : uploadedAgodaPhotoUrl ? {
+      imageUrl: uploadedAgodaPhotoUrl,
+      imageAlt: `Photo of ${snapshot.name}`,
+      imageCredit: 'Agoda snapshot supplied by the project owner',
     } : {}),
     });
   }
