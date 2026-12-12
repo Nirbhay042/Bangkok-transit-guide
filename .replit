@@ -182,7 +182,7 @@ RAZORPAY_PREMIUM_PASS_INTERNATIONAL_ENABLED = "false"
 
 [nix]
 channel = "stable-25_05"
-packages = ["tesseract", "osmium-tool", "jdk17", "android-tools", "glib", "nss", "nspr", "atk", "at-spi2-atk", "cups", "libdrm", "libxkbcommon", "xorg.libXcomposite", "xorg.libXdamage", "xorg.libXfixes", "xorg.libXrandr", "mesa", "alsa-lib", "pango", "cairo", "xorg.libX11", "xorg.libxcb", "xorg.libXext", "xorg.libXrender", "xorg.libXtst", "dbus", "fontconfig", "freetype", "expat", "libGL"]
+packages = ["alsa-lib", "android-tools", "at-spi2-atk", "atk", "cairo", "cups", "dbus", "expat", "fontconfig", "freetype", "glib", "jdk17", "libGL", "libdrm", "libxkbcommon", "mesa", "nspr", "nss", "osmium-tool", "pango", "tesseract", "xorg.libX11", "xorg.libXcomposite", "xorg.libXdamage", "xorg.libXext", "xorg.libXfixes", "xorg.libXrandr", "xorg.libXrender", "xorg.libXtst", "xorg.libxcb"]
 
 [[ports]]
 localPort = 8080
