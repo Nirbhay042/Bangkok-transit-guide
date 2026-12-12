@@ -188,13 +188,16 @@ type MotisPlanResponse = {
   }>;
 };
 
-const searchCache = new Map<string, { expiresAt: number; results: MapLocation[] }>();
+const searchCache = new Map<string, { expiresAt: number; staleUntil: number; results: MapLocation[] }>();
 const nearbyCache = new Map<string, { expiresAt: number; places: MapNearbyPlace[] }>();
-const bangkokPlacesCache = new Map<string, { expiresAt: number; places: MapNearbyPlace[] }>();
+const bangkokPlacesCache = new Map<string, { expiresAt: number; staleUntil: number; places: MapNearbyPlace[] }>();
 const routeCache = new Map<string, { expiresAt: number; response: MapRouteResponse }>();
 const CACHE_LIMIT = 200;
 const SEARCH_TTL_MS = 10 * 60_000;
+const SEARCH_STALE_GRACE_MS = 60 * 60_000;
 const NEARBY_TTL_MS = 2 * 60_000;
+const BANGKOK_PLACES_TTL_MS = 20 * 60_000;
+const BANGKOK_PLACES_STALE_GRACE_MS = 6 * 60 * 60_000;
 const ROUTE_TTL_MS = 5 * 60_000;
 const PROVIDER_TIMEOUT_MS = 15_000;
 
@@ -342,7 +345,7 @@ export async function searchMapLocations(params: {
   longitude?: number;
   language?: string;
   category?: string;
-}): Promise<MapLocation[]> {
+}): Promise<{ data: MapLocation[]; stale: boolean }> {
   const query = params.query.trim().replace(/\s+/g, " ");
   const language = (params.language || "en").slice(0, 16);
   const cacheKey = [
@@ -354,7 +357,7 @@ export async function searchMapLocations(params: {
     params.category ?? "",
   ].join("|");
   const cached = searchCache.get(cacheKey);
-  if (cached && cached.expiresAt > Date.now()) return cached.results;
+  if (cached && cached.expiresAt > Date.now()) return { data: cached.results, stale: false };
 
   const endpoint = photonEndpoint("api/");
   endpoint.searchParams.set("q", query);
@@ -374,14 +377,24 @@ export async function searchMapLocations(params: {
       BANGKOK_BOUNDS.north,
     ].join(","));
   }
-  const payload = await fetchJson<PhotonResponse>(endpoint, {
-    headers: { "Accept-Language": language },
-  });
-  const results = (payload.features ?? [])
-    .map(toPhotonFeatureLocation)
-    .filter((location): location is MapLocation => Boolean(location && categoryMatches(location, params.category)));
-  boundedCacheSet(searchCache, cacheKey, { expiresAt: Date.now() + SEARCH_TTL_MS, results });
-  return results;
+  try {
+    const payload = await fetchJson<PhotonResponse>(endpoint, {
+      headers: { "Accept-Language": language },
+    });
+    const results = (payload.features ?? [])
+      .map(toPhotonFeatureLocation)
+      .filter((location): location is MapLocation => Boolean(location && categoryMatches(location, params.category)));
+    const expiresAt = Date.now() + SEARCH_TTL_MS;
+    boundedCacheSet(searchCache, cacheKey, {
+      expiresAt,
+      staleUntil: expiresAt + SEARCH_STALE_GRACE_MS,
+      results,
+    });
+    return { data: results, stale: false };
+  } catch (error) {
+    if (cached && cached.staleUntil > Date.now()) return { data: cached.results, stale: true };
+    throw error;
+  }
 }
 
 export async function reverseGeocodeMapLocation(
@@ -626,17 +639,29 @@ export async function searchNearbyMapPlaces(
   return uniquePlaces;
 }
 
-export async function getBangkokMapPlaces(category: MapNearbyCategory = "all"): Promise<MapNearbyPlace[]> {
+export async function getBangkokMapPlaces(
+  category: MapNearbyCategory = "all",
+): Promise<{ data: MapNearbyPlace[]; stale: boolean }> {
   const key = category;
   const cached = bangkokPlacesCache.get(key);
-  if (cached && cached.expiresAt > Date.now()) return cached.places;
+  if (cached && cached.expiresAt > Date.now()) return { data: cached.places, stale: false };
+  const staleCacheResult = () => (
+    cached && cached.staleUntil > Date.now()
+      ? { data: cached.places, stale: true }
+      : null
+  );
 
   if (category === "Metro stations" && !preferOverpassPrimary()) {
     try {
       const places = await photonStationFallback();
       if (places.length > 0) {
-        boundedCacheSet(bangkokPlacesCache, key, { expiresAt: Date.now() + 20 * 60_000, places });
-        return places;
+        const expiresAt = Date.now() + BANGKOK_PLACES_TTL_MS;
+        boundedCacheSet(bangkokPlacesCache, key, {
+          expiresAt,
+          staleUntil: expiresAt + BANGKOK_PLACES_STALE_GRACE_MS,
+          places,
+        });
+        return { data: places, stale: false };
       }
     } catch {
       // If Photon is unavailable, try the configured public Overpass endpoint below.
@@ -665,11 +690,30 @@ export async function getBangkokMapPlaces(category: MapNearbyCategory = "all"): 
       body: new URLSearchParams({ data: query }).toString(),
     });
   } catch (error) {
-    if (category !== "Metro stations") throw error;
-    const places = await photonStationFallback();
-    if (places.length === 0) throw error;
-    boundedCacheSet(bangkokPlacesCache, key, { expiresAt: Date.now() + 20 * 60_000, places });
-    return places;
+    if (category !== "Metro stations") {
+      const stale = staleCacheResult();
+      if (stale) return stale;
+      throw error;
+    }
+    try {
+      const places = await photonStationFallback();
+      if (places.length > 0) {
+        const expiresAt = Date.now() + BANGKOK_PLACES_TTL_MS;
+        boundedCacheSet(bangkokPlacesCache, key, {
+          expiresAt,
+          staleUntil: expiresAt + BANGKOK_PLACES_STALE_GRACE_MS,
+          places,
+        });
+        return { data: places, stale: false };
+      }
+    } catch (fallbackError) {
+      const stale = staleCacheResult();
+      if (stale) return stale;
+      throw fallbackError;
+    }
+    const stale = staleCacheResult();
+    if (stale) return stale;
+    throw error;
   }
   const places = (payload.elements ?? []).flatMap((element): MapNearbyPlace[] => {
     const tags = element.tags ?? {};
@@ -699,8 +743,13 @@ export async function getBangkokMapPlaces(category: MapNearbyCategory = "all"): 
     }];
   });
   const uniquePlaces = [...new Map(places.map((place) => [place.id, place])).values()];
-  boundedCacheSet(bangkokPlacesCache, key, { expiresAt: Date.now() + 20 * 60_000, places: uniquePlaces });
-  return uniquePlaces;
+  const expiresAt = Date.now() + BANGKOK_PLACES_TTL_MS;
+  boundedCacheSet(bangkokPlacesCache, key, {
+    expiresAt,
+    staleUntil: expiresAt + BANGKOK_PLACES_STALE_GRACE_MS,
+    places: uniquePlaces,
+  });
+  return { data: uniquePlaces, stale: false };
 }
 
 function decodePolyline(encoded: string, precision = 6): RouteCoordinates[] {

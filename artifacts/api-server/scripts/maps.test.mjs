@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   decodeValhallaPolyline,
   calculateMotisTransitRoute,
+  getBangkokMapPlaces,
   getMapProviderReadiness,
   isNearbyCategory,
   isValidCoordinate,
@@ -11,6 +12,7 @@ import {
   parseMapSearchParams,
   parseNearbyMapQuery,
   parseReverseGeocodeQuery,
+  searchMapLocations,
 } from "../src/lib/mapProviders.ts";
 
 function encodePolyline(points, precision = 6) {
@@ -218,5 +220,94 @@ test("MOTIS route requests support arrival-by time and return schedule breakdown
     globalThis.fetch = originalFetch;
     if (originalBaseUrl === undefined) delete process.env.MOTIS_BASE_URL;
     else process.env.MOTIS_BASE_URL = originalBaseUrl;
+  }
+});
+
+test("Photon search serves bounded stale results after an upstream failure", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalNow = Date.now;
+  const originalBaseUrl = process.env.PHOTON_BASE_URL;
+  let now = 1_000;
+  Date.now = () => now;
+  process.env.PHOTON_BASE_URL = "https://photon.example.test";
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    features: [{
+      id: 42,
+      properties: { name: "Siam", osm_key: "place", osm_value: "city" },
+      geometry: { coordinates: [100.5018, 13.7563] },
+    }],
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+
+  try {
+    const params = { query: "Siam station resilience test" };
+    const fresh = await searchMapLocations(params);
+    assert.equal(fresh.stale, false);
+    assert.equal(fresh.data[0]?.name, "Siam");
+
+    now += 11 * 60_000;
+    globalThis.fetch = async () => { throw new Error("simulated Photon outage"); };
+    const stale = await searchMapLocations(params);
+    assert.equal(stale.stale, true);
+    assert.equal(stale.data[0]?.name, "Siam");
+
+    now += 61 * 60_000;
+    await assert.rejects(
+      searchMapLocations(params),
+      (error) => error?.statusCode === 502,
+    );
+    await assert.rejects(
+      searchMapLocations({ query: "uncached Photon outage test" }),
+      (error) => error?.statusCode === 502,
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+    Date.now = originalNow;
+    if (originalBaseUrl === undefined) delete process.env.PHOTON_BASE_URL;
+    else process.env.PHOTON_BASE_URL = originalBaseUrl;
+  }
+});
+
+test("Bangkok place list serves bounded stale results after an Overpass failure", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalNow = Date.now;
+  const originalBaseUrl = process.env.OVERPASS_BASE_URL;
+  let now = 2_000;
+  Date.now = () => now;
+  process.env.OVERPASS_BASE_URL = "https://overpass.example.test/api/interpreter";
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    elements: [{
+      id: 84,
+      type: "node",
+      lat: 13.7563,
+      lon: 100.5018,
+      tags: { name: "Siam Map Test Place", amenity: "restaurant" },
+    }],
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+
+  try {
+    const fresh = await getBangkokMapPlaces("all");
+    assert.equal(fresh.stale, false);
+    assert.equal(fresh.data[0]?.name, "Siam Map Test Place");
+
+    now += 21 * 60_000;
+    globalThis.fetch = async () => { throw new Error("simulated Overpass outage"); };
+    const stale = await getBangkokMapPlaces("all");
+    assert.equal(stale.stale, true);
+    assert.equal(stale.data[0]?.name, "Siam Map Test Place");
+
+    now += 6 * 60 * 60_000;
+    await assert.rejects(
+      getBangkokMapPlaces("all"),
+      (error) => error?.statusCode === 502,
+    );
+    await assert.rejects(
+      getBangkokMapPlaces("Hotels"),
+      (error) => error?.statusCode === 502,
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+    Date.now = originalNow;
+    if (originalBaseUrl === undefined) delete process.env.OVERPASS_BASE_URL;
+    else process.env.OVERPASS_BASE_URL = originalBaseUrl;
   }
 });

@@ -49,9 +49,13 @@ async function applyMapRateLimit(
 
 function sendProviderError(req: Request, res: Response, error: unknown, message: string): void {
   if (error instanceof MapProviderError) {
-    if (error.upstreamStatus !== undefined) {
-      req.log.warn({ upstreamStatus: error.upstreamStatus, safeError: error.message }, message);
-    }
+    const fields = {
+      statusCode: error.statusCode,
+      safeError: error.message,
+      ...(error.upstreamStatus === undefined ? {} : { upstreamStatus: error.upstreamStatus }),
+    };
+    if (error.statusCode >= 500) req.log.error(fields, message);
+    else req.log.warn(fields, message);
     res.status(error.statusCode).json({ error: error.message });
     return;
   }
@@ -67,8 +71,14 @@ router.get("/maps/search", async (req, res): Promise<void> => {
   }
   if (!await applyMapRateLimit(req, res, "search", 45)) return;
   try {
-    const results = await searchMapLocations(params);
-    res.setHeader("Cache-Control", "public, max-age=120, stale-while-revalidate=600");
+    const { data: results, stale } = await searchMapLocations(params);
+    if (stale) {
+      res.setHeader("X-Map-Data-Stale", "true");
+      res.setHeader("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
+      req.log.warn({ staleCache: true }, "Served cached Photon search results after provider failure");
+    } else {
+      res.setHeader("Cache-Control", "public, max-age=120, stale-while-revalidate=600");
+    }
     res.json({ results });
   } catch (error) {
     sendProviderError(req, res, error, "Photon map search failed");
@@ -121,8 +131,14 @@ router.get("/maps/places", async (req, res): Promise<void> => {
   }
   if (!await applyMapRateLimit(req, res, "bangkok-places", 5)) return;
   try {
-    const places = await getBangkokMapPlaces(category);
-    res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=1200");
+    const { data: places, stale } = await getBangkokMapPlaces(category);
+    if (stale) {
+      res.setHeader("X-Map-Data-Stale", "true");
+      res.setHeader("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
+      req.log.warn({ category, staleCache: true }, "Served cached Bangkok map places after provider failure");
+    } else {
+      res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=1200");
+    }
     res.json({ places });
   } catch (error) {
     sendProviderError(req, res, error, "OpenStreetMap Bangkok place list failed");
