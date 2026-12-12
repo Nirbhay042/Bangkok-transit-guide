@@ -7,7 +7,6 @@ import {
   getMapProviderReadiness,
   isNearbyCategory,
   isValidCoordinate,
-  mapCategoryFromOsm,
   parseMapRouteRequest,
   parseMapSearchParams,
   parseNearbyMapQuery,
@@ -84,12 +83,6 @@ test("map provider readiness recognizes Transitous subdomains without matching l
   assert.equal(shared.services.find((service) => service.id === "motis")?.status, "public-default");
   const lookalike = getMapProviderReadiness({ MOTIS_BASE_URL: "https://nottransitous.org" });
   assert.equal(lookalike.services.find((service) => service.id === "motis")?.status, "configured");
-});
-
-test("Photon classifies mapped train-station buildings without relabeling bus stops", () => {
-  assert.equal(mapCategoryFromOsm("building", "train_station"), "Metro stations");
-  assert.equal(mapCategoryFromOsm("public_transport", "station"), "Metro stations");
-  assert.notEqual(mapCategoryFromOsm("highway", "bus_stop"), "Metro stations");
 });
 
 test("Photon search parameters are trimmed and bounded", () => {

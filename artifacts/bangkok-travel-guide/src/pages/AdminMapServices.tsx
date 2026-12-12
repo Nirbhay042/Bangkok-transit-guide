@@ -35,7 +35,7 @@ export default function AdminMapServices() {
         <div>
           <span className="mini-label">MAP INFRASTRUCTURE</span>
           <h2>Map services</h2>
-          <p>See which external service endpoints are configured for search, nearby places, driving, walking, and transit.</p>
+          <p>See which external providers are configured for search, nearby places, driving, walking, and transit.</p>
         </div>
         <button type="button" className="admin-action" onClick={() => void readiness.refetch()} disabled={readiness.isFetching} data-testid="button-refresh-map-services">
           <RefreshCw size={14} className={readiness.isFetching ? "is-spinning" : ""} />
@@ -46,7 +46,7 @@ export default function AdminMapServices() {
       <div className={`admin-map-services__summary ${data.readyForProduction ? "is-ready" : "is-blocked"}`} role="status" data-testid="map-production-readiness">
         {data.readyForProduction ? <CheckCircle2 size={19} /> : <CircleHelp size={19} />}
         <div>
-          <strong>{data.readyForProduction ? "All required endpoints are configured" : "Production map setup is incomplete"}</strong>
+          <strong>{data.readyForProduction ? "All required map providers are configured" : "Production map setup is incomplete"}</strong>
           <span>This checks configuration only, not whether a service is reachable or returns accurate routes.</span>
         </div>
         <time dateTime={data.checkedAt}>Checked {new Date(data.checkedAt).toLocaleString()}</time>
