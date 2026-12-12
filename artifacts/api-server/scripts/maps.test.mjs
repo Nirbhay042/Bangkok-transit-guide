@@ -287,24 +287,26 @@ test("Geoapify search sends scoped requests and serves bounded stale results", a
   }
 });
 
-test("Geoapify category search uses Places API names and the selected category filter", async () => {
+test("Geoapify category search resolves the query then finds matching nearby places", async () => {
   const originalFetch = globalThis.fetch;
   const originalApiKey = process.env.GEOAPIFY_API_KEY;
-  let requestedUrl;
+  const requestedUrls = [];
   process.env.GEOAPIFY_API_KEY = "test-geoapify-key";
   globalThis.fetch = async (input) => {
-    requestedUrl = new URL(typeof input === "string" ? input : input.href ?? input.url);
+    const requestedUrl = new URL(typeof input === "string" ? input : input.href ?? input.url);
+    requestedUrls.push(requestedUrl);
+    const geocoding = requestedUrl.pathname === "/v1/geocode/search";
     return new Response(JSON.stringify({
       features: [{
         properties: {
-          place_id: "geoapify-siam-bts",
-          name: "Siam BTS Station",
-          formatted: "Siam, Bangkok, Thailand",
+          place_id: geocoding ? "geoapify-siam-anchor" : "geoapify-siam-bts",
+          name: geocoding ? "Siam" : "Siam BTS Station",
+          formatted: geocoding ? "Siam, Bangkok, Thailand" : "Siam, Pathum Wan, Bangkok",
           categories: ["public_transport.subway"],
-          lat: 13.7456,
-          lon: 100.5345,
+          lat: geocoding ? 13.75 : 13.7456,
+          lon: geocoding ? 100.5 : 100.5345,
         },
-        geometry: { coordinates: [100.5345, 13.7456] },
+        geometry: { coordinates: geocoding ? [100.5, 13.75] : [100.5345, 13.7456] },
       }],
     }), { status: 200, headers: { "Content-Type": "application/json" } });
   };
@@ -315,14 +317,18 @@ test("Geoapify category search uses Places API names and the selected category f
       category: "Metro stations",
       latitude: 13.75,
       longitude: 100.5,
+      scope: "bangkok",
     });
     assert.equal(result.data[0]?.name, "Siam BTS Station");
     assert.equal(result.data[0]?.category, "Metro stations");
-    assert.equal(requestedUrl?.pathname, "/v2/places");
-    assert.equal(requestedUrl?.searchParams.get("name"), "Siam BTS");
-    assert.ok(requestedUrl?.searchParams.get("categories")?.includes("public_transport.subway"));
-    assert.equal(requestedUrl?.searchParams.get("bias"), "proximity:100.5,13.75");
-    assert.equal(requestedUrl?.searchParams.get("apiKey"), "test-geoapify-key");
+    const geocodeUrl = requestedUrls.find((url) => url.pathname === "/v1/geocode/search");
+    const placesUrl = requestedUrls.find((url) => url.pathname === "/v2/places");
+    assert.equal(geocodeUrl?.searchParams.get("text"), "Siam BTS");
+    assert.equal(geocodeUrl?.searchParams.get("bias"), "proximity:100.5,13.75");
+    assert.match(geocodeUrl?.searchParams.get("filter") ?? "", /^rect:/);
+    assert.ok(placesUrl?.searchParams.get("categories")?.includes("public_transport.subway"));
+    assert.equal(placesUrl?.searchParams.get("filter"), "circle:100.5,13.75,5000");
+    assert.equal(placesUrl?.searchParams.get("apiKey"), "test-geoapify-key");
   } finally {
     globalThis.fetch = originalFetch;
     if (originalApiKey === undefined) delete process.env.GEOAPIFY_API_KEY;

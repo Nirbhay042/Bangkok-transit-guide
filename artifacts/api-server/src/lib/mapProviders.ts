@@ -260,9 +260,7 @@ const GEOAPIFY_CATEGORY_FILTERS: Record<MapCategory, string[]> = {
   ],
   "Metro stations": [
     "public_transport.subway",
-    "public_transport.train",
-    "railway.subway",
-    "railway.train",
+    "public_transport.subway.entrance",
   ],
 };
 
@@ -351,14 +349,6 @@ function toGeoapifyFeatureLocation(feature: GeoapifyFeature): MapLocation | null
   };
 }
 
-function categoryMatches(location: MapLocation, category: string | undefined): boolean {
-  if (!category) return true;
-  if (location.category === category) return true;
-  if (category === "Hotels") return /hotel|hostel|guest house|motel|resort|accommodation/i.test(location.category);
-  if (category === "Restaurants") return /restaurant|cafe|food|bar/i.test(location.category);
-  return false;
-}
-
 export async function searchMapLocations(params: {
   query: string;
   scope?: "worldwide" | "bangkok";
@@ -387,16 +377,11 @@ export async function searchMapLocations(params: {
   const category = params.category && MAP_CATEGORIES.includes(params.category as MapCategory)
     ? params.category as MapCategory
     : undefined;
-  const endpoint = geoapifyEndpoint(category ? "/v2/places" : "/v1/geocode/search");
+  const endpoint = geoapifyEndpoint("/v1/geocode/search");
   endpoint.searchParams.set("limit", "8");
   endpoint.searchParams.set("lang", language);
-  if (category) {
-    endpoint.searchParams.set("name", query);
-    endpoint.searchParams.set("categories", geoapifyCategoriesFor(category).join(","));
-  } else {
-    endpoint.searchParams.set("text", query);
-    endpoint.searchParams.set("format", "geojson");
-  }
+  endpoint.searchParams.set("text", query);
+  endpoint.searchParams.set("format", "geojson");
   if (params.scope === "bangkok") {
     endpoint.searchParams.set("filter", `rect:${[
       BANGKOK_BOUNDS.west,
@@ -410,9 +395,50 @@ export async function searchMapLocations(params: {
   }
   try {
     const payload = await fetchJson<GeoapifyResponse>(endpoint);
-    const results = (payload.features ?? [])
+    const geocoded = (payload.features ?? [])
       .map(toGeoapifyFeatureLocation)
-      .filter((location): location is MapLocation => Boolean(location && categoryMatches(location, params.category)));
+      .filter((location): location is MapLocation => Boolean(location));
+    let results = geocoded;
+    if (category) {
+      const anchor = geocoded[0];
+      if (!anchor) {
+        results = [];
+      } else {
+        const nearbyPlaces = await searchNearbyMapPlaces(
+          anchor.latitude,
+          anchor.longitude,
+          category,
+          5_000,
+        );
+        results = nearbyPlaces
+          .filter((place) => params.scope !== "bangkok"
+            || (place.latitude >= BANGKOK_BOUNDS.south
+              && place.latitude <= BANGKOK_BOUNDS.north
+              && place.longitude >= BANGKOK_BOUNDS.west
+              && place.longitude <= BANGKOK_BOUNDS.east))
+          .map((place): MapLocation => {
+            const location: MapLocation = {
+              id: place.id,
+              name: place.name,
+              address: place.address ?? place.description ?? place.name,
+              category: place.category,
+              latitude: place.latitude,
+              longitude: place.longitude,
+            };
+            return location;
+          })
+          .sort((a, b) =>
+            greatCircleDistanceMeters(
+              [anchor.latitude, anchor.longitude],
+              [a.latitude, a.longitude],
+            ) - greatCircleDistanceMeters(
+              [anchor.latitude, anchor.longitude],
+              [b.latitude, b.longitude],
+            ),
+          )
+          .slice(0, 8);
+      }
+    }
     const expiresAt = Date.now() + SEARCH_TTL_MS;
     boundedCacheSet(searchCache, cacheKey, {
       expiresAt,
