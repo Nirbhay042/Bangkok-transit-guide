@@ -28,6 +28,7 @@ import adminSearchConsoleRouter from "./adminSearchConsole";
 import firebaseAuthRouter from "./firebaseAuth";
 import subscriptionsRouter from "./subscriptions";
 import premiumPassesRouter from "./premiumPasses";
+import currencyRouter from "./currency";
 
 const router: IRouter = Router();
 
@@ -35,6 +36,7 @@ router.use(healthRouter);
 router.use(firebaseAuthRouter);
 router.use(subscriptionsRouter);
 router.use(premiumPassesRouter);
+router.use(currencyRouter);
 router.use(profileRouter);
 router.use(reviewsRouter);
 router.use(tripsRouter);

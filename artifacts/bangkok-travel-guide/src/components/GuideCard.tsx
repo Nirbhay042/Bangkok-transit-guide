@@ -35,6 +35,7 @@ import { getCategoryPhotoFallback, type CategoryPhotoFallback } from '../data/ca
 import { SignInNudge } from './AppShell';
 import { ReportControl } from './ReportControl';
 import { HotelRateSnapshotPanel } from './HotelRateSnapshot';
+import { LocalHotelPrice } from './LocalHotelPrice';
 import { StoredPhoto } from './StoredPhoto';
 
 const categoryIcons = {
@@ -204,7 +205,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       {distanceLabel && <p className="street-distance-label"><MapPin size={13} />{distanceLabel}</p>}
       {isHotel && hotelRateSnapshot && <HotelRateSnapshotPanel snapshot={hotelRateSnapshot} compact />}
       {isHotel && !hotelRateSnapshot && <div className="hotel-directory-card__facts hotel-directory-card__facts--price-only">
-        <span><small>Price per night</small><strong>{entry.nightlyPrice ?? entry.price ?? 'Not listed'}</strong></span>
+        <span><small>Price per night</small><strong><LocalHotelPrice value={entry.nightlyPrice ?? entry.price ?? 'Not listed'} /></strong></span>
       </div>}
       {ratingSummary?.total ? <div className="card-rating-summary" aria-label={`${ratingSummary.averageRating?.toFixed(1) ?? 'Rated'} from ${ratingSummary.total} traveler ${ratingSummary.total === 1 ? 'review' : 'reviews'}`}><Star size={13} fill="currentColor" /><strong>{ratingSummary.averageRating?.toFixed(1) ?? 'Rated'}</strong><span>{ratingSummary.total} traveler {ratingSummary.total === 1 ? 'review' : 'reviews'}</span></div> : null}
       {isHotel && <span className="mini-label hotel-directory-card__about-label">About this stay</span>}

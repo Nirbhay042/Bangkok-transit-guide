@@ -87,6 +87,7 @@ import type {
   ContentReportInput,
   ContentReportResolutionInput,
   ContentReportResolutionResponse,
+  CurrencyDisplay,
   CurrentPremiumPassResponse,
   CurrentSubscription,
   CurrentSubscriptionResponse,
@@ -216,6 +217,83 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetCurrencyDisplayUrl = () => {
+
+
+
+
+  return `/api/currency/display`
+}
+
+/**
+ * @summary Resolve a visitor currency and provide approximate hotel-price conversion rates
+ */
+export const getCurrencyDisplay = async ( options?: Parameters<typeof customFetch>[1]): Promise<CurrencyDisplay> => {
+
+  return customFetch<CurrencyDisplay>(getGetCurrencyDisplayUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCurrencyDisplayQueryKey = () => {
+    return [
+    `/api/currency/display`
+    ] as const;
+    }
+
+
+export const getGetCurrencyDisplayQueryOptions = <TData = Awaited<ReturnType<typeof getCurrencyDisplay>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCurrencyDisplay>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCurrencyDisplayQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCurrencyDisplay>>> = ({ signal }) => getCurrencyDisplay({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCurrencyDisplay>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCurrencyDisplayQueryResult = NonNullable<Awaited<ReturnType<typeof getCurrencyDisplay>>>
+export type GetCurrencyDisplayQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Resolve a visitor currency and provide approximate hotel-price conversion rates
+ */
+
+export function useGetCurrencyDisplay<TData = Awaited<ReturnType<typeof getCurrencyDisplay>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCurrencyDisplay>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCurrencyDisplayQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getSearchMapLocationsUrl = (params: SearchMapLocationsParams,) => {
   const normalizedParams = new URLSearchParams();

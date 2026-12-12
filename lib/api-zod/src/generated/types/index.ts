@@ -221,6 +221,8 @@ export * from './contentReportResolutionResponse';
 export * from './contentReportResolutionResponseStatus';
 export * from './contentReportStatus';
 export * from './contentReportTargetType';
+export * from './currencyConversionRate';
+export * from './currencyDisplay';
 export * from './currentPremiumPass';
 export * from './currentPremiumPassResponse';
 export * from './currentPremiumPassStatus';

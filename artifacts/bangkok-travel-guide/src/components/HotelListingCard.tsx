@@ -2,6 +2,7 @@ import { ArrowUpRight, Bookmark, Building2, MapPin, Navigation } from 'lucide-re
 import { Link } from 'wouter';
 import type { HotelDirectoryListing } from '../data/hotel-directory';
 import { HotelRateSnapshotPanel } from './HotelRateSnapshot';
+import { LocalHotelPrice } from './LocalHotelPrice';
 
 type Props = {
   listing: HotelDirectoryListing;
@@ -32,7 +33,7 @@ export function HotelListingCard({ listing, index, saved, onToggleSaved, onFindH
         {distanceLabel && <p className="street-distance-label"><MapPin size={13} />{distanceLabel}</p>}
         {listing.rateSnapshot && <HotelRateSnapshotPanel snapshot={listing.rateSnapshot} compact />}
         {!listing.rateSnapshot && <div className="hotel-directory-card__facts hotel-directory-card__facts--price-only">
-          <span><small>Price per night</small><strong>{listing.nightlyPrice}</strong></span>
+          <span><small>Price per night</small><strong><LocalHotelPrice value={listing.nightlyPrice} /></strong></span>
         </div>}
         {listing.about.trim() && !isSourceOnlyDescription(listing.about) && <>
           <span className="mini-label hotel-directory-card__about-label">About this stay</span>

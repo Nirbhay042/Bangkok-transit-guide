@@ -8,6 +8,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { AppShell, ErrorPanel, LoadingPanel, SignInNudge } from '../components/AppShell';
 import { guideEntries } from '../data/guide';
 import { TripDayBudgetCard, TripHotelResearch } from '../components/TripCosts';
+import { useLocalCurrency } from '../lib/currencyDisplay';
 
 function newDay(index: number): TripDay { return { id: `day-${Date.now()}-${index}`, title: `Day ${index + 1}`, area: 'Choose an area', stops: [] }; }
 function newStop(placeId: string, title: string): TripStop { return { placeId, title, time: '10:00', note: '', transitTip: '' }; }
@@ -17,6 +18,7 @@ export default function TripEditor() {
   const [, navigate] = useLocation();
   const id = Number(params.id);
   const { isLoaded, isSignedIn } = useAuth();
+  const currency = useLocalCurrency();
   const cache = useQueryClient();
   const tripQuery = useGetTrip(id, { query: { enabled: !!isSignedIn && Number.isFinite(id), queryKey: getGetTripQueryKey(id) }, request: { credentials: 'include' } });
   const updateTrip = useUpdateTrip({ request: { credentials: 'include' } });
@@ -92,7 +94,7 @@ export default function TripEditor() {
         <small>
           {trip.days[0].plannerContext.durationDays} days
           <span aria-hidden="true"> · </span>
-          Budget target: {new Intl.NumberFormat(undefined, { style: "currency", currency: "THB", maximumFractionDigits: 0 }).format(trip.days[0].plannerContext.budgetThb)}
+          Budget target: {currency.format(trip.days[0].plannerContext.budgetThb, 'THB') ?? 'Local conversion unavailable'}
         </small>
         <small>Hotel research is not a booking. Rail fares use the site’s formulas, not official live quotes. Food and admission costs are excluded.</small>
       </section>

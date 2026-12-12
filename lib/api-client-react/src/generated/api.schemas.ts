@@ -5,6 +5,41 @@
  * Bangkok travel guide API
  * OpenAPI spec version: 0.1.0
  */
+export interface CurrencyConversionRate {
+  /**
+     * @minLength 3
+     * @maxLength 3
+     */
+  sourceCurrency: string;
+  /** @exclusiveMinimum 0 */
+  rateToLocal: number;
+  /**
+     * @nullable
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+  rateDate: string | null;
+}
+
+export interface CurrencyDisplay {
+  /**
+     * @minLength 2
+     * @maxLength 2
+     * @nullable
+     */
+  countryCode: string | null;
+  /**
+     * @minLength 3
+     * @maxLength 3
+     */
+  currencyCode: string;
+  /**
+     * @nullable
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+  rateDate: string | null;
+  rates: CurrencyConversionRate[];
+}
+
 export type AdminStorageManagementMonitorStatus = typeof AdminStorageManagementMonitorStatus[keyof typeof AdminStorageManagementMonitorStatus];
 
 

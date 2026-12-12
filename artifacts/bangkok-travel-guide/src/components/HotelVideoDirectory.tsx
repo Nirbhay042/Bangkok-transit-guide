@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Bookmark, MapPinned } from 'lucide-react';
 import { Link } from 'wouter';
 import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
+import { useLocalCurrency } from '../lib/currencyDisplay';
 import { PremiumLockedCard, type LockedPremiumItem } from './PremiumUnlock';
 
 export type HotelVideoListing = {
@@ -14,6 +15,10 @@ export type HotelVideoListing = {
   location: string;
   transit: string;
   nearby: string[];
+  finalPriceAmount: number | null;
+  originalPriceAmount: number | null;
+  tripSavingsAmount: number | null;
+  couponAppliedAmount: number | null;
   finalPrice: string;
   originalPrice: string;
   discountPercent: string;
@@ -34,9 +39,17 @@ type Props = {
   onFindHotel?: (directoryId: string) => void;
 };
 
-function parsePrice(value: string) {
-  const normalized = value.replace(/,/g, '').match(/\d+(?:\.\d+)?/);
-  return normalized ? Number(normalized[0]) : null;
+function priceWithSuffix(
+  value: string,
+  amount: number | null,
+  format: (amount: number | null | undefined, sourceCurrency: string) => string | null,
+  unavailableText: string,
+) {
+  if (amount === null) return '';
+  const formatted = format(amount, 'INR');
+  if (!formatted) return unavailableText;
+  const suffix = value.match(/^[^\d]*[\d,]+(?:\.\d+)?(.*)$/)?.[1]?.trim();
+  return suffix ? `${formatted} ${suffix}` : formatted;
 }
 
 function isLocalImageUrl(value: string) {
@@ -51,19 +64,27 @@ function isLocalImageUrl(value: string) {
 export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onFindHotel }: Props) {
   const { locale } = useLanguage();
   const text = (source: string) => getStaticTranslation(locale, source);
+  const currency = useLocalCurrency();
   const [minimum, setMinimum] = useState('');
   const [maximum, setMaximum] = useState('');
   const minimumValue = minimum.trim() ? Number(minimum) : null;
   const maximumValue = maximum.trim() ? Number(maximum) : null;
   const budgetActive = minimum.trim() !== '' || maximum.trim() !== '';
+  const localPrices = useMemo(() => new Map(
+    hotels.map((hotel) => [
+      hotel.id,
+      hotel.finalPriceAmount === null ? null : currency.convert(hotel.finalPriceAmount, 'INR'),
+    ]),
+  ), [currency.convert, hotels]);
+  const canFilterByLocalPrice = currency.convert(1, 'INR') !== null;
 
   const visibleHotels = useMemo(() => hotels.filter((hotel) => {
-    const price = parsePrice(hotel.finalPrice);
+    const price = localPrices.get(hotel.id) ?? null;
     if (price === null) return !budgetActive;
     if (minimumValue !== null && price < minimumValue) return false;
     if (maximumValue !== null && price > maximumValue) return false;
     return true;
-  }), [hotels, budgetActive, minimumValue, maximumValue]);
+  }), [hotels, budgetActive, minimumValue, maximumValue, localPrices]);
 
   const resetBudget = () => {
     setMinimum('');
@@ -76,13 +97,13 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
         <div className="hotel-video-results">
           <aside className="hotel-video-budget" aria-label={text('Nightly budget filter')}>
             <div className="hotel-video-budget__eyebrow">{text('Price filter')}</div>
-            <h3>{text('Nightly budget')}</h3>
+            <h3>{text('Nightly budget')} ({currency.currencyCode})</h3>
             <p>{text('Set a nightly price range for these listings.')}</p>
             <div className="hotel-video-budget__fields">
               <label>
-                <span>{text('From')}</span>
+                <span>{text('From')} ({currency.currencyCode})</span>
                 <span className="hotel-video-budget__input-wrap">
-                  <span aria-hidden="true">₹</span>
+                  <span aria-hidden="true">{currency.currencySymbol}</span>
                   <input
                     type="number"
                     min="0"
@@ -90,16 +111,17 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
                     inputMode="numeric"
                     placeholder={text('Any')}
                     value={minimum}
+                    disabled={!canFilterByLocalPrice}
                     onChange={(event) => setMinimum(event.currentTarget.value)}
-                    aria-label={text('Minimum nightly budget in Indian rupees')}
+                    aria-label={`${text('From')} ${currency.currencyCode} ${text('Nightly budget')}`}
                     data-testid="input-hotel-video-budget-min"
                   />
                 </span>
               </label>
               <label>
-                <span>{text('To')}</span>
+                <span>{text('To')} ({currency.currencyCode})</span>
                 <span className="hotel-video-budget__input-wrap">
-                  <span aria-hidden="true">₹</span>
+                  <span aria-hidden="true">{currency.currencySymbol}</span>
                   <input
                     type="number"
                     min="0"
@@ -107,14 +129,14 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
                     inputMode="numeric"
                     placeholder={text('Any')}
                     value={maximum}
+                    disabled={!canFilterByLocalPrice}
                     onChange={(event) => setMaximum(event.currentTarget.value)}
-                    aria-label={text('Maximum nightly budget in Indian rupees')}
+                    aria-label={`${text('To')} ${currency.currencyCode} ${text('Nightly budget')}`}
                     data-testid="input-hotel-video-budget-max"
                   />
                 </span>
               </label>
             </div>
-            <p className="hotel-video-budget__currency">{text('Budgets are in Indian rupees (INR).')}</p>
           </aside>
 
           <div className="hotel-video-results__content">
@@ -186,13 +208,15 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
                       {hotel.finalPrice.trim() && (
                         <p className="hotel-video-card__final-price">
                           <span>{text('Price shown per night')}</span>
-                          <strong data-testid={`text-hotel-video-price-${hotel.id}`}>{hotel.finalPrice}</strong>
+                          <strong data-testid={`text-hotel-video-price-${hotel.id}`}>
+                            {currency.format(hotel.finalPriceAmount, 'INR') ?? text('Price unavailable in local currency')}
+                          </strong>
                         </p>
                       )}
                       <div className="hotel-video-card__price-details">
-                        {hotel.originalPrice.trim() && <p><span>{text('Was')}</span><s data-testid={`text-hotel-video-original-price-${hotel.id}`}>{hotel.originalPrice}</s></p>}
-                        {hotel.tripSavings.trim() && <p className="hotel-video-card__savings" data-testid={`text-hotel-video-savings-${hotel.id}`}>{hotel.tripSavings}</p>}
-                        {hotel.couponApplied.trim() && <p className="hotel-video-card__coupon" data-testid={`text-hotel-video-coupon-${hotel.id}`}><span>{text('Coupon shown')}</span>{hotel.couponApplied}</p>}
+                        {hotel.originalPrice.trim() && <p><span>{text('Was')}</span><s data-testid={`text-hotel-video-original-price-${hotel.id}`}>{priceWithSuffix(hotel.originalPrice, hotel.originalPriceAmount, currency.format, text('Price unavailable in local currency'))}</s></p>}
+                        {hotel.tripSavings.trim() && <p className="hotel-video-card__savings" data-testid={`text-hotel-video-savings-${hotel.id}`}>{priceWithSuffix(hotel.tripSavings, hotel.tripSavingsAmount, currency.format, text('Price unavailable in local currency'))}</p>}
+                        {hotel.couponApplied.trim() && <p className="hotel-video-card__coupon" data-testid={`text-hotel-video-coupon-${hotel.id}`}><span>{text('Coupon shown')}</span>{priceWithSuffix(hotel.couponApplied, hotel.couponAppliedAmount, currency.format, text('Price unavailable in local currency'))}</p>}
                       </div>
                     </div>
                   )}
@@ -258,7 +282,7 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
         )}
 
         <p className="hotel-video-rate-note" data-testid="text-hotel-video-rate-basis">
-          {text('Prices are per night before taxes and fees. Prices, availability and booking activity can change; check with the provider.')}
+          {text('Prices are per night before taxes and fees. Converted amounts are estimates; prices, availability and booking activity can change. Check with the provider.')}
         </p>
           </div>
         </div>

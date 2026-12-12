@@ -6,6 +6,7 @@ import { buildHotelDirectory, type HotelDirectoryListing } from '../data/hotel-d
 import { fetchBangkokHotels, getCachedBangkokHotels } from '../lib/overpass-hotels';
 import { queueHotelDestination } from '../lib/hotel-map-handoff';
 import { HotelRateSnapshotPanel } from '../components/HotelRateSnapshot';
+import { LocalHotelPrice } from '../components/LocalHotelPrice';
 import { formatSnapshotPrice } from '../data/hotel-rate-snapshot';
 
 function websiteHost(website: string) {
@@ -125,7 +126,7 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
             {listing.rateSnapshot && <HotelRateSnapshotPanel snapshot={listing.rateSnapshot} />}
             {!listing.rateSnapshot && <>
               <div className="hotel-detail-facts hotel-detail-facts--price-only" aria-label="Hotel rate details">
-                <div><small>Price per night</small><strong>{listing.nightlyPrice}</strong></div>
+                <div><small>Price per night</small><strong><LocalHotelPrice value={listing.nightlyPrice} /></strong></div>
               </div>
               <p className="hotel-detail-rate-note">Current room prices aren't listed here. Check the hotel's website for your dates.</p>
             </>}

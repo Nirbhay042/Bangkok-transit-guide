@@ -40,9 +40,23 @@ tags:
     description: Verified recurring subscriptions and Metro usage
   - name: premium-passes
     description: One-time Premium passes with time-limited access
+  - name: currency
+    description: Automatic local-currency display and reference exchange rates
   - name: maps
     description: Open-source Dashboard Map search, nearby places, and routing
 paths:
+  /currency/display:
+    get:
+      operationId: getCurrencyDisplay
+      tags: [currency]
+      summary: Resolve a visitor currency and provide approximate hotel-price conversion rates
+      responses:
+        "200":
+          description: Country-derived display currency and available reference conversions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrencyDisplay"
   /maps/search:
     get:
       operationId: searchMapLocations
@@ -2743,6 +2757,24 @@ paths:
                 $ref: "#/components/schemas/ReviewPhotoUrl"
 components:
   schemas:
+    CurrencyDisplay:
+      type: object
+      properties:
+        countryCode: { type: ["string", "null"], minLength: 2, maxLength: 2 }
+        currencyCode: { type: string, minLength: 3, maxLength: 3 }
+        rateDate: { type: ["string", "null"], pattern: '^\d{4}-\d{2}-\d{2}$' }
+        rates:
+          type: array
+          items:
+            $ref: "#/components/schemas/CurrencyConversionRate"
+      required: [countryCode, currencyCode, rateDate, rates]
+    CurrencyConversionRate:
+      type: object
+      properties:
+        sourceCurrency: { type: string, minLength: 3, maxLength: 3 }
+        rateToLocal: { type: number, exclusiveMinimum: 0 }
+        rateDate: { type: ["string", "null"], pattern: '^\d{4}-\d{2}-\d{2}$' }
+      required: [sourceCurrency, rateToLocal, rateDate]
     AdminStorageManagement:
       type: object
       properties:

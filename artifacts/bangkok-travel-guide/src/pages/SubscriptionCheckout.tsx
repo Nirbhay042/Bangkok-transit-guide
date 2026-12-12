@@ -15,6 +15,7 @@ import { CalendarClock, Check, CircleAlert, CreditCard, LoaderCircle, ShieldChec
 import { AppShell } from '../components/AppShell';
 import { useAuth } from '../lib/auth-client';
 import { getSafeErrorMessage } from '../lib/connectionStatus';
+import { useLocalCurrency } from '../lib/currencyDisplay';
 import './SubscriptionCheckout.css';
 
 type RazorpaySuccess = {
@@ -63,6 +64,18 @@ function formatMoney(amountMinor: number, currency: string) {
       .replace(/^US(?=\$)/u, '');
   } catch {
     return `${(amountMinor / 100).toFixed(2)} ${currency}`;
+  }
+}
+
+function amountFromMinor(amountMinor: number, currency: string) {
+  try {
+    const fractionDigits = new Intl.NumberFormat(undefined, {
+      style: 'currency',
+      currency,
+    }).resolvedOptions().maximumFractionDigits ?? 2;
+    return amountMinor / (10 ** fractionDigits);
+  } catch {
+    return amountMinor / 100;
   }
 }
 
@@ -140,10 +153,11 @@ function PremiumPassDetails({ premiumPass }: { premiumPass: CurrentPremiumPass }
 
 export default function SubscriptionCheckout() {
   const { isLoaded, isSignedIn } = useAuth();
+  const currency = useLocalCurrency();
   const queryClient = useQueryClient();
   const [notice, setNotice] = useState<{ type: 'success' | 'error' | 'info'; message: string } | null>(null);
   const [awaitingPaymentVerification, setAwaitingPaymentVerification] = useState(false);
-  const [paymentRegion, setPaymentRegion] = useState<'international' | 'india'>('international');
+  const [paymentRegionOverride, setPaymentRegionOverride] = useState<'international' | 'india' | null>(null);
   const configQuery = useGetPremiumPassConfig({
     query: { queryKey: getGetPremiumPassConfigQueryKey(), refetchOnWindowFocus: false },
   });
@@ -159,6 +173,23 @@ export default function SubscriptionCheckout() {
   const verifyCheckout = useVerifyPremiumPassCheckout();
   const config = configQuery.data;
   const premiumPass = currentQuery.data?.pass ?? null;
+  const paymentRegion = paymentRegionOverride ?? 'international';
+  const indiaAmount = config?.amountMinor != null && config.currency
+    ? amountFromMinor(config.amountMinor, config.currency)
+    : null;
+  const indiaAmountInLocal = indiaAmount === null || !config?.currency
+    ? null
+    : currency.convert(indiaAmount, config.currency);
+  const indiaUsdEquivalent = indiaAmountInLocal === null
+    ? null
+    : currency.formatInCurrency(indiaAmountInLocal, 'USD');
+  const internationalCurrency = config?.internationalCurrency ?? 'USD';
+  const internationalAmountMinor = config?.internationalAmountMinor ?? 199;
+  const internationalPriceLocal = currency.format(
+    amountFromMinor(internationalAmountMinor, internationalCurrency),
+    internationalCurrency,
+    { maximumFractionDigits: 2 },
+  );
   const passDurationDays = paymentRegion === 'india'
     ? config?.durationDays ?? 7
     : config?.internationalDurationDays ?? config?.durationDays ?? 7;
@@ -297,7 +328,11 @@ export default function SubscriptionCheckout() {
     >
       <div className="subscription-checkout">
         <div className="subscription-checkout__layout">
-          {paymentRegion === 'india' ? (
+          {currency.isLoading ? (
+          <section className="subscription-checkout__international" role="status" data-testid="status-currency-loading">
+            Detecting your country and local currency…
+          </section>
+          ) : paymentRegion === 'india' ? (
           <section className="subscription-checkout__offer" aria-labelledby="offer-title">
             <div className="subscription-checkout__offer-top">
               <img
@@ -332,6 +367,14 @@ export default function SubscriptionCheckout() {
                     {config.durationDays != null && <span>one-time · {config.durationDays} days</span>}
                   </div>
                 )}
+                {config?.amountMinor != null && config.currency && (
+                  <p className="subscription-checkout__currency-equivalent" data-testid="text-india-price-equivalent">
+                    {indiaUsdEquivalent
+                      ? `Approx. ${indiaUsdEquivalent} USD equivalent.`
+                      : 'USD equivalent is temporarily unavailable.'}
+                    {' '}Checkout charges {formatMoney(config.amountMinor, config.currency)} {config.currency}.
+                  </p>
+                )}
                 {config?.durationDays != null && (
                   <p className="subscription-checkout__term" data-testid="text-plan-term">
                     One-time payment. Access ends automatically after {config.durationDays} days. No automatic renewal.
@@ -342,7 +385,7 @@ export default function SubscriptionCheckout() {
                   <button
                     type="button"
                     className="subscription-checkout__payment-region-switch"
-                    onClick={() => setPaymentRegion('international')}
+                    onClick={() => setPaymentRegionOverride('international')}
                     data-testid="button-switch-international-payment"
                   >
                     Use international checkout instead
@@ -409,17 +452,21 @@ export default function SubscriptionCheckout() {
               Unlock all Premium features across the guide.
             </p>
             <p className="subscription-checkout__international-price" data-testid="text-international-plan-price">
-              {config?.internationalAmountMinor != null && config.internationalCurrency
-                ? `${formatMoney(config.internationalAmountMinor, config.internationalCurrency)} ${config.internationalCurrency}`
-                : '$1.99 USD'}
+              {formatMoney(internationalAmountMinor, internationalCurrency)} {internationalCurrency}
               <span> for 7 days</span>
+            </p>
+            <p className="subscription-checkout__currency-equivalent" data-testid="text-international-price-equivalent">
+              {internationalPriceLocal
+                ? `${internationalCurrency === currency.currencyCode ? 'Local price' : 'Approx. local equivalent'}: ${internationalPriceLocal} ${currency.currencyCode}.`
+                : `Local equivalent in ${currency.currencyCode} is temporarily unavailable.`}
+              {' '}Checkout charges {formatMoney(internationalAmountMinor, internationalCurrency)} {internationalCurrency}.
             </p>
             <details className="subscription-checkout__payment-method-switch">
               <summary>Change payment method</summary>
               <button
                 type="button"
                 className="subscription-checkout__payment-region-switch"
-                onClick={() => setPaymentRegion('india')}
+                onClick={() => setPaymentRegionOverride('india')}
                 data-testid="button-switch-india-payment"
               >
                 Pay using Indian payment methods

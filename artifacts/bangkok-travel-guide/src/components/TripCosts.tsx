@@ -1,18 +1,13 @@
 import { ExternalLink, Hotel, TrainFront } from "lucide-react";
 import type { TripDayBudget, TripHotelOption } from "@workspace/api-client-react";
-
-const thb = new Intl.NumberFormat(undefined, {
-  style: "currency",
-  currency: "THB",
-  maximumFractionDigits: 0,
-});
-
-function money(amount: number | null | undefined): string {
-  return amount === null || amount === undefined ? "Not verified" : thb.format(amount);
-}
+import { useLocalCurrency } from "../lib/currencyDisplay";
 
 export function TripDayBudgetCard({ budget }: { budget?: TripDayBudget }) {
+  const currency = useLocalCurrency();
   if (!budget) return null;
+  const money = (amount: number | null | undefined) => amount === null || amount === undefined
+    ? "Not verified"
+    : currency.format(amount, "THB") ?? "Local conversion unavailable";
   const statusLabel = budget.status === "within_target"
     ? "Known costs are within target"
     : budget.status === "over_target"
@@ -25,6 +20,7 @@ export function TripDayBudgetCard({ budget }: { budget?: TripDayBudget }) {
         <span className="mini-label">DAILY COST CHECK</span>
         <strong>{statusLabel}</strong>
       </div>
+      <small>Amounts shown in {currency.currencyCode}.</small>
       <div className="trip-day-budget-grid">
         <span>Budget target <strong>{money(budget.targetThb)}</strong></span>
         <span><Hotel size={14} aria-hidden="true" /> Hotel share <strong>{money(budget.hotelThb)}</strong></span>
@@ -56,8 +52,12 @@ export function TripHotelResearch({
   checkOut?: string;
   guestCount?: number;
 }) {
+  const currency = useLocalCurrency();
   if (!checkIn || !checkOut || !guestCount) return null;
   if (!options?.length && !status) return null;
+  const money = (amount: number | null | undefined) => amount === null || amount === undefined
+    ? "Not verified"
+    : currency.format(amount, "THB") ?? "Local conversion unavailable";
   const showingGuideFallback = !!options?.some(
     (option) => option.sourceTitle === "Bangkok Transit Guide curated hotel",
   );
@@ -74,6 +74,7 @@ export function TripHotelResearch({
           </p>
         </div>
       </div>
+      <p className="trip-hotel-currency-note">Prices shown in {currency.currencyCode} are approximate conversions.</p>
       <p className="trip-cost-disclaimer">Public hotel sources only. Rates for these dates and guests, room availability, and final prices are not confirmed; verify directly before booking.</p>
       {status === "unavailable" && (
         <p className="trip-hotel-empty" role="status">Live hotel research was unavailable for this request. No date-specific price has been added to the budget.</p>
@@ -103,15 +104,16 @@ export function TripHotelResearch({
               )}
               {option.sourceAmount !== null && option.sourceCurrency && (
                 <small className="trip-hotel-fx">
-                  Source quote: {option.sourceCurrency} {option.sourceAmount}
-                  {option.fxRateDate && option.fxRateToThb
-                    ? ` · converted at ${option.fxRateToThb} THB per ${option.sourceCurrency} (${option.fxRateDate})`
-                    : ""}
+                  Source quote checked {option.fxRateDate ?? new Date(option.checkedAt).toLocaleDateString()} · local estimate is approximate.
                 </small>
               )}
               <details>
                 <summary>{isGuideFallback ? "View guide hotel note" : "View source and price notes"}</summary>
-                <blockquote>{option.sourceQuote}</blockquote>
+                <blockquote>
+                  {isGuideFallback
+                    ? "This is a curated guide entry. Check the hotel for current prices and availability."
+                    : "The source price is shown as an approximate local-currency conversion. Check the provider for the current amount and dates."}
+                </blockquote>
                 <small>Checked {new Date(option.checkedAt).toLocaleString()}</small>
               </details>
               <a href={option.sourceUrl} target="_blank" rel="noopener noreferrer nofollow">

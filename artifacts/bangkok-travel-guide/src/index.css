@@ -2860,6 +2860,7 @@ html[data-scroll-nav] .auth-intro .language-menu { visibility: hidden; }
 .hotel-rate-snapshot--compact .hotel-rate-snapshot__item strong { font-size: 13px; }
 .hotel-rate-snapshot--compact > p { font-size: 11px; }
 .hotel-price-currency-note { max-width: 820px; margin: 0 0 16px; color: #52675c; font-size: 12px; line-height: 1.5; }
+.trip-hotel-currency-note { margin: 0 0 10px; color: #667085; font-size: 12px; line-height: 1.5; }
 .hotel-directory-search { display: flex; align-items: center; gap: 10px; max-width: 620px; min-height: 48px; margin: 0 0 14px; padding: 0 14px; border: 1px solid #c8cbbb; background: #f8f4e9; color: #3c685b; }
 .hotel-directory-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #183b35; font: 14px var(--app-font-sans); }
 .hotel-directory-search input::placeholder { color: #7b887e; }

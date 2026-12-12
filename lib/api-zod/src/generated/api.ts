@@ -9,6 +9,36 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Resolve a visitor currency and provide approximate hotel-price conversion rates
+ */
+export const getCurrencyDisplayResponseCountryCodeMin = 2;
+export const getCurrencyDisplayResponseCountryCodeMax = 2;
+
+export const getCurrencyDisplayResponseCurrencyCodeMin = 3;
+export const getCurrencyDisplayResponseCurrencyCodeMax = 3;
+
+export const getCurrencyDisplayResponseRateDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getCurrencyDisplayResponseRatesItemSourceCurrencyMin = 3;
+export const getCurrencyDisplayResponseRatesItemSourceCurrencyMax = 3;
+
+export const getCurrencyDisplayResponseRatesItemRateToLocalExclusiveMin = 0;
+
+export const getCurrencyDisplayResponseRatesItemRateDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const GetCurrencyDisplayResponse = zod.object({
+  "countryCode": zod.string().min(getCurrencyDisplayResponseCountryCodeMin).max(getCurrencyDisplayResponseCountryCodeMax).nullable(),
+  "currencyCode": zod.string().min(getCurrencyDisplayResponseCurrencyCodeMin).max(getCurrencyDisplayResponseCurrencyCodeMax),
+  "rateDate": zod.string().regex(getCurrencyDisplayResponseRateDateRegExp).nullable(),
+  "rates": zod.array(zod.object({
+  "sourceCurrency": zod.string().min(getCurrencyDisplayResponseRatesItemSourceCurrencyMin).max(getCurrencyDisplayResponseRatesItemSourceCurrencyMax),
+  "rateToLocal": zod.number().gt(getCurrencyDisplayResponseRatesItemRateToLocalExclusiveMin),
+  "rateDate": zod.string().regex(getCurrencyDisplayResponseRatesItemRateDateRegExp).nullable()
+}))
+})
+
+
+/**
  * @summary Search map locations with Photon
  */
 export const searchMapLocationsQueryQueryMin = 3;

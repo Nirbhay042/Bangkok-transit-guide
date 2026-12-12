@@ -6,10 +6,12 @@ import { useGetSharedTrip, useUpdateSharedTrip, getGetSharedTripQueryKey } from 
 import type { TripDay } from '@workspace/api-client-react';
 import { AppShell, ErrorPanel, LoadingPanel, SignInNudge } from '../components/AppShell';
 import { TripDayBudgetCard, TripHotelResearch } from '../components/TripCosts';
+import { useLocalCurrency } from '../lib/currencyDisplay';
 
 export default function SharedTripPage() {
   const { token = '' } = useParams<{ token: string }>();
   const { isLoaded, isSignedIn } = useAuth();
+  const currency = useLocalCurrency();
   const shared = useGetSharedTrip(token, { query: { enabled: !!token, queryKey: getGetSharedTripQueryKey(token), refetchInterval: 30_000, refetchOnWindowFocus: true }, request: { credentials: 'include' } });
   const update = useUpdateSharedTrip({ request: { credentials: 'include' } });
   const [editing, setEditing] = useState(false);
@@ -45,7 +47,7 @@ export default function SharedTripPage() {
         <small>
           {data.trip.days[0].plannerContext.durationDays} days
           <span aria-hidden="true"> · </span>
-          Budget target: {new Intl.NumberFormat(undefined, { style: "currency", currency: "THB", maximumFractionDigits: 0 }).format(data.trip.days[0].plannerContext.budgetThb)}
+          Budget target: {currency.format(data.trip.days[0].plannerContext.budgetThb, 'THB') ?? 'Local conversion unavailable'}
         </small>
         <small>Hotel research is not a booking. Rail fares use the site’s formulas, not official live quotes. Food and admission costs are excluded.</small>
       </section>
