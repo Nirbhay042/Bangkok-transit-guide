@@ -9,4 +9,4 @@ Premium pricing must show USD and the visitor's local-currency equivalent. Curre
 
 **Why:** The user asked for automatic local hotel prices and both USD and local currency for Premium, but did not ask to change what checkout charges.
 
-**How to apply:** Resolve country from the hosting country header, then the browser language region; default to THB if neither identifies a country. Use a cached public reference-rate feed, disclose estimates, and do not persist country or IP for currency lookup.
+**How to apply:** Resolve country from the hosting country header, then the browser time zone; never treat language preference alone as location. Default to THB if neither identifies a country. Use a cached public reference-rate feed, disclose estimates, and do not persist country, time zone, or IP for currency lookup.

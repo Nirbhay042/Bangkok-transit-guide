@@ -1,4 +1,5 @@
 import countryToCurrency from "country-to-currency";
+import { getTimeZones } from "@vvo/tzdb";
 
 export type ExchangeRateRow = {
   base: string;
@@ -15,6 +16,11 @@ export type CurrencyConversion = {
 
 const countryCodes = new Set(Object.keys(countryToCurrency));
 const supportedCurrencies = new Set<string>(Object.values(countryToCurrency));
+const countryByTimeZone = new Map<string, string>(
+  getTimeZones().flatMap(({ countryCode, group, name }) =>
+    [...new Set([name, ...group])].map((timeZone) => [timeZone, countryCode] as const),
+  ),
+);
 
 export function normalizeCountryCode(value: unknown): string | null {
   if (typeof value !== "string") return null;
@@ -22,20 +28,15 @@ export function normalizeCountryCode(value: unknown): string | null {
   return countryCodes.has(code) ? code : null;
 }
 
-export function countryCodeFromAcceptLanguage(value: unknown): string | null {
+export function countryCodeFromTimeZone(value: unknown): string | null {
   if (typeof value !== "string") return null;
-  for (const language of value.split(",")) {
-    const tag = language.trim().split(";")[0]?.replaceAll("_", "-");
-    if (!tag) continue;
-    try {
-      const region = new Intl.Locale(tag).region;
-      const countryCode = normalizeCountryCode(region);
-      if (countryCode) return countryCode;
-    } catch {
-      // Ignore malformed Accept-Language entries and try the next one.
-    }
-  }
-  return null;
+  const timeZone = value.trim();
+  if (!timeZone) return null;
+  return normalizeCountryCode(countryByTimeZone.get(timeZone));
+}
+
+export function resolveVisitorCountry(countryHeader: unknown, timeZone: unknown): string | null {
+  return normalizeCountryCode(countryHeader) ?? countryCodeFromTimeZone(timeZone);
 }
 
 export function getCurrencyForCountry(countryCode: string | null): string {

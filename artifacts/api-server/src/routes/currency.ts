@@ -1,11 +1,10 @@
 import { Router, type IRouter } from "express";
 import { GetCurrencyDisplayResponse } from "@workspace/api-zod";
 import {
-  countryCodeFromAcceptLanguage,
   createCurrencyConversions,
   getCurrencyForCountry,
   isValidExchangeRateRows,
-  normalizeCountryCode,
+  resolveVisitorCountry,
   type ExchangeRateRow,
 } from "../lib/currencyRates";
 
@@ -62,8 +61,10 @@ async function getExchangeRates(now = Date.now()): Promise<ExchangeRateRow[]> {
 }
 
 router.get("/currency/display", async (req, res): Promise<void> => {
-  const countryCode = normalizeCountryCode(req.get("X-Country-Code"))
-    ?? countryCodeFromAcceptLanguage(req.get("Accept-Language"));
+  const countryCode = resolveVisitorCountry(
+    req.get("X-Country-Code"),
+    req.get("X-Client-Timezone"),
+  );
   const currencyCode = getCurrencyForCountry(countryCode);
 
   let rates: ExchangeRateRow[] = [];
@@ -78,7 +79,7 @@ router.get("/currency/display", async (req, res): Promise<void> => {
   res
     .setHeader("Cache-Control", "private, max-age=1800")
     .vary("X-Country-Code")
-    .vary("Accept-Language")
+    .vary("X-Client-Timezone")
     .json(GetCurrencyDisplayResponse.parse({
       countryCode,
       currencyCode,

@@ -64,13 +64,25 @@ function currencyNumberFormat(
 
 export function useLocalCurrency() {
   const { locale } = useLanguage();
+  const timeZone = useMemo(() => {
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone;
+    } catch {
+      return "";
+    }
+  }, []);
+  const queryKey = useMemo(
+    () => [...getGetCurrencyDisplayQueryKey(), timeZone],
+    [timeZone],
+  );
   const query = useGetCurrencyDisplay({
     query: {
-      queryKey: getGetCurrencyDisplayQueryKey(),
+      queryKey,
       staleTime: 6 * 60 * 60 * 1000,
       refetchOnWindowFocus: false,
       retry: 1,
     },
+    request: timeZone ? { headers: { "X-Client-Timezone": timeZone } } : undefined,
   });
   const display = query.data;
   const rates = useMemo(

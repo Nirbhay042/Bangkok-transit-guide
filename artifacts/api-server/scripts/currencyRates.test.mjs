@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { GetCurrencyDisplayResponse } from "../../../lib/api-zod/src/generated/api.ts";
 import {
-  countryCodeFromAcceptLanguage,
+  countryCodeFromTimeZone,
   createCurrencyConversions,
   getCurrencyForCountry,
   isValidExchangeRateRows,
   normalizeCountryCode,
+  resolveVisitorCountry,
 } from "../src/lib/currencyRates.ts";
 
 test("normalizes only known ISO country codes", () => {
@@ -17,10 +18,15 @@ test("normalizes only known ISO country codes", () => {
   assert.equal(getCurrencyForCountry(null), "THB");
 });
 
-test("uses a region from Accept-Language only when one is explicit", () => {
-  assert.equal(countryCodeFromAcceptLanguage("hi-IN,hi;q=0.9,en;q=0.8"), "IN");
-  assert.equal(countryCodeFromAcceptLanguage("en-GB,en;q=0.9"), "GB");
-  assert.equal(countryCodeFromAcceptLanguage("hi,en;q=0.8"), null);
+test("maps browser time zones to a country and lets the hosting country header win", () => {
+  assert.equal(countryCodeFromTimeZone("Asia/Kolkata"), "IN");
+  assert.equal(countryCodeFromTimeZone("Asia/Calcutta"), "IN");
+  assert.equal(countryCodeFromTimeZone("Asia/Bangkok"), "TH");
+  assert.equal(countryCodeFromTimeZone("America/New_York"), "US");
+  assert.equal(countryCodeFromTimeZone("not-a-time-zone"), null);
+  assert.equal(resolveVisitorCountry("IN", "America/New_York"), "IN");
+  assert.equal(resolveVisitorCountry("", "Asia/Kolkata"), "IN");
+  assert.equal(resolveVisitorCountry("", "not-a-time-zone"), null);
 });
 
 test("converts source prices into the visitor currency using USD reference rates", () => {
