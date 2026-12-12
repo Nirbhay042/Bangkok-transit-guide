@@ -42,3 +42,17 @@ mtime_ms = 1796758651009
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/6feaeef3-11f3-4ae9-b89d-49c4f107622f/ecb26120-1d08-4eb4-8376-589910c0378e"
 storage_version_token = "1796758706091208"
 content_type = "image/png"
+
+[[outputs]]
+id = "G0v_uRKS1wtb-D9-vTJ0n"
+uri = "file://generated-artifacts/hotel-photos-cleaned-2026-12-13.zip"
+type = "unspecified"
+title = "Cleaned Bangkok hotel photos (752)"
+description = "Includes video/ (615 hotel-card photos) and agoda/ (137 gallery photos). Originals remain unchanged. Overlays were removed locally; large overlays may leave approximate or softened background areas."
+logical_id = "87062e3f-20ff-46f5-9269-68a4a95e772c"
+content_hash = "sha256:90968ae309a0e8e35f2b34e353a79dab83f19f4282f8e3e13d0b23c1ececc6e7"
+size = 13971598
+mtime_ms = 1797102391537
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/87062e3f-20ff-46f5-9269-68a4a95e772c/bd26769e-8633-43f9-a12b-a7893aa1ebdd"
+storage_version_token = "1797102455462908"
+content_type = "application/octet-stream"

@@ -218,7 +218,7 @@ function hotelListing(place: BangkokMapPlace, guideEntry?: GuideEntry): HotelDir
   const licensedPhoto = rateSnapshot ? licensedHotelPhotos[rateSnapshot.id] : undefined;
   const verifiedHotelPhotoUrl = licensedPhoto ? `${import.meta.env.BASE_URL}${licensedPhoto.file}` : undefined;
   const uploadedAgodaPhotoUrl = rateSnapshot && uploadedAgodaHotelPhotoIdSet.has(rateSnapshot.id)
-    ? `/api/storage/public-objects/hotel-photos/agoda/${rateSnapshot.id}.webp`
+    ? `/api/storage/public-objects/hotel-photos/cleaned/agoda/${rateSnapshot.id}.webp`
     : undefined;
   const resolvedGuideEntry = guideEntry ? {
     ...guideEntry,
@@ -341,7 +341,7 @@ export function buildHotelDirectory(osmHotels: BangkokMapPlace[]): HotelDirector
 
     const licensedPhoto = licensedHotelPhotos[snapshot.id];
     const uploadedAgodaPhotoUrl = uploadedAgodaHotelPhotoIdSet.has(snapshot.id)
-      ? `/api/storage/public-objects/hotel-photos/agoda/${snapshot.id}.webp`
+      ? `/api/storage/public-objects/hotel-photos/cleaned/agoda/${snapshot.id}.webp`
       : undefined;
     listings.push({
       id: snapshot.id,
