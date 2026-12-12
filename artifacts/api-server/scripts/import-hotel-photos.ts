@@ -93,7 +93,75 @@ async function makeWebp(task: ImportTask, videoTasksBySlug: Map<string, ImportTa
   ], png);
 }
 
+async function uploadCleanedPhotos(cleanedDirectory: string): Promise<void> {
+  const tasks: { path: string; filename: string; group: 'video' | 'agoda' }[] = [];
+  for (const group of ['video', 'agoda'] as const) {
+    const groupDirectory = join(cleanedDirectory, group);
+    const filenames = readdirSync(groupDirectory).filter((name) => name.endsWith('.webp'));
+    for (const filename of filenames) {
+      if (!/^[a-z0-9-]+\.webp$/.test(filename)) {
+        throw new Error(`Unexpected cleaned image name: ${filename}`);
+      }
+      const path = join(groupDirectory, filename);
+      const image = readFileSync(path);
+      if (image.length < 12 || image.toString('ascii', 0, 4) !== 'RIFF' || image.toString('ascii', 8, 12) !== 'WEBP') {
+        throw new Error(`Cleaned image is not a valid WebP: ${path}`);
+      }
+      tasks.push({ path, filename, group });
+    }
+  }
+
+  const videoCount = tasks.filter((task) => task.group === 'video').length;
+  const agodaCount = tasks.length - videoCount;
+  if (videoCount !== 615 || agodaCount !== uploadedAgodaIds.size || tasks.length !== 752) {
+    throw new Error(`Expected 615 hotel images and ${uploadedAgodaIds.size} Agoda images; found ${videoCount} and ${agodaCount}.`);
+  }
+  console.log(`Validated ${tasks.length} cleaned WebP files: ${videoCount} hotel cards and ${agodaCount} Agoda records.`);
+  if (dryRun) return;
+
+  if (!publicPaths[0]) {
+    throw new Error('No public App Storage path is configured for this environment.');
+  }
+  const { bucketName, prefix } = parsePublicSearchPath(publicPaths[0]);
+  const bucket = objectStorageClient.bucket(bucketName);
+  let nextTask = 0;
+  let uploaded = 0;
+  let failure: unknown;
+  const workers = Array.from({ length: 4 }, async () => {
+    while (failure === undefined) {
+      const index = nextTask++;
+      if (index >= tasks.length) return;
+      const task = tasks[index];
+      try {
+        const objectName = [prefix, 'hotel-photos/cleaned', task.group, task.filename].filter(Boolean).join('/');
+        await bucket.file(objectName).save(readFileSync(task.path), {
+          resumable: false,
+          metadata: {
+            contentType: 'image/webp',
+            cacheControl: 'public, max-age=3600',
+          },
+        });
+        uploaded += 1;
+        if (uploaded % 25 === 0 || uploaded === tasks.length) {
+          console.log(`Uploaded ${uploaded}/${tasks.length} cleaned images.`);
+        }
+      } catch (error) {
+        failure = error;
+      }
+    }
+  });
+  await Promise.all(workers);
+  if (failure !== undefined) throw failure;
+  console.log(`Finished uploading ${uploaded} cleaned images to App Storage.`);
+}
+
 async function main(): Promise<void> {
+  const cleanedDirectoryArgument = archiveArguments.find((argument) => argument.startsWith('--cleaned-dir='));
+  if (cleanedDirectoryArgument) {
+    if (archives.length > 0) throw new Error('Do not pass ZIP paths with --cleaned-dir.');
+    await uploadCleanedPhotos(resolve(cleanedDirectoryArgument.slice('--cleaned-dir='.length)));
+    return;
+  }
   if (archives.length === 0) {
     throw new Error('Pass one or more ZIP paths; use --dry-run to validate without uploading.');
   }
