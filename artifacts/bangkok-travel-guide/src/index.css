@@ -8666,3 +8666,107 @@ main[style*="min-height: 100dvh"] {
     overflow-wrap: anywhere;
   }
 }
+
+/* Hotel cards use the guide's readable sans-serif labels and cool navy palette. */
+.hotel-video-directory {
+  --hvd-ink: #17213b;
+  --hvd-copy: #303c56;
+  --hvd-soft: #596783;
+  --hvd-line: #d8deeb;
+  --hvd-paper: #f3f5fa;
+  --hvd-card: #fbfcff;
+  --hvd-indigo: #354c96;
+  --hvd-violet: #5c4d91;
+}
+.hotel-video-directory__intro > p,
+.hotel-video-budget__eyebrow,
+.hotel-video-budget__fields label,
+.hotel-video-results__count,
+.hotel-video-results__reset,
+.hotel-video-budget__input-wrap,
+.hotel-video-budget__input-wrap input,
+.hotel-video-card__star-class,
+.hotel-video-card__discount,
+.hotel-video-card__place p span,
+.hotel-video-card__final-price > span,
+.hotel-video-card__price-details p,
+.hotel-video-card__promos span,
+.hotel-video-card__recording-notes p span,
+.hotel-video-card__action,
+.hotel-video-empty button {
+  font-family: var(--app-font-sans);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.hotel-video-directory__intro > p,
+.hotel-video-budget__eyebrow,
+.hotel-video-card__star-class { font-size: 12px; font-weight: 600; }
+.hotel-video-directory__intro > span,
+.hotel-video-budget > p,
+.hotel-video-card__place p,
+.hotel-video-card__perks li,
+.hotel-video-card__recording-notes p,
+.hotel-video-empty p { color: #303c56; font-size: 13px; }
+.hotel-video-card__place p span,
+.hotel-video-card__final-price > span,
+.hotel-video-card__recording-notes p span { color: #596783; font-size: 11px; font-weight: 600; }
+.hotel-video-card__price-details p,
+.hotel-video-card__promos span,
+.hotel-video-card__action,
+.hotel-video-results__count,
+.hotel-video-results__reset,
+.hotel-video-empty button { font-size: 12px; }
+.hotel-video-card__price-details { color: #303c56; }
+.hotel-video-card__price-details .hotel-video-card__coupon { color: #354c96; }
+.hotel-video-card__promos span {
+  border: 1px solid #e1e2ef;
+  background: #f0eff8;
+  color: #514779;
+}
+.hotel-video-card__recording-notes p {
+  background: #eef1f8;
+  color: #303c56;
+}
+.hotel-video-card__recording-notes .hotel-video-card__availability {
+  background: #f3f0f5;
+  color: #514257;
+}
+.hotel-video-rate-note { color: #596783; font-size: 11px; }
+
+.hotel-directory-card h3 { color: #17213b; }
+.hotel-directory-card__location { color: #354c96; }
+.hotel-directory-card__location small,
+.hotel-directory-card__facts small {
+  color: #596783;
+  font: 500 12px/1.4 var(--app-font-sans);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.hotel-directory-card__location strong { color: #202b45; font-size: 14px; }
+.hotel-directory-card__facts > span {
+  border-color: #d8deeb;
+  background: #f1f3f9;
+}
+.hotel-directory-card__facts strong { color: #202b45; font-size: 16px; }
+.hotel-directory-card__about-label { color: #514779; }
+.hotel-directory-card .card-detail {
+  color: #26324b;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.hotel-directory-card .card-advice { color: #46536d; font-size: 13px; line-height: 1.5; }
+.hotel-directory-card .hotel-rate-snapshot {
+  border-color: #d8deeb;
+  background: linear-gradient(135deg, #f2f5fb, #eceffa);
+}
+.hotel-directory-card .hotel-rate-snapshot__item small {
+  color: #596783;
+  font: 500 12px/1.4 var(--app-font-sans);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.hotel-directory-card .hotel-rate-snapshot__item strong { color: #202b45; }
+.hotel-directory-card .hotel-rate-snapshot__item:first-child strong { color: #514779; }
+.hotel-directory-card .hotel-rate-snapshot__item span,
+.hotel-directory-card .hotel-rate-snapshot__transit { color: #394660; font-size: 13px; }
+.hotel-directory-card .hotel-rate-snapshot__transit svg { color: #354c96; }

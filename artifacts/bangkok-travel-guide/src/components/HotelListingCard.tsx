@@ -35,10 +35,10 @@ export function HotelListingCard({ listing, index, saved, onToggleSaved, onFindH
           <span><small>Price per night</small><strong>{listing.nightlyPrice}</strong></span>
         </div>}
         {listing.about.trim() && !isSourceOnlyDescription(listing.about) && <>
-          <span className="mini-label hotel-directory-card__about-label">ABOUT</span>
+          <span className="mini-label hotel-directory-card__about-label">About this stay</span>
           <p className="card-detail">{listing.about}</p>
         </>}
-        {!listing.rateSnapshot && <p className="card-advice">Current room prices aren't listed here. Check the hotel's website for your dates.</p>}
+        {!listing.rateSnapshot && <p className="card-advice">No nightly rate is listed. Check the hotel website for your dates.</p>}
         <div className="hotel-directory-card__actions">
           {listing.website && <a className="card-link" href={listing.website} target="_blank" rel="noopener noreferrer">Hotel website <ArrowUpRight size={13} /></a>}
           <Link className="hotel-detail-link" href={`/guide/hotels/${encodeURIComponent(listing.id)}`} data-testid={`link-hotel-details-button-${listing.id}`}>View hotel details <ArrowUpRight size={14} /></Link>

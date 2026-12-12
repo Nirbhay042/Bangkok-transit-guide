@@ -74,16 +74,16 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
     <section className="hotel-video-directory" aria-label={text('Hotels shown in your video')} data-testid="hotel-video-directory">
       <div className="hotel-video-directory__main">
         <header className="hotel-video-directory__intro">
-          <p>{text('VIDEO LIST · PRICE SNAPSHOT')}</p>
+          <p>{text('From the video')}</p>
           <h2>{text('Hotels shown in your video')}</h2>
-          <span>{text('Prices, offers and availability are shown as they appeared in the recording.')}</span>
+          <span>{text('Prices and availability are from the recording; check the provider for current details.')}</span>
         </header>
 
         <div className="hotel-video-results">
           <aside className="hotel-video-budget" aria-label={text('Nightly budget filter')}>
-            <div className="hotel-video-budget__eyebrow">{text('PLAN YOUR STAY')}</div>
+            <div className="hotel-video-budget__eyebrow">{text('Price filter')}</div>
             <h3>{text('Nightly budget')}</h3>
-            <p>{text('Filter video-listed hotels by their shown nightly price.')}</p>
+            <p>{text('Set a nightly price range for these listings.')}</p>
             <div className="hotel-video-budget__fields">
               <label>
                 <span>{text('From')}</span>
@@ -164,7 +164,7 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
                     />
                   ) : (
                     <div className="hotel-video-card__photo-fallback" role="img" aria-label={`Photo unavailable for ${hotel.name}`} data-testid={`img-hotel-video-${hotel.id}`}>
-                      <span>{text('PROPERTY PHOTO')}</span>
+                      <span>{text('Photo unavailable')}</span>
                     </div>
                   )}
                   <span className="hotel-video-card__photo-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
@@ -181,9 +181,9 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
 
                   {(hotel.location.trim() || hotel.transit.trim()) && (
                     <div className="hotel-video-card__place">
-                      {hotel.location.trim() && <p data-testid={`text-hotel-video-location-${hotel.id}`}><span>{text('AREA')}</span>{hotel.location}</p>}
-                      {hotel.transit.trim() && <p data-testid={`text-hotel-video-transit-${hotel.id}`}><span>{text('TRANSIT')}</span>{hotel.transit}</p>}
-                      {hotel.nearby.map((place, placeIndex) => <p key={`${hotel.id}-nearby-${placeIndex}`} data-testid={`text-hotel-video-nearby-${hotel.id}-${placeIndex}`}><span>{text('NEARBY')}</span>{place}</p>)}
+                      {hotel.location.trim() && <p data-testid={`text-hotel-video-location-${hotel.id}`}><span>{text('Area')}</span>{hotel.location}</p>}
+                      {hotel.transit.trim() && <p data-testid={`text-hotel-video-transit-${hotel.id}`}><span>{text('Transit')}</span>{hotel.transit}</p>}
+                      {hotel.nearby.map((place, placeIndex) => <p key={`${hotel.id}-nearby-${placeIndex}`} data-testid={`text-hotel-video-nearby-${hotel.id}-${placeIndex}`}><span>{text('Nearby')}</span>{place}</p>)}
                     </div>
                   )}
 
@@ -191,7 +191,7 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
                     <div className="hotel-video-card__price-panel" data-testid={`panel-hotel-video-price-${hotel.id}`}>
                       {hotel.finalPrice.trim() && (
                         <p className="hotel-video-card__final-price">
-                          <span>{text('SHOWN NIGHTLY PRICE')}</span>
+                          <span>{text('Price shown per night')}</span>
                           <strong data-testid={`text-hotel-video-price-${hotel.id}`}>{hotel.finalPrice}</strong>
                         </p>
                       )}
@@ -222,10 +222,10 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
                   {(hotel.bookingActivity.trim() || hotel.soldOutText.trim()) && (
                     <div className="hotel-video-card__recording-notes">
                       {hotel.bookingActivity.trim() && (
-                        <p data-testid={`text-hotel-video-activity-${hotel.id}`}><span>{text('BOOKING ACTIVITY · SHOWN IN RECORDING')}</span>{hotel.bookingActivity}</p>
+                        <p data-testid={`text-hotel-video-activity-${hotel.id}`}><span>{text('Booking activity in video')}</span>{hotel.bookingActivity}</p>
                       )}
                       {hotel.soldOutText.trim() && (
-                        <p className="hotel-video-card__availability" data-testid={`text-hotel-video-availability-${hotel.id}`}><span>{text('AVAILABILITY · SHOWN IN RECORDING')}</span>{text(hotel.soldOutText)}</p>
+                        <p className="hotel-video-card__availability" data-testid={`text-hotel-video-availability-${hotel.id}`}><span>{text('Availability in video')}</span>{text(hotel.soldOutText)}</p>
                       )}
                     </div>
                   )}
