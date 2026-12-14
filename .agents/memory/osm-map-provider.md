@@ -15,11 +15,11 @@ description: User-specified provider and data-source rules for the Bangkok trave
 
 **How to apply:** Keep map search worldwide with a Bangkok bias, but limit curated guide records to Bangkok. Keep Geoapify credentials server-only and display required Geoapify/OpenStreetMap attribution. Do not use Google Places content with the non-Google MapLibre map. Category filters must use valid Geoapify category IDs and geocode the text before querying nearby matching places; avoid name-filtered Places searches. Route and nearby results must come from their selected backend services; never substitute straight-line routes, guessed locations, schedules, or fares. Show clear provider-failure states. Preserve route colors and avoid adding a category-symbol legend.
 
-**Guide map renderer:** Use Mapbox as the only visible basemap on the `/guide` map for both signed-in and guest travelers. Keep OpenStreetMap/Overpass place data, Geoapify search/nearby data, and the existing routing services as background data sources feeding Mapbox markers and route overlays. Do not render MapLibre or Google Maps as an alternate visible map on this page; keep their existing Dashboard behavior unchanged.
+**Guide map renderer:** Keep the `/guide` map limited to Bangkok for both signed-in and guest travelers. Mapbox is the only visible basemap; 2D raster tiles are the reliable default, and the 3D toggle enables Mapbox GL buildings and terrain. Keep OpenStreetMap/Overpass place data, Geoapify search/nearby data, and the existing routing services as background sources for markers and route overlays. Do not render MapLibre or Google Maps as alternate visible maps on this page; keep Dashboard behavior unchanged.
 
 **Why:** The user explicitly wants Mapbox as the main and only visible map on Guide, with useful existing map data integrations running behind it.
 
-**How to apply:** Pass the Mapbox-only mode to Guide route renderers, retain OSM/Geoapify/routing-backed markers and route geometry, and keep a Mapbox raster fallback rather than switching visible providers.
+**How to apply:** Constrain the Guide map camera, displayed places, and search results to the Bangkok bounds. Keep 2D Mapbox raster tiles available when WebGL is unavailable; use Mapbox GL for the optional 3D buildings-and-terrain view and never fall back to another visible provider.
 
 **Production provider diagnostics:** Keep provider failures distinguishable in logs using bounded failure kinds, upstream status, and allowlisted network error codes. Never log provider URLs containing API keys or raw user queries.
 

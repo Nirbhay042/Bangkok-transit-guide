@@ -38,7 +38,7 @@ import { formatRouteDistance, formatRouteDuration, type RouteMode } from '../lib
 import { calculateOpenMapRoute, routeAlternativeCoordinates } from '../lib/open-source-map-api';
 import type { MapRouteAlternative, MapTransitLeg } from '@workspace/api-client-react';
 import RouteComparisonPanel from './RouteComparisonPanel';
-import { getMapStyleUrl, type MapTheme } from '../lib/mapbox-styles';
+import { getRasterFallbackStyleUrl, type MapTheme } from '../lib/mapbox-styles';
 import type { MapFeatureClickDetails, PinnedMapLocationMarker } from './OpenStreetMapCanvas';
 
 type Props = {
@@ -252,6 +252,8 @@ export default function BangkokInteractiveMap({
 }: Props) {
   const { locale } = useLanguage();
   const queryClient = useQueryClient();
+  const activeMapBounds = mapProvider === 'mapbox' ? BANGKOK_CITY_BOUNDS : WORLD_MAP_BOUNDS;
+  const activeMapMinZoom = mapProvider === 'mapbox' ? 9 : MAP_MIN_ZOOM;
   const [mapPlacesCache] = useState(() => getCachedDashboardMapPlaces());
   const [hotels, setHotels] = useState<BangkokMapPlace[]>(() => mapPlacesCache?.places.filter((place) => place.category === 'Hotels') ?? []);
   const [osmGuidePlaces, setOsmGuidePlaces] = useState<BangkokMapPlace[]>(() => mapPlacesCache?.places.filter((place) => place.category !== 'Hotels') ?? []);
@@ -365,6 +367,7 @@ export default function BangkokInteractiveMap({
   const savedMapLocations = savedMapLocationsQuery.data?.locations ?? [];
   const saveMapLocation = useSaveMapSavedLocation({ request: { credentials: 'include' } });
   const [mapTheme, setMapTheme] = useState<MapTheme>(readStoredMapTheme);
+  const [map3dEnabled, setMap3dEnabled] = useState(false);
   const [mapLayerMenuOpen, setMapLayerMenuOpen] = useState(false);
   const mapLayerMenuRef = useRef<HTMLElement | null>(null);
   const mapLayerToggleRef = useRef<HTMLButtonElement | null>(null);
@@ -444,11 +447,11 @@ export default function BangkokInteractiveMap({
       return;
     }
     pendingLocationFocusRef.current = null;
-    map.setMaxBounds(WORLD_MAP_BOUNDS);
-    map.setMinZoom(MAP_MIN_ZOOM);
+    map.setMaxBounds(activeMapBounds);
+    map.setMinZoom(activeMapMinZoom);
     if (bounds) map.fitBounds(padMapBounds(bounds, 0.04), { maxZoom: 16 });
     else map.flyTo(point, 16);
-  }, []);
+  }, [activeMapBounds, activeMapMinZoom]);
   const handledHotelHandoffRef = useRef(false);
   const pendingFoodMapFocusRef = useRef<PendingFoodMapFocus | null>(null);
   const foodMapFocusControllerRef = useRef<AbortController | null>(null);
@@ -530,7 +533,18 @@ export default function BangkokInteractiveMap({
     return () => window.cancelAnimationFrame(frame);
   }, [selectedMapPlace?.id, selectedGeocodedLocation?.id, clickedMapLocation?.id]);
 
-  const allPlaces = useMemo(() => [...bangkokMapPlaces, ...hotels, ...osmGuidePlaces, ...nearbyPlaces], [hotels, nearbyPlaces, osmGuidePlaces]);
+  const allPlaces = useMemo(() => {
+    const places = [...bangkokMapPlaces, ...hotels, ...osmGuidePlaces, ...nearbyPlaces];
+    return mapProvider === 'mapbox'
+      ? places.filter((place) => isPointInBangkok(place.position))
+      : places;
+  }, [hotels, mapProvider, nearbyPlaces, osmGuidePlaces]);
+  const scopedNearbyPlaces = useMemo(
+    () => mapProvider === 'mapbox'
+      ? nearbyPlaces.filter((place) => isPointInBangkok(place.position))
+      : nearbyPlaces,
+    [mapProvider, nearbyPlaces],
+  );
   const railStationPlaces = useMemo(
     () => osmGuidePlaces.filter((place) => place.category === 'Metro stations'),
     [osmGuidePlaces],
@@ -540,20 +554,20 @@ export default function BangkokInteractiveMap({
     ...allPlaces.filter((place) => place.category === 'Hotels' || place.category === 'Metro stations'),
   ], [allPlaces]);
   const nearbySearchResults = useMemo(() => nearbySearchCenter
-    ? nearbyPlaces
+    ? scopedNearbyPlaces
       .map((place) => ({ place, distance: straightLineDistance(nearbySearchCenter, place.position) }))
       .sort((a, b) => a.distance - b.distance)
-    : [], [nearbyPlaces, nearbySearchCenter]);
+    : [], [nearbySearchCenter, scopedNearbyPlaces]);
   const availableCategories = useMemo(
     () => mapCategories.filter((category) => category === 'Hotels' || allPlaces.some((place) => place.category === category)),
     [allPlaces],
   );
   const visibleMapPlaces = useMemo(() => {
-    const places = nearbyPanelOpen ? nearbyPlaces : allPlaces;
+    const places = nearbyPanelOpen ? scopedNearbyPlaces : allPlaces;
     return activeCategory === 'All'
       ? places
       : places.filter((place) => place.category === activeCategory);
-  }, [activeCategory, allPlaces, nearbyPanelOpen, nearbyPlaces]);
+  }, [activeCategory, allPlaces, nearbyPanelOpen, scopedNearbyPlaces]);
   const visibleMapStations = useMemo(
     () => railStationPlaces.filter((place) => activeCategory === 'All' || place.category === activeCategory),
     [activeCategory, railStationPlaces],
@@ -587,7 +601,10 @@ export default function BangkokInteractiveMap({
         .then((results) => {
           if (timeout !== undefined) window.clearTimeout(timeout);
           if (controller.signal.aborted) return;
-          setGeocodedResults(results);
+           const scopedResults = mapProvider === 'mapbox'
+             ? results.filter((result) => isPointInBangkok(result.position))
+             : results;
+           setGeocodedResults(scopedResults);
           setGeocodeStatus('ready');
         })
         .catch(() => {
@@ -603,7 +620,7 @@ export default function BangkokInteractiveMap({
       if (timeout !== undefined) window.clearTimeout(timeout);
       controller.abort();
     };
-  }, [enableAddressSearch, locale, search, searchRequestVersion]);
+  }, [enableAddressSearch, locale, mapProvider, search, searchRequestVersion]);
 
   const selectedDestination = destinationId === 'searched-destination'
     ? manualDestination
@@ -784,13 +801,13 @@ export default function BangkokInteractiveMap({
     const points = selectedRoute.coordinates;
     const map = mapRef.current;
     if (!map) return;
-    map.setMaxBounds(WORLD_MAP_BOUNDS);
-    map.setMinZoom(MAP_MIN_ZOOM);
+    map.setMaxBounds(activeMapBounds);
+    map.setMinZoom(activeMapMinZoom);
     map.fitBounds(
       padMapBounds(boundsForPoints(...points), 0.08),
       { maxZoom: 15 },
     );
-  }, [selectedRoute, selectedDestination, location?.[0], location?.[1], mapEngineStatus]);
+  }, [activeMapBounds, activeMapMinZoom, selectedRoute, selectedDestination, location?.[0], location?.[1], mapEngineStatus]);
 
   const exploreMapPoint = useCallback((point: [number, number], feature?: MapFeatureClickDetails) => {
     reverseLookupRef.current?.abort();
@@ -1090,15 +1107,15 @@ export default function BangkokInteractiveMap({
         if (isFirstFix) {
           const hotelDestination = hotelDestinationPositionRef.current;
           if (map && trackingStart) {
-            map.setMaxBounds(WORLD_MAP_BOUNDS);
-            map.setMinZoom(MAP_MIN_ZOOM);
+            map.setMaxBounds(activeMapBounds);
+            map.setMinZoom(activeMapMinZoom);
             map.fitBounds(
               padMapBounds(boundsForPoints(trackingStart, point), 0.12),
               { maxZoom: 14 },
             );
           } else if (map && hotelDestination) {
-            map.setMaxBounds(WORLD_MAP_BOUNDS);
-            map.setMinZoom(MAP_MIN_ZOOM);
+            map.setMaxBounds(activeMapBounds);
+            map.setMinZoom(activeMapMinZoom);
             map.fitBounds(
               padMapBounds(boundsForPoints(point, hotelDestination), 0.12),
               { maxZoom: 14 },
@@ -1108,8 +1125,8 @@ export default function BangkokInteractiveMap({
           }
         } else if (map && !hotelDestinationPositionRef.current) {
           const trackedStart = trackingStartPointRef.current;
-          map.setMaxBounds(WORLD_MAP_BOUNDS);
-          map.setMinZoom(MAP_MIN_ZOOM);
+          map.setMaxBounds(activeMapBounds);
+          map.setMinZoom(activeMapMinZoom);
           if (trackedStart) {
             map.fitBounds(
               padMapBounds(boundsForPoints(trackedStart, point), 0.12),
@@ -1137,7 +1154,7 @@ export default function BangkokInteractiveMap({
       },
       { enableHighAccuracy: true, maximumAge: 0, timeout: 30_000 },
     );
-  }, [focusMapAtLocation, startDeviceHeadingListener, stopDeviceHeadingListener]);
+  }, [activeMapBounds, activeMapMinZoom, focusMapAtLocation, startDeviceHeadingListener, stopDeviceHeadingListener]);
 
   const stopLiveTracking = () => {
     if (trackingWatchIdRef.current !== null) navigator.geolocation?.clearWatch(trackingWatchIdRef.current);
@@ -1406,6 +1423,10 @@ export default function BangkokInteractiveMap({
   }, [showHotelDestination]);
 
   const chooseGeocodedResult = useCallback((result: GeocodedBangkokLocation) => {
+    if (mapProvider === 'mapbox' && !isPointInBangkok(result.position)) {
+      setLocationStatus({ kind: 'error', message: 'This map only shows locations in Bangkok.' });
+      return;
+    }
     const pendingHotel = pendingHotelDestinationRef.current;
     if (pendingHotel) {
       if (!isPointInBangkok(result.position)) {
@@ -1438,7 +1459,7 @@ export default function BangkokInteractiveMap({
     setClickedMapLocation({ id: result.id, position: result.position, name: result.name, address: result.address, loading: false });
     setSearchOpen(false);
     focusMapAtLocation(result.position, result.bounds);
-  }, [focusMapAtLocation, showFoodDestination, showGuidePlaceDestination, showHotelDestination]);
+  }, [focusMapAtLocation, mapProvider, showFoodDestination, showGuidePlaceDestination, showHotelDestination]);
 
   const showSavedPlaceOnMap = useCallback((focus: PendingSavedPlaceMapFocus) => {
     mapWrapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1452,6 +1473,10 @@ export default function BangkokInteractiveMap({
 
     const id = `osm-saved-place:${focus.id}`;
     if (focus.position) {
+      if (mapProvider === 'mapbox' && !isPointInBangkok(focus.position)) {
+        setLocationStatus({ kind: 'error', message: 'This map only shows locations in Bangkok.' });
+        return;
+      }
       savedPlaceGeocodeControllerRef.current?.abort();
       setGeocodedResults([]);
       setGeocodeStatus('ready');
@@ -1478,9 +1503,12 @@ export default function BangkokInteractiveMap({
     searchWorldwideLocations(focus.searchQuery, controller.signal, locale)
       .then((results) => {
         if (controller.signal.aborted) return;
-        setGeocodedResults(results);
+        const scopedResults = mapProvider === 'mapbox'
+          ? results.filter((result) => isPointInBangkok(result.position))
+          : results;
+        setGeocodedResults(scopedResults);
         setGeocodeStatus('ready');
-        const match = results[0];
+        const match = scopedResults[0];
         if (!match) {
           setLocationStatus({ kind: 'error', message: `Could not find ${focus.name} on the map.` });
           return;
@@ -1500,7 +1528,7 @@ export default function BangkokInteractiveMap({
         setGeocodeStatus('error');
         setLocationStatus({ kind: 'error', message: `Could not find ${focus.name} on the map.` });
       });
-  }, [chooseGeocodedResult, locale]);
+  }, [chooseGeocodedResult, locale, mapProvider]);
 
   useEffect(() => {
     const showPendingSavedPlace = () => {
@@ -2272,6 +2300,19 @@ export default function BangkokInteractiveMap({
               onClick={() => chooseMapTheme(theme)}
             >{label}</button>)}
           </div>
+          {mapProvider === 'mapbox' && <label className="bangkok-map__layer-switch">
+            <span>
+              <strong>3D buildings and terrain</strong>
+              <small>Enable Mapbox 3D view</small>
+            </span>
+            <input
+              type="checkbox"
+              checked={map3dEnabled}
+              onChange={(event) => setMap3dEnabled(event.target.checked)}
+              aria-label="Enable 3D buildings and terrain"
+              data-testid="toggle-map-3d"
+            />
+          </label>}
           <p className="bangkok-map__layers-note">Places automatically group into clusters while zoomed out. Click a cluster to zoom into its places.</p>
         </section>}
         {mapProvider === 'mapbox'
@@ -2279,13 +2320,13 @@ export default function BangkokInteractiveMap({
             mapRef={mapRef}
             locale={locale}
             mapView={activeMapTheme === 'satellite' ? 'satellite' : 'street'}
-            styleUrl={getMapStyleUrl(activeMapTheme)}
+            styleUrl={getRasterFallbackStyleUrl(activeMapTheme)}
             theme={activeMapTheme}
-            show3DBuildings={false}
-            show3DTerrain={false}
-            rasterOnly
-            maxBounds={WORLD_MAP_BOUNDS}
-            minZoom={MAP_MIN_ZOOM}
+            show3DBuildings={map3dEnabled}
+            show3DTerrain={map3dEnabled}
+            rasterOnly={!map3dEnabled}
+            maxBounds={activeMapBounds}
+            minZoom={activeMapMinZoom}
             visiblePlaces={visibleMapPlaces}
             pinnedMapLocations={visiblePinnedMapLocations}
             routeCoordinates={selectedRoute?.status === 'ready' ? selectedRoute.coordinates : undefined}
@@ -2344,8 +2385,8 @@ export default function BangkokInteractiveMap({
             locale={locale}
             mapView={mapTheme === 'satellite' ? 'satellite' : 'street'}
             theme={mapTheme}
-            maxBounds={WORLD_MAP_BOUNDS}
-            minZoom={MAP_MIN_ZOOM}
+            maxBounds={activeMapBounds}
+            minZoom={activeMapMinZoom}
             visiblePlaces={visibleMapPlaces}
             pinnedMapLocations={visiblePinnedMapLocations}
             routeCoordinates={selectedRoute?.status === 'ready' ? selectedRoute.coordinates : undefined}
@@ -2404,8 +2445,8 @@ export default function BangkokInteractiveMap({
             mapView="street"
             theme={mapTheme}
             stationPlaces={visibleMapStations}
-            maxBounds={WORLD_MAP_BOUNDS}
-            minZoom={MAP_MIN_ZOOM}
+            maxBounds={activeMapBounds}
+            minZoom={activeMapMinZoom}
             visiblePlaces={visibleMapPlaces.filter((place) => place.category !== 'Metro stations')}
             pinnedMapLocations={visiblePinnedMapLocations}
             routeCoordinates={selectedRoute?.status === 'ready' ? selectedRoute.coordinates : undefined}

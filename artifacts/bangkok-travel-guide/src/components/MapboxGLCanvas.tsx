@@ -957,7 +957,9 @@ export default function MapboxGLCanvas(props: RendererProps) {
           logoPosition: 'bottom-left',
           language: getMapLanguage(current.locale),
           fadeDuration: 0,
-          ...(current.theme === 'custom' ? {} : { config: getMapStyleConfig(current.theme, current.show3DBuildings) }),
+          ...(current.theme === 'custom' || !/\/standard(?:-satellite)?(?:[?#]|$)/i.test(current.styleUrl ?? '')
+            ? {}
+            : { config: getMapStyleConfig(current.theme, current.show3DBuildings) }),
         });
         mapRef.current = map;
         map.addControl(new mapboxgl.NavigationControl({ showCompass: true, showZoom: true, visualizePitch: true }), 'bottom-right');
