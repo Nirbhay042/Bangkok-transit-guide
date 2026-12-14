@@ -610,6 +610,29 @@ export default function BangkokInteractiveMap({
     () => mapCategories.filter((category) => category === 'Hotels' || allPlaces.some((place) => place.category === category)),
     [allPlaces],
   );
+  const selectMapCategory = useCallback((category: MapCategory | 'All') => {
+    setActiveCategory(category);
+    if (!isBangkokGuideMap || category === 'All') return;
+
+    const sourcePlaces = nearbyPanelOpen ? scopedNearbyPlaces : allPlaces;
+    const categoryPoints = sourcePlaces
+      .filter((place) => place.category === category)
+      .map((place) => place.position);
+    if (categoryPoints.length === 0) return;
+
+    window.requestAnimationFrame(() => {
+      const map = mapRef.current;
+      if (!map) return;
+      if (categoryPoints.length === 1) {
+        map.flyTo(categoryPoints[0]!, 15);
+        return;
+      }
+      map.fitBounds(padMapBounds(boundsForPoints(...categoryPoints), 0.08), {
+        padding: 48,
+        maxZoom: 13,
+      });
+    });
+  }, [allPlaces, isBangkokGuideMap, nearbyPanelOpen, scopedNearbyPlaces]);
   const visibleMapPlaces = useMemo(() => {
     const places = nearbyPanelOpen ? scopedNearbyPlaces : allPlaces;
     return activeCategory === 'All'
@@ -2137,7 +2160,7 @@ export default function BangkokInteractiveMap({
             type="button"
             className="bangkok-map__filter"
             aria-pressed={activeCategory === 'All'}
-            onClick={() => setActiveCategory('All')}
+            onClick={() => selectMapCategory('All')}
             data-testid="button-map-category-all"
           >All</button>
           {availableCategories.map((category) => (
@@ -2146,7 +2169,7 @@ export default function BangkokInteractiveMap({
               className="bangkok-map__filter"
               key={category}
               aria-pressed={activeCategory === category}
-              onClick={() => setActiveCategory(category)}
+              onClick={() => selectMapCategory(category)}
               data-testid={`button-map-category-${category.toLowerCase().replaceAll(' ', '-')}`}
             >
               <CategorySymbol category={category} className="bangkok-map__filter-mark" symbols={activeCategorySymbols} colors={activeCategoryColors} />

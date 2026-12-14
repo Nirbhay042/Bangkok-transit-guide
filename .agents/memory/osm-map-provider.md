@@ -25,7 +25,7 @@ description: User-specified provider and data-source rules for the Bangkok trave
 
 **Why:** The user corrected the full-screen redesign: they wanted the earlier Guide page layout preserved and Google Maps-like map interactions, then asked for recognizable symbols across categories instead of white place-name cards.
 
-**How to apply:** On `/guide`, keep the map inside the existing page container and preserve search suggestions, place details, routing, live tracking, layers, and category filters. Category filters should reveal recognizable symbol markers, group dense nearby pins into clickable clusters, and avoid persistent place-name cards on the map. Scope zoom, grouping, and symbol styling to the Mapbox Guide map; do not change unrelated pages or their map behavior.
+**How to apply:** On `/guide`, keep the map inside the existing page container and preserve search suggestions, place details, routing, live tracking, layers, and category filters. Selecting a category should fit the camera to its results. Category filters should reveal recognizable symbol markers, group dense nearby pins into clickable clusters, and avoid persistent place-name cards on the map. Scope zoom, grouping, and symbol styling to the Mapbox Guide map; do not change unrelated pages or their map behavior.
 
 **Production provider diagnostics:** Keep provider failures distinguishable in logs using bounded failure kinds, upstream status, and allowlisted network error codes. Never log provider URLs containing API keys or raw user queries.
 
