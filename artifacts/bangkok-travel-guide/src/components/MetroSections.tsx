@@ -313,6 +313,9 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const mapCanvasRef = useRef<HTMLDivElement>(null);
   const mapPanRef = useRef({ x: 0, y: 0 });
   const mapPanFrameRef = useRef<number | null>(null);
+  const wheelZoomFrameRef = useRef<number | null>(null);
+  const pendingWheelZoomRef = useRef<{ deltaY: number; anchor: { x: number; y: number } } | null>(null);
+  const mapZoomEndTimerRef = useRef<number | null>(null);
   const pendingMapPanRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
   const activeTouchPointersRef = useRef(new Set<number>());
   const dragRef = useRef<{
@@ -328,6 +331,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const [mapZoom, setMapZoom] = useState(1);
   const mapZoomRef = useRef(mapZoom);
   const [isMapDragging, setIsMapDragging] = useState(false);
+  const [isMapZooming, setIsMapZooming] = useState(false);
   const [selectedFrom, setSelectedFrom] = useState<Station | null>(() => getInitialStationFromQuery('from'));
   const [selectedTo, setSelectedTo] = useState<Station | null>(() => getInitialStationFromQuery('to'));
   const [isOnline, setIsOnline] = useState(() => (
@@ -685,7 +689,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const toAnchor = lastRoutePoint ?? (selectedTo ? getStationAnchor(selectedTo.name) : null);
 
   function applyMapTransform(zoom: number, pan: { x: number; y: number }, syncState = true) {
-    const boundedZoom = Math.max(MIN_MAP_ZOOM, Math.min(MAX_MAP_ZOOM, Number(zoom.toFixed(2))));
+    const boundedZoom = Math.max(MIN_MAP_ZOOM, Math.min(MAX_MAP_ZOOM, zoom));
     mapZoomRef.current = boundedZoom;
     mapPanRef.current = pan;
     const canvas = mapCanvasRef.current;
@@ -698,17 +702,30 @@ export function MetroSections({ section }: { section: MetroSection }) {
   function changeMapZoom(
     nextZoom: number | ((current: number) => number),
     anchor = { x: 0, y: 0 },
+    syncState = true,
   ) {
     const currentZoom = mapZoomRef.current;
     const requestedZoom = typeof nextZoom === 'function' ? nextZoom(currentZoom) : nextZoom;
-    const zoom = Math.max(MIN_MAP_ZOOM, Math.min(MAX_MAP_ZOOM, Number(requestedZoom.toFixed(2))));
+    const zoom = Math.max(MIN_MAP_ZOOM, Math.min(MAX_MAP_ZOOM, requestedZoom));
     const pan = mapPanRef.current;
     const mapPointX = (anchor.x - pan.x) / currentZoom;
     const mapPointY = (anchor.y - pan.y) / currentZoom;
     applyMapTransform(zoom, {
       x: anchor.x - mapPointX * zoom,
       y: anchor.y - mapPointY * zoom,
-    });
+    }, syncState);
+  }
+
+  function scheduleMapZoomEnd() {
+    setIsMapZooming(true);
+    if (mapZoomEndTimerRef.current !== null) {
+      window.clearTimeout(mapZoomEndTimerRef.current);
+    }
+    mapZoomEndTimerRef.current = window.setTimeout(() => {
+      mapZoomEndTimerRef.current = null;
+      setMapZoom(mapZoomRef.current);
+      setIsMapZooming(false);
+    }, 120);
   }
 
   useEffect(() => {
@@ -731,13 +748,33 @@ export function MetroSections({ section }: { section: MetroSection }) {
       if (!event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
       const bounds = viewport.getBoundingClientRect();
-      changeMapZoom(
-        (current) => current * Math.exp(-event.deltaY * 0.002),
-        {
+      const deltaMultiplier = event.deltaMode === WheelEvent.DOM_DELTA_LINE
+        ? 16
+        : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+          ? bounds.height
+          : 1;
+      const anchor = {
           x: event.clientX - (bounds.left + bounds.width / 2),
           y: event.clientY - (bounds.top + bounds.height / 2),
-        },
-      );
+      };
+      const pending = pendingWheelZoomRef.current;
+      pendingWheelZoomRef.current = {
+        deltaY: (pending?.deltaY ?? 0) + event.deltaY * deltaMultiplier,
+        anchor,
+      };
+      scheduleMapZoomEnd();
+      if (wheelZoomFrameRef.current !== null) return;
+      wheelZoomFrameRef.current = window.requestAnimationFrame(() => {
+        wheelZoomFrameRef.current = null;
+        const queued = pendingWheelZoomRef.current;
+        pendingWheelZoomRef.current = null;
+        if (!queued) return;
+        changeMapZoom(
+          (current) => current * Math.exp(-queued.deltaY * 0.0028),
+          queued.anchor,
+          false,
+        );
+      });
     };
     wheelTarget.addEventListener('wheel', zoomWithTrackpad, { passive: false });
 
@@ -786,7 +823,11 @@ export function MetroSections({ section }: { section: MetroSection }) {
       const bounds = viewport.getBoundingClientRect();
       const midpointX = (first.clientX + second.clientX) / 2 - (bounds.left + bounds.width / 2);
       const midpointY = (first.clientY + second.clientY) / 2 - (bounds.top + bounds.height / 2);
-      const zoom = Math.max(MIN_MAP_ZOOM, Math.min(MAX_MAP_ZOOM, pinchStart.zoom * distance / pinchStart.distance));
+      const pinchScale = distance / pinchStart.distance;
+      const zoom = Math.max(
+        MIN_MAP_ZOOM,
+        Math.min(MAX_MAP_ZOOM, pinchStart.zoom * Math.pow(pinchScale, 1.15)),
+      );
       const mapPointX = (pinchStart.midpointX - pinchStart.panX) / pinchStart.zoom;
       const mapPointY = (pinchStart.midpointY - pinchStart.panY) / pinchStart.zoom;
       pendingTransform = {
@@ -822,6 +863,15 @@ export function MetroSections({ section }: { section: MetroSection }) {
       viewport.removeEventListener('touchend', endMapPinch);
       viewport.removeEventListener('touchcancel', endMapPinch);
       if (zoomFrame !== null) window.cancelAnimationFrame(zoomFrame);
+      if (wheelZoomFrameRef.current !== null) {
+        window.cancelAnimationFrame(wheelZoomFrameRef.current);
+        wheelZoomFrameRef.current = null;
+      }
+      pendingWheelZoomRef.current = null;
+      if (mapZoomEndTimerRef.current !== null) {
+        window.clearTimeout(mapZoomEndTimerRef.current);
+        mapZoomEndTimerRef.current = null;
+      }
     };
   }, [section]);
 
@@ -1216,7 +1266,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
           <div className="metro-timings-map-wrap">
             <div className="metro-timings-map-frame">
               <div
-                className={`metro-timings-map-viewport${mapZoom > 1 ? ' is-zoomed' : ''}${mapZoom < 1 ? ' is-zoomed-out' : ''}${isMapDragging ? ' is-dragging' : ''}`}
+                className={`metro-timings-map-viewport${mapZoom > 1 ? ' is-zoomed' : ''}${mapZoom < 1 ? ' is-zoomed-out' : ''}${isMapDragging ? ' is-dragging' : ''}${isMapZooming ? ' is-zooming' : ''}`}
                 ref={mapViewportRef}
                 onClick={handleMapClick}
                 onCopy={handleMapCopy}

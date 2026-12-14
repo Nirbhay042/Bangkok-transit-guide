@@ -502,6 +502,10 @@
   transition: none;
 }
 
+.metro-timings-map-viewport.is-zooming .metro-timings-map-canvas {
+  transition: none;
+}
+
 .metro-timings-map-canvas.has-active-route .metro-timings-map {
   filter: grayscale(0.72) brightness(1.34) saturate(0.38);
   opacity: 0.22;
