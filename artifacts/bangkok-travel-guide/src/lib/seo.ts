@@ -118,14 +118,6 @@ export const SEO_PAGES: SeoPageDefinition[] = [
     heading: 'Plan a trip to Bangkok',
     intro: 'Use this guide to plan a Bangkok visit. Sign in to create and save a private multi-day itinerary.',
   },
-  {
-    path: '/guide/metro/timings',
-    title: 'Bangkok Metro Route Planner',
-    description: 'Plan a Bangkok rail journey by selecting your origin and destination station.',
-    heading: 'Bangkok Metro Route Planner',
-    intro: 'Choose stations to see the route planner’s available journey details.',
-    indexable: false,
-  },
 ];
 
 const PROGRAMMATIC_PLACE_IDS = new Set(['grand-palace', 'chatuchak', 'lumphini']);
@@ -205,7 +197,7 @@ export function getSeoPage(pathname: string): ResolvedSeoPage {
   if (staticPage) {
     return {
       ...staticPage,
-      canonicalPath: path === '/guide/metro/timings' ? '/guide/metro' : path,
+      canonicalPath: path,
       indexable: staticPage.indexable !== false,
     };
   }
