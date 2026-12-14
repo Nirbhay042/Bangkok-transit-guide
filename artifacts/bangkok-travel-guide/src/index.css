@@ -5336,34 +5336,36 @@ main[style*="min-height: 100dvh"] {
   .traveler-hub-content { width: 100%; padding-top: 23px; }
 }
 
-/* Keep Eat cards the same width while letting full content determine their height. */
+/* Give Eat cards a uniform frame while keeping every detail reachable. */
 .guide-card.guide-card--food {
   box-sizing: border-box;
-  height: auto;
-  min-height: 0;
-  grid-template-rows: auto;
+  height: 420px;
+  min-height: 420px;
+  grid-template-rows: minmax(0, 1fr) auto;
   gap: 10px;
   padding: 10px;
+  overflow: hidden;
 }
 .guide-card--food .guide-card--horizontal__content {
   min-height: 0;
-  overflow: visible;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 .guide-card--food .guide-card--horizontal__media {
-  height: auto;
-  min-height: 150px;
-  align-self: start;
+  height: 100%;
+  min-height: 0;
+  align-self: stretch;
 }
 .guide-card--food .guide-card--horizontal__gallery {
-  height: auto;
-  min-height: 150px;
-  align-self: start;
+  height: 100%;
+  min-height: 0;
 }
 .guide-card--food .guide-card--horizontal__gallery .guide-card-photo,
 .guide-card--food .guide-card--horizontal__media > .guide-card-photo,
 .guide-card--food .guide-card--horizontal__photo-placeholder {
-  height: 150px;
-  min-height: 150px;
+  height: 100%;
+  min-height: 0;
 }
 .guide-card--food .guide-card--horizontal__gallery .guide-card-photo {
   flex: 1 1 auto;
@@ -5443,10 +5445,10 @@ main[style*="min-height: 100dvh"] {
 .guide-card--food.guide-card--reviews-open,
 .guide-card--food.guide-card--rating-open,
 .guide-card--food:has(.establishment-directory-meta__more[open]) {
-  height: auto;
-  min-height: 0;
-  overflow: visible;
-  grid-template-rows: auto;
+  height: 420px;
+  min-height: 420px;
+  overflow: hidden;
+  grid-template-rows: minmax(0, 1fr) auto;
 }
 .guide-card--food.guide-card--reviews-open .guide-card--horizontal__content,
 .guide-card--food.guide-card--rating-open .guide-card--horizontal__content,
@@ -5456,49 +5458,53 @@ main[style*="min-height: 100dvh"] {
 .guide-card--food.guide-card--reviews-open .guide-card--horizontal__media,
 .guide-card--food.guide-card--rating-open .guide-card--horizontal__media,
 .guide-card--food:has(.establishment-directory-meta__more[open]) .guide-card--horizontal__media {
-  height: auto;
+  height: 100%;
   max-height: none;
-  min-height: 150px;
-  align-self: start;
+  min-height: 0;
+  align-self: stretch;
 }
 @media (max-width: 760px) {
   .guide-card.guide-card--food {
-    height: auto;
-    min-height: 0;
+    height: 500px;
+    min-height: 500px;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 96px auto;
+    grid-template-rows: 140px minmax(0, 1fr) auto;
     gap: 8px;
     padding: 10px;
+    overflow: hidden;
   }
   .guide-card--food .guide-card--horizontal__media {
     grid-column: 1;
     grid-row: 1;
-    height: 96px;
-    min-height: 96px;
+    height: 140px;
+    min-height: 140px;
   }
   .guide-card--food .guide-card--horizontal__content {
     grid-column: 1;
     grid-row: 2;
     min-height: 0;
+    overflow-y: auto;
   }
   .guide-card--food.guide-card--reviews-open,
   .guide-card--food.guide-card--rating-open,
   .guide-card--food:has(.establishment-directory-meta__more[open]) {
-    grid-template-rows: 96px auto;
+    height: 500px;
+    min-height: 500px;
+    grid-template-rows: 140px minmax(0, 1fr) auto;
   }
   .guide-card--food.guide-card--reviews-open .guide-card--horizontal__media,
   .guide-card--food.guide-card--rating-open .guide-card--horizontal__media,
   .guide-card--food:has(.establishment-directory-meta__more[open]) .guide-card--horizontal__media {
-    height: 96px;
-    max-height: 96px;
-    min-height: 96px;
+    height: 140px;
+    max-height: 140px;
+    min-height: 140px;
   }
   .guide-card--food .guide-card--horizontal__gallery,
   .guide-card--food .guide-card--horizontal__gallery .guide-card-photo,
   .guide-card--food .guide-card--horizontal__media > .guide-card-photo,
   .guide-card--food .guide-card--horizontal__photo-placeholder {
-    height: 96px;
-    min-height: 96px;
+    height: 100%;
+    min-height: 0;
   }
 }
 

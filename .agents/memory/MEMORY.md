@@ -13,7 +13,7 @@
 - [Hotel photo sourcing](hotel-video-photos.md) — use exact licensed hotel photos; keep required attribution on Photo Credits, not beside images.
 - [Hotel price estimates](hotel-price-estimates.md) — keep public estimates separate from snapshots, with source, date basis, and any currency conversion disclosed.
 - [Guide photo sourcing](place-photo-attribution.md) — use source-safe representative photos, plant-based visuals for veg-tagged cards, and cap food-photo reuse at five cards.
-- [Spreadsheet directory placement](spreadsheet-directory-placement.md) — preserve Eat rows and filters; keep full text in compact variable-height cards and show only real ratings.
+- [Spreadsheet directory placement](spreadsheet-directory-placement.md) — preserve Eat rows and filters; keep fixed-height cards, taller images, scrollable full text, and real ratings.
 - [Official metro timetable policy](metro-timetable-policy.md) — official departures stay sourced; total trip distance/duration may use labeled Google Maps estimates.
 - [Official Bangkok rail station data](bangkok-rail-station-data.md) — EBM’s station-list service covers five lines; check current operator counts and Pink Line branch stops.
 - [Street guide filter taxonomy](street-guide-filter-taxonomy.md) — group street cards by their primary “why famous” theme, not geographic area.
