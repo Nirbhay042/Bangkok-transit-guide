@@ -5351,17 +5351,17 @@ main[style*="min-height: 100dvh"] {
 }
 .guide-card--food .guide-card--horizontal__media {
   height: auto;
-  min-height: 220px;
+  min-height: 170px;
 }
 .guide-card--food .guide-card--horizontal__gallery {
   height: auto;
-  min-height: 220px;
+  min-height: 170px;
 }
 .guide-card--food .guide-card--horizontal__gallery .guide-card-photo,
 .guide-card--food .guide-card--horizontal__media > .guide-card-photo,
 .guide-card--food .guide-card--horizontal__photo-placeholder {
   height: auto;
-  min-height: 220px;
+  min-height: 170px;
 }
 .guide-card--food .guide-card--horizontal__gallery .guide-card-photo {
   flex: 1 1 auto;
@@ -5456,7 +5456,7 @@ main[style*="min-height: 100dvh"] {
 .guide-card--food:has(.establishment-directory-meta__more[open]) .guide-card--horizontal__media {
   height: auto;
   max-height: none;
-  min-height: 220px;
+  min-height: 170px;
   align-self: start;
 }
 @media (max-width: 760px) {
@@ -5464,15 +5464,15 @@ main[style*="min-height: 100dvh"] {
     height: auto;
     min-height: 0;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 112px auto;
+    grid-template-rows: 96px auto;
     gap: 8px;
     padding: 10px;
   }
   .guide-card--food .guide-card--horizontal__media {
     grid-column: 1;
     grid-row: 1;
-    height: 112px;
-    min-height: 112px;
+    height: 96px;
+    min-height: 96px;
   }
   .guide-card--food .guide-card--horizontal__content {
     grid-column: 1;
@@ -5482,20 +5482,20 @@ main[style*="min-height: 100dvh"] {
   .guide-card--food.guide-card--reviews-open,
   .guide-card--food.guide-card--rating-open,
   .guide-card--food:has(.establishment-directory-meta__more[open]) {
-    grid-template-rows: 112px auto;
+    grid-template-rows: 96px auto;
   }
   .guide-card--food.guide-card--reviews-open .guide-card--horizontal__media,
   .guide-card--food.guide-card--rating-open .guide-card--horizontal__media,
   .guide-card--food:has(.establishment-directory-meta__more[open]) .guide-card--horizontal__media {
-    height: 112px;
-    max-height: 112px;
-    min-height: 112px;
+    height: 96px;
+    max-height: 96px;
+    min-height: 96px;
   }
   .guide-card--food .guide-card--horizontal__gallery,
   .guide-card--food .guide-card--horizontal__gallery .guide-card-photo,
   .guide-card--food .guide-card--horizontal__media > .guide-card-photo,
   .guide-card--food .guide-card--horizontal__photo-placeholder {
-    min-height: 112px;
+    min-height: 96px;
   }
 }
 
