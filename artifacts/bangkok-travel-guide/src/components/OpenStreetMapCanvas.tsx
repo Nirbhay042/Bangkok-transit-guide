@@ -32,6 +32,7 @@ export type MapCanvasProps = {
   styleUrl?: string;
   rasterStyleUrl?: string;
   rasterOnly?: boolean;
+  zoomSensitivity?: 'normal' | 'reduced';
   maxBounds: MapBounds;
   minZoom: number;
   visiblePlaces: BangkokMapPlace[];
@@ -397,6 +398,9 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
     maxZoom={20}
     maxBounds={props.maxBounds}
     maxBoundsViscosity={1}
+    zoomSnap={props.zoomSensitivity === 'reduced' ? 0 : 1}
+    zoomDelta={props.zoomSensitivity === 'reduced' ? 0.5 : 1}
+    wheelPxPerZoomLevel={props.zoomSensitivity === 'reduced' ? 180 : 60}
     scrollWheelZoom
     preferCanvas
     style={{ width: '100%', height: '100%' }}

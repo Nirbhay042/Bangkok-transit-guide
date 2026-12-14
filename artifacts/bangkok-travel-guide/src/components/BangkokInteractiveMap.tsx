@@ -100,6 +100,18 @@ const categoryColors: Record<MapCategory, string> = {
   Pharmacies: '#3c7eb8',
 };
 
+const guideMapCategoryColors: Record<MapCategory, string> = {
+  Attractions: '#4285f4',
+  Hotels: '#ea4335',
+  Shopping: '#f9ab00',
+  Restaurants: '#e8710a',
+  Parks: '#34a853',
+  Temples: '#7e57c2',
+  'Metro stations': '#1a73e8',
+  Hospitals: '#d93025',
+  Pharmacies: '#188038',
+};
+
 const routeColors: Record<Exclude<TravelMode, 'transit'>, string> = {
   driving: '#d950a7',
   walking: '#7045dc',
@@ -184,11 +196,38 @@ const categorySymbols: Record<MapCategory, string> = {
   Hospitals: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>',
   Pharmacies: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.2 3.7a5 5 0 0 1 7.1 0l5 5a5 5 0 0 1-7.1 7.1l-5-5a5 5 0 0 1 0-7.1ZM6.1 12.9l5-5"/></svg>',
 };
+
+const guideMapCategorySymbols: Record<MapCategory, string> = {
+  Attractions: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="m12 2.7 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9L12 2.7Z"/></svg>',
+  Hotels: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19V6m18 13v-6H3m2 0V9a2 2 0 0 1 2-2h3a3 3 0 0 1 3 3v3m0 0V9a2 2 0 0 1 2-2h3a3 3 0 0 1 3 3v3M3 16h18"/></svg>',
+  Shopping: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>',
+  Restaurants: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v7m-3-7v4a3 3 0 0 0 6 0V3M6 10v11M17 3v18m0-18c3 2 3 7 0 9"/></svg>',
+  Parks: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="m12 2 7 8h-4l5 6h-5v6H9v-6H4l5-6H5l7-8Z"/></svg>',
+  Temples: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5H3l9-5Zm-8 7h16M6 11v6m4-6v6m4-6v6m4-6v6M3 19h18M2 21h20"/></svg>',
+  'Metro stations': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="17" rx="4"/><path d="M8 7h8v5H8zM8 20l-2 2m10-2 2 2M8 15h.01M16 15h.01"/></svg>',
+  Hospitals: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7V2Z"/></svg>',
+  Pharmacies: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.7a5 5 0 0 1 7.1 0l4.7 4.7a5 5 0 0 1-7.1 7.1L8.5 10.8a5 5 0 0 1 0-7.1Z"/><path d="m7.1 16.9 9.8-9.8"/></svg>',
+};
 const userLocationSymbol = 'https://cdn-icons-png.flaticon.com/512/12536/12536059.png';
 const routeOriginSymbol = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10l7-7 7 7v11M9 21v-7h6v7M9 10h.01M15 10h.01"/></svg>';
 
-function CategorySymbol({ category, className = '' }: { category: MapCategory; className?: string }) {
-  return <span className={`bangkok-map__symbol ${className}`} aria-hidden="true" dangerouslySetInnerHTML={{ __html: categorySymbols[category] }} />;
+function CategorySymbol({
+  category,
+  className = '',
+  symbols = categorySymbols,
+  colors = categoryColors,
+}: {
+  category: MapCategory;
+  className?: string;
+  symbols?: Record<MapCategory, string>;
+  colors?: Record<MapCategory, string>;
+}) {
+  return <span
+    className={`bangkok-map__symbol ${className}`}
+    style={{ '--category-color': colors[category] } as CSSProperties}
+    aria-hidden="true"
+    dangerouslySetInnerHTML={{ __html: symbols[category] }}
+  />;
 }
 
 function UserLocationSymbol({ className = '' }: { className?: string }) {
@@ -253,6 +292,8 @@ export default function BangkokInteractiveMap({
   const { locale } = useLanguage();
   const queryClient = useQueryClient();
   const isBangkokGuideMap = mapProvider === 'mapbox' && enableAddressSearch;
+  const activeCategoryColors = isBangkokGuideMap ? guideMapCategoryColors : categoryColors;
+  const activeCategorySymbols = isBangkokGuideMap ? guideMapCategorySymbols : categorySymbols;
   const activeMapBounds = mapProvider === 'mapbox' ? BANGKOK_CITY_BOUNDS : WORLD_MAP_BOUNDS;
   const activeMapMinZoom = mapProvider === 'mapbox' ? 9 : MAP_MIN_ZOOM;
   const [mapPlacesCache] = useState(() => getCachedDashboardMapPlaces());
@@ -2043,7 +2084,7 @@ export default function BangkokInteractiveMap({
           {searchOpen && (matchingPlaces.length > 0 || geocodedResults.length > 0 || (enableAddressSearch && (geocodeStatus !== 'idle' || typedNearbyIntent))) && (
             <div className="bangkok-map__suggestions" id="bangkok-map-search-results" role="listbox" aria-label="Bangkok map search results">
               {enableAddressSearch && typedNearbyIntent && <button type="button" role="option" aria-selected="false" onMouseDown={(event) => event.preventDefault()} onClick={() => startNearbySearch(typedNearbyIntent)} data-testid="option-map-search-nearby">
-                <CategorySymbol category={typedNearbyIntent.category === 'all' ? 'Attractions' : typedNearbyIntent.category} className="bangkok-map__suggestion-symbol" />
+                <CategorySymbol category={typedNearbyIntent.category === 'all' ? 'Attractions' : typedNearbyIntent.category} className="bangkok-map__suggestion-symbol" symbols={activeCategorySymbols} colors={activeCategoryColors} />
                 <span><strong>Search {typedNearbyIntent.label.toLocaleLowerCase()} near me</strong><small>Use your device location</small></span>
               </button>}
               {geocodedResults.map((result) => <button key={result.id} type="button" role="option" aria-selected={selectedGeocodedLocation?.id === result.id} onMouseDown={(event) => event.preventDefault()} onClick={() => chooseGeocodedResult(result)} data-testid={`option-map-search-osm-${result.id}`}>
@@ -2103,7 +2144,7 @@ export default function BangkokInteractiveMap({
               onClick={() => setActiveCategory(category)}
               data-testid={`button-map-category-${category.toLowerCase().replaceAll(' ', '-')}`}
             >
-              <CategorySymbol category={category} className="bangkok-map__filter-mark" />
+              <CategorySymbol category={category} className="bangkok-map__filter-mark" symbols={activeCategorySymbols} colors={activeCategoryColors} />
               {category}
             </button>
           ))}
@@ -2375,8 +2416,9 @@ export default function BangkokInteractiveMap({
               category: selectedDestination.category as MapCategory,
             } : null}
             manualPick={manualMode === 'map'}
-            categoryColors={categoryColors}
-            categorySymbols={categorySymbols}
+            categoryColors={activeCategoryColors}
+            categorySymbols={activeCategorySymbols}
+            zoomSensitivity={isBangkokGuideMap ? 'reduced' : 'normal'}
             userLocationSymbol={userLocationSymbol}
             routeOriginSymbol={routeOriginSymbol}
             onViewportChange={ignoreMapViewportChange}
@@ -2435,8 +2477,8 @@ export default function BangkokInteractiveMap({
               category: selectedDestination.category as MapCategory,
             } : null}
             manualPick={manualMode === 'map'}
-            categoryColors={categoryColors}
-            categorySymbols={categorySymbols}
+            categoryColors={activeCategoryColors}
+            categorySymbols={activeCategorySymbols}
             userLocationSymbol={userLocationSymbol}
             routeOriginSymbol={routeOriginSymbol}
             onViewportChange={ignoreMapViewportChange}
@@ -2495,8 +2537,8 @@ export default function BangkokInteractiveMap({
               category: selectedDestination.category as MapCategory,
             } : null}
             manualPick={manualMode === 'map'}
-            categoryColors={categoryColors}
-            categorySymbols={categorySymbols}
+            categoryColors={activeCategoryColors}
+            categorySymbols={activeCategorySymbols}
             userLocationSymbol={userLocationSymbol}
             routeOriginSymbol={routeOriginSymbol}
             onViewportChange={ignoreMapViewportChange}
@@ -2559,7 +2601,7 @@ export default function BangkokInteractiveMap({
             }}
             data-testid={`button-nearby-place-${place.id}`}
           >
-            <CategorySymbol category={place.category} className="bangkok-map__nearby-icon" />
+            <CategorySymbol category={place.category} className="bangkok-map__nearby-icon" symbols={activeCategorySymbols} colors={activeCategoryColors} />
             <span className="bangkok-map__nearby-copy">
               <strong>{place.name}</strong>
               <small>{place.address || place.propertyType || place.description || place.category}</small>

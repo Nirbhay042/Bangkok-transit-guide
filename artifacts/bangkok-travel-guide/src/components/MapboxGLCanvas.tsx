@@ -961,6 +961,10 @@ export default function MapboxGLCanvas(props: RendererProps) {
             ? {}
             : { config: getMapStyleConfig(current.theme, current.show3DBuildings) }),
         });
+        if (current.zoomSensitivity === 'reduced') {
+          map.scrollZoom.setWheelZoomRate(1 / 600);
+          map.scrollZoom.setZoomRate(1 / 150);
+        }
         mapRef.current = map;
         map.addControl(new mapboxgl.NavigationControl({ showCompass: true, showZoom: true, visualizePitch: true }), 'bottom-right');
 
