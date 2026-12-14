@@ -1,5 +1,5 @@
 - [Bangkok guide product model](booking-and-rewards.md) — traveler-focused; bookings stay with providers; guide points are non-cash.
-- [Premium pass billing](premium-pass-billing.md) — one payment grants seven days; it expires automatically, never renews, and successful purchases are non-refundable.
+- [Premium pass billing](premium-pass-billing.md) — seven-day passes; first 100 hotels free; configured admins bypass Premium gates.
 - [Bangkok map provider](osm-map-provider.md) — MapLibre/OpenFreeMap leads Dashboard Streets/Light/Dark; Google remains fallback, and Metro keeps its schematic.
 - [Offline download behavior](pwa-install-behavior.md) — Download as app caches static assets with progress; detected installs switch to Open in app, while live data stays online-only.
 - [WebGL preview fallback](webgl-preview.md) — the screenshot preview cannot create WebGL contexts; keep a visible non-WebGL scene fallback.

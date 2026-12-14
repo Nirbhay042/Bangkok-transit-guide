@@ -181,7 +181,7 @@ const transferKey = (from: string, to: string) => {
 };
 
 function wrapEnglishLabel(name: string, width: number): string[] {
-  const maxCharacters = Math.max(7, Math.floor(width / 8));
+  const maxCharacters = Math.max(6, Math.floor(width / 9.5));
   const words = name.split(/\s+/);
   const rows: string[] = [];
   let row = '';
@@ -206,9 +206,9 @@ function layoutSchematicLabels(): SchematicLabel[] {
       const thai = STATION_ALIASES.get(normalizeStationName(anchor.name)) ?? '';
       const width = Math.max(
         sourceWidth,
-        ...rows.map((row) => row.length * 7.5),
-        Array.from(thai).length * 7,
-      ) + 4;
+        ...rows.map((row) => row.length * 9.3),
+        Array.from(thai).length * 8.2,
+      ) + 6;
       return {
         name: anchor.name,
         aliases: anchor.name === 'Krung Thon Buri' ? ['Krung Thonburi'] : [],
@@ -217,7 +217,7 @@ function layoutSchematicLabels(): SchematicLabel[] {
         x: anchor.labelX,
         y: anchor.labelY,
         width,
-        height: rows.length * 16 + (thai ? 14 : 0) + 4,
+        height: rows.length * 20 + (thai ? 17 : 0) + 4,
       };
     });
   const ordered = [...labels].sort((first, second) =>
@@ -519,8 +519,8 @@ export function MetroSchematicMap({
           </g>
           <g className="metro-schematic__labels">
             {MAP_LABELS.map((label) => {
-              const blockHeight = label.rows.length * 16 + (label.thai ? 14 : 0);
-              const firstY = label.y - blockHeight / 2 + 11;
+              const blockHeight = label.rows.length * 20 + (label.thai ? 17 : 0);
+              const firstY = label.y - blockHeight / 2 + 14;
               const active = [label.name, ...label.aliases]
                 .some((name) => selectedStations.has(normalizeStationName(name)));
               return (
@@ -536,15 +536,15 @@ export function MetroSchematicMap({
                     <tspan
                       key={`${label.name}-en-${index}`}
                       x={label.x}
-                      y={firstY + index * 16}
-                      textLength={row.length * 7.5 > label.width ? label.width : undefined}
+                      y={firstY + index * 20}
+                      textLength={row.length * 9.3 > label.width ? label.width : undefined}
                       lengthAdjust="spacingAndGlyphs"
                     >
                       {row}
                     </tspan>
                   ))}
                   {label.thai && (
-                    <tspan className="metro-schematic__label-thai" x={label.x} y={firstY + label.rows.length * 16 + 1}>
+                    <tspan className="metro-schematic__label-thai" x={label.x} y={firstY + label.rows.length * 20 + 1}>
                       {label.thai}
                     </tspan>
                   )}

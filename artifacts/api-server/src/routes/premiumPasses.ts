@@ -13,7 +13,7 @@ import {
   VerifyPremiumPassCheckoutBody,
   VerifyPremiumPassCheckoutResponse,
 } from "@workspace/api-zod";
-import { requireAuth, requireUserId } from "../middlewares/auth";
+import { hasAdminAccess, requireAuth, requireUserId } from "../middlewares/auth";
 import {
   getRazorpayPremiumPassConfiguration,
   getRazorpayInternationalPremiumPassConfiguration,
@@ -80,13 +80,19 @@ function createPassOrderHandler(
 ): RequestHandler {
   return async (req, res): Promise<void> => {
     const userId = requireUserId(req);
-    const config = getConfig();
-    if (!config) {
-      res.status(409).json({ error: unavailableMessage });
-      return;
-    }
 
     try {
+      if (await hasAdminAccess(userId)) {
+        res.status(409).json({ error: "Admin accounts already have Premium access. No pass purchase is needed." });
+        return;
+      }
+
+      const config = getConfig();
+      if (!config) {
+        res.status(409).json({ error: unavailableMessage });
+        return;
+      }
+
       const now = new Date();
       const [activePass] = await db.select()
         .from(razorpayPremiumPassesTable)
@@ -262,6 +268,14 @@ router.post("/premium-passes/verify", requireAuth, async (req, res): Promise<voi
 
 router.get("/premium-passes/current", requireAuth, async (req, res): Promise<void> => {
   const userId = requireUserId(req);
+  let adminAccess: boolean;
+  try {
+    adminAccess = await hasAdminAccess(userId);
+  } catch (error) {
+    req.log.error({ err: error }, "Premium admin access could not be checked");
+    res.status(503).json({ error: "Premium access could not be checked right now." });
+    return;
+  }
   const passes = await db.select()
     .from(razorpayPremiumPassesTable)
     .where(eq(razorpayPremiumPassesTable.userId, userId))
@@ -282,6 +296,7 @@ router.get("/premium-passes/current", requireAuth, async (req, res): Promise<voi
   const selected = active ?? passes[0] ?? null;
 
   res.json(GetCurrentPremiumPassResponse.parse({
+    adminAccess,
     pass: selected ? toCurrentPremiumPass(selected, now) : null,
     payments: payments.map((payment) => ({
       id: payment.id,

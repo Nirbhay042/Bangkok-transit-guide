@@ -26,7 +26,7 @@ import {
   VerifySubscriptionCheckoutResponse,
 } from "@workspace/api-zod";
 import type { SubscriptionAccessPolicy } from "@workspace/api-zod";
-import { optionalAuth, requireAdmin, requireAuth, requireUserId } from "../middlewares/auth";
+import { hasAdminAccess, optionalAuth, requireAdmin, requireAuth, requireUserId } from "../middlewares/auth";
 import { processPremiumPassWebhook } from "./premiumPasses";
 import { isAllowedOrigin } from "../lib/originPolicy";
 import { writeAdminAuditEvent } from "../lib/errorMonitoring";
@@ -126,6 +126,22 @@ router.post("/subscriptions/metro-usage", optionalAuth, async (req, res): Promis
       remaining: null,
       resetsAt: resetsAt.toISOString(),
     });
+    return;
+  }
+  try {
+    const adminAccess = req.userId ? await hasAdminAccess(req.userId) : false;
+    if (adminAccess) {
+      const decision = getMetroUsageDecision(0, true);
+      res.json({
+        ...decision,
+        limit: FREE_METRO_CALCULATIONS_PER_DAY,
+        resetsAt: resetsAt.toISOString(),
+      });
+      return;
+    }
+  } catch (error) {
+    req.log.error({ err: error }, "Admin Premium access could not be checked for Metro usage");
+    res.status(503).json({ error: "Metro usage limits could not be checked. Please try again." });
     return;
   }
   const { requestId } = parsed.data;

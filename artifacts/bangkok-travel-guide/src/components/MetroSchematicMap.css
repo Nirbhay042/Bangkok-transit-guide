@@ -103,19 +103,19 @@
 }
 
 .metro-schematic__label {
-  fill: var(--bkk-copy, #211d27);
-  font: 700 15px/1 var(--app-font-sans, sans-serif);
+  fill: #17131c;
+  font: 700 18px/1 var(--app-font-sans, sans-serif);
   paint-order: stroke;
   stroke: var(--bkk-surface, #fff);
   stroke-linejoin: round;
-  stroke-width: 3px;
+  stroke-width: 4px;
   user-select: text;
 }
 
 .metro-schematic__label-thai {
-  fill: var(--bkk-copy-soft, #514b5b);
-  font-size: 13px;
-  font-weight: 500;
+  fill: #39323f;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .metro-schematic__legend {

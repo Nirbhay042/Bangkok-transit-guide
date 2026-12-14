@@ -689,7 +689,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
     mapZoomRef.current = boundedZoom;
     mapPanRef.current = pan;
     const canvas = mapCanvasRef.current;
-    canvas?.style.setProperty('--map-zoom', String(boundedZoom));
+    canvas?.style.setProperty('width', `${boundedZoom * 100}%`);
     canvas?.style.setProperty('--map-pan-x', `${pan.x}px`);
     canvas?.style.setProperty('--map-pan-y', `${pan.y}px`);
     if (syncState) setMapZoom(boundedZoom);
@@ -1230,7 +1230,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 <div
                   className={`metro-timings-map-canvas${route ? ' has-active-route' : ''}`}
                   ref={mapCanvasRef}
-                  style={{ width: '100%', '--map-zoom': mapZoom } as CSSProperties}
+                  style={{ width: `${mapZoom * 100}%` } as CSSProperties}
                 >
                     <MetroSchematicMap
                       route={route}

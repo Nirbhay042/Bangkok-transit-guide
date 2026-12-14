@@ -201,25 +201,25 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [, navigate] = useLocation();
   const { isSignedIn } = useAuth();
   const cache = useQueryClient();
-  const hotelSubscriptionBypass = category === 'Hotels';
   const accessPolicy = useGetSubscriptionAccessPolicy({
     query: {
       queryKey: getGetSubscriptionAccessPolicyQueryKey(),
       staleTime: 15_000,
       refetchInterval: 60_000,
-      enabled: !hotelSubscriptionBypass,
     },
   });
   const currentPremiumPass = useGetCurrentPremiumPass({
     query: {
       queryKey: getGetCurrentPremiumPassQueryKey(),
-      enabled: !hotelSubscriptionBypass && isSignedIn === true,
+      enabled: isSignedIn === true,
       staleTime: 30_000,
     },
     request: { credentials: 'include' },
   });
-  const limitsEnabled = !hotelSubscriptionBypass && (accessPolicy.data?.enabled ?? true);
-  const premiumUnlocked = !limitsEnabled || currentPremiumPass.data?.pass?.hasPremiumAccess === true;
+  const limitsEnabled = accessPolicy.data?.enabled ?? true;
+  const premiumUnlocked = !limitsEnabled
+    || currentPremiumPass.data?.adminAccess === true
+    || currentPremiumPass.data?.pass?.hasPremiumAccess === true;
   const freeLimits = accessPolicy.data?.freeLimits;
   const [lockedPremiumItem, setLockedPremiumItem] = useState<LockedPremiumItem | null>(null);
   // Read-only directory data is public; traveler-specific controls are checked separately.

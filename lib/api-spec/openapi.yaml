@@ -3258,6 +3258,7 @@ components:
     CurrentPremiumPassResponse:
       type: object
       properties:
+        adminAccess: { type: boolean }
         pass:
           anyOf:
             - $ref: "#/components/schemas/CurrentPremiumPass"
@@ -3266,7 +3267,7 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/PremiumPassPayment"
-      required: [pass, payments]
+      required: [adminAccess, pass, payments]
     MetroUsageInput:
       type: object
       properties:

@@ -16,7 +16,7 @@ import { isProgrammaticGuideEntry } from '../lib/seo';
 import './GuideEntryDetailsPage.css';
 
 export function GuideEntryDetailsPage({ category, entryId }: { category: 'Food & drink' | 'Places to see'; entryId: string }) {
-  const { isSignedIn } = useAuth();
+  const { isLoaded, isSignedIn } = useAuth();
   const accessPolicy = useGetSubscriptionAccessPolicy({
     query: { queryKey: getGetSubscriptionAccessPolicyQueryKey(), staleTime: 15_000 },
   });
@@ -33,7 +33,12 @@ export function GuideEntryDetailsPage({ category, entryId }: { category: 'Food &
     .filter((item) => item.category === category)
     .slice(0, freeLimit)
     .map((item) => item.id));
+  const entitlementLoading = !isLoaded
+    || accessPolicy.isPending
+    || (isSignedIn && currentPremiumPass.isPending);
   const isLocked = (accessPolicy.data?.enabled ?? true)
+    && !entitlementLoading
+    && currentPremiumPass.data?.adminAccess !== true
     && currentPremiumPass.data?.pass?.hasPremiumAccess !== true
     && Boolean(entry && !freeIds.has(entry.id));
   if (!entry || !isProgrammaticGuideEntry(entry)) {
@@ -58,6 +63,13 @@ export function GuideEntryDetailsPage({ category, entryId }: { category: 'Food &
           <Link className="button-secondary" href={category === 'Food & drink' ? '/guide/restaurants' : '/guide/attractions'}>Back to the guide</Link>
           <PremiumUnlockDialog item={lockedPremiumItem} onClose={() => setLockedPremiumItem(null)} />
         </div>
+      </AppShell>
+    );
+  }
+  if (entitlementLoading && entry) {
+    return (
+      <AppShell eyebrow="Bangkok guide" title={entry.name} intro={entry.location}>
+        <div className="guide-entry-detail-status" role="status">Checking your access…</div>
       </AppShell>
     );
   }

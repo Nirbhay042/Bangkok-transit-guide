@@ -9,6 +9,7 @@ import type { CurrentPremiumPass } from './currentPremiumPass';
 import type { PremiumPassPayment } from './premiumPassPayment';
 
 export interface CurrentPremiumPassResponse {
+  adminAccess: boolean;
   pass: CurrentPremiumPass | null;
   payments: PremiumPassPayment[];
 }

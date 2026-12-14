@@ -4,6 +4,20 @@
 .subscription-checkout-shell .planner-heading p { max-width:560px; }
 .subscription-checkout { width:min(1120px,100%); margin:0 auto; padding:8px 5.2vw 78px; color:#263c35; }
 .subscription-checkout__layout { display:grid; grid-template-columns:minmax(0,1.42fr) minmax(235px,.78fr); gap:18px; align-items:stretch; }
+.subscription-checkout__admin-access {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 22px;
+  border: 1px solid #b6dfcb;
+  border-radius: 18px;
+  background: #f0faf4;
+  color: #174d36;
+}
+.subscription-checkout__admin-access > svg { flex: 0 0 auto; margin-top: 2px; }
+.subscription-checkout__admin-access strong { display: block; font-size: 17px; }
+.subscription-checkout__admin-access p { margin: 6px 0 0; color: #38654f; line-height: 1.5; }
 .subscription-checkout__offer { position:relative; min-width:0; padding:clamp(24px,4vw,46px); overflow:hidden; border:1px solid #d9dfd1; border-radius:5px 5px 5px 48px; background:#fffdf6; box-shadow:0 12px 32px #253d3210; }
 .subscription-checkout__offer:after { content:""; position:absolute; top:-118px; right:-90px; width:280px; height:280px; border:1px solid #dce4d6; border-radius:50%; box-shadow:0 0 0 22px #eef2e9,0 0 0 23px #dce4d6,0 0 0 47px #f7f6ef,0 0 0 48px #dce4d6; opacity:.72; pointer-events:none; }
 .subscription-checkout__offer > * { position:relative; z-index:1; }

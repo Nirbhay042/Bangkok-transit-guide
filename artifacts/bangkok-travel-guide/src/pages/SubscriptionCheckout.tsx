@@ -173,6 +173,7 @@ export default function SubscriptionCheckout() {
   const verifyCheckout = useVerifyPremiumPassCheckout();
   const config = configQuery.data;
   const premiumPass = currentQuery.data?.pass ?? null;
+  const adminAccess = currentQuery.data?.adminAccess === true;
   const paymentRegion = paymentRegionOverride ?? 'international';
   const indiaAmount = config?.amountMinor != null && config.currency
     ? amountFromMinor(config.amountMinor, config.currency)
@@ -212,6 +213,7 @@ export default function SubscriptionCheckout() {
   const canStartCheckout = Boolean(
     checkoutReady
     && isSignedIn
+    && !adminAccess
     && !checkoutBusy
     && !premiumPass?.hasPremiumAccess,
   );
@@ -328,7 +330,19 @@ export default function SubscriptionCheckout() {
     >
       <div className="subscription-checkout">
         <div className="subscription-checkout__layout">
-          {currency.isLoading ? (
+          {isSignedIn && currentQuery.isPending ? (
+          <section className="subscription-checkout__international" role="status" data-testid="status-access-loading">
+            Checking your account access…
+          </section>
+          ) : adminAccess ? (
+          <section className="subscription-checkout__admin-access" role="status" data-testid="status-admin-premium-access">
+            <ShieldCheck size={24} aria-hidden="true" />
+            <div>
+              <strong>Admin access enabled</strong>
+              <p>All Premium features are unlocked for this administrator account. No pass purchase is needed.</p>
+            </div>
+          </section>
+          ) : currency.isLoading ? (
           <section className="subscription-checkout__international" role="status" data-testid="status-currency-loading">
             Detecting your country and local currency…
           </section>
@@ -493,7 +507,7 @@ export default function SubscriptionCheckout() {
               <button
                 type="button"
                 className="subscription-checkout__pay subscription-checkout__pay--international"
-                disabled={!internationalCheckoutReady || checkoutBusy || Boolean(premiumPass?.hasPremiumAccess)}
+                disabled={!internationalCheckoutReady || checkoutBusy || adminAccess || Boolean(premiumPass?.hasPremiumAccess)}
                 onClick={() => void beginInternationalCheckout()}
                 data-testid="button-start-international-checkout"
                 aria-label={internationalCheckoutReady ? 'Continue to international checkout' : 'International checkout unavailable'}

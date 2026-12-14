@@ -632,6 +632,7 @@ export const VerifyPremiumPassCheckoutResponse = zod.object({
  * @summary Get the user's current Premium pass and payment history
  */
 export const GetCurrentPremiumPassResponse = zod.object({
+  "adminAccess": zod.boolean(),
   "pass": zod.union([zod.object({
   "id": zod.number().int(),
   "planName": zod.string(),

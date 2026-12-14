@@ -1,8 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Building2, MapPin, Navigation } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
+import {
+  getGetCurrentPremiumPassQueryKey,
+  getGetSubscriptionAccessPolicyQueryKey,
+  useGetCurrentPremiumPass,
+  useGetSubscriptionAccessPolicy,
+} from '@workspace/api-client-react';
 import { AppShell } from '../components/AppShell';
-import { buildHotelDirectory, type HotelDirectoryListing } from '../data/hotel-directory';
+import { PremiumLockedCard, PremiumUnlockDialog, type LockedPremiumItem } from '../components/PremiumUnlock';
+import { buildHotelDirectory, hasHotelRateSnapshot, type HotelDirectoryListing } from '../data/hotel-directory';
+import { useAuth } from '../lib/auth-client';
 import { fetchBangkokHotels, getCachedBangkokHotels } from '../lib/overpass-hotels';
 import { queueHotelDestination } from '../lib/hotel-map-handoff';
 import { HotelRateSnapshotPanel } from '../components/HotelRateSnapshot';
@@ -30,6 +38,18 @@ function websiteHref(website: string) {
 
 export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
   const [, navigate] = useLocation();
+  const { isLoaded, isSignedIn } = useAuth();
+  const accessPolicy = useGetSubscriptionAccessPolicy({
+    query: { queryKey: getGetSubscriptionAccessPolicyQueryKey(), staleTime: 15_000 },
+  });
+  const currentPremiumPass = useGetCurrentPremiumPass({
+    query: {
+      queryKey: getGetCurrentPremiumPassQueryKey(),
+      enabled: isSignedIn === true,
+      staleTime: 30_000,
+    },
+    request: { credentials: 'include' },
+  });
   const [listings, setListings] = useState<HotelDirectoryListing[]>(() => {
     const cached = getCachedBangkokHotels();
     return buildHotelDirectory(cached?.places ?? []);
@@ -37,6 +57,7 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [handoffError, setHandoffError] = useState(false);
+  const [lockedPremiumItem, setLockedPremiumItem] = useState<LockedPremiumItem | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -60,6 +81,21 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
   }, []);
 
   const listing = listings.find((hotel) => hotel.id === hotelId);
+  const freeLimit = accessPolicy.data?.freeLimits.hotels ?? 100;
+  const freeHotelIds = useMemo(() => new Set(listings
+    .filter(hasHotelRateSnapshot)
+    .sort((left, right) => left.name.localeCompare(right.name, 'en') || left.id.localeCompare(right.id))
+    .slice(0, freeLimit)
+    .map((hotel) => hotel.id)), [freeLimit, listings]);
+  const premiumEntitlementLoading = !isLoaded
+    || accessPolicy.isPending
+    || (isSignedIn && currentPremiumPass.isPending);
+  const premiumUnlocked = !(accessPolicy.data?.enabled ?? true)
+    || currentPremiumPass.data?.adminAccess === true
+    || currentPremiumPass.data?.pass?.hasPremiumAccess === true;
+  const listingLocked = Boolean(listing
+    && !premiumUnlocked
+    && !freeHotelIds.has(listing.id));
   const intro = listing?.location ?? 'Search hotels by name, area or address';
   const bookingUrl = listing?.website ? websiteHref(listing.website) : undefined;
 
@@ -96,6 +132,17 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
           <div className="hotel-detail-status" role={loadError ? 'alert' : 'status'}>
             {loading ? 'Loading hotel details…' : loadError ? 'Hotel details are temporarily unavailable' : 'Hotel not found'}
           </div>
+        ) : premiumEntitlementLoading ? (
+          <div className="hotel-detail-status" role="status">Checking hotel access…</div>
+        ) : listingLocked ? (
+          <PremiumLockedCard
+            title={listing.name}
+            subtitle={listing.location}
+            imageUrl={listing.imageUrl}
+            imageAlt={listing.imageAlt}
+            feature="Hotels"
+            onUnlock={setLockedPremiumItem}
+          />
         ) : (
           <>
             <div className="hotel-detail-layout">
@@ -165,6 +212,7 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
             </div>
           </>
         )}
+        <PremiumUnlockDialog item={lockedPremiumItem} onClose={() => setLockedPremiumItem(null)} />
       </section>
     </AppShell>
   );

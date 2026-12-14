@@ -752,6 +752,7 @@ export interface PremiumPassPayment {
 }
 
 export interface CurrentPremiumPassResponse {
+  adminAccess: boolean;
   pass: CurrentPremiumPass | null;
   payments: PremiumPassPayment[];
 }
