@@ -815,7 +815,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       return;
     }
     setHotelHandoffError(false);
-    navigate('/map');
+    navigate('/guide');
   }
 
   function findVideoHotel(directoryId: string) {
@@ -853,7 +853,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       return;
     }
     setFoodMapHandoffError(false);
-    navigate('/map');
+    navigate('/guide');
   }
 
   function findStreet(entry: GuideEntry) {
@@ -872,7 +872,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       return;
     }
     setStreetHandoffError(false);
-    navigate('/map');
+    navigate('/guide');
   }
 
   function findPopularPlace(entry: GuideEntry) {
@@ -891,7 +891,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       return;
     }
     setPopularPlaceHandoffError(false);
-    navigate('/map');
+    navigate('/guide');
   }
 
   function clearPopularPlaceFilters() {

@@ -29,7 +29,7 @@ type EmbeddedMessage =
   | { type: 'bkk-home-route-search'; from: string; to: string }
   | {
       type: 'bkk-home-feature-navigation';
-      path: '/guide/metro' | '/guide/metro/info' | '/guide/restaurants' | '/guide/attractions' | '/guide/markets' | '/guide/hotels' | '/map' | '/plan-a-trip' | '/about' | '/privacy-policy' | '/terms-of-use' | '/feedback' | '/subscribe';
+      path: '/guide' | '/guide/metro' | '/guide/metro/info' | '/guide/restaurants' | '/guide/attractions' | '/guide/markets' | '/guide/hotels' | '/plan-a-trip' | '/about' | '/privacy-policy' | '/terms-of-use' | '/feedback' | '/subscribe';
     };
 
 const embeddedHomeHtml = sourceHtml
@@ -522,7 +522,7 @@ export default function Home() {
       }
 
       if (event.data.type === 'bkk-home-feature-navigation') {
-        const allowedPaths = ['/guide/metro', '/guide/metro/info', '/guide/restaurants', '/guide/attractions', '/guide/markets', '/guide/hotels', '/map', '/plan-a-trip', '/about', '/privacy-policy', '/terms-of-use', '/feedback', '/subscribe'];
+        const allowedPaths = ['/guide', '/guide/metro', '/guide/metro/info', '/guide/restaurants', '/guide/attractions', '/guide/markets', '/guide/hotels', '/plan-a-trip', '/about', '/privacy-policy', '/terms-of-use', '/feedback', '/subscribe'];
         if (!allowedPaths.includes(event.data.path)) return;
         const requiresSignIn = ['/subscribe'].includes(event.data.path);
         if (requiresSignIn && (!isLoaded || !isSignedIn)) {
@@ -682,12 +682,12 @@ export default function Home() {
           <Link href="/about" onClick={() => setMenuOpen(false)} aria-current={pathname === '/about' ? 'page' : undefined} data-testid="link-about">{copy.aboutNav}</Link>
           {!isTraveler && isLoaded && (
             <>
-              <Link href="/map" onClick={() => setMenuOpen(false)} data-testid="link-home-guest-map">Map</Link>
+              <Link href="/guide" onClick={() => setMenuOpen(false)} data-testid="link-home-guest-map">Guide</Link>
               <Link href="/plan-a-trip" onClick={() => setMenuOpen(false)} data-testid="link-home-guest-plan-trip">Plan a trip</Link>
             </>
           )}
           {isTraveler && (
-            <Link href="/map" onClick={() => setMenuOpen(false)} data-testid="link-dashboard">Map</Link>
+            <Link href="/guide" onClick={() => setMenuOpen(false)} data-testid="link-dashboard">Guide</Link>
           )}
           {isTraveler && (
             <Link className="home-mobile-menu-link" href="/plan-a-trip" onClick={() => setMenuOpen(false)} data-testid="link-home-mobile-plan-trip">

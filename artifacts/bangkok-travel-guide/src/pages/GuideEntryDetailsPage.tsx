@@ -85,7 +85,7 @@ export function GuideEntryDetailsPage({ category, entryId }: { category: 'Food &
         {entry.officialSource && entry.link && <p className="guide-entry-detail__source"><a href={entry.link} target="_blank" rel="noreferrer">{entry.officialSource} <ArrowUpRight size={14} aria-hidden="true" /></a></p>}
         <div className="guide-entry-detail__actions">
           <Link className="button-secondary" href={categoryPath}><ArrowLeft size={15} aria-hidden="true" /> Back to {category === 'Food & drink' ? 'restaurants' : 'attractions'}</Link>
-          <Link className="button-primary" href="/map">Find on map <MapPin size={15} aria-hidden="true" /></Link>
+          <Link className="button-primary" href="/guide">Find on map <MapPin size={15} aria-hidden="true" /></Link>
         </div>
       </article>
     </AppShell>

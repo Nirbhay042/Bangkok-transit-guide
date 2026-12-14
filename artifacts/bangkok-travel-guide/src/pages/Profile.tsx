@@ -63,7 +63,7 @@ export default function Profile({ showProfileSummary = true }: { showProfileSumm
       category: entry.category,
       searchQuery,
       ...(position ? { position } : {}),
-    })) navigate('/map');
+    })) navigate('/guide');
   }
 
   function openMapSavedLocationOnMap(saved: NonNullable<typeof savedMapLocations.data>['locations'][number]) {
@@ -74,7 +74,7 @@ export default function Profile({ showProfileSummary = true }: { showProfileSumm
       category: saved.category,
       searchQuery: [saved.name, saved.address, 'Bangkok', 'Thailand'].filter(Boolean).join(', ').slice(0, 160),
       position: [saved.latitude, saved.longitude],
-    })) navigate('/map');
+    })) navigate('/guide');
   }
 
   if (!isLoaded) return <div className="page-shell"><LoadingPanel /></div>;
@@ -88,7 +88,12 @@ export default function Profile({ showProfileSummary = true }: { showProfileSumm
   };
 
   return (
-    <AppShell eyebrow="" title={`Good to see you${profile.data?.displayName ? `, ${profile.data.displayName.split(' ')[0]}` : ''}.`} intro="Your saved corners, plans and community contributions live here." className={!showProfileSummary ? 'dashboard-polish' : undefined}>
+    <AppShell
+      eyebrow={showProfileSummary ? '' : 'Bangkok guide'}
+      title={showProfileSummary ? `Good to see you${profile.data?.displayName ? `, ${profile.data.displayName.split(' ')[0]}` : ''}.` : 'Guide'}
+      intro={showProfileSummary ? 'Your saved corners, plans and community contributions live here.' : 'Explore Bangkok places and transit on the map. Your saved places stay private to your account.'}
+      className={!showProfileSummary ? 'dashboard-polish' : undefined}
+    >
       {showProfileSummary && <div className="profile-layout">
         <section className="profile-card">
           <div className="profile-identity">

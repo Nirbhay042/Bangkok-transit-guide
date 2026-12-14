@@ -18,18 +18,18 @@ export default function PublicMapPage() {
   const [, navigate] = useLocation();
 
   if (!isLoaded) {
-    return <AppShell eyebrow="Bangkok map" title="Explore Bangkok on the map"><LoadingPanel /></AppShell>;
+    return <AppShell eyebrow="Bangkok guide" title="Guide"><LoadingPanel /></AppShell>;
   }
 
   if (isSignedIn) return <Profile showProfileSummary={false} />;
 
   return (
     <AppShell
-      eyebrow="Bangkok map"
-      title="Explore Bangkok on the map"
+      eyebrow="Bangkok guide"
+      title="Guide"
       intro="Browse hotels, restaurants, markets, attractions, and transit locations. Search and get directions without signing in."
     >
-      <section className="profile-map-section" aria-label="Public Bangkok map">
+      <section className="profile-map-section" aria-label="Public Bangkok guide map">
         <BangkokInteractiveMap
           enableAddressSearch
           readOnly

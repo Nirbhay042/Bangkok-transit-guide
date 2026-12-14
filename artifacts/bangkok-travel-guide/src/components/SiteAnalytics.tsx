@@ -88,7 +88,7 @@ function getPageKey(path: string): AggregateAnalyticsEventInputPageKey | null {
   if (path.startsWith("/guide/restaurants") || path.startsWith("/guide/food")) return "food";
   if (path.startsWith("/guide/attractions") || path.startsWith("/guide/places")) return "attractions";
   if (path.startsWith("/guide/markets") || path.startsWith("/guide/streets")) return "markets";
-  if (path.startsWith("/map") || path.startsWith("/dashboard")) return "dashboard";
+  if (path === "/guide" || path.startsWith("/map") || path.startsWith("/dashboard")) return "dashboard";
   if (path.startsWith("/profile")) return "profile";
   if (path.startsWith("/plan-a-trip") || path.startsWith("/trips")) return "trips";
   if (path.startsWith("/community")) return "community";

@@ -35,7 +35,7 @@ for (const route of [
   '/guide/attractions/:entryId',
   '/guide/metro',
   '/guide/metro/info',
-  '/map',
+  '/guide',
   '/plan-a-trip',
 ]) {
   if (getRouteMarkup(route).includes('FeatureAccessGate')) {
@@ -65,12 +65,12 @@ for (const prompt of [
     throw new Error(`Public guide write action lost its sign-in prompt: ${prompt}`);
   }
 }
-for (const route of ['/guide/restaurants', '/guide/markets', '/guide/attractions', '/guide/metro', '/guide/metro/info', '/map', '/plan-a-trip']) {
+for (const route of ['/guide/restaurants', '/guide/markets', '/guide/attractions', '/guide/metro', '/guide/metro/info', '/guide', '/plan-a-trip']) {
   if (!urls.some((url) => new URL(url).pathname.replace(/\/+$/, '') === route)) {
     throw new Error(`Expected public page is missing from the sitemap: ${route}`);
   }
 }
-for (const oldRoute of ['/guide/food', '/guide/streets', '/guide/places', '/guide/metro/timings', '/dashboard', '/trips']) {
+for (const oldRoute of ['/guide/food', '/guide/streets', '/guide/places', '/guide/metro/timings', '/map', '/dashboard', '/trips']) {
   if (urls.some((url) => new URL(url).pathname.replace(/\/+$/, '') === oldRoute)) {
     throw new Error(`Legacy route must not appear in the public sitemap: ${oldRoute}`);
   }
@@ -80,7 +80,8 @@ const legacyRedirects = [
   ['/guide/streets', '/guide/markets'],
   ['/guide/places', '/guide/attractions'],
   ['/guide/metro/timings', '/guide/metro'],
-  ['/dashboard', '/map'],
+  ['/map', '/guide'],
+  ['/dashboard', '/guide'],
   ['/trips', '/plan-a-trip'],
 ];
 const restaurantDetail = urls.find((url) => new URL(url).pathname.startsWith('/guide/restaurants/'));
@@ -194,7 +195,7 @@ for (const url of urls) {
   }
 }
 
-for (const route of ['/sign-in', '/sign-up', '/dashboard', '/profile', '/settings', '/trips', '/notifications', '/moderation', '/community', '/photos', '/shared-trips', '/subscribe', '/guide/areas', '/guide/metro/timings']) {
+for (const route of ['/sign-in', '/sign-up', '/map', '/dashboard', '/profile', '/settings', '/trips', '/notifications', '/moderation', '/community', '/photos', '/shared-trips', '/subscribe', '/guide/areas', '/guide/metro/timings']) {
   const html = await readFile(path.join(outputRoot, route.slice(1), 'index.html'), 'utf8');
   if (!html.includes("window.location.hostname.toLowerCase() !== 'bangkoktransitguide.replit.app'")) {
     throw new Error(`Missing Replit-alias redirect guard on private route ${route}`);

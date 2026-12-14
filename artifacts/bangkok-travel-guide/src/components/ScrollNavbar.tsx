@@ -113,13 +113,13 @@ export function ScrollNavbar() {
             <a href="/#bangkok-highlights" onClick={(event) => handleHomeSectionClick(event, 'bangkok-highlights')} aria-current={homeSection === 'places' ? 'page' : undefined}>Attractions</a>
             {isLoaded && isSignedIn && (
               <>
-                <Link href="/map" data-testid="link-scroll-dashboard">Map</Link>
+                <Link href="/guide" data-testid="link-scroll-dashboard">Guide</Link>
                 <Link href="/plan-a-trip" data-testid="link-scroll-plan-trip">Plan a trip</Link>
               </>
             )}
             {isLoaded && !isSignedIn && (
               <>
-                <Link href="/map" data-testid="link-scroll-guest-map">Map</Link>
+                <Link href="/guide" data-testid="link-scroll-guest-map">Guide</Link>
                 <Link href="/plan-a-trip" data-testid="link-scroll-guest-plan-trip">Plan a trip</Link>
               </>
             )}
@@ -133,7 +133,7 @@ export function ScrollNavbar() {
           </>
         ) : isLoaded && isSignedIn ? (
           <>
-            <Link href="/map" aria-current={currentPath === '/map' ? 'page' : undefined} data-testid="link-scroll-dashboard">Map</Link>
+            <Link href="/guide" aria-current={currentPath === '/guide' ? 'page' : undefined} data-testid="link-scroll-dashboard">Guide</Link>
             {travelerNavigationCategories.map((category) => (
               <Link
                 key={category}

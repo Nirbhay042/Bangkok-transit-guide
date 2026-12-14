@@ -348,8 +348,9 @@ function AuthPages() {
           <Route path="/guide/metro/info"><MetroSections section="info" /></Route>
           <Route path="/guide/areas/:slug">{(params) => <FeatureAccessGate feature="Area guides"><AreaGuideDetailPage slug={decodeURIComponent(params.slug)} /></FeatureAccessGate>}</Route>
           <Route path="/guide/areas"><FeatureAccessGate feature="Area guides"><AreaGuidesPage /></FeatureAccessGate></Route>
-          <Route path="/map"><PublicMapPage /></Route>
-          <Route path="/dashboard"><LegacyRouteRedirect to="/map" /></Route>
+          <Route path="/guide"><PublicMapPage /></Route>
+          <Route path="/map"><LegacyRouteRedirect to="/guide" /></Route>
+          <Route path="/dashboard"><LegacyRouteRedirect to="/guide" /></Route>
           <Route path="/sign-in/*?" component={SignInPage} />
           <Route path="/sign-up/*?" component={SignUpPage} />
           <Route path="/profile"><FeatureAccessGate feature="Profile"><Profile /></FeatureAccessGate></Route>

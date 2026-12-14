@@ -41,7 +41,7 @@ function bodyForPage(page, guideEntries, getGuideDetailPath) {
     ['/guide/restaurants', 'Restaurants'],
     ['/guide/attractions', 'Attractions'],
     ['/guide/markets', 'Markets'],
-    ['/map', 'Map'],
+    ['/guide', 'Guide'],
     ['/plan-a-trip', 'Plan a trip'],
   ];
   const navigation = `<nav aria-label="Bangkok guide">${navItems.map(([href, label]) => link(href, label)).join(' · ')}</nav>`;
@@ -76,7 +76,7 @@ function bodyForPage(page, guideEntries, getGuideDetailPath) {
     ? `<section><h2>Plan a rail journey</h2><p>Choose origin and destination stations to view the route drawn on the transit map, with transfer, distance, estimated time, and fare details when available.</p>${link('/guide/metro/info', 'See the transit line map')}</section>`
     : page.path === '/guide/metro/info'
       ? `<section><h2>Use the line map with the route planner</h2><p>Review the schematic line layout, then open the route planner to select stations and see journey details.</p>${link('/guide/metro', 'Open the route planner')}</section>`
-        : page.path === '/map'
+        : page.path === '/guide'
           ? `<section><h2>Explore Bangkok by place</h2><p>Browse public locations and directions. Sign in only when you want to save personal places.</p>${link('/guide/hotels', 'Browse hotels')} · ${link('/guide/restaurants', 'Browse restaurants')}</section>`
           : page.path === '/plan-a-trip'
             ? `<section><h2>Build a personal itinerary</h2><p>Review Bangkok guides before creating a private trip plan.</p>${link('/guide/metro', 'Plan a Metro journey')} · ${link('/guide/attractions', 'Browse attractions')}</section>`

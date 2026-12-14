@@ -7,7 +7,8 @@ export const SEO_ROUTE_REDIRECTS = [
   { from: '/guide/streets', to: '/guide/markets' },
   { from: '/guide/places', to: '/guide/attractions' },
   { from: '/guide/metro/timings', to: '/guide/metro' },
-  { from: '/dashboard', to: '/map' },
+  { from: '/map', to: '/guide' },
+  { from: '/dashboard', to: '/guide' },
   { from: '/trips', to: '/plan-a-trip' },
 ];
 
@@ -105,11 +106,11 @@ export const SEO_PAGES: SeoPageDefinition[] = [
     intro: 'Browse Bangkok attractions by place, area, and available transit information. Each guide includes the practical details currently available for that location.',
   },
   {
-    path: '/map',
-    title: 'Bangkok Map | Hotels, Restaurants & Attractions',
-    description: 'Explore Bangkok hotels, restaurants, markets, attractions, and transit locations on an interactive map. Search places and get directions.',
-    heading: 'Explore Bangkok on the map',
-    intro: 'Browse public Bangkok places, search locations, and get directions. Sign in only to save places to your own map.',
+    path: '/guide',
+    title: 'Bangkok Guide | Bangkok Transit Guide',
+    description: 'Explore Bangkok hotels, restaurants, markets, attractions, and transit in the Bangkok Guide. Search public places and get directions.',
+    heading: 'Guide',
+    intro: 'Explore public Bangkok places, search locations, and get directions. Sign in only to save places to your own map.',
   },
   {
     path: '/plan-a-trip',

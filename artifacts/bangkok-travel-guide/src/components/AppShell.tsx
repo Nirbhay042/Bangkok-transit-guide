@@ -96,7 +96,7 @@ function HomeStyleMobileNavbar({ isTraveler, currentPath, customHeaderLinks, sit
         <a href="/#pricing" onClick={(event) => { event.preventDefault(); goToHomeSection('pricing'); }}>Pricing</a>
         <Link href="/about" onClick={() => setMenuOpen(false)} aria-current={currentPath === '/about' ? 'page' : undefined}>About</Link>
         {customHeaderLinks.map((link) => <CustomNavigationLink key={`${link.label}-${link.href}`} link={link} onClick={() => setMenuOpen(false)} />)}
-        <Link href="/map" onClick={() => setMenuOpen(false)}>Map</Link>
+        <Link href="/guide" onClick={() => setMenuOpen(false)}>Guide</Link>
         <Link className="home-mobile-menu-link" href="/plan-a-trip" onClick={() => setMenuOpen(false)}>Plan a trip</Link>
       </nav>
     </header>
@@ -270,7 +270,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
     || currentPath === '/photos' || currentPath.startsWith('/photos/');
   const shellClasses = [
     'planner-shell',
-    currentPath === '/map' ? 'planner-shell--map-page' : '',
+    currentPath === '/guide' ? 'planner-shell--map-page' : '',
     isTripPath ? 'planner-shell--trip-page' : '',
     currentPath === '/settings' || currentPath === '/admin' || currentPath === '/subscribe' ? 'planner-shell--settings-page' : '',
     isGuideCategoryPage ? 'planner-shell--category-page' : '',
@@ -278,7 +278,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
     className ?? '',
   ].filter(Boolean).join(' ');
   const footerFeatures = [
-    { href: '/map', label: 'Map' },
+    { href: '/guide', label: 'Guide' },
     { href: '/guide/hotels', label: 'Hotels' },
     { href: '/guide/restaurants', label: 'Restaurants' },
     { href: '/guide/metro', label: 'Metro' },
@@ -320,7 +320,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
         <nav ref={navRef} id="planner-main-navigation" className={`planner-nav${mobileNavOpen ? ' open' : ''}`} aria-label="Main navigation">
           {isLoaded && isSignedIn ? (
             <>
-              <Link href="/map" onClick={() => setMobileNavOpen(false)} aria-current={currentPath === '/map' ? 'page' : undefined} className={currentPath === '/map' ? 'nav-current' : undefined} data-testid="link-dashboard">Map</Link>
+              <Link href="/guide" onClick={() => setMobileNavOpen(false)} aria-current={currentPath === '/guide' ? 'page' : undefined} className={currentPath === '/guide' ? 'nav-current' : undefined} data-testid="link-dashboard">Guide</Link>
               {travelerNavigationCategories.map((category) => (
                 <Link
                   key={category}
@@ -338,7 +338,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
             </>
           ) : (
             <>
-              <Link href="/map" onClick={() => setMobileNavOpen(false)} data-testid="link-public-map">Map</Link>
+              <Link href="/guide" onClick={() => setMobileNavOpen(false)} data-testid="link-public-map">Guide</Link>
               {travelerNavigationCategories.map((category) => (
                 <Link
                   key={category}

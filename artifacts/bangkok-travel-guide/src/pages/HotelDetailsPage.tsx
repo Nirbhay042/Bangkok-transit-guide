@@ -78,7 +78,7 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
       ...(listing.imageLicenseUrl ? { imageLicenseUrl: listing.imageLicenseUrl } : {}),
       description: listing.about,
     });
-    if (saved) navigate('/map');
+    if (saved) navigate('/guide');
     else setHandoffError(true);
   }
 
