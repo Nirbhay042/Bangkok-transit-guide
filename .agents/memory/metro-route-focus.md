@@ -27,11 +27,11 @@ When replacing the map source, recalibrate station points and route bends to tha
 
 **How to apply:** Follow the latest map-source direction in metro-map-reference-fidelity.md; do not carry over geometry from a different map layout.
 
-Filter From/To suggestions to station pairs present in the supplied route sheets; after choosing one endpoint, only show its supported counterpart stations. Preserve Thai aliases for searching supported stations and color station and line labels with their line’s color.
+Filter Metro Info From/To suggestions to station pairs present in the latest supplied Metro workbook; after choosing one endpoint, only show its supported counterpart stations. Preserve Thai aliases for searching supported stations and color station and line labels with their line’s color.
 
-**Why:** The route sheets cover fewer stations and pairs than the full map catalog, and the user chose to avoid selections that cannot return workbook fare, distance, and time.
+**Why:** The user wants the workbook's own station coverage and route details, without fabricated metrics for unsupported station pairs.
 
-**How to apply:** Build available station/pair choices from the route matrix, intersect them with the station catalog, preserve catalog order and Thai aliases, and never fabricate metrics for unsupported pairs.
+**How to apply:** Build available station/pair choices from the latest workbook, intersect them with the station catalog, preserve catalog order and Thai aliases, and never fabricate metrics for unsupported pairs.
 
 On the Timing map, tapping a station dot selects it as From first; tapping a different dot next selects To and runs the same route, fare, distance, time, and details flow as the search fields. Keep a tap distinct from a map drag so pan and zoom remain available.
 
@@ -45,14 +45,14 @@ The Metro Info calculator must use the same station catalog, line colors, fare c
 
 **How to apply:** Keep the embedded Info calculator synchronized with the parent planner and send it the shared station list before users open either station picker.
 
-Google Maps transit estimates are the source for distance and total journey duration for a selected station pair. Do not show spreadsheet distance/time values. Treat the duration as a transit estimate, not a live train timetable; it may include waiting, transfers, and walking. Keep fares strictly on the user's supplied line formulas.
+Use the selected workbook route's distance and journey time; do not request or substitute Google Maps estimates on the Metro route calculator.
 
-**Why:** The user explicitly asked to replace the existing distance/time display with Google Maps values while leaving the fare formula unchanged.
+**Why:** The user asked that route, fare, distance, and time all match the supplied workbook.
 
-**How to apply:** Request Google estimates only after both stations are selected, visibly attribute the values to Google Maps, and show them as unavailable if Google cannot return them. Never fall back to spreadsheet metrics or alter fare calculations.
+**How to apply:** Keep primary and alternate metrics attached to their exact workbook records and label the time as an estimate, not a live timetable.
 
-Rank the primary and alternate Metro paths in this strict order: fewer interchanges, lower fare, then fewer intermediate stations. If all three tie, use map geometry only as a deterministic tie-breaker. Google duration is for the station pair, not each candidate path, so show it separately and do not use it to rank paths unless comparable route-specific times become available.
+Rank workbook alternatives in this strict order: fewer interchanges, lower workbook fare, fewer intermediate stations, then shorter workbook time. Use distance only to break a complete tie.
 
-**Why:** The user explicitly chose this priority order and approved showing Google's station-pair time separately when route-specific times are unavailable.
+**Why:** The user selected transfers, fare, stops, and time in that priority order; the workbook now provides candidate-specific values for each.
 
-**How to apply:** Evaluate distinct connected map paths with the supplied fare formulas; prefer a known fare over an unavailable fare only when interchange counts tie. Count ride hops excluding the origin as intermediate stops, and keep the Google transit duration separate from the path ranking.
+**How to apply:** Sort the workbook's distinct route records by the selected priority, then draw their ordered station paths on the stitched map without replacing workbook metrics.

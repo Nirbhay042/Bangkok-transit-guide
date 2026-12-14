@@ -829,3 +829,189 @@ export function findStitchedRouteByLineGroups(
   groupedRouteCache.set(cacheKey, route);
   return route;
 }
+
+export type WorkbookRoutePathStep = {
+  stations: string[];
+  transferToLine?: string;
+};
+
+function stationNameOnLine(names: string[], line: string): string | null {
+  const { byStation } = getStitchedMapGraph();
+  const linePrefix = `${line}::`;
+  for (const name of names) {
+    const direct = byStation.get(name.toLocaleLowerCase())?.find((id) => id.startsWith(linePrefix));
+    if (direct) return stationOf(direct);
+  }
+  for (const name of names) {
+    for (const alias of namesConnectedByAlias(name)) {
+      const linked = byStation.get(alias)?.find((id) => id.startsWith(linePrefix));
+      if (linked) return stationOf(linked);
+    }
+  }
+  return null;
+}
+
+function appendWorkbookLineLeg(
+  route: RouteEdge[],
+  fromName: string,
+  toName: string,
+  line: string,
+): { line: string; station: string } | null {
+  const exactFromName = stationNameOnLine([fromName], line);
+  const exactToName = stationNameOnLine([toName], line);
+  const direct = findStitchedRouteOnLine(fromName, toName, line);
+  if (direct) {
+    if (!direct.length && exactFromName && exactToName && exactFromName !== exactToName) {
+      const aliasTransfer = findTransferBetween(line, exactFromName, line, exactToName);
+      if (aliasTransfer) {
+        route.push(aliasTransfer);
+        return { line, station: exactToName };
+      }
+    }
+    if (direct.length && exactFromName && direct[0]!.from.toLocaleLowerCase() !== exactFromName) {
+      const aliasTransfer = findTransferBetween(line, exactFromName, line, direct[0]!.from);
+      if (!aliasTransfer) return null;
+      route.push(aliasTransfer);
+    }
+    route.push(...direct);
+    const reached = direct.at(-1)?.to ?? exactFromName ?? toName;
+    if (exactToName && reached.toLocaleLowerCase() !== exactToName) {
+      const aliasTransfer = findTransferBetween(line, reached, line, exactToName);
+      if (!aliasTransfer) return null;
+      route.push(aliasTransfer);
+    }
+    return { line, station: exactToName ?? direct.at(-1)?.to ?? stationNameOnLine([toName], line) ?? toName };
+  }
+
+  const alternativeLines = STITCHED_MAP_LINES
+    .map((candidate) => candidate.key)
+    .filter((candidate) => candidate !== line);
+  const options = alternativeLines.flatMap((candidate) => {
+    const fromStation = stationNameOnLine([fromName], candidate);
+    const toStation = stationNameOnLine([toName], candidate);
+    if (!fromStation || !toStation) return [];
+    const candidateRoute = findStitchedRouteOnLine(fromStation, toStation, candidate);
+    return candidateRoute ? [{ line: candidate, fromStation, route: candidateRoute }] : [];
+  }).sort((left, right) => (
+    left.route.length - right.route.length
+    || left.line.localeCompare(right.line)
+  ));
+  const alternative = options[0];
+  if (!alternative) return null;
+
+  const currentStationOnNewLine = stationNameOnLine([fromName], alternative.line);
+  if (!currentStationOnNewLine) return null;
+  const transfer = findTransferBetween(line, fromName, alternative.line, currentStationOnNewLine);
+  if (route.length && !transfer) return null;
+  if (transfer) route.push(transfer);
+
+  if (alternative.route.length) {
+    const legFrom = alternative.route[0]!.from.toLocaleLowerCase();
+    if (legFrom !== alternative.fromStation.toLocaleLowerCase()) return null;
+    route.push(...alternative.route);
+  }
+  return {
+    line: alternative.line,
+    station: alternative.route.at(-1)?.to ?? alternative.fromStation,
+  };
+}
+
+/**
+ * Reconstructs the workbook's ordered station itinerary on the stitched map.
+ * Fare, distance, time and transfer counts stay sourced from the workbook; this
+ * function only resolves its listed station path into the map's original geometry.
+ */
+export function findWorkbookRouteOnStitchedMap(
+  fromName: string,
+  toName: string,
+  fromLine: string,
+  toLine: string,
+  intermediatePath: WorkbookRoutePathStep[],
+): RouteEdge[] | null {
+  if (!fromName.trim() || !toName.trim() || fromName.toLocaleLowerCase() === toName.toLocaleLowerCase()) {
+    return null;
+  }
+
+  const route: RouteEdge[] = [];
+  let currentLine = fromLine;
+  let currentStation = stationNameOnLine([fromName], currentLine) ?? fromName.toLocaleLowerCase();
+  let started = false;
+
+  for (const step of intermediatePath) {
+    if (!step.stations.length) continue;
+    if (step.transferToLine) {
+      let transferFrom = stationNameOnLine(step.stations, currentLine);
+      const transferTo = stationNameOnLine(step.stations, step.transferToLine);
+      if (!transferFrom || !transferTo) return null;
+      const before = appendWorkbookLineLeg(route, currentStation, transferFrom, currentLine);
+      if (!before) return null;
+      currentLine = before.line;
+      currentStation = before.station;
+      transferFrom = stationNameOnLine(step.stations, currentLine);
+      if (!transferFrom) return null;
+      const transfer = findTransferBetween(currentLine, transferFrom, step.transferToLine, transferTo);
+      if (!transfer) return null;
+      route.push(transfer);
+      currentLine = step.transferToLine;
+      currentStation = transferTo;
+      started = true;
+      continue;
+    }
+
+    const nextStation = stationNameOnLine(step.stations, currentLine);
+    if (nextStation) {
+      const next = appendWorkbookLineLeg(route, currentStation, nextStation, currentLine);
+      if (!next) return null;
+      currentLine = next.line;
+      currentStation = next.station;
+      started ||= route.length > 0;
+      continue;
+    }
+
+    const alternative = STITCHED_MAP_LINES
+      .map((candidate) => candidate.key)
+      .filter((candidate) => candidate !== currentLine)
+      .map((candidate) => ({
+        line: candidate,
+        fromStation: stationNameOnLine([currentStation], candidate),
+        toStation: stationNameOnLine(step.stations, candidate),
+      }))
+      .filter((candidate): candidate is { line: string; fromStation: string; toStation: string } => (
+        Boolean(candidate.fromStation && candidate.toStation)
+      ))
+      .map((candidate) => ({
+        ...candidate,
+        path: findStitchedRouteOnLine(candidate.fromStation, candidate.toStation, candidate.line),
+      }))
+      .filter((candidate) => candidate.path !== null)
+      .sort((left, right) => (
+        left.path!.length - right.path!.length || left.line.localeCompare(right.line)
+      ))[0];
+    if (!alternative) return null;
+
+    const transfer = findTransferBetween(currentLine, currentStation, alternative.line, alternative.fromStation);
+    if (started && !transfer) return null;
+    if (transfer) route.push(transfer);
+    route.push(...alternative.path!);
+    currentLine = alternative.line;
+    currentStation = alternative.path!.at(-1)?.to ?? alternative.fromStation;
+    started ||= route.length > 0;
+  }
+
+  const destinationOnCurrentLine = stationNameOnLine([toName], currentLine);
+  if (destinationOnCurrentLine) {
+    const finalLeg = appendWorkbookLineLeg(route, currentStation, destinationOnCurrentLine, currentLine);
+    if (finalLeg) return route;
+  }
+
+  const destinationOnWorkbookLine = stationNameOnLine([toName], toLine);
+  if (!destinationOnWorkbookLine) return null;
+  const transferFrom = stationNameOnLine([...namesConnectedByAlias(toName)], currentLine);
+  if (!transferFrom) return null;
+  const finalLeg = appendWorkbookLineLeg(route, currentStation, transferFrom, currentLine);
+  if (!finalLeg) return null;
+  const transfer = findTransferBetween(finalLeg.line, transferFrom, toLine, destinationOnWorkbookLine);
+  if (!transfer) return null;
+  route.push(transfer);
+  return route;
+}

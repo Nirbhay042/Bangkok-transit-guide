@@ -19,8 +19,10 @@ import { useLanguage } from '../i18n/LanguageProvider';
 import { mapUiTranslations } from '../i18n/templateTranslations';
 import { metroFieldTranslations } from '../i18n/metroFieldTranslations';
 import {
-  getSupportedRouteStations,
-} from '../data/metro-route-options';
+  getMetroWorkbookRouteCandidates,
+  getMetroWorkbookStations,
+  type MetroWorkbookRoute,
+} from '../data/metro-route-workbook';
 import { trackAnalyticsFeature } from '../lib/siteAnalyticsEvents';
 import {
   buildMetroPlannerLines,
@@ -32,10 +34,8 @@ import {
 import { STITCHED_MAP_HEIGHT, STITCHED_MAP_WIDTH } from '../data/stitched-map-geometry';
 import { MetroSchematicMap } from './MetroSchematicMap';
 import { PremiumUnlockDialog, type LockedPremiumItem } from './PremiumUnlock';
-import { fetchGoogleTransitMetrics, type GoogleTransitMetrics } from '../lib/bangkok-routing';
 import {
-  findRankedStitchedRoutes,
-  findStitchedRoute,
+  findWorkbookRouteOnStitchedMap,
   getConnectedStitchedMapStationNames,
   getStitchedMapStationNames,
   getStationAnchor,
@@ -43,7 +43,6 @@ import {
   listStationAnchors,
   type RouteEdge,
 } from '../lib/stitched-map-route';
-import { calculateOfficialAdultFare } from '../lib/metro-fares';
 import { useAuth } from '../lib/auth-client';
 import './MetroSections.css';
 
@@ -355,10 +354,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
   } | null>(null);
   const [quotaRetry, setQuotaRetry] = useState(0);
   const quotaRequestRef = useRef<{ pairKey: string; userId: string | null; requestId: string } | null>(null);
-  const [googleMetricsState, setGoogleMetricsState] = useState<{
-    status: 'idle' | 'loading' | 'ready' | 'error';
-    metrics: GoogleTransitMetrics | null;
-  }>({ status: 'idle', metrics: null });
   const [routeChoice, setRouteChoice] = useState<{ pairKey: string; choice: 'primary' | 'alternate' } | null>(null);
   const [isRouteSheetExpanded, setIsRouteSheetExpanded] = useState(false);
   const routeSheetExpandedRef = useRef(false);
@@ -379,17 +374,11 @@ export function MetroSections({ section }: { section: MetroSection }) {
   }, []);
   useEffect(() => {
     if (section !== 'info') return;
-    let active = true;
-    setInfoStationChoices({ from: [], to: [], ready: false });
-    void Promise.all([
-      getSupportedRouteStations(selectedTo?.name),
-      getSupportedRouteStations(selectedFrom?.name),
-    ]).then(([from, to]) => {
-      if (active) setInfoStationChoices({ from, to, ready: true });
-    }).catch(() => {
-      if (active) setInfoStationChoices({ from: [], to: [], ready: true });
+    setInfoStationChoices({
+      from: getMetroWorkbookStations(selectedTo?.name),
+      to: getMetroWorkbookStations(selectedFrom?.name),
+      ready: true,
     });
-    return () => { active = false; };
   }, [section, selectedFrom?.name, selectedTo?.name]);
   const [mapCopyStatus, setMapCopyStatus] = useState('');
   const [lockedPremiumItem, setLockedPremiumItem] = useState<LockedPremiumItem | null>(null);
@@ -454,29 +443,48 @@ export function MetroSections({ section }: { section: MetroSection }) {
     setRouteSheetExpanded(!routeSheetExpandedRef.current);
   }
 
-  const hasAvailableMapRoute = useMemo(() => (
-    Boolean(
-      selectedFrom
-      && selectedTo
-      && selectedFrom.name !== selectedTo.name
-      && findStitchedRoute(selectedFrom.name, selectedTo.name),
-    )
-  ), [selectedFrom?.name, selectedTo?.name]);
+  const workbookRouteCandidates = useMemo(() => {
+    if (!selectedFrom || !selectedTo || selectedFrom.name === selectedTo.name) return null;
+    return getMetroWorkbookRouteCandidates(selectedFrom.name, selectedTo.name);
+  }, [selectedFrom?.name, selectedTo?.name]);
+  const hasAvailableMapRoute = Boolean(workbookRouteCandidates?.length);
   const mapRouteOptions = useMemo(() => {
-    if (!selectedFrom || !selectedTo || selectedFrom.name === selectedTo.name || !routeQuotaAllowsPair) {
+    if (!workbookRouteCandidates?.length || !selectedFrom || !selectedTo || !routeQuotaAllowsPair) {
       return { primary: null, alternate: null };
     }
-    return findRankedStitchedRoutes(selectedFrom.name, selectedTo.name);
-  }, [selectedFrom, selectedTo, routeQuotaAllowsPair]);
+    const mapped: Array<{ data: MetroWorkbookRoute; route: RouteEdge[] }> = [];
+    const seenRoutes = new Set<string>();
+    let highestRankedCandidate: { data: MetroWorkbookRoute; route: RouteEdge[] | null } | null = null;
+    for (const candidate of workbookRouteCandidates) {
+      const route = findWorkbookRouteOnStitchedMap(
+        selectedFrom.name,
+        selectedTo.name,
+        candidate.fromLine,
+        candidate.toLine,
+        candidate.intermediatePath,
+      );
+      if (!highestRankedCandidate) highestRankedCandidate = { data: candidate, route };
+      if (!route?.length) continue;
+      const signature = route.map((edge) => (
+        `${edge.line}:${edge.from}>>${edge.to}:${edge.points[0]?.x},${edge.points[0]?.y}:${edge.points.at(-1)?.x},${edge.points.at(-1)?.y}`
+      )).join('|');
+      if (seenRoutes.has(signature)) continue;
+      seenRoutes.add(signature);
+      mapped.push({ data: candidate, route });
+      if (mapped.length === 2) break;
+    }
+    return {
+      primary: mapped[0] ?? highestRankedCandidate,
+      alternate: mapped[1] ?? null,
+    };
+  }, [workbookRouteCandidates, selectedFrom?.name, selectedTo?.name, routeQuotaAllowsPair]);
   const isAlternateRouteSelected = routeChoice?.pairKey === routePairKey && routeChoice.choice === 'alternate';
-  const route = isAlternateRouteSelected
+  const selectedMapOption = isAlternateRouteSelected
     ? mapRouteOptions.alternate ?? mapRouteOptions.primary
     : mapRouteOptions.primary;
-  const alternateFare = useMemo(
-    () => calculateOfficialAdultFare(mapRouteOptions.alternate),
-    [mapRouteOptions.alternate],
-  );
-  const hasConnectedMapRoute = Boolean(route);
+  const route = selectedMapOption?.route ?? null;
+  const selectedRouteData = selectedMapOption?.data ?? null;
+  const alternateFare = mapRouteOptions.alternate?.data.fareTHB;
   const routeStationNames = useMemo(() => {
     const names = new Set<string>();
     route?.forEach((edge) => {
@@ -490,10 +498,13 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const displayedRouteLegs = useMemo(() => {
     return route ? verticalRouteLegs : [];
   }, [route, verticalRouteLegs]);
-  const selectedFare = useMemo(
-    () => calculateOfficialAdultFare(route),
-    [route],
-  );
+  const selectedFare = selectedRouteData
+    ? {
+      status: 'available' as const,
+      total: selectedRouteData.fareTHB,
+      legs: [{ label: 'Workbook route', fare: selectedRouteData.fareTHB }],
+    }
+    : null;
   const routeMetricLabels = {
     distance: mapUiTranslations[locale].Distance ?? 'Distance',
     time: mapUiTranslations[locale]['Estimated time'] ?? 'Estimated time',
@@ -506,24 +517,17 @@ export function MetroSections({ section }: { section: MetroSection }) {
     expand: mapUiTranslations[locale]['Expand route details'] ?? 'Expand route details',
     collapse: mapUiTranslations[locale]['Collapse route details'] ?? 'Collapse route details',
   };
-  const googleMetrics = googleMetricsState.metrics;
-  const compactRouteDistance = googleMetricsState.status === 'loading'
-    ? '…'
-    : googleMetrics
-      ? googleMetrics.distanceMeters >= 1_000
-        ? `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(googleMetrics.distanceMeters / 1_000)} km`
-        : `${new Intl.NumberFormat(locale).format(Math.round(googleMetrics.distanceMeters))} m`
-      : routeMetricLabels.unavailable;
-  const compactRouteTime = googleMetricsState.status === 'loading'
-    ? '…'
-    : googleMetrics
-      ? `${new Intl.NumberFormat(locale).format(Math.max(1, Math.round(googleMetrics.durationMillis / 60_000)))} min`
-      : routeMetricLabels.unavailable;
+  const compactRouteDistance = selectedRouteData
+    ? `${new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(selectedRouteData.distanceKm)} km`
+    : routeMetricLabels.unavailable;
+  const compactRouteTime = selectedRouteData
+    ? `${new Intl.NumberFormat(locale).format(selectedRouteData.timeMinutes)} min`
+    : routeMetricLabels.unavailable;
   const compactRouteFare = selectedFare?.status === 'available' ? `฿${selectedFare.total}` : '—';
-  const compactAlternateFare = alternateFare?.status === 'available' ? `฿${alternateFare.total}` : 'Fare unavailable';
+  const compactAlternateFare = alternateFare === undefined ? 'Fare unavailable' : `฿${alternateFare}`;
   const routeLegsFromStart = displayedRouteLegs.slice().reverse();
   const showRouteSheet = Boolean(
-    selectedFrom && selectedTo && routeQuotaAllowsPair && !routeDataLoading && route,
+    selectedFrom && selectedTo && routeQuotaAllowsPair && !routeDataLoading && selectedRouteData,
   );
 
   function postInfoGuideState() {
@@ -539,6 +543,10 @@ export function MetroSections({ section }: { section: MetroSection }) {
       fare: selectedFare,
       distance: compactRouteDistance,
       time: compactRouteTime,
+      transferCount: selectedRouteData?.transfers ?? null,
+      hasWorkbookRoute: Boolean(selectedRouteData),
+      routeMapAvailable: Boolean(route?.length),
+      workbookItinerary: selectedRouteData?.intermediateStations ?? '',
     }, '*');
   }
 
@@ -635,21 +643,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
     return () => { active = false; };
   }, [selectedFrom, selectedTo, hasAvailableMapRoute, isOnline, routePairKey, quotaRetry, userId]);
 
-  useEffect(() => {
-    let active = true;
-    if (!selectedFrom || !selectedTo || selectedFrom.name === selectedTo.name || !hasConnectedMapRoute) {
-      setGoogleMetricsState({ status: 'idle', metrics: null });
-      return () => { active = false; };
-    }
-
-    setGoogleMetricsState({ status: 'loading', metrics: null });
-    void fetchGoogleTransitMetrics(selectedFrom.name, selectedTo.name).then((metrics) => {
-      if (active) setGoogleMetricsState({ status: 'ready', metrics });
-    }).catch(() => {
-      if (active) setGoogleMetricsState({ status: 'error', metrics: null });
-    });
-    return () => { active = false; };
-  }, [selectedFrom?.name, selectedTo?.name, hasConnectedMapRoute, isOnline]);
   function selectFromStation(station: Station | null) {
     setSelectedFrom(station);
     setRouteChoice(null);
@@ -1157,7 +1150,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                   <div className={`metro-route-sheet__body${displayedRouteLegs.length ? ' has-route-legs' : ''}`}>
                     <div className="metro-route-summary__heading-row">
                       <div className="metro-route-summary__heading">
-                        {isAlternateRouteSelected ? 'Alternate map route' : 'Recommended map route'}
+                        {isAlternateRouteSelected ? 'Alternate workbook route' : 'Recommended workbook route'}
                       </div>
                       {mapRouteOptions.alternate && (
                         <button
@@ -1226,9 +1219,9 @@ export function MetroSections({ section }: { section: MetroSection }) {
                           {offlineText('Metro map, station search, routes and fares use built-in data. Live timetable updates need internet.')}
                         </p>
                       )}
-                      {googleMetrics?.source === 'cached' && (
-                        <p className="metro-offline-note" role="status">
-                          {offlineText('Distance and time are from the last saved Google transit estimate.')}
+                      {!route && selectedRouteData && (
+                        <p className="metro-offline-note" role="status" data-testid="metro-route-map-unavailable">
+                          The workbook itinerary is available, but it could not be matched exactly to the map. Fare, distance, time and stops below still use the workbook.
                         </p>
                       )}
                       <dl className="metro-route-metrics" data-testid="metro-route-metrics">
@@ -1247,12 +1240,20 @@ export function MetroSections({ section }: { section: MetroSection }) {
                           <strong className="metro-route-fare__total">฿{selectedFare.total}</strong>
                         ) : (
                           <span className="metro-route-fare__unavailable">
-                            {selectedFare?.status === 'unavailable'
-                              ? `Fare formula unavailable for: ${selectedFare.lines.join(', ')}`
-                              : 'Fare unavailable'}
+                            Fare unavailable
                           </span>
                         )}
                       </div>
+                      {selectedRouteData && (
+                        <>
+                          <p className="metro-route-source-description" data-testid="metro-route-counts">
+                            {selectedRouteData.transfers} transfers · {selectedRouteData.intermediateCount} intermediate stops
+                          </p>
+                          <p className="metro-route-source-description" data-testid="metro-route-itinerary">
+                            Via: {selectedRouteData.intermediateStations}
+                          </p>
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>

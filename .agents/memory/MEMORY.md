@@ -19,9 +19,9 @@
 - [Street guide filter taxonomy](street-guide-filter-taxonomy.md) — group street cards by their primary “why famous” theme, not geographic area.
 - [Directory shuffle timing](directory-shuffle-timing.md) — keep card order stable across page visits; reshuffle only on a full browser refresh.
 - [Mobile-first guide UI](mobile-first-guide-ui.md) — prioritize phones and reuse the existing planner navigation across Admin/Premium as well as Map/Hotels.
-- [Metro route focus](metro-route-focus.md) — rank routes by interchanges, fare, and stops; show endpoint-level Google time separately.
-- [Metro fare policy](metro-fare-policy.md) — use user-supplied formulas or verified operator fares; never infer missing fares.
-- [Metro route data source](metro-route-data-source.md) — use the map graph and new user-supplied data; don't use the prior Excel route matrix.
+- [Metro route focus](metro-route-focus.md) — rank workbook routes by transfers, fare, stops, then per-route time; use map geometry only to draw them.
+- [Metro fare policy](metro-fare-policy.md) — use each selected route’s fare from the latest Metro workbook; do not recalculate it.
+- [Metro route data source](metro-route-data-source.md) — the latest workbook supplies route paths, fares, distances, and times; map geometry only renders those paths.
 - [Metro map reference fidelity](metro-map-reference-fidelity.md) — use the latest stitched map with background removed; align every interaction to its station positions.
 - [Transit PDF redactions](metro-pdf-redaction.md) — capture Pink Line geometry before redacting corner panels; redaction removes its original path.
 - [Load-test environment](load-test-environment.md) — Replit Preview is not a rigorous load-test target; use a separate isolated deployment/project for staging load tests.
