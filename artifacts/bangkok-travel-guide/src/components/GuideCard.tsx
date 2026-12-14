@@ -319,11 +319,9 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       {entry.category === 'Food & drink' && onFindFood && <button type="button" className="button-primary street-card__find" onClick={() => onFindFood(entry)} aria-label={`Find ${entry.name} on the dashboard map`} data-testid={`button-find-food-${entry.id}`}><MapPin size={14} />Find my place</button>}
       {entry.category !== 'Places to see' && entry.station && <span className="station-pill"><Waves size={12} />{entry.station}</span>}
       {entry.category !== 'Places to see' && entry.link && <a className="card-link" href={entry.link} target="_blank" rel="noopener noreferrer" data-testid={`link-guide-${entry.id}`}>{entry.category === 'Hotels' ? `Official site · ${entry.officialSource ?? 'hotel information'}` : 'More information'} <ArrowUpRight size={13} /></a>}
-       {isFoodCard
-         ? foodRatingAction
-         : showEarlyReviewAction
+        {!isFoodCard && (showEarlyReviewAction
         ? <div className="traveler-note-card-action">{reviewToggle}{reviewsOpen && reviewPanel}</div>
-        : <>{reviewToggle}{reviewsOpen && reviewPanel}</>}
+         : <>{reviewToggle}{reviewsOpen && reviewPanel}</>)}
     </>
   );
   const photoPlaceholderLabel = isHotel
@@ -346,6 +344,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
         {photoGallery}
         {cardContent}
       </>}
+      {isFoodCard && foodRatingAction}
     </article>
   );
 }

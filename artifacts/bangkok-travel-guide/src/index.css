@@ -5426,7 +5426,10 @@ main[style*="min-height: 100dvh"] {
 .guide-card--food .street-card__find {
   margin-top: 7px;
 }
-.guide-card--food .food-rating-card-action { margin-top:8px; }
+.guide-card--food .food-rating-card-action {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
 .food-rating-card-action { margin-top:8px; padding-top:6px; border-top:1px solid #e3ddcf; }
 .food-rating-toggle { width:100%; display:flex; align-items:center; gap:7px; padding:7px 0; border:0; color:#356257; background:transparent; cursor:pointer; font:600 11px/1.35 var(--app-font-sans); text-align:left; }
 .food-rating-toggle svg { color:#8f62d2; }
