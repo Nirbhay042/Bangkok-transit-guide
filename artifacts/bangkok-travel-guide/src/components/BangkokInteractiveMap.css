@@ -405,6 +405,8 @@
   padding: 12px;
   background: var(--map-paper);
 }
+.bangkok-map--address-search:not(.is-routing) .bangkok-map__route { display: none; }
+.bangkok-map--address-search.is-routing .bangkok-map__route { display: grid; }
 .bangkok-map__route-title { display: flex; align-items: center; gap: 8px; font: 500 16px var(--app-font-serif, Georgia, serif); }
 .bangkok-map__route-title svg { color: var(--map-rust); }
 .bangkok-map__route-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 9px; width: 100%; min-width: 0; }

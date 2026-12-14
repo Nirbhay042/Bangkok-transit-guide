@@ -252,7 +252,7 @@ export default function BangkokInteractiveMap({
 }: Props) {
   const { locale } = useLanguage();
   const queryClient = useQueryClient();
-  const isFocusedGuideMap = mapProvider === 'mapbox' && enableAddressSearch;
+  const isBangkokGuideMap = mapProvider === 'mapbox' && enableAddressSearch;
   const activeMapBounds = mapProvider === 'mapbox' ? BANGKOK_CITY_BOUNDS : WORLD_MAP_BOUNDS;
   const activeMapMinZoom = mapProvider === 'mapbox' ? 9 : MAP_MIN_ZOOM;
   const [mapPlacesCache] = useState(() => getCachedDashboardMapPlaces());
@@ -2013,7 +2013,7 @@ export default function BangkokInteractiveMap({
     <section
       className={[
         'bangkok-map',
-        isFocusedGuideMap ? 'bangkok-map--focused' : '',
+        enableAddressSearch ? 'bangkok-map--address-search' : '',
         routePlannerOpen ? 'is-routing' : '',
         selectedMapPlace || selectedGeocodedLocation || clickedMapLocation ? 'has-selection' : '',
       ].filter(Boolean).join(' ')}
@@ -2064,7 +2064,7 @@ export default function BangkokInteractiveMap({
             type="button"
             onClick={() => setRoutePlannerOpen((open) => !open)}
             aria-expanded={routePlannerOpen}
-            aria-controls={isFocusedGuideMap ? 'bangkok-map-route-planner' : undefined}
+            aria-controls="bangkok-map-route-planner"
             data-testid="button-map-open-directions"
           >
             <Navigation size={15} aria-hidden="true" />
@@ -2351,7 +2351,7 @@ export default function BangkokInteractiveMap({
             rasterOnly={!map3dEnabled}
             maxBounds={activeMapBounds}
             minZoom={activeMapMinZoom}
-            visiblePlaces={isFocusedGuideMap && activeCategory === 'All' ? [] : visibleMapPlaces}
+            visiblePlaces={isBangkokGuideMap && activeCategory === 'All' ? [] : visibleMapPlaces}
             pinnedMapLocations={visiblePinnedMapLocations}
             routeCoordinates={selectedRoute?.status === 'ready' ? selectedRoute.coordinates : undefined}
             trackingTrailCoordinates={trackingTrailCoordinates}
@@ -2582,7 +2582,7 @@ export default function BangkokInteractiveMap({
         {locationStatus.kind === 'error' && <button type="button" className="bangkok-map__status-dismiss" aria-label="Dismiss message" onClick={() => setLocationStatus(null)}><X size={14} /></button>}
       </div>}
 
-      <div className="bangkok-map__route" id={isFocusedGuideMap ? 'bangkok-map-route-planner' : undefined}>
+      <div className="bangkok-map__route" id="bangkok-map-route-planner">
         <div className="bangkok-map__route-title"><Navigation size={16} /><span>Plan a route</span></div>
         <div className="bangkok-map__route-fields">
           <label>Your location
