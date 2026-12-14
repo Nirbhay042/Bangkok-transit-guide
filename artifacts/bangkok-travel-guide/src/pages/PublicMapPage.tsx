@@ -21,7 +21,7 @@ export default function PublicMapPage() {
     return <AppShell eyebrow="Bangkok guide" title="Guide"><LoadingPanel /></AppShell>;
   }
 
-  if (isSignedIn) return <Profile showProfileSummary={false} />;
+  if (isSignedIn) return <Profile showProfileSummary={false} mapProvider="mapbox" />;
 
   return (
     <AppShell
@@ -33,6 +33,7 @@ export default function PublicMapPage() {
         <BangkokInteractiveMap
           enableAddressSearch
           readOnly
+          mapProvider="mapbox"
           onOpenGuideCategory={(category) => navigate(`/guide/${guideSlugs[category]}`)}
         />
       </section>

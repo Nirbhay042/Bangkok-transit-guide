@@ -3,6 +3,7 @@ import { AlertCircle, Bookmark, Check, Expand, Layers, LocateFixed, MapPin, Navi
 import { useQueryClient } from '@tanstack/react-query';
 import './BangkokInteractiveMap.css';
 import GoogleMapsDashboardCanvas, { type GoogleMapsEngineStatus } from './GoogleMapsDashboardCanvas';
+import MapboxDashboardCanvas from './MapboxDashboardCanvas';
 import MapLibreDashboardCanvas from './MapLibreDashboardCanvas';
 import { BANGKOK_CITY_BOUNDS, bangkokMapPlaces, isPointInBangkok, mapCategories, type BangkokMapPlace, type MapCategory } from '../data/bangkok-map';
 import type { GuideCategory } from '../data/guide';
@@ -37,10 +38,15 @@ import { formatRouteDistance, formatRouteDuration, type RouteMode } from '../lib
 import { calculateOpenMapRoute, routeAlternativeCoordinates } from '../lib/open-source-map-api';
 import type { MapRouteAlternative, MapTransitLeg } from '@workspace/api-client-react';
 import RouteComparisonPanel from './RouteComparisonPanel';
-import type { MapTheme } from '../lib/mapbox-styles';
+import { getMapStyleUrl, type MapTheme } from '../lib/mapbox-styles';
 import type { MapFeatureClickDetails, PinnedMapLocationMarker } from './OpenStreetMapCanvas';
 
-type Props = { onOpenGuideCategory(category: GuideCategory): void; enableAddressSearch?: boolean; readOnly?: boolean };
+type Props = {
+  onOpenGuideCategory(category: GuideCategory): void;
+  enableAddressSearch?: boolean;
+  readOnly?: boolean;
+  mapProvider?: 'auto' | 'mapbox';
+};
 type TravelMode = RouteMode | 'transit';
 type LocationStatus = { kind: 'success' | 'error'; message: string } | null;
 type ManualMode = 'map' | null;
@@ -238,7 +244,12 @@ function bearingDegrees([lat1, lng1]: [number, number], [lat2, lng2]: [number, n
   return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
 }
 
-export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddressSearch = false, readOnly = false }: Props) {
+export default function BangkokInteractiveMap({
+  onOpenGuideCategory,
+  enableAddressSearch = false,
+  readOnly = false,
+  mapProvider = 'auto',
+}: Props) {
   const { locale } = useLanguage();
   const queryClient = useQueryClient();
   const [mapPlacesCache] = useState(() => getCachedDashboardMapPlaces());
@@ -372,6 +383,9 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     }
   }, [pinnedMapLocations]);
   const updateMapEngineStatus = useCallback((status: GoogleMapsEngineStatus) => setMapEngineStatus(status), []);
+  const updateMapboxEngineStatus = useCallback((status: 'loading' | 'ready' | 'raster' | 'error') => {
+    updateMapEngineStatus(status === 'raster' ? 'ready' : status);
+  }, [updateMapEngineStatus]);
   const updateMapLibreEngineStatus = useCallback((status: GoogleMapsEngineStatus) => {
     setMapEngineStatus(status);
     if (status === 'error') {
@@ -382,14 +396,17 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
   const updateMapFeatureNotice = useCallback((message: string) => setMapFeatureNotice(message), []);
   const chooseMapTheme = useCallback((theme: MapTheme) => {
     setMapTheme(theme);
-    if (theme === 'streets' || theme === 'light' || theme === 'dark') {
+    if (mapProvider === 'mapbox') {
+      setMapLibreFailed(false);
+      setMapFeatureNotice('');
+    } else if (theme === 'streets' || theme === 'light' || theme === 'dark') {
       setMapLibreFailed(false);
       setMapFeatureNotice('');
     } else {
       setMapFeatureNotice('Satellite and terrain styles use the existing Google Maps fallback; street, light, and dark use MapLibre.');
     }
     window.localStorage.setItem(MAP_THEME_STORAGE_KEY, theme);
-  }, []);
+  }, [mapProvider]);
 
   useEffect(() => {
     if (!mapLayerMenuOpen) return;
@@ -596,7 +613,12 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     [reviewSummaries.data?.summaries],
   );
   const selectedRoute = routeResults.find((route) => route.mode === travelMode);
-  const useGoogleMapFallback = mapLibreFailed || mapTheme === 'satellite' || mapTheme === 'custom';
+  const activeMapTheme = mapProvider === 'mapbox' && mapTheme === 'custom' ? 'streets' : mapTheme;
+  const availableMapThemeOptions = mapProvider === 'mapbox'
+    ? MAP_THEME_OPTIONS.filter((option) => option.theme !== 'custom')
+    : MAP_THEME_OPTIONS;
+  const useGoogleMapFallback = mapProvider !== 'mapbox'
+    && (mapLibreFailed || mapTheme === 'satellite' || mapTheme === 'custom');
 
   useEffect(() => {
     if (!location || !selectedDestination) {
@@ -2213,7 +2235,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           className="bangkok-map__view-toggle"
           ref={mapLayerToggleRef}
           type="button"
-          aria-label="Open Google Maps styles and layers"
+          aria-label={mapProvider === 'mapbox' ? 'Open Mapbox styles and layers' : 'Open Google Maps styles and layers'}
           title="Map styles and layers"
           aria-expanded={mapLayerMenuOpen}
           aria-controls="bangkok-map-layer-menu"
@@ -2242,17 +2264,80 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
           </header>
           <span className="bangkok-map__layers-label">Map style</span>
           <div className="bangkok-map__style-options" role="group" aria-label="Map style">
-            {MAP_THEME_OPTIONS.map(({ theme, label }) => <button
+            {availableMapThemeOptions.map(({ theme, label }) => <button
               type="button"
               key={theme}
-              className={`bangkok-map__style-choice${mapTheme === theme ? ' is-active' : ''}`}
-              aria-pressed={mapTheme === theme}
+              className={`bangkok-map__style-choice${activeMapTheme === theme ? ' is-active' : ''}`}
+              aria-pressed={activeMapTheme === theme}
               onClick={() => chooseMapTheme(theme)}
             >{label}</button>)}
           </div>
           <p className="bangkok-map__layers-note">Places automatically group into clusters while zoomed out. Click a cluster to zoom into its places.</p>
         </section>}
-        {useGoogleMapFallback
+        {mapProvider === 'mapbox'
+          ? <MapboxDashboardCanvas
+            mapRef={mapRef}
+            locale={locale}
+            mapView={activeMapTheme === 'satellite' ? 'satellite' : 'street'}
+            styleUrl={getMapStyleUrl(activeMapTheme)}
+            theme={activeMapTheme}
+            show3DBuildings={false}
+            show3DTerrain={false}
+            maxBounds={WORLD_MAP_BOUNDS}
+            minZoom={MAP_MIN_ZOOM}
+            visiblePlaces={visibleMapPlaces}
+            pinnedMapLocations={visiblePinnedMapLocations}
+            routeCoordinates={selectedRoute?.status === 'ready' ? selectedRoute.coordinates : undefined}
+            trackingTrailCoordinates={trackingTrailCoordinates}
+            trackingStartPoint={trackingStartPoint}
+            trackingStartLabel={trackingStartLabel}
+            routeColor={travelMode === 'transit' ? '#0891b2' : routeColors[travelMode]}
+            travelMode={travelMode}
+            location={location}
+            livePosition={livePosition}
+            liveHeading={liveHeading}
+            trackingEnabled={trackingEnabled}
+            locationAccuracy={locationAccuracy}
+            originPlaceId={originPlaceId}
+            originLabel={originLabel}
+            clickedMapLocation={clickedMapLocation}
+            selectedGeocodedLocation={selectedGeocodedLocation}
+            destinationMarker={selectedDestination ? {
+              id: selectedDestination.id,
+              name: selectedDestination.name,
+              position: selectedDestination.position,
+              category: selectedDestination.category as MapCategory,
+            } : null}
+            manualPick={manualMode === 'map'}
+            categoryColors={categoryColors}
+            categorySymbols={categorySymbols}
+            userLocationSymbol={userLocationSymbol}
+            routeOriginSymbol={routeOriginSymbol}
+            onViewportChange={ignoreMapViewportChange}
+            onSelectPlace={selectMapPlace}
+            onSelectPinnedLocation={selectPinnedMapLocation}
+            onMapClick={(point, feature) => {
+              if (manualMode === 'map') {
+                pickMapOrigin(point);
+                return;
+              }
+              const featureName = feature?.name ? normalizePlaceName(feature.name) : '';
+              const matchingPlace = featureName
+                ? allPlaces.find((place) => normalizePlaceName(place.name) === featureName)
+                  ?? allPlaces.find((place) => {
+                    const name = normalizePlaceName(place.name);
+                    return name.length >= 5 && featureName.length >= 5 && (name.includes(featureName) || featureName.includes(name));
+                  })
+                : undefined;
+              if (matchingPlace) selectMapPlace(matchingPlace);
+              else exploreMapPoint(point, feature);
+            }}
+            onSetStartingPoint={(point, label) => setStartingPoint(point, label, 'Route start set from the selected map location.', 'map-selected')}
+            onRequestDirections={startDirectionsToPoint}
+            onEngineStatus={updateMapboxEngineStatus}
+            onFeatureNotice={updateMapFeatureNotice}
+          />
+          : useGoogleMapFallback
           ? <GoogleMapsDashboardCanvas
             mapRef={mapRef}
             locale={locale}

@@ -15,6 +15,12 @@ description: User-specified provider and data-source rules for the Bangkok trave
 
 **How to apply:** Keep map search worldwide with a Bangkok bias, but limit curated guide records to Bangkok. Keep Geoapify credentials server-only and display required Geoapify/OpenStreetMap attribution. Do not use Google Places content with the non-Google MapLibre map. Category filters must use valid Geoapify category IDs and geocode the text before querying nearby matching places; avoid name-filtered Places searches. Route and nearby results must come from their selected backend services; never substitute straight-line routes, guessed locations, schedules, or fares. Show clear provider-failure states. Preserve route colors and avoid adding a category-symbol legend.
 
+**Guide map renderer:** Use Mapbox as the only visible basemap on the `/guide` map for both signed-in and guest travelers. Keep OpenStreetMap/Overpass place data, Geoapify search/nearby data, and the existing routing services as background data sources feeding Mapbox markers and route overlays. Do not render MapLibre or Google Maps as an alternate visible map on this page; keep their existing Dashboard behavior unchanged.
+
+**Why:** The user explicitly wants Mapbox as the main and only visible map on Guide, with useful existing map data integrations running behind it.
+
+**How to apply:** Pass the Mapbox-only mode to Guide route renderers, retain OSM/Geoapify/routing-backed markers and route geometry, and keep a Mapbox raster fallback rather than switching visible providers.
+
 **Production provider diagnostics:** Keep provider failures distinguishable in logs using bounded failure kinds, upstream status, and allowlisted network error codes. Never log provider URLs containing API keys or raw user queries.
 
 **Why:** Production map requests returned 502s while Preview requests succeeded, but the production logs did not preserve the underlying network or response-parsing failure.

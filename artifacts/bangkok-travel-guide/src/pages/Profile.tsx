@@ -20,7 +20,13 @@ const guideCategorySlugs: Record<GuideCategory, string> = {
   'Places to see': 'attractions',
 };
 
-export default function Profile({ showProfileSummary = true }: { showProfileSummary?: boolean }) {
+export default function Profile({
+  showProfileSummary = true,
+  mapProvider = 'auto',
+}: {
+  showProfileSummary?: boolean;
+  mapProvider?: 'auto' | 'mapbox';
+}) {
   const { isLoaded, isSignedIn, user, openUserProfile, signOut } = useAuth();
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
@@ -111,6 +117,7 @@ export default function Profile({ showProfileSummary = true }: { showProfileSumm
         <section className="profile-map-section" aria-label="Bangkok map">
           <BangkokInteractiveMap
             enableAddressSearch
+            mapProvider={mapProvider}
             onOpenGuideCategory={(category) => navigate(`/guide/${guideCategorySlugs[category]}`)}
           />
         </section>
