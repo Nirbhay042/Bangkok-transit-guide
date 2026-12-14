@@ -74,6 +74,7 @@ export const SEO_PAGES: SeoPageDefinition[] = [
     description: 'Plan Bangkok rail journeys between stations and view map routes, transfers, distance, estimated travel time, and line-based fare calculations.',
     heading: 'Bangkok Metro Route Planner',
     intro: 'Choose a starting station and destination to see a route on the Bangkok transit map, along with the route details available in the planner.',
+    indexable: false,
   },
   {
     path: '/guide/metro/info',

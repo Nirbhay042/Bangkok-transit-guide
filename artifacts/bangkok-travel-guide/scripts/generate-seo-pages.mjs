@@ -105,7 +105,7 @@ try {
       }
     }
   }
-  const privatePaths = ['/sign-in', '/sign-up', '/dashboard', '/profile', '/settings', '/trips', '/notifications', '/moderation', '/admin', '/community', '/photos', '/shared-trips'];
+  const privatePaths = ['/sign-in', '/sign-up', '/dashboard', '/profile', '/settings', '/trips', '/notifications', '/moderation', '/admin', '/community', '/photos', '/shared-trips', '/subscribe', '/guide/areas', '/guide/metro', '/guide/metro/timings'];
 
   for (const page of pages) {
     const canonicalUrl = canonicalUrlForPath(page.canonicalPath);

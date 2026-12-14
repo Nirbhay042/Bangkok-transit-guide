@@ -12,6 +12,14 @@ const homeArtworkIds: Record<string, string> = {
   '/trips': 'river-boat',
 };
 
+const guestGuideDestinations: Record<string, string> = {
+  '/guide/hotels': '/guide/hotels',
+  '/guide/food': '/guide/food',
+  '/guide/metro': '/guide/metro/info',
+  '/guide/streets': '/guide/streets',
+  '/guide/places': '/guide/places',
+};
+
 function getHomeArtwork(href: string) {
   const entryId = homeArtworkIds[href];
   const entry = guideEntries.find((candidate) => candidate.id === entryId);
@@ -22,7 +30,9 @@ function getHomeArtwork(href: string) {
 }
 
 function getFeatureHref(href: string, hasTravelerAccess: boolean) {
-  return hasTravelerAccess ? href : `/sign-in?redirect_url=${encodeURIComponent(href)}`;
+  if (hasTravelerAccess) return href;
+  const publicDestination = guestGuideDestinations[href];
+  return publicDestination ?? `/sign-in?redirect_url=${encodeURIComponent(href)}`;
 }
 
 export function FeatureGrid({
@@ -101,7 +111,7 @@ export function FeatureGrid({
       )}
       {!hasTravelerAccess && (
         <Link className="button-primary feature-overview-cta" href="/sign-up">
-          Create an account to explore <ArrowRight size={15} />
+          Create an account to save places and plan trips <ArrowRight size={15} />
         </Link>
       )}
     </section>

@@ -321,18 +321,18 @@ function AuthPages() {
           <Route path="/about"><AboutPage /></Route>
           <Route path="/feedback"><FeedbackPage /></Route>
           <Route path="/content/:slug">{(params) => <ManagedContentPage slug={decodeURIComponent(params.slug)} />}</Route>
-          <Route path="/guide/hotels"><FeatureAccessGate feature="Hotels"><GuideCategoryPage category="Hotels" /></FeatureAccessGate></Route>
-          <Route path="/guide/hotels/:hotelId">{(params) => <FeatureAccessGate feature="Hotel details"><HotelDetailsPage hotelId={decodeURIComponent(params.hotelId)} /></FeatureAccessGate>}</Route>
-          <Route path="/guide/food"><FeatureAccessGate feature="Food and drink"><GuideCategoryPage category="Food & drink" /></FeatureAccessGate></Route>
-          <Route path="/guide/food/:entryId">{(params) => <FeatureAccessGate feature="Food details"><GuideEntryDetailsPage category="Food & drink" entryId={decodeURIComponent(params.entryId)} /></FeatureAccessGate>}</Route>
+          <Route path="/guide/hotels"><GuideCategoryPage category="Hotels" /></Route>
+          <Route path="/guide/hotels/:hotelId">{(params) => <HotelDetailsPage hotelId={decodeURIComponent(params.hotelId)} />}</Route>
+          <Route path="/guide/food"><GuideCategoryPage category="Food & drink" /></Route>
+          <Route path="/guide/food/:entryId">{(params) => <GuideEntryDetailsPage category="Food & drink" entryId={decodeURIComponent(params.entryId)} />}</Route>
           <Route path="/guide/metro"><FeatureAccessGate feature="Metro and route tools"><MetroSections section="timings" /></FeatureAccessGate></Route>
           <Route path="/guide/metro/timings"><FeatureAccessGate feature="Metro timings"><MetroSections section="timings" /></FeatureAccessGate></Route>
-          <Route path="/guide/metro/info"><FeatureAccessGate feature="Metro information"><MetroSections section="info" /></FeatureAccessGate></Route>
-          <Route path="/guide/streets"><FeatureAccessGate feature="Markets"><GuideCategoryPage category="Streets & neighborhoods" /></FeatureAccessGate></Route>
+          <Route path="/guide/metro/info"><MetroSections section="info" /></Route>
+          <Route path="/guide/streets"><GuideCategoryPage category="Streets & neighborhoods" /></Route>
           <Route path="/guide/areas/:slug">{(params) => <FeatureAccessGate feature="Area guides"><AreaGuideDetailPage slug={decodeURIComponent(params.slug)} /></FeatureAccessGate>}</Route>
           <Route path="/guide/areas"><FeatureAccessGate feature="Area guides"><AreaGuidesPage /></FeatureAccessGate></Route>
-          <Route path="/guide/places/:entryId">{(params) => <FeatureAccessGate feature="Attraction details"><GuideEntryDetailsPage category="Places to see" entryId={decodeURIComponent(params.entryId)} /></FeatureAccessGate>}</Route>
-          <Route path="/guide/places"><FeatureAccessGate feature="Attractions"><GuideCategoryPage category="Places to see" /></FeatureAccessGate></Route>
+          <Route path="/guide/places/:entryId">{(params) => <GuideEntryDetailsPage category="Places to see" entryId={decodeURIComponent(params.entryId)} />}</Route>
+          <Route path="/guide/places"><GuideCategoryPage category="Places to see" /></Route>
           <Route path="/dashboard"><FeatureAccessGate feature="Dashboard"><Profile showProfileSummary={false} /></FeatureAccessGate></Route>
           <Route path="/sign-in/*?" component={SignInPage} />
           <Route path="/sign-up/*?" component={SignUpPage} />

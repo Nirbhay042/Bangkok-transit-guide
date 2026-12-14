@@ -29,7 +29,7 @@ type EmbeddedMessage =
   | { type: 'bkk-home-route-search'; from: string; to: string }
   | {
       type: 'bkk-home-feature-navigation';
-      path: '/guide/metro' | '/guide/places' | '/guide/streets' | '/guide/hotels' | '/about' | '/privacy-policy' | '/terms-of-use' | '/feedback' | '/subscribe';
+      path: '/guide/metro' | '/guide/metro/info' | '/guide/food' | '/guide/places' | '/guide/streets' | '/guide/hotels' | '/about' | '/privacy-policy' | '/terms-of-use' | '/feedback' | '/subscribe';
     };
 
 const embeddedHomeHtml = sourceHtml
@@ -522,9 +522,9 @@ export default function Home() {
       }
 
       if (event.data.type === 'bkk-home-feature-navigation') {
-        const allowedPaths = ['/guide/metro', '/guide/places', '/guide/streets', '/guide/hotels', '/about', '/privacy-policy', '/terms-of-use', '/feedback', '/subscribe'];
+        const allowedPaths = ['/guide/metro', '/guide/metro/info', '/guide/food', '/guide/places', '/guide/streets', '/guide/hotels', '/about', '/privacy-policy', '/terms-of-use', '/feedback', '/subscribe'];
         if (!allowedPaths.includes(event.data.path)) return;
-        const requiresSignIn = ['/guide/metro', '/guide/places', '/guide/streets', '/guide/hotels', '/subscribe'].includes(event.data.path);
+        const requiresSignIn = ['/guide/metro', '/subscribe'].includes(event.data.path);
         if (requiresSignIn && (!isLoaded || !isSignedIn)) {
           setLocation(`/sign-in?redirect_url=${encodeURIComponent(event.data.path)}`);
           return;

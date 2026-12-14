@@ -34,6 +34,7 @@ Bangkok Transit Guide helps travelers plan trips, find practical city informatio
 ## Architecture decisions
 
 - Public SEO and Search Console must use `https://bangkoktransitguide.com/`; never publish the Replit alias in canonicals, Open Graph URLs, robots.txt, or sitemaps. The static web artifact uses an early browser redirect for the alias because static hosting cannot issue host-based HTTP redirects; API routes redirect server-side.
+- Read-only hotel, food, market, attraction, and transit-information guides are public and indexable; keep account actions, the map, route planner, trips, profiles, and Premium access behind sign-in.
 - Cloudflare GraphQL analytics support storage, operations, and bandwidth metrics, but they are not invoice data; application thresholds are not a Cloudflare hard spending cap.
 - Upload protection checks server-side and fails closed when R2 monitoring is missing, stale, or failing; existing downloads remain available.
 - New R2 uploads stream through authenticated API routes with one-use reservations instead of exposing presigned object URLs.

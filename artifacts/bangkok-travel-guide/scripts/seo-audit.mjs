@@ -14,6 +14,52 @@ if (!robots.includes('https://bangkoktransitguide.com/api/cms-sitemap.xml')) thr
 if (/replit\.(?:app|dev)/i.test(robots)) throw new Error('robots.txt contains a Replit hostname.');
 
 const rootHtml = await readFile(path.join(outputRoot, 'index.html'), 'utf8');
+const appSource = await readFile(path.join(process.cwd(), 'src/App.tsx'), 'utf8');
+const guideCategorySource = await readFile(path.join(process.cwd(), 'src/pages/GuideCategoryPage.tsx'), 'utf8');
+const guideCardSource = await readFile(path.join(process.cwd(), 'src/components/GuideCard.tsx'), 'utf8');
+const getRouteMarkup = (route) => {
+  const escapedRoute = route.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const markup = appSource.match(new RegExp(`<Route path="${escapedRoute}">([\\s\\S]*?)<\\/Route>`))?.[1];
+  if (!markup) throw new Error(`Route is missing from the app: ${route}`);
+  return markup;
+};
+for (const route of [
+  '/guide/hotels',
+  '/guide/hotels/:hotelId',
+  '/guide/food',
+  '/guide/food/:entryId',
+  '/guide/streets',
+  '/guide/places',
+  '/guide/places/:entryId',
+  '/guide/metro/info',
+]) {
+  if (getRouteMarkup(route).includes('FeatureAccessGate')) {
+    throw new Error(`Public read-only guide is still gated behind sign-in: ${route}`);
+  }
+}
+for (const route of ['/guide/metro', '/guide/metro/timings', '/guide/areas', '/dashboard', '/profile', '/trips', '/subscribe']) {
+  if (!getRouteMarkup(route).includes('FeatureAccessGate')) {
+    throw new Error(`A protected interactive or account route lost its sign-in gate: ${route}`);
+  }
+}
+const favoriteHandler = guideCategorySource.match(/function toggleFavorite\(placeId: string\) \{([\s\S]*?)\n  \}/)?.[1];
+if (!favoriteHandler?.includes('if (!isSignedIn)')) {
+  throw new Error('Saving a guide favorite must still require sign-in.');
+}
+for (const prompt of [
+  '!isSignedIn ? <SignInNudge>Sign in to leave a traveler note.',
+  '!isSignedIn ? <SignInNudge>Sign in to rate this place.',
+]) {
+  if (!guideCardSource.includes(prompt)) {
+    throw new Error(`Public guide write action lost its sign-in prompt: ${prompt}`);
+  }
+}
+if (urls.some((url) => new URL(url).pathname.replace(/\/+$/, '') === '/guide/metro')) {
+  throw new Error('Interactive metro route planner must not appear in the public sitemap.');
+}
+if (!urls.some((url) => new URL(url).pathname.replace(/\/+$/, '') === '/guide/metro/info')) {
+  throw new Error('Public transit information page is missing from the sitemap.');
+}
 const redirectScript = [...rootHtml.matchAll(/<script>([\s\S]*?)<\/script>/gi)]
   .map((match) => match[1])
   .find((script) => script.includes("window.location.hostname.toLowerCase() !== 'bangkoktransitguide.replit.app'"));
@@ -60,6 +106,7 @@ for (const url of urls) {
   const description = html.match(/<meta name="description" content="([^"]*)"/i)?.[1];
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/i)?.[1];
   const ogUrl = html.match(/<meta property="og:url" content="([^"]*)"/i)?.[1];
+  const robotsMeta = html.match(/<meta name="robots" content="([^"]*)"/i)?.[1];
   const ogImage = html.match(/<meta property="og:image" content="([^"]+)"/i)?.[1];
   const twitterImage = html.match(/<meta name="twitter:image" content="([^"]+)"/i)?.[1];
   const ogImageType = html.match(/<meta property="og:image:type" content="([^"]+)"/i)?.[1];
@@ -69,6 +116,7 @@ for (const url of urls) {
   titles.add(title);
   if (canonical !== url) throw new Error(`Canonical mismatch on ${parsed.pathname}: ${canonical}`);
   if (ogUrl !== url) throw new Error(`Open Graph URL mismatch on ${parsed.pathname}: ${ogUrl}`);
+  if (robotsMeta !== 'index,follow') throw new Error(`Public guide is not indexable on ${parsed.pathname}: ${robotsMeta}`);
   if (!html.includes("window.location.hostname.toLowerCase() !== 'bangkoktransitguide.replit.app'")) {
     throw new Error(`Missing Replit-alias redirect guard on ${parsed.pathname}`);
   }
@@ -104,7 +152,7 @@ for (const url of urls) {
   }
 }
 
-for (const route of ['/sign-in', '/sign-up', '/dashboard', '/profile', '/settings', '/trips', '/notifications', '/moderation', '/community', '/photos', '/shared-trips']) {
+for (const route of ['/sign-in', '/sign-up', '/dashboard', '/profile', '/settings', '/trips', '/notifications', '/moderation', '/community', '/photos', '/shared-trips', '/subscribe', '/guide/areas', '/guide/metro', '/guide/metro/timings']) {
   const html = await readFile(path.join(outputRoot, route.slice(1), 'index.html'), 'utf8');
   if (!html.includes("window.location.hostname.toLowerCase() !== 'bangkoktransitguide.replit.app'")) {
     throw new Error(`Missing Replit-alias redirect guard on private route ${route}`);
