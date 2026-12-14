@@ -36,29 +36,32 @@ function replaceMeta(html, selector, content) {
 
 function bodyForPage(page, guideEntries, getGuideDetailPath) {
   const navItems = [
-    ['/guide/metro', 'Metro routes'],
+    ['/guide/metro', 'Metro'],
     ['/guide/hotels', 'Hotels'],
-    ['/guide/food', 'Food and drink'],
-    ['/guide/places', 'Attractions'],
-    ['/guide/streets', 'Markets and neighborhoods'],
+    ['/guide/restaurants', 'Restaurants'],
+    ['/guide/attractions', 'Attractions'],
+    ['/guide/markets', 'Markets'],
+    ['/map', 'Map'],
+    ['/plan-a-trip', 'Plan a trip'],
   ];
   const navigation = `<nav aria-label="Bangkok guide">${navItems.map(([href, label]) => link(href, label)).join(' · ')}</nav>`;
   const entry = page.entry;
   if (entry) {
-    const categoryPath = entry.category === 'Hotels' ? '/guide/hotels' : entry.category === 'Food & drink' ? '/guide/food' : '/guide/places';
+    const categoryLabel = entry.category === 'Food & drink' ? 'Restaurants' : entry.category === 'Places to see' ? 'Attractions' : entry.category;
+    const categoryPath = entry.category === 'Hotels' ? '/guide/hotels' : entry.category === 'Food & drink' ? '/guide/restaurants' : '/guide/attractions';
     const station = entry.station ? `<p><strong>Nearby transit:</strong> ${escapeHtml(entry.station)}</p>` : '';
     const advice = entry.advice ? `<section><h2>Planning note</h2><p>${escapeHtml(entry.advice)}</p></section>` : '';
     const official = entry.officialSource && entry.link
       ? `<p><a href="${escapeHtml(entry.link)}" target="_blank" rel="noreferrer">${escapeHtml(entry.officialSource)} official information</a></p>`
       : '';
-    return `<main id="seo-prerender" class="seo-prerender"><p>${escapeHtml(entry.category)} · Bangkok</p><h1>${escapeHtml(entry.name)}</h1><p>${escapeHtml(entry.detail)}</p><p><strong>Area:</strong> ${escapeHtml(entry.location)}</p>${station}${advice}${official}<p>${link(categoryPath, `Back to ${entry.category}`)} · ${link('/guide/metro', 'Open the Bangkok route planner')}</p>${navigation}</main>`;
+    return `<main id="seo-prerender" class="seo-prerender"><p>${escapeHtml(categoryLabel)} · Bangkok</p><h1>${escapeHtml(entry.name)}</h1><p>${escapeHtml(entry.detail)}</p><p><strong>Area:</strong> ${escapeHtml(entry.location)}</p>${station}${advice}${official}<p>${link(categoryPath, `Back to ${categoryLabel}`)} · ${link('/guide/metro', 'Open the Bangkok route planner')}</p>${navigation}</main>`;
   }
 
   let matchingEntries = [];
   if (page.path === '/guide/hotels') matchingEntries = guideEntries.filter((item) => item.category === 'Hotels');
-  if (page.path === '/guide/food') matchingEntries = guideEntries.filter((item) => item.category === 'Food & drink');
-  if (page.path === '/guide/places') matchingEntries = guideEntries.filter((item) => item.category === 'Places to see');
-  if (page.path === '/guide/streets') matchingEntries = guideEntries.filter((item) => item.category === 'Streets & neighborhoods');
+  if (page.path === '/guide/restaurants') matchingEntries = guideEntries.filter((item) => item.category === 'Food & drink');
+  if (page.path === '/guide/attractions') matchingEntries = guideEntries.filter((item) => item.category === 'Places to see');
+  if (page.path === '/guide/markets') matchingEntries = guideEntries.filter((item) => item.category === 'Streets & neighborhoods');
 
   const entryList = matchingEntries.length
     ? `<ul>${matchingEntries.map((item) => {
@@ -73,6 +76,10 @@ function bodyForPage(page, guideEntries, getGuideDetailPath) {
     ? `<section><h2>Plan a rail journey</h2><p>Choose origin and destination stations to view the route drawn on the transit map, with transfer, distance, estimated time, and fare details when available.</p>${link('/guide/metro/info', 'See the transit line map')}</section>`
     : page.path === '/guide/metro/info'
       ? `<section><h2>Use the line map with the route planner</h2><p>Review the schematic line layout, then open the route planner to select stations and see journey details.</p>${link('/guide/metro', 'Open the route planner')}</section>`
+        : page.path === '/map'
+          ? `<section><h2>Explore Bangkok by place</h2><p>Browse public locations and directions. Sign in only when you want to save personal places.</p>${link('/guide/hotels', 'Browse hotels')} · ${link('/guide/restaurants', 'Browse restaurants')}</section>`
+          : page.path === '/plan-a-trip'
+            ? `<section><h2>Build a personal itinerary</h2><p>Review Bangkok guides before creating a private trip plan.</p>${link('/guide/metro', 'Plan a Metro journey')} · ${link('/guide/attractions', 'Browse attractions')}</section>`
       : '';
 
   const faqSection = page.note
@@ -85,7 +92,7 @@ function bodyForPage(page, guideEntries, getGuideDetailPath) {
 }
 
 try {
-  const [{ SEO_PAGES, PROGRAMMATIC_GUIDE_ENTRIES, SITE_ORIGIN, buildStructuredData, canonicalUrlForPath, getGuideDetailPath, getSeoPage }, { guideEntries }, { seoFaqTranslations }] = await Promise.all([
+  const [{ SEO_PAGES, SEO_ROUTE_REDIRECTS, PROGRAMMATIC_GUIDE_ENTRIES, SITE_ORIGIN, buildStructuredData, canonicalUrlForPath, getGuideDetailPath, getSeoPage, getSeoRouteRedirect }, { guideEntries }, { seoFaqTranslations }] = await Promise.all([
     vite.ssrLoadModule('/src/lib/seo.ts'),
     vite.ssrLoadModule('/src/data/guide.ts'),
     vite.ssrLoadModule('/src/i18n/seoFaqTranslations.ts'),
@@ -105,7 +112,7 @@ try {
       }
     }
   }
-  const privatePaths = ['/sign-in', '/sign-up', '/dashboard', '/profile', '/settings', '/trips', '/notifications', '/moderation', '/admin', '/community', '/photos', '/shared-trips', '/subscribe', '/guide/areas', '/guide/metro', '/guide/metro/timings'];
+  const privatePaths = ['/sign-in', '/sign-up', '/profile', '/settings', '/notifications', '/moderation', '/admin', '/community', '/photos', '/shared-trips', '/subscribe', '/guide/areas'];
 
   for (const page of pages) {
     const canonicalUrl = canonicalUrlForPath(page.canonicalPath);
@@ -147,6 +154,36 @@ try {
     html = replaceMeta(html, ['name', 'description'], page.description);
     html = replaceMeta(html, ['name', 'robots'], 'noindex,follow');
     html = html.replace(/<link rel="canonical" href="[^"]*" \/>/i, `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`);
+    const outputPath = routeFilePath(route);
+    await mkdir(path.dirname(outputPath), { recursive: true });
+    await writeFile(outputPath, html);
+  }
+
+  const legacyAliasPaths = new Set(SEO_ROUTE_REDIRECTS.map(({ from }) => from));
+  for (const entry of PROGRAMMATIC_GUIDE_ENTRIES) {
+    const destinationPath = getGuideDetailPath(entry);
+    if (!destinationPath) continue;
+    const redirect = SEO_ROUTE_REDIRECTS.find(({ to }) => destinationPath.startsWith(`${to}/`));
+    if (redirect) legacyAliasPaths.add(`${redirect.from}${destinationPath.slice(redirect.to.length)}`);
+  }
+  for (const route of legacyAliasPaths) {
+    const destinationPath = getSeoRouteRedirect(route);
+    if (!destinationPath) throw new Error(`Missing destination for legacy URL ${route}.`);
+    const page = getSeoPage(destinationPath);
+    const canonicalUrl = canonicalUrlForPath(destinationPath);
+    const redirectPath = destinationPath === '/' ? '/' : `${destinationPath}/`;
+    const redirectScript = `<script>(function(){window.location.replace(${escapeJsonForHtml(redirectPath)}+window.location.search+window.location.hash)})();</script>`;
+    let html = builtShell
+      .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(page.title)}</title>`)
+      .replace('<div id="root"></div>', `<div id="root"><main id="seo-prerender"><h1>${escapeHtml(page.heading)}</h1><p>${escapeHtml(page.intro)}</p>${link(destinationPath, 'Continue to the updated page')}</main></div>`);
+    html = replaceMeta(html, ['name', 'description'], page.description);
+    html = replaceMeta(html, ['name', 'robots'], 'noindex,follow');
+    html = replaceMeta(html, ['property', 'og:title'], page.title);
+    html = replaceMeta(html, ['property', 'og:description'], page.description);
+    html = replaceMeta(html, ['property', 'og:url'], canonicalUrl);
+    html = html.replace(/<link rel="canonical" href="[^"]*" \/>/i, `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`);
+    html = html.replace(/<script id="route-structured-data" type="application\/ld\+json">[\s\S]*?<\/script>/i, `<script id="route-structured-data" type="application/ld+json">${escapeJsonForHtml(buildStructuredData(page))}</script>`);
+    html = html.replace('</head>', `${redirectScript}</head>`);
     const outputPath = routeFilePath(route);
     await mkdir(path.dirname(outputPath), { recursive: true });
     await writeFile(outputPath, html);

@@ -2,6 +2,14 @@ import { guideEntries, type GuideEntry } from '../data/guide';
 
 export const SITE_ORIGIN = 'https://bangkoktransitguide.com';
 export const DEFAULT_SOCIAL_IMAGE = `${SITE_ORIGIN}/og-image.png`;
+export const SEO_ROUTE_REDIRECTS = [
+  { from: '/guide/food', to: '/guide/restaurants' },
+  { from: '/guide/streets', to: '/guide/markets' },
+  { from: '/guide/places', to: '/guide/attractions' },
+  { from: '/guide/metro/timings', to: '/guide/metro' },
+  { from: '/dashboard', to: '/map' },
+  { from: '/trips', to: '/plan-a-trip' },
+];
 
 export type SeoFaq = {
   question: string;
@@ -62,11 +70,11 @@ export const SEO_PAGES: SeoPageDefinition[] = [
     note: 'Prices may not be accurate and can change over time. Please confirm the current price directly with the hotel.',
   },
   {
-    path: '/guide/food',
-    title: 'Bangkok Food Guide: Restaurants & Street Food',
+    path: '/guide/restaurants',
+    title: 'Bangkok Restaurants & Street Food | Bangkok Transit Guide',
     description: 'Explore Bangkok restaurants, cafés, and street food by area and available food preferences. Dietary labels appear only when a listing provides them.',
-    heading: 'Food in Bangkok',
-    intro: 'Browse Bangkok food and drink listings by location and preference. Check each listing for its own details; dietary labels are shown only when the listing provides them.',
+    heading: 'Restaurants in Bangkok',
+    intro: 'Browse Bangkok restaurants, cafés, and street food by location and preference. Check each listing for its own details; dietary labels are shown only when the listing provides them.',
   },
   {
     path: '/guide/metro',
@@ -74,7 +82,6 @@ export const SEO_PAGES: SeoPageDefinition[] = [
     description: 'Plan Bangkok rail journeys between stations and view map routes, transfers, distance, estimated travel time, and line-based fare calculations.',
     heading: 'Bangkok Metro Route Planner',
     intro: 'Choose a starting station and destination to see a route on the Bangkok transit map, along with the route details available in the planner.',
-    indexable: false,
   },
   {
     path: '/guide/metro/info',
@@ -84,18 +91,32 @@ export const SEO_PAGES: SeoPageDefinition[] = [
     intro: 'Use the schematic map to orient yourself among Bangkok’s rail lines and station interchanges. The route planner is available on the timings page.',
   },
   {
-    path: '/guide/streets',
+    path: '/guide/markets',
     title: 'Bangkok Markets & Neighborhoods',
     description: 'Explore Bangkok markets and neighborhoods by name, area, or what they are known for, with practical notes and nearby transit details where available.',
-    heading: 'Bangkok Markets & Neighborhoods',
+    heading: 'Bangkok Markets',
     intro: 'Explore Bangkok markets and neighborhoods by area, with practical notes to help plan a visit.',
   },
   {
-    path: '/guide/places',
+    path: '/guide/attractions',
     title: 'Bangkok Attractions & Places to Visit',
     description: 'Discover Bangkok temples, parks, museums, and other attractions, with location details and nearby transit notes where available.',
     heading: 'Bangkok Attractions',
     intro: 'Browse Bangkok attractions by place, area, and available transit information. Each guide includes the practical details currently available for that location.',
+  },
+  {
+    path: '/map',
+    title: 'Bangkok Map | Hotels, Restaurants & Attractions',
+    description: 'Explore Bangkok hotels, restaurants, markets, attractions, and transit locations on an interactive map. Search places and get directions.',
+    heading: 'Explore Bangkok on the map',
+    intro: 'Browse public Bangkok places, search locations, and get directions. Sign in only to save places to your own map.',
+  },
+  {
+    path: '/plan-a-trip',
+    title: 'Plan a Bangkok Trip | Bangkok Transit Guide',
+    description: 'Explore Bangkok trip-planning guidance and create a personal itinerary with hotels, restaurants, markets, attractions, and transit details.',
+    heading: 'Plan a trip to Bangkok',
+    intro: 'Use this guide to plan a Bangkok visit. Sign in to create and save a private multi-day itinerary.',
   },
   {
     path: '/guide/metro/timings',
@@ -122,8 +143,8 @@ export function isProgrammaticGuideEntry(entry: GuideEntry) {
 export function getGuideDetailPath(entry: GuideEntry) {
   if (!isProgrammaticGuideEntry(entry)) return undefined;
   if (entry.category === 'Hotels') return `/guide/hotels/${encodeURIComponent(entry.id)}`;
-  if (entry.category === 'Food & drink') return `/guide/food/${encodeURIComponent(entry.id)}`;
-  if (entry.category === 'Places to see') return `/guide/places/${encodeURIComponent(entry.id)}`;
+  if (entry.category === 'Food & drink') return `/guide/restaurants/${encodeURIComponent(entry.id)}`;
+  if (entry.category === 'Places to see') return `/guide/attractions/${encodeURIComponent(entry.id)}`;
   return undefined;
 }
 
@@ -134,6 +155,14 @@ function normalizedPath(pathname: string) {
   return trimmed || '/';
 }
 
+export function getSeoRouteRedirect(pathname: string) {
+  const path = normalizedPath(pathname);
+  const redirect = [...SEO_ROUTE_REDIRECTS]
+    .sort((left, right) => right.from.length - left.from.length)
+    .find(({ from }) => path === from || path.startsWith(`${from}/`));
+  return redirect ? `${redirect.to}${path.slice(redirect.from.length)}` : null;
+}
+
 function conciseDescription(value: string, maximumLength = 155) {
   if (value.length <= maximumLength) return value;
   const shortened = value.slice(0, maximumLength - 1).replace(/\s+\S*$/, '').trimEnd();
@@ -141,12 +170,12 @@ function conciseDescription(value: string, maximumLength = 155) {
 }
 
 function guideEntryForDetailPath(path: string) {
-  const match = path.match(/^\/guide\/(hotels|food|places)\/([^/]+)$/);
+  const match = path.match(/^\/guide\/(hotels|restaurants|attractions)\/([^/]+)$/);
   if (!match) return undefined;
   const id = decodeURIComponent(match[2]);
   const category = match[1] === 'hotels'
     ? 'Hotels'
-    : match[1] === 'food'
+    : match[1] === 'restaurants'
       ? 'Food & drink'
       : 'Places to see';
   return PROGRAMMATIC_GUIDE_ENTRIES.find((entry) => entry.id === id && entry.category === category);
@@ -167,6 +196,11 @@ export type ResolvedSeoPage = {
 
 export function getSeoPage(pathname: string): ResolvedSeoPage {
   const path = normalizedPath(pathname);
+  const redirectPath = getSeoRouteRedirect(path);
+  if (redirectPath) {
+    const destination = getSeoPage(redirectPath);
+    return { ...destination, path, canonicalPath: redirectPath, indexable: false };
+  }
   const staticPage = SEO_PAGES.find((page) => page.path === path);
   if (staticPage) {
     return {
@@ -181,8 +215,8 @@ export function getSeoPage(pathname: string): ResolvedSeoPage {
     const categoryPath = entry.category === 'Hotels'
       ? '/guide/hotels'
       : entry.category === 'Food & drink'
-        ? '/guide/food'
-        : '/guide/places';
+        ? '/guide/restaurants'
+        : '/guide/attractions';
     const stationText = entry.station ? ` Nearby transit: ${entry.station}.` : '';
     return {
       path,
@@ -196,7 +230,7 @@ export function getSeoPage(pathname: string): ResolvedSeoPage {
     };
   }
 
-  const uncuratedDetailPath = /^\/guide\/(hotels|food|places)\//.test(path);
+  const uncuratedDetailPath = /^\/guide\/(hotels|restaurants|attractions)\//.test(path);
   return {
     path,
     canonicalPath: path,
@@ -210,12 +244,15 @@ export function getSeoPage(pathname: string): ResolvedSeoPage {
 
 export function buildStructuredData(page: ResolvedSeoPage) {
   const pageUrl = canonicalUrlForPath(page.canonicalPath);
-  const isCollectionPage = ['/guide/hotels', '/guide/food', '/guide/streets', '/guide/places'].includes(page.path);
+  const isCollectionPage = ['/guide/hotels', '/guide/restaurants', '/guide/markets', '/guide/attractions'].includes(page.path);
   const breadcrumbs = page.path === '/'
     ? [{ name: 'Home', path: '/' }]
     : [
         { name: 'Home', path: '/' },
-        ...(page.entry ? [{ name: page.entry.category, path: page.entry.category === 'Hotels' ? '/guide/hotels' : page.entry.category === 'Food & drink' ? '/guide/food' : '/guide/places' }] : []),
+        ...(page.entry ? [{
+          name: page.entry.category === 'Food & drink' ? 'Restaurants' : page.entry.category === 'Places to see' ? 'Attractions' : page.entry.category,
+          path: page.entry.category === 'Hotels' ? '/guide/hotels' : page.entry.category === 'Food & drink' ? '/guide/restaurants' : '/guide/attractions',
+        }] : []),
         { name: page.heading, path: page.path },
       ];
   return {

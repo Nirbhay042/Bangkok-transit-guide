@@ -5,19 +5,20 @@ import { guideEntries } from '../data/guide';
 
 const homeArtworkIds: Record<string, string> = {
   '/guide/hotels': 'mandarin-oriental',
-  '/guide/food': 'thip-samai',
+  '/guide/restaurants': 'thip-samai',
   '/guide/metro': 'bts-sukhumvit',
-  '/guide/streets': 'sukhumvit',
-  '/guide/places': 'grand-palace',
-  '/trips': 'river-boat',
+  '/guide/markets': 'sukhumvit',
+  '/guide/attractions': 'grand-palace',
+  '/plan-a-trip': 'river-boat',
 };
 
 const guestGuideDestinations: Record<string, string> = {
   '/guide/hotels': '/guide/hotels',
-  '/guide/food': '/guide/food',
-  '/guide/metro': '/guide/metro/info',
-  '/guide/streets': '/guide/streets',
-  '/guide/places': '/guide/places',
+  '/guide/restaurants': '/guide/restaurants',
+  '/guide/metro': '/guide/metro',
+  '/guide/markets': '/guide/markets',
+  '/guide/attractions': '/guide/attractions',
+  '/plan-a-trip': '/plan-a-trip',
 };
 
 function getHomeArtwork(href: string) {

@@ -14,10 +14,10 @@ import './Profile.dashboard.css';
 
 const guideCategorySlugs: Record<GuideCategory, string> = {
   Hotels: 'hotels',
-  'Food & drink': 'food',
+  'Food & drink': 'restaurants',
   'Metro & transit': 'metro',
-  'Streets & neighborhoods': 'streets',
-  'Places to see': 'places',
+  'Streets & neighborhoods': 'markets',
+  'Places to see': 'attractions',
 };
 
 export default function Profile({ showProfileSummary = true }: { showProfileSummary?: boolean }) {
@@ -63,7 +63,7 @@ export default function Profile({ showProfileSummary = true }: { showProfileSumm
       category: entry.category,
       searchQuery,
       ...(position ? { position } : {}),
-    })) navigate('/dashboard');
+    })) navigate('/map');
   }
 
   function openMapSavedLocationOnMap(saved: NonNullable<typeof savedMapLocations.data>['locations'][number]) {
@@ -74,7 +74,7 @@ export default function Profile({ showProfileSummary = true }: { showProfileSumm
       category: saved.category,
       searchQuery: [saved.name, saved.address, 'Bangkok', 'Thailand'].filter(Boolean).join(', ').slice(0, 160),
       position: [saved.latitude, saved.longitude],
-    })) navigate('/dashboard');
+    })) navigate('/map');
   }
 
   if (!isLoaded) return <div className="page-shell"><LoadingPanel /></div>;

@@ -50,6 +50,15 @@ const categoryIcons = {
 export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, onFindHotel, onFindStreet, onFindPlace, onFindFood, distanceLabel, hotelDetailsHref, detailHref, hotelRateSnapshot, foodFallbackPhoto, hideFoodSourcePhoto }: { entry: GuideEntry; index: number; saved?: boolean; ratingSummary?: { total: number; averageRating: number | null } | null; onToggleSaved?: () => void; onFindHotel?: (entry: GuideEntry) => void; onFindStreet?: (entry: GuideEntry) => void; onFindPlace?: (entry: GuideEntry) => void; onFindFood?: (entry: GuideEntry) => void; distanceLabel?: string; hotelDetailsHref?: string; detailHref?: string; hotelRateSnapshot?: HotelRateSnapshot; foodFallbackPhoto?: CategoryPhotoFallback | null; hideFoodSourcePhoto?: boolean }) {
   const { locale } = useLanguage();
   const Icon = categoryIcons[entry.category];
+  const categoryDisplayLabel = entry.category === 'Food & drink'
+    ? 'Restaurants'
+    : entry.category === 'Streets & neighborhoods'
+      ? 'Markets'
+      : entry.category === 'Places to see'
+        ? 'Attractions'
+        : entry.category === 'Metro & transit'
+          ? 'Metro'
+          : entry.category;
   const isHotel = entry.category === 'Hotels';
   const isFoodCard = entry.category === 'Food & drink';
   const isStreetCard = entry.category === 'Streets & neighborhoods';
@@ -252,7 +261,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
   </div>;
   const cardContent = (
     <>
-      <div className="card-top"><span className="category-label"><Icon size={13} strokeWidth={1.8} />{entry.category}</span>{entry.directoryMetadata && <span className="directory-type-badge">{entry.directoryMetadata.mainCategory}</span>}{!isHotel && entry.price && <span className="price-tag">{entry.price}</span>}</div>
+      <div className="card-top"><span className="category-label"><Icon size={13} strokeWidth={1.8} />{categoryDisplayLabel}</span>{entry.directoryMetadata && <span className="directory-type-badge">{entry.directoryMetadata.mainCategory}</span>}{!isHotel && entry.price && <span className="price-tag">{entry.price}</span>}</div>
       {onToggleSaved && <button className={`save-place-button ${saved ? 'saved' : ''}`} onClick={onToggleSaved} aria-label={saved ? `Remove ${entry.name} from saved places` : `Save ${entry.name}`} data-testid={`button-save-${entry.id}`}><Bookmark size={15} fill={saved ? 'currentColor' : 'none'} />{saved ? 'Saved' : 'Save'}</button>}
       <h3 translate="no">{isHotel && hotelDetailsHref
         ? <Link href={hotelDetailsHref} aria-label={`View hotel details: ${entry.name}`} data-testid={`link-hotel-details-${entry.id}`}>{entry.name}</Link>

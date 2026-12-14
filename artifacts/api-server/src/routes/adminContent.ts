@@ -92,8 +92,8 @@ function canonicalizeSettings(settings: typeof defaultSettings): typeof defaultS
 
 const seoPaths = new Set([
   "/", "/about", "/privacy-policy", "/terms-of-use", "/photo-credits", "/feedback",
-  "/guide/hotels", "/guide/food", "/guide/metro", "/guide/metro/info",
-  "/guide/metro/timings", "/guide/streets", "/guide/places",
+  "/guide/hotels", "/guide/restaurants", "/guide/metro", "/guide/metro/info",
+  "/guide/markets", "/guide/attractions", "/map", "/plan-a-trip",
 ]);
 
 function requireSameOrigin(
@@ -509,6 +509,7 @@ router.get("/admin/content/link-audit", requireAuth, requireAdmin, async (req, r
     const knownPaths = new Set([
       ...seoPaths,
       ...contentPaths,
+      "/map", "/plan-a-trip", "/guide/food", "/guide/streets", "/guide/places", "/guide/metro/timings",
       "/dashboard", "/profile", "/notifications", "/settings", "/trips", "/community",
       "/photos", "/moderation", "/admin", "/sign-in", "/sign-up",
     ]);

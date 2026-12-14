@@ -54,7 +54,7 @@ export const premiumAccessTranslations: Partial<Record<AppLocale, TranslationMap
     "Saving…": "सेव हो रहा है…",
     "Premium limits are ON": "Premium सीमाएँ चालू हैं",
     "Premium limits are OFF": "Premium सीमाएँ बंद हैं",
-    "The Map stays free. Free allowances are 100 hotels, 50 Eat listings, 10 attractions, 50 markets, and five Metro route/fare calculations each Bangkok day. A valid seven-day Premium pass unlocks the rest.": "Map मुफ़्त रहेगा। Bangkok के हर दिन 100 होटल, Eat के 50 स्थान, 10 आकर्षण, 50 मार्केट और Metro रूट/किराया कैलकुलेटर के 5 उपयोग मुफ़्त हैं। वैध 7-दिन का Premium पास बाकी सब अनलॉक करता है।",
+    "The Map stays free. Free allowances are 100 hotels, 50 Eat listings, 10 attractions, 50 markets, and five Metro route/fare calculations each Bangkok day. A valid seven-day Premium pass unlocks the rest.": "Map मुफ़्त रहेगा। Bangkok के हर दिन 100 होटल, रेस्टोरेंट के 50 स्थान, 10 आकर्षण, 50 मार्केट और Metro रूट/किराया कैलकुलेटर के 5 उपयोग मुफ़्त हैं। वैध 7-दिन का Premium पास बाकी सब अनलॉक करता है।",
     "All guide features are free for everyone while limits are off. The Map remains free either way.": "सीमाएँ बंद रहने पर सभी गाइड फ़ीचर सबके लिए मुफ़्त हैं। Map हमेशा मुफ़्त रहेगा।",
     "Accounts with a paid pass": "पेड पास वाले खाते",
     "Active Premium passes": "सक्रिय Premium पास",
@@ -70,7 +70,7 @@ export const premiumAccessTranslations: Partial<Record<AppLocale, TranslationMap
     "Loading subscription report": "सब्सक्रिप्शन रिपोर्ट लोड हो रही है",
     "Subscription data could not be loaded.": "सब्सक्रिप्शन डेटा लोड नहीं हो सका।",
     "The first {{0}} hotels are free. Other hotel listings are Premium.": "पहले {{0}} होटल मुफ़्त हैं। बाकी होटल Premium हैं।",
-    "The first {{0}} Eat listings are free. Other listings are Premium.": "Eat के पहले {{0}} स्थान मुफ़्त हैं। बाकी स्थान Premium हैं।",
+    "The first {{0}} Eat listings are free. Other listings are Premium.": "रेस्टोरेंट के पहले {{0}} स्थान मुफ़्त हैं। बाकी स्थान Premium हैं।",
     "The first {{0}} attractions are free. Other listings are Premium.": "पहले {{0}} आकर्षण मुफ़्त हैं। बाकी Premium हैं।",
     "The first {{0}} markets are free. Other listings are Premium.": "पहले {{0}} मार्केट मुफ़्त हैं। बाकी Premium हैं।",
     "Subscriptions": "सब्सक्रिप्शन",
@@ -434,3 +434,14 @@ export const premiumAccessTranslations: Partial<Record<AppLocale, TranslationMap
     "Free Metro calculations remaining today: {{0}} of {{1}}.": "จำนวนครั้งคำนวณ Metro ฟรีที่เหลือวันนี้: {{0}} จาก {{1}}",
   },
 };
+
+for (const dictionary of Object.values(premiumAccessTranslations)) {
+  if (!dictionary) continue;
+  dictionary["Restaurants"] = dictionary["Eat"] ?? "Restaurants";
+  dictionary["The first {{0}} restaurant listings are free. Other listings are Premium."] =
+    dictionary["The first {{0}} Eat listings are free. Other listings are Premium."]
+      ?? "The first {{0}} restaurant listings are free. Other listings are Premium.";
+  dictionary["The Map stays free. Free allowances are 100 hotels, 50 restaurant listings, 10 attractions, 50 markets, and five Metro route/fare calculations each Bangkok day. A valid seven-day Premium pass unlocks the rest."] =
+    dictionary["The Map stays free. Free allowances are 100 hotels, 50 Eat listings, 10 attractions, 50 markets, and five Metro route/fare calculations each Bangkok day."]
+      ?? "The Map stays free. Free allowances are 100 hotels, 50 restaurant listings, 10 attractions, 50 markets, and five Metro route/fare calculations each Bangkok day. A valid seven-day Premium pass unlocks the rest.";
+}

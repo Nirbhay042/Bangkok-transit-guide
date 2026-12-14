@@ -175,7 +175,7 @@ export default function Trips() {
       {
         onSuccess: (trip) => {
           cache.invalidateQueries({ queryKey: getListTripsQueryKey() });
-          navigate(`/trips/${trip.id}`);
+          navigate(`/plan-a-trip/${trip.id}`);
         },
       },
     );
@@ -256,7 +256,7 @@ export default function Trips() {
             {
               onSuccess: (trip) => {
                 cache.invalidateQueries({ queryKey: getListTripsQueryKey() });
-                navigate(`/trips/${trip.id}`);
+                navigate(`/plan-a-trip/${trip.id}`);
               },
               onError: () => setPlanError("Your suggested plan was ready, but we could not save it. Please try again."),
             },
@@ -559,7 +559,7 @@ export default function Trips() {
               <Link
                 className="trip-list-card"
                 key={trip.id}
-                href={`/trips/${trip.id}`}
+                href={`/plan-a-trip/${trip.id}`}
                 data-testid={`card-trip-${trip.id}`}
               >
                 <span className="trip-index">{String(index + 1).padStart(2, "0")}</span>

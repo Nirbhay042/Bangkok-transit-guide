@@ -29,7 +29,7 @@ type EmbeddedMessage =
   | { type: 'bkk-home-route-search'; from: string; to: string }
   | {
       type: 'bkk-home-feature-navigation';
-      path: '/guide/metro' | '/guide/metro/info' | '/guide/food' | '/guide/places' | '/guide/streets' | '/guide/hotels' | '/about' | '/privacy-policy' | '/terms-of-use' | '/feedback' | '/subscribe';
+      path: '/guide/metro' | '/guide/metro/info' | '/guide/restaurants' | '/guide/attractions' | '/guide/markets' | '/guide/hotels' | '/map' | '/plan-a-trip' | '/about' | '/privacy-policy' | '/terms-of-use' | '/feedback' | '/subscribe';
     };
 
 const embeddedHomeHtml = sourceHtml
@@ -141,8 +141,8 @@ const embeddedHomeHtml = sourceHtml
         const featureDestinations = {
           "#planner": "/guide/metro",
           "#matrix": "/guide/metro",
-          "#attractions": "/guide/places",
-          "#streets": "/guide/streets",
+          "#attractions": "/guide/attractions",
+          "#streets": "/guide/markets",
           "#hotels": "/guide/hotels",
           "#about": "/about",
           "#privacy-policy": "/privacy-policy",
@@ -522,9 +522,9 @@ export default function Home() {
       }
 
       if (event.data.type === 'bkk-home-feature-navigation') {
-        const allowedPaths = ['/guide/metro', '/guide/metro/info', '/guide/food', '/guide/places', '/guide/streets', '/guide/hotels', '/about', '/privacy-policy', '/terms-of-use', '/feedback', '/subscribe'];
+        const allowedPaths = ['/guide/metro', '/guide/metro/info', '/guide/restaurants', '/guide/attractions', '/guide/markets', '/guide/hotels', '/map', '/plan-a-trip', '/about', '/privacy-policy', '/terms-of-use', '/feedback', '/subscribe'];
         if (!allowedPaths.includes(event.data.path)) return;
-        const requiresSignIn = ['/guide/metro', '/subscribe'].includes(event.data.path);
+        const requiresSignIn = ['/subscribe'].includes(event.data.path);
         if (requiresSignIn && (!isLoaded || !isSignedIn)) {
           setLocation(`/sign-in?redirect_url=${encodeURIComponent(event.data.path)}`);
           return;
@@ -682,15 +682,15 @@ export default function Home() {
           <Link href="/about" onClick={() => setMenuOpen(false)} aria-current={pathname === '/about' ? 'page' : undefined} data-testid="link-about">{copy.aboutNav}</Link>
           {!isTraveler && isLoaded && (
             <>
-              <Link href={`/sign-in?redirect_url=${encodeURIComponent('/dashboard')}`} onClick={() => setMenuOpen(false)} data-testid="link-home-guest-map">Map</Link>
-              <Link href={`/sign-in?redirect_url=${encodeURIComponent('/trips')}`} onClick={() => setMenuOpen(false)} data-testid="link-home-guest-plan-trip">Plan a trip</Link>
+              <Link href="/map" onClick={() => setMenuOpen(false)} data-testid="link-home-guest-map">Map</Link>
+              <Link href="/plan-a-trip" onClick={() => setMenuOpen(false)} data-testid="link-home-guest-plan-trip">Plan a trip</Link>
             </>
           )}
           {isTraveler && (
-            <Link href="/dashboard" onClick={() => setMenuOpen(false)} data-testid="link-dashboard">Map</Link>
+            <Link href="/map" onClick={() => setMenuOpen(false)} data-testid="link-dashboard">Map</Link>
           )}
           {isTraveler && (
-            <Link className="home-mobile-menu-link" href="/trips" onClick={() => setMenuOpen(false)} data-testid="link-home-mobile-plan-trip">
+            <Link className="home-mobile-menu-link" href="/plan-a-trip" onClick={() => setMenuOpen(false)} data-testid="link-home-mobile-plan-trip">
               Plan a trip
             </Link>
           )}

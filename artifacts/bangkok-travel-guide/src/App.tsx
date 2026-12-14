@@ -21,6 +21,7 @@ const AreaGuideDetailPage = lazy(() => import('./pages/AreaGuideDetailPage'));
 const HotelDetailsPage = lazy(() => import('./pages/HotelDetailsPage'));
 const PhotoCreditsPage = lazy(() => import('./pages/PhotoCreditsPage'));
 const Trips = lazy(() => import('./pages/Trips'));
+const PublicMapPage = lazy(() => import('./pages/PublicMapPage'));
 const TripEditor = lazy(() => import('./pages/TripEditor'));
 const SharedTripPage = lazy(() => import('./pages/SharedTrip'));
 const Community = lazy(() => import('./pages/Community'));
@@ -49,6 +50,15 @@ import { LanguageMenu } from './i18n/LanguageMenu';
 import './components/OfflineRouteNotice.css';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+function LegacyRouteRedirect({ to }: { to: string }) {
+  useEffect(() => {
+    const canonicalPath = to.endsWith('/') ? to : `${to}/`;
+    window.location.replace(`${basePath}${canonicalPath}${window.location.search}${window.location.hash}`);
+  }, [to]);
+  return <main className="page-shell" aria-live="polite"><p>Opening the updated page…</p></main>;
+}
+
 const queryClient = new QueryClient({
   queryCache: new QueryCache({
     onError: (error) => {
@@ -323,25 +333,33 @@ function AuthPages() {
           <Route path="/content/:slug">{(params) => <ManagedContentPage slug={decodeURIComponent(params.slug)} />}</Route>
           <Route path="/guide/hotels"><GuideCategoryPage category="Hotels" /></Route>
           <Route path="/guide/hotels/:hotelId">{(params) => <HotelDetailsPage hotelId={decodeURIComponent(params.hotelId)} />}</Route>
-          <Route path="/guide/food"><GuideCategoryPage category="Food & drink" /></Route>
-          <Route path="/guide/food/:entryId">{(params) => <GuideEntryDetailsPage category="Food & drink" entryId={decodeURIComponent(params.entryId)} />}</Route>
-          <Route path="/guide/metro"><FeatureAccessGate feature="Metro and route tools"><MetroSections section="timings" /></FeatureAccessGate></Route>
-          <Route path="/guide/metro/timings"><FeatureAccessGate feature="Metro timings"><MetroSections section="timings" /></FeatureAccessGate></Route>
+          <Route path="/guide/food"><LegacyRouteRedirect to="/guide/restaurants" /></Route>
+          <Route path="/guide/food/:entryId">{(params) => <LegacyRouteRedirect to={`/guide/restaurants/${encodeURIComponent(params.entryId)}`} />}</Route>
+          <Route path="/guide/streets"><LegacyRouteRedirect to="/guide/markets" /></Route>
+          <Route path="/guide/places"><LegacyRouteRedirect to="/guide/attractions" /></Route>
+          <Route path="/guide/places/:entryId">{(params) => <LegacyRouteRedirect to={`/guide/attractions/${encodeURIComponent(params.entryId)}`} />}</Route>
+          <Route path="/guide/restaurants"><GuideCategoryPage category="Food & drink" /></Route>
+          <Route path="/guide/restaurants/:entryId">{(params) => <GuideEntryDetailsPage category="Food & drink" entryId={decodeURIComponent(params.entryId)} />}</Route>
+          <Route path="/guide/markets"><GuideCategoryPage category="Streets & neighborhoods" /></Route>
+          <Route path="/guide/attractions"><GuideCategoryPage category="Places to see" /></Route>
+          <Route path="/guide/attractions/:entryId">{(params) => <GuideEntryDetailsPage category="Places to see" entryId={decodeURIComponent(params.entryId)} />}</Route>
+          <Route path="/guide/metro"><MetroSections section="timings" /></Route>
+          <Route path="/guide/metro/timings"><LegacyRouteRedirect to="/guide/metro" /></Route>
           <Route path="/guide/metro/info"><MetroSections section="info" /></Route>
-          <Route path="/guide/streets"><GuideCategoryPage category="Streets & neighborhoods" /></Route>
           <Route path="/guide/areas/:slug">{(params) => <FeatureAccessGate feature="Area guides"><AreaGuideDetailPage slug={decodeURIComponent(params.slug)} /></FeatureAccessGate>}</Route>
           <Route path="/guide/areas"><FeatureAccessGate feature="Area guides"><AreaGuidesPage /></FeatureAccessGate></Route>
-          <Route path="/guide/places/:entryId">{(params) => <GuideEntryDetailsPage category="Places to see" entryId={decodeURIComponent(params.entryId)} />}</Route>
-          <Route path="/guide/places"><GuideCategoryPage category="Places to see" /></Route>
-          <Route path="/dashboard"><FeatureAccessGate feature="Dashboard"><Profile showProfileSummary={false} /></FeatureAccessGate></Route>
+          <Route path="/map"><PublicMapPage /></Route>
+          <Route path="/dashboard"><LegacyRouteRedirect to="/map" /></Route>
           <Route path="/sign-in/*?" component={SignInPage} />
           <Route path="/sign-up/*?" component={SignUpPage} />
           <Route path="/profile"><FeatureAccessGate feature="Profile"><Profile /></FeatureAccessGate></Route>
           <Route path="/notifications"><FeatureAccessGate feature="Notifications"><NotificationsPage /></FeatureAccessGate></Route>
           <Route path="/settings"><FeatureAccessGate feature="Settings"><SettingsPage /></FeatureAccessGate></Route>
           <Route path="/subscribe"><FeatureAccessGate feature="Premium pass"><SubscriptionCheckout /></FeatureAccessGate></Route>
-          <Route path="/trips"><FeatureAccessGate feature="Plan a trip"><Trips /></FeatureAccessGate></Route>
-          <Route path="/trips/:id"><FeatureAccessGate feature="Trip plan"><TripEditor /></FeatureAccessGate></Route>
+          <Route path="/trips"><LegacyRouteRedirect to="/plan-a-trip" /></Route>
+          <Route path="/trips/:id">{(params) => <LegacyRouteRedirect to={`/plan-a-trip/${encodeURIComponent(params.id)}`} />}</Route>
+          <Route path="/plan-a-trip"><Trips /></Route>
+          <Route path="/plan-a-trip/:id"><FeatureAccessGate feature="Trip plan"><TripEditor /></FeatureAccessGate></Route>
           <Route path="/shared-trips/:token"><FeatureAccessGate feature="Shared trip"><SharedTripPage /></FeatureAccessGate></Route>
           <Route path="/community"><FeatureAccessGate feature="Community"><Community /></FeatureAccessGate></Route>
           <Route path="/photos"><Photos /></Route>

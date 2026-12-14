@@ -117,8 +117,8 @@ type SettingsDraft = {
 
 const contentTypes: ContentType[] = ["page", "blog", "announcement", "faq", "banner", "media"];
 const publicPaths = [
-  "/", "/about", "/feedback", "/guide/hotels", "/guide/food", "/guide/metro",
-  "/guide/metro/info", "/guide/metro/timings", "/guide/streets", "/guide/places",
+  "/", "/about", "/feedback", "/guide/hotels", "/guide/restaurants", "/guide/metro",
+  "/guide/metro/info", "/guide/markets", "/guide/attractions",
   "/privacy-policy", "/terms-of-use", "/photo-credits",
 ];
 const blankContent: ContentDraft = {
@@ -730,7 +730,7 @@ export default function AdminContentWorkspace() {
                   <Field label="Transit fare currency" hint="Bangkok fare formulas remain in Thai baht."><input required pattern="THB" maxLength={3} data-testid="input-setting-currency" value="THB" readOnly /></Field>
                   <p className="cw-divider">Custom navigation and footer</p>
                   <Field label="Header links" wide hint="One per line: Label | /path · up to 8 links">
-                    <textarea data-testid="textarea-setting-header-links" value={formatNavigationLinks(settingsDraft.customHeaderLinks)} onChange={(event) => changeSettings("customHeaderLinks", parseNavigationLinks(event.target.value, 8))} placeholder={"Visitor guide | /guide/places\nExternal resource | https://example.com"} />
+                    <textarea data-testid="textarea-setting-header-links" value={formatNavigationLinks(settingsDraft.customHeaderLinks)} onChange={(event) => changeSettings("customHeaderLinks", parseNavigationLinks(event.target.value, 8))} placeholder={"Visitor guide | /guide/attractions\nExternal resource | https://example.com"} />
                   </Field>
                   <Field label="Footer links" wide hint="One per line: Label | /path · up to 12 links">
                     <textarea data-testid="textarea-setting-footer-links" value={formatNavigationLinks(settingsDraft.customFooterLinks)} onChange={(event) => changeSettings("customFooterLinks", parseNavigationLinks(event.target.value, 12))} placeholder={"About | /about\nPrivacy | /privacy-policy"} />

@@ -17,6 +17,8 @@ const rootHtml = await readFile(path.join(outputRoot, 'index.html'), 'utf8');
 const appSource = await readFile(path.join(process.cwd(), 'src/App.tsx'), 'utf8');
 const guideCategorySource = await readFile(path.join(process.cwd(), 'src/pages/GuideCategoryPage.tsx'), 'utf8');
 const guideCardSource = await readFile(path.join(process.cwd(), 'src/components/GuideCard.tsx'), 'utf8');
+const publicMapSource = await readFile(path.join(process.cwd(), 'src/pages/PublicMapPage.tsx'), 'utf8');
+const interactiveMapSource = await readFile(path.join(process.cwd(), 'src/components/BangkokInteractiveMap.tsx'), 'utf8');
 const getRouteMarkup = (route) => {
   const escapedRoute = route.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const markup = appSource.match(new RegExp(`<Route path="${escapedRoute}">([\\s\\S]*?)<\\/Route>`))?.[1];
@@ -26,21 +28,30 @@ const getRouteMarkup = (route) => {
 for (const route of [
   '/guide/hotels',
   '/guide/hotels/:hotelId',
-  '/guide/food',
-  '/guide/food/:entryId',
-  '/guide/streets',
-  '/guide/places',
-  '/guide/places/:entryId',
+  '/guide/restaurants',
+  '/guide/restaurants/:entryId',
+  '/guide/markets',
+  '/guide/attractions',
+  '/guide/attractions/:entryId',
+  '/guide/metro',
   '/guide/metro/info',
+  '/map',
+  '/plan-a-trip',
 ]) {
   if (getRouteMarkup(route).includes('FeatureAccessGate')) {
     throw new Error(`Public read-only guide is still gated behind sign-in: ${route}`);
   }
 }
-for (const route of ['/guide/metro', '/guide/metro/timings', '/guide/areas', '/dashboard', '/profile', '/trips', '/subscribe']) {
+for (const route of ['/guide/areas', '/profile', '/subscribe', '/plan-a-trip/:id']) {
   if (!getRouteMarkup(route).includes('FeatureAccessGate')) {
     throw new Error(`A protected interactive or account route lost its sign-in gate: ${route}`);
   }
+}
+if (!publicMapSource.includes('readOnly') || !interactiveMapSource.includes('enabled: !readOnly')) {
+  throw new Error('Public map must stay read-only and must not load personal saved locations.');
+}
+if (!interactiveMapSource.includes('{!readOnly && <MapLocationSaveButton')) {
+  throw new Error('Public read-only map must not expose save-place actions.');
 }
 const favoriteHandler = guideCategorySource.match(/function toggleFavorite\(placeId: string\) \{([\s\S]*?)\n  \}/)?.[1];
 if (!favoriteHandler?.includes('if (!isSignedIn)')) {
@@ -54,11 +65,42 @@ for (const prompt of [
     throw new Error(`Public guide write action lost its sign-in prompt: ${prompt}`);
   }
 }
-if (urls.some((url) => new URL(url).pathname.replace(/\/+$/, '') === '/guide/metro')) {
-  throw new Error('Interactive metro route planner must not appear in the public sitemap.');
+for (const route of ['/guide/restaurants', '/guide/markets', '/guide/attractions', '/guide/metro', '/guide/metro/info', '/map', '/plan-a-trip']) {
+  if (!urls.some((url) => new URL(url).pathname.replace(/\/+$/, '') === route)) {
+    throw new Error(`Expected public page is missing from the sitemap: ${route}`);
+  }
 }
-if (!urls.some((url) => new URL(url).pathname.replace(/\/+$/, '') === '/guide/metro/info')) {
-  throw new Error('Public transit information page is missing from the sitemap.');
+for (const oldRoute of ['/guide/food', '/guide/streets', '/guide/places', '/guide/metro/timings', '/dashboard', '/trips']) {
+  if (urls.some((url) => new URL(url).pathname.replace(/\/+$/, '') === oldRoute)) {
+    throw new Error(`Legacy route must not appear in the public sitemap: ${oldRoute}`);
+  }
+}
+const legacyRedirects = [
+  ['/guide/food', '/guide/restaurants'],
+  ['/guide/streets', '/guide/markets'],
+  ['/guide/places', '/guide/attractions'],
+  ['/guide/metro/timings', '/guide/metro'],
+  ['/dashboard', '/map'],
+  ['/trips', '/plan-a-trip'],
+];
+const restaurantDetail = urls.find((url) => new URL(url).pathname.startsWith('/guide/restaurants/'));
+if (restaurantDetail) {
+  const newPath = new URL(restaurantDetail).pathname.replace(/\/+$/, '');
+  legacyRedirects.push([newPath.replace('/guide/restaurants', '/guide/food'), newPath]);
+}
+for (const [oldPath, newPath] of legacyRedirects) {
+  const route = oldPath.replace(/^\/|\/$/g, '');
+  const html = await readFile(path.join(outputRoot, route, 'index.html'), 'utf8');
+  const canonical = html.match(/<link rel="canonical" href="([^"]+)"/i)?.[1];
+  if (canonical !== `https://bangkoktransitguide.com${newPath}/`) {
+    throw new Error(`Legacy URL does not canonicalize to its replacement: ${oldPath} -> ${canonical}`);
+  }
+  if (!/name="robots" content="noindex,follow"/i.test(html)) {
+    throw new Error(`Legacy URL must be noindex: ${oldPath}`);
+  }
+  if (!html.includes(`window.location.replace("${newPath}/"+window.location.search+window.location.hash)`)) {
+    throw new Error(`Legacy URL does not redirect with query and hash preserved: ${oldPath}`);
+  }
 }
 const redirectScript = [...rootHtml.matchAll(/<script>([\s\S]*?)<\/script>/gi)]
   .map((match) => match[1])
@@ -70,7 +112,7 @@ const runRedirect = (hostname) => {
     window: {
       location: {
         hostname,
-        pathname: '/guide/food/',
+        pathname: '/guide/restaurants/',
         search: '?source=share',
         hash: '#restaurant',
         replace(value) {
@@ -83,7 +125,7 @@ const runRedirect = (hostname) => {
 };
 if (
   runRedirect('BangkokTransitGuide.replit.app')
-    !== 'https://bangkoktransitguide.com/guide/food/?source=share#restaurant'
+    !== 'https://bangkoktransitguide.com/guide/restaurants/?source=share#restaurant'
   || runRedirect('bangkoktransitguide.com') !== null
 ) {
   throw new Error('Replit-alias redirect does not preserve the route or incorrectly affects the canonical domain.');
@@ -152,17 +194,17 @@ for (const url of urls) {
   }
 }
 
-for (const route of ['/sign-in', '/sign-up', '/dashboard', '/profile', '/settings', '/trips', '/notifications', '/moderation', '/community', '/photos', '/shared-trips', '/subscribe', '/guide/areas', '/guide/metro', '/guide/metro/timings']) {
+for (const route of ['/sign-in', '/sign-up', '/dashboard', '/profile', '/settings', '/trips', '/notifications', '/moderation', '/community', '/photos', '/shared-trips', '/subscribe', '/guide/areas', '/guide/metro/timings']) {
   const html = await readFile(path.join(outputRoot, route.slice(1), 'index.html'), 'utf8');
   if (!html.includes("window.location.hostname.toLowerCase() !== 'bangkoktransitguide.replit.app'")) {
     throw new Error(`Missing Replit-alias redirect guard on private route ${route}`);
   }
   if (!/name="robots" content="noindex,follow"/i.test(html)) {
-    throw new Error(`Account-only or personal page should be noindex: ${route}`);
+    throw new Error(`Private or legacy route should be noindex: ${route}`);
   }
   if (urls.some((url) => new URL(url).pathname.replace(/\/+$/, '') === route)) {
-    throw new Error(`Account-only or personal page must not appear in the sitemap: ${route}`);
+    throw new Error(`Private or legacy route must not appear in the sitemap: ${route}`);
   }
 }
 
-console.log(`SEO audit passed: ${urls.length} unique public pages with metadata, FAQ parity, structured data, internal links, and valid 1200×630 PNG social preview.`);
+console.log(`SEO audit passed: ${urls.length} unique public pages, guest-safe map, private trip details, legacy redirects, metadata, internal links, and valid social image.`);

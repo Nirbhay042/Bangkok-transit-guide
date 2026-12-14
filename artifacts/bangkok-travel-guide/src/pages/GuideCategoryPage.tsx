@@ -46,9 +46,17 @@ const categoryIntro: Record<GuideCategory, string> = {
   Hotels: '',
   'Food & drink': 'Find restaurants, street food and cafés across Bangkok.',
   'Metro & transit': '',
-  'Streets & neighborhoods': 'Compare Bangkok neighborhoods and nearby sights.',
-  'Places to see': 'Browse temples, markets and Bangkok landmarks.',
+  'Streets & neighborhoods': 'Explore Bangkok markets and neighborhoods by name and area.',
+  'Places to see': 'Browse temples, parks, museums and Bangkok landmarks.',
 };
+
+function displayCategoryName(category: GuideCategory) {
+  if (category === 'Food & drink') return 'Restaurants';
+  if (category === 'Streets & neighborhoods') return 'Markets';
+  if (category === 'Places to see') return 'Attractions';
+  if (category === 'Metro & transit') return 'Metro';
+  return category;
+}
 
 function distanceBetweenMeters(from: [number, number], to: [number, number]) {
   const radians = (degrees: number) => degrees * Math.PI / 180;
@@ -218,10 +226,10 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const hasTravelerAccess = true;
   const faqPath = {
     Hotels: '/guide/hotels',
-    'Food & drink': '/guide/food',
+    'Food & drink': '/guide/restaurants',
     'Metro & transit': '/guide/metro',
-    'Streets & neighborhoods': '/guide/streets',
-    'Places to see': '/guide/places',
+    'Streets & neighborhoods': '/guide/markets',
+    'Places to see': '/guide/attractions',
   }[category];
   const [osmHotels, setOsmHotels] = useState<BangkokMapPlace[]>([]);
   const [osmFoodPlaces, setOsmFoodPlaces] = useState<BangkokMapPlace[]>([]);
@@ -807,7 +815,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       return;
     }
     setHotelHandoffError(false);
-    navigate('/dashboard');
+    navigate('/map');
   }
 
   function findVideoHotel(directoryId: string) {
@@ -845,7 +853,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       return;
     }
     setFoodMapHandoffError(false);
-    navigate('/dashboard');
+    navigate('/map');
   }
 
   function findStreet(entry: GuideEntry) {
@@ -864,7 +872,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       return;
     }
     setStreetHandoffError(false);
-    navigate('/dashboard');
+    navigate('/map');
   }
 
   function findPopularPlace(entry: GuideEntry) {
@@ -883,7 +891,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       return;
     }
     setPopularPlaceHandoffError(false);
-    navigate('/dashboard');
+    navigate('/map');
   }
 
   function clearPopularPlaceFilters() {
@@ -948,7 +956,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   return (
     <AppShell
       eyebrow=""
-      title={category}
+      title={displayCategoryName(category)}
       intro={categoryIntro[category]}
       className={category === 'Metro & transit' ? 'planner-shell--metro' : undefined}
     >
@@ -1146,7 +1154,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         ) : null}
       </> : category === 'Food & drink' ? <>
         {limitsEnabled && !premiumUnlocked && <p className="premium-free-limit-note" role="status">
-          {`The first ${freeLimits?.eat ?? 50} Eat listings are free. Other listings are Premium.`}
+          {`The first ${freeLimits?.eat ?? 50} restaurant listings are free. Other listings are Premium.`}
         </p>}
         <div className="eat-directory-toolbar">
           <DirectoryAutocomplete
@@ -1162,7 +1170,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             onSubmitSearch={submitFoodSearch}
             suggestions={foodSearchSuggestions}
             placeholder="Search by name, category, area or food"
-            ariaLabel="Search Eat listings by name, category, area or food preference"
+            ariaLabel="Search restaurant listings by name, category, area or food preference"
             testId="input-eat-search"
             buttonTestId="button-eat-search"
             fieldClassName="eat-directory-search"
@@ -1230,7 +1238,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
                   subtitle={entry.location}
                   imageUrl={entry.imageUrl ?? photoPlan?.fallbackPhoto?.url}
                   imageAlt={entry.imageAlt ?? photoPlan?.fallbackPhoto?.alt}
-                  feature="Eat"
+                  feature="Restaurants"
                   onUnlock={setLockedPremiumItem}
                 />;
               }

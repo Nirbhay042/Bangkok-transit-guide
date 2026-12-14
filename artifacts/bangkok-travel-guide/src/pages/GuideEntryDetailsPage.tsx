@@ -39,7 +39,7 @@ export function GuideEntryDetailsPage({ category, entryId }: { category: 'Food &
   if (!entry || !isProgrammaticGuideEntry(entry)) {
     return (
       <AppShell eyebrow="Bangkok guide" title="Guide not found" intro="This guide entry is not available.">
-        <Link className="button-secondary" href={category === 'Food & drink' ? '/guide/food' : '/guide/places'}>Back to the guide</Link>
+        <Link className="button-secondary" href={category === 'Food & drink' ? '/guide/restaurants' : '/guide/attractions'}>Back to the guide</Link>
       </AppShell>
     );
   }
@@ -52,24 +52,24 @@ export function GuideEntryDetailsPage({ category, entryId }: { category: 'Food &
             subtitle={entry.location}
             imageUrl={entry.imageUrl ?? curatedPlacePhotos[entry.id]?.imageUrl}
             imageAlt={entry.imageAlt ?? curatedPlacePhotos[entry.id]?.imageAlt}
-            feature={category === 'Food & drink' ? 'Eat' : 'Attractions'}
+            feature={category === 'Food & drink' ? 'Restaurants' : 'Attractions'}
             onUnlock={setLockedPremiumItem}
           />
-          <Link className="button-secondary" href={category === 'Food & drink' ? '/guide/food' : '/guide/places'}>Back to the guide</Link>
+          <Link className="button-secondary" href={category === 'Food & drink' ? '/guide/restaurants' : '/guide/attractions'}>Back to the guide</Link>
           <PremiumUnlockDialog item={lockedPremiumItem} onClose={() => setLockedPremiumItem(null)} />
         </div>
       </AppShell>
     );
   }
 
-  const categoryPath = category === 'Food & drink' ? '/guide/food' : '/guide/places';
+  const categoryPath = category === 'Food & drink' ? '/guide/restaurants' : '/guide/attractions';
   const curatedPhoto = curatedPlacePhotos[entry.id];
   const photoUrl = entry.imageUrl ?? curatedPhoto?.imageUrl;
   const photoAlt = entry.imageAlt ?? curatedPhoto?.imageAlt ?? entry.name;
 
   return (
     <AppShell
-      eyebrow={category === 'Food & drink' ? 'Bangkok food guide' : 'Bangkok attractions'}
+      eyebrow={category === 'Food & drink' ? 'Bangkok restaurant guide' : 'Bangkok attractions'}
       title={entry.name}
       intro={entry.detail}
       className="guide-entry-detail-page"
@@ -84,8 +84,8 @@ export function GuideEntryDetailsPage({ category, entryId }: { category: 'Food &
         {entry.advice && <section className="guide-entry-detail__note"><h2>Planning note</h2><p>{entry.advice}</p></section>}
         {entry.officialSource && entry.link && <p className="guide-entry-detail__source"><a href={entry.link} target="_blank" rel="noreferrer">{entry.officialSource} <ArrowUpRight size={14} aria-hidden="true" /></a></p>}
         <div className="guide-entry-detail__actions">
-          <Link className="button-secondary" href={categoryPath}><ArrowLeft size={15} aria-hidden="true" /> Back to {category === 'Food & drink' ? 'food' : 'attractions'}</Link>
-          <Link className="button-primary" href="/dashboard">Find on map <MapPin size={15} aria-hidden="true" /></Link>
+          <Link className="button-secondary" href={categoryPath}><ArrowLeft size={15} aria-hidden="true" /> Back to {category === 'Food & drink' ? 'restaurants' : 'attractions'}</Link>
+          <Link className="button-primary" href="/map">Find on map <MapPin size={15} aria-hidden="true" /></Link>
         </div>
       </article>
     </AppShell>

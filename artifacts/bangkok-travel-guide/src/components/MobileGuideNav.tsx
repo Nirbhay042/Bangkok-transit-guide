@@ -6,9 +6,9 @@ import './MobileGuideNav.css';
 const guideLinks = [
   { href: '/guide/hotels', label: 'Hotels', Icon: Hotel },
   { href: '/guide/metro', label: 'Metro', Icon: TrainFront },
-  { href: '/guide/food', label: 'Eat', Icon: UtensilsCrossed },
-  { href: '/guide/places', label: 'Attractions', Icon: Landmark },
-  { href: '/guide/streets', label: 'Markets', Icon: Store },
+  { href: '/guide/restaurants', label: 'Restaurants', Icon: UtensilsCrossed },
+  { href: '/guide/attractions', label: 'Attractions', Icon: Landmark },
+  { href: '/guide/markets', label: 'Markets', Icon: Store },
 ];
 
 export function MobileGuideNav({ currentPath }: { currentPath: string }) {

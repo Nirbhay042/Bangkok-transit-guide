@@ -1,0 +1,47 @@
+import { Link, useLocation } from 'wouter';
+import { AppShell, LoadingPanel, SignInNudge } from '../components/AppShell';
+import BangkokInteractiveMap from '../components/BangkokInteractiveMap';
+import Profile from './Profile';
+import { useAuth } from '../lib/auth-client';
+import type { GuideCategory } from '../data/guide';
+
+const guideSlugs: Record<GuideCategory, string> = {
+  Hotels: 'hotels',
+  'Food & drink': 'restaurants',
+  'Metro & transit': 'metro',
+  'Streets & neighborhoods': 'markets',
+  'Places to see': 'attractions',
+};
+
+export default function PublicMapPage() {
+  const { isLoaded, isSignedIn } = useAuth();
+  const [, navigate] = useLocation();
+
+  if (!isLoaded) {
+    return <AppShell eyebrow="Bangkok map" title="Explore Bangkok on the map"><LoadingPanel /></AppShell>;
+  }
+
+  if (isSignedIn) return <Profile showProfileSummary={false} />;
+
+  return (
+    <AppShell
+      eyebrow="Bangkok map"
+      title="Explore Bangkok on the map"
+      intro="Browse hotels, restaurants, markets, attractions, and transit locations. Search and get directions without signing in."
+    >
+      <section className="profile-map-section" aria-label="Public Bangkok map">
+        <BangkokInteractiveMap
+          enableAddressSearch
+          readOnly
+          onOpenGuideCategory={(category) => navigate(`/guide/${guideSlugs[category]}`)}
+        />
+      </section>
+      <section className="empty-panel" aria-labelledby="public-map-save-title">
+        <h2 id="public-map-save-title">Keep places for your trip</h2>
+        <p>Sign in to save places to your own map and trip plan.</p>
+        <SignInNudge>Sign in to save places and open your personal map.</SignInNudge>
+        <Link className="text-button" href="/plan-a-trip">Plan a trip</Link>
+      </section>
+    </AppShell>
+  );
+}

@@ -33,15 +33,15 @@ function scrollHomeToTop() {
 
 const categoryIds: Record<GuideCategory, string> = {
   Hotels: 'hotels',
-  'Food & drink': 'food',
+  'Food & drink': 'restaurants',
   'Metro & transit': 'metro',
-  'Streets & neighborhoods': 'streets',
-  'Places to see': 'places',
+  'Streets & neighborhoods': 'markets',
+  'Places to see': 'attractions',
 };
 
 const categoryLabels: Record<GuideCategory, string> = {
   Hotels: 'Hotels',
-  'Food & drink': 'Eat',
+  'Food & drink': 'Restaurants',
   'Metro & transit': 'Metro',
   'Streets & neighborhoods': 'Markets',
   'Places to see': 'Attractions',
@@ -110,17 +110,17 @@ export function ScrollNavbar() {
           <>
             <a href="/#top" onClick={handleHomeClick} aria-current={homeSection === 'home' ? 'page' : undefined}>Home</a>
             <a href="/#homepage-features" onClick={(event) => handleHomeSectionClick(event, 'homepage-features')} aria-current={homeSection === 'features' ? 'page' : undefined}>Features</a>
-            <a href="/#bangkok-highlights" onClick={(event) => handleHomeSectionClick(event, 'bangkok-highlights')} aria-current={homeSection === 'places' ? 'page' : undefined}>Popular places</a>
+            <a href="/#bangkok-highlights" onClick={(event) => handleHomeSectionClick(event, 'bangkok-highlights')} aria-current={homeSection === 'places' ? 'page' : undefined}>Attractions</a>
             {isLoaded && isSignedIn && (
               <>
-                <Link href="/dashboard" data-testid="link-scroll-dashboard">Map</Link>
-                <Link href="/trips" data-testid="link-scroll-plan-trip">Plan a trip</Link>
+                <Link href="/map" data-testid="link-scroll-dashboard">Map</Link>
+                <Link href="/plan-a-trip" data-testid="link-scroll-plan-trip">Plan a trip</Link>
               </>
             )}
             {isLoaded && !isSignedIn && (
               <>
-                <Link href={`/sign-in?redirect_url=${encodeURIComponent('/dashboard')}`} data-testid="link-scroll-guest-map">Map</Link>
-                <Link href={`/sign-in?redirect_url=${encodeURIComponent('/trips')}`} data-testid="link-scroll-guest-plan-trip">Plan a trip</Link>
+                <Link href="/map" data-testid="link-scroll-guest-map">Map</Link>
+                <Link href="/plan-a-trip" data-testid="link-scroll-guest-plan-trip">Plan a trip</Link>
               </>
             )}
             <LanguageMenu />
@@ -133,7 +133,7 @@ export function ScrollNavbar() {
           </>
         ) : isLoaded && isSignedIn ? (
           <>
-            <Link href="/dashboard" aria-current={currentPath === '/dashboard' ? 'page' : undefined} data-testid="link-scroll-dashboard">Map</Link>
+            <Link href="/map" aria-current={currentPath === '/map' ? 'page' : undefined} data-testid="link-scroll-dashboard">Map</Link>
             {travelerNavigationCategories.map((category) => (
               <Link
                 key={category}
@@ -142,7 +142,7 @@ export function ScrollNavbar() {
                 data-testid={`link-scroll-category-${categoryIds[category]}`}
               >{categoryLabels[category]}</Link>
             ))}
-            <Link href="/trips" aria-current={currentPath === '/trips' || currentPath.startsWith('/trips/') || currentPath.startsWith('/shared-trips/') ? 'page' : undefined} data-testid="link-scroll-plan-trip">Plan a trip</Link>
+            <Link href="/plan-a-trip" aria-current={currentPath === '/plan-a-trip' || currentPath.startsWith('/plan-a-trip/') || currentPath.startsWith('/shared-trips/') ? 'page' : undefined} data-testid="link-scroll-plan-trip">Plan a trip</Link>
             <ProfileMenu iconOnly />
           </>
         ) : (

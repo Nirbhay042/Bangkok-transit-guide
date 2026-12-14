@@ -19,10 +19,10 @@ import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
 
 const categoryIds: Record<GuideCategory, string> = {
   Hotels: 'hotels',
-  'Food & drink': 'food',
+  'Food & drink': 'restaurants',
   'Metro & transit': 'metro',
-  'Streets & neighborhoods': 'streets',
-  'Places to see': 'places',
+  'Streets & neighborhoods': 'markets',
+  'Places to see': 'attractions',
 };
 
 type CustomNavLink = { label: string; href: string };
@@ -96,15 +96,15 @@ function HomeStyleMobileNavbar({ isTraveler, currentPath, customHeaderLinks, sit
         <a href="/#pricing" onClick={(event) => { event.preventDefault(); goToHomeSection('pricing'); }}>Pricing</a>
         <Link href="/about" onClick={() => setMenuOpen(false)} aria-current={currentPath === '/about' ? 'page' : undefined}>About</Link>
         {customHeaderLinks.map((link) => <CustomNavigationLink key={`${link.label}-${link.href}`} link={link} onClick={() => setMenuOpen(false)} />)}
-        {isTraveler && <Link href="/dashboard" onClick={() => setMenuOpen(false)}>Map</Link>}
-        {isTraveler && <Link className="home-mobile-menu-link" href="/trips" onClick={() => setMenuOpen(false)}>Plan a trip</Link>}
+        <Link href="/map" onClick={() => setMenuOpen(false)}>Map</Link>
+        <Link className="home-mobile-menu-link" href="/plan-a-trip" onClick={() => setMenuOpen(false)}>Plan a trip</Link>
       </nav>
     </header>
   );
 }
 
 function categoryLabel(category: GuideCategory) {
-  if (category === 'Food & drink') return 'Eat';
+  if (category === 'Food & drink') return 'Restaurants';
   if (category === 'Metro & transit') return 'Metro';
   if (category === 'Streets & neighborhoods') return 'Markets';
   if (category === 'Places to see') return 'Attractions';
@@ -247,7 +247,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
     siteSettings?.maintenanceMode
     && !(currentPath === '/admin' && maintenanceAdminAccess.data?.canAdmin),
   );
-  const guideCategoryPaths = ['/guide/hotels', '/guide/metro', '/guide/food', '/guide/places', '/guide/streets'];
+  const guideCategoryPaths = ['/guide/hotels', '/guide/metro', '/guide/restaurants', '/guide/attractions', '/guide/markets'];
   const isGuideCategoryPage = guideCategoryPaths.some((path) => currentPath === path || currentPath.startsWith(`${path}/`));
   const shouldHideFooter = hideFooter || isGuideCategoryPage;
   const useHomeStyleMobileNav = currentPath === '/about' || currentPath === '/settings';
@@ -263,14 +263,14 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
     document.addEventListener('pointerdown', closeOnOutsidePress, true);
     return () => document.removeEventListener('pointerdown', closeOnOutsidePress, true);
   }, [mobileNavOpen]);
-  const isTripPath = currentPath === '/trips'
-    || currentPath.startsWith('/trips/')
+  const isTripPath = currentPath === '/plan-a-trip'
+    || currentPath.startsWith('/plan-a-trip/')
     || currentPath.startsWith('/shared-trips/');
   const isTripCommunitySection = isTripPath || currentPath === '/community' || currentPath.startsWith('/community/')
     || currentPath === '/photos' || currentPath.startsWith('/photos/');
   const shellClasses = [
     'planner-shell',
-    currentPath === '/dashboard' ? 'planner-shell--map-page' : '',
+    currentPath === '/map' ? 'planner-shell--map-page' : '',
     isTripPath ? 'planner-shell--trip-page' : '',
     currentPath === '/settings' || currentPath === '/admin' || currentPath === '/subscribe' ? 'planner-shell--settings-page' : '',
     isGuideCategoryPage ? 'planner-shell--category-page' : '',
@@ -278,13 +278,13 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
     className ?? '',
   ].filter(Boolean).join(' ');
   const footerFeatures = [
-    { href: '/dashboard', label: 'Map' },
+    { href: '/map', label: 'Map' },
     { href: '/guide/hotels', label: 'Hotels' },
-    { href: '/guide/food', label: 'Eat' },
+    { href: '/guide/restaurants', label: 'Restaurants' },
     { href: '/guide/metro', label: 'Metro' },
-    { href: '/guide/streets', label: 'Markets' },
-    { href: '/guide/places', label: 'Popular places' },
-    { href: '/trips', label: 'Plan a trip' },
+    { href: '/guide/markets', label: 'Markets' },
+    { href: '/guide/attractions', label: 'Attractions' },
+    { href: '/plan-a-trip', label: 'Plan a trip' },
     { href: '/community', label: 'Community' },
     { href: '/photos', label: 'Traveler photos' },
     { href: '/about', label: 'About' },
@@ -320,7 +320,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
         <nav ref={navRef} id="planner-main-navigation" className={`planner-nav${mobileNavOpen ? ' open' : ''}`} aria-label="Main navigation">
           {isLoaded && isSignedIn ? (
             <>
-              <Link href="/dashboard" onClick={() => setMobileNavOpen(false)} aria-current={currentPath === '/dashboard' ? 'page' : undefined} className={currentPath === '/dashboard' ? 'nav-current' : undefined} data-testid="link-dashboard">Map</Link>
+              <Link href="/map" onClick={() => setMobileNavOpen(false)} aria-current={currentPath === '/map' ? 'page' : undefined} className={currentPath === '/map' ? 'nav-current' : undefined} data-testid="link-dashboard">Map</Link>
               {travelerNavigationCategories.map((category) => (
                 <Link
                   key={category}
@@ -334,10 +334,22 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
                   {categoryLabel(category)}
                 </Link>
               ))}
-              <Link href="/trips" onClick={() => setMobileNavOpen(false)} aria-current={isTripPath ? 'page' : undefined} className={isTripPath ? 'nav-current' : undefined} data-testid="link-plan-trip" data-nav-plan-trip="true">Plan a trip</Link>
+              <Link href="/plan-a-trip" onClick={() => setMobileNavOpen(false)} aria-current={isTripPath ? 'page' : undefined} className={isTripPath ? 'nav-current' : undefined} data-testid="link-plan-trip" data-nav-plan-trip="true">Plan a trip</Link>
             </>
           ) : (
             <>
+              <Link href="/map" onClick={() => setMobileNavOpen(false)} data-testid="link-public-map">Map</Link>
+              {travelerNavigationCategories.map((category) => (
+                <Link
+                  key={category}
+                  href={`/guide/${categoryIds[category]}`}
+                  onClick={() => setMobileNavOpen(false)}
+                  data-testid={`link-public-category-${categoryIds[category]}`}
+                >
+                  {categoryLabel(category)}
+                </Link>
+              ))}
+              <Link href="/plan-a-trip" onClick={() => setMobileNavOpen(false)} data-testid="link-public-plan-trip">Plan a trip</Link>
               <Link className="nav-signin" href={`/sign-in${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} onClick={() => setMobileNavOpen(false)} data-testid="link-sign-in">Sign in</Link>
               <Link className="nav-signup" href={`/sign-up${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} onClick={() => setMobileNavOpen(false)} data-testid="link-sign-up">Sign up</Link>
             </>
@@ -368,7 +380,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
           <nav className="trip-community-switcher" aria-label="Trip planning sections">
             <span className="trip-community-switcher__label">{getStaticTranslation(locale, 'PLAN YOUR TRIP')}</span>
             <div className="trip-community-switcher__links">
-              <Link href="/trips" aria-current={isTripPath ? 'page' : undefined} className={isTripPath ? 'active' : ''} data-testid="link-trip-section-planner">
+              <Link href="/plan-a-trip" aria-current={isTripPath ? 'page' : undefined} className={isTripPath ? 'active' : ''} data-testid="link-trip-section-planner">
                 <Map size={16} aria-hidden="true" /><span>{getStaticTranslation(locale, 'Plan a trip')}</span>
               </Link>
               <Link href="/community" aria-current={currentPath.startsWith('/community') ? 'page' : undefined} className={currentPath.startsWith('/community') ? 'active' : ''} data-testid="link-trip-section-community">

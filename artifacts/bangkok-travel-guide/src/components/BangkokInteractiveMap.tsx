@@ -40,7 +40,7 @@ import RouteComparisonPanel from './RouteComparisonPanel';
 import type { MapTheme } from '../lib/mapbox-styles';
 import type { MapFeatureClickDetails, PinnedMapLocationMarker } from './OpenStreetMapCanvas';
 
-type Props = { onOpenGuideCategory(category: GuideCategory): void; enableAddressSearch?: boolean };
+type Props = { onOpenGuideCategory(category: GuideCategory): void; enableAddressSearch?: boolean; readOnly?: boolean };
 type TravelMode = RouteMode | 'transit';
 type LocationStatus = { kind: 'success' | 'error'; message: string } | null;
 type ManualMode = 'map' | null;
@@ -238,7 +238,7 @@ function bearingDegrees([lat1, lng1]: [number, number], [lat2, lng2]: [number, n
   return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
 }
 
-export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddressSearch = false }: Props) {
+export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddressSearch = false, readOnly = false }: Props) {
   const { locale } = useLanguage();
   const queryClient = useQueryClient();
   const [mapPlacesCache] = useState(() => getCachedDashboardMapPlaces());
@@ -348,7 +348,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
     request: { credentials: 'include' },
   });
   const savedMapLocationsQuery = useListMapSavedLocations({
-    query: { queryKey: getListMapSavedLocationsQueryKey() },
+    query: { queryKey: getListMapSavedLocationsQueryKey(), enabled: !readOnly },
     request: { credentials: 'include' },
   });
   const savedMapLocations = savedMapLocationsQuery.data?.locations ?? [];
@@ -2081,7 +2081,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
             {selectedMapPlace.imageUrl
               ? <img className="bangkok-map__side-image" src={selectedMapPlace.imageUrl} alt={selectedMapPlace.imageAlt || selectedMapPlace.name} loading="lazy" />
               : <div className="bangkok-map__side-image-placeholder">Photo not available</div>}
-            <MapLocationSaveButton
+            {!readOnly && <MapLocationSaveButton
               saved={savedMapLocations.some((saved) => saved.locationId === selectedMapPlace.id)}
               saving={saveMapLocation.isPending}
               onSave={() => saveMapLocationToSavedPlaces({
@@ -2092,7 +2092,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
                 latitude: selectedMapPlace.position[0],
                 longitude: selectedMapPlace.position[1],
               })}
-            />
+            />}
             <div className="bangkok-map__side-copy">
               <span className="bangkok-map__popup-category">{selectedMapPlace.category}</span>
               <h2>{selectedMapPlace.name}</h2>
@@ -2143,7 +2143,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
             {selectedGeocodedLocation.imageUrl
               ? <img className="bangkok-map__side-image" src={selectedGeocodedLocation.imageUrl} alt={selectedGeocodedLocation.name} loading="lazy" />
               : !selectedGeocodedLocation.id.startsWith('osm-') && <div className="bangkok-map__side-image-placeholder">Photo not available</div>}
-            <MapLocationSaveButton
+            {!readOnly && <MapLocationSaveButton
               saved={savedMapLocations.some((saved) => saved.locationId === selectedGeocodedLocation.id)}
               saving={saveMapLocation.isPending}
               onSave={() => saveMapLocationToSavedPlaces({
@@ -2154,7 +2154,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
                 latitude: selectedGeocodedLocation.position[0],
                 longitude: selectedGeocodedLocation.position[1],
               })}
-            />
+            />}
             <div className="bangkok-map__side-copy">
               <span className="bangkok-map__popup-category">{selectedGeocodedLocation.category}</span>
               <h2>{selectedGeocodedLocation.name}</h2>
@@ -2184,7 +2184,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
             {clickedMapLocation.imageUrl
               ? <img className="bangkok-map__side-image" src={clickedMapLocation.imageUrl} alt={`Photo of ${clickedMapLocation.name}`} loading="lazy" />
               : <div className="bangkok-map__side-image-placeholder">{clickedMapLocation.loading ? 'Finding place details…' : 'Place details'}</div>}
-            <MapLocationSaveButton
+            {!readOnly && <MapLocationSaveButton
               saved={savedMapLocations.some((saved) => saved.locationId === clickedMapLocation.id)}
               saving={saveMapLocation.isPending}
               onSave={() => saveMapLocationToSavedPlaces({
@@ -2195,7 +2195,7 @@ export default function BangkokInteractiveMap({ onOpenGuideCategory, enableAddre
                 latitude: clickedMapLocation.position[0],
                 longitude: clickedMapLocation.position[1],
               })}
-            />
+            />}
             <div className="bangkok-map__side-copy">
               <span className="bangkok-map__popup-category">{clickedMapLocation.category || 'Map location'}</span>
               <h2>{clickedMapLocation.name}</h2>
