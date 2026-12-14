@@ -10,8 +10,19 @@
 /generated-artifacts/
 /infra/maps/.env
 /infra/maps/data/
-# Uploaded source recordings stay in the workspace; the app uses derived hotel photos instead.
+# Uploaded source recordings, photo archives, screenshots, and reference files stay in the workspace;
+# the app only imports HTML templates from attached_assets at build time.
 /attached_assets/*.mp4
+/attached_assets/*.zip
+/attached_assets/*.jpg
+/attached_assets/*.jpeg
+/attached_assets/*.png
+/attached_assets/*.webp
+/attached_assets/*.xlsx
+/attached_assets/*.pdf
+/attached_assets/*.txt
+/attached_assets/generated_images/
+/pixel:*
 /artifacts/bangkok-travel-guide/android/.gradle/
 /artifacts/bangkok-travel-guide/android/app/build/
 /artifacts/bangkok-travel-guide/android/build/
