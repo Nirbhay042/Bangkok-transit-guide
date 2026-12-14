@@ -1,7 +1,7 @@
 import { ArrowUpRight, Bookmark, Building2, MapPin, Navigation } from 'lucide-react';
 import { Link } from 'wouter';
 import type { HotelDirectoryListing } from '../data/hotel-directory';
-import { buildAgodaHotelSearchUrl } from '../lib/agoda-hotel-links';
+import { buildAgodaHotelDetailsUrl } from '../lib/agoda-hotel-links';
 import { HotelRateSnapshotPanel } from './HotelRateSnapshot';
 import { LocalHotelPrice } from './LocalHotelPrice';
 
@@ -44,7 +44,7 @@ export function HotelListingCard({ listing, index, saved, onToggleSaved, onFindH
         <div className="hotel-directory-card__actions">
           <a
             className="button-primary hotel-directory-card__find hotel-booking-link"
-            href={buildAgodaHotelSearchUrl(listing.name)}
+            href={buildAgodaHotelDetailsUrl(listing.name)}
             target="_blank"
             rel="noopener noreferrer"
             data-testid={`link-book-agoda-${listing.id}`}

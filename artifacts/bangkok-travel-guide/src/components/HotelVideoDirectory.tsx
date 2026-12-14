@@ -3,7 +3,7 @@ import { ArrowUpRight, Bookmark, MapPinned } from 'lucide-react';
 import { Link } from 'wouter';
 import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
 import { useLocalCurrency } from '../lib/currencyDisplay';
-import { buildAgodaHotelSearchUrl } from '../lib/agoda-hotel-links';
+import { buildAgodaHotelDetailsUrl } from '../lib/agoda-hotel-links';
 import { PremiumLockedCard, type LockedPremiumItem } from './PremiumUnlock';
 
 export type HotelVideoListing = {
@@ -252,7 +252,7 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
                   <div className="hotel-video-card__actions">
                     <a
                       className="hotel-video-card__action hotel-video-card__action--booking"
-                      href={buildAgodaHotelSearchUrl(hotel.name)}
+                      href={buildAgodaHotelDetailsUrl(hotel.name)}
                       target="_blank"
                       rel="noopener noreferrer"
                       data-testid={`link-book-agoda-${hotel.id}`}

@@ -1,11 +1,25 @@
-const BANGKOK_AGODA_CITY_ID = '9395';
+const HOTEL_SLUG_OVERRIDES = new Map([
+  ['palettethetravellershotel', 'the-travellers-hotel_4'],
+  ['palettethetravellershotelbangkok', 'the-travellers-hotel_4'],
+]);
 
-export function buildAgodaHotelSearchUrl(hotelName: string): string {
-  const params = new URLSearchParams({
-    city: BANGKOK_AGODA_CITY_ID,
-    textToSearch: hotelName.trim(),
-    adults: '2',
-    rooms: '1',
-  });
-  return `https://www.agoda.com/search?${params.toString()}`;
+function normalizeHotelName(value: string) {
+  return value.normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+}
+
+function slugifyHotelName(value: string) {
+  return value.normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+export function buildAgodaHotelDetailsUrl(hotelName: string): string {
+  const normalizedName = normalizeHotelName(hotelName);
+  const slug = HOTEL_SLUG_OVERRIDES.get(normalizedName) ?? slugifyHotelName(hotelName);
+  return `https://www.agoda.com/${slug}/hotel/bangkok-th.html`;
 }

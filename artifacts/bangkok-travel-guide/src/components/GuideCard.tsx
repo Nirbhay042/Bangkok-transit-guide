@@ -31,7 +31,7 @@ import {
 } from '@workspace/api-client-react';
 import type { GuideEntry } from '../data/guide';
 import type { HotelRateSnapshot } from '../data/hotel-rate-snapshot';
-import { buildAgodaHotelSearchUrl } from '../lib/agoda-hotel-links';
+import { buildAgodaHotelDetailsUrl } from '../lib/agoda-hotel-links';
 import { getCategoryPhotoFallback, type CategoryPhotoFallback } from '../data/category-photo-fallbacks';
 import { SignInNudge } from './AppShell';
 import { ReportControl } from './ReportControl';
@@ -247,7 +247,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       </div>}
       {isHotel && <a
         className="button-primary hotel-directory-card__find hotel-booking-link"
-        href={buildAgodaHotelSearchUrl(entry.name)}
+        href={buildAgodaHotelDetailsUrl(entry.name)}
         target="_blank"
         rel="noopener noreferrer"
         data-testid={`link-book-agoda-${entry.id}`}
