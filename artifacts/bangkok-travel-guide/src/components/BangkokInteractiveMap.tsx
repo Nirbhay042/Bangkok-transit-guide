@@ -6,6 +6,7 @@ import GoogleMapsDashboardCanvas, { type GoogleMapsEngineStatus } from './Google
 import MapboxDashboardCanvas from './MapboxDashboardCanvas';
 import MapLibreDashboardCanvas from './MapLibreDashboardCanvas';
 import { BANGKOK_CITY_BOUNDS, bangkokGuideHotelPlaces, bangkokMapPlaces, isPointInBangkok, mapCategories, type BangkokMapPlace, type MapCategory } from '../data/bangkok-map';
+import { guideMetroLines } from '../data/guide-metro-routes';
 import type { GuideCategory } from '../data/guide';
 import { fetchDashboardMapPlaces, getCachedDashboardMapPlaces } from '../lib/overpass-hotels';
 import {
@@ -526,6 +527,11 @@ export default function BangkokInteractiveMap({
   }, [stopDeviceHeadingListener]);
 
   useEffect(() => {
+    if (isBangkokGuideMap) {
+      setHotelState('ready');
+      setHotelError('');
+      return undefined;
+    }
     const controller = new AbortController();
     let active = true;
     setHotelState('loading');
@@ -634,11 +640,12 @@ export default function BangkokInteractiveMap({
     });
   }, [allPlaces, isBangkokGuideMap, nearbyPanelOpen, scopedNearbyPlaces]);
   const visibleMapPlaces = useMemo(() => {
+    if (isBangkokGuideMap) return [];
     const places = nearbyPanelOpen ? scopedNearbyPlaces : allPlaces;
     return activeCategory === 'All'
       ? places
       : places.filter((place) => place.category === activeCategory);
-  }, [activeCategory, allPlaces, nearbyPanelOpen, scopedNearbyPlaces]);
+  }, [activeCategory, allPlaces, isBangkokGuideMap, nearbyPanelOpen, scopedNearbyPlaces]);
   const visibleMapStations = useMemo(
     () => railStationPlaces.filter((place) => activeCategory === 'All' || place.category === activeCategory),
     [activeCategory, railStationPlaces],
@@ -2150,34 +2157,47 @@ export default function BangkokInteractiveMap({
         <button type="button" onClick={() => setSelectedGeocodedLocation(null)}>Clear pin</button>
       </div>}
 
-      <section className="bangkok-map__filter-panel" aria-label="Filter map places">
-        <div className="bangkok-map__filter-heading">
-          <span>Explore by category</span>
-          <span>{activeCategory === 'All' ? 'All places' : activeCategory}</span>
-        </div>
-        <div className="bangkok-map__filters" role="group" aria-label="Map place categories">
-          <button
-            type="button"
-            className="bangkok-map__filter"
-            aria-pressed={activeCategory === 'All'}
-            onClick={() => selectMapCategory('All')}
-            data-testid="button-map-category-all"
-          >All</button>
-          {availableCategories.map((category) => (
+      {isBangkokGuideMap
+        ? <section className="bangkok-map__rail-legend" aria-label="Bangkok transit lines" data-testid="guide-metro-lines">
+          <div className="bangkok-map__rail-legend-heading">Bangkok transit lines</div>
+          <div className="bangkok-map__rail-legend-items">
+            {guideMetroLines.map((line) => <span className="bangkok-map__rail-legend-item" key={line.key}>
+              <i aria-hidden="true" style={{ backgroundColor: line.color }} />
+              {line.name}
+            </span>)}
+          </div>
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+            Route data © OpenStreetMap contributors · ODbL
+          </a>
+        </section>
+        : <section className="bangkok-map__filter-panel" aria-label="Filter map places">
+          <div className="bangkok-map__filter-heading">
+            <span>Explore by category</span>
+            <span>{activeCategory === 'All' ? 'All places' : activeCategory}</span>
+          </div>
+          <div className="bangkok-map__filters" role="group" aria-label="Map place categories">
             <button
               type="button"
               className="bangkok-map__filter"
-              key={category}
-              aria-pressed={activeCategory === category}
-              onClick={() => selectMapCategory(category)}
-              data-testid={`button-map-category-${category.toLowerCase().replaceAll(' ', '-')}`}
-            >
-              <CategorySymbol category={category} className="bangkok-map__filter-mark" symbols={activeCategorySymbols} colors={activeCategoryColors} />
-              {category}
-            </button>
-          ))}
-        </div>
-      </section>
+              aria-pressed={activeCategory === 'All'}
+              onClick={() => selectMapCategory('All')}
+              data-testid="button-map-category-all"
+            >All</button>
+            {availableCategories.map((category) => (
+              <button
+                type="button"
+                className="bangkok-map__filter"
+                key={category}
+                aria-pressed={activeCategory === category}
+                onClick={() => selectMapCategory(category)}
+                data-testid={`button-map-category-${category.toLowerCase().replaceAll(' ', '-')}`}
+              >
+                <CategorySymbol category={category} className="bangkok-map__filter-mark" symbols={activeCategorySymbols} colors={activeCategoryColors} />
+                {category}
+              </button>
+            ))}
+          </div>
+        </section>}
 
       <div className={`bangkok-map__workspace${selectedMapPlace || selectedGeocodedLocation || clickedMapLocation ? ' has-selection' : ''}`} ref={mapWrapRef}>
         {(selectedMapPlace || selectedGeocodedLocation || clickedMapLocation) && <aside
@@ -2406,7 +2426,11 @@ export default function BangkokInteractiveMap({
               data-testid="toggle-map-3d"
             />
           </label>}
-          <p className="bangkok-map__layers-note">Places automatically group into clusters while zoomed out. Click a cluster to zoom into its places.</p>
+          <p className="bangkok-map__layers-note">
+            {isBangkokGuideMap
+              ? 'Bangkok BTS, MRT, airport rail, SRT, and BRT routes are shown on the map.'
+              : 'Places automatically group into clusters while zoomed out. Click a cluster to zoom into its places.'}
+          </p>
         </section>}
         {mapProvider === 'mapbox'
           ? <MapboxDashboardCanvas
@@ -2422,7 +2446,7 @@ export default function BangkokInteractiveMap({
             fallbackToStreetsOnError={isBangkokGuideMap}
             maxBounds={activeMapBounds}
             minZoom={activeMapMinZoom}
-            visiblePlaces={isBangkokGuideMap && activeCategory === 'All' ? [] : visibleMapPlaces}
+            visiblePlaces={visibleMapPlaces}
             pinnedMapLocations={visiblePinnedMapLocations}
             routeCoordinates={selectedRoute?.status === 'ready' ? selectedRoute.coordinates : undefined}
             trackingTrailCoordinates={trackingTrailCoordinates}

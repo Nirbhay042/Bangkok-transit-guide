@@ -4,6 +4,7 @@ import type { AppLocale } from '../i18n/LanguageProvider';
 import type { BangkokMapPlace, MapCategory } from '../data/bangkok-map';
 import type { GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
 import { createMapboxDashboardMapController, type DashboardMapController, type MapBounds, type MapPoint } from '../lib/dashboard-map-controller';
+import { guideMetroRouteBounds, guideMetroRouteGeoJson, guideMetroStationGeoJson } from '../data/guide-metro-routes';
 import {
   HOTEL_DESTINATION_MARKER_SVG,
   PINNED_MAP_LOCATION_MARKER_SVG,
@@ -52,6 +53,8 @@ type FeatureCollectionOf<F> = { type: 'FeatureCollection'; features: F[] };
 const PLACE_SOURCE = 'bangkok-guide-places';
 const SPECIAL_SOURCE = 'bangkok-map-special-markers';
 const ROUTE_SOURCE = 'bangkok-active-route';
+const METRO_ROUTE_SOURCE = 'bangkok-guide-metro-routes';
+const METRO_STATION_SOURCE = 'bangkok-guide-metro-stations';
 const TRACKING_TRAIL_SOURCE = 'bangkok-live-tracking-trail';
 const ACCURACY_SOURCE = 'bangkok-location-accuracy';
 const BUILDING_LAYER = 'bangkok-map-3d-buildings';
@@ -520,10 +523,11 @@ function addSourceIfMissing(
   if (!map.getSource(id)) map.addSource(id, source);
 }
 
-function addLayerIfMissing(map: MapboxMap, layer: Parameters<MapboxMap['addLayer']>[0]) {
+function addLayerIfMissing(map: MapboxMap, layer: Parameters<MapboxMap['addLayer']>[0], beforeId?: string) {
   if (map.getLayer(layer.id)) return;
   try {
-    map.addLayer(layer);
+    if (beforeId) map.addLayer(layer, beforeId);
+    else map.addLayer(layer);
   } catch (error) {
     console.error(`Map layer "${layer.id}" could not be added.`, error);
   }
@@ -544,6 +548,10 @@ async function installMapLayers(map: MapboxMap, props: RendererProps) {
   addSourceIfMissing(map, ROUTE_SOURCE, { type: 'geojson', data: routeFeature(props) });
   addSourceIfMissing(map, TRACKING_TRAIL_SOURCE, { type: 'geojson', data: trackingTrailFeature(props) });
   addSourceIfMissing(map, ACCURACY_SOURCE, { type: 'geojson', data: locationAccuracyFeature(props) });
+  if (props.fallbackToStreetsOnError) {
+    addSourceIfMissing(map, METRO_ROUTE_SOURCE, { type: 'geojson', data: guideMetroRouteGeoJson });
+    addSourceIfMissing(map, METRO_STATION_SOURCE, { type: 'geojson', data: guideMetroStationGeoJson });
+  }
 
   addLayerIfMissing(map, {
     id: 'bangkok-route-shadow',
@@ -566,6 +574,59 @@ async function installMapLayers(map: MapboxMap, props: RendererProps) {
     layout: { 'line-cap': 'round', 'line-join': 'round' },
     paint: { 'line-color': ['get', 'color'], 'line-width': 4, 'line-opacity': 1 },
   });
+  if (props.fallbackToStreetsOnError) {
+    const firstSymbolLayer = map.getStyle().layers?.find((layer) => layer.type === 'symbol')?.id;
+    addLayerIfMissing(map, {
+      id: 'bangkok-guide-metro-route-casing',
+      type: 'line',
+      source: METRO_ROUTE_SOURCE,
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#fff', 'line-width': 8, 'line-opacity': 0.92 },
+      minzoom: 8,
+    }, firstSymbolLayer);
+    addLayerIfMissing(map, {
+      id: 'bangkok-guide-metro-route-lines',
+      type: 'line',
+      source: METRO_ROUTE_SOURCE,
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': ['get', 'color'], 'line-width': 4.5, 'line-opacity': 1 },
+      minzoom: 8,
+    }, firstSymbolLayer);
+    addLayerIfMissing(map, {
+      id: 'bangkok-guide-metro-stations',
+      type: 'circle',
+      source: METRO_STATION_SOURCE,
+      paint: {
+        'circle-color': ['get', 'color'],
+        'circle-radius': ['case', ['boolean', ['get', 'interchange'], false], 3.3, 2.2],
+        'circle-stroke-color': '#fff',
+        'circle-stroke-width': 1.2,
+        'circle-opacity': 1,
+      },
+      minzoom: 8,
+    }, firstSymbolLayer);
+    addLayerIfMissing(map, {
+      id: 'bangkok-guide-metro-station-labels',
+      type: 'symbol',
+      source: METRO_STATION_SOURCE,
+      layout: {
+        'text-field': ['get', 'name'],
+        'text-font': ['DIN Offc Pro Medium', 'Arial Unicode MS Regular'],
+        'text-size': 10,
+        'text-anchor': 'top',
+        'text-offset': [0, 0.7],
+        'text-optional': true,
+        'text-max-width': 12,
+      },
+      paint: {
+        'text-color': '#202632',
+        'text-halo-color': '#fff',
+        'text-halo-width': 1.8,
+        'text-opacity': ['step', ['zoom'], 0, 13, 0.95],
+      },
+      minzoom: 13,
+    }, firstSymbolLayer);
+  }
   addLayerIfMissing(map, {
     id: 'bangkok-tracking-trail-shadow',
     type: 'line',
@@ -927,6 +988,7 @@ export default function MapboxGLCanvas(props: RendererProps) {
   propsRef.current = props;
   const styleUrlRef = useRef(props.styleUrl);
   const styleGenerationRef = useRef(0);
+  const fittedGuideRoutesRef = useRef(false);
 
   const token = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN?.trim() ?? '';
 
@@ -1198,6 +1260,14 @@ export default function MapboxGLCanvas(props: RendererProps) {
         map.on('load', () => {
           if (!map || disposed) return;
           propsRef.current.mapRef.current = createMapboxDashboardMapController(map);
+          if (propsRef.current.fallbackToStreetsOnError && !fittedGuideRoutesRef.current) {
+            map.fitBounds(guideMetroRouteBounds.mapbox, {
+              padding: { top: 48, right: 48, bottom: 48, left: 48 },
+              maxZoom: 11.8,
+              duration: 0,
+            });
+            fittedGuideRoutesRef.current = true;
+          }
           syncSearchMarker();
           syncUserLocationMarker();
           const generation = styleGenerationRef.current;

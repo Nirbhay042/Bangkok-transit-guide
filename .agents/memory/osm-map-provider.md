@@ -15,17 +15,17 @@ description: User-specified provider and data-source rules for the Bangkok trave
 
 **How to apply:** Keep map search worldwide with a Bangkok bias, but limit curated guide records to Bangkok. Keep Geoapify credentials server-only and display required Geoapify/OpenStreetMap attribution. Do not use Google Places content with the non-Google MapLibre map. Category filters must use valid Geoapify category IDs and geocode the text before querying nearby matching places; avoid name-filtered Places searches. Route and nearby results must come from their selected backend services; never substitute straight-line routes, guessed locations, schedules, or fares. Show clear provider-failure states. Preserve route colors and avoid adding a category-symbol legend.
 
-**Guide map renderer:** Keep the `/guide` map limited to Bangkok for both signed-in and guest travelers. Mapbox is the only visible basemap; 2D raster tiles are the reliable default, and the 3D toggle enables Mapbox GL buildings and terrain. Keep OpenStreetMap/Overpass place data, Geoapify search/nearby data, and the existing routing services as background sources for markers and route overlays. Do not render MapLibre or Google Maps as alternate visible maps on this page; keep Dashboard behavior unchanged.
+**Guide map renderer:** Keep the `/guide` map limited to Bangkok for both signed-in and guest travelers. Mapbox is the only visible basemap; 2D raster tiles are the reliable default, and the 3D toggle enables Mapbox GL buildings and terrain. Show Bangkok BTS, MRT, Airport Rail Link, SRT, and BRT line routes and station points directly on the map; do not show Explore-by-category controls or other place-category pins. Keep search, directions, live location, and map layers. Attribute route geometry to OpenStreetMap. Do not render MapLibre or Google Maps as alternate visible maps on this page; keep Dashboard behavior unchanged.
 
-**Why:** The user explicitly wants Mapbox as the main and only visible map on Guide, with useful existing map data integrations running behind it.
+**Why:** The user explicitly asked to remove Explore by category and show the Bangkok transit routes on Guide instead.
 
-**How to apply:** Constrain the Guide map camera, displayed places, and search results to the Bangkok bounds. Keep 2D Mapbox raster tiles available when WebGL is unavailable; use Mapbox GL for the optional 3D buildings-and-terrain view and never fall back to another visible provider.
+**How to apply:** Keep the map and search within Bangkok bounds, draw the transit network in both Mapbox GL and its 2D raster fallback, and preserve search, directions, live tracking, and layer controls. Keep Dashboard behavior unchanged.
 
-**Guide map interaction design:** Keep `/guide` in its existing site-page layout with the normal header and page content; the map stays embedded at its usual bounded height, not stretched across the entire page. Preserve Google Maps-like search, place details, directions, live location, layers, and category controls. Use reduced wheel/trackpad sensitivity and smaller zoom steps. Keep the confirmed Hotel, Restaurant, and Metro symbols; render category markers large, high-contrast, and color-coded. Keep the map uncluttered by default; search and category filters reveal curated Guide markers. Mapbox remains the only visible basemap.
+**Guide map layout and controls:** Keep `/guide` in its existing page layout with the normal header and a bounded map. Preserve search, directions, live tracking, and layers. Use reduced wheel/trackpad sensitivity. Mapbox is the only visible basemap.
 
-**Why:** The user confirmed the current Hotel, Restaurant, and Metro symbols are their chosen icons, then asked for those symbols to stand out clearly instead of being lost on the map.
+**Why:** The user wants the existing Guide page preserved and Mapbox to remain the single map provider.
 
-**How to apply:** On `/guide`, keep the map inside the existing page container and preserve search suggestions, place details, routing, live tracking, layers, and category filters. Selecting a category should fit the camera to its results. Category filters should reveal recognizable symbol markers, group dense nearby pins into clickable clusters, and avoid persistent place-name cards on the map. Scope zoom, grouping, and symbol styling to the Mapbox Guide map; do not change unrelated pages or their map behavior.
+**How to apply:** Do not expand the map to full-page or alter unrelated Dashboard and Metro page behavior.
 
 **Production provider diagnostics:** Keep provider failures distinguishable in logs using bounded failure kinds, upstream status, and allowlisted network error codes. Never log provider URLs containing API keys or raw user queries.
 

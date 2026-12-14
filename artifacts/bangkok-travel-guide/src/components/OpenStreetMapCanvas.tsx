@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import L from 'leaflet';
-import { Circle, MapContainer, Marker, Polyline, Popup, Tooltip, useMap, useMapEvents } from 'react-leaflet';
+import { Circle, CircleMarker, GeoJSON, MapContainer, Marker, Pane, Polyline, Popup, Tooltip, useMap, useMapEvents } from 'react-leaflet';
 import type { AppLocale } from '../i18n/LanguageProvider';
 import type { BangkokMapPlace, MapCategory } from '../data/bangkok-map';
+import { guideMetroRouteBounds, guideMetroRouteGeoJson, guideMetroStationGeoJson } from '../data/guide-metro-routes';
 import type { GeocodedBangkokLocation } from '../lib/bangkok-geocoder';
 import { createDashboardMapController, type DashboardMapController, type MapBounds, type MapPoint } from '../lib/dashboard-map-controller';
 import {
@@ -178,6 +179,66 @@ function GuidePlaceMarkers(props: {
       />;
     })}
   </>;
+}
+
+function GuideMetroRoutesOverlay() {
+  const map = useMap();
+  const fittedRoutesRef = useRef(false);
+
+  useEffect(() => {
+    if (fittedRoutesRef.current) return undefined;
+    const frame = window.requestAnimationFrame(() => {
+      map.fitBounds(guideMetroRouteBounds.leaflet, {
+        padding: [38, 38],
+        maxZoom: 11.8,
+        animate: false,
+      });
+      fittedRoutesRef.current = true;
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [map]);
+
+  return <Pane name="guide-metro-routes">
+    <GeoJSON
+      data={guideMetroRouteGeoJson}
+      style={{ color: '#fff', opacity: 0.94, weight: 8, lineCap: 'round', lineJoin: 'round', interactive: false }}
+    />
+    <GeoJSON
+      data={guideMetroRouteGeoJson}
+      style={(feature: unknown) => {
+        const properties = feature && typeof feature === 'object' && 'properties' in feature
+          ? feature.properties
+          : null;
+        const color = properties && typeof properties === 'object' && 'color' in properties
+          && typeof properties.color === 'string' ? properties.color : '#334155';
+        return {
+        color,
+        opacity: 1,
+        weight: 4.5,
+        lineCap: 'round',
+        lineJoin: 'round',
+        interactive: false,
+        };
+      }}
+    />
+    {guideMetroStationGeoJson.features.map((feature) => {
+      const [longitude, latitude] = feature.geometry.coordinates;
+      return <CircleMarker
+        key={`${feature.properties.name}:${latitude.toFixed(6)}:${longitude.toFixed(6)}`}
+        center={[latitude, longitude]}
+        radius={feature.properties.interchange ? 3.2 : 2.1}
+        pathOptions={{
+          color: '#fff',
+          weight: 1.1,
+          fillColor: feature.properties.color,
+          fillOpacity: 1,
+          bubblingMouseEvents: false,
+        }}
+      >
+        <Tooltip direction="top" opacity={1}>{feature.properties.name}</Tooltip>
+      </CircleMarker>;
+    })}
+  </Pane>;
 }
 
 function safeImageUrl(value?: string): string | undefined {
@@ -526,6 +587,7 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
       fallbackToStreetsOnError={props.fallbackToStreetsOnError}
       onStatusChange={setMapboxStatus}
     />
+    {props.fallbackToStreetsOnError && <GuideMetroRoutesOverlay />}
 
     {props.fallbackToStreetsOnError
       ? <GuidePlaceMarkers
