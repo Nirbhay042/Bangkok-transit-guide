@@ -56,3 +56,9 @@ Rank workbook alternatives in this strict order: fewer interchanges, lower workb
 **Why:** The user selected transfers, fare, stops, and time in that priority order; the workbook now provides candidate-specific values for each.
 
 **How to apply:** Sort the workbook's distinct route records by the selected priority, then draw their ordered station paths on the stitched map without replacing workbook metrics.
+
+If no workbook itinerary for a supported pair can be drawn on the map, show a shortest path inferred from the existing map graph and clearly flag that its path may not match workbook metrics. Do not alter those workbook metrics.
+
+**Why:** The user approved inferring missing map paths after confirming that all workbook stations already exist in the map, while keeping workbook fares, distances, and times.
+
+**How to apply:** Use the map graph only for route geometry on these mismatched pairs; label the path as inferred and do not present it as the workbook itinerary.

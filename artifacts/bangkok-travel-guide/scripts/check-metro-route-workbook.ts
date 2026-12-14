@@ -6,7 +6,9 @@ import {
   type MetroWorkbookRoute,
 } from '../src/data/metro-route-workbook';
 import {
+  findStitchedRoute,
   findWorkbookRouteOnStitchedMap,
+  isStationOnStitchedMap,
   type RouteEdge,
 } from '../src/lib/stitched-map-route';
 
@@ -50,6 +52,7 @@ function assertContinuousRoute(route: RouteEdge[], from: string, to: string) {
 const checkedPairs = new Set<string>();
 let mappedOptions = 0;
 let mapUnavailableOptions = 0;
+let inferredFallbackPairs = 0;
 function checkPair(from: string, to: string) {
   const pairKey = `${from}>>${to}`;
   if (checkedPairs.has(pairKey)) return;
@@ -86,7 +89,13 @@ function checkPair(from: string, to: string) {
     if (mapped.length === 2) break;
   }
   assert(mapped[0]?.data || topSourceRoute, `${from} → ${to}: no workbook route record`);
-  if (mapped.length === 0) mapUnavailableOptions += 1;
+  if (mapped.length === 0) {
+    mapUnavailableOptions += 1;
+    const inferredRoute = findStitchedRoute(from, to);
+    assert(inferredRoute?.length, `${from} → ${to}: map fallback could not infer a connected route`);
+    assertContinuousRoute(inferredRoute, from, to);
+    inferredFallbackPairs += 1;
+  }
 }
 
 for (const [from, to] of samplePairs) checkPair(from!, to!);
@@ -97,6 +106,7 @@ assert.equal(workbookData.sourcePartCount, 22);
 assert.equal(workbookData.sourceRowCount, 42_184);
 assert.equal(workbookData.candidateCount, 42_184);
 assert.equal(workbookData.directedPairCount, 37_038);
+assert(stations.every(isStationOnStitchedMap), 'Every workbook station should be present on the stitched map.');
 for (const from of stations) {
   for (const to of stations) {
     if (from !== to) checkPair(from, to);
@@ -104,5 +114,5 @@ for (const from of stations) {
 }
 
 console.log(
-  `Metro workbook: ${stations.length} stations; scanned ${checkedPairs.size} directed pairs; ${mappedOptions} workbook-ranked options aligned to map geometry and ${mapUnavailableOptions} pairs have no mappable workbook itinerary.`,
+  `Metro workbook: ${stations.length} stations present on the map; scanned ${checkedPairs.size} directed pairs; ${mappedOptions} workbook-ranked options mapped and ${inferredFallbackPairs} pairs passed inferred-path geometry checks.`,
 );

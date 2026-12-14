@@ -35,6 +35,7 @@ import { STITCHED_MAP_HEIGHT, STITCHED_MAP_WIDTH } from '../data/stitched-map-ge
 import { MetroSchematicMap } from './MetroSchematicMap';
 import { PremiumUnlockDialog, type LockedPremiumItem } from './PremiumUnlock';
 import {
+  findStitchedRoute,
   findWorkbookRouteOnStitchedMap,
   getConnectedStitchedMapStationNames,
   getStitchedMapStationNames,
@@ -49,6 +50,7 @@ import './MetroSections.css';
 type MetroSection = 'timings' | 'info';
 type TransitLine = { name: string; color: string };
 type Station = { name: string; aliases: string[]; lines: TransitLine[] };
+type WorkbookMapOption = { data: MetroWorkbookRoute; route: RouteEdge[] | null; inferred: boolean };
 const MIN_MAP_ZOOM = 0.2;
 const MAX_MAP_ZOOM = 6;
 
@@ -452,9 +454,9 @@ export function MetroSections({ section }: { section: MetroSection }) {
     if (!workbookRouteCandidates?.length || !selectedFrom || !selectedTo || !routeQuotaAllowsPair) {
       return { primary: null, alternate: null };
     }
-    const mapped: Array<{ data: MetroWorkbookRoute; route: RouteEdge[] }> = [];
+    const mapped: WorkbookMapOption[] = [];
     const seenRoutes = new Set<string>();
-    let highestRankedCandidate: { data: MetroWorkbookRoute; route: RouteEdge[] | null } | null = null;
+    const highestRankedCandidate = workbookRouteCandidates[0]!;
     for (const candidate of workbookRouteCandidates) {
       const route = findWorkbookRouteOnStitchedMap(
         selectedFrom.name,
@@ -463,18 +465,28 @@ export function MetroSections({ section }: { section: MetroSection }) {
         candidate.toLine,
         candidate.intermediatePath,
       );
-      if (!highestRankedCandidate) highestRankedCandidate = { data: candidate, route };
       if (!route?.length) continue;
       const signature = route.map((edge) => (
         `${edge.line}:${edge.from}>>${edge.to}:${edge.points[0]?.x},${edge.points[0]?.y}:${edge.points.at(-1)?.x},${edge.points.at(-1)?.y}`
       )).join('|');
       if (seenRoutes.has(signature)) continue;
       seenRoutes.add(signature);
-      mapped.push({ data: candidate, route });
+      mapped.push({ data: candidate, route, inferred: false });
       if (mapped.length === 2) break;
     }
+    if (!mapped.length) {
+      const inferredRoute = findStitchedRoute(selectedFrom.name, selectedTo.name);
+      return {
+        primary: {
+          data: highestRankedCandidate,
+          route: inferredRoute,
+          inferred: Boolean(inferredRoute?.length),
+        },
+        alternate: null,
+      };
+    }
     return {
-      primary: mapped[0] ?? highestRankedCandidate,
+      primary: mapped[0]!,
       alternate: mapped[1] ?? null,
     };
   }, [workbookRouteCandidates, selectedFrom?.name, selectedTo?.name, routeQuotaAllowsPair]);
@@ -483,7 +495,13 @@ export function MetroSections({ section }: { section: MetroSection }) {
     ? mapRouteOptions.alternate ?? mapRouteOptions.primary
     : mapRouteOptions.primary;
   const route = selectedMapOption?.route ?? null;
+  const isInferredRoute = selectedMapOption?.inferred ?? false;
   const selectedRouteData = selectedMapOption?.data ?? null;
+  const mapRouteItinerary = route?.length
+    ? [route[0]!.from, ...route.map((edge) => edge.to)]
+      .filter((name, index, names) => index === 0 || name !== names[index - 1])
+      .join(' → ')
+    : '';
   const alternateFare = mapRouteOptions.alternate?.data.fareTHB;
   const routeStationNames = useMemo(() => {
     const names = new Set<string>();
@@ -546,7 +564,8 @@ export function MetroSections({ section }: { section: MetroSection }) {
       transferCount: selectedRouteData?.transfers ?? null,
       hasWorkbookRoute: Boolean(selectedRouteData),
       routeMapAvailable: Boolean(route?.length),
-      workbookItinerary: selectedRouteData?.intermediateStations ?? '',
+      isInferredRoute,
+      workbookItinerary: isInferredRoute ? mapRouteItinerary : selectedRouteData?.intermediateStations ?? '',
     }, '*');
   }
 
@@ -1150,7 +1169,11 @@ export function MetroSections({ section }: { section: MetroSection }) {
                   <div className={`metro-route-sheet__body${displayedRouteLegs.length ? ' has-route-legs' : ''}`}>
                     <div className="metro-route-summary__heading-row">
                       <div className="metro-route-summary__heading">
-                        {isAlternateRouteSelected ? 'Alternate workbook route' : 'Recommended workbook route'}
+                        {isInferredRoute
+                          ? 'Map-inferred route'
+                          : isAlternateRouteSelected
+                            ? 'Alternate workbook route'
+                            : 'Recommended workbook route'}
                       </div>
                       {mapRouteOptions.alternate && (
                         <button
@@ -1221,7 +1244,12 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       )}
                       {!route && selectedRouteData && (
                         <p className="metro-offline-note" role="status" data-testid="metro-route-map-unavailable">
-                          The workbook itinerary is available, but it could not be matched exactly to the map. Fare, distance, time and stops below still use the workbook.
+                          The workbook itinerary could not be matched to the map. Workbook fare, distance, time and stops are shown without a highlighted map path.
+                        </p>
+                      )}
+                      {isInferredRoute && selectedRouteData && (
+                        <p className="metro-offline-note" role="status" data-testid="metro-route-inferred">
+                          The highlighted path is inferred from the map network. Fare, distance, time, transfers and stops remain workbook values and may not match this path exactly.
                         </p>
                       )}
                       <dl className="metro-route-metrics" data-testid="metro-route-metrics">
@@ -1250,7 +1278,8 @@ export function MetroSections({ section }: { section: MetroSection }) {
                             {selectedRouteData.transfers} transfers · {selectedRouteData.intermediateCount} intermediate stops
                           </p>
                           <p className="metro-route-source-description" data-testid="metro-route-itinerary">
-                            Via: {selectedRouteData.intermediateStations}
+                            {isInferredRoute ? 'Map path: ' : 'Via: '}
+                            {isInferredRoute ? mapRouteItinerary : selectedRouteData.intermediateStations}
                           </p>
                         </>
                       )}

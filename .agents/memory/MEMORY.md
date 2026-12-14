@@ -21,7 +21,7 @@
 - [Mobile-first guide UI](mobile-first-guide-ui.md) — prioritize phones and reuse the existing planner navigation across Admin/Premium as well as Map/Hotels.
 - [Metro route focus](metro-route-focus.md) — rank workbook routes by transfers, fare, stops, then per-route time; use map geometry only to draw them.
 - [Metro fare policy](metro-fare-policy.md) — use each selected route’s fare from the latest Metro workbook; do not recalculate it.
-- [Metro route data source](metro-route-data-source.md) — the latest workbook supplies route paths, fares, distances, and times; map geometry only renders those paths.
+- [Metro route data source](metro-route-data-source.md) — workbook metrics stay authoritative; infer and label a map path only when its itinerary cannot be drawn.
 - [Metro map reference fidelity](metro-map-reference-fidelity.md) — use the latest stitched map with background removed; align every interaction to its station positions.
 - [Transit PDF redactions](metro-pdf-redaction.md) — capture Pink Line geometry before redacting corner panels; redaction removes its original path.
 - [Load-test environment](load-test-environment.md) — Replit Preview is not a rigorous load-test target; use a separate isolated deployment/project for staging load tests.

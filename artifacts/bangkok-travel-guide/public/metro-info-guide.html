@@ -986,7 +986,7 @@
             timeValue.textContent = state.time ?? "—";
             distanceValue.textContent = state.distance ?? "—";
             stepsContainer.innerHTML = hasRoute
-                ? renderRouteSteps(route)
+                ? `${state.isInferredRoute ? '<div class="mb-3 p-3 bg-amber-50 rounded-xl border border-amber-200 text-amber-800 text-sm">Map path inferred from the existing network. Workbook metrics may not match this path exactly.</div>' : ""}${renderRouteSteps(route)}`
                 : hasWorkbookRoute
                     ? `<div class="p-4 bg-white rounded-xl border border-slate-200 text-slate-600"><strong class="block text-slate-800">Workbook itinerary</strong><span class="mt-2 block">${escapeHtml(state.workbookItinerary || "Direct (No intermediate stations)")}</span>${routeMapAvailable ? "" : '<span class="mt-2 block text-amber-700">This itinerary could not be matched to map geometry.</span>'}</div>`
                     : '<div class="p-4 bg-white rounded-xl border border-slate-200 text-slate-500 text-center">No connected route is available between these stations.</div>';
