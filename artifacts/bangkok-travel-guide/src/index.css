@@ -5426,10 +5426,19 @@ main[style*="min-height: 100dvh"] {
 .guide-card--food .street-card__find {
   margin-top: 7px;
 }
-.guide-card--food .traveler-note-card-action {
+.guide-card--food .food-rating-card-action {
   margin-top: auto;
 }
+.food-rating-card-action { margin-top:14px; padding-top:8px; border-top:1px solid #e3ddcf; }
+.food-rating-toggle { width:100%; display:flex; align-items:center; gap:7px; padding:7px 0; border:0; color:#356257; background:transparent; cursor:pointer; font:600 11px/1.35 var(--app-font-sans); text-align:left; }
+.food-rating-toggle svg { color:#8f62d2; }
+.food-rating-toggle span { margin-left:auto; color:#7045a3; font-size:10px; }
+.food-rating-panel { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:8px 0 2px; }
+.food-rating-panel .rating-picker button { padding:4px; }
+.food-rating-panel .button-secondary { padding:6px 10px; font-size:10px; }
+.food-rating-message { display:block; margin-top:5px; color:#426d50; font-size:10px; }
 .guide-card--food.guide-card--reviews-open,
+.guide-card--food.guide-card--rating-open,
 .guide-card--food:has(.establishment-directory-meta__more[open]) {
   height: auto;
   min-height: 400px;
@@ -5437,10 +5446,12 @@ main[style*="min-height: 100dvh"] {
   grid-template-rows: auto;
 }
 .guide-card--food.guide-card--reviews-open .guide-card--horizontal__content,
+.guide-card--food.guide-card--rating-open .guide-card--horizontal__content,
 .guide-card--food:has(.establishment-directory-meta__more[open]) .guide-card--horizontal__content {
   overflow: visible;
 }
 .guide-card--food.guide-card--reviews-open .guide-card--horizontal__media,
+.guide-card--food.guide-card--rating-open .guide-card--horizontal__media,
 .guide-card--food:has(.establishment-directory-meta__more[open]) .guide-card--horizontal__media {
   height: 280px;
   max-height: 280px;
@@ -5467,10 +5478,12 @@ main[style*="min-height: 100dvh"] {
     min-height: 0;
   }
   .guide-card--food.guide-card--reviews-open,
+  .guide-card--food.guide-card--rating-open,
   .guide-card--food:has(.establishment-directory-meta__more[open]) {
     grid-template-rows: 112px auto;
   }
   .guide-card--food.guide-card--reviews-open .guide-card--horizontal__media,
+  .guide-card--food.guide-card--rating-open .guide-card--horizontal__media,
   .guide-card--food:has(.establishment-directory-meta__more[open]) .guide-card--horizontal__media {
     height: 112px;
     max-height: 112px;

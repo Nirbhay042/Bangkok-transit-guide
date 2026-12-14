@@ -1,4 +1,4 @@
-import { and, avg, count, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
+import { and, avg, count, desc, eq, inArray, isNotNull, isNull, ne } from "drizzle-orm";
 import { Router, type IRouter, type Request } from "express";
 import {
   CreateTravelerPhotoBody,
@@ -608,17 +608,23 @@ router.get("/reviews", async (req, res): Promise<void> => {
   const where = and(...filters);
   const limit = parsed.data.limit ?? 40;
   const offset = parsed.data.offset ?? 0;
-  const [reviews, [summary]] = await Promise.all([
+  const notesWhere = and(...filters, ne(reviewsTable.body, ""));
+  const [reviews, [noteCount], [ratingSummary]] = await Promise.all([
     db
       .select()
       .from(reviewsTable)
-      .where(where)
+      .where(notesWhere)
       .orderBy(desc(reviewsTable.createdAt))
       .limit(limit)
       .offset(offset),
     db
       .select({
         total: count(),
+      })
+      .from(reviewsTable)
+      .where(notesWhere),
+    db
+      .select({
         averageRating: avg(reviewsTable.rating),
       })
       .from(reviewsTable)
@@ -646,11 +652,11 @@ router.get("/reviews", async (req, res): Promise<void> => {
           profileByUser.get(review.userId)?.displayName ?? "Bangkok traveler",
         avatarUrl: profileByUser.get(review.userId)?.avatarUrl ?? null,
       })),
-      total: Number(summary?.total ?? 0),
+      total: Number(noteCount?.total ?? 0),
       averageRating:
-        summary?.averageRating == null
+        ratingSummary?.averageRating == null
           ? null
-          : Math.round(Number(summary.averageRating) * 10) / 10,
+          : Math.round(Number(ratingSummary.averageRating) * 10) / 10,
     }),
   );
 });
@@ -660,6 +666,16 @@ router.post("/reviews", requireAuth, async (req, res): Promise<void> => {
   const parsed = CreateReviewBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const normalizedBody = parsed.data.body.trim();
+  if (normalizedBody.length > 0 && normalizedBody.length < 10) {
+    res.status(400).json({ error: "Traveler notes must contain at least 10 characters." });
+    return;
+  }
+  const isRatingOnly = normalizedBody.length === 0;
+  if (isRatingOnly && parsed.data.photoPath) {
+    res.status(400).json({ error: "A photo can only be submitted with a traveler note." });
     return;
   }
 
@@ -674,7 +690,9 @@ router.post("/reviews", requireAuth, async (req, res): Promise<void> => {
     )
     .limit(1);
   const existing = existingRows[0];
-  const nextPhotoPath = parsed.data.photoPath ?? null;
+  const nextPhotoPath = isRatingOnly
+    ? existing?.photoPath ?? null
+    : parsed.data.photoPath ?? null;
   const isSamePhoto = nextPhotoPath != null && nextPhotoPath === existing?.photoPath;
 
   if (nextPhotoPath && !isSamePhoto) {
@@ -735,16 +753,16 @@ router.post("/reviews", requireAuth, async (req, res): Promise<void> => {
       placeId: parsed.data.placeId,
       userId,
       rating: parsed.data.rating,
-      body: parsed.data.body.trim(),
+      body: isRatingOnly ? existing?.body ?? "" : normalizedBody,
       photoPath: nextPhotoPath,
     })
     .onConflictDoUpdate({
       target: [reviewsTable.userId, reviewsTable.placeId],
       set: {
         rating: parsed.data.rating,
-        body: parsed.data.body.trim(),
+        body: isRatingOnly ? existing?.body ?? "" : normalizedBody,
         photoPath: nextPhotoPath,
-        isHidden: false,
+        isHidden: isRatingOnly ? existing?.isHidden ?? false : false,
         createdAt: new Date(),
       },
     })
@@ -763,17 +781,19 @@ router.post("/reviews", requireAuth, async (req, res): Promise<void> => {
       );
   }
 
-  await db
-    .insert(pointEventsTable)
-    .values({
-      userId,
-      points: 10,
-      reason: "review",
-      description: "Shared a Bangkok place review",
-      referenceType: "review",
-      referenceId: String(review.id),
-    })
-    .onConflictDoNothing();
+  if (!isRatingOnly) {
+    await db
+      .insert(pointEventsTable)
+      .values({
+        userId,
+        points: 10,
+        reason: "review",
+        description: "Shared a Bangkok place review",
+        referenceType: "review",
+        referenceId: String(review.id),
+      })
+      .onConflictDoNothing();
+  }
 
   if (existing?.photoPath && existing.photoPath !== nextPhotoPath) {
     try {

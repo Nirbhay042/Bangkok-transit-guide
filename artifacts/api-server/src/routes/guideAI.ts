@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, ne } from "drizzle-orm";
 import { Router, type IRouter } from "express";
 import {
   GenerateTripPlanBody,
@@ -265,6 +265,7 @@ router.post(
         and(
           eq(reviewsTable.placeId, parsed.data.placeId),
           eq(reviewsTable.isHidden, false),
+          ne(reviewsTable.body, ""),
         ),
       )
       .orderBy(desc(reviewsTable.createdAt))

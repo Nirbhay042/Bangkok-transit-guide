@@ -5028,8 +5028,9 @@ components:
           maximum: 5
         body:
           type: string
-          minLength: 10
+          minLength: 0
           maxLength: 3000
+          description: Empty string saves a rating without a note; notes must contain at least 10 characters.
         photoPath:
           type: ["string", "null"]
       required: [placeId, rating, body]

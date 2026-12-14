@@ -2866,7 +2866,8 @@ export interface ReviewInput {
      */
   rating: number;
   /**
-     * @minLength 10
+     * Empty string saves a rating without a note; notes must contain at least 10 characters.
+     * @minLength 0
      * @maxLength 3000
      */
   body: string;

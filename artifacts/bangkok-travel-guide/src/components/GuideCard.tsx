@@ -55,12 +55,14 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
   const isStreetCard = entry.category === 'Streets & neighborhoods';
   const isHorizontalPhotoCard = isHotel || isFoodCard || entry.category === 'Streets & neighborhoods' || entry.category === 'Places to see' || Boolean(entry.directoryMetadata);
   const isCompactPlacePhoto = entry.category === 'Places to see' && entry.compactPlacePhoto;
-  const showEarlyReviewAction = entry.category === 'Food & drink'
-    || entry.category === 'Streets & neighborhoods'
+  const showEarlyReviewAction = entry.category === 'Streets & neighborhoods'
     || entry.category === 'Places to see';
   const { isSignedIn, user } = useAuth();
   const cache = useQueryClient();
   const [reviewsOpen, setReviewsOpen] = useState(false);
+  const [foodRatingOpen, setFoodRatingOpen] = useState(false);
+  const [foodRating, setFoodRating] = useState<number | null>(null);
+  const [foodRatingMessage, setFoodRatingMessage] = useState('');
   const [reviewBody, setReviewBody] = useState('');
   const [rating, setRating] = useState(5);
   const [photoPath, setPhotoPath] = useState<string | null>(null);
@@ -129,6 +131,18 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       onSuccess: () => { cache.invalidateQueries({ queryKey: getListReviewsQueryKey(params) }); cache.invalidateQueries({ queryKey: getListReviewSummariesQueryKey() }); cache.invalidateQueries({ queryKey: getGetPointsQueryKey() }); setReviewBody(''); setPhotoPath(null); setUploadMessage('Your note is live. Thank you for helping the next traveler.'); },
     });
   }
+  function submitFoodRating() {
+    if (foodRating === null) return;
+    createReview.mutate({ data: { placeId: entry.id, rating: foodRating, body: '' } }, {
+      onSuccess: () => {
+        cache.invalidateQueries({ queryKey: getListReviewsQueryKey(params) });
+        cache.invalidateQueries({ queryKey: getListReviewSummariesQueryKey() });
+        setFoodRatingOpen(false);
+        setFoodRating(null);
+        setFoodRatingMessage('Your rating is saved. Thank you.');
+      },
+    });
+  }
   function markPhotoUnavailable(url: string) {
     setUnavailablePhotoUrls((current) => {
       if (current.has(url)) return current;
@@ -192,6 +206,49 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       <div className="review-form-actions"><label className="upload-label"><Camera size={14} />{uploading ? 'Uploading…' : 'Add a photo'}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => uploadPhoto(event.target.files?.[0])} disabled={uploading} /></label><button className="button-secondary" disabled={createReview.isPending || reviewBody.trim().length < 10}>{createReview.isPending ? 'Posting…' : 'Post note'}</button></div>
       {uploadMessage && <small className="upload-message">{uploadMessage}</small>}{createReview.isError && <small className="form-error">Your note could not be posted. Please try again.</small>}
     </form>}
+  </div>;
+  const foodRatingAction = isFoodCard && <div className="food-rating-card-action">
+    <button
+      type="button"
+      className="food-rating-toggle"
+      onClick={() => {
+        const nextOpen = !foodRatingOpen;
+        setFoodRatingOpen(nextOpen);
+        setFoodRatingMessage('');
+        if (nextOpen) createReview.reset();
+      }}
+      disabled={createReview.isPending}
+      aria-expanded={foodRatingOpen}
+      aria-controls={`food-rating-${entry.id}`}
+      data-testid={`button-food-rating-toggle-${entry.id}`}
+    >
+      <Star size={15} />
+      Rate this place
+      <span>{foodRatingOpen ? 'Close' : 'Add rating'}</span>
+    </button>
+    {foodRatingOpen && <div className="food-rating-panel" id={`food-rating-${entry.id}`}>
+      {!isSignedIn ? <SignInNudge>Sign in to rate this place.</SignInNudge> : <>
+        <div className="rating-picker" role="group" aria-label={`Rate ${entry.name}`}>
+          {[1, 2, 3, 4, 5].map((value) => <button
+            type="button"
+            key={value}
+            onClick={() => setFoodRating(value)}
+            aria-label={`${value} out of 5 stars`}
+            aria-pressed={foodRating === value}
+            data-testid={`button-food-rating-${entry.id}-${value}`}
+          ><Star size={18} fill={foodRating !== null && foodRating >= value ? 'currentColor' : 'none'} /></button>)}
+        </div>
+        <button
+          type="button"
+          className="button-secondary"
+          onClick={submitFoodRating}
+          disabled={foodRating === null || createReview.isPending}
+          data-testid={`button-food-rating-submit-${entry.id}`}
+        >{createReview.isPending ? 'Saving…' : 'Submit rating'}</button>
+        {createReview.isError && <small className="form-error" role="alert">Your rating could not be saved. Please try again.</small>}
+      </>}
+    </div>}
+    {foodRatingMessage && <small className="food-rating-message" role="status">{foodRatingMessage}</small>}
   </div>;
   const cardContent = (
     <>
@@ -262,7 +319,9 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       {entry.category === 'Food & drink' && onFindFood && <button type="button" className="button-primary street-card__find" onClick={() => onFindFood(entry)} aria-label={`Find ${entry.name} on the dashboard map`} data-testid={`button-find-food-${entry.id}`}><MapPin size={14} />Find my place</button>}
       {entry.category !== 'Places to see' && entry.station && <span className="station-pill"><Waves size={12} />{entry.station}</span>}
       {entry.category !== 'Places to see' && entry.link && <a className="card-link" href={entry.link} target="_blank" rel="noopener noreferrer" data-testid={`link-guide-${entry.id}`}>{entry.category === 'Hotels' ? `Official site · ${entry.officialSource ?? 'hotel information'}` : 'More information'} <ArrowUpRight size={13} /></a>}
-      {showEarlyReviewAction
+       {isFoodCard
+         ? foodRatingAction
+         : showEarlyReviewAction
         ? <div className="traveler-note-card-action">{reviewToggle}{reviewsOpen && reviewPanel}</div>
         : <>{reviewToggle}{reviewsOpen && reviewPanel}</>}
     </>
@@ -275,7 +334,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       ? 'No verified street photo yet'
       : 'No verified place photo yet';
   return (
-    <article className={`guide-card ${hasCardPhoto ? 'guide-card-with-photo' : ''}${isHotel ? ' hotel-directory-card' : isHorizontalPhotoCard ? ' guide-card--horizontal' : ''}${isFoodCard ? ' guide-card--food' : ''}${useHotelCardSizing ? ' guide-card--hotel-sizing' : ''}${isStreetCard ? ' guide-card--street' : ''}${isPopularPlaceCard ? ' guide-card--popular-place' : ''}${isCompactPlacePhoto ? ' guide-card--compact-place-photo' : ''}${showEarlyReviewAction ? ' guide-card--traveler-notes' : ''}${showEarlyReviewAction && reviewsOpen ? ' guide-card--reviews-open' : ''}`} style={{ animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-guide-${entry.id}`}>
+    <article className={`guide-card ${hasCardPhoto ? 'guide-card-with-photo' : ''}${isHotel ? ' hotel-directory-card' : isHorizontalPhotoCard ? ' guide-card--horizontal' : ''}${isFoodCard ? ' guide-card--food' : ''}${useHotelCardSizing ? ' guide-card--hotel-sizing' : ''}${isStreetCard ? ' guide-card--street' : ''}${isPopularPlaceCard ? ' guide-card--popular-place' : ''}${isCompactPlacePhoto ? ' guide-card--compact-place-photo' : ''}${showEarlyReviewAction ? ' guide-card--traveler-notes' : ''}${showEarlyReviewAction && reviewsOpen ? ' guide-card--reviews-open' : ''}${isFoodCard && foodRatingOpen ? ' guide-card--rating-open' : ''}`} style={{ animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-guide-${entry.id}`}>
       {isHorizontalPhotoCard ? <>
         <div className={isHotel ? 'hotel-directory-card__content' : 'guide-card--horizontal__content'}>
           {cardContent}

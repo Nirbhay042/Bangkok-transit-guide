@@ -4054,7 +4054,7 @@ export const ListReviewsResponse = zod.object({
 
 export const createReviewBodyRatingMax = 5;
 
-export const createReviewBodyBodyMin = 10;
+export const createReviewBodyBodyMin = 0;
 export const createReviewBodyBodyMax = 3000;
 
 
@@ -4062,7 +4062,7 @@ export const createReviewBodyBodyMax = 3000;
 export const CreateReviewBody = zod.object({
   "placeId": zod.string().min(1),
   "rating": zod.number().int().min(1).max(createReviewBodyRatingMax),
-  "body": zod.string().min(createReviewBodyBodyMin).max(createReviewBodyBodyMax),
+  "body": zod.string().min(createReviewBodyBodyMin).max(createReviewBodyBodyMax).describe('Empty string saves a rating without a note; notes must contain at least 10 characters.'),
   "photoPath": zod.string().nullish()
 })
 
