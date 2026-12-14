@@ -513,31 +513,31 @@
 .bangkok-map__place-cluster > span {
   position: relative;
   display: grid;
-  width: 34px;
-  height: 34px;
+  width: 42px;
+  height: 42px;
   place-items: center;
-  border: 2px solid #fff;
+  border: 3px solid #fff;
   border-radius: 50%;
   color: #fff;
   background: var(--cluster-color, #526278);
-  box-shadow: 0 2px 8px #1b243555;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 5px var(--cluster-color, #526278), 0 4px 12px #1b243577;
 }
-.bangkok-map__place-cluster svg { width: 16px; height: 16px; }
+.bangkok-map__place-cluster svg { width: 23px; height: 23px; }
 .bangkok-map__place-cluster b {
   position: absolute;
-  right: -6px;
-  bottom: -5px;
+  right: -7px;
+  bottom: -6px;
   display: grid;
-  min-width: 18px;
-  height: 18px;
+  min-width: 21px;
+  height: 21px;
   place-items: center;
-  border: 1.5px solid #fff;
-  border-radius: 10px;
-  padding: 0 3px;
-  color: #263247;
-  background: #fff;
-  font: 700 10px/1 var(--app-font-sans, Arial, sans-serif);
-  box-shadow: 0 1px 4px #1b243533;
+  border: 2px solid #fff;
+  border-radius: 12px;
+  padding: 0 4px;
+  color: #fff;
+  background: #202b3d;
+  font: 800 11px/1 var(--app-font-sans, Arial, sans-serif);
+  box-shadow: 0 1px 5px #1b243577;
 }
 .bangkok-map__hotel-destination-pin {
   z-index: 1200 !important;
@@ -1005,6 +1005,20 @@
   height: 100% !important;
   overflow: visible;
   object-fit: contain;
+}
+.bangkok-map__pin--guide span {
+  width: 44px;
+  height: 44px;
+  border: 3px solid #fff;
+  color: #fff;
+  background: var(--pin-color);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 5px var(--pin-color), 0 4px 13px rgb(20 25 40 / 48%);
+}
+.bangkok-map__pin--guide svg {
+  width: 25px;
+  height: 25px;
+  stroke-width: 2.3;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 24%));
 }
 .bangkok-map__nearby,
 .bangkok-map__route,

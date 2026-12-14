@@ -619,7 +619,7 @@ async function installMapLayers(map: MapboxMap, props: RendererProps) {
     filter: ['!', ['has', 'point_count']],
     layout: {
       'icon-image': ['get', 'icon'],
-      'icon-size': 0.8,
+      'icon-size': props.fallbackToStreetsOnError ? 0.98 : 0.8,
       'icon-anchor': 'bottom',
       'icon-allow-overlap': true,
       'icon-ignore-placement': true,

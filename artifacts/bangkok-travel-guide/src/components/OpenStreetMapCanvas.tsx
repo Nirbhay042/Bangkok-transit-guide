@@ -102,8 +102,8 @@ function makePlaceGroupIcon(
   return L.divIcon({
     className: 'bangkok-map__place-cluster',
     html: `<span style="--cluster-color:${color}" role="img" aria-label="${accessibleLabel}">${symbol}<b>${places.length}</b></span>`,
-    iconSize: [36, 36],
-    iconAnchor: [18, 18],
+    iconSize: [46, 46],
+    iconAnchor: [23, 23],
   });
 }
 
@@ -124,7 +124,7 @@ function GuidePlaceMarkers(props: {
       const nextGroups: NearbyPlaceGroup[] = [];
       for (const place of props.places) {
         const point = map.project(L.latLng(place.position[0], place.position[1]), zoom);
-        const group = nextGroups.find((candidate) => candidate.pixel.distanceTo(point) < 42);
+        const group = nextGroups.find((candidate) => candidate.pixel.distanceTo(point) < 58);
         if (group) {
           group.places.push(place);
           group.projectedPoints.push(point);
@@ -190,7 +190,7 @@ function safeImageUrl(value?: string): string | undefined {
   }
 }
 
-function makePinIcon(color: string, symbol?: string, variant?: 'user' | 'search' | 'selected' | 'origin'): L.DivIcon {
+function makePinIcon(color: string, symbol?: string, variant?: 'user' | 'search' | 'selected' | 'origin' | 'guide'): L.DivIcon {
   if (variant === 'user' && symbol) {
     const imageUrl = safeImageUrl(symbol);
     return L.divIcon({
@@ -210,8 +210,8 @@ function makePinIcon(color: string, symbol?: string, variant?: 'user' | 'search'
   return L.divIcon({
     className: `bangkok-map__pin${variant ? ` bangkok-map__pin--${variant}` : ''}`,
     html: `<span style="--pin-color:${color}">${graphic}</span>`,
-    iconSize: variant === 'selected' ? [46, 46] : variant === 'origin' ? [44, 48] : [32, 32],
-    iconAnchor: variant === 'selected' ? [23, 23] : variant === 'origin' ? [22, 46] : [16, 16],
+    iconSize: variant === 'selected' ? [46, 46] : variant === 'origin' ? [44, 48] : variant === 'guide' ? [48, 48] : [32, 32],
+    iconAnchor: variant === 'selected' ? [23, 23] : variant === 'origin' ? [22, 46] : variant === 'guide' ? [24, 24] : [16, 16],
   });
 }
 
@@ -414,9 +414,9 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
   const placeIcons = useMemo(() => new Map<MapCategory, L.DivIcon>(
     Object.entries(props.categoryColors).map(([category, color]) => [
       category as MapCategory,
-      makePinIcon(color, props.categorySymbols[category as MapCategory]),
+      makePinIcon(color, props.categorySymbols[category as MapCategory], props.fallbackToStreetsOnError ? 'guide' : undefined),
     ]),
-  ), [props.categoryColors, props.categorySymbols]);
+  ), [props.categoryColors, props.categorySymbols, props.fallbackToStreetsOnError]);
   const userIcon = useMemo(
     () => makePinIcon('#397cb2', props.userLocationSymbol, 'user'),
     [props.userLocationSymbol],
