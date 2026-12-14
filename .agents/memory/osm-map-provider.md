@@ -15,6 +15,12 @@ description: User-specified provider and data-source rules for the Bangkok trave
 
 **How to apply:** Keep map search worldwide with a Bangkok bias, but limit curated guide records to Bangkok. Keep Geoapify credentials server-only and display required Geoapify/OpenStreetMap attribution. Do not use Google Places content with the non-Google MapLibre map. Category filters must use valid Geoapify category IDs and geocode the text before querying nearby matching places; avoid name-filtered Places searches. Route and nearby results must come from their selected backend services; never substitute straight-line routes, guessed locations, schedules, or fares. Show clear provider-failure states. Preserve route colors and avoid adding a category-symbol legend.
 
+**Production provider diagnostics:** Keep provider failures distinguishable in logs using bounded failure kinds, upstream status, and allowlisted network error codes. Never log provider URLs containing API keys or raw user queries.
+
+**Why:** Production map requests returned 502s while Preview requests succeeded, but the production logs did not preserve the underlying network or response-parsing failure.
+
+**How to apply:** For external map providers, classify timeout, network, invalid-response, and upstream failures separately; retry only known transient network codes with a strict bound. Recheck production logs after publishing before claiming the issue is resolved.
+
 **Location behavior:** Keep a single “Use my location” control; clicking it starts browser-based live tracking, and the same control becomes “Stop live tracking” while active. Do not add a separate start button. Preserve permission/error handling and stop the watch and heading sensors when tracking ends. Nearby results are query-triggered; use browser device coordinates and the requested radius, never a city-center or IP-location fallback. Search-result “Pin” is a reversible map-only toggle; “Save” may persist the place to account/profile Saved Places. Directions from a clicked map place start live tracking, wait for a fresh device fix, and route from that position. “My location” must disclose accuracy and keep the user-location icon, pulsing ring, and heading arrow.
 
 **Transit policy:** Enable MOTIS schedules only after verifying the selected feed’s source, validity window, stops, transfers, line coverage, and service health. If data or the private service is unavailable, clearly say transit routing is unavailable. Do not invent schedules, fares, or live delay information.

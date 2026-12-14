@@ -7,6 +7,7 @@ import {
   getMapProviderReadiness,
   isNearbyCategory,
   isValidCoordinate,
+  MapProviderError,
   parseMapRouteRequest,
   parseMapSearchParams,
   parseNearbyMapQuery,
@@ -85,7 +86,7 @@ test("map provider readiness recognizes Transitous subdomains without matching l
   assert.equal(lookalike.services.find((service) => service.id === "motis")?.status, "configured");
 });
 
-test("Photon search parameters are trimmed and bounded", () => {
+test("Map search parameters are trimmed and bounded", () => {
   assert.deepEqual(parseMapSearchParams({
     query: "  Siam BTS  ",
     scope: "bangkok",
@@ -282,6 +283,48 @@ test("Geoapify search sends scoped requests and serves bounded stale results", a
   } finally {
     globalThis.fetch = originalFetch;
     Date.now = originalNow;
+    if (originalApiKey === undefined) delete process.env.GEOAPIFY_API_KEY;
+    else process.env.GEOAPIFY_API_KEY = originalApiKey;
+  }
+});
+
+test("Geoapify retries transient network failures once and exposes only safe error codes", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalApiKey = process.env.GEOAPIFY_API_KEY;
+  process.env.GEOAPIFY_API_KEY = "test-geoapify-key";
+  let retryCalls = 0;
+  globalThis.fetch = async () => {
+    retryCalls += 1;
+    if (retryCalls === 1) {
+      const cause = Object.assign(new Error("socket reset"), { code: "ECONNRESET" });
+      throw new TypeError("fetch failed", { cause });
+    }
+    return new Response(JSON.stringify({ features: [] }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  };
+
+  try {
+    const recovered = await searchMapLocations({ query: "temporary network recovery test" });
+    assert.equal(recovered.stale, false);
+    assert.equal(retryCalls, 2);
+
+    let failedCalls = 0;
+    globalThis.fetch = async () => {
+      failedCalls += 1;
+      const cause = Object.assign(new Error("network unreachable"), { code: "ENETUNREACH" });
+      throw new TypeError("fetch failed", { cause });
+    };
+    await assert.rejects(
+      searchMapLocations({ query: "persistent network failure test" }),
+      (error) => error instanceof MapProviderError
+        && error.failureKind === "network"
+        && error.providerErrorCode === "ENETUNREACH",
+    );
+    assert.equal(failedCalls, 2);
+  } finally {
+    globalThis.fetch = originalFetch;
     if (originalApiKey === undefined) delete process.env.GEOAPIFY_API_KEY;
     else process.env.GEOAPIFY_API_KEY = originalApiKey;
   }

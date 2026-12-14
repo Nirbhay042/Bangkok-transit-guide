@@ -100,16 +100,22 @@ export function getMapProviderReadiness(environment: NodeJS.ProcessEnv = process
 export class MapProviderError extends Error {
   readonly statusCode: number;
   readonly upstreamStatus?: number;
+  readonly failureKind?: "timeout" | "network" | "invalid-response" | "upstream";
+  readonly providerErrorCode?: string;
 
   constructor(
     message: string,
     statusCode: number,
     upstreamStatus?: number,
+    failureKind?: "timeout" | "network" | "invalid-response" | "upstream",
+    providerErrorCode?: string,
   ) {
     super(message);
     this.name = "MapProviderError";
     this.statusCode = statusCode;
     this.upstreamStatus = upstreamStatus;
+    this.failureKind = failureKind;
+    this.providerErrorCode = providerErrorCode;
   }
 }
 
@@ -172,6 +178,25 @@ const BANGKOK_PLACES_TTL_MS = 20 * 60_000;
 const BANGKOK_PLACES_STALE_GRACE_MS = 6 * 60 * 60_000;
 const ROUTE_TTL_MS = 5 * 60_000;
 const PROVIDER_TIMEOUT_MS = 15_000;
+const RETRYABLE_PROVIDER_NETWORK_CODES = new Set([
+  "EAI_AGAIN",
+  "ECONNRESET",
+  "ECONNREFUSED",
+  "EHOSTUNREACH",
+  "ENETUNREACH",
+  "ETIMEDOUT",
+  "EPIPE",
+]);
+
+function getProviderNetworkCode(error: unknown): string | undefined {
+  if (!error || typeof error !== "object" || !("cause" in error)) return undefined;
+  const cause = error.cause;
+  if (!cause || typeof cause !== "object" || !("code" in cause)) return undefined;
+  const code = cause.code;
+  return typeof code === "string" && RETRYABLE_PROVIDER_NETWORK_CODES.has(code)
+    ? code
+    : undefined;
+}
 
 function boundedCacheSet<Entry extends { expiresAt: number }>(
   cache: Map<string, Entry>,
@@ -185,7 +210,7 @@ function boundedCacheSet<Entry extends { expiresAt: number }>(
   cache.set(key, entry);
 }
 
-async function fetchJson<T>(url: URL, init?: RequestInit): Promise<T> {
+async function fetchJsonOnce<T>(url: URL, init?: RequestInit): Promise<T> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), PROVIDER_TIMEOUT_MS);
   try {
@@ -198,17 +223,57 @@ async function fetchJson<T>(url: URL, init?: RequestInit): Promise<T> {
       },
     });
     if (!response.ok) {
-      throw new MapProviderError("The map data provider returned an error.", 502, response.status);
+      throw new MapProviderError(
+        "The map data provider returned an error.",
+        502,
+        response.status,
+        "upstream",
+      );
     }
-    return await response.json() as T;
+    try {
+      return await response.json() as T;
+    } catch {
+      throw new MapProviderError(
+        "The map data provider returned unreadable data.",
+        502,
+        response.status,
+        "invalid-response",
+      );
+    }
   } catch (error) {
     if (error instanceof MapProviderError) throw error;
     if (controller.signal.aborted) {
-      throw new MapProviderError("The map data provider took too long to respond.", 502);
+      throw new MapProviderError(
+        "The map data provider took too long to respond.",
+        502,
+        undefined,
+        "timeout",
+      );
     }
-    throw new MapProviderError("The map data provider could not be reached.", 502);
+    throw new MapProviderError(
+      "The map data provider could not be reached.",
+      502,
+      undefined,
+      "network",
+      getProviderNetworkCode(error),
+    );
   } finally {
     clearTimeout(timeout);
+  }
+}
+
+async function fetchJson<T>(url: URL, init?: RequestInit): Promise<T> {
+  try {
+    return await fetchJsonOnce<T>(url, init);
+  } catch (error) {
+    if (!(error instanceof MapProviderError)
+      || error.failureKind !== "network"
+      || !error.providerErrorCode
+      || !RETRYABLE_PROVIDER_NETWORK_CODES.has(error.providerErrorCode)) {
+      throw error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    return fetchJsonOnce<T>(url, init);
   }
 }
 

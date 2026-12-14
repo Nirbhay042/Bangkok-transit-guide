@@ -53,6 +53,8 @@ function sendProviderError(req: Request, res: Response, error: unknown, message:
       statusCode: error.statusCode,
       safeError: error.message,
       ...(error.upstreamStatus === undefined ? {} : { upstreamStatus: error.upstreamStatus }),
+      ...(error.failureKind === undefined ? {} : { providerFailureKind: error.failureKind }),
+      ...(error.providerErrorCode === undefined ? {} : { providerErrorCode: error.providerErrorCode }),
     };
     if (error.statusCode >= 500) req.log.error(fields, message);
     else req.log.warn(fields, message);
