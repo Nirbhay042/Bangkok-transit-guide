@@ -9,6 +9,7 @@ type Props = MapCanvasProps & {
   theme: MapTheme;
   show3DBuildings: boolean;
   show3DTerrain: boolean;
+  rasterOnly?: boolean;
   onEngineStatus(status: MapEngineStatus): void;
   onFeatureNotice(message: string): void;
 };
@@ -17,6 +18,7 @@ export default function MapboxDashboardCanvas({
   theme,
   show3DBuildings,
   show3DTerrain,
+  rasterOnly = false,
   onEngineStatus,
   onFeatureNotice,
   ...mapProps
@@ -29,6 +31,11 @@ export default function MapboxDashboardCanvas({
 
   useEffect(() => {
     let active = true;
+    if (rasterOnly) {
+      onEngineStatus(token ? 'raster' : 'error');
+      onFeatureNotice('');
+      return () => { active = false; };
+    }
     if (!token) {
       setWebglAvailable(false);
       onEngineStatus('error');
@@ -52,7 +59,17 @@ export default function MapboxDashboardCanvas({
       onFeatureNotice('3D terrain and high-volume clustering need WebGL; the Mapbox raster map remains available.');
     });
     return () => { active = false; };
-  }, [onEngineStatus, onFeatureNotice, token]);
+  }, [onEngineStatus, onFeatureNotice, rasterOnly, token]);
+
+  if (rasterOnly) {
+    return <OpenStreetMapCanvas
+      {...mapProps}
+      mapView={theme === 'satellite' ? 'satellite' : 'street'}
+      styleUrl={styleUrl}
+      rasterStyleUrl={rasterStyleUrl}
+      rasterOnly
+    />;
+  }
 
   if (webglAvailable === null) {
     return <div className="bangkok-map__map-loading" role="status">Loading Mapbox…</div>;

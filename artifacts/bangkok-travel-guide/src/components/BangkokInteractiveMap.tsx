@@ -2283,6 +2283,7 @@ export default function BangkokInteractiveMap({
             theme={activeMapTheme}
             show3DBuildings={false}
             show3DTerrain={false}
+            rasterOnly
             maxBounds={WORLD_MAP_BOUNDS}
             minZoom={MAP_MIN_ZOOM}
             visiblePlaces={visibleMapPlaces}
