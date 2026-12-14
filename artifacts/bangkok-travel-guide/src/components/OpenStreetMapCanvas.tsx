@@ -32,6 +32,7 @@ export type MapCanvasProps = {
   styleUrl?: string;
   rasterStyleUrl?: string;
   rasterOnly?: boolean;
+  fallbackToStreetsOnError?: boolean;
   zoomSensitivity?: 'normal' | 'reduced';
   maxBounds: MapBounds;
   minZoom: number;
@@ -74,6 +75,110 @@ export type PinnedMapLocationMarker = {
   latitude: number;
   longitude: number;
 };
+
+type NearbyPlaceGroup = {
+  places: BangkokMapPlace[];
+  pixel: L.Point;
+  projectedPoints: L.Point[];
+};
+
+function makePlaceGroupIcon(
+  places: BangkokMapPlace[],
+  categoryColors: Record<MapCategory, string>,
+  categorySymbols: Record<MapCategory, string>,
+): L.DivIcon {
+  const category = places.every((place) => place.category === places[0]?.category)
+    ? places[0]?.category
+    : undefined;
+  const color = category ? categoryColors[category] : '#526278';
+  const innerSvg = categorySymbols[category as MapCategory]
+    ?.replace(/<svg\b[^>]*>/i, '')
+    .replace(/<\/svg>/i, '')
+    .replaceAll('currentColor', '#fff');
+  const symbol = innerSvg
+    ? `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${innerSvg}</svg>`
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#fff"/></svg>';
+  const accessibleLabel = `${places.length} places grouped here${category ? ` · ${category}` : ''}`;
+  return L.divIcon({
+    className: 'bangkok-map__place-cluster',
+    html: `<span style="--cluster-color:${color}" role="img" aria-label="${accessibleLabel}">${symbol}<b>${places.length}</b></span>`,
+    iconSize: [36, 36],
+    iconAnchor: [18, 18],
+  });
+}
+
+function GuidePlaceMarkers(props: {
+  places: BangkokMapPlace[];
+  categoryColors: Record<MapCategory, string>;
+  categorySymbols: Record<MapCategory, string>;
+  placeIcons: Map<MapCategory, L.DivIcon>;
+  searchIcon: L.DivIcon;
+  onSelectPlace(place: BangkokMapPlace): void;
+}) {
+  const map = useMap();
+  const [groups, setGroups] = useState<NearbyPlaceGroup[]>([]);
+
+  useEffect(() => {
+    const refreshGroups = () => {
+      const zoom = map.getZoom();
+      const nextGroups: NearbyPlaceGroup[] = [];
+      for (const place of props.places) {
+        const point = map.project(L.latLng(place.position[0], place.position[1]), zoom);
+        const group = nextGroups.find((candidate) => candidate.pixel.distanceTo(point) < 42);
+        if (group) {
+          group.places.push(place);
+          group.projectedPoints.push(point);
+          group.pixel = group.projectedPoints.reduce((sum, item) => sum.add(item), L.point(0, 0)).divideBy(group.projectedPoints.length);
+        } else {
+          nextGroups.push({ places: [place], pixel: point, projectedPoints: [point] });
+        }
+      }
+      setGroups(nextGroups);
+    };
+
+    refreshGroups();
+    map.on('moveend zoomend resize', refreshGroups);
+    return () => {
+      map.off('moveend zoomend resize', refreshGroups);
+    };
+  }, [map, props.places]);
+
+  return <>
+    {groups.map((group) => {
+      if (group.places.length === 1) {
+        const place = group.places[0]!;
+        return <Marker
+          key={place.id}
+          position={place.position}
+          icon={props.placeIcons.get(place.category) ?? props.searchIcon}
+          title={place.name}
+          eventHandlers={{ click: () => props.onSelectPlace(place) }}
+        >
+          <Popup><PlacePopup place={place} /></Popup>
+        </Marker>;
+      }
+
+      const center = map.unproject(group.pixel, map.getZoom());
+      const icon = makePlaceGroupIcon(group.places, props.categoryColors, props.categorySymbols);
+      return <Marker
+        key={`place-group-${group.places.map((place) => place.id).sort().join('|')}`}
+        position={[center.lat, center.lng]}
+        icon={icon}
+        title={`${group.places.length} places grouped here; click to zoom in`}
+        eventHandlers={{
+          click: () => {
+            const bounds = L.latLngBounds(group.places.map((place) => L.latLng(place.position[0], place.position[1])));
+            if (map.getZoom() < 19 && !bounds.getSouthWest().equals(bounds.getNorthEast())) {
+              map.fitBounds(bounds, { padding: [48, 48], maxZoom: 19, animate: true });
+              return;
+            }
+            props.onSelectPlace(group.places[0]!);
+          },
+        }}
+      />;
+    })}
+  </>;
+}
 
 function safeImageUrl(value?: string): string | undefined {
   if (!value) return undefined;
@@ -304,7 +409,7 @@ function LocationPopup({
 export default function OpenStreetMapCanvas(props: MapCanvasProps) {
   const propsRef = useRef(props);
   propsRef.current = props;
-  const [mapboxStatus, setMapboxStatus] = useState<'loading' | 'ready' | 'fallback' | 'error'>('loading');
+  const [mapboxStatus, setMapboxStatus] = useState<'loading' | 'ready' | 'fallback' | 'style-fallback' | 'error'>('loading');
 
   const placeIcons = useMemo(() => new Map<MapCategory, L.DivIcon>(
     Object.entries(props.categoryColors).map(([category, color]) => [
@@ -353,7 +458,7 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
       'selected',
     );
   }, [props.categoryColors, props.categorySymbols, props.selectedGeocodedLocation?.category, props.selectedGeocodedLocation?.id]);
-  const hasSatelliteLabels = props.mapView === 'satellite';
+  const hasSatelliteLabels = props.mapView === 'satellite' && !props.fallbackToStreetsOnError;
   const activeOrigin = props.trackingEnabled ? props.livePosition : props.location;
   const hasManualRouteOrigin = Boolean(activeOrigin && !props.trackingEnabled && props.originPlaceId !== 'current');
   const selectedGeocodeIsRouteOrigin = Boolean(
@@ -418,10 +523,23 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
       styleUrl={props.styleUrl}
       rasterStyleUrl={props.rasterStyleUrl}
       rasterOnly={props.rasterOnly}
+      fallbackToStreetsOnError={props.fallbackToStreetsOnError}
       onStatusChange={setMapboxStatus}
     />
 
-    {props.visiblePlaces.filter((place) => (
+    {props.fallbackToStreetsOnError
+      ? <GuidePlaceMarkers
+        places={props.visiblePlaces.filter((place) => (
+          place.id !== props.destinationMarker?.id
+          && props.selectedGeocodedLocation?.id !== `osm-guide-${place.id}`
+        ))}
+        categoryColors={props.categoryColors}
+        categorySymbols={props.categorySymbols}
+        placeIcons={placeIcons}
+        searchIcon={searchIcon}
+        onSelectPlace={(place) => propsRef.current.onSelectPlace(place)}
+      />
+      : props.visiblePlaces.filter((place) => (
       place.id !== props.destinationMarker?.id
       && props.selectedGeocodedLocation?.id !== `osm-guide-${place.id}`
     )).map((place) => <Marker
@@ -599,6 +717,9 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
     </MapContainer>
     {mapboxStatus === 'error' && <div className="bangkok-map__mapbox-error" role="alert" data-testid="status-mapbox-error">
       Mapbox could not load. Check the public token, allowed app domains, and Mapbox account status.
+    </div>}
+    {mapboxStatus === 'style-fallback' && <div className="bangkok-map__mapbox-error" role="status" data-testid="status-map-style-fallback">
+      This Mapbox style could not load. The Streets style is shown instead.
     </div>}
   </>;
 }

@@ -100,6 +100,28 @@ const guidePlaces: BangkokMapPlace[] = guideEntries.flatMap((entry): BangkokMapP
 
 export const bangkokMapPlaces: BangkokMapPlace[] = guidePlaces;
 
+export const bangkokGuideHotelPlaces: BangkokMapPlace[] = guideEntries.flatMap((entry): BangkokMapPlace[] => {
+  if (entry.category !== 'Hotels') return [];
+  const position = guideCoordinates[entry.id];
+  if (!position || !isPointInBangkok(position)) return [];
+  return [{
+    id: `guide-hotel-${entry.id}`,
+    name: entry.name,
+    description: `${entry.detail} ${entry.location}.`,
+    position,
+    category: 'Hotels',
+    guideCategory: entry.category,
+    guideEntryId: entry.id,
+    coordinatesSource: 'guide',
+    ...(entry.imageUrl ? {
+      imageUrl: entry.imageUrl,
+      imageAlt: entry.imageAlt,
+      imageCredit: entry.imageCredit,
+      imageSource: entry.imageSource,
+    } : {}),
+  }];
+});
+
 export const mapCategories: MapCategory[] = [
   'Attractions',
   'Hotels',

@@ -623,15 +623,17 @@ async function installMapLayers(map: MapboxMap, props: RendererProps) {
       'icon-anchor': 'bottom',
       'icon-allow-overlap': true,
       'icon-ignore-placement': true,
-      'text-field': ['get', 'name'],
-      'text-font': ['DIN Offc Pro Medium', 'Arial Unicode MS Regular'],
-      'text-size': 10,
-      'text-anchor': 'top',
-      'text-offset': [0, 0.35],
-      'text-optional': true,
-      'text-max-width': 12,
+      ...(!props.fallbackToStreetsOnError ? {
+        'text-field': ['get', 'name'],
+        'text-font': ['DIN Offc Pro Medium', 'Arial Unicode MS Regular'],
+        'text-size': 10,
+        'text-anchor': 'top',
+        'text-offset': [0, 0.35],
+        'text-optional': true,
+        'text-max-width': 12,
+      } : {}),
     },
-    paint: {
+    paint: props.fallbackToStreetsOnError ? {} : {
       'text-color': '#292531',
       'text-halo-color': '#fff',
       'text-halo-width': 1.4,
@@ -840,6 +842,17 @@ function updateSourceData(map: MapboxMap, props: RendererProps) {
   accuracySource?.setData(locationAccuracyFeature(props));
 }
 
+function hasVisibleBasemapFeatures(map: MapboxMap): boolean {
+  try {
+    return map.queryRenderedFeatures().some((feature) => {
+      const layerId = feature.layer?.id;
+      return typeof layerId === 'string' && !layerId.startsWith('bangkok-');
+    });
+  } catch {
+    return false;
+  }
+}
+
 function apply3DOptions(map: MapboxMap, props: RendererProps) {
   if (!map.isStyleLoaded()) return;
   const style = map.getStyle() as unknown as { imports?: { id: string }[]; sources?: Record<string, { type?: string }> };
@@ -929,6 +942,7 @@ export default function MapboxGLCanvas(props: RendererProps) {
     let map: MapboxMap | null = null;
     let resizeObserver: ResizeObserver | null = null;
     let loadTimeout: number | undefined;
+    let transientMapErrorCount = 0;
 
     propsRef.current.onEngineStatus('loading');
     void import('mapbox-gl').then(({ default: mapboxgl }) => {
@@ -1122,6 +1136,14 @@ export default function MapboxGLCanvas(props: RendererProps) {
             } catch {
               // Some custom Studio styles may not expose translatable text fields.
             }
+            map.once('idle', () => {
+              if (!map || disposed || generation !== styleGenerationRef.current) return;
+              if (propsRef.current.fallbackToStreetsOnError && !hasVisibleBasemapFeatures(map)) {
+                propsRef.current.onEngineStatus('error');
+              } else {
+                propsRef.current.onEngineStatus('ready');
+              }
+            });
           }).catch((error: unknown) => {
             console.error('Mapbox marker layers failed to initialize; switching to the raster map fallback.', error);
             propsRef.current.onEngineStatus('error');
@@ -1178,7 +1200,15 @@ export default function MapboxGLCanvas(props: RendererProps) {
           propsRef.current.mapRef.current = createMapboxDashboardMapController(map);
           syncSearchMarker();
           syncUserLocationMarker();
-          propsRef.current.onEngineStatus('ready');
+          const generation = styleGenerationRef.current;
+          map.once('idle', () => {
+            if (!map || disposed || generation !== styleGenerationRef.current) return;
+            if (propsRef.current.fallbackToStreetsOnError && !hasVisibleBasemapFeatures(map)) {
+              propsRef.current.onEngineStatus('error');
+            } else {
+              propsRef.current.onEngineStatus('ready');
+            }
+          });
           reportViewport();
         });
         map.on('moveend', reportViewport);
@@ -1191,7 +1221,14 @@ export default function MapboxGLCanvas(props: RendererProps) {
             status === 401
             || status === 403
             || (status === 404 && map && !map.isStyleLoaded())
-          ) propsRef.current.onEngineStatus('error');
+          ) {
+            propsRef.current.onEngineStatus('error');
+            return;
+          }
+          if (status === 429 || (status !== undefined && status >= 500)) {
+            transientMapErrorCount += 1;
+            if (transientMapErrorCount >= 3) propsRef.current.onEngineStatus('error');
+          }
         });
         loadTimeout = window.setTimeout(() => {
           if (map && !map.isStyleLoaded()) propsRef.current.onEngineStatus('error');
@@ -1268,6 +1305,7 @@ export default function MapboxGLCanvas(props: RendererProps) {
     if (!map) return;
     if (styleUrlRef.current !== props.styleUrl) {
       styleUrlRef.current = props.styleUrl;
+      props.onEngineStatus('loading');
       map.setStyle(props.styleUrl || 'mapbox://styles/mapbox/standard');
       return;
     }

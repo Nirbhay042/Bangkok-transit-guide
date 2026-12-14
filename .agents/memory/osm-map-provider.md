@@ -23,9 +23,9 @@ description: User-specified provider and data-source rules for the Bangkok trave
 
 **Guide map interaction design:** Keep `/guide` in its existing site-page layout with the normal header and page content; the map stays embedded at its usual bounded height, not stretched across the entire page. Preserve Google Maps-like search, place details, directions, live location, layers, and category controls. Use reduced wheel/trackpad sensitivity and smaller zoom steps. Give every place category a familiar, distinct map symbol and color. Keep the map uncluttered by default; search and category filters reveal curated Guide markers. Mapbox remains the only visible basemap.
 
-**Why:** The user corrected the full-screen redesign: they wanted the earlier Guide page layout preserved and Google Maps-like map interactions, then reported overly fast zoom and asked for recognizable symbols across all categories.
+**Why:** The user corrected the full-screen redesign: they wanted the earlier Guide page layout preserved and Google Maps-like map interactions, then asked for recognizable symbols across categories instead of white place-name cards.
 
-**How to apply:** On `/guide`, keep the map inside the existing page container and preserve search suggestions, place details, routing, live tracking, layers, and category filters. Scope zoom and symbol styling changes to the Mapbox Guide map; do not change unrelated pages or their map behavior.
+**How to apply:** On `/guide`, keep the map inside the existing page container and preserve search suggestions, place details, routing, live tracking, layers, and category filters. Category filters should reveal recognizable symbol markers, group dense nearby pins into clickable clusters, and avoid persistent place-name cards on the map. Scope zoom, grouping, and symbol styling to the Mapbox Guide map; do not change unrelated pages or their map behavior.
 
 **Production provider diagnostics:** Keep provider failures distinguishable in logs using bounded failure kinds, upstream status, and allowlisted network error codes. Never log provider URLs containing API keys or raw user queries.
 

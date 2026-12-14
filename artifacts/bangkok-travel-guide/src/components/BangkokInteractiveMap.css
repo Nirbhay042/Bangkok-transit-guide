@@ -142,6 +142,24 @@
   background: #e6edf0;
   font-family: var(--app-font-sans, "DM Sans", sans-serif);
 }
+.bangkok-map__mapbox-raster-pending {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+.bangkok-map__mapbox-gl-stage {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease;
+}
+.bangkok-map__mapbox-gl-stage.is-ready {
+  opacity: 1;
+  pointer-events: auto;
+}
 .bangkok-map__mapbox-gl .mapboxgl-canvas { outline: none; }
 .bangkok-map__mapbox-gl .mapboxgl-ctrl-group {
   overflow: hidden;
@@ -491,6 +509,36 @@
 .bangkok-map__clicked-image { width: 64px; height: 52px; flex: none; object-fit: cover; border: 1px solid var(--map-line); }
 .bangkok-map__route > .route-compare { grid-column: 1 / -1; }
 .bangkok-map__pin { border: 0; background: transparent; }
+.bangkok-map__place-cluster { border: 0; background: transparent; }
+.bangkok-map__place-cluster > span {
+  position: relative;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--cluster-color, #526278);
+  box-shadow: 0 2px 8px #1b243555;
+}
+.bangkok-map__place-cluster svg { width: 16px; height: 16px; }
+.bangkok-map__place-cluster b {
+  position: absolute;
+  right: -6px;
+  bottom: -5px;
+  display: grid;
+  min-width: 18px;
+  height: 18px;
+  place-items: center;
+  border: 1.5px solid #fff;
+  border-radius: 10px;
+  padding: 0 3px;
+  color: #263247;
+  background: #fff;
+  font: 700 10px/1 var(--app-font-sans, Arial, sans-serif);
+  box-shadow: 0 1px 4px #1b243533;
+}
 .bangkok-map__hotel-destination-pin {
   z-index: 1200 !important;
   border: 0 !important;

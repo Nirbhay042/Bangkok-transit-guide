@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import OpenStreetMapCanvas, { type MapCanvasProps } from './OpenStreetMapCanvas';
 import MapboxGLCanvas from './MapboxGLCanvas';
 import { getMapStyleUrl, getRasterFallbackStyleUrl, type MapTheme } from '../lib/mapbox-styles';
+import type { DashboardMapController } from '../lib/dashboard-map-controller';
 
 export type MapEngineStatus = 'loading' | 'ready' | 'raster' | 'error';
 
@@ -24,7 +25,10 @@ export default function MapboxDashboardCanvas({
   ...mapProps
 }: Props) {
   const [webglAvailable, setWebglAvailable] = useState<boolean | null>(null);
+  const [mapboxGlReady, setMapboxGlReady] = useState(false);
+  const fallbackMapRef = useRef<DashboardMapController | null>(null);
   const token = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN?.trim() ?? '';
+  const keepRasterVisible = Boolean(mapProps.fallbackToStreetsOnError);
   const styleTheme = theme === 'custom' ? 'streets' : theme;
   const styleUrl = mapProps.styleUrl?.trim() || getMapStyleUrl(styleTheme);
   const rasterStyleUrl = mapProps.rasterStyleUrl || getRasterFallbackStyleUrl(styleTheme, styleUrl);
@@ -32,6 +36,8 @@ export default function MapboxDashboardCanvas({
   useEffect(() => {
     let active = true;
     if (rasterOnly) {
+      setWebglAvailable(null);
+      setMapboxGlReady(false);
       onEngineStatus(token ? 'raster' : 'error');
       onFeatureNotice('');
       return () => { active = false; };
@@ -41,7 +47,8 @@ export default function MapboxDashboardCanvas({
       onEngineStatus('error');
       return () => { active = false; };
     }
-    onEngineStatus('loading');
+    setMapboxGlReady(false);
+    if (!keepRasterVisible) onEngineStatus('loading');
     void import('mapbox-gl').then(({ default: mapboxgl }) => {
       if (!active) return;
       const supported = mapboxgl.supported();
@@ -59,7 +66,7 @@ export default function MapboxDashboardCanvas({
       onFeatureNotice('3D terrain and high-volume clustering need WebGL; the Mapbox raster map remains available.');
     });
     return () => { active = false; };
-  }, [onEngineStatus, onFeatureNotice, rasterOnly, token]);
+  }, [keepRasterVisible, onEngineStatus, onFeatureNotice, rasterOnly, token]);
 
   if (rasterOnly) {
     return <OpenStreetMapCanvas
@@ -72,6 +79,15 @@ export default function MapboxDashboardCanvas({
   }
 
   if (webglAvailable === null) {
+    if (keepRasterVisible) {
+      return <OpenStreetMapCanvas
+        {...mapProps}
+        mapView={theme === 'satellite' ? 'satellite' : 'street'}
+        styleUrl={styleUrl}
+        rasterStyleUrl={rasterStyleUrl}
+        rasterOnly
+      />;
+    }
     return <div className="bangkok-map__map-loading" role="status">Loading Mapbox…</div>;
   }
 
@@ -85,22 +101,43 @@ export default function MapboxDashboardCanvas({
     />;
   }
 
-  return <MapboxGLCanvas
-    {...mapProps}
-    styleUrl={styleUrl}
-    rasterStyleUrl={rasterStyleUrl}
-    theme={theme}
-    show3DBuildings={show3DBuildings}
-    show3DTerrain={show3DTerrain}
-    onEngineStatus={(status) => {
-      if (status === 'error') {
-        setWebglAvailable(false);
-        onEngineStatus('raster');
-        onFeatureNotice('Mapbox GL could not start, so the interactive Mapbox raster fallback is being used.');
-      } else {
-        onEngineStatus(status);
-      }
-    }}
-    onFeatureNotice={onFeatureNotice}
-  />;
+  return <>
+    {keepRasterVisible && !mapboxGlReady && <div className="bangkok-map__mapbox-raster-pending" aria-hidden="true">
+      <OpenStreetMapCanvas
+        {...mapProps}
+        mapRef={fallbackMapRef}
+        mapView={theme === 'satellite' ? 'satellite' : 'street'}
+        styleUrl={styleUrl}
+        rasterStyleUrl={rasterStyleUrl}
+        rasterOnly
+      />
+    </div>}
+    <div className={`bangkok-map__mapbox-gl-stage${mapboxGlReady || !keepRasterVisible ? ' is-ready' : ''}`}>
+      <MapboxGLCanvas
+        {...mapProps}
+        styleUrl={styleUrl}
+        rasterStyleUrl={rasterStyleUrl}
+        theme={theme}
+        show3DBuildings={show3DBuildings}
+        show3DTerrain={show3DTerrain}
+        onEngineStatus={(status) => {
+          if (status === 'loading') {
+            setMapboxGlReady(false);
+            if (!keepRasterVisible) onEngineStatus(status);
+            return;
+          }
+          if (status === 'error') {
+            setMapboxGlReady(false);
+            setWebglAvailable(false);
+            onEngineStatus('raster');
+            onFeatureNotice('Mapbox GL could not start, so the interactive Mapbox raster fallback is being used.');
+            return;
+          }
+          setMapboxGlReady(true);
+          onEngineStatus(status);
+        }}
+        onFeatureNotice={onFeatureNotice}
+      />
+    </div>
+  </>;
 }

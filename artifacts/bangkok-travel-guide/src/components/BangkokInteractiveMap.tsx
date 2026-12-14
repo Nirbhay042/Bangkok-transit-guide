@@ -5,7 +5,7 @@ import './BangkokInteractiveMap.css';
 import GoogleMapsDashboardCanvas, { type GoogleMapsEngineStatus } from './GoogleMapsDashboardCanvas';
 import MapboxDashboardCanvas from './MapboxDashboardCanvas';
 import MapLibreDashboardCanvas from './MapLibreDashboardCanvas';
-import { BANGKOK_CITY_BOUNDS, bangkokMapPlaces, isPointInBangkok, mapCategories, type BangkokMapPlace, type MapCategory } from '../data/bangkok-map';
+import { BANGKOK_CITY_BOUNDS, bangkokGuideHotelPlaces, bangkokMapPlaces, isPointInBangkok, mapCategories, type BangkokMapPlace, type MapCategory } from '../data/bangkok-map';
 import type { GuideCategory } from '../data/guide';
 import { fetchDashboardMapPlaces, getCachedDashboardMapPlaces } from '../lib/overpass-hotels';
 import {
@@ -38,7 +38,7 @@ import { formatRouteDistance, formatRouteDuration, type RouteMode } from '../lib
 import { calculateOpenMapRoute, routeAlternativeCoordinates } from '../lib/open-source-map-api';
 import type { MapRouteAlternative, MapTransitLeg } from '@workspace/api-client-react';
 import RouteComparisonPanel from './RouteComparisonPanel';
-import { getRasterFallbackStyleUrl, type MapTheme } from '../lib/mapbox-styles';
+import { getMapStyleUrl, getRasterFallbackStyleUrl, type MapTheme } from '../lib/mapbox-styles';
 import type { MapFeatureClickDetails, PinnedMapLocationMarker } from './OpenStreetMapCanvas';
 
 type Props = {
@@ -536,8 +536,12 @@ export default function BangkokInteractiveMap({
         knownMapPlacesRef.current = places;
         setHotels(places.filter((place) => place.category === 'Hotels'));
         setOsmGuidePlaces(places.filter((place) => place.category !== 'Hotels'));
-        setHotelState(notice ? 'stale' : 'ready');
-        setHotelError(notice ?? '');
+        const visibleNotice = isBangkokGuideMap
+          && notice?.startsWith('The OpenStreetMap places service is temporarily unavailable.')
+          ? undefined
+          : notice;
+        setHotelState(visibleNotice ? 'stale' : 'ready');
+        setHotelError(visibleNotice ?? '');
       })
       .catch((error: unknown) => {
         if (!active || controller.signal.aborted) return;
@@ -559,7 +563,7 @@ export default function BangkokInteractiveMap({
       active = false;
       controller.abort();
     };
-  }, [hotelAttempt]);
+  }, [hotelAttempt, isBangkokGuideMap]);
 
   useEffect(() => {
     const onFullscreenChange = () => {
@@ -577,11 +581,12 @@ export default function BangkokInteractiveMap({
   }, [selectedMapPlace?.id, selectedGeocodedLocation?.id, clickedMapLocation?.id]);
 
   const allPlaces = useMemo(() => {
-    const places = [...bangkokMapPlaces, ...hotels, ...osmGuidePlaces, ...nearbyPlaces];
+    const fallbackGuideHotels = isBangkokGuideMap && hotels.length === 0 ? bangkokGuideHotelPlaces : [];
+    const places = [...bangkokMapPlaces, ...fallbackGuideHotels, ...hotels, ...osmGuidePlaces, ...nearbyPlaces];
     return mapProvider === 'mapbox'
       ? places.filter((place) => isPointInBangkok(place.position))
       : places;
-  }, [hotels, mapProvider, nearbyPlaces, osmGuidePlaces]);
+  }, [hotels, isBangkokGuideMap, mapProvider, nearbyPlaces, osmGuidePlaces]);
   const scopedNearbyPlaces = useMemo(
     () => mapProvider === 'mapbox'
       ? nearbyPlaces.filter((place) => isPointInBangkok(place.position))
@@ -2385,11 +2390,13 @@ export default function BangkokInteractiveMap({
             mapRef={mapRef}
             locale={locale}
             mapView={activeMapTheme === 'satellite' ? 'satellite' : 'street'}
-            styleUrl={getRasterFallbackStyleUrl(activeMapTheme)}
+            styleUrl={getMapStyleUrl(activeMapTheme)}
+            rasterStyleUrl={getRasterFallbackStyleUrl(activeMapTheme)}
             theme={activeMapTheme}
             show3DBuildings={map3dEnabled}
             show3DTerrain={map3dEnabled}
             rasterOnly={!map3dEnabled}
+            fallbackToStreetsOnError={isBangkokGuideMap}
             maxBounds={activeMapBounds}
             minZoom={activeMapMinZoom}
             visiblePlaces={isBangkokGuideMap && activeCategory === 'All' ? [] : visibleMapPlaces}
@@ -2617,7 +2624,7 @@ export default function BangkokInteractiveMap({
       {(hotelState === 'error' || hotelState === 'stale') && hotelError && <div className={`bangkok-map__status${hotelState === 'error' ? ' bangkok-map__status--error' : ''}`} role={hotelState === 'error' ? 'alert' : 'status'}>
         <span className="bangkok-map__status-text"><AlertCircle size={15} />{hotelError}</span>
       </div>}
-      {hotelState === 'ready' && hotels.length === 0 && <div className="bangkok-map__status" role="status">OpenStreetMap returned no English-named hotel pins inside Bangkok. Existing map and guide places are still available.</div>}
+      {!isBangkokGuideMap && hotelState === 'ready' && hotels.length === 0 && <div className="bangkok-map__status" role="status">OpenStreetMap returned no English-named hotel pins inside Bangkok. Existing map and guide places are still available.</div>}
       {mapFeatureNotice && <div className="bangkok-map__status bangkok-map__status--feature" role="status"><span className="bangkok-map__status-text">{mapFeatureNotice}</span></div>}
       {locationStatus && <div className={`bangkok-map__status bangkok-map__status--${locationStatus.kind}`} role={locationStatus.kind === 'error' ? 'alert' : 'status'}>
         <span className="bangkok-map__status-text">{locationStatus.kind === 'success' ? <Check size={15} /> : <AlertCircle size={15} />}{locationStatus.message}</span>

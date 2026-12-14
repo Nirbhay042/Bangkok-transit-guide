@@ -35,6 +35,7 @@ export default function MapboxBasemapLayer({
   styleUrl,
   rasterStyleUrl,
   rasterOnly = false,
+  fallbackToStreetsOnError = false,
   onStatusChange,
 }: {
   locale: AppLocale;
@@ -42,7 +43,8 @@ export default function MapboxBasemapLayer({
   styleUrl?: string;
   rasterStyleUrl?: string;
   rasterOnly?: boolean;
-  onStatusChange(status: BasemapStatus): void;
+  fallbackToStreetsOnError?: boolean;
+  onStatusChange(status: BasemapStatus | 'style-fallback'): void;
 }) {
   const leafletMap = useMap();
   const mapboxMapRef = useRef<MapboxGLMap | null>(null);
@@ -53,7 +55,20 @@ export default function MapboxBasemapLayer({
   const latestStatusCallback = useRef(onStatusChange);
   const [mapboxReady, setMapboxReady] = useState(false);
   const [useRasterFallback, setUseRasterFallback] = useState(true);
+  const [failedRasterStyleUrl, setFailedRasterStyleUrl] = useState<string | null>(null);
+  const rasterTileErrorCountRef = useRef(0);
   const token = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN?.trim() ?? '';
+  const requestedRasterStyleUrl = rasterStyleUrl?.trim()
+    || styleUrl?.trim()
+    || getMapStyleUrl(mapView === 'satellite' ? 'satellite' : 'streets');
+  const streetsRasterStyleUrl = getMapStyleUrl('streets');
+  const usingStreetsFallback = fallbackToStreetsOnError
+    && requestedRasterStyleUrl !== streetsRasterStyleUrl
+    && failedRasterStyleUrl === requestedRasterStyleUrl;
+
+  useEffect(() => {
+    rasterTileErrorCountRef.current = 0;
+  }, [requestedRasterStyleUrl]);
 
   latestStatusCallback.current = onStatusChange;
 
@@ -223,7 +238,7 @@ export default function MapboxBasemapLayer({
 
   if (!useRasterFallback || !token) return null;
   const tilesUrl = getRasterTilesUrl(
-    rasterStyleUrl || styleUrl || getMapStyleUrl(mapView === 'satellite' ? 'satellite' : 'streets'),
+    usingStreetsFallback ? streetsRasterStyleUrl : requestedRasterStyleUrl,
     token,
   );
   if (!tilesUrl) return null;
@@ -236,7 +251,16 @@ export default function MapboxBasemapLayer({
     maxNativeZoom={22}
     attribution={MAPBOX_ATTRIBUTION}
     eventHandlers={{
-      tileerror: () => latestStatusCallback.current('error'),
+      tileerror: () => {
+        if (fallbackToStreetsOnError && !usingStreetsFallback && requestedRasterStyleUrl !== streetsRasterStyleUrl) {
+          rasterTileErrorCountRef.current += 1;
+          if (rasterTileErrorCountRef.current < 3) return;
+          setFailedRasterStyleUrl(requestedRasterStyleUrl);
+          latestStatusCallback.current('style-fallback');
+          return;
+        }
+        latestStatusCallback.current('error');
+      },
     }}
   />;
 }
