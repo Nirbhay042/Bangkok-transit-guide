@@ -135,6 +135,37 @@ export function getStitchedMapGraph() {
   return cached;
 }
 
+export function getStitchedMapStationNames(): string[] {
+  const { byStation, displayNames } = getStitchedMapGraph();
+  const absent = new Set(STITCHED_MAP_ABSENT_STATIONS.map((name) => name.toLocaleLowerCase()));
+  return [...byStation.keys()]
+    .filter((name) => !absent.has(name))
+    .map((name) => displayNames.get(name) ?? name);
+}
+
+export function getConnectedStitchedMapStationNames(name: string): string[] {
+  const start = name.trim().toLocaleLowerCase();
+  const { adjacency, byStation, displayNames } = getStitchedMapGraph();
+  const startNodes = byStation.get(start);
+  if (!startNodes?.length) return [];
+
+  const visited = new Set(startNodes);
+  const queue = [...startNodes];
+  while (queue.length) {
+    const current = queue.pop()!;
+    for (const edge of adjacency.get(current) ?? []) {
+      if (visited.has(edge.to)) continue;
+      visited.add(edge.to);
+      queue.push(edge.to);
+    }
+  }
+
+  const absent = new Set(STITCHED_MAP_ABSENT_STATIONS.map((station) => station.toLocaleLowerCase()));
+  return [...new Set([...visited].map(stationOf))]
+    .filter((station) => !absent.has(station))
+    .map((station) => displayNames.get(station) ?? station);
+}
+
 export function getStationAnchor(name: string): Point | null {
   return getStitchedMapGraph().anchors.get(name.toLocaleLowerCase()) ?? null;
 }
