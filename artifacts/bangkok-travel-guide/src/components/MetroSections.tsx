@@ -34,8 +34,8 @@ import { MetroSchematicMap } from './MetroSchematicMap';
 import { PremiumUnlockDialog, type LockedPremiumItem } from './PremiumUnlock';
 import { fetchGoogleTransitMetrics, type GoogleTransitMetrics } from '../lib/bangkok-routing';
 import {
+  findRankedStitchedRoutes,
   findStitchedRoute,
-  findSecondShortestStitchedRoute,
   getConnectedStitchedMapStationNames,
   getStitchedMapStationNames,
   getStationAnchor,
@@ -466,11 +466,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
     if (!selectedFrom || !selectedTo || selectedFrom.name === selectedTo.name || !routeQuotaAllowsPair) {
       return { primary: null, alternate: null };
     }
-    const primary = findStitchedRoute(selectedFrom.name, selectedTo.name);
-    return {
-      primary,
-      alternate: primary ? findSecondShortestStitchedRoute(selectedFrom.name, selectedTo.name) : null,
-    };
+    return findRankedStitchedRoutes(selectedFrom.name, selectedTo.name);
   }, [selectedFrom, selectedTo, routeQuotaAllowsPair]);
   const isAlternateRouteSelected = routeChoice?.pairKey === routePairKey && routeChoice.choice === 'alternate';
   const route = isAlternateRouteSelected
@@ -1161,7 +1157,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                   <div className={`metro-route-sheet__body${displayedRouteLegs.length ? ' has-route-legs' : ''}`}>
                     <div className="metro-route-summary__heading-row">
                       <div className="metro-route-summary__heading">
-                        {isAlternateRouteSelected ? 'Alternate map route' : 'Shortest map route'}
+                        {isAlternateRouteSelected ? 'Alternate map route' : 'Recommended map route'}
                       </div>
                       {mapRouteOptions.alternate && (
                         <button
@@ -1170,7 +1166,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                           data-testid="alternate-route-toggle"
                           aria-label={
                             isAlternateRouteSelected
-                              ? `Show primary route, ${selectedFare?.status === 'available' ? selectedFare.total : 'fare unavailable'}`
+                              ? `Show recommended route, ${selectedFare?.status === 'available' ? selectedFare.total : 'fare unavailable'}`
                               : `Show alternate route, ${compactAlternateFare}`
                           }
                           onClick={() => setRouteChoice({
@@ -1179,7 +1175,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                           })}
                         >
                           {isAlternateRouteSelected
-                            ? `Show shortest · ${compactRouteFare}`
+                            ? `Show recommended · ${compactRouteFare}`
                             : `Show alternate · ${compactAlternateFare}`}
                         </button>
                       )}

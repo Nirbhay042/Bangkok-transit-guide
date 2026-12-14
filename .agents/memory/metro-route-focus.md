@@ -50,3 +50,9 @@ Google Maps transit estimates are the source for distance and total journey dura
 **Why:** The user explicitly asked to replace the existing distance/time display with Google Maps values while leaving the fare formula unchanged.
 
 **How to apply:** Request Google estimates only after both stations are selected, visibly attribute the values to Google Maps, and show them as unavailable if Google cannot return them. Never fall back to spreadsheet metrics or alter fare calculations.
+
+Rank the primary and alternate Metro paths in this strict order: fewer interchanges, lower fare, then fewer intermediate stations. If all three tie, use map geometry only as a deterministic tie-breaker. Google duration is for the station pair, not each candidate path, so show it separately and do not use it to rank paths unless comparable route-specific times become available.
+
+**Why:** The user explicitly chose this priority order and approved showing Google's station-pair time separately when route-specific times are unavailable.
+
+**How to apply:** Evaluate distinct connected map paths with the supplied fare formulas; prefer a known fare over an unavailable fare only when interchange counts tie. Count ride hops excluding the origin as intermediate stops, and keep the Google transit duration separate from the path ranking.

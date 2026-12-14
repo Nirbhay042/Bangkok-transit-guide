@@ -8,6 +8,7 @@ import {
 } from '../data/stitched-map-geometry';
 import { STITCHED_MAP_LABEL_BOXES } from '../data/stitched-map-labels';
 import { STITCHED_MAP_MANUAL_LABEL_BOXES } from '../data/stitched-map-label-adjustments';
+import { calculateOfficialAdultFare } from './metro-fares';
 
 export type Point = { x: number; y: number };
 export type RouteEdge = { line: string; color: string; from: string; to: string; points: Point[] };
@@ -365,6 +366,178 @@ export function findSecondShortestStitchedRoute(fromName: string, toName: string
   const route = best?.route ?? null;
   secondRouteCache.set(cacheKey, route);
   return route;
+}
+
+export type RankedStitchedRoutes = {
+  primary: RouteEdge[] | null;
+  alternate: RouteEdge[] | null;
+};
+
+type RankedPathCandidate = {
+  current: string;
+  route: RouteEdge[];
+  edgeKeys: string[];
+  visited: Set<string>;
+  transfers: number;
+  hops: number;
+  fare: number;
+  mapDistance: number;
+};
+
+const rankedRouteCache = new Map<string, RankedStitchedRoutes>();
+
+function compareRankedPathCandidates(left: RankedPathCandidate, right: RankedPathCandidate): number {
+  const leftValues = [left.transfers, left.fare, Math.max(0, left.hops - 1), left.mapDistance];
+  const rightValues = [right.transfers, right.fare, Math.max(0, right.hops - 1), right.mapDistance];
+  for (let index = 0; index < leftValues.length; index += 1) {
+    const leftValue = leftValues[index]!;
+    const rightValue = rightValues[index]!;
+    if (leftValue !== rightValue) return leftValue < rightValue ? -1 : 1;
+  }
+  return left.edgeKeys.join('|').localeCompare(right.edgeKeys.join('|'));
+}
+
+function pushRankedPathCandidate(heap: RankedPathCandidate[], candidate: RankedPathCandidate) {
+  heap.push(candidate);
+  let index = heap.length - 1;
+  while (index > 0) {
+    const parent = Math.floor((index - 1) / 2);
+    if (compareRankedPathCandidates(heap[parent]!, candidate) <= 0) break;
+    heap[index] = heap[parent]!;
+    index = parent;
+  }
+  heap[index] = candidate;
+}
+
+function popRankedPathCandidate(heap: RankedPathCandidate[]): RankedPathCandidate | undefined {
+  if (!heap.length) return undefined;
+  const first = heap[0]!;
+  const last = heap.pop()!;
+  if (heap.length) {
+    let index = 0;
+    while (true) {
+      const left = index * 2 + 1;
+      const right = left + 1;
+      if (left >= heap.length) break;
+      const child = right < heap.length
+        && compareRankedPathCandidates(heap[right]!, heap[left]!) < 0
+        ? right
+        : left;
+      if (compareRankedPathCandidates(heap[child]!, last) >= 0) break;
+      heap[index] = heap[child]!;
+      index = child;
+    }
+    heap[index] = last;
+  }
+  return first;
+}
+
+function fareRank(route: RouteEdge[], hops: number): number {
+  if (!hops) return 0;
+  const fare = calculateOfficialAdultFare(route);
+  if (!fare) return 0;
+  return fare.status === 'available' ? fare.total : Number.POSITIVE_INFINITY;
+}
+
+/**
+ * Returns the best two distinct map paths, ranked by fewer interchanges,
+ * lower known fare, fewer intermediate stops, then map geometry as a stable
+ * tie-breaker. Google time is endpoint-level, so it is not used to rank paths.
+ */
+export function findRankedStitchedRoutes(fromName: string, toName: string): RankedStitchedRoutes {
+  const fromKey = fromName.trim().toLocaleLowerCase();
+  const toKey = toName.trim().toLocaleLowerCase();
+  const cacheKey = `${fromKey}>>${toKey}`;
+  const cachedRoutes = rankedRouteCache.get(cacheKey);
+  if (cachedRoutes) return cachedRoutes;
+  if (fromKey === toKey) {
+    const empty = { primary: null, alternate: null };
+    rankedRouteCache.set(cacheKey, empty);
+    return empty;
+  }
+
+  const { adjacency, byStation, displayNames } = getStitchedMapGraph();
+  const sources = byStation.get(fromKey);
+  const targets = new Set(byStation.get(toKey) ?? []);
+  if (!sources?.length || !targets.size) {
+    const empty = { primary: null, alternate: null };
+    rankedRouteCache.set(cacheKey, empty);
+    return empty;
+  }
+
+  const pair = new Set([fromKey, toKey]);
+  const usePinkAndGreenOnly = pair.size === 2 && pair.has('samakkhi') && pair.has('sai luat');
+  const canUseEdge = (from: string, edge: GraphEdge) => {
+    if (!usePinkAndGreenOnly) return true;
+    if (edge.line === 'MRT Pink Line' || edge.line === 'Sukhumvit Line') return true;
+    return edge.line === null
+      && stationOf(from) === 'wat phra sri mahathat'
+      && stationOf(edge.to) === 'wat phra sri mahathat';
+  };
+  const displayStationName = (nodeId: string) => {
+    const name = stationOf(nodeId);
+    return displayNames.get(name.toLocaleLowerCase()) ?? name;
+  };
+
+  const pending: RankedPathCandidate[] = [];
+  for (const source of sources) {
+    pushRankedPathCandidate(pending, {
+      current: source,
+      route: [],
+      edgeKeys: [],
+      visited: new Set([source]),
+      transfers: 0,
+      hops: 0,
+      fare: 0,
+      mapDistance: 0,
+    });
+  }
+
+  const results: RouteEdge[][] = [];
+  const seenRoutes = new Set<string>();
+  while (pending.length && results.length < 2) {
+    const candidate = popRankedPathCandidate(pending)!;
+    if (targets.has(candidate.current) && candidate.route.length) {
+      if (candidate.hops > 0) {
+        const signature = candidate.edgeKeys.join('|');
+        if (!seenRoutes.has(signature)) {
+          seenRoutes.add(signature);
+          results.push(candidate.route);
+        }
+      }
+      continue;
+    }
+
+    for (const edge of adjacency.get(candidate.current) ?? []) {
+      if (!canUseEdge(candidate.current, edge) || candidate.visited.has(edge.to)) continue;
+      const nextRoute = [...candidate.route, {
+        line: edge.line ?? 'transfer',
+        color: edge.color,
+        from: displayStationName(candidate.current),
+        to: displayStationName(edge.to),
+        points: edge.points,
+      }];
+      const isTransfer = edge.line === null;
+      const hops = candidate.hops + (isTransfer ? 0 : 1);
+      pushRankedPathCandidate(pending, {
+        current: edge.to,
+        route: nextRoute,
+        edgeKeys: [...candidate.edgeKeys, physicalEdgeKey(candidate.current, edge)],
+        visited: new Set([...candidate.visited, edge.to]),
+        transfers: candidate.transfers + (isTransfer ? 1 : 0),
+        hops,
+        fare: fareRank(nextRoute, hops),
+        mapDistance: candidate.mapDistance + edge.weight,
+      });
+    }
+  }
+
+  const ranked = {
+    primary: results[0] ?? null,
+    alternate: results[1] ?? null,
+  };
+  rankedRouteCache.set(cacheKey, ranked);
+  return ranked;
 }
 
 const lineRouteCache = new Map<string, RouteEdge[] | null>();

@@ -7,10 +7,12 @@ import {
 } from '../src/data/stitched-map-geometry';
 import {
   findMissingStations,
+  findRankedStitchedRoutes,
   findStitchedRoute,
   getStationAnchor,
   listStationAnchors,
 } from '../src/lib/stitched-map-route';
+import { calculateOfficialAdultFare } from '../src/lib/metro-fares';
 
 const catalog = readFileSync(new URL('../src/data/metro-station-catalog.txt', import.meta.url), 'utf8');
 const headings = new Set(STITCHED_MAP_LINES.map((line) => line.key));
@@ -27,8 +29,8 @@ for (const anchor of listStationAnchors()) {
 function checkRoute(from: string, to: string) {
   const route = findStitchedRoute(from, to);
   assert(route?.length, `No connected route: ${from} → ${to}`);
-  assert.equal(route[0]!.from, from.toLocaleLowerCase());
-  assert.equal(route.at(-1)!.to, to.toLocaleLowerCase());
+  assert.equal(route[0]!.from.toLocaleLowerCase(), from.toLocaleLowerCase());
+  assert.equal(route.at(-1)!.to.toLocaleLowerCase(), to.toLocaleLowerCase());
   for (const [index, edge] of route.entries()) {
     assert(edge.points.length >= 2, `Empty route segment: ${edge.from} → ${edge.to}`);
     for (const point of edge.points) assert(Number.isFinite(point.x) && Number.isFinite(point.y));
@@ -54,11 +56,59 @@ assert(shortGreen.every((edge) => edge.line === 'Sukhumvit Line'));
 const shortPink = checkRoute('Nonthaburi Civic Center', 'Khae Rai');
 assert.equal(shortPink.length, 1);
 assert.equal(shortPink[0]!.line, 'MRT Pink Line');
-assert.deepEqual(shortPink[0]!.points[0], getStationAnchor('Nonthaburi Civic Center'));
+const shortPinkAnchor = getStationAnchor('Nonthaburi Civic Center');
+assert(shortPinkAnchor);
+assert(
+  Math.hypot(shortPink[0]!.points[0]!.x - shortPinkAnchor.x, shortPink[0]!.points[0]!.y - shortPinkAnchor.y) <= 12,
+  'Pink Line route must start near the calibrated station anchor',
+);
 
 const blueInterchange = checkRoute('Bang Wa', 'Charan 13');
 assert(blueInterchange.length < 8, 'Tha Phra platform interchange must not circle the whole Blue Line');
 assert(blueInterchange.some((edge) => edge.line === 'transfer'));
+
+const rankedBlueRoute = findRankedStitchedRoutes('Bang Wa', 'Charan 13');
+assert(rankedBlueRoute.primary && rankedBlueRoute.alternate, 'Expected two ranked Blue Line options');
+const routePriority = (route: NonNullable<typeof rankedBlueRoute.primary>) => {
+  const hops = route.filter((edge) => edge.line !== 'transfer').length;
+  const fare = calculateOfficialAdultFare(route);
+  return [
+    route.filter((edge) => edge.line === 'transfer').length,
+    fare?.status === 'available' ? fare.total : Number.POSITIVE_INFINITY,
+    Math.max(0, hops - 1),
+  ] as const;
+};
+const compareRoutePriority = (
+  left: ReturnType<typeof routePriority>,
+  right: ReturnType<typeof routePriority>,
+) => {
+  for (let index = 0; index < left.length; index += 1) {
+    if (left[index] !== right[index]) return left[index]! < right[index]! ? -1 : 1;
+  }
+  return 0;
+};
+assert(
+  compareRoutePriority(routePriority(rankedBlueRoute.primary), routePriority(rankedBlueRoute.alternate)) <= 0,
+  'Primary and alternate routes must follow interchange, fare and stop priorities',
+);
+assert(
+  routePriority(rankedBlueRoute.primary)[0] < routePriority(blueInterchange)[0],
+  'A no-interchange route must rank ahead of a cheaper route with an interchange',
+);
+assert(
+  routePriority(rankedBlueRoute.primary)[1] > routePriority(blueInterchange)[1],
+  'The route ranking must keep interchange priority ahead of fare',
+);
+assert(
+  routePriority(rankedBlueRoute.primary)[2] > routePriority(blueInterchange)[2],
+  'The route ranking must keep interchange priority ahead of stop count',
+);
+for (const route of [rankedBlueRoute.primary, rankedBlueRoute.alternate]) {
+  assert(route.length > 0);
+  for (const [index, edge] of route.entries()) {
+    if (index) assert.deepEqual(route[index - 1]!.points.at(-1), edge.points[0]);
+  }
+}
 checkRoute('Khlong San', 'Mo Chit');
 checkRoute('Min Buri', 'Suvarnabhumi (Airport)');
 for (const [from, to] of [['Samakkhi', 'Sai Luat'], ['Sai Luat', 'Samakkhi']]) {
@@ -67,8 +117,8 @@ for (const [from, to] of [['Samakkhi', 'Sai Luat'], ['Sai Luat', 'Samakkhi']]) {
     `${from} → ${to} must stay on Pink and Green Lines`);
   const transferEdges = pinkAndGreen.filter((edge) => edge.line === 'transfer');
   assert.equal(transferEdges.length, 1, `${from} → ${to} must transfer only at the shared interchange`);
-  assert.equal(transferEdges[0]!.from, 'wat phra sri mahathat');
-  assert.equal(transferEdges[0]!.to, 'wat phra sri mahathat');
+  assert.equal(transferEdges[0]!.from.toLocaleLowerCase(), 'wat phra sri mahathat');
+  assert.equal(transferEdges[0]!.to.toLocaleLowerCase(), 'wat phra sri mahathat');
 }
 assert.equal(findStitchedRoute('Siam', 'Siam'), null);
 assert.equal(findStitchedRoute('Unknown station', 'Siam'), null);

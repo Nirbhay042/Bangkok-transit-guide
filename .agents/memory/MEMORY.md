@@ -19,7 +19,7 @@
 - [Street guide filter taxonomy](street-guide-filter-taxonomy.md) — group street cards by their primary “why famous” theme, not geographic area.
 - [Directory shuffle timing](directory-shuffle-timing.md) — keep card order stable across page visits; reshuffle only on a full browser refresh.
 - [Mobile-first guide UI](mobile-first-guide-ui.md) — prioritize phones and reuse the existing planner navigation across Admin/Premium as well as Map/Hotels.
-- [Metro route focus](metro-route-focus.md) — highlight only the selected journey; keep station suggestions in supplied line order with matching colors.
+- [Metro route focus](metro-route-focus.md) — rank routes by interchanges, fare, and stops; show endpoint-level Google time separately.
 - [Metro fare policy](metro-fare-policy.md) — use user-supplied formulas or verified operator fares; never infer missing fares.
 - [Metro route data source](metro-route-data-source.md) — use the map graph and new user-supplied data; don't use the prior Excel route matrix.
 - [Metro map reference fidelity](metro-map-reference-fidelity.md) — use the latest stitched map with background removed; align every interaction to its station positions.
