@@ -252,6 +252,7 @@ export default function BangkokInteractiveMap({
 }: Props) {
   const { locale } = useLanguage();
   const queryClient = useQueryClient();
+  const isFocusedGuideMap = mapProvider === 'mapbox' && enableAddressSearch;
   const activeMapBounds = mapProvider === 'mapbox' ? BANGKOK_CITY_BOUNDS : WORLD_MAP_BOUNDS;
   const activeMapMinZoom = mapProvider === 'mapbox' ? 9 : MAP_MIN_ZOOM;
   const [mapPlacesCache] = useState(() => getCachedDashboardMapPlaces());
@@ -263,6 +264,7 @@ export default function BangkokInteractiveMap({
   const knownMapPlacesRef = useRef<BangkokMapPlace[]>(mapPlacesCache?.places ?? []);
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState<MapCategory | 'All'>('All');
+  const [routePlannerOpen, setRoutePlannerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [geocodedResults, setGeocodedResults] = useState<GeocodedBangkokLocation[]>([]);
   const [geocodeStatus, setGeocodeStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
@@ -1011,6 +1013,7 @@ export default function BangkokInteractiveMap({
   };
 
   const startDirections = (destination: GeocodedBangkokLocation) => {
+    setRoutePlannerOpen(true);
     hotelDestinationPositionRef.current = null;
     setManualDestination(destination);
     setDestinationId('searched-destination');
@@ -1213,6 +1216,7 @@ export default function BangkokInteractiveMap({
   }, [queryClient, saveMapLocation, savedMapLocations]);
 
   const setPlaceAsStartingPoint = useCallback((place: GeocodedBangkokLocation) => {
+    setRoutePlannerOpen(true);
     setSelectedMapPlace(null);
     setClickedMapLocation(null);
     setStartingPoint(
@@ -1260,6 +1264,7 @@ export default function BangkokInteractiveMap({
 
   const chooseSearchResult = (place: BangkokMapPlace) => {
     hotelDestinationPositionRef.current = null;
+    setRoutePlannerOpen(false);
     const searchResult: GeocodedBangkokLocation = {
       id: `osm-guide-${place.id}`,
       name: place.name,
@@ -2005,7 +2010,15 @@ export default function BangkokInteractiveMap({
   };
 
   return (
-    <section className="bangkok-map" aria-label="Bangkok City Map">
+    <section
+      className={[
+        'bangkok-map',
+        isFocusedGuideMap ? 'bangkok-map--focused' : '',
+        routePlannerOpen ? 'is-routing' : '',
+        selectedMapPlace || selectedGeocodedLocation || clickedMapLocation ? 'has-selection' : '',
+      ].filter(Boolean).join(' ')}
+      aria-label="Bangkok City Map"
+    >
       <div className="bangkok-map__toolbar">
         <div className="bangkok-map__toolbar-search-wrap">
           <form className="bangkok-map__search" onSubmit={submitSearch}>
@@ -2046,6 +2059,17 @@ export default function BangkokInteractiveMap({
           )}
         </div>
         <div className="bangkok-map__tools">
+          {enableAddressSearch && <button
+            className="bangkok-map__button bangkok-map__directions-toggle"
+            type="button"
+            onClick={() => setRoutePlannerOpen((open) => !open)}
+            aria-expanded={routePlannerOpen}
+            aria-controls={isFocusedGuideMap ? 'bangkok-map-route-planner' : undefined}
+            data-testid="button-map-open-directions"
+          >
+            <Navigation size={15} aria-hidden="true" />
+            <span>Directions</span>
+          </button>}
           <button className="bangkok-map__button bangkok-map__location-desktop" type="button" onClick={toggleLiveLocation} disabled={locationLoading} data-testid="button-map-location" aria-pressed={trackingEnabled}>
             <LocateFixed size={14} />{locationButtonLabel}
           </button>
@@ -2181,7 +2205,7 @@ export default function BangkokInteractiveMap({
                   ><LocateFixed size={15} />Use as starting point</button>
                 </div>
                 : <div className="bangkok-map__popup-actions">
-                  <button type="button" onClick={() => { setDestination(selectedMapPlace); setLocationStatus({ kind: 'success', message: `${selectedMapPlace.name} is set as your destination.` }); }} data-testid="button-map-place-destination">Set as destination</button>
+          <button type="button" onClick={() => { setDestination(selectedMapPlace); setRoutePlannerOpen(true); setLocationStatus({ kind: 'success', message: `${selectedMapPlace.name} is set as your destination.` }); }} data-testid="button-map-place-destination">Set as destination</button>
                   <button type="button" onClick={() => startDirectionsToPoint(selectedMapPlace.position, selectedMapPlace.name, selectedMapPlace.category, selectedMapPlace.address)} data-testid="button-map-place-directions">Directions</button>
                   <button type="button" onClick={() => voicePlaying ? stopVoice() : speakGuide(`${selectedMapPlace.name}. ${selectedMapPlace.description || ''} ${selectedMapPlace.address || ''} ${selectedMapPlace.openingHours ? `Opening hours: ${selectedMapPlace.openingHours}.` : ''}`)} aria-pressed={voicePlaying} data-testid="button-map-place-voice">
                     {voicePlaying ? <><VolumeX size={14} />Stop voice guide</> : <><Volume2 size={14} />Listen to place guide</>}
@@ -2327,7 +2351,7 @@ export default function BangkokInteractiveMap({
             rasterOnly={!map3dEnabled}
             maxBounds={activeMapBounds}
             minZoom={activeMapMinZoom}
-            visiblePlaces={visibleMapPlaces}
+            visiblePlaces={isFocusedGuideMap && activeCategory === 'All' ? [] : visibleMapPlaces}
             pinnedMapLocations={visiblePinnedMapLocations}
             routeCoordinates={selectedRoute?.status === 'ready' ? selectedRoute.coordinates : undefined}
             trackingTrailCoordinates={trackingTrailCoordinates}
@@ -2552,13 +2576,13 @@ export default function BangkokInteractiveMap({
         <span className="bangkok-map__status-text"><AlertCircle size={15} />{hotelError}</span>
       </div>}
       {hotelState === 'ready' && hotels.length === 0 && <div className="bangkok-map__status" role="status">OpenStreetMap returned no English-named hotel pins inside Bangkok. Existing map and guide places are still available.</div>}
-      {mapFeatureNotice && <div className="bangkok-map__status" role="status"><span className="bangkok-map__status-text">{mapFeatureNotice}</span></div>}
+      {mapFeatureNotice && <div className="bangkok-map__status bangkok-map__status--feature" role="status"><span className="bangkok-map__status-text">{mapFeatureNotice}</span></div>}
       {locationStatus && <div className={`bangkok-map__status bangkok-map__status--${locationStatus.kind}`} role={locationStatus.kind === 'error' ? 'alert' : 'status'}>
         <span className="bangkok-map__status-text">{locationStatus.kind === 'success' ? <Check size={15} /> : <AlertCircle size={15} />}{locationStatus.message}</span>
         {locationStatus.kind === 'error' && <button type="button" className="bangkok-map__status-dismiss" aria-label="Dismiss message" onClick={() => setLocationStatus(null)}><X size={14} /></button>}
       </div>}
 
-      <div className="bangkok-map__route">
+      <div className="bangkok-map__route" id={isFocusedGuideMap ? 'bangkok-map-route-planner' : undefined}>
         <div className="bangkok-map__route-title"><Navigation size={16} /><span>Plan a route</span></div>
         <div className="bangkok-map__route-fields">
           <label>Your location

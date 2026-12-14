@@ -21,6 +21,12 @@ description: User-specified provider and data-source rules for the Bangkok trave
 
 **How to apply:** Constrain the Guide map camera, displayed places, and search results to the Bangkok bounds. Keep 2D Mapbox raster tiles available when WebGL is unavailable; use Mapbox GL for the optional 3D buildings-and-terrain view and never fall back to another visible provider.
 
+**Guide map interaction design:** Use a map-first full-screen workspace with compact search, an explicit directions panel, and one current-location control. Keep the map uncluttered by default; search and category filters reveal curated Guide markers. Keep Bangkok Transit Guide branding and Mapbox as the only visible basemap.
+
+**Why:** The user asked for familiar Google Maps-style search, live location, and route interactions, while removing unrelated page content and visual clutter.
+
+**How to apply:** On `/guide`, preserve search suggestions, place details, routing, live tracking, layers, and the small account entry point; keep unrelated pages and their map behavior unchanged.
+
 **Production provider diagnostics:** Keep provider failures distinguishable in logs using bounded failure kinds, upstream status, and allowlisted network error codes. Never log provider URLs containing API keys or raw user queries.
 
 **Why:** Production map requests returned 502s while Preview requests succeeded, but the production logs did not preserve the underlying network or response-parsing failure.
