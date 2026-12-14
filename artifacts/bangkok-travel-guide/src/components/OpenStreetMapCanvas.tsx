@@ -201,7 +201,7 @@ function GuideMetroRoutesOverlay() {
   return <Pane name="guide-metro-routes">
     <GeoJSON
       data={guideMetroRouteGeoJson}
-      style={{ color: '#fff', opacity: 0.94, weight: 8, lineCap: 'round', lineJoin: 'round', interactive: false }}
+      style={{ color: '#fff', opacity: 0.9, weight: 4.5, lineCap: 'round', lineJoin: 'round', interactive: false }}
     />
     <GeoJSON
       data={guideMetroRouteGeoJson}
@@ -214,7 +214,7 @@ function GuideMetroRoutesOverlay() {
         return {
         color,
         opacity: 1,
-        weight: 4.5,
+        weight: 2.8,
         lineCap: 'round',
         lineJoin: 'round',
         interactive: false,
@@ -226,10 +226,10 @@ function GuideMetroRoutesOverlay() {
       return <CircleMarker
         key={`${feature.properties.name}:${latitude.toFixed(6)}:${longitude.toFixed(6)}`}
         center={[latitude, longitude]}
-        radius={feature.properties.interchange ? 3.2 : 2.1}
+        radius={feature.properties.interchange ? 2.7 : 1.8}
         pathOptions={{
           color: '#fff',
-          weight: 1.1,
+          weight: 1,
           fillColor: feature.properties.color,
           fillOpacity: 1,
           bubblingMouseEvents: false,

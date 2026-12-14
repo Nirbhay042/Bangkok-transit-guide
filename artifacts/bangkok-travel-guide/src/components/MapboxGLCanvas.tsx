@@ -581,7 +581,7 @@ async function installMapLayers(map: MapboxMap, props: RendererProps) {
       type: 'line',
       source: METRO_ROUTE_SOURCE,
       layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': '#fff', 'line-width': 8, 'line-opacity': 0.92 },
+      paint: { 'line-color': '#fff', 'line-width': 4.5, 'line-opacity': 0.9 },
       minzoom: 8,
     }, firstSymbolLayer);
     addLayerIfMissing(map, {
@@ -589,7 +589,7 @@ async function installMapLayers(map: MapboxMap, props: RendererProps) {
       type: 'line',
       source: METRO_ROUTE_SOURCE,
       layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': ['get', 'color'], 'line-width': 4.5, 'line-opacity': 1 },
+      paint: { 'line-color': ['get', 'color'], 'line-width': 2.8, 'line-opacity': 1 },
       minzoom: 8,
     }, firstSymbolLayer);
     addLayerIfMissing(map, {
@@ -598,9 +598,9 @@ async function installMapLayers(map: MapboxMap, props: RendererProps) {
       source: METRO_STATION_SOURCE,
       paint: {
         'circle-color': ['get', 'color'],
-        'circle-radius': ['case', ['boolean', ['get', 'interchange'], false], 3.3, 2.2],
+        'circle-radius': ['case', ['boolean', ['get', 'interchange'], false], 2.7, 1.8],
         'circle-stroke-color': '#fff',
-        'circle-stroke-width': 1.2,
+        'circle-stroke-width': 1,
         'circle-opacity': 1,
       },
       minzoom: 8,
