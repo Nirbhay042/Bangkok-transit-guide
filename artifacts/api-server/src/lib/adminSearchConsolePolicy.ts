@@ -6,9 +6,9 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 
-export const SEARCH_CONSOLE_PROPERTY_URL = "https://bangkoktransitguide.replit.app/";
+export const SEARCH_CONSOLE_PROPERTY_URL = "https://bangkoktransitguide.com/";
 export const SEARCH_CONSOLE_REDIRECT_URI =
-  "https://bangkoktransitguide.replit.app/api/admin/search-console/callback";
+  "https://bangkoktransitguide.com/api/admin/search-console/callback";
 export const SEARCH_CONSOLE_STATE_TTL_MS = 10 * 60 * 1000;
 
 type OAuthStatePayload = {
@@ -137,7 +137,7 @@ export function isExpectedSearchConsoleProperty(siteUrl: string): boolean {
   try {
     const url = new URL(siteUrl);
     return url.protocol === "https:"
-      && url.hostname.toLowerCase() === "bangkoktransitguide.replit.app"
+      && url.hostname.toLowerCase() === "bangkoktransitguide.com"
       && url.pathname === "/"
       && !url.search
       && !url.hash;

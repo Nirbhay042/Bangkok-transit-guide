@@ -22,10 +22,10 @@ test("canonical .com and preview hosts are not redirected", () => {
   );
 });
 
-test("legacy admin routes stay on the old host until Search Console is migrated", () => {
+test("legacy admin routes also redirect after the Search Console callback moves", () => {
   assert.equal(
     canonicalRedirectForHost("bangkoktransitguide.replit.app", "/admin?tab=intelligence", true),
-    null,
+    `${CANONICAL_SITE_ORIGIN}/admin?tab=intelligence`,
   );
   assert.equal(
     canonicalRedirectForHost(
@@ -33,7 +33,7 @@ test("legacy admin routes stay on the old host until Search Console is migrated"
       "/api/admin/search-console/callback?code=sample&state=sample",
       true,
     ),
-    null,
+    `${CANONICAL_SITE_ORIGIN}/api/admin/search-console/callback?code=sample&state=sample`,
   );
 });
 

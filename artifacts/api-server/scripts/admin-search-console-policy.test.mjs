@@ -6,6 +6,8 @@ import {
   decryptSearchConsoleSecret,
   encryptSearchConsoleSecret,
   isExpectedSearchConsoleProperty,
+  SEARCH_CONSOLE_PROPERTY_URL,
+  SEARCH_CONSOLE_REDIRECT_URI,
   summarizeSearchConsoleRows,
   verifySearchConsoleOAuthState,
 } from "../src/lib/adminSearchConsolePolicy.ts";
@@ -31,12 +33,18 @@ test("Search Console credentials encrypt and decrypt, and ciphertext cannot be t
   );
 });
 
-test("only the verified Bangkok Transit Guide URL-prefix property is accepted", () => {
-  assert.equal(isExpectedSearchConsoleProperty("https://bangkoktransitguide.replit.app/"), true);
-  assert.equal(isExpectedSearchConsoleProperty("https://BangkokTransitGuide.replit.app/"), true);
+test("only the .com Search Console property is accepted", () => {
+  assert.equal(SEARCH_CONSOLE_PROPERTY_URL, "https://bangkoktransitguide.com/");
+  assert.equal(
+    SEARCH_CONSOLE_REDIRECT_URI,
+    "https://bangkoktransitguide.com/api/admin/search-console/callback",
+  );
+  assert.equal(isExpectedSearchConsoleProperty("https://bangkoktransitguide.com/"), true);
+  assert.equal(isExpectedSearchConsoleProperty("https://BangkokTransitGuide.com/"), true);
   assert.equal(isExpectedSearchConsoleProperty("https://other.example/"), false);
-  assert.equal(isExpectedSearchConsoleProperty("https://bangkoktransitguide.replit.app/admin"), false);
-  assert.equal(isExpectedSearchConsoleProperty("http://bangkoktransitguide.replit.app/"), false);
+  assert.equal(isExpectedSearchConsoleProperty("https://bangkoktransitguide.com/admin"), false);
+  assert.equal(isExpectedSearchConsoleProperty("http://bangkoktransitguide.com/"), false);
+  assert.equal(isExpectedSearchConsoleProperty("https://bangkoktransitguide.replit.app/"), false);
 });
 
 test("Search Console report totals use impression-weighted average position", () => {

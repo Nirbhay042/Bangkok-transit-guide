@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { runInNewContext } from 'node:vm';
 
 const outputRoot = path.join(process.cwd(), 'dist/public');
 const sitemap = await readFile(path.join(outputRoot, 'sitemap.xml'), 'utf8');
@@ -10,6 +11,37 @@ if (urls.length < 20) throw new Error(`Expected at least 20 useful public URLs i
 if (new Set(urls).size !== urls.length) throw new Error('Sitemap contains duplicate canonical URLs.');
 if (!robots.includes('https://bangkoktransitguide.com/sitemap.xml')) throw new Error('robots.txt does not declare the production sitemap.');
 if (!robots.includes('https://bangkoktransitguide.com/api/cms-sitemap.xml')) throw new Error('robots.txt does not declare the dynamic CMS sitemap.');
+if (/replit\.(?:app|dev)/i.test(robots)) throw new Error('robots.txt contains a Replit hostname.');
+
+const rootHtml = await readFile(path.join(outputRoot, 'index.html'), 'utf8');
+const redirectScript = [...rootHtml.matchAll(/<script>([\s\S]*?)<\/script>/gi)]
+  .map((match) => match[1])
+  .find((script) => script.includes("window.location.hostname.toLowerCase() !== 'bangkoktransitguide.replit.app'"));
+if (!redirectScript) throw new Error('Missing early Replit-alias redirect script.');
+const runRedirect = (hostname) => {
+  let destination = null;
+  runInNewContext(redirectScript, {
+    window: {
+      location: {
+        hostname,
+        pathname: '/guide/food/',
+        search: '?source=share',
+        hash: '#restaurant',
+        replace(value) {
+          destination = value;
+        },
+      },
+    },
+  });
+  return destination;
+};
+if (
+  runRedirect('BangkokTransitGuide.replit.app')
+    !== 'https://bangkoktransitguide.com/guide/food/?source=share#restaurant'
+  || runRedirect('bangkoktransitguide.com') !== null
+) {
+  throw new Error('Replit-alias redirect does not preserve the route or incorrectly affects the canonical domain.');
+}
 if (socialImage.toString('ascii', 1, 4) !== 'PNG') throw new Error('Open Graph image is not a PNG file.');
 if (socialImage.readUInt32BE(16) !== 1200 || socialImage.readUInt32BE(20) !== 630) {
   throw new Error('Open Graph image must be 1200×630 pixels.');
@@ -18,12 +50,16 @@ if (socialImage.readUInt32BE(16) !== 1200 || socialImage.readUInt32BE(20) !== 63
 const titles = new Set();
 for (const url of urls) {
   const parsed = new URL(url);
+  if (parsed.origin !== 'https://bangkoktransitguide.com') {
+    throw new Error(`Sitemap contains a non-canonical host: ${url}`);
+  }
   const route = decodeURIComponent(parsed.pathname).replace(/^\/|\/$/g, '');
   const htmlPath = route ? path.join(outputRoot, route, 'index.html') : path.join(outputRoot, 'index.html');
   const html = await readFile(htmlPath, 'utf8');
   const title = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1]?.trim();
   const description = html.match(/<meta name="description" content="([^"]*)"/i)?.[1];
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/i)?.[1];
+  const ogUrl = html.match(/<meta property="og:url" content="([^"]*)"/i)?.[1];
   const ogImage = html.match(/<meta property="og:image" content="([^"]+)"/i)?.[1];
   const twitterImage = html.match(/<meta name="twitter:image" content="([^"]+)"/i)?.[1];
   const ogImageType = html.match(/<meta property="og:image:type" content="([^"]+)"/i)?.[1];
@@ -32,6 +68,10 @@ for (const url of urls) {
   if (titles.has(title)) throw new Error(`Duplicate title in sitemap: ${title}`);
   titles.add(title);
   if (canonical !== url) throw new Error(`Canonical mismatch on ${parsed.pathname}: ${canonical}`);
+  if (ogUrl !== url) throw new Error(`Open Graph URL mismatch on ${parsed.pathname}: ${ogUrl}`);
+  if (!html.includes("window.location.hostname.toLowerCase() !== 'bangkoktransitguide.replit.app'")) {
+    throw new Error(`Missing Replit-alias redirect guard on ${parsed.pathname}`);
+  }
   if (h1Count !== 1) throw new Error(`Expected one prerendered H1 on ${parsed.pathname}; found ${h1Count}`);
   if (!html.includes('application/ld+json')) throw new Error(`Missing structured data on ${parsed.pathname}`);
   const structuredDataText = html.match(/<script id="route-structured-data" type="application\/ld\+json">([\s\S]*?)<\/script>/i)?.[1];
@@ -66,6 +106,9 @@ for (const url of urls) {
 
 for (const route of ['/sign-in', '/sign-up', '/dashboard', '/profile', '/settings', '/trips', '/notifications', '/moderation', '/community', '/photos', '/shared-trips']) {
   const html = await readFile(path.join(outputRoot, route.slice(1), 'index.html'), 'utf8');
+  if (!html.includes("window.location.hostname.toLowerCase() !== 'bangkoktransitguide.replit.app'")) {
+    throw new Error(`Missing Replit-alias redirect guard on private route ${route}`);
+  }
   if (!/name="robots" content="noindex,follow"/i.test(html)) {
     throw new Error(`Account-only or personal page should be noindex: ${route}`);
   }
