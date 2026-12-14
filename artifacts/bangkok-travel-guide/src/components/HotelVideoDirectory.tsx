@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Bookmark, MapPinned } from 'lucide-react';
+import { ArrowUpRight, Bookmark, MapPinned } from 'lucide-react';
 import { Link } from 'wouter';
 import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
 import { useLocalCurrency } from '../lib/currencyDisplay';
+import { buildAgodaHotelSearchUrl } from '../lib/agoda-hotel-links';
 import { PremiumLockedCard, type LockedPremiumItem } from './PremiumUnlock';
 
 export type HotelVideoListing = {
@@ -248,8 +249,17 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
                     </div>
                   )}
 
-                  {hotel.directoryId && (
-                    <div className="hotel-video-card__actions">
+                  <div className="hotel-video-card__actions">
+                    <a
+                      className="hotel-video-card__action hotel-video-card__action--booking"
+                      href={buildAgodaHotelSearchUrl(hotel.name)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-testid={`link-book-agoda-${hotel.id}`}
+                    >
+                      {text('Book my hotel')} <ArrowUpRight size={14} />
+                    </a>
+                    {hotel.directoryId && <>
                       {onSaveHotel && (
                         <button type="button" className="hotel-video-card__action" onClick={() => onSaveHotel(hotel.directoryId!)} aria-pressed={Boolean(hotel.saved)} data-testid={`button-hotel-video-save-${hotel.id}`}>
                           <Bookmark size={15} fill={hotel.saved ? 'currentColor' : 'none'} />
@@ -264,8 +274,8 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
                       <Link href={`/guide/hotels/${encodeURIComponent(hotel.directoryId)}`} className="hotel-video-card__action hotel-video-card__action--details" data-testid={`link-hotel-video-details-${hotel.id}`}>
                         {text('Details')}
                       </Link>
-                    </div>
-                  )}
+                    </>}
+                  </div>
                 </div>
               </article>
             ))}

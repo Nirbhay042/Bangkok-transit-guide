@@ -1,6 +1,7 @@
 import { ArrowUpRight, Bookmark, Building2, MapPin, Navigation } from 'lucide-react';
 import { Link } from 'wouter';
 import type { HotelDirectoryListing } from '../data/hotel-directory';
+import { buildAgodaHotelSearchUrl } from '../lib/agoda-hotel-links';
 import { HotelRateSnapshotPanel } from './HotelRateSnapshot';
 import { LocalHotelPrice } from './LocalHotelPrice';
 
@@ -41,6 +42,15 @@ export function HotelListingCard({ listing, index, saved, onToggleSaved, onFindH
         </>}
         {!listing.rateSnapshot && <p className="card-advice">No nightly rate is listed. Check the hotel website for your dates.</p>}
         <div className="hotel-directory-card__actions">
+          <a
+            className="button-primary hotel-directory-card__find hotel-booking-link"
+            href={buildAgodaHotelSearchUrl(listing.name)}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid={`link-book-agoda-${listing.id}`}
+          >
+            Book my hotel <ArrowUpRight size={14} />
+          </a>
           {listing.website && <a className="card-link" href={listing.website} target="_blank" rel="noopener noreferrer">Hotel website <ArrowUpRight size={13} /></a>}
           <Link className="hotel-detail-link" href={`/guide/hotels/${encodeURIComponent(listing.id)}`} data-testid={`link-hotel-details-button-${listing.id}`}>View hotel details <ArrowUpRight size={14} /></Link>
           <button type="button" className="button-primary hotel-directory-card__find" onClick={() => onFindHotel(listing)} data-testid={`button-find-hotel-${listing.id}`}>

@@ -31,6 +31,7 @@ import {
 } from '@workspace/api-client-react';
 import type { GuideEntry } from '../data/guide';
 import type { HotelRateSnapshot } from '../data/hotel-rate-snapshot';
+import { buildAgodaHotelSearchUrl } from '../lib/agoda-hotel-links';
 import { getCategoryPhotoFallback, type CategoryPhotoFallback } from '../data/category-photo-fallbacks';
 import { SignInNudge } from './AppShell';
 import { ReportControl } from './ReportControl';
@@ -244,6 +245,13 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
           </div>
         </details>}
       </div>}
+      {isHotel && <a
+        className="button-primary hotel-directory-card__find hotel-booking-link"
+        href={buildAgodaHotelSearchUrl(entry.name)}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-testid={`link-book-agoda-${entry.id}`}
+      >Book my hotel <ArrowUpRight size={14} /></a>}
       {isHotel && hotelDetailsHref && <Link className="hotel-detail-link" href={hotelDetailsHref} data-testid={`link-hotel-details-button-${entry.id}`}>View hotel details <ArrowUpRight size={14} /></Link>}
       {isHotel && onFindHotel && <button type="button" className="button-primary hotel-directory-card__find" onClick={() => onFindHotel(entry)} data-testid={`button-find-hotel-${entry.id}`}><MapPin size={14} />Find my hotel</button>}
       {!isHotel && entry.category === 'Streets & neighborhoods' && onFindStreet && <button type="button" className="button-primary street-card__find" onClick={() => onFindStreet(entry)} disabled={!entry.position} data-testid={`button-find-street-${entry.id}`}><MapPin size={14} />Find my street</button>}

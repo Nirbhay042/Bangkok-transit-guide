@@ -518,6 +518,8 @@
 .hotel-video-card__action:focus-visible { outline: 2px solid #6854a5; outline-offset: 3px; }
 .hotel-video-card__action--details { background: #354b96; color: #fff; border-color: #354b96; }
 .hotel-video-card__action--details:hover { background: #283c80; }
+.hotel-video-card__action--booking { background: #28574f; border-color: #28574f; color: #fff; }
+.hotel-video-card__action--booking:hover { background: #19463e; }
 .hotel-video-empty { display: grid; min-height: 220px; justify-items: center; align-content: center; padding: 28px; border: 1px dashed #cbd3e4; background: #f7f8fc; text-align: center; }
 .hotel-video-empty__mark { color: #6679ad; font: 30px var(--app-font-serif); }
 .hotel-video-empty h3 { margin: 6px 0; color: var(--hvd-ink); font: 500 23px var(--app-font-serif); }
