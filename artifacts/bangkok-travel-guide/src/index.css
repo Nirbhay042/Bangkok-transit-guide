@@ -5339,8 +5339,8 @@ main[style*="min-height: 100dvh"] {
 /* Give Eat cards a uniform frame while keeping every detail reachable. */
 .guide-card.guide-card--food {
   box-sizing: border-box;
-  height: 420px;
-  min-height: 420px;
+  height: 320px;
+  min-height: 320px;
   grid-template-rows: minmax(0, 1fr) auto;
   gap: 10px;
   padding: 10px;
@@ -5445,8 +5445,8 @@ main[style*="min-height: 100dvh"] {
 .guide-card--food.guide-card--reviews-open,
 .guide-card--food.guide-card--rating-open,
 .guide-card--food:has(.establishment-directory-meta__more[open]) {
-  height: 420px;
-  min-height: 420px;
+  height: 320px;
+  min-height: 320px;
   overflow: hidden;
   grid-template-rows: minmax(0, 1fr) auto;
 }
@@ -5465,8 +5465,8 @@ main[style*="min-height: 100dvh"] {
 }
 @media (max-width: 760px) {
   .guide-card.guide-card--food {
-    height: 500px;
-    min-height: 500px;
+    height: 400px;
+    min-height: 400px;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 140px minmax(0, 1fr) auto;
     gap: 8px;
@@ -5488,8 +5488,8 @@ main[style*="min-height: 100dvh"] {
   .guide-card--food.guide-card--reviews-open,
   .guide-card--food.guide-card--rating-open,
   .guide-card--food:has(.establishment-directory-meta__more[open]) {
-    height: 500px;
-    min-height: 500px;
+    height: 400px;
+    min-height: 400px;
     grid-template-rows: 140px minmax(0, 1fr) auto;
   }
   .guide-card--food.guide-card--reviews-open .guide-card--horizontal__media,
