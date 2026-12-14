@@ -47,6 +47,9 @@ export function HotelListingCard({ listing, index, saved, onToggleSaved, onFindH
             href={buildAgodaHotelDetailsUrl(listing.name)}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={(event) => {
+              event.currentTarget.href = buildAgodaHotelDetailsUrl(listing.name, new Date());
+            }}
             data-testid={`link-book-agoda-${listing.id}`}
           >
             Book my hotel <ArrowUpRight size={14} />

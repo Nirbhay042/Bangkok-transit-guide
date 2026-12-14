@@ -250,6 +250,9 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
         href={buildAgodaHotelDetailsUrl(entry.name)}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={(event) => {
+          event.currentTarget.href = buildAgodaHotelDetailsUrl(entry.name, new Date());
+        }}
         data-testid={`link-book-agoda-${entry.id}`}
       >Book my hotel <ArrowUpRight size={14} /></a>}
       {isHotel && hotelDetailsHref && <Link className="hotel-detail-link" href={hotelDetailsHref} data-testid={`link-hotel-details-button-${entry.id}`}>View hotel details <ArrowUpRight size={14} /></Link>}

@@ -255,6 +255,9 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
                       href={buildAgodaHotelDetailsUrl(hotel.name)}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={(event) => {
+                        event.currentTarget.href = buildAgodaHotelDetailsUrl(hotel.name, new Date());
+                      }}
                       data-testid={`link-book-agoda-${hotel.id}`}
                     >
                       {text('Book my hotel')} <ArrowUpRight size={14} />
