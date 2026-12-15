@@ -15,6 +15,38 @@ const PUBLIC_SHELL_ASSETS = new Set([
   new URL('apple-touch-icon.png', APP_SCOPE).pathname,
 ]);
 const offlinePackDownloads = new Map();
+
+function offlinePackMarkerUrl(revision) {
+  const url = new URL('__offline-pack-complete__', APP_SCOPE);
+  url.searchParams.set('revision', revision);
+  return url;
+}
+
+async function hasOfflinePackMarker(cache, revision, totalFiles, totalBytes) {
+  if (!revision) return false;
+  const marker = await cache.match(offlinePackMarkerUrl(revision));
+  if (!marker) return false;
+
+  try {
+    const status = await marker.json();
+    return status.revision === revision
+      && status.totalFiles === totalFiles
+      && status.totalBytes === totalBytes;
+  } catch {
+    return false;
+  }
+}
+
+async function saveOfflinePackMarker(cache, revision, totalFiles, totalBytes) {
+  if (!revision) return;
+  await cache.put(
+    offlinePackMarkerUrl(revision),
+    new Response(JSON.stringify({ revision, totalFiles, totalBytes }), {
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    }),
+  );
+}
+
 const OFFLINE_NAVIGATION_HTML = `<!doctype html>
 <html lang="en">
 <head>
@@ -54,7 +86,12 @@ async function loadOfflinePackManifest() {
   if (!response.ok) throw new Error(`Offline asset manifest returned ${response.status}.`);
 
   const manifest = await response.json();
-  if (manifest.cacheName !== CACHE_NAME || !Array.isArray(manifest.assets) || typeof manifest.totalBytes !== 'number') {
+  if (
+    manifest.cacheName !== CACHE_NAME
+    || !Array.isArray(manifest.assets)
+    || typeof manifest.totalBytes !== 'number'
+    || (manifest.revision !== undefined && typeof manifest.revision !== 'string')
+  ) {
     throw new Error('Offline asset manifest is invalid.');
   }
 
@@ -64,12 +101,22 @@ async function loadOfflinePackManifest() {
     return url.origin === APP_SCOPE.origin && url.pathname.startsWith(APP_SCOPE.pathname);
   });
 
-  return { assets, totalBytes: manifest.totalBytes };
+  return { assets, totalBytes: manifest.totalBytes, revision: manifest.revision ?? '' };
 }
 
 async function getOfflinePackStatus() {
-  const { assets, totalBytes } = await loadOfflinePackManifest();
+  const { assets, totalBytes, revision } = await loadOfflinePackManifest();
   const cache = await caches.open(CACHE_NAME);
+  if (await hasOfflinePackMarker(cache, revision, assets.length, totalBytes)) {
+    return {
+      cachedFiles: assets.length,
+      cachedBytes: totalBytes,
+      totalFiles: assets.length,
+      totalBytes,
+      downloadInProgress: offlinePackDownloads.size > 0,
+    };
+  }
+
   let cachedFiles = 0;
   let cachedBytes = 0;
   let nextIndex = 0;
@@ -85,6 +132,10 @@ async function getOfflinePackStatus() {
     }
   }));
 
+  if (cachedFiles === assets.length) {
+    await saveOfflinePackMarker(cache, revision, assets.length, totalBytes).catch(() => undefined);
+  }
+
   return {
     cachedFiles,
     cachedBytes,
@@ -99,7 +150,7 @@ async function downloadOfflinePack(port, operationId) {
   offlinePackDownloads.set(operationId, operation);
 
   try {
-    const { assets, totalBytes } = await loadOfflinePackManifest();
+    const { assets, totalBytes, revision } = await loadOfflinePackManifest();
     const cache = await caches.open(CACHE_NAME);
     let nextIndex = 0;
     let completedFiles = 0;
@@ -148,6 +199,10 @@ async function downloadOfflinePack(port, operationId) {
         sendProgress();
       }
     }));
+
+    if (!operation.cancelled && failedFiles === 0 && completedFiles === assets.length) {
+      await saveOfflinePackMarker(cache, revision, assets.length, totalBytes).catch(() => undefined);
+    }
 
     if (operation.quotaExceeded) {
       postMessageSafely(port, { type: 'offline-pack-error', code: 'quota' });

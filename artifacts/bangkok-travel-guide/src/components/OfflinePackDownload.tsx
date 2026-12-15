@@ -28,7 +28,8 @@ type OfflinePackDownloadProps = {
   onLaunchReadyChange?: (ready: boolean) => void;
 };
 
-const SERVICE_WORKER_READY_TIMEOUT_MS = 30_000;
+const SERVICE_WORKER_READY_TIMEOUT_MS = 60_000;
+const OFFLINE_STATUS_TIMEOUT_MS = 60_000;
 const DOWNLOAD_IDLE_TIMEOUT_MS = 300_000;
 
 function formatMegabytes(bytes: number, locale: string) {
@@ -211,7 +212,7 @@ export function OfflinePackDownload({
         setViewState('error');
         channel.port1.close();
         if (channelRef.current === channel.port1) channelRef.current = null;
-      }, 10_000);
+      }, OFFLINE_STATUS_TIMEOUT_MS);
       worker.postMessage({ type: 'CHECK_OFFLINE_PACK' }, [channel.port2]);
     }).catch(() => {
       if (checkId === statusCheckIdRef.current && !downloadRequestedRef.current) setViewState('unavailable');
@@ -312,14 +313,15 @@ export function OfflinePackDownload({
   const percent = totalBytes > 0 ? Math.min(100, Math.floor((downloadedBytes / totalBytes) * 100)) : 0;
   const totalMegabytes = formatMegabytes(totalBytes, locale);
   const isDownloading = viewState === 'downloading' || viewState === 'cancelling';
+  const checkingLaunchPack = launchGate && viewState === 'checking';
   const canOpenApp = installed && viewState === 'complete';
   const downloadButton = (
       <button
         className="offline-pack__button"
         type="button"
         onClick={canOpenApp ? onOpenApp : installed ? requestOfflinePackDownload : requestDownloadAction}
-        disabled={isDownloading}
-        aria-busy={isDownloading}
+        disabled={isDownloading || checkingLaunchPack}
+        aria-busy={isDownloading || checkingLaunchPack}
         data-testid={canOpenApp ? 'button-open-in-app' : 'button-download-offline-pack'}
       >
         {canOpenApp
@@ -328,6 +330,8 @@ export function OfflinePackDownload({
           ? getStaticTranslation(locale, 'Stopping download…')
           : viewState === 'downloading'
           ? getStaticTranslation(locale, 'Downloading')
+          : checkingLaunchPack
+          ? getStaticTranslation(locale, 'Checking offline pack…')
           : launchGate
           ? getStaticTranslation(locale, 'Download offline pack')
           : <><Download size={15} aria-hidden="true" /> {getStaticTranslation(locale, installed ? 'Download offline pack' : 'Download as app')}</>}

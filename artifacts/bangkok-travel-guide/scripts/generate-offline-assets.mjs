@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -53,5 +54,6 @@ addDirectory(publicDirectory);
 assets.sort((left, right) => left.url.localeCompare(right.url));
 
 const totalBytes = assets.reduce((total, asset) => total + asset.bytes, 0);
-writeFileSync(outputPath, `${JSON.stringify({ cacheName, totalBytes, assets }, null, 2)}\n`);
+const revision = createHash('sha256').update(JSON.stringify(assets)).digest('hex');
+writeFileSync(outputPath, `${JSON.stringify({ cacheName, revision, totalBytes, assets }, null, 2)}\n`);
 console.log(`Generated offline asset pack: ${assets.length} files, ${(totalBytes / 1_048_576).toFixed(1)} MiB.`);
