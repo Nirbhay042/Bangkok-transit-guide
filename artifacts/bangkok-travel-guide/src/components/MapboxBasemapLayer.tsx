@@ -57,6 +57,7 @@ export default function MapboxBasemapLayer({
   const [useRasterFallback, setUseRasterFallback] = useState(true);
   const [failedRasterStyleUrl, setFailedRasterStyleUrl] = useState<string | null>(null);
   const rasterTileErrorCountRef = useRef(0);
+  const rasterTileSuccessCountRef = useRef(0);
   const token = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN?.trim() ?? '';
   const requestedRasterStyleUrl = rasterStyleUrl?.trim()
     || styleUrl?.trim()
@@ -68,7 +69,8 @@ export default function MapboxBasemapLayer({
 
   useEffect(() => {
     rasterTileErrorCountRef.current = 0;
-  }, [requestedRasterStyleUrl]);
+    rasterTileSuccessCountRef.current = 0;
+  }, [requestedRasterStyleUrl, usingStreetsFallback]);
 
   latestStatusCallback.current = onStatusChange;
 
@@ -251,15 +253,29 @@ export default function MapboxBasemapLayer({
     maxNativeZoom={22}
     attribution={MAPBOX_ATTRIBUTION}
     eventHandlers={{
+      tileload: () => {
+        rasterTileSuccessCountRef.current += 1;
+        latestStatusCallback.current(usingStreetsFallback ? 'fallback' : 'ready');
+      },
       tileerror: () => {
-        if (fallbackToStreetsOnError && !usingStreetsFallback && requestedRasterStyleUrl !== streetsRasterStyleUrl) {
-          rasterTileErrorCountRef.current += 1;
+        rasterTileErrorCountRef.current += 1;
+        if (
+          fallbackToStreetsOnError
+          && !usingStreetsFallback
+          && requestedRasterStyleUrl !== streetsRasterStyleUrl
+        ) {
           if (rasterTileErrorCountRef.current < 3) return;
           setFailedRasterStyleUrl(requestedRasterStyleUrl);
           latestStatusCallback.current('style-fallback');
           return;
         }
-        latestStatusCallback.current('error');
+        if (!fallbackToStreetsOnError) {
+          latestStatusCallback.current('error');
+          return;
+        }
+        if (rasterTileErrorCountRef.current >= 3 && rasterTileSuccessCountRef.current === 0) {
+          latestStatusCallback.current('error');
+        }
       },
     }}
   />;
