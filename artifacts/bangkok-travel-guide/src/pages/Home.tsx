@@ -465,7 +465,7 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
             <div class="relative isolate flex min-h-64 flex-col justify-between overflow-hidden bg-gradient-to-br from-[#123e32] via-[#17664b] to-[#7c2946] p-6 text-white sm:p-8">
               <span class="absolute -right-12 -top-12 -z-10 h-48 w-48 rounded-full border border-white/10"></span>
               <span class="absolute -right-6 -top-6 -z-10 h-36 w-36 rounded-full border border-white/10"></span>
-              <video data-pricing-fireworks data-src="${escapeHtml(`${import.meta.env.BASE_URL}media/christmas-fireworks.mp4`)}" muted playsinline loop preload="none" aria-hidden="true" class="pointer-events-none absolute inset-y-0 right-0 z-0 h-full w-2/5 object-cover opacity-50 mix-blend-screen"></video>
+              <video data-pricing-fireworks data-src="${escapeHtml(`${import.meta.env.BASE_URL}media/christmas-fireworks.mp4`)}" poster="${escapeHtml(`${import.meta.env.BASE_URL}media/christmas-fireworks-still.jpg`)}" muted playsinline loop preload="none" aria-hidden="true" class="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover" style="opacity:.88;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(90deg,transparent 18%,rgba(0,0,0,.28) 38%,#000 62%);mask-image:linear-gradient(90deg,transparent 18%,rgba(0,0,0,.28) 38%,#000 62%);"></video>
               <span class="relative z-10 inline-flex w-fit rounded-full border border-white/35 bg-white/15 px-3 py-1 text-xs font-semibold">SEASONAL ACCESS · BANGKOK</span>
               <div class="relative z-10 flex items-center justify-between gap-3">
                 <div>
