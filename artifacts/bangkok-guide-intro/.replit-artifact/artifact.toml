@@ -1,0 +1,29 @@
+kind = "video"
+videoAspectRatio = "16:9"
+previewPath = "/bangkok-guide-intro/"
+title = "Bangkok Guide Intro Video"
+description = "A short introduction film that shows travelers the main pages and features of Bangkok Transit Guide."
+version = "1.0.0"
+id = "artifacts/bangkok-guide-intro"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/bangkok-guide-intro/" ]
+localPort = 25803
+
+[services.development]
+run = "pnpm --filter @workspace/bangkok-guide-intro run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/bangkok-guide-intro", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/bangkok-guide-intro/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25803"
+BASE_PATH = "/bangkok-guide-intro/"
