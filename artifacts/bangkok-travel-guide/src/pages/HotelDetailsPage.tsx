@@ -40,7 +40,12 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
   const [, navigate] = useLocation();
   const { isLoaded, isSignedIn } = useAuth();
   const accessPolicy = useGetSubscriptionAccessPolicy({
-    query: { queryKey: getGetSubscriptionAccessPolicyQueryKey(), staleTime: 15_000 },
+    query: {
+      queryKey: getGetSubscriptionAccessPolicyQueryKey(),
+      staleTime: 5_000,
+      refetchInterval: 15_000,
+      refetchOnWindowFocus: true,
+    },
   });
   const currentPremiumPass = useGetCurrentPremiumPass({
     query: {

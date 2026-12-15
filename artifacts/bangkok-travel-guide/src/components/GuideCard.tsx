@@ -47,7 +47,7 @@ const categoryIcons = {
   'Places to see': Landmark,
 };
 
-export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, onFindHotel, onFindStreet, onFindPlace, onFindFood, distanceLabel, hotelDetailsHref, detailHref, hotelRateSnapshot, foodFallbackPhoto, hideFoodSourcePhoto }: { entry: GuideEntry; index: number; saved?: boolean; ratingSummary?: { total: number; averageRating: number | null } | null; onToggleSaved?: () => void; onFindHotel?: (entry: GuideEntry) => void; onFindStreet?: (entry: GuideEntry) => void; onFindPlace?: (entry: GuideEntry) => void; onFindFood?: (entry: GuideEntry) => void; distanceLabel?: string; hotelDetailsHref?: string; detailHref?: string; hotelRateSnapshot?: HotelRateSnapshot; foodFallbackPhoto?: CategoryPhotoFallback | null; hideFoodSourcePhoto?: boolean }) {
+export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, onFindHotel, onFindStreet, onFindPlace, onFindFood, distanceLabel, hotelDetailsHref, detailHref, hotelRateSnapshot, foodFallbackPhoto, hideFoodSourcePhoto, hideHotelWithoutPhoto }: { entry: GuideEntry; index: number; saved?: boolean; ratingSummary?: { total: number; averageRating: number | null } | null; onToggleSaved?: () => void; onFindHotel?: (entry: GuideEntry) => void; onFindStreet?: (entry: GuideEntry) => void; onFindPlace?: (entry: GuideEntry) => void; onFindFood?: (entry: GuideEntry) => void; distanceLabel?: string; hotelDetailsHref?: string; detailHref?: string; hotelRateSnapshot?: HotelRateSnapshot; foodFallbackPhoto?: CategoryPhotoFallback | null; hideFoodSourcePhoto?: boolean; hideHotelWithoutPhoto?: boolean }) {
   const { locale } = useLanguage();
   const Icon = categoryIcons[entry.category];
   const categoryDisplayLabel = entry.category === 'Food & drink'
@@ -188,6 +188,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       </div>}
     </div>
   );
+  if (isHotel && hideHotelWithoutPhoto && !hasCardPhoto) return null;
   const reviewPanelId = `place-reviews-${entry.id}`;
   const reviewToggle = <button
     type="button"

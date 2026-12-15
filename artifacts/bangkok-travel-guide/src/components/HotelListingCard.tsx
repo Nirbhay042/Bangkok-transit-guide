@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ArrowUpRight, Bookmark, Building2, MapPin, Navigation } from 'lucide-react';
 import { Link } from 'wouter';
 import type { HotelDirectoryListing } from '../data/hotel-directory';
@@ -19,6 +20,9 @@ function isSourceOnlyDescription(value: string) {
 }
 
 export function HotelListingCard({ listing, index, saved, onToggleSaved, onFindHotel, distanceLabel }: Props) {
+  const [imageUnavailable, setImageUnavailable] = useState(false);
+  if (!listing.imageUrl?.trim() || imageUnavailable) return null;
+
   return (
     <article className="guide-card hotel-directory-card hotel-directory-card--osm" style={{ animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-hotel-${listing.id}`}>
       <div className="hotel-directory-card__content">
@@ -70,11 +74,9 @@ export function HotelListingCard({ listing, index, saved, onToggleSaved, onFindH
           decoding="async"
           onLoad={(event) => {
             const image = event.currentTarget;
-            if (image.naturalWidth < 700 || image.naturalHeight < 450) image.style.display = 'none';
+            if (image.naturalWidth < 700 || image.naturalHeight < 450) setImageUnavailable(true);
           }}
-          onError={(event) => {
-            event.currentTarget.style.display = 'none';
-          }}
+          onError={() => setImageUnavailable(true)}
         />}
       </aside>
     </article>

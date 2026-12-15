@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { ArrowUpRight, Bookmark, MapPinned } from 'lucide-react';
 import { Link } from 'wouter';
 import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
@@ -66,91 +66,20 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
   const { locale } = useLanguage();
   const text = (source: string) => getStaticTranslation(locale, source);
   const currency = useLocalCurrency();
-  const [minimum, setMinimum] = useState('');
-  const [maximum, setMaximum] = useState('');
-  const minimumValue = minimum.trim() ? Number(minimum) : null;
-  const maximumValue = maximum.trim() ? Number(maximum) : null;
-  const budgetActive = minimum.trim() !== '' || maximum.trim() !== '';
-  const localPrices = useMemo(() => new Map(
-    hotels.map((hotel) => [
-      hotel.id,
-      hotel.finalPriceAmount === null ? null : currency.convert(hotel.finalPriceAmount, 'INR'),
-    ]),
-  ), [currency.convert, hotels]);
-  const canFilterByLocalPrice = currency.convert(1, 'INR') !== null;
-
-  const visibleHotels = useMemo(() => hotels.filter((hotel) => {
-    const price = localPrices.get(hotel.id) ?? null;
-    if (price === null) return !budgetActive;
-    if (minimumValue !== null && price < minimumValue) return false;
-    if (maximumValue !== null && price > maximumValue) return false;
-    return true;
-  }), [hotels, budgetActive, minimumValue, maximumValue, localPrices]);
-
-  const resetBudget = () => {
-    setMinimum('');
-    setMaximum('');
-  };
+  const [unavailableImageIds, setUnavailableImageIds] = useState<Set<string>>(() => new Set());
+  const visibleHotels = hotels.filter((hotel) =>
+    isLocalImageUrl(hotel.imageUrl) && !unavailableImageIds.has(hotel.id),
+  );
 
   return (
     <section className="hotel-video-directory" aria-label={text('Hotel listings')} data-testid="hotel-video-directory">
       <div className="hotel-video-directory__main">
         <div className="hotel-video-results">
-          <aside className="hotel-video-budget" aria-label={text('Nightly budget filter')}>
-            <div className="hotel-video-budget__eyebrow">{text('Price filter')}</div>
-            <h3>{text('Nightly budget')} ({currency.currencyCode})</h3>
-            <p>{text('Set a nightly price range for these listings.')}</p>
-            <div className="hotel-video-budget__fields">
-              <label>
-                <span>{text('From')} ({currency.currencyCode})</span>
-                <span className="hotel-video-budget__input-wrap">
-                  <span aria-hidden="true">{currency.currencySymbol}</span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="1"
-                    inputMode="numeric"
-                    placeholder={text('Any')}
-                    value={minimum}
-                    disabled={!canFilterByLocalPrice}
-                    onChange={(event) => setMinimum(event.currentTarget.value)}
-                    aria-label={`${text('From')} ${currency.currencyCode} ${text('Nightly budget')}`}
-                    data-testid="input-hotel-video-budget-min"
-                  />
-                </span>
-              </label>
-              <label>
-                <span>{text('To')} ({currency.currencyCode})</span>
-                <span className="hotel-video-budget__input-wrap">
-                  <span aria-hidden="true">{currency.currencySymbol}</span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="1"
-                    inputMode="numeric"
-                    placeholder={text('Any')}
-                    value={maximum}
-                    disabled={!canFilterByLocalPrice}
-                    onChange={(event) => setMaximum(event.currentTarget.value)}
-                    aria-label={`${text('To')} ${currency.currencyCode} ${text('Nightly budget')}`}
-                    data-testid="input-hotel-video-budget-max"
-                  />
-                </span>
-              </label>
-            </div>
-          </aside>
-
-          <div className="hotel-video-results__content">
-        <div className="hotel-video-results__header">
-          <p className="hotel-video-results__count" role="status" aria-live="polite" data-testid="text-hotel-video-result-count">
-            <strong>{visibleHotels.length}</strong> {text(visibleHotels.length === 1 ? 'hotel shown' : 'hotels shown')}
-          </p>
-          {budgetActive && (
-            <button type="button" className="hotel-video-results__reset" onClick={resetBudget} data-testid="button-reset-hotel-video-budget">
-              {text('Reset budget')}
-            </button>
-          )}
-        </div>
+          <div className="hotel-video-results__header">
+            <p className="hotel-video-results__count" role="status" aria-live="polite" data-testid="text-hotel-video-result-count">
+              <strong>{visibleHotels.length}</strong> {text(visibleHotels.length === 1 ? 'hotel shown' : 'hotels shown')}
+            </p>
+          </div>
 
         {visibleHotels.length > 0 ? (
           <div className="hotel-video-cards" data-testid="list-hotel-video-results">
@@ -163,6 +92,11 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
                 imageAlt={`${text('Property photo')}: ${hotel.name}`}
                 feature="Hotels"
                 onUnlock={onUnlock}
+                hideWhenImageUnavailable
+                imageLoading={index < 2 ? 'eager' : 'lazy'}
+                onImageUnavailable={() => {
+                  setUnavailableImageIds((current) => new Set(current).add(hotel.id));
+                }}
               />
             ) : (
               <article className="hotel-video-card" key={hotel.id} data-testid={`card-hotel-video-${hotel.id}`} style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}>
@@ -174,9 +108,12 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
                       loading={index < 2 ? 'eager' : 'lazy'}
                       decoding="async"
                       data-testid={`img-hotel-video-${hotel.id}`}
-                      onError={(event) => {
-                        event.currentTarget.style.display = 'none';
-                        event.currentTarget.parentElement?.classList.add('is-unavailable');
+                      onError={() => {
+                        setUnavailableImageIds((current) => {
+                          const next = new Set(current);
+                          next.add(hotel.id);
+                          return next;
+                        });
                       }}
                     />
                   ) : (
@@ -286,18 +223,14 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
         ) : (
           <div className="hotel-video-empty" role="status" data-testid="empty-hotel-video-results">
             <span className="hotel-video-empty__mark" aria-hidden="true">—</span>
-            <h3>{hotels.length ? text('No hotels in this budget') : text('No hotels match this search')}</h3>
-            <p>{hotels.length ? text('Adjust or reset your nightly range to see more prices.') : text('Try another hotel name or area.')}</p>
-            {hotels.length > 0 && budgetActive && (
-              <button type="button" onClick={resetBudget} data-testid="button-reset-hotel-video-budget-empty">{text('Reset budget')}</button>
-            )}
+            <h3>{text('No hotels match this search')}</h3>
+            <p>{text('Try another hotel name or area.')}</p>
           </div>
         )}
 
         <p className="hotel-video-rate-note" data-testid="text-hotel-video-rate-basis">
           {text('Prices are per night before taxes and fees. Converted amounts are estimates; prices, availability and booking activity can change. Check with the provider.')}
         </p>
-          </div>
         </div>
       </div>
     </section>

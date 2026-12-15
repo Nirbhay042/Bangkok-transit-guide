@@ -176,9 +176,15 @@ const embeddedHomeHtml = sourceHtml
         }, true);
         window.addEventListener("message", (event) => {
           if (event.source !== parent || !event.data || event.data.type !== "bkk-home-subscription-policy") return;
-          const button = document.querySelector('button[data-bkk-feature-path="/subscribe"]');
+          const limitsEnabled = event.data.enabled === true;
+          document.querySelectorAll("#pricing [data-pricing-state]").forEach((section) => {
+            const visible = section.dataset.pricingState === (limitsEnabled ? "paid" : "free");
+            section.hidden = !visible;
+            section.style.display = visible ? "" : "none";
+          });
+          const button = document.querySelector("#pricing [data-pricing-state='paid'] button[data-pricing-cta]");
           if (!(button instanceof HTMLButtonElement)) return;
-          button.disabled = event.data.enabled !== true;
+          button.disabled = !limitsEnabled;
           button.setAttribute("aria-disabled", String(button.disabled));
         });
         window.calculateRoute = (event) => {
@@ -378,6 +384,23 @@ function escapeHtml(text: string) {
 
 function buildPricingSection(locale: keyof typeof homePricingTranslations) {
   const copy = homePricingTranslations[locale];
+  const christmasCopy = locale === 'hi'
+    ? {
+      eyebrow: 'क्रिसमस का तोहफ़ा · सभी Premium features मुफ़्त',
+      heading: 'Bangkok guide का पूरा access अब मुफ़्त',
+      description: 'Hotels, restaurants, markets, attractions और Metro की Premium limits अभी सबके लिए बंद हैं। Personal trip और saved places के लिए sign in ज़रूरी है।',
+      title: 'Christmas All-Access Gift',
+      cta: 'सभी गाइड देखें',
+      notice: 'सभी Premium-locked listings और Metro limits अभी मुफ़्त हैं।',
+    }
+    : {
+      eyebrow: 'Christmas gift · all Premium features free',
+      heading: 'Explore every Bangkok guide for free',
+      description: 'Hotels, restaurants, markets, attractions and Metro Premium limits are switched off for everyone. Sign in is still needed for personal trips and saved places.',
+      title: 'Christmas All-Access Gift',
+      cta: 'Explore all free guides',
+      notice: 'Every Premium-locked listing and Metro limit is free right now.',
+    };
   const benefits = copy.benefits.map((benefit) => `
     <li class="flex items-start gap-3">
       <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700" aria-hidden="true">
@@ -390,12 +413,15 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
     <section id="pricing" class="py-16 sm:py-20 bg-slate-100/70 border-y border-slate-200">
       <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <div class="mx-auto mb-8 max-w-2xl text-center">
-          <span class="mb-3 inline-flex rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold uppercase tracking-widest text-bkk-accent">${escapeHtml(copy.eyebrow)}</span>
-          <h2 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">${escapeHtml(copy.heading)}</h2>
-          <p class="mt-3 text-sm leading-6 text-slate-600 sm:text-base">${escapeHtml(copy.description)}</p>
+          <span data-pricing-state="paid" class="mb-3 inline-flex rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold uppercase tracking-widest text-bkk-accent">${escapeHtml(copy.eyebrow)}</span>
+          <span data-pricing-state="free" hidden style="display:none" class="mb-3 inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-widest text-emerald-800">${escapeHtml(christmasCopy.eyebrow)}</span>
+          <h2 data-pricing-state="paid" class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">${escapeHtml(copy.heading)}</h2>
+          <h2 data-pricing-state="free" hidden style="display:none" class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">${escapeHtml(christmasCopy.heading)}</h2>
+          <p data-pricing-state="paid" class="mt-3 text-sm leading-6 text-slate-600 sm:text-base">${escapeHtml(copy.description)}</p>
+          <p data-pricing-state="free" hidden style="display:none" class="mt-3 text-sm leading-6 text-slate-600 sm:text-base">${escapeHtml(christmasCopy.description)}</p>
         </div>
         <article class="mx-auto max-w-3xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5">
-          <div class="grid md:grid-cols-[0.9fr_1.1fr]">
+          <div data-pricing-state="paid" class="grid md:grid-cols-[0.9fr_1.1fr]">
             <div class="bg-gradient-to-br from-[#153b72] via-[#255c9e] to-[#6b5ab9] p-6 text-white sm:p-8">
               <span class="inline-flex rounded-full border border-white/30 bg-white/15 px-3 py-1 text-xs font-semibold">${escapeHtml(copy.duration)}</span>
               <h3 class="mt-5 text-2xl font-extrabold leading-tight">${escapeHtml(copy.passName)}</h3>
@@ -406,10 +432,40 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
             </div>
             <div class="p-6 sm:p-8">
               <ul class="space-y-4 text-sm leading-6 text-slate-700">${benefits}</ul>
-              <button type="button" disabled aria-disabled="true" data-bkk-feature-path="/subscribe" aria-describedby="pricing-checkout-note" class="mt-7 w-full rounded-xl bg-bkk-accent px-5 py-3 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bkk-accent">
+              <button type="button" disabled aria-disabled="true" data-pricing-cta data-bkk-feature-path="/subscribe" aria-describedby="pricing-checkout-note" class="mt-7 w-full rounded-xl bg-bkk-accent px-5 py-3 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bkk-accent">
                 ${escapeHtml(copy.checkout)}
               </button>
               <p id="pricing-checkout-note" class="mt-3 text-center text-xs leading-5 text-slate-500">${escapeHtml(copy.notice)}</p>
+            </div>
+          </div>
+          <div data-pricing-state="free" hidden style="display:none" class="grid md:grid-cols-[0.9fr_1.1fr]">
+            <div class="relative isolate flex min-h-64 flex-col justify-between overflow-hidden bg-gradient-to-br from-[#123e32] via-[#17664b] to-[#7c2946] p-6 text-white sm:p-8">
+              <span class="absolute -right-12 -top-12 -z-10 h-48 w-48 rounded-full border border-white/10"></span>
+              <span class="absolute -right-6 -top-6 -z-10 h-36 w-36 rounded-full border border-white/10"></span>
+              <span class="inline-flex w-fit rounded-full border border-white/35 bg-white/15 px-3 py-1 text-xs font-semibold">SEASONAL ACCESS · BANGKOK</span>
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-xs font-bold uppercase tracking-[0.2em] text-emerald-100">A little holiday magic</p>
+                  <h3 class="mt-2 max-w-xs text-2xl font-extrabold leading-tight">${escapeHtml(christmasCopy.title)}</h3>
+                </div>
+                <svg class="h-28 w-24 shrink-0 drop-shadow-lg sm:h-36 sm:w-32" viewBox="0 0 120 150" fill="none" role="img" aria-label="Christmas tree with a star and ornaments">
+                  <path d="m60 7 5.2 11.4 12.2 1.4-9 8.2 2.4 12-10.8-6.2-10.8 6.2 2.4-12-9-8.2 12.2-1.4L60 7Z" fill="#F7D36A"/>
+                  <path d="m60 31-29 38h17L25 98h23l-30 36h84L72 98h23L72 69h17L60 31Z" fill="#1BA36A" stroke="#B8F0CC" stroke-width="2"/>
+                  <path d="M53 126h14v19H53z" fill="#A86A42"/>
+                  <circle cx="48" cy="70" r="4.5" fill="#F06A7C"/><circle cx="69" cy="83" r="4.5" fill="#F7D36A"/>
+                  <circle cx="45" cy="105" r="4.5" fill="#70D4F2"/><circle cx="77" cy="111" r="4.5" fill="#F06A7C"/>
+                  <path d="M18 57h4m76 12h4M15 83h4m82-49h4M84 20h4" stroke="#fff" stroke-linecap="round" stroke-width="2"/>
+                </svg>
+              </div>
+              <p class="text-xs font-medium text-emerald-50/90">Hotels · Restaurants · Markets · Attractions · Metro</p>
+            </div>
+            <div class="flex flex-col justify-center p-6 sm:p-8">
+              <span class="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">Full access · ฿0</span>
+              <p class="mt-3 text-sm leading-6 text-slate-700">${escapeHtml(christmasCopy.description)}</p>
+              <button type="button" data-pricing-cta data-bkk-feature-path="/guide" aria-describedby="pricing-free-note" class="mt-7 w-full rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
+                ${escapeHtml(christmasCopy.cta)}
+              </button>
+              <p id="pricing-free-note" class="mt-3 text-center text-xs leading-5 text-slate-500">${escapeHtml(christmasCopy.notice)}</p>
             </div>
           </div>
         </article>
@@ -449,8 +505,9 @@ export default function Home() {
   const subscriptionPolicy = useGetSubscriptionAccessPolicy({
     query: {
       queryKey: getGetSubscriptionAccessPolicyQueryKey(),
-      staleTime: 15_000,
-      refetchInterval: 30_000,
+      staleTime: 5_000,
+      refetchInterval: 15_000,
+      refetchOnWindowFocus: true,
       enabled: publicSettings.data?.maintenanceMode !== true,
     },
   });
@@ -588,7 +645,7 @@ export default function Home() {
   const sendSubscriptionPolicy = () => {
     frameRef.current?.contentWindow?.postMessage({
       type: 'bkk-home-subscription-policy',
-      enabled: subscriptionPolicy.data?.enabled === true,
+      enabled: subscriptionPolicy.data?.enabled !== false,
     }, '*');
   };
 

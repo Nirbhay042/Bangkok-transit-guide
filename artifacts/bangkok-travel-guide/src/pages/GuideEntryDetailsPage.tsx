@@ -18,7 +18,12 @@ import './GuideEntryDetailsPage.css';
 export function GuideEntryDetailsPage({ category, entryId }: { category: 'Food & drink' | 'Places to see'; entryId: string }) {
   const { isLoaded, isSignedIn } = useAuth();
   const accessPolicy = useGetSubscriptionAccessPolicy({
-    query: { queryKey: getGetSubscriptionAccessPolicyQueryKey(), staleTime: 15_000 },
+    query: {
+      queryKey: getGetSubscriptionAccessPolicyQueryKey(),
+      staleTime: 5_000,
+      refetchInterval: 15_000,
+      refetchOnWindowFocus: true,
+    },
   });
   const currentPremiumPass = useGetCurrentPremiumPass({
     query: { queryKey: getGetCurrentPremiumPassQueryKey(), enabled: isSignedIn === true, staleTime: 30_000 },

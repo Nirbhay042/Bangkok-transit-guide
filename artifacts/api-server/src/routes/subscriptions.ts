@@ -277,7 +277,7 @@ router.post("/subscriptions/metro-usage", optionalAuth, async (req, res): Promis
 
 router.get("/subscriptions/access-policy", async (req, res): Promise<void> => {
   try {
-    res.setHeader("Cache-Control", "public, max-age=20, stale-while-revalidate=40");
+    res.setHeader("Cache-Control", "no-store");
     res.json(await readSubscriptionAccessPolicy());
   } catch (error) {
     req.log.error({ err: error }, "Public Premium access policy could not be read");

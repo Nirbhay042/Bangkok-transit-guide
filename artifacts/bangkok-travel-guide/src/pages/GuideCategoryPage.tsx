@@ -204,8 +204,9 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const accessPolicy = useGetSubscriptionAccessPolicy({
     query: {
       queryKey: getGetSubscriptionAccessPolicyQueryKey(),
-      staleTime: 15_000,
-      refetchInterval: 60_000,
+      staleTime: 5_000,
+      refetchInterval: 15_000,
+      refetchOnWindowFocus: true,
     },
   });
   const currentPremiumPass = useGetCurrentPremiumPass({
@@ -389,22 +390,26 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     () => buildHotelDirectory(osmHotels).filter(hasHotelRateSnapshot),
     [osmHotels],
   );
+  const hotelCardListings = useMemo(
+    () => hotelListings.filter((hotel) => Boolean(hotel.imageUrl?.trim() || hotel.guideEntry?.imageUrl?.trim())),
+    [hotelListings],
+  );
   const freeHotelIds = useMemo(
-    () => stableFreeIds(hotelListings, freeLimits?.hotels ?? 100),
-    [freeLimits?.hotels, hotelListings],
+    () => stableFreeIds(hotelCardListings, freeLimits?.hotels ?? 100),
+    [freeLimits?.hotels, hotelCardListings],
   );
   const hotelAreaOptions = useMemo(
-    () => [...new Set(hotelListings
+    () => [...new Set(hotelCardListings
       .map((hotel) => hotel.rateSnapshot?.area.trim() || hotel.location.trim())
       .filter((area) => area && area.toLocaleLowerCase() !== 'location unavailable'))]
       .sort((a, b) => a.localeCompare(b)),
-    [hotelListings],
+    [hotelCardListings],
   );
   const hotelFacetListings = useMemo(() => {
     const minimumRating = hotelMinimumRating === 'all' ? null : Number(hotelMinimumRating);
     const minimumPrice = hotelMinimumPrice === '' ? null : Number(hotelMinimumPrice);
     const maximumPrice = hotelMaximumPrice === '' ? null : Number(hotelMaximumPrice);
-    return hotelListings.filter((hotel) => {
+    return hotelCardListings.filter((hotel) => {
       const area = hotel.rateSnapshot?.area.trim() || hotel.location.trim();
       if (hotelAreaFilter !== 'all' && area !== hotelAreaFilter) return false;
 
@@ -419,7 +424,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       if (maximumPrice !== null && (price === null || price > maximumPrice)) return false;
       return true;
     });
-  }, [hotelAreaFilter, hotelListings, hotelMaximumPrice, hotelMinimumPrice, hotelMinimumRating]);
+  }, [hotelAreaFilter, hotelCardListings, hotelMaximumPrice, hotelMinimumPrice, hotelMinimumRating]);
   const filteredHotelListings = useMemo(() => {
     const query = hotelSearch.trim().toLocaleLowerCase();
     return shuffleForRefresh(hotelFacetListings.filter((hotel) => !query || [
@@ -1103,6 +1108,8 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
                 imageAlt={listing.imageAlt ?? listing.guideEntry?.imageAlt}
                 feature="Hotels"
                 onUnlock={setLockedPremiumItem}
+                hideWhenImageUnavailable
+                imageLoading={index < 2 ? 'eager' : 'lazy'}
               />;
             }
             if (listing.guideEntry) {
@@ -1128,6 +1135,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
                 detailHref={getGuideDetailPath(listing.guideEntry)}
                 hotelDetailsHref={`/guide/hotels/${encodeURIComponent(listing.id)}`}
                 hotelRateSnapshot={listing.rateSnapshot}
+                hideHotelWithoutPhoto
               />;
             }
             return <HotelListingCard

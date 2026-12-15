@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, LockKeyhole, X } from "lucide-react";
 import { Link } from "wouter";
 import "./PremiumUnlock.css";
@@ -15,6 +15,9 @@ export function PremiumLockedCard({
   imageAlt,
   feature,
   onUnlock,
+  hideWhenImageUnavailable = false,
+  onImageUnavailable,
+  imageLoading = "lazy",
 }: {
   title: string;
   subtitle?: string;
@@ -22,7 +25,13 @@ export function PremiumLockedCard({
   imageAlt?: string;
   feature: string;
   onUnlock: (item: LockedPremiumItem) => void;
+  hideWhenImageUnavailable?: boolean;
+  onImageUnavailable?: () => void;
+  imageLoading?: "eager" | "lazy";
 }) {
+  const [imageUnavailable, setImageUnavailable] = useState(false);
+  if (hideWhenImageUnavailable && (!imageUrl?.trim() || imageUnavailable)) return null;
+
   return (
     <button
       type="button"
@@ -31,7 +40,10 @@ export function PremiumLockedCard({
       aria-label={`Subscribe to unlock ${title}`}
       data-testid="button-premium-locked-item"
     >
-      {imageUrl && <img src={imageUrl} alt={imageAlt ?? ""} loading="lazy" />}
+      {imageUrl && <img src={imageUrl} alt={imageAlt ?? ""} loading={imageLoading} onError={() => {
+        setImageUnavailable(true);
+        onImageUnavailable?.();
+      }} />}
       <span className="premium-locked-card__body">
         <span className="premium-locked-card__lock"><LockKeyhole size={14} /> Premium</span>
         <strong>{title}</strong>
