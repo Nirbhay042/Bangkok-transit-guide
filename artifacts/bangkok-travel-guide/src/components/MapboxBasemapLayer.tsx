@@ -3,7 +3,7 @@ import L from 'leaflet';
 import { TileLayer, useMap } from 'react-leaflet';
 import type { Map as MapboxGLMap } from 'mapbox-gl';
 import type { AppLocale } from '../i18n/LanguageProvider';
-import { getRasterTilesUrl, getMapStyleUrl } from '../lib/mapbox-styles';
+import { getRasterTilesUrl, getRasterFallbackStyleUrl, getMapStyleUrl } from '../lib/mapbox-styles';
 import 'mapbox-gl/dist/mapbox-gl.css';
 
 type MapView = 'street' | 'satellite';
@@ -62,15 +62,17 @@ export default function MapboxBasemapLayer({
   const requestedRasterStyleUrl = rasterStyleUrl?.trim()
     || styleUrl?.trim()
     || getMapStyleUrl(mapView === 'satellite' ? 'satellite' : 'streets');
-  const streetsRasterStyleUrl = getMapStyleUrl('streets');
-  const usingStreetsFallback = fallbackToStreetsOnError
-    && requestedRasterStyleUrl !== streetsRasterStyleUrl
+  const streetsRasterStyleUrl = getRasterFallbackStyleUrl('streets');
+  const fallbackRasterStyleUrl = requestedRasterStyleUrl === streetsRasterStyleUrl
+    ? getRasterFallbackStyleUrl('light')
+    : streetsRasterStyleUrl;
+  const usingFallbackStyle = fallbackToStreetsOnError
     && failedRasterStyleUrl === requestedRasterStyleUrl;
 
   useEffect(() => {
     rasterTileErrorCountRef.current = 0;
     rasterTileSuccessCountRef.current = 0;
-  }, [requestedRasterStyleUrl, usingStreetsFallback]);
+  }, [requestedRasterStyleUrl, usingFallbackStyle]);
 
   latestStatusCallback.current = onStatusChange;
 
@@ -240,7 +242,7 @@ export default function MapboxBasemapLayer({
 
   if (!useRasterFallback || !token) return null;
   const tilesUrl = getRasterTilesUrl(
-    usingStreetsFallback ? streetsRasterStyleUrl : requestedRasterStyleUrl,
+    usingFallbackStyle ? fallbackRasterStyleUrl : requestedRasterStyleUrl,
     token,
   );
   if (!tilesUrl) return null;
@@ -255,28 +257,24 @@ export default function MapboxBasemapLayer({
     eventHandlers={{
       tileload: () => {
         rasterTileSuccessCountRef.current += 1;
-        latestStatusCallback.current(usingStreetsFallback ? 'fallback' : 'ready');
+        latestStatusCallback.current(usingFallbackStyle ? 'style-fallback' : 'ready');
       },
       tileerror: () => {
         rasterTileErrorCountRef.current += 1;
-        if (
-          fallbackToStreetsOnError
-          && !usingStreetsFallback
-          && requestedRasterStyleUrl !== streetsRasterStyleUrl
-        ) {
-          if (rasterTileErrorCountRef.current < 3) return;
-          setFailedRasterStyleUrl(requestedRasterStyleUrl);
-          latestStatusCallback.current('style-fallback');
-          return;
-        }
         if (!fallbackToStreetsOnError) {
           latestStatusCallback.current('error');
           return;
         }
         if (rasterTileErrorCountRef.current >= 3 && rasterTileSuccessCountRef.current === 0) {
-          latestStatusCallback.current('error');
+          if (!usingFallbackStyle) {
+            setFailedRasterStyleUrl(requestedRasterStyleUrl);
+            latestStatusCallback.current('style-fallback');
+          } else {
+            latestStatusCallback.current('error');
+          }
         }
       },
     }}
+    key={`${requestedRasterStyleUrl}:${usingFallbackStyle}`}
   />;
 }

@@ -781,7 +781,7 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
       Mapbox could not load. Check the public token, allowed app domains, and Mapbox account status.
     </div>}
     {mapboxStatus === 'style-fallback' && <div className="bangkok-map__mapbox-error" role="status" data-testid="status-map-style-fallback">
-      This Mapbox style could not load. The Streets style is shown instead.
+      This Mapbox style could not load. A fallback Mapbox style is shown instead.
     </div>}
   </>;
 }
