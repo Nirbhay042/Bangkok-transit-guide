@@ -85,6 +85,10 @@
   stroke-width: 1px;
 }
 
+.metro-schematic__station-ring {
+  filter: saturate(1.55) brightness(1.2);
+}
+
 .metro-schematic__station-mark {
   cursor: pointer;
   outline: none;
@@ -104,25 +108,29 @@
   stroke-width: 3px;
 }
 
+.metro-schematic__routes {
+  filter: saturate(1.55) brightness(1.2);
+}
+
 .metro-schematic__routes [data-route-active="true"] {
-  filter: brightness(1.35) saturate(1.25);
+  filter: brightness(1.08) saturate(1.05);
   transition: filter 180ms ease;
 }
 
 .metro-schematic__label {
-  fill: #f7f9fc;
-  font: 700 18px/1 var(--app-font-sans, sans-serif);
+  fill: #ffffff;
+  font: 800 18px/1 var(--app-font-sans, sans-serif);
   paint-order: stroke fill;
-  stroke: #172735;
+  stroke: #1e3046;
   stroke-linejoin: round;
-  stroke-width: 4.5px;
+  stroke-width: 5px;
   user-select: text;
 }
 
 .metro-schematic__label-thai {
-  fill: #c2ccd4;
+  fill: #f1f5f9;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .metro-schematic__legend {
@@ -148,6 +156,7 @@
   height: 4px;
   flex: 0 0 auto;
   border-radius: 999px;
+  filter: saturate(1.55) brightness(1.2);
 }
 
 .metro-schematic__hint {
@@ -193,13 +202,14 @@
 .metro-schematic__embedded-legend line {
   stroke-width: 8px;
   stroke-linecap: round;
+  filter: saturate(1.55) brightness(1.2);
 }
 
 .metro-schematic__embedded-legend text {
-  fill: #f7f9fc;
+  fill: #ffffff;
   font: 600 22px/1 var(--app-font-sans, sans-serif);
   paint-order: stroke fill;
-  stroke: #172735;
+  stroke: #1e3046;
   stroke-linejoin: round;
   stroke-width: 3px;
 }

@@ -445,7 +445,7 @@ export function MetroSchematicMap({
                   strokeWidth={activeRoute ? (active ? 12 : 8) : 10}
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  opacity={activeRoute ? (active ? 1 : 0.16) : 1}
+                  opacity={activeRoute ? (active ? 1 : 0.32) : 1}
                   data-line={segment.line}
                   data-from={segment.from}
                   data-to={segment.to}
@@ -466,7 +466,7 @@ export function MetroSchematicMap({
           <g className="metro-schematic__stations">
             {MAP_STATIONS.map((station) => {
               const active = station.names.some((name) => selectedStations.has(normalizeStationName(name)));
-              const opacity = activeRoute ? (active ? 1 : 0.2) : 1;
+              const opacity = activeRoute ? (active ? 1 : 0.35) : 1;
               return (
                 <g
                   key={station.key}
@@ -509,6 +509,7 @@ export function MetroSchematicMap({
                     cx={station.x}
                     cy={station.y}
                     r={station.colors.length > 1 ? '12.8' : '12'}
+                    className="metro-schematic__station-ring"
                     fill={station.colors[0]}
                     stroke={station.colors.length > 1 ? station.colors[1] : 'none'}
                     strokeWidth={station.colors.length > 1 ? '2.2' : '0'}
@@ -535,7 +536,7 @@ export function MetroSchematicMap({
                   key={label.name}
                   className="metro-schematic__label"
                   textAnchor="middle"
-                  opacity={activeRoute ? (active ? 1 : 0.2) : 1}
+                  opacity={activeRoute ? (active ? 1 : 0.45) : 1}
                   data-station-label={label.name}
                   data-map-copy={label.name}
                 >
