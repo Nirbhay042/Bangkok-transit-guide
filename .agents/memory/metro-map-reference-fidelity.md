@@ -3,9 +3,9 @@ name: Metro map reference fidelity
 description: Latest map-source direction and preserving station labels while removing a map-image background.
 ---
 
-Preserve the stitched transit network's geometry, station positions, names, and original route palette. The full Metro pan/zoom viewport must use one solid dark navy background; increase route saturation/brightness and line opacity, brighten white English/Thai labels, and keep large hollow route-colored station rings with dark centers. Selected From/To stations emit staggered route-colored water-wave ripples. Keep all map functions intact: map-only zoom/pan, station-name popups, selectable/copyable text, From/To highlighting, and endpoint pointers at mapped station positions.
+Preserve the stitched transit network's geometry, station positions, names, and original route palette. Use the solid dark navy across the map and Timing page, but preserve the Info article's original light background and leave the shared navbar unchanged. Keep route and English/Thai label contrast high, make the From–To route leg vivid, and retain large hollow route-colored station rings with dark centers. Selected From/To stations emit staggered route-colored water-wave ripples. Keep all map functions intact: map-only zoom/pan, station-name popups, selectable/copyable text, From/To highlighting, and endpoint pointers at mapped station positions.
 
-**Why:** The user clarified that the uniform background must cover the entire zoomable area, and that route colors and station rings should match the supplied transit-map screenshot; they later requested stronger route and white-label intensity. The original stitched-map palette already matches the reference.
+**Why:** The user clarified that the map background belongs on the Timing page, not the Info article; the shared navbar also remains unchanged. They requested clearer route colors, white labels, and a water-wave selection glow. The original stitched-map palette already matches the reference.
 
 **How to apply:** Calibrate each line's station positions and bends against the latest raster; a single proportional resize may not align every line. Verify the route-color overlays and endpoint dots on the supplied image. Do not reuse coordinates from another map or reapply old PDF-specific removals automatically. Keep zoom scoped to the map viewport.
 

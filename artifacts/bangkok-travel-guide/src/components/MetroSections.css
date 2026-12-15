@@ -1303,4 +1303,138 @@ img.metro-timings-map { pointer-events: none; user-select: none; -webkit-user-dr
 .metro-map-endpoint.is-from { background: #5a35c4; }
 .metro-map-endpoint.is-to { background: #b8337f; }
 .metro-map-endpoint.is-from::after { border-top-color: #5a35c4; border-bottom-color: #5a35c4; }
+
+/* Keep the Metro page canvas consistent with the map while leaving the global navbar untouched. */
+.planner-shell--metro-sections {
+  background: #1e3046;
+  color: #f8fafc;
+}
+
+.planner-shell--metro-sections > .planner-main {
+  background: #1e3046;
+  color: #f8fafc;
+}
+
+.planner-shell--metro-sections > .planner-footer {
+  border-color: #425a72;
+  background: #1e3046;
+  color: #d5e0ec;
+}
+
+.planner-shell--metro-sections > .planner-footer a,
+.planner-shell--metro-sections .planner-footer__brand,
+.planner-shell--metro-sections .planner-footer__brand strong {
+  color: #e7eef6;
+}
+
+.planner-shell--metro-sections .metro-sections {
+  border-color: #49627b;
+  background: #1e3046;
+}
+
+.planner-shell--metro-sections .metro-sections a {
+  color: #d5e0ec;
+}
+
+.planner-shell--metro-sections .metro-sections a:hover,
+.planner-shell--metro-sections .metro-sections a.is-active {
+  background: #304a64;
+  color: #fff;
+  box-shadow: 0 3px 12px rgb(0 0 0 / 18%);
+}
+
+.planner-shell--metro-sections .metro-timings-layout,
+.planner-shell--metro-sections .metro-timings-search {
+  background: #1e3046;
+}
+
+.planner-shell--metro-sections .metro-station-field {
+  color: #f8fafc;
+}
+
+.planner-shell--metro-sections .metro-station-field__label {
+  color: #d5e0ec;
+}
+
+.planner-shell--metro-sections .metro-map-copy-status {
+  color: #d5e0ec;
+}
+
+.planner-shell--metro-sections .metro-route-summary {
+  border-color: #526a82;
+  background: #1e3046;
+  color: #f8fafc;
+}
+
+.planner-shell--metro-sections .metro-route-metric {
+  border-color: #4a647e;
+  background: #263e56;
+}
+
+.planner-shell--metro-sections .metro-route-summary__alternate:hover {
+  border-color: #d5e0ec;
+  background: #3a5773;
+  color: #fff;
+}
+
+.planner-shell--metro-sections .metro-route-fare {
+  border-color: #526a82;
+}
+
+.planner-shell--metro-sections .metro-route-summary__line {
+  width: 5px;
+  height: 30px;
+  filter: saturate(1.5) brightness(1.35) drop-shadow(0 0 4px currentColor);
+}
+
+.planner-shell--metro-sections .metro-route-data-status.is-error {
+  color: #ffb4a9;
+}
+
+@media (max-width: 760px) {
+  .planner-shell--metro-sections .metro-route-sheet {
+    border-color: #526a82;
+    background: #1e3046;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+  }
+
+  .planner-shell--metro-sections .metro-route-sheet__toggle {
+    color: #f8fafc;
+  }
+
+  .planner-shell--metro-sections .metro-route-sheet__stations strong,
+  .planner-shell--metro-sections .metro-route-sheet__preview-metrics strong {
+    color: #fff;
+  }
+
+  .planner-shell--metro-sections .metro-route-sheet__preview-metrics small {
+    color: #c7d5e4;
+  }
+
+  .planner-shell--metro-sections .metro-route-detail-list__station {
+    border-color: #425a72;
+  }
+
+  .planner-shell--metro-sections .metro-route-detail-list__station-copy strong,
+  .planner-shell--metro-sections .metro-route-detail-list__transfer strong {
+    color: #f8fafc;
+  }
+
+  .planner-shell--metro-sections .metro-route-detail-list__station-copy small,
+  .planner-shell--metro-sections .metro-route-detail-list__line-name,
+  .planner-shell--metro-sections .metro-route-detail-list__transfer small {
+    color: #c7d5e4;
+  }
+
+  .planner-shell--metro-sections .metro-route-detail-list__transfer {
+    border-color: #4a647e;
+    background: #263e56;
+  }
+
+  .planner-shell--metro-sections .metro-route-sheet__actions button {
+    border-color: #637c95;
+    background: #263e56;
+    color: #f8fafc;
+  }
+}
 .metro-map-endpoint.is-to::after { border-top-color: #b8337f; border-bottom-color: #b8337f; }

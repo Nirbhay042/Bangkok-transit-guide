@@ -6320,27 +6320,29 @@ main[style*="min-height: 100dvh"] {
 }
 .guide-card .card-reviews-toggle span { color: #5630bd; }
 
-/* Metro route details stay in their existing panel; this only improves legibility. */
+/* Metro route details use the same high-contrast navy canvas as the map. */
 .planner-shell--metro-sections .metro-route-summary__heading {
-  color: #25222c;
+  color: #f8fafc;
   font: 600 13px/1.35 'Lora', Georgia, serif;
   letter-spacing: 0;
   text-transform: none;
 }
 .planner-shell--metro-sections .metro-route-summary__alternate {
-  color: #25222c;
+  border-color: #8198af;
+  background: #304a64;
+  color: #fff;
   font: 600 11px/1.3 var(--app-font-sans);
 }
 .planner-shell--metro-sections .metro-route-summary__station small,
 .planner-shell--metro-sections .metro-route-metric dt,
 .planner-shell--metro-sections .metro-route-fare__heading {
-  color: #514b5b;
+  color: #c7d5e4;
   font: 600 11px/1.35 var(--app-font-sans);
   letter-spacing: 0;
   text-transform: none;
 }
 .planner-shell--metro-sections .metro-route-summary__station strong {
-  color: #17151d;
+  color: #fff;
   font: 600 14px/1.4 var(--app-font-sans);
 }
 .planner-shell--metro-sections .metro-route-summary__line-name,
@@ -6348,15 +6350,15 @@ main[style*="min-height: 100dvh"] {
 .planner-shell--metro-sections .metro-route-fare p,
 .planner-shell--metro-sections .metro-route-fare__breakdown,
 .planner-shell--metro-sections .metro-route-data-status {
-  color: #34303c;
+  color: #d5e0ec;
   font: 400 12px/1.5 var(--app-font-sans);
 }
 .planner-shell--metro-sections .metro-route-metric dd {
-  color: #17151d;
+  color: #fff;
   font: 700 13px/1.35 var(--app-font-sans);
 }
 .planner-shell--metro-sections .metro-route-fare__total {
-  color: #17151d;
+  color: #fff;
   font: 700 20px/1.2 var(--app-font-sans);
 }
 .metro-map-planner .metro-map-planner__field-label {
@@ -8797,3 +8799,48 @@ main[style*="min-height: 100dvh"] {
 .hotel-directory-card .hotel-rate-snapshot__item span,
 .hotel-directory-card .hotel-rate-snapshot__transit { color: #394660; font-size: 13px; }
 .hotel-directory-card .hotel-rate-snapshot__transit svg { color: #354c96; }
+
+/* Carry the Metro map canvas through both Metro pages, without changing the navbar. */
+.planner-shell--metro-sections {
+  background: #1e3046 !important;
+  color: #f8fafc !important;
+}
+
+.planner-shell--metro-sections > .planner-main,
+.planner-shell--metro-sections > .planner-footer {
+  background: #1e3046 !important;
+}
+
+.planner-shell--metro-sections > .planner-footer {
+  border-color: #425a72 !important;
+  color: #d5e0ec !important;
+}
+
+.planner-shell--metro-sections > .planner-footer a,
+.planner-shell--metro-sections .planner-footer__brand,
+.planner-shell--metro-sections .planner-footer__brand strong {
+  color: #e7eef6;
+}
+
+/* The Info article keeps its original light canvas; only the Metro tabs remain shared. */
+.planner-shell--metro-sections.metro-info-page {
+  background: var(--bkk-paper, #f3f5fc) !important;
+  color: var(--bkk-ink, #211d29) !important;
+}
+
+.planner-shell--metro-sections.metro-info-page > .planner-main {
+  background: transparent !important;
+  color: var(--bkk-ink, #211d29) !important;
+}
+
+.planner-shell--metro-sections.metro-info-page > .planner-footer {
+  border-color: var(--bkk-line, #e2ddef) !important;
+  background: transparent !important;
+  color: var(--bkk-ink, #211d29) !important;
+}
+
+.planner-shell--metro-sections.metro-info-page > .planner-footer a,
+.planner-shell--metro-sections.metro-info-page .planner-footer__brand,
+.planner-shell--metro-sections.metro-info-page .planner-footer__brand strong {
+  color: var(--bkk-ink, #211d29) !important;
+}

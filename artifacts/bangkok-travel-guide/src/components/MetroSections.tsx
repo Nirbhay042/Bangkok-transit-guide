@@ -1075,7 +1075,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
     <AppShell
       eyebrow=""
       title=""
-      className="planner-shell--metro-sections"
+      className={`planner-shell--metro-sections${section === 'info' ? ' metro-info-page' : ''}`}
       hideFooter={section === 'timings'}
     >
       <h1 className="sr-only">
@@ -1213,9 +1213,12 @@ export function MetroSections({ section }: { section: MetroSection }) {
                           <div className="metro-route-summary__row is-line" key={`${leg.line}-${index}`}>
                             <span
                               className="metro-route-summary__line"
-                              style={leg.colors && leg.colors.length > 1
-                                ? { background: `linear-gradient(to bottom, ${leg.colors.join(', ')})` }
-                                : { backgroundColor: leg.color }}
+                              style={{
+                                color: leg.colors?.[0] ?? leg.color,
+                                ...(leg.colors && leg.colors.length > 1
+                                  ? { background: `linear-gradient(to bottom, ${leg.colors.join(', ')})` }
+                                  : { backgroundColor: leg.color }),
+                              }}
                               aria-hidden="true"
                             />
                             <span className="metro-route-summary__line-name">
