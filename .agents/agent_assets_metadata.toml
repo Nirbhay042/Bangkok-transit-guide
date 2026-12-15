@@ -56,3 +56,45 @@ mtime_ms = 1797102391537
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/87062e3f-20ff-46f5-9269-68a4a95e772c/bd26769e-8633-43f9-a12b-a7893aa1ebdd"
 storage_version_token = "1797102455462908"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "hl14ZjGlvESkc-7V6gg88"
+uri = "file://generated-artifacts/bangkok-transit-guide-reel-screenshots.zip"
+type = "unspecified"
+title = "Bangkok website Reel screenshots"
+description = "ZIP with 38 public page screenshots, each 1080 × 1920, plus the standalone logo-and-name image, overview sheet, and route list."
+logical_id = "0383e1e1-a8b8-41f9-b19c-7b633ab07a86"
+content_hash = "sha256:1a2f4e76d37aa61c343cf5e6cc86e20fd186d009b37caec23dbb05e6f1af85b5"
+size = 12172423
+mtime_ms = 1797352043073
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/0383e1e1-a8b8-41f9-b19c-7b633ab07a86/74a20b97-3430-4133-9275-82ade4eec699"
+storage_version_token = "1797352072940701"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "Q2Q5ruBvGNcwr3sQYHh3T"
+uri = "file://generated-artifacts/website-reel-screenshots/00-logo-and-name.jpg"
+type = "image"
+title = "Bangkok Transit Guide logo for Reels"
+description = "Standalone 1080 × 1920 image of the website's existing logo and name."
+logical_id = "5156da33-bb59-404a-920e-cc0c35f0d417"
+content_hash = "sha256:cf5cc965427aecdebd3ef6149dee7453de7a445298e509822b4078929021b3ce"
+size = 158812
+mtime_ms = 1797351587813
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/5156da33-bb59-404a-920e-cc0c35f0d417/62068bb7-60b5-4c64-afff-178b6c9e0f78"
+storage_version_token = "1797352074248293"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "rZk-FWmCm34TBaN0NFLam"
+uri = "file://generated-artifacts/website-reel-screenshots/overview-contact-sheet.jpg"
+type = "image"
+title = "Overview of all public page screenshots"
+description = "Thumbnail sheet of the 38 mobile page captures."
+logical_id = "5e35f0a2-9cd9-47ad-853f-a47dd78e8f3f"
+content_hash = "sha256:910152a4f8d535ae524e51c639e10687c82abfc1d5b6c7f667d621409d0bb948"
+size = 612486
+mtime_ms = 1797352042473
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/5e35f0a2-9cd9-47ad-853f-a47dd78e8f3f/a3653f5a-16f2-455b-b061-e038c2752ef2"
+storage_version_token = "1797352075668932"
+content_type = "image/jpeg"
