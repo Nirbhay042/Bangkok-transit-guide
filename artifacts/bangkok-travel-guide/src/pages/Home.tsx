@@ -182,6 +182,23 @@ const embeddedHomeHtml = sourceHtml
             section.hidden = !visible;
             section.style.display = visible ? "" : "none";
           });
+          const fireworks = document.querySelector("#pricing video[data-pricing-fireworks]");
+          if (fireworks instanceof HTMLVideoElement) {
+            const motionAllowed = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            if (limitsEnabled || !motionAllowed) {
+              fireworks.pause();
+              if (fireworks.hasAttribute("src")) {
+                fireworks.removeAttribute("src");
+                fireworks.load();
+              }
+            } else {
+              if (!fireworks.hasAttribute("src")) {
+                fireworks.src = fireworks.dataset.src || "";
+                fireworks.load();
+              }
+              void fireworks.play().catch(() => {});
+            }
+          }
           const button = document.querySelector("#pricing [data-pricing-state='paid'] button[data-pricing-cta]");
           if (!(button instanceof HTMLButtonElement)) return;
           button.disabled = !limitsEnabled;
@@ -382,6 +399,7 @@ function escapeHtml(text: string) {
     .replaceAll("'", '&#39;');
 }
 
+// Real stock footage: Pexels video 855106 by Pixabay (229 likes when checked); reused and trimmed under the Pexels Free License.
 function buildPricingSection(locale: keyof typeof homePricingTranslations) {
   const copy = homePricingTranslations[locale];
   const christmasCopy = locale === 'hi'
@@ -411,6 +429,11 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
 
   return `
     <section id="pricing" class="py-16 sm:py-20 bg-slate-100/70 border-y border-slate-200">
+      <style>
+        @keyframes holiday-star-twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .72; transform: scale(1.12); } }
+        .holiday-tree-star { transform-box: fill-box; transform-origin: center; animation: holiday-star-twinkle 2.4s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) { .holiday-tree-star { animation: none !important; } }
+      </style>
       <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <div class="mx-auto mb-8 max-w-2xl text-center">
           <span data-pricing-state="paid" class="mb-3 inline-flex rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold uppercase tracking-widest text-bkk-accent">${escapeHtml(copy.eyebrow)}</span>
@@ -442,14 +465,15 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
             <div class="relative isolate flex min-h-64 flex-col justify-between overflow-hidden bg-gradient-to-br from-[#123e32] via-[#17664b] to-[#7c2946] p-6 text-white sm:p-8">
               <span class="absolute -right-12 -top-12 -z-10 h-48 w-48 rounded-full border border-white/10"></span>
               <span class="absolute -right-6 -top-6 -z-10 h-36 w-36 rounded-full border border-white/10"></span>
-              <span class="inline-flex w-fit rounded-full border border-white/35 bg-white/15 px-3 py-1 text-xs font-semibold">SEASONAL ACCESS · BANGKOK</span>
-              <div class="flex items-center justify-between gap-3">
+              <video data-pricing-fireworks data-src="${escapeHtml(`${import.meta.env.BASE_URL}media/christmas-fireworks.mp4`)}" muted playsinline loop preload="none" aria-hidden="true" class="pointer-events-none absolute inset-y-0 right-0 z-0 h-full w-2/5 object-cover opacity-50 mix-blend-screen"></video>
+              <span class="relative z-10 inline-flex w-fit rounded-full border border-white/35 bg-white/15 px-3 py-1 text-xs font-semibold">SEASONAL ACCESS · BANGKOK</span>
+              <div class="relative z-10 flex items-center justify-between gap-3">
                 <div>
                   <p class="text-xs font-bold uppercase tracking-[0.2em] text-emerald-100">A little holiday magic</p>
                   <h3 class="mt-2 max-w-xs text-2xl font-extrabold leading-tight">${escapeHtml(christmasCopy.title)}</h3>
                 </div>
                 <svg class="h-28 w-24 shrink-0 drop-shadow-lg sm:h-36 sm:w-32" viewBox="0 0 120 150" fill="none" role="img" aria-label="Christmas tree with a star and ornaments">
-                  <path d="m60 7 5.2 11.4 12.2 1.4-9 8.2 2.4 12-10.8-6.2-10.8 6.2 2.4-12-9-8.2 12.2-1.4L60 7Z" fill="#F7D36A"/>
+                  <path class="holiday-tree-star" d="m60 7 5.2 11.4 12.2 1.4-9 8.2 2.4 12-10.8-6.2-10.8 6.2 2.4-12-9-8.2 12.2-1.4L60 7Z" fill="#F7D36A"/>
                   <path d="m60 31-29 38h17L25 98h23l-30 36h84L72 98h23L72 69h17L60 31Z" fill="#1BA36A" stroke="#B8F0CC" stroke-width="2"/>
                   <path d="M53 126h14v19H53z" fill="#A86A42"/>
                   <circle cx="48" cy="70" r="4.5" fill="#F06A7C"/><circle cx="69" cy="83" r="4.5" fill="#F7D36A"/>
@@ -457,7 +481,7 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
                   <path d="M18 57h4m76 12h4M15 83h4m82-49h4M84 20h4" stroke="#fff" stroke-linecap="round" stroke-width="2"/>
                 </svg>
               </div>
-              <p class="text-xs font-medium text-emerald-50/90">Hotels · Restaurants · Markets · Attractions · Metro</p>
+              <p class="relative z-10 text-xs font-medium text-emerald-50/90">Hotels · Restaurants · Markets · Attractions · Metro</p>
             </div>
             <div class="flex flex-col justify-center p-6 sm:p-8">
               <span class="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">Full access · ฿0</span>
