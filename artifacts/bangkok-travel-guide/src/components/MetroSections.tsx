@@ -1312,6 +1312,9 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       route={route}
                       embedded
                       onStationSelect={selectMapStation}
+                      selectedStationNames={[selectedFrom?.name, selectedTo?.name].filter(
+                        (name): name is string => Boolean(name),
+                      )}
                     />
                   {fromAnchor && selectedFrom && (
                     <div className={`metro-map-location-popup metro-map-endpoint is-from ${endpointPopupPlacement(fromAnchor, toAnchor, true)}`} style={pct(fromAnchor.x, fromAnchor.y)} data-testid="text-route-from">

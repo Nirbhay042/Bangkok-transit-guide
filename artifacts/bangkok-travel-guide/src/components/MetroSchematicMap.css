@@ -89,6 +89,29 @@
   filter: saturate(1.55) brightness(1.2);
 }
 
+.metro-schematic__station-ripple {
+  opacity: 0;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: metro-station-water-wave 1.7s ease-out infinite;
+  filter: drop-shadow(0 0 3px currentColor) saturate(1.55) brightness(1.2);
+}
+
+@keyframes metro-station-water-wave {
+  0% {
+    opacity: 1;
+    transform: scale(0.72);
+  }
+  68% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.65);
+  }
+}
+
 .metro-schematic__station-mark {
   cursor: pointer;
   outline: none;
@@ -212,6 +235,14 @@
   stroke: #1e3046;
   stroke-linejoin: round;
   stroke-width: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .metro-schematic__station-ripple {
+    animation: none;
+    opacity: 0.48;
+    transform: scale(1.55);
+  }
 }
 
 .metro-info-search {

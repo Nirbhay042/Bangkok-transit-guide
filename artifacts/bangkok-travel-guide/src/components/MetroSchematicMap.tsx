@@ -277,10 +277,12 @@ export function MetroSchematicMap({
   route,
   embedded = false,
   onStationSelect,
+  selectedStationNames = [],
 }: {
   route: RouteEdge[] | null;
   embedded?: boolean;
   onStationSelect?: (stationName: string) => void;
+  selectedStationNames?: string[];
 }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragStart | null>(null);
@@ -302,6 +304,10 @@ export function MetroSchematicMap({
   const selectedStations = useMemo(() => new Set(
     (route ?? []).flatMap((edge) => [normalizeStationName(edge.from), normalizeStationName(edge.to)]),
   ), [route]);
+  const rippleStationNames = useMemo(
+    () => new Set(selectedStationNames.map(normalizeStationName)),
+    [selectedStationNames],
+  );
 
   const viewWidth = STITCHED_MAP_WIDTH / view.zoom;
   const viewHeight = STITCHED_MAP_HEIGHT / view.zoom;
@@ -466,6 +472,7 @@ export function MetroSchematicMap({
           <g className="metro-schematic__stations">
             {MAP_STATIONS.map((station) => {
               const active = station.names.some((name) => selectedStations.has(normalizeStationName(name)));
+              const isSelected = station.names.some((name) => rippleStationNames.has(normalizeStationName(name)));
               const opacity = activeRoute ? (active ? 1 : 0.35) : 1;
               return (
                 <g
@@ -476,6 +483,7 @@ export function MetroSchematicMap({
                   role={onStationSelect ? 'button' : undefined}
                   tabIndex={onStationSelect ? 0 : undefined}
                   aria-label={onStationSelect ? `Select station ${station.names.join(' / ')}` : undefined}
+                  data-station-selected={isSelected ? 'true' : 'false'}
                   onClick={(event) => {
                     event.stopPropagation();
                     // Pointer taps are handled by the containing map so it can
@@ -494,6 +502,22 @@ export function MetroSchematicMap({
                     }));
                   }}
                 >
+                  {isSelected && [0, 1].map((waveIndex) => (
+                    <circle
+                      key={`ripple-${station.key}-${waveIndex}`}
+                      className="metro-schematic__station-ripple"
+                      cx={station.x}
+                      cy={station.y}
+                      r="12"
+                      fill="none"
+                      color={station.colors[0]}
+                      stroke={station.colors[0]}
+                      strokeWidth="4.2"
+                      style={{ animationDelay: `${waveIndex * -0.85}s` }}
+                      pointerEvents="none"
+                      data-testid="station-ripple"
+                    />
+                  ))}
                   {onStationSelect && (
                     <circle
                       cx={station.x}

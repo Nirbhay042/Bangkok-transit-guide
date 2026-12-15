@@ -3,7 +3,7 @@ name: Metro map reference fidelity
 description: Latest map-source direction and preserving station labels while removing a map-image background.
 ---
 
-Preserve the stitched transit network's geometry, station positions, names, and original route palette. The full Metro pan/zoom viewport must use one solid dark navy background; increase route saturation/brightness and line opacity, brighten white English/Thai labels, and keep large hollow route-colored station rings with dark centers. Keep all map functions intact: map-only zoom/pan, station-name popups, selectable/copyable text, From/To highlighting, and endpoint pointers at mapped station positions.
+Preserve the stitched transit network's geometry, station positions, names, and original route palette. The full Metro pan/zoom viewport must use one solid dark navy background; increase route saturation/brightness and line opacity, brighten white English/Thai labels, and keep large hollow route-colored station rings with dark centers. Selected From/To stations emit staggered route-colored water-wave ripples. Keep all map functions intact: map-only zoom/pan, station-name popups, selectable/copyable text, From/To highlighting, and endpoint pointers at mapped station positions.
 
 **Why:** The user clarified that the uniform background must cover the entire zoomable area, and that route colors and station rings should match the supplied transit-map screenshot; they later requested stronger route and white-label intensity. The original stitched-map palette already matches the reference.
 
