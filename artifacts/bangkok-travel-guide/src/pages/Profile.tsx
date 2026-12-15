@@ -8,7 +8,7 @@ import { AppShell, ErrorPanel, LoadingPanel, SignInNudge } from '../components/A
 import { guideEntries } from '../data/guide';
 import type { GuideCategory } from '../data/guide';
 import { guideCoordinates } from '../data/coordinates';
-import { queueSavedPlaceMapFocus } from '../lib/saved-place-map-handoff';
+import { openGoogleMapsLocation } from '../lib/google-maps-url';
 import BangkokInteractiveMap from '../components/BangkokInteractiveMap';
 import './Profile.dashboard.css';
 
@@ -62,25 +62,22 @@ export default function Profile({
       .filter((part) => part && part !== 'Location not provided')
       .join(', ')
       .slice(0, 160);
-    if (queueSavedPlaceMapFocus({
-      id: entry.id,
+    openGoogleMapsLocation({
       name: entry.name,
       address: entry.location,
-      category: entry.category,
       searchQuery,
       ...(position ? { position } : {}),
-    })) navigate('/guide');
+    });
   }
 
   function openMapSavedLocationOnMap(saved: NonNullable<typeof savedMapLocations.data>['locations'][number]) {
-    if (queueSavedPlaceMapFocus({
-      id: saved.locationId,
+    const position: [number, number] = [saved.latitude, saved.longitude];
+    openGoogleMapsLocation({
       name: saved.name,
       address: saved.address,
-      category: saved.category,
-      searchQuery: [saved.name, saved.address, 'Bangkok', 'Thailand'].filter(Boolean).join(', ').slice(0, 160),
-      position: [saved.latitude, saved.longitude],
-    })) navigate('/guide');
+      searchQuery: [saved.name, saved.address].filter(Boolean).join(', ').slice(0, 160),
+      position,
+    });
   }
 
   if (!isLoaded) return <div className="page-shell"><LoadingPanel /></div>;
@@ -130,7 +127,7 @@ export default function Profile({
           : savedEntries.length || (savedMapLocations.data?.locations.length ?? 0) > 0
             ? <div className="saved-grid">
               {savedEntries.map((entry) => <div className="saved-place" key={entry!.id}>
-                <button type="button" className="saved-place__open" onClick={() => openGuideFavoriteOnMap(entry!)}>
+                <button type="button" className="saved-place__open" onClick={() => openGuideFavoriteOnMap(entry!)} aria-label={`Open ${entry!.name} in Google Maps`} title="Open in Google Maps" data-testid={`button-open-saved-guide-${entry!.id}`}>
                   <Bookmark size={15} /><span><b>{entry!.name}</b><small>{entry!.location}</small></span>
                 </button>
                 <button
@@ -144,7 +141,7 @@ export default function Profile({
                 ><X size={16} /></button>
               </div>)}
               {(savedMapLocations.data?.locations ?? []).map((saved) => <div className="saved-place" key={`map-${saved.locationId}`}>
-                <button type="button" className="saved-place__open" onClick={() => openMapSavedLocationOnMap(saved)}>
+                <button type="button" className="saved-place__open" onClick={() => openMapSavedLocationOnMap(saved)} aria-label={`Open ${saved.name} in Google Maps`} title="Open in Google Maps" data-testid={`button-open-saved-map-location-${saved.locationId}`}>
                   <MapPin size={15} /><span><b>{saved.name}</b><small>{saved.address || saved.category}</small></span>
                 </button>
                 <button

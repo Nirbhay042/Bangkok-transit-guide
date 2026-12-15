@@ -6,6 +6,7 @@ import { getGetBangkokAreaGuideQueryKey, useGetBangkokAreaGuide } from '@workspa
 import { AppShell, ErrorPanel, LoadingPanel } from '../components/AppShell';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { getAreaGuideEditorial } from '../data/area-guide-editorial';
+import { googleMapsLocationUrl } from '../lib/google-maps-url';
 
 function dateLabel(value?: string | null) {
   if (!value) return null;
@@ -15,10 +16,6 @@ function dateLabel(value?: string | null) {
 function verifyText(status: string) {
   return status === 'verified' ? 'Verified' : status === 'partially-verified' ? 'Partially verified' : 'Not yet verified';
 }
-function OSMUrl(lat: number, lon: number) {
-  return `https://www.openstreetmap.org/?mlat=${encodeURIComponent(lat)}&mlon=${encodeURIComponent(lon)}#map=16/${encodeURIComponent(lat)}/${encodeURIComponent(lon)}`;
-}
-
 export default function AreaGuideDetailPage({ slug }: { slug: string }) {
   const { locale } = useLanguage();
   const guide = useGetBangkokAreaGuide(slug, {
@@ -50,7 +47,7 @@ export default function AreaGuideDetailPage({ slug }: { slug: string }) {
                 <h2>{localized.name}</h2>
                 <p className="area-detail-lede" data-testid="text-area-guide-summary">{localized.summary}</p>
               </div>
-              <a className="area-map-link" href={OSMUrl(localized.latitude, localized.longitude)} target="_blank" rel="noopener noreferrer" data-testid="link-area-openstreetmap"><MapPin size={16} />Open map <ArrowUpRight size={15} /></a>
+              <a className="area-map-link" href={googleMapsLocationUrl({ name: localized.name, address: 'Bangkok, Thailand', position: [localized.latitude, localized.longitude] })} target="_blank" rel="noopener noreferrer" data-testid="link-area-google-maps"><MapPin size={16} />Open in Google Maps <ArrowUpRight size={15} /></a>
             </header>
             {editorial && <section className="area-editorial-hero" aria-label={`${localized.name} local field notes`}>
               <figure className="area-editorial-photo">
@@ -101,7 +98,7 @@ export default function AreaGuideDetailPage({ slug }: { slug: string }) {
                     <ul className="nearby-place-list">{featuredPlaces.map((place) => {
                       const isFeatured = localized.featuredPlaceIds.includes(place.id);
                       return <li className={`nearby-place${isFeatured ? ' is-featured' : ''}`} key={place.id} data-testid={`place-nearby-${place.id}`}>
-                      <span className="nearby-place__pin"><MapPin size={15} /></span><div className="nearby-place__copy"><div><h4 data-testid={`text-nearby-name-${place.id}`}>{place.name}</h4><span>{place.category}</span>{isFeatured && <span data-testid={`badge-featured-place-${place.id}`}>Featured</span>}</div>{place.description && <p>{place.description}</p>}{place.address && <small>{place.address}</small>}<span className="nearby-place__source">Source: {place.source}</span></div><a href={OSMUrl(place.latitude, place.longitude)} target="_blank" rel="noopener noreferrer" aria-label={`Open ${place.name} in OpenStreetMap`} data-testid={`link-nearby-map-${place.id}`}><ExternalLink size={15} /></a>
+                      <span className="nearby-place__pin"><MapPin size={15} /></span><div className="nearby-place__copy"><div><h4 data-testid={`text-nearby-name-${place.id}`}>{place.name}</h4><span>{place.category}</span>{isFeatured && <span data-testid={`badge-featured-place-${place.id}`}>Featured</span>}</div>{place.description && <p>{place.description}</p>}{place.address && <small>{place.address}</small>}<span className="nearby-place__source">Source: {place.source}</span></div><a href={googleMapsLocationUrl({ name: place.name, address: place.address ?? `${place.category}, Bangkok, Thailand`, position: [place.latitude, place.longitude] })} target="_blank" rel="noopener noreferrer" aria-label={`Open ${place.name} in Google Maps`} data-testid={`link-nearby-google-maps-${place.id}`}><ExternalLink size={15} /></a>
                       </li>;
                     })}</ul>
                   </>}

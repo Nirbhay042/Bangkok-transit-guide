@@ -20,7 +20,7 @@ import { AppShell } from '../components/AppShell';
 import { DirectoryAutocomplete, type DirectorySearchSuggestion } from '../components/DirectoryAutocomplete';
 import { GuideCard } from '../components/GuideCard';
 import { HotelListingCard } from '../components/HotelListingCard';
-import HotelVideoDirectory from '../components/HotelVideoDirectory';
+import HotelVideoDirectory, { type HotelVideoListing } from '../components/HotelVideoDirectory';
 import { MetroMapPlanner } from '../components/MetroMapPlanner';
 import { PremiumLockedCard, PremiumUnlockDialog, type LockedPremiumItem } from '../components/PremiumUnlock';
 import { SeoFaqSection } from '../components/SeoFaqSection';
@@ -37,9 +37,7 @@ import { getGuideDetailPath } from '../lib/seo';
 import { streetParts, streetPartById } from '../data/street-parts';
 import { popularPlaceParts, popularPlacePartById } from '../data/popular-place-parts';
 import { fetchBangkokHotels, fetchBangkokMapPlaces, getCachedBangkokHotels, getCachedBangkokMapPlaces } from '../lib/overpass-hotels';
-import { queueFoodMapFocus } from '../lib/food-map-handoff';
-import { queueHotelDestination } from '../lib/hotel-map-handoff';
-import { queueGuidePlaceMapFocus } from '../lib/guide-place-map-handoff';
+import { openGoogleMapsLocation } from '../lib/google-maps-url';
 import { trackAnalyticsFeature } from '../lib/siteAnalyticsEvents';
 
 const categoryIntro: Record<GuideCategory, string> = {
@@ -278,14 +276,10 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           ? 'places'
           : null;
   const nearbyActive = nearbyCategory !== null && nearbyCategory === activeNearbyCategory;
-  const [streetHandoffError, setStreetHandoffError] = useState(false);
-  const [popularPlaceHandoffError, setPopularPlaceHandoffError] = useState(false);
-  const [foodMapHandoffError, setFoodMapHandoffError] = useState(false);
   const [hotelResultLimit, setHotelResultLimit] = useState(12);
   const [foodResultLimit, setFoodResultLimit] = useState(12);
   const [streetResultLimit, setStreetResultLimit] = useState(24);
   const [popularPlaceResultLimit, setPopularPlaceResultLimit] = useState(24);
-  const [hotelHandoffError, setHotelHandoffError] = useState(false);
   const favoriteQuery = useListFavorites({
     query: { enabled: isSignedIn === true, queryKey: getListFavoritesQueryKey() },
     request: { credentials: 'include' },
@@ -803,30 +797,26 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   }
 
   function findHotel(listing: HotelDirectoryListing) {
-    const saved = queueHotelDestination({
-      id: listing.id,
+    openGoogleMapsLocation({
       name: listing.name,
       address: listing.address ?? listing.location,
-      ...(listing.position ? { position: listing.position } : {}),
-      ...(listing.imageUrl ? { imageUrl: listing.imageUrl } : {}),
-      ...(listing.imageCredit ? { imageCredit: listing.imageCredit } : {}),
-      ...(listing.imageSource ? { imageSource: listing.imageSource } : {}),
-      ...(listing.imageLicense ? { imageLicense: listing.imageLicense } : {}),
-      ...(listing.imageLicenseUrl ? { imageLicenseUrl: listing.imageLicenseUrl } : {}),
-      description: listing.about,
+      ...(hasMappedBangkokPosition(listing.position) ? { position: listing.position } : {}),
+      searchQuery: [listing.name, listing.address ?? listing.location, 'Bangkok', 'Thailand'].filter(Boolean).join(', '),
     });
-    if (!saved) {
-      setHotelHandoffError(true);
-      return;
-    }
-    setHotelHandoffError(false);
-    navigate('/guide');
   }
 
-  function findVideoHotel(directoryId: string) {
-    const listing = hotelListings.find((hotel) => hotel.id === directoryId);
+  function findVideoHotel(videoHotel: HotelVideoListing) {
+    const listing = videoHotel.directoryId
+      ? hotelListings.find((hotel) => hotel.id === videoHotel.directoryId)
+      : undefined;
     if (listing) findHotel(listing);
-    else setHotelHandoffError(true);
+    else {
+      openGoogleMapsLocation({
+        name: videoHotel.name,
+        address: [videoHotel.location, videoHotel.areaName].filter(Boolean).join(', '),
+        searchQuery: [videoHotel.name, videoHotel.location, videoHotel.areaName, 'Bangkok', 'Thailand'].filter(Boolean).join(', '),
+      });
+    }
   }
 
   function findFoodPlace(entry: GuideEntry) {
@@ -841,62 +831,32 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     const area = metadata?.areaDistrict ?? (entry.locationLabel === 'Area / district' ? entry.location : undefined);
     const exactAddress = entry.locationIsExact ? entry.location : undefined;
     const locationQuery = exactAddress ?? area ?? (entry.locationLabel === 'Location not provided' ? undefined : entry.location);
-    const fallbackLocation = area ?? exactAddress;
-    const queued = queueFoodMapFocus({
-      id: entry.id,
+    openGoogleMapsLocation({
       name: entry.name,
       address: entry.location,
       searchQuery: [entry.name, locationQuery, 'Bangkok', 'Thailand'].filter(Boolean).join(', '),
-      ...(fallbackLocation ? { fallbackQuery: `${fallbackLocation}, Bangkok, Thailand` } : {}),
       ...(position ? { position } : {}),
-      ...(entry.detail ? { description: entry.detail } : {}),
-      ...(entry.imageUrl ? { imageUrl: entry.imageUrl } : {}),
-      ...(entry.imageAlt ? { imageAlt: entry.imageAlt } : {}),
     });
-    if (!queued) {
-      setFoodMapHandoffError(true);
-      return;
-    }
-    setFoodMapHandoffError(false);
-    navigate('/guide');
   }
 
   function findStreet(entry: GuideEntry) {
     const position = entry.position ?? guideCoordinates[entry.id];
-    const queued = queueGuidePlaceMapFocus({
-      id: entry.id,
+    openGoogleMapsLocation({
       name: entry.name,
       address: entry.location,
-      ...(position ? { position } : {}),
-      ...(entry.detail ? { description: entry.detail } : {}),
-      ...(entry.imageUrl ? { imageUrl: entry.imageUrl } : {}),
-      ...(entry.imageAlt ? { imageAlt: entry.imageAlt } : {}),
+      ...(hasMappedBangkokPosition(position) ? { position } : {}),
+      searchQuery: [entry.name, entry.location, 'Bangkok', 'Thailand'].filter(Boolean).join(', '),
     });
-    if (!queued) {
-      setStreetHandoffError(true);
-      return;
-    }
-    setStreetHandoffError(false);
-    navigate('/guide');
   }
 
   function findPopularPlace(entry: GuideEntry) {
     const position = entry.position ?? guideCoordinates[entry.id];
-    const queued = queueGuidePlaceMapFocus({
-      id: entry.id,
+    openGoogleMapsLocation({
       name: entry.name,
       address: entry.location,
-      ...(position ? { position } : {}),
-      ...(entry.imageUrl ? { imageUrl: entry.imageUrl } : {}),
-      ...(entry.imageAlt ? { imageAlt: entry.imageAlt } : {}),
-      ...(entry.detail ? { description: entry.detail } : {}),
+      ...(hasMappedBangkokPosition(position) ? { position } : {}),
+      searchQuery: [entry.name, entry.location, 'Bangkok', 'Thailand'].filter(Boolean).join(', '),
     });
-    if (!queued) {
-      setPopularPlaceHandoffError(true);
-      return;
-    }
-    setPopularPlaceHandoffError(false);
-    navigate('/guide');
   }
 
   function clearPopularPlaceFilters() {
@@ -1089,7 +1049,6 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         </section>
         {nearbyError && <p className="street-nearby-message" role="status">{nearbyError}</p>}
         {nearbyActive && nearbyPosition && <p className="street-nearby-message" role="status">Sorted by straight-line distance from your device location. Listings without mapped coordinates appear last with distance unavailable.</p>}
-        {hotelHandoffError && <p className="form-error" role="alert">Could not open this hotel on the dashboard map. Please try again.</p>}
         {showVideoHotelDirectory && <HotelVideoDirectory
           hotels={visibleVideoHotelListings}
           onUnlock={setLockedPremiumItem}
@@ -1234,7 +1193,6 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         </div>
         {nearbyError && <p className="street-nearby-message" role="status">{nearbyError}</p>}
         {nearbyActive && nearbyPosition && <p className="street-nearby-message" role="status">Sorted by straight-line distance from your device location. Listings without mapped coordinates appear last with distance unavailable.</p>}
-        {foodMapHandoffError && <p className="form-error" role="alert">Could not open this place on the dashboard map. Please try again.</p>}
         {filteredFoodListings.length ? <>
           <section className="guide-grid guide-grid--horizontal" aria-label="Bangkok establishment directory from the spreadsheet and map listings">
             {filteredFoodListings.slice(0, foodResultLimit).map((entry, index) => {
@@ -1340,7 +1298,6 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         </section>
         {nearbyError && <p className="street-nearby-message" role="status">{nearbyError}</p>}
         {nearbyActive && nearbyPosition && <p className="street-nearby-message" role="status">Sorted by straight-line distance from your device location. Listings without mapped coordinates appear last with distance unavailable.</p>}
-        {streetHandoffError && <p className="form-error" role="alert">Could not open this street on the dashboard map. Please try again.</p>}
         {streetListings.length ? <section className="guide-grid guide-grid--horizontal" aria-label="Popular Bangkok streets">
           {streetListings.slice(0, streetResultLimit).map((entry, index) => {
             if (limitsEnabled && !premiumUnlocked && !freeMarketIds.has(entry.id)) {
@@ -1437,7 +1394,6 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         </section>
         {nearbyError && <p className="street-nearby-message" role="status">{nearbyError}</p>}
         {nearbyActive && nearbyPosition && <p className="street-nearby-message" role="status">Sorted by straight-line distance from your device location. Listings without mapped coordinates appear last with distance unavailable.</p>}
-        {popularPlaceHandoffError && <p className="form-error" role="alert">Could not open this place on the dashboard map. Please try again.</p>}
         {popularPlaceListings.length ? <section className="guide-grid guide-grid--horizontal guide-grid--popular-places" aria-label="Popular places in Bangkok">
           {popularPlaceListings.slice(0, popularPlaceResultLimit).map((entry, index) => {
             if (limitsEnabled && !premiumUnlocked && !freeAttractionIds.has(entry.id)) {

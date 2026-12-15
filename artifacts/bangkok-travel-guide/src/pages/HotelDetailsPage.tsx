@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Building2, MapPin, Navigation } from 'lucide-react';
-import { Link, useLocation } from 'wouter';
+import { Link } from 'wouter';
 import {
   getGetCurrentPremiumPassQueryKey,
   getGetSubscriptionAccessPolicyQueryKey,
@@ -10,9 +10,10 @@ import {
 import { AppShell } from '../components/AppShell';
 import { PremiumLockedCard, PremiumUnlockDialog, type LockedPremiumItem } from '../components/PremiumUnlock';
 import { buildHotelDirectory, hasHotelRateSnapshot, type HotelDirectoryListing } from '../data/hotel-directory';
+import { isPointInBangkok } from '../data/bangkok-map';
 import { useAuth } from '../lib/auth-client';
 import { fetchBangkokHotels, getCachedBangkokHotels } from '../lib/overpass-hotels';
-import { queueHotelDestination } from '../lib/hotel-map-handoff';
+import { googleMapsLocationUrl } from '../lib/google-maps-url';
 import { HotelRateSnapshotPanel } from '../components/HotelRateSnapshot';
 import { LocalHotelPrice } from '../components/LocalHotelPrice';
 import { formatSnapshotPrice } from '../data/hotel-rate-snapshot';
@@ -37,7 +38,6 @@ function websiteHref(website: string) {
 }
 
 export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
-  const [, navigate] = useLocation();
   const { isLoaded, isSignedIn } = useAuth();
   const accessPolicy = useGetSubscriptionAccessPolicy({
     query: {
@@ -61,7 +61,6 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
   });
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
-  const [handoffError, setHandoffError] = useState(false);
   const [lockedPremiumItem, setLockedPremiumItem] = useState<LockedPremiumItem | null>(null);
 
   useEffect(() => {
@@ -103,25 +102,14 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
     && !freeHotelIds.has(listing.id));
   const intro = listing?.location ?? 'Search hotels by name, area or address';
   const bookingUrl = listing?.website ? websiteHref(listing.website) : undefined;
-
-  function findHotel() {
-    if (!listing) return;
-    setHandoffError(false);
-    const saved = queueHotelDestination({
-      id: listing.id,
-      name: listing.name,
-      address: listing.address ?? listing.location,
-      ...(listing.position ? { position: listing.position } : {}),
-      ...(listing.imageUrl ? { imageUrl: listing.imageUrl } : {}),
-      ...(listing.imageCredit ? { imageCredit: listing.imageCredit } : {}),
-      ...(listing.imageSource ? { imageSource: listing.imageSource } : {}),
-      ...(listing.imageLicense ? { imageLicense: listing.imageLicense } : {}),
-      ...(listing.imageLicenseUrl ? { imageLicenseUrl: listing.imageLicenseUrl } : {}),
-      description: listing.about,
-    });
-    if (saved) navigate('/guide');
-    else setHandoffError(true);
-  }
+  const mapUrl = listing
+    ? googleMapsLocationUrl({
+        name: listing.name,
+        address: listing.address ?? listing.location,
+        ...(listing.position && isPointInBangkok(listing.position) ? { position: listing.position } : {}),
+        searchQuery: [listing.name, listing.address ?? listing.location, 'Bangkok', 'Thailand'].filter(Boolean).join(', '),
+      })
+    : undefined;
 
   return (
     <AppShell
@@ -210,10 +198,9 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
                   <ArrowUpRight size={16} />
                 </a>
               )}
-              <button type="button" className="button-secondary" onClick={findHotel} data-testid={`button-find-hotel-${listing.id}`}>
-                <Navigation size={16} />Find my hotel
-              </button>
-              {handoffError && <p className="form-error" role="alert">Could not open this hotel on the dashboard map. Please try again.</p>}
+              <a className="button-secondary" href={mapUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open ${listing.name} in Google Maps`} data-testid={`link-find-hotel-${listing.id}`}>
+                <Navigation size={16} />Open in Google Maps
+              </a>
             </div>
           </>
         )}

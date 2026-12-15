@@ -60,8 +60,8 @@ export function HotelListingCard({ listing, index, saved, onToggleSaved, onFindH
           </a>
           {listing.website && <a className="card-link" href={listing.website} target="_blank" rel="noopener noreferrer">Hotel website <ArrowUpRight size={13} /></a>}
           <Link className="hotel-detail-link" href={`/guide/hotels/${encodeURIComponent(listing.id)}`} data-testid={`link-hotel-details-button-${listing.id}`}>View hotel details <ArrowUpRight size={14} /></Link>
-          <button type="button" className="button-primary hotel-directory-card__find" onClick={() => onFindHotel(listing)} data-testid={`button-find-hotel-${listing.id}`}>
-            <Navigation size={14} />Find my hotel
+          <button type="button" className="button-primary hotel-directory-card__find" onClick={() => onFindHotel(listing)} aria-label={`Open ${listing.name} in Google Maps`} data-testid={`button-find-hotel-${listing.id}`}>
+            <Navigation size={14} />Open in Google Maps
           </button>
         </div>
       </div>

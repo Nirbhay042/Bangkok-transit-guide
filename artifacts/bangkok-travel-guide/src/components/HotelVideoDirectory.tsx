@@ -37,7 +37,7 @@ type Props = {
   hotels: HotelVideoListing[];
   onUnlock: (item: LockedPremiumItem) => void;
   onSaveHotel?: (directoryId: string) => void;
-  onFindHotel?: (directoryId: string) => void;
+  onFindHotel?: (hotel: HotelVideoListing) => void;
 };
 
 function priceWithSuffix(
@@ -207,8 +207,8 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
                         </button>
                       )}
                       {onFindHotel && (
-                        <button type="button" className="hotel-video-card__action" onClick={() => onFindHotel(hotel.directoryId!)} data-testid={`button-hotel-video-map-${hotel.id}`}>
-                          <MapPinned size={15} />{text('Find on map')}
+                        <button type="button" className="hotel-video-card__action" onClick={() => onFindHotel(hotel)} aria-label={`Open ${hotel.name} in Google Maps`} data-testid={`button-hotel-video-map-${hotel.id}`}>
+                          <MapPinned size={15} />{text('Open in Google Maps')}
                         </button>
                       )}
                       <Link href={`/guide/hotels/${encodeURIComponent(hotel.directoryId)}`} className="hotel-video-card__action hotel-video-card__action--details" data-testid={`link-hotel-video-details-${hotel.id}`}>

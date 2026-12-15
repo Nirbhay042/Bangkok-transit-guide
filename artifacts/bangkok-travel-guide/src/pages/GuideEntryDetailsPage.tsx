@@ -11,8 +11,10 @@ import { AppShell } from '../components/AppShell';
 import { PremiumLockedCard, PremiumUnlockDialog, type LockedPremiumItem } from '../components/PremiumUnlock';
 import { curatedPlacePhotos } from '../data/place-photos';
 import { guideEntries } from '../data/guide';
+import { isPointInBangkok } from '../data/bangkok-map';
 import { useAuth } from '../lib/auth-client';
 import { isProgrammaticGuideEntry } from '../lib/seo';
+import { googleMapsLocationUrl } from '../lib/google-maps-url';
 import './GuideEntryDetailsPage.css';
 
 export function GuideEntryDetailsPage({ category, entryId }: { category: 'Food & drink' | 'Places to see'; entryId: string }) {
@@ -83,6 +85,12 @@ export function GuideEntryDetailsPage({ category, entryId }: { category: 'Food &
   const curatedPhoto = curatedPlacePhotos[entry.id];
   const photoUrl = entry.imageUrl ?? curatedPhoto?.imageUrl;
   const photoAlt = entry.imageAlt ?? curatedPhoto?.imageAlt ?? entry.name;
+  const mapUrl = googleMapsLocationUrl({
+    name: entry.name,
+    address: entry.location,
+    ...(entry.position && isPointInBangkok(entry.position) ? { position: entry.position } : {}),
+    searchQuery: [entry.name, entry.location, 'Bangkok', 'Thailand'].filter(Boolean).join(', '),
+  });
 
   return (
     <AppShell
@@ -102,7 +110,7 @@ export function GuideEntryDetailsPage({ category, entryId }: { category: 'Food &
         {entry.officialSource && entry.link && <p className="guide-entry-detail__source"><a href={entry.link} target="_blank" rel="noreferrer">{entry.officialSource} <ArrowUpRight size={14} aria-hidden="true" /></a></p>}
         <div className="guide-entry-detail__actions">
           <Link className="button-secondary" href={categoryPath}><ArrowLeft size={15} aria-hidden="true" /> Back to {category === 'Food & drink' ? 'restaurants' : 'attractions'}</Link>
-          <Link className="button-primary" href="/guide">Find on map <MapPin size={15} aria-hidden="true" /></Link>
+          <a className="button-primary" href={mapUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open ${entry.name} in Google Maps`} data-testid={`link-google-maps-${entry.id}`}>Open in Google Maps <MapPin size={15} aria-hidden="true" /></a>
         </div>
       </article>
     </AppShell>
