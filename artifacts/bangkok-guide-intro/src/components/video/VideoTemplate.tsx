@@ -53,7 +53,7 @@ export default function VideoTemplate({ durations = SCENE_DURATIONS, loop = true
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
-    audio.volume = 0.48;
+    audio.volume = 1;
     if (paused || bridgeAudio.paused) { audio.pause(); return; }
     if (previousSceneRef.current !== currentSceneKey) {
       previousSceneRef.current = currentSceneKey;
@@ -70,7 +70,7 @@ export default function VideoTemplate({ durations = SCENE_DURATIONS, loop = true
         <AnimatePresence mode="sync">
           {SceneComponent && <SceneComponent key={currentSceneKey} />}
         </AnimatePresence>
-        <audio ref={audioRef} src={`${import.meta.env.BASE_URL}audio/bg_music.mp3`} preload="auto" autoPlay muted={muted || bridgeAudio.muted} />
+        <audio ref={audioRef} src={`${import.meta.env.BASE_URL}audio/composite_audio.mp3`} preload="auto" autoPlay muted={muted || bridgeAudio.muted} />
       </VideoCanvas>
     </VideoPausedContext.Provider>
   );

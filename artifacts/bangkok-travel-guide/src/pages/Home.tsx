@@ -806,13 +806,7 @@ export default function Home() {
           <a href="#pricing" onClick={(event) => scrollToTarget(event, 'pricing')} aria-current={activeSection === 'pricing' ? 'page' : undefined} data-testid="link-pricing">{copy.pricingNav}</a>
           <Link href="/about" onClick={() => setMenuOpen(false)} aria-current={pathname === '/about' ? 'page' : undefined} data-testid="link-about">{copy.aboutNav}</Link>
           {!isTraveler && isLoaded && (
-            <>
-              <Link href="/guide/metro" onClick={() => setMenuOpen(false)} data-testid="link-home-guest-map">Guide</Link>
-              <Link href="/plan-a-trip" onClick={() => setMenuOpen(false)} data-testid="link-home-guest-plan-trip">Plan a trip</Link>
-            </>
-          )}
-          {isTraveler && (
-            <Link href="/guide/metro" onClick={() => setMenuOpen(false)} data-testid="link-dashboard">Guide</Link>
+            <Link href="/plan-a-trip" onClick={() => setMenuOpen(false)} data-testid="link-home-guest-plan-trip">Plan a trip</Link>
           )}
           {isTraveler && (
             <Link className="home-mobile-menu-link" href="/plan-a-trip" onClick={() => setMenuOpen(false)} data-testid="link-home-mobile-plan-trip">

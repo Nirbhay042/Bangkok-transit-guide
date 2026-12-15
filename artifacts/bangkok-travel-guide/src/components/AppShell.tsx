@@ -96,7 +96,6 @@ function HomeStyleMobileNavbar({ isTraveler, currentPath, customHeaderLinks, sit
         <a href="/#pricing" onClick={(event) => { event.preventDefault(); goToHomeSection('pricing'); }}>Pricing</a>
         <Link href="/about" onClick={() => setMenuOpen(false)} aria-current={currentPath === '/about' ? 'page' : undefined}>About</Link>
         {customHeaderLinks.map((link) => <CustomNavigationLink key={`${link.label}-${link.href}`} link={link} onClick={() => setMenuOpen(false)} />)}
-        <Link href="/guide/metro" onClick={() => setMenuOpen(false)}>Guide</Link>
         <Link className="home-mobile-menu-link" href="/plan-a-trip" onClick={() => setMenuOpen(false)}>Plan a trip</Link>
       </nav>
     </header>
@@ -319,7 +318,6 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
         <nav ref={navRef} id="planner-main-navigation" className={`planner-nav${mobileNavOpen ? ' open' : ''}`} aria-label="Main navigation">
           {isLoaded && isSignedIn ? (
             <>
-              <Link href="/guide/metro" onClick={() => setMobileNavOpen(false)} data-testid="link-dashboard">Guide</Link>
               {travelerNavigationCategories.map((category) => (
                 <Link
                   key={category}
@@ -337,7 +335,6 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
             </>
           ) : (
             <>
-              <Link href="/guide/metro" onClick={() => setMobileNavOpen(false)} data-testid="link-public-map">Guide</Link>
               {travelerNavigationCategories.map((category) => (
                 <Link
                   key={category}
