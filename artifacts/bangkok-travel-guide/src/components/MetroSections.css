@@ -1759,4 +1759,4 @@ img.metro-timings-map { pointer-events: none; user-select: none; -webkit-user-dr
   }
 }
 
-.metro-map-endpoint { display: none; }
+.planner-shell--metro-sections.metro-timings-page .metro-map-endpoint { display: none; }

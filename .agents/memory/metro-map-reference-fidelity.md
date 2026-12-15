@@ -3,11 +3,11 @@ name: Metro map reference fidelity
 description: Latest map-source direction and preserving station labels while removing a map-image background.
 ---
 
-Preserve the stitched transit network's geometry, station positions, names, and original route palette. Use the solid dark navy across the map and Timing page, but preserve the Info article's original light background and leave the shared navbar unchanged. Keep route and English/Thai label contrast high, make the From–To route leg vivid, and retain large hollow route-colored station rings with dark centers. Selected From/To stations emit staggered route-colored water-wave ripples. Keep all map functions intact: map-only zoom/pan, station-name popups, selectable/copyable text, From/To highlighting, and endpoint pointers at mapped station positions.
+Preserve the stitched transit network's geometry, station positions, names, and original route palette. The latest Metro Timing reference uses a uniform pale-gray map with a separate From/To route rail on desktop and a stacked panel on phones. Clicking the first station dot sets From; clicking the next sets To. Selected stations emit staggered water-wave rings, without endpoint speech bubbles. Keep route and English/Thai label contrast high, and leave the Info article background and shared navbar unchanged.
 
-**Why:** The user clarified that the map background belongs on the Timing page, not the Info article; the shared navbar also remains unchanged. They requested clearer route colors, white labels, and a water-wave selection glow. The original stitched-map palette already matches the reference.
+**Why:** The user replaced the earlier dark-canvas direction with a route-planner demo recording, while reiterating that the Info article and shared navbar must not change.
 
-**How to apply:** Calibrate each line's station positions and bends against the latest raster; a single proportional resize may not align every line. Verify the route-color overlays and endpoint dots on the supplied image. Do not reuse coordinates from another map or reapply old PDF-specific removals automatically. Keep zoom scoped to the map viewport.
+**How to apply:** Scope the light layout and color changes to the Timing page. Keep station-click routing, map-only zoom/pan, selectable/copyable text, and From/To highlighting intact. Calibrate each line's station positions and bends against the latest raster; do not reuse coordinates from another map or reapply old PDF-specific removals automatically.
 
 Sparse small station labels need special care during background removal. General image cutouts can erase most labels even when they retain colored routes; a single global brightness threshold also loses faded labels.
 
