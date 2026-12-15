@@ -60,10 +60,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  background:
-    radial-gradient(ellipse at 72% 36%, rgb(75 111 126 / 22%), transparent 49%),
-    radial-gradient(ellipse at 16% 82%, rgb(49 91 108 / 20%), transparent 44%),
-    linear-gradient(140deg, #132231 0%, #1b2c3b 54%, #162632 100%);
+  background-color: #1e3046;
   user-select: text;
 }
 
@@ -77,14 +74,14 @@
 }
 
 .metro-schematic__station-halo {
-  fill: #192b39;
-  stroke: #192b39;
+  fill: #1e3046;
+  stroke: #1e3046;
   stroke-width: 2.4px;
 }
 
 .metro-schematic__station-center {
-  fill: #172735;
-  stroke: #172735;
+  fill: #1e3046;
+  stroke: #1e3046;
   stroke-width: 1px;
 }
 
@@ -169,6 +166,7 @@
   margin: 0;
   overflow: hidden;
   pointer-events: auto;
+  background-color: #1e3046;
 }
 
 .metro-schematic__embedded-frame {
@@ -177,12 +175,14 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
+  background-color: #1e3046;
 }
 
 .metro-schematic__svg--embedded {
   display: block;
   width: 100%;
   height: 100%;
+  background-color: #1e3046;
 }
 
 .metro-schematic__embedded-legend {

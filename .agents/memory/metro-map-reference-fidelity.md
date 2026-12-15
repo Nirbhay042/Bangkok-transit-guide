@@ -3,9 +3,9 @@ name: Metro map reference fidelity
 description: Latest map-source direction and preserving station labels while removing a map-image background.
 ---
 
-Preserve the stitched transit network's geometry, station positions, and names, but render the Metro page with a dark navy map background, high-contrast route colors, and hollow route-colored station rings with dark centers, following the user's latest visual reference. All map functions must remain intact: map-only zoom/pan, station-name popups, selectable/copyable text, From/To highlighting, and endpoint pointers at the mapped station positions.
+Preserve the stitched transit network's geometry, station positions, names, and original route palette. The full Metro pan/zoom viewport must use one solid dark navy background; show stronger opaque route strokes and large hollow route-colored station rings with dark centers, following the user's latest visual reference. Keep all map functions intact: map-only zoom/pan, station-name popups, selectable/copyable text, From/To highlighting, and endpoint pointers at mapped station positions.
 
-**Why:** The user first chose the stitched map geometry and later asked for a clearer dark treatment inspired by a transit-map screenshot. Geometry and station positions remain authoritative; visual line colors may use the brighter palette for contrast.
+**Why:** The user clarified that the uniform background must cover the entire zoomable area, and that route colors and station rings should match the supplied transit-map screenshot. The original stitched-map palette already matches the reference.
 
 **How to apply:** Calibrate each line's station positions and bends against the latest raster; a single proportional resize may not align every line. Verify the route-color overlays and endpoint dots on the supplied image. Do not reuse coordinates from another map or reapply old PDF-specific removals automatically. Keep zoom scoped to the map viewport.
 

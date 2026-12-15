@@ -409,7 +409,7 @@
   width: 100%;
   height: 100%;
   border: 0;
-  background: transparent;
+  background: #1e3046;
   box-shadow: none;
   object-fit: fill;
 }
@@ -425,6 +425,7 @@
 .metro-timings-map-frame {
   min-width: 0;
   position: relative;
+  background: #1e3046;
 }
 
 .metro-timings-map-wrap {
@@ -452,6 +453,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  background: #1e3046;
   overflow-anchor: none;
   scrollbar-width: none;
   cursor: grab;
@@ -468,6 +470,7 @@
   width: min(100%, 70svh, 598px);
   height: 100%;
   margin-inline: auto;
+  background: #1e3046;
 }
 
 .metro-timings-map-viewport.is-zoomed {
@@ -493,6 +496,7 @@
   width: 100%;
   margin-inline: auto;
   aspect-ratio: 2109 / 2400;
+  background: #1e3046;
   transform: translate3d(var(--map-pan-x, 0px), var(--map-pan-y, 0px), 0);
   transition: transform 160ms cubic-bezier(0.2, 0.75, 0.25, 1);
   will-change: transform;

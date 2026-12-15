@@ -30,24 +30,6 @@ const LINE_NAMES: Record<string, string> = {
   'APM Gold Line': 'APM Gold Line',
 };
 
-const MAP_LINE_COLORS: Record<string, string> = {
-  'MRT Pink Line': '#ef4d94',
-  'MRT Purple Line': '#b652df',
-  'MRT Blue Line': '#3268ff',
-  'MRT Yellow Line': '#f1cd2e',
-  'Sukhumvit Line': '#8bd34f',
-  'Silom Line': '#24b66c',
-  'BRT Bangkok': '#ffbc26',
-  'Airport City Line': '#f05b64',
-  'SRT Light Red Line': '#ff7775',
-  'SRT Dark Red Line': '#ff292f',
-  'APM Gold Line': '#e8c43d',
-};
-
-function mapLineColor(key: string, sourceColor: string) {
-  return MAP_LINE_COLORS[key] ?? sourceColor;
-}
-
 type MapSegment = {
   line: string;
   color: string;
@@ -106,8 +88,8 @@ function buildInterchangeConnectors(): MapInterchangeConnector[] {
       toName,
       from,
       to,
-      fromColor: mapLineColor(fromLine.key, fromLine.color),
-      toColor: mapLineColor(toLine.key, toLine.color),
+      fromColor: fromLine.color,
+      toColor: toLine.color,
     }];
   });
 }
@@ -127,8 +109,8 @@ function buildRouteInterchangeConnectors(route: RouteEdge[] | null): MapIntercha
       toName: edge.to,
       from: { name: edge.from, x: start.x, y: start.y },
       to: { name: edge.to, x: end.x, y: end.y },
-      fromColor: mapLineColor(previous.line, previous.color),
-      toColor: mapLineColor(next.line, next.color),
+      fromColor: previous.color,
+      toColor: next.color,
     }];
   });
 }
@@ -144,7 +126,7 @@ function buildLineSegments(line: MapLine): MapSegment[] {
     if (previousStation && points.length > 1) {
       segments.push({
         line: line.key,
-        color: mapLineColor(line.key, line.color),
+        color: line.color,
         from: previousStation,
         to: node.name,
         points,
@@ -170,8 +152,7 @@ function buildStationMarks(lines: MapLine[]): MapStationMark[] {
       colors: [],
     };
     if (!mark.names.includes(node.name)) mark.names.push(node.name);
-    const color = mapLineColor(line.key, line.color);
-    if (!mark.colors.includes(color)) mark.colors.push(color);
+    if (!mark.colors.includes(line.color)) mark.colors.push(line.color);
     marks.set(key, mark);
   }));
   return [...marks.values()];
@@ -382,8 +363,8 @@ export function MetroSchematicMap({
   const renderConnector = (connector: MapInterchangeConnector, active: boolean) => {
     const midX = (connector.from.x + connector.to.x) / 2;
     const midY = (connector.from.y + connector.to.y) / 2;
-    const opacity = activeRoute ? (active ? 1 : 0.16) : 0.92;
-    const strokeWidth = activeRoute && active ? 11 : 9;
+    const opacity = activeRoute ? (active ? 1 : 0.16) : 1;
+    const strokeWidth = activeRoute && active ? 12 : 10;
     return (
       <g
         key={connector.key}
@@ -396,7 +377,7 @@ export function MetroSchematicMap({
           y1={connector.from.y}
           x2={connector.to.x}
           y2={connector.to.y}
-          stroke="#192b39"
+          stroke="#1e3046"
           strokeWidth={strokeWidth + 3}
           strokeLinecap="round"
         />
@@ -461,10 +442,10 @@ export function MetroSchematicMap({
                   points={points}
                   fill="none"
                   stroke={segment.color}
-                  strokeWidth={activeRoute ? (active ? 11 : 8) : 9}
+                  strokeWidth={activeRoute ? (active ? 12 : 8) : 10}
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  opacity={activeRoute ? (active ? 1 : 0.16) : 0.92}
+                  opacity={activeRoute ? (active ? 1 : 0.16) : 1}
                   data-line={segment.line}
                   data-from={segment.from}
                   data-to={segment.to}
@@ -485,7 +466,7 @@ export function MetroSchematicMap({
           <g className="metro-schematic__stations">
             {MAP_STATIONS.map((station) => {
               const active = station.names.some((name) => selectedStations.has(normalizeStationName(name)));
-              const opacity = activeRoute ? (active ? 1 : 0.2) : 0.95;
+              const opacity = activeRoute ? (active ? 1 : 0.2) : 1;
               return (
                 <g
                   key={station.key}
@@ -523,19 +504,19 @@ export function MetroSchematicMap({
                       aria-hidden="true"
                     />
                   )}
-                  <circle cx={station.x} cy={station.y} r="9.5" className="metro-schematic__station-halo" />
+                  <circle cx={station.x} cy={station.y} r="14.5" className="metro-schematic__station-halo" />
                   <circle
                     cx={station.x}
                     cy={station.y}
-                    r={station.colors.length > 1 ? '6.8' : '6.1'}
+                    r={station.colors.length > 1 ? '12.8' : '12'}
                     fill={station.colors[0]}
                     stroke={station.colors.length > 1 ? station.colors[1] : 'none'}
-                    strokeWidth={station.colors.length > 1 ? '2.8' : '0'}
+                    strokeWidth={station.colors.length > 1 ? '2.2' : '0'}
                   />
                   <circle
                     cx={station.x}
                     cy={station.y}
-                    r="3.3"
+                    r="4.5"
                     className="metro-schematic__station-center"
                     pointerEvents="none"
                   />
@@ -554,7 +535,7 @@ export function MetroSchematicMap({
                   key={label.name}
                   className="metro-schematic__label"
                   textAnchor="middle"
-                  opacity={activeRoute ? (active ? 1 : 0.2) : 0.96}
+                  opacity={activeRoute ? (active ? 1 : 0.2) : 1}
                   data-station-label={label.name}
                   data-map-copy={label.name}
                 >
@@ -593,7 +574,7 @@ export function MetroSchematicMap({
                 const y = 25 + row * 36;
                 return (
                   <g key={line.key}>
-                    <line x1={x} y1={y} x2={x + 40} y2={y} stroke={mapLineColor(line.key, line.color)} />
+                    <line x1={x} y1={y} x2={x + 40} y2={y} stroke={line.color} />
                     <text x={x + 51} y={y + 7}>
                       {LINE_NAMES[line.key] ?? line.key}
                     </text>
@@ -609,7 +590,7 @@ export function MetroSchematicMap({
           <div className="metro-schematic__legend" aria-label="Transit line legend">
             {STITCHED_MAP_LINES.map((line) => (
               <div className="metro-schematic__legend-item" key={line.key}>
-                <span className="metro-schematic__legend-line" style={{ backgroundColor: mapLineColor(line.key, line.color) }} aria-hidden="true" />
+                <span className="metro-schematic__legend-line" style={{ backgroundColor: line.color }} aria-hidden="true" />
                 <span>{LINE_NAMES[line.key] ?? line.key}</span>
               </div>
             ))}
