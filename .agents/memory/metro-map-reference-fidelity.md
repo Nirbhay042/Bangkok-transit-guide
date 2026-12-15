@@ -3,9 +3,9 @@ name: Metro map reference fidelity
 description: Latest map-source direction and preserving station labels while removing a map-image background.
 ---
 
-Use the user's latest stitched transit-map image as the visible map, with its background removed. Preserve the supplied layout, route colors, and names. All map functions must work on that map: map-only zoom/pan, station-name popups, selectable/copyable text, From/To highlighting, and endpoint pointers at the mapped station dots.
+Preserve the stitched transit network's geometry, station positions, and names, but render the Metro page with a dark navy map background, high-contrast route colors, and hollow route-colored station rings with dark centers, following the user's latest visual reference. All map functions must remain intact: map-only zoom/pan, station-name popups, selectable/copyable text, From/To highlighting, and endpoint pointers at the mapped station positions.
 
-**Why:** The user explicitly asked to replace the previous map with their newly uploaded stitched map and impose all existing functions on it. This supersedes earlier instructions to redraw screenshots natively and the old PDF-specific exclusions.
+**Why:** The user first chose the stitched map geometry and later asked for a clearer dark treatment inspired by a transit-map screenshot. Geometry and station positions remain authoritative; visual line colors may use the brighter palette for contrast.
 
 **How to apply:** Calibrate each line's station positions and bends against the latest raster; a single proportional resize may not align every line. Verify the route-color overlays and endpoint dots on the supplied image. Do not reuse coordinates from another map or reapply old PDF-specific removals automatically. Keep zoom scoped to the map viewport.
 
