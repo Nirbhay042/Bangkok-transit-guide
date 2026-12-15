@@ -1075,7 +1075,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
     <AppShell
       eyebrow=""
       title=""
-      className={`planner-shell--metro-sections${section === 'info' ? ' metro-info-page' : ''}`}
+      className={`planner-shell--metro-sections${section === 'info' ? ' metro-info-page' : ' metro-timings-page'}`}
       hideFooter={section === 'timings'}
     >
       <h1 className="sr-only">

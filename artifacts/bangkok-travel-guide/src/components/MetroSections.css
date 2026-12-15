@@ -409,7 +409,7 @@
   width: 100%;
   height: 100%;
   border: 0;
-  background: #1e3046;
+  background: #e5e6e6;
   box-shadow: none;
   object-fit: fill;
 }
@@ -425,7 +425,7 @@
 .metro-timings-map-frame {
   min-width: 0;
   position: relative;
-  background: #1e3046;
+  background: #e5e6e6;
 }
 
 .metro-timings-map-wrap {
@@ -453,7 +453,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #1e3046;
+  background: #e5e6e6;
   overflow-anchor: none;
   scrollbar-width: none;
   cursor: grab;
@@ -470,7 +470,7 @@
   width: min(100%, 70svh, 598px);
   height: 100%;
   margin-inline: auto;
-  background: #1e3046;
+  background: #e5e6e6;
 }
 
 .metro-timings-map-viewport.is-zoomed {
@@ -496,7 +496,7 @@
   width: 100%;
   margin-inline: auto;
   aspect-ratio: 2109 / 2400;
-  background: #1e3046;
+  background: #e5e6e6;
   transform: translate3d(var(--map-pan-x, 0px), var(--map-pan-y, 0px), 0);
   transition: transform 160ms cubic-bezier(0.2, 0.75, 0.25, 1);
   will-change: transform;
@@ -1438,3 +1438,325 @@ img.metro-timings-map { pointer-events: none; user-select: none; -webkit-user-dr
   }
 }
 .metro-map-endpoint.is-to::after { border-top-color: #b8337f; border-bottom-color: #b8337f; }
+
+/* The Metro planner keeps its search and route details in a fixed left rail. */
+.planner-shell--metro-sections.metro-timings-page {
+  display: flex;
+  min-height: calc(100svh - 64px);
+  flex-direction: column;
+  background: #e5e6e6;
+  color: #20232a;
+}
+
+.planner-shell--metro-sections.metro-timings-page > .planner-main {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  flex: 1 1 auto;
+  margin: 0;
+  padding: 0 !important;
+  background: #e5e6e6 !important;
+  color: #20232a;
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-sections {
+  position: absolute;
+  z-index: 8;
+  top: 0;
+  left: 0;
+  display: flex;
+  box-sizing: border-box;
+  width: clamp(280px, 18vw, 360px);
+  min-height: 48px;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 7px 10px;
+  border: 0;
+  border-bottom: 1px solid #d9dce1;
+  border-radius: 0;
+  background: #f5f5f4;
+  box-shadow: none;
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-sections a {
+  min-height: 34px;
+  color: #55535c;
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-sections a:hover,
+.planner-shell--metro-sections.metro-timings-page .metro-sections a.is-active {
+  background: #fff;
+  color: #5630bd;
+  box-shadow: 0 1px 4px rgb(34 34 40 / 12%);
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-timings-layout {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: calc(100svh - 64px);
+  min-height: 460px;
+  grid-template-columns: clamp(280px, 18vw, 360px) minmax(0, 1fr);
+  margin: 0;
+  overflow: hidden;
+  background: #e5e6e6;
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-timings-search-column {
+  position: relative;
+  top: auto;
+  left: auto;
+  z-index: 5;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  overflow: auto;
+  padding: 58px 12px 16px;
+  border-right: 1px solid #d0d3d8;
+  background: #f7f7f6;
+  box-shadow: 4px 0 12px rgb(30 35 44 / 5%);
+  transform: none;
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-timings-search {
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-station-field__label {
+  color: #6b7078;
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-map-copy-status {
+  position: absolute;
+  z-index: 4;
+  right: 14px;
+  bottom: 10px;
+  left: calc(clamp(280px, 18vw, 360px) + 14px);
+  box-sizing: border-box;
+  width: auto;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: rgb(255 255 255 / 75%);
+  color: #46505b;
+  pointer-events: none;
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-timings-map-wrap {
+  position: relative;
+  top: auto;
+  left: auto;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #e5e6e6;
+  transform: none;
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-timings-map-frame,
+.planner-shell--metro-sections.metro-timings-page .metro-timings-map-viewport,
+.planner-shell--metro-sections.metro-timings-page .metro-timings-map-fit,
+.planner-shell--metro-sections.metro-timings-page .metro-timings-map-canvas {
+  background-color: #e5e6e6;
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-timings-map-fit {
+  width: min(100%, 84svh, 740px);
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-route-summary {
+  border-color: #d8dce2;
+  background: #fff;
+  color: #20232a;
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-route-metric {
+  border-color: #e0e3e7;
+  background: #f3f4f5;
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-route-summary__line {
+  width: 5px;
+  height: 30px;
+  filter: saturate(1.55) brightness(1.22) drop-shadow(0 0 2px currentColor);
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-route-summary__alternate {
+  border-color: #d8dce2;
+  background: #f5f6f8;
+  color: #26313e;
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-route-summary__alternate:hover {
+  border-color: #9ba5b2;
+  background: #eceff3;
+  color: #171d25;
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-route-fare {
+  border-color: #d8dce2;
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-route-data-status.is-error {
+  color: #a61b1b;
+}
+
+/* Preserve the Info page's original light tabs and article canvas. */
+.planner-shell--metro-sections.metro-info-page .metro-sections {
+  position: relative;
+  width: max-content;
+  max-width: 100%;
+  min-height: 0;
+  margin: 0 auto 14px;
+  border: 1px solid var(--bkk-line, #e2ddef);
+  border-radius: 12px;
+  background: #f7f6fa;
+  box-shadow: none;
+}
+
+.planner-shell--metro-sections.metro-info-page .metro-sections a {
+  color: #514b5b;
+}
+
+.planner-shell--metro-sections.metro-info-page .metro-sections a:hover,
+.planner-shell--metro-sections.metro-info-page .metro-sections a.is-active {
+  background: #fff;
+  color: #5630bd;
+  box-shadow: 0 2px 7px rgb(44 31 75 / 10%);
+}
+
+@media (max-width: 760px) {
+  .planner-shell--metro-sections.metro-timings-page {
+    min-height: auto;
+  }
+
+  .planner-shell--metro-sections.metro-timings-page > .planner-main {
+    min-height: 0;
+  }
+
+  .planner-shell--metro-sections.metro-timings-page .metro-sections {
+    position: relative;
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: 5px 8px;
+    border-bottom: 1px solid #d9dce1;
+  }
+
+  .planner-shell--metro-sections.metro-timings-page .metro-timings-layout {
+    display: grid;
+    height: auto;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(400px, calc(100svh - 260px));
+    overflow: visible;
+  }
+
+  .planner-shell--metro-sections.metro-timings-page .metro-timings-search-column {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    z-index: 5;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    padding: 12px 12px 14px;
+    overflow: visible;
+    border: 0;
+    border-bottom: 1px solid #d0d3d8;
+    background: #f7f7f6;
+    box-shadow: none;
+    pointer-events: auto;
+  }
+
+  .planner-shell--metro-sections.metro-timings-page .metro-timings-search-column > * {
+    pointer-events: auto;
+  }
+
+  .planner-shell--metro-sections.metro-timings-page .metro-timings-search {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    padding: 0;
+  }
+
+  .planner-shell--metro-sections.metro-timings-page .metro-timings-map-wrap {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    width: 100%;
+    height: max(400px, calc(100svh - 260px));
+    transform: none;
+  }
+
+  .planner-shell--metro-sections.metro-timings-page .metro-timings-map-frame {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    aspect-ratio: auto;
+    max-height: none;
+  }
+
+  .planner-shell--metro-sections.metro-timings-page .metro-timings-map-viewport {
+    padding-top: 0;
+  }
+
+  .planner-shell--metro-sections.metro-timings-page .metro-map-copy-status {
+    right: 8px;
+    bottom: 8px;
+    left: 8px;
+  }
+
+  .planner-shell--metro-sections.metro-timings-page .metro-route-sheet {
+    position: relative;
+    top: auto;
+    right: auto;
+    left: auto;
+    width: 100%;
+    max-height: none;
+    border-color: #d8dce2;
+    background: #fff;
+    box-shadow: 0 8px 24px rgb(31 41 55 / 22%);
+  }
+
+  .planner-shell--metro-sections.metro-timings-page .metro-route-sheet__toggle,
+  .planner-shell--metro-sections.metro-timings-page .metro-route-sheet__stations strong,
+  .planner-shell--metro-sections.metro-timings-page .metro-route-sheet__preview-metrics strong,
+  .planner-shell--metro-sections.metro-timings-page .metro-route-detail-list__station-copy strong,
+  .planner-shell--metro-sections.metro-timings-page .metro-route-detail-list__transfer strong {
+    color: #20232a;
+  }
+
+  .planner-shell--metro-sections.metro-timings-page .metro-route-sheet__preview-metrics small,
+  .planner-shell--metro-sections.metro-timings-page .metro-route-detail-list__station-copy small,
+  .planner-shell--metro-sections.metro-timings-page .metro-route-detail-list__line-name,
+  .planner-shell--metro-sections.metro-timings-page .metro-route-detail-list__transfer small {
+    color: #606873;
+  }
+
+  .planner-shell--metro-sections.metro-timings-page .metro-route-detail-list__station {
+    border-color: #e0e3e7;
+  }
+
+  .planner-shell--metro-sections.metro-timings-page .metro-route-detail-list__transfer {
+    border-color: #e0e3e7;
+    background: #f3f4f5;
+  }
+
+  .planner-shell--metro-sections.metro-timings-page .metro-route-sheet__actions button {
+    border-color: #ccd2da;
+    background: #f3f4f5;
+    color: #252b33;
+  }
+}
+
+.metro-map-endpoint { display: none; }

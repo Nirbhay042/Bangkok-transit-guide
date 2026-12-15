@@ -383,7 +383,7 @@ export function MetroSchematicMap({
           y1={connector.from.y}
           x2={connector.to.x}
           y2={connector.to.y}
-          stroke="#1e3046"
+          stroke="#e5e6e6"
           strokeWidth={strokeWidth + 3}
           strokeLinecap="round"
         />
@@ -473,7 +473,7 @@ export function MetroSchematicMap({
             {MAP_STATIONS.map((station) => {
               const active = station.names.some((name) => selectedStations.has(normalizeStationName(name)));
               const isSelected = station.names.some((name) => rippleStationNames.has(normalizeStationName(name)));
-              const opacity = activeRoute ? (active ? 1 : 0.35) : 1;
+              const opacity = activeRoute ? (active ? 1 : 0.22) : 1;
               return (
                 <g
                   key={station.key}

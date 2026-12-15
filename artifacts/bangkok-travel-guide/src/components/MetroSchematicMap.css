@@ -60,7 +60,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  background-color: #1e3046;
+  background-color: #e5e6e6;
   user-select: text;
 }
 
@@ -74,15 +74,15 @@
 }
 
 .metro-schematic__station-halo {
-  fill: #1e3046;
-  stroke: #1e3046;
-  stroke-width: 2.4px;
+  fill: #e5e6e6;
+  stroke: #f7f7f6;
+  stroke-width: 2.6px;
 }
 
 .metro-schematic__station-center {
-  fill: #1e3046;
-  stroke: #1e3046;
-  stroke-width: 1px;
+  fill: #e5e6e6;
+  stroke: #f7f7f6;
+  stroke-width: 1.2px;
 }
 
 .metro-schematic__station-ring {
@@ -127,8 +127,21 @@
 }
 
 .metro-schematic__station-mark:focus-visible .metro-schematic__station-halo {
-  stroke: #f7f9fc;
-  stroke-width: 3px;
+  stroke: #fff;
+  stroke-width: 4px;
+}
+
+.metro-schematic__station-mark[data-station-selected="true"] .metro-schematic__station-halo {
+  fill: #e5e6e6;
+  stroke: #1685e8;
+  stroke-width: 4px;
+  filter: drop-shadow(0 0 5px rgb(22 133 232 / 70%));
+}
+
+.metro-schematic__station-mark[data-station-selected="true"] .metro-schematic__station-center {
+  fill: #1685e8;
+  stroke: #fff;
+  stroke-width: 1.6px;
 }
 
 .metro-schematic__routes {
@@ -141,17 +154,17 @@
 }
 
 .metro-schematic__label {
-  fill: #ffffff;
+  fill: #202328;
   font: 800 18px/1 var(--app-font-sans, sans-serif);
   paint-order: stroke fill;
-  stroke: #1e3046;
+  stroke: #e5e6e6;
   stroke-linejoin: round;
   stroke-width: 5px;
   user-select: text;
 }
 
 .metro-schematic__label-thai {
-  fill: #f1f5f9;
+  fill: #5f6871;
   font-size: 15px;
   font-weight: 700;
 }
@@ -198,7 +211,7 @@
   margin: 0;
   overflow: hidden;
   pointer-events: auto;
-  background-color: #1e3046;
+  background-color: #e5e6e6;
 }
 
 .metro-schematic__embedded-frame {
@@ -207,14 +220,14 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background-color: #1e3046;
+  background-color: #e5e6e6;
 }
 
 .metro-schematic__svg--embedded {
   display: block;
   width: 100%;
   height: 100%;
-  background-color: #1e3046;
+  background-color: #e5e6e6;
 }
 
 .metro-schematic__embedded-legend {
@@ -229,10 +242,10 @@
 }
 
 .metro-schematic__embedded-legend text {
-  fill: #ffffff;
+  fill: #202328;
   font: 600 22px/1 var(--app-font-sans, sans-serif);
   paint-order: stroke fill;
-  stroke: #1e3046;
+  stroke: #e5e6e6;
   stroke-linejoin: round;
   stroke-width: 3px;
 }
