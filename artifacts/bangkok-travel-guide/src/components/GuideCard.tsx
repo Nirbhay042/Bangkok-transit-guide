@@ -285,7 +285,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
         {entry.directoryMetadata.foodPreference && <p><strong>Food preference:</strong> {entry.directoryMetadata.foodPreference}</p>}
         {entry.directoryMetadata.openingHours && <p><strong>Hours:</strong> {entry.directoryMetadata.openingHours}</p>}
         {entry.directoryMetadata.rating && <p><strong>Listing rating:</strong> {entry.directoryMetadata.rating}{entry.directoryMetadata.reviewCount ? ` (${entry.directoryMetadata.reviewCount} reviews)` : ''}</p>}
-        {(entry.directoryMetadata.serialNumber !== undefined
+        {!isFoodCard && (entry.directoryMetadata.serialNumber !== undefined
           || entry.directoryMetadata.servicesNotes
           || entry.directoryMetadata.phoneNumber
           || entry.directoryMetadata.postalCode
