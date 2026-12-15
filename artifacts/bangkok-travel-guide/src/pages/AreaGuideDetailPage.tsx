@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { Link } from 'wouter';
-import { ArrowLeft, ArrowUpRight, Clock3, ExternalLink, MapPin, Navigation, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Clock3, ExternalLink, MapPin, Navigation, ShieldCheck, TrainFront, Plane, CalendarDays, Lightbulb } from 'lucide-react';
 import { getGetBangkokAreaGuideQueryKey, useGetBangkokAreaGuide } from '@workspace/api-client-react';
 import { AppShell, ErrorPanel, LoadingPanel } from '../components/AppShell';
 import { useLanguage } from '../i18n/LanguageProvider';
+import { getAreaGuideEditorial } from '../data/area-guide-editorial';
 
 function dateLabel(value?: string | null) {
   if (!value) return null;
@@ -25,6 +27,7 @@ export default function AreaGuideDetailPage({ slug }: { slug: string }) {
   const [activeCategory, setActiveCategory] = useState('All places');
   const categories = useMemo(() => ['All places', ...new Set((guide.data?.nearbyPlaces ?? []).map((place) => place.category))], [guide.data?.nearbyPlaces]);
   const localized = guide.data ? { ...guide.data, ...(guide.data.translations[locale] ?? {}) } : undefined;
+  const editorial = getAreaGuideEditorial(slug);
   const featuredPlaces = useMemo(() => {
     const featuredIds = new Set(guide.data?.featuredPlaceIds ?? []);
     return (guide.data?.nearbyPlaces ?? []).filter((place) =>
@@ -34,7 +37,7 @@ export default function AreaGuideDetailPage({ slug }: { slug: string }) {
 
   return (
     <AppShell eyebrow="Bangkok field guide" title="Area field notes" intro="Source-aware local orientation and nearby mapped places." className="area-guides-shell">
-      <div className="area-detail-page" data-testid="area-guide-detail">
+      <div className="area-detail-page" data-testid="area-guide-detail" style={editorial ? { '--area-accent': editorial.accent, '--area-accent-soft': editorial.accentSoft } as CSSProperties : undefined}>
         <Link className="area-back-link" href="/guide/areas" data-testid="link-back-area-directory"><ArrowLeft size={16} />All area guides</Link>
         {guide.isLoading ? <LoadingPanel label="Loading area guide and nearby map data" /> : guide.isError || !localized ? (
           <ErrorPanel message="This area guide is unavailable. It may have been unpublished or the request may have failed." retry={() => void guide.refetch()} />
@@ -43,11 +46,44 @@ export default function AreaGuideDetailPage({ slug }: { slug: string }) {
             <header className="area-detail-header">
               <div>
                 <div className="area-detail-meta"><span className={`area-verification is-${localized.verificationStatus}`} data-testid="status-area-verification"><ShieldCheck size={14} />{verifyText(localized.verificationStatus)}</span><span className="area-coordinate" data-testid="text-area-coordinates">{localized.latitude.toFixed(4)}°N · {localized.longitude.toFixed(4)}°E</span></div>
+                {editorial && <p className="area-detail-header__label">{editorial.shortLabel}</p>}
                 <h2>{localized.name}</h2>
                 <p className="area-detail-lede" data-testid="text-area-guide-summary">{localized.summary}</p>
               </div>
               <a className="area-map-link" href={OSMUrl(localized.latitude, localized.longitude)} target="_blank" rel="noopener noreferrer" data-testid="link-area-openstreetmap"><MapPin size={16} />Open map <ArrowUpRight size={15} /></a>
             </header>
+            {editorial && <section className="area-editorial-hero" aria-label={`${localized.name} local field notes`}>
+              <figure className="area-editorial-photo">
+                <img src={editorial.image.src} alt={editorial.image.alt} data-testid="img-area-guide-photo" />
+              </figure>
+              <div className="area-editorial-hero__note">
+                <span className="area-editorial-index">FIELD NOTE / {slug.toUpperCase()}</span>
+                <p>Start with the station, then make the last stretch on its own terms.</p>
+                <div><MapPin size={15} /><span>{localized.latitude.toFixed(4)}°N · {localized.longitude.toFixed(4)}°E</span></div>
+              </div>
+            </section>}
+            {editorial && <div className="area-editorial-grid">
+              <section className="area-editorial-panel area-editorial-panel--stations" aria-labelledby="area-stations-heading">
+                <div className="area-editorial-panel__heading"><span className="area-editorial-icon"><TrainFront size={17} /></span><div><p className="area-kicker">RAIL FIRST</p><h3 id="area-stations-heading">Nearby stations</h3></div></div>
+                <ul className="area-editorial-list">{editorial.stationNotes.map((station) => <li key={station.name}><strong>{station.name}</strong><span className="area-editorial-line">{station.line}</span><p>{station.note}</p></li>)}</ul>
+              </section>
+              <section className="area-editorial-panel area-editorial-panel--airports" aria-labelledby="area-airports-heading">
+                <div className="area-editorial-panel__heading"><span className="area-editorial-icon"><Plane size={17} /></span><div><p className="area-kicker">FROM THE AIRPORT</p><h3 id="area-airports-heading">Arrival routes</h3></div></div>
+                <ul className="area-editorial-list">{editorial.airportNotes.map((airport) => <li key={airport.airport}><strong>{airport.airport}</strong><p>{airport.connection}</p></li>)}</ul>
+              </section>
+              <section className="area-editorial-panel area-editorial-panel--places" aria-labelledby="area-places-heading">
+                <div className="area-editorial-panel__heading"><span className="area-editorial-icon"><MapPin size={17} /></span><div><p className="area-kicker">WORTH A LOOK</p><h3 id="area-places-heading">Places to visit</h3></div></div>
+                <ul className="area-editorial-place-list">{editorial.places.map((place) => <li key={place.name}><div><strong>{place.name}</strong>{place.link && <a href={place.link} target="_blank" rel="noopener noreferrer" aria-label={`Visit the official site for ${place.name}`}><ArrowUpRight size={14} /></a>}</div><p>{place.note}</p></li>)}</ul>
+              </section>
+              <section className="area-editorial-panel area-editorial-panel--moment" aria-labelledby="area-moment-heading">
+                <div className="area-editorial-panel__heading"><span className="area-editorial-icon"><CalendarDays size={17} /></span><div><p className="area-kicker">TIMING & LOCAL RHYTHM</p><h3 id="area-moment-heading">{editorial.localMoment.title}</h3></div></div>
+                <p className="area-editorial-moment-note">{editorial.localMoment.note}</p>
+              </section>
+              <section className="area-editorial-panel area-editorial-panel--practical" aria-labelledby="area-practical-heading">
+                <div className="area-editorial-panel__heading"><span className="area-editorial-icon"><Lightbulb size={17} /></span><div><p className="area-kicker">BEFORE YOU SET OUT</p><h3 id="area-practical-heading">Practical details</h3></div></div>
+                <ul className="area-editorial-tips">{editorial.practicalNotes.map((tip) => <li key={tip}>{tip}</li>)}</ul>
+              </section>
+            </div>}
             <div className="area-detail-columns">
               <div className="area-detail-main">
                 <section className="area-detail-section" aria-labelledby="area-about-heading">
@@ -76,6 +112,7 @@ export default function AreaGuideDetailPage({ slug }: { slug: string }) {
               <aside className="area-detail-aside">
                 <div className="area-aside-card"><span className="area-aside-card__index">01 / SOURCES</span><h3>Check the trail</h3>
                   {localized.sources.length ? <ul className="area-source-list">{localized.sources.map((source, index) => <li key={`${source.name}-${index}`} data-testid={`source-area-${index}`}><span>{source.name}</span>{source.checkedAt ? <small>Checked {dateLabel(source.checkedAt)}</small> : <small>Source does not provide a checked date.</small>}{source.url && <a href={source.url} target="_blank" rel="noopener noreferrer">Visit source <ArrowUpRight size={13} /></a>}</li>)}</ul> : <p>No editorial sources are listed for this guide yet.</p>}
+                  {editorial && <div className="area-reference-trail"><p>LOCAL REFERENCE LINKS</p><ul>{editorial.sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.name}<ArrowUpRight size={13} /></a></li>)}</ul></div>}
                 </div>
                 <div className="area-aside-card area-aside-card--tint"><span className="area-aside-card__index">02 / LAST REVIEW</span><h3>Guide status</h3><p>{localized.verifiedAt ? `Verification recorded ${dateLabel(localized.verifiedAt)}.` : 'No verification date has been recorded.'}</p><p>Guide updated {dateLabel(localized.updatedAt) ?? 'date unavailable'}.</p></div>
               </aside>

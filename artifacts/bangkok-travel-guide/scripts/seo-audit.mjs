@@ -36,13 +36,14 @@ for (const route of [
   '/guide/metro',
   '/guide/metro/info',
   '/guide',
+  '/guide/areas',
   '/plan-a-trip',
 ]) {
   if (getRouteMarkup(route).includes('FeatureAccessGate')) {
     throw new Error(`Public read-only guide is still gated behind sign-in: ${route}`);
   }
 }
-for (const route of ['/guide/areas', '/profile', '/subscribe', '/plan-a-trip/:id']) {
+for (const route of ['/profile', '/subscribe', '/plan-a-trip/:id']) {
   if (!getRouteMarkup(route).includes('FeatureAccessGate')) {
     throw new Error(`A protected interactive or account route lost its sign-in gate: ${route}`);
   }
@@ -65,9 +66,20 @@ for (const prompt of [
     throw new Error(`Public guide write action lost its sign-in prompt: ${prompt}`);
   }
 }
-for (const route of ['/guide/restaurants', '/guide/markets', '/guide/attractions', '/guide/metro', '/guide/metro/info', '/guide', '/plan-a-trip']) {
+for (const route of ['/guide/restaurants', '/guide/markets', '/guide/attractions', '/guide/metro', '/guide/metro/info', '/guide', '/guide/areas', '/plan-a-trip']) {
   if (!urls.some((url) => new URL(url).pathname.replace(/\/+$/, '') === route)) {
     throw new Error(`Expected public page is missing from the sitemap: ${route}`);
+  }
+}
+const areaGuideSlugs = ['siam', 'sukhumvit', 'silom', 'asok', 'chatuchak', 'pratunam', 'riverside', 'thonglor'];
+for (const slug of areaGuideSlugs) {
+  const route = `/guide/areas/${slug}`;
+  if (!urls.some((url) => new URL(url).pathname.replace(/\/+$/, '') === route)) {
+    throw new Error(`Expected area guide is missing from the sitemap: ${route}`);
+  }
+  const html = await readFile(path.join(outputRoot, route.slice(1), 'index.html'), 'utf8');
+  if (!html.includes('Nearby rail stations') || !html.includes('From the airports') || !html.includes('Places to visit')) {
+    throw new Error(`Area guide is missing its public planning content: ${route}`);
   }
 }
 for (const oldRoute of ['/guide/food', '/guide/streets', '/guide/places', '/guide/metro/timings', '/map', '/dashboard', '/trips']) {
@@ -195,7 +207,7 @@ for (const url of urls) {
   }
 }
 
-for (const route of ['/sign-in', '/sign-up', '/map', '/dashboard', '/profile', '/settings', '/trips', '/notifications', '/moderation', '/community', '/photos', '/shared-trips', '/subscribe', '/guide/areas', '/guide/metro/timings']) {
+for (const route of ['/sign-in', '/sign-up', '/map', '/dashboard', '/profile', '/settings', '/trips', '/notifications', '/moderation', '/community', '/photos', '/shared-trips', '/subscribe', '/guide/metro/timings']) {
   const html = await readFile(path.join(outputRoot, route.slice(1), 'index.html'), 'utf8');
   if (!html.includes("window.location.hostname.toLowerCase() !== 'bangkoktransitguide.replit.app'")) {
     throw new Error(`Missing Replit-alias redirect guard on private route ${route}`);

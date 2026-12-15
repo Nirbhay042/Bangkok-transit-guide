@@ -15,9 +15,11 @@ test("the area-guide contract includes all eight requested Bangkok areas and sou
   assert.match(spec, /nearbyFetchedAt/);
   assert.match(spec, /verificationStatus/);
   assert.match(publicRoutes, /searchNearbyMapPlaces/);
-  assert.match(publicRoutes, /router\.get\("\/areas", requireAuth/);
-  assert.match(publicRoutes, /router\.get\("\/areas\/:slug", requireAuth/);
-  assert.match(publicRoutes, /requireAdmin/);
+  assert.match(publicRoutes, /router\.get\("\/areas", async/);
+  assert.match(publicRoutes, /router\.get\("\/areas\/:slug", async/);
+  assert.match(publicRoutes, /Cache-Control", "public, max-age=120/);
+  assert.match(publicRoutes, /Cache-Control", "public, max-age=60/);
+  assert.match(publicRoutes, /router\.get\("\/admin\/areas", requireAuth, requireAdmin/);
   assert.match(publicRoutes, /sameOrigin/);
   assert.match(publicRoutes, /verified guide needs a verification date and at least one source/);
   assert.match(publicRoutes, /siteContentVersionsTable/);

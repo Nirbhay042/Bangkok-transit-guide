@@ -98,10 +98,10 @@ async function applyAreaDetailLimit(req: Request, res: Response): Promise<boolea
   }
 }
 
-router.get("/areas", requireAuth, async (req, res): Promise<void> => {
+router.get("/areas", async (req, res): Promise<void> => {
   try {
     const areas = combineAreaGuides(await readStoredAreaGuides(), false).map(asPublicArea);
-    res.setHeader("Cache-Control", "private, max-age=120, stale-while-revalidate=600");
+    res.setHeader("Cache-Control", "public, max-age=120, stale-while-revalidate=600");
     res.json(ListBangkokAreaGuidesResponse.parse({ areas }));
   } catch (error) {
     req.log.error({ err: error }, "Bangkok area guide list failed");
@@ -109,7 +109,7 @@ router.get("/areas", requireAuth, async (req, res): Promise<void> => {
   }
 });
 
-router.get("/areas/:slug", requireAuth, async (req, res): Promise<void> => {
+router.get("/areas/:slug", async (req, res): Promise<void> => {
   const params = GetBangkokAreaGuideParams.safeParse(req.params);
   if (!params.success || !safeAreaSlug.test(params.data.slug)) {
     res.status(400).json({ error: "Choose a valid Bangkok area." });
@@ -153,7 +153,7 @@ router.get("/areas/:slug", requireAuth, async (req, res): Promise<void> => {
       nearbyFetchedAt,
       nearbyNotice,
     };
-    res.setHeader("Cache-Control", "private, max-age=60, stale-while-revalidate=300");
+    res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
     res.json(GetBangkokAreaGuideResponse.parse(detail));
   } catch (error) {
     req.log.error({ err: error, areaSlug: params.data.slug }, "Bangkok area guide detail failed");

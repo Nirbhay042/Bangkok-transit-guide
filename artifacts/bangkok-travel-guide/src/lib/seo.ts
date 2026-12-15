@@ -1,4 +1,5 @@
 import { guideEntries, type GuideEntry } from '../data/guide';
+import { areaGuideEditorial, type AreaGuideEditorial, type AreaGuideSlug } from '../data/area-guide-editorial';
 
 export const SITE_ORIGIN = 'https://bangkoktransitguide.com';
 export const DEFAULT_SOCIAL_IMAGE = `${SITE_ORIGIN}/og-image.png`;
@@ -32,6 +33,11 @@ export type SeoPageDefinition = {
   note?: string;
   indexable?: boolean;
 };
+
+export type SeoAreaGuideEntry = AreaGuideEditorial & { slug: AreaGuideSlug };
+
+export const AREA_GUIDE_SEO_ENTRIES = (Object.entries(areaGuideEditorial) as [AreaGuideSlug, AreaGuideEditorial][])
+  .map(([slug, editorial]) => ({ ...editorial, slug }));
 
 export const SEO_PAGES: SeoPageDefinition[] = [
   {
@@ -104,6 +110,13 @@ export const SEO_PAGES: SeoPageDefinition[] = [
     description: 'Discover Bangkok temples, parks, museums, and other attractions, with location details and nearby transit notes where available.',
     heading: 'Bangkok Attractions',
     intro: 'Browse Bangkok attractions by place, area, and available transit information. Each guide includes the practical details currently available for that location.',
+  },
+  {
+    path: '/guide/areas',
+    title: 'Bangkok Neighborhood Guides | Bangkok Transit Guide',
+    description: 'Choose a Bangkok neighborhood with practical station, airport, attraction, local timing and visitor advice for eight central areas.',
+    heading: 'Bangkok Neighborhood Guides',
+    intro: 'Compare eight Bangkok areas by rail access, nearby sights, airport connections and the small details that make a visit easier.',
   },
   {
     path: '/guide',
@@ -185,6 +198,7 @@ export type ResolvedSeoPage = {
   note?: string;
   indexable: boolean;
   entry?: GuideEntry;
+  areaGuide?: SeoAreaGuideEntry;
 };
 
 export function getSeoPage(pathname: string): ResolvedSeoPage {
@@ -201,6 +215,37 @@ export function getSeoPage(pathname: string): ResolvedSeoPage {
       canonicalPath: path,
       indexable: staticPage.indexable !== false,
     };
+  }
+
+  const areaGuideMatch = path.match(/^\/guide\/areas\/([^/]+)$/);
+  if (areaGuideMatch) {
+    let slug = areaGuideMatch[1];
+    try {
+      slug = decodeURIComponent(slug);
+    } catch {
+      return {
+        path,
+        canonicalPath: path,
+        title: 'Guide details | Bangkok Transit Guide',
+        description: 'Explore practical Bangkok neighborhood guidance.',
+        heading: 'Bangkok Transit Guide',
+        intro: 'Explore practical Bangkok neighborhood guidance.',
+        indexable: false,
+      };
+    }
+    const areaGuide = AREA_GUIDE_SEO_ENTRIES.find((candidate) => candidate.slug === slug);
+    if (areaGuide) {
+      return {
+        path,
+        canonicalPath: path,
+        title: `${areaGuide.name} Bangkok Area Guide | Bangkok Transit Guide`,
+        description: areaGuide.seoDescription,
+        heading: `${areaGuide.name} neighborhood guide`,
+        intro: areaGuide.seoDescription,
+        indexable: true,
+        areaGuide,
+      };
+    }
   }
 
   const entry = guideEntryForDetailPath(path);
@@ -237,11 +282,12 @@ export function getSeoPage(pathname: string): ResolvedSeoPage {
 
 export function buildStructuredData(page: ResolvedSeoPage) {
   const pageUrl = canonicalUrlForPath(page.canonicalPath);
-  const isCollectionPage = ['/guide/hotels', '/guide/restaurants', '/guide/markets', '/guide/attractions'].includes(page.path);
+  const isCollectionPage = ['/guide/hotels', '/guide/restaurants', '/guide/markets', '/guide/attractions', '/guide/areas'].includes(page.path);
   const breadcrumbs = page.path === '/'
     ? [{ name: 'Home', path: '/' }]
     : [
         { name: 'Home', path: '/' },
+        ...(page.areaGuide ? [{ name: 'Area guides', path: '/guide/areas' }] : []),
         ...(page.entry ? [{
           name: page.entry.category === 'Food & drink' ? 'Restaurants' : page.entry.category === 'Places to see' ? 'Attractions' : page.entry.category,
           path: page.entry.category === 'Hotels' ? '/guide/hotels' : page.entry.category === 'Food & drink' ? '/guide/restaurants' : '/guide/attractions',
@@ -274,7 +320,11 @@ export function buildStructuredData(page: ResolvedSeoPage) {
         name: page.title,
         description: page.description,
         isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
-        about: page.entry ? { '@type': 'Place', name: page.entry.name, description: page.entry.detail } : undefined,
+        about: page.areaGuide
+          ? { '@type': 'Place', name: page.areaGuide.name, description: page.areaGuide.seoDescription }
+          : page.entry
+            ? { '@type': 'Place', name: page.entry.name, description: page.entry.detail }
+            : undefined,
         inLanguage: 'en',
       },
       {

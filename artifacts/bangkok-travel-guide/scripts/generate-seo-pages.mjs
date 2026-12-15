@@ -34,7 +34,7 @@ function replaceMeta(html, selector, content) {
   return html.replace('</head>', `    ${replacement}\n  </head>`);
 }
 
-function bodyForPage(page, guideEntries, getGuideDetailPath) {
+function bodyForPage(page, guideEntries, getGuideDetailPath, areaGuideEntries) {
   const navItems = [
     ['/guide/metro', 'Metro'],
     ['/guide/hotels', 'Hotels'],
@@ -45,6 +45,22 @@ function bodyForPage(page, guideEntries, getGuideDetailPath) {
     ['/plan-a-trip', 'Plan a trip'],
   ];
   const navigation = `<nav aria-label="Bangkok guide">${navItems.map(([href, label]) => link(href, label)).join(' · ')}</nav>`;
+  if (page.areaGuide) {
+    const area = page.areaGuide;
+    const stations = area.stationNotes.map((station) =>
+      `<li><strong>${escapeHtml(station.name)}</strong> · ${escapeHtml(station.line)} — ${escapeHtml(station.note)}</li>`,
+    ).join('');
+    const airports = area.airportNotes.map((airport) =>
+      `<li><strong>${escapeHtml(airport.airport)}</strong> — ${escapeHtml(airport.connection)}</li>`,
+    ).join('');
+    const places = area.places.map((place) => {
+      const name = place.link
+        ? `<a href="${escapeHtml(place.link)}" target="_blank" rel="noreferrer">${escapeHtml(place.name)}</a>`
+        : escapeHtml(place.name);
+      return `<li><strong>${name}</strong> — ${escapeHtml(place.note)}</li>`;
+    }).join('');
+    return `<main id="seo-prerender" class="seo-prerender"><p>Bangkok neighborhood guide</p><h1>${escapeHtml(area.name)} neighborhood guide</h1><p>${escapeHtml(area.seoDescription)}</p><img src="${escapeHtml(area.image.src)}" alt="${escapeHtml(area.image.alt)}" loading="eager" /><section><h2>Nearby rail stations</h2><ul>${stations}</ul></section><section><h2>From the airports</h2><ul>${airports}</ul></section><section><h2>Places to visit</h2><ul>${places}</ul></section><section><h2>Local timing</h2><h3>${escapeHtml(area.localMoment.title)}</h3><p>${escapeHtml(area.localMoment.note)}</p></section><section><h2>Practical details</h2><ul>${area.practicalNotes.map((note) => `<li>${escapeHtml(note)}</li>`).join('')}</ul></section><p>${link('/guide/areas', 'All Bangkok area guides')} · ${link('/guide/metro', 'Open the Bangkok rail planner')}</p>${navigation}</main>`;
+  }
   const entry = page.entry;
   if (entry) {
     const categoryLabel = entry.category === 'Food & drink' ? 'Restaurants' : entry.category === 'Places to see' ? 'Attractions' : entry.category;
@@ -80,6 +96,8 @@ function bodyForPage(page, guideEntries, getGuideDetailPath) {
           ? `<section><h2>Explore Bangkok by place</h2><p>Browse public locations and directions. Sign in only when you want to save personal places.</p>${link('/guide/hotels', 'Browse hotels')} · ${link('/guide/restaurants', 'Browse restaurants')}</section>`
           : page.path === '/plan-a-trip'
             ? `<section><h2>Build a personal itinerary</h2><p>Review Bangkok guides before creating a private trip plan.</p>${link('/guide/metro', 'Plan a Metro journey')} · ${link('/guide/attractions', 'Browse attractions')}</section>`
+            : page.path === '/guide/areas'
+              ? `<section><h2>Eight areas, eight ways into the city</h2><ul>${areaGuideEntries.map((area) => `<li>${link(`/guide/areas/${area.slug}`, area.name)} — ${escapeHtml(area.shortLabel)}</li>`).join('')}</ul></section>`
       : '';
 
   const faqSection = page.note
@@ -92,7 +110,7 @@ function bodyForPage(page, guideEntries, getGuideDetailPath) {
 }
 
 try {
-  const [{ SEO_PAGES, SEO_ROUTE_REDIRECTS, PROGRAMMATIC_GUIDE_ENTRIES, SITE_ORIGIN, buildStructuredData, canonicalUrlForPath, getGuideDetailPath, getSeoPage, getSeoRouteRedirect }, { guideEntries }, { seoFaqTranslations }] = await Promise.all([
+  const [{ SEO_PAGES, SEO_ROUTE_REDIRECTS, PROGRAMMATIC_GUIDE_ENTRIES, AREA_GUIDE_SEO_ENTRIES, SITE_ORIGIN, buildStructuredData, canonicalUrlForPath, getGuideDetailPath, getSeoPage, getSeoRouteRedirect }, { guideEntries }, { seoFaqTranslations }] = await Promise.all([
     vite.ssrLoadModule('/src/lib/seo.ts'),
     vite.ssrLoadModule('/src/data/guide.ts'),
     vite.ssrLoadModule('/src/i18n/seoFaqTranslations.ts'),
@@ -102,7 +120,8 @@ try {
     .filter((page) => page.indexable !== false)
     .map((page) => getSeoPage(page.path));
   const programmaticPages = PROGRAMMATIC_GUIDE_ENTRIES.map((entry) => getSeoPage(getGuideDetailPath(entry)));
-  const pages = [...indexablePages, ...programmaticPages];
+  const areaGuidePages = AREA_GUIDE_SEO_ENTRIES.map((area) => getSeoPage(`/guide/areas/${area.slug}`));
+  const pages = [...indexablePages, ...programmaticPages, ...areaGuidePages];
   for (const [locale, dictionary] of Object.entries(seoFaqTranslations)) {
     for (const page of indexablePages) {
       for (const faq of page.faqs ?? []) {
@@ -112,13 +131,13 @@ try {
       }
     }
   }
-  const privatePaths = ['/sign-in', '/sign-up', '/profile', '/settings', '/notifications', '/moderation', '/admin', '/community', '/photos', '/shared-trips', '/subscribe', '/guide/areas'];
+  const privatePaths = ['/sign-in', '/sign-up', '/profile', '/settings', '/notifications', '/moderation', '/admin', '/community', '/photos', '/shared-trips', '/subscribe'];
 
   for (const page of pages) {
     const canonicalUrl = canonicalUrlForPath(page.canonicalPath);
     let html = builtShell
       .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(page.title)}</title>`)
-      .replace('<div id="root"></div>', `<div id="root">${bodyForPage(page, guideEntries, getGuideDetailPath)}</div>`);
+      .replace('<div id="root"></div>', `<div id="root">${bodyForPage(page, guideEntries, getGuideDetailPath, AREA_GUIDE_SEO_ENTRIES)}</div>`);
     html = replaceMeta(html, ['name', 'description'], page.description);
     html = replaceMeta(html, ['name', 'robots'], 'index,follow');
     html = replaceMeta(html, ['property', 'og:title'], page.title);
