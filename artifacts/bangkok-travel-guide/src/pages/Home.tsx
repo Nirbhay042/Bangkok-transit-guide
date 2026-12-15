@@ -182,28 +182,27 @@ const embeddedHomeHtml = sourceHtml
             section.hidden = !visible;
             section.style.display = visible ? "" : "none";
           });
-          const fireworks = document.querySelector("#pricing video[data-pricing-fireworks]");
-          if (fireworks instanceof HTMLVideoElement) {
-            const motionAllowed = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            if (limitsEnabled || !motionAllowed) {
-              fireworks.pause();
-              if (fireworks.hasAttribute("src")) {
-                fireworks.removeAttribute("src");
-                fireworks.load();
-              }
-            } else {
-              if (!fireworks.hasAttribute("src")) {
-                fireworks.src = fireworks.dataset.src || "";
-                fireworks.load();
-              }
-              void fireworks.play().catch(() => {});
-            }
-          }
           const button = document.querySelector("#pricing [data-pricing-state='paid'] button[data-pricing-cta]");
           if (!(button instanceof HTMLButtonElement)) return;
           button.disabled = !limitsEnabled;
           button.setAttribute("aria-disabled", String(button.disabled));
         });
+        const pricingCard = document.querySelector("#pricing [data-pricing-card]");
+        const pricingFireworks = document.querySelector("#pricing .pricing-fireworks-layer");
+        if (pricingCard && pricingFireworks && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          let fireworksPlayed = false;
+          window.addEventListener("message", (event) => {
+            if (event.source !== parent || !event.data || event.data.type !== "bkk-home-viewport" || fireworksPlayed) return;
+            if (typeof event.data.frameTop !== "number" || typeof event.data.viewportHeight !== "number") return;
+            const cardRect = pricingCard.getBoundingClientRect();
+            const cardTop = event.data.frameTop + cardRect.top;
+            const cardBottom = cardTop + cardRect.height;
+            if (cardTop < event.data.viewportHeight * 0.9 && cardBottom > event.data.viewportHeight * 0.1) {
+              fireworksPlayed = true;
+              pricingFireworks.classList.add("is-active");
+            }
+          });
+        }
         window.calculateRoute = (event) => {
           event.preventDefault();
           const from = document.getElementById("from-station")?.value || "";
@@ -399,7 +398,7 @@ function escapeHtml(text: string) {
     .replaceAll("'", '&#39;');
 }
 
-// Real stock footage: Pexels video 855106 by Pixabay (229 likes when checked); reused and trimmed under the Pexels Free License.
+// Vecteezy photo 29631461 is used under its Free License with visible credit for digital use.
 function buildPricingSection(locale: keyof typeof homePricingTranslations) {
   const copy = homePricingTranslations[locale];
   const christmasCopy = locale === 'hi'
@@ -430,9 +429,35 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
   return `
     <section id="pricing" class="py-16 sm:py-20 bg-slate-100/70 border-y border-slate-200">
       <style>
-        @keyframes holiday-star-twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .72; transform: scale(1.12); } }
-        .holiday-tree-star { transform-box: fill-box; transform-origin: center; animation: holiday-star-twinkle 2.4s ease-in-out infinite; }
-        @media (prefers-reduced-motion: reduce) { .holiday-tree-star { animation: none !important; } }
+        @keyframes pricing-rocket-rise {
+          0% { opacity: 0; transform: translateY(42px) scaleY(.25); }
+          18% { opacity: 1; }
+          82% { opacity: 1; transform: translateY(-58px) scaleY(1); }
+          100% { opacity: 0; transform: translateY(-58px) scaleY(.7); }
+        }
+        @keyframes pricing-spark-burst {
+          0% { opacity: 0; transform: translate(-50%, -50%) scale(.2); }
+          16% { opacity: 1; }
+          100% { opacity: 0; transform: translate(calc(-50% + var(--spark-x)), calc(-50% + var(--spark-y))) scale(.25); }
+        }
+        @keyframes pricing-burst-ring {
+          0%, 48% { opacity: 0; transform: scale(.08) rotate(0deg); }
+          61% { opacity: .95; }
+          100% { opacity: 0; transform: scale(1.2) rotate(24deg); }
+        }
+        .pricing-card-shell { position: relative; isolation: isolate; margin: 0 auto; max-width: 48rem; padding: 2rem 0; }
+        .pricing-fireworks-layer { position: absolute; inset: -2rem -1.5rem; z-index: 0; pointer-events: none; }
+        .pricing-firework { position: absolute; width: 0; height: 0; }
+        .pricing-firework-a { top: 0; left: 13%; --launch-delay: 0s; }
+        .pricing-firework-b { top: 0; right: 14%; --launch-delay: .34s; }
+        .pricing-firework-c { top: 0; left: 54%; --launch-delay: .68s; }
+        .pricing-launch { position: absolute; top: 3.8rem; left: -1px; width: 2px; height: 3.6rem; border-radius: 999px; background: linear-gradient(to top, transparent, #fff7ed 68%, #fbbf24); box-shadow: 0 0 10px #fbbf24; opacity: 0; transform-origin: center bottom; }
+        .pricing-burst-ring { position: absolute; top: -5.2rem; left: -5.2rem; width: 10.4rem; height: 10.4rem; background: repeating-conic-gradient(var(--burst-color) 0deg 3deg, transparent 3deg 18deg); -webkit-mask-image: radial-gradient(circle, transparent 0 10%, #000 16% 76%, transparent 82%); mask-image: radial-gradient(circle, transparent 0 10%, #000 16% 76%, transparent 82%); filter: drop-shadow(0 0 8px var(--burst-color)); opacity: 0; }
+        .pricing-spark { position: absolute; top: 0; left: 0; width: 5px; height: 5px; border-radius: 999px; background: var(--spark-color); box-shadow: 0 0 12px 2px var(--spark-color); opacity: 0; }
+        .pricing-fireworks-layer.is-active .pricing-launch { animation: pricing-rocket-rise 720ms cubic-bezier(.2,.8,.3,1) var(--launch-delay) both; }
+        .pricing-fireworks-layer.is-active .pricing-spark { animation: pricing-spark-burst 920ms ease-out calc(var(--launch-delay) + 620ms) both; }
+        .pricing-fireworks-layer.is-active .pricing-burst-ring { animation: pricing-burst-ring 1.4s ease-out calc(var(--launch-delay) + 620ms) both; }
+        @media (prefers-reduced-motion: reduce) { .pricing-fireworks-layer { display: none !important; } }
       </style>
       <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <div class="mx-auto mb-8 max-w-2xl text-center">
@@ -443,7 +468,25 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
           <p data-pricing-state="paid" class="mt-3 text-sm leading-6 text-slate-600 sm:text-base">${escapeHtml(copy.description)}</p>
           <p data-pricing-state="free" hidden style="display:none" class="mt-3 text-sm leading-6 text-slate-600 sm:text-base">${escapeHtml(christmasCopy.description)}</p>
         </div>
-        <article class="mx-auto max-w-3xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5">
+        <div class="pricing-card-shell">
+          <div class="pricing-fireworks-layer" aria-hidden="true">
+            <div class="pricing-firework pricing-firework-a">
+              <span class="pricing-launch"></span>
+              <span class="pricing-burst-ring" style="--burst-color:#fbbf24"></span>
+              <i class="pricing-spark" style="--spark-x:0px;--spark-y:-76px;--spark-color:#fde047"></i><i class="pricing-spark" style="--spark-x:52px;--spark-y:-52px;--spark-color:#fb7185"></i><i class="pricing-spark" style="--spark-x:76px;--spark-y:0px;--spark-color:#fbbf24"></i><i class="pricing-spark" style="--spark-x:52px;--spark-y:52px;--spark-color:#fff7ed"></i><i class="pricing-spark" style="--spark-x:0px;--spark-y:76px;--spark-color:#fb7185"></i><i class="pricing-spark" style="--spark-x:-52px;--spark-y:52px;--spark-color:#fde047"></i><i class="pricing-spark" style="--spark-x:-76px;--spark-y:0px;--spark-color:#fff7ed"></i><i class="pricing-spark" style="--spark-x:-52px;--spark-y:-52px;--spark-color:#fbbf24"></i>
+            </div>
+            <div class="pricing-firework pricing-firework-b">
+              <span class="pricing-launch"></span>
+              <span class="pricing-burst-ring" style="--burst-color:#34d399"></span>
+              <i class="pricing-spark" style="--spark-x:0px;--spark-y:-76px;--spark-color:#fff7ed"></i><i class="pricing-spark" style="--spark-x:52px;--spark-y:-52px;--spark-color:#fbbf24"></i><i class="pricing-spark" style="--spark-x:76px;--spark-y:0px;--spark-color:#34d399"></i><i class="pricing-spark" style="--spark-x:52px;--spark-y:52px;--spark-color:#fde047"></i><i class="pricing-spark" style="--spark-x:0px;--spark-y:76px;--spark-color:#fb7185"></i><i class="pricing-spark" style="--spark-x:-52px;--spark-y:52px;--spark-color:#fff7ed"></i><i class="pricing-spark" style="--spark-x:-76px;--spark-y:0px;--spark-color:#fde047"></i><i class="pricing-spark" style="--spark-x:-52px;--spark-y:-52px;--spark-color:#34d399"></i>
+            </div>
+            <div class="pricing-firework pricing-firework-c">
+              <span class="pricing-launch"></span>
+              <span class="pricing-burst-ring" style="--burst-color:#fb7185"></span>
+              <i class="pricing-spark" style="--spark-x:0px;--spark-y:-68px;--spark-color:#fb7185"></i><i class="pricing-spark" style="--spark-x:48px;--spark-y:-48px;--spark-color:#fde047"></i><i class="pricing-spark" style="--spark-x:68px;--spark-y:0px;--spark-color:#fff7ed"></i><i class="pricing-spark" style="--spark-x:48px;--spark-y:48px;--spark-color:#34d399"></i><i class="pricing-spark" style="--spark-x:0px;--spark-y:68px;--spark-color:#fde047"></i><i class="pricing-spark" style="--spark-x:-48px;--spark-y:48px;--spark-color:#fb7185"></i><i class="pricing-spark" style="--spark-x:-68px;--spark-y:0px;--spark-color:#34d399"></i><i class="pricing-spark" style="--spark-x:-48px;--spark-y:-48px;--spark-color:#fff7ed"></i>
+            </div>
+          </div>
+        <article data-pricing-card class="relative z-10 mx-auto max-w-3xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5">
           <div data-pricing-state="paid" class="grid md:grid-cols-[0.9fr_1.1fr]">
             <div class="bg-gradient-to-br from-[#153b72] via-[#255c9e] to-[#6b5ab9] p-6 text-white sm:p-8">
               <span class="inline-flex rounded-full border border-white/30 bg-white/15 px-3 py-1 text-xs font-semibold">${escapeHtml(copy.duration)}</span>
@@ -462,26 +505,18 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
             </div>
           </div>
           <div data-pricing-state="free" hidden style="display:none" class="grid md:grid-cols-[0.9fr_1.1fr]">
-            <div class="relative isolate flex min-h-64 flex-col justify-between overflow-hidden bg-gradient-to-br from-[#123e32] via-[#17664b] to-[#7c2946] p-6 text-white sm:p-8">
-              <span class="absolute -right-12 -top-12 -z-10 h-48 w-48 rounded-full border border-white/10"></span>
-              <span class="absolute -right-6 -top-6 -z-10 h-36 w-36 rounded-full border border-white/10"></span>
-              <video data-pricing-fireworks data-src="${escapeHtml(`${import.meta.env.BASE_URL}media/christmas-fireworks.mp4`)}" poster="${escapeHtml(`${import.meta.env.BASE_URL}media/christmas-fireworks-still.jpg`)}" muted playsinline loop preload="none" aria-hidden="true" class="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover" style="opacity:.88;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(90deg,transparent 18%,rgba(0,0,0,.28) 38%,#000 62%);mask-image:linear-gradient(90deg,transparent 18%,rgba(0,0,0,.28) 38%,#000 62%);"></video>
+            <div class="relative isolate flex min-h-64 flex-col justify-between overflow-hidden bg-slate-950 p-6 text-white sm:p-8">
+              <img src="${escapeHtml(`${import.meta.env.BASE_URL}media/christmas-pricing-photo.jpeg`)}" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover object-center">
+              <div class="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/50 to-slate-900/20"></div>
               <span class="relative z-10 inline-flex w-fit rounded-full border border-white/35 bg-white/15 px-3 py-1 text-xs font-semibold">SEASONAL ACCESS · BANGKOK</span>
-              <div class="relative z-10 flex items-center justify-between gap-3">
-                <div>
-                  <p class="text-xs font-bold uppercase tracking-[0.2em] text-emerald-100">A little holiday magic</p>
-                  <h3 class="mt-2 max-w-xs text-2xl font-extrabold leading-tight">${escapeHtml(christmasCopy.title)}</h3>
-                </div>
-                <svg class="h-28 w-24 shrink-0 drop-shadow-lg sm:h-36 sm:w-32" viewBox="0 0 120 150" fill="none" role="img" aria-label="Christmas tree with a star and ornaments">
-                  <path class="holiday-tree-star" d="m60 7 5.2 11.4 12.2 1.4-9 8.2 2.4 12-10.8-6.2-10.8 6.2 2.4-12-9-8.2 12.2-1.4L60 7Z" fill="#F7D36A"/>
-                  <path d="m60 31-29 38h17L25 98h23l-30 36h84L72 98h23L72 69h17L60 31Z" fill="#1BA36A" stroke="#B8F0CC" stroke-width="2"/>
-                  <path d="M53 126h14v19H53z" fill="#A86A42"/>
-                  <circle cx="48" cy="70" r="4.5" fill="#F06A7C"/><circle cx="69" cy="83" r="4.5" fill="#F7D36A"/>
-                  <circle cx="45" cy="105" r="4.5" fill="#70D4F2"/><circle cx="77" cy="111" r="4.5" fill="#F06A7C"/>
-                  <path d="M18 57h4m76 12h4M15 83h4m82-49h4M84 20h4" stroke="#fff" stroke-linecap="round" stroke-width="2"/>
-                </svg>
+              <div class="relative z-10 max-w-[90%]">
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-emerald-100">A little holiday magic</p>
+                <h3 class="mt-2 max-w-xs text-2xl font-extrabold leading-tight">${escapeHtml(christmasCopy.title)}</h3>
               </div>
-              <p class="relative z-10 text-xs font-medium text-emerald-50/90">Hotels · Restaurants · Markets · Attractions · Metro</p>
+              <div class="relative z-10 flex items-end justify-between gap-3">
+                <p class="text-xs font-medium text-emerald-50/90">Hotels · Restaurants · Markets · Attractions · Metro</p>
+                <a href="https://www.vecteezy.com/photo/29631461-happy-new-year-2024-beautiful-christmas-gift-box-with-red-ribbon-and-pine-cone-on-table-near-tree-space-for-text" target="_blank" rel="noopener noreferrer" class="shrink-0 text-[11px] font-medium underline underline-offset-2">Photo by Vecteezy</a>
+              </div>
             </div>
             <div class="flex flex-col justify-center p-6 sm:p-8">
               <span class="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">Full access · ฿0</span>
@@ -493,6 +528,7 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
             </div>
           </div>
         </article>
+        </div>
       </div>
     </section>`;
 }
@@ -635,7 +671,13 @@ export default function Home() {
     const updateActiveSection = () => {
       const frame = frameRef.current;
       if (!frame) return;
-      const frameTop = frame.getBoundingClientRect().top + window.scrollY;
+      const frameTopInViewport = frame.getBoundingClientRect().top;
+      frame.contentWindow?.postMessage({
+        type: 'bkk-home-viewport',
+        frameTop: frameTopInViewport,
+        viewportHeight: window.innerHeight,
+      }, '*');
+      const frameTop = frameTopInViewport + window.scrollY;
       const currentPosition = window.scrollY + 150 - frameTop;
       const offsets = sectionOffsets.current;
       if (offsets.pricing !== undefined && currentPosition >= offsets.pricing) {
@@ -676,6 +718,14 @@ export default function Home() {
   const handleHomeFrameLoad = () => {
     sendHomeStationOptions();
     sendSubscriptionPolicy();
+    const frame = frameRef.current;
+    if (frame) {
+      frame.contentWindow?.postMessage({
+        type: 'bkk-home-viewport',
+        frameTop: frame.getBoundingClientRect().top,
+        viewportHeight: window.innerHeight,
+      }, '*');
+    }
     const section = pendingHomeSectionRef.current;
     if (!section) return;
     frameRef.current?.contentWindow?.postMessage({ type: 'bkk-home-goto', id: section }, '*');
