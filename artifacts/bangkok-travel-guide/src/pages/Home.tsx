@@ -29,7 +29,7 @@ type EmbeddedMessage =
   | { type: 'bkk-home-route-search'; from: string; to: string }
   | {
       type: 'bkk-home-feature-navigation';
-      path: '/guide' | '/guide/metro' | '/guide/metro/info' | '/guide/restaurants' | '/guide/attractions' | '/guide/markets' | '/guide/hotels' | '/plan-a-trip' | '/about' | '/privacy-policy' | '/terms-of-use' | '/feedback' | '/subscribe';
+      path: '/guide/metro' | '/guide/metro/info' | '/guide/restaurants' | '/guide/attractions' | '/guide/markets' | '/guide/hotels' | '/plan-a-trip' | '/about' | '/privacy-policy' | '/terms-of-use' | '/feedback' | '/subscribe';
     };
 
 const embeddedHomeHtml = sourceHtml
@@ -515,7 +515,7 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
             <div class="flex flex-col justify-center p-6 sm:p-8">
               <span class="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">Full access · ฿0</span>
               <p class="mt-3 text-sm leading-6 text-slate-700">${escapeHtml(christmasCopy.description)}</p>
-              <button type="button" data-pricing-cta data-bkk-feature-path="/guide" aria-describedby="pricing-free-note" class="mt-7 w-full rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
+              <button type="button" data-pricing-cta data-bkk-feature-path="/guide/metro" aria-describedby="pricing-free-note" class="mt-7 w-full rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
                 ${escapeHtml(christmasCopy.cta)}
               </button>
               <p id="pricing-free-note" class="mt-3 text-center text-xs leading-5 text-slate-500">${escapeHtml(christmasCopy.notice)}</p>
@@ -633,7 +633,7 @@ export default function Home() {
       }
 
       if (event.data.type === 'bkk-home-feature-navigation') {
-        const allowedPaths = ['/guide', '/guide/metro', '/guide/metro/info', '/guide/restaurants', '/guide/attractions', '/guide/markets', '/guide/hotels', '/plan-a-trip', '/about', '/privacy-policy', '/terms-of-use', '/feedback', '/subscribe'];
+        const allowedPaths = ['/guide/metro', '/guide/metro/info', '/guide/restaurants', '/guide/attractions', '/guide/markets', '/guide/hotels', '/plan-a-trip', '/about', '/privacy-policy', '/terms-of-use', '/feedback', '/subscribe'];
         if (!allowedPaths.includes(event.data.path)) return;
         const requiresSignIn = ['/subscribe'].includes(event.data.path);
         if (requiresSignIn && (!isLoaded || !isSignedIn)) {
@@ -807,12 +807,12 @@ export default function Home() {
           <Link href="/about" onClick={() => setMenuOpen(false)} aria-current={pathname === '/about' ? 'page' : undefined} data-testid="link-about">{copy.aboutNav}</Link>
           {!isTraveler && isLoaded && (
             <>
-              <Link href="/guide" onClick={() => setMenuOpen(false)} data-testid="link-home-guest-map">Guide</Link>
+              <Link href="/guide/metro" onClick={() => setMenuOpen(false)} data-testid="link-home-guest-map">Guide</Link>
               <Link href="/plan-a-trip" onClick={() => setMenuOpen(false)} data-testid="link-home-guest-plan-trip">Plan a trip</Link>
             </>
           )}
           {isTraveler && (
-            <Link href="/guide" onClick={() => setMenuOpen(false)} data-testid="link-dashboard">Guide</Link>
+            <Link href="/guide/metro" onClick={() => setMenuOpen(false)} data-testid="link-dashboard">Guide</Link>
           )}
           {isTraveler && (
             <Link className="home-mobile-menu-link" href="/plan-a-trip" onClick={() => setMenuOpen(false)} data-testid="link-home-mobile-plan-trip">

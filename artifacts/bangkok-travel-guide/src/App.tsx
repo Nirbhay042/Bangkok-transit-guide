@@ -21,7 +21,6 @@ const AreaGuideDetailPage = lazy(() => import('./pages/AreaGuideDetailPage'));
 const HotelDetailsPage = lazy(() => import('./pages/HotelDetailsPage'));
 const PhotoCreditsPage = lazy(() => import('./pages/PhotoCreditsPage'));
 const Trips = lazy(() => import('./pages/Trips'));
-const PublicMapPage = lazy(() => import('./pages/PublicMapPage'));
 const TripEditor = lazy(() => import('./pages/TripEditor'));
 const SharedTripPage = lazy(() => import('./pages/SharedTrip'));
 const Community = lazy(() => import('./pages/Community'));
@@ -348,9 +347,9 @@ function AuthPages() {
           <Route path="/guide/metro/info"><MetroSections section="info" /></Route>
           <Route path="/guide/areas/:slug">{(params) => <AreaGuideDetailPage slug={decodeURIComponent(params.slug)} />}</Route>
           <Route path="/guide/areas"><AreaGuidesPage /></Route>
-          <Route path="/guide"><PublicMapPage /></Route>
-          <Route path="/map"><LegacyRouteRedirect to="/guide" /></Route>
-          <Route path="/dashboard"><LegacyRouteRedirect to="/guide" /></Route>
+          <Route path="/guide"><LegacyRouteRedirect to="/guide/metro" /></Route>
+          <Route path="/map"><LegacyRouteRedirect to="/guide/metro" /></Route>
+          <Route path="/dashboard"><LegacyRouteRedirect to="/guide/metro" /></Route>
           <Route path="/sign-in/*?" component={SignInPage} />
           <Route path="/sign-up/*?" component={SignUpPage} />
           <Route path="/profile"><FeatureAccessGate feature="Profile"><Profile /></FeatureAccessGate></Route>

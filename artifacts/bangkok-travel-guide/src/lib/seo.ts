@@ -4,12 +4,13 @@ import { areaGuideEditorial, type AreaGuideEditorial, type AreaGuideSlug } from 
 export const SITE_ORIGIN = 'https://bangkoktransitguide.com';
 export const DEFAULT_SOCIAL_IMAGE = `${SITE_ORIGIN}/og-image.png`;
 export const SEO_ROUTE_REDIRECTS = [
+  { from: '/guide', to: '/guide/metro', exactOnly: true },
   { from: '/guide/food', to: '/guide/restaurants' },
   { from: '/guide/streets', to: '/guide/markets' },
   { from: '/guide/places', to: '/guide/attractions' },
   { from: '/guide/metro/timings', to: '/guide/metro' },
-  { from: '/map', to: '/guide' },
-  { from: '/dashboard', to: '/guide' },
+  { from: '/map', to: '/guide/metro' },
+  { from: '/dashboard', to: '/guide/metro' },
   { from: '/trips', to: '/plan-a-trip' },
 ];
 
@@ -119,13 +120,6 @@ export const SEO_PAGES: SeoPageDefinition[] = [
     intro: 'Compare eight Bangkok areas by rail access, nearby sights, airport connections and the small details that make a visit easier.',
   },
   {
-    path: '/guide',
-    title: 'Bangkok Guide | Bangkok Transit Guide',
-    description: 'Explore Bangkok hotels, restaurants, markets, attractions, and transit in the Bangkok Guide. Search public places and get directions.',
-    heading: 'Guide',
-    intro: 'Explore public Bangkok places, search locations, and get directions. Sign in only to save places to your own map.',
-  },
-  {
     path: '/plan-a-trip',
     title: 'Plan a Bangkok Trip | Bangkok Transit Guide',
     description: 'Explore Bangkok trip-planning guidance and create a personal itinerary with hotels, restaurants, markets, attractions, and transit details.',
@@ -165,7 +159,7 @@ export function getSeoRouteRedirect(pathname: string) {
   const path = normalizedPath(pathname);
   const redirect = [...SEO_ROUTE_REDIRECTS]
     .sort((left, right) => right.from.length - left.from.length)
-    .find(({ from }) => path === from || path.startsWith(`${from}/`));
+    .find(({ from, exactOnly }) => path === from || (!exactOnly && path.startsWith(`${from}/`)));
   return redirect ? `${redirect.to}${path.slice(redirect.from.length)}` : null;
 }
 
