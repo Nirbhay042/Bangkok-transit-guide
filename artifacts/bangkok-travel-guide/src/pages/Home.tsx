@@ -442,21 +442,20 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
         }
         @keyframes pricing-burst-ring {
           0%, 48% { opacity: 0; transform: scale(.08) rotate(0deg); }
-          61% { opacity: .95; }
-          100% { opacity: 0; transform: scale(1.2) rotate(24deg); }
+          61% { opacity: 1; }
+          100% { opacity: 0; transform: scale(1.35) rotate(24deg); }
         }
         .pricing-card-shell { position: relative; isolation: isolate; margin: 0 auto; max-width: 48rem; padding: 2rem 0; }
         .pricing-fireworks-layer { position: absolute; inset: -2rem -1.5rem; z-index: 0; pointer-events: none; }
         .pricing-firework { position: absolute; width: 0; height: 0; }
-        .pricing-firework-a { top: 0; left: 13%; --launch-delay: 0s; }
-        .pricing-firework-b { top: 0; right: 14%; --launch-delay: .34s; }
-        .pricing-firework-c { top: 0; left: 54%; --launch-delay: .68s; }
-        .pricing-launch { position: absolute; top: 3.8rem; left: -1px; width: 2px; height: 3.6rem; border-radius: 999px; background: linear-gradient(to top, transparent, #fff7ed 68%, #fbbf24); box-shadow: 0 0 10px #fbbf24; opacity: 0; transform-origin: center bottom; }
-        .pricing-burst-ring { position: absolute; top: -5.2rem; left: -5.2rem; width: 10.4rem; height: 10.4rem; background: repeating-conic-gradient(var(--burst-color) 0deg 3deg, transparent 3deg 18deg); -webkit-mask-image: radial-gradient(circle, transparent 0 10%, #000 16% 76%, transparent 82%); mask-image: radial-gradient(circle, transparent 0 10%, #000 16% 76%, transparent 82%); filter: drop-shadow(0 0 8px var(--burst-color)); opacity: 0; }
-        .pricing-spark { position: absolute; top: 0; left: 0; width: 5px; height: 5px; border-radius: 999px; background: var(--spark-color); box-shadow: 0 0 12px 2px var(--spark-color); opacity: 0; }
+        .pricing-firework-a { top: 50%; left: 0; --launch-delay: 0s; }
+        .pricing-firework-b { top: 50%; right: 0; --launch-delay: .42s; }
+        .pricing-launch { position: absolute; top: -3.8rem; left: -1px; width: 2px; height: 3.6rem; border-radius: 999px; background: linear-gradient(to top, transparent, #fff7ed 68%, #fbbf24); box-shadow: 0 0 10px #fbbf24; opacity: 0; transform-origin: center bottom; }
+        .pricing-burst-ring { position: absolute; top: -5.2rem; left: -5.2rem; width: 10.4rem; height: 10.4rem; border-radius: 50%; background: radial-gradient(circle, #fff 0 2%, var(--burst-color) 3% 5%, transparent 7%), repeating-conic-gradient(var(--burst-color) 0deg 4deg, transparent 4deg 20deg); filter: drop-shadow(0 0 12px var(--burst-color)); opacity: 0; }
+        .pricing-spark { position: absolute; top: 0; left: 0; width: 7px; height: 7px; border-radius: 999px; background: var(--spark-color); box-shadow: 0 0 16px 3px var(--spark-color); opacity: 0; }
         .pricing-fireworks-layer.is-active .pricing-launch { animation: pricing-rocket-rise 720ms cubic-bezier(.2,.8,.3,1) var(--launch-delay) both; }
         .pricing-fireworks-layer.is-active .pricing-spark { animation: pricing-spark-burst 920ms ease-out calc(var(--launch-delay) + 620ms) both; }
-        .pricing-fireworks-layer.is-active .pricing-burst-ring { animation: pricing-burst-ring 1.4s ease-out calc(var(--launch-delay) + 620ms) both; }
+        .pricing-fireworks-layer.is-active .pricing-burst-ring { animation: pricing-burst-ring 1.6s ease-out calc(var(--launch-delay) + 480ms) both; }
         @media (prefers-reduced-motion: reduce) { .pricing-fireworks-layer { display: none !important; } }
       </style>
       <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
@@ -479,11 +478,6 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
               <span class="pricing-launch"></span>
               <span class="pricing-burst-ring" style="--burst-color:#34d399"></span>
               <i class="pricing-spark" style="--spark-x:0px;--spark-y:-76px;--spark-color:#fff7ed"></i><i class="pricing-spark" style="--spark-x:52px;--spark-y:-52px;--spark-color:#fbbf24"></i><i class="pricing-spark" style="--spark-x:76px;--spark-y:0px;--spark-color:#34d399"></i><i class="pricing-spark" style="--spark-x:52px;--spark-y:52px;--spark-color:#fde047"></i><i class="pricing-spark" style="--spark-x:0px;--spark-y:76px;--spark-color:#fb7185"></i><i class="pricing-spark" style="--spark-x:-52px;--spark-y:52px;--spark-color:#fff7ed"></i><i class="pricing-spark" style="--spark-x:-76px;--spark-y:0px;--spark-color:#fde047"></i><i class="pricing-spark" style="--spark-x:-52px;--spark-y:-52px;--spark-color:#34d399"></i>
-            </div>
-            <div class="pricing-firework pricing-firework-c">
-              <span class="pricing-launch"></span>
-              <span class="pricing-burst-ring" style="--burst-color:#fb7185"></span>
-              <i class="pricing-spark" style="--spark-x:0px;--spark-y:-68px;--spark-color:#fb7185"></i><i class="pricing-spark" style="--spark-x:48px;--spark-y:-48px;--spark-color:#fde047"></i><i class="pricing-spark" style="--spark-x:68px;--spark-y:0px;--spark-color:#fff7ed"></i><i class="pricing-spark" style="--spark-x:48px;--spark-y:48px;--spark-color:#34d399"></i><i class="pricing-spark" style="--spark-x:0px;--spark-y:68px;--spark-color:#fde047"></i><i class="pricing-spark" style="--spark-x:-48px;--spark-y:48px;--spark-color:#fb7185"></i><i class="pricing-spark" style="--spark-x:-68px;--spark-y:0px;--spark-color:#34d399"></i><i class="pricing-spark" style="--spark-x:-48px;--spark-y:-48px;--spark-color:#fff7ed"></i>
             </div>
           </div>
         <article data-pricing-card class="relative z-10 mx-auto max-w-3xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5">
