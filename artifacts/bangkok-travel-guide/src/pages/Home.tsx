@@ -509,7 +509,7 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
               </div>
               <div class="relative z-10 flex items-end justify-between gap-3">
                 <p class="text-xs font-medium text-emerald-50/90">Hotels · Restaurants · Markets · Attractions · Metro</p>
-                <a href="https://www.vecteezy.com/photo/29631461-happy-new-year-2024-beautiful-christmas-gift-box-with-red-ribbon-and-pine-cone-on-table-near-tree-space-for-text" target="_blank" rel="noopener noreferrer" class="shrink-0 text-[11px] font-medium underline underline-offset-2">Photo by Vecteezy</a>
+                <span class="shrink-0 text-[11px] font-medium">Photo by Vecteezy</span>
               </div>
             </div>
             <div class="flex flex-col justify-center p-6 sm:p-8">
