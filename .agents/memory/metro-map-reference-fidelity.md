@@ -9,6 +9,12 @@ Preserve the stitched transit network's geometry, station positions, names, and 
 
 **How to apply:** Scope the light layout and color changes to the Timing page. Keep station-click routing, map-only zoom/pan, selectable/copyable text, and From/To highlighting intact. Calibrate each line's station positions and bends against the latest raster; do not reuse coordinates from another map or reapply old PDF-specific removals automatically.
 
+On Metro Timing, the From/To station suggestion list must open as an overlay directly below the focused input without expanding or auto-scrolling the rest of the page.
+
+**Why:** The user wants only the station list to open; shifting the surrounding page moves the map and route controls unnecessarily.
+
+**How to apply:** Anchor the dropdown below its field, constrain scrolling inside the list, and verify the page and search-panel dimensions stay unchanged when either field opens.
+
 Sparse small station labels need special care during background removal. General image cutouts can erase most labels even when they retain colored routes; a single global brightness threshold also loses faded labels.
 
 **Why:** Both approaches lost labels on the stitched map; separating local background contrast preserved them. Changing image dimensions would also invalidate station calibration.

@@ -11,7 +11,7 @@ import { LANGUAGE_OPTIONS, type AppLocale } from '../i18n/LanguageProvider';
 import { Link, useLocation } from 'wouter';
 import { useAuth } from '../lib/auth-client';
 import { adminFetch } from '../lib/admin-fetch';
-import { ArrowUpRight, Bell, Camera, Hotel, Landmark, Map, Menu, MessageCircle, ShoppingBag, TrainFront, Utensils, X } from 'lucide-react';
+import { ArrowUpRight, Bell, Camera, Hotel, House, Landmark, Map, Menu, MessageCircle, TrainFront, Utensils, X } from 'lucide-react';
 import { travelerNavigationCategories, type GuideCategory } from '../data/guide';
 import { SettingsMenu } from './SettingsMenu';
 import { TransitBrandLockup, TransitBrandMark } from './TransitBrandMark';
@@ -27,11 +27,11 @@ const categoryIds: Record<GuideCategory, string> = {
 };
 
 const mobileGuideBottomItems = [
-  { href: '/guide/hotels', label: 'Hotels', Icon: Hotel },
-  { href: '/guide/metro', label: 'Metro', Icon: TrainFront },
-  { href: '/guide/restaurants', label: 'Restaurants', Icon: Utensils },
-  { href: '/guide/markets', label: 'Markets', Icon: ShoppingBag },
-  { href: '/guide/attractions', label: 'Attractions', Icon: Landmark },
+  { href: '/guide/hotels', label: 'Hotels', slug: 'hotels', Icon: Hotel },
+  { href: '/guide/metro', label: 'Metro', slug: 'metro', Icon: TrainFront },
+  { href: '/', label: 'Home', slug: 'home', Icon: House },
+  { href: '/guide/restaurants', label: 'Restaurants', slug: 'restaurants', Icon: Utensils },
+  { href: '/guide/attractions', label: 'Attractions', slug: 'attractions', Icon: Landmark },
 ] as const;
 
 type CustomNavLink = { label: string; href: string };
@@ -241,7 +241,10 @@ export function AppShell({ children, eyebrow, title, intro, actions, beforeHeadi
     };
   }, [siteSettings, setLocale]);
   const currentPath = pathname.replace(/\/+$/, '') || '/';
-  const showMobileGuideBottomNav = mobileGuideBottomItems.some(({ href }) => currentPath === href || currentPath.startsWith(`${href}/`));
+  const showMobileGuideBottomNav = Object.values(categoryIds).some((slug) => {
+    const path = `/guide/${slug}`;
+    return currentPath === path || currentPath.startsWith(`${path}/`);
+  });
   const maintenanceAdminAccess = useQuery({
     queryKey: ['maintenance-admin-access'],
     queryFn: async () => {
@@ -422,19 +425,21 @@ export function AppShell({ children, eyebrow, title, intro, actions, beforeHeadi
       </main>
       {showMobileGuideBottomNav && typeof document !== 'undefined' && createPortal(
         <nav className="mobile-guide-bottom-nav" aria-label={getStaticTranslation(locale, 'Guide categories')} data-testid="mobile-guide-bottom-nav">
-          {mobileGuideBottomItems.map(({ href, label, Icon }) => {
-            const active = currentPath === href || currentPath.startsWith(`${href}/`);
+          {mobileGuideBottomItems.map(({ href, label, slug, Icon }) => {
+            const active = href !== '/' && (currentPath === href || currentPath.startsWith(`${href}/`));
             return (
               <Link
                 key={href}
                 href={href}
-                className={active ? 'is-active' : undefined}
+                className={active ? 'is-active' : href === '/' ? 'is-home' : undefined}
                 aria-label={getStaticTranslation(locale, label)}
                 aria-current={active ? 'page' : undefined}
                 title={getStaticTranslation(locale, label)}
-                data-testid={`mobile-guide-bottom-${href.split('/').at(-1)}`}
+                data-testid={`mobile-guide-bottom-${slug}`}
               >
-                <Icon size={21} aria-hidden="true" />
+                <span className={`mobile-guide-bottom-nav__icon mobile-guide-bottom-nav__icon--${slug}`}>
+                  <Icon size={20} strokeWidth={2.1} aria-hidden="true" />
+                </span>
               </Link>
             );
           })}

@@ -411,15 +411,6 @@
   font: 9px var(--app-font-mono);
   letter-spacing: .14em;
 }
-.hotel-video-card__photo-index {
-  position: absolute;
-  right: 11px;
-  bottom: 10px;
-  padding: 5px 7px;
-  background: #172344cc;
-  color: #f5f7fb;
-  font: 9px var(--app-font-mono);
-}
 .hotel-video-card__body { padding: 17px 17px 16px; }
 .hotel-video-card__heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .hotel-video-card__star-class { margin: 0 0 5px; color: var(--hvd-violet); font: 9px var(--app-font-mono); letter-spacing: .08em; text-transform: uppercase; }
@@ -6740,7 +6731,7 @@ main[style*="min-height: 100dvh"] {
 
 @media (max-width: 650px) {
   .planner-shell--mobile-guide-tabs {
-    padding-bottom: calc(82px + env(safe-area-inset-bottom));
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
   }
 
   .mobile-guide-bottom-nav {
@@ -6753,30 +6744,70 @@ main[style*="min-height: 100dvh"] {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     align-items: center;
     width: min(420px, calc(100vw - 24px));
-    min-height: 62px;
+    min-height: 72px;
     margin-inline: auto;
-    padding: 6px;
-    border: 1px solid #dfe4f1;
-    border-radius: 18px;
-    background: rgb(255 255 255 / 96%);
-    box-shadow: 0 12px 34px rgb(17 27 54 / 18%);
-    backdrop-filter: blur(16px);
+    padding: 7px;
+    border: 1px solid #e5e0f1;
+    border-radius: 22px;
+    background: linear-gradient(145deg, rgb(255 255 255 / 98%), rgb(247 245 255 / 97%));
+    box-shadow: 0 14px 36px rgb(35 25 74 / 20%), inset 0 1px 0 rgb(255 255 255 / 90%);
+    backdrop-filter: blur(18px);
   }
 
   .mobile-guide-bottom-nav a {
-    display: grid;
+    display: flex;
     min-width: 44px;
-    min-height: 48px;
-    place-items: center;
-    border-radius: 12px;
-    color: #66718a;
+    min-height: 54px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
     text-decoration: none;
-    transition: background .18s ease, color .18s ease;
   }
 
-  .mobile-guide-bottom-nav a.is-active {
-    background: #eff4ff;
-    color: #5433c5;
+  .mobile-guide-bottom-nav__icon {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border: 1px solid rgb(255 255 255 / 92%);
+    border-radius: 16px;
+    transition: transform .18s ease, background .18s ease, color .18s ease, box-shadow .18s ease;
+  }
+
+  .mobile-guide-bottom-nav__icon--hotels {
+    background: #f0ebff;
+    color: #6544cf;
+  }
+
+  .mobile-guide-bottom-nav__icon--metro {
+    background: #e5f5ff;
+    color: #167aa5;
+  }
+
+  .mobile-guide-bottom-nav__icon--restaurants {
+    background: #fff0e9;
+    color: #c45a3f;
+  }
+
+  .mobile-guide-bottom-nav__icon--attractions {
+    background: #eaf6ee;
+    color: #32744a;
+  }
+
+  .mobile-guide-bottom-nav a.is-active .mobile-guide-bottom-nav__icon {
+    transform: translateY(-2px);
+    border-color: transparent;
+    background: linear-gradient(145deg, #6653df, #ad4bd0);
+    color: #fff;
+    box-shadow: 0 7px 16px rgb(96 66 196 / 30%);
+  }
+
+  .mobile-guide-bottom-nav a.is-home .mobile-guide-bottom-nav__icon {
+    transform: translateY(-4px);
+    border-color: transparent;
+    background: linear-gradient(145deg, #f7d36a, #eea73d);
+    color: #513613;
+    box-shadow: 0 8px 18px rgb(207 145 39 / 30%);
   }
 
   .mobile-guide-bottom-nav a:focus-visible {
@@ -6785,7 +6816,7 @@ main[style*="min-height: 100dvh"] {
   }
 
   body:has(.mobile-guide-bottom-nav) .pwa-install-banner {
-    bottom: calc(82px + env(safe-area-inset-bottom)) !important;
+    bottom: calc(92px + env(safe-area-inset-bottom)) !important;
   }
 }
 

@@ -9,7 +9,9 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent as ReactPointerEvent,
+  type ReactNode,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'wouter';
 import { WifiOff } from 'lucide-react';
 import { recordMetroCalculationUsage } from '@workspace/api-client-react';
@@ -51,6 +53,29 @@ type Station = { name: string; aliases: string[]; lines: TransitLine[] };
 type WorkbookMapOption = { data: MetroWorkbookRoute; route: RouteEdge[] | null; inferred: boolean };
 const MIN_MAP_ZOOM = 0.2;
 const MAX_MAP_ZOOM = 6;
+
+function MobileRouteSheetPlacement({ children }: { children: ReactNode }) {
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches,
+  );
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 760px)');
+    const update = () => setIsMobile(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
+  if (!isMobile || typeof document === 'undefined') return <>{children}</>;
+
+  return createPortal(
+    <div className="metro-route-sheet-portal planner-shell--metro-sections metro-timings-page">
+      {children}
+    </div>,
+    document.body,
+  );
+}
 
 const LINE_DETAILS: Record<string, TransitLine> = {
   'MRT Pink Line': { name: 'MRT Pink Line', color: '#ce5981' },
@@ -1165,6 +1190,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
               </p>
             )}
             {selectedFrom && selectedTo && !routeDataLoading && route && (
+              <MobileRouteSheetPlacement>
               <div className="metro-route-summary-surface">
                 <section
                   className={`metro-route-summary metro-route-sheet${isRouteSheetExpanded ? ' is-expanded' : ''}`}
@@ -1349,6 +1375,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 </div>
                 </section>
               </div>
+              </MobileRouteSheetPlacement>
             )}
           </div>
           <div className="metro-timings-map-wrap">

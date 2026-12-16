@@ -121,7 +121,6 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
                       <span>{text('Photo unavailable')}</span>
                     </div>
                   )}
-                  <span className="hotel-video-card__photo-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                 </div>
 
                 <div className="hotel-video-card__body">

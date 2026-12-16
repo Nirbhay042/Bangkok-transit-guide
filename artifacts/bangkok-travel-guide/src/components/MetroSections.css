@@ -867,6 +867,10 @@
 }
 
 .metro-station-field__options {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 100%;
   z-index: 10000;
   box-sizing: border-box;
   display: block;
@@ -1316,6 +1320,11 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
     margin: 0;
+  }
+
+  .metro-route-sheet__details .metro-route-metrics,
+  .metro-route-sheet__details .metro-route-fare {
+    display: none;
   }
 
   .metro-route-sheet__details .metro-route-metric {
@@ -2018,4 +2027,62 @@ html:has(.planner-shell--metro-sections)::-webkit-scrollbar-thumb,
 .planner-shell--metro-sections .metro-timings-search-column {
   scrollbar-color: #aeb8c4 transparent;
   scrollbar-width: thin;
+}
+
+@media (max-width: 760px) {
+  .metro-route-sheet-portal.planner-shell--metro-sections.metro-timings-page {
+    position: fixed;
+    z-index: 1350;
+    inset: 0;
+    display: block;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: transparent !important;
+    pointer-events: none;
+  }
+
+  .metro-route-sheet-portal.planner-shell--metro-sections.metro-timings-page .metro-route-summary-surface {
+    position: absolute;
+    right: 12px;
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    left: 12px;
+    width: auto;
+    max-height: calc(100svh - 110px);
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    pointer-events: none;
+    animation: metro-route-sheet-rise 320ms cubic-bezier(.2, .75, .25, 1) both;
+  }
+
+  .metro-route-sheet-portal.planner-shell--metro-sections.metro-timings-page .metro-route-summary-surface > .metro-route-sheet {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    margin: 0;
+    pointer-events: auto;
+  }
+
+  body:has(.metro-route-sheet-portal) .pwa-install-banner {
+    bottom: calc(188px + env(safe-area-inset-bottom)) !important;
+  }
+
+  body:has(.metro-route-sheet-portal .metro-route-sheet.is-expanded) .pwa-install-banner {
+    display: none !important;
+  }
+}
+
+@keyframes metro-route-sheet-rise {
+  from { opacity: 0; transform: translateY(100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .metro-route-sheet-portal .metro-route-summary-surface {
+    animation: none;
+  }
 }

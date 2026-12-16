@@ -23,7 +23,7 @@
 - [Metro route focus](metro-route-focus.md) — rank workbook routes by transfers, fare, stops, then per-route time; use map geometry only to draw them.
 - [Metro fare policy](metro-fare-policy.md) — use each selected route’s fare from the latest Metro workbook; do not recalculate it.
 - [Metro route data source](metro-route-data-source.md) — workbook metrics stay authoritative; infer and label a map path only when its itinerary cannot be drawn.
-- [Metro map reference fidelity](metro-map-reference-fidelity.md) — use the latest stitched map with background removed; align every interaction to its station positions.
+- [Metro map reference fidelity](metro-map-reference-fidelity.md) — preserve route geometry and labels; keep station suggestions below inputs without shifting the page.
 - [Transit PDF redactions](metro-pdf-redaction.md) — capture Pink Line geometry before redacting corner panels; redaction removes its original path.
 - [Load-test environment](load-test-environment.md) — Replit Preview is not a rigorous load-test target; use a separate isolated deployment/project for staging load tests.
 - [Mobile performance measurement](mobile-performance-measurement.md) — PageSpeed quota is separate from Search Console; report browser lab results as lab data, not field metrics.
