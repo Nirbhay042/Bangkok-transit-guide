@@ -2227,16 +2227,25 @@ html:has(.planner-shell--metro-sections)::-webkit-scrollbar-thumb,
   vertical-align: 1px;
 }
 
-.metro-station-field:not(.is-selected) .metro-station-field__marker--from {
-  --station-line-color: #ce5981;
+.metro-station-field--from {
+  --station-direction-color: #0f766e;
 }
 
-.metro-station-field:not(.is-selected) .metro-station-field__marker--to {
-  --station-line-color: #2522e3;
+.metro-station-field--to {
+  --station-direction-color: #9a3412;
 }
 
-.planner-shell--metro-sections .metro-station-field.is-selected .metro-station-field__label {
-  color: var(--station-line-color);
+.planner-shell--metro-sections .metro-station-field__marker {
+  background: var(--station-direction-color);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--station-direction-color) 14%, transparent);
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-station-field--from .metro-station-field__label {
+  color: var(--station-direction-color);
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-station-field--to .metro-station-field__label {
+  color: var(--station-direction-color);
 }
 
 .planner-shell--metro-sections .metro-station-field.is-selected input {
