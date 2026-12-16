@@ -109,7 +109,7 @@ const embeddedHomeHtml = sourceHtml
       .home-station-picker .home-station-picker-control:focus-visible {
         outline: none; background: #e8eef7; color: #1e293b;
       }
-      .home-station-picker .home-station-toggle { font-size: 25px; }
+      .home-station-picker .home-station-toggle { position: relative; top: -2px; font-size: 25px; }
       .home-station-picker .home-station-clear[hidden] { display: none; }
       .home-station-options {
         position: fixed; z-index: 10000;
