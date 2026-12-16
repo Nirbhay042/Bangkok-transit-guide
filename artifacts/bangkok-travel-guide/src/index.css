@@ -9064,3 +9064,72 @@ main[style*="min-height: 100dvh"] {
 .planner-shell--metro-sections.metro-info-page .planner-footer__brand strong {
   color: var(--bkk-ink, #211d29) !important;
 }
+
+/* Attraction cards keep one shared footprint, including compact-photo entries. */
+.guide-grid--popular-places {
+  grid-auto-rows: 500px;
+  align-items: stretch;
+}
+
+.guide-grid--popular-places > .guide-card--popular-place:not(.guide-card--reviews-open) {
+  box-sizing: border-box;
+  height: 500px;
+  min-height: 500px;
+  max-height: 500px;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.guide-grid--popular-places > .guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__media,
+.guide-grid--popular-places > .guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__gallery,
+.guide-grid--popular-places > .guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__gallery .guide-card-photo,
+.guide-grid--popular-places > .guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__media > .guide-card-photo,
+.guide-grid--popular-places > .guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__photo-placeholder {
+  height: 100%;
+  max-height: none;
+  min-height: 0;
+}
+
+.guide-grid--popular-places > .guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__content {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 900px) {
+  .guide-grid--popular-places {
+    grid-auto-rows: 590px;
+  }
+
+  .guide-grid--popular-places > .guide-card--popular-place:not(.guide-card--reviews-open) {
+    height: 590px;
+    min-height: 590px;
+    max-height: 590px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 190px minmax(0, 1fr);
+  }
+
+  .guide-grid--popular-places > .guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__media {
+    grid-column: 1;
+    grid-row: 1;
+    height: 190px;
+    max-height: 190px;
+    min-height: 190px;
+  }
+
+  .guide-grid--popular-places > .guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__gallery,
+  .guide-grid--popular-places > .guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__gallery .guide-card-photo,
+  .guide-grid--popular-places > .guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__media > .guide-card-photo,
+  .guide-grid--popular-places > .guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__photo-placeholder {
+    height: 190px;
+    max-height: 190px;
+    min-height: 190px;
+  }
+
+  .guide-grid--popular-places > .guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__content {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 0;
+    overflow: hidden;
+    margin-top: 0;
+  }
+}
