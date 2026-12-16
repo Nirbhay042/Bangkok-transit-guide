@@ -591,11 +591,6 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       : hotelFacetListings,
     [favoriteIds, hotelFacetListings, hotelSavedOnly],
   );
-  const showVideoHotelDirectory = !hotelSavedOnly
-    && !nearbyActive
-    && hotelMinimumRating === 'all'
-    && hotelMinimumPrice === ''
-    && hotelMaximumPrice === '';
   const videoMappedHotelIds = useMemo(
     () => new Set(hotelVideoListings.flatMap((hotel) => hotel.directoryId ? [hotel.directoryId] : [])),
     [],
@@ -606,6 +601,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       .filter((hotel) => hotelAreaFilter === 'all'
         || hotel.areaName === hotelAreaFilter
         || hotel.location.toLocaleLowerCase().includes(hotelAreaFilter.toLocaleLowerCase()))
+      .filter((hotel) => !hotelSavedOnly || favoriteIds.has(hotel.directoryId ?? hotel.id))
       .filter((hotel) => !query || [
         hotel.name,
         hotel.areaName,
@@ -617,11 +613,17 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       ].some((value) => value.toLocaleLowerCase().includes(query)))
       .map((hotel) => ({
         ...hotel,
-        saved: hotel.directoryId ? favoriteIds.has(hotel.directoryId) : false,
+        saved: favoriteIds.has(hotel.directoryId ?? hotel.id),
         locked: limitsEnabled && !premiumUnlocked
           && (!hotel.directoryId || !freeHotelIds.has(hotel.directoryId)),
       }));
-  }, [favoriteIds, freeHotelIds, hotelAreaFilter, hotelSearch, limitsEnabled, premiumUnlocked]);
+  }, [favoriteIds, freeHotelIds, hotelAreaFilter, hotelSavedOnly, hotelSearch, limitsEnabled, premiumUnlocked]);
+  const showVideoHotelDirectory = hotelSavedOnly
+    ? visibleVideoHotelListings.length > 0
+    : !nearbyActive
+      && hotelMinimumRating === 'all'
+      && hotelMinimumPrice === ''
+      && hotelMaximumPrice === '';
   const displayedHotelListings = useMemo(() => {
     const listings = (hotelSavedOnly
       ? filteredHotelListings.filter((listing) => favoriteIds.has(listing.id))

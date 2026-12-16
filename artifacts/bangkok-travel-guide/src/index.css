@@ -1069,6 +1069,55 @@
 .hotel-video-card__action--details:hover { background: #283c80; }
 .hotel-video-card__action--booking { background: #28574f; border-color: #28574f; color: #fff; }
 .hotel-video-card__action--booking:hover { background: #19463e; }
+.hotel-video-details-backdrop {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgb(18 26 48 / 58%);
+  backdrop-filter: blur(4px);
+}
+.hotel-video-details-dialog {
+  position: relative;
+  width: min(100%, 620px);
+  max-height: min(86vh, 760px);
+  overflow: auto;
+  padding: clamp(22px, 5vw, 34px);
+  border: 1px solid #d9dfec;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 24px 70px rgb(9 17 38 / 28%);
+}
+.hotel-video-details-dialog__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid #d9dfec;
+  border-radius: 50%;
+  background: #f7f8fc;
+  color: #354c96;
+  cursor: pointer;
+}
+.hotel-video-details-dialog h2 {
+  max-width: calc(100% - 46px);
+  margin: 0;
+  color: var(--hvd-ink);
+  font: 600 clamp(24px, 6vw, 34px)/1.12 var(--app-font-serif);
+}
+.hotel-video-details-dialog__facts { display: grid; gap: 10px; margin-top: 22px; }
+.hotel-video-details-dialog__facts p { display: grid; gap: 4px; margin: 0; color: #303c56; line-height: 1.5; }
+.hotel-video-details-dialog__facts p span,
+.hotel-video-details-dialog__price > span { color: #68758e; font-size: 12px; font-weight: 650; }
+.hotel-video-details-dialog__price { display: grid; gap: 4px; margin: 20px 0 0; padding: 14px 0; border-top: 1px solid #e3e7f0; border-bottom: 1px solid #e3e7f0; }
+.hotel-video-details-dialog__price strong { color: #273f89; font-size: 24px; }
+.hotel-video-details-dialog__tags { display: flex; flex-wrap: wrap; gap: 7px; margin: 16px 0 0; padding: 0; list-style: none; }
+.hotel-video-details-dialog__tags li { padding: 7px 10px; border: 1px solid #dfe4f0; border-radius: 8px; background: #f4f6fb; color: #4f5f7d; font-size: 13px; }
 .hotel-video-cards > .premium-locked-card {
   display: flex;
   width: 100%;
