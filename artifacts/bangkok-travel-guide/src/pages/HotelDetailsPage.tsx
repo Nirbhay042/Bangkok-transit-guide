@@ -23,9 +23,7 @@ import { buildAgodaHotelDetailsUrl } from '../lib/agoda-hotel-links';
 import { useLocalCurrency } from '../lib/currencyDisplay';
 import { fetchBangkokHotels, getCachedBangkokHotels } from '../lib/overpass-hotels';
 import { googleMapsLocationUrl } from '../lib/google-maps-url';
-import { HotelRateSnapshotPanel } from '../components/HotelRateSnapshot';
 import { LocalHotelPrice } from '../components/LocalHotelPrice';
-import { formatSnapshotPrice } from '../data/hotel-rate-snapshot';
 
 export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
   const { isLoaded, isSignedIn } = useAuth();
@@ -240,7 +238,6 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
               </section>
             )}
 
-            {listing?.rateSnapshot && <HotelRateSnapshotPanel snapshot={listing.rateSnapshot} />}
             {listing && !listing.rateSnapshot && <>
               <div className="hotel-detail-facts hotel-detail-facts--price-only" aria-label="Hotel rate details">
                 <div><small>Price per night</small><strong><LocalHotelPrice value={listing.nightlyPrice} /></strong></div>
@@ -254,19 +251,6 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
                 ? <a href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{listing.sourceName}<ArrowUpRight size={14} /></a>
                 : <strong>{listing.sourceName}</strong>}
             </div>}
-            {listing?.rateSnapshot
-              && !formatSnapshotPrice(listing.rateSnapshot.currentPrice, listing.rateSnapshot.currency)
-              && <div className="hotel-detail-source">
-                <span>Rate source</span>
-                <strong>
-                  {listing.rateSnapshot.publicPriceEstimate
-                    ? `${listing.rateSnapshot.publicPriceEstimate.sourceName} public estimate`
-                    : listing.rateSnapshot.priceBenchmark
-                      ? 'Indicative market benchmark, not a hotel rate'
-                      : 'No reliable public rate found'}
-                </strong>
-              </div>}
-
             <div className="hotel-detail-actions">
               {bookingUrl && (
                 <a
