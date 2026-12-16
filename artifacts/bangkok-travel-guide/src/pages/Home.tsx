@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { useAuth } from '../lib/auth-client';
-import { Bell, Crown, Menu, X } from 'lucide-react';
+import { Bell, Crown, Menu, UserRound, X } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import { TransitBrandLockup } from '../components/TransitBrandMark';
 import { SettingsMenu } from '../components/SettingsMenu';
@@ -883,13 +883,14 @@ export default function Home() {
           <a className="home-pricing-nav-link" href="#pricing" onClick={(event) => scrollToTarget(event, 'pricing')} aria-current={activeSection === 'pricing' ? 'page' : undefined} data-testid="link-pricing">
             <Crown size={15} aria-hidden="true" />{copy.pricingNav}
           </a>
-          <Link href="/about" onClick={() => setMenuOpen(false)} aria-current={pathname === '/about' ? 'page' : undefined} data-testid="link-about">{copy.aboutNav}</Link>
+          <Link className="home-desktop-about-link" href="/about" onClick={() => setMenuOpen(false)} aria-current={pathname === '/about' ? 'page' : undefined} data-testid="link-about">{copy.aboutNav}</Link>
           {!isTraveler && isLoaded && (
             <Link className="home-desktop-plan-trip-link" href="/plan-a-trip" onClick={() => setMenuOpen(false)} data-testid="link-home-guest-plan-trip">
               {getStaticTranslation(locale, 'Plan a trip')}
             </Link>
           )}
           <Link className="home-mobile-menu-link" href="/profile" onClick={() => setMenuOpen(false)} data-testid="link-home-mobile-profile">
+            <UserRound size={16} aria-hidden="true" />
             {getStaticTranslation(locale, 'Profile')}
           </Link>
         </nav>

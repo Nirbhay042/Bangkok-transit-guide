@@ -6637,7 +6637,7 @@ main[style*="min-height: 100dvh"] {
 
 #home-main-navigation > a.home-pricing-nav-link svg {
   flex: none;
-  color: #eab308 !important;
+  color: #d4af37 !important;
   stroke-width: 2.4;
 }
 
@@ -6648,6 +6648,7 @@ main[style*="min-height: 100dvh"] {
 
   #home-main-navigation > .home-desktop-guide-link,
   #home-main-navigation > .home-desktop-plan-trip-link,
+  #home-main-navigation > .home-desktop-about-link,
   #home-main-navigation > .home-anchor-features-link,
   #home-main-navigation > .home-anchor-attractions-link {
     display: none !important;
@@ -6682,6 +6683,7 @@ main[style*="min-height: 100dvh"] {
     display: flex !important;
     min-height: 42px;
     align-items: center;
+    gap: 8px;
     padding: 8px 12px !important;
   }
 
