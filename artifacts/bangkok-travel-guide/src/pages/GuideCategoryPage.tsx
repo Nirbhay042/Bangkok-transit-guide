@@ -925,6 +925,26 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       intro={categoryIntro[category]}
       className={category === 'Metro & transit' ? 'planner-shell--metro' : undefined}
     >
+      {(category === 'Places to see' || category === 'Streets & neighborhoods') && (
+        <nav className="guide-category-switch" aria-label="Switch between attractions and markets">
+          <Link
+            href="/guide/attractions"
+            className={category === 'Places to see' ? 'is-active' : undefined}
+            aria-current={category === 'Places to see' ? 'page' : undefined}
+            data-testid="link-switch-attractions"
+          >
+            Attractions
+          </Link>
+          <Link
+            href="/guide/markets"
+            className={category === 'Streets & neighborhoods' ? 'is-active' : undefined}
+            aria-current={category === 'Streets & neighborhoods' ? 'page' : undefined}
+            data-testid="link-switch-markets"
+          >
+            Markets
+          </Link>
+        </nav>
+      )}
       {category === 'Streets & neighborhoods' && (
         <Link href="/guide/areas" className="area-directory-entry" data-testid="link-area-guide-directory">
           <span className="area-directory-entry__index">FIELD NOTES / BANGKOK</span>

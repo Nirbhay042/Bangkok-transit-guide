@@ -6696,6 +6696,44 @@ main[style*="min-height: 100dvh"] {
   }
 }
 
+.guide-category-switch {
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 18px;
+  padding: 4px;
+  border: 1px solid var(--guide-line, #dfe4f1);
+  border-radius: 13px;
+  background: #fff;
+}
+
+.guide-category-switch a {
+  display: inline-flex;
+  min-width: 112px;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border-radius: 9px;
+  color: #53617b;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background .18s ease, color .18s ease;
+}
+
+.guide-category-switch a.is-active {
+  background: #eeeaff;
+  color: #5533c2;
+}
+
+.guide-category-switch a:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
 .mobile-guide-bottom-nav {
   display: none;
 }
