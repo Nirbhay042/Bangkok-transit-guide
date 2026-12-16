@@ -2228,11 +2228,11 @@ html:has(.planner-shell--metro-sections)::-webkit-scrollbar-thumb,
 }
 
 .metro-station-field--from {
-  --station-direction-color: #0f766e;
+  --station-direction-color: #315c7c;
 }
 
 .metro-station-field--to {
-  --station-direction-color: #9a3412;
+  --station-direction-color: #315c7c;
 }
 
 .planner-shell--metro-sections .metro-station-field__marker {
