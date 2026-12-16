@@ -1002,7 +1002,7 @@
   height: 100%;
   margin-inline: auto;
   background: #e7eaf1;
-  object-fit: contain;
+  object-fit: fill;
 }
 .hotel-video-card__photo.is-unavailable::after { content: "PROPERTY PHOTO"; position: absolute; inset: 0; display: grid; place-items: center; color: #607092; font: 9px var(--app-font-mono); letter-spacing: .14em; }
 .hotel-video-card__photo-fallback {
