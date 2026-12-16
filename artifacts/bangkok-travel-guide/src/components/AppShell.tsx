@@ -119,12 +119,13 @@ function categoryLabel(category: GuideCategory) {
   return category;
 }
 
-export function AppShell({ children, eyebrow, title, intro, actions, authRedirectTo, preserveTitle = false, className, hideFooter = false, hideHeading = false }: {
+export function AppShell({ children, eyebrow, title, intro, actions, beforeHeading, authRedirectTo, preserveTitle = false, className, hideFooter = false, hideHeading = false }: {
   children: ReactNode;
   eyebrow: string;
   title: string;
   intro?: string;
   actions?: ReactNode;
+  beforeHeading?: ReactNode;
   authRedirectTo?: string;
   preserveTitle?: boolean;
   className?: string;
@@ -406,6 +407,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
           </>
         ) : (
           <>
+            {beforeHeading}
             {hideHeading
               ? <h1 className="sr-only" translate={preserveTitle ? 'no' : undefined}>{title}</h1>
               : (
