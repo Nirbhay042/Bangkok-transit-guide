@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { ArrowUpRight, Bookmark, MapPinned, X } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowUpRight, Bookmark, MapPinned } from 'lucide-react';
 import { Link } from 'wouter';
 import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
 import { useLocalCurrency } from '../lib/currencyDisplay';
@@ -67,18 +67,9 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
   const text = (source: string) => getStaticTranslation(locale, source);
   const currency = useLocalCurrency();
   const [unavailableImageIds, setUnavailableImageIds] = useState<Set<string>>(() => new Set());
-  const [detailsHotel, setDetailsHotel] = useState<HotelVideoListing | null>(null);
   const visibleHotels = hotels.filter((hotel) =>
     isLocalImageUrl(hotel.imageUrl) && !unavailableImageIds.has(hotel.id),
   );
-  useEffect(() => {
-    if (!detailsHotel) return undefined;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setDetailsHotel(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [detailsHotel]);
 
   return (
     <section className="hotel-video-directory" aria-label={text('Hotel listings')} data-testid="hotel-video-directory">
@@ -237,15 +228,9 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
                     >
                       <MapPinned size={15} />{text('Open in Google Maps')}
                     </button>
-                    {hotel.directoryId ? (
-                      <Link href={`/guide/hotels/${encodeURIComponent(hotel.directoryId)}`} className="hotel-video-card__action hotel-video-card__action--details" data-testid={`link-hotel-video-details-${hotel.id}`}>
-                        {text('Details')}
-                      </Link>
-                    ) : (
-                      <button type="button" className="hotel-video-card__action hotel-video-card__action--details" onClick={() => setDetailsHotel(hotel)} data-testid={`button-hotel-video-details-${hotel.id}`}>
-                        {text('Details')}
-                      </button>
-                    )}
+                    <Link href={`/guide/hotels/${encodeURIComponent(hotel.directoryId ?? hotel.id)}`} className="hotel-video-card__action hotel-video-card__action--details" data-testid={`link-hotel-video-details-${hotel.id}`}>
+                      {text('Details')}
+                    </Link>
                   </div>
                 </div>
               </article>
@@ -264,50 +249,6 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
         </p>
         </div>
       </div>
-      {detailsHotel && (
-        <div
-          className="hotel-video-details-backdrop"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setDetailsHotel(null);
-          }}
-        >
-          <section
-            className="hotel-video-details-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={`hotel-video-details-title-${detailsHotel.id}`}
-            data-testid={`dialog-hotel-video-details-${detailsHotel.id}`}
-          >
-            <button type="button" className="hotel-video-details-dialog__close" onClick={() => setDetailsHotel(null)} aria-label={text('Close')}>
-              <X size={20} />
-            </button>
-            {detailsHotel.starClass.trim() && <p className="hotel-video-card__star-class">{detailsHotel.starClass}</p>}
-            <h2 id={`hotel-video-details-title-${detailsHotel.id}`}>{detailsHotel.name}</h2>
-            <div className="hotel-video-details-dialog__facts">
-              {detailsHotel.location.trim() && <p><span>{text('Area')}</span>{detailsHotel.location}</p>}
-              {detailsHotel.transit.trim() && <p><span>{text('Transit')}</span>{detailsHotel.transit}</p>}
-              {detailsHotel.nearby.map((place, index) => <p key={`${detailsHotel.id}-detail-nearby-${index}`}><span>{text('Nearby')}</span>{place}</p>)}
-            </div>
-            {detailsHotel.finalPrice.trim() && (
-              <p className="hotel-video-details-dialog__price">
-                <span>{text('Price shown per night')}</span>
-                <strong>{currency.format(detailsHotel.finalPriceAmount, 'INR') ?? text('Price unavailable in local currency')}</strong>
-              </p>
-            )}
-            {detailsHotel.perks.some((perk) => perk.trim()) && (
-              <ul className="hotel-video-details-dialog__tags">
-                {detailsHotel.perks.filter((perk) => perk.trim()).map((perk, index) => <li key={`${detailsHotel.id}-detail-perk-${index}`}>{perk}</li>)}
-              </ul>
-            )}
-            {detailsHotel.promoLabels.some((label) => label.trim()) && (
-              <ul className="hotel-video-details-dialog__tags">
-                {detailsHotel.promoLabels.filter((label) => label.trim()).map((label, index) => <li key={`${detailsHotel.id}-detail-promo-${index}`}>{label}</li>)}
-              </ul>
-            )}
-          </section>
-        </div>
-      )}
     </section>
   );
 }

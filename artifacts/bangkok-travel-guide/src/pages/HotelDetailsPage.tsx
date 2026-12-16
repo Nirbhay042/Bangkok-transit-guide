@@ -1,44 +1,36 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowUpRight, Building2, MapPin, Navigation } from 'lucide-react';
-import { Link } from 'wouter';
+import { useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft, ArrowUpRight, Bookmark, Building2, MapPin, Navigation } from 'lucide-react';
+import { Link, useLocation } from 'wouter';
 import {
   getGetCurrentPremiumPassQueryKey,
   getGetSubscriptionAccessPolicyQueryKey,
+  getListFavoritesQueryKey,
   useGetCurrentPremiumPass,
   useGetSubscriptionAccessPolicy,
+  useListFavorites,
+  useRemoveFavorite,
+  useSaveFavorite,
 } from '@workspace/api-client-react';
 import { AppShell } from '../components/AppShell';
 import { PremiumLockedCard, PremiumUnlockDialog, type LockedPremiumItem } from '../components/PremiumUnlock';
 import { buildHotelDirectory, hasHotelRateSnapshot, type HotelDirectoryListing } from '../data/hotel-directory';
+import { hotelVideoListings } from '../data/hotel-video-listings';
 import { isPointInBangkok } from '../data/bangkok-map';
+import type { HotelVideoListing } from '../components/HotelVideoDirectory';
 import { useAuth } from '../lib/auth-client';
+import { buildAgodaHotelDetailsUrl } from '../lib/agoda-hotel-links';
+import { useLocalCurrency } from '../lib/currencyDisplay';
 import { fetchBangkokHotels, getCachedBangkokHotels } from '../lib/overpass-hotels';
 import { googleMapsLocationUrl } from '../lib/google-maps-url';
 import { HotelRateSnapshotPanel } from '../components/HotelRateSnapshot';
 import { LocalHotelPrice } from '../components/LocalHotelPrice';
 import { formatSnapshotPrice } from '../data/hotel-rate-snapshot';
 
-function websiteHost(website: string) {
-  try {
-    const normalized = /^https?:\/\//i.test(website) ? website : `https://${website}`;
-    return new URL(normalized).hostname.replace(/^www\./, '');
-  } catch {
-    return website;
-  }
-}
-
-function websiteHref(website: string) {
-  try {
-    const normalized = /^https?:\/\//i.test(website) ? website : `https://${website}`;
-    const url = new URL(normalized);
-    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
   const { isLoaded, isSignedIn } = useAuth();
+  const [, navigate] = useLocation();
+  const queryClient = useQueryClient();
   const accessPolicy = useGetSubscriptionAccessPolicy({
     query: {
       queryKey: getGetSubscriptionAccessPolicyQueryKey(),
@@ -55,6 +47,13 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
     },
     request: { credentials: 'include' },
   });
+  const favoriteQuery = useListFavorites({
+    query: { enabled: isSignedIn === true, queryKey: getListFavoritesQueryKey() },
+    request: { credentials: 'include' },
+  });
+  const saveFavorite = useSaveFavorite({ request: { credentials: 'include' } });
+  const removeFavorite = useRemoveFavorite({ request: { credentials: 'include' } });
+  const currency = useLocalCurrency();
   const [listings, setListings] = useState<HotelDirectoryListing[]>(() => {
     const cached = getCachedBangkokHotels();
     return buildHotelDirectory(cached?.places ?? []);
@@ -85,6 +84,13 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
   }, []);
 
   const listing = listings.find((hotel) => hotel.id === hotelId);
+  const videoHotel = hotelVideoListings.find((hotel) => hotel.id === hotelId || hotel.directoryId === hotelId);
+  const hotelName = listing?.name ?? videoHotel?.name;
+  const favoritePlaceId = listing?.id ?? videoHotel?.directoryId ?? videoHotel?.id;
+  const favoriteIds = new Set((favoriteQuery.data?.favorites ?? []).map((favorite) => favorite.placeId));
+  const isSaved = favoritePlaceId ? favoriteIds.has(favoritePlaceId) : false;
+  const photoUrl = videoHotel?.imageUrl ?? listing?.imageUrl;
+  const photoAlt = listing?.imageAlt ?? (hotelName ? `Photo of ${hotelName}` : undefined);
   const freeLimit = accessPolicy.data?.freeLimits.hotels ?? 100;
   const freeHotelIds = useMemo(() => new Set(listings
     .filter(hasHotelRateSnapshot)
@@ -93,28 +99,46 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
     .map((hotel) => hotel.id)), [freeLimit, listings]);
   const premiumEntitlementLoading = !isLoaded
     || accessPolicy.isPending
-    || (isSignedIn && currentPremiumPass.isPending);
+    || (isSignedIn && currentPremiumPass.isPending)
+    || (!listing && Boolean(videoHotel) && loading);
   const premiumUnlocked = !(accessPolicy.data?.enabled ?? true)
     || currentPremiumPass.data?.adminAccess === true
     || currentPremiumPass.data?.pass?.hasPremiumAccess === true;
-  const listingLocked = Boolean(listing
+  const accessPlaceId = listing?.id ?? videoHotel?.directoryId;
+  const listingLocked = Boolean((listing || videoHotel)
     && !premiumUnlocked
-    && !freeHotelIds.has(listing.id));
-  const intro = listing?.location ?? 'Search hotels by name, area or address';
-  const bookingUrl = listing?.website ? websiteHref(listing.website) : undefined;
-  const mapUrl = listing
+    && (!accessPlaceId || !freeHotelIds.has(accessPlaceId)));
+  const intro = listing?.location ?? videoHotel?.location ?? 'Search hotels by name, area or address';
+  const bookingUrl = hotelName ? buildAgodaHotelDetailsUrl(hotelName) : undefined;
+  const mapUrl = hotelName
     ? googleMapsLocationUrl({
-        name: listing.name,
-        address: listing.address ?? listing.location,
-        ...(listing.position && isPointInBangkok(listing.position) ? { position: listing.position } : {}),
-        searchQuery: [listing.name, listing.address ?? listing.location, 'Bangkok', 'Thailand'].filter(Boolean).join(', '),
+        name: hotelName,
+        address: listing?.address ?? listing?.location ?? videoHotel?.location,
+        ...(listing?.position && isPointInBangkok(listing.position) ? { position: listing.position } : {}),
+        searchQuery: [hotelName, listing?.address ?? listing?.location ?? videoHotel?.location, 'Bangkok', 'Thailand'].filter(Boolean).join(', '),
       })
     : undefined;
+  const formatVideoPrice = (amount: number | null) => amount === null
+    ? ''
+    : currency.format(amount, 'INR') ?? 'Price unavailable in local currency';
+
+  function toggleFavorite() {
+    if (!favoritePlaceId) return;
+    if (!isSignedIn) {
+      const redirectUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      navigate(`/sign-in?redirect_url=${encodeURIComponent(redirectUrl)}`);
+      return;
+    }
+    const mutation = favoriteIds.has(favoritePlaceId) ? removeFavorite : saveFavorite;
+    mutation.mutate({ placeId: favoritePlaceId }, {
+      onSuccess: () => queryClient.invalidateQueries({ queryKey: getListFavoritesQueryKey() }),
+    });
+  }
 
   return (
     <AppShell
       eyebrow=""
-      title={listing?.name ?? 'Hotel details'}
+      title={hotelName ?? 'Hotel details'}
       intro={intro}
       className="hotel-detail-shell"
       beforeHeading={
@@ -124,7 +148,7 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
       }
     >
       <section className="hotel-detail-page" data-testid={`page-hotel-details-${hotelId}`}>
-        {!listing ? (
+        {!listing && !videoHotel ? (
           <div className="hotel-detail-status" role={loadError ? 'alert' : 'status'}>
             {loading ? 'Loading hotel details…' : loadError ? 'Hotel details are temporarily unavailable' : 'Hotel not found'}
           </div>
@@ -132,10 +156,10 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
           <div className="hotel-detail-status" role="status">Checking hotel access…</div>
         ) : listingLocked ? (
           <PremiumLockedCard
-            title={listing.name}
-            subtitle={listing.location}
-            imageUrl={listing.imageUrl}
-            imageAlt={listing.imageAlt}
+            title={hotelName ?? 'Hotel'}
+            subtitle={listing?.location ?? videoHotel?.location ?? ''}
+            imageUrl={photoUrl}
+            imageAlt={photoAlt}
             feature="Hotels"
             onUnlock={setLockedPremiumItem}
           />
@@ -143,10 +167,11 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
           <>
             <div className="hotel-detail-layout">
               <div className="hotel-detail-photo">
-                {listing.imageUrl
+                {photoUrl
                   ? <img
-                      src={listing.imageUrl}
-                      alt={listing.imageAlt ?? `Photo of ${listing.name}`}
+                      src={photoUrl}
+                      alt={photoAlt ?? `Photo of ${hotelName ?? 'hotel'}`}
+                      loading="eager"
                       decoding="async"
                       onError={(event) => {
                         event.currentTarget.style.display = 'none';
@@ -156,53 +181,122 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
               </div>
               <div className="hotel-detail-overview">
                 <span className="category-label"><Building2 size={15} />Hotels</span>
-                {listing.stars && <p className="hotel-detail-rating">{listing.stars} stars listed by the source</p>}
-                <div className="hotel-detail-location"><MapPin size={18} /><div><small>{listing.address ? 'Address' : listing.rateSnapshot?.area ? 'Area' : 'Location'}</small><strong>{listing.address ?? listing.location}</strong></div></div>
-                <p className="hotel-detail-about">{listing.about}</p>
+                {(videoHotel?.starClass || listing?.stars) && (
+                  <p className="hotel-detail-rating">{videoHotel?.starClass ?? `${listing?.stars} stars listed by the source`}</p>
+                )}
+                <div className="hotel-detail-location">
+                  <MapPin size={18} />
+                  <div>
+                    <small>{listing?.address ? 'Address' : videoHotel ? 'Area' : listing?.rateSnapshot?.area ? 'Area' : 'Location'}</small>
+                    <strong>{listing?.address ?? listing?.location ?? videoHotel?.location}</strong>
+                  </div>
+                </div>
+                {listing?.about && <p className="hotel-detail-about">{listing.about}</p>}
               </div>
             </div>
 
-            {listing.rateSnapshot && <HotelRateSnapshotPanel snapshot={listing.rateSnapshot} />}
-            {!listing.rateSnapshot && <>
+            {videoHotel && (
+              <section className="hotel-detail-card-info" aria-label={`Hotel card details for ${videoHotel.name}`} data-testid={`panel-hotel-card-details-${videoHotel.id}`}>
+                <div className="hotel-detail-card-info__heading">
+                  <div>
+                    <span>Hotel card details</span>
+                    <h2>{videoHotel.name}</h2>
+                  </div>
+                  {videoHotel.discountPercent.trim() && <strong className="hotel-detail-card-info__discount">{videoHotel.discountPercent}</strong>}
+                </div>
+                <div className="hotel-detail-card-info__facts">
+                  {videoHotel.location.trim() && <p><span>Area</span>{videoHotel.location}</p>}
+                  {videoHotel.transit.trim() && <p><span>Transit</span>{videoHotel.transit}</p>}
+                  {videoHotel.nearby.map((place, index) => <p key={`${videoHotel.id}-detail-nearby-${index}`}><span>Nearby</span>{place}</p>)}
+                </div>
+                {(videoHotel.finalPrice.trim() || videoHotel.originalPrice.trim() || videoHotel.tripSavings.trim() || videoHotel.couponApplied.trim()) && (
+                  <div className="hotel-detail-card-info__offers">
+                    {videoHotel.finalPrice.trim() && <p className="hotel-detail-card-info__main-price"><span>Price shown per night</span><strong>{formatVideoPrice(videoHotel.finalPriceAmount) || 'Price unavailable in local currency'}</strong></p>}
+                    {videoHotel.originalPrice.trim() && <p><span>Was</span><strong>{formatVideoPrice(videoHotel.originalPriceAmount) || 'Price unavailable in local currency'}</strong></p>}
+                    {videoHotel.discountPercent.trim() && <p><span>Discount shown</span><strong>{videoHotel.discountPercent}</strong></p>}
+                    {videoHotel.tripSavings.trim() && <p><span>Instant discount</span><strong>{formatVideoPrice(videoHotel.tripSavingsAmount) || 'Price unavailable in local currency'}</strong></p>}
+                    {videoHotel.couponApplied.trim() && <p><span>Coupon shown</span><strong>{formatVideoPrice(videoHotel.couponAppliedAmount) || 'Price unavailable in local currency'}</strong></p>}
+                  </div>
+                )}
+                {videoHotel.perks.some((perk) => perk.trim()) && (
+                  <div className="hotel-detail-card-info__group">
+                    <h3>Hotel benefits</h3>
+                    <ul>{videoHotel.perks.filter((perk) => perk.trim()).map((perk, index) => <li key={`${videoHotel.id}-detail-perk-${index}`}>{perk}</li>)}</ul>
+                  </div>
+                )}
+                {videoHotel.promoLabels.some((label) => label.trim()) && (
+                  <div className="hotel-detail-card-info__group">
+                    <h3>Offers and labels</h3>
+                    <ul>{videoHotel.promoLabels.filter((label) => label.trim()).map((label, index) => <li key={`${videoHotel.id}-detail-promo-${index}`}>{label}</li>)}</ul>
+                  </div>
+                )}
+                {(videoHotel.bookingActivity.trim() || videoHotel.soldOutText.trim()) && (
+                  <div className="hotel-detail-card-info__activity">
+                    {videoHotel.bookingActivity.trim() && <p><span>Booking activity</span>{videoHotel.bookingActivity}</p>}
+                    {videoHotel.soldOutText.trim() && <p><span>Availability</span>{videoHotel.soldOutText}</p>}
+                  </div>
+                )}
+                <p className="hotel-detail-rate-note">Prices are per night before taxes and fees. Converted amounts are approximate; prices, availability and booking activity can change. Check Agoda for your dates.</p>
+              </section>
+            )}
+
+            {listing?.rateSnapshot && <HotelRateSnapshotPanel snapshot={listing.rateSnapshot} />}
+            {listing && !listing.rateSnapshot && <>
               <div className="hotel-detail-facts hotel-detail-facts--price-only" aria-label="Hotel rate details">
                 <div><small>Price per night</small><strong><LocalHotelPrice value={listing.nightlyPrice} /></strong></div>
               </div>
-              <p className="hotel-detail-rate-note">Current room prices aren't listed here. Check the hotel's website for your dates.</p>
+              <p className="hotel-detail-rate-note">Current room prices aren't listed here. Check the hotel website for your dates.</p>
             </>}
 
-            <div className="hotel-detail-source">
+            {listing && <div className="hotel-detail-source">
               <span>Listing source</span>
               {listing.sourceUrl
                 ? <a href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{listing.sourceName}<ArrowUpRight size={14} /></a>
                 : <strong>{listing.sourceName}</strong>}
-            </div>
-            {listing.rateSnapshot
+            </div>}
+            {listing?.rateSnapshot
               && !formatSnapshotPrice(listing.rateSnapshot.currentPrice, listing.rateSnapshot.currency)
               && <div className="hotel-detail-source">
-              <span>Rate source</span>
-              <strong>
-                {formatSnapshotPrice(listing.rateSnapshot.currentPrice, listing.rateSnapshot.currency)
-                  ? 'Agoda price snapshot'
-                  : listing.rateSnapshot.publicPriceEstimate
+                <span>Rate source</span>
+                <strong>
+                  {listing.rateSnapshot.publicPriceEstimate
                     ? `${listing.rateSnapshot.publicPriceEstimate.sourceName} public estimate`
                     : listing.rateSnapshot.priceBenchmark
                       ? 'Indicative market benchmark, not a hotel rate'
-                    : 'No reliable public rate found'}
-              </strong>
-            </div>}
+                      : 'No reliable public rate found'}
+                </strong>
+              </div>}
 
             <div className="hotel-detail-actions">
               {bookingUrl && (
-                <a className="button-primary" href={bookingUrl} data-testid={`link-hotel-booking-${listing.id}`}>
-                  <span>Book my hotel</span>
-                  <span>{listing.guideEntry?.officialSource ?? websiteHost(bookingUrl)}</span>
-                  <ArrowUpRight size={16} />
+                <a
+                  className="button-primary"
+                  href={bookingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(event) => {
+                    event.currentTarget.href = buildAgodaHotelDetailsUrl(hotelName ?? '', new Date());
+                  }}
+                  data-testid={`link-hotel-booking-${listing?.id ?? videoHotel?.id}`}
+                >
+                  <span>Book my hotel</span><ArrowUpRight size={16} />
                 </a>
               )}
-              <a className="button-secondary" href={mapUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open ${listing.name} in Google Maps`} data-testid={`link-find-hotel-${listing.id}`}>
+              {mapUrl && <a className="button-secondary" href={mapUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open ${hotelName ?? 'hotel'} in Google Maps`} data-testid={`link-find-hotel-${listing?.id ?? videoHotel?.id}`}>
                 <Navigation size={16} />Open in Google Maps
-              </a>
+              </a>}
+              {favoritePlaceId && <button
+                type="button"
+                className="button-secondary"
+                onClick={toggleFavorite}
+                disabled={saveFavorite.isPending || removeFavorite.isPending}
+                aria-pressed={isSaved}
+                data-testid={`button-save-hotel-details-${favoritePlaceId}`}
+              >
+                <Bookmark size={16} fill={isSaved ? 'currentColor' : 'none'} />{isSaved ? 'Saved' : 'Save'}
+              </button>}
             </div>
+            {(saveFavorite.isError || removeFavorite.isError) && <p className="hotel-detail-status" role="alert">Could not update this saved hotel. Please try again.</p>}
           </>
         )}
         <PremiumUnlockDialog item={lockedPremiumItem} onClose={() => setLockedPremiumItem(null)} />
