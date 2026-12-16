@@ -102,20 +102,31 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
               <article className="hotel-video-card" key={hotel.id} data-testid={`card-hotel-video-${hotel.id}`} style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}>
                 <div className="hotel-video-card__photo">
                   {isLocalImageUrl(hotel.imageUrl) ? (
-                    <img
-                      src={hotel.imageUrl}
-                      alt={`${text('Property photo')}: ${hotel.name}`}
-                      loading={index < 2 ? 'eager' : 'lazy'}
-                      decoding="async"
-                      data-testid={`img-hotel-video-${hotel.id}`}
-                      onError={() => {
-                        setUnavailableImageIds((current) => {
-                          const next = new Set(current);
-                          next.add(hotel.id);
-                          return next;
-                        });
-                      }}
-                    />
+                    <>
+                      <img
+                        className="hotel-video-card__photo-blur"
+                        src={hotel.imageUrl}
+                        alt=""
+                        aria-hidden="true"
+                        loading={index < 2 ? 'eager' : 'lazy'}
+                        decoding="async"
+                      />
+                      <img
+                        className="hotel-video-card__photo-image"
+                        src={hotel.imageUrl}
+                        alt={`${text('Property photo')}: ${hotel.name}`}
+                        loading={index < 2 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        data-testid={`img-hotel-video-${hotel.id}`}
+                        onError={() => {
+                          setUnavailableImageIds((current) => {
+                            const next = new Set(current);
+                            next.add(hotel.id);
+                            return next;
+                          });
+                        }}
+                      />
+                    </>
                   ) : (
                     <div className="hotel-video-card__photo-fallback" role="img" aria-label={`Photo unavailable for ${hotel.name}`} data-testid={`img-hotel-video-${hotel.id}`}>
                       <span>{text('Photo unavailable')}</span>
