@@ -328,6 +328,173 @@
   overflow-wrap: anywhere;
 }
 
+.metro-route-itinerary {
+  min-width: 0;
+  margin: 12px 0 0 23px;
+  padding-top: 10px;
+  border-top: 1px solid #e0e3e7;
+  color: #20232a;
+}
+
+.metro-route-itinerary__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin-bottom: 8px;
+}
+
+.metro-route-itinerary__heading strong {
+  color: #252b33;
+  font: 700 12px/1.35 var(--app-font-sans, sans-serif);
+}
+
+.metro-route-itinerary__heading span {
+  color: #626b76;
+  font: 500 10px/1.35 var(--app-font-sans, sans-serif);
+}
+
+.metro-route-itinerary__legs {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.metro-route-itinerary__leg {
+  min-width: 0;
+  padding: 8px 9px;
+  border: 1px solid color-mix(in srgb, var(--metro-route-line) 30%, #e0e3e7);
+  border-left: 3px solid var(--metro-route-line);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--metro-route-line) 5%, #fff);
+}
+
+.metro-route-itinerary__line-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+  color: var(--metro-route-line);
+}
+
+.metro-route-itinerary__line-heading strong {
+  overflow-wrap: anywhere;
+  font: 700 11px/1.35 var(--app-font-sans, sans-serif);
+}
+
+.metro-route-itinerary__line-dot,
+.metro-route-itinerary__stop-dot {
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--metro-route-line);
+}
+
+.metro-route-itinerary__line-dot {
+  width: 9px;
+  height: 9px;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--metro-route-line) 16%, #fff);
+}
+
+.metro-route-itinerary__stops {
+  display: grid;
+  gap: 3px;
+  margin: 7px 0 0 4px;
+  padding: 0 0 0 10px;
+  border-left: 2px solid color-mix(in srgb, var(--metro-route-line) 42%, #fff);
+  list-style: none;
+}
+
+.metro-route-itinerary__stop {
+  display: grid;
+  min-width: 0;
+  min-height: 27px;
+  grid-template-columns: 9px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  color: #303843;
+  font: 500 11px/1.35 var(--app-font-sans, sans-serif);
+  overflow-wrap: anywhere;
+}
+
+.metro-route-itinerary__stop.is-transfer {
+  background: color-mix(in srgb, var(--metro-route-line) 11%, #fff);
+  color: #17202a;
+  font-weight: 700;
+}
+
+.metro-route-itinerary__stop-dot {
+  width: 7px;
+  height: 7px;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3px color-mix(in srgb, var(--metro-route-line) 50%, #fff);
+}
+
+.metro-route-itinerary__stop small {
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: var(--metro-route-line);
+  color: #fff;
+  font: 700 8px/1.2 var(--app-font-sans, sans-serif);
+  white-space: nowrap;
+}
+
+.metro-route-itinerary__direct {
+  margin: 7px 0 0 16px;
+  color: #626b76;
+  font: 500 10px/1.4 var(--app-font-sans, sans-serif);
+}
+
+.metro-route-itinerary__transfer {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  margin: 7px 0 0 13px;
+  padding: 7px 8px;
+  border: 1px dashed #cbd2da;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.metro-route-itinerary__transfer-icon {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 50%;
+  background: #edf1f5;
+  color: #485665;
+  font: 700 13px/1 var(--app-font-sans, sans-serif);
+}
+
+.metro-route-itinerary__transfer > span:nth-child(2) {
+  display: grid;
+  min-width: 0;
+  gap: 1px;
+}
+
+.metro-route-itinerary__transfer > span:nth-child(2) strong {
+  color: #28323d;
+  font: 700 10px/1.3 var(--app-font-sans, sans-serif);
+  overflow-wrap: anywhere;
+}
+
+.metro-route-itinerary__transfer > span:nth-child(2) small {
+  color: #69727d;
+  font: 500 9px/1.25 var(--app-font-sans, sans-serif);
+}
+
+.metro-route-itinerary__next-line {
+  color: var(--metro-route-line);
+  font: 700 9px/1.3 var(--app-font-sans, sans-serif);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
 .metro-route-google-source {
   display: flex;
   flex-wrap: wrap;
@@ -1760,3 +1927,84 @@ img.metro-timings-map { pointer-events: none; user-select: none; -webkit-user-dr
 }
 
 .planner-shell--metro-sections.metro-timings-page .metro-map-endpoint { display: none; }
+
+/* Metro-only glass surfaces; keep the schematic map canvas itself unchanged. */
+.planner-shell--metro-sections .metro-sections,
+.planner-shell--metro-sections.metro-timings-page .metro-timings-search-column,
+.planner-shell--metro-sections .metro-station-field input,
+.planner-shell--metro-sections .metro-station-field__options,
+.planner-shell--metro-sections .metro-route-summary,
+.planner-shell--metro-sections .metro-route-metric,
+.planner-shell--metro-sections .metro-route-itinerary__leg,
+.planner-shell--metro-sections .metro-route-itinerary__transfer {
+  border-color: rgb(255 255 255 / 78%);
+  background-color: rgb(255 255 255 / 72%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  box-shadow: 0 10px 28px rgb(25 42 62 / 12%), inset 0 1px rgb(255 255 255 / 76%);
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-sections {
+  border: 1px solid rgb(255 255 255 / 78%);
+  border-radius: 14px;
+  background-color: rgb(255 255 255 / 60%);
+}
+
+.planner-shell--metro-sections .metro-sections a:hover,
+.planner-shell--metro-sections .metro-sections a.is-active {
+  border: 1px solid rgb(255 255 255 / 88%);
+  background-color: rgb(255 255 255 / 84%);
+  color: #1e3a5a;
+  box-shadow: 0 5px 14px rgb(25 42 62 / 14%), inset 0 1px #fff;
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-route-summary,
+.planner-shell--metro-sections.metro-timings-page .metro-route-sheet {
+  border: 1px solid rgb(255 255 255 / 88%);
+  background-color: rgb(255 255 255 / 76%);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  backdrop-filter: blur(18px) saturate(155%);
+  box-shadow: 0 14px 34px rgb(25 42 62 / 16%), inset 0 1px rgb(255 255 255 / 90%);
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-route-metric {
+  border-color: rgb(255 255 255 / 88%);
+  background-color: rgb(255 255 255 / 56%);
+  box-shadow: inset 0 1px rgb(255 255 255 / 88%);
+}
+
+.planner-shell--metro-sections .metro-station-field input {
+  border: 1px solid rgb(255 255 255 / 84%);
+  background-color: rgb(255 255 255 / 78%);
+  box-shadow: 0 4px 14px rgb(25 42 62 / 8%), inset 0 1px #fff;
+}
+
+.planner-shell--metro-sections .metro-station-field input:focus {
+  border-color: rgb(63 111 163 / 68%);
+  background-color: rgb(255 255 255 / 92%);
+  box-shadow: 0 0 0 3px rgb(63 111 163 / 14%), 0 8px 18px rgb(25 42 62 / 12%);
+}
+
+.planner-shell--metro-sections .metro-station-field__options {
+  border: 1px solid rgb(255 255 255 / 90%);
+  background-color: rgb(255 255 255 / 88%);
+  box-shadow: 0 16px 34px rgb(25 42 62 / 18%), inset 0 1px #fff;
+}
+
+.planner-shell--metro-sections .metro-route-itinerary__leg {
+  background-color: rgb(255 255 255 / 50%);
+  box-shadow: inset 0 1px rgb(255 255 255 / 82%);
+}
+
+.planner-shell--metro-sections .metro-route-itinerary__transfer {
+  background-color: rgb(255 255 255 / 74%);
+  box-shadow: 0 4px 12px rgb(25 42 62 / 8%), inset 0 1px #fff;
+}
+
+@media (max-width: 760px) {
+  .planner-shell--metro-sections.metro-timings-page .metro-timings-search-column {
+    background-color: rgb(247 250 255 / 70%);
+    -webkit-backdrop-filter: blur(18px) saturate(155%);
+    backdrop-filter: blur(18px) saturate(155%);
+  }
+}
