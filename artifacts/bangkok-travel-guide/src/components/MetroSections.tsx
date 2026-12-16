@@ -660,6 +660,22 @@ export function MetroSections({ section }: { section: MetroSection }) {
     : routeMetricLabels.unavailable;
   const compactRouteFare = selectedFare?.status === 'available' ? `฿${selectedFare.total}` : '—';
   const routeLegsFromStart = displayedRouteLegs.slice().reverse();
+  const routeStartLineName = routeLegsFromStart[0]
+    ? routeLegsFromStart[0].displayName
+      ?? LINE_DETAILS[routeLegsFromStart[0].line]?.name
+      ?? routeLegsFromStart[0].line
+    : selectedRouteData?.fromLine;
+  const routeEndLineName = routeLegsFromStart.length
+    ? routeLegsFromStart[routeLegsFromStart.length - 1]!.displayName
+      ?? LINE_DETAILS[routeLegsFromStart[routeLegsFromStart.length - 1]!.line]?.name
+      ?? routeLegsFromStart[routeLegsFromStart.length - 1]!.line
+    : selectedRouteData?.toLine;
+  const routeStartColor = selectedFrom?.lines.find((line) => line.name === routeStartLineName)?.color
+    ?? routeLegsFromStart[0]?.color
+    ?? selectedFrom?.lines[0]?.color;
+  const routeEndColor = selectedTo?.lines.find((line) => line.name === routeEndLineName)?.color
+    ?? routeLegsFromStart[routeLegsFromStart.length - 1]?.color
+    ?? selectedTo?.lines[0]?.color;
   const showRouteSheet = Boolean(
     selectedFrom && selectedTo && routeQuotaAllowsPair && !routeDataLoading && selectedRouteData,
   );
@@ -1262,17 +1278,23 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 >
                   <span className="metro-route-sheet__grabber" aria-hidden="true" />
                   <span className="metro-route-sheet__stations">
-                    <strong>{selectedFrom.name}</strong>
+                    <strong style={routeStartColor ? { color: routeStartColor } : undefined}>{selectedFrom.name}</strong>
                     <span aria-hidden="true">→</span>
-                    <strong>{selectedTo.name}</strong>
+                    <strong style={routeEndColor ? { color: routeEndColor } : undefined}>{selectedTo.name}</strong>
                   </span>
                   <span
                     className="metro-route-sheet__preview-metrics"
                     aria-label={`${routeMetricLabels.distance} ${compactRouteDistance}, ${routeSheetLabels.time} ${compactRouteTime}, ${routeSheetLabels.fare} ${compactRouteFare}`}
                   >
-                    <span><small>{routeMetricLabels.distance}</small><strong>{compactRouteDistance}</strong></span>
-                    <span><small>{routeSheetLabels.time}</small><strong>{compactRouteTime}</strong></span>
-                    <span><small>{routeSheetLabels.fare}</small><strong>{compactRouteFare}</strong></span>
+                    <span className="metro-route-sheet__metric metro-route-sheet__metric--distance">
+                      <small>{routeMetricLabels.distance}</small><strong>{compactRouteDistance}</strong>
+                    </span>
+                    <span className="metro-route-sheet__metric metro-route-sheet__metric--time">
+                      <small>{routeSheetLabels.time}</small><strong>{compactRouteTime}</strong>
+                    </span>
+                    <span className="metro-route-sheet__metric metro-route-sheet__metric--fare">
+                      <small>{routeSheetLabels.fare}</small><strong>{compactRouteFare}</strong>
+                    </span>
                   </span>
                   <span className="metro-route-sheet__arrow" aria-hidden="true">
                     {isRouteSheetExpanded ? '↑' : '↓'}
