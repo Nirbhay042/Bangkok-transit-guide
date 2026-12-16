@@ -110,6 +110,7 @@ export function ScrollNavbar() {
           <>
             <a href="/#top" onClick={handleHomeClick} aria-current={homeSection === 'home' ? 'page' : undefined}>Home</a>
             <a href="/#homepage-features" onClick={(event) => handleHomeSectionClick(event, 'homepage-features')} aria-current={homeSection === 'features' ? 'page' : undefined}>Features</a>
+            <Link href="/guide/metro" data-testid="link-scroll-guide">Guide</Link>
             <a href="/#bangkok-highlights" onClick={(event) => handleHomeSectionClick(event, 'bangkok-highlights')} aria-current={homeSection === 'places' ? 'page' : undefined}>Attractions</a>
             {isLoaded && isSignedIn && (
               <Link href="/plan-a-trip" data-testid="link-scroll-plan-trip">Plan a trip</Link>
