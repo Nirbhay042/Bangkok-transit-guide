@@ -287,6 +287,7 @@ export default function Community() {
       eyebrow="Notes from people who have just been"
       title="Ask the small questions."
       intro="Good travel advice is usually specific: which pier, what time to arrive, where to take a breather. Share what you learned."
+      hideHeading
     >
       <section className="community-board-intro" aria-label="Community field notes">
         <div>

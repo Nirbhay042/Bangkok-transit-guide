@@ -315,14 +315,6 @@ export default function Trips() {
       title="Plan Bangkok, stop by stop."
       intro="Choose where you’re starting, add every place you want to visit, then get an editable day-by-day draft."
     >
-      <section className="trip-workspace-heading" aria-label="Trip planning workspace">
-        <div>
-          <span className="mini-label">YOUR TRIP WORKSPACE</span>
-          <h2>Make a plan that moves with you.</h2>
-          <p>Start with the route, then shape each day around how you want to explore.</p>
-        </div>
-        <span className="trip-workspace-mark"><Map size={18} aria-hidden="true" /> EDITABLE BY DESIGN</span>
-      </section>
       {showCreate && (
         <section className="trip-builder" id="trip-create-panel" aria-labelledby="trip-create-title">
           <div className="trip-builder-heading">

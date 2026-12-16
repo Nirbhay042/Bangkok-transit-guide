@@ -169,6 +169,7 @@ export default function Photos() {
       eyebrow="A city through traveler eyes"
       title="Bangkok, as it happened."
       intro="Browse Bangkok photos shared by travelers, or add a memory from your own trip."
+      hideHeading
     >
       <section className="photo-gallery" aria-label="Traveler review photos">
         <div className="photo-gallery-intro">
