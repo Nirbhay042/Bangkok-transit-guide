@@ -965,29 +965,20 @@
 .hotel-video-results__count { margin: 0; color: var(--hvd-soft); font: 10px var(--app-font-mono); letter-spacing: .04em; }
 .hotel-video-results__count strong { color: var(--hvd-indigo); font-size: 13px; }
 .hotel-video-empty button:focus-visible { outline: 2px solid #6854a5; outline-offset: 3px; }
-.hotel-video-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.hotel-video-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .hotel-video-card {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(205px, 24%) minmax(0, 1fr);
-  align-items: stretch;
   min-width: 0;
   overflow: hidden;
-  border-radius: 18px;
   border: 1px solid var(--hvd-line);
-  background: #fff;
-  box-shadow: 0 8px 24px rgb(32 48 83 / 8%);
+  background: var(--hvd-card);
+  box-shadow: 0 3px 12px #27395c08;
   animation: hotel-video-arrive .45s cubic-bezier(.2,.7,.2,1) both;
 }
 @keyframes hotel-video-arrive { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
 .hotel-video-card__photo {
   position: relative;
-  display: flex;
-  align-self: center;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  align-items: center;
-  justify-content: center;
+  height: clamp(150px, 16vw, 210px);
   overflow: hidden;
   background: linear-gradient(135deg, #dce3f1, #c9d1e4);
   background-position: center;
@@ -1004,27 +995,15 @@
   font: 9px var(--app-font-mono);
   letter-spacing: .14em;
 }
-.hotel-video-card__body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(210px, 30%);
-  align-items: stretch;
-  gap: 20px;
-  min-width: 0;
-  padding: 22px;
-}
-.hotel-video-card__details { display: grid; align-content: start; gap: 10px; min-width: 0; }
-.hotel-video-card__offer {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  justify-content: center;
-  padding-left: 20px;
-  border-left: 1px solid #e1e5ee;
-}
+.hotel-video-card__body { padding: 17px 17px 16px; }
 .hotel-video-card__heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .hotel-video-card__star-class { margin: 0 0 5px; color: var(--hvd-violet); font: 9px var(--app-font-mono); letter-spacing: .08em; text-transform: uppercase; }
 .hotel-video-card__heading h3 { margin: 0; color: var(--hvd-ink); font: 500 clamp(18px, 1.7vw, 23px)/1.13 var(--app-font-serif); letter-spacing: -.025em; overflow-wrap: anywhere; }
 .hotel-video-card__discount {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  right: 12px;
   display: inline-flex;
   min-height: 34px;
   align-items: center;
@@ -1040,14 +1019,14 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
-.hotel-video-card__place { display: grid; gap: 7px; margin-top: 4px; }
+.hotel-video-card__place { display: grid; gap: 7px; margin-top: 15px; }
 .hotel-video-card__place p { display: flex; align-items: baseline; gap: 9px; margin: 0; color: var(--hvd-copy); font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
 .hotel-video-card__place p span { flex: none; min-width: 48px; color: #8590a8; font: 8px var(--app-font-mono); letter-spacing: .08em; }
-.hotel-video-card__price-panel { display: grid; align-items: start; gap: 10px; margin: 0; padding: 0 0 14px; border-top: 0; border-bottom: 1px solid #e3e7f0; }
+.hotel-video-card__price-panel { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 16px; padding: 12px 0 11px; border-top: 1px solid #e3e7f0; border-bottom: 1px solid #e3e7f0; }
 .hotel-video-card__final-price { display: grid; gap: 5px; margin: 0; }
-.hotel-video-card__final-price > span { color: #76829b; font: 10px var(--app-font-mono); letter-spacing: .02em; }
-.hotel-video-card__final-price strong { color: #273f89; font: 700 clamp(20px, 2.3vw, 27px)/1.1 var(--app-font-sans); overflow-wrap: anywhere; }
-.hotel-video-card__price-details { display: grid; justify-items: start; gap: 5px; text-align: left; }
+.hotel-video-card__final-price > span { color: #76829b; font: 8px var(--app-font-mono); letter-spacing: .08em; }
+.hotel-video-card__final-price strong { color: #273f89; font: 600 20px/1.1 var(--app-font-sans); overflow-wrap: anywhere; }
+.hotel-video-card__price-details { display: grid; justify-items: end; gap: 4px; text-align: right; }
 .hotel-video-card__price-details p { margin: 0; color: #76829b; font: 9px var(--app-font-mono); }
 .hotel-video-card__price-details p span { margin-right: 5px; }
 .hotel-video-card__price-details s { color: #78839b; }
@@ -1058,34 +1037,19 @@
 .hotel-video-card__perks li { padding: 5px 7px; border: 1px solid #dfe4f0; background: #f4f6fb; color: #4f5f7d; font-size: 9px; line-height: 1.3; overflow-wrap: anywhere; }
 .hotel-video-card__promos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
 .hotel-video-card__promos span { padding: 5px 7px; background: #eeedf7; color: #675895; font: 8px/1.35 var(--app-font-mono); overflow-wrap: anywhere; }
-.hotel-video-card__recording-notes { display: grid; gap: 7px; margin-top: 4px; }
+.hotel-video-card__recording-notes { display: grid; gap: 7px; margin-top: 13px; }
 .hotel-video-card__recording-notes p { margin: 0; padding: 9px 10px; border-left: 2px solid #8997be; background: #f0f3fa; color: #4c5a78; font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
 .hotel-video-card__recording-notes p span { display: block; margin-bottom: 4px; color: #6e7a97; font: 8px/1.4 var(--app-font-mono); letter-spacing: .035em; }
 .hotel-video-card__recording-notes .hotel-video-card__availability { border-left-color: #a07680; background: #f7f0f3; color: #735661; }
 .hotel-video-card__recording-notes .hotel-video-card__availability span { color: #8a6471; }
-.hotel-video-card__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #e3e7f0; }
+.hotel-video-card__actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #e3e7f0; }
 .hotel-video-card__action { display: inline-flex; min-height: 34px; align-items: center; justify-content: center; gap: 6px; padding: 7px 9px; border: 1px solid #cbd4e7; background: #f8f9fd; color: var(--hvd-indigo); font: 9px var(--app-font-mono); text-decoration: none; cursor: pointer; }
-.hotel-video-card__action--booking { grid-column: 1 / -1; }
 .hotel-video-card__action:hover { background: #e8edf8; }
 .hotel-video-card__action:focus-visible { outline: 2px solid #6854a5; outline-offset: 3px; }
 .hotel-video-card__action--details { background: #354b96; color: #fff; border-color: #354b96; }
 .hotel-video-card__action--details:hover { background: #283c80; }
 .hotel-video-card__action--booking { background: #28574f; border-color: #28574f; color: #fff; }
 .hotel-video-card__action--booking:hover { background: #19463e; }
-.hotel-video-cards > .premium-locked-card {
-  grid-template-columns: minmax(205px, 24%) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-  min-height: 0;
-  width: 100%;
-}
-.hotel-video-cards > .premium-locked-card > img {
-  width: 100%;
-  height: 100%;
-  min-height: 220px;
-  background: #e7ebf3;
-  object-fit: contain;
-}
-.hotel-video-cards > .premium-locked-card .premium-locked-card__body { justify-content: center; }
 .hotel-video-empty { display: grid; min-height: 220px; justify-items: center; align-content: center; padding: 28px; border: 1px dashed #cbd3e4; background: #f7f8fc; text-align: center; }
 .hotel-video-empty__mark { color: #6679ad; font: 30px var(--app-font-serif); }
 .hotel-video-empty h3 { margin: 6px 0; color: var(--hvd-ink); font: 500 23px var(--app-font-serif); }
@@ -1094,26 +1058,17 @@
 .hotel-video-rate-note { margin: 13px 0 0; color: #77839b; font-size: 9px; line-height: 1.65; }
 @media (max-width: 900px) {
   .hotel-video-cards { gap: 10px; }
-  .hotel-video-card { grid-template-columns: minmax(170px, 24%) minmax(0, 1fr); }
-  .hotel-video-card__body { grid-template-columns: minmax(0, 1fr) minmax(185px, 32%); gap: 14px; padding: 16px; }
-  .hotel-video-card__offer { padding-left: 14px; }
-  .hotel-video-cards > .premium-locked-card { grid-template-columns: minmax(170px, 24%) minmax(0, 1fr); }
+  .hotel-video-card__body { padding: 14px 13px; }
 }
 @media (max-width: 767px) {
   .hotel-video-directory__main { gap: 14px; }
   .hotel-video-directory__intro { padding-bottom: 12px; }
   .hotel-video-directory__intro h2 { font-size: clamp(22px, 6vw, 30px); }
   .hotel-video-cards { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .hotel-video-card { grid-template-columns: minmax(0, 1fr); }
-  .hotel-video-card__photo { min-height: 0; height: auto; max-height: 300px; }
+  .hotel-video-card__photo { height: clamp(185px, 53vw, 270px); }
   .hotel-video-card__photo img { height: 100%; }
-  .hotel-video-card__body { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px; }
-  .hotel-video-card__offer { padding: 14px 0 0; border-top: 1px solid #e1e5ee; border-left: 0; }
-  .hotel-video-card__price-panel { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
-  .hotel-video-card__price-details { justify-items: end; text-align: right; }
+  .hotel-video-card__body { padding: 16px; }
   .hotel-video-card__heading h3 { font-size: clamp(20px, 5.5vw, 25px); }
-  .hotel-video-cards > .premium-locked-card { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
-  .hotel-video-cards > .premium-locked-card > img { height: clamp(220px, 64vw, 300px); min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hotel-video-card { animation: none; }
