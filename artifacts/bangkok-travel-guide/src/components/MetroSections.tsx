@@ -420,7 +420,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
   } | null>(null);
   const [quotaRetry, setQuotaRetry] = useState(0);
   const quotaRequestRef = useRef<{ pairKey: string; userId: string | null; requestId: string } | null>(null);
-  const [routeChoice, setRouteChoice] = useState<{ pairKey: string; choice: 'primary' | 'alternate' } | null>(null);
   const [isRouteSheetExpanded, setIsRouteSheetExpanded] = useState(false);
   const routeSheetExpandedRef = useRef(false);
   const routeSheetGestureRef = useRef<{
@@ -514,50 +513,29 @@ export function MetroSections({ section }: { section: MetroSection }) {
     return getMetroWorkbookRouteCandidates(selectedFrom.name, selectedTo.name);
   }, [selectedFrom?.name, selectedTo?.name]);
   const hasAvailableMapRoute = Boolean(workbookRouteCandidates?.length);
-  const mapRouteOptions = useMemo(() => {
+  const selectedMapOption = useMemo<WorkbookMapOption | null>(() => {
     if (!workbookRouteCandidates?.length || !selectedFrom || !selectedTo || !routeQuotaAllowsPair) {
-      return { primary: null, alternate: null };
+      return null;
     }
-    const mapped: WorkbookMapOption[] = [];
-    const seenRoutes = new Set<string>();
-    const highestRankedCandidate = workbookRouteCandidates[0]!;
-    for (const candidate of workbookRouteCandidates) {
-      const route = findWorkbookRouteOnStitchedMap(
-        selectedFrom.name,
-        selectedTo.name,
-        candidate.fromLine,
-        candidate.toLine,
-        candidate.intermediatePath,
-      );
-      if (!route?.length) continue;
-      const signature = route.map((edge) => (
-        `${edge.line}:${edge.from}>>${edge.to}:${edge.points[0]?.x},${edge.points[0]?.y}:${edge.points.at(-1)?.x},${edge.points.at(-1)?.y}`
-      )).join('|');
-      if (seenRoutes.has(signature)) continue;
-      seenRoutes.add(signature);
-      mapped.push({ data: candidate, route, inferred: false });
-      if (mapped.length === 2) break;
+    const recommended = workbookRouteCandidates[0]!;
+    const mappedRoute = findWorkbookRouteOnStitchedMap(
+      selectedFrom.name,
+      selectedTo.name,
+      recommended.fromLine,
+      recommended.toLine,
+      recommended.intermediatePath,
+    );
+    if (mappedRoute?.length) {
+      return { data: recommended, route: mappedRoute, inferred: false };
     }
-    if (!mapped.length) {
-      const inferredRoute = findStitchedRoute(selectedFrom.name, selectedTo.name);
-      return {
-        primary: {
-          data: highestRankedCandidate,
-          route: inferredRoute,
-          inferred: Boolean(inferredRoute?.length),
-        },
-        alternate: null,
-      };
-    }
+
+    const inferredRoute = findStitchedRoute(selectedFrom.name, selectedTo.name);
     return {
-      primary: mapped[0]!,
-      alternate: mapped[1] ?? null,
+      data: recommended,
+      route: inferredRoute,
+      inferred: Boolean(inferredRoute?.length),
     };
   }, [workbookRouteCandidates, selectedFrom?.name, selectedTo?.name, routeQuotaAllowsPair]);
-  const isAlternateRouteSelected = routeChoice?.pairKey === routePairKey && routeChoice.choice === 'alternate';
-  const selectedMapOption = isAlternateRouteSelected
-    ? mapRouteOptions.alternate ?? mapRouteOptions.primary
-    : mapRouteOptions.primary;
   const route = selectedMapOption?.route ?? null;
   const isInferredRoute = selectedMapOption?.inferred ?? false;
   const selectedRouteData = selectedMapOption?.data ?? null;
@@ -575,7 +553,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const viaStopCount = isInferredRoute
     ? viaRouteLegs.reduce((count, leg) => count + leg.stops.length, 0)
     : selectedRouteData?.intermediateCount ?? 0;
-  const alternateFare = mapRouteOptions.alternate?.data.fareTHB;
   const routeStationNames = useMemo(() => {
     const names = new Set<string>();
     route?.forEach((edge) => {
@@ -615,7 +592,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
     ? `${new Intl.NumberFormat(locale).format(selectedRouteData.timeMinutes)} min`
     : routeMetricLabels.unavailable;
   const compactRouteFare = selectedFare?.status === 'available' ? `฿${selectedFare.total}` : '—';
-  const compactAlternateFare = alternateFare === undefined ? 'Fare unavailable' : `฿${alternateFare}`;
   const routeLegsFromStart = displayedRouteLegs.slice().reverse();
   const showRouteSheet = Boolean(
     selectedFrom && selectedTo && routeQuotaAllowsPair && !routeDataLoading && selectedRouteData,
@@ -669,7 +645,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
       if (toName && !nextTo) return;
       setSelectedFrom(nextFrom);
       setSelectedTo(nextTo);
-      setRouteChoice(null);
     };
     window.addEventListener('message', handleGuideMessage);
     return () => window.removeEventListener('message', handleGuideMessage);
@@ -737,12 +712,10 @@ export function MetroSections({ section }: { section: MetroSection }) {
 
   function selectFromStation(station: Station | null) {
     setSelectedFrom(station);
-    setRouteChoice(null);
   }
 
   function selectToStation(station: Station | null) {
     setSelectedTo(station);
-    setRouteChoice(null);
   }
 
   function selectMapStation(stationName: string) {
@@ -1203,11 +1176,12 @@ export function MetroSections({ section }: { section: MetroSection }) {
               </p>
             )}
             {selectedFrom && selectedTo && !routeDataLoading && route && (
-              <section
-                className={`metro-route-summary metro-route-sheet${isRouteSheetExpanded ? ' is-expanded' : ''}`}
-                aria-label={`Route from ${selectedFrom.name} to ${selectedTo.name}`}
-                data-testid="route-summary"
-              >
+              <div className="metro-route-summary-surface">
+                <section
+                  className={`metro-route-summary metro-route-sheet${isRouteSheetExpanded ? ' is-expanded' : ''}`}
+                  aria-label={`Route from ${selectedFrom.name} to ${selectedTo.name}`}
+                  data-testid="route-summary"
+                >
                 <button
                   type="button"
                   className="metro-route-sheet__toggle"
@@ -1244,30 +1218,8 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       <div className="metro-route-summary__heading">
                         {isInferredRoute
                           ? 'Map-inferred route'
-                          : isAlternateRouteSelected
-                            ? 'Alternate workbook route'
-                            : 'Recommended workbook route'}
+                          : 'Recommended workbook route'}
                       </div>
-                      {mapRouteOptions.alternate && (
-                        <button
-                          type="button"
-                          className="metro-route-summary__alternate"
-                          data-testid="alternate-route-toggle"
-                          aria-label={
-                            isAlternateRouteSelected
-                              ? `Show recommended route, ${selectedFare?.status === 'available' ? selectedFare.total : 'fare unavailable'}`
-                              : `Show alternate route, ${compactAlternateFare}`
-                          }
-                          onClick={() => setRouteChoice({
-                            pairKey: routePairKey,
-                            choice: isAlternateRouteSelected ? 'primary' : 'alternate',
-                          })}
-                        >
-                          {isAlternateRouteSelected
-                            ? `Show recommended · ${compactRouteFare}`
-                            : `Show alternate · ${compactAlternateFare}`}
-                        </button>
-                      )}
                     </div>
                     {routeLegsFromStart.length > 0 && (
                       <div className="metro-route-summary__timeline">
@@ -1406,7 +1358,8 @@ export function MetroSections({ section }: { section: MetroSection }) {
                     </div>
                   </div>
                 </div>
-              </section>
+                </section>
+              </div>
             )}
           </div>
           <div className="metro-timings-map-wrap">

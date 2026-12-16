@@ -206,28 +206,6 @@
   margin-bottom: 7px;
 }
 
-.metro-route-summary__alternate {
-  flex: 0 0 auto;
-  margin: 0 0 7px auto;
-  padding: 5px 8px;
-  border: 1px solid var(--bkk-line, #e2ddef);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--bkk-ink, #17151d);
-  font: 600 10px/1.2 var(--app-font-sans, sans-serif);
-  cursor: pointer;
-}
-
-.metro-route-summary__alternate:hover {
-  border-color: var(--bkk-accent, #7660a5);
-  color: var(--bkk-accent, #7660a5);
-}
-
-.metro-route-summary__alternate:focus-visible {
-  outline: 2px solid var(--bkk-accent, #7660a5);
-  outline-offset: 2px;
-}
-
 .metro-route-summary__timeline {
   display: grid;
   grid-template-columns: 14px minmax(0, 1fr);
@@ -1538,12 +1516,6 @@ img.metro-timings-map { pointer-events: none; user-select: none; -webkit-user-dr
   background: #f3f4f5;
 }
 
-.planner-shell--metro-sections .metro-route-summary__alternate:hover {
-  border-color: #d5e0ec;
-  background: #3a5773;
-  color: #fff;
-}
-
 .planner-shell--metro-sections .metro-route-fare {
   border-color: #526a82;
 }
@@ -1755,18 +1727,6 @@ img.metro-timings-map { pointer-events: none; user-select: none; -webkit-user-dr
   filter: saturate(1.55) brightness(1.22) drop-shadow(0 0 2px currentColor);
 }
 
-.planner-shell--metro-sections.metro-timings-page .metro-route-summary__alternate {
-  border-color: #d8dce2;
-  background: #f5f6f8;
-  color: #26313e;
-}
-
-.planner-shell--metro-sections.metro-timings-page .metro-route-summary__alternate:hover {
-  border-color: #9ba5b2;
-  background: #eceff3;
-  color: #171d25;
-}
-
 .planner-shell--metro-sections.metro-timings-page .metro-route-fare {
   border-color: #d8dce2;
 }
@@ -1927,6 +1887,19 @@ img.metro-timings-map { pointer-events: none; user-select: none; -webkit-user-dr
 }
 
 .planner-shell--metro-sections.metro-timings-page .metro-map-endpoint { display: none; }
+
+/* The route details surface fills the full search rail below the station fields. */
+.planner-shell--metro-sections.metro-timings-page .metro-route-summary-surface {
+  box-sizing: border-box;
+  width: calc(100% + 24px);
+  margin: 14px -12px 0;
+  padding: 0 12px 16px;
+  background: #fff;
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-route-summary-surface > .metro-route-summary {
+  margin: 0;
+}
 
 /* Metro-only glass surfaces; keep the schematic map canvas itself unchanged. */
 .planner-shell--metro-sections .metro-sections,
