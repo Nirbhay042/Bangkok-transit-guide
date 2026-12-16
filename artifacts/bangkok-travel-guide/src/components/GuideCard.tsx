@@ -6,6 +6,7 @@ import {
   Camera,
   MessageCircle,
   MapPin,
+  Plane,
   TrainFront,
   Utensils,
   Waves,
@@ -64,7 +65,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
   const isStreetCard = entry.category === 'Streets & neighborhoods';
   const isHorizontalPhotoCard = isHotel || isFoodCard || entry.category === 'Streets & neighborhoods' || entry.category === 'Places to see' || Boolean(entry.directoryMetadata);
   const isCompactPlacePhoto = entry.category === 'Places to see' && entry.compactPlacePhoto;
-  const showEarlyReviewAction = entry.category === 'Streets & neighborhoods'
+  const hideTravelerNotes = entry.category === 'Streets & neighborhoods'
     || entry.category === 'Places to see';
   const { isSignedIn, user } = useAuth();
   const cache = useQueryClient();
@@ -192,7 +193,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
   const reviewPanelId = `place-reviews-${entry.id}`;
   const reviewToggle = <button
     type="button"
-    className={`card-reviews-toggle${showEarlyReviewAction ? ' card-reviews-toggle--early' : ''}`}
+    className="card-reviews-toggle"
     onClick={() => setReviewsOpen((value) => !value)}
     aria-expanded={reviewsOpen}
     aria-controls={reviewPanelId}
@@ -279,6 +280,16 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       {isHotel && <span className="mini-label hotel-directory-card__about-label">About this stay</span>}
       {entry.detail && <p className="card-detail">{entry.detail}</p>}
       {entry.advice && <p className="card-advice">{entry.advice}</p>}
+      {entry.category === 'Places to see' && (entry.station || entry.nearestAirport) && <div className="popular-place-access">
+        {entry.station && <div className="popular-place-access__item">
+          <TrainFront size={15} aria-hidden="true" />
+          <span><small>Nearest rail station</small><strong>{entry.station}</strong>{entry.stationDistanceKm !== undefined && <small>About {entry.stationDistanceKm.toFixed(1)} km straight-line</small>}</span>
+        </div>}
+        {entry.nearestAirport && <div className="popular-place-access__item">
+          <Plane size={15} aria-hidden="true" />
+          <span><small>Nearest airport</small><strong>{entry.nearestAirport}</strong>{entry.airportDistanceKm !== undefined && <small>About {entry.airportDistanceKm.toFixed(1)} km straight-line</small>}</span>
+        </div>}
+      </div>}
       {entry.directoryMetadata && <div className="establishment-directory-meta">
         {entry.directoryMetadata.subcategory && <p><strong>Type:</strong> {entry.directoryMetadata.subcategory}</p>}
         {entry.directoryMetadata.areaDistrict && entry.locationLabel !== 'Area / district' && <p><strong>Area:</strong> {entry.directoryMetadata.areaDistrict}</p>}
@@ -329,9 +340,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       {entry.category === 'Food & drink' && onFindFood && <button type="button" className="button-primary street-card__find" onClick={() => onFindFood(entry)} aria-label={`Open ${entry.name} in Google Maps`} data-testid={`button-find-food-${entry.id}`}><MapPin size={14} />Open in Google Maps</button>}
       {entry.category !== 'Places to see' && entry.station && <span className="station-pill"><Waves size={12} />{entry.station}</span>}
       {entry.category !== 'Places to see' && entry.link && <a className="card-link" href={entry.link} target="_blank" rel="noopener noreferrer" data-testid={`link-guide-${entry.id}`}>{entry.category === 'Hotels' ? `Official site · ${entry.officialSource ?? 'hotel information'}` : 'More information'} <ArrowUpRight size={13} /></a>}
-        {!isFoodCard && (showEarlyReviewAction
-        ? <div className="traveler-note-card-action">{reviewToggle}{reviewsOpen && reviewPanel}</div>
-         : <>{reviewToggle}{reviewsOpen && reviewPanel}</>)}
+        {!isFoodCard && !hideTravelerNotes && <>{reviewToggle}{reviewsOpen && reviewPanel}</>}
     </>
   );
   const photoPlaceholderLabel = isHotel
@@ -342,7 +351,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       ? 'No verified street photo yet'
       : 'No verified place photo yet';
   return (
-    <article className={`guide-card ${hasCardPhoto ? 'guide-card-with-photo' : ''}${isHotel ? ' hotel-directory-card' : isHorizontalPhotoCard ? ' guide-card--horizontal' : ''}${isFoodCard ? ' guide-card--food' : ''}${useHotelCardSizing ? ' guide-card--hotel-sizing' : ''}${isStreetCard ? ' guide-card--street' : ''}${isPopularPlaceCard ? ' guide-card--popular-place' : ''}${isCompactPlacePhoto ? ' guide-card--compact-place-photo' : ''}${showEarlyReviewAction ? ' guide-card--traveler-notes' : ''}${showEarlyReviewAction && reviewsOpen ? ' guide-card--reviews-open' : ''}${isFoodCard && foodRatingOpen ? ' guide-card--rating-open' : ''}`} style={{ animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-guide-${entry.id}`}>
+    <article className={`guide-card ${hasCardPhoto ? 'guide-card-with-photo' : ''}${isHotel ? ' hotel-directory-card' : isHorizontalPhotoCard ? ' guide-card--horizontal' : ''}${isFoodCard ? ' guide-card--food' : ''}${useHotelCardSizing ? ' guide-card--hotel-sizing' : ''}${isStreetCard ? ' guide-card--street' : ''}${isPopularPlaceCard ? ' guide-card--popular-place' : ''}${isCompactPlacePhoto ? ' guide-card--compact-place-photo' : ''}${isFoodCard && foodRatingOpen ? ' guide-card--rating-open' : ''}`} style={{ animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-guide-${entry.id}`}>
       {isHorizontalPhotoCard ? <>
         <div className={isHotel ? 'hotel-directory-card__content' : 'guide-card--horizontal__content'}>
           {cardContent}

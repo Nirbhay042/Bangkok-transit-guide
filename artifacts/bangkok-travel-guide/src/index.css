@@ -6167,33 +6167,32 @@ main[style*="min-height: 100dvh"] {
 /* Give Eat cards a uniform frame while keeping every detail reachable. */
 .guide-card.guide-card--food {
   box-sizing: border-box;
-  height: 320px;
-  min-height: 320px;
-  grid-template-rows: minmax(0, 1fr) auto;
+  height: auto;
+  min-height: 460px;
+  grid-template-rows: auto auto;
   gap: 10px;
   padding: 10px;
-  overflow: hidden;
+  overflow: visible;
 }
 .guide-card--food .guide-card--horizontal__content {
   min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
+  overflow: visible;
+  scrollbar-width: none;
 }
 .guide-card--food .guide-card--horizontal__media {
-  height: 100%;
-  min-height: 0;
+  height: auto;
+  min-height: 300px;
   align-self: stretch;
 }
 .guide-card--food .guide-card--horizontal__gallery {
-  height: 100%;
-  min-height: 0;
+  height: auto;
+  min-height: 300px;
 }
 .guide-card--food .guide-card--horizontal__gallery .guide-card-photo,
 .guide-card--food .guide-card--horizontal__media > .guide-card-photo,
 .guide-card--food .guide-card--horizontal__photo-placeholder {
-  height: 100%;
-  min-height: 0;
+  height: auto;
+  min-height: 300px;
 }
 .guide-card--food .guide-card--horizontal__gallery .guide-card-photo {
   flex: 1 1 auto;
@@ -6273,10 +6272,10 @@ main[style*="min-height: 100dvh"] {
 .guide-card--food.guide-card--reviews-open,
 .guide-card--food.guide-card--rating-open,
 .guide-card--food:has(.establishment-directory-meta__more[open]) {
-  height: 320px;
-  min-height: 320px;
-  overflow: hidden;
-  grid-template-rows: minmax(0, 1fr) auto;
+  height: auto;
+  min-height: 460px;
+  overflow: visible;
+  grid-template-rows: auto auto;
 }
 .guide-card--food.guide-card--reviews-open .guide-card--horizontal__content,
 .guide-card--food.guide-card--rating-open .guide-card--horizontal__content,
@@ -6293,13 +6292,13 @@ main[style*="min-height: 100dvh"] {
 }
 @media (max-width: 760px) {
   .guide-card.guide-card--food {
-    height: 400px;
-    min-height: 400px;
+    height: auto;
+    min-height: 560px;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 140px minmax(0, 1fr) auto;
+    grid-template-rows: 140px auto auto;
     gap: 8px;
     padding: 10px;
-    overflow: hidden;
+    overflow: visible;
   }
   .guide-card--food .guide-card--horizontal__media {
     grid-column: 1;
@@ -6311,14 +6310,14 @@ main[style*="min-height: 100dvh"] {
     grid-column: 1;
     grid-row: 2;
     min-height: 0;
-    overflow-y: auto;
+    overflow: visible;
   }
   .guide-card--food.guide-card--reviews-open,
   .guide-card--food.guide-card--rating-open,
   .guide-card--food:has(.establishment-directory-meta__more[open]) {
-    height: 400px;
-    min-height: 400px;
-    grid-template-rows: 140px minmax(0, 1fr) auto;
+    height: auto;
+    min-height: 560px;
+    grid-template-rows: 140px auto auto;
   }
   .guide-card--food.guide-card--reviews-open .guide-card--horizontal__media,
   .guide-card--food.guide-card--rating-open .guide-card--horizontal__media,
@@ -11818,5 +11817,172 @@ main[style*="min-height: 100dvh"] {
   }
   .hotel-detail-card-info__heading {
     flex-direction: column;
+  }
+}
+
+/* Market cards grow to show complete descriptions and advice. */
+.guide-card.guide-card--street.guide-card--hotel-sizing {
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  grid-template-rows: auto;
+  overflow: visible;
+}
+.guide-card--street .guide-card--horizontal__content {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
+.guide-card--street .card-detail,
+.guide-card--street .card-advice {
+  display: block;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: initial;
+  -webkit-line-clamp: unset;
+}
+.guide-card--street .guide-card--horizontal__media,
+.guide-card--street .guide-card--horizontal__gallery,
+.guide-card--street .guide-card--horizontal__gallery .guide-card-photo,
+.guide-card--street .guide-card--horizontal__media > .guide-card-photo,
+.guide-card--street .guide-card--horizontal__photo-placeholder {
+  height: auto;
+  max-height: none;
+  min-height: 300px;
+  align-self: stretch;
+}
+.guide-grid--market-cards {
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+}
+
+@media (max-width: 900px) {
+  .guide-card.guide-card--street.guide-card--hotel-sizing {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 160px auto;
+    overflow: visible;
+  }
+  .guide-card--street .guide-card--horizontal__media {
+    grid-column: 1;
+    grid-row: 1;
+    height: 160px;
+    max-height: 160px;
+    min-height: 160px;
+  }
+  .guide-card--street .guide-card--horizontal__content {
+    grid-column: 1;
+    grid-row: 2;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+  .guide-card--street .guide-card--horizontal__gallery,
+  .guide-card--street .guide-card--horizontal__gallery .guide-card-photo,
+  .guide-card--street .guide-card--horizontal__media > .guide-card-photo,
+  .guide-card--street .guide-card--horizontal__photo-placeholder {
+    height: 160px;
+    max-height: 160px;
+    min-height: 160px;
+  }
+}
+
+.popular-place-access {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+.popular-place-access__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid #e3e5ef;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #f7f8ff, #fff);
+  color: #6550a5;
+}
+.popular-place-access__item > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+.popular-place-access__item > span {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+.popular-place-access__item small {
+  color: #727a91;
+  font-size: 10px;
+  line-height: 1.35;
+}
+.popular-place-access__item strong {
+  color: #252a40;
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.guide-grid--popular-places > .guide-card.guide-card--popular-place:not(.guide-card--reviews-open) {
+  box-sizing: border-box;
+  height: auto;
+  min-height: 360px;
+  max-height: none;
+  grid-template-rows: auto;
+  overflow: visible;
+}
+.guide-grid--popular-places > .guide-card.guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__content {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
+.guide-grid--popular-places > .guide-card.guide-card--popular-place:not(.guide-card--reviews-open) .card-detail,
+.guide-grid--popular-places > .guide-card.guide-card--popular-place:not(.guide-card--reviews-open) .card-advice {
+  display: block;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: initial;
+  -webkit-line-clamp: unset;
+}
+.guide-grid--popular-places > .guide-card.guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__media,
+.guide-grid--popular-places > .guide-card.guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__gallery,
+.guide-grid--popular-places > .guide-card.guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__gallery .guide-card-photo,
+.guide-grid--popular-places > .guide-card.guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__media > .guide-card-photo,
+.guide-grid--popular-places > .guide-card.guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__photo-placeholder {
+  height: auto;
+  max-height: none;
+  min-height: 300px;
+  align-self: stretch;
+}
+@media (max-width: 900px) {
+  .popular-place-access {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guide-grid--popular-places > .guide-card.guide-card--popular-place:not(.guide-card--reviews-open) {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 160px auto;
+  }
+  .guide-grid--popular-places > .guide-card.guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__media,
+  .guide-grid--popular-places > .guide-card.guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__gallery,
+  .guide-grid--popular-places > .guide-card.guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__gallery .guide-card-photo,
+  .guide-grid--popular-places > .guide-card.guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__media > .guide-card-photo,
+  .guide-grid--popular-places > .guide-card.guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__photo-placeholder {
+    height: 160px;
+    max-height: 160px;
+    min-height: 160px;
+  }
+  .guide-grid--popular-places > .guide-card.guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__media {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .guide-grid--popular-places > .guide-card.guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__content {
+    grid-column: 1;
+    grid-row: 2;
   }
 }
