@@ -1981,3 +1981,41 @@ img.metro-timings-map { pointer-events: none; user-select: none; -webkit-user-dr
     backdrop-filter: blur(18px) saturate(155%);
   }
 }
+
+/* Narrow Metro scrollbars without changing their scroll range or thumb length. */
+html:has(.planner-shell--metro-sections) {
+  scrollbar-color: #aeb8c4 transparent;
+  scrollbar-width: thin;
+}
+
+html:has(.planner-shell--metro-sections)::-webkit-scrollbar,
+.planner-shell--metro-sections::-webkit-scrollbar,
+.planner-shell--metro-sections .metro-route-sheet__content::-webkit-scrollbar,
+.planner-shell--metro-sections .metro-timings-search-column::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+html:has(.planner-shell--metro-sections)::-webkit-scrollbar-track,
+.planner-shell--metro-sections::-webkit-scrollbar-track,
+.planner-shell--metro-sections .metro-route-sheet__content::-webkit-scrollbar-track,
+.planner-shell--metro-sections .metro-timings-search-column::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html:has(.planner-shell--metro-sections)::-webkit-scrollbar-thumb,
+.planner-shell--metro-sections::-webkit-scrollbar-thumb,
+.planner-shell--metro-sections .metro-route-sheet__content::-webkit-scrollbar-thumb,
+.planner-shell--metro-sections .metro-timings-search-column::-webkit-scrollbar-thumb {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: #aeb8c4;
+  background-clip: content-box;
+}
+
+.planner-shell--metro-sections,
+.planner-shell--metro-sections .metro-route-sheet__content,
+.planner-shell--metro-sections .metro-timings-search-column {
+  scrollbar-color: #aeb8c4 transparent;
+  scrollbar-width: thin;
+}
