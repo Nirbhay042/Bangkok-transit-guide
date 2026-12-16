@@ -990,8 +990,8 @@
   width: calc(100% + 20px);
   height: calc(100% + 20px);
   object-fit: cover;
-  filter: blur(4px);
-  opacity: .48;
+  filter: blur(2px);
+  opacity: .38;
   transform: scale(1.03);
 }
 .hotel-video-card__photo-image {
