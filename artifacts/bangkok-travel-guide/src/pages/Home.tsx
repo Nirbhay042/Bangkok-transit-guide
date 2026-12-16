@@ -87,7 +87,7 @@ const embeddedHomeHtml = sourceHtml
       .home-station-picker .home-station-native { display: none !important; }
       .home-station-picker .home-station-combobox {
         display: block; box-sizing: border-box; width: 100%; min-width: 0;
-        padding: 14px 40px 14px 44px; border: 1px solid #e2e8f0; border-radius: 12px;
+        padding: 14px 76px 14px 44px; border: 1px solid #e2e8f0; border-radius: 12px;
         background: #f8fafc; color: #1e293b; font-family: inherit; font-size: 16px;
         font-weight: 600; line-height: 1.25; outline: none; text-overflow: ellipsis;
         transition: background .18s, border-color .18s, box-shadow .18s;
@@ -96,6 +96,20 @@ const embeddedHomeHtml = sourceHtml
       .home-station-picker .home-station-combobox:focus {
         border-color: #3b82f6; background: #fff; box-shadow: 0 0 0 2px rgb(59 130 246 / 20%);
       }
+      .home-station-picker .home-station-picker-controls {
+        position: absolute; z-index: 1; top: 50%; right: 6px; display: flex;
+        align-items: center; gap: 2px; transform: translateY(-50%);
+      }
+      .home-station-picker .home-station-picker-control {
+        display: grid; width: 30px; height: 32px; place-items: center;
+        padding: 0; border: 0; border-radius: 8px; background: transparent;
+        color: #64748b; cursor: pointer; font: 600 18px/1 var(--app-font-sans, sans-serif);
+      }
+      .home-station-picker .home-station-picker-control:hover,
+      .home-station-picker .home-station-picker-control:focus-visible {
+        outline: none; background: #e8eef7; color: #1e293b;
+      }
+      .home-station-picker .home-station-clear[hidden] { display: none; }
       .home-station-options {
         position: fixed; z-index: 10000;
         box-sizing: border-box; width: 100%; max-height: min(320px, 42vh); overflow: auto;
@@ -244,6 +258,33 @@ const embeddedHomeHtml = sourceHtml
 
           const inputElement = input;
           const listElement = list;
+          picker.querySelector(".fa-chevron-down")?.remove();
+          let controls = picker.querySelector(".home-station-picker-controls");
+          if (!controls) {
+            controls = document.createElement("div");
+            controls.className = "home-station-picker-controls";
+            const clearButton = document.createElement("button");
+            clearButton.type = "button";
+            clearButton.className = "home-station-picker-control home-station-clear";
+            clearButton.setAttribute("aria-label", "Clear " + (select.id === "from-station" ? "From" : "To") + " station");
+            clearButton.textContent = "×";
+            const toggleButton = document.createElement("button");
+            toggleButton.type = "button";
+            toggleButton.className = "home-station-picker-control home-station-toggle";
+            toggleButton.setAttribute("aria-label", "Show " + (select.id === "from-station" ? "From" : "To") + " station choices");
+            toggleButton.setAttribute("aria-expanded", "false");
+            toggleButton.textContent = "⌄";
+            controls.append(clearButton, toggleButton);
+            inputElement.insertAdjacentElement("afterend", controls);
+          }
+          const clearButton = controls.querySelector(".home-station-clear");
+          const toggleButton = controls.querySelector(".home-station-toggle");
+          const updateControls = () => {
+            clearButton.hidden = !select.value && !inputElement.value;
+            const isOpen = listElement.classList.contains("is-open");
+            toggleButton.setAttribute("aria-expanded", String(isOpen));
+            toggleButton.textContent = isOpen ? "⌃" : "⌄";
+          };
           const syncListPosition = () => {
             const bounds = inputElement.getBoundingClientRect();
             listElement.style.left = bounds.left + "px";
@@ -254,15 +295,17 @@ const embeddedHomeHtml = sourceHtml
           const closeList = () => {
             listElement.classList.remove("is-open");
             inputElement.setAttribute("aria-expanded", "false");
+            updateControls();
           };
           const chooseOption = (option) => {
             select.value = option.value;
             inputElement.value = option.textContent || option.value;
             inputElement.setCustomValidity("");
             closeList();
+            updateControls();
           };
-          const renderOptions = () => {
-            const query = inputElement.value.trim().toLocaleLowerCase();
+          const renderOptions = (showAll = false) => {
+            const query = showAll ? "" : inputElement.value.trim().toLocaleLowerCase();
             const matches = Array.from(select.options).filter((option) =>
               option.value && (!query || (option.textContent || "").toLocaleLowerCase().includes(query))
             );
@@ -296,24 +339,38 @@ const embeddedHomeHtml = sourceHtml
               listElement.appendChild(button);
             });
           };
-          const openList = () => {
-            renderOptions();
+          const openList = (showAll = false) => {
+            renderOptions(showAll);
             syncListPosition();
             listElement.classList.add("is-open");
             inputElement.setAttribute("aria-expanded", "true");
+            updateControls();
           };
 
           const selectedOption = Array.from(select.options).find((option) => option.value && option.value === select.value);
           inputElement.value = selectedOption?.textContent || "";
           inputElement.setCustomValidity(select.value ? "" : "Choose a station from the suggestions.");
+          updateControls();
 
           if (inputElement.dataset.pickerInitialized !== "true") {
-            inputElement.addEventListener("focus", openList);
-            inputElement.addEventListener("click", openList);
+            inputElement.addEventListener("focus", () => openList(Boolean(select.value)));
+            inputElement.addEventListener("click", () => openList(Boolean(select.value)));
             inputElement.addEventListener("input", () => {
               select.value = "";
               inputElement.setCustomValidity("Choose a station from the suggestions.");
+              updateControls();
               openList();
+            });
+            clearButton.addEventListener("click", () => {
+              select.value = "";
+              inputElement.value = "";
+              inputElement.setCustomValidity("Choose a station from the suggestions.");
+              closeList();
+              inputElement.focus();
+            });
+            toggleButton.addEventListener("click", () => {
+              if (listElement.classList.contains("is-open")) closeList();
+              else openList(true);
             });
             inputElement.addEventListener("keydown", (event) => {
               if (event.key === "Escape") {
@@ -322,7 +379,7 @@ const embeddedHomeHtml = sourceHtml
               }
               if (event.key === "ArrowDown") {
                 event.preventDefault();
-                openList();
+                openList(Boolean(select.value));
                 listElement.querySelector("button")?.focus();
               }
               if (event.key === "Enter" && listElement.classList.contains("is-open")) {
