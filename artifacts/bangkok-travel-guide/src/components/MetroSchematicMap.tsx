@@ -151,7 +151,12 @@ function buildStationMarks(lines: MapLine[]): MapStationMark[] {
       names: [],
       colors: [],
     };
-    if (!mark.names.includes(node.name)) mark.names.push(node.name);
+    const stationNames = node.name === 'Bang Sue'
+      ? [node.name, 'Krung Thep Aphiwat', 'Krung Thep Aphiwat Central Terminal']
+      : [node.name];
+    stationNames.forEach((name) => {
+      if (!mark.names.includes(name)) mark.names.push(name);
+    });
     if (!mark.colors.includes(line.color)) mark.colors.push(line.color);
     marks.set(key, mark);
   }));
@@ -220,6 +225,19 @@ function layoutSchematicLabels(): SchematicLabel[] {
         height: rows.length * 20 + (thai ? 17 : 0) + 4,
       };
     });
+  const bangSueAnchor = MAP_ANCHORS.find((anchor) => anchor.name === 'Bang Sue');
+  if (bangSueAnchor) {
+    labels.push({
+      name: 'Krung Thep Aphiwat Central Terminal',
+      aliases: ['Krung Thep Aphiwat', 'Bang Sue'],
+      rows: ['Krung Thep Aphiwat', 'Central Terminal'],
+      thai: '',
+      x: bangSueAnchor.x - 204,
+      y: bangSueAnchor.y - 78,
+      width: 174,
+      height: 44,
+    });
+  }
   const ordered = [...labels].sort((first, second) =>
     (second.width * second.height) - (first.width * first.height));
   const placed: SchematicLabel[] = [];

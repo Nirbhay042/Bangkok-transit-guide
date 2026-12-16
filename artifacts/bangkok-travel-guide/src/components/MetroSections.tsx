@@ -37,8 +37,6 @@ import { PremiumUnlockDialog, type LockedPremiumItem } from './PremiumUnlock';
 import {
   findStitchedRoute,
   findWorkbookRouteOnStitchedMap,
-  getConnectedStitchedMapStationNames,
-  getStitchedMapStationNames,
   getStationAnchor,
   isStationOnStitchedMap,
   listStationAnchors,
@@ -204,12 +202,10 @@ function getRouteOverlaySegments(route: RouteEdge[] | null): RouteOverlaySegment
 function StationPicker({
   direction,
   selectedStation,
-  connectedStation,
   onSelect,
 }: {
   direction: 'from' | 'to';
   selectedStation: Station | null;
-  connectedStation: Station | null;
   onSelect: (station: Station | null) => void;
 }) {
   const [query, setQuery] = useState(selectedStation?.name ?? '');
@@ -222,18 +218,14 @@ function StationPicker({
   useEffect(() => {
     if (selectedStation) setQuery(selectedStation.name);
   }, [selectedStation?.name]);
-  const supportedStationNames = useMemo(() => new Set(
-    (connectedStation
-      ? getConnectedStitchedMapStationNames(connectedStation.name)
-      : getStitchedMapStationNames()
-    ).map(normalizeStationName),
-  ), [connectedStation?.name]);
   const filteredStations = useMemo(() => {
     const term = query.trim().toLocaleLowerCase();
-    return STATIONS.filter((station) => supportedStationNames.has(normalizeStationName(station.name))
-      && (!term || [station.name, ...station.aliases, ...station.lines.map((line) => line.name)]
-        .some((item) => item.toLocaleLowerCase().includes(term))));
-  }, [query, supportedStationNames]);
+    return STATIONS.filter((station) => {
+      const lineNames = station.lines.map((line) => line.name);
+      const label = lineNames.length ? `${station.name} (${lineNames.join(' / ')})` : station.name;
+      return !term || label.toLocaleLowerCase().includes(term);
+    });
+  }, [query]);
 
   useEffect(() => {
     if (!open) return;
@@ -279,7 +271,7 @@ function StationPicker({
         id={`metro-${direction}-station`}
         type="search"
         value={query}
-        placeholder="Search or choose a station"
+        placeholder="Choose a station"
         autoComplete="off"
         role="combobox"
         aria-autocomplete="list"
@@ -309,16 +301,15 @@ function StationPicker({
               onMouseEnter={() => setActiveIndex(index)}
               onClick={() => choose(station)}
             >
-              <span className="metro-station-field__station-name" style={{ color: station.lines[0]?.color }}>
-                {station.name}
+              <span style={{ color: station.lines[0]?.color }}>
+                {station.lines.length
+                  ? `${station.name} (${station.lines.map((line) => line.name).join(' / ')})`
+                  : station.name}
               </span>
-              <small>
-                {station.lines.map((line) => <span key={line.name} style={{ color: line.color }}>{line.name}</span>)}
-              </small>
             </button>
           )) : (
             <div className="metro-station-field__empty" role="status">
-              No matching stations on the map.
+              No matching stations
             </div>
           )}
         </div>
@@ -1156,14 +1147,12 @@ export function MetroSections({ section }: { section: MetroSection }) {
               <StationPicker
                 direction="from"
                 selectedStation={selectedFrom}
-                connectedStation={selectedTo}
                 onSelect={selectFromStation}
               />
               <span className="metro-timings-search__connector" aria-hidden="true" />
               <StationPicker
                 direction="to"
                 selectedStation={selectedTo}
-                connectedStation={selectedFrom}
                 onSelect={selectToStation}
               />
             </section>

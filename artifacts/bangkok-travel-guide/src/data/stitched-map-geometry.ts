@@ -306,6 +306,8 @@ export const STITCHED_MAP_ALIAS_LINKS: [string, string][] = [
   ['Chong Nonsi', 'Sathon'],
   ['Talat Phlu', 'Ratchapruek'],
   ['Tha Phra U', 'Tha Phra L'],
+  ['Krung Thep Aphiwat', 'Bang Sue'],
+  ['Krung Thep Aphiwat Central Terminal', 'Bang Sue'],
 ];
 
 /** Catalog stations absent from the supplied raster (none known). */

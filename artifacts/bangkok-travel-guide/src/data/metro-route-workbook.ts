@@ -52,6 +52,17 @@ function normalizeWorkbookStationName(name: string): string {
 const stationIds = new Map(
   data.stations.map((station, index) => [normalizeWorkbookStationName(station), index] as const),
 );
+const WORKBOOK_STATION_ALIASES = new Map([
+  ['Krung Thep Aphiwat', 'Bang Sue'],
+  ['Krung Thep Aphiwat Central Terminal', 'Bang Sue'],
+].map(([alias, station]) => [
+  normalizeWorkbookStationName(alias),
+  normalizeWorkbookStationName(station),
+]));
+function getWorkbookStationId(name: string) {
+  const normalized = normalizeWorkbookStationName(name);
+  return stationIds.get(WORKBOOK_STATION_ALIASES.get(normalized) ?? normalized);
+}
 const routesByPair = new Map<string, WorkbookRouteRecord[]>();
 const routeStationsById = new Map<number, Set<number>>();
 const decodedPaths = new Map<number, MetroWorkbookPathStep[]>();
@@ -151,8 +162,8 @@ function compareRoutes(left: MetroWorkbookRoute, right: MetroWorkbookRoute): num
 
 /** Returns the two best distinct workbook itineraries for a directed station pair. */
 export function getMetroWorkbookRouteCandidates(from: string, to: string): MetroWorkbookRoute[] {
-  const fromId = stationIds.get(normalizeWorkbookStationName(from));
-  const toId = stationIds.get(normalizeWorkbookStationName(to));
+  const fromId = getWorkbookStationId(from);
+  const toId = getWorkbookStationId(to);
   if (fromId === undefined || toId === undefined || fromId === toId) return [];
 
   const records = routesByPair.get(`${fromId}>>${toId}`);
@@ -188,7 +199,7 @@ export function getMetroWorkbookRouteOptions(from: string, to: string): MetroWor
 /** Returns workbook-covered stations, optionally limited to pairs with one station. */
 export function getMetroWorkbookStations(connectedStation?: string): string[] {
   if (!connectedStation) return data.stations;
-  const connectedId = stationIds.get(normalizeWorkbookStationName(connectedStation));
+  const connectedId = getWorkbookStationId(connectedStation);
   if (connectedId === undefined) return [];
   const adjacent = routeStationsById.get(connectedId);
   return adjacent ? [...adjacent].sort((left, right) => left - right).map((id) => data.stations[id]!) : [];

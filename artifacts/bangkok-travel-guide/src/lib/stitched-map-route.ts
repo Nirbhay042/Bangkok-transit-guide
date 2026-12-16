@@ -168,7 +168,12 @@ export function getConnectedStitchedMapStationNames(name: string): string[] {
 }
 
 export function getStationAnchor(name: string): Point | null {
-  return getStitchedMapGraph().anchors.get(name.toLocaleLowerCase()) ?? null;
+  const anchors = getStitchedMapGraph().anchors;
+  for (const alias of namesConnectedByAlias(name)) {
+    const anchor = anchors.get(alias);
+    if (anchor) return anchor;
+  }
+  return null;
 }
 
 export function isStationOnStitchedMap(name: string): boolean {
@@ -260,9 +265,14 @@ function findShortestGraphPath(
   const fromKey = fromName.trim().toLocaleLowerCase();
   const toKey = toName.trim().toLocaleLowerCase();
   const { adjacency, byStation, displayNames } = getStitchedMapGraph();
-  const sources = byStation.get(fromKey);
-  const targets = new Set(byStation.get(toKey) ?? []);
-  if (!sources || !targets.size || fromKey === toKey) return null;
+  const sources = [...new Set(
+    [...namesConnectedByAlias(fromName)].flatMap((name) => byStation.get(name) ?? []),
+  )];
+  const targets = new Set(
+    [...namesConnectedByAlias(toName)].flatMap((name) => byStation.get(name) ?? []),
+  );
+  if (!sources.length || !targets.size || fromKey === toKey
+    || sources.some((source) => targets.has(source))) return null;
 
   const usePinkAndGreenOnly = new Set([fromKey, toKey]).size === 2
     && new Set([fromKey, toKey]).has('samakkhi')
