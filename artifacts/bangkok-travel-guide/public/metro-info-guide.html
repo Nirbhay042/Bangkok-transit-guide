@@ -75,8 +75,11 @@
         }
         .info-station-field__chevron {
             position: absolute;
-            top: 16px;
+            top: 50%;
             right: 16px;
+            width: 18px;
+            height: 18px;
+            transform: translateY(-50%);
             color: #64748b;
             pointer-events: none;
         }
@@ -442,7 +445,9 @@
                             </label>
                             <div class="info-station-field" id="originField">
                                 <input id="originSelect" class="info-station-field__input" type="search" placeholder="Search or choose a station" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="originOptions">
-                                <i class="fa-solid fa-chevron-down info-station-field__chevron" aria-hidden="true"></i>
+                                <svg class="info-station-field__chevron" viewBox="0 0 20 20" aria-hidden="true">
+                                    <path d="m5 7.5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                </svg>
                                 <div class="info-station-field__options hidden" id="originOptions" role="listbox" aria-label="Departure stations"></div>
                             </div>
                         </div>
@@ -461,7 +466,9 @@
                             </label>
                             <div class="info-station-field" id="destinationField">
                                 <input id="destinationSelect" class="info-station-field__input" type="search" placeholder="Search or choose a station" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destinationOptions">
-                                <i class="fa-solid fa-chevron-down info-station-field__chevron" aria-hidden="true"></i>
+                                <svg class="info-station-field__chevron" viewBox="0 0 20 20" aria-hidden="true">
+                                    <path d="m5 7.5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                </svg>
                                 <div class="info-station-field__options hidden" id="destinationOptions" role="listbox" aria-label="Destination stations"></div>
                             </div>
                         </div>
