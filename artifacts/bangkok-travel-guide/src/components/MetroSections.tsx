@@ -315,7 +315,13 @@ function StationPicker({
   }
 
   return (
-    <div className={`metro-station-field metro-station-field--${direction}`} ref={containerRef}>
+    <div
+      className={`metro-station-field metro-station-field--${direction}${selectedStation ? ' is-selected' : ''}`}
+      ref={containerRef}
+      style={{
+        '--station-line-color': selectedStation?.lines[0]?.color ?? (direction === 'from' ? '#ce5981' : '#2522e3'),
+      } as CSSProperties}
+    >
       <label className="metro-station-field__label" htmlFor={`metro-${direction}-station`}>
         <span className={`metro-station-field__marker metro-station-field__marker--${direction}`} aria-hidden="true" />
         {label}

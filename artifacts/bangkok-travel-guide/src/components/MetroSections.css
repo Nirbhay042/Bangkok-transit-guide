@@ -2215,3 +2215,50 @@ html:has(.planner-shell--metro-sections)::-webkit-scrollbar-thumb,
     animation: none;
   }
 }
+
+.metro-station-field__marker {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--station-line-color);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--station-line-color) 14%, transparent);
+  vertical-align: 1px;
+}
+
+.metro-station-field:not(.is-selected) .metro-station-field__marker--from {
+  --station-line-color: #ce5981;
+}
+
+.metro-station-field:not(.is-selected) .metro-station-field__marker--to {
+  --station-line-color: #2522e3;
+}
+
+.planner-shell--metro-sections .metro-station-field.is-selected .metro-station-field__label {
+  color: var(--station-line-color);
+}
+
+.planner-shell--metro-sections .metro-station-field.is-selected input {
+  border-color: color-mix(in srgb, var(--station-line-color) 48%, #fff);
+  border-left: 3px solid var(--station-line-color);
+  border-radius: 15px;
+  background: linear-gradient(135deg, #fff 0%, color-mix(in srgb, var(--station-line-color) 7%, #fff) 100%);
+  color: var(--station-line-color);
+  font-weight: 700;
+  -webkit-text-fill-color: var(--station-line-color);
+  caret-color: var(--station-line-color);
+  box-shadow:
+    0 7px 18px rgb(25 42 62 / 9%),
+    0 0 0 2px color-mix(in srgb, var(--station-line-color) 8%, transparent),
+    inset 0 1px #fff;
+}
+
+.planner-shell--metro-sections .metro-station-field.is-selected input:focus {
+  border-color: var(--station-line-color);
+  background: linear-gradient(135deg, #fff 0%, color-mix(in srgb, var(--station-line-color) 5%, #fff) 100%);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--station-line-color) 18%, transparent),
+    0 9px 20px rgb(25 42 62 / 12%),
+    inset 0 1px #fff;
+}
