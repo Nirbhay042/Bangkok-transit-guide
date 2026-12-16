@@ -981,8 +981,10 @@
   height: clamp(150px, 16vw, 210px);
   overflow: hidden;
   background: linear-gradient(135deg, #dce3f1, #c9d1e4);
+  background-position: center;
+  background-size: cover;
 }
-.hotel-video-card__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hotel-video-card__photo img { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: contain; }
 .hotel-video-card__photo.is-unavailable::after { content: "PROPERTY PHOTO"; position: absolute; inset: 0; display: grid; place-items: center; color: #607092; font: 9px var(--app-font-mono); letter-spacing: .14em; }
 .hotel-video-card__photo-fallback {
   display: grid;

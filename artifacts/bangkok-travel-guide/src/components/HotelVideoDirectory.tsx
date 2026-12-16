@@ -100,7 +100,12 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
               />
             ) : (
               <article className="hotel-video-card" key={hotel.id} data-testid={`card-hotel-video-${hotel.id}`} style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}>
-                <div className="hotel-video-card__photo">
+                <div
+                  className="hotel-video-card__photo"
+                  style={{
+                    backgroundImage: `linear-gradient(rgb(245 247 251 / 42%), rgb(245 247 251 / 42%)), url(${JSON.stringify(hotel.imageUrl)})`,
+                  }}
+                >
                   {isLocalImageUrl(hotel.imageUrl) ? (
                     <img
                       src={hotel.imageUrl}
