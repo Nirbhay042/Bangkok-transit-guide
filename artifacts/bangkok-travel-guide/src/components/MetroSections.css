@@ -1361,14 +1361,14 @@ img.metro-timings-map { pointer-events: none; user-select: none; -webkit-user-dr
 }
 
 .planner-shell--metro-sections .metro-route-summary {
-  border-color: #526a82;
-  background: #1e3046;
-  color: #f8fafc;
+  border-color: #d8dce2;
+  background: #fff;
+  color: #20232a;
 }
 
 .planner-shell--metro-sections .metro-route-metric {
-  border-color: #4a647e;
-  background: #263e56;
+  border-color: #e0e3e7;
+  background: #f3f4f5;
 }
 
 .planner-shell--metro-sections .metro-route-summary__alternate:hover {
@@ -1393,22 +1393,22 @@ img.metro-timings-map { pointer-events: none; user-select: none; -webkit-user-dr
 
 @media (max-width: 760px) {
   .planner-shell--metro-sections .metro-route-sheet {
-    border-color: #526a82;
-    background: #1e3046;
-    box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+    border-color: #d8dce2;
+    background: #fff;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
   }
 
   .planner-shell--metro-sections .metro-route-sheet__toggle {
-    color: #f8fafc;
+    color: #20232a;
   }
 
   .planner-shell--metro-sections .metro-route-sheet__stations strong,
   .planner-shell--metro-sections .metro-route-sheet__preview-metrics strong {
-    color: #fff;
+    color: #20232a;
   }
 
   .planner-shell--metro-sections .metro-route-sheet__preview-metrics small {
-    color: #c7d5e4;
+    color: #626b76;
   }
 
   .planner-shell--metro-sections .metro-route-detail-list__station {
