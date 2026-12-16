@@ -113,14 +113,17 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
 
   return (
     <AppShell
-      eyebrow="Hotel details"
+      eyebrow=""
       title={listing?.name ?? 'Hotel details'}
       intro={intro}
-    >
-      <section className="hotel-detail-page" data-testid={`page-hotel-details-${hotelId}`}>
-        <Link className="hotel-detail-back" href="/guide/hotels" data-testid="link-back-hotels">
+      className="hotel-detail-shell"
+      beforeHeading={
+        <Link className="hotel-detail-back hotel-detail-back--before-heading" href="/guide/hotels" data-testid="link-back-hotels">
           <ArrowLeft size={16} />Hotels
         </Link>
+      }
+    >
+      <section className="hotel-detail-page" data-testid={`page-hotel-details-${hotelId}`}>
         {!listing ? (
           <div className="hotel-detail-status" role={loadError ? 'alert' : 'status'}>
             {loading ? 'Loading hotel details…' : loadError ? 'Hotel details are temporarily unavailable' : 'Hotel not found'}
@@ -145,10 +148,6 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
                       src={listing.imageUrl}
                       alt={listing.imageAlt ?? `Photo of ${listing.name}`}
                       decoding="async"
-                      onLoad={(event) => {
-                        const image = event.currentTarget;
-                        if (image.naturalWidth < 700 || image.naturalHeight < 450) image.style.display = 'none';
-                      }}
                       onError={(event) => {
                         event.currentTarget.style.display = 'none';
                       }}
@@ -177,7 +176,9 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
                 ? <a href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{listing.sourceName}<ArrowUpRight size={14} /></a>
                 : <strong>{listing.sourceName}</strong>}
             </div>
-            {listing.rateSnapshot && <div className="hotel-detail-source">
+            {listing.rateSnapshot
+              && !formatSnapshotPrice(listing.rateSnapshot.currentPrice, listing.rateSnapshot.currency)
+              && <div className="hotel-detail-source">
               <span>Rate source</span>
               <strong>
                 {formatSnapshotPrice(listing.rateSnapshot.currentPrice, listing.rateSnapshot.currency)

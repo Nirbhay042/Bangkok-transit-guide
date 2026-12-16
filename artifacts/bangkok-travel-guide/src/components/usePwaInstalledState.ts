@@ -15,7 +15,15 @@ export function isPwaRunningInstalled() {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
   const standalone = window.matchMedia?.('(display-mode: standalone)').matches ?? false;
   const minimalUi = window.matchMedia?.('(display-mode: minimal-ui)').matches ?? false;
-  return standalone || minimalUi || (navigator as StandaloneNavigator).standalone === true;
+  const fullscreen = window.matchMedia?.('(display-mode: fullscreen)').matches ?? false;
+  const windowControlsOverlay = window.matchMedia?.('(display-mode: window-controls-overlay)').matches ?? false;
+  const launchedFromAndroidTwa = document.referrer.startsWith(`android-app://${ANDROID_TWA_PACKAGE_ID}`);
+  return standalone
+    || minimalUi
+    || fullscreen
+    || windowControlsOverlay
+    || launchedFromAndroidTwa
+    || (navigator as StandaloneNavigator).standalone === true;
 }
 
 export function notifyPwaInstalled() {
@@ -101,15 +109,14 @@ export function usePwaInstalledState() {
     };
 
     void checkRelatedWebApp();
-    const standaloneMode = window.matchMedia('(display-mode: standalone)');
-    const minimalUiMode = window.matchMedia('(display-mode: minimal-ui)');
+    const installedDisplayModes = ['standalone', 'minimal-ui', 'fullscreen', 'window-controls-overlay']
+      .map((mode) => window.matchMedia(`(display-mode: ${mode})`));
 
     window.addEventListener('appinstalled', onConfirmedInstall);
     window.addEventListener(PWA_INSTALLED_STATE_EVENT, onConfirmedInstall);
     window.addEventListener('focus', syncDisplayMode);
     document.addEventListener('visibilitychange', syncDisplayMode);
-    standaloneMode.addEventListener?.('change', syncDisplayMode);
-    minimalUiMode.addEventListener?.('change', syncDisplayMode);
+    installedDisplayModes.forEach((mode) => mode.addEventListener?.('change', syncDisplayMode));
 
     return () => {
       active = false;
@@ -117,8 +124,7 @@ export function usePwaInstalledState() {
       window.removeEventListener(PWA_INSTALLED_STATE_EVENT, onConfirmedInstall);
       window.removeEventListener('focus', syncDisplayMode);
       document.removeEventListener('visibilitychange', syncDisplayMode);
-      standaloneMode.removeEventListener?.('change', syncDisplayMode);
-      minimalUiMode.removeEventListener?.('change', syncDisplayMode);
+      installedDisplayModes.forEach((mode) => mode.removeEventListener?.('change', syncDisplayMode));
     };
   }, []);
 

@@ -957,7 +957,10 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         {limitsEnabled && !premiumUnlocked && <p className="premium-free-limit-note" role="status">
           {`The first ${freeLimits?.hotels ?? 100} hotels are free. Other hotel listings are Premium.`}
         </p>}
-        <section className="hotel-search-panel" aria-label="Hotel search">
+        <section
+          className={`hotel-search-panel${hotelFiltersOpen ? ' hotel-search-panel--filters-open' : ''}`}
+          aria-label="Hotel search"
+        >
           <div className="hotel-search-panel__tabs">
             <div className="hotel-search-panel__view-tabs" role="group" aria-label="Filter hotel listings">
               <button
