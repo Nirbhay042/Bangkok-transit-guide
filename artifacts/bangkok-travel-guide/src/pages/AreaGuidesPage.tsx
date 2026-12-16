@@ -40,7 +40,7 @@ export default function AreaGuidesPage() {
   const editorialGuideCount = Object.keys(areaGuideEditorial).length;
 
   return (
-    <AppShell eyebrow="Bangkok field guide" title="Choose your Bangkok" intro="A neighborhood is more than a pin. Start with the feel of an area, then see what is mapped nearby." className="area-guides-shell">
+    <AppShell eyebrow="Bangkok field guide" title="Choose your Bangkok" intro="A neighborhood is more than a pin. Start with the feel of an area, then see what is mapped nearby." className="area-guides-shell" hideHeading>
       <div className="area-guides-page" data-testid="area-guide-directory">
         <section className="area-directory-intro" aria-label="How to use the area guides">
           <div className="area-directory-intro__stamp"><MapPin size={19} /><span>13°45′N<br />100°30′E</span></div>

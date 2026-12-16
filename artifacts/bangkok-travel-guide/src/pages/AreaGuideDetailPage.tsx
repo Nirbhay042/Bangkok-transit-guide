@@ -33,7 +33,7 @@ export default function AreaGuideDetailPage({ slug }: { slug: string }) {
   }, [activeCategory, guide.data?.featuredPlaceIds, guide.data?.nearbyPlaces]);
 
   return (
-    <AppShell eyebrow="Bangkok field guide" title="Area field notes" intro="Source-aware local orientation and nearby mapped places." className="area-guides-shell">
+    <AppShell eyebrow="Bangkok field guide" title="Area field notes" intro="Source-aware local orientation and nearby mapped places." className="area-guides-shell" hideHeading>
       <div className="area-detail-page" data-testid="area-guide-detail" style={editorial ? { '--area-accent': editorial.accent, '--area-accent-soft': editorial.accentSoft } as CSSProperties : undefined}>
         <Link className="area-back-link" href="/guide/areas" data-testid="link-back-area-directory"><ArrowLeft size={16} />All area guides</Link>
         {guide.isLoading ? <LoadingPanel label="Loading area guide and nearby map data" /> : guide.isError || !localized ? (
