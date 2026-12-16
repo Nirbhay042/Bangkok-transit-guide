@@ -6621,6 +6621,134 @@ main[style*="min-height: 100dvh"] {
   }
 }
 
+.home-mobile-category-links {
+  display: none;
+}
+
+#home-main-navigation > .home-mobile-menu-link {
+  display: none !important;
+}
+
+.home-pricing-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#home-main-navigation > a.home-pricing-nav-link svg {
+  flex: none;
+  color: #eab308 !important;
+  stroke-width: 2.4;
+}
+
+@media (max-width: 650px) {
+  #top > .home-topbar .home-nav-actions > .settings-menu--home-header {
+    display: none !important;
+  }
+
+  #home-main-navigation > .home-desktop-guide-link,
+  #home-main-navigation > .home-desktop-plan-trip-link,
+  #home-main-navigation > .home-anchor-features-link,
+  #home-main-navigation > .home-anchor-attractions-link {
+    display: none !important;
+  }
+
+  #home-main-navigation .home-mobile-category-links {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 5px 0;
+    border-top: 1px solid #e4e8f2;
+    border-bottom: 1px solid #e4e8f2;
+  }
+
+  #home-main-navigation .home-mobile-category-links > a {
+    display: flex;
+    min-height: 42px;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 9px;
+    color: #111827 !important;
+    font-size: 14px;
+    text-decoration: none;
+  }
+
+  #home-main-navigation .home-mobile-category-links > a:hover,
+  #home-main-navigation .home-mobile-category-links > a:focus-visible {
+    background: #eff4ff;
+  }
+
+  #home-main-navigation > .home-mobile-menu-link {
+    display: flex !important;
+    min-height: 42px;
+    align-items: center;
+    padding: 8px 12px !important;
+  }
+
+}
+
+@media (max-width: 650px) {
+  .planner-shell.planner-shell--category-page > .planner-topbar,
+  .planner-shell.planner-shell--trip-page > .planner-topbar {
+    display: none !important;
+  }
+}
+
+.mobile-guide-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 650px) {
+  .planner-shell--mobile-guide-tabs {
+    padding-bottom: calc(82px + env(safe-area-inset-bottom));
+  }
+
+  .mobile-guide-bottom-nav {
+    position: fixed;
+    z-index: 1400;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: 12px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    width: min(420px, calc(100vw - 24px));
+    min-height: 62px;
+    margin-inline: auto;
+    padding: 6px;
+    border: 1px solid #dfe4f1;
+    border-radius: 18px;
+    background: rgb(255 255 255 / 96%);
+    box-shadow: 0 12px 34px rgb(17 27 54 / 18%);
+    backdrop-filter: blur(16px);
+  }
+
+  .mobile-guide-bottom-nav a {
+    display: grid;
+    min-width: 44px;
+    min-height: 48px;
+    place-items: center;
+    border-radius: 12px;
+    color: #66718a;
+    text-decoration: none;
+    transition: background .18s ease, color .18s ease;
+  }
+
+  .mobile-guide-bottom-nav a.is-active {
+    background: #eff4ff;
+    color: #5433c5;
+  }
+
+  .mobile-guide-bottom-nav a:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 2px;
+  }
+
+  body:has(.mobile-guide-bottom-nav) .pwa-install-banner {
+    bottom: calc(82px + env(safe-area-inset-bottom)) !important;
+  }
+}
+
 .moderation-overview {
   margin: 22px 0 30px;
 }

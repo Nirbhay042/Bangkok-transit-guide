@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import {
   getGetPublicSiteSettingsQueryKey,
   getListPublicAnnouncementsQueryKey,
@@ -10,7 +11,7 @@ import { LANGUAGE_OPTIONS, type AppLocale } from '../i18n/LanguageProvider';
 import { Link, useLocation } from 'wouter';
 import { useAuth } from '../lib/auth-client';
 import { adminFetch } from '../lib/admin-fetch';
-import { ArrowUpRight, Bell, Camera, Map, Menu, MessageCircle, X } from 'lucide-react';
+import { ArrowUpRight, Bell, Camera, Hotel, Landmark, Map, Menu, MessageCircle, ShoppingBag, TrainFront, Utensils, X } from 'lucide-react';
 import { travelerNavigationCategories, type GuideCategory } from '../data/guide';
 import { SettingsMenu } from './SettingsMenu';
 import { TransitBrandLockup, TransitBrandMark } from './TransitBrandMark';
@@ -24,6 +25,14 @@ const categoryIds: Record<GuideCategory, string> = {
   'Streets & neighborhoods': 'markets',
   'Places to see': 'attractions',
 };
+
+const mobileGuideBottomItems = [
+  { href: '/guide/hotels', label: 'Hotels', Icon: Hotel },
+  { href: '/guide/metro', label: 'Metro', Icon: TrainFront },
+  { href: '/guide/restaurants', label: 'Restaurants', Icon: Utensils },
+  { href: '/guide/markets', label: 'Markets', Icon: ShoppingBag },
+  { href: '/guide/attractions', label: 'Attractions', Icon: Landmark },
+] as const;
 
 type CustomNavLink = { label: string; href: string };
 
@@ -231,6 +240,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
     };
   }, [siteSettings, setLocale]);
   const currentPath = pathname.replace(/\/+$/, '') || '/';
+  const showMobileGuideBottomNav = mobileGuideBottomItems.some(({ href }) => currentPath === href || currentPath.startsWith(`${href}/`));
   const maintenanceAdminAccess = useQuery({
     queryKey: ['maintenance-admin-access'],
     queryFn: async () => {
@@ -272,6 +282,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
     isTripPath ? 'planner-shell--trip-page' : '',
     currentPath === '/settings' || currentPath === '/admin' || currentPath === '/subscribe' ? 'planner-shell--settings-page' : '',
     isGuideCategoryPage ? 'planner-shell--category-page' : '',
+    showMobileGuideBottomNav ? 'planner-shell--mobile-guide-tabs' : '',
     useHomeStyleMobileNav ? 'planner-shell--home-mobile-nav' : '',
     className ?? '',
   ].filter(Boolean).join(' ');
@@ -407,6 +418,27 @@ export function AppShell({ children, eyebrow, title, intro, actions, authRedirec
           </>
         )}
       </main>
+      {showMobileGuideBottomNav && typeof document !== 'undefined' && createPortal(
+        <nav className="mobile-guide-bottom-nav" aria-label={getStaticTranslation(locale, 'Guide categories')} data-testid="mobile-guide-bottom-nav">
+          {mobileGuideBottomItems.map(({ href, label, Icon }) => {
+            const active = currentPath === href || currentPath.startsWith(`${href}/`);
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={active ? 'is-active' : undefined}
+                aria-label={getStaticTranslation(locale, label)}
+                aria-current={active ? 'page' : undefined}
+                title={getStaticTranslation(locale, label)}
+                data-testid={`mobile-guide-bottom-${href.split('/').at(-1)}`}
+              >
+                <Icon size={21} aria-hidden="true" />
+              </Link>
+            );
+          })}
+        </nav>,
+        document.body,
+      )}
       {!shouldHideFooter && <footer className="planner-footer">
         <div className="planner-footer__intro">
           <Link className="planner-footer__brand" href="/" aria-label={`${siteSettings?.siteName || 'Bangkok Transit Guide'} home`}>

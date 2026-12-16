@@ -7,7 +7,7 @@ import { LanguageMenu } from '../i18n/LanguageMenu';
 import { AdminPageLink } from './ProfileMenu';
 import './SettingsMenu.css';
 
-export function SettingsMenu() {
+export function SettingsMenu({ variant = 'default' }: { variant?: 'default' | 'home-header' } = {}) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
@@ -15,6 +15,7 @@ export function SettingsMenu() {
   const { isSignedIn } = useAuth();
   const { locale } = useLanguage();
   const currentPath = pathname.replace(/\/+$/, '') || '/';
+  const triggerLabel = getStaticTranslation(locale, 'Profile');
 
   useEffect(() => {
     if (!open) return;
@@ -29,7 +30,7 @@ export function SettingsMenu() {
 
   return (
     <div
-      className={`settings-menu${open ? ' settings-menu--open' : ''}`}
+      className={`settings-menu${open ? ' settings-menu--open' : ''}${variant !== 'default' ? ` settings-menu--${variant}` : ''}`}
       ref={rootRef}
       onKeyDown={(event) => {
         if (event.key === 'Escape') close();
@@ -38,8 +39,8 @@ export function SettingsMenu() {
       <button
         className="settings-menu__trigger"
         type="button"
-        aria-label={getStaticTranslation(locale, 'Profile')}
-        title={getStaticTranslation(locale, 'Profile')}
+        aria-label={triggerLabel}
+        title={triggerLabel}
         aria-haspopup="true"
         aria-expanded={open}
         aria-controls={panelId}

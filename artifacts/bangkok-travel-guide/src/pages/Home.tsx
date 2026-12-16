@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { useAuth } from '../lib/auth-client';
-import { Bell, Menu, X } from 'lucide-react';
+import { Bell, Crown, Menu, X } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import { TransitBrandLockup } from '../components/TransitBrandMark';
 import { SettingsMenu } from '../components/SettingsMenu';
-import { useLanguage } from '../i18n/LanguageProvider';
+import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
 import { homePricingTranslations } from '../i18n/homePricingTranslations';
 import { trackAnalyticsFeature } from '../lib/siteAnalyticsEvents';
 import { PwaInstallHeaderButton } from '../components/PwaInstallHeaderButton';
@@ -31,6 +31,14 @@ type EmbeddedMessage =
       type: 'bkk-home-feature-navigation';
       path: '/guide/metro' | '/guide/metro/info' | '/guide/restaurants' | '/guide/attractions' | '/guide/markets' | '/guide/hotels' | '/plan-a-trip' | '/about' | '/privacy-policy' | '/terms-of-use' | '/feedback' | '/subscribe';
     };
+
+const mobileGuideMenuItems = [
+  { slug: 'hotels', label: 'Hotels' },
+  { slug: 'metro', label: 'Metro' },
+  { slug: 'attractions', label: 'Attractions' },
+  { slug: 'markets', label: 'Markets' },
+  { slug: 'restaurants', label: 'Restaurants' },
+] as const;
 
 const embeddedHomeHtml = sourceHtml
   .replace(/<title>[\s\S]*?<\/title>/i, '<title>Bangkok Travel & Transit Planner</title>')
@@ -859,19 +867,31 @@ export default function Home() {
           aria-label={isTraveler ? 'Traveler navigation' : 'Public navigation'}
         >
           <a href="#top" onClick={(event) => scrollToTarget(event, 'home')} aria-current={activeSection === 'home' ? 'page' : undefined} data-testid="link-home">Home</a>
-          <a href="#homepage-features" onClick={(event) => scrollToTarget(event, 'homepage-features')} aria-current={activeSection === 'features' ? 'page' : undefined} data-testid="link-features">Features</a>
-          <Link href="/guide/metro" onClick={() => setMenuOpen(false)} data-testid="link-home-guide">Guide</Link>
-          <a href="#attractions" onClick={(event) => scrollToTarget(event, 'attractions')} aria-current={activeSection === 'places' ? 'page' : undefined} data-testid="link-attractions">Attractions</a>
-          <a href="#pricing" onClick={(event) => scrollToTarget(event, 'pricing')} aria-current={activeSection === 'pricing' ? 'page' : undefined} data-testid="link-pricing">{copy.pricingNav}</a>
+          <a className="home-anchor-features-link" href="#homepage-features" onClick={(event) => scrollToTarget(event, 'homepage-features')} aria-current={activeSection === 'features' ? 'page' : undefined} data-testid="link-features">Features</a>
+          <Link className="home-desktop-guide-link" href="/guide/metro" onClick={() => setMenuOpen(false)} data-testid="link-home-guide">Guide</Link>
+          <div className="home-mobile-category-links" aria-label="Guide categories">
+            {mobileGuideMenuItems.map(({ slug, label }) => (
+              <Link key={slug} href={`/guide/${slug}`} onClick={() => setMenuOpen(false)} data-testid={`link-home-mobile-category-${slug}`}>
+                {getStaticTranslation(locale, label)}
+              </Link>
+            ))}
+            <Link href="/plan-a-trip" onClick={() => setMenuOpen(false)} data-testid="link-home-mobile-plan-trip">
+              {getStaticTranslation(locale, 'Plan a trip')}
+            </Link>
+          </div>
+          <a className="home-anchor-attractions-link" href="#attractions" onClick={(event) => scrollToTarget(event, 'attractions')} aria-current={activeSection === 'places' ? 'page' : undefined} data-testid="link-attractions">Attractions</a>
+          <a className="home-pricing-nav-link" href="#pricing" onClick={(event) => scrollToTarget(event, 'pricing')} aria-current={activeSection === 'pricing' ? 'page' : undefined} data-testid="link-pricing">
+            <Crown size={15} aria-hidden="true" />{copy.pricingNav}
+          </a>
           <Link href="/about" onClick={() => setMenuOpen(false)} aria-current={pathname === '/about' ? 'page' : undefined} data-testid="link-about">{copy.aboutNav}</Link>
           {!isTraveler && isLoaded && (
-            <Link href="/plan-a-trip" onClick={() => setMenuOpen(false)} data-testid="link-home-guest-plan-trip">Plan a trip</Link>
-          )}
-          {isTraveler && (
-            <Link className="home-mobile-menu-link" href="/plan-a-trip" onClick={() => setMenuOpen(false)} data-testid="link-home-mobile-plan-trip">
-              Plan a trip
+            <Link className="home-desktop-plan-trip-link" href="/plan-a-trip" onClick={() => setMenuOpen(false)} data-testid="link-home-guest-plan-trip">
+              {getStaticTranslation(locale, 'Plan a trip')}
             </Link>
           )}
+          <Link className="home-mobile-menu-link" href="/profile" onClick={() => setMenuOpen(false)} data-testid="link-home-mobile-profile">
+            {getStaticTranslation(locale, 'Profile')}
+          </Link>
         </nav>
         {isTraveler ? (
           <div className="home-nav-actions">
@@ -879,7 +899,7 @@ export default function Home() {
             <Link className="home-icon-action" href="/notifications" aria-label="Notifications" title="Notifications" data-testid="link-home-notifications">
               <Bell size={18} aria-hidden="true" />
             </Link>
-            <SettingsMenu />
+            <SettingsMenu variant="home-header" />
           </div>
         ) : isLoaded && !isSignedIn && (
           <div className="home-nav-actions">
@@ -891,7 +911,7 @@ export default function Home() {
               <Link className="auth-link-sign-in" href="/sign-in" data-testid="link-sign-in">Sign in</Link>
               <Link className="auth-link-sign-up" href="/sign-up" data-testid="link-sign-up">Sign up</Link>
             </div>
-            <SettingsMenu />
+            <SettingsMenu variant="home-header" />
           </div>
         )}
       </header>
