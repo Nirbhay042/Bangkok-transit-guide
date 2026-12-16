@@ -79,7 +79,21 @@ export default function TripEditor() {
   if (tripQuery.isLoading) return <AppShell eyebrow="Your itinerary" title="Loading trip…"><LoadingPanel /></AppShell>;
   if (tripQuery.isError || !trip) return <AppShell eyebrow="Your itinerary" title="Trip not found."><ErrorPanel message="We could not find this trip. It may have been deleted or may not belong to this account." retry={() => tripQuery.refetch()} /><Link className="button-secondary" href="/plan-a-trip">Back to trips</Link></AppShell>;
 
-  return <AppShell eyebrow="Trip editor" title="Edit your itinerary." intro="Group stops by area, set times and add notes for each day." actions={<Link className="button-quiet" href="/plan-a-trip"><ArrowLeft size={14} /> All trips</Link>}>
+  return <AppShell className="trip-editor-page" eyebrow="Trip editor" title="Edit your itinerary." intro="Group stops by area, set times and add notes for each day." actions={<Link className="button-quiet" href="/plan-a-trip"><ArrowLeft size={14} /> All trips</Link>}>
+    <section className="trip-editor-overview" aria-label="Itinerary overview">
+      <div className="trip-editor-overview__copy">
+        <span className="mini-label">WORKING ITINERARY</span>
+        <strong>{title || trip.title}</strong>
+        <span>Changes stay here until you save.</span>
+      </div>
+      <div className="trip-editor-overview__stats">
+        <span><b>{days.length}</b><small>{days.length === 1 ? 'day' : 'days'}</small></span>
+        <span><b>{days.reduce((count, day) => count + day.stops.length, 0)}</b><small>stops</small></span>
+      </div>
+      <span className={`trip-editor-save-state${dirty ? ' is-dirty' : ''}`} role="status">
+        <span aria-hidden="true" />{dirty ? 'Edits to save' : 'Up to date'}
+      </span>
+    </section>
     <div className="editor-toolbar"><label className="trip-title-field"><span className="mini-label">ITINERARY TITLE</span><input value={title} maxLength={120} onChange={(event) => { setTitle(event.target.value); setDirty(true); }} /></label><div className="toolbar-actions"><button className="button-secondary" onClick={() => { if (window.confirm('Delete this trip and its itinerary? This cannot be undone.')) deleteTrip.mutate({ id }, { onSuccess: () => { cache.invalidateQueries({ queryKey: getListTripsQueryKey() }); navigate('/plan-a-trip'); } }); }} disabled={deleteTrip.isPending}><Trash2 size={14} /> Delete</button><button className="button-primary" disabled={!dirty || updateTrip.isPending || !title.trim()} onClick={save}>{updateTrip.isPending ? 'Saving…' : <><Check size={14} /> Save plan</>}</button></div></div>
     {notice && <div className="notice-bar" role="status">{notice}</div>}
     {deleteTrip.isError && <p className="form-error">This trip could not be deleted. Please try again.</p>}

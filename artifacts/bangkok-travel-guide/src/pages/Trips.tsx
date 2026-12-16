@@ -5,10 +5,13 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import {
   ArrowRight,
+  ArrowUpRight,
   CalendarDays,
   Check,
   Map,
+  MapPinned,
   Plus,
+  ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import {
@@ -129,11 +132,39 @@ export default function Trips() {
   if (!isSignedIn) {
     return (
       <AppShell
+        className="trip-planner-page trip-planner-page--guest"
+        hideHeading
         eyebrow="Plan a trip"
         title="Create a Bangkok itinerary."
         intro="Build a multi-stop plan and keep it private until you choose to share it."
       >
-        <SignInNudge>Sign in to create and save private itineraries.</SignInNudge>
+        <section className="trip-guest-hero" aria-labelledby="trip-guest-title">
+          <div className="trip-guest-copy">
+            <span className="mini-label">YOUR BANGKOK, YOUR PACE</span>
+            <h2 id="trip-guest-title">Make room for the good detours.</h2>
+            <p>Build a day-by-day Bangkok plan around the places you care about. Save it privately, edit it as you go, and share it only when you’re ready.</p>
+            <SignInNudge>Sign in to create and save private itineraries.</SignInNudge>
+            <div className="trip-guest-trust"><ShieldCheck size={16} aria-hidden="true" /><span>Your itinerary is private unless you choose to share it.</span></div>
+          </div>
+          <div className="trip-guest-route" aria-label="How trip planning works">
+            <div className="trip-guest-route-head">
+              <span className="trip-guest-route-icon"><MapPinned size={21} aria-hidden="true" /></span>
+              <div><span className="mini-label">A FLEXIBLE FIELD PLAN</span><strong>Bangkok, day by day</strong></div>
+              <ArrowUpRight size={17} aria-hidden="true" />
+            </div>
+            <ol>
+              <li><span>01</span><div><b>Pick your places</b><small>Start from a station, hotel or landmark.</small></div></li>
+              <li><span>02</span><div><b>Shape each day</b><small>Arrange stops, add notes and adjust the pace.</small></div></li>
+              <li><span>03</span><div><b>Keep it yours</b><small>Save privately or make a link for your crew.</small></div></li>
+            </ol>
+            <div className="trip-guest-route-foot"><span>DESIGNED FOR REAL DAYS OUT</span><span>01 — 14 DAYS</span></div>
+          </div>
+        </section>
+        <section className="trip-guest-details" aria-label="Trip planner details">
+          <div><span>01</span><b>Start blank</b><p>Make your own itinerary from the first stop.</p></div>
+          <div><span>02</span><b>Get a first draft</b><p>Use your places, budget and travel pace to get started.</p></div>
+          <div><span>03</span><b>Change anything</b><p>Times, stops and transit notes stay editable.</p></div>
+        </section>
       </AppShell>
     );
   }
@@ -278,11 +309,20 @@ export default function Trips() {
 
   return (
     <AppShell
+      className="trip-planner-page trip-planner-page--signed-in"
       hideHeading
       eyebrow="BANGKOK TRIP BUILDER"
       title="Plan Bangkok, stop by stop."
       intro="Choose where you’re starting, add every place you want to visit, then get an editable day-by-day draft."
     >
+      <section className="trip-workspace-heading" aria-label="Trip planning workspace">
+        <div>
+          <span className="mini-label">YOUR TRIP WORKSPACE</span>
+          <h2>Make a plan that moves with you.</h2>
+          <p>Start with the route, then shape each day around how you want to explore.</p>
+        </div>
+        <span className="trip-workspace-mark"><Map size={18} aria-hidden="true" /> EDITABLE BY DESIGN</span>
+      </section>
       {showCreate && (
         <section className="trip-builder" id="trip-create-panel" aria-labelledby="trip-create-title">
           <div className="trip-builder-heading">

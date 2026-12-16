@@ -288,7 +288,18 @@ export default function Community() {
       title="Ask the small questions."
       intro="Good travel advice is usually specific: which pier, what time to arrive, where to take a breather. Share what you learned."
     >
+      <section className="community-board-intro" aria-label="Community field notes">
+        <div>
+          <span className="mini-label">FROM THE TRAVELER COMMUNITY</span>
+          <h2>Useful details travel well.</h2>
+        </div>
+        <p>Ask about the small things. Share what worked, what changed, and what the next traveler should know.</p>
+      </section>
       <form className="community-message-composer" onSubmit={submitPost} data-testid="form-community-post">
+        <div className="community-composer-heading">
+          <span className="community-composer-heading__mark" aria-hidden="true"><MessageCircle size={18} /></span>
+          <div><b>Leave a field note</b><span>Keep it practical, specific and in your own words.</span></div>
+        </div>
         <label className="sr-only" htmlFor="community-message">Your message</label>
         <textarea
           id="community-message"
