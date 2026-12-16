@@ -1323,7 +1323,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         </section>
         {nearbyError && <p className="street-nearby-message" role="status">{nearbyError}</p>}
         {nearbyActive && nearbyPosition && <p className="street-nearby-message" role="status">Sorted by straight-line distance from your device location. Listings without mapped coordinates appear last with distance unavailable.</p>}
-        {streetListings.length ? <section className="guide-grid guide-grid--horizontal guide-grid--market-cards" aria-label="Popular Bangkok streets">
+        {streetListings.length ? <section className="guide-grid guide-grid--horizontal" aria-label="Popular Bangkok streets">
           {streetListings.slice(0, streetResultLimit).map((entry, index) => {
             if (limitsEnabled && !premiumUnlocked && !freeMarketIds.has(entry.id)) {
               return <PremiumLockedCard
