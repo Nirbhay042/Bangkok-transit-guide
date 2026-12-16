@@ -136,13 +136,17 @@ function getViaLineDetails(lineName: string, colorFallback?: string) {
   return matched ?? { name: lineName, color: colorFallback ?? '#536579' };
 }
 
-function getWorkbookViaLegs(routeData: MetroWorkbookRoute): ViaRouteLeg[] {
-  const makeLeg = (lineName: string): ViaRouteLeg => {
+function getWorkbookViaLegs(
+  routeData: MetroWorkbookRoute,
+  fromStation: string,
+  toStation: string,
+): ViaRouteLeg[] {
+  const makeLeg = (lineName: string, startStation?: ViaRouteStop): ViaRouteLeg => {
     const line = getViaLineDetails(lineName);
-    return { lineName: line.name, color: line.color, stops: [] };
+    return { lineName: line.name, color: line.color, stops: startStation ? [startStation] : [] };
   };
   const legs: ViaRouteLeg[] = [];
-  let currentLeg = makeLeg(routeData.fromLine);
+  let currentLeg = makeLeg(routeData.fromLine, { name: fromStation });
 
   for (const step of routeData.intermediatePath) {
     step.stations.forEach((name, index) => {
@@ -154,35 +158,60 @@ function getWorkbookViaLegs(routeData: MetroWorkbookRoute): ViaRouteLeg[] {
     });
     if (step.transferToLine) {
       legs.push(currentLeg);
-      currentLeg = makeLeg(step.transferToLine);
+      const transferStation = currentLeg.stops[currentLeg.stops.length - 1];
+      currentLeg = makeLeg(
+        step.transferToLine,
+        transferStation ? { name: transferStation.name, transfer: true } : undefined,
+      );
     }
   }
 
+  const lastStop = currentLeg.stops[currentLeg.stops.length - 1];
+  if (!lastStop || normalizeStationName(lastStop.name) !== normalizeStationName(toStation)) {
+    currentLeg.stops.push({ name: toStation });
+  }
   if (currentLeg.stops.length || !legs.length) legs.push(currentLeg);
   return legs;
 }
 
-function getMapViaLegs(route: RouteEdge[], toStation: string): ViaRouteLeg[] {
+function getMapViaLegs(route: RouteEdge[], fromStation: string, toStation: string): ViaRouteLeg[] {
   const legs: ViaRouteLeg[] = [];
   let currentLeg: ViaRouteLeg | null = null;
 
   for (const edge of route) {
     if (edge.line === 'transfer') {
-      if (currentLeg) currentLeg.transferAt = edge.from;
+      if (currentLeg) {
+        const lastStop = currentLeg.stops[currentLeg.stops.length - 1];
+        if (lastStop && normalizeStationName(lastStop.name) === normalizeStationName(edge.from)) {
+          lastStop.transfer = true;
+        } else {
+          currentLeg.stops.push({ name: edge.from, transfer: true });
+        }
+        currentLeg.transferAt = edge.from;
+      }
       currentLeg = null;
       continue;
     }
 
     if (!currentLeg || currentLeg.lineName !== getViaLineDetails(edge.line, edge.color).name) {
       const line = getViaLineDetails(edge.line, edge.color);
-      currentLeg = { lineName: line.name, color: line.color, stops: [] };
+      const startStation = legs.length === 0 ? fromStation : edge.from;
+      currentLeg = { lineName: line.name, color: line.color, stops: [{ name: startStation }] };
       legs.push(currentLeg);
     }
-    if (normalizeStationName(edge.to) !== normalizeStationName(toStation)) {
+    const lastStop = currentLeg.stops[currentLeg.stops.length - 1];
+    if (!lastStop || normalizeStationName(lastStop.name) !== normalizeStationName(edge.to)) {
       currentLeg.stops.push({ name: edge.to });
     }
   }
 
+  const finalLeg = legs[legs.length - 1];
+  if (finalLeg) {
+    const lastStop = finalLeg.stops[finalLeg.stops.length - 1];
+    if (!lastStop || normalizeStationName(lastStop.name) !== normalizeStationName(toStation)) {
+      finalLeg.stops.push({ name: toStation });
+    }
+  }
   return legs;
 }
 
@@ -326,10 +355,26 @@ function StationPicker({
               onMouseEnter={() => setActiveIndex(index)}
               onClick={() => choose(station)}
             >
-              <span style={{ color: station.lines[0]?.color }}>
-                {station.lines.length
-                  ? `${station.name} (${station.lines.map((line) => line.name).join(' / ')})`
-                  : station.name}
+              <span className="metro-station-field__option-copy">
+                <strong
+                  className="metro-station-field__option-name"
+                  style={{ color: station.lines[0]?.color ?? '#1e293b' }}
+                >
+                  {station.name}
+                </strong>
+                {station.lines.length > 0 && (
+                  <span className="metro-station-field__option-lines">
+                    {station.lines.map((line) => (
+                      <span
+                        key={`${station.name}-${line.name}`}
+                        className="metro-station-field__option-line"
+                        style={{ '--station-line-color': line.color } as CSSProperties}
+                      >
+                        {line.name}
+                      </span>
+                    ))}
+                  </span>
+                )}
               </span>
             </button>
           )) : (
@@ -437,6 +482,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const [quotaRetry, setQuotaRetry] = useState(0);
   const quotaRequestRef = useRef<{ pairKey: string; userId: string | null; requestId: string } | null>(null);
   const [isRouteSheetExpanded, setIsRouteSheetExpanded] = useState(false);
+  const [expandedRouteLegs, setExpandedRouteLegs] = useState<Set<number>>(() => new Set());
   const routeSheetExpandedRef = useRef(false);
   const routeSheetGestureRef = useRef<{
     pointerId: number;
@@ -477,6 +523,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
   }
   useEffect(() => {
     setRouteSheetExpanded(false);
+    setExpandedRouteLegs(new Set());
   }, [routePairKey]);
 
   function handleRouteSheetPointerDown(event: ReactPointerEvent<HTMLButtonElement>) {
@@ -563,9 +610,13 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const viaRouteLegs = useMemo(() => {
     if (!selectedRouteData) return [];
     return isInferredRoute && route?.length
-      ? getMapViaLegs(route, selectedTo?.name ?? '')
-      : getWorkbookViaLegs(selectedRouteData);
-  }, [selectedRouteData, isInferredRoute, route, selectedTo?.name]);
+      ? getMapViaLegs(route, selectedFrom?.name ?? selectedRouteData.from, selectedTo?.name ?? selectedRouteData.to)
+      : getWorkbookViaLegs(
+        selectedRouteData,
+        selectedFrom?.name ?? selectedRouteData.from,
+        selectedTo?.name ?? selectedRouteData.to,
+      );
+  }, [selectedRouteData, isInferredRoute, route, selectedFrom?.name, selectedTo?.name]);
   const viaStopCount = isInferredRoute
     ? viaRouteLegs.reduce((count, leg) => count + leg.stops.length, 0)
     : selectedRouteData?.intermediateCount ?? 0;
@@ -1320,52 +1371,106 @@ export function MetroSections({ section }: { section: MetroSection }) {
                           <p className="metro-route-source-description" data-testid="metro-route-counts">
                             {selectedRouteData.transfers} transfers · {selectedRouteData.intermediateCount} intermediate stops
                           </p>
-                          <section className="metro-route-itinerary" data-testid="metro-route-itinerary" aria-label="Intermediate stations by metro line">
+                          <section className="metro-route-itinerary" data-testid="metro-route-itinerary" aria-label="Complete station sequence by metro line">
                             <div className="metro-route-itinerary__heading">
-                              <strong>{isInferredRoute ? 'Map path by line' : 'Via'}</strong>
+                              <strong>{isInferredRoute ? 'Map path by line' : 'Complete station sequence'}</strong>
                               <span>{viaStopCount} intermediate {viaStopCount === 1 ? 'stop' : 'stops'}</span>
                             </div>
                             <ol className="metro-route-itinerary__legs">
-                              {viaRouteLegs.map((leg, index) => (
-                                <li
-                                  className="metro-route-itinerary__leg"
-                                  key={`${leg.lineName}-${index}`}
-                                  style={{ '--metro-route-line': leg.color } as CSSProperties}
-                                >
-                                  <div className="metro-route-itinerary__line-heading">
-                                    <span className="metro-route-itinerary__line-dot" aria-hidden="true" />
-                                    <strong>{leg.lineName}</strong>
-                                  </div>
-                                  {leg.stops.length ? (
-                                    <ol className="metro-route-itinerary__stops">
-                                      {leg.stops.map((stop, stopIndex) => (
-                                        <li
-                                          className={`metro-route-itinerary__stop${stop.transfer ? ' is-transfer' : ''}`}
-                                          key={`${stop.name}-${stopIndex}`}
-                                        >
-                                          <span className="metro-route-itinerary__stop-dot" aria-hidden="true" />
-                                          <span>{stop.name}</span>
-                                          {stop.transfer && <small>Change line</small>}
-                                        </li>
-                                      ))}
-                                    </ol>
-                                  ) : (
-                                    <p className="metro-route-itinerary__direct">Direct route · no intermediate stations</p>
-                                  )}
-                                  {leg.transferAt && index < viaRouteLegs.length - 1 && (
-                                    <div className="metro-route-itinerary__transfer">
-                                      <span className="metro-route-itinerary__transfer-icon" aria-hidden="true">↕</span>
-                                      <span><strong>Change at {leg.transferAt}</strong><small>Continue on</small></span>
-                                      <strong
-                                        className="metro-route-itinerary__next-line"
-                                        style={{ '--metro-route-line': viaRouteLegs[index + 1]!.color } as CSSProperties}
-                                      >
-                                        {viaRouteLegs[index + 1]!.lineName}
-                                      </strong>
+                              {viaRouteLegs.map((leg, index) => {
+                                const expanded = expandedRouteLegs.has(index);
+                                const firstStop = leg.stops[0];
+                                const remainingStops = leg.stops.slice(1);
+                                const lastStop = remainingStops[remainingStops.length - 1];
+                                const intermediateStops = remainingStops.slice(0, -1);
+                                const stopListId = `${routeMaskId}-leg-${index}-stops`;
+                                const toggleExpanded = () => {
+                                  setExpandedRouteLegs((current) => {
+                                    const next = new Set(current);
+                                    if (next.has(index)) next.delete(index);
+                                    else next.add(index);
+                                    return next;
+                                  });
+                                };
+                                return (
+                                  <li
+                                    className="metro-route-itinerary__leg"
+                                    key={`${leg.lineName}-${index}`}
+                                    style={{ '--metro-route-line': leg.color } as CSSProperties}
+                                  >
+                                    <div className="metro-route-itinerary__line-heading">
+                                      <span className="metro-route-itinerary__line-dot" aria-hidden="true" />
+                                      <strong>{leg.lineName}</strong>
                                     </div>
-                                  )}
-                                </li>
-                              ))}
+                                    <ol className="metro-route-itinerary__stops">
+                                      {firstStop && (
+                                        <li className="metro-route-itinerary__stop is-start">
+                                          {intermediateStops.length > 0 ? (
+                                            <button
+                                              type="button"
+                                              className="metro-route-itinerary__stop-trigger"
+                                              aria-expanded={expanded}
+                                              aria-controls={stopListId}
+                                              aria-label={`${expanded ? 'Hide' : 'Show'} ${intermediateStops.length} stations after ${firstStop.name}`}
+                                              onClick={toggleExpanded}
+                                            >
+                                              <span className="metro-route-itinerary__stop-dot" aria-hidden="true" />
+                                              <span className="metro-route-itinerary__stop-name">{firstStop.name}</span>
+                                              <small>{expanded ? 'Hide stations' : `Show ${intermediateStops.length} stations`}</small>
+                                              <span className={`metro-route-itinerary__stop-chevron${expanded ? ' is-expanded' : ''}`} aria-hidden="true">⌄</span>
+                                            </button>
+                                          ) : (
+                                            <>
+                                              <span className="metro-route-itinerary__stop-dot" aria-hidden="true" />
+                                              <span className="metro-route-itinerary__stop-name">{firstStop.name}</span>
+                                              <small>Start</small>
+                                            </>
+                                          )}
+                                        </li>
+                                      )}
+                                      {intermediateStops.length > 0 && (
+                                        <li
+                                          className="metro-route-itinerary__continuation"
+                                          id={stopListId}
+                                          hidden={!expanded}
+                                        >
+                                          <ol className="metro-route-itinerary__stops metro-route-itinerary__stops--nested">
+                                            {intermediateStops.map((stop, stopIndex) => (
+                                              <li
+                                                className={`metro-route-itinerary__stop${stop.transfer ? ' is-transfer' : ''}`}
+                                                key={`${stop.name}-${stopIndex}`}
+                                              >
+                                                <span className="metro-route-itinerary__stop-dot" aria-hidden="true" />
+                                                <span className="metro-route-itinerary__stop-name">{stop.name}</span>
+                                                {stop.transfer && <small>Change line</small>}
+                                              </li>
+                                            ))}
+                                          </ol>
+                                        </li>
+                                      )}
+                                      {lastStop && (
+                                        <li className={`metro-route-itinerary__stop is-end${lastStop.transfer ? ' is-transfer' : ''}`}>
+                                          <span className="metro-route-itinerary__stop-dot" aria-hidden="true" />
+                                          <span className="metro-route-itinerary__stop-name">{lastStop.name}</span>
+                                          <small>{lastStop.transfer ? 'Change line' : index === viaRouteLegs.length - 1 ? 'Destination' : 'Next line'}</small>
+                                        </li>
+                                      )}
+                                    </ol>
+                                    {leg.transferAt && index < viaRouteLegs.length - 1 && (
+                                      <div className="metro-route-itinerary__transfer">
+                                        <span className="metro-route-itinerary__transfer-icon" aria-hidden="true">↕</span>
+                                        <span><strong>Change at {leg.transferAt}</strong><small>Continue on</small></span>
+                                        <strong
+                                          className="metro-route-itinerary__next-line"
+                                          style={{ '--metro-route-line': viaRouteLegs[index + 1]!.color } as CSSProperties}
+                                        >
+                                          {viaRouteLegs[index + 1]!.lineName}
+                                        </strong>
+                                      </div>
+                                    )}
+                                  </li>
+                                );
+                              })}
                             </ol>
                           </section>
                         </>

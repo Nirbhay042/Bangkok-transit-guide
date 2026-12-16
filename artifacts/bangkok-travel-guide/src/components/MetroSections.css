@@ -188,9 +188,8 @@
 .metro-route-summary__heading {
   margin-bottom: 7px;
   color: var(--bkk-copy-soft, #514b5b);
-  font: 500 10px/1.3 var(--app-font-mono, monospace);
+  font: 600 12px/1.35 var(--app-font-sans, sans-serif);
   letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 .metro-route-summary__heading-row {
@@ -325,12 +324,12 @@
 
 .metro-route-itinerary__heading strong {
   color: #252b33;
-  font: 700 12px/1.35 var(--app-font-sans, sans-serif);
+  font: 700 14px/1.35 var(--app-font-sans, sans-serif);
 }
 
 .metro-route-itinerary__heading span {
   color: #626b76;
-  font: 500 10px/1.35 var(--app-font-sans, sans-serif);
+  font: 500 12px/1.35 var(--app-font-sans, sans-serif);
 }
 
 .metro-route-itinerary__legs {
@@ -360,7 +359,7 @@
 
 .metro-route-itinerary__line-heading strong {
   overflow-wrap: anywhere;
-  font: 700 11px/1.35 var(--app-font-sans, sans-serif);
+  font: 700 12px/1.35 var(--app-font-sans, sans-serif);
 }
 
 .metro-route-itinerary__line-dot,
@@ -385,24 +384,110 @@
   list-style: none;
 }
 
+.metro-route-itinerary__continuation {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.metro-route-itinerary__continuation[hidden] {
+  display: none;
+}
+
+.metro-route-itinerary__stops--nested {
+  margin: 0 0 0 4px;
+}
+
 .metro-route-itinerary__stop {
   display: grid;
   min-width: 0;
-  min-height: 27px;
+  min-height: 36px;
   grid-template-columns: 9px minmax(0, 1fr) auto;
   align-items: center;
   gap: 7px;
-  padding: 3px 6px;
+  padding: 5px 6px;
   border-radius: 6px;
-  color: #303843;
-  font: 500 11px/1.35 var(--app-font-sans, sans-serif);
+  color: var(--metro-route-line);
+  font: 600 13px/1.35 var(--app-font-sans, sans-serif);
   overflow-wrap: anywhere;
 }
 
 .metro-route-itinerary__stop.is-transfer {
   background: color-mix(in srgb, var(--metro-route-line) 11%, #fff);
-  color: #17202a;
+  color: var(--metro-route-line);
   font-weight: 700;
+}
+
+.metro-route-itinerary__stop-name {
+  min-width: 0;
+  color: var(--metro-route-line);
+  font: 650 13px/1.35 var(--app-font-sans, sans-serif);
+  overflow-wrap: anywhere;
+}
+
+.metro-route-itinerary__stop-trigger {
+  display: grid;
+  width: 100%;
+  min-height: 38px;
+  grid-column: 1 / -1;
+  grid-template-columns: 9px minmax(0, 1fr) 12px;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 2px 7px;
+  padding: 7px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--metro-route-line);
+  cursor: pointer;
+  text-align: left;
+}
+
+.metro-route-itinerary__stop-trigger:hover,
+.metro-route-itinerary__stop-trigger:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--metro-route-line) 9%, #fff);
+}
+
+.metro-route-itinerary__stop-trigger .metro-route-itinerary__stop-name {
+  grid-column: 2;
+  grid-row: 1;
+  font-weight: 700;
+}
+
+.metro-route-itinerary__stop-trigger .metro-route-itinerary__stop-dot {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  align-self: center;
+}
+
+.metro-route-itinerary__stop-trigger small {
+  grid-column: 2;
+  grid-row: 2;
+  white-space: normal;
+}
+
+.metro-route-itinerary__stop-trigger .metro-route-itinerary__stop-chevron {
+  grid-column: 3;
+  grid-row: 1 / 3;
+  align-self: center;
+}
+
+.metro-route-itinerary__stop > small {
+  color: #626b76;
+  font: 600 10px/1.3 var(--app-font-sans, sans-serif);
+  white-space: nowrap;
+}
+
+.metro-route-itinerary__stop-chevron {
+  color: var(--metro-route-line);
+  font: 800 15px/1 var(--app-font-sans, sans-serif);
+  transition: transform 160ms ease;
+}
+
+.metro-route-itinerary__stop-chevron.is-expanded {
+  transform: rotate(180deg);
 }
 
 .metro-route-itinerary__stop-dot {
@@ -412,11 +497,8 @@
 }
 
 .metro-route-itinerary__stop small {
-  padding: 2px 5px;
-  border-radius: 999px;
-  background: var(--metro-route-line);
-  color: #fff;
-  font: 700 8px/1.2 var(--app-font-sans, sans-serif);
+  color: #626b76;
+  font: 600 10px/1.2 var(--app-font-sans, sans-serif);
   white-space: nowrap;
 }
 
@@ -887,9 +969,10 @@
 }
 
 .metro-station-field__option {
-  display: block;
+  display: flex;
+  align-items: flex-start;
   content-visibility: auto;
-  contain-intrinsic-size: 40px;
+  contain-intrinsic-size: 48px;
   width: 100%;
   padding: 10px 12px;
   border: 0;
@@ -899,6 +982,40 @@
   cursor: pointer;
   text-align: left;
   font: 600 14px/1.35 var(--app-font-sans, sans-serif);
+}
+
+.metro-station-field__option-copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.metro-station-field__option-name {
+  overflow-wrap: anywhere;
+  font: 700 14px/1.3 var(--app-font-sans, sans-serif);
+}
+
+.metro-station-field__option-lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+}
+
+.metro-station-field__option-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--station-line-color);
+  font: 600 10px/1.3 var(--app-font-sans, sans-serif);
+}
+
+.metro-station-field__option-line::before {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
 }
 
 .metro-station-field__option:hover,
@@ -1012,14 +1129,14 @@
   }
 
   .metro-route-sheet.is-expanded {
-    height: min(78svh, calc(100svh - 274px), 690px);
+    height: min(78svh, calc(100svh - 340px), 690px);
     max-height: calc(100% - 84px);
     box-shadow: 0 18px 42px rgb(35 26 49 / 24%);
   }
 
   .metro-route-sheet__toggle {
     display: grid;
-    min-height: 92px;
+    min-height: 100px;
     flex: 0 0 auto;
     grid-template-columns: minmax(0, 1fr) 28px;
     grid-template-rows: 5px auto auto;
@@ -1105,7 +1222,7 @@
     min-width: 0;
     overflow: hidden;
     color: var(--bkk-ink, #17151d);
-    font: 650 12px/1.3 var(--app-font-sans, sans-serif);
+    font: 700 14px/1.3 var(--app-font-sans, sans-serif);
     text-overflow: ellipsis;
   }
 
@@ -1138,14 +1255,14 @@
   .metro-route-sheet__preview-metrics small {
     flex: 0 0 auto;
     color: var(--bkk-copy-soft, #514b5b);
-    font: 500 8px/1.3 var(--app-font-mono, monospace);
+    font: 600 11px/1.3 var(--app-font-sans, sans-serif);
   }
 
   .metro-route-sheet__preview-metrics strong {
     min-width: 0;
     overflow: hidden;
     color: var(--bkk-ink, #17151d);
-    font: 650 10px/1.3 var(--app-font-sans, sans-serif);
+    font: 700 15px/1.3 var(--app-font-sans, sans-serif);
     text-overflow: ellipsis;
   }
 
