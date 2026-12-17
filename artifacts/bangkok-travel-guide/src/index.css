@@ -12012,9 +12012,16 @@ main[style*="min-height: 100dvh"] {
     min-height: 180px;
     max-height: 180px;
   }
-  .guide-grid--popular-places > .guide-card.guide-card--popular-place[data-testid="card-guide-wat-arun"]:not(.guide-card--reviews-open) {
+  .guide-grid--popular-places > .guide-card.guide-card--popular-place[data-testid="card-guide-grand-palace"]:not(.guide-card--reviews-open),
+  .guide-grid--popular-places > .guide-card.guide-card--popular-place[data-testid="card-guide-lumphini"]:not(.guide-card--reviews-open),
+  .guide-grid--popular-places > .guide-card.guide-card--popular-place[data-testid="card-guide-chatuchak"]:not(.guide-card--reviews-open) {
     height: 690px;
     min-height: 690px;
     max-height: 690px;
+  }
+  .guide-grid--popular-places > .guide-card.guide-card--popular-place[data-testid="card-guide-wat-arun"]:not(.guide-card--reviews-open) {
+    height: 720px;
+    min-height: 720px;
+    max-height: 720px;
   }
 }
