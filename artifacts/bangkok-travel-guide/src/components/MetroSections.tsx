@@ -445,6 +445,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const mapViewportRef = useRef<HTMLDivElement>(null);
   const mapCanvasRef = useRef<HTMLDivElement>(null);
   const mapPanRef = useRef({ x: 0, y: 0 });
+  const autoFitRouteKeyRef = useRef('');
   const mapPanFrameRef = useRef<number | null>(null);
   const wheelZoomFrameRef = useRef<number | null>(null);
   const pendingWheelZoomRef = useRef<{ deltaY: number; anchor: { x: number; y: number } } | null>(null);
@@ -832,6 +833,53 @@ export function MetroSections({ section }: { section: MetroSection }) {
     canvas?.style.setProperty('--map-pan-y', `${pan.y}px`);
     if (syncState) setMapZoom(boundedZoom);
   }
+
+  useEffect(() => {
+    if (section !== 'timings' || !routePairKey || !route?.length) {
+      autoFitRouteKeyRef.current = '';
+      return;
+    }
+    if (autoFitRouteKeyRef.current === routePairKey) return;
+
+    const frame = window.requestAnimationFrame(() => {
+      const viewport = mapViewportRef.current;
+      const bounds = viewport?.getBoundingClientRect();
+      if (!bounds?.width || !bounds.height) return;
+
+      const points = route.flatMap((edge) => edge.points);
+      if (!points.length) return;
+      const minX = Math.min(...points.map((point) => point.x));
+      const maxX = Math.max(...points.map((point) => point.x));
+      const minY = Math.min(...points.map((point) => point.y));
+      const maxY = Math.max(...points.map((point) => point.y));
+      const padding = Math.min(64, Math.max(36, Math.min(bounds.width, bounds.height) * 0.1));
+      const baseWidth = bounds.width;
+      const baseHeight = baseWidth * STITCHED_MAP_HEIGHT / STITCHED_MAP_WIDTH;
+      const routeWidth = Math.max(1, maxX - minX);
+      const routeHeight = Math.max(1, maxY - minY);
+      const zoom = Math.min(
+        MAX_MAP_ZOOM,
+        Math.max(
+          MIN_MAP_ZOOM,
+          Math.min(
+            (bounds.width - padding * 2) / (baseWidth * routeWidth / STITCHED_MAP_WIDTH),
+            (bounds.height - padding * 2) / (baseHeight * routeHeight / STITCHED_MAP_HEIGHT),
+          ),
+        ),
+      );
+      const centerX = (minX + maxX) / 2;
+      const centerY = (minY + maxY) / 2;
+      const pan = {
+        x: baseWidth * zoom * (0.5 - centerX / STITCHED_MAP_WIDTH),
+        y: baseHeight * zoom * (0.5 - centerY / STITCHED_MAP_HEIGHT),
+      };
+
+      applyMapTransform(zoom, pan);
+      autoFitRouteKeyRef.current = routePairKey;
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [section, routePairKey, route]);
 
   function changeMapZoom(
     nextZoom: number | ((current: number) => number),
