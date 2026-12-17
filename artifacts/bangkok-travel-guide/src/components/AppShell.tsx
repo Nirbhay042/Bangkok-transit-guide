@@ -14,6 +14,7 @@ import { adminFetch } from '../lib/admin-fetch';
 import { ArrowUpRight, Bell, Camera, Hotel, House, Landmark, Map, Menu, MessageCircle, TrainFront, Utensils, X } from 'lucide-react';
 import { travelerNavigationCategories, type GuideCategory } from '../data/guide';
 import { SettingsMenu } from './SettingsMenu';
+import { AdminPageLink } from './ProfileMenu';
 import { TransitBrandLockup, TransitBrandMark } from './TransitBrandMark';
 import { PwaInstallHeaderButton } from './PwaInstallHeaderButton';
 import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
@@ -106,6 +107,7 @@ function HomeStyleMobileNavbar({ isTraveler, currentPath, customHeaderLinks, sit
         <Link href="/about" onClick={() => setMenuOpen(false)} aria-current={currentPath === '/about' ? 'page' : undefined}>About</Link>
         {customHeaderLinks.map((link) => <CustomNavigationLink key={`${link.label}-${link.href}`} link={link} onClick={() => setMenuOpen(false)} />)}
         <Link className="home-mobile-menu-link" href="/plan-a-trip" onClick={() => setMenuOpen(false)}>Plan a trip</Link>
+        <AdminPageLink className="home-mobile-menu-link home-mobile-admin-link" onClick={() => setMenuOpen(false)} />
       </nav>
     </header>
   );
@@ -368,6 +370,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, beforeHeadi
           {siteSettings?.customHeaderLinks?.map((link) => (
             <CustomNavigationLink key={`${link.label}-${link.href}`} link={link} onClick={() => setMobileNavOpen(false)} />
           ))}
+          <AdminPageLink className="planner-mobile-admin-link" onClick={() => setMobileNavOpen(false)} />
         </nav>
       </header>
       {visibleAnnouncements.length > 0 && (

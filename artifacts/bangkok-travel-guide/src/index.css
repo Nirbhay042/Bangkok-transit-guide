@@ -6683,6 +6683,7 @@ main[style*="min-height: 100dvh"] {
 .auth-link-sign-up:hover { background: #1d4ed8; color: #fff; }
 .menu-toggle,
 .planner-menu-toggle { color: #35415f; }
+.planner-mobile-admin-link { display: none !important; }
 .profile-menu-list,
 .language-menu-list {
   border-color: var(--guide-line);
@@ -7290,6 +7291,10 @@ main[style*="min-height: 100dvh"] {
 }
 
 @media (max-width: 650px) {
+  .planner-shell > .planner-topbar .planner-nav > a.planner-mobile-admin-link {
+    display: flex !important;
+  }
+
   #top > .home-topbar .home-nav-actions > .settings-menu--home-header {
     display: none !important;
   }

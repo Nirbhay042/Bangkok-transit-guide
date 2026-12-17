@@ -4,6 +4,7 @@ import { Bell, Crown, Menu, UserRound, X } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import { TransitBrandLockup } from '../components/TransitBrandMark';
 import { SettingsMenu } from '../components/SettingsMenu';
+import { AdminPageLink } from '../components/ProfileMenu';
 import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
 import { homePricingTranslations } from '../i18n/homePricingTranslations';
 import { trackAnalyticsFeature } from '../lib/siteAnalyticsEvents';
@@ -893,6 +894,10 @@ export default function Home() {
             <UserRound size={16} aria-hidden="true" />
             {getStaticTranslation(locale, 'Profile')}
           </Link>
+          <AdminPageLink
+            className="home-mobile-menu-link home-mobile-admin-link"
+            onClick={() => setMenuOpen(false)}
+          />
         </nav>
         {isTraveler ? (
           <div className="home-nav-actions">
