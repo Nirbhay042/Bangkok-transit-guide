@@ -11991,16 +11991,7 @@ main[style*="min-height: 100dvh"] {
     min-height: 600px;
     max-height: 600px;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 90px minmax(0, 1fr);
-  }
-  .guide-grid--popular-places > .guide-card.guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__media,
-  .guide-grid--popular-places > .guide-card.guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__gallery,
-  .guide-grid--popular-places > .guide-card.guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__gallery .guide-card-photo,
-  .guide-grid--popular-places > .guide-card.guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__media > .guide-card-photo,
-  .guide-grid--popular-places > .guide-card.guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__photo-placeholder {
-    height: 160px;
-    max-height: 160px;
-    min-height: 160px;
+    grid-template-rows: 180px minmax(0, 1fr);
   }
   .guide-grid--popular-places > .guide-card.guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__media {
     grid-column: 1;
@@ -12017,9 +12008,9 @@ main[style*="min-height: 100dvh"] {
   .guide-grid--popular-places > .guide-card.guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__gallery,
   .guide-grid--popular-places > .guide-card.guide-card--popular-place:not(.guide-card--reviews-open) .guide-card-photo,
   .guide-grid--popular-places > .guide-card.guide-card--popular-place:not(.guide-card--reviews-open) .guide-card--horizontal__photo-placeholder {
-    height: 90px;
-    min-height: 90px;
-    max-height: 90px;
+    height: 180px;
+    min-height: 180px;
+    max-height: 180px;
   }
   .guide-grid--popular-places > .guide-card.guide-card--popular-place[data-testid="card-guide-wat-arun"]:not(.guide-card--reviews-open) {
     height: 630px;
