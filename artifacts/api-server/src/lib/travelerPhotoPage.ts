@@ -9,6 +9,8 @@ export interface PhotoPageRow extends Record<string, unknown> {
   rating: number | null;
   body: string;
   photoPath: string;
+  mediaType: "image" | "video";
+  username: string | null;
   createdAt: Date;
   cursorTime: string;
 }
@@ -28,7 +30,8 @@ export function travelerPhotoPageQuery(limit: number, placeId?: string, cursor?:
     select *, "createdAt"::text as "cursorTime" from (
       (select 'review:' || id::text as id, 'review' as source,
         place_id as "placeId", user_id as "userId", rating, body,
-        photo_path as "photoPath", created_at as "createdAt"
+        photo_path as "photoPath", 'image'::text as "mediaType",
+        null::text as username, created_at as "createdAt"
        from travel_reviews
        where is_hidden = false and photo_path is not null
          ${placeId ? sql`and place_id = ${placeId}` : sql``}
@@ -38,7 +41,8 @@ export function travelerPhotoPageQuery(limit: number, placeId?: string, cursor?:
       union all
       (select 'memory:' || id::text as id, 'memory' as source,
         place_id as "placeId", user_id as "userId", null::integer as rating,
-        caption as body, photo_path as "photoPath", created_at as "createdAt"
+        caption as body, photo_path as "photoPath", media_type as "mediaType",
+        username, created_at as "createdAt"
        from traveler_photos where true
          ${placeId ? sql`and place_id = ${placeId}` : sql``}
          ${afterMemory}

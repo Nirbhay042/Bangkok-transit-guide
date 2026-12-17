@@ -18,6 +18,9 @@ import {
   ListReviewsResponse,
   ToggleTravelerPhotoLikeParams,
   ToggleTravelerPhotoLikeResponse,
+  UpdateTravelerPhotoBody,
+  UpdateTravelerPhotoParams,
+  UpdateTravelerPhotoResponse,
 } from "@workspace/api-zod";
 import {
   db,
@@ -38,6 +41,9 @@ import { getPublicPhotoUsername } from "../lib/publicPhotoNames";
 const router: IRouter = Router();
 const objectStorage = new ObjectStorageService();
 const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+const allowedVideoTypes = new Set(["video/mp4", "video/webm", "video/quicktime"]);
+const MAX_IMAGE_UPLOAD_SIZE = 10 * 1024 * 1024;
+const MAX_VIDEO_UPLOAD_SIZE = 100 * 1024 * 1024;
 
 async function checkAdminAccess(req: Request, userId: string): Promise<boolean | null> {
   try {
@@ -211,8 +217,9 @@ router.get("/traveler-photos", optionalAuth, async (req, res): Promise<void> => 
         placeId: photo.placeId,
         authorName: getPublicPhotoUsername(
           photo.userId,
-          profileByUser.get(photo.userId),
+          photo.username ?? profileByUser.get(photo.userId),
         ),
+        mediaType: photo.mediaType === "video" ? "video" : "image",
         rating: photo.rating,
         body: photo.body,
         photoPath: photo.photoPath,
@@ -221,6 +228,7 @@ router.get("/traveler-photos", optionalAuth, async (req, res): Promise<void> => 
         likedByMe: likedPhotoKeys.has(photo.id),
         isMine: photo.userId === viewerUserId,
         canDelete: viewerIsAdmin || (photo.source === "memory" && photo.userId === viewerUserId),
+        canEdit: photo.source === "memory" && photo.userId === viewerUserId,
       })),
       total: Number(reviewCount?.total ?? 0) + Number(memoryCount?.total ?? 0),
     }),
@@ -242,7 +250,7 @@ router.post("/traveler-photos", requireAuth, async (req, res): Promise<void> => 
     return;
   }
   if (!/^\/objects\/uploads\/[a-z0-9-]+$/i.test(parsed.data.photoPath)) {
-    res.status(400).json({ error: "This photo upload is not available to your account." });
+    res.status(400).json({ error: "This upload is not available to your account." });
     return;
   }
 
@@ -258,7 +266,7 @@ router.post("/traveler-photos", requireAuth, async (req, res): Promise<void> => 
     )
     .limit(1);
   if (!upload) {
-    res.status(400).json({ error: "This photo upload is not available to your account." });
+    res.status(400).json({ error: "This upload is not available to your account." });
     return;
   }
 
@@ -267,14 +275,24 @@ router.post("/traveler-photos", requireAuth, async (req, res): Promise<void> => 
     const [metadata] = await file.getMetadata();
     const actualSize = Number(metadata.size ?? 0);
     const actualType = String(metadata.contentType ?? "");
+    const allowedTypes = parsed.data.mediaType === "video"
+      ? allowedVideoTypes
+      : allowedImageTypes;
+    const maxSize = parsed.data.mediaType === "video"
+      ? MAX_VIDEO_UPLOAD_SIZE
+      : MAX_IMAGE_UPLOAD_SIZE;
     if (
       actualSize < 1 ||
-      actualSize > 10 * 1024 * 1024 ||
+      actualSize > maxSize ||
       actualSize !== upload.size ||
       actualType !== upload.contentType ||
-      !allowedImageTypes.has(actualType)
+      !allowedTypes.has(actualType)
     ) {
-      res.status(400).json({ error: "Choose a JPEG, PNG or WebP image under 10 MB." });
+      res.status(400).json({
+        error: parsed.data.mediaType === "video"
+          ? "Choose an MP4, WebM or MOV video under 100 MB."
+          : "Choose a JPEG, PNG or WebP image under 10 MB.",
+      });
       return;
     }
   } catch (error) {
@@ -306,9 +324,11 @@ router.post("/traveler-photos", requireAuth, async (req, res): Promise<void> => 
         .insert(travelerPhotosTable)
         .values({
           userId,
-          placeId: parsed.data.placeId,
+          placeId: parsed.data.placeId ?? null,
           caption: parsed.data.caption?.trim() ?? "",
           photoPath: parsed.data.photoPath,
+          mediaType: parsed.data.mediaType,
+          username: req.firebaseUser?.email?.split("@", 1)[0]?.trim().slice(0, 64) || "traveler",
         })
         .returning();
       return created;
@@ -346,7 +366,8 @@ router.post("/traveler-photos", requireAuth, async (req, res): Promise<void> => 
       id: `memory:${photo.id}`,
       source: "memory",
       placeId: photo.placeId,
-      authorName: getPublicPhotoUsername(userId, profile?.displayName),
+      authorName: req.firebaseUser?.email?.split("@", 1)[0]?.trim().slice(0, 64) || getPublicPhotoUsername(userId, profile?.displayName),
+      mediaType: photo.mediaType === "video" ? "video" : "image",
       rating: null,
       body: photo.caption,
       photoPath: photo.photoPath,
@@ -355,9 +376,53 @@ router.post("/traveler-photos", requireAuth, async (req, res): Promise<void> => 
       likedByMe: false,
       isMine: true,
       canDelete: true,
+      canEdit: true,
     }),
   );
 });
+
+router.patch(
+  "/traveler-photos/:photoKey",
+  requireAuth,
+  async (req, res): Promise<void> => {
+    const userId = requireUserId(req);
+    const params = UpdateTravelerPhotoParams.safeParse(req.params);
+    const parsed = UpdateTravelerPhotoBody.safeParse(req.body);
+    if (!params.success || !parsed.success) {
+      res.status(400).json({
+        error: params.error?.message ?? parsed.error?.message ?? "Invalid traveler post edit.",
+      });
+      return;
+    }
+    if (Object.keys(parsed.data).length === 0) {
+      res.status(400).json({ error: "Add a caption or change the pinned place." });
+      return;
+    }
+
+    const photoId = Number(params.data.photoKey.split(":")[1]);
+    if (!Number.isSafeInteger(photoId) || photoId < 1) {
+      res.status(400).json({ error: "Invalid traveler post id." });
+      return;
+    }
+    const updates: { placeId?: string | null; caption?: string } = {};
+    if ("placeId" in parsed.data) updates.placeId = parsed.data.placeId ?? null;
+    if (parsed.data.caption !== undefined) updates.caption = parsed.data.caption.trim();
+
+    const [updated] = await db
+      .update(travelerPhotosTable)
+      .set(updates)
+      .where(and(
+        eq(travelerPhotosTable.id, photoId),
+        eq(travelerPhotosTable.userId, userId),
+      ))
+      .returning({ id: travelerPhotosTable.id });
+    if (!updated) {
+      res.status(404).json({ error: "Traveler post not found." });
+      return;
+    }
+    res.json(UpdateTravelerPhotoResponse.parse({ updated: true }));
+  },
+);
 
 router.delete(
   "/traveler-photos/:photoKey",

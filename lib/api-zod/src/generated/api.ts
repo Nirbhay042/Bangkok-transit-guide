@@ -3917,8 +3917,9 @@ export const ListTravelerPhotosResponse = zod.object({
   "photos": zod.array(zod.object({
   "id": zod.string(),
   "source": zod.enum(['review', 'memory']),
-  "placeId": zod.string(),
+  "placeId": zod.string().nullable(),
   "authorName": zod.string(),
+  "mediaType": zod.enum(['image', 'video']),
   "rating": zod.number().int().min(1).max(listTravelerPhotosResponsePhotosItemRatingMax).nullable(),
   "body": zod.string(),
   "photoPath": zod.string(),
@@ -3926,14 +3927,15 @@ export const ListTravelerPhotosResponse = zod.object({
   "likesCount": zod.number().int().min(listTravelerPhotosResponsePhotosItemLikesCountMin),
   "likedByMe": zod.boolean(),
   "isMine": zod.boolean(),
-  "canDelete": zod.boolean()
+  "canDelete": zod.boolean(),
+  "canEdit": zod.boolean()
 })),
   "total": zod.number().int()
 })
 
 
 /**
- * @summary Publish a traveler memory photo for a Bangkok guide place
+ * @summary Publish a traveler photo or video memory
  */
 export const createTravelerPhotoBodyPlaceIdMax = 180;
 
@@ -3946,7 +3948,8 @@ export const createTravelerPhotoBodyCaptionMax = 500;
 
 
 export const CreateTravelerPhotoBody = zod.object({
-  "placeId": zod.string().min(1).max(createTravelerPhotoBodyPlaceIdMax).regex(createTravelerPhotoBodyPlaceIdRegExp),
+  "placeId": zod.string().min(1).max(createTravelerPhotoBodyPlaceIdMax).regex(createTravelerPhotoBodyPlaceIdRegExp).nullish(),
+  "mediaType": zod.enum(['image', 'video']),
   "photoPath": zod.string().min(1).max(createTravelerPhotoBodyPhotoPathMax),
   "caption": zod.string().max(createTravelerPhotoBodyCaptionMax).optional()
 })
@@ -3960,8 +3963,9 @@ export const createTravelerPhotoResponseLikesCountMin = 0;
 export const CreateTravelerPhotoResponse = zod.object({
   "id": zod.string(),
   "source": zod.enum(['review', 'memory']),
-  "placeId": zod.string(),
+  "placeId": zod.string().nullable(),
   "authorName": zod.string(),
+  "mediaType": zod.enum(['image', 'video']),
   "rating": zod.number().int().min(1).max(createTravelerPhotoResponseRatingMax).nullable(),
   "body": zod.string(),
   "photoPath": zod.string(),
@@ -3969,7 +3973,40 @@ export const CreateTravelerPhotoResponse = zod.object({
   "likesCount": zod.number().int().min(createTravelerPhotoResponseLikesCountMin),
   "likedByMe": zod.boolean(),
   "isMine": zod.boolean(),
-  "canDelete": zod.boolean()
+  "canDelete": zod.boolean(),
+  "canEdit": zod.boolean()
+})
+
+
+/**
+ * @summary Edit the caption or pinned place of an owned traveler memory
+ */
+export const updateTravelerPhotoPathPhotoKeyMin = 8;
+export const updateTravelerPhotoPathPhotoKeyMax = 80;
+
+
+export const updateTravelerPhotoPathPhotoKeyRegExp = new RegExp('^memory:[1-9][0-9]*$');
+
+
+export const UpdateTravelerPhotoParams = zod.object({
+  "photoKey": zod.coerce.string().min(updateTravelerPhotoPathPhotoKeyMin).max(updateTravelerPhotoPathPhotoKeyMax).regex(updateTravelerPhotoPathPhotoKeyRegExp)
+})
+
+export const updateTravelerPhotoBodyPlaceIdMax = 180;
+
+
+export const updateTravelerPhotoBodyPlaceIdRegExp = new RegExp('^[a-z0-9-]+$');
+export const updateTravelerPhotoBodyCaptionMax = 500;
+
+
+
+export const UpdateTravelerPhotoBody = zod.object({
+  "placeId": zod.string().min(1).max(updateTravelerPhotoBodyPlaceIdMax).regex(updateTravelerPhotoBodyPlaceIdRegExp).nullish(),
+  "caption": zod.string().max(updateTravelerPhotoBodyCaptionMax).optional()
+})
+
+export const UpdateTravelerPhotoResponse = zod.object({
+  "updated": zod.boolean()
 })
 
 
@@ -6100,13 +6137,13 @@ export const SummarizePlaceReviewsResponse = zod.object({
  */
 export const requestReviewPhotoUploadBodyFileNameMax = 180;
 
-export const requestReviewPhotoUploadBodySizeMax = 10485760;
+export const requestReviewPhotoUploadBodySizeMax = 104857600;
 
 
 
 export const RequestReviewPhotoUploadBody = zod.object({
   "fileName": zod.string().min(1).max(requestReviewPhotoUploadBodyFileNameMax),
-  "contentType": zod.enum(['image/jpeg', 'image/png', 'image/webp']),
+  "contentType": zod.enum(['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm', 'video/quicktime']),
   "size": zod.number().int().min(1).max(requestReviewPhotoUploadBodySizeMax)
 })
 

@@ -2921,11 +2921,21 @@ export const TravelerPhotoSource = {
   memory: 'memory',
 } as const;
 
+export type TravelerPhotoMediaType = typeof TravelerPhotoMediaType[keyof typeof TravelerPhotoMediaType];
+
+
+export const TravelerPhotoMediaType = {
+  image: 'image',
+  video: 'video',
+} as const;
+
 export interface TravelerPhoto {
   id: string;
   source: TravelerPhotoSource;
-  placeId: string;
+  /** @nullable */
+  placeId: string | null;
   authorName: string;
+  mediaType: TravelerPhotoMediaType;
   /**
      * @minimum 1
      * @maximum 5
@@ -2940,6 +2950,7 @@ export interface TravelerPhoto {
   likedByMe: boolean;
   isMine: boolean;
   canDelete: boolean;
+  canEdit: boolean;
 }
 
 export interface TravelerPhotoList {
@@ -2949,13 +2960,23 @@ export interface TravelerPhotoList {
   total: number;
 }
 
+export type TravelerPhotoInputMediaType = typeof TravelerPhotoInputMediaType[keyof typeof TravelerPhotoInputMediaType];
+
+
+export const TravelerPhotoInputMediaType = {
+  image: 'image',
+  video: 'video',
+} as const;
+
 export interface TravelerPhotoInput {
   /**
      * @minLength 1
      * @maxLength 180
+     * @nullable
      * @pattern ^[a-z0-9-]+$
      */
-  placeId: string;
+  placeId?: string | null;
+  mediaType: TravelerPhotoInputMediaType;
   /**
      * @minLength 1
      * @maxLength 240
@@ -2963,6 +2984,22 @@ export interface TravelerPhotoInput {
   photoPath: string;
   /** @maxLength 500 */
   caption?: string;
+}
+
+export interface TravelerPhotoUpdateInput {
+  /**
+     * @minLength 1
+     * @maxLength 180
+     * @nullable
+     * @pattern ^[a-z0-9-]+$
+     */
+  placeId?: string | null;
+  /** @maxLength 500 */
+  caption?: string;
+}
+
+export interface TravelerPhotoUpdateResult {
+  updated: boolean;
 }
 
 export interface TravelerPhotoLikeResult {
@@ -3817,6 +3854,9 @@ export const ReviewPhotoUploadInputContentType = {
   'image/jpeg': 'image/jpeg',
   'image/png': 'image/png',
   'image/webp': 'image/webp',
+  'video/mp4': 'video/mp4',
+  'video/webm': 'video/webm',
+  'video/quicktime': 'video/quicktime',
 } as const;
 
 export interface ReviewPhotoUploadInput {
@@ -3828,7 +3868,7 @@ export interface ReviewPhotoUploadInput {
   contentType: ReviewPhotoUploadInputContentType;
   /**
      * @minimum 1
-     * @maximum 10485760
+     * @maximum 104857600
      */
   size: number;
 }

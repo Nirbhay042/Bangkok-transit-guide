@@ -5,13 +5,16 @@
  * Bangkok travel guide API
  * OpenAPI spec version: 0.1.0
  */
+import type { TravelerPhotoMediaType } from './travelerPhotoMediaType';
 import type { TravelerPhotoSource } from './travelerPhotoSource';
 
 export interface TravelerPhoto {
   id: string;
   source: TravelerPhotoSource;
-  placeId: string;
+  /** @nullable */
+  placeId: string | null;
   authorName: string;
+  mediaType: TravelerPhotoMediaType;
   /**
      * @minimum 1
      * @maximum 5
@@ -26,4 +29,5 @@ export interface TravelerPhoto {
   likedByMe: boolean;
   isMine: boolean;
   canDelete: boolean;
+  canEdit: boolean;
 }

@@ -13,10 +13,14 @@ import { ObjectPermission } from "../lib/objectAcl";
 import { ObjectNotFoundError, ObjectStorageService } from "../lib/objectStorage";
 import { getUploadProtection, releaseR2UploadReservation, reserveR2Upload } from "../lib/r2StorageMonitoring";
 import { R2UploadSizeError, streamRequestToR2 } from "../lib/r2UploadStream";
+import { parseSingleByteRange } from "../lib/byteRange";
 
 const router: IRouter = Router();
 const objectStorage = new ObjectStorageService();
 const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+const allowedVideoTypes = new Set(["video/mp4", "video/webm", "video/quicktime"]);
+const MAX_IMAGE_UPLOAD_SIZE = 10 * 1024 * 1024;
+const MAX_VIDEO_UPLOAD_SIZE = 100 * 1024 * 1024;
 
 router.post(
   "/storage/uploads/request-url",
@@ -28,8 +32,18 @@ router.post(
       res.status(400).json({ error: parsed.error.message });
       return;
     }
-    if (!allowedImageTypes.has(parsed.data.contentType)) {
-      res.status(400).json({ error: "Choose a JPEG, PNG or WebP image." });
+    const isImage = allowedImageTypes.has(parsed.data.contentType);
+    const isVideo = allowedVideoTypes.has(parsed.data.contentType);
+    if (!isImage && !isVideo) {
+      res.status(400).json({ error: "Choose a JPEG, PNG, WebP, MP4, WebM or MOV file." });
+      return;
+    }
+    if (parsed.data.size > (isVideo ? MAX_VIDEO_UPLOAD_SIZE : MAX_IMAGE_UPLOAD_SIZE)) {
+      res.status(400).json({
+        error: isVideo
+          ? "Videos must be 100 MB or smaller."
+          : "Photos must be 10 MB or smaller.",
+      });
       return;
     }
 
@@ -214,8 +228,29 @@ router.get("/storage/objects/content", optionalAuth, async (req, res): Promise<v
       return;
     }
 
+    const rangeHeader = req.get("range");
+    const totalSize = Number(metadata.size ?? 0);
+    if (rangeHeader && totalSize > 0) {
+      const range = parseSingleByteRange(rangeHeader, totalSize);
+      if (!range) {
+        res.setHeader("Content-Range", `bytes */${totalSize}`);
+        res.status(416).end();
+        return;
+      }
+
+      res.status(206);
+      res.setHeader("Accept-Ranges", "bytes");
+      res.setHeader("Content-Range", `bytes ${range.start}-${range.end}/${totalSize}`);
+      res.setHeader("Content-Length", String(range.end - range.start + 1));
+      res.setHeader("Content-Type", String(metadata.contentType ?? "application/octet-stream"));
+      res.setHeader("Cache-Control", "private, max-age=3600");
+      file.createReadStream(range).pipe(res);
+      return;
+    }
+
     const response = await objectStorage.downloadObject(file, 3600, metadata);
     response.headers.forEach((value, key) => res.setHeader(key, value));
+    res.setHeader("Accept-Ranges", "bytes");
     res.status(response.status);
     if (response.body) {
       Readable.fromWeb(

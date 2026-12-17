@@ -176,6 +176,8 @@ import type {
   TravelerPhotoInput,
   TravelerPhotoLikeResult,
   TravelerPhotoList,
+  TravelerPhotoUpdateInput,
+  TravelerPhotoUpdateResult,
   TravelerProfile,
   Trip,
   TripInput,
@@ -8543,7 +8545,7 @@ export const getCreateTravelerPhotoUrl = () => {
 }
 
 /**
- * @summary Publish a traveler memory photo for a Bangkok guide place
+ * @summary Publish a traveler photo or video memory
  */
 export const createTravelerPhoto = async (travelerPhotoInput: TravelerPhotoInput, options?: Parameters<typeof customFetch>[1]): Promise<TravelerPhoto> => {
 
@@ -8609,7 +8611,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateTravelerPhotoMutationVariables = {data: BodyType<TravelerPhotoInput>}
 
     /**
- * @summary Publish a traveler memory photo for a Bangkok guide place
+ * @summary Publish a traveler photo or video memory
  */
 export const useCreateTravelerPhoto = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTravelerPhoto>>, TError,CreateTravelerPhotoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -8620,6 +8622,95 @@ export const useCreateTravelerPhoto = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getCreateTravelerPhotoMutationOptions(options));
+    }
+
+export const getUpdateTravelerPhotoUrl = (photoKey: string,) => {
+
+
+
+
+  return `/api/traveler-photos/${photoKey}`
+}
+
+/**
+ * @summary Edit the caption or pinned place of an owned traveler memory
+ */
+export const updateTravelerPhoto = async (photoKey: string,
+    travelerPhotoUpdateInput: TravelerPhotoUpdateInput, options?: Parameters<typeof customFetch>[1]): Promise<TravelerPhotoUpdateResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<TravelerPhotoUpdateResult>(getUpdateTravelerPhotoUrl(photoKey),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(travelerPhotoUpdateInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateTravelerPhotoMutationKey = () => ['updateTravelerPhoto'] as const;
+
+export const getUpdateTravelerPhotoMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTravelerPhoto>>, TError,UpdateTravelerPhotoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateTravelerPhoto>>, TError,UpdateTravelerPhotoMutationVariables, TContext> => {
+
+const mutationKey = getUpdateTravelerPhotoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateTravelerPhoto>>, UpdateTravelerPhotoMutationVariables> = (props) => {
+          const {photoKey,data} = props ?? {};
+
+          return  updateTravelerPhoto(photoKey,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateTravelerPhotoMutationResult = NonNullable<Awaited<ReturnType<typeof updateTravelerPhoto>>>
+    export type UpdateTravelerPhotoMutationBody = BodyType<TravelerPhotoUpdateInput>
+    export type UpdateTravelerPhotoMutationError = ErrorType<void>
+    export type UpdateTravelerPhotoMutationVariables = {photoKey: string;data: BodyType<TravelerPhotoUpdateInput>}
+
+    /**
+ * @summary Edit the caption or pinned place of an owned traveler memory
+ */
+export const useUpdateTravelerPhoto = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTravelerPhoto>>, TError,UpdateTravelerPhotoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateTravelerPhoto>>,
+        TError,
+        UpdateTravelerPhotoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateTravelerPhotoMutationOptions(options));
     }
 
 export const getDeleteTravelerPhotoUrl = (photoKey: string,) => {

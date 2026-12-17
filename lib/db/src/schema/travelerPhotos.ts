@@ -14,10 +14,12 @@ export const travelerPhotosTable = pgTable(
   "traveler_photos",
   {
     id: serial("id").primaryKey(),
-    placeId: text("place_id").notNull(),
+    placeId: text("place_id"),
     userId: text("user_id").notNull(),
     caption: text("caption").notNull().default(""),
     photoPath: text("photo_path").notNull(),
+    mediaType: text("media_type").notNull().default("image"),
+    username: text("username"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

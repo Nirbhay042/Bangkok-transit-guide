@@ -1993,7 +1993,7 @@ paths:
     post:
       operationId: createTravelerPhoto
       tags: [reviews]
-      summary: Publish a traveler memory photo for a Bangkok guide place
+      summary: Publish a traveler photo or video memory
       requestBody:
         required: true
         content:
@@ -2008,6 +2008,38 @@ paths:
               schema:
                 $ref: "#/components/schemas/TravelerPhoto"
   /traveler-photos/{photoKey}:
+    patch:
+      operationId: updateTravelerPhoto
+      tags: [reviews]
+      summary: Edit the caption or pinned place of an owned traveler memory
+      parameters:
+        - in: path
+          name: photoKey
+          required: true
+          schema:
+            type: string
+            minLength: 8
+            maxLength: 80
+            pattern: "^memory:[1-9][0-9]*$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TravelerPhotoUpdateInput"
+      responses:
+        "200":
+          description: Updated traveler memory
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TravelerPhotoUpdateResult"
+        "400":
+          description: Invalid edit
+        "401":
+          description: Sign-in required
+        "404":
+          description: Memory not found or caller lacks permission
     delete:
       operationId: deleteTravelerPhoto
       tags: [reviews]
@@ -5105,9 +5137,12 @@ components:
           type: string
           enum: [review, memory]
         placeId:
-          type: string
+          type: ["string", "null"]
         authorName:
           type: string
+        mediaType:
+          type: string
+          enum: [image, video]
         rating:
           type: ["integer", "null"]
           minimum: 1
@@ -5128,7 +5163,9 @@ components:
           type: boolean
         canDelete:
           type: boolean
-      required: [id, source, placeId, authorName, rating, body, photoPath, createdAt, likesCount, likedByMe, isMine, canDelete]
+        canEdit:
+          type: boolean
+      required: [id, source, placeId, authorName, mediaType, rating, body, photoPath, createdAt, likesCount, likedByMe, isMine, canDelete, canEdit]
     TravelerPhotoList:
       type: object
       properties:
@@ -5145,10 +5182,13 @@ components:
       type: object
       properties:
         placeId:
-          type: string
+          type: ["string", "null"]
           minLength: 1
           maxLength: 180
           pattern: "^[a-z0-9-]+$"
+        mediaType:
+          type: string
+          enum: [image, video]
         photoPath:
           type: string
           minLength: 1
@@ -5156,7 +5196,24 @@ components:
         caption:
           type: string
           maxLength: 500
-      required: [placeId, photoPath]
+      required: [mediaType, photoPath]
+    TravelerPhotoUpdateInput:
+      type: object
+      minProperties: 1
+      properties:
+        placeId:
+          type: ["string", "null"]
+          minLength: 1
+          maxLength: 180
+          pattern: "^[a-z0-9-]+$"
+        caption:
+          type: string
+          maxLength: 500
+    TravelerPhotoUpdateResult:
+      type: object
+      properties:
+        updated: { type: boolean }
+      required: [updated]
     TravelerPhotoLikeResult:
       type: object
       properties:
@@ -6017,11 +6074,11 @@ components:
           maxLength: 180
         contentType:
           type: string
-          enum: [image/jpeg, image/png, image/webp]
+          enum: [image/jpeg, image/png, image/webp, video/mp4, video/webm, video/quicktime]
         size:
           type: integer
           minimum: 1
-          maximum: 10485760
+          maximum: 104857600
       required: [fileName, contentType, size]
     ReviewPhotoUpload:
       type: object
