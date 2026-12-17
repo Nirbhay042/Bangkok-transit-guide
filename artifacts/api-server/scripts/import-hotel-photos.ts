@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ObjectStorageService, objectStorageClient } from '../src/lib/objectStorage.ts';
+import { ObjectStorageService } from '../src/lib/objectStorage.ts';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const workspaceRoot = resolve(scriptDir, '../../..');
@@ -14,25 +14,12 @@ const uploadedAgodaIds = new Set(
 const fallbackVideoSlugByAgodaId = new Map([
   ['agoda-goldenfoyersuvarnabhumiairporthotel', 'golden-foyer-suvarnabhumi-airport-hotel'],
 ]);
-const publicPaths = new ObjectStorageService().getPublicObjectSearchPaths();
+const objectStorage = new ObjectStorageService();
 const archiveArguments = process.argv.slice(2);
 const dryRun = archiveArguments.includes('--dry-run');
 const limitArgument = archiveArguments.find((argument) => argument.startsWith('--limit='));
 const limit = limitArgument ? Number(limitArgument.slice('--limit='.length)) : undefined;
 const archives = archiveArguments.filter((argument) => !argument.startsWith('--')).map((path) => resolve(path));
-
-function parsePublicSearchPath(path: string): { bucketName: string; prefix: string } {
-  if (path.startsWith('gs://')) {
-    const url = new URL(path);
-    return {
-      bucketName: url.hostname,
-      prefix: url.pathname.replace(/^\/+|\/+$/g, ''),
-    };
-  }
-  const [bucketName, ...prefixParts] = path.replace(/^\/+|\/+$/g, '').split('/');
-  if (!bucketName) throw new Error('The public App Storage path does not include a bucket.');
-  return { bucketName, prefix: prefixParts.join('/') };
-}
 
 function collectProcessOutput(command: string, args: string[], input?: Buffer): Promise<Buffer> {
   return new Promise((resolveOutput, rejectOutput) => {
@@ -119,11 +106,6 @@ async function uploadCleanedPhotos(cleanedDirectory: string): Promise<void> {
   console.log(`Validated ${tasks.length} cleaned WebP files: ${videoCount} hotel cards and ${agodaCount} Agoda records.`);
   if (dryRun) return;
 
-  if (!publicPaths[0]) {
-    throw new Error('No public App Storage path is configured for this environment.');
-  }
-  const { bucketName, prefix } = parsePublicSearchPath(publicPaths[0]);
-  const bucket = objectStorageClient.bucket(bucketName);
   let nextTask = 0;
   let uploaded = 0;
   let failure: unknown;
@@ -133,14 +115,12 @@ async function uploadCleanedPhotos(cleanedDirectory: string): Promise<void> {
       if (index >= tasks.length) return;
       const task = tasks[index];
       try {
-        const objectName = [prefix, 'hotel-photos/cleaned', task.group, task.filename].filter(Boolean).join('/');
-        await bucket.file(objectName).save(readFileSync(task.path), {
-          resumable: false,
-          metadata: {
-            contentType: 'image/webp',
-            cacheControl: 'public, max-age=3600',
-          },
-        });
+        const objectName = ['hotel-photos/cleaned', task.group, task.filename].join('/');
+        await objectStorage.uploadPublicObject(
+          objectName,
+          readFileSync(task.path),
+          'image/webp',
+        );
         uploaded += 1;
         if (uploaded % 25 === 0 || uploaded === tasks.length) {
           console.log(`Uploaded ${uploaded}/${tasks.length} cleaned images.`);
@@ -152,7 +132,7 @@ async function uploadCleanedPhotos(cleanedDirectory: string): Promise<void> {
   });
   await Promise.all(workers);
   if (failure !== undefined) throw failure;
-  console.log(`Finished uploading ${uploaded} cleaned images to App Storage.`);
+  console.log(`Finished uploading ${uploaded} cleaned images to Cloudflare R2.`);
 }
 
 async function main(): Promise<void> {
@@ -232,11 +212,6 @@ async function main(): Promise<void> {
   console.log('One empty Agoda archive entry will use the same hotel’s supplied hotel-card photo.');
   if (dryRun) return;
 
-  if (!publicPaths[0]) {
-    throw new Error('No public App Storage path is configured for this environment.');
-  }
-  const { bucketName, prefix } = parsePublicSearchPath(publicPaths[0]);
-  const bucket = objectStorageClient.bucket(bucketName);
   let nextTask = 0;
   let uploaded = 0;
   let failure: unknown;
@@ -248,14 +223,7 @@ async function main(): Promise<void> {
       const task = selectedTasks[index];
       try {
         const webp = await makeWebp(task, videoTasksBySlug);
-        const objectName = [prefix, task.target].filter(Boolean).join('/');
-        await bucket.file(objectName).save(webp, {
-          resumable: false,
-          metadata: {
-            contentType: 'image/webp',
-            cacheControl: 'public, max-age=3600',
-          },
-        });
+        await objectStorage.uploadPublicObject(task.target, webp, 'image/webp');
         uploaded += 1;
         if (uploaded % 25 === 0 || uploaded === selectedTasks.length) {
           console.log(`Uploaded ${uploaded}/${selectedTasks.length} images.`);
@@ -267,7 +235,7 @@ async function main(): Promise<void> {
   });
   await Promise.all(workers);
   if (failure !== undefined) throw failure;
-  console.log(`Finished uploading ${uploaded} optimized images to App Storage.`);
+  console.log(`Finished uploading ${uploaded} optimized images to Cloudflare R2.`);
 }
 
 main().catch((error) => {

@@ -12,10 +12,10 @@ Use:
 - Run command: `pnpm --filter @workspace/api-server run worker:admin-automations`
 - Schedule: `0 * * * *`
 - Time zone: `Asia/Bangkok`
-- Environment: production, using the production `DATABASE_URL`
+- Environment: production, using `NEON_PRODUCTION_DATABASE_URL`
 
-Do not set `DATABASE_URL` to the staging database or copy production secrets into
-staging. The worker validates the database identity at startup and uses a
+Do not use the Replit-managed `DATABASE_URL` as an app runtime fallback, or copy
+production secrets into staging. The worker validates the database identity at startup and uses a
 PostgreSQL advisory lock to avoid overlapping runs. Each invocation evaluates
 the aggregate security snapshot; enabled daily/weekly health and SEO schedules
 are also run when due. Health/security results are read-only except for durable

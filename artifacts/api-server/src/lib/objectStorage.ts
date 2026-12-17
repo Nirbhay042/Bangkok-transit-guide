@@ -1,6 +1,5 @@
 import { randomUUID } from 'crypto';
 import { PassThrough, Readable } from 'stream';
-import { File, Storage } from '@google-cloud/storage';
 import {
   CopyObjectCommand,
   DeleteObjectCommand,
@@ -19,26 +18,6 @@ import {
   ObjectPermission,
   setObjectAclPolicy,
 } from './objectAcl';
-
-const REPLIT_SIDECAR_ENDPOINT = 'http://127.0.0.1:1106';
-
-export const objectStorageClient = new Storage({
-  credentials: {
-    audience: 'replit',
-    subject_token_type: 'access_token',
-    token_url: `${REPLIT_SIDECAR_ENDPOINT}/token`,
-    type: 'external_account',
-    credential_source: {
-      url: `${REPLIT_SIDECAR_ENDPOINT}/credential`,
-      format: {
-        type: 'json',
-        subject_token_field_name: 'access_token',
-      },
-    },
-    universe_domain: 'googleapis.com',
-  },
-  projectId: '',
-});
 
 interface R2Config {
   accountId: string;
@@ -77,44 +56,6 @@ function getR2Client(): S3Client {
     },
   });
   return r2Client;
-}
-
-class GcsObjectFile implements ObjectStorageFile {
-  constructor(readonly file: File) {}
-
-  get name(): string {
-    return this.file.name;
-  }
-
-  exists(): Promise<[boolean]> {
-    return this.file.exists();
-  }
-
-  async getMetadata(): Promise<[ObjectStorageMetadata]> {
-    const [metadata] = await this.file.getMetadata();
-    const customMetadata = Object.fromEntries(
-      Object.entries(metadata.metadata ?? {}).filter(
-        (entry): entry is [string, string] => typeof entry[1] === 'string',
-      ),
-    );
-    return [{
-      size: metadata.size,
-      contentType: metadata.contentType,
-      metadata: customMetadata,
-    }];
-  }
-
-  setMetadata(options: { metadata: Record<string, string> }): Promise<unknown> {
-    return this.file.setMetadata({ metadata: options.metadata });
-  }
-
-  createReadStream(options?: { start?: number; end?: number }): NodeJS.ReadableStream {
-    return this.file.createReadStream(options);
-  }
-
-  delete(options?: { ignoreNotFound?: boolean }): Promise<unknown> {
-    return this.file.delete(options);
-  }
 }
 
 class R2ObjectFile implements ObjectStorageFile {
@@ -219,12 +160,14 @@ function isMissingObject(error: unknown): boolean {
   const candidate = error as {
     name?: string;
     Code?: string;
-    code?: string;
+    code?: string | number;
     $metadata?: { httpStatusCode?: number };
   };
+  const stringCode = typeof candidate?.code === 'string' ? candidate.code : '';
   return candidate?.$metadata?.httpStatusCode === 404 ||
+    candidate?.code === 404 ||
     ['NotFound', 'NoSuchKey', 'NoSuchObject', '404'].includes(
-      candidate?.name ?? candidate?.Code ?? candidate?.code ?? '',
+      candidate?.name ?? candidate?.Code ?? stringCode,
     );
 }
 
@@ -240,56 +183,57 @@ export class ObjectStorageService {
   constructor() {}
 
   getPublicObjectSearchPaths(): Array<string> {
-    const pathsStr = process.env.PUBLIC_OBJECT_SEARCH_PATHS || '';
-    const paths = Array.from(
-      new Set(
-        pathsStr
-          .split(',')
-          .map((path) => path.trim())
-          .filter((path) => path.length > 0),
-      ),
-    );
+    const paths = Array.from(new Set(
+      (process.env.R2_PUBLIC_PREFIXES ?? '')
+        .split(',')
+        .map((path) => path.trim().replace(/^\/+|\/+$/g, ''))
+        .filter(Boolean),
+    ));
     if (paths.length === 0) {
       throw new Error(
-        "PUBLIC_OBJECT_SEARCH_PATHS not set. Create a bucket in 'Object Storage' " +
-          'tool and set PUBLIC_OBJECT_SEARCH_PATHS env var (comma-separated paths).',
+        'R2_PUBLIC_PREFIXES must list the public R2 object prefixes to search.',
       );
+    }
+    if (paths.some((path) =>
+      !path.startsWith('public/') ||
+      path.split('/').some((segment) => !segment || segment === '.' || segment === '..')
+    )) {
+      throw new Error('R2_PUBLIC_PREFIXES contains an invalid public object prefix.');
     }
     return paths;
   }
 
-  getPrivateObjectDir(): string {
-    const dir = process.env.PRIVATE_OBJECT_DIR || '';
-    if (!dir) {
-      throw new Error(
-        "PRIVATE_OBJECT_DIR not set. Create a bucket in 'Object Storage' " +
-          'tool and set PRIVATE_OBJECT_DIR env var.',
-      );
-    }
-    return dir;
-  }
-
   async searchPublicObject(filePath: string): Promise<ObjectStorageFile | null> {
     const paths = this.getPublicObjectSearchPaths();
-    for (const [index, searchPath] of paths.entries()) {
-      if (getR2Config()) {
-        const r2File = new R2ObjectFile(`public/${index}/${filePath}`);
-        const [r2Exists] = await r2File.exists();
-        if (r2Exists) return r2File;
-      }
-      const fullPath = `${searchPath}/${filePath}`;
-
-      const { bucketName, objectName } = parseObjectPath(fullPath);
-      const bucket = objectStorageClient.bucket(bucketName);
-      const file = bucket.file(objectName);
-
-      const [exists] = await file.exists();
-      if (exists) {
-        return new GcsObjectFile(file);
-      }
+    const safePath = this.validateRelativeObjectPath(filePath);
+    for (const prefix of paths) {
+      const r2File = this.resolvePublicR2ObjectFile(`${prefix}/${safePath}`);
+      const [exists] = await r2File.exists();
+      if (exists) return r2File;
     }
 
     return null;
+  }
+
+  async uploadPublicObject(
+    filePath: string,
+    body: Buffer,
+    contentType: string,
+    searchPathIndex = 0,
+  ): Promise<void> {
+    const prefixes = this.getPublicObjectSearchPaths();
+    const prefix = prefixes[searchPathIndex];
+    if (!prefix) throw new Error('The requested public R2 prefix is not configured.');
+    const config = getR2Config();
+    if (!config) throw new Error('Cloudflare R2 is not configured.');
+    await getR2Client().send(new PutObjectCommand({
+      Bucket: config.bucketName,
+      Key: `${prefix}/${this.validateRelativeObjectPath(filePath)}`,
+      Body: body,
+      ContentLength: body.length,
+      ContentType: contentType,
+      CacheControl: 'public, max-age=3600',
+    }));
   }
 
   async downloadObject(
@@ -339,36 +283,36 @@ export class ObjectStorageService {
 
   async getObjectEntityFile(objectPath: string): Promise<ObjectStorageFile> {
     const r2File = this.resolveR2ObjectFile(objectPath);
-    if (r2File) {
-      const [r2Exists] = await r2File.exists();
-      if (r2Exists) return r2File;
-    }
-    const gcsFile = this.resolveGcsObjectFile(objectPath);
-    const [gcsExists] = await gcsFile.exists();
-    if (!gcsExists) throw new ObjectNotFoundError();
-    return gcsFile;
+    if (!r2File) throw new Error('Cloudflare R2 is not configured.');
+    const [exists] = await r2File.exists();
+    if (!exists) throw new ObjectNotFoundError();
+    return r2File;
   }
 
   /** Request-local metadata serves existence, ACL, and response headers together. */
   async getObjectEntityWithMetadata(objectPath: string): Promise<{ file: ObjectStorageFile; metadata: ObjectStorageMetadata }> {
     const r2File = this.resolveR2ObjectFile(objectPath);
-    if (r2File) {
-      try {
-        const [metadata] = await r2File.getMetadata();
-        return { file: r2File, metadata };
-      } catch (error) {
-        if (!(error instanceof ObjectNotFoundError)) throw error;
-      }
-    }
-
-    const gcsFile = this.resolveGcsObjectFile(objectPath);
     try {
-      const [metadata] = await gcsFile.getMetadata();
-      return { file: gcsFile, metadata };
+      if (!r2File) throw new Error('Cloudflare R2 is not configured.');
+      const [metadata] = await r2File.getMetadata();
+      return { file: r2File, metadata };
     } catch (error) {
-      if ((error as { code?: number }).code === 404) throw new ObjectNotFoundError();
+      if (error instanceof ObjectNotFoundError) throw error;
+      if (isMissingObject(error)) throw new ObjectNotFoundError();
       throw error;
     }
+  }
+
+  private validateRelativeObjectPath(objectPath: string): string {
+    const normalized = objectPath.replace(/^\/+/, '');
+    const segments = normalized.split('/');
+    if (
+      !normalized ||
+      segments.some((segment) => !segment || segment === '.' || segment === '..')
+    ) {
+      throw new ObjectNotFoundError();
+    }
+    return normalized;
   }
 
   private getObjectKey(objectPath: string): string {
@@ -389,26 +333,16 @@ export class ObjectStorageService {
     return new R2ObjectFile(this.getObjectKey(objectPath));
   }
 
-  private resolveGcsObjectFile(objectPath: string): GcsObjectFile {
-    const entityId = this.getObjectKey(objectPath);
-    let entityDir = this.getPrivateObjectDir();
-    if (!entityDir.endsWith('/')) {
-      entityDir = `${entityDir}/`;
-    }
-    const objectEntityPath = `${entityDir}${entityId}`;
-    const { bucketName, objectName } = parseObjectPath(objectEntityPath);
-    const bucket = objectStorageClient.bucket(bucketName);
-    return new GcsObjectFile(bucket.file(objectName));
+  private resolvePublicR2ObjectFile(objectKey: string): R2ObjectFile {
+    return new R2ObjectFile(objectKey);
   }
 
   async deleteObjectEntity(objectPath: string): Promise<void> {
     const r2File = this.resolveR2ObjectFile(objectPath);
-    const gcsFile = this.resolveGcsObjectFile(objectPath);
-    const [r2Exists] = r2File ? await r2File.exists() : [false];
-    const [gcsExists] = await gcsFile.exists();
-    if (!r2Exists && !gcsExists) throw new ObjectNotFoundError();
-    if (r2Exists && r2File) await r2File.delete();
-    if (gcsExists) await gcsFile.delete({ ignoreNotFound: true });
+    if (!r2File) throw new Error('Cloudflare R2 is not configured.');
+    const [exists] = await r2File.exists();
+    if (!exists) throw new ObjectNotFoundError();
+    await r2File.delete();
   }
 
   normalizeObjectEntityPath(rawPath: string): string {
@@ -428,24 +362,23 @@ export class ObjectStorageService {
         // Non-URL paths continue through the legacy GCS normalization.
       }
     }
-    if (!rawPath.startsWith('https://storage.googleapis.com/')) {
+    try {
+      const url = new URL(rawPath);
+      if (url.protocol !== 'https:' || url.hostname !== 'storage.googleapis.com') {
+        return rawPath;
+      }
+      const legacyPrivateDir = process.env.PRIVATE_OBJECT_DIR?.trim();
+      if (!legacyPrivateDir) return rawPath;
+      let objectEntityDir = legacyPrivateDir.startsWith('/')
+        ? legacyPrivateDir
+        : `/${legacyPrivateDir}`;
+      if (!objectEntityDir.endsWith('/')) objectEntityDir = `${objectEntityDir}/`;
+      const rawObjectPath = decodeURIComponent(url.pathname);
+      if (!rawObjectPath.startsWith(objectEntityDir)) return rawPath;
+      return `/objects/${rawObjectPath.slice(objectEntityDir.length)}`;
+    } catch {
       return rawPath;
     }
-
-    const url = new URL(rawPath);
-    const rawObjectPath = url.pathname;
-
-    let objectEntityDir = this.getPrivateObjectDir();
-    if (!objectEntityDir.endsWith('/')) {
-      objectEntityDir = `${objectEntityDir}/`;
-    }
-
-    if (!rawObjectPath.startsWith(objectEntityDir)) {
-      return rawObjectPath;
-    }
-
-    const entityId = rawObjectPath.slice(objectEntityDir.length);
-    return `/objects/${entityId}`;
   }
 
   async trySetObjectEntityAclPolicy(
@@ -480,26 +413,5 @@ export class ObjectStorageService {
       metadata,
     });
   }
-}
-
-function parseObjectPath(path: string): {
-  bucketName: string;
-  objectName: string;
-} {
-  if (!path.startsWith('/')) {
-    path = `/${path}`;
-  }
-  const pathParts = path.split('/');
-  if (pathParts.length < 3) {
-    throw new Error('Invalid path: must contain at least a bucket name');
-  }
-
-  const bucketName = pathParts[1];
-  const objectName = pathParts.slice(2).join('/');
-
-  return {
-    bucketName,
-    objectName,
-  };
 }
 

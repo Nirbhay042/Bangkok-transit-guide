@@ -126,6 +126,7 @@ MODERATOR_EMAILS = "manthanborse0011@gmail.com"
 ADMIN_EMAILS = "nirbhaykumar79749@gmail.com,25bme042@iiitdmj.ac.in,bangkoktransitguide06@gmail.com"
 R2_BUCKET_NAME = "bangkok-transit-guide-media"
 R2_ACCOUNT_ID = "78c7335a3fb480a56dd03aab510b6a85"
+R2_PUBLIC_PREFIXES = "public/0"
 
 [userenv.development]
 STAGING_DATABASE_NAME = "neondb"

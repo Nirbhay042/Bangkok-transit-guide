@@ -9,8 +9,10 @@ Bangkok Transit Guide helps travelers plan trips, find practical city informatio
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
-- Production DB: `NEON_PRODUCTION_DATABASE_URL` is stored in Replit Secrets and selects Neon when the API runs in production; the host must end in `*.neon.tech`. Publish after changing this secret so the live API starts with the new connection. `DATABASE_URL` remains the Replit-managed development/fallback database.
+- Database URLs: development requires `NEON_DEVELOPMENT_DATABASE_URL`; production requires `NEON_PRODUCTION_DATABASE_URL`; staging requires `STAGING_DATABASE_URL` plus its expected database names. Development and production must use separate Neon projects.
+- `DATABASE_URL` remains Replit-managed but is not an app runtime fallback. The one-time development migration script reads it only as the preserved source.
+- R2 runtime: `R2_ACCOUNT_ID`, `R2_BUCKET_NAME`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, and `R2_PUBLIC_PREFIXES`. Public object prefixes map to the existing `public/0`, `public/1`, and subsequent R2 migration prefixes.
+- Legacy `PRIVATE_OBJECT_DIR` and `PUBLIC_OBJECT_SEARCH_PATHS` are only for the one-time object migration and legacy GCS URL normalization; the app does not connect to Replit App Storage.
 - R2 monitoring: `CLOUDFLARE_API_TOKEN` — Cloudflare Account Analytics:Read token, separate from the S3-compatible R2 keys
 - R2 bucket: `R2_BUCKET_NAME` is `bangkok-transit-guide-media` in the configured environment
 
@@ -38,6 +40,7 @@ Bangkok Transit Guide helps travelers plan trips, find practical city informatio
 - Cloudflare GraphQL analytics support storage, operations, and bandwidth metrics, but they are not invoice data; application thresholds are not a Cloudflare hard spending cap.
 - Upload protection checks server-side and fails closed when R2 monitoring is missing, stale, or failing; existing downloads remain available.
 - New R2 uploads stream through authenticated API routes with one-use reservations instead of exposing presigned object URLs.
+- All application media reads, writes, and deletes use Cloudflare R2; Replit App Storage is not a runtime provider.
 - The R2 monitoring token uses Account Analytics:Read and is separate from the bucket's S3-compatible access keys.
 
 ## Product

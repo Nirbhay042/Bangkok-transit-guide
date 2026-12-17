@@ -1,8 +1,8 @@
 # Isolated staging database setup
 
-This workspace now supports a staging mode that refuses to use the generic
-`DATABASE_URL`. It does not create another Replit project or provision an
-external PostgreSQL instance for you.
+This workspace uses `NEON_DEVELOPMENT_DATABASE_URL` for development and supports
+a separate staging mode that refuses to use Replit's generic `DATABASE_URL`.
+The development and production URLs must point to different Neon projects.
 
 ## Configure the separate staging project
 
@@ -35,7 +35,8 @@ confirmed staging database. Never run them against Production.
 
 ## Not yet completed
 
-No separate staging project/database is connected or verified from this
-workspace. No staging CRUD, migration, reset, or restore drill has been run.
-Replit-managed production backups remain controlled in Replit's Database
-settings and are not exposed through this app's admin panel.
+A separate Neon staging project exists, but its default branch is archived and
+contains existing data. Do not use that branch as a fresh migration target or
+run a reset against it. No active staging connection or restore drill has been
+verified from this workspace. Production database recovery is managed by its
+external provider and is not exposed through this app's admin panel.

@@ -7,27 +7,77 @@ const {
 } = await import("../../../lib/db/src/environment.ts");
 
 const productionUrl =
-  "postgresql://user:pass@prod.example:5432/bangkok_prod?sslmode=require";
+  "postgresql://user:pass@ep-production.c-2.us-east-2.aws.neon.tech/neondb?sslmode=require";
 
-test("keeps the existing DATABASE_URL flow when no Neon production URL is set", () => {
-  assert.equal(
-    resolveDatabaseConnectionConfig({
-      NODE_ENV: "development",
-      DATABASE_URL: "postgresql://user:pass@localhost:5432/bangkok_dev",
-    }).environment,
-    "development",
+test("development requires a separate Neon URL and validates its identity", () => {
+  assert.throws(
+    () =>
+      resolveDatabaseConnectionConfig({
+        NODE_ENV: "development",
+        DATABASE_URL: "postgresql://user:pass@localhost:5432/bangkok_dev",
+      }),
+    /NEON_DEVELOPMENT_DATABASE_URL must be configured/,
   );
+
+  const developmentUrl =
+    "postgresql://user:pass@ep-development.c-2.us-east-2.aws.neon.tech/neondb?sslmode=require";
+  const config = resolveDatabaseConnectionConfig({
+    APP_ENV: "development",
+    NODE_ENV: "development",
+    DATABASE_URL: "postgresql://user:pass@localhost:5432/bangkok_dev",
+    NEON_DEVELOPMENT_DATABASE_URL: developmentUrl,
+    NEON_PRODUCTION_DATABASE_URL: productionUrl,
+  });
+
+  assert.equal(config.environment, "development");
+  assert.equal(config.connectionString, developmentUrl);
+  assert.doesNotThrow(() => assertDatabaseIdentity("neondb", config));
+  assert.throws(
+    () => assertDatabaseIdentity("unexpected", config),
+    /does not match the configured development database/,
+  );
+
+  assert.throws(
+    () =>
+      resolveDatabaseConnectionConfig({
+        NODE_ENV: "development",
+        NEON_DEVELOPMENT_DATABASE_URL:
+          "postgresql://user:pass@ep-production-pooler.c-2.us-east-2.aws.neon.tech/neondb",
+        NEON_PRODUCTION_DATABASE_URL: productionUrl,
+      }),
+    /different Neon projects/,
+  );
+  assert.throws(
+    () =>
+      resolveDatabaseConnectionConfig({
+        NODE_ENV: "development",
+        NEON_DEVELOPMENT_DATABASE_URL:
+          "postgresql://user:pass@db.example.com:5432/neondb",
+      }),
+    /must point to a Neon PostgreSQL endpoint/,
+  );
+
   assert.equal(
     resolveDatabaseConnectionConfig({
-      APP_ENV: "production",
+      APP_ENV: "development",
       NODE_ENV: "production",
-      DATABASE_URL: productionUrl,
-    }).connectionString,
-    productionUrl,
+      NEON_PRODUCTION_DATABASE_URL: productionUrl,
+    }).environment,
+    "production",
   );
 });
 
-test("production uses the Neon URL only when it is explicitly configured", () => {
+test("production requires the Neon URL and never falls back to DATABASE_URL", () => {
+  assert.throws(
+    () =>
+      resolveDatabaseConnectionConfig({
+        APP_ENV: "production",
+        NODE_ENV: "production",
+        DATABASE_URL: productionUrl,
+      }),
+    /NEON_PRODUCTION_DATABASE_URL must be configured/,
+  );
+
   const neonProductionUrl =
     "postgresql://user:pass@ep-example-pooler.c-2.us-east-2.aws.neon.tech/neondb?sslmode=require";
 
@@ -47,8 +97,7 @@ test("production uses the Neon URL only when it is explicitly configured", () =>
         APP_ENV: "production",
         NODE_ENV: "production",
         DATABASE_URL: productionUrl,
-        NEON_PRODUCTION_DATABASE_URL:
-          "postgresql://user:pass@db.example.com:5432/neondb",
+        NEON_PRODUCTION_DATABASE_URL: "postgresql://user:pass@db.example.com:5432/neondb",
       }),
     /must point to a Neon PostgreSQL endpoint/,
   );

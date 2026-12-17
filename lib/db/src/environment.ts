@@ -37,6 +37,19 @@ function databaseNameFromUrl(connectionString: string): string {
   return databaseName;
 }
 
+function parseNeonUrl(connectionString: string, variableName: string): URL {
+  const parsed = new URL(connectionString);
+  databaseNameFromUrl(connectionString);
+  if (!parsed.hostname.toLowerCase().endsWith(".neon.tech")) {
+    throw new Error(`${variableName} must point to a Neon PostgreSQL endpoint.`);
+  }
+  return parsed;
+}
+
+function normalizedNeonHost(hostname: string): string {
+  return hostname.toLowerCase().replace(/-pooler(?=\.|$)/, "");
+}
+
 export function resolveDatabaseConnectionConfig(
   env: NodeJS.ProcessEnv = process.env,
 ): DatabaseConnectionConfig {
@@ -53,7 +66,8 @@ export function resolveDatabaseConnectionConfig(
   const environment: DatabaseEnvironment =
     requestedEnvironment === "staging"
       ? "staging"
-      : requestedEnvironment === "production" || env.NODE_ENV === "production"
+      : requestedEnvironment === "production"
+        || env.NODE_ENV === "production"
         ? "production"
         : "development";
 
@@ -79,41 +93,58 @@ export function resolveDatabaseConnectionConfig(
     };
   }
 
-  if (environment === "production") {
-    const neonProductionConnectionString =
-      env.NEON_PRODUCTION_DATABASE_URL?.trim();
-
-    if (neonProductionConnectionString) {
-      const parsedUrl = new URL(neonProductionConnectionString);
-      databaseNameFromUrl(neonProductionConnectionString);
-
-      if (!parsedUrl.hostname.toLowerCase().endsWith(".neon.tech")) {
+  if (environment === "development") {
+    const connectionString = requiredValue(env, "NEON_DEVELOPMENT_DATABASE_URL");
+    const developmentUrl = parseNeonUrl(
+      connectionString,
+      "NEON_DEVELOPMENT_DATABASE_URL",
+    );
+    const productionConnectionString = env.NEON_PRODUCTION_DATABASE_URL?.trim();
+    if (productionConnectionString) {
+      const productionUrl = parseNeonUrl(
+        productionConnectionString,
+        "NEON_PRODUCTION_DATABASE_URL",
+      );
+      if (
+        normalizedNeonHost(developmentUrl.hostname) ===
+        normalizedNeonHost(productionUrl.hostname)
+      ) {
         throw new Error(
-          "NEON_PRODUCTION_DATABASE_URL must point to a Neon PostgreSQL endpoint.",
+          "Development and production must use different Neon projects.",
         );
       }
-
-      return {
-        connectionString: neonProductionConnectionString,
-        environment,
-      };
     }
+
+    return {
+      connectionString,
+      environment,
+      expectedDatabaseName: databaseNameFromUrl(connectionString),
+    };
   }
 
-  return {
-    connectionString: requiredValue(env, "DATABASE_URL"),
-    environment,
-  };
+  if (environment === "production") {
+    const connectionString = requiredValue(env, "NEON_PRODUCTION_DATABASE_URL");
+    parseNeonUrl(connectionString, "NEON_PRODUCTION_DATABASE_URL");
+    return { connectionString, environment };
+  }
+
+  throw new Error("Unsupported database environment.");
 }
 
 export function assertDatabaseIdentity(
   actualDatabaseName: string,
   config: DatabaseConnectionConfig,
 ): void {
-  if (config.environment !== "staging") return;
-
   if (
-    actualDatabaseName !== config.expectedDatabaseName ||
+    config.expectedDatabaseName &&
+    actualDatabaseName !== config.expectedDatabaseName
+  ) {
+    throw new Error(
+      `Refusing to start: the connected database does not match the configured ${config.environment} database.`,
+    );
+  }
+  if (
+    config.forbiddenDatabaseName &&
     actualDatabaseName === config.forbiddenDatabaseName
   ) {
     throw new Error(

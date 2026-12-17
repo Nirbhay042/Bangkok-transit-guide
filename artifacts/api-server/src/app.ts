@@ -56,7 +56,6 @@ app.use(helmet({
         "https://events.mapbox.com",
         "https://maps.googleapis.com",
         "https://*.googleapis.com",
-        "https://storage.googleapis.com",
         "https://api.razorpay.com",
         "https://checkout.razorpay.com",
         "wss:",

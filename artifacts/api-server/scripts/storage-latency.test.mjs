@@ -13,7 +13,7 @@ const output = await build({
 });
 const bundled = new Module(filename);
 bundled.filename = filename;
-bundled.paths = createRequire(import.meta.url).resolve.paths("@google-cloud/storage");
+bundled.paths = createRequire(import.meta.url).resolve.paths("@aws-sdk/client-s3");
 bundled._compile(output.outputFiles[0].text, filename);
 const { ObjectStorageService, ObjectNotFoundError } = bundled.exports;
 
@@ -29,12 +29,11 @@ function fixture(visibility = "public") {
     createReadStream() { calls.streams++; return Readable.from([Buffer.from("image")]); },
   };
   const service = new ObjectStorageService();
-  service.resolveR2ObjectFile = () => null;
-  service.resolveGcsObjectFile = () => file;
+  service.resolveR2ObjectFile = () => file;
   return { calls, file, service, setPolicy: (value) => { policy = value; } };
 }
 
-test("content delivery uses one metadata request, no existence probe, and correct headers", async () => {
+test("R2 content delivery uses one metadata request and correct headers", async () => {
   const { calls, service } = fixture();
   const { file, metadata } = await service.getObjectEntityWithMetadata("/objects/uploads/test");
   assert.equal(await service.canAccessObjectEntity({ objectFile: file, metadata }), true);
@@ -46,7 +45,7 @@ test("content delivery uses one metadata request, no existence probe, and correc
   assert.deepEqual(calls, { metadata: 1, exists: 0, streams: 1 });
 });
 
-test("private photos deny guests and other users; a later request rechecks current ACL", async () => {
+test("private R2 photos deny guests and other users; later requests recheck current ACL", async () => {
   const { service, calls, setPolicy } = fixture("private");
   let snapshot = await service.getObjectEntityWithMetadata("/objects/uploads/test");
   for (const userId of [undefined, "other"]) {
@@ -60,7 +59,21 @@ test("private photos deny guests and other users; a later request rechecks curre
   assert.equal(calls.streams, 0);
 });
 
-test("metadata 404s become not-found while storage failures propagate", async () => {
+test("public object lookup uses R2 prefixes and rejects path traversal", async () => {
+  const { file, service } = fixture();
+  const keys = [];
+  service.getPublicObjectSearchPaths = () => ["public/0", "public/1"];
+  service.resolvePublicR2ObjectFile = (key) => {
+    keys.push(key);
+    return file;
+  };
+
+  assert.equal(await service.searchPublicObject("hotel-photos/hotel.webp"), file);
+  assert.deepEqual(keys, ["public/0/hotel-photos/hotel.webp"]);
+  await assert.rejects(service.searchPublicObject("../private/photo.webp"), /Object not found/);
+});
+
+test("R2 metadata 404s become not-found while storage failures propagate", async () => {
   const { service, file } = fixture();
   file.getMetadata = async () => { throw { code: 404 }; };
   await assert.rejects(service.getObjectEntityWithMetadata("/objects/uploads/test"), ObjectNotFoundError);

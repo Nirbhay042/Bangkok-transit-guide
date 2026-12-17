@@ -23,7 +23,7 @@ This is a capability checklist, not a claim that the entire Phase 2 specificatio
 | 5. Error tracking | Partial | Existing grouped backend incidents can be resolved; HTTP status aggregates and sampled generic browser/broken-image counters are available. Raw frontend stacks, broken-link crawling, severity rules and ignored/reopened incident workflows are not complete. |
 | 6. Database management | Partial | Connection, size, tables, estimated rows, pool usage, current lock waits, index usage counters, and—when PostgreSQL `pg_stat_statements` is enabled—query fingerprints and timings are available. SQL text is not exposed. Staging-mode connection selection now fails closed unless a separate staging URL and distinct expected database names are configured; startup checks the connected database identity. Growth history, full export/import, migration history and backup/restore controls are not implemented in the admin console. No arbitrary SQL console is exposed. |
 | 7. Activity/audit logs | Partial | Existing explicit admin mutations and new session/triage/export actions are audited; CSV export is available. Complete before/after diffs, failure-result auditing and provider login history are not complete. User browsing histories, raw IP addresses and device fingerprints are intentionally not collected. |
-| 8. Backup/recovery | Platform-managed; restore drill remains | Owner screenshots on Nov 9, 2026 show scheduled backups ON (kept 7 days) and point-in-time recovery ON (last 7 days) in Database → Production → Settings → Advanced. This app does not operate backups or expose restore controls. A restore still needs testing against a separate staging database. |
+| 8. Backup/recovery | Provider-managed; restore drill remains | Production PostgreSQL is hosted outside Replit. Verify backup and point-in-time recovery retention in the Neon project settings; this app does not operate backups or expose restore controls. A restore still needs testing against a separate staging database. |
 | 9. Commerce/payments | Not applicable to this milestone | No payment provider, orders, inventory or billing system is invented. Payment integration was excluded from the requested non-provider work. |
 | 10. Support | Partial | Anonymous ratings/comments now have private triage, priority, status, internal notes and assignment. Authenticated ticket conversations, replies, response-time SLAs and a support-staff system are not implemented. |
 | 11. Admin/staff | Partial | Existing owner-approved admin authorization and account controls remain unchanged. Custom roles, granular module permissions and delegated staff access are not enabled. |
@@ -31,8 +31,8 @@ This is a capability checklist, not a claim that the entire Phase 2 specificatio
 
 ## Data and operational limits
 
-- To run this code in a separate staging project, configure `APP_ENV=staging`, `STAGING_DATABASE_URL`, `STAGING_DATABASE_NAME`, and `PRODUCTION_DATABASE_NAME` through that project's secret/environment settings. The staging database name must differ from production and match the URL database path and the database identity returned at startup. Staging mode never falls back to the generic `DATABASE_URL`.
-- These safeguards prepare the code for an isolated staging deployment; no separate staging project/database has been connected or verified in this workspace, and no restore drill has been performed.
+- Development requires `NEON_DEVELOPMENT_DATABASE_URL`; production requires `NEON_PRODUCTION_DATABASE_URL`. These URLs must target different Neon projects. Staging uses `APP_ENV=staging`, `STAGING_DATABASE_URL`, `STAGING_DATABASE_NAME`, and `PRODUCTION_DATABASE_NAME`; staging never falls back to Replit's `DATABASE_URL`.
+- These safeguards prepare the code for isolated database environments; the staging database remains separate from production, and no restore drill has been performed.
 
 - Optional usage analytics still require consent. Performance/reliability sampling requires an additional explicit opt-in; earlier analytics consent alone does not enable it.
 - Performance data is sampled from 20% of opted-in initial-document loads. Collection stops after an in-app navigation; it does not measure SPA soft navigations. Browser support and page lifecycle affect which metrics arrive.
@@ -41,7 +41,7 @@ This is a capability checklist, not a claim that the entire Phase 2 specificatio
 - API aggregates may lag by 15 seconds and are best-effort: restarts, database failures or a full bounded buffer can lose samples. Content-Length totals are not total network bandwidth.
 - Database row counts are PostgreSQL estimates. Runtime disk is not durable file-storage usage. Process resource figures do not represent the entire deployment.
 - Configured integration keys/senders do not prove that billing, quotas, account verification or delivery are working.
-- Destructive database import/restore must remain unavailable until permission checks, explicit confirmation and a recoverable backup/restore procedure are established. Replit-managed recovery controls live in the Database tool rather than this app's admin panel.
+- Destructive database import/restore must remain unavailable until permission checks, explicit confirmation and a recoverable backup/restore procedure are established. Provider-managed recovery controls are not exposed through this app's admin panel.
 
 ## Release checks
 

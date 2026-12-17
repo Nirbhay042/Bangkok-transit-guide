@@ -390,7 +390,11 @@ router.get("/admin/monitoring", requireAuth, requireAdmin, async (req, res): Pro
         { name: "Resend authentication email", configured: isResendConfigured() && isSet("AUTH_EMAIL_FROM"), status: "sender and project API key presence only" },
         { name: "Google Maps JavaScript key", configured: isSet("VITE_GOOGLE_MAPS_API_KEY"), status: "key presence only; billing and API restrictions are not checked" },
         { name: "Mapbox token", configured: isSet("VITE_MAPBOX_ACCESS_TOKEN"), status: "key presence only" },
-        { name: "App Storage", configured: isSet("DEFAULT_OBJECT_STORAGE_BUCKET_ID"), status: "bucket configuration only" },
+        {
+          name: "Cloudflare R2",
+          configured: ["R2_ACCOUNT_ID", "R2_BUCKET_NAME", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY"].every(isSet),
+          status: "configuration presence only; connectivity is reported separately",
+        },
       ],
       restarts: restarts.rows.map((row) => ({
         id: row.id,
@@ -404,7 +408,7 @@ router.get("/admin/monitoring", requireAuth, requireAdmin, async (req, res): Pro
         "CPU, memory and filesystem values describe this runtime container, not total Replit deployment capacity.",
         "CPU is process usage normalized over host-reported cores; the cgroup CPU quota is shown separately. Daily API totals use Asia/Bangkok dates.",
         "Replit Publishing Monitoring provides deployment uptime checks and alerts separately; those platform results are not imported into this app dashboard.",
-        "Replit-managed production database backups and point-in-time recovery are configured in the Replit Database tool, not through this app API.",
+        "Production database backups and point-in-time recovery are managed by the external database provider, not through this app API.",
         "A restore drill still requires a separate staging database; provider quotas and external SSL expiry require provider-level monitoring.",
       ],
     }));
