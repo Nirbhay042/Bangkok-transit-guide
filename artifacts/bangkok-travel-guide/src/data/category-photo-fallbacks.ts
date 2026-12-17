@@ -115,6 +115,7 @@ type FoodPhotoEntry = {
     foodPreference?: string;
     mainCategory?: string;
     subcategory?: string;
+    exactRestaurantPhoto?: boolean;
   };
 };
 
@@ -157,7 +158,8 @@ export function planFoodCardPhotos(
   };
 
   for (const entry of entries) {
-    const requiresPlantBasedPhoto = needsPlantBasedPhoto(entry);
+    const requiresPlantBasedPhoto = !entry.directoryMetadata?.exactRestaurantPhoto
+      && needsPlantBasedPhoto(entry);
     const sourcePhotoUrls = [...new Set(
       entry.galleryImages?.length
         ? entry.galleryImages.map((photo) => photo.url)

@@ -12,13 +12,16 @@ export type EstablishmentDirectoryMetadata = {
   subcategory: string;
   serialNumber?: number;
   areaDistrict?: string;
+  areaAliases?: string[];
   foodPreference?: string;
   postalCode?: string;
   phoneNumber?: string;
   officialWebsite?: string;
   listingUrl?: string;
   rating?: string;
+  ratingSource?: string;
   reviewCount?: string;
+  exactRestaurantPhoto?: boolean;
   openingHours?: string;
   servicesNotes?: string;
   dataSource?: string;
@@ -51,6 +54,7 @@ export type GuideEntry = {
   imageAlt?: string;
   imageCredit?: string;
   imageSource?: string;
+  googleMapsUrl?: string;
   galleryImages?: GuidePhoto[];
   position?: [number, number];
   nightlyPrice?: string;

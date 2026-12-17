@@ -18,3 +18,9 @@ Do not display generated sample scores on Eat cards or empty rating placeholders
 **Why:** the user explicitly asked to include every row as supplied and later chose to remove generated scores and empty-state text, keeping only real traveler ratings.
 
 **How to apply:** keep spreadsheet records alongside existing Eat data; preserve their source order and values, and use the supplied category, area, and food-preference columns for filters. Treat area names as areas, not exact street addresses.
+
+When the user supplies image files matched to spreadsheet venues, use each matched image on its venue card instead of replacing it with a representative fallback. Keep the image available even if it is below a generic photo-resolution threshold; disclose small source images when relevant.
+
+**Why:** the user explicitly asked for the supplied restaurant-matched photos on all imported cards; generic diet or resolution heuristics would hide those requested images.
+
+**How to apply:** pair each venue with its unique supplied image, bypass generic food-photo replacement rules for those exact matches, and use a fallback only when the matched file is missing or cannot load.

@@ -462,6 +462,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       if (metadata?.mainCategory) categories.add(metadata.mainCategory);
       const area = metadata?.areaDistrict ?? (entry.locationLabel === 'Area / district' ? entry.location : undefined);
       if (area) areas.add(area);
+      metadata?.areaAliases?.forEach((alias) => areas.add(alias));
       if (metadata?.foodPreference) preferences.add(metadata.foodPreference);
     }
     return {
@@ -474,8 +475,9 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     () => foodListings.filter((entry) => {
       const metadata = entry.directoryMetadata;
       const area = metadata?.areaDistrict ?? (entry.locationLabel === 'Area / district' ? entry.location : undefined);
+      const matchesArea = area === foodAreaFilter || metadata?.areaAliases?.includes(foodAreaFilter);
       return (foodCategoryFilter === 'all' || metadata?.mainCategory === foodCategoryFilter)
-        && (foodAreaFilter === 'all' || area === foodAreaFilter)
+        && (foodAreaFilter === 'all' || matchesArea)
         && (foodPreferenceFilter === 'all' || metadata?.foodPreference === foodPreferenceFilter);
     }),
     [foodListings, foodCategoryFilter, foodAreaFilter, foodPreferenceFilter],
@@ -488,6 +490,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       entry.detail,
       entry.directoryMetadata?.mainCategory ?? '',
       entry.directoryMetadata?.areaDistrict ?? '',
+      ...(entry.directoryMetadata?.areaAliases ?? []),
       entry.directoryMetadata?.foodPreference ?? '',
       entry.directoryMetadata?.subcategory ?? '',
       entry.directoryMetadata?.serialNumber === undefined ? '' : String(entry.directoryMetadata.serialNumber),
@@ -680,6 +683,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         entry.detail,
         entry.directoryMetadata?.mainCategory ?? '',
         entry.directoryMetadata?.areaDistrict ?? '',
+        ...(entry.directoryMetadata?.areaAliases ?? []),
         entry.directoryMetadata?.foodPreference ?? '',
         entry.directoryMetadata?.subcategory ?? '',
         entry.directoryMetadata?.serialNumber === undefined ? '' : String(entry.directoryMetadata.serialNumber),

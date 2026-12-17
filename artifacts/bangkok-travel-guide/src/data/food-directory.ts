@@ -2,11 +2,13 @@ import { isPointInBangkok, type BangkokMapPlace } from './bangkok-map';
 import { guideEntries, type GuideEntry } from './guide';
 import establishmentsDirectory from './establishments-directory.json';
 import bangkok400Directory from './bangkok-400-directory.json';
+import bangkokAreaRestaurants from './bangkok-area-restaurants.json';
 import { guideCoordinates } from './coordinates';
 
 const foodGuideEntries = new Map(
   guideEntries.filter((entry) => entry.category === 'Food & drink').map((entry) => [entry.id, entry]),
 );
+const areaRestaurantRecords = bangkokAreaRestaurants.restaurants;
 
 function normalizeName(value: string) {
   return value.toLocaleLowerCase().replace(/[^a-z0-9]/g, '');
@@ -18,6 +20,39 @@ function sameVenueName(left: string, right: string) {
   if (first === second) return true;
   return (first === 'jayfai' && second === 'raanjayfai')
     || (first === 'raanjayfai' && second === 'jayfai');
+}
+
+function findAreaRestaurant(name: string) {
+  return areaRestaurantRecords.find((record) => sameVenueName(record.name, name));
+}
+
+function mergeAreaRestaurant(entry: GuideEntry, matchedAreaRestaurantIds: Set<string>): GuideEntry {
+  const record = findAreaRestaurant(entry.name);
+  if (!record) return entry;
+  matchedAreaRestaurantIds.add(record.id);
+  return {
+    ...entry,
+    name: record.name,
+    location: record.exactLocation,
+    locationLabel: 'Location',
+    locationIsExact: false,
+    imageUrl: `/api/storage/public-objects/${record.photoPath}`,
+    imageAlt: `Restaurant photo for ${record.name}`,
+    imageCredit: undefined,
+    imageSource: undefined,
+    googleMapsUrl: record.googleMapsUrl,
+    directoryMetadata: {
+      ...entry.directoryMetadata,
+      mainCategory: 'Restaurants',
+      subcategory: record.foodType,
+      areaDistrict: record.area,
+      areaAliases: record.areaAliases,
+      foodPreference: record.dietaryPreference,
+      rating: `${record.googleRating.toFixed(1)} / 5`,
+      ratingSource: 'Google Maps',
+      exactRestaurantPhoto: true,
+    },
+  };
 }
 
 function optionalText(value: string | null) {
@@ -84,6 +119,7 @@ function translateBangkokSpotDetails(area: string, source: string) {
 }
 
 export function buildFoodDirectory(places: BangkokMapPlace[]): GuideEntry[] {
+  const matchedAreaRestaurantIds = new Set<string>();
   const listings = new Map<string, GuideEntry>();
 
   for (const place of places) {
@@ -209,11 +245,18 @@ export function buildFoodDirectory(places: BangkokMapPlace[]): GuideEntry[] {
       },
     };
   });
+  const enrichedImportedListings = importedListings.map((entry) => mergeAreaRestaurant(entry, matchedAreaRestaurantIds));
   const importedNames = new Set([
     ...importedListings.map((entry) => normalizeName(entry.name)),
     ...bangkok400Directory.map((record) => normalizeName(record.name)),
   ]);
-  const additionalMapListings = [...listings.values()].filter((entry) => !importedNames.has(normalizeName(entry.name)));
+  const additionalMapListings: GuideEntry[] = [];
+  for (const entry of listings.values()) {
+    if (importedNames.has(normalizeName(entry.name))) continue;
+    const areaRestaurant = findAreaRestaurant(entry.name);
+    if (areaRestaurant && matchedAreaRestaurantIds.has(areaRestaurant.id)) continue;
+    additionalMapListings.push(mergeAreaRestaurant(entry, matchedAreaRestaurantIds));
+  }
 
   const bangkok400Listings: GuideEntry[] = bangkok400Directory.map((record) => ({
     id: `bangkok-spot-${record.serialNumber}`,
@@ -232,7 +275,31 @@ export function buildFoodDirectory(places: BangkokMapPlace[]): GuideEntry[] {
     },
   }));
 
-  const existingDirectoryListings = [...importedListings, ...additionalMapListings].sort((a, b) => {
+  const unmatchedAreaRestaurants = areaRestaurantRecords
+    .filter((record) => !matchedAreaRestaurantIds.has(record.id))
+    .map((record): GuideEntry => mergeAreaRestaurant({
+      id: record.id,
+      category: 'Food & drink',
+      name: record.name,
+      location: record.exactLocation,
+      locationLabel: 'Location',
+      locationIsExact: false,
+      detail: '',
+      imageUrl: `/api/storage/public-objects/${record.photoPath}`,
+      imageAlt: `Restaurant photo for ${record.name}`,
+      googleMapsUrl: record.googleMapsUrl,
+      directoryMetadata: {
+        mainCategory: 'Restaurants',
+        subcategory: record.foodType,
+        areaDistrict: record.area,
+        areaAliases: record.areaAliases,
+        foodPreference: record.dietaryPreference,
+        rating: `${record.googleRating.toFixed(1)} / 5`,
+        ratingSource: 'Google Maps',
+        exactRestaurantPhoto: true,
+      },
+    }, matchedAreaRestaurantIds));
+  const existingDirectoryListings = [...enrichedImportedListings, ...additionalMapListings, ...unmatchedAreaRestaurants].sort((a, b) => {
     if (Boolean(a.directoryMetadata) !== Boolean(b.directoryMetadata)) return a.directoryMetadata ? -1 : 1;
     return a.name.localeCompare(b.name);
   });

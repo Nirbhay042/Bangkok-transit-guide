@@ -164,6 +164,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
   function validatePhotoResolution(image: HTMLImageElement, url: string) {
     if (
       (entry.category === 'Streets & neighborhoods' || entry.category === 'Food & drink')
+      && !(entry.category === 'Food & drink' && entry.directoryMetadata?.exactRestaurantPhoto)
       && (image.naturalWidth < 700 || image.naturalHeight < 450)
     ) {
       markPhotoUnavailable(url);
@@ -263,7 +264,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
   </div>;
   const cardContent = (
     <>
-      <div className="card-top"><span className="category-label"><Icon size={13} strokeWidth={1.8} />{categoryDisplayLabel}</span>{entry.directoryMetadata && <span className="directory-type-badge">{entry.directoryMetadata.mainCategory}</span>}{!isHotel && entry.price && <span className="price-tag">{entry.price}</span>}</div>
+      <div className="card-top"><span className="category-label"><Icon size={13} strokeWidth={1.8} />{categoryDisplayLabel}</span>{entry.directoryMetadata && entry.directoryMetadata.mainCategory !== 'Restaurants' && <span className="directory-type-badge">{entry.directoryMetadata.mainCategory}</span>}{!isHotel && entry.price && <span className="price-tag">{entry.price}</span>}</div>
       {onToggleSaved && <button className={`save-place-button ${saved ? 'saved' : ''}`} onClick={onToggleSaved} aria-label={saved ? `Remove ${entry.name} from saved places` : `Save ${entry.name}`} data-testid={`button-save-${entry.id}`}><Bookmark size={15} fill={saved ? 'currentColor' : 'none'} />{saved ? 'Saved' : 'Save'}</button>}
       <h3 translate="no">{isPopularPlaceCard
         ? entry.name
@@ -297,7 +298,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
         {entry.directoryMetadata.areaDistrict && entry.locationLabel !== 'Area / district' && <p><strong>Area:</strong> {entry.directoryMetadata.areaDistrict}</p>}
         {entry.directoryMetadata.foodPreference && <p><strong>Food preference:</strong> {entry.directoryMetadata.foodPreference}</p>}
         {entry.directoryMetadata.openingHours && <p><strong>Hours:</strong> {entry.directoryMetadata.openingHours}</p>}
-        {entry.directoryMetadata.rating && <p><strong>Listing rating:</strong> {entry.directoryMetadata.rating}{entry.directoryMetadata.reviewCount ? ` (${entry.directoryMetadata.reviewCount} reviews)` : ''}</p>}
+        {entry.directoryMetadata.rating && <p><strong>{entry.directoryMetadata.ratingSource ? `${entry.directoryMetadata.ratingSource} rating:` : 'Listing rating:'}</strong> {entry.directoryMetadata.rating}{entry.directoryMetadata.reviewCount ? ` (${entry.directoryMetadata.reviewCount} reviews)` : ''}</p>}
         {!isFoodCard && (entry.directoryMetadata.serialNumber !== undefined
           || entry.directoryMetadata.servicesNotes
           || entry.directoryMetadata.phoneNumber
@@ -339,7 +340,11 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       {isHotel && onFindHotel && <button type="button" className="button-primary hotel-directory-card__find" onClick={() => onFindHotel(entry)} aria-label={`Open ${entry.name} in Google Maps`} data-testid={`button-find-hotel-${entry.id}`}><MapPin size={14} />Open in Google Maps</button>}
       {!isHotel && entry.category === 'Streets & neighborhoods' && onFindStreet && <button type="button" className="button-primary street-card__find" onClick={() => onFindStreet(entry)} aria-label={`Open ${entry.name} in Google Maps`} data-testid={`button-find-street-${entry.id}`}><MapPin size={14} />Open in Google Maps</button>}
       {!isHotel && entry.category === 'Places to see' && onFindPlace && <button type="button" className="button-primary street-card__find" onClick={() => onFindPlace(entry)} aria-label={`Open ${entry.name} in Google Maps`} data-testid={`button-find-place-${entry.id}`}><MapPin size={14} />Open in Google Maps</button>}
-      {entry.category === 'Food & drink' && onFindFood && <button type="button" className="button-primary street-card__find" onClick={() => onFindFood(entry)} aria-label={`Open ${entry.name} in Google Maps`} data-testid={`button-find-food-${entry.id}`}><MapPin size={14} />Open in Google Maps</button>}
+      {entry.category === 'Food & drink' && (entry.googleMapsUrl
+        ? <a className="button-primary street-card__find" href={entry.googleMapsUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open ${entry.name} in Google Maps`} data-testid={`link-find-food-${entry.id}`}><MapPin size={14} />Open in Google Maps</a>
+        : onFindFood
+          ? <button type="button" className="button-primary street-card__find" onClick={() => onFindFood(entry)} aria-label={`Open ${entry.name} in Google Maps`} data-testid={`button-find-food-${entry.id}`}><MapPin size={14} />Open in Google Maps</button>
+          : null)}
       {entry.category !== 'Places to see' && entry.station && <span className="station-pill"><Waves size={12} />{entry.station}</span>}
       {entry.category !== 'Places to see' && entry.link && <a className="card-link" href={entry.link} target="_blank" rel="noopener noreferrer" data-testid={`link-guide-${entry.id}`}>{entry.category === 'Hotels' ? `Official site · ${entry.officialSource ?? 'hotel information'}` : 'More information'} <ArrowUpRight size={13} /></a>}
         {!isFoodCard && !hideTravelerNotes && <>{reviewToggle}{reviewsOpen && reviewPanel}</>}
