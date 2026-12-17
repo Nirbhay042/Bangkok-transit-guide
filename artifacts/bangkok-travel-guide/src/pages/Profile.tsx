@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useAuth } from '../lib/auth-client';
 import { ArrowRight, Bookmark, LogOut, MapPin, Settings2, X } from 'lucide-react';
@@ -9,8 +9,9 @@ import { guideEntries } from '../data/guide';
 import type { GuideCategory } from '../data/guide';
 import { guideCoordinates } from '../data/coordinates';
 import { openGoogleMapsLocation } from '../lib/google-maps-url';
-import BangkokInteractiveMap from '../components/BangkokInteractiveMap';
 import './Profile.dashboard.css';
+
+const BangkokInteractiveMap = lazy(() => import('../components/BangkokInteractiveMap'));
 
 const guideCategorySlugs: Record<GuideCategory, string> = {
   Hotels: 'hotels',
@@ -112,11 +113,13 @@ export default function Profile({
       </div>}
       {!showProfileSummary && (
         <section className="profile-map-section" aria-label="Bangkok map">
-          <BangkokInteractiveMap
-            enableAddressSearch
-            mapProvider={mapProvider}
-            onOpenGuideCategory={(category) => navigate(`/guide/${guideCategorySlugs[category]}`)}
-          />
+          <Suspense fallback={<LoadingPanel label="Loading Bangkok map" />}>
+            <BangkokInteractiveMap
+              enableAddressSearch
+              mapProvider={mapProvider}
+              onOpenGuideCategory={(category) => navigate(`/guide/${guideCategorySlugs[category]}`)}
+            />
+          </Suspense>
         </section>
       )}
       <div className="profile-section-head"><div><span className="mini-label">SAVED PLACES</span><h2>Your saved places</h2></div><Link href="/">Browse the guide <ArrowRight size={15} /></Link></div>
