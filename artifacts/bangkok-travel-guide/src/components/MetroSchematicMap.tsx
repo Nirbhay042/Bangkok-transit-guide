@@ -401,7 +401,7 @@ export function MetroSchematicMap({
           y1={connector.from.y}
           x2={connector.to.x}
           y2={connector.to.y}
-          stroke="#e5e6e6"
+          stroke={embedded ? '#292d34' : '#e5e6e6'}
           strokeWidth={strokeWidth + 3}
           strokeLinecap="round"
         />

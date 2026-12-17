@@ -2280,6 +2280,42 @@ html:has(.planner-shell--metro-sections)::-webkit-scrollbar-thumb,
   }
 }
 
+/* The timing map itself uses charcoal paper; keep colored transit lines intact. */
+.planner-shell--metro-sections.metro-timings-page .metro-schematic--embedded,
+.planner-shell--metro-sections.metro-timings-page .metro-schematic__embedded-frame,
+.planner-shell--metro-sections.metro-timings-page .metro-schematic__svg--embedded {
+  background-color: #292d34;
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-schematic__svg--embedded .metro-schematic__station-halo {
+  fill: #292d34;
+  stroke: #56606c;
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-schematic__svg--embedded .metro-schematic__station-center {
+  fill: #292d34;
+  stroke: #e7edf4;
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-schematic__svg--embedded .metro-schematic__station-mark[data-station-selected="true"] .metro-schematic__station-halo {
+  fill: #292d34;
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-schematic__svg--embedded .metro-schematic__label {
+  fill: #f2f5f9;
+  stroke: #292d34;
+  stroke-width: 6px;
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-schematic__svg--embedded .metro-schematic__label-thai {
+  fill: #c5ced9;
+}
+
+.planner-shell--metro-sections.metro-timings-page .metro-schematic__svg--embedded .metro-schematic__embedded-legend text {
+  fill: #f2f5f9;
+  stroke: #292d34;
+}
+
 .planner-shell--metro-sections .metro-station-field.is-selected input {
   border-color: color-mix(in srgb, var(--station-line-color) 48%, #fff);
   border-left: 3px solid var(--station-line-color);
