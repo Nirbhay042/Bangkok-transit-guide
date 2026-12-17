@@ -3815,14 +3815,14 @@ html[data-scroll-nav] .auth-intro .language-menu { visibility: hidden; }
 .hotel-search-panel__view-tab:hover { color: var(--bkk-violet-dark); background: #f8f5fd; }
 .hotel-search-panel__view-tab.is-active { color: var(--bkk-violet-dark); border-bottom-color: var(--bkk-violet); }
 .hotel-search-panel__view-tab:focus-visible { outline: 2px solid var(--bkk-violet); outline-offset: -3px; }
-.restaurant-directory-view-tabs {
+.guide-directory-view-tabs {
   display: flex;
   width: max-content;
   max-width: 100%;
   margin: 0 0 12px;
   border-bottom: 1px solid #edf0ec;
 }
-.restaurant-directory-view-tabs .hotel-search-panel__view-tab { min-height: 42px; }
+.guide-directory-view-tabs .hotel-search-panel__view-tab { min-height: 42px; }
 .hotel-search-panel__destination {
   margin-left: auto;
   padding: 8px 12px;

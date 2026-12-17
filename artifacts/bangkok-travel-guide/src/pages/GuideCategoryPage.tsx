@@ -3,7 +3,7 @@ import { useLocation } from 'wouter';
 import { Link } from 'wouter';
 import { useAuth } from '../lib/auth-client';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowUpRight, Bookmark, Building2, LocateFixed, LoaderCircle, MapPin, Search, SlidersHorizontal, Utensils, X } from 'lucide-react';
+import { ArrowUpRight, Bookmark, Building2, Landmark, LocateFixed, LoaderCircle, MapPin, Search, SlidersHorizontal, Utensils, X } from 'lucide-react';
 import {
   getGetCurrentPremiumPassQueryKey,
   getGetSubscriptionAccessPolicyQueryKey,
@@ -267,6 +267,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [draftStreetPart, setDraftStreetPart] = useState('all');
   const [streetAreaFilter, setStreetAreaFilter] = useState('all');
   const [draftStreetAreaFilter, setDraftStreetAreaFilter] = useState('all');
+  const [streetSavedOnly, setStreetSavedOnly] = useState(false);
   const [popularPlaceSearchInput, setPopularPlaceSearchInput] = useState('');
   const [popularPlaceSearch, setPopularPlaceSearch] = useState('');
   const [selectedPopularPlaceSearchId, setSelectedPopularPlaceSearchId] = useState<string | null>(null);
@@ -275,6 +276,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [draftPopularPlacePart, setDraftPopularPlacePart] = useState('all');
   const [popularPlaceAreaFilter, setPopularPlaceAreaFilter] = useState('all');
   const [draftPopularPlaceAreaFilter, setDraftPopularPlaceAreaFilter] = useState('all');
+  const [popularPlaceSavedOnly, setPopularPlaceSavedOnly] = useState(false);
   const [refreshShuffleSeed] = useState(getShuffleSeedForDocument);
   const [nearbyPosition, setNearbyPosition] = useState<[number, number] | null>(null);
   const [nearbyCategory, setNearbyCategory] = useState<'hotels' | 'food' | 'streets' | 'places' | null>(null);
@@ -540,9 +542,10 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       ...(!entry.imageUrl && !entry.galleryImages?.length ? curatedPlacePhotos[entry.id] : {}),
       position: guideCoordinates[entry.id] ?? entry.position,
     }))
+    .filter((entry) => !streetSavedOnly || favoriteIds.has(entry.id))
     .filter((entry) => selectedStreetPart === 'all' || streetPartById[entry.id] === selectedStreetPart)
     .filter((entry) => streetAreaFilter === 'all' || entry.location === streetAreaFilter),
-  [entries, selectedStreetPart, streetAreaFilter]);
+  [entries, favoriteIds, selectedStreetPart, streetAreaFilter, streetSavedOnly]);
   const streetSearchSuggestions = useMemo(
     () => rankSearchSuggestions(
       streetSearchCandidates,
@@ -585,6 +588,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const popularPlaceCandidateListings = useMemo(
     () => entries
       .filter((entry) => entry.category === 'Places to see')
+      .filter((entry) => !popularPlaceSavedOnly || favoriteIds.has(entry.id))
       .filter((entry) => selectedPopularPlacePart === 'all' || popularPlacePartById[entry.id] === selectedPopularPlacePart)
       .filter((entry) => popularPlaceAreaFilter === 'all' || entry.location === popularPlaceAreaFilter)
       .map((entry) => ({
@@ -592,7 +596,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         ...(!entry.imageUrl && !entry.galleryImages?.length ? curatedPlacePhotos[entry.id] : {}),
         position: guideCoordinates[entry.id] ?? entry.position,
       })),
-    [entries, popularPlaceAreaFilter, selectedPopularPlacePart],
+    [entries, favoriteIds, popularPlaceAreaFilter, popularPlaceSavedOnly, selectedPopularPlacePart],
   );
   const popularPlaceListings = useMemo(() => {
     const query = popularPlaceSearch.trim().toLocaleLowerCase();
@@ -774,6 +778,26 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     }
     setFoodSavedOnly(true);
     setFoodResultLimit(12);
+  }
+
+  function openSavedMarkets() {
+    if (!isSignedIn) {
+      const redirectUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      navigate(`/sign-in?redirect_url=${encodeURIComponent(redirectUrl)}`);
+      return;
+    }
+    setStreetSavedOnly(true);
+    setStreetResultLimit(24);
+  }
+
+  function openSavedAttractions() {
+    if (!isSignedIn) {
+      const redirectUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      navigate(`/sign-in?redirect_url=${encodeURIComponent(redirectUrl)}`);
+      return;
+    }
+    setPopularPlaceSavedOnly(true);
+    setPopularPlaceResultLimit(24);
   }
 
   function selectHotelSearch(suggestion: DirectorySearchSuggestion) {
@@ -1257,7 +1281,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         {limitsEnabled && !premiumUnlocked && <p className="premium-free-limit-note" role="status">
           {`The first ${freeLimits?.eat ?? 50} restaurant listings are free. Other listings are Premium.`}
         </p>}
-        <div className="restaurant-directory-view-tabs">
+        <div className="guide-directory-view-tabs">
           <div className="hotel-search-panel__view-tabs" role="group" aria-label="Filter restaurant listings">
             <button
               type="button"
@@ -1399,6 +1423,26 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         {limitsEnabled && !premiumUnlocked && <p className="premium-free-limit-note" role="status">
           {`The first ${freeLimits?.markets ?? 50} markets are free. Other listings are Premium.`}
         </p>}
+        <div className="guide-directory-view-tabs">
+          <div className="hotel-search-panel__view-tabs" role="group" aria-label="Filter market listings">
+            <button
+              type="button"
+              className={`hotel-search-panel__view-tab${streetSavedOnly ? '' : ' is-active'}`}
+              aria-pressed={!streetSavedOnly}
+              onClick={() => { setStreetSavedOnly(false); setStreetResultLimit(24); }}
+            >
+              <MapPin size={15} />All markets
+            </button>
+            <button
+              type="button"
+              className={`hotel-search-panel__view-tab${streetSavedOnly ? ' is-active' : ''}`}
+              aria-pressed={streetSavedOnly}
+              onClick={openSavedMarkets}
+            >
+              <Bookmark size={15} />Saved markets
+            </button>
+          </div>
+        </div>
         <section className="eat-directory-toolbar" aria-label="Find Bangkok markets and streets">
           <DirectoryAutocomplete
             value={streetSearchInput}
@@ -1490,14 +1534,46 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             />;
           })}
         </section> : <div className="hotel-directory-empty">
-          <strong>No streets match that filter.</strong>
-          <p>Try another street name, area or highlight.</p>
+          <strong>
+            {streetSavedOnly
+              ? favoriteQuery.isLoading
+                ? 'Loading saved markets…'
+                : favoriteQuery.isError
+                  ? 'Saved markets are unavailable right now.'
+                  : 'No saved markets match these filters.'
+              : 'No streets match that filter.'}
+          </strong>
+          <p>
+            {streetSavedOnly && !favoriteQuery.isLoading && !favoriteQuery.isError
+              ? 'Use Save on a market card to add it to this list.'
+              : 'Try another street name, area or highlight.'}
+          </p>
         </div>}
         {streetListings.length > streetResultLimit && <button className="hotel-show-more" type="button" onClick={() => setStreetResultLimit((limit) => limit + 24)}>Show more streets</button>}
       </> : category === 'Places to see' ? <>
         {limitsEnabled && !premiumUnlocked && <p className="premium-free-limit-note" role="status">
           {`The first ${freeLimits?.attractions ?? 10} attractions are free. Other listings are Premium.`}
         </p>}
+        <div className="guide-directory-view-tabs">
+          <div className="hotel-search-panel__view-tabs" role="group" aria-label="Filter attraction listings">
+            <button
+              type="button"
+              className={`hotel-search-panel__view-tab${popularPlaceSavedOnly ? '' : ' is-active'}`}
+              aria-pressed={!popularPlaceSavedOnly}
+              onClick={() => { setPopularPlaceSavedOnly(false); setPopularPlaceResultLimit(24); }}
+            >
+              <Landmark size={15} />All attractions
+            </button>
+            <button
+              type="button"
+              className={`hotel-search-panel__view-tab${popularPlaceSavedOnly ? ' is-active' : ''}`}
+              aria-pressed={popularPlaceSavedOnly}
+              onClick={openSavedAttractions}
+            >
+              <Bookmark size={15} />Saved attractions
+            </button>
+          </div>
+        </div>
         <section className="eat-directory-toolbar" aria-label="Find a Bangkok popular place">
           <DirectoryAutocomplete
             value={popularPlaceSearchInput}
@@ -1589,8 +1665,20 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             />;
           })}
         </section> : <div className="hotel-directory-empty">
-          <strong>No places match that search or category.</strong>
-          <p>Try another place name or category.</p>
+          <strong>
+            {popularPlaceSavedOnly
+              ? favoriteQuery.isLoading
+                ? 'Loading saved attractions…'
+                : favoriteQuery.isError
+                  ? 'Saved attractions are unavailable right now.'
+                  : 'No saved attractions match these filters.'
+              : 'No places match that search or category.'}
+          </strong>
+          <p>
+            {popularPlaceSavedOnly && !favoriteQuery.isLoading && !favoriteQuery.isError
+              ? 'Use Save on an attraction card to add it to this list.'
+              : 'Try another place name or category.'}
+          </p>
         </div>}
         {popularPlaceListings.length > popularPlaceResultLimit && <button className="hotel-show-more" type="button" onClick={() => setPopularPlaceResultLimit((limit) => limit + 24)}>Show more places</button>}
       </> : <section className="guide-grid" aria-label={`${category} recommendations`}>
