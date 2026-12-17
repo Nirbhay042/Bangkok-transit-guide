@@ -11987,9 +11987,9 @@ main[style*="min-height: 100dvh"] {
     grid-template-columns: minmax(0, 1fr);
   }
   .guide-grid--popular-places > .guide-card.guide-card--popular-place:not(.guide-card--reviews-open) {
-    height: 600px;
-    min-height: 600px;
-    max-height: 600px;
+    height: 660px;
+    min-height: 660px;
+    max-height: 660px;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 180px minmax(0, 1fr);
   }
@@ -12013,8 +12013,8 @@ main[style*="min-height: 100dvh"] {
     max-height: 180px;
   }
   .guide-grid--popular-places > .guide-card.guide-card--popular-place[data-testid="card-guide-wat-arun"]:not(.guide-card--reviews-open) {
-    height: 630px;
-    min-height: 630px;
-    max-height: 630px;
+    height: 690px;
+    min-height: 690px;
+    max-height: 690px;
   }
 }
