@@ -2287,28 +2287,17 @@ html:has(.planner-shell--metro-sections)::-webkit-scrollbar-thumb,
   background-color: transparent;
 }
 
-.planner-shell--metro-sections.metro-timings-page .metro-timings-map-wrap,
+.planner-shell--metro-sections.metro-timings-page .metro-timings-map-wrap {
+  background: rgb(36 42 51 / 92%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  backdrop-filter: blur(18px) saturate(135%);
+}
+
 .planner-shell--metro-sections.metro-timings-page .metro-timings-map-frame,
 .planner-shell--metro-sections.metro-timings-page .metro-timings-map-viewport,
-.planner-shell--metro-sections.metro-timings-page .metro-timings-map-fit {
-  background: #242a33;
-}
-
+.planner-shell--metro-sections.metro-timings-page .metro-timings-map-fit,
 .planner-shell--metro-sections.metro-timings-page .metro-timings-map-canvas {
-  background:
-    radial-gradient(ellipse at 16% 8%, rgb(161 190 230 / 27%), transparent 48%),
-    radial-gradient(ellipse at 88% 88%, rgb(114 144 190 / 20%), transparent 52%),
-    linear-gradient(145deg, rgb(255 255 255 / 11%) 0%, rgb(255 255 255 / 3%) 44%, rgb(7 12 20 / 17%) 100%),
-    #242a33;
-}
-
-.planner-shell--metro-sections.metro-timings-page .metro-timings-map-canvas::before {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  background: linear-gradient(112deg, rgb(219 232 252 / 14%), transparent 32%, transparent 72%, rgb(190 214 245 / 7%));
-  content: "";
-  pointer-events: none;
+  background: transparent;
 }
 
 @media (max-width: 760px) {
