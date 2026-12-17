@@ -120,6 +120,7 @@ function GoogleButton({
 
 export function FirebaseSignInForm({ redirectUrl }: { redirectUrl: string }) {
   const auth = getFirebaseAuth();
+  const resetModeRequested = new URLSearchParams(window.location.search).get("mode") === "forgot";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -136,8 +137,8 @@ export function FirebaseSignInForm({ redirectUrl }: { redirectUrl: string }) {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => onAuthStateChanged(auth, (user) => {
-    if (user?.emailVerified) window.location.assign(redirectUrl);
-  }), [auth, redirectUrl]);
+    if (user?.emailVerified && !resetModeRequested) window.location.assign(redirectUrl);
+  }), [auth, redirectUrl, resetModeRequested]);
 
   const handleSignIn = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

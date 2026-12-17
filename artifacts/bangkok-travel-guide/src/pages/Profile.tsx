@@ -1,14 +1,11 @@
 import { lazy, Suspense, useState } from 'react';
-import { Link, useLocation } from 'wouter';
+import { useLocation } from 'wouter';
 import { useAuth } from '../lib/auth-client';
-import { ArrowRight, Bookmark, LogOut, MapPin, Settings2, X } from 'lucide-react';
-import { useGetProfile, useListFavorites, useListMapSavedLocations, useRemoveFavorite, useRemoveMapSavedLocation, useSaveProfile, getGetProfileQueryKey, getListFavoritesQueryKey, getListMapSavedLocationsQueryKey } from '@workspace/api-client-react';
+import { ArrowRight, LogOut, Settings2 } from 'lucide-react';
+import { useGetProfile, useSaveProfile, getGetProfileQueryKey } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { AppShell, ErrorPanel, LoadingPanel, SignInNudge } from '../components/AppShell';
-import { guideEntries } from '../data/guide';
 import type { GuideCategory } from '../data/guide';
-import { guideCoordinates } from '../data/coordinates';
-import { openGoogleMapsLocation } from '../lib/google-maps-url';
 import './Profile.dashboard.css';
 
 const BangkokInteractiveMap = lazy(() => import('../components/BangkokInteractiveMap'));
@@ -32,17 +29,11 @@ export default function Profile({
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
   const profile = useGetProfile({ query: { enabled: !!isSignedIn, queryKey: getGetProfileQueryKey() }, request: { credentials: 'include' } });
-  const favorites = useListFavorites({ query: { enabled: !!isSignedIn, queryKey: getListFavoritesQueryKey() }, request: { credentials: 'include' } });
-  const savedMapLocations = useListMapSavedLocations({ query: { enabled: !!isSignedIn, queryKey: getListMapSavedLocationsQueryKey() }, request: { credentials: 'include' } });
-  const removeFavorite = useRemoveFavorite({ request: { credentials: 'include' } });
-  const removeMapSavedLocation = useRemoveMapSavedLocation({ request: { credentials: 'include' } });
   const saveProfile = useSaveProfile({ request: { credentials: 'include' } });
   const [editing, setEditing] = useState(false);
   const [displayName, setDisplayName] = useState('');
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState('');
-  const savedIds = favorites.data?.favorites ?? [];
-  const savedEntries = savedIds.map((favorite) => guideEntries.find((entry) => entry.id === favorite.placeId)).filter(Boolean);
   const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   async function handleSignOut() {
@@ -55,30 +46,6 @@ export default function Profile({
       setSignOutError('Could not sign out. Please try again.');
       setSigningOut(false);
     }
-  }
-
-  function openGuideFavoriteOnMap(entry: NonNullable<(typeof savedEntries)[number]>) {
-    const position = entry.position ?? guideCoordinates[entry.id];
-    const searchQuery = [entry.name, entry.location, 'Bangkok', 'Thailand']
-      .filter((part) => part && part !== 'Location not provided')
-      .join(', ')
-      .slice(0, 160);
-    openGoogleMapsLocation({
-      name: entry.name,
-      address: entry.location,
-      searchQuery,
-      ...(position ? { position } : {}),
-    });
-  }
-
-  function openMapSavedLocationOnMap(saved: NonNullable<typeof savedMapLocations.data>['locations'][number]) {
-    const position: [number, number] = [saved.latitude, saved.longitude];
-    openGoogleMapsLocation({
-      name: saved.name,
-      address: saved.address,
-      searchQuery: [saved.name, saved.address].filter(Boolean).join(', ').slice(0, 160),
-      position,
-    });
   }
 
   if (!isLoaded) return <div className="page-shell"><LoadingPanel /></div>;
@@ -122,43 +89,6 @@ export default function Profile({
           </Suspense>
         </section>
       )}
-      <div className="profile-section-head"><div><span className="mini-label">SAVED PLACES</span><h2>Your saved places</h2></div><Link href="/">Browse the guide <ArrowRight size={15} /></Link></div>
-      {favorites.isLoading || savedMapLocations.isLoading
-        ? <LoadingPanel label="Loading saved places" />
-        : favorites.isError || savedMapLocations.isError
-          ? <ErrorPanel message="Saved places did not load." retry={() => { void favorites.refetch(); void savedMapLocations.refetch(); }} />
-          : savedEntries.length || (savedMapLocations.data?.locations.length ?? 0) > 0
-            ? <div className="saved-grid">
-              {savedEntries.map((entry) => <div className="saved-place" key={entry!.id}>
-                <button type="button" className="saved-place__open" onClick={() => openGuideFavoriteOnMap(entry!)} aria-label={`Open ${entry!.name} in Google Maps`} title="Open in Google Maps" data-testid={`button-open-saved-guide-${entry!.id}`}>
-                  <Bookmark size={15} /><span><b>{entry!.name}</b><small>{entry!.location}</small></span>
-                </button>
-                <button
-                  type="button"
-                  className="saved-place__remove"
-                  aria-label={`Remove ${entry!.name} from saved places`}
-                  title="Remove from saved places"
-                  onClick={() => removeFavorite.mutate({ placeId: entry!.id }, {
-                    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: getListFavoritesQueryKey() }); },
-                  })}
-                ><X size={16} /></button>
-              </div>)}
-              {(savedMapLocations.data?.locations ?? []).map((saved) => <div className="saved-place" key={`map-${saved.locationId}`}>
-                <button type="button" className="saved-place__open" onClick={() => openMapSavedLocationOnMap(saved)} aria-label={`Open ${saved.name} in Google Maps`} title="Open in Google Maps" data-testid={`button-open-saved-map-location-${saved.locationId}`}>
-                  <MapPin size={15} /><span><b>{saved.name}</b><small>{saved.address || saved.category}</small></span>
-                </button>
-                <button
-                  type="button"
-                  className="saved-place__remove"
-                  aria-label={`Remove ${saved.name} from saved places`}
-                  title="Remove from saved places"
-                  onClick={() => removeMapSavedLocation.mutate({ locationId: saved.locationId }, {
-                    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: getListMapSavedLocationsQueryKey() }); },
-                  })}
-                ><X size={16} /></button>
-              </div>)}
-            </div>
-            : <div className="empty-panel"><Bookmark size={20} /><h3>No saved places yet.</h3><p>Save hotels, restaurants and map locations from the guide.</p><Link className="button-secondary" href="/">Browse the guide <ArrowRight size={14} /></Link></div>}
       {showProfileSummary && (
         <section className="profile-signout-section" aria-label="Account">
           <div>
