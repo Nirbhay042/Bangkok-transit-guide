@@ -456,6 +456,7 @@ export default function Trips() {
                       <label htmlFor="input-trip-interests">Interests</label>
                       <input
                         id="input-trip-interests"
+                        autoComplete="off"
                         placeholder="temples, street food, markets"
                         maxLength={600}
                         {...plannerForm.register("interests")}

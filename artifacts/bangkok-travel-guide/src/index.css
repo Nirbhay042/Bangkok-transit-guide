@@ -9030,6 +9030,16 @@ main[style*="min-height: 100dvh"] {
   box-shadow: 0 14px 34px rgb(30 43 77 / 16%);
 }
 
+.trip-builder-grid:has(.trip-interest-picker) .trip-builder-fields {
+  position: relative;
+  z-index: 2;
+}
+
+.trip-builder-grid:has(.trip-interest-picker) .trip-builder-aside {
+  position: relative;
+  z-index: 1;
+}
+
 .trip-interest-picker__hint {
   margin: 0;
   color: var(--guide-copy);
@@ -11387,6 +11397,10 @@ main[style*="min-height: 100dvh"] {
   border-radius: 11px;
   background: #fbfcff;
   box-shadow: 0 16px 35px #1c285024;
+}
+.planner-shell--trip-page .trip-location-input-wrap input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
 }
 .planner-shell--trip-page .trip-location-suggestion:hover { background: #edf1fb; }
 .planner-shell--trip-page .trip-interest-chip {
