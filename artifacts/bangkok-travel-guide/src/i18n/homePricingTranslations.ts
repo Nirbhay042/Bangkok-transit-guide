@@ -16,7 +16,7 @@ type PricingCopy = {
 
 export const homePricingTranslations: Record<AppLocale, PricingCopy> = {
   'en-GB': {
-    pricingNav: 'Pricing',
+    pricingNav: 'Premium',
     aboutNav: 'About',
     eyebrow: 'Premium · one-time 7-day pass',
     heading: 'Access all website features for 7 days',
@@ -32,7 +32,7 @@ export const homePricingTranslations: Record<AppLocale, PricingCopy> = {
     notice: 'Sign in to review the secure checkout.',
   },
   hi: {
-    pricingNav: 'कीमत',
+    pricingNav: 'Premium',
     aboutNav: 'परिचय',
     eyebrow: 'Premium · एक बार का 7-दिन पास',
     heading: '7 दिनों तक वेबसाइट की सभी सुविधाएँ इस्तेमाल करें',
@@ -48,7 +48,7 @@ export const homePricingTranslations: Record<AppLocale, PricingCopy> = {
     notice: 'सुरक्षित चेकआउट देखने के लिए साइन इन करें।',
   },
   de: {
-    pricingNav: 'Preise',
+    pricingNav: 'Premium',
     aboutNav: 'Über uns',
     eyebrow: 'Premium · einmaliger 7-Tage-Pass',
     heading: 'Zugriff auf alle Website-Funktionen für 7 Tage',
@@ -64,7 +64,7 @@ export const homePricingTranslations: Record<AppLocale, PricingCopy> = {
     notice: 'Melden Sie sich an, um den sicheren Checkout zu prüfen.',
   },
   th: {
-    pricingNav: 'ราคา',
+    pricingNav: 'Premium',
     aboutNav: 'เกี่ยวกับเรา',
     eyebrow: 'Premium · บัตรใช้งาน 7 วัน ชำระครั้งเดียว',
     heading: 'ใช้ฟีเจอร์ทั้งหมดของเว็บไซต์ได้นาน 7 วัน',
@@ -80,7 +80,7 @@ export const homePricingTranslations: Record<AppLocale, PricingCopy> = {
     notice: 'ลงชื่อเข้าใช้เพื่อตรวจสอบการชำระเงินที่ปลอดภัย',
   },
   ja: {
-    pricingNav: '料金',
+    pricingNav: 'Premium',
     aboutNav: '概要',
     eyebrow: 'Premium · 7日間パス（1回払い）',
     heading: '7日間、ウェブサイトの全機能を利用',
@@ -96,7 +96,7 @@ export const homePricingTranslations: Record<AppLocale, PricingCopy> = {
     notice: '安全な決済内容を確認するにはサインインしてください。',
   },
   ko: {
-    pricingNav: '요금',
+    pricingNav: 'Premium',
     aboutNav: '소개',
     eyebrow: 'Premium · 7일 이용권(1회 결제)',
     heading: '7일 동안 웹사이트의 모든 기능 이용',
@@ -112,7 +112,7 @@ export const homePricingTranslations: Record<AppLocale, PricingCopy> = {
     notice: '안전한 결제를 확인하려면 로그인하세요.',
   },
   'zh-CN': {
-    pricingNav: '价格',
+    pricingNav: 'Premium',
     aboutNav: '关于',
     eyebrow: 'Premium · 一次性购买 7 天通行证',
     heading: '7 天内使用网站全部功能',
@@ -128,7 +128,7 @@ export const homePricingTranslations: Record<AppLocale, PricingCopy> = {
     notice: '请登录以查看安全结账内容。',
   },
   'zh-TW': {
-    pricingNav: '價格',
+    pricingNav: 'Premium',
     aboutNav: '關於',
     eyebrow: 'Premium · 一次購買 7 天通行證',
     heading: '7 天內使用網站的所有功能',
@@ -144,7 +144,7 @@ export const homePricingTranslations: Record<AppLocale, PricingCopy> = {
     notice: '請登入以查看安全結帳內容。',
   },
   id: {
-    pricingNav: 'Harga',
+    pricingNav: 'Premium',
     aboutNav: 'Tentang',
     eyebrow: 'Premium · akses 7 hari, bayar sekali',
     heading: 'Akses semua fitur situs selama 7 hari',
@@ -160,7 +160,7 @@ export const homePricingTranslations: Record<AppLocale, PricingCopy> = {
     notice: 'Masuk untuk meninjau checkout yang aman.',
   },
   vi: {
-    pricingNav: 'Giá',
+    pricingNav: 'Premium',
     aboutNav: 'Giới thiệu',
     eyebrow: 'Premium · gói 7 ngày, thanh toán một lần',
     heading: 'Truy cập mọi tính năng trong 7 ngày',
@@ -176,7 +176,7 @@ export const homePricingTranslations: Record<AppLocale, PricingCopy> = {
     notice: 'Hãy đăng nhập để xem lại trang thanh toán an toàn.',
   },
   ru: {
-    pricingNav: 'Цены',
+    pricingNav: 'Premium',
     aboutNav: 'О проекте',
     eyebrow: 'Premium · разовый доступ на 7 дней',
     heading: 'Все функции сайта доступны 7 дней',

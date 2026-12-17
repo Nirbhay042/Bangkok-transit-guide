@@ -102,7 +102,7 @@ function HomeStyleMobileNavbar({ isTraveler, currentPath, customHeaderLinks, sit
         <Link href="/" onClick={() => setMenuOpen(false)}>Home</Link>
         <a href="/#homepage-features" onClick={(event) => { event.preventDefault(); goToHomeSection('homepage-features'); }}>Features</a>
         <a href="/#attractions" onClick={(event) => { event.preventDefault(); goToHomeSection('attractions'); }}>Attractions</a>
-        <a href="/#pricing" onClick={(event) => { event.preventDefault(); goToHomeSection('pricing'); }}>Pricing</a>
+        <a href="/#pricing" onClick={(event) => { event.preventDefault(); goToHomeSection('pricing'); }}>Premium</a>
         <Link href="/about" onClick={() => setMenuOpen(false)} aria-current={currentPath === '/about' ? 'page' : undefined}>About</Link>
         {customHeaderLinks.map((link) => <CustomNavigationLink key={`${link.label}-${link.href}`} link={link} onClick={() => setMenuOpen(false)} />)}
         <Link className="home-mobile-menu-link" href="/plan-a-trip" onClick={() => setMenuOpen(false)}>Plan a trip</Link>
