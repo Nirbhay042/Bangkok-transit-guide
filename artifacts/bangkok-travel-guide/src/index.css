@@ -6164,11 +6164,11 @@ main[style*="min-height: 100dvh"] {
   .traveler-hub-content { width: 100%; padding-top: 23px; }
 }
 
-/* Give Eat cards a uniform frame while keeping every detail reachable. */
+/* Keep restaurant cards compact without clipping their details or rating controls. */
 .guide-card.guide-card--food {
   box-sizing: border-box;
   height: auto;
-  min-height: 460px;
+  min-height: 400px;
   grid-template-rows: auto auto;
   gap: 10px;
   padding: 10px;
@@ -6180,19 +6180,19 @@ main[style*="min-height: 100dvh"] {
   scrollbar-width: none;
 }
 .guide-card--food .guide-card--horizontal__media {
-  height: auto;
-  min-height: 300px;
+  height: 320px;
+  min-height: 320px;
   align-self: stretch;
 }
 .guide-card--food .guide-card--horizontal__gallery {
-  height: auto;
-  min-height: 300px;
+  height: 100%;
+  min-height: 320px;
 }
 .guide-card--food .guide-card--horizontal__gallery .guide-card-photo,
 .guide-card--food .guide-card--horizontal__media > .guide-card-photo,
 .guide-card--food .guide-card--horizontal__photo-placeholder {
-  height: auto;
-  min-height: 300px;
+  height: 100%;
+  min-height: 0;
 }
 .guide-card--food .guide-card--horizontal__gallery .guide-card-photo {
   flex: 1 1 auto;
@@ -6273,7 +6273,7 @@ main[style*="min-height: 100dvh"] {
 .guide-card--food.guide-card--rating-open,
 .guide-card--food:has(.establishment-directory-meta__more[open]) {
   height: auto;
-  min-height: 460px;
+  min-height: 0;
   overflow: visible;
   grid-template-rows: auto auto;
 }
@@ -6293,7 +6293,7 @@ main[style*="min-height: 100dvh"] {
 @media (max-width: 760px) {
   .guide-card.guide-card--food {
     height: auto;
-    min-height: 560px;
+    min-height: 0;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 140px auto auto;
     gap: 8px;
@@ -6316,7 +6316,7 @@ main[style*="min-height: 100dvh"] {
   .guide-card--food.guide-card--rating-open,
   .guide-card--food:has(.establishment-directory-meta__more[open]) {
     height: auto;
-    min-height: 560px;
+    min-height: 0;
     grid-template-rows: 140px auto auto;
   }
   .guide-card--food.guide-card--reviews-open .guide-card--horizontal__media,
