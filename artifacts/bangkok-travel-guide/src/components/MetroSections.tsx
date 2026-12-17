@@ -26,6 +26,7 @@ import {
   type MetroWorkbookRoute,
 } from '../data/metro-route-workbook';
 import { trackAnalyticsFeature } from '../lib/siteAnalyticsEvents';
+import { useConnectionStatus } from '../lib/connectionStatus';
 import {
   buildMetroPlannerLines,
   buildMetroStationOptions,
@@ -466,9 +467,8 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const [isMapZooming, setIsMapZooming] = useState(false);
   const [selectedFrom, setSelectedFrom] = useState<Station | null>(() => getInitialStationFromQuery('from'));
   const [selectedTo, setSelectedTo] = useState<Station | null>(() => getInitialStationFromQuery('to'));
-  const [isOnline, setIsOnline] = useState(() => (
-    typeof navigator === 'undefined' ? true : navigator.onLine
-  ));
+  const connectionStatus = useConnectionStatus();
+  const isOnline = connectionStatus !== 'offline';
   const infoGuideFrameRef = useRef<HTMLIFrameElement>(null);
   const [infoGuideHeight, setInfoGuideHeight] = useState(720);
   const [infoStationChoices, setInfoStationChoices] = useState<{
@@ -496,15 +496,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
     startExpanded: boolean;
     moved: boolean;
   } | null>(null);
-  useEffect(() => {
-    const updateOnlineStatus = () => setIsOnline(navigator.onLine);
-    window.addEventListener('online', updateOnlineStatus);
-    window.addEventListener('offline', updateOnlineStatus);
-    return () => {
-      window.removeEventListener('online', updateOnlineStatus);
-      window.removeEventListener('offline', updateOnlineStatus);
-    };
-  }, []);
   useEffect(() => {
     if (section !== 'info') return;
     setInfoStationChoices({

@@ -4,6 +4,7 @@ import {
   type ErrorInfo,
   type ReactNode,
 } from 'react';
+import { useConnectionStatus } from '../lib/connectionStatus';
 
 export interface ErrorFallbackProps {
   error: Error;
@@ -36,7 +37,7 @@ function toError(value: unknown): Error {
 }
 
 function DefaultFallback({ resetError }: ErrorFallbackProps) {
-  const offline = typeof navigator !== 'undefined' && !navigator.onLine;
+  const offline = useConnectionStatus() === 'offline';
   return (
     <main className="min-h-screen w-full flex items-center justify-center bg-gray-50 p-6" role="alert" data-testid="app-error-fallback">
       <div className="max-w-lg w-full text-center">

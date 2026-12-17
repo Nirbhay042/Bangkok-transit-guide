@@ -16,13 +16,32 @@ type NetworkInformation = Navigator & {
 };
 
 function getConnectionStatus(): ConnectionStatus {
-  if (typeof navigator === 'undefined' || !navigator.onLine) return 'offline';
+  if (typeof navigator === 'undefined') return null;
   const connection = (navigator as NetworkInformation).connection;
   return connection?.effectiveType === 'slow-2g'
     || connection?.effectiveType === '2g'
     || (typeof connection?.downlink === 'number' && connection.downlink > 0 && connection.downlink < 0.5)
     ? 'unstable'
     : null;
+}
+
+async function canReachApi(): Promise<boolean> {
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 4_000);
+  try {
+    // navigator.onLine is only a browser hint. A response (including an API
+    // error response) confirms that the device can still reach the service.
+    await fetch('/api/healthz', {
+      cache: 'no-store',
+      credentials: 'omit',
+      signal: controller.signal,
+    });
+    return true;
+  } catch {
+    return false;
+  } finally {
+    window.clearTimeout(timeout);
+  }
 }
 
 export function isConnectionFailure(error: unknown): boolean {
@@ -55,12 +74,38 @@ export function reportConnectionRestored(): void {
 }
 
 export function useConnectionStatus(): ConnectionStatus {
-  const [status, setStatus] = useState<ConnectionStatus>(getConnectionStatus);
+  const [status, setStatus] = useState<ConnectionStatus>(() => (
+    typeof navigator === 'undefined' || navigator.onLine ? getConnectionStatus() : null
+  ));
 
   useEffect(() => {
+    let active = true;
+    let checkVersion = 0;
     const connection = (navigator as NetworkInformation).connection;
-    const refresh = () => setStatus(getConnectionStatus());
-    const onIssue = () => setStatus(navigator.onLine ? 'unstable' : 'offline');
+    const refresh = () => {
+      const version = ++checkVersion;
+      if (navigator.onLine) {
+        setStatus(getConnectionStatus());
+        return;
+      }
+
+      // Wait for a real reachability check before blocking pages or saying
+      // that the visitor is offline.
+      setStatus(null);
+      void canReachApi().then((reachable) => {
+        if (!active || version !== checkVersion) return;
+        setStatus(reachable
+          ? getConnectionStatus()
+          : navigator.onLine ? getConnectionStatus() : 'offline');
+      });
+    };
+    const onIssue = () => {
+      if (navigator.onLine) {
+        setStatus('unstable');
+        return;
+      }
+      refresh();
+    };
 
     window.addEventListener('offline', refresh);
     window.addEventListener('online', refresh);
@@ -68,6 +113,8 @@ export function useConnectionStatus(): ConnectionStatus {
     window.addEventListener(CONNECTION_RESTORED_EVENT, refresh);
     connection?.addEventListener?.('change', refresh);
     return () => {
+      active = false;
+      checkVersion += 1;
       window.removeEventListener('offline', refresh);
       window.removeEventListener('online', refresh);
       window.removeEventListener(CONNECTION_ISSUE_EVENT, onIssue);

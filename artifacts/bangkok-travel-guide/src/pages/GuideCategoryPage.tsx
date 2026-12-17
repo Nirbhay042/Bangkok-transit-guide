@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'wouter';
 import { Link } from 'wouter';
 import { useAuth } from '../lib/auth-client';
@@ -21,7 +21,6 @@ import { DirectoryAutocomplete, type DirectorySearchSuggestion } from '../compon
 import { GuideCard } from '../components/GuideCard';
 import { HotelListingCard } from '../components/HotelListingCard';
 import HotelVideoDirectory, { type HotelVideoListing } from '../components/HotelVideoDirectory';
-import { MetroMapPlanner } from '../components/MetroMapPlanner';
 import { PremiumLockedCard, PremiumUnlockDialog, type LockedPremiumItem } from '../components/PremiumUnlock';
 import { SeoFaqSection } from '../components/SeoFaqSection';
 import { buildHotelDirectory, hasHotelRateSnapshot, type HotelDirectoryListing } from '../data/hotel-directory';
@@ -39,6 +38,10 @@ import { popularPlaceParts, popularPlacePartById } from '../data/popular-place-p
 import { fetchBangkokHotels, fetchBangkokMapPlaces, getCachedBangkokHotels, getCachedBangkokMapPlaces } from '../lib/overpass-hotels';
 import { openGoogleMapsLocation } from '../lib/google-maps-url';
 import { trackAnalyticsFeature } from '../lib/siteAnalyticsEvents';
+
+const MetroMapPlanner = lazy(() => import('../components/MetroMapPlanner').then((module) => ({
+  default: module.MetroMapPlanner,
+})));
 
 const categoryIntro: Record<GuideCategory, string> = {
   Hotels: '',
@@ -1256,7 +1259,9 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               <button type="button" className="eat-directory-filter__clear" onClick={clearFoodFilters}>Clear filters</button>
             </div>}
       </> : category === 'Metro & transit' ? <>
-        <MetroMapPlanner />
+        <Suspense fallback={<p role="status">Loading Metro map…</p>}>
+          <MetroMapPlanner />
+        </Suspense>
       </> : category === 'Streets & neighborhoods' ? <>
         {limitsEnabled && !premiumUnlocked && <p className="premium-free-limit-note" role="status">
           {`The first ${freeLimits?.markets ?? 50} markets are free. Other listings are Premium.`}

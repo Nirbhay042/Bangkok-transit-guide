@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { Link, Route, Router as WouterRouter, Switch, useLocation } from 'wouter';
-import Profile from './pages/Profile';
 import { ErrorBoundary, type ErrorFallbackProps } from './components/error-boundary';
 import { ConnectionStatusNotice } from './components/ConnectionStatusNotice';
 import { FirebaseAuthProvider, useAuth } from './lib/auth-client';
@@ -35,6 +34,7 @@ const TermsOfUsePage = lazy(() => import('./pages/TermsOfUse'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const FeedbackPage = lazy(() => import('./pages/FeedbackPage'));
 const ManagedContentPage = lazy(() => import('./pages/ManagedContentPage'));
+const Profile = lazy(() => import('./pages/Profile'));
 const GuideEntryDetailsPage = lazy(() => import('./pages/GuideEntryDetailsPage').then((module) => ({ default: module.GuideEntryDetailsPage })));
 const FirebaseSignInForm = lazy(() => import('./pages/FirebaseAuthFlows').then((module) => ({ default: module.FirebaseSignInForm })));
 const FirebaseSignUpForm = lazy(() => import('./pages/FirebaseAuthFlows').then((module) => ({ default: module.FirebaseSignUpForm })));
@@ -254,7 +254,7 @@ function OfflineRouteNotice() {
 }
 
 function RouteLoadFallback({ resetError }: ErrorFallbackProps) {
-  const offline = typeof navigator !== 'undefined' && !navigator.onLine;
+  const offline = useConnectionStatus() === 'offline';
   return (
     <main className="offline-route-notice" role="alert" data-testid="route-load-error">
       <section>
