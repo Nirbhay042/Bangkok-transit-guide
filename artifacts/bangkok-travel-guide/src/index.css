@@ -6318,7 +6318,7 @@ main[style*="min-height: 100dvh"] {
     height: auto;
     min-height: 0;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 140px auto auto;
+    grid-template-rows: 160px auto auto;
     gap: 8px;
     padding: 10px;
     overflow: visible;
@@ -6326,8 +6326,8 @@ main[style*="min-height: 100dvh"] {
   .guide-card--food .guide-card--horizontal__media {
     grid-column: 1;
     grid-row: 1;
-    height: 140px;
-    min-height: 140px;
+    height: 160px;
+    min-height: 160px;
   }
   .guide-card--food .guide-card--horizontal__content {
     grid-column: 1;
@@ -6340,14 +6340,14 @@ main[style*="min-height: 100dvh"] {
   .guide-card--food:has(.establishment-directory-meta__more[open]) {
     height: auto;
     min-height: 0;
-    grid-template-rows: 140px auto auto;
+    grid-template-rows: 160px auto auto;
   }
   .guide-card--food.guide-card--reviews-open .guide-card--horizontal__media,
   .guide-card--food.guide-card--rating-open .guide-card--horizontal__media,
   .guide-card--food:has(.establishment-directory-meta__more[open]) .guide-card--horizontal__media {
-    height: 140px;
-    max-height: 140px;
-    min-height: 140px;
+    height: 160px;
+    max-height: 160px;
+    min-height: 160px;
   }
   .guide-card--food .guide-card--horizontal__gallery,
   .guide-card--food .guide-card--horizontal__gallery .guide-card-photo,
