@@ -725,7 +725,9 @@
   aspect-ratio: 2109 / 2400;
   background: #e5e6e6;
   transform: translate(var(--map-pan-x, 0px), var(--map-pan-y, 0px));
-  transition: transform 160ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  transition:
+    width 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .metro-timings-map-viewport.is-dragging .metro-timings-map-canvas {
