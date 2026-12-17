@@ -24,3 +24,9 @@ When the user supplies image files matched to spreadsheet venues, use each match
 **Why:** the user explicitly asked for the supplied restaurant-matched photos on all imported cards; generic diet or resolution heuristics would hide those requested images.
 
 **How to apply:** pair each venue with its unique supplied image, bypass generic food-photo replacement rules for those exact matches, and use a fallback only when the matched file is missing or cannot load.
+
+When assigning representative photos, prioritize cards without a usable source image before reserving fallback images for cards that already have one.
+
+**Why:** the fallback pools are finite; assigning backups to already-imaged cards first can leave source-less cards blank.
+
+**How to apply:** allocate fallback images to source-less or filtered-source cards first, then use remaining images as backups for valid source photos.
