@@ -2287,6 +2287,39 @@ html:has(.planner-shell--metro-sections)::-webkit-scrollbar-thumb,
   background-color: #292d34;
 }
 
+.planner-shell--metro-sections.metro-timings-page .metro-timings-map-wrap,
+.planner-shell--metro-sections.metro-timings-page .metro-timings-map-frame,
+.planner-shell--metro-sections.metro-timings-page .metro-timings-map-viewport,
+.planner-shell--metro-sections.metro-timings-page .metro-timings-map-fit,
+.planner-shell--metro-sections.metro-timings-page .metro-timings-map-canvas {
+  background: #292d34;
+}
+
+@media (max-width: 760px) {
+  .planner-shell--metro-sections.metro-timings-page .metro-timings-map-wrap {
+    padding: 0;
+  }
+
+  .planner-shell--metro-sections.metro-timings-page .metro-timings-map-frame {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .planner-shell--metro-sections.metro-timings-page .metro-map-copy-status {
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: transparent;
+    color: #d8dee8;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 .planner-shell--metro-sections.metro-timings-page .metro-schematic__svg--embedded .metro-schematic__station-halo {
   fill: #292d34;
   stroke: #56606c;
