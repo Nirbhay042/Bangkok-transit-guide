@@ -194,11 +194,18 @@ export function buildFoodDirectory(places: BangkokMapPlace[]): GuideEntry[] {
   const importedListings = establishmentsDirectory.map((record): GuideEntry => {
     const matchingEntry = [...listings.values()].find((listing) => sameVenueName(listing.name, record.name));
     const guideEntry = [...foodGuideEntries.values()].find((entry) => sameVenueName(entry.name, record.name));
+    const matchingGuidePhoto = guideEntries.find((entry) => sameVenueName(entry.name, record.name));
     const fullAddress = optionalText(record.fullAddress);
     const areaDistrict = optionalText(record.areaDistrict);
     const hasVerifiedMapAddress = Boolean(matchingEntry?.locationIsExact && matchingEntry.location);
     const location = fullAddress || (hasVerifiedMapAddress ? matchingEntry!.location : undefined) || areaDistrict || 'Location not provided';
-    const imageEntry = matchingEntry?.imageUrl ? matchingEntry : guideEntry?.imageUrl ? guideEntry : undefined;
+    const imageEntry = matchingEntry?.imageUrl
+      ? matchingEntry
+      : guideEntry?.imageUrl
+        ? guideEntry
+        : matchingGuidePhoto?.imageUrl
+          ? matchingGuidePhoto
+          : undefined;
     const listingUrl = optionalText(record.listingUrl);
     const officialWebsite = optionalText(record.officialWebsite);
 

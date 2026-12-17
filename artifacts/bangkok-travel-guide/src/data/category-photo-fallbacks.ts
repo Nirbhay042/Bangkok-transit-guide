@@ -129,6 +129,16 @@ function needsPlantBasedPhoto(entry: FoodPhotoEntry) {
   return /\bveg(?:an|etarian)?\b|plant[- ]based|pure veg/.test(foodDetails);
 }
 
+function sourcePhotoUrls(entry: FoodPhotoEntry) {
+  return [...new Set(
+    entry.galleryImages?.length
+      ? entry.galleryImages.map((photo) => photo.url)
+      : entry.imageUrl
+        ? [entry.imageUrl]
+        : [],
+  )];
+}
+
 export function planFoodCardPhotos(
   entries: readonly FoodPhotoEntry[],
   maxUsesPerImage = 5,
@@ -157,20 +167,21 @@ export function planFoodCardPhotos(
     return null;
   };
 
-  for (const entry of entries) {
+  const prioritizedEntries = [...entries].sort((left, right) => {
+    const needsFallbackFirst = (entry: FoodPhotoEntry) =>
+      (!entry.directoryMetadata?.exactRestaurantPhoto && needsPlantBasedPhoto(entry))
+      || sourcePhotoUrls(entry).length === 0;
+    return Number(needsFallbackFirst(right)) - Number(needsFallbackFirst(left));
+  });
+
+  for (const entry of prioritizedEntries) {
     const requiresPlantBasedPhoto = !entry.directoryMetadata?.exactRestaurantPhoto
       && needsPlantBasedPhoto(entry);
-    const sourcePhotoUrls = [...new Set(
-      entry.galleryImages?.length
-        ? entry.galleryImages.map((photo) => photo.url)
-        : entry.imageUrl
-          ? [entry.imageUrl]
-          : [],
-    )];
+    const photoUrls = sourcePhotoUrls(entry);
     const canUseSourcePhotos = !requiresPlantBasedPhoto
-      && sourcePhotoUrls.length > 0
-      && sourcePhotoUrls.every((url) => (usage.get(url) ?? 0) < maxUsesPerImage);
-    if (canUseSourcePhotos) sourcePhotoUrls.forEach(recordUse);
+      && photoUrls.length > 0
+      && photoUrls.every((url) => (usage.get(url) ?? 0) < maxUsesPerImage);
+    if (canUseSourcePhotos) photoUrls.forEach(recordUse);
 
     plans.set(entry.id, {
       hideSourcePhoto: requiresPlantBasedPhoto
