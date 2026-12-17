@@ -62,7 +62,7 @@ function currencyNumberFormat(
   }
 }
 
-export function useLocalCurrency() {
+export function useLocalCurrency(enabled = true) {
   const { locale } = useLanguage();
   const timeZone = useMemo(() => {
     try {
@@ -77,6 +77,7 @@ export function useLocalCurrency() {
   );
   const query = useGetCurrencyDisplay({
     query: {
+      enabled,
       queryKey,
       staleTime: 6 * 60 * 60 * 1000,
       refetchOnWindowFocus: false,

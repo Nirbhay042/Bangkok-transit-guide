@@ -3,7 +3,7 @@ import { useLocation } from 'wouter';
 import { Link } from 'wouter';
 import { useAuth } from '../lib/auth-client';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowUpRight, Bookmark, Building2, LocateFixed, LoaderCircle, MapPin, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowUpRight, Bookmark, Building2, LocateFixed, LoaderCircle, MapPin, Search, SlidersHorizontal, Utensils, X } from 'lucide-react';
 import {
   getGetCurrentPremiumPassQueryKey,
   getGetSubscriptionAccessPolicyQueryKey,
@@ -25,7 +25,6 @@ import { PremiumLockedCard, PremiumUnlockDialog, type LockedPremiumItem } from '
 import { SeoFaqSection } from '../components/SeoFaqSection';
 import { buildHotelDirectory, hasHotelRateSnapshot, type HotelDirectoryListing } from '../data/hotel-directory';
 import { hotelVideoListings } from '../data/hotel-video-listings';
-import { getSnapshotPriceInThb } from '../data/hotel-rate-snapshot';
 import { buildFoodDirectory } from '../data/food-directory';
 import { isPointInBangkok, type BangkokMapPlace } from '../data/bangkok-map';
 import { guideEntries, type GuideCategory, type GuideEntry } from '../data/guide';
@@ -36,8 +35,9 @@ import { getGuideDetailPath } from '../lib/seo';
 import { streetParts, streetPartById } from '../data/street-parts';
 import { popularPlaceParts, popularPlacePartById } from '../data/popular-place-parts';
 import { fetchBangkokHotels, fetchBangkokMapPlaces, getCachedBangkokHotels, getCachedBangkokMapPlaces } from '../lib/overpass-hotels';
-import { openGoogleMapsLocation } from '../lib/google-maps-url';
+import { googleMapsLocationUrl, openGoogleMapsLocation } from '../lib/google-maps-url';
 import { trackAnalyticsFeature } from '../lib/siteAnalyticsEvents';
+import { parseCurrencyAmount, useLocalCurrency } from '../lib/currencyDisplay';
 
 const MetroMapPlanner = lazy(() => import('../components/MetroMapPlanner').then((module) => ({
   default: module.MetroMapPlanner,
@@ -201,6 +201,7 @@ function scheduleWhenIdle(callback: () => void) {
 export default function GuideCategoryPage({ category }: { category: GuideCategory }) {
   const [, navigate] = useLocation();
   const { isSignedIn } = useAuth();
+  const localCurrency = useLocalCurrency(category === 'Hotels');
   const cache = useQueryClient();
   const accessPolicy = useGetSubscriptionAccessPolicy({
     query: {
@@ -237,33 +238,43 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [osmFoodPlaces, setOsmFoodPlaces] = useState<BangkokMapPlace[]>([]);
   const [hotelLoading, setHotelLoading] = useState(false);
   const [foodFiltersOpen, setFoodFiltersOpen] = useState(false);
-  const [foodCategoryFilter, setFoodCategoryFilter] = useState('all');
   const [foodAreaFilter, setFoodAreaFilter] = useState('all');
+  const [draftFoodAreaFilter, setDraftFoodAreaFilter] = useState('all');
   const [foodPreferenceFilter, setFoodPreferenceFilter] = useState('all');
+  const [draftFoodPreferenceFilter, setDraftFoodPreferenceFilter] = useState('all');
   const [foodSearchInput, setFoodSearchInput] = useState('');
   const [foodSearch, setFoodSearch] = useState('');
   const [selectedFoodSearchId, setSelectedFoodSearchId] = useState<string | null>(null);
+  const [foodSavedOnly, setFoodSavedOnly] = useState(false);
   const [hotelSearchInput, setHotelSearchInput] = useState('');
   const [hotelSearch, setHotelSearch] = useState('');
   const [selectedHotelSearchId, setSelectedHotelSearchId] = useState<string | null>(null);
   const [hotelSavedOnly, setHotelSavedOnly] = useState(false);
   const [hotelFiltersOpen, setHotelFiltersOpen] = useState(false);
   const [hotelAreaFilter, setHotelAreaFilter] = useState('all');
+  const [draftHotelAreaFilter, setDraftHotelAreaFilter] = useState('all');
   const [hotelMinimumRating, setHotelMinimumRating] = useState('all');
+  const [draftHotelMinimumRating, setDraftHotelMinimumRating] = useState('all');
   const [hotelMinimumPrice, setHotelMinimumPrice] = useState('');
+  const [draftHotelMinimumPrice, setDraftHotelMinimumPrice] = useState('');
   const [hotelMaximumPrice, setHotelMaximumPrice] = useState('');
+  const [draftHotelMaximumPrice, setDraftHotelMaximumPrice] = useState('');
   const [streetSearchInput, setStreetSearchInput] = useState('');
   const [streetSearch, setStreetSearch] = useState('');
   const [selectedStreetSearchId, setSelectedStreetSearchId] = useState<string | null>(null);
   const [streetFiltersOpen, setStreetFiltersOpen] = useState(false);
   const [selectedStreetPart, setSelectedStreetPart] = useState('all');
+  const [draftStreetPart, setDraftStreetPart] = useState('all');
   const [streetAreaFilter, setStreetAreaFilter] = useState('all');
+  const [draftStreetAreaFilter, setDraftStreetAreaFilter] = useState('all');
   const [popularPlaceSearchInput, setPopularPlaceSearchInput] = useState('');
   const [popularPlaceSearch, setPopularPlaceSearch] = useState('');
   const [selectedPopularPlaceSearchId, setSelectedPopularPlaceSearchId] = useState<string | null>(null);
   const [popularPlaceFiltersOpen, setPopularPlaceFiltersOpen] = useState(false);
   const [selectedPopularPlacePart, setSelectedPopularPlacePart] = useState('all');
+  const [draftPopularPlacePart, setDraftPopularPlacePart] = useState('all');
   const [popularPlaceAreaFilter, setPopularPlaceAreaFilter] = useState('all');
+  const [draftPopularPlaceAreaFilter, setDraftPopularPlaceAreaFilter] = useState('all');
   const [refreshShuffleSeed] = useState(getShuffleSeedForDocument);
   const [nearbyPosition, setNearbyPosition] = useState<[number, number] | null>(null);
   const [nearbyCategory, setNearbyCategory] = useState<'hotels' | 'food' | 'streets' | 'places' | null>(null);
@@ -391,6 +402,13 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     () => hotelListings.filter((hotel) => Boolean(hotel.imageUrl?.trim() || hotel.guideEntry?.imageUrl?.trim())),
     [hotelListings],
   );
+  const hotelPriceConversionReady = useMemo(() => {
+    if (!localCurrency.isReady) return false;
+    return hotelCardListings.some((hotel) => {
+      const price = parseCurrencyAmount(hotel.nightlyPrice, 'THB');
+      return price !== null && localCurrency.convert(price.amount, price.currency) !== null;
+    });
+  }, [hotelCardListings, localCurrency.convert, localCurrency.isReady]);
   const freeHotelIds = useMemo(
     () => stableFreeIds(hotelCardListings, freeLimits?.hotels ?? 100),
     [freeLimits?.hotels, hotelCardListings],
@@ -414,14 +432,15 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       const rating = ratingMatch ? Number(ratingMatch[0]) : null;
       if (minimumRating !== null && (rating === null || rating < minimumRating)) return false;
 
-      const price = hotel.rateSnapshot
-        ? getSnapshotPriceInThb(hotel.rateSnapshot.currentPrice, hotel.rateSnapshot.currency)
+      const displayedPrice = parseCurrencyAmount(hotel.nightlyPrice, 'THB');
+      const price = displayedPrice
+        ? localCurrency.convert(displayedPrice.amount, displayedPrice.currency)
         : null;
       if (minimumPrice !== null && (price === null || price < minimumPrice)) return false;
       if (maximumPrice !== null && (price === null || price > maximumPrice)) return false;
       return true;
     });
-  }, [hotelAreaFilter, hotelCardListings, hotelMaximumPrice, hotelMinimumPrice, hotelMinimumRating]);
+  }, [hotelAreaFilter, hotelCardListings, hotelMaximumPrice, hotelMinimumPrice, hotelMinimumRating, localCurrency.convert]);
   const filteredHotelListings = useMemo(() => {
     const query = hotelSearch.trim().toLocaleLowerCase();
     return shuffleForRefresh(hotelFacetListings.filter((hotel) => !query || [
@@ -438,6 +457,10 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     ].some((value) => value.toLocaleLowerCase().includes(query))), refreshShuffleSeed);
   }, [hotelFacetListings, hotelSearch, refreshShuffleSeed]);
   const foodListings = useMemo(() => buildFoodDirectory(osmFoodPlaces), [osmFoodPlaces]);
+  const favoriteIds = useMemo(
+    () => new Set((favoriteQuery.data?.favorites ?? []).map((favorite) => favorite.placeId)),
+    [favoriteQuery.data?.favorites],
+  );
   const freeFoodIds = useMemo(
     () => {
       const ordered = new Map<string, GuideEntry>();
@@ -454,19 +477,16 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     [foodListings, freeLimits?.eat],
   );
   const foodFilterOptions = useMemo(() => {
-    const categories = new Set<string>();
     const areas = new Set<string>();
     const preferences = new Set<string>();
     for (const entry of foodListings) {
       const metadata = entry.directoryMetadata;
-      if (metadata?.mainCategory) categories.add(metadata.mainCategory);
       const area = metadata?.areaDistrict ?? (entry.locationLabel === 'Area / district' ? entry.location : undefined);
       if (area) areas.add(area);
       metadata?.areaAliases?.forEach((alias) => areas.add(alias));
       if (metadata?.foodPreference) preferences.add(metadata.foodPreference);
     }
     return {
-      categories: [...categories].sort((a, b) => a.localeCompare(b)),
       areas: [...areas].sort((a, b) => a.localeCompare(b)),
       preferences: [...preferences].sort((a, b) => a.localeCompare(b)),
     };
@@ -476,15 +496,20 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       const metadata = entry.directoryMetadata;
       const area = metadata?.areaDistrict ?? (entry.locationLabel === 'Area / district' ? entry.location : undefined);
       const matchesArea = area === foodAreaFilter || metadata?.areaAliases?.includes(foodAreaFilter);
-      return (foodCategoryFilter === 'all' || metadata?.mainCategory === foodCategoryFilter)
-        && (foodAreaFilter === 'all' || matchesArea)
+      return (foodAreaFilter === 'all' || matchesArea)
         && (foodPreferenceFilter === 'all' || metadata?.foodPreference === foodPreferenceFilter);
     }),
-    [foodListings, foodCategoryFilter, foodAreaFilter, foodPreferenceFilter],
+    [foodListings, foodAreaFilter, foodPreferenceFilter],
+  );
+  const foodSearchCandidates = useMemo(
+    () => foodSavedOnly
+      ? foodFacetListings.filter((entry) => favoriteIds.has(entry.id))
+      : foodFacetListings,
+    [favoriteIds, foodFacetListings, foodSavedOnly],
   );
   const filteredFoodListings = useMemo(() => {
     const query = foodSearch.trim().toLocaleLowerCase();
-    const filtered = foodFacetListings.filter((entry) => !query || [
+    const filtered = foodSearchCandidates.filter((entry) => !query || [
       entry.name,
       entry.location,
       entry.detail,
@@ -503,7 +528,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       return distanceA - distanceB || shuffleKey(a.id, refreshShuffleSeed) - shuffleKey(b.id, refreshShuffleSeed);
     });
     return prioritizeFreeListings(ordered, freeFoodIds, selectedFoodSearchId);
-  }, [foodFacetListings, foodSearch, freeFoodIds, nearbyActive, nearbyPosition, refreshShuffleSeed, selectedFoodSearchId]);
+  }, [foodSearchCandidates, foodSearch, freeFoodIds, nearbyActive, nearbyPosition, refreshShuffleSeed, selectedFoodSearchId]);
   const foodCardPhotoPlans = useMemo(
     () => planFoodCardPhotos(shuffleForRefresh(foodListings, refreshShuffleSeed)),
     [foodListings, refreshShuffleSeed],
@@ -587,10 +612,6 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     });
     return prioritizeFreeListings(ordered, freeAttractionIds, selectedPopularPlaceSearchId);
   }, [freeAttractionIds, nearbyActive, nearbyPosition, popularPlaceCandidateListings, popularPlaceSearch, refreshShuffleSeed, selectedPopularPlaceSearchId]);
-  const favoriteIds = useMemo(
-    () => new Set((favoriteQuery.data?.favorites ?? []).map((favorite) => favorite.placeId)),
-    [favoriteQuery.data?.favorites],
-  );
   const hotelSearchCandidates = useMemo(
     () => hotelSavedOnly
       ? hotelFacetListings.filter((listing) => favoriteIds.has(listing.id))
@@ -670,7 +691,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   );
   const foodSearchSuggestions = useMemo(
     () => rankSearchSuggestions(
-      foodFacetListings,
+      foodSearchCandidates,
       foodSearchInput,
       (entry) => ({
         id: entry.id,
@@ -689,7 +710,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         entry.directoryMetadata?.serialNumber === undefined ? '' : String(entry.directoryMetadata.serialNumber),
       ],
     ),
-    [foodFacetListings, foodSearchInput],
+    [foodSearchCandidates, foodSearchInput],
   );
   const popularPlaceSearchSuggestions = useMemo(
     () => rankSearchSuggestions(
@@ -743,6 +764,16 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     }
     setHotelSavedOnly(true);
     setHotelResultLimit(24);
+  }
+
+  function openSavedRestaurants() {
+    if (!isSignedIn) {
+      const redirectUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      navigate(`/sign-in?redirect_url=${encodeURIComponent(redirectUrl)}`);
+      return;
+    }
+    setFoodSavedOnly(true);
+    setFoodResultLimit(12);
   }
 
   function selectHotelSearch(suggestion: DirectorySearchSuggestion) {
@@ -870,12 +901,50 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
 
   function clearPopularPlaceFilters() {
     setSelectedPopularPlacePart('all');
+    setDraftPopularPlacePart('all');
     setPopularPlaceAreaFilter('all');
+    setDraftPopularPlaceAreaFilter('all');
+  }
+
+  function applyPopularPlaceFilters() {
+    setSelectedPopularPlacePart(draftPopularPlacePart);
+    setPopularPlaceAreaFilter(draftPopularPlaceAreaFilter);
+    setPopularPlaceResultLimit(24);
+    setPopularPlaceFiltersOpen(false);
   }
 
   function clearStreetFilters() {
     setSelectedStreetPart('all');
+    setDraftStreetPart('all');
     setStreetAreaFilter('all');
+    setDraftStreetAreaFilter('all');
+  }
+
+  function applyStreetFilters() {
+    setSelectedStreetPart(draftStreetPart);
+    setStreetAreaFilter(draftStreetAreaFilter);
+    setStreetResultLimit(24);
+    setStreetFiltersOpen(false);
+  }
+
+  function clearHotelFilters() {
+    setHotelAreaFilter('all');
+    setDraftHotelAreaFilter('all');
+    setHotelMinimumRating('all');
+    setDraftHotelMinimumRating('all');
+    setHotelMinimumPrice('');
+    setDraftHotelMinimumPrice('');
+    setHotelMaximumPrice('');
+    setDraftHotelMaximumPrice('');
+  }
+
+  function applyHotelFilters() {
+    setHotelAreaFilter(draftHotelAreaFilter);
+    setHotelMinimumRating(draftHotelMinimumRating);
+    setHotelMinimumPrice(draftHotelMinimumPrice);
+    setHotelMaximumPrice(draftHotelMaximumPrice);
+    setHotelResultLimit(24);
+    setHotelFiltersOpen(false);
   }
 
   function showNearbySort(itemType: 'hotels' | 'food' | 'streets' | 'places') {
@@ -889,18 +958,38 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       setNearbyError('Location is not available in this browser.');
       return;
     }
+    const mapsTab = window.open('about:blank', '_blank');
+    if (!mapsTab) {
+      setNearbyError('Allow pop-ups to open nearby results in Google Maps.');
+      return;
+    }
+    mapsTab.opener = null;
+    const searchTerm = {
+      hotels: 'hotels',
+      food: 'restaurants',
+      streets: 'markets',
+      places: 'tourist attractions',
+    }[itemType];
     trackAnalyticsFeature('nearby_places');
     setNearbyLoading(true);
-    setNearbyError('');
+    setNearbyError('Opening Google Maps with your current location…');
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
-        setNearbyPosition([coords.latitude, coords.longitude]);
+        const position: [number, number] = [coords.latitude, coords.longitude];
+        setNearbyPosition(position);
         setNearbyCategory(itemType);
         setNearbyLoading(false);
+        setNearbyError('');
+        const mapsUrl = googleMapsLocationUrl({
+          name: searchTerm,
+          searchQuery: `${searchTerm} near ${coords.latitude},${coords.longitude}`,
+        });
+        if (!mapsTab.closed) mapsTab.location.replace(mapsUrl);
       },
       (error) => {
+        if (!mapsTab.closed) mapsTab.close();
         setNearbyError(error.code === error.PERMISSION_DENIED
-          ? `Allow location access to sort ${itemType === 'food' ? 'restaurants' : itemType} near you.`
+          ? `Allow location access to find nearby ${searchTerm} in Google Maps.`
           : 'Could not get your location. Please try again.');
         setNearbyLoading(false);
       },
@@ -909,10 +998,18 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   }
 
   function clearFoodFilters() {
-    setFoodCategoryFilter('all');
     setFoodAreaFilter('all');
+    setDraftFoodAreaFilter('all');
     setFoodPreferenceFilter('all');
+    setDraftFoodPreferenceFilter('all');
     setFoodResultLimit(120);
+  }
+
+  function applyFoodFilters() {
+    setFoodAreaFilter(draftFoodAreaFilter);
+    setFoodPreferenceFilter(draftFoodPreferenceFilter);
+    setFoodResultLimit(12);
+    setFoodFiltersOpen(false);
   }
 
   function showNearbyStreets() {
@@ -1035,14 +1132,14 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               {hotelFiltersOpen && <div className="hotel-filter-panel eat-directory-filter__panel" id="hotel-filter-panel" aria-label="Hotel filters">
                 <label className="hotel-filter-panel__field">
                   <span>Area or locality</span>
-                  <select value={hotelAreaFilter} onChange={(event) => setHotelAreaFilter(event.target.value)} aria-label="Filter hotels by area">
+                  <select value={draftHotelAreaFilter} onChange={(event) => setDraftHotelAreaFilter(event.target.value)} aria-label="Filter hotels by area">
                     <option value="all">All areas</option>
                     {hotelAreaOptions.map((area) => <option value={area} key={area}>{area}</option>)}
                   </select>
                 </label>
                 <label className="hotel-filter-panel__field">
                   <span>Minimum guest rating</span>
-                  <select value={hotelMinimumRating} onChange={(event) => setHotelMinimumRating(event.target.value)} aria-label="Filter hotels by minimum rating">
+                  <select value={draftHotelMinimumRating} onChange={(event) => setDraftHotelMinimumRating(event.target.value)} aria-label="Filter hotels by minimum rating">
                     <option value="all">Any rating</option>
                     <option value="7">7+ / 10</option>
                     <option value="8">8+ / 10</option>
@@ -1050,31 +1147,36 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
                   </select>
                 </label>
                 <div className="hotel-filter-panel__price">
-                  <span>Nightly price range (฿)</span>
+                  <span>
+                    Nightly price range{localCurrency.isReady
+                      ? ` (${localCurrency.currencySymbol} ${localCurrency.currencyCode})`
+                      : ''}
+                  </span>
                   <div>
                     <label>
                       <span className="sr-only">Minimum nightly price</span>
-                      <input type="number" min="0" step="500" value={hotelMinimumPrice} onChange={(event) => setHotelMinimumPrice(event.target.value)} placeholder="Min" aria-label="Minimum nightly price in Thai baht" />
+                      <input type="number" min="0" step="any" value={draftHotelMinimumPrice} onChange={(event) => setDraftHotelMinimumPrice(event.target.value)} placeholder="Min" aria-label={`Minimum nightly price in ${localCurrency.currencyCode}`} disabled={!hotelPriceConversionReady} />
                     </label>
                     <span aria-hidden="true">–</span>
                     <label>
                       <span className="sr-only">Maximum nightly price</span>
-                      <input type="number" min="0" step="500" value={hotelMaximumPrice} onChange={(event) => setHotelMaximumPrice(event.target.value)} placeholder="Max" aria-label="Maximum nightly price in Thai baht" />
+                      <input type="number" min="0" step="any" value={draftHotelMaximumPrice} onChange={(event) => setDraftHotelMaximumPrice(event.target.value)} placeholder="Max" aria-label={`Maximum nightly price in ${localCurrency.currencyCode}`} disabled={!hotelPriceConversionReady} />
                     </label>
                   </div>
+                  <small>
+                    {hotelPriceConversionReady
+                      ? 'Converted prices are approximate.'
+                      : localCurrency.isReady
+                        ? 'Exchange rates for local prices are temporarily unavailable.'
+                        : localCurrency.isError
+                          ? 'Local currency is temporarily unavailable.'
+                          : 'Detecting your local currency…'}
+                  </small>
                 </div>
-                <button
-                  type="button"
-                  className="eat-directory-filter__clear"
-                  onClick={() => {
-                    setHotelAreaFilter('all');
-                    setHotelMinimumRating('all');
-                    setHotelMinimumPrice('');
-                    setHotelMaximumPrice('');
-                  }}
-                >
-                  Clear filters
-                </button>
+                <div className="eat-directory-filter__actions">
+                  <button type="button" className="eat-directory-filter__apply" onClick={applyHotelFilters}>Apply</button>
+                  <button type="button" className="eat-directory-filter__clear" onClick={clearHotelFilters}>Clear filters</button>
+                </div>
               </div>}
             </div>
           </div>
@@ -1155,6 +1257,26 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         {limitsEnabled && !premiumUnlocked && <p className="premium-free-limit-note" role="status">
           {`The first ${freeLimits?.eat ?? 50} restaurant listings are free. Other listings are Premium.`}
         </p>}
+        <div className="restaurant-directory-view-tabs">
+          <div className="hotel-search-panel__view-tabs" role="group" aria-label="Filter restaurant listings">
+            <button
+              type="button"
+              className={`hotel-search-panel__view-tab${foodSavedOnly ? '' : ' is-active'}`}
+              aria-pressed={!foodSavedOnly}
+              onClick={() => { setFoodSavedOnly(false); setFoodResultLimit(12); }}
+            >
+              <Utensils size={15} />All restaurants
+            </button>
+            <button
+              type="button"
+              className={`hotel-search-panel__view-tab${foodSavedOnly ? ' is-active' : ''}`}
+              aria-pressed={foodSavedOnly}
+              onClick={openSavedRestaurants}
+            >
+              <Bookmark size={15} />Saved restaurants
+            </button>
+          </div>
+        </div>
         <div className="eat-directory-toolbar">
           <DirectoryAutocomplete
             value={foodSearchInput}
@@ -1199,27 +1321,23 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             </button>
             {foodFiltersOpen && <div className="eat-directory-filter__panel" id="eat-directory-filter-panel">
               <label>
-                Category
-                <select value={foodCategoryFilter} onChange={(event) => setFoodCategoryFilter(event.target.value)} data-testid="select-eat-category">
-                  <option value="all">All categories</option>
-                  {foodFilterOptions.categories.map((option) => <option key={option} value={option}>{option}</option>)}
-                </select>
-              </label>
-              <label>
                 Location
-                <select value={foodAreaFilter} onChange={(event) => setFoodAreaFilter(event.target.value)} data-testid="select-eat-location">
+                <select value={draftFoodAreaFilter} onChange={(event) => setDraftFoodAreaFilter(event.target.value)} data-testid="select-eat-location">
                   <option value="all">All areas</option>
                   {foodFilterOptions.areas.map((option) => <option key={option} value={option}>{option}</option>)}
                 </select>
               </label>
               <label>
                 Food preference
-                <select value={foodPreferenceFilter} onChange={(event) => setFoodPreferenceFilter(event.target.value)} data-testid="select-eat-preference">
+                <select value={draftFoodPreferenceFilter} onChange={(event) => setDraftFoodPreferenceFilter(event.target.value)} data-testid="select-eat-preference">
                   <option value="all">All food preferences</option>
                   {foodFilterOptions.preferences.map((option) => <option key={option} value={option}>{option}</option>)}
                 </select>
               </label>
-              <button type="button" className="eat-directory-filter__clear" onClick={clearFoodFilters}>Clear filters</button>
+              <div className="eat-directory-filter__actions">
+                <button type="button" className="eat-directory-filter__apply" onClick={applyFoodFilters}>Apply</button>
+                <button type="button" className="eat-directory-filter__clear" onClick={clearFoodFilters}>Clear filters</button>
+              </div>
             </div>}
           </div>
         </div>
@@ -1259,7 +1377,18 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           </section>
           {filteredFoodListings.length > foodResultLimit && <button className="hotel-show-more" type="button" onClick={() => setFoodResultLimit((limit) => limit + 12)}>Show more</button>}
         </> : <div className="hotel-directory-empty">
-              <strong>No places match these filters.</strong>
+              <strong>
+                {foodSavedOnly
+                  ? favoriteQuery.isLoading
+                    ? 'Loading saved restaurants…'
+                    : favoriteQuery.isError
+                      ? 'Saved restaurants are unavailable right now.'
+                      : 'No saved restaurants match these filters.'
+                  : 'No places match these filters.'}
+              </strong>
+              {foodSavedOnly && !favoriteQuery.isLoading && !favoriteQuery.isError
+                ? <p>Use Save on a restaurant card to add it to this list.</p>
+                : null}
               <button type="button" className="eat-directory-filter__clear" onClick={clearFoodFilters}>Clear filters</button>
             </div>}
       </> : category === 'Metro & transit' ? <>
@@ -1314,19 +1443,22 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             {streetFiltersOpen && <div className="eat-directory-filter__panel" id="street-filter-panel">
               <label>
                 Category
-                <select value={selectedStreetPart} onChange={(event) => setSelectedStreetPart(event.target.value)} data-testid="select-street-category">
+                <select value={draftStreetPart} onChange={(event) => setDraftStreetPart(event.target.value)} data-testid="select-street-category">
                   <option value="all">All categories</option>
                   {streetParts.map((part) => <option key={part.id} value={part.id}>{part.label}</option>)}
                 </select>
               </label>
               <label>
                 Location
-                <select value={streetAreaFilter} onChange={(event) => setStreetAreaFilter(event.target.value)} data-testid="select-street-location">
+                <select value={draftStreetAreaFilter} onChange={(event) => setDraftStreetAreaFilter(event.target.value)} data-testid="select-street-location">
                   <option value="all">All locations</option>
                   {streetAreaOptions.map((area) => <option key={area} value={area}>{area}</option>)}
                 </select>
               </label>
-              <button type="button" className="eat-directory-filter__clear" onClick={clearStreetFilters}>Clear filters</button>
+              <div className="eat-directory-filter__actions">
+                <button type="button" className="eat-directory-filter__apply" onClick={applyStreetFilters}>Apply</button>
+                <button type="button" className="eat-directory-filter__clear" onClick={clearStreetFilters}>Clear filters</button>
+              </div>
             </div>}
           </div>
         </section>
@@ -1410,19 +1542,22 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             {popularPlaceFiltersOpen && <div className="eat-directory-filter__panel" id="popular-place-filter-panel">
               <label>
                 Category
-                <select value={selectedPopularPlacePart} onChange={(event) => setSelectedPopularPlacePart(event.target.value)} data-testid="select-popular-place-category">
+                <select value={draftPopularPlacePart} onChange={(event) => setDraftPopularPlacePart(event.target.value)} data-testid="select-popular-place-category">
                   <option value="all">All categories</option>
                   {popularPlaceParts.map((part) => <option key={part.id} value={part.id}>{part.label}</option>)}
                 </select>
               </label>
               <label>
                 Location
-                <select value={popularPlaceAreaFilter} onChange={(event) => setPopularPlaceAreaFilter(event.target.value)} data-testid="select-popular-place-location">
+                <select value={draftPopularPlaceAreaFilter} onChange={(event) => setDraftPopularPlaceAreaFilter(event.target.value)} data-testid="select-popular-place-location">
                   <option value="all">All locations</option>
                   {popularPlaceAreaOptions.map((area) => <option key={area} value={area}>{area}</option>)}
                 </select>
               </label>
-              <button type="button" className="eat-directory-filter__clear" onClick={clearPopularPlaceFilters}>Clear filters</button>
+              <div className="eat-directory-filter__actions">
+                <button type="button" className="eat-directory-filter__apply" onClick={applyPopularPlaceFilters}>Apply</button>
+                <button type="button" className="eat-directory-filter__clear" onClick={clearPopularPlaceFilters}>Clear filters</button>
+              </div>
             </div>}
           </div>
         </section>

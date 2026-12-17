@@ -346,7 +346,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
           ? <button type="button" className="button-primary street-card__find" onClick={() => onFindFood(entry)} aria-label={`Open ${entry.name} in Google Maps`} data-testid={`button-find-food-${entry.id}`}><MapPin size={14} />Open in Google Maps</button>
           : null)}
       {entry.category !== 'Places to see' && entry.station && <span className="station-pill"><Waves size={12} />{entry.station}</span>}
-      {entry.category !== 'Places to see' && entry.link && <a className="card-link" href={entry.link} target="_blank" rel="noopener noreferrer" data-testid={`link-guide-${entry.id}`}>{entry.category === 'Hotels' ? `Official site · ${entry.officialSource ?? 'hotel information'}` : 'More information'} <ArrowUpRight size={13} /></a>}
+      {entry.category !== 'Places to see' && entry.category !== 'Food & drink' && entry.link && <a className="card-link" href={entry.link} target="_blank" rel="noopener noreferrer" data-testid={`link-guide-${entry.id}`}>{entry.category === 'Hotels' ? `Official site · ${entry.officialSource ?? 'hotel information'}` : 'More information'} <ArrowUpRight size={13} /></a>}
         {!isFoodCard && !hideTravelerNotes && <>{reviewToggle}{reviewsOpen && reviewPanel}</>}
     </>
   );
