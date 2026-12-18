@@ -682,14 +682,6 @@ export default function Home() {
       if (event.data.type === 'bkk-home-route-search') {
         const from = event.data.from.trim();
         const to = event.data.to.trim();
-        if (!isLoaded || !isSignedIn) {
-          const params = new URLSearchParams();
-          if (from) params.set('from', from);
-          if (to) params.set('to', to);
-          const route = params.toString() ? `/guide/metro?${params.toString()}` : '/guide/metro';
-          setLocation(`/sign-in?redirect_url=${encodeURIComponent(route)}`);
-          return;
-        }
         if (!from || !to) return;
         const params = new URLSearchParams({ from, to });
         const returnTo = `/guide/metro?${params.toString()}`;
@@ -702,11 +694,6 @@ export default function Home() {
       if (event.data.type === 'bkk-home-feature-navigation') {
         const allowedPaths = ['/guide/metro', '/guide/metro/info', '/guide/restaurants', '/guide/attractions', '/guide/markets', '/guide/hotels', '/plan-a-trip', '/about', '/privacy-policy', '/terms-of-use', '/feedback', '/subscribe'];
         if (!allowedPaths.includes(event.data.path)) return;
-        const requiresSignIn = ['/subscribe'].includes(event.data.path);
-        if (requiresSignIn && (!isLoaded || !isSignedIn)) {
-          setLocation(`/sign-in?redirect_url=${encodeURIComponent(event.data.path)}`);
-          return;
-        }
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
         setLocation(event.data.path);
         return;
@@ -760,7 +747,7 @@ export default function Home() {
       window.removeEventListener('scroll', updateActiveSection);
       window.removeEventListener('resize', updateActiveSection);
     };
-  }, [isLoaded, isSignedIn, setLocation]);
+  }, [setLocation]);
 
   const sendHomeStationOptions = () => {
     frameRef.current?.contentWindow?.postMessage({

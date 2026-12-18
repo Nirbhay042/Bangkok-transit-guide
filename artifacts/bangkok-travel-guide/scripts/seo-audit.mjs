@@ -40,14 +40,18 @@ for (const route of [
     throw new Error(`Public read-only guide is still gated behind sign-in: ${route}`);
   }
 }
-for (const route of ['/profile', '/subscribe', '/plan-a-trip/:id']) {
-  if (!getRouteMarkup(route).includes('FeatureAccessGate')) {
-    throw new Error(`A protected interactive or account route lost its sign-in gate: ${route}`);
+for (const route of ['/profile', '/notifications', '/settings', '/subscribe', '/plan-a-trip/:id', '/shared-trips/:token', '/community']) {
+  if (getRouteMarkup(route).includes('FeatureAccessGate')) {
+    throw new Error(`A traveler page is still blocked by a forced sign-in gate: ${route}`);
   }
 }
 const favoriteHandler = guideCategorySource.match(/function toggleFavorite\(placeId: string\) \{([\s\S]*?)\n  \}/)?.[1];
-if (!favoriteHandler?.includes('if (!isSignedIn)')) {
-  throw new Error('Saving a guide favorite must still require sign-in.');
+if (!favoriteHandler?.includes('saveGuestFavoriteIds')) {
+  throw new Error('Guests must be able to save guide favorites on this device.');
+}
+const guestTripsSource = await readFile(path.join(process.cwd(), 'src/lib/guestTrips.ts'), 'utf8');
+if (!guestTripsSource.includes('localStorage') || !guestTripsSource.includes('createGuestTrip')) {
+  throw new Error('Guest itineraries must be stored locally without an account.');
 }
 for (const prompt of [
   '!isSignedIn ? <SignInNudge>Sign in to leave a traveler note.',

@@ -10,7 +10,7 @@ import {
 } from "@workspace/api-zod";
 import { db, reviewsTable } from "@workspace/db";
 import { openai } from "@workspace/integrations-openai-ai-server";
-import { requireAuth, requireUserId } from "../middlewares/auth";
+import { optionalAuth, requireAuth, requireUserId } from "../middlewares/auth";
 import { catalogById, guideCatalog } from "../lib/guideCatalog";
 import { takeRateLimit } from "../lib/authSecurity";
 import { validateGeneratedTripPlan } from "../lib/tripPlanValidation";
@@ -29,8 +29,13 @@ import {
 const router: IRouter = Router();
 const openAiModel = "gpt-5.6-luna";
 
-async function allowAiRequest(userId: string): Promise<boolean> {
-  const limit = await takeRateLimit("guide-ai:user", userId, 5, 60_000);
+async function allowAiRequest(subject: string, isGuest = false): Promise<boolean> {
+  const limit = await takeRateLimit(
+    isGuest ? "guide-ai:guest" : "guide-ai:user",
+    subject,
+    isGuest ? 2 : 5,
+    60_000,
+  );
   return limit.allowed;
 }
 
@@ -105,15 +110,16 @@ async function requestTripPlanJson(
 
 router.post(
   "/guide/ai/plan",
-  requireAuth,
+  optionalAuth,
   async (req, res): Promise<void> => {
-    const userId = requireUserId(req);
     const parsed = GenerateTripPlanBody.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: parsed.error.message });
       return;
     }
-    if (!(await allowAiRequest(userId))) {
+    const isGuest = !req.userId;
+    const rateLimitSubject = req.userId ?? req.ip ?? "unknown";
+    if (!(await allowAiRequest(rateLimitSubject, isGuest))) {
       res.status(429).json({ error: "Please wait a minute before requesting another AI plan." });
       return;
     }

@@ -9,6 +9,7 @@ import { AppShell, ErrorPanel, LoadingPanel, SignInNudge } from '../components/A
 import { guideEntries } from '../data/guide';
 import { TripDayBudgetCard, TripHotelResearch } from '../components/TripCosts';
 import { useLocalCurrency } from '../lib/currencyDisplay';
+import { deleteGuestTrip, getGuestTrip, updateGuestTrip, type GuestTrip } from '../lib/guestTrips';
 
 function newDay(index: number): TripDay { return { id: `day-${Date.now()}-${index}`, title: `Day ${index + 1}`, area: 'Choose an area', stops: [] }; }
 function newStop(placeId: string, title: string): TripStop { return { placeId, title, time: '10:00', note: '', transitTip: '' }; }
@@ -16,11 +17,12 @@ function newStop(placeId: string, title: string): TripStop { return { placeId, t
 export default function TripEditor() {
   const params = useParams<{ id: string }>();
   const [, navigate] = useLocation();
+  const isGuestTrip = params.id.startsWith('guest-');
   const id = Number(params.id);
   const { isLoaded, isSignedIn } = useAuth();
   const currency = useLocalCurrency();
   const cache = useQueryClient();
-  const tripQuery = useGetTrip(id, { query: { enabled: !!isSignedIn && Number.isFinite(id), queryKey: getGetTripQueryKey(id) }, request: { credentials: 'include' } });
+  const tripQuery = useGetTrip(id, { query: { enabled: !!isSignedIn && !isGuestTrip && Number.isFinite(id), queryKey: getGetTripQueryKey(id) }, request: { credentials: 'include' } });
   const updateTrip = useUpdateTrip({ request: { credentials: 'include' } });
   const deleteTrip = useDeleteTrip({ request: { credentials: 'include' } });
   const shareTrip = useShareTrip({ request: { credentials: 'include' } });
@@ -30,7 +32,12 @@ export default function TripEditor() {
   const [dirty, setDirty] = useState(false);
   const [shareEditable, setShareEditable] = useState(false);
   const [notice, setNotice] = useState('');
-  const trip = tripQuery.data;
+  const [guestTrip, setGuestTrip] = useState<GuestTrip | null>(() => isGuestTrip ? getGuestTrip(params.id) : null);
+  const trip = isGuestTrip ? guestTrip : tripQuery.data;
+
+  useEffect(() => {
+    setGuestTrip(isGuestTrip ? getGuestTrip(params.id) : null);
+  }, [isGuestTrip, params.id]);
 
   useEffect(() => {
     if (!trip) return;
@@ -41,10 +48,33 @@ export default function TripEditor() {
   }, [trip?.id, trip?.updatedAt]);
 
   function save() {
+    if (isGuestTrip) {
+      const saved = updateGuestTrip(params.id, { title: title.trim(), days });
+      if (!saved) {
+        setNotice('This browser could not save your changes. Check available device storage and try again.');
+        return;
+      }
+      setGuestTrip(saved);
+      setDirty(false);
+      setNotice('Your changes are saved on this device.');
+      return;
+    }
     updateTrip.mutate({ id, data: { title: title.trim(), days } }, {
       onSuccess: (saved) => { cache.setQueryData(getGetTripQueryKey(id), saved); cache.invalidateQueries({ queryKey: getListTripsQueryKey() }); setDirty(false); setNotice('Your changes are saved.'); },
       onError: () => setNotice('We could not save these changes. Please try again.'),
     });
+  }
+  function deleteCurrentTrip() {
+    if (!window.confirm('Delete this trip and its itinerary? This cannot be undone.')) return;
+    if (isGuestTrip) {
+      if (!deleteGuestTrip(params.id)) {
+        setNotice('This browser could not delete the trip. Please try again.');
+        return;
+      }
+      navigate('/plan-a-trip');
+      return;
+    }
+    deleteTrip.mutate({ id }, { onSuccess: () => { cache.invalidateQueries({ queryKey: getListTripsQueryKey() }); navigate('/plan-a-trip'); } });
   }
   function changeDay(index: number, changes: Partial<TripDay>) {
     setDays((current) => current.map((day, i) => i === index ? { ...day, ...changes } : day)); setDirty(true);
@@ -75,11 +105,13 @@ export default function TripEditor() {
   }
 
   if (!isLoaded) return <div className="page-shell"><LoadingPanel /></div>;
-  if (!isSignedIn) return <AppShell eyebrow="Trip itinerary" title="Sign in to view this trip." intro="This itinerary is private to its traveler."><SignInNudge>Sign in to view and edit your trip plans.</SignInNudge></AppShell>;
-  if (tripQuery.isLoading) return <AppShell eyebrow="Your itinerary" title="Loading trip…"><LoadingPanel /></AppShell>;
-  if (tripQuery.isError || !trip) return <AppShell eyebrow="Your itinerary" title="Trip not found."><ErrorPanel message="We could not find this trip. It may have been deleted or may not belong to this account." retry={() => tripQuery.refetch()} /><Link className="button-secondary" href="/plan-a-trip">Back to trips</Link></AppShell>;
+  if (!isGuestTrip && !isSignedIn) return <AppShell eyebrow="Trip itinerary" title="Sign in to view this trip." intro="This itinerary is private to its traveler."><SignInNudge>Sign in to view and edit this private trip.</SignInNudge></AppShell>;
+  if (!isGuestTrip && tripQuery.isLoading) return <AppShell eyebrow="Your itinerary" title="Loading trip…"><LoadingPanel /></AppShell>;
+  if (isGuestTrip && !trip) return <AppShell eyebrow="Your itinerary" title="Trip not found."><ErrorPanel message="This guest trip is not available in this browser. It may have been removed or the browser's local data may have been cleared." /><Link className="button-secondary" href="/plan-a-trip">Back to trips</Link></AppShell>;
+  if (!isGuestTrip && (tripQuery.isError || !trip)) return <AppShell eyebrow="Your itinerary" title="Trip not found."><ErrorPanel message="We could not find this trip. It may have been deleted or may not belong to this account." retry={() => tripQuery.refetch()} /><Link className="button-secondary" href="/plan-a-trip">Back to trips</Link></AppShell>;
+  if (!trip) return <AppShell eyebrow="Your itinerary" title="Loading trip…"><LoadingPanel /></AppShell>;
 
-  return <AppShell className="trip-editor-page" eyebrow="Trip editor" title="Edit your itinerary." intro="Group stops by area, set times and add notes for each day." actions={<Link className="button-quiet" href="/plan-a-trip"><ArrowLeft size={14} /> All trips</Link>}>
+  return <AppShell className="trip-editor-page" eyebrow="Trip editor" title="Edit your itinerary." intro={isGuestTrip ? "This guest itinerary is stored only in this browser." : "Group stops by area, set times and add notes for each day."} actions={<Link className="button-quiet" href="/plan-a-trip"><ArrowLeft size={14} /> All trips</Link>}>
     <section className="trip-editor-overview" aria-label="Itinerary overview">
       <div className="trip-editor-overview__copy">
         <span className="mini-label">WORKING ITINERARY</span>
@@ -94,7 +126,7 @@ export default function TripEditor() {
         <span aria-hidden="true" />{dirty ? 'Edits to save' : 'Up to date'}
       </span>
     </section>
-    <div className="editor-toolbar"><label className="trip-title-field"><span className="mini-label">ITINERARY TITLE</span><input value={title} maxLength={120} onChange={(event) => { setTitle(event.target.value); setDirty(true); }} /></label><div className="toolbar-actions"><button className="button-secondary" onClick={() => { if (window.confirm('Delete this trip and its itinerary? This cannot be undone.')) deleteTrip.mutate({ id }, { onSuccess: () => { cache.invalidateQueries({ queryKey: getListTripsQueryKey() }); navigate('/plan-a-trip'); } }); }} disabled={deleteTrip.isPending}><Trash2 size={14} /> Delete</button><button className="button-primary" disabled={!dirty || updateTrip.isPending || !title.trim()} onClick={save}>{updateTrip.isPending ? 'Saving…' : <><Check size={14} /> Save plan</>}</button></div></div>
+    <div className="editor-toolbar"><label className="trip-title-field"><span className="mini-label">ITINERARY TITLE</span><input value={title} maxLength={120} onChange={(event) => { setTitle(event.target.value); setDirty(true); }} /></label><div className="toolbar-actions"><button className="button-secondary" onClick={deleteCurrentTrip} disabled={deleteTrip.isPending}><Trash2 size={14} /> Delete</button><button className="button-primary" disabled={!dirty || (!isGuestTrip && updateTrip.isPending) || !title.trim()} onClick={save}>{!isGuestTrip && updateTrip.isPending ? 'Saving…' : <><Check size={14} /> Save plan</>}</button></div></div>
     {notice && <div className="notice-bar" role="status">{notice}</div>}
     {deleteTrip.isError && <p className="form-error">This trip could not be deleted. Please try again.</p>}
     {trip.days[0]?.plannerContext && (
@@ -122,7 +154,7 @@ export default function TripEditor() {
         guestCount={trip.days[0].plannerContext.guestCount}
       />
     )}
-    <section className="share-panel"><div className="share-icon"><Share2 size={18} /></div><div className="share-copy"><span className="mini-label">SHARE ITINERARY</span><h2>Invite people to this trip.</h2><p>Signed-in travelers with the link can view the itinerary. Replacing or revoking the link ends access through the old URL.</p>{trip.shareToken && <p className="share-access-status" role="status">Current link: <strong>{trip.shareEditable ? 'Editable' : 'Read-only'}</strong></p>}</div><label className="toggle-label"><input type="checkbox" checked={shareEditable} onChange={(event) => setShareEditable(event.target.checked)} /> Allow collaborators to edit</label><button className="button-secondary" onClick={share} disabled={shareTrip.isPending || revokeTripShare.isPending}>{shareTrip.isPending ? 'Creating…' : trip.shareToken ? 'Replace link' : 'Create link'} <ArrowUpRight size={14} /></button>{trip.shareToken && <><button className="icon-button" onClick={copyLink} aria-label="Copy sharing link"><Copy size={16} /></button><button className="text-button" onClick={revokeShare} disabled={revokeTripShare.isPending || shareTrip.isPending}>{revokeTripShare.isPending ? 'Revoking…' : 'Revoke link'}</button></>}</section>
+    {!isGuestTrip && <section className="share-panel"><div className="share-icon"><Share2 size={18} /></div><div className="share-copy"><span className="mini-label">SHARE ITINERARY</span><h2>Invite people to this trip.</h2><p>Signed-in travelers with the link can view the itinerary. Replacing or revoking the link ends access through the old URL.</p>{trip.shareToken && <p className="share-access-status" role="status">Current link: <strong>{trip.shareEditable ? 'Editable' : 'Read-only'}</strong></p>}</div><label className="toggle-label"><input type="checkbox" checked={shareEditable} onChange={(event) => setShareEditable(event.target.checked)} /> Allow collaborators to edit</label><button className="button-secondary" onClick={share} disabled={shareTrip.isPending || revokeTripShare.isPending}>{shareTrip.isPending ? 'Creating…' : trip.shareToken ? 'Replace link' : 'Create link'} <ArrowUpRight size={14} /></button>{trip.shareToken && <><button className="icon-button" onClick={copyLink} aria-label="Copy sharing link"><Copy size={16} /></button><button className="text-button" onClick={revokeShare} disabled={revokeTripShare.isPending || shareTrip.isPending}>{revokeTripShare.isPending ? 'Revoking…' : 'Revoke link'}</button></>}</section>}
     <div className="days-list">
       {days.map((day, dayIndex) => <section className="day-card" key={day.id}>
         <div className="day-head"><span className="day-number">DAY {String(dayIndex + 1).padStart(2, '0')}</span><button className="text-button remove-day" onClick={() => { if (days.length < 2) return; setDays((items) => items.filter((_, index) => index !== dayIndex)); setDirty(true); }}>Remove day</button></div>
@@ -139,6 +171,6 @@ export default function TripEditor() {
       </section>)}
       <button className="add-day-button" onClick={() => { if (days.length >= 14) return; setDays((current) => [...current, newDay(current.length)]); setDirty(true); }} disabled={days.length >= 14}><Plus size={15} /> Add another day</button>
     </div>
-    <div className="editor-bottom"><span>{dirty ? 'Unsaved changes' : 'All changes saved'}</span><button className="button-primary" disabled={!dirty || updateTrip.isPending} onClick={save}>{updateTrip.isPending ? 'Saving…' : 'Save itinerary'}</button></div>
+    <div className="editor-bottom"><span>{dirty ? 'Unsaved changes' : 'All changes saved'}</span><button className="button-primary" disabled={!dirty || (!isGuestTrip && updateTrip.isPending)} onClick={save}>{!isGuestTrip && updateTrip.isPending ? 'Saving…' : 'Save itinerary'}</button></div>
   </AppShell>;
 }

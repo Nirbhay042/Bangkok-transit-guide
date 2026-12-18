@@ -59,14 +59,14 @@ export default function Community() {
   const params = topic === 'All notes' ? { limit: 60 } : { topic, limit: 60 };
   const posts = useListForumPosts(params, {
     query: {
-      enabled: Boolean(isLoaded && isSignedIn),
+      enabled: isLoaded,
       queryKey: getListForumPostsQueryKey(params),
     },
     request: { credentials: 'include' },
   });
   const comments = useInfiniteQuery({
     queryKey: getListForumCommentsQueryKey(selectedPost ?? 0),
-    enabled: Boolean(isLoaded && isSignedIn && selectedPost),
+    enabled: Boolean(isLoaded && selectedPost),
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam, signal }) => listForumComments(
       selectedPost ?? 0,
@@ -118,18 +118,6 @@ export default function Community() {
   }, [replyFocusPost, selectedPost]);
 
   if (!isLoaded) return <div className="page-shell"><LoadingPanel /></div>;
-  if (!isSignedIn) {
-    return (
-      <AppShell
-        eyebrow="Traveler community"
-        title="Community"
-        intro="Sign in to read and share conversations with other travelers."
-        className="community-page"
-      >
-        <SignInNudge>Sign in to open the traveler community.</SignInNudge>
-      </AppShell>
-    );
-  }
 
   function submitPost(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -296,7 +284,7 @@ export default function Community() {
         </div>
         <p>Ask about the small things. Share what worked, what changed, and what the next traveler should know.</p>
       </section>
-      <form className="community-message-composer" onSubmit={submitPost} data-testid="form-community-post">
+      {isSignedIn ? <form className="community-message-composer" onSubmit={submitPost} data-testid="form-community-post">
         <div className="community-composer-heading">
           <span className="community-composer-heading__mark" aria-hidden="true"><MessageCircle size={18} /></span>
           <div><b>Leave a field note</b><span>Keep it practical, specific and in your own words.</span></div>
@@ -338,7 +326,7 @@ export default function Community() {
           </button>
         </div>
         {createPost.isError && <p className="form-error" role="alert" data-testid="status-community-post-error">We could not post this just now. Please try again.</p>}
-      </form>
+      </form> : <SignInNudge>Browse field notes without an account. Sign in only to publish or reply.</SignInNudge>}
 
       <div className="community-intro">
         <Users size={19} aria-hidden="true" />
@@ -577,7 +565,7 @@ export default function Community() {
                       {comments.isFetchingNextPage ? 'Loading…' : 'Load older replies'}
                     </button>
                   )}
-                  <form className="reply-form" onSubmit={submitReply} data-testid={`form-reply-${post.id}`}>
+                  {isSignedIn ? <form className="reply-form" onSubmit={submitReply} data-testid={`form-reply-${post.id}`}>
                     <label className="sr-only" htmlFor={`reply-input-${post.id}`}>Your reply</label>
                     <input
                       id={`reply-input-${post.id}`}
@@ -597,7 +585,7 @@ export default function Community() {
                     >
                       <Send size={15} aria-hidden="true" />
                     </button>
-                  </form>
+                  </form> : <p className="community-reply-signin">Sign in to reply to this field note.</p>}
                   {createComment.isError && <span className="form-error" role="alert">Your reply could not be sent. Try again.</span>}
                 </div>
               )}

@@ -32,6 +32,7 @@ import { planFoodCardPhotos } from '../data/category-photo-fallbacks';
 import { curatedPlacePhotos } from '../data/place-photos';
 import { guideCoordinates } from '../data/coordinates';
 import { getGuideDetailPath } from '../lib/seo';
+import { readGuestFavoriteIds, saveGuestFavoriteIds } from '../lib/guestFavorites';
 import { streetParts, streetPartById } from '../data/street-parts';
 import { popularPlaceParts, popularPlacePartById } from '../data/popular-place-parts';
 import { fetchBangkokHotels, fetchBangkokMapPlaces, getCachedBangkokHotels, getCachedBangkokMapPlaces } from '../lib/overpass-hotels';
@@ -296,6 +297,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [foodResultLimit, setFoodResultLimit] = useState(12);
   const [streetResultLimit, setStreetResultLimit] = useState(24);
   const [popularPlaceResultLimit, setPopularPlaceResultLimit] = useState(24);
+  const [guestFavoriteIds, setGuestFavoriteIds] = useState<string[]>(readGuestFavoriteIds);
   const favoriteQuery = useListFavorites({
     query: { enabled: isSignedIn === true, queryKey: getListFavoritesQueryKey() },
     request: { credentials: 'include' },
@@ -460,8 +462,10 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   }, [hotelFacetListings, hotelSearch, refreshShuffleSeed]);
   const foodListings = useMemo(() => buildFoodDirectory(osmFoodPlaces), [osmFoodPlaces]);
   const favoriteIds = useMemo(
-    () => new Set((favoriteQuery.data?.favorites ?? []).map((favorite) => favorite.placeId)),
-    [favoriteQuery.data?.favorites],
+    () => new Set(isSignedIn
+      ? (favoriteQuery.data?.favorites ?? []).map((favorite) => favorite.placeId)
+      : guestFavoriteIds),
+    [favoriteQuery.data?.favorites, guestFavoriteIds, isSignedIn],
   );
   const freeFoodIds = useMemo(
     () => {
@@ -747,8 +751,11 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
 
   function toggleFavorite(placeId: string) {
     if (!isSignedIn) {
-      const redirectUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-      navigate(`/sign-in?redirect_url=${encodeURIComponent(redirectUrl)}`);
+      const next = new Set(guestFavoriteIds);
+      if (next.has(placeId)) next.delete(placeId);
+      else next.add(placeId);
+      setGuestFavoriteIds(saveGuestFavoriteIds(next));
+      trackAnalyticsFeature('save_favorite');
       return;
     }
     const mutation = favoriteIds.has(placeId) ? removeFavorite : saveFavorite;
@@ -761,41 +768,21 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   }
 
   function openSavedHotels() {
-    if (!isSignedIn) {
-      const redirectUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-      navigate(`/sign-in?redirect_url=${encodeURIComponent(redirectUrl)}`);
-      return;
-    }
     setHotelSavedOnly(true);
     setHotelResultLimit(24);
   }
 
   function openSavedRestaurants() {
-    if (!isSignedIn) {
-      const redirectUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-      navigate(`/sign-in?redirect_url=${encodeURIComponent(redirectUrl)}`);
-      return;
-    }
     setFoodSavedOnly(true);
     setFoodResultLimit(12);
   }
 
   function openSavedMarkets() {
-    if (!isSignedIn) {
-      const redirectUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-      navigate(`/sign-in?redirect_url=${encodeURIComponent(redirectUrl)}`);
-      return;
-    }
     setStreetSavedOnly(true);
     setStreetResultLimit(24);
   }
 
   function openSavedAttractions() {
-    if (!isSignedIn) {
-      const redirectUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-      navigate(`/sign-in?redirect_url=${encodeURIComponent(redirectUrl)}`);
-      return;
-    }
     setPopularPlaceSavedOnly(true);
     setPopularPlaceResultLimit(24);
   }

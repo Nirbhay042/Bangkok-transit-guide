@@ -21,6 +21,7 @@ import type { HotelVideoListing } from '../components/HotelVideoDirectory';
 import { useAuth } from '../lib/auth-client';
 import { buildAgodaHotelDetailsUrl } from '../lib/agoda-hotel-links';
 import { useLocalCurrency } from '../lib/currencyDisplay';
+import { readGuestFavoriteIds, saveGuestFavoriteIds } from '../lib/guestFavorites';
 import { fetchBangkokHotels, getCachedBangkokHotels } from '../lib/overpass-hotels';
 import { googleMapsLocationUrl } from '../lib/google-maps-url';
 import { LocalHotelPrice } from '../components/LocalHotelPrice';
@@ -59,6 +60,7 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [lockedPremiumItem, setLockedPremiumItem] = useState<LockedPremiumItem | null>(null);
+  const [guestFavoriteIds, setGuestFavoriteIds] = useState<string[]>(readGuestFavoriteIds);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -85,7 +87,9 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
   const videoHotel = hotelVideoListings.find((hotel) => hotel.id === hotelId || hotel.directoryId === hotelId);
   const hotelName = listing?.name ?? videoHotel?.name;
   const favoritePlaceId = listing?.id ?? videoHotel?.directoryId ?? videoHotel?.id;
-  const favoriteIds = new Set((favoriteQuery.data?.favorites ?? []).map((favorite) => favorite.placeId));
+  const favoriteIds = new Set(isSignedIn
+    ? (favoriteQuery.data?.favorites ?? []).map((favorite) => favorite.placeId)
+    : guestFavoriteIds);
   const isSaved = favoritePlaceId ? favoriteIds.has(favoritePlaceId) : false;
   const photoUrl = videoHotel?.imageUrl ?? listing?.imageUrl;
   const photoAlt = listing?.imageAlt ?? (hotelName ? `Photo of ${hotelName}` : undefined);
@@ -123,8 +127,10 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
   function toggleFavorite() {
     if (!favoritePlaceId) return;
     if (!isSignedIn) {
-      const redirectUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-      navigate(`/sign-in?redirect_url=${encodeURIComponent(redirectUrl)}`);
+      const next = new Set(guestFavoriteIds);
+      if (next.has(favoritePlaceId)) next.delete(favoritePlaceId);
+      else next.add(favoritePlaceId);
+      setGuestFavoriteIds(saveGuestFavoriteIds(next));
       return;
     }
     const mutation = favoriteIds.has(favoritePlaceId) ? removeFavorite : saveFavorite;

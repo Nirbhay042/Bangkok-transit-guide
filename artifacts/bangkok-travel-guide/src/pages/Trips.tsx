@@ -5,13 +5,10 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import {
   ArrowRight,
-  ArrowUpRight,
   CalendarDays,
   Check,
   Map,
-  MapPinned,
   Plus,
-  ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import {
@@ -26,10 +23,11 @@ import type {
   TripPlannerLocation,
 } from "@workspace/api-client-react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import { AppShell, ErrorPanel, LoadingPanel, SignInNudge } from "../components/AppShell";
+import { AppShell, ErrorPanel, LoadingPanel } from "../components/AppShell";
 import { Form } from "../components/ui/form";
 import { TripLocationSearch } from "../components/TripLocationSearch";
 import { useAuth } from "../lib/auth-client";
+import { createGuestTrip, readGuestTrips, type GuestTrip } from "../lib/guestTrips";
 
 const plannerSchema = z.object({
   tripTitle: z.string().trim().max(120, "Trip names can be up to 120 characters."),
@@ -77,6 +75,7 @@ export default function Trips() {
   const { isLoaded, isSignedIn } = useAuth();
   const [, navigate] = useLocation();
   const cache = useQueryClient();
+  const [guestTrips, setGuestTrips] = useState<GuestTrip[]>(readGuestTrips);
   const trips = useInfiniteQuery({
     queryKey: getListTripsQueryKey(),
     enabled: !!isSignedIn,
@@ -87,7 +86,16 @@ export default function Trips() {
     ),
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
-  const savedTrips = trips.data?.pages.flatMap((page) => page.trips) ?? [];
+  const savedTrips = isSignedIn
+    ? trips.data?.pages.flatMap((page) => page.trips) ?? []
+    : guestTrips.map((trip) => ({
+        id: trip.id,
+        title: trip.title,
+        dayCount: trip.days.length,
+        stopCount: trip.days.reduce((count, day) => count + day.stops.length, 0),
+        areas: [...new Set(trip.days.map((day) => day.area).filter(Boolean))],
+        updatedAt: trip.updatedAt,
+      }));
   const createTrip = useCreateTrip({ request: { credentials: "include" } });
   const generate = useGenerateTripPlan({ request: { credentials: "include" } });
   const plannerForm = useForm<PlannerValues>({
@@ -129,46 +137,6 @@ export default function Trips() {
   }, []);
 
   if (!isLoaded) return <div className="page-shell"><LoadingPanel /></div>;
-  if (!isSignedIn) {
-    return (
-      <AppShell
-        className="trip-planner-page trip-planner-page--guest"
-        hideHeading
-        eyebrow="Plan a trip"
-        title="Create a Bangkok itinerary."
-        intro="Build a multi-stop plan and keep it private until you choose to share it."
-      >
-        <section className="trip-guest-hero" aria-labelledby="trip-guest-title">
-          <div className="trip-guest-copy">
-            <span className="mini-label">YOUR BANGKOK, YOUR PACE</span>
-            <h2 id="trip-guest-title">Make room for the good detours.</h2>
-            <p>Build a day-by-day Bangkok plan around the places you care about. Save it privately, edit it as you go, and share it only when you’re ready.</p>
-            <SignInNudge>Sign in to create and save private itineraries.</SignInNudge>
-            <div className="trip-guest-trust"><ShieldCheck size={16} aria-hidden="true" /><span>Your itinerary is private unless you choose to share it.</span></div>
-          </div>
-          <div className="trip-guest-route" aria-label="How trip planning works">
-            <div className="trip-guest-route-head">
-              <span className="trip-guest-route-icon"><MapPinned size={21} aria-hidden="true" /></span>
-              <div><span className="mini-label">A FLEXIBLE FIELD PLAN</span><strong>Bangkok, day by day</strong></div>
-              <ArrowUpRight size={17} aria-hidden="true" />
-            </div>
-            <ol>
-              <li><span>01</span><div><b>Pick your places</b><small>Start from a station, hotel or landmark.</small></div></li>
-              <li><span>02</span><div><b>Shape each day</b><small>Arrange stops, add notes and adjust the pace.</small></div></li>
-              <li><span>03</span><div><b>Keep it yours</b><small>Save privately or make a link for your crew.</small></div></li>
-            </ol>
-            <div className="trip-guest-route-foot"><span>DESIGNED FOR REAL DAYS OUT</span><span>01 — 14 DAYS</span></div>
-          </div>
-        </section>
-        <section className="trip-guest-details" aria-label="Trip planner details">
-          <div><span>01</span><b>Start blank</b><p>Make your own itinerary from the first stop.</p></div>
-          <div><span>02</span><b>Get a first draft</b><p>Use your places, budget and travel pace to get started.</p></div>
-          <div><span>03</span><b>Change anything</b><p>Times, stops and transit notes stay editable.</p></div>
-        </section>
-      </AppShell>
-    );
-  }
-
   function setDestinationLocation(key: string, location: TripPlannerLocation | null) {
     setDestinationRows((rows) => rows.map((row) => row.key === key ? { ...row, location } : row));
     if (location) setLocationError("");
@@ -200,6 +168,16 @@ export default function Trips() {
   function createBlank() {
     const title = plannerForm.getValues("tripTitle").trim() || "Bangkok trip";
     setPlanError("");
+    if (!isSignedIn) {
+      const trip = createGuestTrip(title, [emptyDay(0)]);
+      if (!trip) {
+        setPlanError("This browser could not save your trip. Check available device storage and try again.");
+        return;
+      }
+      setGuestTrips(readGuestTrips());
+      navigate(`/plan-a-trip/${trip.id}`);
+      return;
+    }
     createTrip.reset();
     createTrip.mutate(
       { data: { title, days: [emptyDay(0)] } },
@@ -277,10 +255,21 @@ export default function Trips() {
             })),
             ...(day.day === 1 ? { plannerContext: savedPlannerContext } : {}),
           }));
+          const title = values.tripTitle.trim() || plan.title.trim() || "Bangkok trip";
+          if (!isSignedIn) {
+            const trip = createGuestTrip(title, days.length ? days : [emptyDay(0)]);
+            if (!trip) {
+              setPlanError("Your plan is ready, but this browser could not save it. Check available device storage and try again.");
+              return;
+            }
+            setGuestTrips(readGuestTrips());
+            navigate(`/plan-a-trip/${trip.id}`);
+            return;
+          }
           createTrip.mutate(
             {
               data: {
-                title: values.tripTitle.trim() || plan.title.trim() || "Bangkok trip",
+                title,
                 days: days.length ? days : [emptyDay(0)],
               },
             },
@@ -313,7 +302,9 @@ export default function Trips() {
       hideHeading
       eyebrow="BANGKOK TRIP BUILDER"
       title="Plan Bangkok, stop by stop."
-      intro="Choose where you’re starting, add every place you want to visit, then get an editable day-by-day draft."
+      intro={isSignedIn
+        ? "Choose where you’re starting, add every place you want to visit, then get an editable day-by-day draft."
+        : "Plan without an account. Guest itineraries stay in this browser and do not sync to other devices."}
     >
       {showCreate && (
         <section className="trip-builder" id="trip-create-panel" aria-labelledby="trip-create-title">
@@ -546,9 +537,9 @@ export default function Trips() {
         </section>
       )}
 
-      {trips.isLoading ? (
+      {isSignedIn && trips.isLoading ? (
         <LoadingPanel label="Finding your itineraries" />
-      ) : trips.isError && !trips.data ? (
+      ) : isSignedIn && trips.isError && !trips.data ? (
         <ErrorPanel message="Your trip list did not load." retry={() => trips.refetch()} />
       ) : tripCount === 0 ? (
         !showCreate && (
@@ -607,8 +598,8 @@ export default function Trips() {
               </Link>
             ))}
           </div>
-          {trips.isFetchNextPageError && <p className="form-error" role="alert">More trips could not load. Try again.</p>}
-          {trips.hasNextPage && (
+          {isSignedIn && trips.isFetchNextPageError && <p className="form-error" role="alert">More trips could not load. Try again.</p>}
+          {isSignedIn && trips.hasNextPage && (
             <button
               className="button-secondary"
               disabled={trips.isFetching}
@@ -623,7 +614,7 @@ export default function Trips() {
 
       <div className="planner-trust-note">
         <Check size={17} />
-        <span><b>Your plan stays flexible.</b> Draft stops, times and transit notes are editable—not live schedules, reservations or confirmations. Check current hours, fares and access before setting off.</span>
+        <span><b>Your plan stays flexible.</b> Draft stops, times and transit notes are editable—not live schedules, reservations or confirmations. {isSignedIn ? '' : 'Guest plans are stored only on this device. '}Check current hours, fares and access before setting off.</span>
       </div>
     </AppShell>
   );

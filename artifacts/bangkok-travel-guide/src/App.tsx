@@ -354,16 +354,16 @@ function AuthPages() {
           <Route path="/dashboard"><LegacyRouteRedirect to="/guide/metro" /></Route>
           <Route path="/sign-in/*?" component={SignInPage} />
           <Route path="/sign-up/*?" component={SignUpPage} />
-          <Route path="/profile"><FeatureAccessGate feature="Profile"><Profile /></FeatureAccessGate></Route>
-          <Route path="/notifications"><FeatureAccessGate feature="Notifications"><NotificationsPage /></FeatureAccessGate></Route>
-          <Route path="/settings"><FeatureAccessGate feature="Settings"><SettingsPage /></FeatureAccessGate></Route>
-          <Route path="/subscribe"><FeatureAccessGate feature="Premium pass"><SubscriptionCheckout /></FeatureAccessGate></Route>
+          <Route path="/profile"><Profile /></Route>
+          <Route path="/notifications"><NotificationsPage /></Route>
+          <Route path="/settings"><SettingsPage /></Route>
+          <Route path="/subscribe"><SubscriptionCheckout /></Route>
           <Route path="/trips"><LegacyRouteRedirect to="/plan-a-trip" /></Route>
           <Route path="/trips/:id">{(params) => <LegacyRouteRedirect to={`/plan-a-trip/${encodeURIComponent(params.id)}`} />}</Route>
           <Route path="/plan-a-trip"><Trips /></Route>
-          <Route path="/plan-a-trip/:id"><FeatureAccessGate feature="Trip plan"><TripEditor /></FeatureAccessGate></Route>
-          <Route path="/shared-trips/:token"><FeatureAccessGate feature="Shared trip"><SharedTripPage /></FeatureAccessGate></Route>
-          <Route path="/community"><FeatureAccessGate feature="Community"><Community /></FeatureAccessGate></Route>
+          <Route path="/plan-a-trip/:id"><TripEditor /></Route>
+          <Route path="/shared-trips/:token"><SharedTripPage /></Route>
+          <Route path="/community"><Community /></Route>
           <Route path="/photos"><Photos /></Route>
           <Route path="/moderation"><FeatureAccessGate feature="Moderation"><Moderation /></FeatureAccessGate></Route>
           <Route path="/admin"><Admin /></Route>

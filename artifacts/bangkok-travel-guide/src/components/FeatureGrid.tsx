@@ -12,15 +12,6 @@ const homeArtworkIds: Record<string, string> = {
   '/plan-a-trip': 'river-boat',
 };
 
-const guestGuideDestinations: Record<string, string> = {
-  '/guide/hotels': '/guide/hotels',
-  '/guide/restaurants': '/guide/restaurants',
-  '/guide/metro': '/guide/metro',
-  '/guide/markets': '/guide/markets',
-  '/guide/attractions': '/guide/attractions',
-  '/plan-a-trip': '/plan-a-trip',
-};
-
 function getHomeArtwork(href: string) {
   const entryId = homeArtworkIds[href];
   const entry = guideEntries.find((candidate) => candidate.id === entryId);
@@ -30,10 +21,8 @@ function getHomeArtwork(href: string) {
   return entry;
 }
 
-function getFeatureHref(href: string, hasTravelerAccess: boolean) {
-  if (hasTravelerAccess) return href;
-  const publicDestination = guestGuideDestinations[href];
-  return publicDestination ?? `/sign-in?redirect_url=${encodeURIComponent(href)}`;
+function getFeatureHref(href: string) {
+  return href;
 }
 
 export function FeatureGrid({
@@ -68,7 +57,7 @@ export function FeatureGrid({
               <div className="home-feature-card-wrap" key={feature.href}>
                 <Link
                   className="home-feature-photo-card"
-                  href={getFeatureHref(feature.href, hasTravelerAccess)}
+                  href={getFeatureHref(feature.href)}
                   data-testid={feature.testId}
                 >
                   <img
@@ -97,7 +86,7 @@ export function FeatureGrid({
           {guideFeatures.map((feature) => (
             <Link
               className="feature-overview-card"
-              href={getFeatureHref(feature.href, hasTravelerAccess)}
+              href={getFeatureHref(feature.href)}
               key={feature.href}
               data-testid={feature.testId}
             >
@@ -111,9 +100,9 @@ export function FeatureGrid({
         </div>
       )}
       {!hasTravelerAccess && (
-        <Link className="button-primary feature-overview-cta" href="/sign-up">
-          Create an account to save places and plan trips <ArrowRight size={15} />
-        </Link>
+        <p className="feature-overview-cta" role="note">
+          Explore the guide without an account. Sign in only when you want to sync personal data.
+        </p>
       )}
     </section>
   );
