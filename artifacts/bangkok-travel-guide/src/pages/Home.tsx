@@ -929,7 +929,7 @@ export default function Home() {
           title="Bangkok Travel and Transit Planner homepage"
           srcDoc={buildHomeDocument(locale)}
           onLoad={handleHomeFrameLoad}
-          sandbox="allow-scripts allow-forms allow-popups"
+          sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"
           referrerPolicy="strict-origin-when-cross-origin"
           style={{ display: 'block', width: '100%', height: '900px', border: 0 }}
         />
