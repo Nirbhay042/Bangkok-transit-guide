@@ -8,6 +8,45 @@
   box-shadow: 0 16px 45px rgb(27 53 91 / 8%);
 }
 
+.feedback-page .feedback-social {
+  width: min(100%, 720px);
+  margin: 28px auto 0;
+  padding: 22px clamp(22px, 5vw, 38px);
+  border: 1px solid #d9e2f1;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #fff 0%, #faf8ff 100%);
+}
+
+.feedback-page .feedback-social h2 {
+  margin: 0;
+  color: #172b48;
+  font-size: 18px;
+  font-weight: 750;
+}
+
+.feedback-page .feedback-social p {
+  margin: 7px 0 14px;
+  color: #65738a;
+  font-size: 14px;
+}
+
+.feedback-page .feedback-social a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #8737a7;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.feedback-page .feedback-social a:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid #8737a7;
+  outline-offset: 4px;
+}
+
 .feedback-page .feedback-rating {
   margin: 0 0 26px;
   padding: 0;
@@ -134,6 +173,7 @@
 
 @media (max-width: 520px) {
   .feedback-page .feedback-card { padding: 20px 16px; border-radius: 18px; }
+  .feedback-page .feedback-social { padding: 20px 16px; border-radius: 18px; }
   .feedback-page .feedback-stars { gap: 6px; }
   .feedback-page .feedback-star { width: 43px; height: 43px; }
   .feedback-page .feedback-star svg { width: 28px; height: 28px; }
