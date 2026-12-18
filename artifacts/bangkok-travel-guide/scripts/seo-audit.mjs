@@ -145,6 +145,7 @@ if (socialImage.readUInt32BE(16) !== 1200 || socialImage.readUInt32BE(20) !== 63
 }
 
 const titles = new Set();
+const headings = new Set();
 for (const url of urls) {
   const parsed = new URL(url);
   if (parsed.origin !== 'https://bangkoktransitguide.com') {
@@ -162,9 +163,16 @@ for (const url of urls) {
   const twitterImage = html.match(/<meta name="twitter:image" content="([^"]+)"/i)?.[1];
   const ogImageType = html.match(/<meta property="og:image:type" content="([^"]+)"/i)?.[1];
   const h1Count = (html.match(/<h1\b/gi) ?? []).length;
+  const heading = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]
+    ?.replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
   if (!title || !description || !canonical) throw new Error(`Missing title, description, or canonical on ${parsed.pathname}`);
   if (titles.has(title)) throw new Error(`Duplicate title in sitemap: ${title}`);
   titles.add(title);
+  if (!heading) throw new Error(`Missing prerendered H1 text on ${parsed.pathname}`);
+  if (headings.has(heading)) throw new Error(`Duplicate prerendered H1 in sitemap: ${heading}`);
+  headings.add(heading);
   if (canonical !== url) throw new Error(`Canonical mismatch on ${parsed.pathname}: ${canonical}`);
   if (ogUrl !== url) throw new Error(`Open Graph URL mismatch on ${parsed.pathname}: ${ogUrl}`);
   if (robotsMeta !== 'index,follow') throw new Error(`Public guide is not indexable on ${parsed.pathname}: ${robotsMeta}`);

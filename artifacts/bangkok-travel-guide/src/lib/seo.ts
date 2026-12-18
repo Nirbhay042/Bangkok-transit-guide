@@ -132,7 +132,7 @@ export const SEO_PAGES: SeoPageDefinition[] = [
     title: 'Plan a Bangkok Trip | Bangkok Transit Guide',
     description: 'Explore Bangkok trip-planning guidance and create a personal itinerary with hotels, restaurants, markets, attractions, and transit details.',
     heading: 'Plan a trip to Bangkok',
-    intro: 'Use this guide to plan a Bangkok visit. Sign in to create and save a private multi-day itinerary.',
+    intro: 'Build an editable Bangkok itinerary without an account. Guest trips stay in this browser and can be edited later.',
   },
 ];
 
