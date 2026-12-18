@@ -101,7 +101,7 @@ export function FeatureGrid({
       )}
       {!hasTravelerAccess && (
         <p className="feature-overview-cta" role="note">
-          Explore the guide without an account. Sign in only when you want to sync personal data.
+          Explore the guide without an account. Sign in is only needed for private account actions, public contributions, and Premium purchases.
         </p>
       )}
     </section>

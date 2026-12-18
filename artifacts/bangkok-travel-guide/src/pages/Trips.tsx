@@ -312,7 +312,7 @@ export default function Trips() {
             <div>
               <span className="mini-label">AI TRIP PLANNER</span>
               <h2 id="trip-create-title">Build your route</h2>
-              <p>Location suggestions are limited to Bangkok. Your saved plan stays editable.</p>
+              <p>Location suggestions are limited to Bangkok. Your saved plan stays editable. {!isSignedIn && "Guest trips are saved only in this browser."}</p>
             </div>
             <button
               className="text-button"

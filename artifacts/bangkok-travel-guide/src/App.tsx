@@ -40,7 +40,6 @@ const GuideEntryDetailsPage = lazy(() => import('./pages/GuideEntryDetailsPage')
 const FirebaseSignInForm = lazy(() => import('./pages/FirebaseAuthFlows').then((module) => ({ default: module.FirebaseSignInForm })));
 const FirebaseSignUpForm = lazy(() => import('./pages/FirebaseAuthFlows').then((module) => ({ default: module.FirebaseSignUpForm })));
 import { SiteMotion } from './components/SiteMotion';
-import { FeatureAccessGate } from './components/FeatureAccessGate';
 import { PwaInstallPrompt } from './components/PwaInstallPrompt';
 import { isPwaRunningInstalled } from './components/usePwaInstalledState';
 import { SiteAnalyticsManager } from './components/SiteAnalytics';
@@ -365,7 +364,7 @@ function AuthPages() {
           <Route path="/shared-trips/:token"><SharedTripPage /></Route>
           <Route path="/community"><Community /></Route>
           <Route path="/photos"><Photos /></Route>
-          <Route path="/moderation"><FeatureAccessGate feature="Moderation"><Moderation /></FeatureAccessGate></Route>
+          <Route path="/moderation"><Moderation /></Route>
           <Route path="/admin"><Admin /></Route>
           <Route component={NotFound} />
             </Switch>}
