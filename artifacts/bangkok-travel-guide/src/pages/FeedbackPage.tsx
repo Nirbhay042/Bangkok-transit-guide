@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { CheckCircle2, Instagram, Send, Star } from 'lucide-react';
+import { CheckCircle2, Send, Star } from 'lucide-react';
 import { useSubmitSiteFeedback } from '@workspace/api-client-react';
 import { AppShell } from '../components/AppShell';
 import './FeedbackPage.css';
@@ -103,19 +103,6 @@ export default function FeedbackPage() {
             </button>
           </form>
         )}
-      </section>
-      <section className="feedback-social" aria-labelledby="feedback-social-title">
-        <h2 id="feedback-social-title">Social</h2>
-        <p>Follow Bangkok Transit Guide on Instagram.</p>
-        <a
-          href="https://www.instagram.com/bangkoktransitguide/"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Open Bangkok Transit Guide on Instagram"
-        >
-          <Instagram size={18} aria-hidden="true" />
-          @bangkoktransitguide
-        </a>
       </section>
     </AppShell>
   );
