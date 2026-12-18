@@ -98,6 +98,7 @@ function getPageKey(path: string): AggregateAnalyticsEventInputPageKey | null {
     || path.startsWith("/sign-in")
     || path.startsWith("/sign-up")
     || path.startsWith("/privacy-policy")
+    || path.startsWith("/privacy-preferences")
     || path.startsWith("/terms-of-use")
     || path.startsWith("/settings")
     || path.startsWith("/moderation")

@@ -30,6 +30,7 @@ const NotificationsPage = lazy(() => import('./pages/Notifications'));
 const SettingsPage = lazy(() => import('./pages/Settings'));
 const SubscriptionCheckout = lazy(() => import('./pages/SubscriptionCheckout'));
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicy'));
+const PrivacyPreferencesPage = lazy(() => import('./pages/PrivacyPreferences'));
 const TermsOfUsePage = lazy(() => import('./pages/TermsOfUse'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const FeedbackPage = lazy(() => import('./pages/FeedbackPage'));
@@ -326,6 +327,7 @@ function AuthPages() {
           <Route path="/"><Home /></Route>
           <Route path="/photo-credits"><PhotoCreditsPage /></Route>
           <Route path="/privacy-policy"><PrivacyPolicyPage /></Route>
+          <Route path="/privacy-preferences"><PrivacyPreferencesPage /></Route>
           <Route path="/terms-of-use"><TermsOfUsePage /></Route>
           <Route path="/about"><AboutPage /></Route>
           <Route path="/feedback"><FeedbackPage /></Route>

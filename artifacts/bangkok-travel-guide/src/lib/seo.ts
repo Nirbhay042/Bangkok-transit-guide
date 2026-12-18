@@ -63,6 +63,14 @@ export const SEO_PAGES: SeoPageDefinition[] = [
     intro: 'This page explains how account and trip information is handled when you use Bangkok Transit Guide.',
   },
   {
+    path: '/privacy-preferences',
+    title: 'Privacy Preferences | Bangkok Transit Guide',
+    description: 'Manage this device’s choice for anonymous, daily aggregate usage analytics.',
+    heading: 'Privacy Preferences',
+    intro: 'Choose whether this device sends anonymous, daily aggregate usage analytics.',
+    indexable: false,
+  },
+  {
     path: '/photo-credits',
     title: 'Photo Credits | Bangkok Transit Guide',
     description: 'See image credits and usage information for photographs and illustrations displayed across Bangkok Transit Guide and its public destination guides.',

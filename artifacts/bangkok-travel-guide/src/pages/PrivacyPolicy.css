@@ -57,6 +57,20 @@
   padding-left: 5px;
 }
 
+.privacy-policy-page .privacy-policy-section a {
+  color: #3159a7;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.privacy-policy-page .privacy-policy-section a:focus-visible {
+  border-radius: 3px;
+  outline: 2px solid #3159a7;
+  outline-offset: 3px;
+}
+
 .privacy-policy-page .privacy-policy-section strong {
   color: #283c37;
   font-weight: 700;
