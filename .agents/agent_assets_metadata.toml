@@ -98,3 +98,17 @@ mtime_ms = 1797352042473
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/5e35f0a2-9cd9-47ad-853f-a47dd78e8f3f/a3653f5a-16f2-455b-b061-e038c2752ef2"
 storage_version_token = "1797352075668932"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "ziDQzxJzxMUCg8QJ6ndct"
+uri = "file://generated-artifacts/bangkok-bus-source-data-2026-12-19.xlsx"
+type = "table"
+title = "Bangkok bus source data workbook"
+description = "Source-cited Excel with 377 TransitBangkok route links, published bus claims, exact GTFS crosswalks, official schedules, stops, fares, and map geometry. The first sheet explains data coverage and limitations."
+logical_id = "8089c0f7-93c8-42a7-bfa1-035e2cb4c2c7"
+content_hash = "sha256:851f620328d7f3b52fcec31263cf8cbbf02b9ee631395cc25517f3e2320636c7"
+size = 79598465
+mtime_ms = 1797661368791
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/8089c0f7-93c8-42a7-bfa1-035e2cb4c2c7/a03f1502-4eed-4255-a32d-b69ede683947"
+storage_version_token = "1797661422392386"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
