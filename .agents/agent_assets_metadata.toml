@@ -112,3 +112,17 @@ mtime_ms = 1797661368791
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/8089c0f7-93c8-42a7-bfa1-035e2cb4c2c7/a03f1502-4eed-4255-a32d-b69ede683947"
 storage_version_token = "1797661422392386"
 content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "mhp4H4BsqBapNnXxC1eR5"
+uri = "file://generated-artifacts/bangkok-bus-377-audit.zip"
+type = "unspecified"
+title = "Bangkok bus 377-route coverage audit"
+description = "A verified package with a 377-route coverage CSV, all 12,959 supplied stop rows, GTFS candidate matches, the original workbook, and a README detailing the 29 missing routes and data gaps."
+logical_id = "be2b9224-b546-49b0-a3fb-178849d30ed8"
+content_hash = "sha256:67c345b1d740050e71f453b7ff85225516cb804fac14e92639911271747071f2"
+size = 981813
+mtime_ms = 1797674072959
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/be2b9224-b546-49b0-a3fb-178849d30ed8/99cd9ba7-637d-4c3c-b7aa-39c680a33530"
+storage_version_token = "1797674081526594"
+content_type = "application/octet-stream"
