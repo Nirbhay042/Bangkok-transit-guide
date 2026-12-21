@@ -1,3 +1,5 @@
+import { ArrowLeft } from 'lucide-react';
+import { useLocation } from 'wouter';
 import { AppShell } from '../components/AppShell';
 import './BusSeoDetails.css';
 
@@ -102,6 +104,7 @@ function BusSeoHeading({ eyebrow, title, intro }: { eyebrow: string; title: stri
 }
 
 function BusRouteSeoHero({ route, groups }: { route: BusRoute; groups: ReturnType<typeof stopGroups> }) {
+  const [, navigate] = useLocation();
   const endpoints = groups
     .filter(({ stops }) => stops.length > 0)
     .map(({ direction, stops }) => ({
@@ -113,13 +116,9 @@ function BusRouteSeoHero({ route, groups }: { route: BusRoute; groups: ReturnTyp
   return (
     <header className="bus-route-hero" data-testid={`hero-bus-route-${route.code}`}>
       <div className="bus-route-hero__copy">
-        <nav className="bus-route-hero__breadcrumb" aria-label="Breadcrumb">
-          <a href="/" data-testid={`link-route-breadcrumb-home-${route.code}`}>Home</a>
-          <span aria-hidden="true">/</span>
-          <a href="/bus" data-testid={`link-route-breadcrumb-bus-${route.code}`}>Bus routes</a>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">Route {route.code}</span>
-        </nav>
+        <button className="bus-route-hero__back" type="button" onClick={() => navigate('/bus/routes')} data-testid={`button-back-route-${route.code}`}>
+          <ArrowLeft size={14} aria-hidden="true" /> Back
+        </button>
         <div className="bus-route-hero__title-row">
           <h1 data-testid={`text-bus-route-name-${route.code}`}>{routeName(route)}</h1>
           <span className="bus-route-hero__badge">Listed route</span>
@@ -127,7 +126,7 @@ function BusRouteSeoHero({ route, groups }: { route: BusRoute; groups: ReturnTyp
         <p className="bus-route-hero__summary">
           {endpoints.length ? 'Listed endpoints' : 'Stop sequence'}
           {endpoints.map(({ direction, first, last }) => (
-            <span className="bus-route-hero__endpoint" key={direction}>
+            <span className={`bus-route-hero__endpoint${direction === 'Inbound' ? ' is-inbound' : direction === 'Outbound' ? ' is-outbound' : ''}`} key={direction}>
               {endpoints.length > 1 && <small>{direction === 'Main Route' ? 'Listed direction' : direction}</small>}
               <strong>{first}</strong>
               <span className="bus-route-hero__arrow" aria-hidden="true">→</span>
