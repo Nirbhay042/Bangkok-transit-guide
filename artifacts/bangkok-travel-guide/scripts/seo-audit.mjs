@@ -57,6 +57,11 @@ if (!/name="robots" content="noindex,follow"/i.test(notFoundHtml) || !notFoundHt
 
 const rootHtml = await readFile(path.join(outputRoot, 'index.html'), 'utf8');
 const busHubHtml = await readFile(path.join(outputRoot, 'bus/index.html'), 'utf8');
+const busDirectoryHtml = Object.fromEntries(await Promise.all(busManifest.directoryPaths.map(async (route) => [
+  route,
+  await readFile(path.join(outputRoot, route.replace(/^\/|\/$/g, ''), 'index.html'), 'utf8'),
+])));
+const busSearchHtml = await readFile(path.join(outputRoot, busManifest.searchPath.replace(/^\/|\/$/g, ''), 'index.html'), 'utf8');
 const appSource = await readFile(path.join(process.cwd(), 'src/App.tsx'), 'utf8');
 const guideCategorySource = await readFile(path.join(process.cwd(), 'src/pages/GuideCategoryPage.tsx'), 'utf8');
 const guideCardSource = await readFile(path.join(process.cwd(), 'src/components/GuideCard.tsx'), 'utf8');
@@ -196,33 +201,48 @@ for (const group of busManifest.featuredLinks) {
   }
 }
 for (const route of busManifest.generatedRoutePaths) {
-  if (!busHubHtml.includes(`href="${route}"`)) {
+  if (!busDirectoryHtml['/bus/routes'].includes(`href="${route}"`)) {
     throw new Error(`Bus directory raw HTML is missing a route record link: ${route}`);
   }
 }
-for (const route of busManifest.journeyPaths) {
-  if (!busHubHtml.includes(`href="${route}"`)) {
-    throw new Error(`Bus directory raw HTML is missing a supported journey link: ${route}`);
+for (const route of busManifest.indexableStopPaths) {
+  if (!busDirectoryHtml['/bus/stops'].includes(`href="${route}"`)) {
+    throw new Error(`Bus stop directory raw HTML is missing an indexable stop link: ${route}`);
   }
+}
+for (const [route, expectedHeading] of [
+  ['/bus/routes', 'Bus Routes'],
+  ['/bus/stops', 'Bus Stops'],
+  ['/bus/fares', 'Fares &amp; Operators'],
+]) {
+  const html = busDirectoryHtml[route];
+  if (!html || !html.includes(`<h1>${expectedHeading}</h1>`)) {
+    throw new Error(`Bus directory page is missing its page-specific heading: ${route}`);
+  }
+}
+if (!/name="robots" content="noindex,follow"/i.test(busSearchHtml)
+  || !busSearchHtml.includes('<h1>Search bus routes</h1>')
+  || sitemapPaths.has('/bus/search')) {
+  throw new Error('The bus search page must have its own raw heading, stay noindex, and remain out of the sitemap.');
 }
 for (const route of busManifest.routePathsWithStops) {
   const routeFile = path.join(outputRoot, route.replace(/^\/|\/$/g, ''), 'index.html');
   const html = await readFile(routeFile, 'utf8');
-  if (!html.includes('Ordered stop lists') || !html.includes('/bus/stop/')) {
+  if (!html.includes('Stops by direction') || !html.includes('/bus/stop/')) {
     throw new Error(`Bus route page is missing crawlable stop links: ${route}`);
   }
 }
 for (const route of busManifest.summaryOnlyRoutePaths) {
   const routeFile = path.join(outputRoot, route.replace(/^\/|\/$/g, ''), 'index.html');
   const html = await readFile(routeFile, 'utf8');
-  if (!html.includes('No ordered stop sequence is available for this route.')) {
+  if (!html.includes('No stop sequence is listed for this route.')) {
     throw new Error(`A summary-only route page must label its missing stop sequence: ${route}`);
   }
 }
 for (const route of busManifest.journeyPaths) {
   const journeyFile = path.join(outputRoot, route.replace(/^\/|\/$/g, ''), 'index.html');
   const html = await readFile(journeyFile, 'utf8');
-  if (!html.includes('Routes with both stops in order') || !html.includes('/bus/route/')) {
+  if (!html.includes('Routes serving this journey') || !html.includes('/bus/route/')) {
     throw new Error(`Journey page is missing crawlable route links: ${route}`);
   }
 }

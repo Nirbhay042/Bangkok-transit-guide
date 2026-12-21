@@ -156,3 +156,34 @@
   .bus-seo__journey-divider { width: 28px; margin-left: 4px; transform: rotate(90deg); }
   .bus-seo__journey-stops { grid-template-columns: minmax(0, 1fr); gap: 9px; }
 }
+
+/* Route, stop and journey records share the bus guide's blue field-note system. */
+.bus-seo {
+  --bus-seo-paper: #eef3f9;
+  --bus-seo-sheet: #fbfdff;
+  --bus-seo-ink: #142847;
+  --bus-seo-copy: #405875;
+  --bus-seo-muted: #71849b;
+  --bus-seo-rule: #d8e2ef;
+  --bus-seo-rule-strong: #9eb3cc;
+  --bus-seo-accent: #1268d8;
+  --bus-seo-accent-dark: #0e4fa6;
+  --bus-seo-display: 'Manrope', var(--app-font-sans), sans-serif;
+  --bus-seo-body: 'Manrope', var(--app-font-sans), sans-serif;
+  --bus-seo-numeric: 'DM Mono', var(--app-font-mono), monospace;
+  font-size: 14px;
+}
+.bus-seo__overview,
+.bus-seo__section,
+.bus-seo__journey {
+  border: 1px solid var(--bus-seo-rule);
+  border-top: 3px solid #1674ef;
+  border-radius: 12px;
+  box-shadow: 0 8px 26px #102d5808;
+}
+.bus-seo__label { color: #1268d8; font: 500 9px var(--bus-seo-numeric); letter-spacing: .12em; text-transform: uppercase; }
+.bus-seo__direction { padding: 14px; border: 1px solid var(--bus-seo-rule); border-radius: 9px; background: #f7faff; }
+.bus-seo__direction h3 { border-color: var(--bus-seo-rule); }
+.bus-seo__direction li { border-color: #e5ebf3; }
+.bus-seo__source-flag { border-radius: 99px; background: #e4f2ff; color: #165d9f; }
+.bus-seo__direction-tag { border-radius: 99px; border-color: #d0e0f4; background: #eef5ff; color: #235b9a; }

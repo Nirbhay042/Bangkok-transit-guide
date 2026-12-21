@@ -216,28 +216,20 @@ function makeRoutePages(routes: BusRoute[]) {
       .map(([code]) => routeByCode.get(code))
       .filter((candidate): candidate is BusRoute => Boolean(candidate));
     const directions = stopDirections(route);
-    const stops = directions.flatMap((direction) => direction.stops);
     const endpoints = directions
       .filter((direction) => direction.stops.length > 0)
       .map((direction) => `${direction.stops[0].name} to ${direction.stops[direction.stops.length - 1].name}`);
-    const summaryText = route.summary
-      ? [
-          route.summary.operator && route.summary.operator !== 'Unspecified' ? `Operator listed: ${route.summary.operator}.` : '',
-           route.summary.operatingHours && !/^not listed$/i.test(route.summary.operatingHours) ? 'Operating hours are shown where available.' : '',
-           route.summary.fareNote && !/^not listed$/i.test(route.summary.fareNote) ? 'Fare notes are general guidance and may not match a specific trip.' : '',
-        ].filter(Boolean).join(' ')
-      : '';
     const heading = `Bangkok Bus ${route.code} Route`;
     const description = route.stops.length
-      ? `See the stops and direction order for Bangkok bus ${route.code}${endpoints[0] ? `, including ${endpoints[0]}` : ''}. Fare and hours may change.`
+      ? `See the listed stop order for Bangkok bus ${route.code}${endpoints[0] ? `, including ${endpoints[0]}` : ''}.`
       : route.summary
-        ? `See the operator, hours, fare notes, and route type for Bangkok bus ${route.code}. Its stop sequence is not available.`
-        : `Bangkok bus ${route.code} is in the directory, but operator, schedule, fare, and stop sequence details are not available.`;
+        ? `See the operator, operating hours, fare note, and route type listed for Bangkok bus ${route.code}.`
+        : `See the bus ${route.code} route listing in the Bangkok bus directory.`;
     const intro = route.stops.length
-      ? `This page includes ${stops.length} stop entries. ${summaryText || 'Operator, fare, and operating-hour details appear where available.'} Route geometry is not available.`
+      ? `View bus ${route.code} details and the listed stop order for each direction.`
       : route.summary
-        ? `No ordered stop sequence is available for this route. ${summaryText || 'Service details appear where available.'} Route geometry is not available.`
-        : `This route number appears in the directory, but operator, operating hours, fare note, and stop sequence details are not available.`;
+        ? `View the operator and service details listed for bus ${route.code}.`
+        : `View the bus ${route.code} listing in the route directory.`;
     return {
       route,
       slug: busRouteSlug(route.code),
@@ -288,7 +280,7 @@ function makeStopPages(routes: BusRoute[]) {
       const routeCount = relatedRoutes.length;
       const title = `${name} Bus Stop – Routes & Adjacent Stops | Bangkok Transit Guide`;
       const routePreview = relatedRoutes.slice(0, 4).map((route) => route.code).join(', ');
-      const description = `Find bus routes serving ${name}${routePreview ? `, including ${routePreview}` : ''}, with direction and adjacent stop details. Hours and fares may change.`;
+      const description = `Find bus routes serving ${name}${routePreview ? `, including ${routePreview}` : ''}, with direction and stop order.`;
       return {
         slug,
         path: `/bus/stop/${encodeURIComponent(slug)}/`,
@@ -300,7 +292,7 @@ function makeStopPages(routes: BusRoute[]) {
         title,
         description: description.slice(0, 155),
         heading: `${name} Bus Stop`,
-        intro: `${name} appears in ${routeCount} bus route${routeCount === 1 ? '' : 's'} in the directory. The page shows directions and adjacent stop names; it does not infer nearby locations.`,
+        intro: `See the bus routes serving ${name}, with each route's direction and stop order.`,
       };
     })
     .sort((left, right) => left.name.localeCompare(right.name, undefined, { sensitivity: 'base' }));
@@ -344,7 +336,7 @@ function makeJourneyPages(routes: BusRoute[], stopPages: BusStopPage[]) {
         title: `${fromStop.name} to ${toStop.name} by Bus | Bangkok Transit Guide`,
         description: description.slice(0, 155),
         heading,
-        intro: 'This journey page lists routes marked frequent in the directory where the origin precedes the destination in the same direction.',
+        intro: 'Routes appear here only when both stops are listed in the same direction, with the origin first.',
       });
     }
   }

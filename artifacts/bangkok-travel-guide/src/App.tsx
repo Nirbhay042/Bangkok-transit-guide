@@ -349,6 +349,10 @@ function AuthPages() {
           <Route path="/bus/route/:routeId">{(params) => <BusSeoPage request={{ type: 'route', routeId: params.routeId }} />}</Route>
           <Route path="/bus/stop/:stopSlug">{(params) => <BusSeoPage request={{ type: 'stop', stopSlug: params.stopSlug }} />}</Route>
           <Route path="/bus/from/:fromSlug/to/:toSlug">{(params) => <BusSeoPage request={{ type: 'journey', fromSlug: params.fromSlug, toSlug: params.toSlug }} />}</Route>
+          <Route path="/bus/routes"><BusHome /></Route>
+          <Route path="/bus/stops"><BusHome /></Route>
+          <Route path="/bus/fares"><BusHome /></Route>
+          <Route path="/bus/search"><BusHome /></Route>
           <Route path="/bus"><BusHome /></Route>
           <Route path="/guide/metro"><MetroSections section="timings" /></Route>
           <Route path="/guide/metro/timings"><LegacyRouteRedirect to="/guide/metro" /></Route>

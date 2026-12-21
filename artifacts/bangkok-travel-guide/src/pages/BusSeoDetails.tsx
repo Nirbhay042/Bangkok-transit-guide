@@ -1,4 +1,5 @@
 import { AppShell } from '../components/AppShell';
+import { BusPageNav } from './BusPageNav';
 import './BusSeoDetails.css';
 
 export type BusStop = {
@@ -135,11 +136,12 @@ export function BusRouteSeoPage({
       intro={intro || `Route and stop details for Bangkok bus route ${route.code}.`}
       className="bus-page-shell"
     >
+      <BusPageNav />
       <div className="bus-seo" data-testid={`record-bus-route-${route.code}`}>
         <section className="bus-seo__overview" aria-labelledby="bus-seo-overview-title">
           <div className="bus-seo__section-heading">
-            <p className="bus-seo__label">Route overview</p>
-            <h2 id="bus-seo-overview-title">{routeName(route)}</h2>
+            <p className="bus-seo__label">Route summary</p>
+            <h2 id="bus-seo-overview-title">Route details</h2>
           </div>
           <dl className="bus-seo__facts">
             <div>
@@ -164,15 +166,22 @@ export function BusRouteSeoPage({
             {summary && (
               <div><dt>Listed stop entries</dt><dd className="bus-seo__numeric">{summary.totalStopCount}</dd></div>
             )}
+            {summary && (
+              <div><dt>Inbound stop entries</dt><dd className="bus-seo__numeric">{summary.inboundStopCount}</dd></div>
+            )}
+            {summary && (
+              <div><dt>Outbound stop entries</dt><dd className="bus-seo__numeric">{summary.outboundStopCount}</dd></div>
+            )}
+            {summary && hasRecordValue(summary.inboundRoute) && (
+              <div><dt>Inbound route</dt><dd>{summary.inboundRoute}</dd></div>
+            )}
+            {summary && hasRecordValue(summary.outboundRoute) && (
+              <div><dt>Outbound route</dt><dd>{summary.outboundRoute}</dd></div>
+            )}
+            {summary && (
+              <div><dt>Frequent route</dt><dd>{summary.frequent ? 'Yes' : 'No'}</dd></div>
+            )}
           </dl>
-          {summary?.frequent && (
-            <p className="bus-seo__source-flag" data-testid={`status-frequent-route-${route.code}`}>
-              Marked as a frequent route.
-            </p>
-          )}
-          <p className="bus-seo__map-note">
-            Route geometry and map coordinates are not available, so this page does not show a map.
-          </p>
           {(summary && (hasRecordValue(summary.fareNote) || hasRecordValue(summary.operatingHours))) && (
             <p className="bus-seo__note">Fare and operating-hour details are general guidance and may not apply to a specific trip or reflect current service.</p>
           )}
@@ -251,6 +260,7 @@ export function BusStopSeoPage({
       intro={intro || `Routes and adjacent listed stops associated with ${stopName}.`}
       className="bus-page-shell"
     >
+      <BusPageNav />
       <div className="bus-seo" data-testid={`record-bus-stop-${stopName}`}>
         <section className="bus-seo__section" aria-labelledby="bus-seo-service-title">
           <div className="bus-seo__section-heading">
@@ -287,9 +297,6 @@ export function BusStopSeoPage({
               No route service records are available for this stop.
             </p>
           )}
-          <p className="bus-seo__map-note">
-            Stop names and sequence details are available; map coordinates are not included.
-          </p>
         </section>
         <RelatedRoutes routes={allRelatedRoutes} routeHref={routeHref} />
       </div>
@@ -316,6 +323,7 @@ export function BusJourneySeoPage({
       intro={intro || `Listed route matches between ${fromStop.name} and ${toStop.name}, based on stop direction and sequence.`}
       className="bus-page-shell"
     >
+      <BusPageNav />
       <div className="bus-seo" data-testid={`record-bus-journey-${fromStop.sequence}-${toStop.sequence}`}>
         <section className="bus-seo__journey" aria-labelledby="bus-seo-journey-title">
           <div className="bus-seo__section-heading">
@@ -369,9 +377,6 @@ export function BusJourneySeoPage({
             </p>
           )}
         </section>
-        <p className="bus-seo__map-note">
-          Route geometry and stop coordinates are not available, so no map is shown.
-        </p>
       </div>
     </AppShell>
   );
