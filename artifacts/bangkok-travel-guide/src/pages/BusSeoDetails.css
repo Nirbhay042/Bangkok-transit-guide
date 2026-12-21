@@ -212,9 +212,9 @@
 .bus-seo__label { margin: 0 0 7px; color: var(--record-blue); font: 500 9px 'DM Mono', monospace; letter-spacing: .12em; text-transform: uppercase; }
 
 /* Route record: useful service facts alongside the ordered stop sequence, never a fake map. */
-.bus-seo[data-testid^="record-bus-route-"] { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; align-items: start; }
+.bus-seo[data-testid^="record-bus-route-"] { display: grid; grid-template-columns: minmax(260px,.72fr) minmax(0,1.45fr); gap: 16px; align-items: start; }
 .bus-seo[data-testid^="record-bus-route-"] > .bus-seo__overview { position: relative; margin-top: 17px; }
-.bus-seo[data-testid^="record-bus-route-"] > .bus-seo__section { margin-top: 0; }
+.bus-seo[data-testid^="record-bus-route-"] > .bus-seo__section { margin-top: 17px; }
 .bus-seo[data-testid^="record-bus-route-"] > .bus-seo__overview,
 .bus-seo[data-testid^="record-bus-route-"] > .bus-seo__section {
   position: relative;
