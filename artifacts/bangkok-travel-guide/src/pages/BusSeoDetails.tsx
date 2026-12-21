@@ -227,7 +227,8 @@ export function BusRouteSeoPage({
               {groups.length > 1 && (
                 <nav className="bus-seo__direction-nav" aria-label="Jump to route direction">
                   {groups.map(({ direction }) => (
-                    <a key={direction} href={`#bus-direction-${direction.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} data-testid={`link-route-direction-${route.code}-${direction.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>
+                    <a className={direction === 'Inbound' ? 'is-inbound' : direction === 'Outbound' ? 'is-outbound' : ''}
+                      key={direction} href={`#bus-direction-${direction.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} data-testid={`link-route-direction-${route.code}-${direction.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>
                       {direction === 'Main Route' ? 'Direction not specified' : direction}
                     </a>
                   ))}
@@ -235,7 +236,8 @@ export function BusRouteSeoPage({
               )}
               <div className="bus-seo__direction-grid">
               {groups.map(({ direction, stops }) => (
-                <section className="bus-seo__direction" id={`bus-direction-${direction.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} key={direction} aria-label={`${direction} stop sequence`}>
+                <section className={`bus-seo__direction${direction === 'Inbound' ? ' is-inbound' : direction === 'Outbound' ? ' is-outbound' : ''}`}
+                  id={`bus-direction-${direction.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} key={direction} aria-label={`${direction} stop sequence`}>
                   <div className="bus-seo__direction-heading">
                     <div>
                       <p className="bus-seo__direction-kicker">Direction</p>
