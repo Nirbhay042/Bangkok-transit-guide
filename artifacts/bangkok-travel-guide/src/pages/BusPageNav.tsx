@@ -1,5 +1,7 @@
-import { BusFront, FileText, Hotel, MapPin, Search, Waypoints } from 'lucide-react';
+import { useState } from 'react';
+import { BusFront, FileText, Hotel, MapPin, Menu, Search, Waypoints, X } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
+import { TransitBrandLockup } from '../components/TransitBrandMark';
 import './BusHome.css';
 
 const pages = [
@@ -23,23 +25,46 @@ function activePage(path: string) {
 
 export function BusPageNav() {
   const [location] = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
   const active = activePage(location.split('?')[0]);
 
   return (
     <nav className="btg-page-nav" aria-label="Bus pages" data-testid="bus-page-navigation">
-      <div className="btg-page-nav__inner">
-        {pages.map(({ href, label, Icon }) => (
-          <Link
-            href={href}
-            key={href}
-            className={active === href ? 'is-active' : ''}
-            aria-current={active === href ? 'page' : undefined}
-            data-testid={`link-bus-page-${href.split('/').filter(Boolean).pop() || 'home'}`}
-          >
-            <Icon size={16} aria-hidden="true" />
-            <span>{label}</span>
+      <div className="btg-page-nav__bar">
+        <Link className="btg-page-nav__brand" href="/" aria-label="Bangkok Transit Guide home">
+          <TransitBrandLockup />
+        </Link>
+        <div id="btg-bus-page-links" className={`btg-page-nav__inner${menuOpen ? ' is-open' : ''}`}>
+          {pages.map(({ href, label, Icon }) => (
+            <Link
+              href={href}
+              key={href}
+              className={active === href ? 'is-active' : ''}
+              aria-current={active === href ? 'page' : undefined}
+              data-testid={`link-bus-page-${href.split('/').filter(Boolean).pop() || 'home'}`}
+              onClick={() => setMenuOpen(false)}
+            >
+              <Icon size={16} aria-hidden="true" />
+              <span>{label}</span>
+            </Link>
+          ))}
+        </div>
+        <div className="btg-page-nav__actions">
+          <Link className="btg-page-nav__search" href="/bus" aria-label="Bus search" data-testid="link-bus-search">
+            <Search size={18} aria-hidden="true" />
           </Link>
-        ))}
+          <button
+            className="btg-page-nav__toggle"
+            type="button"
+            aria-label={menuOpen ? 'Close bus navigation' : 'Open bus navigation'}
+            aria-expanded={menuOpen}
+            aria-controls="btg-bus-page-links"
+            onClick={() => setMenuOpen((open) => !open)}
+            data-testid="button-toggle-bus-navigation"
+          >
+            {menuOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
+          </button>
+        </div>
       </div>
     </nav>
   );

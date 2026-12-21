@@ -281,11 +281,11 @@ export default function BusHome() {
           {visibleNumberResults.length < numberResults.length && <button className="btg-button btg-button--outline btg-load-more" type="button" onClick={() => setRoutePage((page) => page + 1)} data-testid="button-load-more-search-results">Show next {Math.min(pageSize, numberResults.length - visibleNumberResults.length)} routes <ArrowDown size={16} /></button>}
         </> : !journey ? <div className="btg-empty btg-empty--large"><CircleHelp /><h3>Start with a search</h3><p>Choose two listed stops or enter a bus number to see matching routes.</p><button className="btg-button btg-button--primary" type="button" onClick={() => go('home')}>Back to bus search <ArrowRight size={16} /></button></div>
         : <>
-          <header className="btg-section-head"><div><span className="btg-kicker">Journey search</span><h1>{journey?.from} <ArrowRight size={22} /> {journey?.to}</h1>
-          <p>Both stop names must appear in one direction, with the origin first.</p></div><strong className="btg-count">{matches.length} route {matches.length === 1 ? 'direction' : 'directions'}</strong></header>
+          <header className="btg-section-head btg-section-head--results"><div><h1><Search size={21} aria-hidden="true" /> Search Results</h1>
+          <p className="btg-result-query"><span>{journey.from}</span><ArrowRight size={15} aria-hidden="true" /><span>{journey.to}</span></p></div><strong className="btg-count">{matches.length} {matches.length === 1 ? 'route' : 'routes'}</strong></header>
         {matches.length ? <div className="btg-results">{matches.map(({ route, direction, fromStop, toStop }, index) => <article className="btg-result" key={`${route.code}-${direction}-${index}`} data-testid={`result-bus-${route.code}-${directionSlug(direction)}`}>
-          <div className="btg-result__route"><span className="btg-number">{route.code}</span><div><h3>{routeName(route)}</h3><p>{notListed(route.summary?.operator)}</p></div></div>
-          <span className="btg-direction-tag">{direction}</span>
+          <div className="btg-result__route"><span className="btg-number">{route.code}</span><div><h3>{routeName(route)}</h3><p>{notListed(route.summary?.operator)} · {direction}</p></div></div>
+          <span className="btg-direction-tag">Available</span>
           <div className="btg-result__stops"><span><small>FROM · {fromStop.sequence}</small>{fromStop.name}</span><ArrowRight size={17} /><span><small>TO · {toStop.sequence}</small>{toStop.name}</span></div>
           <div className="btg-result__meta"><button type="button" onClick={() => openRoute(route)} data-testid={`button-result-details-${route.code}-${directionSlug(direction)}`}>View route details <ArrowUpRight size={14} /></button></div>
         </article>)}</div> : <div className="btg-empty btg-empty--large" data-testid="status-no-bus-journey-results"><CircleHelp /><h3>No matching route found</h3><p>No listed route includes both stops in the same direction, with the origin first.</p></div>}

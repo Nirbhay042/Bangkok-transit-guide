@@ -90,6 +90,18 @@ function stopGroups(stops: BusStop[]) {
   }));
 }
 
+function BusSeoHeading({ eyebrow, title, intro }: { eyebrow: string; title: string; intro: string }) {
+  return (
+    <header className="btg-section-head btg-section-head--record">
+      <div>
+        <span className="btg-kicker">{eyebrow}</span>
+        <h1>{title}</h1>
+        <p>{intro}</p>
+      </div>
+    </header>
+  );
+}
+
 export function BusRouteSeoPage({
   route,
   stopHref,
@@ -106,8 +118,14 @@ export function BusRouteSeoPage({
       title={title || routeName(route)}
       intro={intro || `Route and stop details for Bangkok bus route ${route.code}.`}
       className="bus-page-shell"
+      hideHeading
     >
       <BusPageNav />
+      <BusSeoHeading
+        eyebrow={eyebrow}
+        title={title || routeName(route)}
+        intro={intro || `Route and stop details for Bangkok bus route ${route.code}.`}
+      />
       <div className="bus-seo" data-testid={`record-bus-route-${route.code}`}>
         <section className="bus-seo__overview" aria-labelledby="bus-seo-overview-title">
           <div className="bus-seo__section-heading">
@@ -225,8 +243,14 @@ export function BusStopSeoPage({
       title={title || stopName}
       intro={intro || `See the routes serving ${stopName} and its position on each route.`}
       className="bus-page-shell"
+      hideHeading
     >
       <BusPageNav />
+      <BusSeoHeading
+        eyebrow={eyebrow}
+        title={title || stopName}
+        intro={intro || `See the routes serving ${stopName} and its position on each route.`}
+      />
       <div className="bus-seo" data-testid={`record-bus-stop-${stopName}`}>
         <section className="bus-seo__section" aria-labelledby="bus-seo-service-title">
           <div className="bus-seo__section-heading">
@@ -287,8 +311,14 @@ export function BusJourneySeoPage({
       title={title || journeyTitle}
       intro={intro || `Listed route matches between ${fromStop.name} and ${toStop.name}, based on stop direction and sequence.`}
       className="bus-page-shell"
+      hideHeading
     >
       <BusPageNav />
+      <BusSeoHeading
+        eyebrow={eyebrow}
+        title={title || journeyTitle}
+        intro={intro || `Listed route matches between ${fromStop.name} and ${toStop.name}, based on stop direction and sequence.`}
+      />
       <div className="bus-seo" data-testid={`record-bus-journey-${fromStop.sequence}-${toStop.sequence}`}>
         <section className="bus-seo__journey" aria-labelledby="bus-seo-journey-title">
           <div className="bus-seo__section-heading">
