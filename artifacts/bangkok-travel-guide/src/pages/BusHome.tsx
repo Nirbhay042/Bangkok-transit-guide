@@ -431,7 +431,12 @@ export default function BusHome() {
       setActiveBusNumberOptionIndex(-1);
     }
   };
-  const openRoute = (route: BusRoute) => { setLocation(busRoutePath(route.code)); };
+  const openRoute = (route: BusRoute, highlightStops: string[] = []) => {
+    const query = new URLSearchParams();
+    for (const name of highlightStops) if (name.trim()) query.append('highlight', name.trim());
+    const queryString = query.toString();
+    setLocation(`${busRoutePath(route.code)}${queryString ? `?${queryString}` : ''}`);
+  };
   const submitJourney = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault(); setJourneyError('');
     const origin = stops.find((entry) => normalize(entry.name) === normalize(from));
@@ -824,7 +829,7 @@ export default function BusHome() {
                 </div>
                 <div className="btg-result__bottom">
                   {route.summary?.fareNote?.trim() && <p className="btg-result__fare"><small>Fare guidance</small><strong>{route.summary.fareNote}</strong></p>}
-                   <div className="btg-result__meta"><button type="button" onClick={() => openRoute(route)} data-testid={`button-result-details-${route.code}-${directionSlug(direction)}`}>View route details <ArrowUpRight size={14} /></button></div>
+                    <div className="btg-result__meta"><button type="button" onClick={() => openRoute(route, [fromStop.name, toStop.name])} data-testid={`button-result-details-${route.code}-${directionSlug(direction)}`}>View route details <ArrowUpRight size={14} /></button></div>
                 </div>
               </article>)}</div>
             </div>
@@ -957,7 +962,7 @@ export default function BusHome() {
                 </select>
               </label>
             </div>
-            {visibleRoutes.length ? <div className="btg-directory-route-list">{visibleRoutes.map((route) => <DirectoryRouteCard key={route.code} route={route} onOpen={openRoute} />)}</div> :
+            {visibleRoutes.length ? <div className="btg-directory-route-list">{visibleRoutes.map((route) => <DirectoryRouteCard key={route.code} route={route} onOpen={(item) => openRoute(item, placeQuery ? [placeQuery] : [])} />)}</div> :
               <div className="btg-empty"><CircleHelp /><h3>{placeQuery.trim() ? 'No bus lines found for this place' : 'No routes found'}</h3><p>{placeQuery.trim() ? 'Try another place or stop name.' : 'Adjust the search or filters to see more routes.'}</p></div>}
             {visibleRoutes.length < filteredRoutes.length && <button className="btg-button btg-button--outline btg-load-more" type="button" onClick={() => setRoutePage((page) => page + 1)} data-testid="button-load-more-routes">Show next {Math.min(pageSize, filteredRoutes.length - visibleRoutes.length)} routes <ArrowDown size={16} /></button>}
           </div>
@@ -1021,7 +1026,7 @@ export default function BusHome() {
                 <span className="btg-number">{route.code}</span>
                 <span>{routeName(route)}</span>
                 <small>{stop.direction} · Stop {notListed(stop.sequence)}</small>
-                <button type="button" onClick={() => openRoute(route)} data-testid={`button-stop-panel-route-${route.code}-${index}`}>Route details <ArrowUpRight size={13} /></button>
+                <button type="button" onClick={() => openRoute(route, selectedStop ? [selectedStop] : [])} data-testid={`button-stop-panel-route-${route.code}-${index}`}>Route details <ArrowUpRight size={13} /></button>
               </div>)}</div>
             </> : <div className="btg-stop-panel__empty">
               <span className="btg-stop-panel__empty-icon"><MapPin size={23} /></span>

@@ -1,5 +1,5 @@
 import { ArrowLeft } from 'lucide-react';
-import { useLocation } from 'wouter';
+import { useLocation, useSearch } from 'wouter';
 import { AppShell } from '../components/AppShell';
 import './BusSeoDetails.css';
 
@@ -80,6 +80,11 @@ function hasRecordValue(value: string) {
   return Boolean(normalized) && !/^(not listed|unspecified|unknown|n\/a)$/i.test(normalized);
 }
 
+function normalizeStopSearch(value: string) {
+  return value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase()
+    .replace(/[^a-z0-9\u0e00-\u0e7f]+/g, ' ').trim();
+}
+
 function stopGroups(stops: BusStop[]) {
   const directions = Array.from(new Set(stops.map((stop) => stop.direction)));
   return directions.map((direction) => ({
@@ -153,8 +158,15 @@ export function BusRouteSeoPage({
   intro,
   eyebrow = 'Bus route',
 }: RoutePageProps) {
+  const search = useSearch();
   const groups = stopGroups(route.stops);
   const summary = route.summary;
+  const highlightQueries = new URLSearchParams(search).getAll('highlight')
+    .map(normalizeStopSearch).filter(Boolean);
+  const isSearchMatch = (name: string) => {
+    const normalizedName = normalizeStopSearch(name);
+    return highlightQueries.some((query) => normalizedName.includes(query));
+  };
 
   return (
     <AppShell
@@ -252,14 +264,20 @@ export function BusRouteSeoPage({
                     </p>
                   )}
                   <ol>
-                    {stops.map((stop) => (
-                      <li key={`${direction}-${stop.sequence}-${stop.name}`} data-testid={`record-route-stop-${route.code}-${direction.toLowerCase().replace(/\s+/g, '-')}-${stop.sequence}`}>
-                        <span className="bus-seo__sequence">{stop.sequence}</span>
-                        <a href={stopHref(stop.name)} data-testid={`link-route-stop-${route.code}-${stop.sequence}`}>
-                          {stop.name}
-                        </a>
-                      </li>
-                    ))}
+                    {stops.map((stop) => {
+                      const highlighted = isSearchMatch(stop.name);
+                      return (
+                        <li className={highlighted ? 'is-search-highlighted' : undefined}
+                          key={`${direction}-${stop.sequence}-${stop.name}`}
+                          data-search-match={highlighted ? 'true' : undefined}
+                          data-testid={`record-route-stop-${route.code}-${direction.toLowerCase().replace(/\s+/g, '-')}-${stop.sequence}`}>
+                          <span className="bus-seo__sequence">{stop.sequence}</span>
+                          <a href={stopHref(stop.name)} data-testid={`link-route-stop-${route.code}-${stop.sequence}`}>
+                            {stop.name}
+                          </a>
+                        </li>
+                      );
+                    })}
                   </ol>
                 </section>
               ))}
