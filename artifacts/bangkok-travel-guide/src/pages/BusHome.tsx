@@ -560,10 +560,20 @@ export default function BusHome() {
       {view === 'results' && <section className="btg-view">
         <button className="btg-back" type="button" onClick={() => go('home')} data-testid="button-back-bus-home"><ArrowLeft size={16} /> Back to search</button>
         {searchQuery ? <>
-          <header className="btg-section-head"><div><span className="btg-kicker">Bus number search</span><h1>Results for “{searchQuery}”</h1><p>Matching route numbers and alternate numbers.</p></div><strong className="btg-count">{numberResults.length} routes</strong></header>
-           {visibleNumberResults.length ? <div className="btg-route-list">{visibleNumberResults.map((route) => <RouteCard key={route.code} route={route} onOpen={openRoute} />)}</div> :
-            <div className="btg-empty btg-empty--large"><CircleHelp /><h3>No matching bus number</h3><p>Try another route number or alternate number.</p></div>}
-          {visibleNumberResults.length < numberResults.length && <button className="btg-button btg-button--outline btg-load-more" type="button" onClick={() => setRoutePage((page) => page + 1)} data-testid="button-load-more-search-results">Show next {Math.min(pageSize, numberResults.length - visibleNumberResults.length)} routes <ArrowDown size={16} /></button>}
+          <div className="btg-number-results">
+            <header className="btg-section-head btg-section-head--results btg-section-head--number-results">
+              <div><span className="btg-kicker">Bus number search</span><h1>Results for “{searchQuery}”</h1><p>Matching route numbers and alternate numbers.</p></div>
+              <strong className="btg-count"><span>{numberResults.length}</span>{numberResults.length === 1 ? 'route' : 'routes'}</strong>
+            </header>
+            {visibleNumberResults.length ? <div className="btg-number-results__list">
+              {visibleNumberResults.map((route) => <div className="btg-number-result" key={route.code} data-testid={`result-bus-number-${route.code}`}>
+                <RouteCard route={route} onOpen={openRoute} />
+                {route.summary?.fareNote?.trim() && <p className="btg-number-result__fare"><span>Fare guidance</span><strong>{route.summary.fareNote}</strong></p>}
+              </div>)}
+            </div> :
+              <div className="btg-empty btg-empty--large"><CircleHelp /><h3>No matching bus number</h3><p>Try another route number or alternate number.</p></div>}
+            {visibleNumberResults.length < numberResults.length && <button className="btg-button btg-button--outline btg-load-more" type="button" onClick={() => setRoutePage((page) => page + 1)} data-testid="button-load-more-search-results">Show next {Math.min(pageSize, numberResults.length - visibleNumberResults.length)} routes <ArrowDown size={16} /></button>}
+          </div>
         </> : !journey ? <div className="btg-empty btg-empty--large"><CircleHelp /><h3>Start with a search</h3><p>Choose two listed stops or enter a bus number to see matching routes.</p><button className="btg-button btg-button--primary" type="button" onClick={() => go('home')}>Back to bus search <ArrowRight size={16} /></button></div>
         : <div className="btg-journey-results">
           <header className="btg-section-head btg-section-head--results">
@@ -578,16 +588,15 @@ export default function BusHome() {
           {matches.length ? <div className="btg-journey-results__content">
             <div className="btg-journey-results__list-column">
               <div className="btg-journey-results__filter-row" role="status" aria-live="polite">
-                <span className="btg-journey-results__filter-chip"><span aria-hidden="true" /> All matching routes <b>{matches.length}</b></span>
-                <span className="btg-journey-results__list-note">From the listed route directory</span>
+                 <span className="btg-journey-results__section-label">Direct matches</span>
+                 <span className="btg-journey-results__list-note">Both stops appear in this direction, in the listed order</span>
               </div>
               <div className="btg-results">{matches.map(({ route, direction, fromStop, toStop }, index) => <article className="btg-result" key={`${route.code}-${direction}-${index}`} data-testid={`result-bus-${route.code}-${directionSlug(direction)}`}>
-                <div className="btg-result__top">
+                 <div className="btg-result__top">
                   <div className="btg-result__route">
                     <span className="btg-number">{route.code}</span>
                     <div><h3>{routeName(route)}</h3><p>{notListed(route.summary?.operator)} <i aria-hidden="true" /> {direction}</p></div>
                   </div>
-                  <span className="btg-direction-tag is-available"><span aria-hidden="true" /> Available</span>
                 </div>
                 <div className="btg-result__stops">
                   <span className="btg-result__stop btg-result__stop--origin"><small><MapPin size={12} aria-hidden="true" /> FROM <b>{fromStop.sequence}</b></small><strong>{fromStop.name}</strong></span>
@@ -596,7 +605,7 @@ export default function BusHome() {
                 </div>
                 <div className="btg-result__bottom">
                   {route.summary?.fareNote?.trim() && <p className="btg-result__fare"><small>Fare guidance</small><strong>{route.summary.fareNote}</strong></p>}
-                  <div className="btg-result__meta"><button type="button" onClick={() => openRoute(route)} data-testid={`button-result-details-${route.code}-${directionSlug(direction)}`}>View route details <ArrowUpRight size={14} /></button></div>
+                   <div className="btg-result__meta"><button type="button" onClick={() => openRoute(route)} data-testid={`button-result-details-${route.code}-${directionSlug(direction)}`}>View route details <ArrowUpRight size={14} /></button></div>
                 </div>
               </article>)}</div>
             </div>
