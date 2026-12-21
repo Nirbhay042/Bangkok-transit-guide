@@ -153,12 +153,12 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
 .btg-hero__image {
   position: absolute;
   inset: 0 0 0 40%;
-  background: url('/bangkok-home-hero.png') right center / auto 100% no-repeat;
+  background: url('/bangkok-home-hero-hd.jpg') 54% center / cover no-repeat;
 }
 .btg-hero__image::after {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #081b3e99 0%, #081b3e55 18%, #081b3e18 55%, transparent 100%);
+  background: linear-gradient(90deg, #081b3e 0%, #081b3ef5 16%, #081b3eb8 39%, #081b3e42 68%, transparent 100%);
   content: '';
 }
 .btg-hero__content {
@@ -188,7 +188,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   width: 100%;
-  max-width: 760px;
+  max-width: 700px;
   align-items: center;
   gap: 8px;
   padding: 9px;
@@ -243,7 +243,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   transition: transform .18s, background-color .18s, box-shadow .18s, border-color .18s;
 }
 .btg-button--primary { width: 100%; margin-top: 0; background: var(--bus-blue); color: #fff; box-shadow: 0 7px 17px #1769dc32; }
-.btg-journey-form .btg-button--primary { min-height: 48px; }
+.btg-journey-form .btg-button--primary { min-height: 48px; font-size: 12px; }
 .btg-button--primary:hover { transform: translateY(-2px); background: var(--bus-blue-dark); box-shadow: 0 10px 22px #1769dc40; }
 .btg-button--outline { border-color: #bfd0e1; background: #fff; color: var(--bus-navy); }
 .btg-button--outline:hover { border-color: var(--bus-blue); background: var(--bus-pale); }
@@ -532,7 +532,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   .btg-page-nav__toggle { width: 36px; height: 36px; }
   .btg-home { border-radius: 10px; }
   .btg-hero { min-height: 0; grid-template-columns: 1fr; }
-  .btg-hero__image { position: relative; inset: auto; grid-column: 1; grid-row: 1; height: 188px; background-position: 68% 56%; background-size: cover; }
+  .btg-hero__image { position: relative; inset: auto; grid-column: 1; grid-row: 1; height: 188px; background-position: center 40%; background-size: cover; }
   .btg-hero__image::after { background: linear-gradient(0deg, #081b3e 0%, #081b3e08 42%, #081b3e12 100%); }
   .btg-hero__content { grid-column: 1; grid-row: 2; width: 100%; gap: 17px; padding: 0 20px 23px; }
   .btg-hero__copy { max-width: 100%; }
