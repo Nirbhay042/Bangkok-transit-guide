@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useLocation, useSearch } from 'wouter';
 import {
-  ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BusFront, ChevronDown, ChevronRight,
-  CircleHelp, FileText, MapPin, Search,
+  ArrowDown, ArrowLeft, ArrowLeftRight, ArrowRight, ArrowUpDown, ArrowUpRight, BusFront,
+  ChevronDown, ChevronRight, CircleHelp, FileText, MapPin, Search,
 } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
 import { busRoutePath } from '../lib/bus-seo';
@@ -234,6 +234,13 @@ export default function BusHome() {
     setActiveStopOptionIndex(-1);
     setJourneyError('');
   };
+  const swapStops = () => {
+    setFrom(to);
+    setTo(from);
+    setOpenStopPicker(null);
+    setActiveStopOptionIndex(-1);
+    setJourneyError('');
+  };
   const handleStopPickerKeyDown = (
     event: KeyboardEvent<HTMLInputElement>,
     direction: Exclude<StopPicker, null>,
@@ -430,6 +437,10 @@ export default function BusHome() {
                       </div>}
                     </div>
                   </div>
+                  <button className="btg-stop-swap" type="button" aria-label="Swap From and To stops" title="Swap stops" onClick={swapStops} data-testid="button-swap-bus-stops">
+                    <ArrowLeftRight className="btg-stop-swap__desktop" size={17} aria-hidden="true" />
+                    <ArrowUpDown className="btg-stop-swap__mobile" size={17} aria-hidden="true" />
+                  </button>
                   <div className="btg-stop-field">
                     <label htmlFor="btg-stop-to">To</label>
                     <div className="btg-stop-autocomplete">
