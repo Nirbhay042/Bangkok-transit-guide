@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { ArrowDown, ArrowRight, ArrowUpRight, BusFront, ChevronDown, Clock3, ExternalLink, MapPin, Search, ShieldCheck } from 'lucide-react';
+import {
+  ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BusFront, Check, ChevronDown,
+  CircleHelp, Clock3, ExternalLink, FileText, MapPin, Search, ShieldCheck,
+} from 'lucide-react';
 import { AppShell } from '../components/AppShell';
 import { busRoutePath, buildBusSeoIndex, type BusSeoLinkGroup } from '../lib/bus-seo';
 import busRouteDataUrl from '../data/bangkok-bus-routes.json?url';
@@ -17,268 +20,288 @@ type BusData = {
   sourceWorkbook: string; directorySource: string; overviewSource: string; directoryCapturedAt: string;
   directoryCount: number; summaryCount: number; routes: BusRoute[]; operatorGuideRows: GuideRow[];
 };
-type JourneyMatch = { route: BusRoute; direction: string; fromStop: BusStop; toStop: BusStop };
-
+type Match = { route: BusRoute; direction: string; fromStop: BusStop; toStop: BusStop };
+type View = 'home' | 'routes' | 'stops' | 'fares' | 'results' | 'detail';
 const notListed = (value: string | number | null | undefined) =>
   value === null || value === undefined || String(value).trim() === '' ? 'Not listed' : String(value);
+const normalize = (value: string) => value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase()
+  .replace(/[^a-z0-9\u0e00-\u0e7f]+/g, ' ').trim();
+const routeName = (route: BusRoute) => route.summary?.displayName || `Bus line ${route.code}`;
+const directionSlug = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
-function normalizeStop(value: string) {
-  return value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase()
-    .replace(/[^a-z0-9\u0e00-\u0e7f]+/g, ' ').trim();
-}
-function routeLabel(route: BusRoute) { return route.summary?.displayName || `Bus line ${route.code}`; }
-
-function RouteDetails({ route }: { route: BusRoute }) {
+function RouteRecord({ route }: { route: BusRoute }) {
   const summary = route.summary;
+  const summaryFields: [string, string | number][] = [
+    ['Display name', summary?.displayName ?? ''], ['Alternate number', summary?.alternateNumber ?? ''],
+    ['Operator', summary?.operator ?? ''], ['Fare note', summary?.fareNote ?? ''],
+    ['Route type', summary?.routeType ?? ''], ['Frequent in source', summary ? (summary.frequent ? 'Yes' : 'No') : ''],
+    ['Operating hours', summary?.operatingHours ?? ''], ['Inbound stop count', summary?.inboundStopCount ?? ''],
+    ['Outbound stop count', summary?.outboundStopCount ?? ''], ['Total stop count', summary?.totalStopCount ?? ''],
+    ['Inbound route', summary?.inboundRoute ?? ''], ['Outbound route', summary?.outboundRoute ?? ''],
+  ];
   const directions = Array.from(new Set(route.stops.map((stop) => stop.direction)));
-  const groups = directions.map((direction) => ({
-    direction,
-    stops: route.stops.filter((stop) => stop.direction === direction).slice().sort((a, b) => a.sequence - b.sequence),
-  }));
-  const facts: [string, string | number][] = summary ? [
-    ['Display name', summary.displayName], ['Alternate number', summary.alternateNumber],
-    ['Operator', summary.operator], ['Fare note', summary.fareNote], ['Route type', summary.routeType],
-    ['Frequent in source', summary.frequent ? 'Yes' : 'No'], ['Operating hours', summary.operatingHours],
-    ['Inbound stop count', summary.inboundStopCount], ['Outbound stop count', summary.outboundStopCount],
-    ['Total stop count', summary.totalStopCount], ['Inbound route', summary.inboundRoute],
-    ['Outbound route', summary.outboundRoute],
-  ] : [];
-  return (
-    <div className="bus-route-detail">
-      {!summary && <p className="bus-data-note">Summary fields: Not listed in this workbook record. The source record link remains available below.</p>}
-      {summary && <dl className="bus-route-facts">
-        {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{notListed(value)}</dd></div>)}
-      </dl>}
-      {groups.length ? <div className="bus-stop-groups">
-        {groups.map(({ direction, stops }) => <section className="bus-stop-group" key={direction} aria-label={`${direction} stops`}>
-          <h4>{direction} <span>{stops.length} listed entries</span></h4>
-          <ol>{stops.map((stop) => <li key={`${direction}-${stop.sequence}-${stop.name}`}>
-            <span className="bus-stop-sequence">{stop.sequence}</span>
-            <span className="bus-stop-name">{stop.name}</span>
-            <a href={stop.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open source record for ${stop.name}, stop ${stop.sequence}`} data-testid={`link-stop-source-${route.code}-${direction.toLowerCase().replace(/\s+/g, '-')}-${stop.sequence}`}>
-              Source <ExternalLink size={13} aria-hidden="true" />
-            </a>
-          </li>)}</ol>
-        </section>)}
-      </div> : <p className="bus-data-note">Stop entries: Not listed for this route.</p>}
-      <p className="bus-data-note">Stop names, direction, order, and source links are listed as supplied. No stop coordinates or route geometry are present, so no map is drawn.</p>
-      <a className="bus-source-link" href={route.detailUrl} target="_blank" rel="noopener noreferrer" data-testid={`link-route-source-${route.code}`}>
-        Open source route record <ExternalLink size={15} aria-hidden="true" />
-      </a>
+  return <div className="btg-record">
+    <div className="btg-record__intro"><span className="btg-number">{route.code}</span>
+      <div><p className="btg-kicker">Source route record</p><h2>{routeName(route)}</h2>
+        {route.detailUrl.trim()
+          ? <a href={route.detailUrl} target="_blank" rel="noopener noreferrer" data-testid={`link-route-source-${route.code}`}>Open route source <ExternalLink size={14} /></a>
+          : <p className="btg-note">Route source URL: Not listed</p>}
+      </div>
     </div>
-  );
+    <h3 className="btg-subhead"><FileText size={17} /> Route summary · all source fields</h3>
+    <dl className="btg-facts">{summaryFields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{notListed(value)}</dd></div>)}</dl>
+    {directions.length ? <div className="btg-directions">
+      {directions.map((direction) => {
+        const stops = route.stops.filter((stop) => stop.direction === direction).slice().sort((a, b) => a.sequence - b.sequence);
+        return <section className="btg-direction" key={direction} aria-label={`${direction} stops`}>
+          <header><div><p className="btg-kicker">Listed sequence</p><h3>{direction}</h3></div><span>{stops.length} entries</span></header>
+          <ol>{stops.map((stop, index) => <li key={`${direction}-${stop.sequence}-${index}`}>
+            <span className="btg-sequence">{stop.sequence}</span><span className="btg-stop-name">{stop.name || 'Not listed'}</span>
+            {stop.sourceUrl.trim()
+              ? <a href={stop.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={`Source for stop ${stop.sequence}, ${stop.name || 'Not listed'}`} data-testid={`link-stop-source-${route.code}-${directionSlug(direction)}-${stop.sequence}`}>Source <ExternalLink size={12} /></a>
+              : <span className="btg-source-missing">URL: Not listed</span>}
+          </li>)}</ol>
+        </section>;
+      })}
+    </div> : <p className="btg-note">Stop entries: Not listed for this route.</p>}
+    <p className="btg-note">Stop names, direction, sequence and source links are reproduced as listed. Coordinates and route geometry are not included.</p>
+  </div>;
 }
 
-function RouteRow({ route }: { route: BusRoute }) {
+function RouteCard({ route, onOpen }: { route: BusRoute; onOpen: (route: BusRoute) => void }) {
   const summary = route.summary;
-  const [open, setOpen] = useState(false);
-  return <article className="bus-route-row" data-testid={`row-bus-route-${route.code}`}>
-    <div className="bus-route-row__main">
-      <div className="bus-route-identity">
-        <span className="bus-route-number">{route.code}</span>
-        <div><h3>{routeLabel(route)}</h3><p>{summary ? `Alternate number: ${notListed(summary.alternateNumber)}` : 'Summary: Not listed'}</p></div>
-      </div>
-      <span className="bus-route-operator">{summary ? notListed(summary.operator) : 'Operator: Not listed'}</span>
-      <span className="bus-route-hours"><Clock3 size={15} aria-hidden="true" />{summary ? notListed(summary.operatingHours) : 'Hours: Not listed'}</span>
-      <span className="bus-route-stops">{route.stops.length} stop entries</span>
-      <button className="bus-route-expand" type="button" aria-expanded={open} onClick={() => setOpen((value) => !value)} data-testid={`button-bus-details-${route.code}`}>
-        {open ? 'Close record' : 'Full record'} <ChevronDown size={16} aria-hidden="true" />
-      </button>
-    </div>
-    <div className="bus-route-row__meta">
-      {summary ? <><span>{notListed(summary.routeType)}</span><span>{summary.frequent ? 'Frequent flag: Yes' : 'Frequent flag: No'}</span><span className="bus-route-row__fare">Fare note: {notListed(summary.fareNote)}</span></> : <span>Summary details: Not listed in workbook</span>}
-      <a className="bus-route-detail-link" href={busRoutePath(route.code)} data-testid={`link-bus-route-page-${route.code}`}>Canonical route page <ArrowUpRight size={14} aria-hidden="true" /></a>
-      <a className="bus-route-detail-link" href={route.detailUrl} target="_blank" rel="noopener noreferrer">Workbook source record <ExternalLink size={14} aria-hidden="true" /></a>
-    </div>
-    {open && <RouteDetails route={route} />}
+  return <article className="btg-route-card" data-testid={`card-route-${route.code}`}>
+    <button className="btg-route-card__open" type="button" onClick={() => onOpen(route)} data-testid={`button-open-route-${route.code}`}>
+      <span className="btg-route-card__top"><b>{route.code}</b><span>{summary?.frequent ? 'Frequent · source flag' : 'Directory record'}</span></span>
+      <strong>{routeName(route)}</strong>
+      <span className="btg-route-card__meta">{notListed(summary?.alternateNumber)} <i /> {notListed(summary?.operator)}</span>
+      <span className="btg-route-card__foot">{route.stops.length} stop entries <ArrowUpRight size={15} /></span>
+    </button>
+    <a className="btg-canonical-link" href={busRoutePath(route.code)} data-testid={`link-bus-route-page-${route.code}`}>Canonical route page</a>
   </article>;
 }
 
 export default function BusHome() {
-  const [routeData, setRouteData] = useState<BusData | null>(null);
-  const [routeDataError, setRouteDataError] = useState('');
-  const [mode, setMode] = useState<'journey' | 'number'>('journey');
-  const [fromInput, setFromInput] = useState('');
-  const [toInput, setToInput] = useState('');
+  const [data, setData] = useState<BusData | null>(null);
+  const [error, setError] = useState('');
+  const [retry, setRetry] = useState(0);
+  const [view, setView] = useState<View>('home');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
   const [journey, setJourney] = useState<{ from: string; to: string } | null>(null);
   const [journeyError, setJourneyError] = useState('');
-  const [numberInput, setNumberInput] = useState('');
-  const [numberSearch, setNumberSearch] = useState('');
-  const [directoryQuery, setDirectoryQuery] = useState('');
-  const [operatorFilter, setOperatorFilter] = useState('All operators');
-  const [typeFilter, setTypeFilter] = useState('All route types');
-  const [showAllRoutes, setShowAllRoutes] = useState(false);
-  const [loadAttempt, setLoadAttempt] = useState(0);
+  const [routeQuery, setRouteQuery] = useState('');
+  const [operator, setOperator] = useState('All operators');
+  const [routeType, setRouteType] = useState('All route types');
+  const [routePage, setRoutePage] = useState(1);
+  const [stopQuery, setStopQuery] = useState('');
+  const [stopPage, setStopPage] = useState(1);
+  const [selectedStop, setSelectedStop] = useState('');
+  const [selectedRoute, setSelectedRoute] = useState<BusRoute | null>(null);
+  const pageSize = 24;
 
   useEffect(() => {
     let cancelled = false;
-    setRouteData(null); setRouteDataError('');
+    setData(null); setError('');
     fetch(busRouteDataUrl).then((response) => {
-      if (!response.ok) throw new Error(`Bus route data request failed: ${response.status}`);
+      if (!response.ok) throw new Error('Data could not be loaded');
       return response.json() as Promise<BusData>;
     }).then((payload) => {
-      if (!Array.isArray(payload.routes) || !Array.isArray(payload.operatorGuideRows)) throw new Error('Unexpected bus data format.');
-      if (!cancelled) setRouteData(payload);
-    }).catch(() => {
-      if (!cancelled) setRouteDataError('Bus route data could not load. Check your connection and try again.');
-    });
+      if (!Array.isArray(payload.routes) || !Array.isArray(payload.operatorGuideRows)) throw new Error('Unexpected data format');
+      if (!cancelled) setData(payload);
+    }).catch(() => { if (!cancelled) setError('The source directory could not be loaded. Check your connection and try again.'); });
     return () => { cancelled = true; };
-  }, [loadAttempt]);
+  }, [retry]);
 
-  const stopNames = useMemo(() => Array.from(new Set((routeData?.routes ?? []).flatMap((route) =>
-    route.stops.filter((stop) => stop.direction === 'Inbound' || stop.direction === 'Outbound').map((stop) => stop.name),
-  ))).sort((a, b) => a.localeCompare(b)), [routeData]);
-
-  const journeyMatches = useMemo<JourneyMatch[]>(() => {
-    if (!journey || !routeData) return [];
-    const fromKey = normalizeStop(journey.from); const toKey = normalizeStop(journey.to);
-    const matches: JourneyMatch[] = [];
-    for (const route of routeData.routes) {
-      if (!route.summary) continue;
-      for (const direction of ['Inbound', 'Outbound']) {
-        const ordered = route.stops.filter((stop) => stop.direction === direction).slice().sort((a, b) => a.sequence - b.sequence);
-        const fromStop = ordered.find((stop) => normalizeStop(stop.name) === fromKey);
-        const toStop = ordered.find((stop) => normalizeStop(stop.name) === toKey);
-        if (fromStop && toStop && fromStop.sequence < toStop.sequence) matches.push({ route, direction, fromStop, toStop });
+  const stops = useMemo(() => {
+    const groups = new Map<string, { name: string; entries: { route: BusRoute; stop: BusStop }[] }>();
+    for (const route of data?.routes ?? []) for (const stop of route.stops) {
+      const key = stop.name;
+      const group = groups.get(key) ?? { name: stop.name, entries: [] };
+      group.entries.push({ route, stop });
+      groups.set(key, group);
+    }
+    return [...groups.values()].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  }, [data]);
+  const matches = useMemo<Match[]>(() => {
+    if (!journey || !data) return [];
+    const a = normalize(journey.from); const b = normalize(journey.to);
+    const found: Match[] = [];
+    for (const route of data.routes) {
+      const directions = [...new Set(route.stops.map((stop) => stop.direction))];
+      for (const direction of directions) {
+        const ordered = route.stops.filter((stop) => stop.direction === direction).slice().sort((x, y) => x.sequence - y.sequence);
+        for (const origin of ordered) {
+          if (normalize(origin.name) !== a) continue;
+          const destination = ordered.find((stop) => normalize(stop.name) === b && stop.sequence > origin.sequence);
+          if (destination) { found.push({ route, direction, fromStop: origin, toStop: destination }); break; }
+        }
       }
     }
-    return matches;
-  }, [journey, routeData]);
-  const numberMatches = useMemo(() => {
-    const query = numberSearch.trim().toLocaleLowerCase().replace(/\s+/g, '');
-    if (!query) return [];
-    return (routeData?.routes ?? []).filter((route) => route.code.toLocaleLowerCase().replace(/\s+/g, '').includes(query)
-      || (route.summary?.alternateNumber.toLocaleLowerCase().replace(/\s+/g, '').includes(query) ?? false));
-  }, [numberSearch, routeData]);
-  const frequentRoutes = useMemo(() => (routeData?.routes ?? []).filter((route) => route.summary?.frequent).slice(0, 6), [routeData]);
+    return found;
+  }, [journey, data]);
   const filteredRoutes = useMemo(() => {
-    const query = directoryQuery.trim().toLocaleLowerCase();
-    return (routeData?.routes ?? []).filter((route) => {
+    const query = routeQuery.trim().toLocaleLowerCase();
+    return (data?.routes ?? []).filter((route) => {
       const summary = route.summary;
-      const matchesQuery = !query || route.code.toLocaleLowerCase().includes(query)
-        || (summary?.alternateNumber.toLocaleLowerCase().includes(query) ?? false)
-        || (summary?.displayName.toLocaleLowerCase().includes(query) ?? false);
-      const matchesOperator = operatorFilter === 'All operators' || (operatorFilter === 'Operator not listed'
-        ? !summary || summary.operator === 'Unspecified' : summary?.operator === operatorFilter);
-      return matchesQuery && matchesOperator && (typeFilter === 'All route types' || summary?.routeType === typeFilter);
+      const queryMatch = !query || [route.code, summary?.alternateNumber, summary?.displayName, summary?.operator, summary?.fareNote]
+        .some((field) => field?.toLocaleLowerCase().includes(query));
+      const operatorMatch = operator === 'All operators' || (operator === 'Operator not listed'
+        ? !summary || !summary.operator.trim() || summary.operator === 'Unspecified' : summary?.operator === operator);
+      return queryMatch && operatorMatch && (routeType === 'All route types' || summary?.routeType === routeType);
     });
-  }, [directoryQuery, operatorFilter, typeFilter, routeData]);
-  const seoLinkGroups = useMemo<BusSeoLinkGroup[]>(() => routeData ? buildBusSeoIndex(routeData).featuredLinks : [], [routeData]);
-  const stopEntryCount = useMemo(() => (routeData?.routes ?? []).reduce((total, route) => total + route.stops.length, 0), [routeData]);
+  }, [data, routeQuery, operator, routeType]);
+  const filteredStops = useMemo(() => {
+    const query = normalize(stopQuery);
+    return stops.filter((group) => !query || normalize(group.name).includes(query)
+      || group.entries.some(({ route, stop }) => route.code.toLowerCase().includes(query) || stop.direction.toLowerCase().includes(query)));
+  }, [stops, stopQuery]);
+  const seoGroups = useMemo<BusSeoLinkGroup[]>(() => data ? buildBusSeoIndex(data).featuredLinks : [], [data]);
+  const stopCount = useMemo(() => (data?.routes ?? []).reduce((count, route) => count + route.stops.length, 0), [data]);
+  const frequentRoutes = useMemo(() => (data?.routes ?? []).filter((route) => route.summary?.frequent).slice(0, 6), [data]);
 
-  function handleJourneySubmit(event: FormEvent<HTMLFormElement>) {
+  const go = (next: View) => { setView(next); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const openRoute = (route: BusRoute) => { setSelectedRoute(route); go('detail'); };
+  const submitJourney = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault(); setJourneyError('');
-    const from = stopNames.find((stop) => normalizeStop(stop) === normalizeStop(fromInput));
-    const to = stopNames.find((stop) => normalizeStop(stop) === normalizeStop(toInput));
-    if (!from || !to) { setJourney(null); setJourneyError('Choose both stops from the available stop-name suggestions.'); return; }
-    if (normalizeStop(from) === normalizeStop(to)) { setJourney(null); setJourneyError('Choose two different stops.'); return; }
-    setJourney({ from, to });
-  }
-  function handleNumberSubmit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setNumberSearch(numberInput); }
+    const origin = stops.find((entry) => normalize(entry.name) === normalize(from));
+    const destination = stops.find((entry) => normalize(entry.name) === normalize(to));
+    if (!origin || !destination) { setJourney(null); setJourneyError('Select both stop names from the source-listed suggestions.'); return; }
+    if (normalize(origin.name) === normalize(destination.name)) { setJourney(null); setJourneyError('Choose two different stops.'); return; }
+    setJourney({ from: origin.name, to: destination.name }); go('results');
+  };
+  const visibleRoutes = filteredRoutes.slice(0, routePage * pageSize);
+  const visibleStops = filteredStops.slice(0, stopPage * pageSize);
 
-  if (!routeData) return <AppShell eyebrow="Bangkok bus network" title="Find your Bangkok bus" intro="A source-based route directory, with clear boundaries around what is listed." className="bus-page-shell">
-    <div className="bus-home"><div className={`bus-empty-state${routeDataError ? ' bus-empty-state--error' : ' bus-loading'}`} role={routeDataError ? 'alert' : 'status'}>
-      <span className="bus-kicker">{routeDataError ? 'Directory unavailable' : 'Reading source records'}</span>
-      <h2>{routeDataError ? 'Bus data did not load' : 'Loading the route directory'}</h2>
-      <p>{routeDataError || 'Preparing routes, stop sequences, and operator guide rows.'}</p>
-      {routeDataError && <button className="bus-secondary-button" type="button" onClick={() => setLoadAttempt((attempt) => attempt + 1)} data-testid="button-retry-bus-data">Try again</button>}
+  if (!data) return <AppShell eyebrow="Bangkok bus network" title="Find your Bangkok bus" intro="A source-based route directory, with clear boundaries around what is listed." hideHeading className="bus-page-shell">
+    <div className="btg-bus"><div className={`btg-state${error ? ' is-error' : ' is-loading'}`} role={error ? 'alert' : 'status'}>
+      <span className="btg-kicker">{error ? 'Directory unavailable' : 'Reading source records'}</span><h2>{error ? 'Bus data did not load' : 'Loading the route directory'}</h2>
+      <p>{error || 'Preparing route summaries, ordered stops and the operator guide.'}</p>
+      {error && <button type="button" className="btg-button btg-button--outline" onClick={() => setRetry((value) => value + 1)} data-testid="button-retry-bus-data">Try again</button>}
     </div></div>
   </AppShell>;
 
-  return <AppShell eyebrow="Bangkok bus network" title="Find your Bangkok bus" intro="Search the routes in the supplied directory. Every result is a source-listed record—not a live service prediction." className="bus-page-shell">
-    <div className="bus-home">
-      <section className="bus-search-sheet" aria-label="Find a bus">
-        <div className="bus-search-sheet__heading">
-          <div><p className="bus-section-label">Plan from listed information</p><h2>Start with a stop or route number</h2></div>
-          <p className="bus-search-explainer"><ShieldCheck size={17} aria-hidden="true" /> Route matches require both stops in the same direction, with the origin earlier in sequence.</p>
-        </div>
-        <div className="bus-search-tabs" aria-label="Bus search type">
-          <button type="button" aria-pressed={mode === 'journey'} className={mode === 'journey' ? 'is-active' : ''} onClick={() => setMode('journey')} data-testid="tab-bus-journey-search">Search between stops</button>
-          <button type="button" aria-pressed={mode === 'number'} className={mode === 'number' ? 'is-active' : ''} onClick={() => setMode('number')} data-testid="tab-bus-number-search">Look up a route</button>
-        </div>
-        {mode === 'journey' ? <form className="bus-search-form" onSubmit={handleJourneySubmit}>
-          <label className="bus-field"><span>From</span><span className="bus-input-wrap"><MapPin size={17} aria-hidden="true" /><input type="text" list="bus-stop-name-options" value={fromInput} onChange={(event) => setFromInput(event.target.value)} placeholder="Select a source-listed stop" autoComplete="off" aria-label="Starting bus stop" data-testid="input-bus-from" /></span></label>
-          <ArrowRight className="bus-search-direction" size={20} aria-hidden="true" />
-          <label className="bus-field"><span>To</span><span className="bus-input-wrap"><MapPin size={17} aria-hidden="true" /><input type="text" list="bus-stop-name-options" value={toInput} onChange={(event) => setToInput(event.target.value)} placeholder="Select a source-listed stop" autoComplete="off" aria-label="Destination bus stop" data-testid="input-bus-to" /></span></label>
-          <datalist id="bus-stop-name-options">{stopNames.map((name) => <option value={name} key={name} />)}</datalist>
-          <button className="bus-primary-button" type="submit" data-testid="button-search-bus-journey"><Search size={17} aria-hidden="true" />Find matching routes</button>
-          <p className={`bus-form-message${journeyError ? ' bus-form-message--error' : ''}`} role={journeyError ? 'alert' : undefined}>{journeyError || 'Only exact listed stop names are matched. Nearby stops are not inferred.'}</p>
-        </form> : <form className="bus-number-form" onSubmit={handleNumberSubmit}>
-          <label className="bus-field"><span>Route code or alternate number</span><span className="bus-input-wrap"><BusFront size={17} aria-hidden="true" /><input type="search" value={numberInput} onChange={(event) => setNumberInput(event.target.value)} placeholder="Search the source directory" aria-label="Bus number or alternate number" data-testid="input-bus-number" /></span></label>
-          <button className="bus-primary-button" type="submit" data-testid="button-search-bus-number"><Search size={17} aria-hidden="true" />Find route records</button>
-          <p className="bus-form-message">Search includes route codes and source-listed alternate numbers.</p>
-        </form>}
-      </section>
+  const tabs: { id: View; label: string; Icon: typeof BusFront }[] = [
+    { id: 'home', label: 'Home', Icon: BusFront }, { id: 'routes', label: 'Bus Routes', Icon: Search },
+    { id: 'stops', label: 'Bus Stops', Icon: MapPin }, { id: 'fares', label: 'Fares & Operators', Icon: FileText },
+  ];
+  const activeTab = view === 'results' ? 'home' : view === 'detail' ? 'routes' : view;
+  const routeTypes = [...new Set(data.routes.map((route) => route.summary?.routeType).filter((value): value is string => Boolean(value)))].sort();
+  const operators = [...new Set(data.routes.map((route) => route.summary?.operator).filter((value): value is string => Boolean(value) && value !== 'Unspecified'))].sort();
 
-      {journey && mode === 'journey' && <section className="bus-results-section" id="journey-results" aria-live="polite">
-        <div className="bus-section-heading"><div><p className="bus-section-label">Matched records</p><h2>{journey.from} <ArrowRight size={20} aria-hidden="true" /> {journey.to}</h2></div><p>{journeyMatches.length} matching route directions</p></div>
-        {journeyMatches.length ? <div className="bus-match-list">{journeyMatches.map(({ route, direction, fromStop, toStop }) => <article className="bus-match-row" key={`${route.code}-${direction}`} data-testid={`result-bus-${route.code}-${direction.toLowerCase()}`}>
-          <div className="bus-match-route"><span className="bus-route-number">{route.code}</span><h3>{routeLabel(route)}</h3><p>{notListed(route.summary?.operator)}</p></div>
-          <span className="bus-match-direction">{direction}</span>
-          <div className="bus-match-stops"><span><small>FROM · {fromStop.sequence}</small>{fromStop.name}</span><ArrowRight size={17} aria-hidden="true" /><span><small>TO · {toStop.sequence}</small>{toStop.name}</span></div>
-          <div className="bus-match-meta"><span>{notListed(route.summary?.operatingHours)} · source-listed hours</span><span>Fare note: {notListed(route.summary?.fareNote)}</span><a href={busRoutePath(route.code)} data-testid={`link-bus-match-route-${route.code}-${direction.toLowerCase()}`}>Open full route record <ArrowUpRight size={14} aria-hidden="true" /></a></div>
-          <details className="bus-match-details"><summary>Show every field and stop entry</summary><RouteDetails route={route} /></details>
-        </article>)}</div> : <div className="bus-empty-state" data-testid="status-no-bus-journey-results"><h3>No listed route matches this order</h3><p>The uploaded records contain no route with both selected stops in the same direction and sequence. This does not confirm that no bus operates between them.</p></div>}
+  return <AppShell eyebrow="Bangkok bus network" title="Bangkok Transit Guide" intro="A clear, source-based way to search journeys and inspect route, stop, operator and fare records." hideHeading className="bus-page-shell">
+    <div className="btg-bus">
+      <nav className="btg-page-nav" aria-label="Bus network views" data-testid="bus-page-navigation">
+        <div className="btg-page-nav__inner">{tabs.map(({ id, label, Icon }) => <button type="button" key={id} className={activeTab === id ? 'is-active' : ''}
+          aria-current={activeTab === id ? 'page' : undefined} onClick={() => go(id)} data-testid={`tab-bus-${id}`}>
+          <Icon size={16} aria-hidden="true" /><span>{label}</span>
+        </button>)}</div>
+      </nav>
+
+      {view === 'home' && <>
+        <section className="btg-hero">
+          <div className="btg-hero__copy"><p className="btg-kicker">Bangkok, by the listed network</p><h2>Find the right bus.<br /><em>Travel with context.</em></h2>
+            <p>Search for a route between two stops, then inspect the sequence and the source record behind it.</p>
+            <span className="btg-source-mark"><ShieldCheck size={15} /> Source-based · not live service data</span></div>
+          <form className="btg-journey-form" onSubmit={submitJourney}>
+            <div className="btg-form-title"><div><span className="btg-kicker">Journey search</span><h3>Where are you going?</h3></div><span className="btg-step">01 / 02</span></div>
+            <label><span>From</span><div className="btg-input"><MapPin size={17} /><input list="btg-stop-options" value={from} onChange={(event) => setFrom(event.target.value)} placeholder="Choose a listed stop" autoComplete="off" data-testid="input-bus-from" /></div></label>
+            <label><span>To</span><div className="btg-input"><MapPin size={17} /><input list="btg-stop-options" value={to} onChange={(event) => setTo(event.target.value)} placeholder="Choose a listed stop" autoComplete="off" data-testid="input-bus-to" /></div></label>
+            <datalist id="btg-stop-options">{stops.map(({ name }) => <option key={name} value={name} />)}</datalist>
+            <button className="btg-button btg-button--primary" type="submit" data-testid="button-search-bus-journey">Find matching routes <ArrowRight size={17} /></button>
+            <p className={`btg-form-note${journeyError ? ' has-error' : ''}`} role={journeyError ? 'alert' : undefined}>{journeyError || 'Both stops must appear in the same direction, with origin first.'}</p>
+          </form>
+          <div className="btg-hero__stamp" aria-hidden="true">BKK<br /><span>TRANSIT</span></div>
+        </section>
+        <div className="btg-quick-nav" aria-label="Explore the bus network">
+          <button type="button" onClick={() => go('routes')} data-testid="button-quick-routes"><span className="btg-quick-icon"><BusFront /></span><span><b>Search by bus number</b><small>All directory route codes</small></span><ArrowUpRight /></button>
+          <button type="button" onClick={() => go('stops')} data-testid="button-quick-stops"><span className="btg-quick-icon"><MapPin /></span><span><b>Explore bus stops</b><small>Routes and stop order</small></span><ArrowUpRight /></button>
+          <button type="button" onClick={() => go('fares')} data-testid="button-quick-fares"><span className="btg-quick-icon"><FileText /></span><span><b>Fares & operators</b><small>Every guide row from source</small></span><ArrowUpRight /></button>
+        </div>
+        <section className="btg-section">
+          <header className="btg-section-head"><div><span className="btg-kicker">Source-flagged selection</span><h2>Popular routes</h2><p>Routes marked frequent in the supplied workbook. This is not a current-service claim.</p></div><button className="btg-text-button" type="button" onClick={() => go('routes')} data-testid="button-view-all-routes">Browse all routes <ArrowRight size={16} /></button></header>
+          {frequentRoutes.length ? <div className="btg-route-grid">{frequentRoutes.map((route) => <RouteCard key={route.code} route={route} onOpen={openRoute} />)}</div> :
+            <div className="btg-empty"><CircleHelp /><p>No routes are marked frequent in the available source records.</p></div>}
+        </section>
+        <section className="btg-dataset">
+          <div className="btg-dataset__intro"><span className="btg-kicker">The collection at a glance</span><h2>Records, not predictions.</h2><p>Browse the complete directory and see where information is present—or absent—in the source.</p></div>
+          <div className="btg-metrics">
+            <div><strong>{data.directoryCount.toLocaleString()}</strong><span>route records</span></div><div><strong>{data.summaryCount.toLocaleString()}</strong><span>with summaries</span></div>
+            <div><strong>{(data.routes.length - data.summaryCount).toLocaleString()}</strong><span>without summaries</span></div><div><strong>{data.routes.filter((route) => route.stops.length > 0).length.toLocaleString()}</strong><span>with stop rows</span></div>
+            <div><strong>{stopCount.toLocaleString()}</strong><span>stop entries</span></div><div><strong>{data.operatorGuideRows.length}</strong><span>operator guide rows</span></div>
+          </div>
+          <div className="btg-source-meta">
+            <span><b>Source workbook</b>{notListed(data.sourceWorkbook)}</span>
+            <span><b>Directory source</b><a href={data.directorySource} target="_blank" rel="noopener noreferrer" data-testid="link-bus-directory-source">{notListed(data.directorySource)} <ExternalLink size={13} /></a></span>
+            <span><b>Overview source</b><a href={data.overviewSource} target="_blank" rel="noopener noreferrer" data-testid="link-bus-overview-source">{notListed(data.overviewSource)} <ExternalLink size={13} /></a></span>
+            <span><b>Captured date</b>{notListed(data.directoryCapturedAt)}</span><span><b>Directory count</b>{notListed(data.directoryCount)}</span><span><b>Summary count</b>{notListed(data.summaryCount)}</span>
+          </div>
+        </section>
+        <section className="btg-seo-links"><header className="btg-section-head"><div><span className="btg-kicker">Keep exploring</span><h2>Source-derived pages</h2></div><p>Existing route links remain available.</p></header>
+          <div className="btg-seo-grid">{seoGroups.map((group) => <div key={group.title}><h3>{group.title}</h3>{group.links.map((item) => <a key={item.path} href={item.path} data-testid={`link-bus-seo-${encodeURIComponent(item.path)}`}>{item.label}<ArrowUpRight size={14} /></a>)}</div>)}</div>
+        </section>
+      </>}
+
+      {view === 'results' && <section className="btg-view">
+        <button className="btg-back" type="button" onClick={() => go('home')} data-testid="button-back-bus-home"><ArrowLeft size={16} /> Back to search</button>
+        <header className="btg-section-head"><div><span className="btg-kicker">Journey results · ordered matches</span><h2>{journey?.from} <ArrowRight size={22} /> {journey?.to}</h2>
+          <p>Matches require both exact listed stop names in one direction, in the requested order.</p></div><strong className="btg-count">{matches.length} route {matches.length === 1 ? 'direction' : 'directions'}</strong></header>
+        {matches.length ? <div className="btg-results">{matches.map(({ route, direction, fromStop, toStop }, index) => <article className="btg-result" key={`${route.code}-${direction}-${index}`} data-testid={`result-bus-${route.code}-${directionSlug(direction)}`}>
+          <div className="btg-result__route"><span className="btg-number">{route.code}</span><div><h3>{routeName(route)}</h3><p>{notListed(route.summary?.operator)}</p></div></div>
+          <span className="btg-direction-tag">{direction}</span>
+          <div className="btg-result__stops"><span><small>FROM · {fromStop.sequence}</small>{fromStop.name}</span><ArrowRight size={17} /><span><small>TO · {toStop.sequence}</small>{toStop.name}</span></div>
+          <div className="btg-result__meta"><span><Clock3 size={14} /> {notListed(route.summary?.operatingHours)}</span><span>Fare note: {notListed(route.summary?.fareNote)}</span><button type="button" onClick={() => openRoute(route)} data-testid={`button-result-details-${route.code}-${directionSlug(direction)}`}>Inspect route record <ArrowUpRight size={14} /></button></div>
+        </article>)}</div> : <div className="btg-empty btg-empty--large" data-testid="status-no-bus-journey-results"><CircleHelp /><h3>No listed route matches this order</h3><p>The collected records do not show both stops in the same direction with the origin first. This does not establish whether other service exists.</p></div>}
       </section>}
-      {mode === 'number' && numberSearch.trim() && <section className="bus-results-section" aria-live="polite">
-        <div className="bus-section-heading"><div><p className="bus-section-label">Route lookup</p><h2>Matches for “{numberSearch.trim()}”</h2></div><p>{numberMatches.length} directory records</p></div>
-        {numberMatches.length ? <div className="bus-route-list">{numberMatches.map((route) => <RouteRow key={route.code} route={route} />)}</div> : <div className="bus-empty-state" data-testid="status-no-bus-number-results"><h3>No matching directory record</h3><p>Try a route code or alternate number as written in the source.</p></div>}
+
+      {view === 'detail' && selectedRoute && <section className="btg-view">
+        <button className="btg-back" type="button" onClick={() => go('routes')} data-testid="button-back-bus-directory"><ArrowLeft size={16} /> Back to route directory</button>
+        <div className="btg-detail-hero"><div><span className="btg-kicker">Route record · {selectedRoute.code}</span><h2>{routeName(selectedRoute)}</h2><p>Inspect every summary field and the source-listed stops for each direction.</p></div>
+          {selectedRoute.summary?.frequent && <span className="btg-source-flag"><Check size={14} /> Frequent flag in source</span>}</div>
+        <RouteRecord route={selectedRoute} />
       </section>}
 
-      <section className="bus-data-coverage" aria-label="Dataset coverage" data-testid="bus-source-coverage">
-        <div className="bus-coverage-intro"><p className="bus-section-label">What this directory contains</p><h2>Know what the source does—and doesn’t—say.</h2><p>Records are reproduced from the workbook. Missing values remain explicit; no live arrivals, inferred fares, or geographic route paths are added.</p></div>
-        <div className="bus-coverage-grid">
-          <div><strong>{routeData.directoryCount.toLocaleString()}</strong><span>route records</span></div>
-          <div><strong>{routeData.summaryCount.toLocaleString()}</strong><span>records with summaries</span></div>
-          <div><strong>{routeData.routes.length - routeData.summaryCount}</strong><span>without summaries</span></div>
-          <div><strong>{routeData.routes.filter((route) => route.stops.length > 0).length}</strong><span>with stop rows</span></div>
-          <div><strong>{stopEntryCount.toLocaleString()}</strong><span>stop entries</span></div>
-          <div><strong>{routeData.operatorGuideRows.length}</strong><span>operator guide rows</span></div>
+      {view === 'routes' && <section className="btg-view">
+        <header className="btg-section-head"><div><span className="btg-kicker">All directory records</span><h2>Bus routes</h2><p>Search route codes, alternate numbers, display names, operators and fare notes.</p></div><strong className="btg-count">{filteredRoutes.length.toLocaleString()} records</strong></header>
+        <div className="btg-filters">
+          <label className="btg-search"><Search size={17} /><input type="search" value={routeQuery} onChange={(event) => { setRouteQuery(event.target.value); setRoutePage(1); }} placeholder="Search any route record" data-testid="input-bus-directory-search" /></label>
+          <label><span className="sr-only">Filter by operator</span><select value={operator} onChange={(event) => { setOperator(event.target.value); setRoutePage(1); }} data-testid="select-bus-operator"><option>All operators</option>{operators.map((value) => <option key={value}>{value}</option>)}<option>Operator not listed</option></select></label>
+          <label><span className="sr-only">Filter by route type</span><select value={routeType} onChange={(event) => { setRouteType(event.target.value); setRoutePage(1); }} data-testid="select-bus-route-type"><option>All route types</option>{routeTypes.map((value) => <option key={value}>{value}</option>)}</select></label>
         </div>
-        <div className="bus-coverage-meta">
-          <span><b>Workbook</b>{notListed(routeData.sourceWorkbook)}</span>
-          <span><b>Directory source</b><a href={routeData.directorySource} target="_blank" rel="noopener noreferrer">{routeData.directorySource}<ExternalLink size={13} aria-hidden="true" /></a></span>
-          <span><b>Overview source</b><a href={routeData.overviewSource} target="_blank" rel="noopener noreferrer">{routeData.overviewSource}<ExternalLink size={13} aria-hidden="true" /></a></span>
-          <span><b>Directory captured</b>{notListed(routeData.directoryCapturedAt)}</span>
-          <span><b>Directory count</b>{routeData.directoryCount}</span>
-          <span><b>Summary count</b>{routeData.summaryCount}</span>
-        </div>
-      </section>
+        {visibleRoutes.length ? <div className="btg-route-list">{visibleRoutes.map((route) => <RouteCard key={route.code} route={route} onOpen={openRoute} />)}</div> :
+          <div className="btg-empty"><CircleHelp /><h3>No route records found</h3><p>Adjust the search or filters to see source records.</p></div>}
+        {visibleRoutes.length < filteredRoutes.length && <button className="btg-button btg-button--outline btg-load-more" type="button" onClick={() => setRoutePage((page) => page + 1)} data-testid="button-load-more-routes">Show next {Math.min(pageSize, filteredRoutes.length - visibleRoutes.length)} records <ArrowDown size={16} /></button>}
+      </section>}
 
-      <section className="bus-frequent-section" aria-labelledby="bus-frequent-title">
-        <div className="bus-section-heading"><div><p className="bus-section-label">Flagged in the source</p><h2 id="bus-frequent-title">Frequent routes</h2></div><p>Source flag only. It does not indicate current service or arrival status.</p></div>
-        <div className="bus-route-list">{frequentRoutes.map((route) => <RouteRow key={route.code} route={route} />)}</div>
-      </section>
+      {view === 'stops' && <section className="btg-view">
+        <header className="btg-section-head"><div><span className="btg-kicker">Stop directory</span><h2>Explore bus stops</h2><p>Each result includes route, direction, stop order and the source record link.</p></div><strong className="btg-count">{filteredStops.length.toLocaleString()} stop names</strong></header>
+        <label className="btg-search btg-stop-search"><Search size={17} /><input type="search" value={stopQuery} onChange={(event) => { setStopQuery(event.target.value); setStopPage(1); }} placeholder="Search stop name or route code" data-testid="input-bus-stop-search" /></label>
+        <div className="btg-stop-list">{visibleStops.map((group, index) => <article className="btg-stop-entry" key={normalize(group.name)} data-testid={`row-bus-stop-${index}`}>
+          <button type="button" className="btg-stop-entry__toggle" aria-expanded={selectedStop === group.name} onClick={() => setSelectedStop((current) => current === group.name ? '' : group.name)} data-testid={`button-toggle-stop-${index}`}>
+            <span className="btg-stop-pin"><MapPin size={17} /></span><span><strong>{group.name || 'Not listed'}</strong><small>{group.entries.length} listed {group.entries.length === 1 ? 'entry' : 'entries'}</small></span><ChevronDown size={17} />
+          </button>
+          {selectedStop === group.name && <div className="btg-stop-services">{group.entries.map(({ route, stop }, serviceIndex) => <div className="btg-stop-service" key={`${route.code}-${stop.direction}-${stop.sequence}-${serviceIndex}`}>
+            <span className="btg-number">{route.code}</span><span>{routeName(route)}</span><b>{stop.direction}</b><small>Stop {notListed(stop.sequence)}</small>
+            <button type="button" onClick={() => openRoute(route)} data-testid={`button-stop-route-${route.code}-${index}-${serviceIndex}`}>Route record <ArrowUpRight size={13} /></button>
+            {stop.sourceUrl.trim()
+              ? <a href={stop.sourceUrl} target="_blank" rel="noopener noreferrer" data-testid={`link-stop-entry-source-${route.code}-${index}-${serviceIndex}`}>Stop source <ExternalLink size={13} /></a>
+              : <span>Stop source: Not listed</span>}
+          </div>)}</div>}
+        </article>)}</div>
+        {!visibleStops.length && <div className="btg-empty"><CircleHelp /><h3>No matching stop names</h3><p>Try a different name or route code.</p></div>}
+        {visibleStops.length < filteredStops.length && <button className="btg-button btg-button--outline btg-load-more" type="button" onClick={() => setStopPage((page) => page + 1)} data-testid="button-load-more-stops">Show next {Math.min(pageSize, filteredStops.length - visibleStops.length)} stop names <ArrowDown size={16} /></button>}
+      </section>}
 
-      <section className="bus-directory-section" id="bus-directory" aria-labelledby="bus-directory-title">
-        <div className="bus-section-heading"><div><p className="bus-section-label">Search all source records</p><h2 id="bus-directory-title">Route directory</h2></div><p>{filteredRoutes.length.toLocaleString()} records</p></div>
-        <div className="bus-directory-filters">
-          <label className="bus-directory-search"><span className="sr-only">Search bus routes</span><Search size={17} aria-hidden="true" /><input type="search" value={directoryQuery} onChange={(event) => setDirectoryQuery(event.target.value)} placeholder="Route code, alternate number, or display name" data-testid="input-bus-directory-search" /></label>
-          <label><span className="sr-only">Filter by operator</span><select value={operatorFilter} onChange={(event) => setOperatorFilter(event.target.value)} data-testid="select-bus-operator"><option>All operators</option><option>BMTA</option><option>TSB</option><option>Operator not listed</option></select></label>
-          <label><span className="sr-only">Filter by route type</span><select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)} data-testid="select-bus-route-type"><option>All route types</option>{[...new Set(routeData.routes.map((route) => route.summary?.routeType).filter((value): value is string => Boolean(value)))].map((type) => <option key={type}>{type}</option>)}</select></label>
-        </div>
-        {filteredRoutes.length ? <>
-          <div className="bus-route-list">{(showAllRoutes ? filteredRoutes : filteredRoutes.slice(0, 8)).map((route) => <RouteRow key={route.code} route={route} />)}</div>
-          {filteredRoutes.length > 8 && <button className="bus-secondary-button" type="button" onClick={() => setShowAllRoutes((value) => !value)} data-testid="button-toggle-bus-directory">
-            {showAllRoutes ? <>Show fewer records <ArrowUpRight size={15} aria-hidden="true" /></> : <>Browse all {filteredRoutes.length.toLocaleString()} records <ArrowDown size={15} aria-hidden="true" /></>}
-          </button>}
-        </> : <div className="bus-empty-state"><h3>No route records match these filters</h3><p>Change your search or choose a different operator or route type.</p></div>}
-      </section>
-
-      <section className="bus-fare-section" aria-labelledby="bus-fares-title">
-        <div className="bus-section-heading"><div><p className="bus-section-label">Workbook reference</p><h2 id="bus-fares-title">Operator guide, as listed</h2></div><p>All rows are shown, including blank value or notes cells as “Not listed”. Guide values are not route-specific fare quotes.</p></div>
-        <div className="bus-guide-table-wrap"><table className="bus-guide-table"><thead><tr><th scope="col">Topic</th><th scope="col">Value</th><th scope="col">Notes</th></tr></thead><tbody>
-          {routeData.operatorGuideRows.map((row, index) => <tr key={`${row.topic}-${index}`} data-testid={`row-operator-guide-${index}`}>
-            <th scope="row">{notListed(row.topic)}</th><td>{notListed(row.value)}</td><td>{notListed(row.notes)}</td>
-          </tr>)}
-        </tbody></table></div>
-        <p className="bus-source-note">Guide source: <a href={routeData.overviewSource} target="_blank" rel="noopener noreferrer">TransitBangkok bus overview <ExternalLink size={14} aria-hidden="true" /></a><span>Snapshot captured {notListed(routeData.directoryCapturedAt)}</span></p>
-      </section>
-
-      <section className="bus-seo-link-groups" aria-label="Explore source-derived bus pages">
-        <div className="bus-section-heading"><div><p className="bus-section-label">Continue exploring</p><h2>Source-derived route pages</h2></div><p>Built from the route and stop records in this directory.</p></div>
-        {seoLinkGroups.map((group) => <div className="bus-seo-link-group" key={group.title}><h3>{group.title}</h3><ul>{group.links.map((item) => <li key={item.path}><a href={item.path}>{item.label}<ArrowUpRight size={14} aria-hidden="true" /></a></li>)}</ul></div>)}
-      </section>
+      {view === 'fares' && <section className="btg-view">
+        <header className="btg-section-head"><div><span className="btg-kicker">Workbook guide · {data.operatorGuideRows.length} rows</span><h2>Fares & operators</h2><p>Every non-empty operator-guide row is presented with topic, value and notes. Blank workbook cells read “Not listed”.</p></div></header>
+        <div className="btg-fare-notice"><ShieldCheck size={19} /><p>These are source-level guide entries, not route-specific fare quotes or confirmation of current terms.</p></div>
+        <div className="btg-guide-table-wrap"><table className="btg-guide-table"><thead><tr><th scope="col">Topic</th><th scope="col">Value</th><th scope="col">Notes</th></tr></thead>
+          <tbody>{data.operatorGuideRows.map((row, index) => <tr key={`${row.topic}-${index}`} data-testid={`row-operator-guide-${index}`}><th scope="row">{notListed(row.topic)}</th><td>{notListed(row.value)}</td><td>{notListed(row.notes)}</td></tr>)}</tbody>
+        </table></div>
+        <p className="btg-guide-source">Overview source: <a href={data.overviewSource} target="_blank" rel="noopener noreferrer" data-testid="link-fare-guide-source">{notListed(data.overviewSource)} <ExternalLink size={14} /></a><span>Captured: {notListed(data.directoryCapturedAt)}</span></p>
+        <div className="btg-fare-metadata"><span><b>Source workbook</b>{notListed(data.sourceWorkbook)}</span><span><b>Directory source</b><a href={data.directorySource} target="_blank" rel="noopener noreferrer" data-testid="link-fare-directory-source">{notListed(data.directorySource)} <ExternalLink size={13} /></a></span><span><b>Overview source</b><a href={data.overviewSource} target="_blank" rel="noopener noreferrer" data-testid="link-fare-overview-source">{notListed(data.overviewSource)} <ExternalLink size={13} /></a></span></div>
+      </section>}
+      <footer className="btg-footer">Bangkok Transit Guide <span>·</span> Source records presented as collected; verify with operators before travel.</footer>
     </div>
   </AppShell>;
 }
