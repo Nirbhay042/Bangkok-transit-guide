@@ -343,7 +343,7 @@ export default function BusHome() {
                   <div className="btg-form-title"><div><span className="btg-kicker">Bus number search</span><h3>Which bus are you looking for?</h3></div><span className="btg-step">{data.directoryCount.toLocaleString()} routes</span></div>
                   <label><span>Bus number or alternate number</span><div className="btg-input"><BusFront size={17} /><input value={busNumber} onChange={(event) => setBusNumber(event.target.value)} placeholder="e.g. 3 or 2-37" autoComplete="off" data-testid="input-search-bus-number" /></div></label>
                   <button className="btg-button btg-button--primary" type="submit" data-testid="button-search-bus-number">Find buses <ArrowRight size={17} /></button>
-                  <p className={`btg-form-note${busNumberError ? ' has-error' : ''}`} role={busNumberError ? 'alert' : undefined}>{busNumberError || 'Enter a route number or alternate number.'}</p>
+                  {busNumberError && <p className="btg-form-note has-error" role="alert">{busNumberError}</p>}
                 </>}
               </div>
             </form>
