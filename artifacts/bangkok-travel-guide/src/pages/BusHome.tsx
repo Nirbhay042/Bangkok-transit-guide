@@ -150,6 +150,7 @@ export default function BusHome() {
   const [openBusNumberPicker, setOpenBusNumberPicker] = useState(false);
   const [activeBusNumberOptionIndex, setActiveBusNumberOptionIndex] = useState(-1);
   const [routeQuery, setRouteQuery] = useState('');
+  const [placeQuery, setPlaceQuery] = useState('');
   const [recentSearchHistory, setRecentSearchHistory] = useState(readRecentSearchHistory);
   const [operator, setOperator] = useState('All operators');
   const [routeType, setRouteType] = useState('All route types');
@@ -280,15 +281,17 @@ export default function BusHome() {
   }, [journey, data]);
   const filteredRoutes = useMemo(() => {
     const query = routeQuery.trim().toLocaleLowerCase();
+    const place = normalize(placeQuery);
     return (data?.routes ?? []).filter((route) => {
       const summary = route.summary;
       const queryMatch = !query || [route.code, summary?.alternateNumber, summary?.displayName, summary?.operator]
         .some((field) => field?.toLocaleLowerCase().includes(query));
+      const placeMatch = !place || route.stops.some((stop) => normalize(stop.name).includes(place));
       const operatorMatch = operator === 'All operators' || (operator === 'Operator not listed'
         ? !summary || !summary.operator.trim() || summary.operator === 'Unspecified' : summary?.operator === operator);
-      return queryMatch && operatorMatch && (routeType === 'All route types' || summary?.routeType === routeType);
+      return queryMatch && placeMatch && operatorMatch && (routeType === 'All route types' || summary?.routeType === routeType);
     });
-  }, [data, routeQuery, operator, routeType]);
+  }, [data, placeQuery, routeQuery, operator, routeType]);
   const numberResults = useMemo(() => {
     const query = searchQuery.trim().toLocaleLowerCase();
     return (data?.routes ?? []).filter((route) => !query
@@ -415,7 +418,7 @@ export default function BusHome() {
       ...history,
       busNumbers: addRecentSearches(history.busNumbers, [query]),
     }));
-    setRouteQuery(query); setOperator('All operators'); setRouteType('All route types'); setRoutePage(1);
+    setRouteQuery(query); setPlaceQuery(''); setOperator('All operators'); setRouteType('All route types'); setRoutePage(1);
     setLocation(`/bus/routes?query=${encodeURIComponent(query)}`);
     setView('routes');
   };
@@ -427,9 +430,18 @@ export default function BusHome() {
     const params = new URLSearchParams(search);
     if (params.has('query')) {
       setRouteQuery(params.get('query') ?? '');
+      setPlaceQuery('');
+      setRoutePage(1);
+    } else if (params.has('place')) {
+      setRouteQuery('');
+      setPlaceQuery(params.get('place') ?? '');
+      setRoutePage(1);
+    } else if (location.split('?')[0].replace(/\/+$/, '') === '/bus/routes') {
+      setRouteQuery('');
+      setPlaceQuery('');
       setRoutePage(1);
     }
-  }, [search]);
+  }, [location, search]);
 
   useEffect(() => {
     if (!filteredStops.length) {
@@ -812,14 +824,40 @@ export default function BusHome() {
             <span className="btg-kicker">Bangkok bus network</span>
             <h1>Bus Routes</h1>
             <p>Search and explore the bus routes listed for Bangkok.</p>
-            <form className={`btg-routes-search${routeQuery ? ' has-query' : ''}`} role="search" onSubmit={(event) => { event.preventDefault(); setRoutePage(1); }}>
+            <form className={`btg-routes-search${routeQuery ? ' has-query' : ''}`} role="search" onSubmit={(event) => {
+              event.preventDefault();
+              setPlaceQuery('');
+              setRoutePage(1);
+              const query = routeQuery.trim();
+              setLocation(query ? `/bus/routes?query=${encodeURIComponent(query)}` : '/bus/routes');
+            }}>
               <Search size={19} aria-hidden="true" />
-              <input type="search" value={routeQuery} onChange={(event) => { setRouteQuery(event.target.value); setRoutePage(1); }}
+              <input type="search" value={routeQuery} onChange={(event) => { setRouteQuery(event.target.value); setPlaceQuery(''); setRoutePage(1); }}
                 placeholder="Search any route, e.g. 1, 8, 511" aria-label="Search bus routes" data-testid="input-bus-directory-search" />
               <button type="submit" data-testid="button-search-bus-directory"><span>Search</span><Search size={17} aria-hidden="true" /></button>
             </form>
           </div>
         </header>
+        <form className="btg-place-search" role="search" onSubmit={(event) => {
+          event.preventDefault();
+          const place = placeQuery.trim();
+          setPlaceQuery(place);
+          setRouteQuery('');
+          setRoutePage(1);
+          setLocation(place ? `/bus/routes?place=${encodeURIComponent(place)}` : '/bus/routes');
+        }}>
+          <div className="btg-place-search__heading">
+            <span className="btg-place-search__icon" aria-hidden="true"><MapPin size={18} /></span>
+            <span><strong>Search by place</strong><small>Find bus lines that stop at a location</small></span>
+          </div>
+          <div className="btg-place-search__control">
+            <input type="search" value={placeQuery} onChange={(event) => { setPlaceQuery(event.target.value); setRouteQuery(''); setRoutePage(1); }}
+              placeholder="Enter a place or stop name" aria-label="Search by place" data-testid="input-bus-place-search" />
+            {placeQuery && <button type="button" className="btg-place-search__clear" aria-label="Clear place search" title="Clear place search"
+              onClick={() => { setPlaceQuery(''); setRouteQuery(''); setRoutePage(1); setLocation('/bus/routes'); }} data-testid="button-clear-bus-place-search"><X size={16} /></button>}
+            <button type="submit" aria-label="Search by place" data-testid="button-search-bus-place"><Search size={17} aria-hidden="true" /><span>Search</span></button>
+          </div>
+        </form>
         <div className="btg-route-directory">
           <div className="btg-route-directory__main">
             <div className="btg-route-directory__filters">
@@ -837,7 +875,7 @@ export default function BusHome() {
               </label>
             </div>
             {visibleRoutes.length ? <div className="btg-directory-route-list">{visibleRoutes.map((route) => <DirectoryRouteCard key={route.code} route={route} onOpen={openRoute} />)}</div> :
-              <div className="btg-empty"><CircleHelp /><h3>No routes found</h3><p>Adjust the search or filters to see more routes.</p></div>}
+              <div className="btg-empty"><CircleHelp /><h3>{placeQuery.trim() ? 'No bus lines found for this place' : 'No routes found'}</h3><p>{placeQuery.trim() ? 'Try another place or stop name.' : 'Adjust the search or filters to see more routes.'}</p></div>}
             {visibleRoutes.length < filteredRoutes.length && <button className="btg-button btg-button--outline btg-load-more" type="button" onClick={() => setRoutePage((page) => page + 1)} data-testid="button-load-more-routes">Show next {Math.min(pageSize, filteredRoutes.length - visibleRoutes.length)} routes <ArrowDown size={16} /></button>}
           </div>
           <aside className="btg-network-panel btg-route-directory__summary" aria-label="Bus network summary" data-testid="bus-network-summary">
