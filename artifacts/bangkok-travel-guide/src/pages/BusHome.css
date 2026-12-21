@@ -402,6 +402,24 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
 .btg-home-fare-notes h3 { margin: 0 0 5px; color: #172949; font-size: 14px; line-height: 1.4; }
 .btg-home-fare-notes p { margin: 0; color: #586984; font-size: 12px; line-height: 1.55; }
 
+.btg-page-back {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 12px;
+  padding: 0 12px;
+  border: 1px solid #c7d7e9;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--bus-navy);
+  cursor: pointer;
+  font: 700 11px var(--bus-font);
+  transition: border-color .18s, background-color .18s, transform .18s;
+}
+.btg-page-back:hover { transform: translateX(-2px); border-color: var(--bus-blue); background: #eef5ff; }
+.btg-page-back:focus-visible { outline: 3px solid #1769dc55; outline-offset: 2px; }
+
 /* Route directory: large search masthead, scannable route rows, and real network counts. */
 .btg-routes-page { padding-bottom: 26px; }
 .btg-routes-hero {
@@ -864,6 +882,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
 }
 @media(max-width:680px) {
   .bus-page-shell .planner-main { width: 100%; padding: 0 13px 54px; }
+  .btg-page-back { min-height: 40px; margin-bottom: 10px; font-size: 12px; }
   .btg-page-nav { margin: 0 -13px 17px; }
   .btg-page-nav__bar { min-height: 60px; flex-wrap: wrap; gap: 10px; padding: 8px 14px; }
   .btg-page-nav__brand .brand-logo-mark,

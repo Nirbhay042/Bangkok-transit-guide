@@ -493,6 +493,9 @@ export default function BusHome() {
       </section>}
 
       {view === 'routes' && <section className="btg-view btg-routes-page" data-testid="bus-routes-page">
+        <button className="btg-page-back" type="button" onClick={() => go('home')} data-testid="button-back-bus-home-routes">
+          <ArrowLeft size={16} aria-hidden="true" /> Back to bus home
+        </button>
         <header className="btg-routes-hero">
           <img className="btg-routes-hero__art" src="/bus-routes-intro-hd.png" alt="" />
           <div className="btg-routes-hero__content">
@@ -537,6 +540,9 @@ export default function BusHome() {
       </section>}
 
       {view === 'stops' && <section className="btg-view btg-stops-view">
+        <button className="btg-page-back" type="button" onClick={() => go('home')} data-testid="button-back-bus-home-stops">
+          <ArrowLeft size={16} aria-hidden="true" /> Back to bus home
+        </button>
         <header className="btg-stops-hero">
           <div className="btg-stops-hero__image" aria-hidden="true" />
           <div className="btg-stops-hero__copy">
