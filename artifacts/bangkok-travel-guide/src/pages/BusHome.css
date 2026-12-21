@@ -259,9 +259,9 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   min-width: 0;
   align-items: center;
   gap: 10px;
-  padding: 12px;
+  padding: 12px 13px;
   border: 1px solid #ffffff1c;
-  border-radius: 12px;
+  border-radius: 14px;
   background: #12294f;
   color: #fff;
   text-align: left;
@@ -270,11 +270,14 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
 }
 .btg-home-features button:hover { transform: translateY(-2px); border-color: #54f0d7a6; background: #173660; }
 .btg-home-features button > span:nth-child(2) { display: grid; min-width: 0; flex: 1; gap: 3px; }
-.btg-home-features button > svg { flex: none; width: 15px; color: var(--bus-cyan); }
+.btg-home-features button > svg { display: none; }
 .btg-home-features b { color: #fff; font-size: 10px; line-height: 1.35; }
 .btg-home-features small { color: #c1d4f1; font-size: 9px; line-height: 1.4; }
-.btg-quick-icon { display: grid; width: 37px; height: 37px; flex: none; place-items: center; border: 1px solid #ffffff22; border-radius: 50%; background: #1255a5; color: #fff; }
+.btg-quick-icon { display: grid; width: 43px; height: 43px; flex: none; place-items: center; border: 1px solid #ffffff22; border-radius: 50%; background: #1255a5; color: #fff; }
 .btg-quick-icon svg { width: 18px; height: 18px; }
+.btg-home-features button:nth-child(2) .btg-quick-icon { background: #087360; }
+.btg-home-features button:nth-child(3) .btg-quick-icon { background: #875628; }
+.btg-home-features button:nth-child(4) .btg-quick-icon { background: #114f9e; }
 
 /* Shared directory masthead: each page gets the same destination photography and nav. */
 .btg-view { min-height: 420px; }
@@ -544,8 +547,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   .btg-journey-form .btg-button--primary { min-height: 44px; }
   .btg-form-note { font-size: 8px; }
   .btg-home-features { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; padding: 16px 13px 19px; }
-  .btg-home-features button { gap: 7px; padding: 9px 7px; border-radius: 10px; }
-  .btg-home-features button > svg { width: 13px; }
+  .btg-home-features button { gap: 7px; padding: 9px 7px; border-radius: 14px; }
   .btg-home-features b { font-size: 9px; }
   .btg-home-features small { font-size: 8px; }
   .btg-quick-icon { width: 30px; height: 30px; }
