@@ -1080,11 +1080,13 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
     padding: 0;
     border-radius: 13px;
     background:
-      linear-gradient(0deg, #081b3ef7 0%, #081b3ee8 38%, #081b3e10 100%),
-      url('/bangkok-bus-hero.jpg') center 50% / cover no-repeat;
+      linear-gradient(0deg, #081b3ec2 0%, #081b3e80 38%, #081b3e08 100%),
+      url('/bangkok-bus-hero.jpg') center 58% / cover no-repeat;
   }
   .btg-routes-hero__content { padding: 177px 18px 19px; }
   .btg-routes-hero .btg-kicker { font-size: 9px; }
+  .btg-routes-hero :is(.btg-kicker,h1),
+  .btg-routes-hero__content > p { text-shadow:0 2px 10px #041328a6; }
   .btg-routes-hero h1 { margin-bottom: 6px; font-size: 35px; }
   .btg-routes-hero__content > p { margin-bottom: 13px; font-size: 12px; }
   .btg-routes-search { min-height: 48px; gap: 7px; padding: 5px; border-radius: 12px; }

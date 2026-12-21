@@ -578,15 +578,14 @@
   .bus-route-hero__summary { margin-top: 8px; }
   .bus-route-hero__action { min-height: 38px; margin-top: 10px; }
   .bus-route-hero__photo {
-    min-height: 110px;
-    max-height: 130px;
+    min-height: 155px;
+    max-height: 170px;
     -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 10%);
     mask-image: linear-gradient(180deg, transparent 0%, #000 10%);
   }
-  .bus-route-hero__photo img { object-position: 55% 66%; }
+  .bus-route-hero__photo img { object-position: 55% 70%; }
   .bus-route-hero__photo::before {
-    background: linear-gradient(180deg, #0b204000 50%, #0b204052 100%),
-      linear-gradient(0deg, #0b204020, transparent 60%);
+    background: linear-gradient(180deg, #0b204000 70%, #0b204018 100%);
   }
   .bus-seo__direction-grid { grid-template-columns: 1fr; }
   .bus-seo__direction ol { max-height: 420px; }
