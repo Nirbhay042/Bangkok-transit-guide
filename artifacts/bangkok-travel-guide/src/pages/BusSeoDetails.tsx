@@ -293,48 +293,81 @@ export function BusStopSeoPage({
       className="bus-page-shell"
       hideHeading
     >
-      <BusSeoHeading
-        eyebrow={eyebrow}
-        title={title || stopName}
-        intro={intro || `See the routes serving ${stopName} and its position on each route.`}
-      />
-      <div className="bus-seo" data-testid={`record-bus-stop-${stopName}`}>
-        <section className="bus-seo__section" aria-labelledby="bus-seo-service-title">
-          <div className="bus-seo__section-heading">
-            <p className="bus-seo__label">Bus service</p>
-            <h2 id="bus-seo-service-title">Routes serving this stop</h2>
+      <div className="bus-stop-page">
+        <header className="bus-stop-hero">
+          <div className="bus-stop-hero__texture" aria-hidden="true" />
+          <div className="bus-stop-hero__content">
+            <nav className="bus-stop-hero__breadcrumbs" aria-label="Breadcrumb">
+              <a href="/">Bangkok Transit Guide</a><span aria-hidden="true">/</span><a href="/bus">Bus directory</a><span aria-hidden="true">/</span><span aria-current="page">Stop</span>
+            </nav>
+            <p className="bus-stop-hero__eyebrow"><span className="bus-stop-hero__pin" aria-hidden="true" />{eyebrow}</p>
+            <h1 data-testid={`text-bus-stop-name-${stopName}`}>{title || stopName}</h1>
+            <p className="bus-stop-hero__intro">{intro || `See the bus routes serving ${stopName}, with each route’s direction and stop order.`}</p>
+            <div className="bus-stop-hero__ledger">
+              <span className="bus-stop-hero__ledger-rule" aria-hidden="true" />
+              <span>BUS SERVICES AT THIS STOP</span>
+              <span className="bus-stop-hero__ledger-rule" aria-hidden="true" />
+            </div>
           </div>
-          {services.length ? (
-            <ul className="bus-seo__service-list">
-              {services.map((service, index) => (
-                <li key={`${service.route.code}-${service.direction}-${service.sequence}-${index}`} data-testid={`record-stop-service-${service.route.code}-${service.direction.toLowerCase()}-${service.sequence}`}>
-                  <div className="bus-seo__service-topline">
-                    <a href={routeHref(service.route.code)} data-testid={`link-stop-route-${service.route.code}-${service.direction.toLowerCase()}-${service.sequence}`}>
-                      <span className="bus-seo__route-code">{service.route.code}</span>
-                      <span>{routeName(service.route)}</span>
-                    </a>
-                    <span className="bus-seo__direction-tag">{service.direction}</span>
-                  </div>
-                  <p className="bus-seo__stop-position">
-                    Listed as stop <span className="bus-seo__sequence">{service.sequence}</span>
-                  </p>
-                  <nav className="bus-seo__adjacent" aria-label={`Adjacent stops on route ${service.route.code}, ${service.direction}`}>
-                    {service.previousStop ? (
-                      <span>Previous: <a href={stopHref(service.previousStop.name)} data-testid={`link-previous-stop-${service.route.code}-${service.sequence}`}>{service.previousStop.name}</a></span>
-                    ) : <span className="bus-seo__edge-note">No previous stop listed</span>}
-                    {service.nextStop ? (
-                      <span>Next: <a href={stopHref(service.nextStop.name)} data-testid={`link-next-stop-${service.route.code}-${service.sequence}`}>{service.nextStop.name}</a></span>
-                    ) : <span className="bus-seo__edge-note">No next stop listed</span>}
-                  </nav>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="bus-seo__note" data-testid={`status-no-stop-services-${stopName}`}>
-              No routes are listed for this stop.
-            </p>
-          )}
-        </section>
+          <div className="bus-stop-hero__index" aria-hidden="true">
+            <span>STOP</span><strong>{String(services.length).padStart(2, '0')}</strong><small>listed services</small>
+          </div>
+        </header>
+        <div className="bus-seo bus-stop-record" data-testid={`record-bus-stop-${stopName}`}>
+          <section className="bus-seo__section bus-stop-services" aria-labelledby="bus-seo-service-title">
+            <div className="bus-stop-section-head">
+              <div>
+                <p className="bus-seo__label">At this stop</p>
+                <h2 id="bus-seo-service-title">Routes serving this stop</h2>
+                <p className="bus-stop-section-deck">Follow the recorded direction and neighboring stops to place this stop in context.</p>
+              </div>
+              <span className="bus-stop-count"><strong>{services.length}</strong><span>{services.length === 1 ? 'listed service' : 'listed services'}</span></span>
+            </div>
+            {services.length ? (
+              <ul className="bus-seo__service-list bus-stop-service-list">
+                {services.map((service, index) => (
+                  <li className="bus-stop-service" key={`${service.route.code}-${service.direction}-${service.sequence}-${index}`} data-testid={`record-stop-service-${service.route.code}-${service.direction.toLowerCase()}-${service.sequence}`}>
+                    <div className="bus-stop-service__main">
+                      <div className="bus-stop-service__route">
+                        <span className="bus-stop-service__ordinal">{String(index + 1).padStart(2, '0')}</span>
+                        <a href={routeHref(service.route.code)} data-testid={`link-stop-route-${service.route.code}-${service.direction.toLowerCase()}-${service.sequence}`}>
+                          <span className="bus-seo__route-code">{service.route.code}</span>
+                          <span>{routeName(service.route)}</span>
+                          <span className="bus-stop-service__open" aria-hidden="true">↗</span>
+                        </a>
+                      </div>
+                      <span className="bus-seo__direction-tag">{service.direction}</span>
+                    </div>
+                    <div className="bus-stop-service__position">
+                      <span className="bus-stop-service__position-mark" aria-hidden="true"><i /></span>
+                      <span>Listed as stop <strong className="bus-seo__sequence">{service.sequence}</strong></span>
+                    </div>
+                    <nav className="bus-stop-service__adjacent" aria-label={`Adjacent stops on route ${service.route.code}, ${service.direction}`}>
+                      <div className="bus-stop-adjacent">
+                        <span className="bus-stop-adjacent__label">Previous stop</span>
+                        {service.previousStop ? (
+                          <a href={stopHref(service.previousStop.name)} data-testid={`link-previous-stop-${service.route.code}-${service.sequence}`}>{service.previousStop.name}<span aria-hidden="true">↗</span></a>
+                        ) : <span className="bus-seo__edge-note">No previous stop listed</span>}
+                      </div>
+                      <div className="bus-stop-adjacent bus-stop-adjacent--next">
+                        <span className="bus-stop-adjacent__label">Next stop</span>
+                        {service.nextStop ? (
+                          <a href={stopHref(service.nextStop.name)} data-testid={`link-next-stop-${service.route.code}-${service.sequence}`}>{service.nextStop.name}<span aria-hidden="true">↗</span></a>
+                        ) : <span className="bus-seo__edge-note">No next stop listed</span>}
+                      </div>
+                    </nav>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="bus-stop-empty" data-testid={`status-no-stop-services-${stopName}`}>
+                <span className="bus-stop-empty__mark" aria-hidden="true">—</span>
+                <div><h3>No listed services here</h3><p>No routes are listed for this stop in the current bus directory.</p></div>
+              </div>
+            )}
+            <p className="bus-stop-record-note">Positions and neighboring stops reflect the listed route records. This page does not show live service information.</p>
+          </section>
+        </div>
       </div>
     </AppShell>
   );
