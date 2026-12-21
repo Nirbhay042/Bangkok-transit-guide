@@ -511,17 +511,34 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
 .btg-page-back:focus-visible { outline: 3px solid #1769dc55; outline-offset: 2px; }
 
 /* Route directory: large search masthead, scannable route rows, and real network counts. */
-.btg-routes-page { padding-bottom: 26px; }
+.btg-routes-page { position:relative; padding:22px 0 26px; }
 .btg-routes-hero {
   position: relative;
-  aspect-ratio: 1280 / 244;
+  z-index:0;
+  aspect-ratio: 1280 / 280;
   overflow: hidden;
+  isolation:isolate;
   margin: 0 0 20px;
   border-radius: 0;
   background: #081b3e;
 }
-.btg-routes-hero__art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+.btg-routes-hero__art { position: absolute; z-index:0; inset: 0; width: 100%; height: 100%; object-fit: fill; }
 .btg-routes-hero__content { position: absolute; z-index: 1; inset: 0; width: auto; pointer-events: auto; }
+.btg-routes-page > .btg-routes-page__back {
+  position:absolute;
+  z-index:10;
+  top:36px;
+  right:16px;
+  display:inline-flex;
+  min-height:34px;
+  margin:0;
+  padding:0 10px;
+  border-color:#b7cae5;
+  background:#e4edfb;
+  color:#17365f;
+  box-shadow:0 5px 16px #03152c35,inset 0 1px #ffffffa8;
+}
+.btg-routes-page > .btg-routes-page__back:hover { border-color:#8eadd7; background:#f0f5ff; color:#10294a; }
 .btg-routes-hero > .btg-routes-hero__back { display:none; }
 .btg-routes-hero__content > :is(.btg-kicker,h1,p) {
   position: absolute;
@@ -733,6 +750,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
   border-radius: 7px;
   background: #dfe9ff;
 }
+.btg-stops-view { padding-top:22px; }
 .btg-stops-hero > .btg-stops-hero__back {
   position:absolute;
   z-index:2;
@@ -994,15 +1012,17 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
 }
 @media(max-width:680px) {
   .bus-page-shell .planner-main { width: 100%; padding: 0 13px 54px; }
-  .btg-stops-view { padding-top:12px; }
+  .btg-stops-view { padding-top:14px; }
   .btg-page-back { min-height: 40px; margin-bottom: 5px; font-size: 12px; }
   .btg-page-nav { margin: 0 -13px 12px; }
-  .btg-routes-page > .btg-page-back { display:none; }
+  .btg-routes-page > .btg-routes-page__back { display:none; }
   .btg-routes-hero > .btg-routes-hero__back {
     position:absolute;
     z-index:2;
     top:12px;
     left:12px;
+    right:auto;
+    float:none;
     display:inline-flex;
     min-height:30px;
     margin:0;
@@ -1040,7 +1060,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
   .btg-page-nav__search,
   .btg-page-nav__toggle { width: 36px; height: 36px; }
   .btg-home { border-radius: 10px; }
-  .btg-routes-page { padding: 12px 0 19px; }
+  .btg-routes-page { padding: 14px 0 19px; }
   .btg-routes-hero {
     min-height: 0;
     margin-bottom: 14px;
@@ -1188,8 +1208,8 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
   .btg-fare-operator-card p { font-size: 11px; }
   .btg-fare-operator-card small { font-size: 9px; }
   .btg-stops-hero { display: grid; min-height: 0; grid-template-columns: minmax(0,1fr); margin-bottom: 15px; border-radius: 13px; }
-  .btg-stops-hero__image { position: relative; inset: auto; width: 100%; height: 170px; background-position: center 58%; }
-  .btg-stops-hero__image::before { -webkit-mask-image: linear-gradient(180deg,#000 0%,#000 58%,transparent 100%); mask-image: linear-gradient(180deg,#000 0%,#000 58%,transparent 100%); }
+  .btg-stops-hero__image { position: relative; inset: auto; width: 100%; height: 190px; background-position: center 58%; }
+  .btg-stops-hero__image::before { filter:brightness(1.22) saturate(1.12); -webkit-mask-image: linear-gradient(180deg,#000 0%,#000 78%,transparent 100%); mask-image: linear-gradient(180deg,#000 0%,#000 78%,transparent 100%); }
   .btg-stops-hero__copy { width: 100%; gap: 9px; padding: 5px 20px 22px; }
   .btg-stops-hero__copy > .btg-kicker { font-size: 10px; }
   .btg-stops-hero__copy h1 { font-size: 34px; }
@@ -1197,7 +1217,9 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
   .btg-stops-search { min-height: 52px; margin-top: 3px; border-radius: 14px; }
   .btg-stops-search input { height: 40px; font-size: 12px; }
   .btg-stops-search button { width: 42px; height: 40px; border-radius: 10px; }
-  .btg-stops-layout { grid-template-columns: minmax(0,1fr); gap: 15px; }
+  .btg-stops-layout { grid-template-columns: minmax(0,1fr); grid-template-areas: "panel" "directory"; gap: 15px; }
+  .btg-stops-directory { grid-area:directory; }
+  .btg-stop-panel { grid-area:panel; }
   .btg-stop-stats { gap: 6px; margin-bottom: 15px; }
   .btg-stop-stats > div { min-height: 97px; gap: 3px; padding: 8px; border-radius: 13px; }
   .btg-stop-stats__icon { width: 34px; height: 34px; margin-bottom: 2px; }
