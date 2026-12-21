@@ -515,20 +515,21 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
 .btg-routes-hero {
   position: relative;
   z-index:0;
-  aspect-ratio: 1280 / 280;
+  aspect-ratio: 1280 / 320;
   overflow: hidden;
   isolation:isolate;
   margin: 0 0 20px;
   border-radius: 0;
   background: #081b3e;
 }
-.btg-routes-hero__art { position: absolute; z-index:0; inset: 0; width: 100%; height: 100%; object-fit: fill; }
-.btg-routes-hero__content { position: absolute; z-index: 1; inset: 0; width: auto; pointer-events: auto; }
+.btg-routes-hero__art { position: absolute; z-index:0; inset: 36px 0 0; width: 100%; height: calc(100% - 36px); object-fit: fill; }
+.btg-routes-hero__content { position: absolute; z-index: 1; inset: 36px 0 0; width: auto; pointer-events: auto; }
 .btg-routes-page > .btg-routes-page__back {
   position:absolute;
   z-index:10;
   top:36px;
-  right:16px;
+  left:16px;
+  right:auto;
   display:inline-flex;
   min-height:34px;
   margin:0;
@@ -988,7 +989,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
   .btg-directory-layout,.btg-stops-layout,.btg-results-layout,.btg-fare-groups,.btg-fare-content.is-fare-guide { grid-template-columns: 1fr; }
   .btg-routes-hero { aspect-ratio: auto; min-height: 250px; background: linear-gradient(90deg,#081b3ef5,#081b3e76),url('/bangkok-bus-hero.jpg') center 62%/cover no-repeat; }
   .btg-routes-hero__art { display: none; }
-  .btg-routes-hero__content { position: relative; inset: auto; width: 100%; padding: 24px; pointer-events: auto; }
+  .btg-routes-hero__content { position: relative; inset: auto; width: 100%; padding: 60px 24px 24px; pointer-events: auto; }
   .btg-routes-hero__content > :is(.btg-kicker,h1,p) { position: static; width: auto; height: auto; overflow: visible; clip: auto; clip-path: none; white-space: normal; }
   .btg-routes-hero .btg-kicker { margin: 0 0 7px; color: #c1d4f1; font-size: 10px; letter-spacing: .16em; }
   .btg-routes-hero h1 { margin: 0 0 7px; color: #fff; font: 700 44px/1.08 var(--bus-display); letter-spacing: -.045em; }
