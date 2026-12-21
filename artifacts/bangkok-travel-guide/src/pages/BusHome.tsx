@@ -846,7 +846,7 @@ export default function BusHome() {
             </form>
           </div>
         </header>
-        <button className="btg-page-back btg-routes-page__back" type="button" onClick={() => go('home')} data-testid="button-back-bus-home-routes">
+        <button className="btg-page-back btg-routes-page__back" type="button" onClick={() => go('home')} aria-label="Back to bus search" data-testid="button-back-bus-home-routes">
           <ArrowLeft size={16} aria-hidden="true" /> Back
         </button>
         <div className="btg-route-directory">
