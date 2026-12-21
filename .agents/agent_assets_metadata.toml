@@ -154,3 +154,17 @@ mtime_ms = 1797865773841
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/27a619ab-f08c-42c7-8ecd-e63d43b3bc3e/8088cb99-4576-4f9b-a34a-e67e45b57efe"
 storage_version_token = "1797889002651395"
 content_type = "image/png"
+
+[[outputs]]
+id = "3lHm1V4YuGUaOrDFTk_lZ"
+uri = "file://attached_assets/bus-routes-background-photo.png"
+type = "image"
+title = "Bus Routes background photo"
+description = "Text-free crop of the background bus photo, 1360 × 488 PNG."
+logical_id = "da007338-e373-41f6-a770-008f2f70bca4"
+content_hash = "sha256:699dd63f4cb900c070722eb23afb3cbe5081376f0090df29b8288a183007d1b3"
+size = 722873
+mtime_ms = 1797889131424
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/da007338-e373-41f6-a770-008f2f70bca4/5eb52260-db39-41ad-838f-9dc2ffd85022"
+storage_version_token = "1797889150941202"
+content_type = "image/png"
