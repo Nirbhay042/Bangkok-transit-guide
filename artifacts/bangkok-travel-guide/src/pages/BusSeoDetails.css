@@ -334,13 +334,13 @@
 }
 .bus-seo[data-testid^="record-bus-route-"] .bus-seo__facts dt {
   color: #1b3552;
-  font: 700 10px/1.45 'DM Mono',monospace;
+  font: 700 11px/1.45 'DM Mono',monospace;
   letter-spacing:.045em;
 }
 .bus-seo[data-testid^="record-bus-route-"] .bus-seo__facts dd {
   margin: 5px 0 0;
-  color: #1769ad;
-  font-size: 14px;
+  color: #7049b8;
+  font-size: 15px;
   font-weight: 750;
   line-height: 1.5;
   overflow-wrap: break-word;
@@ -363,8 +363,8 @@
 }
 .bus-seo[data-testid^="record-bus-route-"] .bus-seo__fact--route-number dd {
   margin:0;
-  color:#0b4f99;
-  font:800 24px/1 'DM Mono',monospace;
+  color:#7049b8;
+  font:800 26px/1 'DM Mono',monospace;
 }
 .bus-seo[data-testid^="record-bus-route-"] .bus-seo__fact--alternate {
   border-color:#a9dcc7;
@@ -374,7 +374,7 @@
 .bus-seo[data-testid^="record-bus-route-"] .bus-seo__fact--alternate::before {
   background:linear-gradient(90deg,#1a9b68,#76d5a5);
 }
-.bus-seo[data-testid^="record-bus-route-"] .bus-seo__fact--alternate dd { color:#126c4b; }
+.bus-seo[data-testid^="record-bus-route-"] .bus-seo__fact--alternate dd { color:#7049b8; }
 .bus-seo__numeric,.bus-seo__sequence,.bus-seo__route-code { font-family: 'DM Mono', monospace; font-variant-numeric: tabular-nums; }
 .bus-seo__route-code { color: var(--record-blue-dark); white-space: nowrap; }
 .bus-seo__note { margin: 13px 0 0; color: var(--record-muted); font-size: 10px; line-height: 1.6; }
