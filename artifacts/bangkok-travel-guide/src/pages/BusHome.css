@@ -409,30 +409,75 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
 .btg-routes-page { padding-bottom: 26px; }
 .btg-routes-hero {
   position: relative;
-  display: flex;
-  min-height: 285px;
-  align-items: center;
+  aspect-ratio: 1280 / 244;
   overflow: hidden;
   margin: 0 0 20px;
-  padding: 28px clamp(24px, 4vw, 48px);
-  border-radius: 16px;
-  background:
-    linear-gradient(90deg, #081b3ef7 0%, #09264bea 45%, #09264b96 76%, #09264b62 100%),
-    url('/bangkok-bus-hero.jpg') center 66% / cover no-repeat;
-  box-shadow: 0 14px 34px #102c501c;
+  border-radius: 0;
+  background: #081b3e;
 }
-.btg-routes-hero__content { position: relative; z-index: 1; width: min(100%, 620px); }
-.btg-routes-hero .btg-kicker { margin: 0 0 7px; color: #c1d4f1; font-size: 10px; letter-spacing: .16em; }
-.btg-routes-hero h1 { margin: 0 0 7px; color: #fff; font: 700 clamp(38px, 4.6vw, 54px)/1.08 var(--bus-display); letter-spacing: -.045em; }
-.btg-routes-hero__content > p { margin: 0 0 16px; color: #f0f5fb; font-size: 14px; line-height: 1.55; }
-.btg-routes-hero__count { position: absolute; z-index: 1; top: 22px; right: 24px; padding: 8px 12px; border: 1px solid #ffffff45; border-radius: 22px; background: #ffffff1c; color: #fff; font-size: 11px; backdrop-filter: blur(10px); }
-.btg-routes-search { display: flex; width: min(100%, 560px); min-height: 54px; align-items: center; gap: 10px; padding: 6px; border: 1px solid #ffffffb8; border-radius: 15px; background: #fffffff0; box-shadow: 0 12px 28px #03152c45; }
-.btg-routes-search > svg { flex: none; margin-left: 9px; color: var(--bus-blue); }
-.btg-routes-search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--bus-ink); font: 500 13px var(--bus-font); }
-.btg-routes-search input::placeholder { color: #71829a; }
-.btg-routes-search button { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 8px; flex: none; padding: 0 19px; border: 0; border-radius: 11px; background: var(--bus-blue); color: #fff; cursor: pointer; font: 700 13px var(--bus-font); transition: background .18s, transform .18s; }
+.btg-routes-hero__art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+.btg-routes-hero__content { position: absolute; z-index: 1; inset: 0; width: auto; pointer-events: none; }
+.btg-routes-hero__content > :is(.btg-kicker,h1,p) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.btg-routes-search {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: auto;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}
+.btg-routes-search > svg { position: absolute; top: 61.5%; left: 4.55%; width: 17px; height: 17px; visibility: hidden; transform: translateY(-50%); color: var(--bus-blue); }
+.btg-routes-search input {
+  position: absolute;
+  top: 54.5%;
+  left: 3.83%;
+  width: 26.72%;
+  height: 13.93%;
+  padding: 0 8px 0 32px;
+  border: 0;
+  border-radius: 10px;
+  outline: 0;
+  background: transparent;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  font: 500 12px var(--bus-font);
+  pointer-events: auto;
+}
+.btg-routes-search input::placeholder { color: transparent !important; opacity: 0; }
+.btg-routes-search:focus-within input,
+.btg-routes-search.has-query input { background: #f1f5ff; color: var(--bus-ink); -webkit-text-fill-color: var(--bus-ink); }
+.btg-routes-search:focus-within > svg { visibility: visible; }
+.btg-routes-search button {
+  position: absolute;
+  top: 54.1%;
+  left: 31.02%;
+  width: 5.47%;
+  height: 14.3%;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: transparent;
+  cursor: pointer;
+  font: 700 12px var(--bus-font);
+  pointer-events: auto;
+}
 .btg-routes-search button svg { display: none; }
-.btg-routes-search button:hover { transform: translateY(-1px); background: var(--bus-blue-dark); }
+.btg-routes-search button:hover { background: #075af018; }
+.btg-routes-search button:focus-visible { outline: 2px solid #075af0; outline-offset: 2px; }
 .btg-route-directory { display: grid; grid-template-columns: minmax(0,1.45fr) minmax(260px,.75fr); gap: 18px; align-items: start; }
 .btg-route-directory__main { min-width: 0; }
 .btg-route-directory__filters { display: flex; align-items: center; gap: 10px; margin: 0 0 13px; }
@@ -675,6 +720,22 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   .btg-hero__content { width: min(78%, 700px); }
   .btg-journey-form { max-width: none; }
   .btg-directory-layout,.btg-stop-layout,.btg-results-layout,.btg-fare-groups,.btg-fare-content.is-fare-guide { grid-template-columns: 1fr; }
+  .btg-routes-hero { aspect-ratio: auto; min-height: 250px; background: linear-gradient(90deg,#081b3ef5,#081b3e76),url('/bangkok-bus-hero.jpg') center 62%/cover no-repeat; }
+  .btg-routes-hero__art { display: none; }
+  .btg-routes-hero__content { position: relative; inset: auto; width: 100%; padding: 24px; pointer-events: auto; }
+  .btg-routes-hero__content > :is(.btg-kicker,h1,p) { position: static; width: auto; height: auto; overflow: visible; clip: auto; clip-path: none; white-space: normal; }
+  .btg-routes-hero .btg-kicker { margin: 0 0 7px; color: #c1d4f1; font-size: 10px; letter-spacing: .16em; }
+  .btg-routes-hero h1 { margin: 0 0 7px; color: #fff; font: 700 44px/1.08 var(--bus-display); letter-spacing: -.045em; }
+  .btg-routes-hero__content > p { margin: 0 0 16px; color: #f0f5fb; font-size: 14px; line-height: 1.55; }
+  .btg-routes-search { position: relative; top: auto; left: auto; display: flex; width: min(100%,560px); height: 54px; align-items: center; gap: 10px; padding: 6px; border: 1px solid #ffffffb8; border-radius: 15px; background: #fffffff0; box-shadow: 0 12px 28px #03152c45; }
+  .btg-routes-search > svg { position: static; flex: none; margin-left: 9px; visibility: visible; transform: none; }
+  .btg-routes-search input { position: static; width: 100%; height: auto; min-width: 0; padding: 0; border-radius: 0; background: transparent; color: var(--bus-ink); -webkit-text-fill-color: var(--bus-ink); font-size: 13px; }
+  .btg-routes-search input::placeholder { color: #71829a !important; opacity: 1; }
+  .btg-routes-search:focus-within input { background: transparent; }
+  .btg-routes-search button { position: static; display: inline-flex; width: auto; min-width: 72px; height: 42px; align-items: center; justify-content: center; flex: none; padding: 0 16px; border-radius: 11px; background: var(--bus-blue); color: #fff; }
+  .btg-routes-search button:hover { transform: translateY(-1px); background: var(--bus-blue-dark); }
+  .btg-routes-search button span { display: inline; }
+  .btg-routes-search button svg { display: none; }
   .btg-route-directory { grid-template-columns: 1fr; }
   .btg-route-directory__summary { position: static; }
   .btg-home-fares__layout { grid-template-columns: 1fr; }
@@ -713,18 +774,17 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   .btg-routes-page { padding-bottom: 19px; }
   .btg-routes-hero {
     min-height: 0;
-    align-items: flex-end;
     margin-bottom: 14px;
-    padding: 185px 18px 20px;
+    padding: 0;
     border-radius: 13px;
     background:
       linear-gradient(0deg, #081b3ef7 0%, #081b3ee8 38%, #081b3e10 100%),
       url('/bangkok-bus-hero.jpg') center 50% / cover no-repeat;
   }
+  .btg-routes-hero__content { padding: 177px 18px 19px; }
   .btg-routes-hero .btg-kicker { font-size: 9px; }
   .btg-routes-hero h1 { margin-bottom: 6px; font-size: 35px; }
   .btg-routes-hero__content > p { margin-bottom: 13px; font-size: 12px; }
-  .btg-routes-hero__count { top: 12px; right: 12px; padding: 6px 9px; font-size: 9px; }
   .btg-routes-search { min-height: 48px; gap: 7px; padding: 5px; border-radius: 12px; }
   .btg-routes-search > svg { width: 17px; height: 17px; margin-left: 6px; }
   .btg-routes-search input { font-size: 11px; }

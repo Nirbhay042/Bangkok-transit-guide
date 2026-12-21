@@ -479,18 +479,18 @@ export default function BusHome() {
 
       {view === 'routes' && <section className="btg-view btg-routes-page" data-testid="bus-routes-page">
         <header className="btg-routes-hero">
+          <img className="btg-routes-hero__art" src="/bus-routes-intro.png" alt="" />
           <div className="btg-routes-hero__content">
             <span className="btg-kicker">Bangkok bus network</span>
             <h1>Bus Routes</h1>
             <p>Search and explore the bus routes listed for Bangkok.</p>
-            <form className="btg-routes-search" role="search" onSubmit={(event) => { event.preventDefault(); setRoutePage(1); }}>
+            <form className={`btg-routes-search${routeQuery ? ' has-query' : ''}`} role="search" onSubmit={(event) => { event.preventDefault(); setRoutePage(1); }}>
               <Search size={19} aria-hidden="true" />
               <input type="search" value={routeQuery} onChange={(event) => { setRouteQuery(event.target.value); setRoutePage(1); }}
                 placeholder="Search any route, e.g. 1, 8, 511" aria-label="Search bus routes" data-testid="input-bus-directory-search" />
               <button type="submit" data-testid="button-search-bus-directory"><span>Search</span><Search size={17} aria-hidden="true" /></button>
             </form>
           </div>
-          <strong className="btg-routes-hero__count">{filteredRoutes.length.toLocaleString()} route entries</strong>
         </header>
         <div className="btg-route-directory">
           <div className="btg-route-directory__main">
