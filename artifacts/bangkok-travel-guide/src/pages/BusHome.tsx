@@ -875,10 +875,9 @@ export default function BusHome() {
                 setRoutePage(1);
                 if (!nextQuery.trim()) setLocation('/bus/routes');
               }} placeholder="Search any route, e.g. 1, 8, 511" aria-label="Search bus routes"
-                aria-describedby={routeSearchBlocked ? 'btg-route-search-conflict' : undefined} data-testid="input-bus-directory-search" />
+                aria-describedby={routeSearchBlocked ? 'btg-place-search-active' : undefined} data-testid="input-bus-directory-search" />
               <button type="submit" disabled={routeSearchBlocked} data-testid="button-search-bus-directory"><span>Search</span><Search size={17} aria-hidden="true" /></button>
             </form>
-            {routeSearchBlocked && <p className="btg-search-conflict" id="btg-route-search-conflict" role="status">Pehle Search by place clear karein.</p>}
           </div>
         </header>
         <form className="btg-place-search" role="search" onSubmit={(event) => {
@@ -899,7 +898,7 @@ export default function BusHome() {
               aria-expanded={openPlaceSuggestions && Boolean(placeQuery.trim()) && !placeSearchBlocked}
               aria-controls="btg-place-search-suggestions"
               aria-activedescendant={activePlaceSuggestionIndex >= 0 ? `btg-place-suggestion-${activePlaceSuggestionIndex}` : undefined}
-              aria-describedby={placeSearchBlocked ? 'btg-place-search-conflict' : undefined}
+              aria-describedby={placeSearchBlocked ? 'btg-route-search-active' : undefined}
               onFocus={() => { if (placeQuery.trim() && !placeSearchBlocked) setOpenPlaceSuggestions(true); }}
               onBlur={() => { setOpenPlaceSuggestions(false); setActivePlaceSuggestionIndex(-1); }}
               onKeyDown={handlePlaceSuggestionKeyDown}
@@ -924,7 +923,8 @@ export default function BusHome() {
               </li>) : <li className="btg-place-search__empty" role="option" aria-selected="false">No matching stops found.</li>}
             </ul>}
           </div>
-          {placeSearchBlocked && <p className="btg-search-conflict" id="btg-place-search-conflict" role="status">Pehle bus route search clear karein.</p>}
+          {routeSearchBlocked && <p className="btg-search-conflict" id="btg-place-search-active" role="status">Clear Search by place first.</p>}
+          {placeSearchBlocked && <p className="btg-search-conflict" id="btg-route-search-active" role="status">Clear the bus route search first.</p>}
         </form>
         <div className="btg-route-directory">
           <div className="btg-route-directory__main">
