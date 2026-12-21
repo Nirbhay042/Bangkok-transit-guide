@@ -78,7 +78,7 @@ function BusDataLoadError({ onRetry }: { onRetry: () => void }) {
 
 function BusStopDirectoryRedirect({ stopName }: { stopName: string }) {
   const [, setLocation] = useLocation();
-  const destination = `/bus/routes?place=${encodeURIComponent(stopName)}`;
+  const destination = `/bus/stops?stop=${encodeURIComponent(stopName)}`;
 
   useEffect(() => {
     setLocation(destination);
