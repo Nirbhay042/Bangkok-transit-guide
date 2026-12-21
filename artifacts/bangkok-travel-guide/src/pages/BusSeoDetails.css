@@ -334,13 +334,13 @@
 }
 .bus-seo[data-testid^="record-bus-route-"] .bus-seo__facts dt {
   color: #1b3552;
-  font: 700 11px/1.45 'DM Mono',monospace;
+  font: 700 12px/1.45 'DM Mono',monospace;
   letter-spacing:.045em;
 }
 .bus-seo[data-testid^="record-bus-route-"] .bus-seo__facts dd {
   margin: 5px 0 0;
   color: #7049b8;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 750;
   line-height: 1.5;
   overflow-wrap: break-word;
@@ -364,7 +364,7 @@
 .bus-seo[data-testid^="record-bus-route-"] .bus-seo__fact--route-number dd {
   margin:0;
   color:#7049b8;
-  font:800 26px/1 'DM Mono',monospace;
+  font:800 28px/1 'DM Mono',monospace;
 }
 .bus-seo[data-testid^="record-bus-route-"] .bus-seo__fact--alternate {
   border-color:#a9dcc7;
