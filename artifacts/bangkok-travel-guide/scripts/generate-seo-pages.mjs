@@ -91,7 +91,9 @@ function bodyForPage(page, guideEntries, getGuideDetailPath, areaGuideEntries) {
     ? `<section><h2>Plan a rail journey</h2><p>Choose origin and destination stations to view the route drawn on the transit map, with transfer, distance, estimated time, and fare details when available.</p>${link('/guide/metro/info', 'See the transit line map')}</section>`
     : page.path === '/guide/metro/info'
       ? `<section><h2>Use the line map with the route planner</h2><p>Review the schematic line layout, then open the route planner to select stations and see journey details.</p>${link('/guide/metro', 'Open the route planner')}</section>`
-        : page.path === '/bus'
+        : page.path === '/'
+          ? renderBusLinkGroups(page.busLinkGroups ?? [])
+          : page.path === '/bus'
           ? renderBusLinkGroups(page.busLinkGroups ?? [])
         : page.path === '/plan-a-trip'
             ? `<section><h2>Build a personal itinerary</h2><p>Review Bangkok guides before creating a private trip plan.</p>${link('/guide/metro', 'Plan a Metro journey')} · ${link('/bus', 'Browse bus routes')}</section>`
@@ -162,7 +164,7 @@ function busDetailBody(entry, kind, busStopPath, busRoutePath) {
     const related = entry.relatedRoutes.length
       ? `<section><h2>Related bus routes</h2><ul>${entry.relatedRoutes.map((relatedRoute) => `<li>${link(busRoutePath(relatedRoute.code), `${relatedRoute.code} — ${relatedRoute.summary?.displayName || `Bus line ${relatedRoute.code}`}`)}</li>`).join('')}</ul></section>`
       : '';
-    return `<main id="seo-prerender" class="seo-prerender bus-seo-prerender">${breadcrumbNav}<p>Bangkok bus route record</p><h1>${escapeHtml(metadata.heading)}</h1><p>${escapeHtml(metadata.intro)}</p><section><h2>Route details</h2><dl>${factsHtml}</dl>${summary?.frequent ? '<p>Marked as a frequent route in the supplied data.</p>' : ''}<p>Route map: stop coordinates and route geometry are not included in the supplied data.</p><p><a href="${escapeHtml(route.detailUrl)}" target="_blank" rel="noopener noreferrer">View the listed TransitBangkok route source</a></p>${directionNav}</section><section><h2>Ordered stop lists</h2>${directionHtml}</section>${related}${sourceNote}</main>`;
+    return `<main id="seo-prerender" class="seo-prerender bus-seo-prerender">${breadcrumbNav}<p>Bangkok bus route record</p><h1>${escapeHtml(metadata.heading)}</h1><p>${escapeHtml(metadata.intro)}</p><section><h2>Route details</h2><dl>${factsHtml}</dl>${summary?.frequent ? '<p>Marked as a frequent route in the supplied data.</p>' : ''}<p>Route map: stop coordinates and route geometry are not included in the supplied data.</p><p><a href="${escapeHtml(route.detailUrl)}" target="_blank" rel="noopener noreferrer">View the listed TransitBangkok route source</a></p>${directionNav}</section><section><h2>Ordered stop lists</h2>${directionHtml || '<p>No ordered stop sequence is included in the supplied data.</p>'}</section>${related}${sourceNote}</main>`;
   }
 
   if (kind === 'stop') {
@@ -222,7 +224,7 @@ try {
   const areaGuidePages = AREA_GUIDE_SEO_ENTRIES.map((area) => getSeoPage(`/guide/areas/${area.slug}`));
   const busIndex = buildBusSeoIndex(rawBusData);
   const busIndexablePages = [
-    ...busIndex.routePages,
+    ...busIndex.routePages.filter((page) => page.indexable),
     ...busIndex.stopPages.filter((page) => page.indexable),
     ...busIndex.journeyPages,
   ];
@@ -243,7 +245,23 @@ try {
   const homePage = indexablePages.find((page) => page.path === '/');
   if (homePage) homePage.busLinkGroups = busLinks;
   const busHubPage = indexablePages.find((page) => page.path === '/bus');
-  if (busHubPage) busHubPage.busLinkGroups = busLinks;
+  if (busHubPage) busHubPage.busLinkGroups = [
+    ...busLinks,
+    {
+      title: 'All listed bus route records',
+      links: busIndex.routePages.map((page) => ({
+        path: page.path,
+        label: `${page.route.code} — ${page.route.summary?.displayName || `Bus line ${page.route.code}`}`,
+      })),
+    },
+    {
+      title: 'All supported frequent-route journeys',
+      links: busIndex.journeyPages.map((page) => ({
+        path: page.path,
+        label: `${page.fromStop.name} to ${page.toStop.name}`,
+      })),
+    },
+  ];
   for (const [locale, dictionary] of Object.entries(seoFaqTranslations)) {
     for (const page of indexablePages) {
       for (const faq of page.faqs ?? []) {
@@ -337,7 +355,11 @@ try {
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((page) => `  <url><loc>${escapeHtml(routeUrl(SITE_ORIGIN, page.canonicalPath))}</loc></url>`).join('\n')}\n</urlset>\n`;
   await writeFile(path.join(outputRoot, 'sitemap.xml'), sitemap);
   await writeFile(path.join(projectRoot, 'dist/bus-seo-manifest.json'), `${JSON.stringify({
-    routePaths: busIndex.routePages.map((page) => page.path),
+    routePaths: busIndex.routePages.filter((page) => page.indexable).map((page) => page.path),
+    nonIndexableRoutePaths: busIndex.routePages.filter((page) => !page.indexable).map((page) => page.path),
+    generatedRoutePaths: busIndex.routePages.map((page) => page.path),
+    routePathsWithStops: busIndex.routePages.filter((page) => page.route.stops.length > 1).map((page) => page.path),
+    summaryOnlyRoutePaths: busIndex.routePages.filter((page) => page.route.summary && page.route.stops.length < 2).map((page) => page.path),
     indexableStopPaths: busIndex.stopPages.filter((page) => page.indexable).map((page) => page.path),
     nonIndexableStopPaths: busIndex.stopPages.filter((page) => !page.indexable).map((page) => page.path),
     journeyPaths: busIndex.journeyPages.map((page) => page.path),

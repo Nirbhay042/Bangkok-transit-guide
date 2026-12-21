@@ -28,6 +28,11 @@ for (const route of busManifest.nonIndexableStopPaths) {
     throw new Error(`A low-coverage bus stop page must not be in the sitemap: ${route}`);
   }
 }
+for (const route of busManifest.nonIndexableRoutePaths) {
+  if (sitemapPaths.has(route.replace(/\/+$/, '') || '/')) {
+    throw new Error(`A route with no substantive source details must not be in the sitemap: ${route}`);
+  }
+}
 const busRouteUrls = [...sitemapPaths].filter((route) => route.startsWith('/bus/route/'));
 const busStopUrls = [...sitemapPaths].filter((route) => route.startsWith('/bus/stop/'));
 const busJourneyUrls = [...sitemapPaths].filter((route) => route.startsWith('/bus/from/'));
@@ -190,11 +195,28 @@ for (const group of busManifest.featuredLinks) {
     }
   }
 }
-for (const route of busManifest.routePaths) {
+for (const route of busManifest.generatedRoutePaths) {
+  if (!busHubHtml.includes(`href="${route}"`)) {
+    throw new Error(`Bus directory raw HTML is missing a route record link: ${route}`);
+  }
+}
+for (const route of busManifest.journeyPaths) {
+  if (!busHubHtml.includes(`href="${route}"`)) {
+    throw new Error(`Bus directory raw HTML is missing a supported journey link: ${route}`);
+  }
+}
+for (const route of busManifest.routePathsWithStops) {
   const routeFile = path.join(outputRoot, route.replace(/^\/|\/$/g, ''), 'index.html');
   const html = await readFile(routeFile, 'utf8');
   if (!html.includes('Ordered stop lists') || !html.includes('/bus/stop/')) {
     throw new Error(`Bus route page is missing crawlable stop links: ${route}`);
+  }
+}
+for (const route of busManifest.summaryOnlyRoutePaths) {
+  const routeFile = path.join(outputRoot, route.replace(/^\/|\/$/g, ''), 'index.html');
+  const html = await readFile(routeFile, 'utf8');
+  if (!html.includes('No ordered stop sequence is included in the supplied data.')) {
+    throw new Error(`A summary-only route page must label its missing stop sequence: ${route}`);
   }
 }
 for (const route of busManifest.journeyPaths) {
@@ -222,6 +244,15 @@ if (sampleNoIndexStop) {
   if (!/name="robots" content="noindex,follow"/i.test(html)
     || !html.includes(`href="https://bangkoktransitguide.com${sampleNoIndexStop}"`)) {
     throw new Error(`A low-coverage bus stop page should be noindex: ${sampleNoIndexStop}`);
+  }
+}
+const sampleNoIndexRoute = busManifest.nonIndexableRoutePaths[0];
+if (sampleNoIndexRoute) {
+  const routeFile = path.join(outputRoot, sampleNoIndexRoute.replace(/^\/|\/$/g, ''), 'index.html');
+  const html = await readFile(routeFile, 'utf8');
+  if (!/name="robots" content="noindex,follow"/i.test(html)
+    || !html.includes(`href="https://bangkoktransitguide.com${sampleNoIndexRoute}"`)) {
+    throw new Error(`A route with no substantive detail should exist but be noindex: ${sampleNoIndexRoute}`);
   }
 }
 

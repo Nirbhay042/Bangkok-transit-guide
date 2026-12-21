@@ -43,7 +43,7 @@ export type BusRoutePage = {
   route: BusRoute;
   slug: string;
   path: string;
-  indexable: true;
+  indexable: boolean;
   title: string;
   description: string;
   heading: string;
@@ -127,13 +127,17 @@ export function busStopSlug(name: string) {
 }
 
 export function busRouteSlug(code: string) {
-  return code
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLocaleLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+  let slug = '';
+  for (const character of Array.from(code.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase().trim())) {
+    if (/[a-z0-9]/.test(character)) {
+      slug += character;
+    } else if (character === '-' || /\s/.test(character)) {
+      slug += '-';
+    } else {
+      slug += `-u${character.codePointAt(0)?.toString(16) ?? '0'}-`;
+    }
+  }
+  return slug.replace(/-+/g, '-').replace(/^-+|-+$/g, '');
 }
 
 export function busRoutePath(code: string) {
@@ -229,16 +233,25 @@ function makeRoutePages(routes: BusRoute[]) {
         ].filter(Boolean).join(' ')
       : '';
     const heading = `Bangkok Bus ${route.code} Route`;
-    const description = `See the listed stops and direction order for Bangkok bus ${route.code}${endpoints[0] ? `, including ${endpoints[0]}` : ''}. Source details are not independently verified.`;
+    const description = route.stops.length
+      ? `See the listed stops and direction order for Bangkok bus ${route.code}${endpoints[0] ? `, including ${endpoints[0]}` : ''}. Source details are not independently verified.`
+      : route.summary
+        ? `See the source-listed operator, hours, fare notes, and route type for Bangkok bus ${route.code}. Its stop sequence is not included in this dataset.`
+        : `Bangkok bus ${route.code} appears in the supplied route directory, but no operator, schedule, fare, or stop sequence is listed for this record.`;
+    const intro = route.stops.length
+      ? `This page lists ${stops.length} stop entries from the supplied route data. ${summaryText || 'Operator, fare, and operating-hour details appear only when included in the source.'} Route geometry is not included.`
+      : route.summary
+        ? `No ordered stop sequence is included for this route in the supplied data. ${summaryText || 'Service details appear only where listed in the source.'} Route geometry is not included.`
+        : `This route number appears in the supplied directory, but the workbook contains no operator, operating hours, fare note, or stop sequence for it.`;
     return {
       route,
       slug: busRouteSlug(route.code),
       path: busRoutePath(route.code),
-      indexable: true,
+      indexable: Boolean(route.summary || route.stops.length > 1),
       title: `Bangkok Bus ${route.code} Route – Stops & Operator | Bangkok Transit Guide`,
       description: description.slice(0, 155),
       heading,
-      intro: `This page lists ${stops.length} stop entries from the supplied route data. ${summaryText || 'Operator, fare, and operating-hour details appear only when included in the source.'} Route geometry is not included.`,
+      intro,
       relatedRoutes: uniqueRoutes(related),
     };
   });
@@ -348,11 +361,15 @@ function makeJourneyPages(routes: BusRoute[], stopPages: BusStopPage[]) {
 export function buildBusSeoIndex(data: BusData): BusSeoIndex {
   const routePages = makeRoutePages(
     data.routes
-      .filter((route) => route.summary && route.stops.length > 1)
       .slice()
       .sort((left, right) => compareRouteCodes(left.code, right.code)),
   );
-  const stopPages = makeStopPages(routePages.map((page) => page.route));
+  const routeSlugs = new Set<string>();
+  for (const page of routePages) {
+    if (routeSlugs.has(page.slug)) throw new Error(`Bus route codes collide after URL normalization: ${page.route.code}`);
+    routeSlugs.add(page.slug);
+  }
+  const stopPages = makeStopPages(routePages.map((page) => page.route).filter((route) => route.stops.length > 1));
   const journeyPages = makeJourneyPages(routePages.map((page) => page.route), stopPages);
   const featuredLinks: BusSeoLinkGroup[] = [
     {

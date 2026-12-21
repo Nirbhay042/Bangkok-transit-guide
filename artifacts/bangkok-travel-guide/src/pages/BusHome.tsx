@@ -138,8 +138,6 @@ function RouteDetails({ route }: { route: BusRoute }) {
 function RouteRow({ route }: { route: BusRoute }) {
   const summary = route.summary;
   const [open, setOpen] = useState(false);
-  const hasRoutePage = Boolean(summary && route.stops.length > 1);
-
   return (
     <article className="bus-route-row" data-testid={`row-bus-route-${route.code}`}>
       <div className="bus-route-row__main">
@@ -181,14 +179,20 @@ function RouteRow({ route }: { route: BusRoute }) {
             <span>{summary.routeType}</span>
             {summary.frequent && <span>Frequent route</span>}
             <span className="bus-route-row__fare">Operator fare guide: {fareLabel(route)}</span>
-            {hasRoutePage && (
-              <a className="bus-route-detail-link" href={busRoutePath(route.code)} data-testid={`link-bus-route-page-${route.code}`}>
-                Full bus route page
-              </a>
-            )}
+            <a className="bus-route-detail-link" href={busRoutePath(route.code)} data-testid={`link-bus-route-page-${route.code}`}>
+              Full bus route page
+            </a>
           </div>
           {open && <RouteDetails route={route} />}
         </>
+      )}
+      {!summary && (
+        <div className="bus-route-row__meta">
+          <span>No further route details are listed in the workbook.</span>
+          <a className="bus-route-detail-link" href={busRoutePath(route.code)} data-testid={`link-bus-route-page-${route.code}`}>
+            Open route record
+          </a>
+        </div>
       )}
     </article>
   );
