@@ -395,7 +395,9 @@ export default function BusHome() {
                 <h3>Popular Operators</h3>
                 <div className="btg-home-operators__grid">
                   {homeOperatorCards.map((card) => <article className="btg-home-operator-card" key={card.mark}>
-                    <span className={`btg-home-operator-card__mark${card.mark === 'BMTA' ? ' is-bmta' : ''}`} aria-hidden="true">{card.mark}</span>
+                    <img className="btg-home-operator-card__mark"
+                      src={card.mark === 'BMTA' ? '/bmta-official-logo.png' : '/tsb-official-logo.png'}
+                      alt={`${card.name} official logo`} />
                     <div><h4>{card.name}</h4><p>{card.type}</p><small>{card.details}</small></div>
                   </article>)}
                 </div>
@@ -405,7 +407,9 @@ export default function BusHome() {
               <h3>Operators</h3>
               <div className="btg-home-operators__grid">
                 {homeOperatorCards.map((card) => <article className="btg-home-operator-card" key={card.mark}>
-                  <span className={`btg-home-operator-card__mark${card.mark === 'BMTA' ? ' is-bmta' : ''}`} aria-hidden="true">{card.mark}</span>
+                  <img className="btg-home-operator-card__mark"
+                    src={card.mark === 'BMTA' ? '/bmta-official-logo.png' : '/tsb-official-logo.png'}
+                    alt={`${card.name} official logo`} />
                   <div><h4>{card.name}</h4><p>{card.type}</p><small>{card.details}</small></div>
                 </article>)}
               </div>
