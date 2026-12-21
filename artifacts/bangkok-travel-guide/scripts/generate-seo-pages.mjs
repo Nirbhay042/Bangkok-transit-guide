@@ -91,9 +91,7 @@ function bodyForPage(page, guideEntries, getGuideDetailPath, areaGuideEntries) {
     ? `<section><h2>Plan a rail journey</h2><p>Choose origin and destination stations to view the route drawn on the transit map, with transfer, distance, estimated time, and fare details when available.</p>${link('/guide/metro/info', 'See the transit line map')}</section>`
     : page.path === '/guide/metro/info'
       ? `<section><h2>Use the line map with the route planner</h2><p>Review the schematic line layout, then open the route planner to select stations and see journey details.</p>${link('/guide/metro', 'Open the route planner')}</section>`
-        : page.path === '/'
-          ? renderBusLinkGroups(page.busLinkGroups ?? [])
-          : page.path === '/bus'
+        : page.path === '/bus'
           ? renderBusLinkGroups(page.busLinkGroups ?? [])
         : page.path === '/plan-a-trip'
             ? `<section><h2>Build a personal itinerary</h2><p>Review Bangkok guides before creating a private trip plan.</p>${link('/guide/metro', 'Plan a Metro journey')} · ${link('/bus', 'Browse bus routes')}</section>`
@@ -242,8 +240,6 @@ try {
     intro: page.intro,
     indexable: page.indexable !== false,
   }))];
-  const homePage = indexablePages.find((page) => page.path === '/');
-  if (homePage) homePage.busLinkGroups = busLinks;
   const busHubPage = indexablePages.find((page) => page.path === '/bus');
   if (busHubPage) busHubPage.busLinkGroups = [
     ...busLinks,

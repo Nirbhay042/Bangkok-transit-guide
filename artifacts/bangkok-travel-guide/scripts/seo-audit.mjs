@@ -190,8 +190,8 @@ if (socialImage.readUInt32BE(16) !== 1200 || socialImage.readUInt32BE(20) !== 63
 }
 for (const group of busManifest.featuredLinks) {
   for (const item of group.links) {
-    if (!rootHtml.includes(`href="${item.path}"`) || !busHubHtml.includes(`href="${item.path}"`)) {
-      throw new Error(`Homepage or bus hub is missing an internal bus link: ${item.path}`);
+    if (!busHubHtml.includes(`href="${item.path}"`)) {
+      throw new Error(`Bus hub is missing an internal bus link: ${item.path}`);
     }
   }
 }

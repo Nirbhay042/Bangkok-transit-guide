@@ -16,7 +16,6 @@ import {
   useGetSubscriptionAccessPolicy,
 } from '@workspace/api-client-react';
 import { AppShell } from '../components/AppShell';
-import { HomeBusSeoLinks } from '../components/HomeBusSeoLinks';
 import {
   buildMetroPlannerLines,
   buildMetroStationOptions,
@@ -959,7 +958,6 @@ export default function Home() {
           style={{ display: 'block', width: '100%', height: '900px', border: 0 }}
         />
       </main>
-      <HomeBusSeoLinks />
     </div>
   );
 }
