@@ -268,41 +268,59 @@ export default function BusHome() {
     <div className="btg-bus">
       <BusPageNav />
 
-      {view === 'home' && <>
-        <section className="btg-hero">
-          <div className="btg-hero__copy"><p className="btg-kicker">Bangkok bus routes</p><h1>Find the right bus.<br /><em>Travel with confidence.</em></h1>
-            <p>Search between two listed stops or look up a bus number.</p>
-          </div>
-          <form className="btg-journey-form" onSubmit={searchMode === 'journey' ? submitJourney : submitBusNumber}>
-            <div className="btg-search-modes" role="tablist" aria-label="Choose search type">
-              <button type="button" role="tab" id="btg-tab-journey" aria-selected={searchMode === 'journey'} aria-controls="btg-search-panel"
-                className={searchMode === 'journey' ? 'is-active' : ''} onClick={() => { setSearchMode('journey'); setJourneyError(''); }} data-testid="tab-search-journey">From &amp; To</button>
-              <button type="button" role="tab" id="btg-tab-number" aria-selected={searchMode === 'number'} aria-controls="btg-search-panel"
-                className={searchMode === 'number' ? 'is-active' : ''} onClick={() => { setSearchMode('number'); setBusNumberError(''); }} data-testid="tab-search-bus-number">Bus number</button>
+      {view === 'home' && <div className="btg-home">
+        <section className="btg-hero" aria-labelledby="btg-home-title">
+          <div className="btg-hero__image" aria-hidden="true" />
+          <div className="btg-hero__content">
+            <div className="btg-hero__copy">
+              <p className="btg-kicker">Bangkok bus routes</p>
+              <h1 id="btg-home-title">Find the right bus.<br /><em>Travel with <span className="btg-hero__confidence">confidence.</span></em></h1>
+              <p>Search between listed stops or look up a bus number.</p>
             </div>
-            <div id="btg-search-panel" role="tabpanel" aria-labelledby={searchMode === 'journey' ? 'btg-tab-journey' : 'btg-tab-number'}>
-              {searchMode === 'journey' ? <>
-                <div className="btg-form-title"><div><span className="btg-kicker">Journey search</span><h3>Where are you going?</h3></div><span className="btg-step">01 / 02</span></div>
-                <label><span>From</span><div className="btg-input"><MapPin size={17} /><input list="btg-stop-options" value={from} onChange={(event) => setFrom(event.target.value)} placeholder="Choose a listed stop" autoComplete="off" data-testid="input-bus-from" /></div></label>
-                <label><span>To</span><div className="btg-input"><MapPin size={17} /><input list="btg-stop-options" value={to} onChange={(event) => setTo(event.target.value)} placeholder="Choose a listed stop" autoComplete="off" data-testid="input-bus-to" /></div></label>
-                <datalist id="btg-stop-options">{stops.map(({ name }) => <option key={name} value={name} />)}</datalist>
-                <button className="btg-button btg-button--primary" type="submit" data-testid="button-search-bus-journey">Find matching routes <ArrowRight size={17} /></button>
-                <p className={`btg-form-note${journeyError ? ' has-error' : ''}`} role={journeyError ? 'alert' : undefined}>{journeyError || 'Both stops must appear in the same direction, with origin first.'}</p>
-              </> : <>
-                <div className="btg-form-title"><div><span className="btg-kicker">Bus number search</span><h3>Which bus are you looking for?</h3></div><span className="btg-step">{data.directoryCount.toLocaleString()} routes</span></div>
-                <label><span>Bus number or alternate number</span><div className="btg-input"><BusFront size={17} /><input value={busNumber} onChange={(event) => setBusNumber(event.target.value)} placeholder="e.g. 3 or 2-37" autoComplete="off" data-testid="input-search-bus-number" /></div></label>
-                <button className="btg-button btg-button--primary" type="submit" data-testid="button-search-bus-number">Find buses <ArrowRight size={17} /></button>
-                <p className={`btg-form-note${busNumberError ? ' has-error' : ''}`} role={busNumberError ? 'alert' : undefined}>{busNumberError || 'Use a route number or alternate number.'}</p>
-              </>}
-            </div>
-          </form>
-          <div className="btg-quick-nav" aria-label="Explore the bus network">
-            <button type="button" onClick={() => go('routes')} data-testid="button-quick-routes"><span className="btg-quick-icon"><BusFront /></span><span><b>Browse bus routes</b><small>Search route numbers</small></span><ArrowUpRight /></button>
-            <button type="button" onClick={() => go('stops')} data-testid="button-quick-stops"><span className="btg-quick-icon"><MapPin /></span><span><b>Explore bus stops</b><small>Routes and stop order</small></span><ArrowUpRight /></button>
-            <button type="button" onClick={() => go('fares')} data-testid="button-quick-fares"><span className="btg-quick-icon"><FileText /></span><span><b>Fares & operators</b><small>Operator fare guide</small></span><ArrowUpRight /></button>
+            <form className="btg-journey-form" onSubmit={searchMode === 'journey' ? submitJourney : submitBusNumber}>
+              <div className="btg-search-modes" role="tablist" aria-label="Choose search type">
+                <button type="button" role="tab" id="btg-tab-journey" aria-selected={searchMode === 'journey'} aria-controls="btg-search-panel"
+                  className={searchMode === 'journey' ? 'is-active' : ''} onClick={() => { setSearchMode('journey'); setJourneyError(''); }} data-testid="tab-search-journey">From &amp; To</button>
+                <button type="button" role="tab" id="btg-tab-number" aria-selected={searchMode === 'number'} aria-controls="btg-search-panel"
+                  className={searchMode === 'number' ? 'is-active' : ''} onClick={() => { setSearchMode('number'); setBusNumberError(''); }} data-testid="tab-search-bus-number">Bus number</button>
+              </div>
+              <div id="btg-search-panel" role="tabpanel" aria-labelledby={searchMode === 'journey' ? 'btg-tab-journey' : 'btg-tab-number'}>
+                {searchMode === 'journey' ? <>
+                  <div className="btg-form-title"><div><span className="btg-kicker">Journey search</span><h3>Where are you going?</h3></div><span className="btg-step">01 / 02</span></div>
+                  <label><span>From</span><div className="btg-input"><MapPin size={17} /><input list="btg-stop-options" value={from} onChange={(event) => setFrom(event.target.value)} placeholder="Choose a listed stop" autoComplete="off" data-testid="input-bus-from" /></div></label>
+                  <label><span>To</span><div className="btg-input"><MapPin size={17} /><input list="btg-stop-options" value={to} onChange={(event) => setTo(event.target.value)} placeholder="Choose a listed stop" autoComplete="off" data-testid="input-bus-to" /></div></label>
+                  <datalist id="btg-stop-options">{stops.map(({ name }) => <option key={name} value={name} />)}</datalist>
+                  <button className="btg-button btg-button--primary" type="submit" data-testid="button-search-bus-journey">Search buses <ArrowRight size={17} /></button>
+                  <p className={`btg-form-note${journeyError ? ' has-error' : ''}`} role={journeyError ? 'alert' : undefined}>{journeyError || 'Choose stops from the list to find routes in the same direction.'}</p>
+                </> : <>
+                  <div className="btg-form-title"><div><span className="btg-kicker">Bus number search</span><h3>Which bus are you looking for?</h3></div><span className="btg-step">{data.directoryCount.toLocaleString()} routes</span></div>
+                  <label><span>Bus number or alternate number</span><div className="btg-input"><BusFront size={17} /><input value={busNumber} onChange={(event) => setBusNumber(event.target.value)} placeholder="e.g. 3 or 2-37" autoComplete="off" data-testid="input-search-bus-number" /></div></label>
+                  <button className="btg-button btg-button--primary" type="submit" data-testid="button-search-bus-number">Find buses <ArrowRight size={17} /></button>
+                  <p className={`btg-form-note${busNumberError ? ' has-error' : ''}`} role={busNumberError ? 'alert' : undefined}>{busNumberError || 'Enter a route number or alternate number.'}</p>
+                </>}
+              </div>
+            </form>
           </div>
         </section>
-      </>}
+        <section className="btg-home-features" aria-label="Bus guide sections">
+          <button type="button" onClick={() => go('routes')} data-testid="button-quick-routes">
+            <span className="btg-quick-icon"><BusFront aria-hidden="true" /></span>
+            <span><b>Bus routes</b><small>Browse route numbers</small></span><ArrowUpRight aria-hidden="true" />
+          </button>
+          <button type="button" onClick={() => go('stops')} data-testid="button-quick-stops">
+            <span className="btg-quick-icon"><MapPin aria-hidden="true" /></span>
+            <span><b>Bus stops</b><small>Find stops and directions</small></span><ArrowUpRight aria-hidden="true" />
+          </button>
+          <button type="button" onClick={() => go('fares')} data-testid="button-quick-fares">
+            <span className="btg-quick-icon"><FileText aria-hidden="true" /></span>
+            <span><b>Fares &amp; operators</b><small>See fare and ticket details</small></span><ArrowUpRight aria-hidden="true" />
+          </button>
+          <button type="button" onClick={() => { setSearchMode('number'); setBusNumberError(''); window.scrollTo({ top: 0, behavior: 'smooth' }); }} data-testid="button-quick-number-search">
+            <span className="btg-quick-icon"><Search aria-hidden="true" /></span>
+            <span><b>Search by number</b><small>Look up a bus route</small></span><ArrowUpRight aria-hidden="true" />
+          </button>
+        </section>
+      </div>}
 
       {view === 'results' && <section className="btg-view">
         <button className="btg-back" type="button" onClick={() => go('home')} data-testid="button-back-bus-home"><ArrowLeft size={16} /> Back to search</button>
