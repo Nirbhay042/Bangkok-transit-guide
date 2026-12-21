@@ -460,6 +460,8 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   pointer-events: auto;
 }
 .btg-routes-search input::placeholder { color: transparent !important; opacity: 0; }
+.btg-routes-search input:focus { border: 0 !important; border-color: transparent !important; outline: none !important; box-shadow: none !important; }
+.btg-routes-search input:focus-visible { outline: 2px solid var(--bus-blue) !important; outline-offset: 2px; }
 .btg-routes-search.has-query input { background: #f1f5ff !important; color: var(--bus-ink); -webkit-text-fill-color: var(--bus-ink); }
 .btg-routes-search.has-query > svg { visibility: visible; }
 .btg-routes-search button {
