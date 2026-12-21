@@ -416,7 +416,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   background: #081b3e;
 }
 .btg-routes-hero__art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
-.btg-routes-hero__content { position: absolute; z-index: 1; inset: 0; width: auto; pointer-events: none; }
+.btg-routes-hero__content { position: absolute; z-index: 1; inset: 0; width: auto; pointer-events: auto; }
 .btg-routes-hero__content > :is(.btg-kicker,h1,p) {
   position: absolute;
   width: 1px;
@@ -437,7 +437,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-  pointer-events: none;
+  pointer-events: auto;
 }
 .btg-routes-search > svg { position: absolute; top: 61.5%; left: 4.55%; width: 17px; height: 17px; visibility: hidden; transform: translateY(-50%); color: var(--bus-blue); }
 .btg-routes-search input {
