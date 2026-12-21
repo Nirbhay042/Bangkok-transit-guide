@@ -192,15 +192,17 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   align-items: center;
   gap: 8px;
   padding: 9px;
-  border: 1px solid #ffffffd9;
+  border: 1px solid #ffffffb8;
   border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 14px 32px #061c3870;
+  background: #ffffffce;
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  backdrop-filter: blur(20px) saturate(145%);
+  box-shadow: 0 18px 42px #061c3866, inset 0 1px #ffffffc9;
   animation: bus-arrive .55s .07s both;
 }
-.btg-search-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0; padding: 4px; border-radius: 8px; background: #eaf1f8; }
+.btg-search-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0; padding: 4px; border: 1px solid #ffffffa8; border-radius: 8px; background: #dce8f5b8; }
 .btg-search-modes button { min-width: 0; min-height: 34px; padding: 7px 9px; border: 0; border-radius: 6px; background: transparent; color: #647891; cursor: pointer; font: 700 13px var(--bus-font); transition: background .18s, color .18s, box-shadow .18s; }
-.btg-search-modes button.is-active { background: #fff; color: var(--bus-navy); box-shadow: 0 2px 7px #1734591c; }
+.btg-search-modes button.is-active { background: #ffffffeb; color: var(--bus-navy); box-shadow: 0 3px 10px #17345921, inset 0 1px #fff; }
 .btg-search-modes button:hover { color: var(--bus-blue); }
 .btg-form-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
 .btg-journey-form .btg-form-title { display: none; }
@@ -256,7 +258,9 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   padding: 19px clamp(20px, 3.7vw, 48px) 25px;
-  background: #081b3e;
+  background: linear-gradient(120deg, #081b3ef5, #123862e8);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
 .btg-home-features button {
   display: flex;
@@ -264,15 +268,17 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   align-items: center;
   gap: 10px;
   padding: 12px 13px;
-  border: 1px solid #ffffff1c;
+  border: 1px solid #ffffff30;
   border-radius: 14px;
-  background: #12294f;
+  background: #ffffff0d;
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
   color: #fff;
   text-align: left;
   cursor: pointer;
   transition: transform .18s, border-color .18s, background-color .18s;
 }
-.btg-home-features button:hover { transform: translateY(-2px); border-color: #54f0d7a6; background: #173660; }
+.btg-home-features button:hover { transform: translateY(-2px); border-color: #54f0d7a6; background: #ffffff1c; }
 .btg-home-features button > span:nth-child(2) { display: grid; min-width: 0; flex: 1; gap: 3px; }
 .btg-home-features button > svg { display: none; }
 .btg-home-features b { color: #fff; font-size: 10px; line-height: 1.35; }
@@ -286,7 +292,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   --home-fares-inline: clamp(18px, 3.7vw, 48px);
   position: relative;
   padding: 0 var(--home-fares-inline) clamp(30px, 4vw, 46px);
-  background: #eff4ff;
+  background: linear-gradient(145deg, #e7efffe8, #f2f6ffed);
 }
 .btg-home-fares__heading {
   position: relative;
@@ -341,10 +347,12 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
 .btg-home-fare-list,.btg-home-operators {
   min-width: 0;
   padding: 16px;
-  border: 1px solid #d9e5fa;
+  border: 1px solid #ffffffcc;
   border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 7px 20px #123d710a;
+  background: #ffffffbd;
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  backdrop-filter: blur(16px) saturate(135%);
+  box-shadow: 0 12px 30px #123d7110, inset 0 1px #ffffffd9;
 }
 .btg-home-fare-list > h3,.btg-home-operators > h3 {
   margin: 0 0 14px;
@@ -371,7 +379,10 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   min-width: 0;
   padding: 15px;
   border-radius: 10px;
-  background: #f0f5fd;
+  border: 1px solid #ffffffc2;
+  background: #eaf1fbc4;
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  backdrop-filter: blur(12px) saturate(135%);
 }
 .btg-home-operator-card__mark {
   display: block;
@@ -389,7 +400,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
 .btg-home-operators--all .btg-home-operators__grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .btg-home-fare-list--tickets { max-width: 900px; }
 .btg-home-fare-notes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
-.btg-home-fare-notes article { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: start; gap: 12px; padding: 16px; border: 1px solid #d9e5fa; border-radius: 10px; background: #fff; }
+.btg-home-fare-notes article { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: start; gap: 12px; padding: 16px; border: 1px solid #ffffffc9; border-radius: 10px; background: #ffffffba; -webkit-backdrop-filter: blur(14px) saturate(135%); backdrop-filter: blur(14px) saturate(135%); box-shadow: 0 8px 22px #123d710d; }
 .btg-home-fare-notes article > span { padding: 5px 9px; border-radius: 20px; background: #edf3ff; color: #315781; font-size: 11px; font-weight: 800; white-space: nowrap; }
 .btg-home-fare-notes h3 { margin: 0 0 5px; color: #172949; font-size: 14px; line-height: 1.4; }
 .btg-home-fare-notes p { margin: 0; color: #586984; font-size: 12px; line-height: 1.55; }
