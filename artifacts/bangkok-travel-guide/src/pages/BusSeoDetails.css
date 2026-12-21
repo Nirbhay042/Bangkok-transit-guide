@@ -111,7 +111,7 @@
   letter-spacing: 0;
   text-transform: none;
 }
-.bus-route-hero__endpoint.is-inbound { color: #b8e9ff; }
+.bus-route-hero__endpoint.is-inbound { color: #ded3ff; }
 .bus-route-hero__endpoint.is-outbound { color: #ffe29e; }
 .bus-route-hero__endpoint small {
   flex-basis: 100%;
@@ -120,20 +120,20 @@
   letter-spacing: .1em;
   text-transform: uppercase;
 }
-.bus-route-hero__endpoint.is-inbound small { color: #54c8ff; }
+.bus-route-hero__endpoint.is-inbound small { color: #b59aff; }
 .bus-route-hero__endpoint.is-outbound small { color: #ffc247; }
 .bus-route-hero__endpoint strong {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-.bus-route-hero__endpoint.is-inbound strong { color: #b8e9ff; }
+.bus-route-hero__endpoint.is-inbound strong { color: #ded3ff; }
 .bus-route-hero__endpoint.is-outbound strong { color: #ffe29e; }
 .bus-route-hero__arrow {
   flex: none;
   color: #7faee5;
   font: 500 14px/1 'DM Mono', monospace;
 }
-.bus-route-hero__endpoint.is-inbound .bus-route-hero__arrow { color: #54c8ff; }
+.bus-route-hero__endpoint.is-inbound .bus-route-hero__arrow { color: #b59aff; }
 .bus-route-hero__endpoint.is-outbound .bus-route-hero__arrow { color: #ffc247; }
 .bus-route-hero__missing {
   color: #d2deeb;
