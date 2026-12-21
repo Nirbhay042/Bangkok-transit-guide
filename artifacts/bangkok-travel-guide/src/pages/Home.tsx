@@ -50,7 +50,7 @@ const embeddedHomeHtml = sourceHtml
                             <i class="fa-solid fa-bus"></i>
                         </div>
                         <h3 class="text-xl font-bold text-slate-800 mb-3">Bangkok Bus Routes</h3>
-                        <p class="text-slate-600 text-sm leading-relaxed mb-6">Search listed bus stops, route numbers, operators, and the route details available in the source data.</p>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-6">Search bus stops, route numbers, operators, and available route details.</p>
                     </div>
                     <a href="#bus" class="inline-flex items-center gap-2 text-sm font-bold text-bkk-accent">
                         <span>Find bus routes</span> <i class="fa-solid fa-arrow-right text-xs"></i>

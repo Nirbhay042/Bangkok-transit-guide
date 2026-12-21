@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'wouter';
-import busRouteDataUrl from '../data/bangkok-bus-routes.json?url';
+import busRouteDataUrl from '../data/bangkok-bus-routes-public.json?url';
 import {
   applyBusSeoMetadata,
   buildBusSeoIndex,
@@ -53,7 +53,7 @@ function NotFoundBusRecord() {
     <AppShell
       eyebrow="Bus details"
       title="Bus record not found"
-      intro="No matching route, stop, or journey record appears in the supplied bus data."
+      intro="This route, stop, or journey is not available in the bus directory."
       className="bus-page-shell"
     >
       <p><Link href="/bus">Return to the Bangkok bus directory</Link></p>
@@ -66,7 +66,7 @@ function BusDataLoadError({ onRetry }: { onRetry: () => void }) {
     <AppShell
       eyebrow="Bus details"
       title="Bus data could not load"
-      intro="The source route data is temporarily unavailable. Try again when your connection is stable."
+      intro="Bus details are temporarily unavailable. Try again when your connection is stable."
       className="bus-page-shell"
     >
       <button className="bus-seo__retry" type="button" onClick={onRetry} data-testid="button-retry-bus-detail">
@@ -119,7 +119,7 @@ export default function BusSeoPage({ request }: { request: PageRequest }) {
     applyBusSeoMetadata({
       path: window.location.pathname,
       title: 'Bus record not found | Bangkok Transit Guide',
-      description: 'This bus route, stop, or journey is not present in the supplied route data.',
+      description: 'This route, stop, or journey does not appear in the bus directory.',
       heading: 'Bus record not found',
       indexable: false,
       breadcrumbs: [
@@ -133,7 +133,7 @@ export default function BusSeoPage({ request }: { request: PageRequest }) {
   if (error) return <BusDataLoadError onRetry={() => setAttempt((value) => value + 1)} />;
   if (!index) {
     return (
-      <AppShell eyebrow="Bus details" title="Loading bus record" intro="Reading the source-listed route and stop details." className="bus-page-shell">
+      <AppShell eyebrow="Bus details" title="Loading bus record" intro="Loading route and stop details." className="bus-page-shell">
         <p role="status">Loading bus details…</p>
       </AppShell>
     );

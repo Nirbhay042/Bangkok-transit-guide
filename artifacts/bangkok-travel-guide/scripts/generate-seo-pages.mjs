@@ -121,7 +121,7 @@ function busDetailBody(entry, kind, busStopPath, busRoutePath) {
     .map((item) => link(item.path, item.name))
     .join(' <span aria-hidden="true">›</span> ');
   const breadcrumbNav = `<nav aria-label="Breadcrumb">${breadcrumbs}</nav>`;
-  const sourceNote = '<p>Source-listed details come from the supplied bus workbook and are not independently verified. No missing times, fares, transfers, or map geometry are inferred.</p>';
+  const detailsNote = '<p>Fare and operating-hour values are general guidance and may not reflect current service. Missing travel times, transfers, and route geometry are not inferred.</p>';
 
   if (kind === 'route') {
     const route = entry.route;
@@ -144,8 +144,8 @@ function busDetailBody(entry, kind, busStopPath, busRoutePath) {
       ['Alternate number', summary?.alternateNumber],
       ['Operator', summary?.operator && summary.operator !== 'Unspecified' ? summary.operator : ''],
       ['Route type', summary?.routeType],
-      ['Source-listed operating hours', summary?.operatingHours && !/^not listed$/i.test(summary.operatingHours) ? summary.operatingHours : ''],
-      ['Source-listed fare note', summary?.fareNote && !/^not listed$/i.test(summary.fareNote) ? summary.fareNote : ''],
+      ['Operating hours', summary?.operatingHours && !/^not listed$/i.test(summary.operatingHours) ? summary.operatingHours : ''],
+      ['Fare note', summary?.fareNote && !/^not listed$/i.test(summary.fareNote) ? summary.fareNote : ''],
       ['Listed stop entries', String(route.stops.length)],
     ].filter(([, value]) => value);
     const factsHtml = facts.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('');
@@ -157,27 +157,27 @@ function busDetailBody(entry, kind, busStopPath, busRoutePath) {
         ? `<p><strong>Starting stop:</strong> ${link(busStopPath(first.name), first.name)} · <strong>Final stop:</strong> ${link(busStopPath(last.name), last.name)}</p>`
         : '';
       const stopList = stops.map((stop) => `<li><span>${escapeHtml(stop.sequence)}</span> ${link(busStopPath(stop.name), stop.name)}</li>`).join('');
-      return `<section id="${directionId}"><h2>${escapeHtml(direction === 'Main Route' ? 'Direction not specified in source' : direction)}</h2>${endpointMarkup}<ol>${stopList}</ol></section>`;
+      return `<section id="${directionId}"><h2>${escapeHtml(direction === 'Main Route' ? 'Direction not specified' : direction)}</h2>${endpointMarkup}<ol>${stopList}</ol></section>`;
     }).join('');
     const related = entry.relatedRoutes.length
       ? `<section><h2>Related bus routes</h2><ul>${entry.relatedRoutes.map((relatedRoute) => `<li>${link(busRoutePath(relatedRoute.code), `${relatedRoute.code} — ${relatedRoute.summary?.displayName || `Bus line ${relatedRoute.code}`}`)}</li>`).join('')}</ul></section>`
       : '';
-    return `<main id="seo-prerender" class="seo-prerender bus-seo-prerender">${breadcrumbNav}<p>Bangkok bus route record</p><h1>${escapeHtml(metadata.heading)}</h1><p>${escapeHtml(metadata.intro)}</p><section><h2>Route details</h2><dl>${factsHtml}</dl>${summary?.frequent ? '<p>Marked as a frequent route in the supplied data.</p>' : ''}<p>Route map: stop coordinates and route geometry are not included in the supplied data.</p><p><a href="${escapeHtml(route.detailUrl)}" target="_blank" rel="noopener noreferrer">View the listed TransitBangkok route source</a></p>${directionNav}</section><section><h2>Ordered stop lists</h2>${directionHtml || '<p>No ordered stop sequence is included in the supplied data.</p>'}</section>${related}${sourceNote}</main>`;
+    return `<main id="seo-prerender" class="seo-prerender bus-seo-prerender">${breadcrumbNav}<p>Bangkok bus route record</p><h1>${escapeHtml(metadata.heading)}</h1><p>${escapeHtml(metadata.intro)}</p><section><h2>Route details</h2><dl>${factsHtml}</dl>${summary?.frequent ? '<p>Marked as a frequent route.</p>' : ''}<p>Route map: stop coordinates and route geometry are not available.</p>${directionNav}</section><section><h2>Ordered stop lists</h2>${directionHtml || '<p>No ordered stop sequence is available.</p>'}</section>${related}${detailsNote}</main>`;
   }
 
   if (kind === 'stop') {
     const services = entry.services.map((service) => {
       const previous = service.previousStop ? `<span>Previous: ${link(busStopPath(service.previousStop.name), service.previousStop.name)}</span>` : '<span>No previous stop is listed.</span>';
       const next = service.nextStop ? `<span>Next: ${link(busStopPath(service.nextStop.name), service.nextStop.name)}</span>` : '<span>No next stop is listed.</span>';
-      return `<article><h2>${link(busRoutePath(service.route.code), `${service.route.code} — ${service.route.summary?.displayName || `Bus line ${service.route.code}`}`)}</h2><p>${escapeHtml(service.direction)} · listed as stop ${escapeHtml(service.sequence)}</p><nav aria-label="Adjacent stops on route ${escapeHtml(service.route.code)}">${previous} · ${next}</nav><p><a href="${escapeHtml(service.route.detailUrl)}" target="_blank" rel="noopener noreferrer">Open the listed route source</a></p></article>`;
+      return `<article><h2>${link(busRoutePath(service.route.code), `${service.route.code} — ${service.route.summary?.displayName || `Bus line ${service.route.code}`}`)}</h2><p>${escapeHtml(service.direction)} · stop ${escapeHtml(service.sequence)}</p><nav aria-label="Adjacent stops on route ${escapeHtml(service.route.code)}">${previous} · ${next}</nav></article>`;
     }).join('');
-    return `<main id="seo-prerender" class="seo-prerender bus-seo-prerender">${breadcrumbNav}<p>Bangkok bus stop record</p><h1>${escapeHtml(metadata.heading)}</h1><p>${escapeHtml(metadata.intro)}</p><section><h2>Routes serving this stop</h2>${services || '<p>No route services were listed.</p>'}</section><p>Nearby stops are not inferred because this dataset does not include reliable stop coordinates.</p>${sourceNote}</main>`;
+    return `<main id="seo-prerender" class="seo-prerender bus-seo-prerender">${breadcrumbNav}<p>Bangkok bus stop record</p><h1>${escapeHtml(metadata.heading)}</h1><p>${escapeHtml(metadata.intro)}</p><section><h2>Routes serving this stop</h2>${services || '<p>No route services are available.</p>'}</section><p>Nearby stops are not inferred because map coordinates are not available.</p>${detailsNote}</main>`;
   }
 
   const journeyServices = entry.matches.map((match) => (
     `<article><h2>${link(busRoutePath(match.route.code), `${match.route.code} — ${match.route.summary?.displayName || `Bus line ${match.route.code}`}`)}</h2><p>${escapeHtml(match.direction)}: ${link(busStopPath(match.fromStop.name), match.fromStop.name)} (stop ${escapeHtml(match.fromStop.sequence)}) to ${link(busStopPath(match.toStop.name), match.toStop.name)} (stop ${escapeHtml(match.toStop.sequence)}).</p></article>`
   )).join('');
-  return `<main id="seo-prerender" class="seo-prerender bus-seo-prerender">${breadcrumbNav}<p>Bangkok bus journey record</p><h1>${escapeHtml(metadata.heading)}</h1><p>${escapeHtml(metadata.intro)}</p><section><h2>Routes with both stops in order</h2><p>From ${link(busStopPath(entry.fromStop.name), entry.fromStop.name)} to ${link(busStopPath(entry.toStop.name), entry.toStop.name)}.</p>${journeyServices}</section><p>This source does not provide journey time or transfer details. Route maps are unavailable because stop coordinates are not included.</p>${sourceNote}</main>`;
+  return `<main id="seo-prerender" class="seo-prerender bus-seo-prerender">${breadcrumbNav}<p>Bangkok bus journey record</p><h1>${escapeHtml(metadata.heading)}</h1><p>${escapeHtml(metadata.intro)}</p><section><h2>Routes with both stops in order</h2><p>From ${link(busStopPath(entry.fromStop.name), entry.fromStop.name)} to ${link(busStopPath(entry.toStop.name), entry.toStop.name)}.</p>${journeyServices}</section><p>Journey times and transfer details are not available. Route maps are unavailable because stop coordinates are not included.</p>${detailsNote}</main>`;
 }
 
 async function writeBusPage(entry, kind, builtShell, busSeoMetadata, buildBusPageStructuredData, canonicalUrlForPath, busStopPath, busRoutePath, siteOrigin) {

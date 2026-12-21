@@ -5,7 +5,6 @@ export type BusStop = {
   direction: string;
   sequence: number;
   name: string;
-  sourceUrl: string;
 };
 
 export type BusSummary = {
@@ -25,7 +24,6 @@ export type BusSummary = {
 
 export type BusRoute = {
   code: string;
-  detailUrl: string;
   summary: BusSummary | null;
   stops: BusStop[];
 };
@@ -78,7 +76,7 @@ function routeName(route: BusRoute) {
   return route.summary?.displayName || `Bus line ${route.code}`;
 }
 
-function hasSourceValue(value: string) {
+function hasRecordValue(value: string) {
   const normalized = value.trim();
   return Boolean(normalized) && !/^(not listed|unspecified|unknown|n\/a)$/i.test(normalized);
 }
@@ -134,7 +132,7 @@ export function BusRouteSeoPage({
     <AppShell
       eyebrow={eyebrow}
       title={title || routeName(route)}
-      intro={intro || `Source-based stop and service details for Bangkok bus route ${route.code}.`}
+      intro={intro || `Route and stop details for Bangkok bus route ${route.code}.`}
       className="bus-page-shell"
     >
       <div className="bus-seo" data-testid={`record-bus-route-${route.code}`}>
@@ -148,20 +146,20 @@ export function BusRouteSeoPage({
               <dt>Route number</dt>
               <dd className="bus-seo__numeric">{route.code}</dd>
             </div>
-            {summary && hasSourceValue(summary.alternateNumber) && (
+            {summary && hasRecordValue(summary.alternateNumber) && (
               <div><dt>Alternate number</dt><dd>{summary.alternateNumber}</dd></div>
             )}
-            {summary && hasSourceValue(summary.routeType) && (
+            {summary && hasRecordValue(summary.routeType) && (
               <div><dt>Route type</dt><dd>{summary.routeType}</dd></div>
             )}
-            {summary && hasSourceValue(summary.operator) && (
+            {summary && hasRecordValue(summary.operator) && (
               <div><dt>Operator</dt><dd>{summary.operator}</dd></div>
             )}
-            {summary && hasSourceValue(summary.fareNote) && (
-              <div><dt>Source-listed fare note</dt><dd>{summary.fareNote}</dd></div>
+            {summary && hasRecordValue(summary.fareNote) && (
+              <div><dt>Fare note</dt><dd>{summary.fareNote}</dd></div>
             )}
-            {summary && hasSourceValue(summary.operatingHours) && (
-              <div><dt>Source-listed operating hours</dt><dd>{summary.operatingHours}</dd></div>
+            {summary && hasRecordValue(summary.operatingHours) && (
+              <div><dt>Operating hours</dt><dd>{summary.operatingHours}</dd></div>
             )}
             {summary && (
               <div><dt>Listed stop entries</dt><dd className="bus-seo__numeric">{summary.totalStopCount}</dd></div>
@@ -169,20 +167,15 @@ export function BusRouteSeoPage({
           </dl>
           {summary?.frequent && (
             <p className="bus-seo__source-flag" data-testid={`status-frequent-route-${route.code}`}>
-              Marked as frequent in the supplied route data.
+              Marked as a frequent route.
             </p>
           )}
           <p className="bus-seo__map-note">
-            The supplied stop records do not include route geometry or map coordinates, so this page does not show a map.
+            Route geometry and map coordinates are not available, so this page does not show a map.
           </p>
-          {(summary && (hasSourceValue(summary.fareNote) || hasSourceValue(summary.operatingHours))) && (
-            <p className="bus-seo__note">Fare and operating-hour values are reproduced from the supplied source data; they are not independently verified for a specific trip.</p>
+          {(summary && (hasRecordValue(summary.fareNote) || hasRecordValue(summary.operatingHours))) && (
+            <p className="bus-seo__note">Fare and operating-hour details are general guidance and may not apply to a specific trip or reflect current service.</p>
           )}
-          <p className="bus-seo__source-link">
-            <a href={route.detailUrl} target="_blank" rel="noopener noreferrer" data-testid={`link-source-route-${route.code}`}>
-              View the route record at its listed source
-            </a>
-          </p>
         </section>
 
         <section className="bus-seo__section" aria-labelledby="bus-seo-stops-title">
@@ -204,7 +197,7 @@ export function BusRouteSeoPage({
               <div className="bus-seo__direction-grid">
               {groups.map(({ direction, stops }) => (
                 <section className="bus-seo__direction" id={`bus-direction-${direction.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} key={direction} aria-label={`${direction} stop sequence`}>
-                  <h3>{direction === 'Main Route' ? 'Direction not specified in source' : direction}</h3>
+                  <h3>{direction === 'Main Route' ? 'Direction not specified' : direction}</h3>
                   {stops.length > 0 && (
                     <p className="bus-seo__end-stops">
                       <span>First listed stop: <a href={stopHref(stops[0].name)} data-testid={`link-route-start-stop-${route.code}-${direction.toLowerCase()}`}>{stops[0].name}</a></span>
@@ -227,7 +220,7 @@ export function BusRouteSeoPage({
             </>
           ) : (
             <p className="bus-seo__note" data-testid={`status-no-route-stops-${route.code}`}>
-              No stop entries are present in the supplied record for this route.
+              No stop entries are listed for this route.
             </p>
           )}
         </section>
@@ -261,7 +254,7 @@ export function BusStopSeoPage({
       <div className="bus-seo" data-testid={`record-bus-stop-${stopName}`}>
         <section className="bus-seo__section" aria-labelledby="bus-seo-service-title">
           <div className="bus-seo__section-heading">
-            <p className="bus-seo__label">Source-listed service</p>
+            <p className="bus-seo__label">Bus service</p>
             <h2 id="bus-seo-service-title">Routes serving this stop</h2>
           </div>
           {services.length ? (
@@ -291,11 +284,11 @@ export function BusStopSeoPage({
             </ul>
           ) : (
             <p className="bus-seo__note" data-testid={`status-no-stop-services-${stopName}`}>
-              No route service records for this stop were included in the supplied data.
+              No route service records are available for this stop.
             </p>
           )}
           <p className="bus-seo__map-note">
-            Stop records provide names and sequence context only; map coordinates are not included in this data.
+            Stop names and sequence details are available; map coordinates are not included.
           </p>
         </section>
         <RelatedRoutes routes={allRelatedRoutes} routeHref={routeHref} />
@@ -372,12 +365,12 @@ export function BusJourneySeoPage({
             </ul>
           ) : (
             <p className="bus-seo__note" data-testid="status-no-journey-matches">
-              No matching route records were supplied for these stops in the same direction and sequence.
+              No matching route records are available for these stops in the same direction and sequence.
             </p>
           )}
         </section>
         <p className="bus-seo__map-note">
-          Route geometry and stop coordinates are not included in the supplied data, so no map is shown.
+          Route geometry and stop coordinates are not available, so no map is shown.
         </p>
       </div>
     </AppShell>

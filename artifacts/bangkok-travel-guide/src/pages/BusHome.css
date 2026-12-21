@@ -63,6 +63,10 @@
 .btg-source-mark { display: inline-flex; align-items: center; gap: 7px; margin-top: 20px; color: #d4e9e2; font: 10px var(--mono); }
 .btg-source-mark svg { color: #8fdbb3; }
 .btg-journey-form { position: relative; z-index: 2; padding: clamp(19px,3vw,29px); border: 1px solid #ffffffb0; border-radius: 12px; background: var(--surface); box-shadow: 0 20px 48px #0e203631; }
+.btg-search-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 18px; padding: 4px; border-radius: 8px; background: #edf2f5; }
+.btg-search-modes button { min-width: 0; min-height: 35px; padding: 7px 9px; border: 0; border-radius: 6px; background: transparent; color: #718095; cursor: pointer; font: 700 10px var(--sans); transition: background-color .18s,color .18s,box-shadow .18s; }
+.btg-search-modes button:hover { color: var(--navy); }
+.btg-search-modes button.is-active { background: #fffefa; color: var(--navy); box-shadow: 0 2px 6px #172b4814; }
 .btg-form-title { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 15px; }
 .btg-form-title h3 { margin: 0; font: 500 26px/1.1 var(--serif); }
 .btg-step { color: #9da8b5; font: 9px var(--mono); }

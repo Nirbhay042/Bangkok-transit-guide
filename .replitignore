@@ -8,6 +8,7 @@
 /.pythonlibs/
 /.git/
 /generated-artifacts/
+/artifacts/bangkok-travel-guide/src/data/bangkok-bus-routes-public.json
 /infra/maps/.env
 /infra/maps/data/
 # Uploaded source recordings, photo archives, screenshots, and reference files stay in the workspace;

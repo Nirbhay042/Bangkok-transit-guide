@@ -1,6 +1,6 @@
 [
   {
-    "title": "Source-marked frequent routes",
+    "title": "Frequent bus routes",
     "links": [
       {
         "path": "/bus/route/1/",
@@ -50,7 +50,7 @@
     ]
   },
   {
-    "title": "Journeys on source-marked frequent routes",
+    "title": "Journeys on frequent routes",
     "links": [
       {
         "path": "/bus/from/athlete-village-bus-terminal/to/si-phraya-intersection/",

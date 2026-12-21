@@ -215,7 +215,7 @@ for (const route of busManifest.routePathsWithStops) {
 for (const route of busManifest.summaryOnlyRoutePaths) {
   const routeFile = path.join(outputRoot, route.replace(/^\/|\/$/g, ''), 'index.html');
   const html = await readFile(routeFile, 'utf8');
-  if (!html.includes('No ordered stop sequence is included in the supplied data.')) {
+  if (!html.includes('No ordered stop sequence is available for this route.')) {
     throw new Error(`A summary-only route page must label its missing stop sequence: ${route}`);
   }
 }
