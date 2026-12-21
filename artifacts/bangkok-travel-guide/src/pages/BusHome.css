@@ -1045,8 +1045,8 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
 }
 @media(max-width:680px) {
   .bus-page-shell .planner-main { width: 100%; padding: 0 13px 54px; }
-  .btg-page-back { min-height: 40px; margin-bottom: 10px; font-size: 12px; }
-  .btg-page-nav { margin: 0 -13px 17px; }
+  .btg-page-back { min-height: 40px; margin-bottom: 5px; font-size: 12px; }
+  .btg-page-nav { margin: 0 -13px 12px; }
   .btg-page-nav__bar { min-height: 60px; flex-wrap: wrap; gap: 10px; padding: 8px 14px; }
   .btg-page-nav__brand .brand-logo-mark,
   .btg-page-nav__brand .transit-brand-lockup .brand-logo-mark { width: 31px !important; height: 31px !important; }
@@ -1080,7 +1080,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
     padding: 0;
     border-radius: 13px;
     background:
-      linear-gradient(0deg, #081b3ec2 0%, #081b3e80 38%, #081b3e08 100%),
+      linear-gradient(0deg, #081b3eae 0%, #081b3e66 38%, #081b3e00 100%),
       url('/bangkok-bus-hero.jpg') center 58% / cover no-repeat;
   }
   .btg-routes-hero__content { padding: 177px 18px 19px; }
