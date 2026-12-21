@@ -188,7 +188,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   width: 100%;
-  max-width: 700px;
+  max-width: 620px;
   align-items: center;
   gap: 8px;
   padding: 9px;
