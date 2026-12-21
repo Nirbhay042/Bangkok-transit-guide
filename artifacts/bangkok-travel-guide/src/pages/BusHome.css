@@ -625,13 +625,14 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
 .btg-stops-hero__image {
   position: absolute;
   inset: 0 0 0 auto;
-  width: 35%;
+  width: 40%;
+  filter: brightness(1.14) saturate(1.08);
   background: url('/bangkok-bus-hero.jpg') center 58% / cover no-repeat;
 }
 .btg-stops-hero__image::after {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg,#dfe9ff 0%,#dfe9ff70 24%,#dfe9ff00 100%);
+  background: linear-gradient(90deg,#dfe9ff 0%,#dfe9ff45 17%,#dfe9ff00 70%);
   content: '';
 }
 .btg-stops-hero__copy {
@@ -983,7 +984,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   .btg-count { margin: 0; }
   .btg-stops-hero { display: grid; min-height: 0; grid-template-columns: minmax(0,1fr); margin-bottom: 15px; border-radius: 13px; }
   .btg-stops-hero__image { position: relative; inset: auto; width: 100%; height: 170px; background-position: center 58%; }
-  .btg-stops-hero__image::after { background: linear-gradient(0deg,#dfe9ff 0%,#dfe9ff00 72%); }
+  .btg-stops-hero__image::after { background: linear-gradient(0deg,#dfe9ff35 0%,#dfe9ff00 38%); }
   .btg-stops-hero__copy { width: 100%; gap: 9px; padding: 5px 20px 22px; }
   .btg-stops-hero__copy > .btg-kicker { font-size: 10px; }
   .btg-stops-hero__copy h1 { font-size: 34px; }
