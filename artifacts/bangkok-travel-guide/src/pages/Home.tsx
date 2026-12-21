@@ -58,7 +58,7 @@ function removeEmbeddedSection(html: string, sectionId: string) {
 }
 
 const homeSourceWithoutDiscoverySections = removeEmbeddedSection(
-  removeEmbeddedSection(sourceHtml, 'attractions'),
+  sourceHtml,
   'streets',
 );
 
