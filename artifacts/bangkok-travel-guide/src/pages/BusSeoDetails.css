@@ -363,22 +363,41 @@
 }
 .bus-seo__direction-nav { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 14px; }
 .bus-seo__direction-nav a {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display:inline-flex;
   align-items:center;
   gap:7px;
-  min-height:34px;
+  min-height:36px;
   padding: 7px 11px;
-  border: 1px solid #c8dbee;
-  border-radius: 6px;
-  background: #eff6ff;
+  border: 1px solid #b8d2ec;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #ffffffed 0%, #e8f3ffdb 100%);
   color: #164e8a;
+  box-shadow: inset 0 1px 0 #fff, 0 2px 0 #b8d0e7, 0 5px 11px #28517c20;
+  backdrop-filter: blur(8px);
   font: 600 10px 'DM Mono',monospace;
   font-weight: 700;
   text-decoration: none;
-  transition: transform .18s ease, background-color .18s ease, border-color .18s ease;
+  transition: transform .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.bus-seo__direction-nav a::before {
+  position:absolute;
+  z-index:-1;
+  top:1px;
+  right:5px;
+  left:5px;
+  height:45%;
+  border-radius:6px;
+  background:linear-gradient(180deg,#fff9,#ffffff08);
+  content:'';
+  pointer-events:none;
 }
 .bus-seo__direction-nav a::after { width:5px; height:5px; border-top:1px solid currentColor; border-right:1px solid currentColor; transform:rotate(45deg); content:''; }
-.bus-seo__direction-nav a:hover { transform:translateY(-1px); border-color:#8fb5dc; background:#e1efff; }
+.bus-seo__direction-nav a:hover { transform:translateY(-2px); border-color:#88b2dc; background:linear-gradient(145deg,#fff,#d7eaff); box-shadow:inset 0 1px 0 #fff,0 3px 0 #a5c1dc,0 9px 16px #28517c2b; }
+.bus-seo__direction-nav a:active { transform:translateY(1px); box-shadow:inset 0 1px 2px #28517c24,0 1px 0 #a5c1dc; }
+.bus-seo__direction-nav a:focus-visible { outline:3px solid #77b8f2; outline-offset:3px; }
 .bus-seo__direction-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
 .bus-seo__direction { min-width: 0; padding: 15px 14px 9px; border: 1px solid #d4e2f0; border-radius: 7px 7px 13px 13px; background:linear-gradient(155deg,#f0f6fd,#fbfdff 55%); }
 .bus-seo__direction-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:11px; border-bottom:1px solid #d9e5f1; }
