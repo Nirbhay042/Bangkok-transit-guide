@@ -19,6 +19,7 @@ const AreaGuidesPage = lazy(() => import('./pages/AreaGuidesPage'));
 const AreaGuideDetailPage = lazy(() => import('./pages/AreaGuideDetailPage'));
 const HotelDetailsPage = lazy(() => import('./pages/HotelDetailsPage'));
 const BusHome = lazy(() => import('./pages/BusHome'));
+const BusSeoPage = lazy(() => import('./pages/BusSeoPage'));
 const PhotoCreditsPage = lazy(() => import('./pages/PhotoCreditsPage'));
 const Trips = lazy(() => import('./pages/Trips'));
 const TripEditor = lazy(() => import('./pages/TripEditor'));
@@ -345,6 +346,9 @@ function AuthPages() {
           <Route path="/guide/markets/:entryId"><LegacyRouteRedirect to="/bus" /></Route>
           <Route path="/guide/attractions"><LegacyRouteRedirect to="/bus" /></Route>
           <Route path="/guide/attractions/:entryId"><LegacyRouteRedirect to="/bus" /></Route>
+          <Route path="/bus/route/:routeId">{(params) => <BusSeoPage request={{ type: 'route', routeId: params.routeId }} />}</Route>
+          <Route path="/bus/stop/:stopSlug">{(params) => <BusSeoPage request={{ type: 'stop', stopSlug: params.stopSlug }} />}</Route>
+          <Route path="/bus/from/:fromSlug/to/:toSlug">{(params) => <BusSeoPage request={{ type: 'journey', fromSlug: params.fromSlug, toSlug: params.toSlug }} />}</Route>
           <Route path="/bus"><BusHome /></Route>
           <Route path="/guide/metro"><MetroSections section="timings" /></Route>
           <Route path="/guide/metro/timings"><LegacyRouteRedirect to="/guide/metro" /></Route>

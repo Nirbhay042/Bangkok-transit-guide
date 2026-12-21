@@ -333,5 +333,17 @@ from = "/guide/places/lumphini/"
 to = "/guide/places/index.html"
 
 [[services.production.rewrites]]
+from = "/bus/route/*"
+to = "/bus/route/*index.html"
+
+[[services.production.rewrites]]
+from = "/bus/stop/*"
+to = "/bus/stop/*index.html"
+
+[[services.production.rewrites]]
+from = "/bus/from/*"
+to = "/bus/from/*index.html"
+
+[[services.production.rewrites]]
 from = "/*"
 to = "/index.html"

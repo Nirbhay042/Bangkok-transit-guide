@@ -6,14 +6,52 @@ const outputRoot = path.join(process.cwd(), 'dist/public');
 const sitemap = await readFile(path.join(outputRoot, 'sitemap.xml'), 'utf8');
 const robots = await readFile(path.join(outputRoot, 'robots.txt'), 'utf8');
 const socialImage = await readFile(path.join(outputRoot, 'og-image.png'));
+const busManifest = JSON.parse(await readFile(path.join(process.cwd(), 'dist/bus-seo-manifest.json'), 'utf8'));
+const artifactToml = await readFile(path.join(process.cwd(), '.replit-artifact/artifact.toml'), 'utf8');
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 if (urls.length < 20) throw new Error(`Expected at least 20 useful public URLs in sitemap; found ${urls.length}.`);
 if (new Set(urls).size !== urls.length) throw new Error('Sitemap contains duplicate canonical URLs.');
 if (!robots.includes('https://bangkoktransitguide.com/sitemap.xml')) throw new Error('robots.txt does not declare the production sitemap.');
 if (!robots.includes('https://bangkoktransitguide.com/api/cms-sitemap.xml')) throw new Error('robots.txt does not declare the dynamic CMS sitemap.');
 if (/replit\.(?:app|dev)/i.test(robots)) throw new Error('robots.txt contains a Replit hostname.');
+const sitemapPaths = new Set(urls.map((url) => new URL(url).pathname.replace(/\/+$/, '') || '/'));
+const expectedBusIndexablePaths = [
+  ...busManifest.routePaths,
+  ...busManifest.indexableStopPaths,
+  ...busManifest.journeyPaths,
+].map((route) => route.replace(/\/+$/, '') || '/');
+for (const route of expectedBusIndexablePaths) {
+  if (!sitemapPaths.has(route)) throw new Error(`Data-backed bus page is missing from the sitemap: ${route}`);
+}
+for (const route of busManifest.nonIndexableStopPaths) {
+  if (sitemapPaths.has(route.replace(/\/+$/, '') || '/')) {
+    throw new Error(`A low-coverage bus stop page must not be in the sitemap: ${route}`);
+  }
+}
+const busRouteUrls = [...sitemapPaths].filter((route) => route.startsWith('/bus/route/'));
+const busStopUrls = [...sitemapPaths].filter((route) => route.startsWith('/bus/stop/'));
+const busJourneyUrls = [...sitemapPaths].filter((route) => route.startsWith('/bus/from/'));
+if (busRouteUrls.length !== busManifest.routePaths.length
+  || busStopUrls.length !== busManifest.indexableStopPaths.length
+  || busJourneyUrls.length !== busManifest.journeyPaths.length) {
+  throw new Error('Bus sitemap counts do not match the generated eligible page counts.');
+}
+for (const [from, to] of [
+  ['/bus/route/*', '/bus/route/*index.html'],
+  ['/bus/stop/*', '/bus/stop/*index.html'],
+  ['/bus/from/*', '/bus/from/*index.html'],
+]) {
+  if (!artifactToml.includes(`from = "${from}"`) || !artifactToml.includes(`to = "${to}"`)) {
+    throw new Error(`Missing static-host rewrite for data-backed bus URLs: ${from}`);
+  }
+}
+const notFoundHtml = await readFile(path.join(outputRoot, '404.html'), 'utf8');
+if (!/name="robots" content="noindex,follow"/i.test(notFoundHtml) || !notFoundHtml.includes('/bus/')) {
+  throw new Error('The custom 404 page must be noindex and link to the bus directory.');
+}
 
 const rootHtml = await readFile(path.join(outputRoot, 'index.html'), 'utf8');
+const busHubHtml = await readFile(path.join(outputRoot, 'bus/index.html'), 'utf8');
 const appSource = await readFile(path.join(process.cwd(), 'src/App.tsx'), 'utf8');
 const guideCategorySource = await readFile(path.join(process.cwd(), 'src/pages/GuideCategoryPage.tsx'), 'utf8');
 const guideCardSource = await readFile(path.join(process.cwd(), 'src/components/GuideCard.tsx'), 'utf8');
@@ -145,6 +183,47 @@ if (socialImage.toString('ascii', 1, 4) !== 'PNG') throw new Error('Open Graph i
 if (socialImage.readUInt32BE(16) !== 1200 || socialImage.readUInt32BE(20) !== 630) {
   throw new Error('Open Graph image must be 1200×630 pixels.');
 }
+for (const group of busManifest.featuredLinks) {
+  for (const item of group.links) {
+    if (!rootHtml.includes(`href="${item.path}"`) || !busHubHtml.includes(`href="${item.path}"`)) {
+      throw new Error(`Homepage or bus hub is missing an internal bus link: ${item.path}`);
+    }
+  }
+}
+for (const route of busManifest.routePaths) {
+  const routeFile = path.join(outputRoot, route.replace(/^\/|\/$/g, ''), 'index.html');
+  const html = await readFile(routeFile, 'utf8');
+  if (!html.includes('Ordered stop lists') || !html.includes('/bus/stop/')) {
+    throw new Error(`Bus route page is missing crawlable stop links: ${route}`);
+  }
+}
+for (const route of busManifest.journeyPaths) {
+  const journeyFile = path.join(outputRoot, route.replace(/^\/|\/$/g, ''), 'index.html');
+  const html = await readFile(journeyFile, 'utf8');
+  if (!html.includes('Routes with both stops in order') || !html.includes('/bus/route/')) {
+    throw new Error(`Journey page is missing crawlable route links: ${route}`);
+  }
+}
+for (const route of [
+  busManifest.routePaths[0],
+  busManifest.indexableStopPaths[0],
+  busManifest.journeyPaths[0],
+].filter(Boolean)) {
+  const normalized = route.replace(/^\/|\/$/g, '');
+  const nestedFile = path.join(outputRoot, normalized, 'index.html');
+  const flatFile = path.join(outputRoot, `${normalized}index.html`);
+  await readFile(nestedFile, 'utf8');
+  await readFile(flatFile, 'utf8');
+}
+const sampleNoIndexStop = busManifest.nonIndexableStopPaths[0];
+if (sampleNoIndexStop) {
+  const stopFile = path.join(outputRoot, sampleNoIndexStop.replace(/^\/|\/$/g, ''), 'index.html');
+  const html = await readFile(stopFile, 'utf8');
+  if (!/name="robots" content="noindex,follow"/i.test(html)
+    || !html.includes(`href="https://bangkoktransitguide.com${sampleNoIndexStop}"`)) {
+    throw new Error(`A low-coverage bus stop page should be noindex: ${sampleNoIndexStop}`);
+  }
+}
 
 const titles = new Set();
 const headings = new Set();
@@ -226,4 +305,4 @@ for (const route of ['/sign-in', '/sign-up', '/guide', '/map', '/dashboard', '/p
   }
 }
 
-console.log(`SEO audit passed: ${urls.length} unique public pages, Metro route planner, private trip details, legacy redirects, metadata, internal links, and valid social image.`);
+console.log(`SEO audit passed: ${urls.length} unique public pages, including ${busRouteUrls.length} bus routes, ${busStopUrls.length} indexable stops, and ${busJourneyUrls.length} journeys; metadata, links, redirects, 404 page, and structured data validated.`);

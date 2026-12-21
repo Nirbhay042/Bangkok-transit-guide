@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ArrowRight, Bus, ChevronDown, Clock3, ExternalLink, MapPin, Search } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
+import { busRoutePath, buildBusSeoIndex, type BusSeoLinkGroup } from '../lib/bus-seo';
 import busRouteDataUrl from '../data/bangkok-bus-routes.json?url';
 import './BusHome.css';
 
@@ -137,6 +138,7 @@ function RouteDetails({ route }: { route: BusRoute }) {
 function RouteRow({ route }: { route: BusRoute }) {
   const summary = route.summary;
   const [open, setOpen] = useState(false);
+  const hasRoutePage = Boolean(summary && route.stops.length > 1);
 
   return (
     <article className="bus-route-row" data-testid={`row-bus-route-${route.code}`}>
@@ -179,6 +181,11 @@ function RouteRow({ route }: { route: BusRoute }) {
             <span>{summary.routeType}</span>
             {summary.frequent && <span>Frequent route</span>}
             <span className="bus-route-row__fare">Operator fare guide: {fareLabel(route)}</span>
+            {hasRoutePage && (
+              <a className="bus-route-detail-link" href={busRoutePath(route.code)} data-testid={`link-bus-route-page-${route.code}`}>
+                Full bus route page
+              </a>
+            )}
           </div>
           {open && <RouteDetails route={route} />}
         </>
@@ -286,6 +293,10 @@ export default function BusHome() {
 
   const guideValues = useMemo(
     () => new Map((routeData?.operatorGuideRows ?? []).map((row) => [row.topic, row])),
+    [routeData],
+  );
+  const seoLinkGroups = useMemo<BusSeoLinkGroup[]>(
+    () => routeData ? buildBusSeoIndex(routeData).featuredLinks : [],
     [routeData],
   );
 
@@ -450,6 +461,19 @@ export default function BusHome() {
           )}
         </section>
 
+        <section className="bus-seo-link-groups" aria-label="Browse individual bus pages">
+          {seoLinkGroups.map((group) => (
+            <div className="bus-seo-link-group" key={group.title}>
+              <h2>{group.title}</h2>
+              <ul>
+                {group.links.map((item) => (
+                  <li key={item.path}><a href={item.path}>{item.label}</a></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+
         {journey && mode === 'journey' && (
           <section className="bus-results-section" id="journey-results" aria-live="polite">
             <div className="bus-section-heading">
@@ -479,6 +503,7 @@ export default function BusHome() {
                       <span>{route.summary?.operator === 'Unspecified' ? 'Operator not listed' : route.summary?.operator}</span>
                       <span>{route.summary?.operatingHours}</span>
                       <span>Operator fare guide: {fareLabel(route)}</span>
+                      <a href={busRoutePath(route.code)} data-testid={`link-bus-match-route-${route.code}-${direction.toLowerCase()}`}>Full route details</a>
                     </div>
                     <details className="bus-match-details">
                       <summary>Show full stop list</summary>
