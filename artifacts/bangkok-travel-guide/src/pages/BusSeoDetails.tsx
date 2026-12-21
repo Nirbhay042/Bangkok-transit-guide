@@ -101,6 +101,52 @@ function BusSeoHeading({ eyebrow, title, intro }: { eyebrow: string; title: stri
   );
 }
 
+function BusRouteSeoHero({ route, groups }: { route: BusRoute; groups: ReturnType<typeof stopGroups> }) {
+  const endpoints = groups
+    .filter(({ stops }) => stops.length > 0)
+    .map(({ direction, stops }) => ({
+      direction,
+      first: stops[0].name,
+      last: stops[stops.length - 1].name,
+    }));
+
+  return (
+    <header className="bus-route-hero" data-testid={`hero-bus-route-${route.code}`}>
+      <div className="bus-route-hero__copy">
+        <nav className="bus-route-hero__breadcrumb" aria-label="Breadcrumb">
+          <a href="/" data-testid={`link-route-breadcrumb-home-${route.code}`}>Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/bus" data-testid={`link-route-breadcrumb-bus-${route.code}`}>Bus routes</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Route {route.code}</span>
+        </nav>
+        <div className="bus-route-hero__title-row">
+          <h1 data-testid={`text-bus-route-name-${route.code}`}>{routeName(route)}</h1>
+          <span className="bus-route-hero__badge">Listed route</span>
+        </div>
+        <p className="bus-route-hero__summary">
+          {endpoints.length ? 'Listed endpoints' : 'Stop sequence'}
+          {endpoints.map(({ direction, first, last }) => (
+            <span className="bus-route-hero__endpoint" key={direction}>
+              {endpoints.length > 1 && <small>{direction === 'Main Route' ? 'Listed direction' : direction}</small>}
+              <strong>{first}</strong>
+              <span className="bus-route-hero__arrow" aria-hidden="true">→</span>
+              <strong>{last}</strong>
+            </span>
+          ))}
+          {!endpoints.length && <span className="bus-route-hero__missing">No stop entries are listed for this route.</span>}
+        </p>
+        <a className="bus-route-hero__action" href="#bus-seo-stops-title" data-testid={`link-view-stops-${route.code}`}>
+          View stops <span aria-hidden="true">↓</span>
+        </a>
+      </div>
+      <div className="bus-route-hero__photo" role="img" aria-label="Bangkok city bus on a city street">
+        <img src={`${import.meta.env.BASE_URL}bangkok-bus-hero.jpg`} alt="" />
+      </div>
+    </header>
+  );
+}
+
 export function BusRouteSeoPage({
   route,
   stopHref,
@@ -119,11 +165,7 @@ export function BusRouteSeoPage({
       className="bus-page-shell"
       hideHeading
     >
-      <BusSeoHeading
-        eyebrow={eyebrow}
-        title={title || routeName(route)}
-        intro={intro || `Route and stop details for Bangkok bus route ${route.code}.`}
-      />
+      <BusRouteSeoHero route={route} groups={groups} />
       <div className="bus-seo" data-testid={`record-bus-route-${route.code}`}>
         <section className="bus-seo__overview" aria-labelledby="bus-seo-overview-title">
           <div className="bus-seo__section-heading">
