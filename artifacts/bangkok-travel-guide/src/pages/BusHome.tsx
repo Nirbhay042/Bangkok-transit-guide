@@ -866,6 +866,9 @@ export default function BusHome() {
         </button>
         <header className="btg-routes-hero">
           <img className="btg-routes-hero__art" src="/bus-routes-intro-hd.png" alt="" />
+          <button className="btg-page-back btg-routes-hero__back" type="button" onClick={() => go('home')} aria-label="Back to bus search">
+            <ArrowLeft size={16} aria-hidden="true" /> Back
+          </button>
           <div className="btg-routes-hero__content">
             <span className="btg-kicker">Bangkok bus network</span>
             <h1>Bus Routes</h1>
