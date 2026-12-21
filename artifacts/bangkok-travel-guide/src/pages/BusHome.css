@@ -199,7 +199,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   animation: bus-arrive .55s .07s both;
 }
 .btg-search-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0; padding: 4px; border-radius: 8px; background: #eaf1f8; }
-.btg-search-modes button { min-width: 0; min-height: 34px; padding: 7px 9px; border: 0; border-radius: 6px; background: transparent; color: #647891; cursor: pointer; font: 700 10px var(--bus-font); transition: background .18s, color .18s, box-shadow .18s; }
+.btg-search-modes button { min-width: 0; min-height: 34px; padding: 7px 9px; border: 0; border-radius: 6px; background: transparent; color: #647891; cursor: pointer; font: 700 13px var(--bus-font); transition: background .18s, color .18s, box-shadow .18s; }
 .btg-search-modes button.is-active { background: #fff; color: var(--bus-navy); box-shadow: 0 2px 7px #1734591c; }
 .btg-search-modes button:hover { color: var(--bus-blue); }
 .btg-form-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
