@@ -142,30 +142,52 @@
   text-transform: none;
 }
 .bus-route-hero__action {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
-  min-height: 34px;
+  min-height: 42px;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   margin-top: 13px;
-  padding: 0 12px;
-  border: 1px solid #36a876;
-  border-radius: 4px;
-  background: #16764f;
+  overflow: hidden;
+  padding: 0 16px;
+  border: 1px solid #91ffc0;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #36e58e 0%, #11a767 56%, #087748 100%);
   color: #fff;
-  font: 700 10px/1 'Plus Jakarta Sans', sans-serif;
+  box-shadow: inset 0 1px 0 #ffffffa6, 0 4px 0 #075337, 0 8px 18px #37eb9844;
+  backdrop-filter: blur(8px);
+  font: 800 13px/1 'Plus Jakarta Sans', sans-serif;
   text-decoration: none;
-  transition: transform .18s ease, background-color .18s ease, border-color .18s ease;
+  transition: transform .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.bus-route-hero__action::before {
+  position: absolute;
+  z-index: -1;
+  top: 1px;
+  right: 5px;
+  left: 5px;
+  height: 42%;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #ffffff75, #ffffff05);
+  content: '';
+  pointer-events: none;
 }
 .bus-route-hero__action:hover {
   transform: translateY(-2px);
-  border-color: #69c99c;
-  background: #20875d;
+  border-color: #c2ffda;
+  background: linear-gradient(135deg, #58f3a3 0%, #18bd75 56%, #0b8e57 100%);
+  box-shadow: inset 0 1px 0 #ffffffc4, 0 5px 0 #075337, 0 0 24px #3df49a88;
+}
+.bus-route-hero__action:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 0 #ffffff80, 0 1px 0 #075337, 0 3px 8px #37eb9844;
 }
 .bus-route-hero__action:focus-visible {
-  outline: 3px solid #baf0d3;
+  outline: 3px solid #b7ffd6;
   outline-offset: 3px;
 }
-.bus-route-hero__action span { font-size: 14px; }
+.bus-route-hero__action span { font-size: 16px; }
 @media(prefers-reduced-motion: no-preference) {
   .bus-route-hero__action span { animation: route-view-stops-arrow 1.8s ease-in-out infinite; }
 }
@@ -441,7 +463,7 @@
   .bus-route-hero__back { min-height: 28px; margin-bottom: 9px; }
   .bus-route-hero__title-row h1 { font-size: clamp(32px, 8.5vw, 43px); }
   .bus-route-hero__summary { margin-top: 8px; }
-  .bus-route-hero__action { min-height: 31px; margin-top: 10px; }
+  .bus-route-hero__action { min-height: 38px; margin-top: 10px; }
   .bus-route-hero__photo { min-height: 110px; max-height: 130px; }
   .bus-route-hero__photo img { object-position: 55% 66%; }
   .bus-route-hero__photo::before {
