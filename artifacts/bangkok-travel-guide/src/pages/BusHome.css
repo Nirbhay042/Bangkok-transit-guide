@@ -44,10 +44,7 @@
   background: #f3f7fb !important;
   color: #435971 !important;
 }
-.planner-shell.bus-page-shell > .planner-topbar {
-  display: none !important;
-}
-body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .planner-footer) { display: none !important; }
+body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: none !important; }
 .bus-page-shell:has(.btg-bus) .planner-heading { display: none !important; }
 .bus-page-shell .planner-main {
   width: min(100% - 48px, 1320px);

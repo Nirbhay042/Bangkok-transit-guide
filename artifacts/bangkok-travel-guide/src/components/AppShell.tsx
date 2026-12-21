@@ -279,6 +279,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, beforeHeadi
   const isTripPath = currentPath === '/plan-a-trip'
     || currentPath.startsWith('/plan-a-trip/')
     || currentPath.startsWith('/shared-trips/');
+  const isBusPath = currentPath === '/bus' || currentPath.startsWith('/bus/');
   const isTripCommunitySection = isTripPath || currentPath === '/community' || currentPath.startsWith('/community/')
     || currentPath === '/photos' || currentPath.startsWith('/photos/');
   const shellClasses = [
@@ -345,7 +346,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, beforeHeadi
                   {categoryLabel(category)}
                 </Link>
               ))}
-              <Link href="/bus" onClick={() => setMobileNavOpen(false)} aria-current={currentPath === '/bus' ? 'page' : undefined} className={currentPath === '/bus' ? 'nav-current' : undefined} data-testid="link-category-bus">Bus</Link>
+              <Link href="/bus" onClick={() => setMobileNavOpen(false)} aria-current={isBusPath ? 'page' : undefined} className={isBusPath ? 'nav-current' : undefined} data-testid="link-category-bus">Bus</Link>
               <Link href="/plan-a-trip" onClick={() => setMobileNavOpen(false)} aria-current={isTripPath ? 'page' : undefined} className={isTripPath ? 'nav-current' : undefined} data-testid="link-plan-trip" data-nav-plan-trip="true">Plan a trip</Link>
             </>
           ) : (
@@ -360,7 +361,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, beforeHeadi
                   {categoryLabel(category)}
                 </Link>
               ))}
-              <Link href="/bus" onClick={() => setMobileNavOpen(false)} data-testid="link-public-category-bus">Bus</Link>
+              <Link href="/bus" onClick={() => setMobileNavOpen(false)} aria-current={isBusPath ? 'page' : undefined} className={isBusPath ? 'nav-current' : undefined} data-testid="link-public-category-bus">Bus</Link>
               <Link href="/plan-a-trip" onClick={() => setMobileNavOpen(false)} data-testid="link-public-plan-trip">Plan a trip</Link>
               <Link className="nav-signin" href={`/sign-in${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} onClick={() => setMobileNavOpen(false)} data-testid="link-sign-in">Sign in</Link>
               <Link className="nav-signup" href={`/sign-up${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} onClick={() => setMobileNavOpen(false)} data-testid="link-sign-up">Sign up</Link>

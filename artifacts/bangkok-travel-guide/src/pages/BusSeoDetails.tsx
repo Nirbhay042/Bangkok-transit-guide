@@ -1,5 +1,4 @@
 import { AppShell } from '../components/AppShell';
-import { BusPageNav } from './BusPageNav';
 import './BusSeoDetails.css';
 
 export type BusStop = {
@@ -120,7 +119,6 @@ export function BusRouteSeoPage({
       className="bus-page-shell"
       hideHeading
     >
-      <BusPageNav />
       <BusSeoHeading
         eyebrow={eyebrow}
         title={title || routeName(route)}
@@ -245,7 +243,6 @@ export function BusStopSeoPage({
       className="bus-page-shell"
       hideHeading
     >
-      <BusPageNav />
       <BusSeoHeading
         eyebrow={eyebrow}
         title={title || stopName}
@@ -313,7 +310,6 @@ export function BusJourneySeoPage({
       className="bus-page-shell"
       hideHeading
     >
-      <BusPageNav />
       <BusSeoHeading
         eyebrow={eyebrow}
         title={title || journeyTitle}

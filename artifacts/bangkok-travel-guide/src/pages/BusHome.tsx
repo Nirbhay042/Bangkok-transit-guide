@@ -6,7 +6,6 @@ import {
 } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
 import { busRoutePath } from '../lib/bus-seo';
-import { BusPageNav } from './BusPageNav';
 import busRouteDataUrl from '../data/bangkok-bus-routes-public.json?url';
 import './BusHome.css';
 
@@ -348,8 +347,6 @@ export default function BusHome() {
 
   return <AppShell eyebrow="Bangkok buses" title="" hideHeading className="bus-page-shell">
     <div className="btg-bus">
-      <BusPageNav />
-
       {view === 'home' && <div className="btg-home">
         <section className="btg-hero" aria-labelledby="btg-home-title">
           <div className="btg-hero__image" aria-hidden="true" />
