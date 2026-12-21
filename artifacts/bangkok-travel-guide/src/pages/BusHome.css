@@ -283,21 +283,59 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
 .btg-home-features button:nth-child(3) .btg-quick-icon { background: #875628; }
 .btg-home-features button:nth-child(4) .btg-quick-icon { background: #114f9e; }
 .btg-home-fares {
-  padding: clamp(25px, 3.3vw, 38px) clamp(18px, 3.7vw, 48px) clamp(30px, 4vw, 46px);
+  --home-fares-inline: clamp(18px, 3.7vw, 48px);
+  position: relative;
+  padding: 0 var(--home-fares-inline) clamp(30px, 4vw, 46px);
   background: #eff4ff;
 }
-.btg-home-fares__heading { max-width: 780px; margin: 0 0 18px; }
-.btg-home-fares__heading .btg-kicker { margin-bottom: 4px; }
-.btg-home-fares__heading h2 {
-  margin: 0 0 5px;
-  color: #081334;
-  font: 700 clamp(32px, 4vw, 46px)/1.12 var(--bus-display);
-  letter-spacing: -.045em;
+.btg-home-fares__heading {
+  position: relative;
+  width: calc(100% + 2 * var(--home-fares-inline));
+  aspect-ratio: 1280 / 224;
+  overflow: hidden;
+  margin: 0 0 18px calc(-1 * var(--home-fares-inline));
+  background: #dfe9ff url('/bus-fares-operators-intro.png') center / 100% 100% no-repeat;
 }
-.btg-home-fares__heading p { margin: 0; color: #42516e; font-size: 12px; line-height: 1.5; }
-.btg-home-fares__tabs { margin-bottom: 14px; border-bottom: 0; }
-.btg-home-fares__tabs button { min-height: 35px; border-color: #d5e0f2; background: #e7eeff; color: #1b3154; }
-.btg-home-fares__tabs button.is-selected { border-color: #075af0; background: #075af0; color: #fff; }
+.btg-home-fares__heading::after {
+  position: absolute;
+  top: 71%;
+  left: 2%;
+  width: 38%;
+  height: 20%;
+  background: #dfe9ff;
+  content: '';
+}
+.btg-home-fares__heading :is(.btg-kicker,h2,p) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+.btg-home-fares__tabs {
+  position: absolute;
+  z-index: 2;
+  top: 74%;
+  left: 3%;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.btg-home-fares__tabs button {
+  min-height: 27px;
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 20px;
+  background: #e7eeff;
+  color: #081334;
+  font: 600 9px/1.2 var(--bus-font);
+}
+.btg-home-fares__tabs button.is-selected { border: 0; background: #075af0; color: #fff; }
+.btg-home-fares__tabs button:hover { background: #cbdcff; color: #081334; }
+.btg-home-fares__tabs button.is-selected:hover { background: #075af0; color: #fff; }
 .btg-home-fares__panel { min-height: 180px; }
 .btg-home-fares__layout { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(280px,.9fr); gap: 16px; align-items: start; }
 .btg-home-fare-list,.btg-home-operators {
@@ -609,12 +647,41 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   .btg-page-nav__search,
   .btg-page-nav__toggle { width: 36px; height: 36px; }
   .btg-home { border-radius: 10px; }
-  .btg-home-fares { padding: 24px 14px 28px; }
-  .btg-home-fares__heading { margin-bottom: 14px; }
-  .btg-home-fares__heading h2 { font-size: 34px; }
-  .btg-home-fares__heading p { font-size: 10px; }
-  .btg-home-fares__tabs { gap: 6px; margin-right: -14px; padding-right: 14px; }
-  .btg-home-fares__tabs button { min-height: 33px; padding: 0 10px; font-size: 8px; }
+  .btg-home-fares { --home-fares-inline: 14px; padding-bottom: 28px; }
+  .btg-home-fares__heading {
+    aspect-ratio: auto;
+    min-height: 190px;
+    margin-bottom: 0;
+    padding: 21px 20px 18px;
+    background: #dfe9ff;
+  }
+  .btg-home-fares__heading::before {
+    position: absolute;
+    inset: 0 0 auto auto;
+    width: 56%;
+    height: 168px;
+    background-image: linear-gradient(90deg,#dfe9ff 0%,#dfe9ff00 78%),url('/bus-fares-operators-intro.png');
+    background-position: center,right top;
+    background-repeat: no-repeat;
+    background-size: 100% 100%,auto 168px;
+    content: '';
+  }
+  .btg-home-fares__heading::after { content: none; }
+  .btg-home-fares__heading :is(.btg-kicker,h2,p) {
+    position: relative;
+    z-index: 1;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    clip-path: none;
+    white-space: normal;
+  }
+  .btg-home-fares__heading .btg-kicker { margin: 0 0 8px; color: #073db7; font-size: 9px; }
+  .btg-home-fares__heading h2 { max-width: 340px; margin: 0 0 7px; color: #081334; font: 700 clamp(29px,8.4vw,34px)/1.14 var(--bus-display); letter-spacing: -.045em; }
+  .btg-home-fares__heading p { max-width: 265px; margin: 0; color: #081334; font-size: 10px; line-height: 1.45; }
+  .btg-home-fares__tabs { position: static; gap: 6px; margin: 11px 0 14px; padding: 0 0 2px; overflow-x: auto; }
+  .btg-home-fares__tabs button { min-height: 33px; flex: none; padding: 0 10px; font-size: 8px; }
   .btg-home-fares__layout { gap: 12px; }
   .btg-home-fare-list,.btg-home-operators { padding: 13px; }
   .btg-home-fare-list > h3,.btg-home-operators > h3 { font-size: 16px; }

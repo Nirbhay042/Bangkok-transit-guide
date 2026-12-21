@@ -346,14 +346,14 @@ export default function BusHome() {
           <header className="btg-home-fares__heading">
             <span className="btg-kicker">Bus fares &amp; operators</span>
             <h2 id="btg-home-fares-title">Fares &amp; Operators</h2>
-            <p>Know the fare and operator details before you travel.</p>
+            <p>Know the fare and operator details before you travel</p>
+            <div className="btg-fare-tabs btg-home-fares__tabs" role="tablist" aria-label="Fare and operator information">
+              {fareTabs.map((tab) => <button type="button" role="tab" id={`btg-home-fare-tab-${tab.id}`}
+                aria-selected={homeFareTab === tab.id} aria-controls="btg-home-fare-panel"
+                className={homeFareTab === tab.id ? 'is-selected' : ''} key={tab.id}
+                onClick={() => setHomeFareTab(tab.id)}>{tab.label}</button>)}
+            </div>
           </header>
-          <div className="btg-fare-tabs btg-home-fares__tabs" role="tablist" aria-label="Fare and operator information">
-            {fareTabs.map((tab) => <button type="button" role="tab" id={`btg-home-fare-tab-${tab.id}`}
-              aria-selected={homeFareTab === tab.id} aria-controls="btg-home-fare-panel"
-              className={homeFareTab === tab.id ? 'is-selected' : ''} key={tab.id}
-              onClick={() => setHomeFareTab(tab.id)}>{tab.label}</button>)}
-          </div>
           <div className="btg-home-fares__panel" role="tabpanel" id="btg-home-fare-panel"
             aria-labelledby={`btg-home-fare-tab-${homeFareTab}`}>
             {homeFareTab === 'fares' && <div className="btg-home-fares__layout">
