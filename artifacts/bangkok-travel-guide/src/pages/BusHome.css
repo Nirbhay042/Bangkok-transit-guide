@@ -609,6 +609,8 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
 .btg-place-search__control { display: flex; min-width: 0; align-items: center; gap: 6px; padding: 4px; border: 1px solid #d5e1f1; border-radius: 11px; background: #f8faff; }
 .btg-place-search__control:focus-within { border-color: #1769dc; box-shadow: 0 0 0 3px #1769dc19; }
 .btg-place-search__control input { width: 100%; min-width: 0; min-height: 38px; padding: 0 10px; border: 0; outline: 0; background: transparent; color: #152640; font: 500 12px var(--bus-font); }
+.btg-place-search__control input:focus,
+.btg-place-search__control input:focus-visible { border: 0 !important; border-color: transparent !important; outline: none !important; outline-color: transparent !important; box-shadow: none !important; }
 .btg-place-search__control input::placeholder { color: #8292a6; }
 .btg-place-search__control > button { display: inline-flex; min-height: 38px; flex: none; align-items: center; justify-content: center; gap: 7px; padding: 0 14px; border: 0; border-radius: 8px; background: #075af0; color: #fff; cursor: pointer; font: 700 11px var(--bus-font); }
 .btg-place-search__control > button:hover { background: #064fd6; }
