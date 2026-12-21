@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useLocation, useSearch } from 'wouter';
 import {
   ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BusFront, ChevronDown, ChevronRight,
-  CircleHelp, FileText, MapPin, Search, ShieldCheck,
+  CircleHelp, FileText, MapPin, Search,
 } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
 import { busRoutePath } from '../lib/bus-seo';
@@ -326,6 +326,7 @@ export default function BusHome() {
       return {
         name: group.title.includes('BMTA') ? 'BMTA' : 'Thai Smile Bus',
         mark: group.title.includes('BMTA') ? 'BMTA' : 'TSB',
+        routeCount: data.routes.filter((route) => route.summary?.operator === (group.title.includes('BMTA') ? 'BMTA' : 'TSB')).length,
       type: operatorRow?.value.startsWith('Public governmental')
         ? 'Public bus operator'
         : operatorRow?.value ?? '',
@@ -589,39 +590,66 @@ export default function BusHome() {
         </div>
       </section>}
 
-      {view === 'fares' && <section className="btg-view">
-        <header className="btg-section-head"><div><span className="btg-kicker">Fares & operators</span><h1>Fares & Operators</h1><p>Operator fares, tickets, and passenger guidance.</p></div></header>
-        <div className="btg-fare-notice"><ShieldCheck size={19} /><p>Fares are operator guidance; the directory does not list a fare for every route.</p></div>
-        <div className="btg-fare-tabs" role="tablist" aria-label="Fare and operator information">
-          {fareTabs.map((tab) => <button type="button" role="tab" id={`btg-fare-tab-${tab.id}`} aria-selected={fareTab === tab.id}
-            aria-controls="btg-fare-panel" className={fareTab === tab.id ? 'is-selected' : ''} key={tab.id}
-            onClick={() => setFareTab(tab.id)}>{tab.label}</button>)}
-        </div>
+      {view === 'fares' && <section className="btg-view btg-fares-view">
+        <header className="btg-fares-hero">
+          <div className="btg-fares-hero__image" aria-hidden="true" />
+          <div className="btg-fares-hero__copy">
+            <span className="btg-kicker">Bus fares &amp; operators</span>
+            <h1>Fares &amp; Operators</h1>
+            <p>Know the fare and operator details before you travel</p>
+            <div className="btg-fare-tabs" role="tablist" aria-label="Fare and operator information">
+              {fareTabs.map((tab) => <button type="button" role="tab" id={`btg-fare-tab-${tab.id}`} aria-selected={fareTab === tab.id}
+                aria-controls="btg-fare-panel" className={fareTab === tab.id ? 'is-selected' : ''} key={tab.id}
+                onClick={() => setFareTab(tab.id)} data-testid={`tab-bus-fares-${tab.id}`}>{tab.label}</button>)}
+            </div>
+          </div>
+        </header>
         <div className="btg-fare-panel" role="tabpanel" id="btg-fare-panel" aria-labelledby={`btg-fare-tab-${fareTab}`}>
-        <div className={`btg-fare-content${fareTab === 'fares' ? ' is-fare-guide' : ''}`}>
-        <div className={`btg-fare-groups${fareTab === 'fares' ? ' is-stacked' : ''}`}>{visibleFareGroups.map((group, groupIndex) => {
-          const title = group.title.includes('BMTA') ? 'BMTA'
-            : group.title.includes('THAI SMILE') ? 'Thai Smile Bus'
-              : group.title.includes('DATA AVAILABILITY') ? 'Trip details'
-                : 'Passenger guide';
-          return <section className="btg-fare-group" key={group.title} aria-labelledby={`bus-fares-group-${groupIndex}`}>
-            <h2 id={`bus-fares-group-${groupIndex}`}>{title}</h2>
-            <div className="btg-guide-table-wrap"><table className="btg-guide-table">
-              <thead><tr><th scope="col">Item</th><th scope="col">Details</th><th scope="col">Notes</th></tr></thead>
-              <tbody>{group.rows.map((row, index) => <tr key={`${row.topic}-${index}`} data-testid={`row-operator-guide-${groupIndex}-${index}`}>
-                <th scope="row">{notListed(row.topic)}</th><td data-label="Details">{notListed(row.value)}</td><td data-label="Notes">{notListed(row.notes)}</td>
-              </tr>)}</tbody>
-            </table></div>
-          </section>;
-        })}</div>
-        {fareTab === 'fares' && <aside className="btg-operator-cards" aria-label="Bus operators">
-          <h2>Operators</h2>
-          {fareOperatorCards.map((card) => <article className="btg-operator-card" key={card.mark}>
-            <span className="btg-operator-card__mark">{card.mark}</span>
-            <div><h3>{card.name}</h3><p>{card.type}</p><small>{card.details}</small></div>
-          </article>)}
-        </aside>}
-        </div>
+          {fareTab === 'operators' ? <div className="btg-fare-operator-grid">
+            {fareOperatorCards.map((card) => <article className="btg-fare-operator-card" key={card.mark} data-testid={`card-fare-operator-${card.mark}`}>
+              <img src={card.mark === 'BMTA' ? '/bmta-official-logo.png' : '/tsb-official-logo.png'} alt={`${card.name} official logo`} />
+              <div>
+                <span className="btg-kicker">Bus operator</span>
+                <h2>{card.name}</h2>
+                <p>{card.type}</p>
+                <strong>{card.routeCount.toLocaleString()} listed routes</strong>
+                <small>{card.details}</small>
+              </div>
+            </article>)}
+          </div> : <div className={`btg-fare-content${fareTab === 'fares' ? ' is-fare-guide' : ''}`}>
+            <div className={`btg-fare-groups${fareTab === 'fares' ? ' is-stacked' : ''}`}>
+              {visibleFareGroups.map((group, groupIndex) => {
+                const title = group.title.includes('BMTA') ? 'BMTA'
+                  : group.title.includes('THAI SMILE') ? 'Thai Smile Bus'
+                    : group.title.includes('DATA AVAILABILITY') ? 'Trip details'
+                      : 'Passenger guide';
+                return <section className="btg-fare-group" key={group.title} aria-labelledby={`bus-fares-group-${groupIndex}`}>
+                  <h2 id={`bus-fares-group-${groupIndex}`}>{title}</h2>
+                  <div className="btg-guide-table-wrap"><table className="btg-guide-table">
+                    <thead><tr>
+                      <th scope="col">{fareTab === 'fares' ? 'Fare item' : 'Item'}</th>
+                      <th scope="col">{fareTab === 'fares' ? 'Fare (THB)' : 'Details'}</th>
+                      <th scope="col">{fareTab === 'fares' ? 'Fare notes' : 'Notes'}</th>
+                    </tr></thead>
+                    <tbody>{group.rows.map((row, index) => <tr key={`${row.topic}-${index}`} data-testid={`row-operator-guide-${groupIndex}-${index}`}>
+                      <th scope="row">{notListed(row.topic)}</th>
+                      <td data-label={fareTab === 'fares' ? 'Fare (THB)' : 'Details'}>{notListed(row.value)}</td>
+                      <td data-label={fareTab === 'fares' ? 'Fare notes' : 'Notes'}>{notListed(row.notes)}</td>
+                    </tr>)}</tbody>
+                  </table></div>
+                </section>;
+              })}
+            </div>
+            {fareTab === 'fares' && <aside className="btg-operator-cards" aria-label="Popular bus operators">
+              <h2>Popular Operators</h2>
+              <div className="btg-operator-cards__logos">
+                {fareOperatorCards.map((card) => <article className="btg-operator-logo-card" key={card.mark}>
+                  <img src={card.mark === 'BMTA' ? '/bmta-official-logo.png' : '/tsb-official-logo.png'} alt="" />
+                  <strong>{card.name}</strong>
+                </article>)}
+              </div>
+            </aside>}
+          </div>}
         </div>
       </section>}
     </div>

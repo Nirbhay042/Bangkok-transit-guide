@@ -760,13 +760,34 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
 .btg-result__meta button { display: inline-flex; align-items: center; gap: 6px; padding: 9px 13px; border: 0; border-radius: 6px; background: var(--bus-blue); color: #fff; cursor: pointer; font-size: 10px; font-weight: 800; }
 .btg-result__meta button:hover { background: var(--bus-blue-dark); }
 
-/* Fare and operator guide: clear factual table with no unsupported extras. */
-.btg-fare-notice { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 17px; padding: 13px 15px; border: 1px solid #c5daed; border-left: 4px solid var(--bus-cyan); border-radius: 5px; background: #e9f3fb; color: #245777; }
-.btg-fare-notice svg { flex: none; margin-top: 1px; color: var(--bus-blue); }
-.btg-fare-notice p { margin: 0; font-size: 10px; line-height: 1.6; }
-.btg-fare-tabs { display: flex; gap: 7px; overflow-x: auto; margin: 0 0 15px; padding: 1px 0 5px; border-bottom: 1px solid #dbe5f1; scrollbar-width: thin; }
-.btg-fare-tabs button { flex: none; min-height: 34px; padding: 0 13px; border: 1px solid transparent; border-radius: 18px; background: #fff; color: #536c85; cursor: pointer; font: 700 9px var(--bus-font); white-space: nowrap; transition: background .18s,color .18s,border-color .18s; }
-.btg-fare-tabs button:hover { border-color: #bed2e8; color: var(--bus-blue-dark); }
+/* Fare and operator guide: responsive banner, real fare rows, and official operator marks. */
+.btg-fares-hero {
+  position: relative;
+  display: flex;
+  min-height: 254px;
+  align-items: center;
+  overflow: hidden;
+  margin: 0 0 22px;
+  border-radius: 7px;
+  background: #dfe9ff;
+}
+.btg-fares-hero__image { position: absolute; inset: 0 0 0 auto; width: 36%; overflow: hidden; }
+.btg-fares-hero__image::before {
+  position: absolute;
+  inset: 0;
+  background: url('/bangkok-bus-hero.jpg') center 58% / cover no-repeat;
+  filter: brightness(1.12) saturate(1.08);
+  -webkit-mask-image: linear-gradient(90deg,transparent 0%,#000 36%,#000 100%);
+  mask-image: linear-gradient(90deg,transparent 0%,#000 36%,#000 100%);
+  content: '';
+}
+.btg-fares-hero__copy { position: relative; z-index: 1; display: flex; width: min(800px,76%); flex-direction: column; align-items: flex-start; gap: 9px; padding: 29px clamp(22px,4vw,48px) 27px; }
+.btg-fares-hero__copy > .btg-kicker { margin: 0; color: #073db7; font-size: 11px; font-weight: 700; letter-spacing: .15em; }
+.btg-fares-hero__copy h1 { margin: 0; color: #081334; font: 700 clamp(38px,4.4vw,54px)/1.12 var(--bus-display); letter-spacing: -.045em; }
+.btg-fares-hero__copy > p { margin: 0; color: #081334; font-size: 15px; font-weight: 500; line-height: 1.5; }
+.btg-fare-tabs { display: flex; flex-wrap: wrap; gap: 7px; margin: 3px 0 0; padding: 0; }
+.btg-fare-tabs button { min-height: 35px; flex: none; padding: 0 13px; border: 1px solid transparent; border-radius: 20px; background: #e7eeff; color: #081334; cursor: pointer; font: 600 12px var(--bus-font); white-space: nowrap; transition: background .18s,color .18s,border-color .18s,transform .18s; }
+.btg-fare-tabs button:hover { border-color: #bed2e8; color: var(--bus-blue-dark); transform: translateY(-1px); }
 .btg-fare-tabs button.is-selected { border-color: var(--bus-blue); background: var(--bus-blue); color: #fff; }
 .btg-fare-panel { min-height: 120px; }
 .btg-fare-content.is-fare-guide { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(280px,.8fr); gap: 20px; align-items: start; }
@@ -775,13 +796,20 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
 .btg-fare-group { min-width: 0; }
 .btg-fare-group:nth-child(3) { grid-column: 1/-1; }
 .btg-fare-group > h2 { margin: 0 0 9px; color: var(--bus-navy); font: 600 25px/1.1 var(--bus-display); }
-.btg-operator-cards { display: grid; gap: 10px; padding: 17px; border: 1px solid var(--bus-line); border-radius: 7px; background: #fff; box-shadow: 0 5px 16px #123d7108; }
-.btg-operator-cards > h2 { margin: 0 0 2px; color: var(--bus-navy); font: 600 20px/1.1 var(--bus-display); }
-.btg-operator-card { display: grid; grid-template-columns: 65px minmax(0,1fr); align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #e5edf4; }
-.btg-operator-card__mark { display: grid; min-height: 53px; place-items: center; padding: 6px; border: 1px solid #d8e5f1; border-radius: 6px; background: #f2f7fd; color: var(--bus-blue-dark); font: 800 10px var(--bus-font); text-align: center; }
-.btg-operator-card h3 { margin: 0 0 4px; color: var(--bus-ink); font-size: 11px; }
-.btg-operator-card p { margin: 0 0 4px; color: var(--bus-copy); font-size: 9px; line-height: 1.45; }
-.btg-operator-card small { color: var(--bus-muted); font-size: 8px; line-height: 1.4; }
+.btg-operator-cards { display: grid; align-content: start; gap: 13px; padding: 17px; border: 1px solid #d9e5fa; border-radius: 16px; background: #fff; box-shadow: 0 5px 16px #123d7108; }
+.btg-operator-cards > h2 { margin: 0; color: #081334; font: 700 19px/1.35 var(--bus-font); }
+.btg-operator-cards__logos { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.btg-operator-logo-card { display: grid; min-width: 0; min-height: 125px; align-content: center; justify-items: center; gap: 7px; padding: 12px 8px; border-radius: 12px; background: #f0f5fd; text-align: center; }
+.btg-operator-logo-card img { width: 66px; height: 62px; object-fit: contain; }
+.btg-operator-logo-card strong { color: #081334; font-size: 12px; line-height: 1.35; }
+.btg-fare-operator-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.btg-fare-operator-card { display: grid; grid-template-columns: 92px minmax(0,1fr); align-items: center; gap: 16px; min-width: 0; padding: 20px; border: 1px solid #d9e5fa; border-radius: 16px; background: #fff; box-shadow: 0 5px 16px #123d7108; }
+.btg-fare-operator-card > img { width: 88px; height: 88px; object-fit: contain; }
+.btg-fare-operator-card .btg-kicker { margin-bottom: 5px; color: #073db7; font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.btg-fare-operator-card h2 { margin: 0 0 6px; color: #081334; font: 700 20px/1.25 var(--bus-font); }
+.btg-fare-operator-card p { margin: 0 0 6px; color: var(--bus-copy); font-size: 12px; line-height: 1.5; }
+.btg-fare-operator-card strong { display: block; margin-bottom: 6px; color: var(--bus-blue-dark); font-size: 11px; }
+.btg-fare-operator-card small { color: var(--bus-muted); font-size: 10px; line-height: 1.45; }
 .btg-guide-table-wrap { overflow-x: auto; border: 1px solid var(--bus-line); border-radius: 5px; background: #fff; }
 .btg-guide-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 10px; }
 .btg-guide-table thead { background: var(--bus-navy); color: #fff; }
@@ -835,6 +863,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   .btg-home-fares__layout { grid-template-columns: 1fr; }
   .btg-network-panel,.btg-stop-panel,.btg-results-summary { position: static; }
   .btg-fare-group:nth-child(3) { grid-column: auto; }
+  .btg-fare-operator-grid { grid-template-columns: 1fr; }
 }
 @media(max-width:680px) {
   .bus-page-shell .planner-main { width: 100%; padding: 0 13px 54px; }
@@ -984,6 +1013,25 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   .btg-section-head { min-height: 164px; align-items: flex-start; flex-direction: column; justify-content: end; gap: 8px; padding: 20px 17px; }
   .btg-section-head :is(h1,h2) { font-size: 37px; }
   .btg-count { margin: 0; }
+  .btg-fares-hero { display: grid; min-height: 0; grid-template-columns: minmax(0,1fr); margin-bottom: 15px; border-radius: 13px; }
+  .btg-fares-hero__image { position: relative; inset: auto; width: 100%; height: 138px; }
+  .btg-fares-hero__image::before { -webkit-mask-image: linear-gradient(180deg,#000 0%,#000 66%,transparent 100%); mask-image: linear-gradient(180deg,#000 0%,#000 66%,transparent 100%); }
+  .btg-fares-hero__copy { width: 100%; gap: 9px; padding: 13px 20px 20px; }
+  .btg-fares-hero__copy > .btg-kicker { font-size: 10px; }
+  .btg-fares-hero__copy h1 { font-size: 34px; }
+  .btg-fares-hero__copy > p { font-size: 13px; }
+  .btg-fare-tabs { gap: 6px; margin-top: 3px; }
+  .btg-fare-tabs button { min-height: 35px; padding: 0 10px; font-size: 11px; }
+  .btg-fare-content.is-fare-guide { gap: 12px; }
+  .btg-fare-group > h2 { font-size: 21px; }
+  .btg-operator-cards { padding: 14px; border-radius: 14px; }
+  .btg-operator-logo-card { min-height: 108px; }
+  .btg-operator-logo-card img { width: 56px; height: 54px; }
+  .btg-fare-operator-card { grid-template-columns: 68px minmax(0,1fr); gap: 12px; padding: 14px; border-radius: 14px; }
+  .btg-fare-operator-card > img { width: 64px; height: 64px; }
+  .btg-fare-operator-card h2 { font-size: 17px; }
+  .btg-fare-operator-card p { font-size: 11px; }
+  .btg-fare-operator-card small { font-size: 9px; }
   .btg-stops-hero { display: grid; min-height: 0; grid-template-columns: minmax(0,1fr); margin-bottom: 15px; border-radius: 13px; }
   .btg-stops-hero__image { position: relative; inset: auto; width: 100%; height: 170px; background-position: center 58%; }
   .btg-stops-hero__image::before { -webkit-mask-image: linear-gradient(180deg,#000 0%,#000 58%,transparent 100%); mask-image: linear-gradient(180deg,#000 0%,#000 58%,transparent 100%); }
