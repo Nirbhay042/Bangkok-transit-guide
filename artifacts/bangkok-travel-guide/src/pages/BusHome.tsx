@@ -191,6 +191,9 @@ export default function BusHome() {
       setTo(destination);
     } else if (query) {
       setRouteQuery(query);
+      setRoutePage(1);
+      setView('routes');
+      setLocation(`/bus/routes?query=${encodeURIComponent(query)}`);
     }
   }, [search, view]);
 
@@ -413,8 +416,8 @@ export default function BusHome() {
       busNumbers: addRecentSearches(history.busNumbers, [query]),
     }));
     setRouteQuery(query); setOperator('All operators'); setRouteType('All route types'); setRoutePage(1);
-    setLocation(`/bus/search?query=${encodeURIComponent(query)}`);
-    setView('results');
+    setLocation(`/bus/routes?query=${encodeURIComponent(query)}`);
+    setView('routes');
   };
   const visibleRoutes = filteredRoutes.slice(0, routePage * pageSize);
   const visibleNumberResults = numberResults.slice(0, routePage * pageSize);
