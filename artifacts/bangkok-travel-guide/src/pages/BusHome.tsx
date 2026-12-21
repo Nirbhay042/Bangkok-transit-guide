@@ -81,6 +81,7 @@ export default function BusHome() {
   const [operator, setOperator] = useState('All operators');
   const [routeType, setRouteType] = useState('All route types');
   const [fareTab, setFareTab] = useState<FareTab>('fares');
+  const [homeFareTab, setHomeFareTab] = useState<FareTab>('fares');
   const [routePage, setRoutePage] = useState(1);
   const [stopQuery, setStopQuery] = useState('');
   const [stopPage, setStopPage] = useState(1);
@@ -225,6 +226,27 @@ export default function BusHome() {
   const operators = [...new Set(data.routes.map((route) => route.summary?.operator).filter((value): value is string => Boolean(value) && value !== 'Unspecified'))].sort();
   const networkOverview = guideGroups.find((group) => group.title.includes('DATASET SUMMARY'));
   const operatorGuide = guideGroups.filter((group) => /BMTA|THAI SMILE BUS|GENERAL BUS GUIDE|DATA AVAILABILITY NOTES/i.test(group.title));
+  const homeFareGroups = operatorGuide.filter((group) => /BMTA|THAI SMILE BUS/i.test(group.title));
+  const homeOperatorCards = homeFareGroups.map((group) => {
+    const isBmta = group.title.includes('BMTA');
+    const operatorRow = group.rows.find((row) => /operator type/i.test(row.topic));
+    return {
+      name: isBmta ? 'BMTA' : 'Thai Smile Bus',
+      mark: isBmta ? 'BMTA' : 'TSB',
+      type: operatorRow?.value ?? '',
+      details: operatorRow?.notes ?? '',
+    };
+  });
+  const homeFareRows = homeFareGroups.flatMap((group) => {
+    const operator = group.title.includes('BMTA') ? 'BMTA' : 'Thai Smile Bus';
+    return group.rows.filter((row) => /fare|baht|cap/i.test(row.topic))
+      .map((row) => ({ ...row, operator }));
+  });
+  const homeTicketRows = homeFareGroups.flatMap((group) => {
+    const operator = group.title.includes('BMTA') ? 'BMTA' : 'Thai Smile Bus';
+    return group.rows.filter((row) => /ticket|advance|pass|card/i.test(row.topic))
+      .map((row) => ({ ...row, operator }));
+  });
   const fareTabs: { id: FareTab; label: string }[] = [
     { id: 'fares', label: 'Fare Guide' },
     { id: 'operators', label: 'Operators' },
@@ -319,6 +341,63 @@ export default function BusHome() {
             <span className="btg-quick-icon"><Search aria-hidden="true" /></span>
             <span><b>Search by number</b><small>Look up a bus route</small></span><ArrowUpRight aria-hidden="true" />
           </button>
+        </section>
+        <section className="btg-home-fares" aria-labelledby="btg-home-fares-title">
+          <header className="btg-home-fares__heading">
+            <span className="btg-kicker">Bus fares &amp; operators</span>
+            <h2 id="btg-home-fares-title">Fares &amp; Operators</h2>
+            <p>Know the fare and operator details before you travel.</p>
+          </header>
+          <div className="btg-fare-tabs btg-home-fares__tabs" role="tablist" aria-label="Fare and operator information">
+            {fareTabs.map((tab) => <button type="button" role="tab" id={`btg-home-fare-tab-${tab.id}`}
+              aria-selected={homeFareTab === tab.id} aria-controls="btg-home-fare-panel"
+              className={homeFareTab === tab.id ? 'is-selected' : ''} key={tab.id}
+              onClick={() => setHomeFareTab(tab.id)}>{tab.label}</button>)}
+          </div>
+          <div className="btg-home-fares__panel" role="tabpanel" id="btg-home-fare-panel"
+            aria-labelledby={`btg-home-fare-tab-${homeFareTab}`}>
+            {homeFareTab === 'fares' && <div className="btg-home-fares__layout">
+              <section className="btg-home-fare-list" aria-labelledby="btg-home-fare-list-title">
+                <h3 id="btg-home-fare-list-title">Fare Guide</h3>
+                {homeFareRows.map((row) => <article className="btg-home-fare-list__row" key={`${row.operator}-${row.topic}`}>
+                  <div className="btg-home-fare-list__top">
+                    <strong>{row.topic}</strong><span>{row.operator}</span><b>{row.value}</b>
+                  </div>
+                  {row.notes && <p>{row.notes}</p>}
+                </article>)}
+              </section>
+              <aside className="btg-home-operators" aria-label="Popular operators">
+                <h3>Popular Operators</h3>
+                <div className="btg-home-operators__grid">
+                  {homeOperatorCards.map((card) => <article className="btg-home-operator-card" key={card.mark}>
+                    <span className={`btg-home-operator-card__mark${card.mark === 'BMTA' ? ' is-bmta' : ''}`} aria-hidden="true">{card.mark}</span>
+                    <div><h4>{card.name}</h4><p>{card.type}</p><small>{card.details}</small></div>
+                  </article>)}
+                </div>
+              </aside>
+            </div>}
+            {homeFareTab === 'operators' && <div className="btg-home-operators btg-home-operators--all" aria-label="Bus operators">
+              <h3>Operators</h3>
+              <div className="btg-home-operators__grid">
+                {homeOperatorCards.map((card) => <article className="btg-home-operator-card" key={card.mark}>
+                  <span className={`btg-home-operator-card__mark${card.mark === 'BMTA' ? ' is-bmta' : ''}`} aria-hidden="true">{card.mark}</span>
+                  <div><h4>{card.name}</h4><p>{card.type}</p><small>{card.details}</small></div>
+                </article>)}
+              </div>
+            </div>}
+            {homeFareTab === 'tickets' && <section className="btg-home-fare-list btg-home-fare-list--tickets" aria-label="Ticket information">
+              {homeTicketRows.map((row) => <article className="btg-home-fare-list__row" key={`${row.operator}-${row.topic}`}>
+                <div className="btg-home-fare-list__top">
+                  <strong>{row.topic}</strong><span>{row.operator}</span><b>{row.value}</b>
+                </div>
+                {row.notes && <p>{row.notes}</p>}
+              </article>)}
+            </section>}
+            {homeFareTab === 'notes' && <section className="btg-home-fare-notes" aria-label="Important fare notes">
+              {homeFareRows.concat(homeTicketRows).filter((row) => row.notes).map((row) =>
+                <article key={`${row.operator}-${row.topic}`}><span>{row.operator}</span><div><h3>{row.topic}</h3><p>{row.notes}</p></div></article>)}
+            </section>}
+          </div>
         </section>
       </div>}
 
