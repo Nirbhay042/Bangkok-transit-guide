@@ -126,3 +126,17 @@ mtime_ms = 1797674072959
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/be2b9224-b546-49b0-a3fb-178849d30ed8/99cd9ba7-637d-4c3c-b7aa-39c680a33530"
 storage_version_token = "1797674081526594"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "kOqTfj1GZMAtLrI8Y65qP"
+uri = "file://artifacts/bangkok-travel-guide/public/bangkok-home-hero-hd.jpg"
+type = "image"
+title = "Current bus homepage background image"
+description = "The Bangkok temple background currently used on the bus homepage (1024 × 780)."
+logical_id = "b29516be-da19-4e56-8ba3-eae87139e6e7"
+content_hash = "sha256:7dc7b7ff875d5e27b0ed15855e56ab75fbd8449ea9bc88f33a82985a35d07b49"
+size = 233394
+mtime_ms = 1797861167419
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/b29516be-da19-4e56-8ba3-eae87139e6e7/dc3a814b-b1d4-4879-8fd2-caf84b0b1afc"
+storage_version_token = "1797861731197083"
+content_type = "image/jpeg"
