@@ -206,7 +206,7 @@
   position: absolute;
   z-index: 1;
   inset: 0;
-  background: linear-gradient(90deg, #0b2040 0%, #0b2040a8 10%, #0b20401a 50%, #0b204000 100%),
+  background: linear-gradient(90deg, #102b52 0%, #102b52d9 10%, #102b5278 30%, #102b5220 55%, #102b5200 100%),
     linear-gradient(0deg, #0b204036, transparent 45%);
   content: '';
   pointer-events: none;
