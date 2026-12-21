@@ -291,7 +291,7 @@ export default function BusHome() {
                   <label><span>To</span><div className="btg-input"><MapPin size={17} /><input list="btg-stop-options" value={to} onChange={(event) => setTo(event.target.value)} placeholder="Choose a listed stop" autoComplete="off" data-testid="input-bus-to" /></div></label>
                   <datalist id="btg-stop-options">{stops.map(({ name }) => <option key={name} value={name} />)}</datalist>
                   <button className="btg-button btg-button--primary" type="submit" data-testid="button-search-bus-journey">Search buses <ArrowRight size={17} /></button>
-                  <p className={`btg-form-note${journeyError ? ' has-error' : ''}`} role={journeyError ? 'alert' : undefined}>{journeyError || 'Choose stops from the list to find routes in the same direction.'}</p>
+                  {journeyError && <p className="btg-form-note has-error" role="alert">{journeyError}</p>}
                 </> : <>
                   <div className="btg-form-title"><div><span className="btg-kicker">Bus number search</span><h3>Which bus are you looking for?</h3></div><span className="btg-step">{data.directoryCount.toLocaleString()} routes</span></div>
                   <label><span>Bus number or alternate number</span><div className="btg-input"><BusFront size={17} /><input value={busNumber} onChange={(event) => setBusNumber(event.target.value)} placeholder="e.g. 3 or 2-37" autoComplete="off" data-testid="input-search-bus-number" /></div></label>
