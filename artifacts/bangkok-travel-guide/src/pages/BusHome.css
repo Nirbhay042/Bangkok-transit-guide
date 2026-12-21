@@ -439,14 +439,14 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   box-shadow: none;
   pointer-events: auto;
 }
-.btg-routes-search > svg { position: absolute; top: 61.5%; left: 4.55%; width: 17px; height: 17px; visibility: hidden; transform: translateY(-50%); color: var(--bus-blue); }
+.btg-routes-search > svg { position: absolute; top: 76.3%; left: 5.6%; width: 17px; height: 17px; visibility: hidden; transform: translateY(-50%); color: var(--bus-blue); }
 .btg-routes-search input {
   position: absolute;
-  top: 54.5%;
-  left: 3.83%;
-  width: 26.72%;
-  height: 13.93%;
-  padding: 0 8px 0 32px;
+  top: 67.6%;
+  left: 4.8%;
+  width: 33.5%;
+  height: 17.4%;
+  padding: 0 8px 0 39px;
   border: 0;
   border-radius: 10px;
   outline: 0;
@@ -464,10 +464,10 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
 .btg-routes-search.has-query > svg { visibility: visible; }
 .btg-routes-search button {
   position: absolute;
-  top: 54.1%;
-  left: 31.02%;
-  width: 5.47%;
-  height: 14.3%;
+  top: 67.6%;
+  left: 38.8%;
+  width: 6.7%;
+  height: 18%;
   padding: 0;
   border: 0;
   border-radius: 10px;
