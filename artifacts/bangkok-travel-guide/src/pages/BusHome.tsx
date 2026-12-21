@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useLocation, useSearch } from 'wouter';
 import {
-  ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BusFront, ChevronDown,
+  ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BusFront, ChevronDown, ChevronRight,
   CircleHelp, FileText, MapPin, Search, ShieldCheck,
 } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
@@ -52,6 +52,32 @@ function RouteCard({ route, onOpen }: { route: BusRoute; onOpen: (route: BusRout
       <span className="btg-route-card__meta">{notListed(summary?.alternateNumber)} <i /> {notListed(summary?.operator)}</span>
       {routePreview && <span className="btg-route-card__line"><span>{routePreview}</span></span>}
       <span className="btg-route-card__foot">View route details <ArrowUpRight size={15} /></span>
+    </button>
+  </article>;
+}
+
+function DirectoryRouteCard({ route, onOpen }: { route: BusRoute; onOpen: (route: BusRoute) => void }) {
+  const summary = route.summary;
+  const endpoint = summary?.inboundRoute || summary?.outboundRoute;
+  const metadata = [
+    summary?.operator === 'Unspecified' ? 'Operator not listed' : summary?.operator,
+    summary?.operatingHours,
+    summary?.totalStopCount ? `${summary.totalStopCount} stop entries` : undefined,
+  ].filter(Boolean);
+
+  return <article className="btg-directory-route" data-testid={`card-route-${route.code}`}>
+    <button className="btg-directory-route__open" type="button" onClick={() => onOpen(route)} data-testid={`button-open-route-${route.code}`}>
+      <span className="btg-directory-route__icon" aria-hidden="true"><BusFront size={20} /></span>
+      <span className="btg-directory-route__copy">
+        <span className="btg-directory-route__title">
+          <strong>{routeName(route)}</strong>
+          {summary?.frequent && <span className="btg-directory-route__frequent">Frequent</span>}
+        </span>
+        <span className="btg-directory-route__endpoint">{endpoint || 'Route endpoints not listed'}</span>
+        {metadata.length > 0 && <span className="btg-directory-route__meta">{metadata.join(' · ')}</span>}
+      </span>
+      {summary?.routeType && <span className="btg-directory-route__type">{summary.routeType}</span>}
+      <ChevronRight className="btg-directory-route__chevron" size={18} aria-hidden="true" />
     </button>
   </article>;
 }
@@ -302,7 +328,7 @@ export default function BusHome() {
   const listedStopEntries = stops.reduce((total, stop) => total + stop.entries.length, 0);
   const activeStop = stops.find((stop) => stop.name === selectedStop);
   const networkMetricLabel = (topic: string) => ({
-    'Total Unique Bus Lines': 'Bus routes',
+    'Total Unique Bus Lines': 'Unique bus lines',
     'BMTA Bus Lines (tagged)': 'BMTA routes',
     'Thai Smile Bus / TSB Lines (tagged)': 'Thai Smile Bus routes',
     'Unspecified Operator Lines': 'Operator not listed',
@@ -451,25 +477,42 @@ export default function BusHome() {
         </>}
       </section>}
 
-      {view === 'routes' && <section className="btg-view">
-          <header className="btg-section-head"><div><span className="btg-kicker">Route directory</span><h1>Bus Routes</h1><p>Search by route number, alternate number, route name, or operator.</p></div><strong className="btg-count">{filteredRoutes.length.toLocaleString()} routes</strong></header>
-        <div className="btg-directory-layout">
-          <div className="btg-directory-results">
-            <div className="btg-filters">
-              <label className="btg-search"><Search size={17} /><input type="search" value={routeQuery} onChange={(event) => { setRouteQuery(event.target.value); setRoutePage(1); }} placeholder="Search number, route name, or operator" data-testid="input-bus-directory-search" /></label>
-              <label><span className="sr-only">Filter by operator</span><select value={operator} onChange={(event) => { setOperator(event.target.value); setRoutePage(1); }} data-testid="select-bus-operator"><option>All operators</option>{operators.map((value) => <option key={value}>{value}</option>)}<option>Operator not listed</option></select></label>
+      {view === 'routes' && <section className="btg-view btg-routes-page" data-testid="bus-routes-page">
+        <header className="btg-routes-hero">
+          <div className="btg-routes-hero__content">
+            <span className="btg-kicker">Bangkok bus network</span>
+            <h1>Bus Routes</h1>
+            <p>Search and explore the bus routes listed for Bangkok.</p>
+            <form className="btg-routes-search" role="search" onSubmit={(event) => { event.preventDefault(); setRoutePage(1); }}>
+              <Search size={19} aria-hidden="true" />
+              <input type="search" value={routeQuery} onChange={(event) => { setRouteQuery(event.target.value); setRoutePage(1); }}
+                placeholder="Search any route, e.g. 1, 8, 511" aria-label="Search bus routes" data-testid="input-bus-directory-search" />
+              <button type="submit" data-testid="button-search-bus-directory"><span>Search</span><Search size={17} aria-hidden="true" /></button>
+            </form>
+          </div>
+          <strong className="btg-routes-hero__count">{filteredRoutes.length.toLocaleString()} route entries</strong>
+        </header>
+        <div className="btg-route-directory">
+          <div className="btg-route-directory__main">
+            <div className="btg-route-directory__filters">
+              <div className="btg-route-type-tabs" role="group" aria-label="Filter by route type">
+                <button type="button" aria-pressed={routeType === 'All route types'} className={routeType === 'All route types' ? 'is-selected' : ''} onClick={() => { setRouteType('All route types'); setRoutePage(1); }}>All routes</button>
+                {routeTypes.map((value) => <button type="button" key={value} aria-pressed={routeType === value} className={routeType === value ? 'is-selected' : ''} onClick={() => { setRouteType(value); setRoutePage(1); }}>
+                  {value.replace(/air-conditioned/i, 'Air conditioned').replace(/expressway/i, 'Express')}
+                </button>)}
+              </div>
+              <label className="btg-route-directory__operator">
+                <span className="sr-only">Filter by operator</span>
+                <select value={operator} onChange={(event) => { setOperator(event.target.value); setRoutePage(1); }} data-testid="select-bus-operator">
+                  <option>All operators</option>{operators.map((value) => <option key={value}>{value}</option>)}<option>Operator not listed</option>
+                </select>
+              </label>
             </div>
-             <div className="btg-route-type-tabs" role="group" aria-label="Filter by route type">
-               <button type="button" aria-pressed={routeType === 'All route types'} className={routeType === 'All route types' ? 'is-selected' : ''} onClick={() => { setRouteType('All route types'); setRoutePage(1); }}>All routes</button>
-               {routeTypes.map((value) => <button type="button" key={value} aria-pressed={routeType === value} className={routeType === value ? 'is-selected' : ''} onClick={() => { setRouteType(value); setRoutePage(1); }}>
-                 {value.replace(/air-conditioned/i, 'Air conditioned').replace(/expressway/i, 'Express')}
-               </button>)}
-             </div>
-            {visibleRoutes.length ? <div className="btg-route-list">{visibleRoutes.map((route) => <RouteCard key={route.code} route={route} onOpen={openRoute} />)}</div> :
+            {visibleRoutes.length ? <div className="btg-directory-route-list">{visibleRoutes.map((route) => <DirectoryRouteCard key={route.code} route={route} onOpen={openRoute} />)}</div> :
               <div className="btg-empty"><CircleHelp /><h3>No routes found</h3><p>Adjust the search or filters to see more routes.</p></div>}
             {visibleRoutes.length < filteredRoutes.length && <button className="btg-button btg-button--outline btg-load-more" type="button" onClick={() => setRoutePage((page) => page + 1)} data-testid="button-load-more-routes">Show next {Math.min(pageSize, filteredRoutes.length - visibleRoutes.length)} routes <ArrowDown size={16} /></button>}
           </div>
-          <aside className="btg-network-panel" aria-label="Bus network summary" data-testid="bus-network-summary">
+          <aside className="btg-network-panel btg-route-directory__summary" aria-label="Bus network summary" data-testid="bus-network-summary">
             <div className="btg-network-panel__heading"><span className="btg-kicker">Bangkok network</span><h2>At a glance</h2><p>Quick counts from the route and stop directory.</p></div>
             <dl className="btg-network-panel__metrics">
               {networkMetrics.map((row) => <div key={row.topic}><dt>{networkMetricLabel(row.topic)}</dt><dd>{row.value}</dd></div>)}
