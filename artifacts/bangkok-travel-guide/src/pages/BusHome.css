@@ -285,7 +285,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   border-radius: 7px;
   background:
     linear-gradient(90deg, #09264bf2 0%, #0c356bdc 53%, #0b3162a5 100%),
-    url('/bangkok-bus-hero.jpg') center 46% / cover;
+    url('/bangkok-bus-hero.jpg') center 68% / cover;
   box-shadow: 0 12px 28px #123d7118;
 }
 .btg-section-head::after { position: absolute; top: -105px; right: 5%; width: 260px; height: 260px; border: 1px solid #ffffff32; border-radius: 50%; box-shadow: 0 0 0 32px #ffffff0b; content: ''; pointer-events: none; }
@@ -334,8 +334,12 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
 }
 .btg-back,.btg-text-button { display: inline-flex; align-items: center; gap: 7px; padding: 7px 0; border: 0; background: transparent; color: var(--bus-blue-dark); cursor: pointer; font: 700 10px var(--bus-font); text-decoration: none; }
 .btg-back:hover,.btg-text-button:hover { color: var(--bus-navy); }
-.btg-filters { display: grid; grid-template-columns: minmax(0,1fr) minmax(160px,.29fr) minmax(170px,.31fr); gap: 9px; margin-bottom: 14px; }
+.btg-filters { display: grid; grid-template-columns: minmax(0,1fr) minmax(190px,.34fr); gap: 9px; margin-bottom: 12px; }
 .btg-filters select { width: 100%; min-height: 46px; padding: 0 12px; border: 1px solid var(--bus-line); border-radius: 5px; background: #fff; color: var(--bus-ink); font: 500 10px var(--bus-font); }
+.btg-route-type-tabs { display: flex; gap: 7px; overflow-x: auto; margin: 0 0 14px; padding: 1px 0 5px; scrollbar-width: thin; }
+.btg-route-type-tabs button { flex: none; min-height: 31px; padding: 0 12px; border: 1px solid #d3dfec; border-radius: 18px; background: #fff; color: #526a82; cursor: pointer; font: 700 9px var(--bus-font); white-space: nowrap; transition: border-color .18s,background .18s,color .18s; }
+.btg-route-type-tabs button:hover { border-color: #8eafd5; color: var(--bus-blue-dark); }
+.btg-route-type-tabs button.is-selected { border-color: var(--bus-blue); background: var(--bus-blue); color: #fff; }
 .btg-route-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
 .btg-route-card { min-width: 0; overflow: hidden; border: 1px solid var(--bus-line); border-radius: 6px; background: #fff; box-shadow: 0 3px 12px #113b6b08; transition: transform .18s,border-color .18s,box-shadow .18s; }
 .btg-route-card:hover { transform: translateY(-2px); border-color: #9dbce0; box-shadow: 0 10px 22px #113b6b12; }
@@ -346,17 +350,19 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
 .btg-route-card__open > strong { margin-top: 10px; color: var(--bus-ink); font-size: 12px; }
 .btg-route-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 4px; color: var(--bus-muted); font-size: 9px; }
 .btg-route-card__meta i { width: 3px; height: 3px; border-radius: 50%; background: #9cabb9; }
+.btg-route-card__line { display: flex; min-width: 0; align-items: baseline; margin-top: 5px; color: #526a82; font-size: 9px; line-height: 1.45; }
+.btg-route-card__line span { min-width: 0; overflow-wrap: break-word; word-break: normal; }
 .btg-route-card__foot { display: flex; align-items: center; justify-content: space-between; margin-top: 11px; padding-top: 8px; border-top: 1px solid #e8eef4; color: #71869b; font-size: 8px; }
 .btg-route-card__foot svg { color: var(--bus-blue); }
 .btg-load-more { display: flex; width: fit-content; margin: 16px auto 0; }
 .btg-directory-layout { display: grid; grid-template-columns: minmax(0,1.55fr) minmax(250px,.7fr); gap: 17px; align-items: start; }
 .btg-directory-results { min-width: 0; }
 .btg-directory-results .btg-route-list { grid-template-columns: 1fr; }
-.btg-directory-results .btg-route-card__open { grid-template-columns: minmax(50px,auto) minmax(0,1fr) auto; align-items: center; column-gap: 13px; row-gap: 4px; padding: 12px 14px; }
-.btg-directory-results .btg-route-card__top { grid-row: span 2; }
+.btg-directory-results .btg-route-card__open { grid-template-columns: minmax(50px,auto) minmax(0,1fr) auto; align-items: center; column-gap: 13px; row-gap: 2px; padding: 12px 14px; }
+.btg-directory-results .btg-route-card__top { grid-column: 1; grid-row: 1 / span 4; }
 .btg-directory-results .btg-route-card__open > strong { margin: 0; }
-.btg-directory-results .btg-route-card__meta { grid-column: 2; margin-top: 0; }
-.btg-directory-results .btg-route-card__foot { grid-column: 3; grid-row: 1 / span 2; gap: 9px; margin: 0; padding: 0; border: 0; white-space: nowrap; }
+.btg-directory-results .btg-route-card__meta,.btg-directory-results .btg-route-card__line { grid-column: 2; margin-top: 0; }
+.btg-directory-results .btg-route-card__foot { grid-column: 3; grid-row: 1 / span 4; gap: 9px; margin: 0; padding: 0; border: 0; white-space: nowrap; }
 .btg-network-panel,.btg-stop-panel,.btg-results-summary { padding: 20px; border: 1px solid #d3e0ed; border-radius: 7px; background: #fff; box-shadow: 0 8px 24px #123d710a; }
 .btg-network-panel { position: sticky; top: 68px; }
 .btg-network-panel__heading { padding-bottom: 14px; border-bottom: 1px solid #e3ebf3; }
@@ -399,6 +405,10 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
 .btg-stop-panel__counts > div { padding: 12px; border-radius: 5px; background: #eaf2fb; }
 .btg-stop-panel__counts dt { color: var(--bus-muted); font-size: 8px; }
 .btg-stop-panel__counts dd { margin: 3px 0 0; color: var(--bus-blue-dark); font: 500 17px var(--bus-mono); }
+.btg-stop-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin: -5px 0 18px; }
+.btg-stop-stats > div { display: flex; min-height: 62px; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid #d7e2ef; border-radius: 7px; background: #fff; box-shadow: 0 4px 12px #123d7108; }
+.btg-stop-stats strong { color: var(--bus-blue-dark); font: 500 17px var(--bus-mono); font-variant-numeric: tabular-nums; }
+.btg-stop-stats span { color: var(--bus-muted); font-size: 9px; }
 
 /* Search results: journey endpoint bar plus purposeful route match rows. */
 .btg-results-layout { display: grid; grid-template-columns: minmax(240px,.72fr) minmax(0,1.45fr); gap: 16px; align-items: start; }
@@ -414,6 +424,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
 .btg-result__route h3 { margin: 0 0 3px; font-size: 13px; }
 .btg-result__route p { margin: 0; color: var(--bus-muted); font-size: 10px; }
 .btg-direction-tag { padding: 5px 9px; border: 1px solid #c9dff0; border-radius: 4px; background: #eaf3fb; color: #23658d; font-size: 9px; font-weight: 800; }
+.btg-direction-tag.is-available { border-color: #b7e4d4; background: #e4f6ee; color: #137149; }
 .btg-result__stops { display: flex; align-items: center; gap: 11px; color: var(--bus-ink); font-size: 11px; font-weight: 700; }
 .btg-result__stops > span { display: grid; min-width: 0; gap: 3px; }
 .btg-result__stops small { color: var(--bus-muted); font: 500 9px var(--bus-mono); letter-spacing: .05em; }
@@ -426,10 +437,24 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
 .btg-fare-notice { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 17px; padding: 13px 15px; border: 1px solid #c5daed; border-left: 4px solid var(--bus-cyan); border-radius: 5px; background: #e9f3fb; color: #245777; }
 .btg-fare-notice svg { flex: none; margin-top: 1px; color: var(--bus-blue); }
 .btg-fare-notice p { margin: 0; font-size: 10px; line-height: 1.6; }
+.btg-fare-tabs { display: flex; gap: 7px; overflow-x: auto; margin: 0 0 15px; padding: 1px 0 5px; border-bottom: 1px solid #dbe5f1; scrollbar-width: thin; }
+.btg-fare-tabs button { flex: none; min-height: 34px; padding: 0 13px; border: 1px solid transparent; border-radius: 18px; background: #fff; color: #536c85; cursor: pointer; font: 700 9px var(--bus-font); white-space: nowrap; transition: background .18s,color .18s,border-color .18s; }
+.btg-fare-tabs button:hover { border-color: #bed2e8; color: var(--bus-blue-dark); }
+.btg-fare-tabs button.is-selected { border-color: var(--bus-blue); background: var(--bus-blue); color: #fff; }
+.btg-fare-panel { min-height: 120px; }
+.btg-fare-content.is-fare-guide { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(280px,.8fr); gap: 20px; align-items: start; }
 .btg-fare-groups { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; align-items: start; }
+.btg-fare-groups.is-stacked { grid-template-columns: 1fr; }
 .btg-fare-group { min-width: 0; }
 .btg-fare-group:nth-child(3) { grid-column: 1/-1; }
 .btg-fare-group > h2 { margin: 0 0 9px; color: var(--bus-navy); font: 600 25px/1.1 var(--bus-display); }
+.btg-operator-cards { display: grid; gap: 10px; padding: 17px; border: 1px solid var(--bus-line); border-radius: 7px; background: #fff; box-shadow: 0 5px 16px #123d7108; }
+.btg-operator-cards > h2 { margin: 0 0 2px; color: var(--bus-navy); font: 600 20px/1.1 var(--bus-display); }
+.btg-operator-card { display: grid; grid-template-columns: 65px minmax(0,1fr); align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #e5edf4; }
+.btg-operator-card__mark { display: grid; min-height: 53px; place-items: center; padding: 6px; border: 1px solid #d8e5f1; border-radius: 6px; background: #f2f7fd; color: var(--bus-blue-dark); font: 800 10px var(--bus-font); text-align: center; }
+.btg-operator-card h3 { margin: 0 0 4px; color: var(--bus-ink); font-size: 11px; }
+.btg-operator-card p { margin: 0 0 4px; color: var(--bus-copy); font-size: 9px; line-height: 1.45; }
+.btg-operator-card small { color: var(--bus-muted); font-size: 8px; line-height: 1.4; }
 .btg-guide-table-wrap { overflow-x: auto; border: 1px solid var(--bus-line); border-radius: 5px; background: #fff; }
 .btg-guide-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 10px; }
 .btg-guide-table thead { background: var(--bus-navy); color: #fff; }
@@ -461,7 +486,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   .btg-hero { min-height: 0; grid-template-columns: 1fr; gap: 27px; }
   .btg-hero__copy { max-width: 660px; }
   .btg-journey-form { max-width: none; }
-  .btg-directory-layout,.btg-stop-layout,.btg-results-layout,.btg-fare-groups { grid-template-columns: 1fr; }
+  .btg-directory-layout,.btg-stop-layout,.btg-results-layout,.btg-fare-groups,.btg-fare-content.is-fare-guide { grid-template-columns: 1fr; }
   .btg-network-panel,.btg-stop-panel,.btg-results-summary { position: static; }
   .btg-fare-group:nth-child(3) { grid-column: auto; }
 }
@@ -512,6 +537,10 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   .btg-section-head--results :is(h1,h2) { font-size: 24px; }
   .btg-section-head--results .btg-count { margin: 2px 0 0; white-space: nowrap; }
   .btg-filters { grid-template-columns: 1fr; }
+  .btg-stop-stats { gap: 6px; }
+  .btg-stop-stats > div { min-height: 58px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 8px; }
+  .btg-stop-stats strong { font-size: 13px; }
+  .btg-stop-stats span { font-size: 8px; }
   .btg-route-list,.btg-stop-list { grid-template-columns: 1fr; }
   .btg-result { grid-template-columns: minmax(0,1fr) auto; gap: 12px 8px; padding: 15px; }
   .btg-result__route { grid-column: 1; }
@@ -520,8 +549,12 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   .btg-result__stops > span { flex: 1 1 120px; }
   .btg-result__meta { grid-column: 1/-1; justify-content: flex-end; }
   .btg-result__meta button { padding: 9px 12px; border-radius: 6px; background: var(--bus-blue); color: #fff; }
-  .btg-directory-results .btg-route-card__open { grid-template-columns: auto minmax(0,1fr); }
-  .btg-directory-results .btg-route-card__foot { grid-column: 2; grid-row: 3; justify-content: flex-start; margin-top: 6px; }
+  .btg-directory-results .btg-route-card__open { grid-template-columns: auto minmax(0,1fr); align-items: start; }
+  .btg-directory-results .btg-route-card__top { grid-column: 1; grid-row: 1 / span 4; }
+  .btg-directory-results .btg-route-card__open > strong,
+  .btg-directory-results .btg-route-card__meta,
+  .btg-directory-results .btg-route-card__line { grid-column: 2; }
+  .btg-directory-results .btg-route-card__foot { grid-column: 2; grid-row: auto; justify-content: flex-start; margin-top: 6px; }
   .btg-stop-service { grid-template-columns: auto minmax(0,1fr) auto; }
   .btg-stop-service > small { grid-column: 2; }
   .btg-stop-service button,.btg-stop-service a { grid-row: 1 / span 2; }

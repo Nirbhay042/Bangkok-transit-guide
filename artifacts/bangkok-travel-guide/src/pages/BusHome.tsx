@@ -44,13 +44,13 @@ function groupGuideRows(rows: GuideRow[]): GuideGroup[] {
 
 function RouteCard({ route, onOpen }: { route: BusRoute; onOpen: (route: BusRoute) => void }) {
   const summary = route.summary;
+  const routePreview = summary?.inboundRoute || summary?.outboundRoute;
   return <article className="btg-route-card" data-testid={`card-route-${route.code}`}>
     <button className="btg-route-card__open" type="button" onClick={() => onOpen(route)} data-testid={`button-open-route-${route.code}`}>
       <span className="btg-route-card__top"><b>{route.code}</b>{summary?.frequent && <span>Frequent</span>}</span>
       <strong>{routeName(route)}</strong>
       <span className="btg-route-card__meta">{notListed(summary?.alternateNumber)} <i /> {notListed(summary?.operator)}</span>
-      {summary?.inboundRoute && <span className="btg-route-card__line"><small>INBOUND</small><span>{summary.inboundRoute}</span></span>}
-      {summary?.outboundRoute && <span className="btg-route-card__line"><small>OUTBOUND</small><span>{summary.outboundRoute}</span></span>}
+      {routePreview && <span className="btg-route-card__line"><span>{routePreview}</span></span>}
       <span className="btg-route-card__foot">View route details <ArrowUpRight size={15} /></span>
     </button>
   </article>;
@@ -224,7 +224,33 @@ export default function BusHome() {
   const routeTypes = [...new Set(data.routes.map((route) => route.summary?.routeType).filter((value): value is string => Boolean(value)))].sort();
   const operators = [...new Set(data.routes.map((route) => route.summary?.operator).filter((value): value is string => Boolean(value) && value !== 'Unspecified'))].sort();
   const networkOverview = guideGroups.find((group) => group.title.includes('DATASET SUMMARY'));
-  const operatorGuide = guideGroups.filter((group) => /BMTA|THAI SMILE BUS|GENERAL BUS GUIDE/i.test(group.title));
+  const operatorGuide = guideGroups.filter((group) => /BMTA|THAI SMILE BUS|GENERAL BUS GUIDE|DATA AVAILABILITY NOTES/i.test(group.title));
+  const fareTabs: { id: FareTab; label: string }[] = [
+    { id: 'fares', label: 'Fare Guide' },
+    { id: 'operators', label: 'Operators' },
+    { id: 'tickets', label: 'Ticket Info' },
+    { id: 'notes', label: 'Important Notes' },
+  ];
+  const visibleFareGroups = operatorGuide.map((group) => ({
+    ...group,
+    rows: group.rows.filter((row) => {
+      if (fareTab === 'fares') return /fare|baht|cap/i.test(row.topic);
+      if (fareTab === 'operators') return /operator type/i.test(row.topic);
+      if (fareTab === 'tickets') return /ticket|advance|pass|card/i.test(row.topic);
+      return !/fare|baht|cap|operator type|ticket|advance|pass|card/i.test(row.topic);
+    }),
+  })).filter((group) => group.rows.length > 0);
+  const fareOperatorCards = operatorGuide
+    .filter((group) => /BMTA|THAI SMILE BUS/i.test(group.title))
+    .map((group) => {
+      const operatorRow = group.rows.find((row) => /operator type/i.test(row.topic));
+      return {
+        name: group.title.includes('BMTA') ? 'BMTA' : 'Thai Smile Bus',
+        mark: group.title.includes('BMTA') ? 'BMTA' : 'TSB',
+        type: operatorRow?.value ?? '',
+        details: operatorRow?.notes ?? '',
+      };
+    });
   const networkMetrics = networkOverview?.rows ?? [];
   const listedStopEntries = stops.reduce((total, stop) => total + stop.entries.length, 0);
   const activeStop = stops.find((stop) => stop.name === selectedStop);
@@ -289,21 +315,13 @@ export default function BusHome() {
         : <>
           <header className="btg-section-head btg-section-head--results"><div><h1><Search size={21} aria-hidden="true" /> Search Results</h1>
           <p className="btg-result-query"><span>{journey.from}</span><ArrowRight size={15} aria-hidden="true" /><span>{journey.to}</span></p></div><strong className="btg-count">{matches.length} {matches.length === 1 ? 'route' : 'routes'}</strong></header>
-         {matches.length ? <div className="btg-results-layout">
-           <aside className="btg-results-summary" aria-label="Journey endpoints">
-             <span className="btg-kicker">Your journey</span>
-             <div className="btg-results-summary__stop"><small>FROM</small><strong>{journey.from}</strong></div>
-             <div className="btg-results-summary__connector" aria-hidden="true" />
-             <div className="btg-results-summary__stop"><small>TO</small><strong>{journey.to}</strong></div>
-             <p>{matches.length} listed {matches.length === 1 ? 'route direction' : 'route directions'} match the stop order.</p>
-           </aside>
-           <div className="btg-results">{matches.map(({ route, direction, fromStop, toStop }, index) => <article className="btg-result" key={`${route.code}-${direction}-${index}`} data-testid={`result-bus-${route.code}-${directionSlug(direction)}`}>
+          {matches.length ? <div className="btg-results">{matches.map(({ route, direction, fromStop, toStop }, index) => <article className="btg-result" key={`${route.code}-${direction}-${index}`} data-testid={`result-bus-${route.code}-${directionSlug(direction)}`}>
           <div className="btg-result__route"><span className="btg-number">{route.code}</span><div><h3>{routeName(route)}</h3><p>{notListed(route.summary?.operator)} · {direction}</p></div></div>
-           <span className="btg-direction-tag">{route.summary?.routeType || 'Route match'}</span>
+            <span className="btg-direction-tag is-available">Available</span>
           <div className="btg-result__stops"><span><small>FROM · {fromStop.sequence}</small>{fromStop.name}</span><ArrowRight size={17} /><span><small>TO · {toStop.sequence}</small>{toStop.name}</span></div>
           <div className="btg-result__meta"><button type="button" onClick={() => openRoute(route)} data-testid={`button-result-details-${route.code}-${directionSlug(direction)}`}>View route details <ArrowUpRight size={14} /></button></div>
-         </article>)}</div>
-         </div> : <div className="btg-empty btg-empty--large" data-testid="status-no-bus-journey-results"><CircleHelp /><h3>No matching route found</h3><p>No listed route includes both stops in the same direction, with the origin first.</p></div>}
+          </article>)}</div>
+          : <div className="btg-empty btg-empty--large" data-testid="status-no-bus-journey-results"><CircleHelp /><h3>No matching route found</h3><p>No listed route includes both stops in the same direction, with the origin first.</p></div>}
         </>}
       </section>}
 
@@ -314,8 +332,13 @@ export default function BusHome() {
             <div className="btg-filters">
               <label className="btg-search"><Search size={17} /><input type="search" value={routeQuery} onChange={(event) => { setRouteQuery(event.target.value); setRoutePage(1); }} placeholder="Search number, route name, or operator" data-testid="input-bus-directory-search" /></label>
               <label><span className="sr-only">Filter by operator</span><select value={operator} onChange={(event) => { setOperator(event.target.value); setRoutePage(1); }} data-testid="select-bus-operator"><option>All operators</option>{operators.map((value) => <option key={value}>{value}</option>)}<option>Operator not listed</option></select></label>
-              <label><span className="sr-only">Filter by route type</span><select value={routeType} onChange={(event) => { setRouteType(event.target.value); setRoutePage(1); }} data-testid="select-bus-route-type"><option>All route types</option>{routeTypes.map((value) => <option key={value}>{value}</option>)}</select></label>
             </div>
+             <div className="btg-route-type-tabs" role="group" aria-label="Filter by route type">
+               <button type="button" aria-pressed={routeType === 'All route types'} className={routeType === 'All route types' ? 'is-selected' : ''} onClick={() => { setRouteType('All route types'); setRoutePage(1); }}>All routes</button>
+               {routeTypes.map((value) => <button type="button" key={value} aria-pressed={routeType === value} className={routeType === value ? 'is-selected' : ''} onClick={() => { setRouteType(value); setRoutePage(1); }}>
+                 {value.replace(/air-conditioned/i, 'Air conditioned').replace(/expressway/i, 'Express')}
+               </button>)}
+             </div>
             {visibleRoutes.length ? <div className="btg-route-list">{visibleRoutes.map((route) => <RouteCard key={route.code} route={route} onOpen={openRoute} />)}</div> :
               <div className="btg-empty"><CircleHelp /><h3>No routes found</h3><p>Adjust the search or filters to see more routes.</p></div>}
             {visibleRoutes.length < filteredRoutes.length && <button className="btg-button btg-button--outline btg-load-more" type="button" onClick={() => setRoutePage((page) => page + 1)} data-testid="button-load-more-routes">Show next {Math.min(pageSize, filteredRoutes.length - visibleRoutes.length)} routes <ArrowDown size={16} /></button>}
@@ -331,6 +354,11 @@ export default function BusHome() {
 
       {view === 'stops' && <section className="btg-view">
         <header className="btg-section-head"><div><span className="btg-kicker">Stop directory</span><h1>Bus Stops</h1><p>Find a stop to see its listed routes and direction.</p></div><strong className="btg-count">{filteredStops.length.toLocaleString()} stops</strong></header>
+        <div className="btg-stop-stats" aria-label="Bus network counts">
+          <div><strong>{stops.length.toLocaleString()}</strong><span>Bus stops</span></div>
+          <div><strong>{data.routes.length.toLocaleString()}</strong><span>Bus routes</span></div>
+          <div><strong>{listedStopEntries.toLocaleString()}</strong><span>Stop entries</span></div>
+        </div>
         <div className="btg-stop-layout">
           <div className="btg-stop-index">
             <label className="btg-search btg-stop-search"><Search size={17} /><input type="search" value={stopQuery} onChange={(event) => { setStopQuery(event.target.value); setStopPage(1); }} placeholder="Search stop name or route code" data-testid="input-bus-stop-search" /></label>
@@ -368,20 +396,37 @@ export default function BusHome() {
       {view === 'fares' && <section className="btg-view">
         <header className="btg-section-head"><div><span className="btg-kicker">Fares & operators</span><h1>Fares & Operators</h1><p>Operator fares, tickets, and passenger guidance.</p></div></header>
         <div className="btg-fare-notice"><ShieldCheck size={19} /><p>Fares are operator guidance; the directory does not list a fare for every route.</p></div>
-        <div className="btg-fare-groups">{operatorGuide.map((group, groupIndex) => {
+        <div className="btg-fare-tabs" role="tablist" aria-label="Fare and operator information">
+          {fareTabs.map((tab) => <button type="button" role="tab" id={`btg-fare-tab-${tab.id}`} aria-selected={fareTab === tab.id}
+            aria-controls="btg-fare-panel" className={fareTab === tab.id ? 'is-selected' : ''} key={tab.id}
+            onClick={() => setFareTab(tab.id)}>{tab.label}</button>)}
+        </div>
+        <div className="btg-fare-panel" role="tabpanel" id="btg-fare-panel" aria-labelledby={`btg-fare-tab-${fareTab}`}>
+        <div className={`btg-fare-content${fareTab === 'fares' ? ' is-fare-guide' : ''}`}>
+        <div className={`btg-fare-groups${fareTab === 'fares' ? ' is-stacked' : ''}`}>{visibleFareGroups.map((group, groupIndex) => {
           const title = group.title.includes('BMTA') ? 'BMTA'
             : group.title.includes('THAI SMILE') ? 'Thai Smile Bus'
-              : 'Passenger guide';
+              : group.title.includes('DATA AVAILABILITY') ? 'Trip details'
+                : 'Passenger guide';
           return <section className="btg-fare-group" key={group.title} aria-labelledby={`bus-fares-group-${groupIndex}`}>
             <h2 id={`bus-fares-group-${groupIndex}`}>{title}</h2>
             <div className="btg-guide-table-wrap"><table className="btg-guide-table">
-              <thead><tr><th scope="col">Topic</th><th scope="col">Value</th><th scope="col">Notes</th></tr></thead>
+              <thead><tr><th scope="col">Item</th><th scope="col">Details</th><th scope="col">Notes</th></tr></thead>
               <tbody>{group.rows.map((row, index) => <tr key={`${row.topic}-${index}`} data-testid={`row-operator-guide-${groupIndex}-${index}`}>
-                <th scope="row">{notListed(row.topic)}</th><td data-label="Value">{notListed(row.value)}</td><td data-label="Notes">{notListed(row.notes)}</td>
+                <th scope="row">{notListed(row.topic)}</th><td data-label="Details">{notListed(row.value)}</td><td data-label="Notes">{notListed(row.notes)}</td>
               </tr>)}</tbody>
             </table></div>
           </section>;
         })}</div>
+        {fareTab === 'fares' && <aside className="btg-operator-cards" aria-label="Bus operators">
+          <h2>Operators</h2>
+          {fareOperatorCards.map((card) => <article className="btg-operator-card" key={card.mark}>
+            <span className="btg-operator-card__mark">{card.mark}</span>
+            <div><h3>{card.name}</h3><p>{card.type}</p><small>{card.details}</small></div>
+          </article>)}
+        </aside>}
+        </div>
+        </div>
       </section>}
     </div>
   </AppShell>;
