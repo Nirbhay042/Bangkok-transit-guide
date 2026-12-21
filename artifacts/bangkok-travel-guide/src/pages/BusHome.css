@@ -568,6 +568,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
 .btg-routes-search input:focus { border: 0 !important; border-color: transparent !important; outline: none !important; box-shadow: none !important; }
 .btg-routes-search input:focus-visible { outline: 2px solid var(--bus-blue) !important; outline-offset: 2px; }
 .btg-routes-search.has-query input { background: #f1f5ff !important; color: var(--bus-ink); -webkit-text-fill-color: var(--bus-ink); }
+.btg-routes-search input:disabled { cursor: not-allowed; opacity: .55; }
 .btg-routes-search.has-query > svg { visibility: visible; }
 .btg-routes-search button {
   position: absolute;
@@ -587,6 +588,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
 .btg-routes-search button svg { display: none; }
 .btg-routes-search button:hover { background: #075af018; }
 .btg-routes-search button:focus-visible { outline: 2px solid #075af0; outline-offset: 2px; }
+.btg-routes-search button:disabled { cursor: not-allowed; opacity: .55; }
 .btg-route-directory { display: grid; grid-template-columns: minmax(0,1.45fr) minmax(260px,.75fr); gap: 18px; align-items: start; }
 .btg-route-directory__main { min-width: 0; }
 .btg-place-search {
@@ -606,8 +608,9 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
 .btg-place-search__heading > span:last-child { display: grid; min-width: 0; gap: 3px; }
 .btg-place-search__heading strong { color: #132744; font-size: 14px; font-weight: 800; line-height: 1.3; }
 .btg-place-search__heading small { color: #60758c; font-size: 10px; line-height: 1.4; }
-.btg-place-search__control { display: flex; min-width: 0; align-items: center; gap: 6px; padding: 4px; border: 1px solid #d5e1f1; border-radius: 11px; background: #f8faff; }
+.btg-place-search__control { position: relative; display: flex; min-width: 0; align-items: center; gap: 6px; padding: 4px; border: 1px solid #d5e1f1; border-radius: 11px; background: #f8faff; }
 .btg-place-search__control:focus-within { border-color: #1769dc; box-shadow: 0 0 0 3px #1769dc19; }
+.btg-place-search__control.has-suggestions { z-index: 30; }
 .btg-place-search__control input { width: 100%; min-width: 0; min-height: 38px; padding: 0 10px; border: 0; outline: 0; background: transparent; color: #152640; font: 500 12px var(--bus-font); }
 .btg-place-search__control input:focus,
 .btg-place-search__control input:focus-visible { border: 0 !important; border-color: transparent !important; outline: none !important; outline-color: transparent !important; box-shadow: none !important; }
@@ -617,6 +620,19 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
 .btg-place-search__control > button:focus-visible { outline: 2px solid #075af0; outline-offset: 2px; }
 .btg-place-search__control > .btg-place-search__clear { width: 34px; padding: 0; border: 0; background: transparent; color: #71849a; }
 .btg-place-search__control > .btg-place-search__clear:hover { background: #eaf1fb; color: #075af0; }
+.btg-place-search__control input:disabled { cursor: not-allowed; opacity: .55; }
+.btg-place-search__control > button:disabled { cursor: not-allowed; opacity: .55; }
+.btg-place-search__suggestions { position: absolute; z-index: 40; top: calc(100% + 7px); right: -1px; left: -1px; max-height: 280px; overflow-y: auto; margin: 0; padding: 6px; border: 1px solid #d5e1f1; border-radius: 12px; background: #fff; box-shadow: 0 14px 32px #102b4a24; list-style: none; }
+.btg-place-search__suggestion { display: flex; width: 100%; min-height: 46px; align-items: center; gap: 10px; padding: 8px 10px; border: 0; border-radius: 8px; background: #fff; color: #253b58; cursor: pointer; text-align: left; font: 600 12px/1.35 var(--bus-font); }
+.btg-place-search__suggestion > svg { flex: none; color: var(--bus-blue); }
+.btg-place-search__suggestion > span { display: grid; min-width: 0; gap: 2px; }
+.btg-place-search__suggestion strong { overflow-wrap: anywhere; color: #152640; font-size: 12px; }
+.btg-place-search__suggestion small { color: #71849a; font-size: 10px; font-weight: 500; }
+.btg-place-search__suggestion:hover,
+.btg-place-search__suggestion:focus-visible,
+.btg-place-search__suggestion[aria-selected="true"] { outline: none; background: #eff6ff; }
+.btg-place-search__empty { padding: 12px 10px; color: #64758a; font-size: 12px; }
+.btg-search-conflict { grid-column: 1 / -1; margin: 0; color: #8a4b18; font: 600 11px/1.45 var(--bus-font); }
 .btg-route-directory__filters { display: flex; align-items: center; gap: 10px; margin: 0 0 13px; }
 .btg-route-directory .btg-route-type-tabs { min-width: 0; flex: 1; margin: 0; }
 .btg-routes-page .btg-route-type-tabs button { min-height: 36px; padding: 0 13px; border-color: #d5e1f1; background: #ffffffc9; color: #314761; font-size: 11px; }

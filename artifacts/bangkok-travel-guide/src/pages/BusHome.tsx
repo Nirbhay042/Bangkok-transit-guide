@@ -151,6 +151,8 @@ export default function BusHome() {
   const [activeBusNumberOptionIndex, setActiveBusNumberOptionIndex] = useState(-1);
   const [routeQuery, setRouteQuery] = useState('');
   const [placeQuery, setPlaceQuery] = useState('');
+  const [openPlaceSuggestions, setOpenPlaceSuggestions] = useState(false);
+  const [activePlaceSuggestionIndex, setActivePlaceSuggestionIndex] = useState(-1);
   const [recentSearchHistory, setRecentSearchHistory] = useState(readRecentSearchHistory);
   const [operator, setOperator] = useState('All operators');
   const [routeType, setRouteType] = useState('All route types');
@@ -239,6 +241,10 @@ export default function BusHome() {
     const recentKeys = new Set(recent.map((stop) => normalize(stop.name)));
     return [...recent, ...matching.filter((stop) => !recentKeys.has(normalize(stop.name)))].slice(0, 8);
   }, [recentSearchHistory.toStops, stops, to]);
+  const placeSuggestions = useMemo(() => {
+    const query = normalize(placeQuery);
+    return query ? stops.filter((stop) => normalize(stop.name).includes(query)).slice(0, 8) : [];
+  }, [placeQuery, stops]);
   const busNumberSuggestions = useMemo<BusNumberSuggestion[]>(() => {
     const query = busNumber.trim().toLocaleLowerCase();
     const routes = data?.routes ?? [];
@@ -292,6 +298,8 @@ export default function BusHome() {
       return queryMatch && placeMatch && operatorMatch && (routeType === 'All route types' || summary?.routeType === routeType);
     });
   }, [data, placeQuery, routeQuery, operator, routeType]);
+  const routeSearchBlocked = Boolean(placeQuery.trim());
+  const placeSearchBlocked = Boolean(routeQuery.trim());
   const numberResults = useMemo(() => {
     const query = searchQuery.trim().toLocaleLowerCase();
     return (data?.routes ?? []).filter((route) => !query
@@ -331,6 +339,34 @@ export default function BusHome() {
     setOpenBusNumberPicker(false);
     setActiveBusNumberOptionIndex(-1);
     setBusNumberError('');
+  };
+  const choosePlaceSuggestion = (name: string) => {
+    setPlaceQuery(name);
+    setOpenPlaceSuggestions(false);
+    setActivePlaceSuggestionIndex(-1);
+    setRoutePage(1);
+    setLocation(`/bus/routes?place=${encodeURIComponent(name)}`);
+  };
+  const handlePlaceSuggestionKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'ArrowDown' && placeSuggestions.length) {
+      event.preventDefault();
+      setOpenPlaceSuggestions(true);
+      setActivePlaceSuggestionIndex((index) => Math.min(index + 1, placeSuggestions.length - 1));
+    } else if (event.key === 'ArrowUp' && placeSuggestions.length) {
+      event.preventDefault();
+      setOpenPlaceSuggestions(true);
+      setActivePlaceSuggestionIndex((index) => Math.max(index - 1, 0));
+    } else if (event.key === 'Enter' && openPlaceSuggestions && placeSuggestions.length) {
+      const exactIndex = placeSuggestions.findIndex((stop) => normalize(stop.name) === normalize(placeQuery));
+      const selectedIndex = activePlaceSuggestionIndex >= 0 ? activePlaceSuggestionIndex : exactIndex;
+      if (selectedIndex >= 0) {
+        event.preventDefault();
+        choosePlaceSuggestion(placeSuggestions[selectedIndex]!.name);
+      }
+    } else if (event.key === 'Escape') {
+      setOpenPlaceSuggestions(false);
+      setActivePlaceSuggestionIndex(-1);
+    }
   };
   const clearStop = (direction: Exclude<StopPicker, null>) => {
     if (direction === 'from') setFrom('');
@@ -826,37 +862,69 @@ export default function BusHome() {
             <p>Search and explore the bus routes listed for Bangkok.</p>
             <form className={`btg-routes-search${routeQuery ? ' has-query' : ''}`} role="search" onSubmit={(event) => {
               event.preventDefault();
+              if (routeSearchBlocked) return;
               setPlaceQuery('');
               setRoutePage(1);
               const query = routeQuery.trim();
               setLocation(query ? `/bus/routes?query=${encodeURIComponent(query)}` : '/bus/routes');
             }}>
               <Search size={19} aria-hidden="true" />
-              <input type="search" value={routeQuery} onChange={(event) => { setRouteQuery(event.target.value); setPlaceQuery(''); setRoutePage(1); }}
-                placeholder="Search any route, e.g. 1, 8, 511" aria-label="Search bus routes" data-testid="input-bus-directory-search" />
-              <button type="submit" data-testid="button-search-bus-directory"><span>Search</span><Search size={17} aria-hidden="true" /></button>
+              <input type="search" value={routeQuery} disabled={routeSearchBlocked} onChange={(event) => {
+                const nextQuery = event.target.value;
+                setRouteQuery(nextQuery);
+                setRoutePage(1);
+                if (!nextQuery.trim()) setLocation('/bus/routes');
+              }} placeholder="Search any route, e.g. 1, 8, 511" aria-label="Search bus routes"
+                aria-describedby={routeSearchBlocked ? 'btg-route-search-conflict' : undefined} data-testid="input-bus-directory-search" />
+              <button type="submit" disabled={routeSearchBlocked} data-testid="button-search-bus-directory"><span>Search</span><Search size={17} aria-hidden="true" /></button>
             </form>
+            {routeSearchBlocked && <p className="btg-search-conflict" id="btg-route-search-conflict" role="status">Pehle Search by place clear karein.</p>}
           </div>
         </header>
         <form className="btg-place-search" role="search" onSubmit={(event) => {
           event.preventDefault();
+          if (placeSearchBlocked) return;
           const place = placeQuery.trim();
           setPlaceQuery(place);
-          setRouteQuery('');
           setRoutePage(1);
+          setOpenPlaceSuggestions(false);
           setLocation(place ? `/bus/routes?place=${encodeURIComponent(place)}` : '/bus/routes');
         }}>
           <div className="btg-place-search__heading">
             <span className="btg-place-search__icon" aria-hidden="true"><MapPin size={18} /></span>
             <span><strong>Search by place</strong><small>Find bus lines that stop at a location</small></span>
           </div>
-          <div className="btg-place-search__control">
-            <input type="search" value={placeQuery} onChange={(event) => { setPlaceQuery(event.target.value); setRouteQuery(''); setRoutePage(1); }}
+          <div className={`btg-place-search__control${openPlaceSuggestions && placeQuery.trim() && !placeSearchBlocked ? ' has-suggestions' : ''}`}>
+            <input type="search" value={placeQuery} disabled={placeSearchBlocked} role="combobox" aria-autocomplete="list"
+              aria-expanded={openPlaceSuggestions && Boolean(placeQuery.trim()) && !placeSearchBlocked}
+              aria-controls="btg-place-search-suggestions"
+              aria-activedescendant={activePlaceSuggestionIndex >= 0 ? `btg-place-suggestion-${activePlaceSuggestionIndex}` : undefined}
+              aria-describedby={placeSearchBlocked ? 'btg-place-search-conflict' : undefined}
+              onFocus={() => { if (placeQuery.trim() && !placeSearchBlocked) setOpenPlaceSuggestions(true); }}
+              onBlur={() => { setOpenPlaceSuggestions(false); setActivePlaceSuggestionIndex(-1); }}
+              onKeyDown={handlePlaceSuggestionKeyDown}
+              onChange={(event) => {
+                const nextQuery = event.target.value;
+                setPlaceQuery(nextQuery);
+                setRoutePage(1);
+                setActivePlaceSuggestionIndex(-1);
+                setOpenPlaceSuggestions(Boolean(nextQuery.trim()));
+              }}
               placeholder="Enter a place or stop name" aria-label="Search by place" data-testid="input-bus-place-search" />
             {placeQuery && <button type="button" className="btg-place-search__clear" aria-label="Clear place search" title="Clear place search"
-              onClick={() => { setPlaceQuery(''); setRouteQuery(''); setRoutePage(1); setLocation('/bus/routes'); }} data-testid="button-clear-bus-place-search"><X size={16} /></button>}
-            <button type="submit" aria-label="Search by place" data-testid="button-search-bus-place"><Search size={17} aria-hidden="true" /><span>Search</span></button>
+              onClick={() => { setPlaceQuery(''); setOpenPlaceSuggestions(false); setActivePlaceSuggestionIndex(-1); setRoutePage(1); setLocation('/bus/routes'); }} data-testid="button-clear-bus-place-search"><X size={16} /></button>}
+            <button type="submit" aria-label="Search by place" disabled={placeSearchBlocked} data-testid="button-search-bus-place"><Search size={17} aria-hidden="true" /><span>Search</span></button>
+            {openPlaceSuggestions && placeQuery.trim() && !placeSearchBlocked && <ul className="btg-place-search__suggestions" id="btg-place-search-suggestions" role="listbox" aria-label="Place suggestions">
+              {placeSuggestions.length ? placeSuggestions.map((stop, index) => <li key={normalize(stop.name)}>
+                <button type="button" role="option" aria-selected={activePlaceSuggestionIndex === index}
+                  id={`btg-place-suggestion-${index}`} className="btg-place-search__suggestion"
+                  onPointerDown={(event) => event.preventDefault()} onClick={() => choosePlaceSuggestion(stop.name)}>
+                  <MapPin size={15} aria-hidden="true" /><span><strong>{stop.name}</strong><small>{stop.entries.length} {stop.entries.length === 1 ? 'route' : 'routes'}</small></span>
+                </button>
+              </li>) : <li className="btg-place-search__empty" role="option" aria-selected="false">No matching stops found.</li>}
+            </ul>}
           </div>
+          {placeSearchBlocked && <p className="btg-search-conflict" id="btg-place-search-conflict" role="status">Pehle bus route search clear karein.</p>}
         </form>
         <div className="btg-route-directory">
           <div className="btg-route-directory__main">
