@@ -568,7 +568,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
 .btg-routes-search input:focus { border: 0 !important; border-color: transparent !important; outline: none !important; box-shadow: none !important; }
 .btg-routes-search input:focus-visible { outline: 2px solid var(--bus-blue) !important; outline-offset: 2px; }
 .btg-routes-search.has-query input { background: #f1f5ff !important; color: var(--bus-ink); -webkit-text-fill-color: var(--bus-ink); }
-.btg-routes-search input:disabled { cursor: not-allowed; opacity: .55; }
+.btg-routes-search input:read-only { cursor: not-allowed; opacity: .55; }
 .btg-routes-search.has-query > svg { visibility: visible; }
 .btg-routes-search button {
   position: absolute;
@@ -588,7 +588,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
 .btg-routes-search button svg { display: none; }
 .btg-routes-search button:hover { background: #075af018; }
 .btg-routes-search button:focus-visible { outline: 2px solid #075af0; outline-offset: 2px; }
-.btg-routes-search button:disabled { cursor: not-allowed; opacity: .55; }
+.btg-routes-hero__content > .btg-search-conflict { position: absolute; top: 88%; left: 4.8%; }
 .btg-route-directory { display: grid; grid-template-columns: minmax(0,1.45fr) minmax(260px,.75fr); gap: 18px; align-items: start; }
 .btg-route-directory__main { min-width: 0; }
 .btg-place-search {
@@ -620,8 +620,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
 .btg-place-search__control > button:focus-visible { outline: 2px solid #075af0; outline-offset: 2px; }
 .btg-place-search__control > .btg-place-search__clear { width: 34px; padding: 0; border: 0; background: transparent; color: #71849a; }
 .btg-place-search__control > .btg-place-search__clear:hover { background: #eaf1fb; color: #075af0; }
-.btg-place-search__control input:disabled { cursor: not-allowed; opacity: .55; }
-.btg-place-search__control > button:disabled { cursor: not-allowed; opacity: .55; }
+.btg-place-search__control input:read-only { cursor: not-allowed; opacity: .55; }
 .btg-place-search__suggestions { position: absolute; z-index: 40; top: calc(100% + 7px); right: -1px; left: -1px; max-height: 280px; overflow-y: auto; margin: 0; padding: 6px; border: 1px solid #d5e1f1; border-radius: 12px; background: #fff; box-shadow: 0 14px 32px #102b4a24; list-style: none; }
 .btg-place-search__suggestion { display: flex; width: 100%; min-height: 46px; align-items: center; gap: 10px; padding: 8px 10px; border: 0; border-radius: 8px; background: #fff; color: #253b58; cursor: pointer; text-align: left; font: 600 12px/1.35 var(--bus-font); }
 .btg-place-search__suggestion > svg { flex: none; color: var(--bus-blue); }
@@ -1024,6 +1023,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
   .btg-routes-hero__art { display: none; }
   .btg-routes-hero__content { position: relative; inset: auto; width: 100%; padding: 24px; pointer-events: auto; }
   .btg-routes-hero__content > :is(.btg-kicker,h1,p) { position: static; width: auto; height: auto; overflow: visible; clip: auto; clip-path: none; white-space: normal; }
+  .btg-routes-hero__content > .btg-search-conflict { position: static; margin-top: 8px; }
   .btg-routes-hero .btg-kicker { margin: 0 0 7px; color: #c1d4f1; font-size: 10px; letter-spacing: .16em; }
   .btg-routes-hero h1 { margin: 0 0 7px; color: #fff; font: 700 44px/1.08 var(--bus-display); letter-spacing: -.045em; }
   .btg-routes-hero__content > p { margin: 0 0 16px; color: #f0f5fb; font-size: 14px; line-height: 1.55; }
