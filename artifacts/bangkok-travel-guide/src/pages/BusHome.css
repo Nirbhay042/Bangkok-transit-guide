@@ -567,7 +567,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
 }
 .btg-routes-search input::placeholder { color: transparent !important; opacity: 0; }
 .btg-routes-search input:focus { border: 0 !important; border-color: transparent !important; outline: none !important; box-shadow: none !important; }
-.btg-routes-search input:focus-visible { outline: 2px solid var(--bus-blue) !important; outline-offset: 2px; }
+.btg-routes-search input:focus-visible { outline: none !important; outline-offset: 0; }
 .btg-routes-search.has-query input { background: #f1f5ff !important; color: var(--bus-ink); -webkit-text-fill-color: var(--bus-ink); }
 .btg-routes-search input:read-only { cursor: not-allowed; opacity: .55; }
 .btg-routes-search.has-query > svg { visibility: visible; }
@@ -1029,6 +1029,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
   .btg-routes-hero h1 { margin: 0 0 7px; color: #fff; font: 700 44px/1.08 var(--bus-display); letter-spacing: -.045em; }
   .btg-routes-hero__content > p { margin: 0 0 16px; color: #f0f5fb; font-size: 14px; line-height: 1.55; }
   .btg-routes-search { position: relative; top: auto; left: auto; display: flex; width: min(100%,560px); height: 54px; align-items: center; gap: 10px; padding: 6px; border: 1px solid #ffffffb8; border-radius: 15px; background: #fffffff0; box-shadow: 0 12px 28px #03152c45; }
+  .btg-routes-search:has(input:focus-visible) { border-color:#d0f2fa; box-shadow:0 0 0 3px #55d9de55,0 12px 28px #03152c45; }
   .btg-routes-search > svg { position: static; flex: none; margin-left: 9px; visibility: visible; transform: none; }
   .btg-routes-search input { position: static; width: 100%; height: auto; min-width: 0; padding: 0; border-radius: 0; background: transparent; color: var(--bus-ink); -webkit-text-fill-color: var(--bus-ink); font-size: 13px; }
   .btg-routes-search input::placeholder { color: #71829a !important; opacity: 1; }
