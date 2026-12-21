@@ -240,6 +240,14 @@ export default function BusHome() {
     }
   }, [search]);
 
+  useEffect(() => {
+    if (!filteredStops.length) {
+      if (selectedStop) setSelectedStop('');
+      return;
+    }
+    if (!filteredStops.some((stop) => stop.name === selectedStop)) setSelectedStop(filteredStops[0].name);
+  }, [filteredStops, selectedStop]);
+
   if (!data) return <AppShell eyebrow="Bangkok buses" title="" hideHeading className="bus-page-shell">
     <div className="btg-bus"><div className={`btg-state${error ? ' is-error' : ' is-loading'}`} role={error ? 'alert' : 'status'}>
       <span className="btg-kicker">{error ? 'Directory unavailable' : 'Loading bus routes'}</span><h1>{error ? 'Bus information did not load' : 'Loading the route directory'}</h1>
@@ -521,43 +529,62 @@ export default function BusHome() {
         </div>
       </section>}
 
-      {view === 'stops' && <section className="btg-view">
-        <header className="btg-section-head"><div><span className="btg-kicker">Stop directory</span><h1>Bus Stops</h1><p>Find a stop to see its listed routes and direction.</p></div><strong className="btg-count">{filteredStops.length.toLocaleString()} stops</strong></header>
-        <div className="btg-stop-stats" aria-label="Bus network counts">
-          <div><strong>{stops.length.toLocaleString()}</strong><span>Bus stops</span></div>
-          <div><strong>{data.routes.length.toLocaleString()}</strong><span>Bus routes</span></div>
-          <div><strong>{listedStopEntries.toLocaleString()}</strong><span>Stop entries</span></div>
-        </div>
-        <div className="btg-stop-layout">
-          <div className="btg-stop-index">
-            <label className="btg-search btg-stop-search"><Search size={17} /><input type="search" value={stopQuery} onChange={(event) => { setStopQuery(event.target.value); setStopPage(1); }} placeholder="Search stop name or route code" data-testid="input-bus-stop-search" /></label>
-            <div className="btg-stop-list">{visibleStops.map((group, index) => <article className="btg-stop-entry" key={normalize(group.name)} data-testid={`row-bus-stop-${index}`}>
-          <button type="button" className="btg-stop-entry__toggle" aria-expanded={selectedStop === group.name} onClick={() => setSelectedStop((current) => current === group.name ? '' : group.name)} data-testid={`button-toggle-stop-${index}`}>
-            <span className="btg-stop-pin"><MapPin size={17} /></span><span><strong>{group.name || 'Not listed'}</strong><small>{group.entries.length} listed {group.entries.length === 1 ? 'entry' : 'entries'}</small></span><ChevronDown size={17} />
-          </button>
-          {selectedStop === group.name && <div className="btg-stop-services">{group.entries.map(({ route, stop }, serviceIndex) => <div className="btg-stop-service" key={`${route.code}-${stop.direction}-${stop.sequence}-${serviceIndex}`}>
-            <span className="btg-number">{route.code}</span><span>{routeName(route)}</span><b>{stop.direction}</b><small>Stop {notListed(stop.sequence)}</small>
-             <button type="button" onClick={() => openRoute(route)} data-testid={`button-stop-route-${route.code}-${index}-${serviceIndex}`}>View route <ArrowUpRight size={13} /></button>
-          </div>)}</div>}
-            </article>)}</div>
-            {!visibleStops.length && <div className="btg-empty"><CircleHelp /><h3>No matching stop names</h3><p>Try a different name or route code.</p></div>}
-            {visibleStops.length < filteredStops.length && <button className="btg-button btg-button--outline btg-load-more" type="button" onClick={() => setStopPage((page) => page + 1)} data-testid="button-load-more-stops">Show next {Math.min(pageSize, filteredStops.length - visibleStops.length)} stop names <ArrowDown size={16} /></button>}
+      {view === 'stops' && <section className="btg-view btg-stops-view">
+        <header className="btg-stops-hero">
+          <div className="btg-stops-hero__image" aria-hidden="true" />
+          <div className="btg-stops-hero__copy">
+            <span className="btg-kicker">Find bus stops</span>
+            <h1>Bus Stops</h1>
+            <p>Search listed stops and check which routes serve them.</p>
+            <form className="btg-stops-search" role="search" onSubmit={(event) => { event.preventDefault(); setStopPage(1); }}>
+              <Search size={19} aria-hidden="true" />
+              <input type="search" value={stopQuery} onChange={(event) => { setStopQuery(event.target.value); setStopPage(1); }}
+                placeholder="Search stop name or bus number" aria-label="Search bus stops by name or route" data-testid="input-bus-stop-search" />
+              <button type="submit" aria-label="Search stops" data-testid="button-search-bus-stops"><Search size={18} aria-hidden="true" /></button>
+            </form>
           </div>
-          <aside className="btg-stop-panel">
+        </header>
+        <div className="btg-stops-layout">
+          <div className="btg-stops-directory">
+            <div className="btg-stop-stats" aria-label="Bus network counts">
+              <div><span className="btg-stop-stats__icon"><MapPin size={20} /></span><strong>{stops.length.toLocaleString()}</strong><span>Stop names</span></div>
+              <div><span className="btg-stop-stats__icon"><BusFront size={20} /></span><strong>{data.routes.length.toLocaleString()}</strong><span>Bus routes</span></div>
+              <div><span className="btg-stop-stats__icon"><FileText size={20} /></span><strong>{listedStopEntries.toLocaleString()}</strong><span>Stop entries</span></div>
+            </div>
+            <div className="btg-stop-list-heading">
+              <h2>Stop directory</h2>
+              <span>{filteredStops.length.toLocaleString()} listed</span>
+            </div>
+            <div className="btg-stop-index">
+              <div className="btg-stop-list">{visibleStops.map((group, index) => <article className={`btg-stop-entry${selectedStop === group.name ? ' is-selected' : ''}`} key={normalize(group.name)} data-testid={`row-bus-stop-${index}`}>
+                <button type="button" className="btg-stop-entry__toggle" aria-pressed={selectedStop === group.name}
+                  onClick={() => setSelectedStop(group.name)} data-testid={`button-toggle-stop-${index}`}>
+                  <span className="btg-stop-pin"><MapPin size={17} /></span>
+                  <span><strong>{group.name || 'Not listed'}</strong><small>{group.entries.length} listed {group.entries.length === 1 ? 'entry' : 'entries'}</small></span>
+                  <ChevronRight size={17} aria-hidden="true" />
+                </button>
+              </article>)}</div>
+              {!visibleStops.length && <div className="btg-empty"><CircleHelp /><h3>No matching stop names</h3><p>Try a different name or bus number.</p></div>}
+              {visibleStops.length < filteredStops.length && <button className="btg-button btg-button--outline btg-load-more" type="button" onClick={() => setStopPage((page) => page + 1)} data-testid="button-load-more-stops">Show next {Math.min(pageSize, filteredStops.length - visibleStops.length)} stop names <ArrowDown size={16} /></button>}
+            </div>
+          </div>
+          <aside className="btg-stop-panel" aria-label="Selected bus stop details" data-testid="bus-stop-details">
             {activeStop ? <>
               <span className="btg-kicker">Selected stop</span>
               <h2>{activeStop.name || 'Not listed'}</h2>
-              <p>{activeStop.entries.length} listed {activeStop.entries.length === 1 ? 'service' : 'services'} across the directory.</p>
-              <div className="btg-stop-panel__services">{activeStop.entries.slice(0, 8).map(({ route, stop }, index) => <div key={`${route.code}-${stop.direction}-${index}`}>
-                <span className="btg-number">{route.code}</span><span>{routeName(route)}</span><small>{stop.direction} · stop {stop.sequence}</small>
+              <p>{activeStop.entries.length} listed {activeStop.entries.length === 1 ? 'route entry' : 'route entries'}.</p>
+              <div className="btg-stop-panel__services">{activeStop.entries.map(({ route, stop }, index) => <div className="btg-stop-panel__service" key={`${route.code}-${stop.direction}-${stop.sequence}-${index}`}>
+                <span className="btg-number">{route.code}</span>
+                <span>{routeName(route)}</span>
+                <small>{stop.direction} · Stop {notListed(stop.sequence)}</small>
                 <button type="button" onClick={() => openRoute(route)} data-testid={`button-stop-panel-route-${route.code}-${index}`}>Route details <ArrowUpRight size={13} /></button>
               </div>)}</div>
-            </> : <>
-              <span className="btg-kicker">Stop index</span>
-              <h2>Browse listed stops</h2>
-              <p>Select a stop to inspect the routes serving it and each recorded direction.</p>
-              <dl className="btg-stop-panel__counts"><div><dt>Stop names</dt><dd>{stops.length.toLocaleString()}</dd></div><div><dt>Stop entries</dt><dd>{listedStopEntries.toLocaleString()}</dd></div></dl>
-            </>}
+            </> : <div className="btg-stop-panel__empty">
+              <span className="btg-stop-panel__empty-icon"><MapPin size={23} /></span>
+              <span className="btg-kicker">Stop details</span>
+              <h2>Choose a stop</h2>
+              <p>Select a stop name to see the routes and directions recorded for it.</p>
+            </div>}
           </aside>
         </div>
       </section>}
