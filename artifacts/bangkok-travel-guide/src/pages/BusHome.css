@@ -260,7 +260,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
 .btg-form-note { grid-column: 1/-1; margin: 0; color: #71849a; font-size: 8px; line-height: 1.45; }
 .btg-form-note.has-error { color: #ac4652; font-weight: 700; }
 .btg-journey-form .btg-stop-field { display: grid; min-width: 0; gap: 5px; }
-.btg-journey-form .btg-stop-field > label { display: block; margin: 0; color: #3c536d; font-size: 8px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.btg-journey-form .btg-stop-field > label { display: block; margin: 0; color: #3c536d; font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
 .btg-stop-autocomplete { position: relative; z-index: 1; min-width: 0; }
 .btg-stop-autocomplete:focus-within { z-index: 30; }
 .btg-stop-swap {
