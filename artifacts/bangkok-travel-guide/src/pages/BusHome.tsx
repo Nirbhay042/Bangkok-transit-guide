@@ -58,6 +58,20 @@ function addRecentSearches(existing: string[], newest: string[]) {
   }).slice(0, MAX_RECENT_SEARCHES);
 }
 const routeName = (route: BusRoute) => route.summary?.displayName || `Bus line ${route.code}`;
+const routeAlternateNumber = (route: BusRoute) => {
+  const alternate = route.summary?.alternateNumber?.trim();
+  return alternate && alternate !== '-' && !/^(not listed|unspecified)$/i.test(alternate) ? alternate : undefined;
+};
+const routeNumberIdentifiers = (route: BusRoute) => {
+  const alternate = routeAlternateNumber(route);
+  return [route.code, alternate, alternate ? `${route.code} (${alternate})` : undefined].filter(
+    (value): value is string => Boolean(value),
+  );
+};
+const fullRouteNumber = (route: BusRoute) => {
+  const alternate = routeAlternateNumber(route);
+  return alternate ? `${route.code} (${alternate})` : route.code;
+};
 const directionSlug = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 function groupGuideRows(rows: GuideRow[]): GuideGroup[] {
@@ -228,12 +242,12 @@ export default function BusHome() {
       .filter((value) => !query || value.toLocaleLowerCase().includes(query))
       .slice(0, 6);
     const exactRecentRouteCodes = new Set(routes
-      .filter((route) => recent.some((value) => [route.code, route.summary?.alternateNumber]
-        .some((number) => number?.toLocaleLowerCase() === value.toLocaleLowerCase())))
+      .filter((route) => recent.some((value) => routeNumberIdentifiers(route)
+        .some((number) => number.toLocaleLowerCase() === value.toLocaleLowerCase())))
       .map((route) => route.code));
     const matchingRoutes = routes
-      .filter((route) => !query || [route.code, route.summary?.alternateNumber]
-        .some((number) => number?.toLocaleLowerCase().includes(query)))
+      .filter((route) => !query || routeNumberIdentifiers(route)
+        .some((number) => number.toLocaleLowerCase().includes(query)))
       .filter((route) => !exactRecentRouteCodes.has(route.code));
     const orderedRoutes = query
       ? matchingRoutes
@@ -275,7 +289,7 @@ export default function BusHome() {
   const numberResults = useMemo(() => {
     const query = searchQuery.trim().toLocaleLowerCase();
     return (data?.routes ?? []).filter((route) => !query
-      || [route.code, route.summary?.alternateNumber].some((number) => number?.toLocaleLowerCase().includes(query)));
+      || routeNumberIdentifiers(route).some((number) => number.toLocaleLowerCase().includes(query)));
   }, [data, searchQuery]);
   const filteredStops = useMemo(() => {
     const query = normalize(stopQuery);
@@ -307,7 +321,7 @@ export default function BusHome() {
     setJourneyError('');
   };
   const chooseBusNumber = (suggestion: BusNumberSuggestion) => {
-    setBusNumber(suggestion.kind === 'recent' ? suggestion.value : suggestion.route.code);
+    setBusNumber(suggestion.kind === 'recent' ? suggestion.value : fullRouteNumber(suggestion.route));
     setOpenBusNumberPicker(false);
     setActiveBusNumberOptionIndex(-1);
     setBusNumberError('');
