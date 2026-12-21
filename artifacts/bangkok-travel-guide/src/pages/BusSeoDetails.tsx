@@ -168,17 +168,18 @@ export function BusRouteSeoPage({
       <BusRouteSeoHero route={route} groups={groups} />
       <div className="bus-seo" data-testid={`record-bus-route-${route.code}`}>
         <section className="bus-seo__overview" aria-labelledby="bus-seo-overview-title">
-          <div className="bus-seo__section-heading">
+          <div className="bus-seo__section-heading bus-seo__section-heading--route">
             <p className="bus-seo__label">Route summary</p>
             <h2 id="bus-seo-overview-title">Route details</h2>
+            <p className="bus-seo__section-deck">Service facts as listed for this route.</p>
           </div>
           <dl className="bus-seo__facts">
-            <div>
+            <div className="bus-seo__fact bus-seo__fact--route-number">
               <dt>Route number</dt>
               <dd className="bus-seo__numeric">{route.code}</dd>
             </div>
             {summary && hasRecordValue(summary.alternateNumber) && (
-              <div><dt>Alternate number</dt><dd>{summary.alternateNumber}</dd></div>
+              <div className="bus-seo__fact bus-seo__fact--alternate"><dt>Alternate number</dt><dd>{summary.alternateNumber}</dd></div>
             )}
             {summary && hasRecordValue(summary.routeType) && (
               <div><dt>Route type</dt><dd>{summary.routeType}</dd></div>
@@ -217,9 +218,10 @@ export function BusRouteSeoPage({
         </section>
 
         <section className="bus-seo__section" aria-labelledby="bus-seo-stops-title">
-          <div className="bus-seo__section-heading">
+          <div className="bus-seo__section-heading bus-seo__section-heading--route">
             <p className="bus-seo__label">Listed sequence</p>
             <h2 id="bus-seo-stops-title">Stops on this route</h2>
+            <p className="bus-seo__section-deck">Follow each direction in its recorded stop order.</p>
           </div>
           {groups.length ? (
             <>
@@ -235,7 +237,13 @@ export function BusRouteSeoPage({
               <div className="bus-seo__direction-grid">
               {groups.map(({ direction, stops }) => (
                 <section className="bus-seo__direction" id={`bus-direction-${direction.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} key={direction} aria-label={`${direction} stop sequence`}>
-                  <h3>{direction === 'Main Route' ? 'Direction not specified' : direction}</h3>
+                  <div className="bus-seo__direction-heading">
+                    <div>
+                      <p className="bus-seo__direction-kicker">Direction</p>
+                      <h3>{direction === 'Main Route' ? 'Direction not specified' : direction}</h3>
+                    </div>
+                    <span className="bus-seo__direction-count">{stops.length} stops</span>
+                  </div>
                   {stops.length > 0 && (
                     <p className="bus-seo__end-stops">
                       <span>First listed stop: <a href={stopHref(stops[0].name)} data-testid={`link-route-start-stop-${route.code}-${direction.toLowerCase()}`}>{stops[0].name}</a></span>
