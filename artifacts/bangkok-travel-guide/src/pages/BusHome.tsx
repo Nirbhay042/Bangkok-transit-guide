@@ -22,13 +22,41 @@ type BusData = {
 };
 type GuideGroup = { title: string; rows: GuideRow[] };
 type Match = { route: BusRoute; direction: string; fromStop: BusStop; toStop: BusStop };
+type RecentSearchHistory = { fromStops: string[]; toStops: string[]; busNumbers: string[] };
+type BusNumberSuggestion = { kind: 'recent'; value: string } | { kind: 'route'; route: BusRoute };
 type View = 'home' | 'routes' | 'stops' | 'fares' | 'results';
 type FareTab = 'fares' | 'operators' | 'tickets' | 'notes';
 type StopPicker = 'from' | 'to' | null;
+const RECENT_SEARCH_STORAGE_KEY = 'bangkok-bus-recent-searches-v1';
+const MAX_RECENT_SEARCHES = 6;
 const notListed = (value: string | number | null | undefined) =>
   value === null || value === undefined || String(value).trim() === '' ? 'Not listed' : String(value);
 const normalize = (value: string) => value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase()
   .replace(/[^a-z0-9\u0e00-\u0e7f]+/g, ' ').trim();
+const emptyRecentSearchHistory = (): RecentSearchHistory => ({ fromStops: [], toStops: [], busNumbers: [] });
+function readRecentSearchHistory(): RecentSearchHistory {
+  try {
+    const stored = window.localStorage.getItem(RECENT_SEARCH_STORAGE_KEY);
+    if (!stored) return emptyRecentSearchHistory();
+    const parsed = JSON.parse(stored) as Partial<RecentSearchHistory>;
+    return {
+      fromStops: Array.isArray(parsed.fromStops) ? parsed.fromStops.filter((value): value is string => typeof value === 'string').slice(0, MAX_RECENT_SEARCHES) : [],
+      toStops: Array.isArray(parsed.toStops) ? parsed.toStops.filter((value): value is string => typeof value === 'string').slice(0, MAX_RECENT_SEARCHES) : [],
+      busNumbers: Array.isArray(parsed.busNumbers) ? parsed.busNumbers.filter((value): value is string => typeof value === 'string').slice(0, MAX_RECENT_SEARCHES) : [],
+    };
+  } catch {
+    return emptyRecentSearchHistory();
+  }
+}
+function addRecentSearches(existing: string[], newest: string[]) {
+  const seen = new Set<string>();
+  return [...newest, ...existing].filter((value) => {
+    const key = value.trim().toLocaleLowerCase();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).slice(0, MAX_RECENT_SEARCHES);
+}
 const routeName = (route: BusRoute) => route.summary?.displayName || `Bus line ${route.code}`;
 const directionSlug = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
@@ -105,7 +133,10 @@ export default function BusHome() {
   const [journeyError, setJourneyError] = useState('');
   const [busNumber, setBusNumber] = useState('');
   const [busNumberError, setBusNumberError] = useState('');
+  const [openBusNumberPicker, setOpenBusNumberPicker] = useState(false);
+  const [activeBusNumberOptionIndex, setActiveBusNumberOptionIndex] = useState(-1);
   const [routeQuery, setRouteQuery] = useState('');
+  const [recentSearchHistory, setRecentSearchHistory] = useState(readRecentSearchHistory);
   const [operator, setOperator] = useState('All operators');
   const [routeType, setRouteType] = useState('All route types');
   const [fareTab, setFareTab] = useState<FareTab>('fares');
@@ -125,6 +156,14 @@ export default function BusHome() {
     else if (path === '/bus/search') setView('results');
     else setView('home');
   }, [location]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(RECENT_SEARCH_STORAGE_KEY, JSON.stringify(recentSearchHistory));
+    } catch {
+      // Search remains usable when browser storage is unavailable.
+    }
+  }, [recentSearchHistory]);
 
   useEffect(() => {
     if (view !== 'results') return;
@@ -164,14 +203,47 @@ export default function BusHome() {
     }
     return [...groups.values()].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
   }, [data]);
+  const recentFromStopNames = useMemo(() => new Set(recentSearchHistory.fromStops.map(normalize)), [recentSearchHistory.fromStops]);
+  const recentToStopNames = useMemo(() => new Set(recentSearchHistory.toStops.map(normalize)), [recentSearchHistory.toStops]);
   const fromStopSuggestions = useMemo(() => {
     const query = normalize(from);
-    return stops.filter((stop) => !query || normalize(stop.name).includes(query)).slice(0, 8);
-  }, [from, stops]);
+    const matching = stops.filter((stop) => !query || normalize(stop.name).includes(query));
+    const byName = new Map(matching.map((stop) => [normalize(stop.name), stop]));
+    const recent = recentSearchHistory.fromStops.map((name) => byName.get(normalize(name))).filter((stop) => stop !== undefined);
+    const recentKeys = new Set(recent.map((stop) => normalize(stop.name)));
+    return [...recent, ...matching.filter((stop) => !recentKeys.has(normalize(stop.name)))].slice(0, 8);
+  }, [from, recentSearchHistory.fromStops, stops]);
   const toStopSuggestions = useMemo(() => {
     const query = normalize(to);
-    return stops.filter((stop) => !query || normalize(stop.name).includes(query)).slice(0, 8);
-  }, [stops, to]);
+    const matching = stops.filter((stop) => !query || normalize(stop.name).includes(query));
+    const byName = new Map(matching.map((stop) => [normalize(stop.name), stop]));
+    const recent = recentSearchHistory.toStops.map((name) => byName.get(normalize(name))).filter((stop) => stop !== undefined);
+    const recentKeys = new Set(recent.map((stop) => normalize(stop.name)));
+    return [...recent, ...matching.filter((stop) => !recentKeys.has(normalize(stop.name)))].slice(0, 8);
+  }, [recentSearchHistory.toStops, stops, to]);
+  const busNumberSuggestions = useMemo<BusNumberSuggestion[]>(() => {
+    const query = busNumber.trim().toLocaleLowerCase();
+    const routes = data?.routes ?? [];
+    const recent = recentSearchHistory.busNumbers
+      .filter((value) => !query || value.toLocaleLowerCase().includes(query))
+      .slice(0, 6);
+    const exactRecentRouteCodes = new Set(routes
+      .filter((route) => recent.some((value) => [route.code, route.summary?.alternateNumber]
+        .some((number) => number?.toLocaleLowerCase() === value.toLocaleLowerCase())))
+      .map((route) => route.code));
+    const matchingRoutes = routes
+      .filter((route) => !query || [route.code, route.summary?.alternateNumber]
+        .some((number) => number?.toLocaleLowerCase().includes(query)))
+      .filter((route) => !exactRecentRouteCodes.has(route.code));
+    const orderedRoutes = query
+      ? matchingRoutes
+      : [...matchingRoutes].sort((a, b) => Number(Boolean(b.summary?.frequent)) - Number(Boolean(a.summary?.frequent)));
+    const options: BusNumberSuggestion[] = [
+      ...recent.map((value): BusNumberSuggestion => ({ kind: 'recent', value })),
+      ...orderedRoutes.slice(0, Math.max(0, 8 - recent.length)).map((route): BusNumberSuggestion => ({ kind: 'route', route })),
+    ];
+    return options.slice(0, 8);
+  }, [busNumber, data, recentSearchHistory.busNumbers]);
   const matches = useMemo<Match[]>(() => {
     if (!journey || !data) return [];
     const a = normalize(journey.from); const b = normalize(journey.to);
@@ -234,6 +306,12 @@ export default function BusHome() {
     setActiveStopOptionIndex(-1);
     setJourneyError('');
   };
+  const chooseBusNumber = (suggestion: BusNumberSuggestion) => {
+    setBusNumber(suggestion.kind === 'recent' ? suggestion.value : suggestion.route.code);
+    setOpenBusNumberPicker(false);
+    setActiveBusNumberOptionIndex(-1);
+    setBusNumberError('');
+  };
   const clearStop = (direction: Exclude<StopPicker, null>) => {
     if (direction === 'from') setFrom('');
     else setTo('');
@@ -275,6 +353,24 @@ export default function BusHome() {
       setActiveStopOptionIndex(-1);
     }
   };
+  const handleBusNumberPickerKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'ArrowDown' && busNumberSuggestions.length) {
+      event.preventDefault();
+      setOpenBusNumberPicker(true);
+      setActiveBusNumberOptionIndex((index) => Math.min(index + 1, busNumberSuggestions.length - 1));
+    } else if (event.key === 'ArrowUp' && busNumberSuggestions.length) {
+      event.preventDefault();
+      setOpenBusNumberPicker(true);
+      setActiveBusNumberOptionIndex((index) => Math.max(index - 1, 0));
+    } else if (event.key === 'Enter' && openBusNumberPicker && activeBusNumberOptionIndex >= 0) {
+      event.preventDefault();
+      const suggestion = busNumberSuggestions[activeBusNumberOptionIndex];
+      if (suggestion) chooseBusNumber(suggestion);
+    } else if (event.key === 'Escape') {
+      setOpenBusNumberPicker(false);
+      setActiveBusNumberOptionIndex(-1);
+    }
+  };
   const openRoute = (route: BusRoute) => { setLocation(busRoutePath(route.code)); };
   const submitJourney = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault(); setJourneyError('');
@@ -283,14 +379,25 @@ export default function BusHome() {
     if (!origin || !destination) { setJourney(null); setJourneyError('Choose both stop names from the suggestions.'); return; }
     if (normalize(origin.name) === normalize(destination.name)) { setJourney(null); setJourneyError('Choose two different stops.'); return; }
     setJourney({ from: origin.name, to: destination.name });
+    setRecentSearchHistory((history) => ({
+      ...history,
+      fromStops: addRecentSearches(history.fromStops, [origin.name]),
+      toStops: addRecentSearches(history.toStops, [destination.name]),
+    }));
     setLocation(`/bus/search?from=${encodeURIComponent(origin.name)}&to=${encodeURIComponent(destination.name)}`);
     setView('results');
   };
   const submitBusNumber = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setOpenBusNumberPicker(false);
+    setActiveBusNumberOptionIndex(-1);
     const query = busNumber.trim();
     if (!query) { setBusNumberError('Enter a bus number or alternate number.'); return; }
     setBusNumberError('');
+    setRecentSearchHistory((history) => ({
+      ...history,
+      busNumbers: addRecentSearches(history.busNumbers, [query]),
+    }));
     setRouteQuery(query); setOperator('All operators'); setRouteType('All route types'); setRoutePage(1);
     setLocation(`/bus/search?query=${encodeURIComponent(query)}`);
     setView('results');
@@ -442,7 +549,7 @@ export default function BusHome() {
                       </div>
                       {openStopPicker === 'from' && <div className="btg-stop-options" id="btg-stop-options-from" role="listbox" aria-label="From stop suggestions">
                         {fromStopSuggestions.length ? fromStopSuggestions.map((stop, index) => <button className="btg-stop-option" id={`btg-stop-options-from-${index}`} key={stop.name} type="button" role="option" aria-selected={activeStopOptionIndex === index || from === stop.name} onPointerDown={(event) => event.preventDefault()} onMouseEnter={() => setActiveStopOptionIndex(index)} onClick={() => chooseStop('from', stop.name)}>
-                          <MapPin size={15} aria-hidden="true" /><span><strong>{stop.name}</strong><small>{stop.entries.length} {stop.entries.length === 1 ? 'route' : 'routes'}</small></span>
+                          <MapPin size={15} aria-hidden="true" /><span><strong>{stop.name}</strong><small>{recentFromStopNames.has(normalize(stop.name)) ? 'Recent search · ' : ''}{stop.entries.length} {stop.entries.length === 1 ? 'route' : 'routes'}</small></span>
                         </button>) : <p className="btg-stop-empty" role="status">No matching stops</p>}
                       </div>}
                     </div>
@@ -459,7 +566,7 @@ export default function BusHome() {
                       </div>
                       {openStopPicker === 'to' && <div className="btg-stop-options" id="btg-stop-options-to" role="listbox" aria-label="To stop suggestions">
                         {toStopSuggestions.length ? toStopSuggestions.map((stop, index) => <button className="btg-stop-option" id={`btg-stop-options-to-${index}`} key={stop.name} type="button" role="option" aria-selected={activeStopOptionIndex === index || to === stop.name} onPointerDown={(event) => event.preventDefault()} onMouseEnter={() => setActiveStopOptionIndex(index)} onClick={() => chooseStop('to', stop.name)}>
-                          <MapPin size={15} aria-hidden="true" /><span><strong>{stop.name}</strong><small>{stop.entries.length} {stop.entries.length === 1 ? 'route' : 'routes'}</small></span>
+                          <MapPin size={15} aria-hidden="true" /><span><strong>{stop.name}</strong><small>{recentToStopNames.has(normalize(stop.name)) ? 'Recent search · ' : ''}{stop.entries.length} {stop.entries.length === 1 ? 'route' : 'routes'}</small></span>
                         </button>) : <p className="btg-stop-empty" role="status">No matching stops</p>}
                       </div>}
                     </div>
@@ -468,7 +575,49 @@ export default function BusHome() {
                   {journeyError && <p className="btg-form-note has-error" role="alert">{journeyError}</p>}
                 </> : <>
                   <div className="btg-form-title"><div><span className="btg-kicker">Bus number search</span><h3>Which bus are you looking for?</h3></div><span className="btg-step">{data.directoryCount.toLocaleString()} routes</span></div>
-                  <label><span>Bus number or alternate number</span><div className="btg-input"><BusFront size={17} /><input value={busNumber} onChange={(event) => setBusNumber(event.target.value)} placeholder="e.g. 3 or 2-37" autoComplete="off" data-testid="input-search-bus-number" /></div></label>
+                  <div className="btg-bus-number-field">
+                    <label htmlFor="btg-search-bus-number">Bus number or alternate number</label>
+                    <div className="btg-stop-autocomplete">
+                      <div className="btg-input"><BusFront size={17} aria-hidden="true" /><input
+                        id="btg-search-bus-number"
+                        value={busNumber}
+                        onChange={(event) => { setBusNumber(event.target.value); setBusNumberError(''); setOpenBusNumberPicker(true); setActiveBusNumberOptionIndex(-1); }}
+                        onFocus={() => { setOpenBusNumberPicker(true); setActiveBusNumberOptionIndex(-1); }}
+                        onBlur={() => setOpenBusNumberPicker(false)}
+                        onKeyDown={handleBusNumberPickerKeyDown}
+                        placeholder="e.g. 3 or 2-37"
+                        autoComplete="off"
+                        role="combobox"
+                        aria-autocomplete="list"
+                        aria-expanded={openBusNumberPicker}
+                        aria-controls="btg-bus-number-options"
+                        aria-activedescendant={openBusNumberPicker && activeBusNumberOptionIndex >= 0 ? `btg-bus-number-option-${activeBusNumberOptionIndex}` : undefined}
+                        data-testid="input-search-bus-number"
+                      /></div>
+                      {openBusNumberPicker && <div className="btg-stop-options" id="btg-bus-number-options" role="listbox" aria-label="Bus number suggestions">
+                        {busNumberSuggestions.length ? busNumberSuggestions.map((suggestion, index) => {
+                          const isRecent = suggestion.kind === 'recent';
+                          const route = suggestion.kind === 'route' ? suggestion.route : null;
+                          const value = isRecent ? suggestion.value : route!.code;
+                          return <button
+                            className="btg-stop-option"
+                            id={`btg-bus-number-option-${index}`}
+                            key={`${suggestion.kind}-${value}`}
+                            type="button"
+                            role="option"
+                            aria-selected={activeBusNumberOptionIndex === index}
+                            onPointerDown={(event) => event.preventDefault()}
+                            onMouseEnter={() => setActiveBusNumberOptionIndex(index)}
+                            onClick={() => chooseBusNumber(suggestion)}
+                            data-testid={`option-bus-number-${value}`}
+                          >
+                            <BusFront size={15} aria-hidden="true" />
+                            <span><strong>{isRecent ? suggestion.value : routeName(route!)}</strong><small>{isRecent ? 'Recent search' : `Route ${route!.code} · Alternate ${notListed(route!.summary?.alternateNumber)} · ${notListed(route!.summary?.operator)}`}</small></span>
+                          </button>;
+                        }) : <p className="btg-stop-empty" role="status">No matching bus numbers</p>}
+                      </div>}
+                    </div>
+                  </div>
                   <button className="btg-button btg-button--primary" type="submit" data-testid="button-search-bus-number">Find buses <ArrowRight size={17} /></button>
                   {busNumberError && <p className="btg-form-note has-error" role="alert">{busNumberError}</p>}
                 </>}

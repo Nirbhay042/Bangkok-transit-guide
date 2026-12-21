@@ -215,6 +215,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
 .btg-journey-form:has(#btg-tab-number[aria-selected="true"]) #btg-search-panel { grid-template-columns: minmax(0,1fr) 156px; }
 .btg-journey-form:has(#btg-tab-number[aria-selected="true"]) #btg-search-panel label { grid-column: 1; }
 .btg-journey-form:has(#btg-tab-number[aria-selected="true"]) #btg-search-panel .btg-button { grid-column: 2; min-width: 0; }
+.btg-journey-form .btg-bus-number-field { display: grid; grid-column: 1; min-width: 0; gap: 5px; }
 .btg-search-icon-button { width: 48px; min-width: 48px; justify-self: end; padding: 0; }
 .btg-journey-form label { display: grid; min-width: 0; gap: 5px; margin: 0; color: #3c536d; font-size: 8px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
 .btg-input,.btg-search {
@@ -606,9 +607,13 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
 .btg-directory-route__meta { overflow: hidden; color: #75849a; font-size: 9px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
 .btg-directory-route__type { max-width: 145px; padding: 5px 9px; border-radius: 18px; background: #edf3ff; color: #315781; font-size: 10px; font-weight: 700; text-align: center; }
 .btg-directory-route__chevron { color: var(--bus-blue); }
-.btg-route-directory__summary { position: sticky; top: 68px; padding: 19px; border: 1px solid #d9e5fa; border-radius: 16px; background: #ffffffd9; box-shadow: 0 10px 28px #123d7110; }
-.btg-route-directory__summary .btg-network-panel__heading h2 { font-size: 27px; }
+.btg-route-directory__summary { position: sticky; top: 68px; padding: 24px; border: 1px solid #d9e5fa; border-radius: 16px; background: #ffffffd9; box-shadow: 0 10px 28px #123d7110; }
+.btg-route-directory__summary .btg-network-panel__heading h2 { margin-bottom: 9px; font-size: 32px; }
+.btg-route-directory__summary .btg-network-panel__heading p { color: #52667e; font-size: 12px; }
 .btg-route-directory__summary .btg-network-panel__metrics { grid-template-columns: 1fr 1fr; }
+.btg-route-directory__summary .btg-network-panel__metrics > div { padding: 16px 12px 14px 0; }
+.btg-route-directory__summary .btg-network-panel__metrics dt { color: #43566f; font-size: 11px; font-weight: 600; line-height: 1.45; }
+.btg-route-directory__summary .btg-network-panel__metrics dd { margin-top: 5px; color: #164d92; font: 700 clamp(23px,2.2vw,27px)/1 var(--bus-display); font-variant-numeric: tabular-nums; letter-spacing: -.025em; }
 
 /* Shared directory masthead: each page gets the same destination photography and nav. */
 .btg-view { min-height: 420px; }
@@ -1033,8 +1038,11 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
   .btg-directory-route__endpoint { font-size: 10px; }
   .btg-directory-route__meta { font-size: 8px; }
   .btg-directory-route__type { display: none; }
-  .btg-route-directory__summary { padding: 16px; border-radius: 13px; }
-  .btg-route-directory__summary .btg-network-panel__heading h2 { font-size: 23px; }
+  .btg-route-directory__summary { padding: 18px; border-radius: 13px; }
+  .btg-route-directory__summary .btg-network-panel__heading h2 { font-size: 27px; }
+  .btg-route-directory__summary .btg-network-panel__metrics > div { padding: 14px 10px 12px 0; }
+  .btg-route-directory__summary .btg-network-panel__metrics dt { font-size: 10px; }
+  .btg-route-directory__summary .btg-network-panel__metrics dd { font-size: 24px; }
   .btg-home-fares { --home-fares-inline: 14px; padding-bottom: 28px; }
   .btg-home-fares__heading {
     aspect-ratio: auto;
