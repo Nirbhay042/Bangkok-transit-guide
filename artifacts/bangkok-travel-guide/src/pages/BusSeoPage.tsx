@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'wouter';
+import { Link, useLocation } from 'wouter';
 import busRouteDataUrl from '../data/bangkok-bus-routes-public.json?url';
 import {
   applyBusSeoMetadata,
@@ -12,7 +12,7 @@ import {
   type BusSeoIndex,
 } from '../lib/bus-seo';
 import { AppShell } from '../components/AppShell';
-import { BusJourneySeoPage, BusRouteSeoPage, BusStopSeoPage } from './BusSeoDetails';
+import { BusJourneySeoPage, BusRouteSeoPage } from './BusSeoDetails';
 
 type PageRequest =
   | { type: 'route'; routeId: string }
@@ -74,6 +74,17 @@ function BusDataLoadError({ onRetry }: { onRetry: () => void }) {
       </button>
     </AppShell>
   );
+}
+
+function BusStopDirectoryRedirect({ stopName }: { stopName: string }) {
+  const [, setLocation] = useLocation();
+  const destination = `/bus/routes?place=${encodeURIComponent(stopName)}`;
+
+  useEffect(() => {
+    setLocation(destination);
+  }, [destination, setLocation]);
+
+  return <p className="page-shell" role="status">Opening bus routes for {stopName}…</p>;
 }
 
 export default function BusSeoPage({ request }: { request: PageRequest }) {
@@ -146,7 +157,7 @@ export default function BusSeoPage({ request }: { request: PageRequest }) {
     return <BusRouteSeoPage route={entry.route} stopHref={stopHref} title={entry.heading} intro={entry.intro} />;
   }
   if (request.type === 'stop' && 'services' in entry) {
-    return <BusStopSeoPage stopName={entry.name} services={entry.services} routeHref={routeHref} stopHref={stopHref} title={entry.heading} intro={entry.intro} />;
+    return <BusStopDirectoryRedirect stopName={entry.name} />;
   }
   if (request.type === 'journey' && 'matches' in entry) {
     return <BusJourneySeoPage fromStop={entry.fromStop} toStop={entry.toStop} matches={entry.matches} routeHref={routeHref} stopHref={stopHref} title={entry.heading} intro={entry.intro} />;

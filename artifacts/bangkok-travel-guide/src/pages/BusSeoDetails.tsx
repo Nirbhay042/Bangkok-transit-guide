@@ -259,8 +259,8 @@ export function BusRouteSeoPage({
                   </div>
                   {stops.length > 0 && (
                     <p className="bus-seo__end-stops">
-                      <span>First listed stop: <a href={stopHref(stops[0].name)} data-testid={`link-route-start-stop-${route.code}-${direction.toLowerCase()}`}>{stops[0].name}</a></span>
-                      <span>Final listed stop: <a href={stopHref(stops[stops.length - 1].name)} data-testid={`link-route-end-stop-${route.code}-${direction.toLowerCase()}`}>{stops[stops.length - 1].name}</a></span>
+                      <span>First listed stop: <a href={`/bus/routes?place=${encodeURIComponent(stops[0].name)}`} data-testid={`link-route-start-stop-${route.code}-${direction.toLowerCase()}`}>{stops[0].name}</a></span>
+                      <span>Final listed stop: <a href={`/bus/routes?place=${encodeURIComponent(stops[stops.length - 1].name)}`} data-testid={`link-route-end-stop-${route.code}-${direction.toLowerCase()}`}>{stops[stops.length - 1].name}</a></span>
                     </p>
                   )}
                   <ol>
@@ -272,7 +272,7 @@ export function BusRouteSeoPage({
                           data-search-match={highlighted ? 'true' : undefined}
                           data-testid={`record-route-stop-${route.code}-${direction.toLowerCase().replace(/\s+/g, '-')}-${stop.sequence}`}>
                           <span className="bus-seo__sequence">{stop.sequence}</span>
-                          <a href={stopHref(stop.name)} data-testid={`link-route-stop-${route.code}-${stop.sequence}`}>
+                          <a href={`/bus/routes?place=${encodeURIComponent(stop.name)}`} data-testid={`link-route-stop-${route.code}-${stop.sequence}`}>
                             {stop.name}
                           </a>
                         </li>
