@@ -41,19 +41,6 @@ function groupGuideRows(rows: GuideRow[]): GuideGroup[] {
   return groups;
 }
 
-function networkLabel(topic: string) {
-  const labels: Record<string, string> = {
-    'Total Unique Bus Lines': 'Unique bus lines',
-    'BMTA Bus Lines (tagged)': 'BMTA routes',
-    'Thai Smile Bus / TSB Lines (tagged)': 'Thai Smile Bus routes',
-    'Unspecified Operator Lines': 'Routes with no operator listed',
-    'Frequent Lines (Starred)': 'Frequent routes',
-    'Lines with Operating Hours Listed': 'Routes with operating hours',
-    'Total Bus Stop Entries': 'Stop entries',
-  };
-  return labels[topic] ?? topic;
-}
-
 function RouteCard({ route, onOpen }: { route: BusRoute; onOpen: (route: BusRoute) => void }) {
   const summary = route.summary;
   return <article className="btg-route-card" data-testid={`card-route-${route.code}`}>
@@ -234,6 +221,16 @@ export default function BusHome() {
   const operators = [...new Set(data.routes.map((route) => route.summary?.operator).filter((value): value is string => Boolean(value) && value !== 'Unspecified'))].sort();
   const networkOverview = guideGroups.find((group) => group.title.includes('DATASET SUMMARY'));
   const operatorGuide = guideGroups.filter((group) => /BMTA|THAI SMILE BUS|GENERAL BUS GUIDE/i.test(group.title));
+  const networkMetrics = networkOverview?.rows ?? [];
+  const networkMetricLabel = (topic: string) => ({
+    'Total Unique Bus Lines': 'Bus routes',
+    'BMTA Bus Lines (tagged)': 'BMTA routes',
+    'Thai Smile Bus / TSB Lines (tagged)': 'Thai Smile Bus routes',
+    'Unspecified Operator Lines': 'Operator not listed',
+    'Frequent Lines (Starred)': 'Frequent routes',
+    'Lines with Operating Hours Listed': 'Routes with hours',
+    'Total Bus Stop Entries': 'Stop entries',
+  }[topic] ?? topic);
 
   return <AppShell eyebrow="Bangkok buses" title="" hideHeading className="bus-page-shell">
     <div className="btg-bus">
@@ -302,10 +299,12 @@ export default function BusHome() {
           <label><span className="sr-only">Filter by operator</span><select value={operator} onChange={(event) => { setOperator(event.target.value); setRoutePage(1); }} data-testid="select-bus-operator"><option>All operators</option>{operators.map((value) => <option key={value}>{value}</option>)}<option>Operator not listed</option></select></label>
           <label><span className="sr-only">Filter by route type</span><select value={routeType} onChange={(event) => { setRouteType(event.target.value); setRoutePage(1); }} data-testid="select-bus-route-type"><option>All route types</option>{routeTypes.map((value) => <option key={value}>{value}</option>)}</select></label>
         </div>
-        {networkOverview && <details className="btg-directory-summary" data-testid="bus-directory-summary">
-          <summary>Network overview</summary>
-           <dl>{networkOverview.rows.map((row) => <div key={row.topic}><dt>{networkLabel(row.topic)}</dt><dd>{row.value}</dd></div>)}</dl>
-        </details>}
+        {!!networkMetrics.length && <section className="btg-network-strip" aria-label="Bangkok bus network at a glance" data-testid="bus-network-summary">
+          <div className="btg-network-strip__heading"><span className="btg-kicker">The network</span><strong>At a glance</strong></div>
+          {networkMetrics.map((row) => <div className="btg-network-metric" key={row.topic}>
+            <strong>{row.value}</strong><span>{networkMetricLabel(row.topic)}</span>
+          </div>)}
+        </section>}
         {visibleRoutes.length ? <div className="btg-route-list">{visibleRoutes.map((route) => <RouteCard key={route.code} route={route} onOpen={openRoute} />)}</div> :
           <div className="btg-empty"><CircleHelp /><h3>No routes found</h3><p>Adjust the search or filters to see more routes.</p></div>}
         {visibleRoutes.length < filteredRoutes.length && <button className="btg-button btg-button--outline btg-load-more" type="button" onClick={() => setRoutePage((page) => page + 1)} data-testid="button-load-more-routes">Show next {Math.min(pageSize, filteredRoutes.length - visibleRoutes.length)} routes <ArrowDown size={16} /></button>}
