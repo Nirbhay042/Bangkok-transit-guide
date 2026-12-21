@@ -150,12 +150,18 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
 .btg-hero__image {
   position: absolute;
   inset: 0 0 0 40%;
+}
+.btg-hero__image::before {
+  position: absolute;
+  inset: 0;
   background: url('/bangkok-home-hero-hd.jpg') 54% center / cover no-repeat;
+  filter: brightness(1.16) saturate(1.1);
+  content: '';
 }
 .btg-hero__image::after {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #081b3e 0%, #081b3ef5 16%, #081b3eb8 39%, #081b3e42 68%, transparent 100%);
+  background: linear-gradient(90deg, #081b3e 0%, #081b3ee8 16%, #081b3e9c 39%, #081b3e26 68%, transparent 100%);
   content: '';
 }
 .btg-hero__content {
@@ -1006,7 +1012,8 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
   .btg-home-fare-notes h3 { font-size: 13px; }
   .btg-home-fare-notes p { font-size: 11px; }
   .btg-hero { min-height: 0; grid-template-columns: 1fr; }
-  .btg-hero__image { position: relative; inset: auto; grid-column: 1; grid-row: 1; height: 188px; background-position: center 40%; background-size: cover; }
+  .btg-hero__image { position: relative; inset: auto; grid-column: 1; grid-row: 1; height: 188px; }
+  .btg-hero__image::before { background-position: center 40%; }
   .btg-hero__image::after { background: linear-gradient(0deg, #081b3e 0%, #081b3e08 42%, #081b3e12 100%); }
   .btg-hero__content { grid-column: 1; grid-row: 2; width: 100%; gap: 17px; padding: 0 20px 23px; }
   .btg-hero__copy { max-width: 100%; }
