@@ -40,29 +40,7 @@ const mobileGuideMenuItems = [
   { slug: 'restaurants', href: '/guide/restaurants', label: 'Restaurants' },
 ] as const;
 
-function removeEmbeddedSection(html: string, sectionId: string) {
-  const openingTag = new RegExp(`<section\\b(?=[^>]*\\bid=["']${sectionId}["'])[^>]*>`, 'i');
-  const match = openingTag.exec(html);
-  if (!match) return html;
-
-  const tags = /<\/?section\b[^>]*>/gi;
-  tags.lastIndex = match.index;
-  let depth = 0;
-  let tag: RegExpExecArray | null;
-  while ((tag = tags.exec(html))) {
-    if (/^<\/section/i.test(tag[0])) depth -= 1;
-    else if (!/\/\s*>$/.test(tag[0])) depth += 1;
-    if (depth === 0) return `${html.slice(0, match.index)}${html.slice(tags.lastIndex)}`;
-  }
-  return html;
-}
-
-const homeSourceWithoutDiscoverySections = removeEmbeddedSection(
-  sourceHtml,
-  'streets',
-);
-
-const embeddedHomeHtml = homeSourceWithoutDiscoverySections
+const embeddedHomeHtml = sourceHtml
   .replace(/<title>[\s\S]*?<\/title>/i, '<title>Bangkok Travel & Transit Planner</title>')
   .replace(
     /<!-- Card 2 -->[\s\S]*?(?=<!-- Card 4 -->)/,
