@@ -568,27 +568,61 @@ export default function BusHome() {
         : <div className="btg-journey-results">
           <header className="btg-section-head btg-section-head--results">
             <div className="btg-journey-results__heading">
-              <span className="btg-journey-results__eyebrow"><span aria-hidden="true" /> Bangkok bus guide / journey search</span>
-              <h1><Search size={21} aria-hidden="true" /> Search Results</h1>
+              <h1><Search size={23} aria-hidden="true" /> Search Results</h1>
               <div className="btg-result-query" aria-label={`Journey from ${journey.from} to ${journey.to}`}>
                 <span>{journey.from}</span><ArrowRight size={15} aria-hidden="true" /><span>{journey.to}</span>
               </div>
             </div>
-            <strong className="btg-count"><span>{matches.length}</span>{matches.length === 1 ? 'route' : 'routes'} found</strong>
+            <strong className="btg-count"><span>{matches.length}</span>{matches.length === 1 ? 'route' : 'routes'}</strong>
           </header>
-          {matches.length ? <div className="btg-results">{matches.map(({ route, direction, fromStop, toStop }, index) => <article className="btg-result" key={`${route.code}-${direction}-${index}`} data-testid={`result-bus-${route.code}-${directionSlug(direction)}`}>
-            <div className="btg-result__route">
-              <span className="btg-number">{route.code}</span>
-              <div><h3>{routeName(route)}</h3><p>{notListed(route.summary?.operator)} <i aria-hidden="true" /> {direction}</p></div>
+          {matches.length ? <div className="btg-journey-results__content">
+            <div className="btg-journey-results__list-column">
+              <div className="btg-journey-results__filter-row" role="status" aria-live="polite">
+                <span className="btg-journey-results__filter-chip"><span aria-hidden="true" /> All matching routes <b>{matches.length}</b></span>
+                <span className="btg-journey-results__list-note">From the listed route directory</span>
+              </div>
+              <div className="btg-results">{matches.map(({ route, direction, fromStop, toStop }, index) => <article className="btg-result" key={`${route.code}-${direction}-${index}`} data-testid={`result-bus-${route.code}-${directionSlug(direction)}`}>
+                <div className="btg-result__top">
+                  <div className="btg-result__route">
+                    <span className="btg-number">{route.code}</span>
+                    <div><h3>{routeName(route)}</h3><p>{notListed(route.summary?.operator)} <i aria-hidden="true" /> {direction}</p></div>
+                  </div>
+                  <span className="btg-direction-tag is-available"><span aria-hidden="true" /> Available</span>
+                </div>
+                <div className="btg-result__stops">
+                  <span className="btg-result__stop btg-result__stop--origin"><small><MapPin size={12} aria-hidden="true" /> FROM <b>{fromStop.sequence}</b></small><strong>{fromStop.name}</strong></span>
+                  <span className="btg-result__track" aria-hidden="true"><i /><ArrowRight size={16} /></span>
+                  <span className="btg-result__stop btg-result__stop--destination"><small><MapPin size={12} aria-hidden="true" /> TO <b>{toStop.sequence}</b></small><strong>{toStop.name}</strong></span>
+                </div>
+                <div className="btg-result__bottom">
+                  {route.summary?.fareNote?.trim() && <p className="btg-result__fare"><small>Fare guidance</small><strong>{route.summary.fareNote}</strong></p>}
+                  <div className="btg-result__meta"><button type="button" onClick={() => openRoute(route)} data-testid={`button-result-details-${route.code}-${directionSlug(direction)}`}>View route details <ArrowUpRight size={14} /></button></div>
+                </div>
+              </article>)}</div>
             </div>
-            <span className="btg-direction-tag is-available"><span aria-hidden="true" /> Available</span>
-            <div className="btg-result__stops">
-              <span className="btg-result__stop btg-result__stop--origin"><small><MapPin size={12} aria-hidden="true" /> FROM <b>{fromStop.sequence}</b></small><strong>{fromStop.name}</strong></span>
-              <span className="btg-result__track" aria-hidden="true"><i /><ArrowRight size={16} /></span>
-              <span className="btg-result__stop btg-result__stop--destination"><small><MapPin size={12} aria-hidden="true" /> TO <b>{toStop.sequence}</b></small><strong>{toStop.name}</strong></span>
-            </div>
-            <div className="btg-result__meta"><button type="button" onClick={() => openRoute(route)} data-testid={`button-result-details-${route.code}-${directionSlug(direction)}`}>View route details <ArrowUpRight size={14} /></button></div>
-          </article>)}</div>
+            {matches[0] && <aside className="btg-journey-overview" aria-label="Schematic journey overview">
+              <div className="btg-journey-overview__heading">
+                <span className="btg-journey-overview__eyebrow">Route overview</span>
+                <h2>Stops along the way</h2>
+                <p>A simple view of your selected route.</p>
+              </div>
+              <div className="btg-journey-overview__diagram" role="group" aria-label="Schematic journey overview; not a geographic map">
+                <div className="btg-journey-overview__route-label"><BusFront size={15} aria-hidden="true" /><span>Bus {matches[0].route.code}</span><i /><span>{matches[0].direction}</span></div>
+                <div className="btg-journey-overview__stop btg-journey-overview__stop--start">
+                  <span className="btg-journey-overview__node" aria-hidden="true" />
+                  <small>FROM · {matches[0].fromStop.sequence}</small>
+                  <strong>{matches[0].fromStop.name}</strong>
+                </div>
+                <div className="btg-journey-overview__connector" aria-hidden="true"><i /></div>
+                <div className="btg-journey-overview__stop btg-journey-overview__stop--end">
+                  <span className="btg-journey-overview__node" aria-hidden="true" />
+                  <small>TO · {matches[0].toStop.sequence}</small>
+                  <strong>{matches[0].toStop.name}</strong>
+                </div>
+              </div>
+              <p className="btg-journey-overview__note">Schematic only — not a geographic map.</p>
+            </aside>}
+          </div>
           : <div className="btg-empty btg-empty--large" data-testid="status-no-bus-journey-results"><CircleHelp /><h3>No matching route found</h3><p>No listed route includes both stops in the same direction, with the origin first.</p></div>}
         </div>}
       </section>}
