@@ -290,7 +290,7 @@ export default function BusHome() {
                   <label><span>From</span><div className="btg-input"><MapPin size={17} /><input list="btg-stop-options" value={from} onChange={(event) => setFrom(event.target.value)} placeholder="Choose a listed stop" autoComplete="off" data-testid="input-bus-from" /></div></label>
                   <label><span>To</span><div className="btg-input"><MapPin size={17} /><input list="btg-stop-options" value={to} onChange={(event) => setTo(event.target.value)} placeholder="Choose a listed stop" autoComplete="off" data-testid="input-bus-to" /></div></label>
                   <datalist id="btg-stop-options">{stops.map(({ name }) => <option key={name} value={name} />)}</datalist>
-                  <button className="btg-button btg-button--primary" type="submit" data-testid="button-search-bus-journey">Search buses <ArrowRight size={17} /></button>
+                  <button className="btg-button btg-button--primary btg-search-icon-button" type="submit" aria-label="Search buses" title="Search buses" data-testid="button-search-bus-journey"><Search size={19} aria-hidden="true" /></button>
                   {journeyError && <p className="btg-form-note has-error" role="alert">{journeyError}</p>}
                 </> : <>
                   <div className="btg-form-title"><div><span className="btg-kicker">Bus number search</span><h3>Which bus are you looking for?</h3></div><span className="btg-step">{data.directoryCount.toLocaleString()} routes</span></div>

@@ -206,10 +206,11 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
 .btg-journey-form .btg-form-title { display: none; }
 .btg-form-title h3 { margin: 0; color: var(--bus-navy); font: 600 25px/1.12 var(--bus-display); letter-spacing: -.04em; }
 .btg-step { color: #8fa0b1; font: 9px var(--bus-mono); white-space: nowrap; }
-.btg-journey-form #btg-search-panel { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 156px; gap: 8px; align-items: end; }
+.btg-journey-form #btg-search-panel { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 52px; gap: 8px; align-items: end; }
 .btg-journey-form:has(#btg-tab-number[aria-selected="true"]) #btg-search-panel { grid-template-columns: minmax(0,1fr) 156px; }
 .btg-journey-form:has(#btg-tab-number[aria-selected="true"]) #btg-search-panel label { grid-column: 1; }
 .btg-journey-form:has(#btg-tab-number[aria-selected="true"]) #btg-search-panel .btg-button { grid-column: 2; min-width: 0; }
+.btg-search-icon-button { width: 48px; min-width: 48px; justify-self: end; padding: 0; }
 .btg-journey-form label { display: grid; min-width: 0; gap: 5px; margin: 0; color: #3c536d; font-size: 8px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
 .btg-journey-form datalist { display: none; }
 .btg-input,.btg-search {
@@ -244,6 +245,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
 }
 .btg-button--primary { width: 100%; margin-top: 0; background: var(--bus-blue); color: #fff; box-shadow: 0 7px 17px #1769dc32; }
 .btg-journey-form .btg-button--primary { min-height: 48px; font-size: 12px; }
+.btg-journey-form .btg-search-icon-button { width: 48px; min-width: 48px; padding: 0; }
 .btg-button--primary:hover { transform: translateY(-2px); background: var(--bus-blue-dark); box-shadow: 0 10px 22px #1769dc40; }
 .btg-button--outline { border-color: #bfd0e1; background: #fff; color: var(--bus-navy); }
 .btg-button--outline:hover { border-color: var(--bus-blue); background: var(--bus-pale); }
@@ -547,6 +549,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   .btg-journey-form:has(#btg-tab-number[aria-selected="true"]) #btg-search-panel label,
   .btg-journey-form:has(#btg-tab-number[aria-selected="true"]) #btg-search-panel .btg-button { grid-column: 1; }
   .btg-journey-form .btg-button--primary { min-height: 44px; }
+  .btg-journey-form .btg-search-icon-button { grid-column: 1; width: 48px; min-width: 48px; min-height: 44px; justify-self: end; }
   .btg-form-note { font-size: 8px; }
   .btg-home-features { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; padding: 16px 13px 19px; }
   .btg-home-features button { gap: 7px; padding: 9px 7px; border-radius: 14px; }
