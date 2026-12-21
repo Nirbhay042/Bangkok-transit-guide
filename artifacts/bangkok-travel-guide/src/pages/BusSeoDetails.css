@@ -201,13 +201,14 @@
   min-height: 278px;
   overflow: hidden;
   background: #17365e;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 22%);
 }
 .bus-route-hero__photo::before {
   position: absolute;
   z-index: 1;
   inset: 0;
-  background: linear-gradient(90deg, #102b52 0%, #102b52d9 10%, #102b5278 30%, #102b5220 55%, #102b5200 100%),
-    linear-gradient(0deg, #0b204036, transparent 45%);
+  background: linear-gradient(0deg, #0b204024, transparent 45%);
   content: '';
   pointer-events: none;
 }
@@ -576,7 +577,12 @@
   .bus-route-hero__title-row h1 { font-size: clamp(32px, 8.5vw, 43px); }
   .bus-route-hero__summary { margin-top: 8px; }
   .bus-route-hero__action { min-height: 38px; margin-top: 10px; }
-  .bus-route-hero__photo { min-height: 110px; max-height: 130px; }
+  .bus-route-hero__photo {
+    min-height: 110px;
+    max-height: 130px;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 10%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 10%);
+  }
   .bus-route-hero__photo img { object-position: 55% 66%; }
   .bus-route-hero__photo::before {
     background: linear-gradient(180deg, #0b204000 50%, #0b204052 100%),
