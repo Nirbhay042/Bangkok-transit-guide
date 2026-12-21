@@ -247,6 +247,29 @@ export default function BusHome() {
     return group.rows.filter((row) => /ticket|advance|pass|card/i.test(row.topic))
       .map((row) => ({ ...row, operator }));
   });
+  const homeFareLabel = (topic: string) => ({
+    'Regular Bus Fare': 'Regular bus fare',
+    'Air-Conditioned (AC) Bus Fare': 'Air-conditioned bus fare',
+    'Single Journey Fare': 'Single journey fare',
+    'Daily Maximum Fare Cap (Bus)': 'Daily bus fare cap',
+    'Daily Maximum Fare Cap (Bus + Boat)': 'Daily bus + boat cap',
+    'Weekly Advance Ticket (Regular)': 'Weekly regular pass',
+    'Weekly Advance Ticket (AC)': 'Weekly air-conditioned pass',
+    'Monthly Advance Ticket (Regular)': 'Monthly regular pass',
+    'Monthly Advance Ticket (AC)': 'Monthly air-conditioned pass',
+  }[topic] ?? topic);
+  const homeFareNote = (topic: string, note: string) => ({
+    'Regular Bus Fare': 'Buy a cash ticket from the conductor on board.',
+    'Air-Conditioned (AC) Bus Fare': 'The fare depends on distance. Pay on board.',
+    'Single Journey Fare': 'The fare depends on distance.',
+    'Daily Maximum Fare Cap (Bus)': 'The daily limit applies to Thai Smile Bus rides.',
+    'Daily Maximum Fare Cap (Bus + Boat)': 'The daily limit includes Thai Smile Bus and boat rides.',
+    'Weekly Advance Ticket (Regular)': 'Unlimited travel on regular buses for one week.',
+    'Weekly Advance Ticket (AC)': 'Unlimited travel on air-conditioned buses for one week.',
+    'Monthly Advance Ticket (Regular)': 'Unlimited travel on regular buses for one month.',
+    'Monthly Advance Ticket (AC)': 'Unlimited travel on air-conditioned buses for one month.',
+    'HOP Card': 'Tap when boarding and getting off. Top up through a banking app.',
+  }[topic] ?? note);
   const fareTabs: { id: FareTab; label: string }[] = [
     { id: 'fares', label: 'Fare Guide' },
     { id: 'operators', label: 'Operators' },
@@ -269,8 +292,10 @@ export default function BusHome() {
       return {
         name: group.title.includes('BMTA') ? 'BMTA' : 'Thai Smile Bus',
         mark: group.title.includes('BMTA') ? 'BMTA' : 'TSB',
-        type: operatorRow?.value ?? '',
-        details: operatorRow?.notes ?? '',
+      type: operatorRow?.value.startsWith('Public governmental')
+        ? 'Public bus operator'
+        : operatorRow?.value ?? '',
+      details: operatorRow?.notes.replace('Overview states ', '').replace('~', 'about ') ?? '',
       };
     });
   const networkMetrics = networkOverview?.rows ?? [];
@@ -361,9 +386,9 @@ export default function BusHome() {
                 <h3 id="btg-home-fare-list-title">Fare Guide</h3>
                 {homeFareRows.map((row) => <article className="btg-home-fare-list__row" key={`${row.operator}-${row.topic}`}>
                   <div className="btg-home-fare-list__top">
-                    <strong>{row.topic}</strong><span>{row.operator}</span><b>{row.value}</b>
+                    <strong>{homeFareLabel(row.topic)}</strong><span>{row.operator}</span><b>{row.value}</b>
                   </div>
-                  {row.notes && <p>{row.notes}</p>}
+                  {row.notes && <p>{homeFareNote(row.topic, row.notes)}</p>}
                 </article>)}
               </section>
               <aside className="btg-home-operators" aria-label="Popular operators">
@@ -388,14 +413,14 @@ export default function BusHome() {
             {homeFareTab === 'tickets' && <section className="btg-home-fare-list btg-home-fare-list--tickets" aria-label="Ticket information">
               {homeTicketRows.map((row) => <article className="btg-home-fare-list__row" key={`${row.operator}-${row.topic}`}>
                 <div className="btg-home-fare-list__top">
-                  <strong>{row.topic}</strong><span>{row.operator}</span><b>{row.value}</b>
+                  <strong>{homeFareLabel(row.topic)}</strong><span>{row.operator}</span><b>{row.value}</b>
                 </div>
-                {row.notes && <p>{row.notes}</p>}
+                {row.notes && <p>{homeFareNote(row.topic, row.notes)}</p>}
               </article>)}
             </section>}
             {homeFareTab === 'notes' && <section className="btg-home-fare-notes" aria-label="Important fare notes">
               {homeFareRows.concat(homeTicketRows).filter((row) => row.notes).map((row) =>
-                <article key={`${row.operator}-${row.topic}`}><span>{row.operator}</span><div><h3>{row.topic}</h3><p>{row.notes}</p></div></article>)}
+                <article key={`${row.operator}-${row.topic}`}><span>{row.operator}</span><div><h3>{homeFareLabel(row.topic)}</h3><p>{homeFareNote(row.topic, row.notes)}</p></div></article>)}
             </section>}
           </div>
         </section>
