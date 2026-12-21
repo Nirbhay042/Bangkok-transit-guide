@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent, type KeyboardEvent } from
 import { useLocation, useSearch } from 'wouter';
 import {
   ArrowDown, ArrowLeft, ArrowLeftRight, ArrowRight, ArrowUpDown, ArrowUpRight, BusFront,
-  ChevronDown, ChevronRight, CircleHelp, FileText, MapPin, Search,
+  ChevronDown, ChevronRight, CircleHelp, FileText, MapPin, Search, X,
 } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
 import { busRoutePath } from '../lib/bus-seo';
@@ -234,6 +234,14 @@ export default function BusHome() {
     setActiveStopOptionIndex(-1);
     setJourneyError('');
   };
+  const clearStop = (direction: Exclude<StopPicker, null>) => {
+    if (direction === 'from') setFrom('');
+    else setTo('');
+    setOpenStopPicker(direction);
+    setActiveStopOptionIndex(-1);
+    setJourneyError('');
+    document.getElementById(`btg-stop-${direction}`)?.focus();
+  };
   const swapStops = () => {
     setFrom(to);
     setTo(from);
@@ -429,7 +437,9 @@ export default function BusHome() {
                   <div className="btg-stop-field">
                     <label htmlFor="btg-stop-from">From</label>
                     <div className="btg-stop-autocomplete">
-                      <div className="btg-input"><MapPin size={17} aria-hidden="true" /><input id="btg-stop-from" value={from} onChange={(event) => { setFrom(event.target.value); setJourneyError(''); setOpenStopPicker('from'); setActiveStopOptionIndex(-1); }} onFocus={() => { setOpenStopPicker('from'); setActiveStopOptionIndex(-1); }} onBlur={() => setOpenStopPicker((open) => open === 'from' ? null : open)} onKeyDown={(event) => handleStopPickerKeyDown(event, 'from', fromStopSuggestions, from)} placeholder="Choose a listed stop" autoComplete="off" role="combobox" aria-autocomplete="list" aria-expanded={openStopPicker === 'from'} aria-controls="btg-stop-options-from" aria-activedescendant={openStopPicker === 'from' && activeStopOptionIndex >= 0 ? `btg-stop-options-from-${activeStopOptionIndex}` : undefined} data-testid="input-bus-from" /></div>
+                      <div className="btg-input"><MapPin size={17} aria-hidden="true" /><input id="btg-stop-from" value={from} onChange={(event) => { setFrom(event.target.value); setJourneyError(''); setOpenStopPicker('from'); setActiveStopOptionIndex(-1); }} onFocus={() => { setOpenStopPicker('from'); setActiveStopOptionIndex(-1); }} onBlur={() => setOpenStopPicker((open) => open === 'from' ? null : open)} onKeyDown={(event) => handleStopPickerKeyDown(event, 'from', fromStopSuggestions, from)} placeholder="Choose a listed stop" autoComplete="off" role="combobox" aria-autocomplete="list" aria-expanded={openStopPicker === 'from'} aria-controls="btg-stop-options-from" aria-activedescendant={openStopPicker === 'from' && activeStopOptionIndex >= 0 ? `btg-stop-options-from-${activeStopOptionIndex}` : undefined} data-testid="input-bus-from" />
+                        {from && <button className="btg-stop-clear" type="button" aria-label="Clear From stop" title="Clear From stop" onPointerDown={(event) => event.preventDefault()} onClick={() => clearStop('from')} data-testid="button-clear-bus-from"><X size={15} aria-hidden="true" /></button>}
+                      </div>
                       {openStopPicker === 'from' && <div className="btg-stop-options" id="btg-stop-options-from" role="listbox" aria-label="From stop suggestions">
                         {fromStopSuggestions.length ? fromStopSuggestions.map((stop, index) => <button className="btg-stop-option" id={`btg-stop-options-from-${index}`} key={stop.name} type="button" role="option" aria-selected={activeStopOptionIndex === index || from === stop.name} onPointerDown={(event) => event.preventDefault()} onMouseEnter={() => setActiveStopOptionIndex(index)} onClick={() => chooseStop('from', stop.name)}>
                           <MapPin size={15} aria-hidden="true" /><span><strong>{stop.name}</strong><small>{stop.entries.length} {stop.entries.length === 1 ? 'route' : 'routes'}</small></span>
@@ -444,7 +454,9 @@ export default function BusHome() {
                   <div className="btg-stop-field">
                     <label htmlFor="btg-stop-to">To</label>
                     <div className="btg-stop-autocomplete">
-                      <div className="btg-input"><MapPin size={17} aria-hidden="true" /><input id="btg-stop-to" value={to} onChange={(event) => { setTo(event.target.value); setJourneyError(''); setOpenStopPicker('to'); setActiveStopOptionIndex(-1); }} onFocus={() => { setOpenStopPicker('to'); setActiveStopOptionIndex(-1); }} onBlur={() => setOpenStopPicker((open) => open === 'to' ? null : open)} onKeyDown={(event) => handleStopPickerKeyDown(event, 'to', toStopSuggestions, to)} placeholder="Choose a listed stop" autoComplete="off" role="combobox" aria-autocomplete="list" aria-expanded={openStopPicker === 'to'} aria-controls="btg-stop-options-to" aria-activedescendant={openStopPicker === 'to' && activeStopOptionIndex >= 0 ? `btg-stop-options-to-${activeStopOptionIndex}` : undefined} data-testid="input-bus-to" /></div>
+                      <div className="btg-input"><MapPin size={17} aria-hidden="true" /><input id="btg-stop-to" value={to} onChange={(event) => { setTo(event.target.value); setJourneyError(''); setOpenStopPicker('to'); setActiveStopOptionIndex(-1); }} onFocus={() => { setOpenStopPicker('to'); setActiveStopOptionIndex(-1); }} onBlur={() => setOpenStopPicker((open) => open === 'to' ? null : open)} onKeyDown={(event) => handleStopPickerKeyDown(event, 'to', toStopSuggestions, to)} placeholder="Choose a listed stop" autoComplete="off" role="combobox" aria-autocomplete="list" aria-expanded={openStopPicker === 'to'} aria-controls="btg-stop-options-to" aria-activedescendant={openStopPicker === 'to' && activeStopOptionIndex >= 0 ? `btg-stop-options-to-${activeStopOptionIndex}` : undefined} data-testid="input-bus-to" />
+                        {to && <button className="btg-stop-clear" type="button" aria-label="Clear To stop" title="Clear To stop" onPointerDown={(event) => event.preventDefault()} onClick={() => clearStop('to')} data-testid="button-clear-bus-to"><X size={15} aria-hidden="true" /></button>}
+                      </div>
                       {openStopPicker === 'to' && <div className="btg-stop-options" id="btg-stop-options-to" role="listbox" aria-label="To stop suggestions">
                         {toStopSuggestions.length ? toStopSuggestions.map((stop, index) => <button className="btg-stop-option" id={`btg-stop-options-to-${index}`} key={stop.name} type="button" role="option" aria-selected={activeStopOptionIndex === index || to === stop.name} onPointerDown={(event) => event.preventDefault()} onMouseEnter={() => setActiveStopOptionIndex(index)} onClick={() => chooseStop('to', stop.name)}>
                           <MapPin size={15} aria-hidden="true" /><span><strong>{stop.name}</strong><small>{stop.entries.length} {stop.entries.length === 1 ? 'route' : 'routes'}</small></span>
