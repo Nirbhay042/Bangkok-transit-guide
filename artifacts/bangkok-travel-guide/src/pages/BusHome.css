@@ -187,6 +187,8 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   z-index: 2;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 760px;
   align-items: center;
   gap: 8px;
   padding: 9px;
@@ -204,10 +206,10 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
 .btg-journey-form .btg-form-title { display: none; }
 .btg-form-title h3 { margin: 0; color: var(--bus-navy); font: 600 25px/1.12 var(--bus-display); letter-spacing: -.04em; }
 .btg-step { color: #8fa0b1; font: 9px var(--bus-mono); white-space: nowrap; }
-.btg-journey-form #btg-search-panel { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(140px,.72fr); gap: 8px; align-items: end; }
-.btg-journey-form:has(#btg-tab-number[aria-selected="true"]) #btg-search-panel { grid-template-columns: minmax(0,1fr) minmax(140px,.55fr); }
+.btg-journey-form #btg-search-panel { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 156px; gap: 8px; align-items: end; }
+.btg-journey-form:has(#btg-tab-number[aria-selected="true"]) #btg-search-panel { grid-template-columns: minmax(0,1fr) 156px; }
 .btg-journey-form:has(#btg-tab-number[aria-selected="true"]) #btg-search-panel label { grid-column: 1; }
-.btg-journey-form:has(#btg-tab-number[aria-selected="true"]) #btg-search-panel .btg-button { grid-column: 2; min-width: 140px; }
+.btg-journey-form:has(#btg-tab-number[aria-selected="true"]) #btg-search-panel .btg-button { grid-column: 2; min-width: 0; }
 .btg-journey-form label { display: grid; min-width: 0; gap: 5px; margin: 0; color: #3c536d; font-size: 8px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
 .btg-journey-form datalist { display: none; }
 .btg-input,.btg-search {
@@ -537,7 +539,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   .btg-hero__copy h1 { max-width: 430px; margin: 0 0 12px; font-size: clamp(35px, 9.2vw, 40px); line-height: 1.08; }
   .btg-hero__confidence { display: block; }
   .btg-hero__copy > p:not(.btg-kicker) { max-width: 360px; font-size: 11px; }
-  .btg-journey-form { grid-template-columns: 1fr; gap: 9px; padding: 9px; border-radius: 14px; }
+  .btg-journey-form { grid-template-columns: 1fr; width: 100%; max-width: none; gap: 9px; padding: 9px; border-radius: 14px; }
   .btg-journey-form .btg-form-title { display: flex; margin: 6px 5px 8px; }
   .btg-form-title h3 { font-size: 23px; }
   .btg-journey-form #btg-search-panel,
