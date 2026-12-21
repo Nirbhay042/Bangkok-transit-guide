@@ -52,7 +52,7 @@ function NotFoundBusRecord() {
   return (
     <AppShell
       eyebrow="Bus details"
-      title="Bus record not found"
+      title="Bus route not found"
       intro="This route, stop, or journey is not available in the bus directory."
       className="bus-page-shell"
     >
@@ -118,9 +118,9 @@ export default function BusSeoPage({ request }: { request: PageRequest }) {
     }
     applyBusSeoMetadata({
       path: window.location.pathname,
-      title: 'Bus record not found | Bangkok Transit Guide',
+      title: 'Bus route not found | Bangkok Transit Guide',
       description: 'This route, stop, or journey does not appear in the bus directory.',
-      heading: 'Bus record not found',
+      heading: 'Bus route not found',
       indexable: false,
       breadcrumbs: [
         { name: 'Home', path: '/' },
@@ -133,7 +133,7 @@ export default function BusSeoPage({ request }: { request: PageRequest }) {
   if (error) return <BusDataLoadError onRetry={() => setAttempt((value) => value + 1)} />;
   if (!index) {
     return (
-      <AppShell eyebrow="Bus details" title="Loading bus record" intro="Loading route and stop details." className="bus-page-shell">
+      <AppShell eyebrow="Bus details" title="Loading bus details" intro="Loading route and stop details." className="bus-page-shell">
         <p role="status">Loading bus details…</p>
       </AppShell>
     );
@@ -143,10 +143,10 @@ export default function BusSeoPage({ request }: { request: PageRequest }) {
   const routeHref = busRoutePath;
   const stopHref = busStopPath;
   if (request.type === 'route' && 'route' in entry) {
-    return <BusRouteSeoPage route={entry.route} relatedRoutes={entry.relatedRoutes} routeHref={routeHref} stopHref={stopHref} title={entry.heading} intro={entry.intro} />;
+    return <BusRouteSeoPage route={entry.route} stopHref={stopHref} title={entry.heading} intro={entry.intro} />;
   }
   if (request.type === 'stop' && 'services' in entry) {
-    return <BusStopSeoPage stopName={entry.name} services={entry.services} relatedRoutes={entry.relatedRoutes} routeHref={routeHref} stopHref={stopHref} title={entry.heading} intro={entry.intro} />;
+    return <BusStopSeoPage stopName={entry.name} services={entry.services} routeHref={routeHref} stopHref={stopHref} title={entry.heading} intro={entry.intro} />;
   }
   if (request.type === 'journey' && 'matches' in entry) {
     return <BusJourneySeoPage fromStop={entry.fromStop} toStop={entry.toStop} matches={entry.matches} routeHref={routeHref} stopHref={stopHref} title={entry.heading} intro={entry.intro} />;

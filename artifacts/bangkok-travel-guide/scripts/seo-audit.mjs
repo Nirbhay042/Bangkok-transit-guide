@@ -16,6 +16,7 @@ if (!robots.includes('https://bangkoktransitguide.com/api/cms-sitemap.xml')) thr
 if (/replit\.(?:app|dev)/i.test(robots)) throw new Error('robots.txt contains a Replit hostname.');
 const sitemapPaths = new Set(urls.map((url) => new URL(url).pathname.replace(/\/+$/, '') || '/'));
 const expectedBusIndexablePaths = [
+  ...busManifest.directoryPaths,
   ...busManifest.routePaths,
   ...busManifest.indexableStopPaths,
   ...busManifest.journeyPaths,
@@ -42,6 +43,14 @@ if (busRouteUrls.length !== busManifest.routePaths.length
   throw new Error('Bus sitemap counts do not match the generated eligible page counts.');
 }
 for (const [from, to] of [
+  ['/bus/routes', '/bus/routes/index.html'],
+  ['/bus/routes/', '/bus/routes/index.html'],
+  ['/bus/stops', '/bus/stops/index.html'],
+  ['/bus/stops/', '/bus/stops/index.html'],
+  ['/bus/fares', '/bus/fares/index.html'],
+  ['/bus/fares/', '/bus/fares/index.html'],
+  ['/bus/search', '/bus/search/index.html'],
+  ['/bus/search/', '/bus/search/index.html'],
   ['/bus/route/*', '/bus/route/*index.html'],
   ['/bus/stop/*', '/bus/stop/*index.html'],
   ['/bus/from/*', '/bus/from/*index.html'],
@@ -225,11 +234,26 @@ if (!/name="robots" content="noindex,follow"/i.test(busSearchHtml)
   || sitemapPaths.has('/bus/search')) {
   throw new Error('The bus search page must have its own raw heading, stay noindex, and remain out of the sitemap.');
 }
+if (!busDirectoryHtml['/bus/routes'].includes('<summary>Network overview</summary>')) {
+  throw new Error('The bus route directory raw HTML is missing its network overview.');
+}
+if (!busDirectoryHtml['/bus/fares'].includes('8 Baht')
+  || !busDirectoryHtml['/bus/fares'].includes('15 - 25 Baht')
+  || !busDirectoryHtml['/bus/fares'].includes('Passenger guide')) {
+  throw new Error('The bus fares page is missing operator or passenger-guide details.');
+}
 for (const route of busManifest.routePathsWithStops) {
   const routeFile = path.join(outputRoot, route.replace(/^\/|\/$/g, ''), 'index.html');
   const html = await readFile(routeFile, 'utf8');
   if (!html.includes('Stops by direction') || !html.includes('/bus/stop/')) {
     throw new Error(`Bus route page is missing crawlable stop links: ${route}`);
+  }
+}
+const sampleDetailedRoute = busManifest.routePathsWithStops.find((route) => busManifest.routePaths.includes(route));
+if (sampleDetailedRoute) {
+  const html = await readFile(path.join(outputRoot, sampleDetailedRoute.replace(/^\/|\/$/g, ''), 'index.html'), 'utf8');
+  if (!html.includes('Inbound stop entries') || !html.includes('Outbound stop entries') || !html.includes('Frequent route')) {
+    throw new Error(`A bus route page is missing its direction counts or frequent-route value: ${sampleDetailedRoute}`);
   }
 }
 for (const route of busManifest.summaryOnlyRoutePaths) {

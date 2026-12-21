@@ -119,8 +119,32 @@ function renderBusLinkGroups(groups = []) {
   )).join('')}</section>`;
 }
 
+function busNetworkLabel(topic) {
+  const labels = {
+    'Total Unique Bus Lines': 'Unique bus lines',
+    'BMTA Bus Lines (tagged)': 'BMTA routes',
+    'Thai Smile Bus / TSB Lines (tagged)': 'Thai Smile Bus routes',
+    'Unspecified Operator Lines': 'Routes with no operator listed',
+    'Frequent Lines (Starred)': 'Frequent routes',
+    'Lines with Operating Hours Listed': 'Routes with operating hours',
+    'Total Bus Stop Entries': 'Stop entries',
+  };
+  return labels[topic] || topic;
+}
+
 function createBusDirectoryPages(busIndex, rawBusData) {
-  const routesMarkup = `<ul>${busIndex.routePages.map((page) => (
+  const summaryRows = [];
+  let inSummary = false;
+  for (const row of rawBusData.operatorGuideRows) {
+    const heading = row.topic.match(/^\d+\.\s*(.+)$/);
+    if (heading) {
+      inSummary = /DATASET SUMMARY/i.test(heading[1]);
+      continue;
+    }
+    if (inSummary) summaryRows.push(`<div><dt>${escapeHtml(busNetworkLabel(row.topic))}</dt><dd>${escapeHtml(row.value || 'Not listed')}</dd></div>`);
+  }
+  const networkMarkup = `<details><summary>Network overview</summary><dl>${summaryRows.join('')}</dl></details>`;
+  const routesMarkup = `${networkMarkup}<ul>${busIndex.routePages.map((page) => (
     `<li>${link(page.path, `${page.route.code} — ${page.route.summary?.displayName || `Bus line ${page.route.code}`}`)}</li>`
   )).join('')}</ul>`;
   const stopMarkup = `<ul>${busIndex.stopPages.filter((page) => page.indexable).map((page) => (
@@ -147,7 +171,7 @@ function createBusDirectoryPages(busIndex, rawBusData) {
     }
     currentGroup?.rows.push(row);
   }
-  const faresMarkup = fareGroups.map((group, groupIndex) => (
+  const faresMarkup = fareGroups.map((group) => (
     `<section><h2>${escapeHtml(group.title)}</h2><table><thead><tr><th scope="col">Topic</th><th scope="col">Value</th><th scope="col">Notes</th></tr></thead><tbody>${group.rows.map((row, rowIndex) => (
       `<tr><th scope="row">${escapeHtml(row.topic || 'Not listed')}</th><td>${escapeHtml(row.value || 'Not listed')}</td><td>${escapeHtml(row.notes || 'Not listed')}</td></tr>`
     )).join('')}</tbody></table></section>`
@@ -219,7 +243,12 @@ function busDetailBody(entry, kind, busStopPath, busRoutePath) {
       ['Route type', summary?.routeType],
       ['Operating hours', summary?.operatingHours && !/^not listed$/i.test(summary.operatingHours) ? summary.operatingHours : ''],
       ['Fare note', summary?.fareNote && !/^not listed$/i.test(summary.fareNote) ? summary.fareNote : ''],
-      ['Listed stop entries', String(route.stops.length)],
+      ['Listed stop entries', String(summary?.totalStopCount ?? route.stops.length)],
+      ['Inbound stop entries', summary ? String(summary.inboundStopCount) : ''],
+      ['Outbound stop entries', summary ? String(summary.outboundStopCount) : ''],
+      ['Inbound route', summary?.inboundRoute],
+      ['Outbound route', summary?.outboundRoute],
+      ['Frequent route', summary ? (summary.frequent ? 'Yes' : 'No') : ''],
     ].filter(([, value]) => value);
     const factsHtml = facts.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('');
     const directionHtml = orderedGroups.map(({ direction, stops }) => {
@@ -232,10 +261,7 @@ function busDetailBody(entry, kind, busStopPath, busRoutePath) {
       const stopList = stops.map((stop) => `<li><span>${escapeHtml(stop.sequence)}</span> ${link(busStopPath(stop.name), stop.name)}</li>`).join('');
       return `<section id="${directionId}"><h2>${escapeHtml(direction === 'Main Route' ? 'Direction not specified' : direction)}</h2>${endpointMarkup}<ol>${stopList}</ol></section>`;
     }).join('');
-    const related = entry.relatedRoutes.length
-      ? `<section><h2>Related bus routes</h2><ul>${entry.relatedRoutes.map((relatedRoute) => `<li>${link(busRoutePath(relatedRoute.code), `${relatedRoute.code} — ${relatedRoute.summary?.displayName || `Bus line ${relatedRoute.code}`}`)}</li>`).join('')}</ul></section>`
-      : '';
-    return `<main id="seo-prerender" class="seo-prerender bus-seo-prerender">${breadcrumbNav}<p>Bangkok bus route</p><h1>${escapeHtml(metadata.heading)}</h1><p>${escapeHtml(metadata.intro)}</p><section><h2>Route details</h2><dl>${factsHtml}</dl>${summary?.frequent ? '<p>Frequent route</p>' : ''}${directionNav}</section><section><h2>Stops by direction</h2>${directionHtml || '<p>No stop sequence is listed for this route.</p>'}</section>${related}${detailsNote}</main>`;
+    return `<main id="seo-prerender" class="seo-prerender bus-seo-prerender">${breadcrumbNav}<p>Bangkok bus route</p><h1>${escapeHtml(metadata.heading)}</h1><p>${escapeHtml(metadata.intro)}</p><section><h2>Route details</h2><dl>${factsHtml}</dl>${directionNav}</section><section><h2>Stops by direction</h2>${directionHtml || '<p>No stop sequence is listed for this route.</p>'}</section>${detailsNote}</main>`;
   }
 
   if (kind === 'stop') {
@@ -366,7 +392,7 @@ try {
     title: 'Search Bangkok Bus Routes | Bangkok Transit Guide',
     description: 'Search for buses between two listed stops or by bus number.',
     heading: 'Search bus routes',
-    intro: 'Enter two listed stops or a bus number to see matching route records.',
+    intro: 'Enter two listed stops or a bus number to see matching routes.',
     indexable: false,
     busDirectoryMarkup: '<p>Search results depend on the stops or bus number entered.</p>',
   };

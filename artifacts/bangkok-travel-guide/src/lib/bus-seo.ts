@@ -326,7 +326,7 @@ function makeJourneyPages(routes: BusRoute[], stopPages: BusStopPage[]) {
         continue;
       }
       const heading = `${fromStop.name} to ${toStop.name} by Bus`;
-      const description = `See bus routes from ${fromStop.name} to ${toStop.name} where both stops appear in the same direction and order. No journey time or transfer is inferred.`;
+      const description = `Find bus routes from ${fromStop.name} to ${toStop.name} where both stops appear in the same direction, with the origin first.`;
       journeys.set(key, {
         slug: `${encodeURIComponent(fromSlug)}/to/${encodeURIComponent(toSlug)}`,
         path: busJourneyPath(fromStop.name, toStop.name),

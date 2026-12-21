@@ -333,6 +333,38 @@ from = "/guide/places/lumphini/"
 to = "/guide/places/index.html"
 
 [[services.production.rewrites]]
+from = "/bus/routes"
+to = "/bus/routes/index.html"
+
+[[services.production.rewrites]]
+from = "/bus/routes/"
+to = "/bus/routes/index.html"
+
+[[services.production.rewrites]]
+from = "/bus/stops"
+to = "/bus/stops/index.html"
+
+[[services.production.rewrites]]
+from = "/bus/stops/"
+to = "/bus/stops/index.html"
+
+[[services.production.rewrites]]
+from = "/bus/fares"
+to = "/bus/fares/index.html"
+
+[[services.production.rewrites]]
+from = "/bus/fares/"
+to = "/bus/fares/index.html"
+
+[[services.production.rewrites]]
+from = "/bus/search"
+to = "/bus/search/index.html"
+
+[[services.production.rewrites]]
+from = "/bus/search/"
+to = "/bus/search/index.html"
+
+[[services.production.rewrites]]
 from = "/bus/route/*"
 to = "/bus/route/*index.html"
 

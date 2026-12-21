@@ -414,7 +414,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, beforeHeadi
           <>
             {beforeHeading}
             {hideHeading
-              ? <h1 className="sr-only" translate={preserveTitle ? 'no' : undefined}>{title}</h1>
+              ? title ? <h1 className="sr-only" translate={preserveTitle ? 'no' : undefined}>{title}</h1> : null
               : (
                 <div className="planner-heading">
                   <div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h1 translate={preserveTitle ? 'no' : undefined}>{title}</h1>{intro && <p>{intro}</p>}</div>

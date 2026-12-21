@@ -41,6 +41,19 @@ function groupGuideRows(rows: GuideRow[]): GuideGroup[] {
   return groups;
 }
 
+function networkLabel(topic: string) {
+  const labels: Record<string, string> = {
+    'Total Unique Bus Lines': 'Unique bus lines',
+    'BMTA Bus Lines (tagged)': 'BMTA routes',
+    'Thai Smile Bus / TSB Lines (tagged)': 'Thai Smile Bus routes',
+    'Unspecified Operator Lines': 'Routes with no operator listed',
+    'Frequent Lines (Starred)': 'Frequent routes',
+    'Lines with Operating Hours Listed': 'Routes with operating hours',
+    'Total Bus Stop Entries': 'Stop entries',
+  };
+  return labels[topic] ?? topic;
+}
+
 function RouteCard({ route, onOpen }: { route: BusRoute; onOpen: (route: BusRoute) => void }) {
   const summary = route.summary;
   return <article className="btg-route-card" data-testid={`card-route-${route.code}`}>
@@ -81,6 +94,7 @@ export default function BusHome() {
   const [stopQuery, setStopQuery] = useState('');
   const [stopPage, setStopPage] = useState(1);
   const [selectedStop, setSelectedStop] = useState('');
+  const searchQuery = new URLSearchParams(search).get('query') ?? '';
   const pageSize = 24;
 
   useEffect(() => {
@@ -151,13 +165,18 @@ export default function BusHome() {
     const query = routeQuery.trim().toLocaleLowerCase();
     return (data?.routes ?? []).filter((route) => {
       const summary = route.summary;
-      const queryMatch = !query || [route.code, summary?.alternateNumber, summary?.displayName, summary?.operator, summary?.fareNote]
+      const queryMatch = !query || [route.code, summary?.alternateNumber, summary?.displayName, summary?.operator]
         .some((field) => field?.toLocaleLowerCase().includes(query));
       const operatorMatch = operator === 'All operators' || (operator === 'Operator not listed'
         ? !summary || !summary.operator.trim() || summary.operator === 'Unspecified' : summary?.operator === operator);
       return queryMatch && operatorMatch && (routeType === 'All route types' || summary?.routeType === routeType);
     });
   }, [data, routeQuery, operator, routeType]);
+  const numberResults = useMemo(() => {
+    const query = searchQuery.trim().toLocaleLowerCase();
+    return (data?.routes ?? []).filter((route) => !query
+      || [route.code, route.summary?.alternateNumber].some((number) => number?.toLocaleLowerCase().includes(query)));
+  }, [data, searchQuery]);
   const filteredStops = useMemo(() => {
     const query = normalize(stopQuery);
     return stops.filter((group) => !query || normalize(group.name).includes(query)
@@ -192,17 +211,20 @@ export default function BusHome() {
     setView('results');
   };
   const visibleRoutes = filteredRoutes.slice(0, routePage * pageSize);
+  const visibleNumberResults = numberResults.slice(0, routePage * pageSize);
   const visibleStops = filteredStops.slice(0, stopPage * pageSize);
-  const searchQuery = new URLSearchParams(search).get('query') ?? '';
 
   useEffect(() => {
     const params = new URLSearchParams(search);
-    if (params.has('query')) setRouteQuery(params.get('query') ?? '');
+    if (params.has('query')) {
+      setRouteQuery(params.get('query') ?? '');
+      setRoutePage(1);
+    }
   }, [search]);
 
-  if (!data) return <AppShell eyebrow="Bangkok buses" title="Bus directory" intro="Search the bus directory by stop or route number." hideHeading className="bus-page-shell">
+  if (!data) return <AppShell eyebrow="Bangkok buses" title="" hideHeading className="bus-page-shell">
     <div className="btg-bus"><div className={`btg-state${error ? ' is-error' : ' is-loading'}`} role={error ? 'alert' : 'status'}>
-      <span className="btg-kicker">{error ? 'Directory unavailable' : 'Loading bus records'}</span><h2>{error ? 'Bus data did not load' : 'Loading the route directory'}</h2>
+      <span className="btg-kicker">{error ? 'Directory unavailable' : 'Loading bus routes'}</span><h1>{error ? 'Bus information did not load' : 'Loading the route directory'}</h1>
       <p>{error || 'Preparing route summaries, ordered stops and the operator guide.'}</p>
       {error && <button type="button" className="btg-button btg-button--outline" onClick={() => setRetry((value) => value + 1)} data-testid="button-retry-bus-data">Try again</button>}
     </div></div>
@@ -213,7 +235,7 @@ export default function BusHome() {
   const networkOverview = guideGroups.find((group) => group.title.includes('DATASET SUMMARY'));
   const operatorGuide = guideGroups.filter((group) => /BMTA|THAI SMILE BUS|GENERAL BUS GUIDE/i.test(group.title));
 
-  return <AppShell eyebrow="Bangkok buses" title="Bus directory" intro="Search the bus directory by stop or route number." hideHeading className="bus-page-shell">
+  return <AppShell eyebrow="Bangkok buses" title="" hideHeading className="bus-page-shell">
     <div className="btg-bus">
       <BusPageNav />
 
@@ -221,7 +243,7 @@ export default function BusHome() {
         <section className="btg-hero">
           <div className="btg-hero__copy"><p className="btg-kicker">Bangkok bus routes</p><h1>Find a bus route</h1>
             <p>Search between two listed stops or look up a bus number.</p>
-            <span className="btg-source-mark"><ShieldCheck size={15} /> Not live service information</span></div>
+          </div>
           <form className="btg-journey-form" onSubmit={searchMode === 'journey' ? submitJourney : submitBusNumber}>
             <div className="btg-search-modes" role="tablist" aria-label="Choose search type">
               <button type="button" role="tab" id="btg-tab-journey" aria-selected={searchMode === 'journey'} aria-controls="btg-search-panel"
@@ -238,14 +260,13 @@ export default function BusHome() {
                 <button className="btg-button btg-button--primary" type="submit" data-testid="button-search-bus-journey">Find matching routes <ArrowRight size={17} /></button>
                 <p className={`btg-form-note${journeyError ? ' has-error' : ''}`} role={journeyError ? 'alert' : undefined}>{journeyError || 'Both stops must appear in the same direction, with origin first.'}</p>
               </> : <>
-                <div className="btg-form-title"><div><span className="btg-kicker">Bus number search</span><h3>Which bus are you looking for?</h3></div><span className="btg-step">{data.directoryCount.toLocaleString()} records</span></div>
+                <div className="btg-form-title"><div><span className="btg-kicker">Bus number search</span><h3>Which bus are you looking for?</h3></div><span className="btg-step">{data.directoryCount.toLocaleString()} routes</span></div>
                 <label><span>Bus number or alternate number</span><div className="btg-input"><BusFront size={17} /><input value={busNumber} onChange={(event) => setBusNumber(event.target.value)} placeholder="e.g. 3 or 2-37" autoComplete="off" data-testid="input-search-bus-number" /></div></label>
-                <button className="btg-button btg-button--primary" type="submit" data-testid="button-search-bus-number">Find bus records <ArrowRight size={17} /></button>
-                <p className={`btg-form-note${busNumberError ? ' has-error' : ''}`} role={busNumberError ? 'alert' : undefined}>{busNumberError || 'Search using a line number or alternate number listed in the directory.'}</p>
+                <button className="btg-button btg-button--primary" type="submit" data-testid="button-search-bus-number">Find buses <ArrowRight size={17} /></button>
+                <p className={`btg-form-note${busNumberError ? ' has-error' : ''}`} role={busNumberError ? 'alert' : undefined}>{busNumberError || 'Use a route number or alternate number.'}</p>
               </>}
             </div>
           </form>
-          <div className="btg-hero__stamp" aria-hidden="true">BKK<br /><span>TRANSIT</span></div>
         </section>
         <div className="btg-quick-nav" aria-label="Explore the bus network">
           <button type="button" onClick={() => go('routes')} data-testid="button-quick-routes"><span className="btg-quick-icon"><BusFront /></span><span><b>Browse bus routes</b><small>Search route numbers</small></span><ArrowUpRight /></button>
@@ -257,11 +278,11 @@ export default function BusHome() {
       {view === 'results' && <section className="btg-view">
         <button className="btg-back" type="button" onClick={() => go('home')} data-testid="button-back-bus-home"><ArrowLeft size={16} /> Back to search</button>
         {searchQuery ? <>
-          <header className="btg-section-head"><div><span className="btg-kicker">Bus number search</span><h1>Results for “{searchQuery}”</h1><p>Matching route numbers and alternate numbers.</p></div><strong className="btg-count">{filteredRoutes.length} routes</strong></header>
-          {visibleRoutes.length ? <div className="btg-route-list">{visibleRoutes.map((route) => <RouteCard key={route.code} route={route} onOpen={openRoute} />)}</div> :
-            <div className="btg-empty btg-empty--large"><CircleHelp /><h3>No matching route records</h3><p>Try another bus number or alternate number.</p></div>}
-          {visibleRoutes.length < filteredRoutes.length && <button className="btg-button btg-button--outline btg-load-more" type="button" onClick={() => setRoutePage((page) => page + 1)} data-testid="button-load-more-search-results">Show next {Math.min(pageSize, filteredRoutes.length - visibleRoutes.length)} records <ArrowDown size={16} /></button>}
-        </> : !journey ? <div className="btg-empty btg-empty--large"><CircleHelp /><h3>Start with a search</h3><p>Choose two listed stops or enter a bus number to see matching directory records.</p><button className="btg-button btg-button--primary" type="button" onClick={() => go('home')}>Back to bus search <ArrowRight size={16} /></button></div>
+          <header className="btg-section-head"><div><span className="btg-kicker">Bus number search</span><h1>Results for “{searchQuery}”</h1><p>Matching route numbers and alternate numbers.</p></div><strong className="btg-count">{numberResults.length} routes</strong></header>
+          {visibleNumberResults.length ? <div className="btg-route-list">{visibleNumberResults.map((route) => <RouteCard key={route.code} route={route} onOpen={openRoute} />)}</div> :
+            <div className="btg-empty btg-empty--large"><CircleHelp /><h3>No matching bus number</h3><p>Try another route number or alternate number.</p></div>}
+          {visibleNumberResults.length < numberResults.length && <button className="btg-button btg-button--outline btg-load-more" type="button" onClick={() => setRoutePage((page) => page + 1)} data-testid="button-load-more-search-results">Show next {Math.min(pageSize, numberResults.length - visibleNumberResults.length)} routes <ArrowDown size={16} /></button>}
+        </> : !journey ? <div className="btg-empty btg-empty--large"><CircleHelp /><h3>Start with a search</h3><p>Choose two listed stops or enter a bus number to see matching routes.</p><button className="btg-button btg-button--primary" type="button" onClick={() => go('home')}>Back to bus search <ArrowRight size={16} /></button></div>
         : <>
           <header className="btg-section-head"><div><span className="btg-kicker">Journey search</span><h1>{journey?.from} <ArrowRight size={22} /> {journey?.to}</h1>
           <p>Both stop names must appear in one direction, with the origin first.</p></div><strong className="btg-count">{matches.length} route {matches.length === 1 ? 'direction' : 'directions'}</strong></header>
@@ -270,24 +291,24 @@ export default function BusHome() {
           <span className="btg-direction-tag">{direction}</span>
           <div className="btg-result__stops"><span><small>FROM · {fromStop.sequence}</small>{fromStop.name}</span><ArrowRight size={17} /><span><small>TO · {toStop.sequence}</small>{toStop.name}</span></div>
           <div className="btg-result__meta"><button type="button" onClick={() => openRoute(route)} data-testid={`button-result-details-${route.code}-${directionSlug(direction)}`}>View route details <ArrowUpRight size={14} /></button></div>
-        </article>)}</div> : <div className="btg-empty btg-empty--large" data-testid="status-no-bus-journey-results"><CircleHelp /><h3>No matching route found</h3><p>This directory does not show both stops in the same direction with the origin first. Other service may still be available.</p></div>}
+        </article>)}</div> : <div className="btg-empty btg-empty--large" data-testid="status-no-bus-journey-results"><CircleHelp /><h3>No matching route found</h3><p>No listed route includes both stops in the same direction, with the origin first.</p></div>}
         </>}
       </section>}
 
       {view === 'routes' && <section className="btg-view">
           <header className="btg-section-head"><div><span className="btg-kicker">Route directory</span><h1>Bus Routes</h1><p>Search by route number, alternate number, route name, or operator.</p></div><strong className="btg-count">{filteredRoutes.length.toLocaleString()} routes</strong></header>
         <div className="btg-filters">
-          <label className="btg-search"><Search size={17} /><input type="search" value={routeQuery} onChange={(event) => { setRouteQuery(event.target.value); setRoutePage(1); }} placeholder="Search any route record" data-testid="input-bus-directory-search" /></label>
+          <label className="btg-search"><Search size={17} /><input type="search" value={routeQuery} onChange={(event) => { setRouteQuery(event.target.value); setRoutePage(1); }} placeholder="Search number, route name, or operator" data-testid="input-bus-directory-search" /></label>
           <label><span className="sr-only">Filter by operator</span><select value={operator} onChange={(event) => { setOperator(event.target.value); setRoutePage(1); }} data-testid="select-bus-operator"><option>All operators</option>{operators.map((value) => <option key={value}>{value}</option>)}<option>Operator not listed</option></select></label>
           <label><span className="sr-only">Filter by route type</span><select value={routeType} onChange={(event) => { setRouteType(event.target.value); setRoutePage(1); }} data-testid="select-bus-route-type"><option>All route types</option>{routeTypes.map((value) => <option key={value}>{value}</option>)}</select></label>
         </div>
         {networkOverview && <details className="btg-directory-summary" data-testid="bus-directory-summary">
           <summary>Network overview</summary>
-          <dl>{networkOverview.rows.map((row) => <div key={row.topic}><dt>{row.topic}</dt><dd>{row.value}<small>{row.notes}</small></dd></div>)}</dl>
+           <dl>{networkOverview.rows.map((row) => <div key={row.topic}><dt>{networkLabel(row.topic)}</dt><dd>{row.value}</dd></div>)}</dl>
         </details>}
         {visibleRoutes.length ? <div className="btg-route-list">{visibleRoutes.map((route) => <RouteCard key={route.code} route={route} onOpen={openRoute} />)}</div> :
-          <div className="btg-empty"><CircleHelp /><h3>No route records found</h3><p>Adjust the search or filters to see more routes.</p></div>}
-        {visibleRoutes.length < filteredRoutes.length && <button className="btg-button btg-button--outline btg-load-more" type="button" onClick={() => setRoutePage((page) => page + 1)} data-testid="button-load-more-routes">Show next {Math.min(pageSize, filteredRoutes.length - visibleRoutes.length)} records <ArrowDown size={16} /></button>}
+          <div className="btg-empty"><CircleHelp /><h3>No routes found</h3><p>Adjust the search or filters to see more routes.</p></div>}
+        {visibleRoutes.length < filteredRoutes.length && <button className="btg-button btg-button--outline btg-load-more" type="button" onClick={() => setRoutePage((page) => page + 1)} data-testid="button-load-more-routes">Show next {Math.min(pageSize, filteredRoutes.length - visibleRoutes.length)} routes <ArrowDown size={16} /></button>}
       </section>}
 
       {view === 'stops' && <section className="btg-view">
@@ -299,7 +320,7 @@ export default function BusHome() {
           </button>
           {selectedStop === group.name && <div className="btg-stop-services">{group.entries.map(({ route, stop }, serviceIndex) => <div className="btg-stop-service" key={`${route.code}-${stop.direction}-${stop.sequence}-${serviceIndex}`}>
             <span className="btg-number">{route.code}</span><span>{routeName(route)}</span><b>{stop.direction}</b><small>Stop {notListed(stop.sequence)}</small>
-            <button type="button" onClick={() => openRoute(route)} data-testid={`button-stop-route-${route.code}-${index}-${serviceIndex}`}>Route record <ArrowUpRight size={13} /></button>
+             <button type="button" onClick={() => openRoute(route)} data-testid={`button-stop-route-${route.code}-${index}-${serviceIndex}`}>View route <ArrowUpRight size={13} /></button>
           </div>)}</div>}
         </article>)}</div>
         {!visibleStops.length && <div className="btg-empty"><CircleHelp /><h3>No matching stop names</h3><p>Try a different name or route code.</p></div>}
@@ -318,13 +339,12 @@ export default function BusHome() {
             <div className="btg-guide-table-wrap"><table className="btg-guide-table">
               <thead><tr><th scope="col">Topic</th><th scope="col">Value</th><th scope="col">Notes</th></tr></thead>
               <tbody>{group.rows.map((row, index) => <tr key={`${row.topic}-${index}`} data-testid={`row-operator-guide-${groupIndex}-${index}`}>
-                <th scope="row">{notListed(row.topic)}</th><td>{notListed(row.value)}</td><td>{notListed(row.notes)}</td>
+                <th scope="row">{notListed(row.topic)}</th><td data-label="Value">{notListed(row.value)}</td><td data-label="Notes">{notListed(row.notes)}</td>
               </tr>)}</tbody>
             </table></div>
           </section>;
         })}</div>
       </section>}
-      <footer className="btg-footer">Bangkok Transit Guide <span>·</span> Service and fare details may change; check with operators before travel.</footer>
     </div>
   </AppShell>;
 }

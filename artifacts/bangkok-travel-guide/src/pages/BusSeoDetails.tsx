@@ -52,15 +52,12 @@ type PageHeadingProps = {
 
 type RoutePageProps = PageHeadingProps & {
   route: BusRoute;
-  relatedRoutes?: BusRoute[];
   stopHref: (name: string) => string;
-  routeHref: (code: string) => string;
 };
 
 type StopPageProps = PageHeadingProps & {
   stopName: string;
   services: StopService[];
-  relatedRoutes?: BusRoute[];
   stopHref: (name: string) => string;
   routeHref: (code: string) => string;
 };
@@ -93,38 +90,12 @@ function stopGroups(stops: BusStop[]) {
   }));
 }
 
-function RelatedRoutes({ routes, routeHref }: { routes: BusRoute[]; routeHref: (code: string) => string }) {
-  const uniqueRoutes = routes.filter((route, index) => routes.findIndex((item) => item.code === route.code) === index);
-  if (!uniqueRoutes.length) return null;
-
-  return (
-    <section className="bus-seo__section" aria-labelledby="bus-seo-related-title">
-      <div className="bus-seo__section-heading">
-        <p className="bus-seo__label">More route records</p>
-        <h2 id="bus-seo-related-title">Related bus routes</h2>
-      </div>
-      <ul className="bus-seo__related-list">
-        {uniqueRoutes.map((route) => (
-          <li key={route.code} data-testid={`record-related-route-${route.code}`}>
-            <a href={routeHref(route.code)} data-testid={`link-related-route-${route.code}`}>
-              <span className="bus-seo__route-code">{route.code}</span>
-              <span>{routeName(route)}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 export function BusRouteSeoPage({
   route,
-  relatedRoutes = [],
   stopHref,
-  routeHref,
   title,
   intro,
-  eyebrow = 'Bus route record',
+  eyebrow = 'Bus route',
 }: RoutePageProps) {
   const groups = stopGroups(route.stops);
   const summary = route.summary;
@@ -234,7 +205,6 @@ export function BusRouteSeoPage({
           )}
         </section>
 
-        <RelatedRoutes routes={relatedRoutes.filter((related) => related.code !== route.code)} routeHref={routeHref} />
       </div>
     </AppShell>
   );
@@ -243,21 +213,17 @@ export function BusRouteSeoPage({
 export function BusStopSeoPage({
   stopName,
   services,
-  relatedRoutes = [],
   stopHref,
   routeHref,
   title,
   intro,
-  eyebrow = 'Bus stop record',
+  eyebrow = 'Bus stop',
 }: StopPageProps) {
-  const linkedRoutes = services.map((service) => service.route);
-  const allRelatedRoutes = [...linkedRoutes, ...relatedRoutes];
-
   return (
     <AppShell
       eyebrow={eyebrow}
       title={title || stopName}
-      intro={intro || `Routes and adjacent listed stops associated with ${stopName}.`}
+      intro={intro || `See the routes serving ${stopName} and its position on each route.`}
       className="bus-page-shell"
     >
       <BusPageNav />
@@ -294,11 +260,10 @@ export function BusStopSeoPage({
             </ul>
           ) : (
             <p className="bus-seo__note" data-testid={`status-no-stop-services-${stopName}`}>
-              No route service records are available for this stop.
+              No routes are listed for this stop.
             </p>
           )}
         </section>
-        <RelatedRoutes routes={allRelatedRoutes} routeHref={routeHref} />
       </div>
     </AppShell>
   );
@@ -343,8 +308,8 @@ export function BusJourneySeoPage({
 
         <section className="bus-seo__section" aria-labelledby="bus-seo-matches-title">
           <div className="bus-seo__section-heading">
-            <p className="bus-seo__label">Matching records only</p>
-            <h2 id="bus-seo-matches-title">Routes with both stops in order</h2>
+            <p className="bus-seo__label">Journey search</p>
+            <h2 id="bus-seo-matches-title">Routes serving this journey</h2>
           </div>
           {matches.length ? (
             <ul className="bus-seo__match-list">
@@ -367,13 +332,13 @@ export function BusJourneySeoPage({
                       <a href={stopHref(match.toStop.name)} data-testid={`link-match-destination-${match.route.code}-${match.direction.toLowerCase()}`}>{match.toStop.name}</a>
                     </li>
                   </ol>
-                  <p className="bus-seo__note">Both stops appear in this direction and in the listed sequence. This record does not provide journey time or transfer information.</p>
+                  <p className="bus-seo__note">Both stops appear in this direction and in the listed order.</p>
                 </li>
               ))}
             </ul>
           ) : (
             <p className="bus-seo__note" data-testid="status-no-journey-matches">
-              No matching route records are available for these stops in the same direction and sequence.
+              No listed route includes both stops in the same direction, with the origin first.
             </p>
           )}
         </section>

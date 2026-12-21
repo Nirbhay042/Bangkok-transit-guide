@@ -110,10 +110,10 @@ export const SEO_PAGES: SeoPageDefinition[] = [
   },
   {
     path: '/bus',
-    title: 'Bangkok Bus Routes & Stops | Bangkok Transit Guide',
-    description: 'Search Bangkok bus routes by stop or bus number. Compare route direction, stop order, operator details, and fare guidance.',
-    heading: 'Find your Bangkok bus',
-    intro: 'Search Bangkok bus routes by starting point and destination, or look up a bus number. Results use the directory’s stops and route details; no live arrivals or map paths are inferred.',
+    title: 'Bangkok Bus Guide | Bangkok Transit Guide',
+    description: 'Search between two listed stops or look up a bus number. Browse route details, stops, operators and fare guidance.',
+    heading: 'Find a bus route',
+    intro: 'Search between two listed stops or look up a bus number.',
   },
   {
     path: '/guide/areas',

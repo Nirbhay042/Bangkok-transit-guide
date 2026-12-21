@@ -159,6 +159,10 @@ export function SiteMotion() {
         // Keep WebGL maps on a stable compositor layer; reveal their nearby
         // heading instead of translating the canvas or its containing panel.
         if (target instanceof HTMLElement && target.querySelector('.bangkok-map__canvas')) continue;
+        if (target.closest('.bus-page-shell')) {
+          target.classList.add('motion-visible');
+          continue;
+        }
         // Directory results are essential page content. Keep them visible even
         // if a browser misses an IntersectionObserver notification.
         const essentialMobileFeatureLink = target.matches('.features-page .feature-overview-card')

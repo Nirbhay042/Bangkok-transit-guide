@@ -50,17 +50,6 @@
 .bus-seo__sequence,
 .bus-seo__route-code { font-family: var(--bus-seo-numeric); font-variant-numeric: tabular-nums; }
 .bus-seo__route-code { color: var(--bus-seo-accent); white-space: nowrap; }
-.bus-seo__source-flag {
-  width: fit-content;
-  margin: 14px 0 0;
-  padding: 3px 9px;
-  background: #e3eee7;
-  color: #2f674e;
-  font-family: var(--bus-seo-display);
-  font-size: 14px;
-  font-weight: 600;
-}
-.bus-seo__map-note,
 .bus-seo__note {
   margin: 17px 0 0;
   color: var(--bus-seo-muted);
@@ -75,7 +64,6 @@
   cursor: pointer;
   font: 600 15px var(--bus-seo-display);
 }
-.bus-seo__source-link { margin: 13px 0 0; font-size: 15px; }
 .bus-seo a {
   color: var(--bus-seo-accent);
   text-decoration-color: currentColor;
@@ -99,12 +87,8 @@
   border-bottom: 1px solid var(--bus-seo-rule);
 }
 .bus-seo__sequence { color: var(--bus-seo-muted); font-size: 13px; text-align: right; }
-.bus-seo__related-list,
 .bus-seo__service-list,
 .bus-seo__match-list { margin: 0; padding: 0; list-style: none; }
-.bus-seo__related-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--bus-seo-rule); }
-.bus-seo__related-list li { min-width: 0; padding: 14px 18px 14px 0; border-bottom: 1px solid var(--bus-seo-rule); }
-.bus-seo__related-list a,
 .bus-seo__service-topline a,
 .bus-seo__match-heading a { display: inline-flex; align-items: baseline; gap: 12px; font-family: var(--bus-seo-display); font-weight: 600; }
 .bus-seo__service-list > li,
@@ -142,7 +126,6 @@
 @media (max-width: 700px) {
   .bus-seo__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bus-seo__direction-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .bus-seo__related-list { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 520px) {
   .bus-seo__overview,
@@ -155,6 +138,9 @@
   .bus-seo__endpoints { grid-template-columns: minmax(0, 1fr); gap: 13px; }
   .bus-seo__journey-divider { width: 28px; margin-left: 4px; transform: rotate(90deg); }
   .bus-seo__journey-stops { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bus-seo,.bus-seo * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition: none !important; }
 }
 
 /* Route, stop and journey records share the bus guide's blue field-note system. */
@@ -185,5 +171,4 @@
 .bus-seo__direction { padding: 14px; border: 1px solid var(--bus-seo-rule); border-radius: 9px; background: #f7faff; }
 .bus-seo__direction h3 { border-color: var(--bus-seo-rule); }
 .bus-seo__direction li { border-color: #e5ebf3; }
-.bus-seo__source-flag { border-radius: 99px; background: #e4f2ff; color: #165d9f; }
 .bus-seo__direction-tag { border-radius: 99px; border-color: #d0e0f4; background: #eef5ff; color: #235b9a; }
