@@ -153,12 +153,12 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
 .btg-hero__image {
   position: absolute;
   inset: 0 0 0 40%;
-  background: url('/bangkok-bus-hero.jpg') 68% center / cover no-repeat;
+  background: url('/bangkok-home-hero.png') right center / auto 100% no-repeat;
 }
 .btg-hero__image::after {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #081b3e 0%, #081b3ecc 18%, #081b3e40 56%, #081b3e12 100%);
+  background: linear-gradient(90deg, #081b3e99 0%, #081b3e55 18%, #081b3e18 55%, transparent 100%);
   content: '';
 }
 .btg-hero__content {
@@ -527,7 +527,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .mobile-guide-bottom-nav, .pl
   .btg-page-nav__toggle { width: 36px; height: 36px; }
   .btg-home { border-radius: 10px; }
   .btg-hero { min-height: 0; grid-template-columns: 1fr; }
-  .btg-hero__image { position: relative; inset: auto; grid-column: 1; grid-row: 1; height: 188px; background-position: 68% 56%; }
+  .btg-hero__image { position: relative; inset: auto; grid-column: 1; grid-row: 1; height: 188px; background-position: 68% 56%; background-size: cover; }
   .btg-hero__image::after { background: linear-gradient(0deg, #081b3e 0%, #081b3e08 42%, #081b3e12 100%); }
   .btg-hero__content { grid-column: 1; grid-row: 2; width: 100%; gap: 17px; padding: 0 20px 23px; }
   .btg-hero__copy { max-width: 100%; }
