@@ -1,7 +1,7 @@
 kind = "web"
 previewPath = "/"
 title = "Bangkok Transit Guide"
-description = "Bangkok Transit Guide helps visitors find transit routes, hotels, food, markets, attractions, and trip-planning tools."
+description = "Bangkok Transit Guide helps visitors plan transit journeys, search bus routes, find hotels and food, and plan trips."
 version = "1.0.0"
 id = "artifacts/bangkok-travel-guide"
 router = "path"
@@ -81,28 +81,12 @@ from = "/guide/hotels/the-sukhothai/"
 to = "/guide/hotels/the-sukhothai/index.html"
 
 [[services.production.rewrites]]
-from = "/guide/places/grand-palace"
-to = "/guide/places/grand-palace/index.html"
-
-[[services.production.rewrites]]
-from = "/guide/places/grand-palace/"
-to = "/guide/places/grand-palace/index.html"
-
-[[services.production.rewrites]]
 from = "/guide/food/yaowarat-food"
 to = "/guide/food/yaowarat-food/index.html"
 
 [[services.production.rewrites]]
 from = "/guide/food/yaowarat-food/"
 to = "/guide/food/yaowarat-food/index.html"
-
-[[services.production.rewrites]]
-from = "/guide/places/chatuchak"
-to = "/guide/places/chatuchak/index.html"
-
-[[services.production.rewrites]]
-from = "/guide/places/chatuchak/"
-to = "/guide/places/chatuchak/index.html"
 
 [[services.production.rewrites]]
 from = "/guide/food/nang-loeng"
@@ -135,14 +119,6 @@ to = "/guide/hotels/the-siam/index.html"
 [[services.production.rewrites]]
 from = "/guide/hotels/the-siam/"
 to = "/guide/hotels/the-siam/index.html"
-
-[[services.production.rewrites]]
-from = "/guide/places/lumphini"
-to = "/guide/places/lumphini/index.html"
-
-[[services.production.rewrites]]
-from = "/guide/places/lumphini/"
-to = "/guide/places/lumphini/index.html"
 
 [[services.production.rewrites]]
 from = "/guide/hotels/ad-lib"
@@ -218,10 +194,6 @@ to = "/guide/hotels/index.html"
 
 [[services.production.rewrites]]
 from = "/guide/places"
-to = "/guide/places/index.html"
-
-[[services.production.rewrites]]
-from = "/guide/places/"
 to = "/guide/places/index.html"
 
 [[services.production.rewrites]]
@@ -327,6 +299,38 @@ to = "/trips/index.html"
 [[services.production.rewrites]]
 from = "/trips/"
 to = "/trips/index.html"
+
+[[services.production.rewrites]]
+from = "/bus"
+to = "/bus/index.html"
+
+[[services.production.rewrites]]
+from = "/bus/"
+to = "/bus/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/places/grand-palace"
+to = "/guide/places/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/places/grand-palace/"
+to = "/guide/places/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/places/chatuchak"
+to = "/guide/places/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/places/chatuchak/"
+to = "/guide/places/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/places/lumphini"
+to = "/guide/places/index.html"
+
+[[services.production.rewrites]]
+from = "/guide/places/lumphini/"
+to = "/guide/places/index.html"
 
 [[services.production.rewrites]]
 from = "/*"

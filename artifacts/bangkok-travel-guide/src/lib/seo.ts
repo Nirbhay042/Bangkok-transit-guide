@@ -6,8 +6,10 @@ export const DEFAULT_SOCIAL_IMAGE = `${SITE_ORIGIN}/og-image.png`;
 export const SEO_ROUTE_REDIRECTS = [
   { from: '/guide', to: '/guide/metro', exactOnly: true },
   { from: '/guide/food', to: '/guide/restaurants' },
-  { from: '/guide/streets', to: '/guide/markets' },
-  { from: '/guide/places', to: '/guide/attractions' },
+  { from: '/guide/streets', to: '/bus', dropTail: true },
+  { from: '/guide/places', to: '/bus', dropTail: true },
+  { from: '/guide/markets', to: '/bus', dropTail: true },
+  { from: '/guide/attractions', to: '/bus', dropTail: true },
   { from: '/guide/metro/timings', to: '/guide/metro' },
   { from: '/map', to: '/guide/metro' },
   { from: '/dashboard', to: '/guide/metro' },
@@ -44,9 +46,9 @@ export const SEO_PAGES: SeoPageDefinition[] = [
   {
     path: '/',
     title: 'Bangkok Travel & Transit Planner | Bangkok Transit Guide',
-    description: 'Plan Bangkok journeys, compare station-to-station transit routes, and browse practical guides to hotels, food, markets, and attractions.',
+    description: 'Plan Bangkok journeys, search listed bus routes, and browse practical guides to hotels, food, and transit.',
     heading: 'Bangkok Travel & Transit Planner',
-    intro: 'Use Bangkok Transit Guide to plan journeys and explore practical city guides. Browse attractions, food, markets, hotel areas, and Bangkok transit information without creating an account.',
+    intro: 'Use Bangkok Transit Guide to plan journeys and explore practical city guides. Search listed bus routes, browse food and hotel guides, and use Bangkok transit information without creating an account.',
   },
   {
     path: '/about',
@@ -107,18 +109,11 @@ export const SEO_PAGES: SeoPageDefinition[] = [
     intro: 'Use the schematic map to orient yourself among Bangkok’s rail lines and station interchanges. The route planner is available on the timings page.',
   },
   {
-    path: '/guide/markets',
-    title: 'Bangkok Markets & Neighborhoods',
-    description: 'Explore Bangkok markets and neighborhoods by name, area, or what they are known for, with practical notes and nearby transit details where available.',
-    heading: 'Bangkok Markets',
-    intro: 'Explore Bangkok markets and neighborhoods by area, with practical notes to help plan a visit.',
-  },
-  {
-    path: '/guide/attractions',
-    title: 'Bangkok Attractions & Places to Visit',
-    description: 'Discover Bangkok temples, parks, museums, and other attractions, with location details and nearby transit notes where available.',
-    heading: 'Bangkok Attractions',
-    intro: 'Browse Bangkok attractions by place, area, and available transit information. Each guide includes the practical details currently available for that location.',
+    path: '/bus',
+    title: 'Bangkok Bus Routes & Stops | Bangkok Transit Guide',
+    description: 'Search Bangkok bus routes by listed stop or bus number. Compare route direction, stop order, operator details, and source-listed fare guidance.',
+    heading: 'Find your Bangkok bus',
+    intro: 'Search supplied Bangkok bus-stop data by starting point and destination, or look up a bus number. Results only use listed stops and route details; no live arrivals or map paths are inferred.',
   },
   {
     path: '/guide/areas',
@@ -136,12 +131,9 @@ export const SEO_PAGES: SeoPageDefinition[] = [
   },
 ];
 
-const PROGRAMMATIC_PLACE_IDS = new Set(['grand-palace', 'chatuchak', 'lumphini']);
-
 export const PROGRAMMATIC_GUIDE_ENTRIES = guideEntries.filter((entry) =>
   entry.category === 'Hotels'
   || entry.category === 'Food & drink'
-  || (entry.category === 'Places to see' && PROGRAMMATIC_PLACE_IDS.has(entry.id)),
 );
 
 export function isProgrammaticGuideEntry(entry: GuideEntry) {
@@ -152,7 +144,6 @@ export function getGuideDetailPath(entry: GuideEntry) {
   if (!isProgrammaticGuideEntry(entry)) return undefined;
   if (entry.category === 'Hotels') return `/guide/hotels/${encodeURIComponent(entry.id)}`;
   if (entry.category === 'Food & drink') return `/guide/restaurants/${encodeURIComponent(entry.id)}`;
-  if (entry.category === 'Places to see') return `/guide/attractions/${encodeURIComponent(entry.id)}`;
   return undefined;
 }
 
@@ -168,7 +159,9 @@ export function getSeoRouteRedirect(pathname: string) {
   const redirect = [...SEO_ROUTE_REDIRECTS]
     .sort((left, right) => right.from.length - left.from.length)
     .find(({ from, exactOnly }) => path === from || (!exactOnly && path.startsWith(`${from}/`)));
-  return redirect ? `${redirect.to}${path.slice(redirect.from.length)}` : null;
+  return redirect
+    ? `${redirect.to}${'dropTail' in redirect && redirect.dropTail ? '' : path.slice(redirect.from.length)}`
+    : null;
 }
 
 function conciseDescription(value: string, maximumLength = 155) {
@@ -178,14 +171,10 @@ function conciseDescription(value: string, maximumLength = 155) {
 }
 
 function guideEntryForDetailPath(path: string) {
-  const match = path.match(/^\/guide\/(hotels|restaurants|attractions)\/([^/]+)$/);
+  const match = path.match(/^\/guide\/(hotels|restaurants)\/([^/]+)$/);
   if (!match) return undefined;
   const id = decodeURIComponent(match[2]);
-  const category = match[1] === 'hotels'
-    ? 'Hotels'
-    : match[1] === 'restaurants'
-      ? 'Food & drink'
-      : 'Places to see';
+  const category = match[1] === 'hotels' ? 'Hotels' : 'Food & drink';
   return PROGRAMMATIC_GUIDE_ENTRIES.find((entry) => entry.id === id && entry.category === category);
 }
 
@@ -252,11 +241,6 @@ export function getSeoPage(pathname: string): ResolvedSeoPage {
 
   const entry = guideEntryForDetailPath(path);
   if (entry) {
-    const categoryPath = entry.category === 'Hotels'
-      ? '/guide/hotels'
-      : entry.category === 'Food & drink'
-        ? '/guide/restaurants'
-        : '/guide/attractions';
     const stationText = entry.station ? ` Nearby transit: ${entry.station}.` : '';
     return {
       path,
@@ -284,7 +268,7 @@ export function getSeoPage(pathname: string): ResolvedSeoPage {
 
 export function buildStructuredData(page: ResolvedSeoPage) {
   const pageUrl = canonicalUrlForPath(page.canonicalPath);
-  const isCollectionPage = ['/guide/hotels', '/guide/restaurants', '/guide/markets', '/guide/attractions', '/guide/areas'].includes(page.path);
+  const isCollectionPage = ['/guide/hotels', '/guide/restaurants', '/guide/areas', '/bus'].includes(page.path);
   const breadcrumbs = page.path === '/'
     ? [{ name: 'Home', path: '/' }]
     : [

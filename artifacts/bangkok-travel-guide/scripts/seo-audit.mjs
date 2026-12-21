@@ -61,7 +61,7 @@ for (const prompt of [
     throw new Error(`Public guide write action lost its sign-in prompt: ${prompt}`);
   }
 }
-for (const route of ['/guide/restaurants', '/guide/markets', '/guide/attractions', '/guide/metro', '/guide/metro/info', '/guide/areas', '/plan-a-trip']) {
+for (const route of ['/guide/restaurants', '/bus', '/guide/metro', '/guide/metro/info', '/guide/areas', '/plan-a-trip']) {
   if (!urls.some((url) => new URL(url).pathname.replace(/\/+$/, '') === route)) {
     throw new Error(`Expected public page is missing from the sitemap: ${route}`);
   }
@@ -77,7 +77,7 @@ for (const slug of areaGuideSlugs) {
     throw new Error(`Area guide is missing its public planning content: ${route}`);
   }
 }
-for (const oldRoute of ['/guide', '/guide/food', '/guide/streets', '/guide/places', '/guide/metro/timings', '/map', '/dashboard', '/trips']) {
+for (const oldRoute of ['/guide', '/guide/food', '/guide/streets', '/guide/places', '/guide/markets', '/guide/attractions', '/guide/metro/timings', '/map', '/dashboard', '/trips']) {
   if (urls.some((url) => new URL(url).pathname.replace(/\/+$/, '') === oldRoute)) {
     throw new Error(`Legacy route must not appear in the public sitemap: ${oldRoute}`);
   }
@@ -85,8 +85,10 @@ for (const oldRoute of ['/guide', '/guide/food', '/guide/streets', '/guide/place
 const legacyRedirects = [
   ['/guide', '/guide/metro'],
   ['/guide/food', '/guide/restaurants'],
-  ['/guide/streets', '/guide/markets'],
-  ['/guide/places', '/guide/attractions'],
+  ['/guide/streets', '/bus'],
+  ['/guide/places', '/bus'],
+  ['/guide/markets', '/bus'],
+  ['/guide/attractions', '/bus'],
   ['/guide/metro/timings', '/guide/metro'],
   ['/map', '/guide/metro'],
   ['/dashboard', '/guide/metro'],

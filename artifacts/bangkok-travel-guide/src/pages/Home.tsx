@@ -30,19 +30,61 @@ type EmbeddedMessage =
   | { type: 'bkk-home-route-search'; from: string; to: string }
   | {
       type: 'bkk-home-feature-navigation';
-      path: '/guide/metro' | '/guide/metro/info' | '/guide/restaurants' | '/guide/attractions' | '/guide/markets' | '/guide/hotels' | '/plan-a-trip' | '/about' | '/privacy-policy' | '/terms-of-use' | '/feedback' | '/subscribe';
+      path: '/guide/metro' | '/guide/metro/info' | '/guide/restaurants' | '/guide/hotels' | '/bus' | '/plan-a-trip' | '/about' | '/privacy-policy' | '/terms-of-use' | '/feedback' | '/subscribe';
     };
 
 const mobileGuideMenuItems = [
-  { slug: 'hotels', label: 'Hotels' },
-  { slug: 'metro', label: 'Metro' },
-  { slug: 'attractions', label: 'Attractions' },
-  { slug: 'markets', label: 'Markets' },
-  { slug: 'restaurants', label: 'Restaurants' },
+  { slug: 'hotels', href: '/guide/hotels', label: 'Hotels' },
+  { slug: 'metro', href: '/guide/metro', label: 'Metro' },
+  { slug: 'bus', href: '/bus', label: 'Bus' },
+  { slug: 'restaurants', href: '/guide/restaurants', label: 'Restaurants' },
 ] as const;
 
-const embeddedHomeHtml = sourceHtml
+function removeEmbeddedSection(html: string, sectionId: string) {
+  const openingTag = new RegExp(`<section\\b(?=[^>]*\\bid=["']${sectionId}["'])[^>]*>`, 'i');
+  const match = openingTag.exec(html);
+  if (!match) return html;
+
+  const tags = /<\/?section\b[^>]*>/gi;
+  tags.lastIndex = match.index;
+  let depth = 0;
+  let tag: RegExpExecArray | null;
+  while ((tag = tags.exec(html))) {
+    if (/^<\/section/i.test(tag[0])) depth -= 1;
+    else if (!/\/\s*>$/.test(tag[0])) depth += 1;
+    if (depth === 0) return `${html.slice(0, match.index)}${html.slice(tags.lastIndex)}`;
+  }
+  return html;
+}
+
+const homeSourceWithoutDiscoverySections = removeEmbeddedSection(
+  removeEmbeddedSection(sourceHtml, 'attractions'),
+  'streets',
+);
+
+const embeddedHomeHtml = homeSourceWithoutDiscoverySections
   .replace(/<title>[\s\S]*?<\/title>/i, '<title>Bangkok Travel & Transit Planner</title>')
+  .replace(
+    /<!-- Card 2 -->[\s\S]*?(?=<!-- Card 4 -->)/,
+    `<div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 group flex flex-col justify-between">
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-bkk-accent flex items-center justify-center text-2xl font-bold mb-6">
+                            <i class="fa-solid fa-bus"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-3">Bangkok Bus Routes</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-6">Search listed bus stops, route numbers, operators, and the route details available in the source data.</p>
+                    </div>
+                    <a href="#bus" class="inline-flex items-center gap-2 text-sm font-bold text-bkk-accent">
+                        <span>Find bus routes</span> <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+
+                `,
+  )
+  .replace(/<li><a href="#attractions"[^>]*>[\s\S]*?<\/a><\/li>/g, '<li><a href="#bus" class="hover:text-white transition">Bus Routes</a></li>')
+  .replace(/<li><a href="#streets"[^>]*>[\s\S]*?<\/a><\/li>/g, '')
+  .replace(/<a href="#attractions"[^>]*>[\s\S]*?<\/a>/g, '')
+  .replace(/<a href="#streets"[^>]*>[\s\S]*?<\/a>/g, '')
   .replace(
     /Bangkok Travel\s*&\s*<br[^>]*\/>\s*<span[^>]*>Transit Planner<\/span>/,
     'Bangkok Travel & <br class="hidden sm:inline"/><span class="bg-gradient-to-r from-blue-400 via-pink-400 to-purple-400 bg-clip-text text-transparent">Transit Planner</span>',
@@ -140,7 +182,7 @@ const embeddedHomeHtml = sourceHtml
     </style>
     <script>
       (() => {
-        const sectionIds = ["home", "homepage-features", "attractions"];
+        const sectionIds = ["home", "homepage-features"];
         const sendSize = () => {
           const height = Math.ceil(Math.max(document.body.scrollHeight, document.documentElement.scrollHeight));
           const sections = {};
@@ -165,8 +207,7 @@ const embeddedHomeHtml = sourceHtml
         const featureDestinations = {
           "#planner": "/guide/metro",
           "#matrix": "/guide/metro",
-          "#attractions": "/guide/attractions",
-          "#streets": "/guide/markets",
+          "#bus": "/bus",
           "#hotels": "/guide/hotels",
           "#about": "/about",
           "#privacy-policy": "/privacy-policy",
@@ -604,12 +645,12 @@ function buildHomeDocument(locale: keyof typeof homePricingTranslations) {
       '<li><a href="#about" class="hover:text-white transition">About</a></li>',
     )
     .replace(
-      '<li><a href="#streets" class="hover:text-white transition">Night Markets</a></li>',
-      '<li><a href="#streets" class="hover:text-white transition">Night Markets</a></li>\n                        <li><a href="#privacy-policy" class="hover:text-white transition">Privacy Policy</a></li>\n                        <li><a href="#terms-of-use" class="hover:text-white transition">Terms of Use</a></li>',
+      '<li><a href="#matrix" class="hover:text-white transition">Full Route Matrix</a></li>',
+      '<li><a href="#matrix" class="hover:text-white transition">Full Route Matrix</a></li>\n                        <li><a href="#privacy-policy" class="hover:text-white transition">Privacy Policy</a></li>\n                        <li><a href="#terms-of-use" class="hover:text-white transition">Terms of Use</a></li>',
     )
     .replace(
-      'const sectionIds = ["home", "homepage-features", "attractions"];',
-      'const sectionIds = ["home", "homepage-features", "attractions", "pricing"];',
+      'const sectionIds = ["home", "homepage-features"];',
+      'const sectionIds = ["home", "homepage-features", "pricing"];',
     );
 }
 
@@ -643,14 +684,14 @@ export default function Home() {
     }));
   }, []);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState<'home' | 'features' | 'places' | 'pricing'>('home');
+  const [activeSection, setActiveSection] = useState<'home' | 'features' | 'pricing'>('home');
   const [pathname, setLocation] = useLocation();
   const menuToggleRef = useRef<HTMLButtonElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const pendingHomeSectionRef = useRef<string | null>(
     typeof window !== 'undefined'
-      && ['homepage-features', 'attractions', 'pricing'].includes(window.location.hash.slice(1))
+      && ['homepage-features', 'pricing'].includes(window.location.hash.slice(1))
       ? window.location.hash.slice(1)
       : null,
   );
@@ -692,7 +733,7 @@ export default function Home() {
       }
 
       if (event.data.type === 'bkk-home-feature-navigation') {
-        const allowedPaths = ['/guide/metro', '/guide/metro/info', '/guide/restaurants', '/guide/attractions', '/guide/markets', '/guide/hotels', '/plan-a-trip', '/about', '/privacy-policy', '/terms-of-use', '/feedback', '/subscribe'];
+        const allowedPaths = ['/guide/metro', '/guide/metro/info', '/guide/restaurants', '/guide/hotels', '/bus', '/plan-a-trip', '/about', '/privacy-policy', '/terms-of-use', '/feedback', '/subscribe'];
         if (!allowedPaths.includes(event.data.path)) return;
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
         setLocation(event.data.path);
@@ -710,7 +751,6 @@ export default function Home() {
           behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
         });
         if (event.data.id === 'homepage-features') setActiveSection('features');
-        else if (event.data.id === 'attractions') setActiveSection('places');
         else if (event.data.id === 'pricing') setActiveSection('pricing');
         else setActiveSection('home');
       }
@@ -730,8 +770,6 @@ export default function Home() {
       const offsets = sectionOffsets.current;
       if (offsets.pricing !== undefined && currentPosition >= offsets.pricing) {
         setActiveSection('pricing');
-      } else if (offsets.attractions !== undefined && currentPosition >= offsets.attractions) {
-        setActiveSection('places');
       } else if (offsets['homepage-features'] !== undefined && currentPosition >= offsets['homepage-features']) {
         setActiveSection('features');
       } else {
@@ -791,15 +829,14 @@ export default function Home() {
 
   const scrollToTarget = (
     event: MouseEvent<HTMLAnchorElement>,
-    section: 'home' | 'homepage-features' | 'attractions' | 'pricing',
+    section: 'home' | 'homepage-features' | 'pricing',
   ) => {
     event.preventDefault();
     setMenuOpen(false);
     setActiveSection(
       section === 'home' ? 'home'
         : section === 'homepage-features' ? 'features'
-          : section === 'attractions' ? 'places'
-            : section,
+          : section,
     );
 
     if (section === 'home') {
@@ -858,8 +895,8 @@ export default function Home() {
           <a className="home-anchor-features-link" href="#homepage-features" onClick={(event) => scrollToTarget(event, 'homepage-features')} aria-current={activeSection === 'features' ? 'page' : undefined} data-testid="link-features">Features</a>
           <Link className="home-desktop-guide-link" href="/guide/metro" onClick={() => setMenuOpen(false)} data-testid="link-home-guide">Guide</Link>
           <div className="home-mobile-category-links" aria-label="Guide categories">
-            {mobileGuideMenuItems.map(({ slug, label }) => (
-              <Link key={slug} href={`/guide/${slug}`} onClick={() => setMenuOpen(false)} data-testid={`link-home-mobile-category-${slug}`}>
+            {mobileGuideMenuItems.map(({ slug, href, label }) => (
+              <Link key={slug} href={href} onClick={() => setMenuOpen(false)} data-testid={`link-home-mobile-category-${slug}`}>
                 {getStaticTranslation(locale, label)}
               </Link>
             ))}
@@ -867,7 +904,7 @@ export default function Home() {
               {getStaticTranslation(locale, 'Plan a trip')}
             </Link>
           </div>
-          <a className="home-anchor-attractions-link" href="#attractions" onClick={(event) => scrollToTarget(event, 'attractions')} aria-current={activeSection === 'places' ? 'page' : undefined} data-testid="link-attractions">Attractions</a>
+          <Link className="home-anchor-bus-link" href="/bus" onClick={() => setMenuOpen(false)} data-testid="link-home-bus">Bus routes</Link>
           <a className="home-pricing-nav-link" href="#pricing" onClick={(event) => scrollToTarget(event, 'pricing')} aria-current={activeSection === 'pricing' ? 'page' : undefined} data-testid="link-pricing">
             <Crown size={15} aria-hidden="true" />{copy.pricingNav}
           </a>

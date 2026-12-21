@@ -18,6 +18,7 @@ const GuideCategoryPage = lazy(() => import('./pages/GuideCategoryPage'));
 const AreaGuidesPage = lazy(() => import('./pages/AreaGuidesPage'));
 const AreaGuideDetailPage = lazy(() => import('./pages/AreaGuideDetailPage'));
 const HotelDetailsPage = lazy(() => import('./pages/HotelDetailsPage'));
+const BusHome = lazy(() => import('./pages/BusHome'));
 const PhotoCreditsPage = lazy(() => import('./pages/PhotoCreditsPage'));
 const Trips = lazy(() => import('./pages/Trips'));
 const TripEditor = lazy(() => import('./pages/TripEditor'));
@@ -335,14 +336,16 @@ function AuthPages() {
           <Route path="/guide/hotels/:hotelId">{(params) => <HotelDetailsPage hotelId={decodeURIComponent(params.hotelId)} />}</Route>
           <Route path="/guide/food"><LegacyRouteRedirect to="/guide/restaurants" /></Route>
           <Route path="/guide/food/:entryId">{(params) => <LegacyRouteRedirect to={`/guide/restaurants/${encodeURIComponent(params.entryId)}`} />}</Route>
-          <Route path="/guide/streets"><LegacyRouteRedirect to="/guide/markets" /></Route>
-          <Route path="/guide/places"><LegacyRouteRedirect to="/guide/attractions" /></Route>
-          <Route path="/guide/places/:entryId">{(params) => <LegacyRouteRedirect to={`/guide/attractions/${encodeURIComponent(params.entryId)}`} />}</Route>
+          <Route path="/guide/streets"><LegacyRouteRedirect to="/bus" /></Route>
+          <Route path="/guide/places"><LegacyRouteRedirect to="/bus" /></Route>
+          <Route path="/guide/places/:entryId"><LegacyRouteRedirect to="/bus" /></Route>
           <Route path="/guide/restaurants"><GuideCategoryPage category="Food & drink" /></Route>
           <Route path="/guide/restaurants/:entryId">{(params) => <GuideEntryDetailsPage category="Food & drink" entryId={decodeURIComponent(params.entryId)} />}</Route>
-          <Route path="/guide/markets"><GuideCategoryPage category="Streets & neighborhoods" /></Route>
-          <Route path="/guide/attractions"><GuideCategoryPage category="Places to see" /></Route>
-          <Route path="/guide/attractions/:entryId">{(params) => <GuideEntryDetailsPage category="Places to see" entryId={decodeURIComponent(params.entryId)} />}</Route>
+          <Route path="/guide/markets"><LegacyRouteRedirect to="/bus" /></Route>
+          <Route path="/guide/markets/:entryId"><LegacyRouteRedirect to="/bus" /></Route>
+          <Route path="/guide/attractions"><LegacyRouteRedirect to="/bus" /></Route>
+          <Route path="/guide/attractions/:entryId"><LegacyRouteRedirect to="/bus" /></Route>
+          <Route path="/bus"><BusHome /></Route>
           <Route path="/guide/metro"><MetroSections section="timings" /></Route>
           <Route path="/guide/metro/timings"><LegacyRouteRedirect to="/guide/metro" /></Route>
           <Route path="/guide/metro/info"><MetroSections section="info" /></Route>

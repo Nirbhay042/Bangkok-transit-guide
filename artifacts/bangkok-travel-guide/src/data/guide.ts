@@ -90,8 +90,6 @@ export const travelerNavigationCategories: GuideCategory[] = [
   'Hotels',
   'Metro & transit',
   'Food & drink',
-  'Places to see',
-  'Streets & neighborhoods',
 ];
 
 export const guideEntries: GuideEntry[] = [

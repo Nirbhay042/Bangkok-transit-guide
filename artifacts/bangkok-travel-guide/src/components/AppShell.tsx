@@ -11,7 +11,7 @@ import { LANGUAGE_OPTIONS, type AppLocale } from '../i18n/LanguageProvider';
 import { Link, useLocation } from 'wouter';
 import { useAuth } from '../lib/auth-client';
 import { adminFetch } from '../lib/admin-fetch';
-import { ArrowUpRight, Bell, Camera, Hotel, House, Landmark, Map, Menu, MessageCircle, TrainFront, Utensils, X } from 'lucide-react';
+import { ArrowUpRight, Bell, Bus, Camera, Hotel, House, Map, Menu, MessageCircle, TrainFront, Utensils, X } from 'lucide-react';
 import { travelerNavigationCategories, type GuideCategory } from '../data/guide';
 import { SettingsMenu } from './SettingsMenu';
 import { AdminPageLink } from './ProfileMenu';
@@ -32,7 +32,7 @@ const mobileGuideBottomItems = [
   { href: '/guide/metro', label: 'Metro', slug: 'metro', Icon: TrainFront },
   { href: '/', label: 'Home', slug: 'home', Icon: House },
   { href: '/guide/restaurants', label: 'Restaurants', slug: 'restaurants', Icon: Utensils },
-  { href: '/guide/attractions', label: 'Attractions', slug: 'attractions', Icon: Landmark },
+  { href: '/bus', label: 'Bus', slug: 'bus', Icon: Bus },
 ] as const;
 
 type CustomNavLink = { label: string; href: string };
@@ -59,7 +59,7 @@ function HomeStyleMobileNavbar({ isTraveler, currentPath, customHeaderLinks, sit
     return () => document.removeEventListener('pointerdown', closeOnOutsidePress, true);
   }, [menuOpen]);
 
-  const goToHomeSection = (section: 'homepage-features' | 'attractions' | 'pricing') => {
+  const goToHomeSection = (section: 'homepage-features' | 'pricing') => {
     setMenuOpen(false);
     setLocation(`/#${section}`);
   };
@@ -102,7 +102,7 @@ function HomeStyleMobileNavbar({ isTraveler, currentPath, customHeaderLinks, sit
       >
         <Link href="/" onClick={() => setMenuOpen(false)}>Home</Link>
         <a href="/#homepage-features" onClick={(event) => { event.preventDefault(); goToHomeSection('homepage-features'); }}>Features</a>
-        <a href="/#attractions" onClick={(event) => { event.preventDefault(); goToHomeSection('attractions'); }}>Attractions</a>
+        <Link href="/bus" onClick={() => setMenuOpen(false)}>Bus routes</Link>
         <a href="/#pricing" onClick={(event) => { event.preventDefault(); goToHomeSection('pricing'); }}>Premium</a>
         <Link href="/about" onClick={() => setMenuOpen(false)} aria-current={currentPath === '/about' ? 'page' : undefined}>About</Link>
         {customHeaderLinks.map((link) => <CustomNavigationLink key={`${link.label}-${link.href}`} link={link} onClick={() => setMenuOpen(false)} />)}
@@ -243,10 +243,8 @@ export function AppShell({ children, eyebrow, title, intro, actions, beforeHeadi
     };
   }, [siteSettings, setLocale]);
   const currentPath = pathname.replace(/\/+$/, '') || '/';
-  const showMobileGuideBottomNav = Object.values(categoryIds).some((slug) => {
-    const path = `/guide/${slug}`;
-    return currentPath === path || currentPath.startsWith(`${path}/`);
-  });
+  const showMobileGuideBottomNav = ['/guide/hotels', '/guide/metro', '/guide/restaurants', '/bus']
+    .some((path) => currentPath === path || currentPath.startsWith(`${path}/`));
   const maintenanceAdminAccess = useQuery({
     queryKey: ['maintenance-admin-access'],
     queryFn: async () => {
@@ -262,7 +260,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, beforeHeadi
     siteSettings?.maintenanceMode
     && !(currentPath === '/admin' && maintenanceAdminAccess.data?.canAdmin),
   );
-  const guideCategoryPaths = ['/guide/hotels', '/guide/metro', '/guide/restaurants', '/guide/attractions', '/guide/markets'];
+  const guideCategoryPaths = ['/guide/hotels', '/guide/metro', '/guide/restaurants', '/bus'];
   const isGuideCategoryPage = guideCategoryPaths.some((path) => currentPath === path || currentPath.startsWith(`${path}/`));
   const shouldHideFooter = hideFooter || isGuideCategoryPage;
   const useHomeStyleMobileNav = currentPath === '/about' || currentPath === '/settings';
@@ -297,8 +295,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, beforeHeadi
     { href: '/guide/hotels', label: 'Hotels' },
     { href: '/guide/restaurants', label: 'Restaurants' },
     { href: '/guide/metro', label: 'Metro' },
-    { href: '/guide/markets', label: 'Markets' },
-    { href: '/guide/attractions', label: 'Attractions' },
+    { href: '/bus', label: 'Buses' },
     { href: '/plan-a-trip', label: 'Plan a trip' },
     { href: '/community', label: 'Community' },
     { href: '/photos', label: 'Traveler photos' },
@@ -348,6 +345,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, beforeHeadi
                   {categoryLabel(category)}
                 </Link>
               ))}
+              <Link href="/bus" onClick={() => setMobileNavOpen(false)} aria-current={currentPath === '/bus' ? 'page' : undefined} className={currentPath === '/bus' ? 'nav-current' : undefined} data-testid="link-category-bus">Bus</Link>
               <Link href="/plan-a-trip" onClick={() => setMobileNavOpen(false)} aria-current={isTripPath ? 'page' : undefined} className={isTripPath ? 'nav-current' : undefined} data-testid="link-plan-trip" data-nav-plan-trip="true">Plan a trip</Link>
             </>
           ) : (
@@ -362,6 +360,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, beforeHeadi
                   {categoryLabel(category)}
                 </Link>
               ))}
+              <Link href="/bus" onClick={() => setMobileNavOpen(false)} data-testid="link-public-category-bus">Bus</Link>
               <Link href="/plan-a-trip" onClick={() => setMobileNavOpen(false)} data-testid="link-public-plan-trip">Plan a trip</Link>
               <Link className="nav-signin" href={`/sign-in${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} onClick={() => setMobileNavOpen(false)} data-testid="link-sign-in">Sign in</Link>
               <Link className="nav-signup" href={`/sign-up${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} onClick={() => setMobileNavOpen(false)} data-testid="link-sign-up">Sign up</Link>
