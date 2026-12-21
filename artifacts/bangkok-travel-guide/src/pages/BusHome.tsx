@@ -207,6 +207,15 @@ export default function BusHome() {
     setLocation(paths[next]);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+  const scrollToHomeFares = () => {
+    setHomeFareTab('fares');
+    const target = document.getElementById('btg-home-fares');
+    if (!target) return;
+    const topOffset = window.matchMedia('(max-width: 650px)').matches ? 14 : 88;
+    const top = target.getBoundingClientRect().top + window.scrollY - topOffset;
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    window.scrollTo({ top, behavior });
+  };
   const openRoute = (route: BusRoute) => { setLocation(busRoutePath(route.code)); };
   const submitJourney = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault(); setJourneyError('');
@@ -390,7 +399,7 @@ export default function BusHome() {
             <span className="btg-quick-icon"><MapPin aria-hidden="true" /></span>
             <span><b>Bus stops</b><small>Find stops and directions</small></span><ArrowUpRight aria-hidden="true" />
           </button>
-          <button type="button" onClick={() => go('fares')} data-testid="button-quick-fares">
+          <button type="button" onClick={scrollToHomeFares} data-testid="button-quick-fares">
             <span className="btg-quick-icon"><FileText aria-hidden="true" /></span>
             <span><b>Fares &amp; operators</b><small>See fare and ticket details</small></span><ArrowUpRight aria-hidden="true" />
           </button>
@@ -399,7 +408,7 @@ export default function BusHome() {
             <span><b>Search by number</b><small>Look up a bus route</small></span><ArrowUpRight aria-hidden="true" />
           </button>
         </section>
-        <section className="btg-home-fares" aria-labelledby="btg-home-fares-title">
+        <section className="btg-home-fares" id="btg-home-fares" aria-labelledby="btg-home-fares-title">
           <header className="btg-home-fares__heading">
             <span className="btg-kicker">Bus fares &amp; operators</span>
             <h2 id="btg-home-fares-title">Fares &amp; Operators</h2>
