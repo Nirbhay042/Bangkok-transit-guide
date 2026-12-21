@@ -519,7 +519,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
   overflow: hidden;
   isolation:isolate;
   margin: 0 0 20px;
-  border-radius: 0;
+  border-radius: 16px;
   background: #081b3e;
 }
 .btg-routes-hero__art { position: absolute; z-index:0; inset: 36px 0 0; width: 100%; height: calc(100% - 36px); object-fit: fill; }
@@ -1066,7 +1066,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
     min-height: 0;
     margin-bottom: 14px;
     padding: 0;
-    border-radius: 13px;
+    border-radius: 16px;
     background:
       linear-gradient(0deg, #081b3eae 0%, #081b3e66 38%, #081b3e00 100%),
       url('/bangkok-bus-hero.jpg') center 58% / cover no-repeat;

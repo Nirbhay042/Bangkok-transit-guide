@@ -140,3 +140,17 @@ mtime_ms = 1797861167419
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/b29516be-da19-4e56-8ba3-eae87139e6e7/dc3a814b-b1d4-4879-8fd2-caf84b0b1afc"
 storage_version_token = "1797861731197083"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "Epxk3d_wSOnxrxyX2Lfhh"
+uri = "file://artifacts/bangkok-travel-guide/public/bus-routes-intro-hd.png"
+type = "image"
+title = "Bus Routes banner image"
+description = "Current source banner image (2560 × 488 PNG). Download it to upscale or replace it."
+logical_id = "27a619ab-f08c-42c7-8ecd-e63d43b3bc3e"
+content_hash = "sha256:4ab6adb192858c2696a6abaa7c19c66e5ad71af4c3b4c56bad635507cda46d5b"
+size = 901009
+mtime_ms = 1797865773841
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/27a619ab-f08c-42c7-8ecd-e63d43b3bc3e/8088cb99-4576-4f9b-a34a-e67e45b57efe"
+storage_version_token = "1797889002651395"
+content_type = "image/png"
