@@ -988,14 +988,14 @@
                 ? (transferCount ? "bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full" : "bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full")
                 : "bg-slate-200 text-slate-800 text-xs font-bold px-3 py-1 rounded-full";
             fareValue.textContent = state.fare?.status === "available"
-                ? `฿${state.fare.total}`
+                ? `${state.fare.accuracy === "estimated" ? "~" : ""}฿${state.fare.total}${state.fare.accuracy === "estimated" && state.estimatedFareLabel ? ` · ${state.estimatedFareLabel}` : ""}`
                 : "Fare unavailable";
             timeValue.textContent = state.time ?? "—";
             distanceValue.textContent = state.distance ?? "—";
             stepsContainer.innerHTML = hasRoute
-                ? `${state.isInferredRoute ? '<div class="mb-3 p-3 bg-amber-50 rounded-xl border border-amber-200 text-amber-800 text-sm">Map path inferred from the existing network. Workbook metrics may not match this path exactly.</div>' : ""}${renderRouteSteps(route)}`
+                ? `${state.isInferredRoute ? '<div class="mb-3 p-3 bg-amber-50 rounded-xl border border-amber-200 text-amber-800 text-sm">Map path inferred from the transit network. The fare matches the path shown; distance and time may differ.</div>' : ""}${renderRouteSteps(route)}`
                 : hasWorkbookRoute
-                    ? `<div class="p-4 bg-white rounded-xl border border-slate-200 text-slate-600"><strong class="block text-slate-800">Workbook itinerary</strong><span class="mt-2 block">${escapeHtml(state.workbookItinerary || "Direct (No intermediate stations)")}</span>${routeMapAvailable ? "" : '<span class="mt-2 block text-amber-700">This itinerary could not be matched to map geometry.</span>'}</div>`
+                    ? `<div class="p-4 bg-white rounded-xl border border-slate-200 text-slate-600"><strong class="block text-slate-800">Route steps</strong><span class="mt-2 block">${escapeHtml(state.workbookItinerary || "Direct (No intermediate stations)")}</span>${routeMapAvailable ? "" : '<span class="mt-2 block text-amber-700">This route could not be matched to the map.</span>'}</div>`
                     : '<div class="p-4 bg-white rounded-xl border border-slate-200 text-slate-500 text-center">No connected route is available between these stations.</div>';
             if (rideCount > 0 && state.fare?.status === "unavailable") {
                 fareValue.title = `Fare formula unavailable for: ${state.fare.lines.join(", ")}`;

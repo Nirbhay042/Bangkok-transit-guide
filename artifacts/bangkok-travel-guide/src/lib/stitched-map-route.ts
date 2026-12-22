@@ -8,7 +8,7 @@ import {
 } from '../data/stitched-map-geometry';
 import { STITCHED_MAP_LABEL_BOXES } from '../data/stitched-map-labels';
 import { STITCHED_MAP_MANUAL_LABEL_BOXES } from '../data/stitched-map-label-adjustments';
-import { calculateOfficialAdultFare } from './metro-fares';
+import { calculateMetroAdultFare } from './metro-fares';
 
 export type Point = { x: number; y: number };
 export type RouteEdge = { line: string; color: string; from: string; to: string; points: Point[] };
@@ -444,7 +444,7 @@ function popRankedPathCandidate(heap: RankedPathCandidate[]): RankedPathCandidat
 
 function fareRank(route: RouteEdge[], hops: number): number {
   if (!hops) return 0;
-  const fare = calculateOfficialAdultFare(route);
+  const fare = calculateMetroAdultFare(route);
   if (!fare) return 0;
   return fare.status === 'available' ? fare.total : Number.POSITIVE_INFINITY;
 }

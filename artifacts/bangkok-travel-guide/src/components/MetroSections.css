@@ -602,6 +602,13 @@
   font: 700 18px/1.2 var(--app-font-sans, sans-serif);
 }
 
+.metro-route-fare__accuracy {
+  display: block;
+  margin-top: 2px;
+  color: var(--bkk-copy-soft, #514b5b);
+  font: 400 11px/1.4 var(--app-font-sans, sans-serif);
+}
+
 .metro-route-fare__unavailable {
   display: block;
   margin-top: 3px;

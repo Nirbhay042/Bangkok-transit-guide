@@ -45,6 +45,7 @@ import {
   listStationAnchors,
   type RouteEdge,
 } from '../lib/stitched-map-route';
+import { calculateMetroAdultFare } from '../lib/metro-fares';
 import { useAuth } from '../lib/auth-client';
 import './MetroSections.css';
 
@@ -578,24 +579,34 @@ export function MetroSections({ section }: { section: MetroSection }) {
     if (!workbookRouteCandidates?.length || !selectedFrom || !selectedTo || !routeQuotaAllowsPair) {
       return null;
     }
-    const recommended = workbookRouteCandidates[0]!;
-    const mappedRoute = findWorkbookRouteOnStitchedMap(
-      selectedFrom.name,
-      selectedTo.name,
-      recommended.fromLine,
-      recommended.toLine,
-      recommended.intermediatePath,
-    );
-    if (mappedRoute?.length) {
-      return { data: recommended, route: mappedRoute, inferred: false };
-    }
-
-    const inferredRoute = findStitchedRoute(selectedFrom.name, selectedTo.name);
-    return {
-      data: recommended,
-      route: inferredRoute,
-      inferred: Boolean(inferredRoute?.length),
-    };
+    const rankedOptions = workbookRouteCandidates.map((data) => {
+      const mappedRoute = findWorkbookRouteOnStitchedMap(
+        selectedFrom.name,
+        selectedTo.name,
+        data.fromLine,
+        data.toLine,
+        data.intermediatePath,
+      );
+      const inferredRoute = mappedRoute?.length
+        ? null
+        : findStitchedRoute(selectedFrom.name, selectedTo.name);
+      const route = mappedRoute?.length ? mappedRoute : inferredRoute;
+      const fare = calculateMetroAdultFare(route);
+      return {
+        data,
+        route,
+        inferred: !mappedRoute?.length && Boolean(inferredRoute?.length),
+        fare: fare?.status === 'available' ? fare.total : Number.POSITIVE_INFINITY,
+      };
+    });
+    rankedOptions.sort((left, right) => (
+      left.data.transfers - right.data.transfers
+      || left.fare - right.fare
+      || left.data.intermediateCount - right.data.intermediateCount
+      || left.data.timeMinutes - right.data.timeMinutes
+      || left.data.distanceKm - right.data.distanceKm
+    ));
+    return rankedOptions[0] ?? null;
   }, [workbookRouteCandidates, selectedFrom?.name, selectedTo?.name, routeQuotaAllowsPair]);
   const route = selectedMapOption?.route ?? null;
   const isInferredRoute = selectedMapOption?.inferred ?? false;
@@ -631,13 +642,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const displayedRouteLegs = useMemo(() => {
     return route ? verticalRouteLegs : [];
   }, [route, verticalRouteLegs]);
-  const selectedFare = selectedRouteData
-    ? {
-      status: 'available' as const,
-      total: selectedRouteData.fareTHB,
-      legs: [{ label: 'Workbook route', fare: selectedRouteData.fareTHB }],
-    }
-    : null;
+  const selectedFare = calculateMetroAdultFare(route);
   const routeMetricLabels = {
     distance: mapUiTranslations[locale].Distance ?? 'Distance',
     time: mapUiTranslations[locale]['Estimated time'] ?? 'Estimated time',
@@ -647,6 +652,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
     time: mapUiTranslations[locale].Time ?? 'Time',
     fare: mapUiTranslations[locale].Fare ?? 'Fare',
     adultFare: mapUiTranslations[locale]['Adult one-way fare'] ?? 'Adult one-way fare',
+    estimatedFare: metroFieldTranslations[locale]['Estimated fare'] ?? 'Estimated fare',
     expand: mapUiTranslations[locale]['Expand route details'] ?? 'Expand route details',
     collapse: mapUiTranslations[locale]['Collapse route details'] ?? 'Collapse route details',
   };
@@ -656,7 +662,9 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const compactRouteTime = selectedRouteData
     ? `${new Intl.NumberFormat(locale).format(selectedRouteData.timeMinutes)} min`
     : routeMetricLabels.unavailable;
-  const compactRouteFare = selectedFare?.status === 'available' ? `฿${selectedFare.total}` : '—';
+  const compactRouteFare = selectedFare?.status === 'available'
+    ? `${selectedFare.accuracy === 'estimated' ? '~' : ''}฿${selectedFare.total}`
+    : '—';
   const routeLegsFromStart = displayedRouteLegs.slice().reverse();
   const routeStartLineName = routeLegsFromStart[0]
     ? routeLegsFromStart[0].displayName
@@ -689,6 +697,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
       toName: selectedTo?.name ?? '',
       route: route ?? [],
       fare: selectedFare,
+      estimatedFareLabel: routeSheetLabels.estimatedFare,
       distance: compactRouteDistance,
       time: compactRouteTime,
       transferCount: selectedRouteData?.transfers ?? null,
@@ -1351,7 +1360,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       <div className="metro-route-summary__heading">
                         {isInferredRoute
                           ? 'Map-inferred route'
-                          : 'Recommended workbook route'}
+                          : 'Recommended route'}
                       </div>
                     </div>
                     {routeLegsFromStart.length > 0 && (
@@ -1405,12 +1414,12 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       )}
                       {!route && selectedRouteData && (
                         <p className="metro-offline-note" role="status" data-testid="metro-route-map-unavailable">
-                          The workbook itinerary could not be matched to the map. Workbook fare, distance, time and stops are shown without a highlighted map path.
+                          The recommended route could not be matched to the map, so its fare cannot be calculated.
                         </p>
                       )}
                       {isInferredRoute && selectedRouteData && (
                         <p className="metro-offline-note" role="status" data-testid="metro-route-inferred">
-                          The highlighted path is inferred from the map network. Fare, distance, time, transfers and stops remain workbook values and may not match this path exactly.
+                          The highlighted path is inferred from the map network. Fare is calculated for the displayed path; distance and time may differ.
                         </p>
                       )}
                       <dl className="metro-route-metrics" data-testid="metro-route-metrics">
@@ -1426,7 +1435,14 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       <div className="metro-route-fare" data-testid="metro-route-fare">
                         <div className="metro-route-fare__heading">{routeSheetLabels.adultFare}</div>
                         {selectedFare?.status === 'available' ? (
-                          <strong className="metro-route-fare__total">฿{selectedFare.total}</strong>
+                          <>
+                            <strong className="metro-route-fare__total">
+                              {selectedFare.accuracy === 'estimated' ? '~' : ''}฿{selectedFare.total}
+                            </strong>
+                            {selectedFare.accuracy === 'estimated' && (
+                              <small className="metro-route-fare__accuracy">{routeSheetLabels.estimatedFare}</small>
+                            )}
+                          </>
                         ) : (
                           <span className="metro-route-fare__unavailable">
                             Fare unavailable

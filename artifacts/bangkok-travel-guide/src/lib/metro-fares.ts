@@ -1,12 +1,15 @@
 import type { RouteEdge } from './stitched-map-route';
+import { findVerifiedMetroFare } from '../data/metro-verified-fares';
 
+export type FareAccuracy = 'verified' | 'estimated';
 export type OfficialFareLeg = {
   label: string;
   fare: number;
+  accuracy: FareAccuracy;
 };
 
 export type OfficialFareResult =
-  | { status: 'available'; total: number; legs: OfficialFareLeg[] }
+  | { status: 'available'; total: number; accuracy: FareAccuracy; legs: OfficialFareLeg[] }
   | { status: 'unavailable'; lines: string[] };
 
 type FareProduct = {
@@ -19,6 +22,7 @@ type FareSegment = FareProduct & {
   to: string;
   hops: number;
   lines: Set<string>;
+  hopsByLine: Map<string, number>;
 };
 
 function getFareProduct(line: string): FareProduct {
@@ -32,27 +36,67 @@ function getFareProduct(line: string): FareProduct {
   if (line === 'MRT Yellow Line') return { key: 'yellow', label: 'MRT Yellow Line' };
   if (line === 'APM Gold Line') return { key: 'gold', label: 'Gold Line' };
   if (line === 'Airport City Line') return { key: 'arl', label: 'Airport Rail Link' };
-  if (line === 'SRT Dark Red Line') return { key: 'dark red', label: 'SRT Dark Red Line' };
-  if (line === 'SRT Light Red Line') return { key: 'light red', label: 'SRT Light Red Line' };
+  if (line === 'SRT Dark Red Line' || line === 'SRT Light Red Line') {
+    return { key: 'srt-red', label: 'SRT Red Lines' };
+  }
   if (line === 'BRT Bangkok') return { key: 'brt', label: 'BRT Bangkok' };
   return { key: `unverified:${line}`, label: line };
 }
 
-function getFare(segment: FareSegment): number | null {
+function getFareMatrixId(segment: FareSegment): 'blue' | 'purple' | 'pink' | 'yellow' | 'bts' | 'srt' | null {
+  if (segment.key === 'bts') return 'bts';
+  if (segment.key === 'mrt-blue-purple') {
+    if (segment.lines.size !== 1) return null;
+    return segment.lines.has('MRT Blue Line') ? 'blue' : 'purple';
+  }
+  if (segment.key === 'pink') return 'pink';
+  if (segment.key === 'yellow') return 'yellow';
+  if (segment.key === 'srt-red') return 'srt';
+  return null;
+}
+
+function getFare(segment: FareSegment): { fare: number; accuracy: FareAccuracy } | null {
+  const matrixId = getFareMatrixId(segment);
+  if (matrixId) {
+    const verifiedFare = findVerifiedMetroFare(matrixId, segment.from, segment.to);
+    if (verifiedFare !== null) return { fare: verifiedFare, accuracy: 'verified' };
+  }
+
+  // The operator's published Airport Rail Link rule gives the exact fare
+  // steps: ฿15 base, +฿5 per additional station, capped at ฿45.
+  if (segment.key === 'arl') {
+    const fare = calculateTransitFare('arl', segment.hops);
+    return fare === null ? null : { fare, accuracy: 'verified' };
+  }
+
   if (segment.key === 'bts') {
-    // Count station-to-station hops from zero; do not add the origin station.
     const fare = calculateBTSFare(segment.hops);
     const usesBothBtsLines = segment.lines.has('Sukhumvit Line') && segment.lines.has('Silom Line');
-    return usesBothBtsLines && fare === 62 ? 68 : fare;
+    return {
+      fare: usesBothBtsLines && fare === 62 ? 68 : fare,
+      accuracy: 'estimated',
+    };
   }
 
   if (segment.key === 'mrt-blue-purple') {
     const usesBothMrtLines =
       segment.lines.has('MRT Blue Line') && segment.lines.has('MRT Purple Line');
-    return calculateMRTFare(segment.hops, usesBothMrtLines);
+    return { fare: calculateMRTFare(segment.hops, usesBothMrtLines), accuracy: 'estimated' };
   }
 
-  return calculateTransitFare(segment.key, segment.hops);
+  if (segment.key === 'srt-red') {
+    let total = 0;
+    for (const [line, hops] of segment.hopsByLine) {
+      const formula = line === 'SRT Dark Red Line' ? 'dark red' : 'light red';
+      const fare = calculateTransitFare(formula, hops);
+      if (fare === null) return null;
+      total += fare;
+    }
+    return { fare: total, accuracy: 'estimated' };
+  }
+
+  const fare = calculateTransitFare(segment.key, segment.hops);
+  return fare === null ? null : { fare, accuracy: 'estimated' };
 }
 
 /** Fare formula supplied for BTS Sukhumvit and Silom Line hops counted from zero. */
@@ -110,14 +154,10 @@ export function calculateTransitFare(lineName: string, n: number): number | null
 }
 
 /**
- * Uses user-supplied fare formulas:
- * - BTS Sukhumvit and Silom Lines: station-count formula supplied by the user.
- * - MRT Blue and Purple Lines: station-count formula supplied by the user.
- * - Pink, Yellow, Gold, ARL, SRT Red, and BRT: formulas supplied by the user.
- * Other lines remain unavailable until a fare rule is supplied; fares are
- * never inferred from distance or station count.
+ * Uses a published adult station-pair fare where one is available, then falls
+ * back to the existing line formula and marks that leg as an estimate.
  */
-export function calculateOfficialAdultFare(route: RouteEdge[] | null): OfficialFareResult | null {
+export function calculateMetroAdultFare(route: RouteEdge[] | null): OfficialFareResult | null {
   if (!route?.length) return null;
 
   const segments: FareSegment[] = [];
@@ -129,6 +169,7 @@ export function calculateOfficialAdultFare(route: RouteEdge[] | null): OfficialF
       current.to = edge.to;
       current.hops += 1;
       current.lines.add(edge.line);
+      current.hopsByLine.set(edge.line, (current.hopsByLine.get(edge.line) ?? 0) + 1);
     } else {
       segments.push({
         ...product,
@@ -136,6 +177,7 @@ export function calculateOfficialAdultFare(route: RouteEdge[] | null): OfficialF
         to: edge.to,
         hops: 1,
         lines: new Set([edge.line]),
+        hopsByLine: new Map([[edge.line, 1]]),
       });
     }
   }
@@ -143,15 +185,16 @@ export function calculateOfficialAdultFare(route: RouteEdge[] | null): OfficialF
   const priced: OfficialFareLeg[] = [];
   const unavailable = new Set<string>();
   for (const segment of segments) {
-    const fare = getFare(segment);
-    if (fare === null) unavailable.add(segment.label);
-    else priced.push({ label: segment.label, fare });
+    const quote = getFare(segment);
+    if (quote === null) unavailable.add(segment.label);
+    else priced.push({ label: segment.label, ...quote });
   }
 
   if (unavailable.size) return { status: 'unavailable', lines: [...unavailable] };
   return {
     status: 'available',
     total: priced.reduce((sum, leg) => sum + leg.fare, 0),
+    accuracy: priced.some((leg) => leg.accuracy === 'estimated') ? 'estimated' : 'verified',
     legs: priced,
   };
 }

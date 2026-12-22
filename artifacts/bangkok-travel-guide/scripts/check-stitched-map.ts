@@ -12,7 +12,7 @@ import {
   getStationAnchor,
   listStationAnchors,
 } from '../src/lib/stitched-map-route';
-import { calculateOfficialAdultFare } from '../src/lib/metro-fares';
+import { calculateMetroAdultFare } from '../src/lib/metro-fares';
 
 const catalog = readFileSync(new URL('../src/data/metro-station-catalog.txt', import.meta.url), 'utf8');
 const headings = new Set(STITCHED_MAP_LINES.map((line) => line.key));
@@ -56,6 +56,31 @@ assert(shortGreen.every((edge) => edge.line === 'Sukhumvit Line'));
 const shortPink = checkRoute('Nonthaburi Civic Center', 'Khae Rai');
 assert.equal(shortPink.length, 1);
 assert.equal(shortPink[0]!.line, 'MRT Pink Line');
+const verifiedFareChecks = [
+  { route: checkRoute('Charan 13', 'Bang Khun Non'), fare: 20 },
+  { route: checkRoute('Khlong Bang Phai', 'Bang Phlu'), fare: 23 },
+  { route: shortPink, fare: 18 },
+  { route: checkRoute('Lat Phrao', 'Phawana'), fare: 19 },
+  { route: checkRoute('Khu Khot', 'Yaek Kor Por Aor'), fare: 17 },
+  { route: checkRoute('Rangsit', 'Lak Hok'), fare: 17 },
+];
+for (const { route, fare: expectedFare } of verifiedFareChecks) {
+  const fare = calculateMetroAdultFare(route);
+  assert.equal(fare?.status, 'available');
+  assert.equal(fare?.status === 'available' ? fare.total : null, expectedFare);
+  assert.equal(fare?.status === 'available' ? fare.accuracy : null, 'verified');
+}
+const airportRoute = checkRoute('Phaya Thai', 'Ratcha-prarop');
+const airportFare = calculateMetroAdultFare(airportRoute);
+assert.equal(airportFare?.status, 'available');
+assert.equal(airportFare?.status === 'available' ? airportFare.total : null, 15);
+assert.equal(airportFare?.status === 'available' ? airportFare.accuracy : null, 'verified');
+const estimatedFare = calculateMetroAdultFare([
+  { line: 'BRT Bangkok', color: '#fab600', from: 'Sathon', to: 'Akhan Songkhro', points: [] },
+]);
+assert.equal(estimatedFare?.status, 'available');
+assert.equal(estimatedFare?.status === 'available' ? estimatedFare.total : null, 15);
+assert.equal(estimatedFare?.status === 'available' ? estimatedFare.accuracy : null, 'estimated');
 const shortPinkAnchor = getStationAnchor('Nonthaburi Civic Center');
 assert(shortPinkAnchor);
 assert(
@@ -71,7 +96,7 @@ const rankedBlueRoute = findRankedStitchedRoutes('Bang Wa', 'Charan 13');
 assert(rankedBlueRoute.primary && rankedBlueRoute.alternate, 'Expected two ranked Blue Line options');
 const routePriority = (route: NonNullable<typeof rankedBlueRoute.primary>) => {
   const hops = route.filter((edge) => edge.line !== 'transfer').length;
-  const fare = calculateOfficialAdultFare(route);
+  const fare = calculateMetroAdultFare(route);
   return [
     route.filter((edge) => edge.line === 'transfer').length,
     fare?.status === 'available' ? fare.total : Number.POSITIVE_INFINITY,
