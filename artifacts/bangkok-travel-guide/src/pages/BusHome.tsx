@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useLocation, useSearch } from 'wouter';
 import {
   ArrowDown, ArrowLeft, ArrowLeftRight, ArrowRight, ArrowUpDown, ArrowUpRight, BusFront,
@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
 import { busRoutePath } from '../lib/bus-seo';
+import { goBackOrFallback } from '../lib/bus-navigation';
 import busRouteDataUrl from '../data/bangkok-bus-routes-public.json?url';
 import './BusHome.css';
 
@@ -169,6 +170,7 @@ export default function BusHome() {
   const [stopQuery, setStopQuery] = useState('');
   const [stopPage, setStopPage] = useState(1);
   const [selectedStop, setSelectedStop] = useState('');
+  const selectedStopPanelRef = useRef<HTMLElement | null>(null);
   const searchQuery = new URLSearchParams(search).get('query') ?? '';
   const pageSize = 24;
 
@@ -359,6 +361,18 @@ export default function BusHome() {
     setView(next);
     setLocation(paths[next]);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const goBack = () => goBackOrFallback(() => go('home'));
+  const selectStop = (name: string) => {
+    setSelectedStop(name);
+    if (!window.matchMedia('(max-width: 900px)').matches) return;
+
+    window.requestAnimationFrame(() => {
+      const panel = selectedStopPanelRef.current;
+      if (!panel) return;
+      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      panel.scrollIntoView({ behavior, block: 'start' });
+    });
   };
   const scrollToHomeFares = () => {
     setHomeFareTab('fares');
@@ -795,7 +809,7 @@ export default function BusHome() {
       </div>}
 
       {view === 'results' && <section className="btg-view">
-        <button className="btg-back" type="button" onClick={() => go('home')} data-testid="button-back-bus-home"><ArrowLeft size={16} /> Back to search</button>
+        <button className="btg-back" type="button" onClick={goBack} data-testid="button-back-bus-home"><ArrowLeft size={16} /> Back to search</button>
         {searchQuery ? <>
           <div className="btg-number-results">
             <header className="btg-section-head btg-section-head--results btg-section-head--number-results">
@@ -811,7 +825,7 @@ export default function BusHome() {
               <div className="btg-empty btg-empty--large"><CircleHelp /><h3>No matching bus number</h3><p>Try another route number or alternate number.</p></div>}
             {visibleNumberResults.length < numberResults.length && <button className="btg-button btg-button--outline btg-load-more" type="button" onClick={() => setRoutePage((page) => page + 1)} data-testid="button-load-more-search-results">Show next {Math.min(pageSize, numberResults.length - visibleNumberResults.length)} routes <ArrowDown size={16} /></button>}
           </div>
-        </> : !journey ? <div className="btg-empty btg-empty--large"><CircleHelp /><h3>Start with a search</h3><p>Choose two listed stops or enter a bus number to see matching routes.</p><button className="btg-button btg-button--primary" type="button" onClick={() => go('home')}>Back to bus search <ArrowRight size={16} /></button></div>
+        </> : !journey ? <div className="btg-empty btg-empty--large"><CircleHelp /><h3>Start with a search</h3><p>Choose two listed stops or enter a bus number to see matching routes.</p><button className="btg-button btg-button--primary" type="button" onClick={goBack}>Back to bus search <ArrowRight size={16} /></button></div>
         : <div className="btg-journey-results">
           <header className="btg-section-head btg-section-head--results">
             <div className="btg-journey-results__heading">
@@ -875,7 +889,7 @@ export default function BusHome() {
 
       {view === 'routes' && <section className="btg-view btg-routes-page" data-testid="bus-routes-page">
         <header className="btg-routes-hero">
-          <button className="btg-page-back btg-routes-hero__back" type="button" onClick={() => go('home')} aria-label="Back to bus search">
+          <button className="btg-page-back btg-routes-hero__back" type="button" onClick={goBack} aria-label="Back to bus search">
             <ArrowLeft size={16} aria-hidden="true" /> Back
           </button>
           <div className="btg-routes-hero__content">
@@ -932,7 +946,7 @@ export default function BusHome() {
 
       {view === 'stops' && <section className="btg-view btg-stops-view">
         <header className="btg-stops-hero">
-          <button className="btg-page-back btg-stops-hero__back" type="button" onClick={() => go('home')} data-testid="button-back-bus-home-stops">
+          <button className="btg-page-back btg-stops-hero__back" type="button" onClick={goBack} data-testid="button-back-bus-home-stops">
             <ArrowLeft size={16} aria-hidden="true" /> Back
           </button>
           <div className="btg-stops-hero__image" aria-hidden="true" />
@@ -962,7 +976,7 @@ export default function BusHome() {
             <div className="btg-stop-index">
               <div className="btg-stop-list">{visibleStops.map((group, index) => <article className={`btg-stop-entry${selectedStop === group.name ? ' is-selected' : ''}`} key={normalize(group.name)} data-testid={`row-bus-stop-${index}`}>
                 <button type="button" className="btg-stop-entry__toggle" aria-pressed={selectedStop === group.name}
-                  onClick={() => setSelectedStop(group.name)} data-testid={`button-toggle-stop-${index}`}>
+                  onClick={() => selectStop(group.name)} data-testid={`button-toggle-stop-${index}`}>
                   <span className="btg-stop-pin"><MapPin size={17} /></span>
                   <span><strong>{group.name || 'Not listed'}</strong><small>{group.entries.length
                     ? `${group.entries.length} listed route ${group.entries.length === 1 ? 'entry' : 'entries'}`
@@ -976,7 +990,7 @@ export default function BusHome() {
               {visibleStops.length < filteredStops.length && <button className="btg-button btg-button--outline btg-load-more" type="button" onClick={() => setStopPage((page) => page + 1)} data-testid="button-load-more-stops">Show next {Math.min(pageSize, filteredStops.length - visibleStops.length)} stop names <ArrowDown size={16} /></button>}
             </div>
           </div>
-          <aside className="btg-stop-panel" aria-label="Selected bus stop details" data-testid="bus-stop-details">
+          <aside ref={selectedStopPanelRef} className="btg-stop-panel" aria-label="Selected bus stop details" data-testid="bus-stop-details">
             {activeStop ? <>
               <span className="btg-kicker">Selected stop</span>
               <h2>{activeStop.name || 'Not listed'}</h2>
