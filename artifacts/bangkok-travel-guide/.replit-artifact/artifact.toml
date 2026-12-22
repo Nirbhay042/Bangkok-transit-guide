@@ -365,8 +365,2267 @@ from = "/bus/search/"
 to = "/bus/search/index.html"
 
 [[services.production.rewrites]]
-from = "/bus/route/*"
-to = "/bus/route/*index.html"
+from = "/bus/route/1"
+to = "/bus/route/1/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1/"
+to = "/bus/route/1/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-1"
+to = "/bus/route/1-1/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-1/"
+to = "/bus/route/1-1/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-2e"
+to = "/bus/route/1-2e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-2e/"
+to = "/bus/route/1-2e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-3"
+to = "/bus/route/1-3/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-3/"
+to = "/bus/route/1-3/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-4"
+to = "/bus/route/1-4/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-4/"
+to = "/bus/route/1-4/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-4x"
+to = "/bus/route/1-4x/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-4x/"
+to = "/bus/route/1-4x/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-5"
+to = "/bus/route/1-5/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-5/"
+to = "/bus/route/1-5/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-6"
+to = "/bus/route/1-6/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-6/"
+to = "/bus/route/1-6/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-7e"
+to = "/bus/route/1-7e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-7e/"
+to = "/bus/route/1-7e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-9e"
+to = "/bus/route/1-9e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-9e/"
+to = "/bus/route/1-9e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-13"
+to = "/bus/route/1-13/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-13/"
+to = "/bus/route/1-13/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-15"
+to = "/bus/route/1-15/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-15/"
+to = "/bus/route/1-15/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-17"
+to = "/bus/route/1-17/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-17/"
+to = "/bus/route/1-17/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-18e"
+to = "/bus/route/1-18e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-18e/"
+to = "/bus/route/1-18e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-20e"
+to = "/bus/route/1-20e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-20e/"
+to = "/bus/route/1-20e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-23"
+to = "/bus/route/1-23/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-23/"
+to = "/bus/route/1-23/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-24e"
+to = "/bus/route/1-24e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-24e/"
+to = "/bus/route/1-24e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-29"
+to = "/bus/route/1-29/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-29/"
+to = "/bus/route/1-29/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-31"
+to = "/bus/route/1-31/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-31/"
+to = "/bus/route/1-31/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-32e"
+to = "/bus/route/1-32e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-32e/"
+to = "/bus/route/1-32e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-33"
+to = "/bus/route/1-33/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-33/"
+to = "/bus/route/1-33/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-35e"
+to = "/bus/route/1-35e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-35e/"
+to = "/bus/route/1-35e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-37"
+to = "/bus/route/1-37/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-37/"
+to = "/bus/route/1-37/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-37x"
+to = "/bus/route/1-37x/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-37x/"
+to = "/bus/route/1-37x/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-39"
+to = "/bus/route/1-39/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-39/"
+to = "/bus/route/1-39/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-39x"
+to = "/bus/route/1-39x/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-39x/"
+to = "/bus/route/1-39x/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-41"
+to = "/bus/route/1-41/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-41/"
+to = "/bus/route/1-41/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-41x"
+to = "/bus/route/1-41x/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-41x/"
+to = "/bus/route/1-41x/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-44"
+to = "/bus/route/1-44/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-44/"
+to = "/bus/route/1-44/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-45"
+to = "/bus/route/1-45/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-45/"
+to = "/bus/route/1-45/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-47"
+to = "/bus/route/1-47/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-47/"
+to = "/bus/route/1-47/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-49"
+to = "/bus/route/1-49/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-49/"
+to = "/bus/route/1-49/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-52l"
+to = "/bus/route/1-52l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-52l/"
+to = "/bus/route/1-52l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-52r"
+to = "/bus/route/1-52r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-52r/"
+to = "/bus/route/1-52r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-55e"
+to = "/bus/route/1-55e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-55e/"
+to = "/bus/route/1-55e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-56"
+to = "/bus/route/1-56/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-56/"
+to = "/bus/route/1-56/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-58"
+to = "/bus/route/1-58/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-58/"
+to = "/bus/route/1-58/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-59"
+to = "/bus/route/1-59/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-59/"
+to = "/bus/route/1-59/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-61"
+to = "/bus/route/1-61/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-61/"
+to = "/bus/route/1-61/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-62"
+to = "/bus/route/1-62/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-62/"
+to = "/bus/route/1-62/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-63"
+to = "/bus/route/1-63/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-63/"
+to = "/bus/route/1-63/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-64l"
+to = "/bus/route/1-64l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-64l/"
+to = "/bus/route/1-64l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-64r"
+to = "/bus/route/1-64r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-64r/"
+to = "/bus/route/1-64r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-71l"
+to = "/bus/route/1-71l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-71l/"
+to = "/bus/route/1-71l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-71r"
+to = "/bus/route/1-71r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-71r/"
+to = "/bus/route/1-71r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-73l"
+to = "/bus/route/1-73l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-73l/"
+to = "/bus/route/1-73l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-73r"
+to = "/bus/route/1-73r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-73r/"
+to = "/bus/route/1-73r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-76l"
+to = "/bus/route/1-76l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-76l/"
+to = "/bus/route/1-76l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-76r"
+to = "/bus/route/1-76r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-76r/"
+to = "/bus/route/1-76r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-77"
+to = "/bus/route/1-77/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-77/"
+to = "/bus/route/1-77/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-80e"
+to = "/bus/route/1-80e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/1-80e/"
+to = "/bus/route/1-80e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2"
+to = "/bus/route/2/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2/"
+to = "/bus/route/2/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-3"
+to = "/bus/route/2-3/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-3/"
+to = "/bus/route/2-3/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-3x"
+to = "/bus/route/2-3x/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-3x/"
+to = "/bus/route/2-3x/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-4"
+to = "/bus/route/2-4/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-4/"
+to = "/bus/route/2-4/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-8"
+to = "/bus/route/2-8/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-8/"
+to = "/bus/route/2-8/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-11"
+to = "/bus/route/2-11/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-11/"
+to = "/bus/route/2-11/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-13"
+to = "/bus/route/2-13/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-13/"
+to = "/bus/route/2-13/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-15"
+to = "/bus/route/2-15/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-15/"
+to = "/bus/route/2-15/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-16"
+to = "/bus/route/2-16/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-16/"
+to = "/bus/route/2-16/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-17l"
+to = "/bus/route/2-17l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-17l/"
+to = "/bus/route/2-17l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-17r"
+to = "/bus/route/2-17r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-17r/"
+to = "/bus/route/2-17r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-18e"
+to = "/bus/route/2-18e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-18e/"
+to = "/bus/route/2-18e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-19"
+to = "/bus/route/2-19/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-19/"
+to = "/bus/route/2-19/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-22"
+to = "/bus/route/2-22/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-22/"
+to = "/bus/route/2-22/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-26"
+to = "/bus/route/2-26/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-26/"
+to = "/bus/route/2-26/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-27"
+to = "/bus/route/2-27/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-27/"
+to = "/bus/route/2-27/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-27x"
+to = "/bus/route/2-27x/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-27x/"
+to = "/bus/route/2-27x/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-28"
+to = "/bus/route/2-28/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-28/"
+to = "/bus/route/2-28/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-29"
+to = "/bus/route/2-29/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-29/"
+to = "/bus/route/2-29/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-31e"
+to = "/bus/route/2-31e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-31e/"
+to = "/bus/route/2-31e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-32e"
+to = "/bus/route/2-32e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-32e/"
+to = "/bus/route/2-32e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-33"
+to = "/bus/route/2-33/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-33/"
+to = "/bus/route/2-33/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-34l"
+to = "/bus/route/2-34l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-34l/"
+to = "/bus/route/2-34l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-34r"
+to = "/bus/route/2-34r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-34r/"
+to = "/bus/route/2-34r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-35"
+to = "/bus/route/2-35/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-35/"
+to = "/bus/route/2-35/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-36"
+to = "/bus/route/2-36/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-36/"
+to = "/bus/route/2-36/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-38"
+to = "/bus/route/2-38/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-38/"
+to = "/bus/route/2-38/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-42"
+to = "/bus/route/2-42/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-42/"
+to = "/bus/route/2-42/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-48"
+to = "/bus/route/2-48/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-48/"
+to = "/bus/route/2-48/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-53"
+to = "/bus/route/2-53/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/2-53/"
+to = "/bus/route/2-53/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3"
+to = "/bus/route/3/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3/"
+to = "/bus/route/3/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-1"
+to = "/bus/route/3-1/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-1/"
+to = "/bus/route/3-1/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-2e"
+to = "/bus/route/3-2e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-2e/"
+to = "/bus/route/3-2e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-3"
+to = "/bus/route/3-3/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-3/"
+to = "/bus/route/3-3/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-4e"
+to = "/bus/route/3-4e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-4e/"
+to = "/bus/route/3-4e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-6"
+to = "/bus/route/3-6/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-6/"
+to = "/bus/route/3-6/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-8"
+to = "/bus/route/3-8/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-8/"
+to = "/bus/route/3-8/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-9e"
+to = "/bus/route/3-9e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-9e/"
+to = "/bus/route/3-9e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-11"
+to = "/bus/route/3-11/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-11/"
+to = "/bus/route/3-11/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-13"
+to = "/bus/route/3-13/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-13/"
+to = "/bus/route/3-13/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-14"
+to = "/bus/route/3-14/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-14/"
+to = "/bus/route/3-14/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-15"
+to = "/bus/route/3-15/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-15/"
+to = "/bus/route/3-15/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-19e"
+to = "/bus/route/3-19e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-19e/"
+to = "/bus/route/3-19e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-23e"
+to = "/bus/route/3-23e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-23e/"
+to = "/bus/route/3-23e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-25e"
+to = "/bus/route/3-25e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-25e/"
+to = "/bus/route/3-25e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-25ex"
+to = "/bus/route/3-25ex/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-25ex/"
+to = "/bus/route/3-25ex/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-26e"
+to = "/bus/route/3-26e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-26e/"
+to = "/bus/route/3-26e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-27"
+to = "/bus/route/3-27/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-27/"
+to = "/bus/route/3-27/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-31"
+to = "/bus/route/3-31/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-31/"
+to = "/bus/route/3-31/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-32"
+to = "/bus/route/3-32/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-32/"
+to = "/bus/route/3-32/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-34"
+to = "/bus/route/3-34/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-34/"
+to = "/bus/route/3-34/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-35"
+to = "/bus/route/3-35/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-35/"
+to = "/bus/route/3-35/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-36"
+to = "/bus/route/3-36/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-36/"
+to = "/bus/route/3-36/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-37"
+to = "/bus/route/3-37/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-37/"
+to = "/bus/route/3-37/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-37x"
+to = "/bus/route/3-37x/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-37x/"
+to = "/bus/route/3-37x/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-39"
+to = "/bus/route/3-39/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-39/"
+to = "/bus/route/3-39/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-44"
+to = "/bus/route/3-44/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-44/"
+to = "/bus/route/3-44/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-45"
+to = "/bus/route/3-45/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-45/"
+to = "/bus/route/3-45/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-52l"
+to = "/bus/route/3-52l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-52l/"
+to = "/bus/route/3-52l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-52r"
+to = "/bus/route/3-52r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-52r/"
+to = "/bus/route/3-52r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-53"
+to = "/bus/route/3-53/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-53/"
+to = "/bus/route/3-53/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-54"
+to = "/bus/route/3-54/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-54/"
+to = "/bus/route/3-54/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-55"
+to = "/bus/route/3-55/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/3-55/"
+to = "/bus/route/3-55/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4"
+to = "/bus/route/4/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4/"
+to = "/bus/route/4/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-1"
+to = "/bus/route/4-1/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-1/"
+to = "/bus/route/4-1/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-3"
+to = "/bus/route/4-3/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-3/"
+to = "/bus/route/4-3/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-8"
+to = "/bus/route/4-8/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-8/"
+to = "/bus/route/4-8/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-10l"
+to = "/bus/route/4-10l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-10l/"
+to = "/bus/route/4-10l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-10r"
+to = "/bus/route/4-10r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-10r/"
+to = "/bus/route/4-10r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-11"
+to = "/bus/route/4-11/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-11/"
+to = "/bus/route/4-11/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-13"
+to = "/bus/route/4-13/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-13/"
+to = "/bus/route/4-13/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-15"
+to = "/bus/route/4-15/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-15/"
+to = "/bus/route/4-15/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-16"
+to = "/bus/route/4-16/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-16/"
+to = "/bus/route/4-16/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-17"
+to = "/bus/route/4-17/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-17/"
+to = "/bus/route/4-17/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-19l"
+to = "/bus/route/4-19l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-19l/"
+to = "/bus/route/4-19l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-19r"
+to = "/bus/route/4-19r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-19r/"
+to = "/bus/route/4-19r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-21"
+to = "/bus/route/4-21/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-21/"
+to = "/bus/route/4-21/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-23e"
+to = "/bus/route/4-23e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-23e/"
+to = "/bus/route/4-23e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-25l"
+to = "/bus/route/4-25l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-25l/"
+to = "/bus/route/4-25l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-25r"
+to = "/bus/route/4-25r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-25r/"
+to = "/bus/route/4-25r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-26"
+to = "/bus/route/4-26/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-26/"
+to = "/bus/route/4-26/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-27e"
+to = "/bus/route/4-27e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-27e/"
+to = "/bus/route/4-27e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-28"
+to = "/bus/route/4-28/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-28/"
+to = "/bus/route/4-28/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-29e"
+to = "/bus/route/4-29e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-29e/"
+to = "/bus/route/4-29e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-33e"
+to = "/bus/route/4-33e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-33e/"
+to = "/bus/route/4-33e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-34l"
+to = "/bus/route/4-34l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-34l/"
+to = "/bus/route/4-34l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-34r"
+to = "/bus/route/4-34r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-34r/"
+to = "/bus/route/4-34r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-35"
+to = "/bus/route/4-35/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-35/"
+to = "/bus/route/4-35/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-36"
+to = "/bus/route/4-36/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-36/"
+to = "/bus/route/4-36/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-37"
+to = "/bus/route/4-37/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-37/"
+to = "/bus/route/4-37/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-38"
+to = "/bus/route/4-38/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-38/"
+to = "/bus/route/4-38/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-39"
+to = "/bus/route/4-39/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-39/"
+to = "/bus/route/4-39/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-40l"
+to = "/bus/route/4-40l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-40l/"
+to = "/bus/route/4-40l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-40r"
+to = "/bus/route/4-40r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-40r/"
+to = "/bus/route/4-40r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-41l"
+to = "/bus/route/4-41l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-41l/"
+to = "/bus/route/4-41l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-41r"
+to = "/bus/route/4-41r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-41r/"
+to = "/bus/route/4-41r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-44"
+to = "/bus/route/4-44/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-44/"
+to = "/bus/route/4-44/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-45"
+to = "/bus/route/4-45/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-45/"
+to = "/bus/route/4-45/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-46"
+to = "/bus/route/4-46/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-46/"
+to = "/bus/route/4-46/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-46x"
+to = "/bus/route/4-46x/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-46x/"
+to = "/bus/route/4-46x/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-47"
+to = "/bus/route/4-47/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-47/"
+to = "/bus/route/4-47/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-48"
+to = "/bus/route/4-48/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-48/"
+to = "/bus/route/4-48/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-49"
+to = "/bus/route/4-49/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-49/"
+to = "/bus/route/4-49/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-50"
+to = "/bus/route/4-50/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-50/"
+to = "/bus/route/4-50/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-51"
+to = "/bus/route/4-51/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-51/"
+to = "/bus/route/4-51/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-52l"
+to = "/bus/route/4-52l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-52l/"
+to = "/bus/route/4-52l/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-52r"
+to = "/bus/route/4-52r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-52r/"
+to = "/bus/route/4-52r/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-53"
+to = "/bus/route/4-53/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-53/"
+to = "/bus/route/4-53/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-54e"
+to = "/bus/route/4-54e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-54e/"
+to = "/bus/route/4-54e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-55"
+to = "/bus/route/4-55/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-55/"
+to = "/bus/route/4-55/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-56"
+to = "/bus/route/4-56/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-56/"
+to = "/bus/route/4-56/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-57"
+to = "/bus/route/4-57/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-57/"
+to = "/bus/route/4-57/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-61"
+to = "/bus/route/4-61/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-61/"
+to = "/bus/route/4-61/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-63"
+to = "/bus/route/4-63/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-63/"
+to = "/bus/route/4-63/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-67"
+to = "/bus/route/4-67/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-67/"
+to = "/bus/route/4-67/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-68"
+to = "/bus/route/4-68/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-68/"
+to = "/bus/route/4-68/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-69"
+to = "/bus/route/4-69/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-69/"
+to = "/bus/route/4-69/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-70e"
+to = "/bus/route/4-70e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-70e/"
+to = "/bus/route/4-70e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-71e"
+to = "/bus/route/4-71e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/4-71e/"
+to = "/bus/route/4-71e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/5"
+to = "/bus/route/5/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/5/"
+to = "/bus/route/5/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/6"
+to = "/bus/route/6/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/6/"
+to = "/bus/route/6/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/7"
+to = "/bus/route/7/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/7/"
+to = "/bus/route/7/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/8"
+to = "/bus/route/8/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/8/"
+to = "/bus/route/8/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/9"
+to = "/bus/route/9/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/9/"
+to = "/bus/route/9/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/11"
+to = "/bus/route/11/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/11/"
+to = "/bus/route/11/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/12"
+to = "/bus/route/12/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/12/"
+to = "/bus/route/12/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/13"
+to = "/bus/route/13/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/13/"
+to = "/bus/route/13/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/14"
+to = "/bus/route/14/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/14/"
+to = "/bus/route/14/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/15"
+to = "/bus/route/15/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/15/"
+to = "/bus/route/15/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/16"
+to = "/bus/route/16/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/16/"
+to = "/bus/route/16/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/17"
+to = "/bus/route/17/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/17/"
+to = "/bus/route/17/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/18"
+to = "/bus/route/18/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/18/"
+to = "/bus/route/18/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/20"
+to = "/bus/route/20/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/20/"
+to = "/bus/route/20/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/21"
+to = "/bus/route/21/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/21/"
+to = "/bus/route/21/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/21e"
+to = "/bus/route/21e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/21e/"
+to = "/bus/route/21e/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/22"
+to = "/bus/route/22/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/22/"
+to = "/bus/route/22/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/23"
+to = "/bus/route/23/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/23/"
+to = "/bus/route/23/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/24"
+to = "/bus/route/24/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/24/"
+to = "/bus/route/24/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/25"
+to = "/bus/route/25/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/25/"
+to = "/bus/route/25/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/26"
+to = "/bus/route/26/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/26/"
+to = "/bus/route/26/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/26-ue01"
+to = "/bus/route/26-ue01/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/26-ue01/"
+to = "/bus/route/26-ue01/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/27"
+to = "/bus/route/27/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/27/"
+to = "/bus/route/27/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/28"
+to = "/bus/route/28/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/28/"
+to = "/bus/route/28/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/29"
+to = "/bus/route/29/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/29/"
+to = "/bus/route/29/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/30"
+to = "/bus/route/30/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/30/"
+to = "/bus/route/30/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/32"
+to = "/bus/route/32/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/32/"
+to = "/bus/route/32/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/33"
+to = "/bus/route/33/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/33/"
+to = "/bus/route/33/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/34"
+to = "/bus/route/34/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/34/"
+to = "/bus/route/34/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/35"
+to = "/bus/route/35/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/35/"
+to = "/bus/route/35/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/36"
+to = "/bus/route/36/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/36/"
+to = "/bus/route/36/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/36-ue01"
+to = "/bus/route/36-ue01/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/36-ue01/"
+to = "/bus/route/36-ue01/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/37"
+to = "/bus/route/37/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/37/"
+to = "/bus/route/37/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/38"
+to = "/bus/route/38/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/38/"
+to = "/bus/route/38/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/39"
+to = "/bus/route/39/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/39/"
+to = "/bus/route/39/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/40"
+to = "/bus/route/40/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/40/"
+to = "/bus/route/40/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/42"
+to = "/bus/route/42/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/42/"
+to = "/bus/route/42/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/43"
+to = "/bus/route/43/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/43/"
+to = "/bus/route/43/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/44"
+to = "/bus/route/44/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/44/"
+to = "/bus/route/44/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/45"
+to = "/bus/route/45/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/45/"
+to = "/bus/route/45/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/46"
+to = "/bus/route/46/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/46/"
+to = "/bus/route/46/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/47"
+to = "/bus/route/47/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/47/"
+to = "/bus/route/47/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/48"
+to = "/bus/route/48/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/48/"
+to = "/bus/route/48/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/49"
+to = "/bus/route/49/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/49/"
+to = "/bus/route/49/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/50"
+to = "/bus/route/50/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/50/"
+to = "/bus/route/50/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/51"
+to = "/bus/route/51/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/51/"
+to = "/bus/route/51/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/52"
+to = "/bus/route/52/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/52/"
+to = "/bus/route/52/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/53"
+to = "/bus/route/53/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/53/"
+to = "/bus/route/53/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/54"
+to = "/bus/route/54/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/54/"
+to = "/bus/route/54/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/56"
+to = "/bus/route/56/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/56/"
+to = "/bus/route/56/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/57"
+to = "/bus/route/57/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/57/"
+to = "/bus/route/57/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/58"
+to = "/bus/route/58/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/58/"
+to = "/bus/route/58/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/59"
+to = "/bus/route/59/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/59/"
+to = "/bus/route/59/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/60"
+to = "/bus/route/60/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/60/"
+to = "/bus/route/60/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/62"
+to = "/bus/route/62/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/62/"
+to = "/bus/route/62/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/63"
+to = "/bus/route/63/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/63/"
+to = "/bus/route/63/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/64"
+to = "/bus/route/64/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/64/"
+to = "/bus/route/64/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/65"
+to = "/bus/route/65/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/65/"
+to = "/bus/route/65/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/66"
+to = "/bus/route/66/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/66/"
+to = "/bus/route/66/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/67"
+to = "/bus/route/67/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/67/"
+to = "/bus/route/67/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/68"
+to = "/bus/route/68/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/68/"
+to = "/bus/route/68/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/69"
+to = "/bus/route/69/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/69/"
+to = "/bus/route/69/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/70"
+to = "/bus/route/70/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/70/"
+to = "/bus/route/70/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/71"
+to = "/bus/route/71/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/71/"
+to = "/bus/route/71/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/72"
+to = "/bus/route/72/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/72/"
+to = "/bus/route/72/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/73"
+to = "/bus/route/73/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/73/"
+to = "/bus/route/73/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/73-ue01"
+to = "/bus/route/73-ue01/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/73-ue01/"
+to = "/bus/route/73-ue01/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/74"
+to = "/bus/route/74/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/74/"
+to = "/bus/route/74/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/75"
+to = "/bus/route/75/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/75/"
+to = "/bus/route/75/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/76"
+to = "/bus/route/76/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/76/"
+to = "/bus/route/76/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/77"
+to = "/bus/route/77/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/77/"
+to = "/bus/route/77/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/79"
+to = "/bus/route/79/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/79/"
+to = "/bus/route/79/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/80"
+to = "/bus/route/80/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/80/"
+to = "/bus/route/80/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/80-ue01"
+to = "/bus/route/80-ue01/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/80-ue01/"
+to = "/bus/route/80-ue01/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/81"
+to = "/bus/route/81/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/81/"
+to = "/bus/route/81/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/82"
+to = "/bus/route/82/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/82/"
+to = "/bus/route/82/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/84"
+to = "/bus/route/84/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/84/"
+to = "/bus/route/84/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/84-ue01"
+to = "/bus/route/84-ue01/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/84-ue01/"
+to = "/bus/route/84-ue01/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/85"
+to = "/bus/route/85/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/85/"
+to = "/bus/route/85/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/88"
+to = "/bus/route/88/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/88/"
+to = "/bus/route/88/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/89"
+to = "/bus/route/89/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/89/"
+to = "/bus/route/89/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/90"
+to = "/bus/route/90/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/90/"
+to = "/bus/route/90/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/91"
+to = "/bus/route/91/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/91/"
+to = "/bus/route/91/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/91-ue01"
+to = "/bus/route/91-ue01/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/91-ue01/"
+to = "/bus/route/91-ue01/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/92"
+to = "/bus/route/92/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/92/"
+to = "/bus/route/92/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/93"
+to = "/bus/route/93/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/93/"
+to = "/bus/route/93/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/95"
+to = "/bus/route/95/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/95/"
+to = "/bus/route/95/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/95-ue01"
+to = "/bus/route/95-ue01/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/95-ue01/"
+to = "/bus/route/95-ue01/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/96"
+to = "/bus/route/96/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/96/"
+to = "/bus/route/96/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/96-ue01"
+to = "/bus/route/96-ue01/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/96-ue01/"
+to = "/bus/route/96-ue01/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/97"
+to = "/bus/route/97/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/97/"
+to = "/bus/route/97/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/99"
+to = "/bus/route/99/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/99/"
+to = "/bus/route/99/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/101"
+to = "/bus/route/101/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/101/"
+to = "/bus/route/101/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/102"
+to = "/bus/route/102/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/102/"
+to = "/bus/route/102/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/104"
+to = "/bus/route/104/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/104/"
+to = "/bus/route/104/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/105"
+to = "/bus/route/105/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/105/"
+to = "/bus/route/105/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/107"
+to = "/bus/route/107/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/107/"
+to = "/bus/route/107/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/108"
+to = "/bus/route/108/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/108/"
+to = "/bus/route/108/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/109"
+to = "/bus/route/109/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/109/"
+to = "/bus/route/109/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/110"
+to = "/bus/route/110/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/110/"
+to = "/bus/route/110/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/111"
+to = "/bus/route/111/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/111/"
+to = "/bus/route/111/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/113"
+to = "/bus/route/113/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/113/"
+to = "/bus/route/113/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/114"
+to = "/bus/route/114/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/114/"
+to = "/bus/route/114/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/115"
+to = "/bus/route/115/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/115/"
+to = "/bus/route/115/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/116"
+to = "/bus/route/116/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/116/"
+to = "/bus/route/116/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/117"
+to = "/bus/route/117/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/117/"
+to = "/bus/route/117/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/120"
+to = "/bus/route/120/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/120/"
+to = "/bus/route/120/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/122"
+to = "/bus/route/122/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/122/"
+to = "/bus/route/122/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/123"
+to = "/bus/route/123/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/123/"
+to = "/bus/route/123/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/124"
+to = "/bus/route/124/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/124/"
+to = "/bus/route/124/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/125"
+to = "/bus/route/125/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/125/"
+to = "/bus/route/125/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/126"
+to = "/bus/route/126/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/126/"
+to = "/bus/route/126/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/127"
+to = "/bus/route/127/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/127/"
+to = "/bus/route/127/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/129"
+to = "/bus/route/129/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/129/"
+to = "/bus/route/129/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/131"
+to = "/bus/route/131/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/131/"
+to = "/bus/route/131/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/132"
+to = "/bus/route/132/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/132/"
+to = "/bus/route/132/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/133"
+to = "/bus/route/133/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/133/"
+to = "/bus/route/133/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/134"
+to = "/bus/route/134/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/134/"
+to = "/bus/route/134/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/136"
+to = "/bus/route/136/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/136/"
+to = "/bus/route/136/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/137"
+to = "/bus/route/137/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/137/"
+to = "/bus/route/137/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/138"
+to = "/bus/route/138/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/138/"
+to = "/bus/route/138/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/139"
+to = "/bus/route/139/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/139/"
+to = "/bus/route/139/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/140"
+to = "/bus/route/140/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/140/"
+to = "/bus/route/140/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/141"
+to = "/bus/route/141/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/141/"
+to = "/bus/route/141/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/142"
+to = "/bus/route/142/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/142/"
+to = "/bus/route/142/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/143"
+to = "/bus/route/143/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/143/"
+to = "/bus/route/143/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/145"
+to = "/bus/route/145/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/145/"
+to = "/bus/route/145/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/146"
+to = "/bus/route/146/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/146/"
+to = "/bus/route/146/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/147"
+to = "/bus/route/147/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/147/"
+to = "/bus/route/147/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/149"
+to = "/bus/route/149/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/149/"
+to = "/bus/route/149/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/150"
+to = "/bus/route/150/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/150/"
+to = "/bus/route/150/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/151"
+to = "/bus/route/151/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/151/"
+to = "/bus/route/151/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/156"
+to = "/bus/route/156/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/156/"
+to = "/bus/route/156/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/157"
+to = "/bus/route/157/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/157/"
+to = "/bus/route/157/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/165"
+to = "/bus/route/165/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/165/"
+to = "/bus/route/165/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/166"
+to = "/bus/route/166/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/166/"
+to = "/bus/route/166/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/167"
+to = "/bus/route/167/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/167/"
+to = "/bus/route/167/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/168"
+to = "/bus/route/168/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/168/"
+to = "/bus/route/168/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/168-ue01"
+to = "/bus/route/168-ue01/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/168-ue01/"
+to = "/bus/route/168-ue01/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/169"
+to = "/bus/route/169/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/169/"
+to = "/bus/route/169/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/170"
+to = "/bus/route/170/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/170/"
+to = "/bus/route/170/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/171"
+to = "/bus/route/171/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/171/"
+to = "/bus/route/171/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/172"
+to = "/bus/route/172/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/172/"
+to = "/bus/route/172/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/177"
+to = "/bus/route/177/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/177/"
+to = "/bus/route/177/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/178"
+to = "/bus/route/178/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/178/"
+to = "/bus/route/178/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/179"
+to = "/bus/route/179/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/179/"
+to = "/bus/route/179/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/180"
+to = "/bus/route/180/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/180/"
+to = "/bus/route/180/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/182"
+to = "/bus/route/182/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/182/"
+to = "/bus/route/182/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/183"
+to = "/bus/route/183/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/183/"
+to = "/bus/route/183/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/185"
+to = "/bus/route/185/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/185/"
+to = "/bus/route/185/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/187"
+to = "/bus/route/187/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/187/"
+to = "/bus/route/187/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/189"
+to = "/bus/route/189/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/189/"
+to = "/bus/route/189/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/191"
+to = "/bus/route/191/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/191/"
+to = "/bus/route/191/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/195"
+to = "/bus/route/195/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/195/"
+to = "/bus/route/195/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/197"
+to = "/bus/route/197/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/197/"
+to = "/bus/route/197/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/198"
+to = "/bus/route/198/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/198/"
+to = "/bus/route/198/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/203"
+to = "/bus/route/203/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/203/"
+to = "/bus/route/203/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/204"
+to = "/bus/route/204/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/204/"
+to = "/bus/route/204/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/205"
+to = "/bus/route/205/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/205/"
+to = "/bus/route/205/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/206"
+to = "/bus/route/206/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/206/"
+to = "/bus/route/206/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/207"
+to = "/bus/route/207/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/207/"
+to = "/bus/route/207/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/501"
+to = "/bus/route/501/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/501/"
+to = "/bus/route/501/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/502"
+to = "/bus/route/502/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/502/"
+to = "/bus/route/502/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/503"
+to = "/bus/route/503/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/503/"
+to = "/bus/route/503/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/504"
+to = "/bus/route/504/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/504/"
+to = "/bus/route/504/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/505"
+to = "/bus/route/505/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/505/"
+to = "/bus/route/505/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/507"
+to = "/bus/route/507/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/507/"
+to = "/bus/route/507/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/508"
+to = "/bus/route/508/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/508/"
+to = "/bus/route/508/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/509"
+to = "/bus/route/509/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/509/"
+to = "/bus/route/509/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/510"
+to = "/bus/route/510/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/510/"
+to = "/bus/route/510/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/511"
+to = "/bus/route/511/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/511/"
+to = "/bus/route/511/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/514"
+to = "/bus/route/514/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/514/"
+to = "/bus/route/514/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/515"
+to = "/bus/route/515/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/515/"
+to = "/bus/route/515/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/516"
+to = "/bus/route/516/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/516/"
+to = "/bus/route/516/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/517"
+to = "/bus/route/517/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/517/"
+to = "/bus/route/517/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/519"
+to = "/bus/route/519/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/519/"
+to = "/bus/route/519/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/520"
+to = "/bus/route/520/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/520/"
+to = "/bus/route/520/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/522"
+to = "/bus/route/522/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/522/"
+to = "/bus/route/522/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/524"
+to = "/bus/route/524/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/524/"
+to = "/bus/route/524/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/525"
+to = "/bus/route/525/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/525/"
+to = "/bus/route/525/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/526"
+to = "/bus/route/526/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/526/"
+to = "/bus/route/526/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/536"
+to = "/bus/route/536/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/536/"
+to = "/bus/route/536/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/538"
+to = "/bus/route/538/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/538/"
+to = "/bus/route/538/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/539"
+to = "/bus/route/539/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/539/"
+to = "/bus/route/539/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/542"
+to = "/bus/route/542/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/542/"
+to = "/bus/route/542/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/543"
+to = "/bus/route/543/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/543/"
+to = "/bus/route/543/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/543-ue01"
+to = "/bus/route/543-ue01/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/543-ue01/"
+to = "/bus/route/543-ue01/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/545"
+to = "/bus/route/545/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/545/"
+to = "/bus/route/545/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/547"
+to = "/bus/route/547/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/547/"
+to = "/bus/route/547/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/554"
+to = "/bus/route/554/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/554/"
+to = "/bus/route/554/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/555"
+to = "/bus/route/555/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/555/"
+to = "/bus/route/555/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/556"
+to = "/bus/route/556/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/556/"
+to = "/bus/route/556/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/558"
+to = "/bus/route/558/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/558/"
+to = "/bus/route/558/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/710"
+to = "/bus/route/710/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/710/"
+to = "/bus/route/710/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/720"
+to = "/bus/route/720/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/720/"
+to = "/bus/route/720/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/751"
+to = "/bus/route/751/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/751/"
+to = "/bus/route/751/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/a1"
+to = "/bus/route/a1/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/a1/"
+to = "/bus/route/a1/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/a2"
+to = "/bus/route/a2/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/a2/"
+to = "/bus/route/a2/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/a3"
+to = "/bus/route/a3/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/a3/"
+to = "/bus/route/a3/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/a4"
+to = "/bus/route/a4/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/a4/"
+to = "/bus/route/a4/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/s1"
+to = "/bus/route/s1/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/s1/"
+to = "/bus/route/s1/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/s2"
+to = "/bus/route/s2/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/s2/"
+to = "/bus/route/s2/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/s3"
+to = "/bus/route/s3/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/s3/"
+to = "/bus/route/s3/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/s4"
+to = "/bus/route/s4/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/s4/"
+to = "/bus/route/s4/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/s5"
+to = "/bus/route/s5/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/s5/"
+to = "/bus/route/s5/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/s6"
+to = "/bus/route/s6/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/s6/"
+to = "/bus/route/s6/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/s7"
+to = "/bus/route/s7/index.html"
+[[services.production.rewrites]]
+from = "/bus/route/s7/"
+to = "/bus/route/s7/index.html"
 
 [[services.production.rewrites]]
 from = "/bus/stop/*"

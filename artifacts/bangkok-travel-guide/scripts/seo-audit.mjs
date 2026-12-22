@@ -51,12 +51,20 @@ for (const [from, to] of [
   ['/bus/fares/', '/bus/fares/index.html'],
   ['/bus/search', '/bus/search/index.html'],
   ['/bus/search/', '/bus/search/index.html'],
-  ['/bus/route/*', '/bus/route/*index.html'],
   ['/bus/stop/*', '/bus/stop/*index.html'],
   ['/bus/from/*', '/bus/from/*index.html'],
 ]) {
   if (!artifactToml.includes(`from = "${from}"`) || !artifactToml.includes(`to = "${to}"`)) {
     throw new Error(`Missing static-host rewrite for data-backed bus URLs: ${from}`);
+  }
+}
+for (const route of busManifest.generatedRoutePaths) {
+  const canonicalPath = route.replace(/\/+$/, '');
+  const destination = `${canonicalPath}/index.html`;
+  for (const from of [canonicalPath, `${canonicalPath}/`]) {
+    if (!artifactToml.includes(`from = "${from}"`) || !artifactToml.includes(`to = "${destination}"`)) {
+      throw new Error(`Missing exact static-host rewrite for bus route page: ${from}`);
+    }
   }
 }
 const notFoundHtml = await readFile(path.join(outputRoot, '404.html'), 'utf8');
