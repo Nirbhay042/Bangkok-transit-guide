@@ -29,23 +29,23 @@
     "links": [
       {
         "path": "/bus/stop/democracy-monument-opposite-suksapan/",
-        "label": "Democracy Monument (Opposite Suksapan) · 15 routes"
+        "label": "Democracy Monument (Opposite Suksapan) · 16 routes"
       },
       {
         "path": "/bus/stop/democracy-monument-suksapan/",
-        "label": "Democracy Monument (Suksapan) · 14 routes"
+        "label": "Democracy Monument (Suksapan) · 15 routes"
       },
       {
         "path": "/bus/stop/kong-salak/",
-        "label": "Kong Salak · 14 routes"
+        "label": "Kong Salak · 15 routes"
       },
       {
         "path": "/bus/stop/khok-wua-intersection-opposite-lottery/",
-        "label": "Khok Wua Intersection Opposite Lottery · 13 routes"
+        "label": "Khok Wua Intersection Opposite Lottery · 14 routes"
       },
       {
-        "path": "/bus/stop/opposite-tmb-headquarter-bank/",
-        "label": "Opposite Tmb Headquarter Bank · 13 routes"
+        "path": "/bus/stop/department-of-land-transport/",
+        "label": "Department Of Land Transport · 13 routes"
       }
     ]
   },
@@ -65,12 +65,12 @@
         "label": "Bangkok Bus Terminal (Boromratchonnanee Road) Point 2 to Rajamangala University Of Technology Krungthep"
       },
       {
-        "path": "/bus/from/bangkok-port-bus-terminal/to/territorial-defense-command/",
-        "label": "Bangkok Port Bus Terminal to Territorial Defense Command"
+        "path": "/bus/from/bangkok-bus-terminal-boromratchonnanee-road-point-2/to/samutprakarn-crocodile-farm-zoo-bus-depot/",
+        "label": "Bangkok Bus Terminal (Boromratchonnanee Road) Point 2 to Samutprakarn Crocodile Farm & Zoo Bus Depot"
       },
       {
-        "path": "/bus/from/bangkok-port-bus-terminal/to/tha-phasi-charoen/",
-        "label": "Bangkok Port Bus Terminal to Tha Phasi Charoen"
+        "path": "/bus/from/bangkok-port-bus-terminal/to/territorial-defense-command/",
+        "label": "Bangkok Port Bus Terminal to Territorial Defense Command"
       }
     ]
   }
