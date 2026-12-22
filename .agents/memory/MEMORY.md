@@ -14,6 +14,7 @@
 - [Hotel photo sourcing](hotel-video-photos.md) — use exact licensed hotel photos; keep required attribution on Photo Credits, not beside images.
 - [Hotel price estimates](hotel-price-estimates.md) — label estimates clearly, keep them separate from snapshots, and retain provenance internally.
 - [Public source disclosures](public-data-source-copy.md) — omit data-source labels from public copy; preserve legally required attributions and privacy disclosures.
+- [Public catalog protection](public-catalog-protection.md) — keep pages public and SEO-visible; API throttles slow scraping, but static bundles remain downloadable.
 - [Guide photo sourcing](place-photo-attribution.md) — use source-safe representative photos, plant-based visuals for veg-tagged cards, and cap food-photo reuse at five cards.
 - [Spreadsheet directory placement](spreadsheet-directory-placement.md) — preserve Eat rows and filters; keep fixed-height cards, taller images, scrollable full text, and real ratings.
 - [Official metro timetable policy](metro-timetable-policy.md) — official departures stay sourced; total trip distance/duration may use labeled Google Maps estimates.

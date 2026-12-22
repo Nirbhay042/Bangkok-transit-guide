@@ -202,6 +202,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AreaGuideList" }
+        "429": { description: Public area-guide request limit reached }
+        "503": { description: Neighborhood guides are temporarily unavailable }
   /areas/{slug}:
     get:
       operationId: getBangkokAreaGuide
@@ -219,7 +221,9 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/AreaGuideDetail" }
         "404": { description: Neighborhood guide not found }
+        "429": { description: Public area-guide request limit reached }
         "502": { description: Neighborhood guide data is temporarily unavailable }
+        "503": { description: Neighborhood guide data is temporarily unavailable }
   /routes/driving:
     post:
       operationId: getDrivingRoute
@@ -1667,6 +1671,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MetroLinesResponse"
+        "429":
+          description: Public Metro directory request limit reached
+        "503":
+          description: Metro directory is temporarily unavailable
         "502":
           description: An official timetable source is temporarily unavailable
   /metro/timetable:
@@ -1711,8 +1719,12 @@ paths:
                 $ref: "#/components/schemas/MetroTimetableResponse"
         "400":
           description: Invalid date, line, or station pair
+        "429":
+          description: Public timetable request limit reached
         "502":
           description: An official timetable source is temporarily unavailable
+        "503":
+          description: Public timetable rate limit could not be checked
   /feedback:
     post:
       operationId: submitSiteFeedback

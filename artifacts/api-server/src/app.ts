@@ -12,6 +12,7 @@ import { apiRouteLabel } from "./lib/apiMetricPolicy";
 import { canonicalRedirectForHost } from "./lib/canonicalDomain";
 import { apiWriteRateLimit } from "./middlewares/apiWriteRateLimit";
 import { firebaseAuthMiddleware } from "./middlewares/firebaseAuth";
+import { publicDataRateLimit } from "./middlewares/publicDataRateLimit";
 
 const app: Express = express();
 startApiMonitoring();
@@ -156,6 +157,7 @@ app.use(express.urlencoded({ extended: false, limit: "32kb" }));
 app.use(cookieParser());
 app.use(firebaseAuthMiddleware);
 
+app.use("/api", publicDataRateLimit);
 app.use("/api", apiWriteRateLimit);
 app.use("/api", router);
 app.use("/api", (_req, res) => {

@@ -13,7 +13,6 @@ import {
   type AreaGuideInput,
 } from "@workspace/api-zod";
 import { db, siteContentItemsTable, siteContentVersionsTable } from "@workspace/db";
-import { takeRateLimit } from "../lib/authSecurity";
 import {
   AREA_GUIDE_CATEGORY,
   AREA_GUIDE_CONTENT_PREFIX,
@@ -82,22 +81,6 @@ function asPublicArea(area: AdminAreaGuide): AreaGuide {
   return publicArea as AreaGuide;
 }
 
-async function applyAreaDetailLimit(req: Request, res: Response): Promise<boolean> {
-  try {
-    const result = await takeRateLimit(`area-guide:detail`, req.ip || "unknown", 18, 60_000);
-    if (!result.allowed) {
-      res.setHeader("Retry-After", String(result.retryAfterSeconds));
-      res.status(429).json({ error: "Area guide requests are temporarily rate-limited. Please wait and try again." });
-      return false;
-    }
-    return true;
-  } catch (error) {
-    req.log.error({ err: error }, "Could not check area-guide request rate limit");
-    res.status(503).json({ error: "Area guides are temporarily unavailable." });
-    return false;
-  }
-}
-
 router.get("/areas", async (req, res): Promise<void> => {
   try {
     const areas = combineAreaGuides(await readStoredAreaGuides(), false).map(asPublicArea);
@@ -115,8 +98,6 @@ router.get("/areas/:slug", async (req, res): Promise<void> => {
     res.status(400).json({ error: "Choose a valid Bangkok area." });
     return;
   }
-  if (!await applyAreaDetailLimit(req, res)) return;
-
   try {
     const stored = await readStoredAreaGuides();
     const area = combineAreaGuides(stored, false).find((item) => item.slug === params.data.slug);

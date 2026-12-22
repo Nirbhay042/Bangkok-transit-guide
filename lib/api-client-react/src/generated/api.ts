@@ -743,7 +743,7 @@ export const getListBangkokAreaGuidesQueryKey = () => {
     }
 
 
-export const getListBangkokAreaGuidesQueryOptions = <TData = Awaited<ReturnType<typeof listBangkokAreaGuides>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listBangkokAreaGuides>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getListBangkokAreaGuidesQueryOptions = <TData = Awaited<ReturnType<typeof listBangkokAreaGuides>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listBangkokAreaGuides>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -762,14 +762,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type ListBangkokAreaGuidesQueryResult = NonNullable<Awaited<ReturnType<typeof listBangkokAreaGuides>>>
-export type ListBangkokAreaGuidesQueryError = ErrorType<unknown>
+export type ListBangkokAreaGuidesQueryError = ErrorType<void>
 
 
 /**
  * @summary List published Bangkok neighborhood guides
  */
 
-export function useListBangkokAreaGuides<TData = Awaited<ReturnType<typeof listBangkokAreaGuides>>, TError = ErrorType<unknown>>(
+export function useListBangkokAreaGuides<TData = Awaited<ReturnType<typeof listBangkokAreaGuides>>, TError = ErrorType<void>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listBangkokAreaGuides>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
