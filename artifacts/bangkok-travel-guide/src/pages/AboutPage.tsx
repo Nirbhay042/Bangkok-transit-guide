@@ -10,7 +10,7 @@ const featureSections = [
         id: 'rail',
         title: 'Bangkok rail lines',
         description: 'Explore routes across BTS Sukhumvit, BTS Silom and BTS Gold; MRT Blue, Purple, Yellow and Pink; SRT Dark Red and Light Red; Airport Rail Link; and BRT. Check station connections and route details, with fares, distance and journey time shown where available.',
-        details: 'The Metro guide covers 37,038 supported one-way station pairs. Fares are verified for 29,143 pairs; other available fares are marked as estimates. Route details can include station sequences, transfers and timetables.',
+        details: 'The Metro guide covers 37,038 supported one-way station pairs. Fares are verified for 29,143 pairs; fares for other pairs are calculated using formulas based on available route and fare data. Route details can include station sequences, transfers and timetables.',
       },
       {
         id: 'buses',
