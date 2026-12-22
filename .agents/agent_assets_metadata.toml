@@ -196,3 +196,17 @@ mtime_ms = 1797967988605
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/71fc5f26-ec6f-4ec4-9c42-ef8c2fe5fe05/a7fb4a83-fc8f-4c77-b148-ed7589666747"
 storage_version_token = "1797968051121728"
 content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "QojE2sdWPX6G_esTBE_6w"
+uri = "file://generated-artifacts/bus-routes-missing-details-to-fill.xlsx"
+type = "table"
+title = "Bus routes missing details — fill-in list"
+description = "Named list of 290 route pages with current data, missing details, and a blank column for your information."
+logical_id = "08653824-8ee9-4386-bbb2-ac22eb80615a"
+content_hash = "sha256:7e9a7145debea5a82db3303ae220686d8654d43d46c8a519ca24ff815846c410"
+size = 24023
+mtime_ms = 1797968405245
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/08653824-8ee9-4386-bbb2-ac22eb80615a/c7af6830-2bdf-49dc-b90c-4f286d408185"
+storage_version_token = "1797968444383840"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
