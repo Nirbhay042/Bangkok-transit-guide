@@ -5,7 +5,7 @@
 - [Offline download behavior](pwa-install-behavior.md) — Download as app caches static assets with progress; detected installs switch to Open in app, while live data stays online-only.
 - [WebGL preview fallback](webgl-preview.md) — the screenshot preview cannot create WebGL contexts; keep a visible non-WebGL scene fallback.
 - [Site-wide motion scope](sitewide-motion-scope.md) — “3D website” means scroll and interaction motion across routes, not only a 3D hero model.
-- [Guest access model](guest-content-access.md) — Metro, browsing, local saves and device-only trip planning work without accounts; ownership and payment actions stay protected.
+- [Guest access model](guest-content-access.md) — index public travel guides only; keep personal/admin routes noindex without blocking in-app access.
 - [Bangkok guide voice](bangkok-guide-voice.md) — prefer direct, specific copy over generic slogans; keep key text near-black and readable.
 - [Header brand lockup](header-brand-lockup.md) — keep the site name beneath the compact logo mark across page headers.
 - [Guide page theme](guide-page-theme.md) — keep all route canvases fixed to the homepage's cool palette; don't shift page backgrounds toward pink.
