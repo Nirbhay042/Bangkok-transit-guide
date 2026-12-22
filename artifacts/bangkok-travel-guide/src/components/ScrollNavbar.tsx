@@ -4,6 +4,7 @@ import { Link, useLocation } from 'wouter';
 import { LanguageMenu } from '../i18n/LanguageMenu';
 import { ProfileMenu } from './ProfileMenu';
 import { travelerNavigationCategories, type GuideCategory } from '../data/guide';
+import { useAdminAccess } from '../hooks/useAdminAccess';
 
 function scrollToHomeSection(targetId: 'homepage-features' | 'bangkok-highlights') {
   const target = document.getElementById(targetId);
@@ -51,6 +52,7 @@ const categoryLabels: Record<GuideCategory, string> = {
 export function ScrollNavbar() {
   const [pathname] = useLocation();
   const { isLoaded, isSignedIn } = useAuth();
+  const { canAdmin } = useAdminAccess();
   const currentPath = pathname.replace(/\/+$/, '') || '/';
   const [homeSection, setHomeSection] = useState<'home' | 'features' | 'places'>('home');
   const isHomePage = currentPath === '/';
@@ -112,12 +114,11 @@ export function ScrollNavbar() {
             <a href="/#homepage-features" onClick={(event) => handleHomeSectionClick(event, 'homepage-features')} aria-current={homeSection === 'features' ? 'page' : undefined}>Features</a>
             <Link href="/guide/metro" data-testid="link-scroll-guide">Guide</Link>
             <a href="/#bangkok-highlights" onClick={(event) => handleHomeSectionClick(event, 'bangkok-highlights')} aria-current={homeSection === 'places' ? 'page' : undefined}>Attractions</a>
-            {isLoaded && isSignedIn && (
+            <Link href="/community" data-testid="link-scroll-community">Community</Link>
+            {canAdmin && <>
               <Link href="/plan-a-trip" data-testid="link-scroll-plan-trip">Plan a trip</Link>
-            )}
-            {isLoaded && !isSignedIn && (
-              <Link href="/plan-a-trip" data-testid="link-scroll-guest-plan-trip">Plan a trip</Link>
-            )}
+              <Link href="/photos" data-testid="link-scroll-traveler-photos">Traveler photos</Link>
+            </>}
             <LanguageMenu />
             {isLoaded && isSignedIn ? <ProfileMenu iconOnly /> : isLoaded && (
               <div className="scroll-nav-auth">
@@ -136,11 +137,16 @@ export function ScrollNavbar() {
                 data-testid={`link-scroll-category-${categoryIds[category]}`}
               >{categoryLabels[category]}</Link>
             ))}
-            <Link href="/plan-a-trip" aria-current={currentPath === '/plan-a-trip' || currentPath.startsWith('/plan-a-trip/') || currentPath.startsWith('/shared-trips/') ? 'page' : undefined} data-testid="link-scroll-plan-trip">Plan a trip</Link>
+            <Link href="/community" aria-current={currentPath.startsWith('/community') ? 'page' : undefined} data-testid="link-scroll-community">Community</Link>
+            {canAdmin && <>
+              <Link href="/plan-a-trip" aria-current={currentPath === '/plan-a-trip' || currentPath.startsWith('/plan-a-trip/') || currentPath.startsWith('/shared-trips/') ? 'page' : undefined} data-testid="link-scroll-plan-trip">Plan a trip</Link>
+              <Link href="/photos" aria-current={currentPath.startsWith('/photos') ? 'page' : undefined} data-testid="link-scroll-traveler-photos">Traveler photos</Link>
+            </>}
             <ProfileMenu iconOnly />
           </>
         ) : (
           <>
+            <Link href="/community" aria-current={currentPath.startsWith('/community') ? 'page' : undefined} data-testid="link-scroll-community">Community</Link>
             <LanguageMenu />
             {isLoaded && <div className="scroll-nav-auth">
               <Link href="/sign-in" data-testid="link-scroll-sign-in">Sign in</Link>

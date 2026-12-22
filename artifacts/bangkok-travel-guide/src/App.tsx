@@ -4,6 +4,7 @@ import { Link, Route, Router as WouterRouter, Switch, useLocation } from 'wouter
 import { ErrorBoundary, type ErrorFallbackProps } from './components/error-boundary';
 import { ConnectionStatusNotice } from './components/ConnectionStatusNotice';
 import { FirebaseAuthProvider, useAuth } from './lib/auth-client';
+import { useAdminAccess } from './hooks/useAdminAccess';
 import { hasSignupConsent, SIGNUP_CONSENT_SESSION_KEY, storeSignupConsent } from './lib/auth-consent';
 import {
   isConnectionFailure,
@@ -303,6 +304,18 @@ function RouteLoadingFallback() {
   );
 }
 
+function AdminOnlyRoute({ children }: { children: ReactNode }) {
+  const { canAdmin, isLoading } = useAdminAccess();
+  const [, navigate] = useLocation();
+
+  useEffect(() => {
+    if (!isLoading && !canAdmin) navigate('/community');
+  }, [canAdmin, isLoading, navigate]);
+
+  if (isLoading || !canAdmin) return <RouteLoadingFallback />;
+  return <>{children}</>;
+}
+
 function AuthPages() {
   const [location] = useLocation();
   const isAuthRoute = location.startsWith('/sign-in') || location.startsWith('/sign-up');
@@ -370,11 +383,11 @@ function AuthPages() {
           <Route path="/subscribe"><SubscriptionCheckout /></Route>
           <Route path="/trips"><LegacyRouteRedirect to="/plan-a-trip" /></Route>
           <Route path="/trips/:id">{(params) => <LegacyRouteRedirect to={`/plan-a-trip/${encodeURIComponent(params.id)}`} />}</Route>
-          <Route path="/plan-a-trip"><Trips /></Route>
-          <Route path="/plan-a-trip/:id"><TripEditor /></Route>
+          <Route path="/plan-a-trip"><AdminOnlyRoute><Trips /></AdminOnlyRoute></Route>
+          <Route path="/plan-a-trip/:id"><AdminOnlyRoute><TripEditor /></AdminOnlyRoute></Route>
           <Route path="/shared-trips/:token"><SharedTripPage /></Route>
           <Route path="/community"><Community /></Route>
-          <Route path="/photos"><Photos /></Route>
+          <Route path="/photos"><AdminOnlyRoute><Photos /></AdminOnlyRoute></Route>
           <Route path="/moderation"><Moderation /></Route>
           <Route path="/admin"><Admin /></Route>
           <Route component={NotFound} />

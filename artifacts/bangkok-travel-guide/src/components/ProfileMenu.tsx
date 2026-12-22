@@ -21,10 +21,10 @@ export function AdminPageLink({
   onClick?: () => void;
 }) {
   const [pathname] = useLocation();
-  const { isLoaded, isSignedIn } = useAuth();
+  const { isLoaded, isSignedIn, userId } = useAuth();
   const currentPath = pathname.replace(/\/+$/, '') || '/';
   const adminAccess = useQuery({
-    queryKey: ['admin-access'],
+    queryKey: ['admin-access', userId],
     queryFn: checkAdminAccess,
     enabled: Boolean(isLoaded && isSignedIn),
     retry: false,

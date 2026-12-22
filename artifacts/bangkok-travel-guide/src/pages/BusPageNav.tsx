@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { BusFront, FileText, Hotel, MapPin, Menu, Search, Waypoints, X } from 'lucide-react';
+import { BusFront, Camera, FileText, Hotel, MapPin, Menu, MessageCircle, Search, Waypoints, X } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import { TransitBrandLockup } from '../components/TransitBrandMark';
+import { useAdminAccess } from '../hooks/useAdminAccess';
 import './BusHome.css';
 
 const pages = [
@@ -10,13 +11,15 @@ const pages = [
   { href: '/bus/stops', label: 'Bus Stops', Icon: MapPin },
   { href: '/bus/fares', label: 'Fares & Operators', Icon: FileText },
   { href: '/guide/hotels', label: 'Hotels', Icon: Hotel },
-  { href: '/plan-a-trip', label: 'Plan a trip', Icon: Waypoints },
+  { href: '/community', label: 'Community', Icon: MessageCircle },
 ];
 
 function activePage(path: string) {
   const normalized = path.replace(/\/+$/, '') || '/bus';
   if (normalized === '/bus') return '/bus';
   if (normalized === '/guide/hotels' || normalized.startsWith('/guide/hotels/')) return '/guide/hotels';
+  if (normalized === '/community' || normalized.startsWith('/community/')) return '/community';
+  if (normalized === '/photos' || normalized.startsWith('/photos/')) return '/photos';
   if (normalized === '/plan-a-trip' || normalized.startsWith('/plan-a-trip/')) return '/plan-a-trip';
   if (normalized.startsWith('/bus/stops') || normalized.startsWith('/bus/stop/')) return '/bus/stops';
   if (normalized.startsWith('/bus/fares')) return '/bus/fares';
@@ -26,6 +29,10 @@ function activePage(path: string) {
 export function BusPageNav() {
   const [location] = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const { canAdmin } = useAdminAccess();
+  const visiblePages = canAdmin
+    ? [...pages, { href: '/plan-a-trip', label: 'Plan a trip', Icon: Waypoints }, { href: '/photos', label: 'Traveler photos', Icon: Camera }]
+    : pages;
   const active = activePage(location.split('?')[0]);
 
   return (
@@ -35,7 +42,7 @@ export function BusPageNav() {
           <TransitBrandLockup />
         </Link>
         <div id="btg-bus-page-links" className={`btg-page-nav__inner${menuOpen ? ' is-open' : ''}`}>
-          {pages.map(({ href, label, Icon }) => (
+          {visiblePages.map(({ href, label, Icon }) => (
             <Link
               href={href}
               key={href}

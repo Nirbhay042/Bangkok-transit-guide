@@ -10,7 +10,7 @@ import { useQuery } from '@tanstack/react-query';
 import { LANGUAGE_OPTIONS, type AppLocale } from '../i18n/LanguageProvider';
 import { Link, useLocation } from 'wouter';
 import { useAuth } from '../lib/auth-client';
-import { adminFetch } from '../lib/admin-fetch';
+import { useAdminAccess } from '../hooks/useAdminAccess';
 import { ArrowUpRight, Bell, Bus, Camera, Hotel, House, Map, Menu, MessageCircle, TrainFront, Utensils, X } from 'lucide-react';
 import { travelerNavigationCategories, type GuideCategory } from '../data/guide';
 import { SettingsMenu } from './SettingsMenu';
@@ -46,6 +46,7 @@ function CustomNavigationLink({ link, onClick }: { link: CustomNavLink; onClick?
 function HomeStyleMobileNavbar({ isTraveler, currentPath, customHeaderLinks, siteName }: { isTraveler: boolean; currentPath: string; customHeaderLinks: CustomNavLink[]; siteName: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [, setLocation] = useLocation();
+  const { canAdmin } = useAdminAccess();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const navRef = useRef<HTMLElement>(null);
 
@@ -106,7 +107,11 @@ function HomeStyleMobileNavbar({ isTraveler, currentPath, customHeaderLinks, sit
         <a href="/#pricing" onClick={(event) => { event.preventDefault(); goToHomeSection('pricing'); }}>Premium</a>
         <Link href="/about" onClick={() => setMenuOpen(false)} aria-current={currentPath === '/about' ? 'page' : undefined}>About</Link>
         {customHeaderLinks.map((link) => <CustomNavigationLink key={`${link.label}-${link.href}`} link={link} onClick={() => setMenuOpen(false)} />)}
-        <Link className="home-mobile-menu-link" href="/plan-a-trip" onClick={() => setMenuOpen(false)}>Plan a trip</Link>
+        <Link className="home-mobile-menu-link" href="/community" onClick={() => setMenuOpen(false)}>Community</Link>
+        {canAdmin && <>
+          <Link className="home-mobile-menu-link" href="/plan-a-trip" onClick={() => setMenuOpen(false)}>Plan a trip</Link>
+          <Link className="home-mobile-menu-link" href="/photos" onClick={() => setMenuOpen(false)}>Traveler photos</Link>
+        </>}
         <AdminPageLink className="home-mobile-menu-link home-mobile-admin-link" onClick={() => setMenuOpen(false)} />
       </nav>
     </header>
@@ -243,22 +248,12 @@ export function AppShell({ children, eyebrow, title, intro, actions, beforeHeadi
     };
   }, [siteSettings, setLocale]);
   const currentPath = pathname.replace(/\/+$/, '') || '/';
+  const { canAdmin } = useAdminAccess();
   const showMobileGuideBottomNav = ['/guide/hotels', '/guide/metro', '/guide/restaurants', '/bus']
     .some((path) => currentPath === path || currentPath.startsWith(`${path}/`));
-  const maintenanceAdminAccess = useQuery({
-    queryKey: ['maintenance-admin-access'],
-    queryFn: async () => {
-      const response = await adminFetch('/api/admin/access');
-      if (!response.ok) return { canAdmin: false };
-      return response.json() as Promise<{ canAdmin: boolean }>;
-    },
-    enabled: Boolean(isSignedIn && (siteSettings?.maintenanceMode || currentPath === '/admin')),
-    retry: false,
-    staleTime: 60_000,
-  });
   const maintenanceBlocksPage = Boolean(
     siteSettings?.maintenanceMode
-    && !(currentPath === '/admin' && maintenanceAdminAccess.data?.canAdmin),
+    && !(currentPath === '/admin' && canAdmin),
   );
   const guideCategoryPaths = ['/guide/hotels', '/guide/metro', '/guide/restaurants', '/bus'];
   const isGuideCategoryPage = guideCategoryPaths.some((path) => currentPath === path || currentPath.startsWith(`${path}/`));
@@ -297,9 +292,11 @@ export function AppShell({ children, eyebrow, title, intro, actions, beforeHeadi
     { href: '/guide/restaurants', label: 'Restaurants' },
     { href: '/guide/metro', label: 'Metro' },
     { href: '/bus', label: 'Buses' },
-    { href: '/plan-a-trip', label: 'Plan a trip' },
     { href: '/community', label: 'Community' },
-    { href: '/photos', label: 'Traveler photos' },
+    ...(canAdmin ? [
+      { href: '/plan-a-trip', label: 'Plan a trip' },
+      { href: '/photos', label: 'Traveler photos' },
+    ] : []),
     { href: '/about', label: 'About' },
     { href: '/privacy-policy', label: 'Privacy Policy' },
     { href: '/terms-of-use', label: 'Terms of Use' },
@@ -347,7 +344,11 @@ export function AppShell({ children, eyebrow, title, intro, actions, beforeHeadi
                 </Link>
               ))}
               <Link href="/bus" onClick={() => setMobileNavOpen(false)} aria-current={isBusPath ? 'page' : undefined} className={isBusPath ? 'nav-current' : undefined} data-testid="link-category-bus">Bus</Link>
-              <Link href="/plan-a-trip" onClick={() => setMobileNavOpen(false)} aria-current={isTripPath ? 'page' : undefined} className={isTripPath ? 'nav-current' : undefined} data-testid="link-plan-trip" data-nav-plan-trip="true">Plan a trip</Link>
+              <Link href="/community" onClick={() => setMobileNavOpen(false)} aria-current={currentPath.startsWith('/community') ? 'page' : undefined} className={currentPath.startsWith('/community') ? 'nav-current' : undefined} data-testid="link-community">Community</Link>
+              {canAdmin && <>
+                <Link href="/plan-a-trip" onClick={() => setMobileNavOpen(false)} aria-current={isTripPath ? 'page' : undefined} className={isTripPath ? 'nav-current' : undefined} data-testid="link-plan-trip" data-nav-plan-trip="true">Plan a trip</Link>
+                <Link href="/photos" onClick={() => setMobileNavOpen(false)} aria-current={currentPath.startsWith('/photos') ? 'page' : undefined} className={currentPath.startsWith('/photos') ? 'nav-current' : undefined} data-testid="link-traveler-photos">Traveler photos</Link>
+              </>}
             </>
           ) : (
             <>
@@ -362,7 +363,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, beforeHeadi
                 </Link>
               ))}
               <Link href="/bus" onClick={() => setMobileNavOpen(false)} aria-current={isBusPath ? 'page' : undefined} className={isBusPath ? 'nav-current' : undefined} data-testid="link-public-category-bus">Bus</Link>
-              <Link href="/plan-a-trip" onClick={() => setMobileNavOpen(false)} data-testid="link-public-plan-trip">Plan a trip</Link>
+              <Link href="/community" onClick={() => setMobileNavOpen(false)} aria-current={currentPath.startsWith('/community') ? 'page' : undefined} className={currentPath.startsWith('/community') ? 'nav-current' : undefined} data-testid="link-public-community">Community</Link>
               <Link className="nav-signin" href={`/sign-in${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} onClick={() => setMobileNavOpen(false)} data-testid="link-sign-in">Sign in</Link>
               <Link className="nav-signup" href={`/sign-up${authRedirectTo ? `?redirect_url=${encodeURIComponent(authRedirectTo)}` : ''}`} onClick={() => setMobileNavOpen(false)} data-testid="link-sign-up">Sign up</Link>
             </>
@@ -390,7 +391,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, beforeHeadi
         </aside>
       )}
       <main className="planner-main" id="main-content" tabIndex={-1}>
-        {isTripCommunitySection && (
+        {isTripCommunitySection && canAdmin && (
           <nav className="trip-community-switcher" aria-label="Trip planning sections">
             <span className="trip-community-switcher__label">{getStaticTranslation(locale, 'PLAN YOUR TRIP')}</span>
             <div className="trip-community-switcher__links">

@@ -128,6 +128,7 @@ export const SEO_PAGES: SeoPageDefinition[] = [
     description: 'Explore Bangkok trip-planning guidance and create a personal itinerary with hotels, restaurants, markets, attractions, and transit details.',
     heading: 'Plan a trip to Bangkok',
     intro: 'Build an editable Bangkok itinerary without an account. Guest trips stay in this browser and can be edited later.',
+    indexable: false,
   },
 ];
 

@@ -16,6 +16,7 @@ import {
   useGetSubscriptionAccessPolicy,
 } from '@workspace/api-client-react';
 import { AppShell } from '../components/AppShell';
+import { useAdminAccess } from '../hooks/useAdminAccess';
 import {
   buildMetroPlannerLines,
   buildMetroStationOptions,
@@ -676,6 +677,7 @@ export default function Home() {
   const sectionOffsets = useRef<Record<string, number>>({});
 
   const isTraveler = Boolean(isLoaded && isSignedIn);
+  const { canAdmin } = useAdminAccess();
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -878,20 +880,34 @@ export default function Home() {
                 {getStaticTranslation(locale, label)}
               </Link>
             ))}
-            <Link href="/plan-a-trip" onClick={() => setMenuOpen(false)} data-testid="link-home-mobile-plan-trip">
-              {getStaticTranslation(locale, 'Plan a trip')}
+            <Link href="/community" onClick={() => setMenuOpen(false)} data-testid="link-home-mobile-community">
+              Community
             </Link>
+            {canAdmin && <>
+              <Link href="/plan-a-trip" onClick={() => setMenuOpen(false)} data-testid="link-home-mobile-plan-trip">
+                {getStaticTranslation(locale, 'Plan a trip')}
+              </Link>
+              <Link href="/photos" onClick={() => setMenuOpen(false)} data-testid="link-home-mobile-traveler-photos">
+                Traveler photos
+              </Link>
+            </>}
           </div>
           <Link className="home-anchor-bus-link" href="/bus" onClick={() => setMenuOpen(false)} data-testid="link-home-bus">Bus routes</Link>
           <a className="home-pricing-nav-link" href="#pricing" onClick={(event) => scrollToTarget(event, 'pricing')} aria-current={activeSection === 'pricing' ? 'page' : undefined} data-testid="link-pricing">
             <Crown size={15} aria-hidden="true" />{copy.pricingNav}
           </a>
           <Link className="home-desktop-about-link" href="/about" onClick={() => setMenuOpen(false)} aria-current={pathname === '/about' ? 'page' : undefined} data-testid="link-about">{copy.aboutNav}</Link>
-          {!isTraveler && isLoaded && (
-            <Link className="home-desktop-plan-trip-link" href="/plan-a-trip" onClick={() => setMenuOpen(false)} data-testid="link-home-guest-plan-trip">
+          <Link className="home-desktop-plan-trip-link" href="/community" onClick={() => setMenuOpen(false)} data-testid="link-home-community">
+            Community
+          </Link>
+          {canAdmin && <>
+            <Link className="home-desktop-plan-trip-link" href="/plan-a-trip" onClick={() => setMenuOpen(false)} data-testid="link-home-plan-trip">
               {getStaticTranslation(locale, 'Plan a trip')}
             </Link>
-          )}
+            <Link className="home-desktop-plan-trip-link" href="/photos" onClick={() => setMenuOpen(false)} data-testid="link-home-traveler-photos">
+              Traveler photos
+            </Link>
+          </>}
           <Link className="home-mobile-menu-link" href="/profile" onClick={() => setMenuOpen(false)} data-testid="link-home-mobile-profile">
             <UserRound size={16} aria-hidden="true" />
             {getStaticTranslation(locale, 'Profile')}

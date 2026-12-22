@@ -3,6 +3,7 @@ import { AppShell, LoadingPanel, SignInNudge } from '../components/AppShell';
 import BangkokInteractiveMap from '../components/BangkokInteractiveMap';
 import Profile from './Profile';
 import { useAuth } from '../lib/auth-client';
+import { useAdminAccess } from '../hooks/useAdminAccess';
 import type { GuideCategory } from '../data/guide';
 
 const guideSlugs: Record<GuideCategory, string> = {
@@ -15,6 +16,7 @@ const guideSlugs: Record<GuideCategory, string> = {
 
 export default function PublicMapPage() {
   const { isLoaded, isSignedIn } = useAuth();
+  const { canAdmin } = useAdminAccess();
   const [, navigate] = useLocation();
 
   if (!isLoaded) {
@@ -41,7 +43,7 @@ export default function PublicMapPage() {
         <h2 id="public-map-save-title">Keep places for your trip</h2>
         <p>Sign in to save places to your own map and trip plan.</p>
         <SignInNudge>Sign in to save places and open your personal map.</SignInNudge>
-        <Link className="text-button" href="/plan-a-trip">Plan a trip</Link>
+        {canAdmin && <Link className="text-button" href="/plan-a-trip">Plan a trip</Link>}
       </section>
     </AppShell>
   );

@@ -41,7 +41,6 @@ function bodyForPage(page, guideEntries, getGuideDetailPath, areaGuideEntries) {
     ['/guide/metro', 'Metro'],
     ['/guide/hotels', 'Hotels'],
     ['/guide/restaurants', 'Restaurants'],
-    ['/plan-a-trip', 'Plan a trip'],
   ];
   const navigation = `<nav aria-label="Bangkok guide">${navItems.map(([href, label]) => link(href, label)).join(' · ')}</nav>`;
   if (page.areaGuide) {
@@ -97,10 +96,8 @@ function bodyForPage(page, guideEntries, getGuideDetailPath, areaGuideEntries) {
       ? `<section><h2>Use the line map with the route planner</h2><p>Review the schematic line layout, then open the route planner to select stations and see journey details.</p>${link('/guide/metro', 'Open the route planner')}</section>`
         : page.path === '/bus'
           ? renderBusLinkGroups(page.busLinkGroups ?? [])
-        : page.path === '/plan-a-trip'
-            ? `<section><h2>Build a personal itinerary</h2><p>Review Bangkok guides before creating a private trip plan.</p>${link('/guide/metro', 'Plan a Metro journey')} · ${link('/bus', 'Browse bus routes')}</section>`
-            : page.path === '/guide/areas'
-              ? `<section><h2>Eight areas, eight ways into the city</h2><ul>${areaGuideEntries.map((area) => `<li>${link(`/guide/areas/${area.slug}`, area.name)} — ${escapeHtml(area.shortLabel)}</li>`).join('')}</ul></section>`
+          : page.path === '/guide/areas'
+            ? `<section><h2>Eight areas, eight ways into the city</h2><ul>${areaGuideEntries.map((area) => `<li>${link(`/guide/areas/${area.slug}`, area.name)} — ${escapeHtml(area.shortLabel)}</li>`).join('')}</ul></section>`
       : '';
 
   const faqSection = page.note

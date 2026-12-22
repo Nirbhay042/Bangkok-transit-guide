@@ -91,15 +91,19 @@ for (const route of [
   '/guide/metro',
   '/guide/metro/info',
   '/guide/areas',
-  '/plan-a-trip',
 ]) {
   if (getRouteMarkup(route).includes('FeatureAccessGate')) {
     throw new Error(`Public read-only guide is still gated behind sign-in: ${route}`);
   }
 }
-for (const route of ['/profile', '/notifications', '/settings', '/subscribe', '/plan-a-trip/:id', '/shared-trips/:token', '/community']) {
+for (const route of ['/profile', '/notifications', '/settings', '/subscribe', '/shared-trips/:token', '/community']) {
   if (getRouteMarkup(route).includes('FeatureAccessGate')) {
     throw new Error(`A traveler page is still blocked by a forced sign-in gate: ${route}`);
+  }
+}
+for (const route of ['/plan-a-trip', '/plan-a-trip/:id', '/photos']) {
+  if (!getRouteMarkup(route).includes('AdminOnlyRoute')) {
+    throw new Error(`An admin-only traveler page is missing its access guard: ${route}`);
   }
 }
 const favoriteHandler = guideCategorySource.match(/function toggleFavorite\(placeId: string\) \{([\s\S]*?)\n  \}/)?.[1];
@@ -118,10 +122,13 @@ for (const prompt of [
     throw new Error(`Public guide write action lost its sign-in prompt: ${prompt}`);
   }
 }
-for (const route of ['/guide/restaurants', '/bus', '/guide/metro', '/guide/metro/info', '/guide/areas', '/plan-a-trip']) {
+for (const route of ['/guide/restaurants', '/bus', '/guide/metro', '/guide/metro/info', '/guide/areas']) {
   if (!urls.some((url) => new URL(url).pathname.replace(/\/+$/, '') === route)) {
     throw new Error(`Expected public page is missing from the sitemap: ${route}`);
   }
+}
+if (sitemapPaths.has('/plan-a-trip')) {
+  throw new Error('The admin-only trip planner must not appear in the public sitemap.');
 }
 const areaGuideSlugs = ['siam', 'sukhumvit', 'silom', 'asok', 'chatuchak', 'pratunam', 'riverside', 'thonglor'];
 for (const slug of areaGuideSlugs) {
