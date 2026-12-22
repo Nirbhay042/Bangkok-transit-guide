@@ -23,7 +23,15 @@ type FareSegment = FareProduct & {
   hops: number;
   lines: Set<string>;
   hopsByLine: Map<string, number>;
+  lineParts: Array<{ line: string; from: string; to: string; hops: number }>;
 };
+
+function canonicalizeFareStationName(name: string): string {
+  if (name.trim().replace(/\s+/g, ' ').toLocaleLowerCase() === 'bang bamru') {
+    return 'Bang Bumru';
+  }
+  return name;
+}
 
 function getFareProduct(line: string): FareProduct {
   if (line === 'Sukhumvit Line' || line === 'Silom Line') {
@@ -58,7 +66,11 @@ function getFareMatrixId(segment: FareSegment): 'blue' | 'purple' | 'pink' | 'ye
 function getFare(segment: FareSegment): { fare: number; accuracy: FareAccuracy } | null {
   const matrixId = getFareMatrixId(segment);
   if (matrixId) {
-    const verifiedFare = findVerifiedMetroFare(matrixId, segment.from, segment.to);
+    const verifiedFare = findVerifiedMetroFare(
+      matrixId,
+      canonicalizeFareStationName(segment.from),
+      canonicalizeFareStationName(segment.to),
+    );
     if (verifiedFare !== null) return { fare: verifiedFare, accuracy: 'verified' };
   }
 
@@ -67,6 +79,30 @@ function getFare(segment: FareSegment): { fare: number; accuracy: FareAccuracy }
   if (segment.key === 'arl') {
     const fare = calculateTransitFare('arl', segment.hops);
     return fare === null ? null : { fare, accuracy: 'verified' };
+  }
+
+  if (segment.key === 'gold') {
+    const fare = calculateTransitFare('gold', segment.hops);
+    return fare === null ? null : { fare, accuracy: 'verified' };
+  }
+
+  if (segment.key === 'mrt-blue-purple' && segment.lines.size > 1) {
+    const lineFares = segment.lineParts.map((part) => {
+      const fareMatrix = part.line === 'MRT Blue Line' ? 'blue' : 'purple';
+      return findVerifiedMetroFare(
+        fareMatrix,
+        canonicalizeFareStationName(part.from),
+        canonicalizeFareStationName(part.to),
+      );
+    });
+    if (lineFares.every((fare): fare is number => fare !== null)) {
+      // BEM's 9 Aug 2026 BL22 → PP11 result is ฿58; the component fares are
+      // ฿44 + ฿28, matching a ฿14 one-entry-fee transfer discount.
+      return {
+        fare: Math.min(71, Math.max(0, lineFares.reduce((sum, fare) => sum + fare, 0) - 14)),
+        accuracy: 'estimated',
+      };
+    }
   }
 
   if (segment.key === 'bts') {
@@ -120,7 +156,7 @@ export function calculateMRTFare(stationCount: number, isCrossLineTransfer = fal
   return Math.min(fare, isCrossLineTransfer ? 71 : 45);
 }
 
-/** User-supplied fare formulas for Pink, Yellow, Gold, ARL, SRT Red, and BRT. */
+/** User-supplied fallback formulas for Pink, Yellow, ARL, SRT Red, and BRT. */
 export function calculateTransitFare(lineName: string, n: number): number | null {
   switch (lineName.trim().toLowerCase()) {
     case 'pink':
@@ -129,7 +165,7 @@ export function calculateTransitFare(lineName: string, n: number): number | null
       return Math.min(15 + (n - 1) * 2, 45);
 
     case 'gold':
-      return 16;
+      return 15;
 
     case 'arl':
     case 'airport link':
@@ -170,6 +206,13 @@ export function calculateMetroAdultFare(route: RouteEdge[] | null): OfficialFare
       current.hops += 1;
       current.lines.add(edge.line);
       current.hopsByLine.set(edge.line, (current.hopsByLine.get(edge.line) ?? 0) + 1);
+      const currentLinePart = current.lineParts[current.lineParts.length - 1]!;
+      if (currentLinePart.line === edge.line) {
+        currentLinePart.to = edge.to;
+        currentLinePart.hops += 1;
+      } else {
+        current.lineParts.push({ line: edge.line, from: edge.from, to: edge.to, hops: 1 });
+      }
     } else {
       segments.push({
         ...product,
@@ -178,6 +221,7 @@ export function calculateMetroAdultFare(route: RouteEdge[] | null): OfficialFare
         hops: 1,
         lines: new Set([edge.line]),
         hopsByLine: new Map([[edge.line, 1]]),
+        lineParts: [{ line: edge.line, from: edge.from, to: edge.to, hops: 1 }],
       });
     }
   }
