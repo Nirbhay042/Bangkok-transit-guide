@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
-import { Link, Route, Router as WouterRouter, Switch, useLocation } from 'wouter';
+import { Link, Route, Router as WouterRouter, Switch, useLocation, useSearch } from 'wouter';
 import { ErrorBoundary, type ErrorFallbackProps } from './components/error-boundary';
 import { ConnectionStatusNotice } from './components/ConnectionStatusNotice';
 import { FirebaseAuthProvider, useAuth } from './lib/auth-client';
@@ -49,6 +49,7 @@ import { SiteAnalyticsManager } from './components/SiteAnalytics';
 import { SeoManager } from './components/SeoManager';
 import { LanguageProvider } from './i18n/LanguageProvider';
 import { LanguageMenu } from './i18n/LanguageMenu';
+import { markAppBrowserBack, recordAppLocation } from './lib/bus-navigation';
 import './components/OfflineRouteNotice.css';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -318,11 +319,22 @@ function AdminOnlyRoute({ children }: { children: ReactNode }) {
 
 function AuthPages() {
   const [location] = useLocation();
+  const search = useSearch();
   const isAuthRoute = location.startsWith('/sign-in') || location.startsWith('/sign-up');
   const [offlineAppReady, setOfflineAppReady] = useState(() => !isPwaRunningInstalled());
   const connectionStatus = useConnectionStatus();
   const requiresLiveConnection = routeNeedsLiveConnection(stripBase(location));
   const offlineRoute = connectionStatus === 'offline' && requiresLiveConnection;
+
+  useEffect(() => {
+    const onPopState = () => markAppBrowserBack();
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    recordAppLocation(`${location}${search}${window.location.hash}`);
+  }, [location, search]);
 
   return (
     <QueryClientProvider client={queryClient}>

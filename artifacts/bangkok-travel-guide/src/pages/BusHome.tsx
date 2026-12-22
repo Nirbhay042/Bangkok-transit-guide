@@ -356,13 +356,13 @@ export default function BusHome() {
   }, [stops, stopQuery]);
   const guideGroups = useMemo(() => groupGuideRows(data?.operatorGuideRows ?? []), [data]);
 
-  const go = (next: View) => {
+  const go = (next: View, replace = false) => {
     const paths: Record<View, string> = { home: '/bus', routes: '/bus/routes', stops: '/bus/stops', fares: '/bus/fares', results: '/bus/search' };
     setView(next);
-    setLocation(paths[next]);
+    setLocation(paths[next], { replace });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
-  const goBack = () => goBackOrFallback(() => go('home'));
+  const goBack = () => goBackOrFallback(setLocation, () => go('home', true));
   const selectStop = (name: string) => {
     setSelectedStop(name);
     if (!window.matchMedia('(max-width: 900px)').matches) return;

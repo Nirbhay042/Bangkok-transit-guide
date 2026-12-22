@@ -122,7 +122,7 @@ function BusRouteSeoHero({ route, groups }: { route: BusRoute; groups: ReturnTyp
   return (
     <header className="bus-route-hero" data-testid={`hero-bus-route-${route.code}`}>
       <div className="bus-route-hero__copy">
-        <button className="bus-route-hero__back" type="button" onClick={() => goBackOrFallback(() => navigate('/bus/routes'))} data-testid={`button-back-route-${route.code}`}>
+        <button className="bus-route-hero__back" type="button" onClick={() => goBackOrFallback(navigate, () => navigate('/bus/routes', { replace: true }))} data-testid={`button-back-route-${route.code}`}>
           <ArrowLeft size={14} aria-hidden="true" /> Back
         </button>
         <div className="bus-route-hero__title-row">
