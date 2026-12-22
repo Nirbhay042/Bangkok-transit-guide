@@ -3,7 +3,7 @@ import test from "node:test";
 import {
   calculateBTSFare,
   calculateMRTFare,
-  calculateOfficialAdultFare,
+  calculateMetroAdultFare,
   calculateTransitFare,
 } from "../../bangkok-travel-guide/src/lib/metro-fares.ts";
 
@@ -27,7 +27,7 @@ test("MRT fare applies the single-line and cross-line caps", () => {
 test("other supplied line formulas and caps are applied", () => {
   assert.equal(calculateTransitFare("pink", 5), 23);
   assert.equal(calculateTransitFare("yellow", 30), 45);
-  assert.equal(calculateTransitFare("gold", 8), 16);
+  assert.equal(calculateTransitFare("gold", 8), 15);
   assert.equal(calculateTransitFare("arl", 4), 30);
   assert.equal(calculateTransitFare("dark red", 20), 42);
   assert.equal(calculateTransitFare("light red", 20), 35);
@@ -36,7 +36,7 @@ test("other supplied line formulas and caps are applied", () => {
 });
 
 test("a route adds the separate BTS and MRT fare products", () => {
-  const fare = calculateOfficialAdultFare([
+  const fare = calculateMetroAdultFare([
     edge("Sukhumvit Line", "Nana", "Asok"),
     edge("Sukhumvit Line", "Asok", "Phrom Phong"),
     edge("transfer", "Phrom Phong", "Sukhumvit"),
@@ -45,10 +45,11 @@ test("a route adds the separate BTS and MRT fare products", () => {
 
   assert.deepEqual(fare, {
     status: "available",
-    total: 42,
+    total: 47,
+    accuracy: "verified",
     legs: [
-      { label: "BTS Sukhumvit / Silom Lines", fare: 25 },
-      { label: "MRT Blue / Purple Lines", fare: 17 },
+      { label: "BTS Sukhumvit / Silom Lines", fare: 25, accuracy: "verified" },
+      { label: "MRT Blue / Purple Lines", fare: 22, accuracy: "verified" },
     ],
   });
 });
@@ -64,9 +65,10 @@ test("cross-line BTS route applies the supplied ฿68 maximum", () => {
     ),
   ];
 
-  assert.deepEqual(calculateOfficialAdultFare(route), {
+  assert.deepEqual(calculateMetroAdultFare(route), {
     status: "available",
     total: 68,
-    legs: [{ label: "BTS Sukhumvit / Silom Lines", fare: 68 }],
+    accuracy: "estimated",
+    legs: [{ label: "BTS Sukhumvit / Silom Lines", fare: 68, accuracy: "estimated" }],
   });
 });
