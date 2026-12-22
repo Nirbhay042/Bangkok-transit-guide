@@ -114,7 +114,7 @@ function DirectoryRouteCard({ route, onOpen }: { route: BusRoute; onOpen: (route
   const metadata = [
     summary?.operator === 'Unspecified' ? 'Operator not listed' : summary?.operator,
     summary?.operatingHours,
-    summary?.totalStopCount ? `${summary.totalStopCount} stop entries` : undefined,
+    summary?.totalStopCount ? `${summary.totalStopCount} stops listed` : undefined,
   ].filter(Boolean);
 
   return <article className="btg-directory-route" data-testid={`card-route-${route.code}`}>
@@ -518,7 +518,7 @@ export default function BusHome() {
   const routeTypes = [...new Set(data.routes.map((route) => route.summary?.routeType).filter((value): value is string => Boolean(value)))].sort();
   const operators = [...new Set(data.routes.map((route) => route.summary?.operator).filter((value): value is string => Boolean(value) && value !== 'Unspecified'))].sort();
   const networkOverview = guideGroups.find((group) => group.title.includes('DATASET SUMMARY'));
-  const operatorGuide = guideGroups.filter((group) => /BMTA|THAI SMILE BUS|GENERAL BUS GUIDE|DATA AVAILABILITY NOTES/i.test(group.title));
+  const operatorGuide = guideGroups.filter((group) => /BMTA|THAI SMILE BUS|GENERAL BUS GUIDE/i.test(group.title));
   const homeFareGroups = operatorGuide.filter((group) => /BMTA|THAI SMILE BUS/i.test(group.title));
   const homeOperatorCards = homeFareGroups.map((group) => {
     const isBmta = group.title.includes('BMTA');
@@ -599,13 +599,13 @@ export default function BusHome() {
     ? activeStop.directoryRouteCodes.filter((code) => !activeStop.entries.some(({ route }) => route.code === code))
     : [];
   const networkMetricLabel = (topic: string) => ({
-    'Total Unique Bus Lines': 'Unique bus lines',
+    'Route Listings': 'Bus routes listed',
     'BMTA Bus Lines (tagged)': 'BMTA routes',
     'Thai Smile Bus / TSB Lines (tagged)': 'Thai Smile Bus routes',
     'Unspecified Operator Lines': 'Operator not listed',
-    'Frequent Lines (Starred)': 'Frequent routes',
-    'Lines with Operating Hours Listed': 'Routes with hours',
-    'Total Bus Stop Entries': 'Stop entries',
+    'Frequent Routes': 'Routes marked frequent',
+    'Routes with Hours Shown': 'Routes with hours shown',
+    'Total Bus Stop Entries': 'Stops across route listings',
   }[topic] ?? topic);
 
   return <AppShell eyebrow="Bangkok buses" title="" hideHeading className="bus-page-shell">
@@ -939,7 +939,7 @@ export default function BusHome() {
           <div className="btg-stops-hero__copy">
             <span className="btg-kicker">Find bus stops</span>
             <h1>Bus Stops</h1>
-            <p>Search route stops and additional stop names. Some names have no route sequence.</p>
+            <p>Search bus stops by name or route. Some stops have no listed route details.</p>
             <form className="btg-stops-search" role="search" onSubmit={(event) => { event.preventDefault(); setStopPage(1); }}>
               <Search size={19} aria-hidden="true" />
               <input type="search" value={stopQuery} onChange={(event) => { setStopQuery(event.target.value); setStopPage(1); }}
@@ -953,7 +953,7 @@ export default function BusHome() {
             <div className="btg-stop-stats" aria-label="Bus network counts">
               <div><span className="btg-stop-stats__icon"><MapPin size={20} /></span><strong>{stops.length.toLocaleString()}</strong><span>Stop names</span></div>
               <div><span className="btg-stop-stats__icon"><BusFront size={20} /></span><strong>{data.routes.length.toLocaleString()}</strong><span>Bus routes</span></div>
-              <div><span className="btg-stop-stats__icon"><FileText size={20} /></span><strong>{listedStopEntries.toLocaleString()}</strong><span>Stop entries</span></div>
+              <div><span className="btg-stop-stats__icon"><FileText size={20} /></span><strong>{listedStopEntries.toLocaleString()}</strong><span>Stops across route listings</span></div>
             </div>
             <div className="btg-stop-list-heading">
               <h2>Stop directory</h2>
@@ -965,10 +965,10 @@ export default function BusHome() {
                   onClick={() => setSelectedStop(group.name)} data-testid={`button-toggle-stop-${index}`}>
                   <span className="btg-stop-pin"><MapPin size={17} /></span>
                   <span><strong>{group.name || 'Not listed'}</strong><small>{group.entries.length
-                    ? `${group.entries.length} ordered ${group.entries.length === 1 ? 'entry' : 'entries'}`
+                    ? `${group.entries.length} listed route ${group.entries.length === 1 ? 'entry' : 'entries'}`
                     : group.directoryRouteCodes.length
-                      ? `${group.directoryRouteCodes.length} route links · sequence not listed`
-                      : 'Directory name · route not listed'}</small></span>
+                      ? `${group.directoryRouteCodes.length} routes listed · stop order unavailable`
+                      : 'No route details listed'}</small></span>
                   <ChevronRight size={17} aria-hidden="true" />
                 </button>
               </article>)}</div>
@@ -981,15 +981,12 @@ export default function BusHome() {
               <span className="btg-kicker">Selected stop</span>
               <h2>{activeStop.name || 'Not listed'}</h2>
               <p>{activeStop.entries.length
-                ? `${activeStop.entries.length} ordered ${activeStop.entries.length === 1 ? 'route entry' : 'route entries'}.`
-                : 'No ordered route entry is available for this stop name.'}</p>
+                ? `Appears in ${activeStop.entries.length} listed route ${activeStop.entries.length === 1 ? 'entry' : 'entries'}.`
+                : 'No listed route order is available for this stop.'}</p>
               {activeStop.directoryAliases.length > 0 && <p className="btg-stop-panel__catalog-note">Also listed as: {activeStop.directoryAliases.join(', ')}</p>}
               {activeStop.hasDirectoryRecord && <div className="btg-stop-panel__catalog">
-                <p>{activeStop.entries.length
-                  ? 'The additional directory record does not provide another stop sequence.'
-                  : 'This directory name is not part of an ordered route sequence.'}</p>
                 {additionalDirectoryRouteCodes.length > 0
-                  ? <><strong>Route numbers listed without direction or order</strong><div className="btg-stop-panel__route-codes">
+                  ? <><strong>Additional routes without stop order</strong><div className="btg-stop-panel__route-codes">
                     {additionalDirectoryRouteCodes.map((code) => <span key={code}>Bus {code}</span>)}
                   </div></>
                   : activeStop.entries.length === 0 && <p>No bus route association is listed.</p>}

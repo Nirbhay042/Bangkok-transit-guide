@@ -285,14 +285,14 @@ for (const route of busManifest.routePathsWithStops) {
 const sampleDetailedRoute = busManifest.routePathsWithStops.find((route) => busManifest.routePaths.includes(route));
 if (sampleDetailedRoute) {
   const html = await readFile(path.join(outputRoot, sampleDetailedRoute.replace(/^\/|\/$/g, ''), 'index.html'), 'utf8');
-  if (!html.includes('Inbound stop entries') || !html.includes('Outbound stop entries') || !html.includes('Frequent route')) {
+   if (!html.includes('Inbound stops') || !html.includes('Outbound stops') || !html.includes('Frequent route')) {
     throw new Error(`A bus route page is missing its direction counts or frequent-route value: ${sampleDetailedRoute}`);
   }
 }
 for (const route of busManifest.summaryOnlyRoutePaths) {
   const routeFile = path.join(outputRoot, route.replace(/^\/|\/$/g, ''), 'index.html');
   const html = await readFile(routeFile, 'utf8');
-  if (!html.includes('No stop sequence is listed for this route.')) {
+   if (!html.includes('No ordered stops are listed for this route.')) {
     throw new Error(`A summary-only route page must label its missing stop sequence: ${route}`);
   }
 }

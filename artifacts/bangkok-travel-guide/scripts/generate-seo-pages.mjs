@@ -122,13 +122,13 @@ function renderBusLinkGroups(groups = []) {
 
 function busNetworkLabel(topic) {
   const labels = {
-    'Total Unique Bus Lines': 'Unique bus lines',
+    'Route Listings': 'Bus routes listed',
     'BMTA Bus Lines (tagged)': 'BMTA routes',
     'Thai Smile Bus / TSB Lines (tagged)': 'Thai Smile Bus routes',
     'Unspecified Operator Lines': 'Routes with no operator listed',
-    'Frequent Lines (Starred)': 'Frequent routes',
-    'Lines with Operating Hours Listed': 'Routes with operating hours',
-    'Total Bus Stop Entries': 'Stop entries',
+    'Frequent Routes': 'Routes marked frequent',
+    'Routes with Hours Shown': 'Routes with hours shown',
+    'Total Bus Stop Entries': 'Stops across route listings',
   };
   return labels[topic] || topic;
 }
@@ -230,13 +230,13 @@ function busDetailBody(entry, kind, busStopPath, busRoutePath) {
       ['Route type', summary?.routeType],
       ['Operating hours', summary?.operatingHours && !/^not listed$/i.test(summary.operatingHours) ? summary.operatingHours : ''],
       ['Fare note', summary?.fareNote && !/^not listed$/i.test(summary.fareNote) ? summary.fareNote : ''],
-      ['Listed stop entries', String(route.stops.length || summary?.totalStopCount || 0)],
+      ['Stops listed', String(route.stops.length || summary?.totalStopCount || 0)],
       ...(orderedGroups.length
-        ? orderedGroups.map(({ direction, stops }) => [`${direction} stop entries`, String(stops.length)])
+        ? orderedGroups.map(({ direction, stops }) => [`${direction} stops`, String(stops.length)])
         : summary
           ? [
-              ['Inbound stop entries', String(summary.inboundStopCount)],
-              ['Outbound stop entries', String(summary.outboundStopCount)],
+              ['Inbound stops', String(summary.inboundStopCount)],
+              ['Outbound stops', String(summary.outboundStopCount)],
             ]
           : []),
       ['Inbound route', summary?.inboundRoute],
@@ -254,7 +254,7 @@ function busDetailBody(entry, kind, busStopPath, busRoutePath) {
       const stopList = stops.map((stop) => `<li><span>${escapeHtml(stop.sequence)}</span> ${link(busStopPath(stop.name), stop.name)}</li>`).join('');
       return `<section id="${directionId}"><h2>${escapeHtml(direction === 'Main Route' ? 'Direction not specified' : direction)}</h2>${endpointMarkup}<ol>${stopList}</ol></section>`;
     }).join('');
-    return `<main id="seo-prerender" class="seo-prerender bus-seo-prerender">${breadcrumbNav}<p>Bangkok bus route</p><h1>${escapeHtml(metadata.heading)}</h1><p>${escapeHtml(metadata.intro)}</p><section><h2>Route details</h2><dl>${factsHtml}</dl>${directionNav}</section><section><h2>Stops by direction</h2>${directionHtml || '<p>No stop sequence is listed for this route.</p>'}</section>${detailsNote}</main>`;
+    return `<main id="seo-prerender" class="seo-prerender bus-seo-prerender">${breadcrumbNav}<p>Bangkok bus route</p><h1>${escapeHtml(metadata.heading)}</h1><p>${escapeHtml(metadata.intro)}</p><section><h2>Route details</h2><dl>${factsHtml}</dl>${directionNav}</section><section><h2>Stops by direction</h2>${directionHtml || '<p>No ordered stops are listed for this route.</p>'}</section>${detailsNote}</main>`;
   }
 
   if (kind === 'stop') {
@@ -303,7 +303,7 @@ try {
     vite.ssrLoadModule('/src/data/guide.ts'),
     vite.ssrLoadModule('/src/i18n/seoFaqTranslations.ts'),
     vite.ssrLoadModule('/src/lib/bus-seo.ts'),
-    readFile(path.join(projectRoot, 'src/data/bangkok-bus-routes.json'), 'utf8').then((value) => JSON.parse(value)),
+    readFile(path.join(projectRoot, 'src/data/bangkok-bus-routes-public.json'), 'utf8').then((value) => JSON.parse(value)),
   ]);
 
   const indexablePages = SEO_PAGES

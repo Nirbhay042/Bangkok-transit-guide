@@ -138,7 +138,7 @@ function BusRouteSeoHero({ route, groups }: { route: BusRoute; groups: ReturnTyp
               <strong>{last}</strong>
             </span>
           ))}
-          {!endpoints.length && <span className="bus-route-hero__missing">No stop entries are listed for this route.</span>}
+          {!endpoints.length && <span className="bus-route-hero__missing">No ordered stops are listed for this route.</span>}
         </p>
         <a className="bus-route-hero__action" href="#bus-seo-stops-title" data-testid={`link-view-stops-${route.code}`}>
           View stops <span aria-hidden="true">↓</span>
@@ -182,7 +182,7 @@ export function BusRouteSeoPage({
           <div className="bus-seo__section-heading bus-seo__section-heading--route">
             <p className="bus-seo__label">Route summary</p>
             <h2 id="bus-seo-overview-title">Route details</h2>
-            <p className="bus-seo__section-deck">Service facts as listed for this route.</p>
+            <p className="bus-seo__section-deck">Route information currently available.</p>
           </div>
           <dl className="bus-seo__facts">
             <div className="bus-seo__fact bus-seo__fact--route-number">
@@ -205,19 +205,19 @@ export function BusRouteSeoPage({
               <div><dt>Operating hours</dt><dd>{summary.operatingHours}</dd></div>
             )}
             {summary && (
-              <div><dt>Listed stop entries</dt><dd className="bus-seo__numeric">{route.stops.length || summary.totalStopCount}</dd></div>
+              <div><dt>Stops listed</dt><dd className="bus-seo__numeric">{route.stops.length || summary.totalStopCount}</dd></div>
             )}
             {summary && groups.length > 0
               ? groups.map(({ direction, stops }) => (
                 <div key={`stop-count-${direction}`}>
-                  <dt>{direction} stop entries</dt>
+                  <dt>{direction} stops</dt>
                   <dd className="bus-seo__numeric">{stops.length}</dd>
                 </div>
               ))
               : summary && (
                 <>
-                  <div><dt>Inbound stop entries</dt><dd className="bus-seo__numeric">{summary.inboundStopCount}</dd></div>
-                  <div><dt>Outbound stop entries</dt><dd className="bus-seo__numeric">{summary.outboundStopCount}</dd></div>
+                  <div><dt>Inbound stops</dt><dd className="bus-seo__numeric">{summary.inboundStopCount}</dd></div>
+                  <div><dt>Outbound stops</dt><dd className="bus-seo__numeric">{summary.outboundStopCount}</dd></div>
                 </>
               )}
             {summary && hasRecordValue(summary.inboundRoute) && (
@@ -292,7 +292,7 @@ export function BusRouteSeoPage({
             </>
           ) : (
             <p className="bus-seo__note" data-testid={`status-no-route-stops-${route.code}`}>
-              No stop entries are listed for this route.
+              No ordered stops are listed for this route.
             </p>
           )}
         </section>

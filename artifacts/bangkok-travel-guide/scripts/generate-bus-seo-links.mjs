@@ -7,7 +7,7 @@ process.env.PORT ||= '25833';
 process.env.BASE_PATH ||= '/';
 
 const projectRoot = process.cwd();
-const routesPath = path.join(projectRoot, 'src/data/bangkok-bus-routes.json');
+const routesPath = path.join(projectRoot, 'src/data/bangkok-bus-routes-public.json');
 const linksPath = path.join(projectRoot, 'public/bus-seo-links.json');
 const routeData = JSON.parse(await readFile(routesPath, 'utf8'));
 const vite = await createServer({
@@ -21,7 +21,7 @@ try {
   const { buildBusSeoIndex } = await vite.ssrLoadModule('/src/lib/bus-seo.ts');
   const index = buildBusSeoIndex(routeData);
   await writeFile(linksPath, `${JSON.stringify(index.featuredLinks, null, 2)}\n`);
-  console.log(`Generated homepage links for ${index.routePages.length} routes, ${index.stopPages.length} stops, and ${index.journeyPages.length} source-supported journeys.`);
+  console.log(`Generated homepage links for ${index.routePages.length} routes, ${index.stopPages.length} stops, and ${index.journeyPages.length} listed journeys.`);
 } finally {
   await vite.close();
 }
