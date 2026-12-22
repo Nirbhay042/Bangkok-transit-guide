@@ -9,8 +9,8 @@ export const modules: ModuleMap = {
   "./components/mockups/bangkok-profile-nav/Current.tsx": () => import("../components/mockups/bangkok-profile-nav/Current.tsx"),
   "./components/mockups/bangkok-trip-details/Current.tsx": () => import("../components/mockups/bangkok-trip-details/Current.tsx"),
   "./components/mockups/bangkok-trip-details/InterestDropdown.tsx": () => import("../components/mockups/bangkok-trip-details/InterestDropdown.tsx"),
-  "./components/mockups/bangkok-trip-planner/Current.tsx": () => import("../components/mockups/bangkok-trip-planner/Current.tsx"),
-  "./components/mockups/bangkok-trip-planner/TripPlannerRefresh.tsx": () => import("../components/mockups/bangkok-trip-planner/TripPlannerRefresh.tsx"),
   "./components/mockups/dashboard-redesign/Current.tsx": () => import("../components/mockups/dashboard-redesign/Current.tsx"),
-  "./components/mockups/dashboard-redesign/HomeTheme.tsx": () => import("../components/mockups/dashboard-redesign/HomeTheme.tsx")
+  "./components/mockups/dashboard-redesign/HomeTheme.tsx": () => import("../components/mockups/dashboard-redesign/HomeTheme.tsx"),
+  "./components/mockups/bangkok-trip-planner/Current.tsx": () => import("../components/mockups/bangkok-trip-planner/Current.tsx"),
+  "./components/mockups/bangkok-trip-planner/TripPlannerRefresh.tsx": () => import("../components/mockups/bangkok-trip-planner/TripPlannerRefresh.tsx")
 };
