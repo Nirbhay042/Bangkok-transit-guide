@@ -893,6 +893,14 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
 .btg-stop-panel__service > span:nth-child(2) { min-width: 0; color: var(--bus-ink); font-size: 11px; font-weight: 700; line-height: 1.4; }
 .btg-stop-panel__service small { grid-column: 2; color: var(--bus-muted); font-size: 9px; }
 .btg-stop-panel__service button { display: inline-flex; grid-column: 3; grid-row: 1 / span 2; align-items: center; gap: 4px; padding: 5px 0 5px 6px; border: 0; background: transparent; color: var(--bus-blue-dark); cursor: pointer; font-size: 9px; font-weight: 800; white-space: nowrap; }
+.btg-stop-panel__catalog { display: grid; gap: 8px; margin-top: 13px; padding: 12px; border: 1px solid #dce7f3; border-radius: 12px; background: #f7faff; color: #455a7b; font-size: 10px; line-height: 1.5; }
+.btg-stop-panel__catalog p { margin: 0; }
+.btg-stop-panel__catalog > strong { color: #17365c; font-size: 10px; }
+.btg-stop-panel__catalog-note { margin-top: 5px !important; font-size: 10px !important; }
+.btg-stop-panel__route-codes { display: flex; flex-wrap: wrap; gap: 5px; }
+.btg-stop-panel__route-codes span { padding: 4px 7px; border: 1px solid #c7d8ed; border-radius: 999px; background: #fff; color: #143c72; font-size: 9px; font-weight: 700; }
+.btg-stop-panel__map-link { display: inline-flex; width: fit-content; align-items: center; gap: 5px; color: #164fb9; font-size: 10px; font-weight: 700; text-decoration: none; }
+.btg-stop-panel__map-link:hover { text-decoration: underline; }
 
 /* Search results: journey endpoint bar plus purposeful route match rows. */
 .btg-results-layout { display: grid; grid-template-columns: minmax(240px,.72fr) minmax(0,1.45fr); gap: 16px; align-items: start; }

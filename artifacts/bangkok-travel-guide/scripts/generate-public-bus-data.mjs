@@ -29,6 +29,11 @@ const publicData = {
     ...route,
     stops: route.stops.map(({ sourceUrl: _sourceUrl, ...stop }) => stop),
   })),
+  directoryStops: (sourceData.directoryStops ?? []).map(({ name, routeCodes, latitude, longitude }) => ({
+    name,
+    routeCodes,
+    ...(Number.isFinite(latitude) && Number.isFinite(longitude) ? { latitude, longitude } : {}),
+  })),
   operatorGuideRows: guideRows,
 };
 

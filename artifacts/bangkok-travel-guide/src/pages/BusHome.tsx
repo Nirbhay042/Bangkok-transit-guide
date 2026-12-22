@@ -16,9 +16,19 @@ type BusSummary = {
   totalStopCount: number; inboundRoute: string; outboundRoute: string;
 };
 type BusRoute = { code: string; summary: BusSummary | null; stops: BusStop[] };
+type BusDirectoryStop = { name: string; routeCodes: string[]; latitude?: number; longitude?: number };
+type BusStopGroup = {
+  name: string;
+  entries: { route: BusRoute; stop: BusStop }[];
+  directoryRouteCodes: string[];
+  directoryAliases: string[];
+  latitude?: number;
+  longitude?: number;
+  hasDirectoryRecord: boolean;
+};
 type GuideRow = { topic: string; value: string; notes: string };
 type BusData = {
-  directoryCount: number; summaryCount: number; routes: BusRoute[]; operatorGuideRows: GuideRow[];
+  directoryCount: number; summaryCount: number; routes: BusRoute[]; directoryStops?: BusDirectoryStop[]; operatorGuideRows: GuideRow[];
 };
 type GuideGroup = { title: string; rows: GuideRow[] };
 type Match = { route: BusRoute; direction: string; fromStop: BusStop; toStop: BusStop };
@@ -204,13 +214,16 @@ export default function BusHome() {
       if (!response.ok) throw new Error('Data could not be loaded');
       return response.json() as Promise<BusData>;
     }).then((payload) => {
-      if (!Array.isArray(payload.routes) || !Array.isArray(payload.operatorGuideRows)) throw new Error('Unexpected data format');
+      if (!Array.isArray(payload.routes) || !Array.isArray(payload.operatorGuideRows)
+        || (payload.directoryStops !== undefined && !Array.isArray(payload.directoryStops))) {
+        throw new Error('Unexpected data format');
+      }
       if (!cancelled) setData(payload);
     }).catch(() => { if (!cancelled) setError('The bus directory could not be loaded. Check your connection and try again.'); });
     return () => { cancelled = true; };
   }, [retry]);
 
-  const stops = useMemo(() => {
+  const routeStops = useMemo(() => {
     const groups = new Map<string, { name: string; entries: { route: BusRoute; stop: BusStop }[] }>();
     for (const route of data?.routes ?? []) for (const stop of route.stops) {
       const key = stop.name;
@@ -220,24 +233,63 @@ export default function BusHome() {
     }
     return [...groups.values()].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
   }, [data]);
+  const stops = useMemo(() => {
+    const groups: BusStopGroup[] = routeStops.map((group) => ({
+      ...group,
+      directoryRouteCodes: [],
+      directoryAliases: [],
+      hasDirectoryRecord: false,
+    }));
+    const byNormalizedName = new Map<string, BusStopGroup>();
+    for (const group of groups) {
+      const key = normalize(group.name);
+      if (!byNormalizedName.has(key)) byNormalizedName.set(key, group);
+    }
+    for (const record of data?.directoryStops ?? []) {
+      const key = normalize(record.name);
+      const existing = byNormalizedName.get(key);
+      if (existing) {
+        existing.hasDirectoryRecord = true;
+        if (record.name !== existing.name && !existing.directoryAliases.includes(record.name)) {
+          existing.directoryAliases.push(record.name);
+        }
+        existing.directoryRouteCodes = [...new Set([...existing.directoryRouteCodes, ...record.routeCodes])];
+        if (existing.latitude === undefined && record.latitude !== undefined) existing.latitude = record.latitude;
+        if (existing.longitude === undefined && record.longitude !== undefined) existing.longitude = record.longitude;
+        continue;
+      }
+      const group: BusStopGroup = {
+        name: record.name,
+        entries: [],
+        directoryRouteCodes: [...new Set(record.routeCodes)],
+        directoryAliases: [],
+        latitude: record.latitude,
+        longitude: record.longitude,
+        hasDirectoryRecord: true,
+      };
+      groups.push(group);
+      byNormalizedName.set(key, group);
+    }
+    return groups.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  }, [data, routeStops]);
   const recentFromStopNames = useMemo(() => new Set(recentSearchHistory.fromStops.map(normalize)), [recentSearchHistory.fromStops]);
   const recentToStopNames = useMemo(() => new Set(recentSearchHistory.toStops.map(normalize)), [recentSearchHistory.toStops]);
   const fromStopSuggestions = useMemo(() => {
     const query = normalize(from);
-    const matching = stops.filter((stop) => !query || normalize(stop.name).includes(query));
+    const matching = routeStops.filter((stop) => !query || normalize(stop.name).includes(query));
     const byName = new Map(matching.map((stop) => [normalize(stop.name), stop]));
     const recent = recentSearchHistory.fromStops.map((name) => byName.get(normalize(name))).filter((stop) => stop !== undefined);
     const recentKeys = new Set(recent.map((stop) => normalize(stop.name)));
     return [...recent, ...matching.filter((stop) => !recentKeys.has(normalize(stop.name)))].slice(0, 8);
-  }, [from, recentSearchHistory.fromStops, stops]);
+  }, [from, recentSearchHistory.fromStops, routeStops]);
   const toStopSuggestions = useMemo(() => {
     const query = normalize(to);
-    const matching = stops.filter((stop) => !query || normalize(stop.name).includes(query));
+    const matching = routeStops.filter((stop) => !query || normalize(stop.name).includes(query));
     const byName = new Map(matching.map((stop) => [normalize(stop.name), stop]));
     const recent = recentSearchHistory.toStops.map((name) => byName.get(normalize(name))).filter((stop) => stop !== undefined);
     const recentKeys = new Set(recent.map((stop) => normalize(stop.name)));
     return [...recent, ...matching.filter((stop) => !recentKeys.has(normalize(stop.name)))].slice(0, 8);
-  }, [recentSearchHistory.toStops, stops, to]);
+  }, [recentSearchHistory.toStops, routeStops, to]);
   const busNumberSuggestions = useMemo<BusNumberSuggestion[]>(() => {
     const query = busNumber.trim().toLocaleLowerCase();
     const routes = data?.routes ?? [];
@@ -297,6 +349,7 @@ export default function BusHome() {
   const filteredStops = useMemo(() => {
     const query = normalize(stopQuery);
     return stops.filter((group) => !query || normalize(group.name).includes(query)
+      || group.directoryRouteCodes.some((code) => code.toLowerCase().includes(query))
       || group.entries.some(({ route, stop }) => route.code.toLowerCase().includes(query) || stop.direction.toLowerCase().includes(query)));
   }, [stops, stopQuery]);
   const guideGroups = useMemo(() => groupGuideRows(data?.operatorGuideRows ?? []), [data]);
@@ -347,7 +400,7 @@ export default function BusHome() {
   const handleStopPickerKeyDown = (
     event: KeyboardEvent<HTMLInputElement>,
     direction: Exclude<StopPicker, null>,
-    suggestions: typeof stops,
+    suggestions: typeof routeStops,
     query: string,
   ) => {
     if (event.key === 'ArrowDown' && suggestions.length) {
@@ -396,8 +449,8 @@ export default function BusHome() {
   };
   const submitJourney = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault(); setJourneyError('');
-    const origin = stops.find((entry) => normalize(entry.name) === normalize(from));
-    const destination = stops.find((entry) => normalize(entry.name) === normalize(to));
+    const origin = routeStops.find((entry) => normalize(entry.name) === normalize(from));
+    const destination = routeStops.find((entry) => normalize(entry.name) === normalize(to));
     if (!origin || !destination) { setJourney(null); setJourneyError('Choose both stop names from the suggestions.'); return; }
     if (normalize(origin.name) === normalize(destination.name)) { setJourney(null); setJourneyError('Choose two different stops.'); return; }
     setJourney({ from: origin.name, to: destination.name });
@@ -540,8 +593,11 @@ export default function BusHome() {
       };
     });
   const networkMetrics = networkOverview?.rows ?? [];
-  const listedStopEntries = stops.reduce((total, stop) => total + stop.entries.length, 0);
+  const listedStopEntries = routeStops.reduce((total, stop) => total + stop.entries.length, 0);
   const activeStop = stops.find((stop) => stop.name === selectedStop);
+  const additionalDirectoryRouteCodes = activeStop
+    ? activeStop.directoryRouteCodes.filter((code) => !activeStop.entries.some(({ route }) => route.code === code))
+    : [];
   const networkMetricLabel = (topic: string) => ({
     'Total Unique Bus Lines': 'Unique bus lines',
     'BMTA Bus Lines (tagged)': 'BMTA routes',
@@ -886,7 +942,7 @@ export default function BusHome() {
           <div className="btg-stops-hero__copy">
             <span className="btg-kicker">Find bus stops</span>
             <h1>Bus Stops</h1>
-            <p>Search listed stops and check which routes serve them.</p>
+            <p>Search route stops and additional stop names. Some names have no route sequence.</p>
             <form className="btg-stops-search" role="search" onSubmit={(event) => { event.preventDefault(); setStopPage(1); }}>
               <Search size={19} aria-hidden="true" />
               <input type="search" value={stopQuery} onChange={(event) => { setStopQuery(event.target.value); setStopPage(1); }}
@@ -911,7 +967,11 @@ export default function BusHome() {
                 <button type="button" className="btg-stop-entry__toggle" aria-pressed={selectedStop === group.name}
                   onClick={() => setSelectedStop(group.name)} data-testid={`button-toggle-stop-${index}`}>
                   <span className="btg-stop-pin"><MapPin size={17} /></span>
-                  <span><strong>{group.name || 'Not listed'}</strong><small>{group.entries.length} listed {group.entries.length === 1 ? 'entry' : 'entries'}</small></span>
+                  <span><strong>{group.name || 'Not listed'}</strong><small>{group.entries.length
+                    ? `${group.entries.length} ordered ${group.entries.length === 1 ? 'entry' : 'entries'}`
+                    : group.directoryRouteCodes.length
+                      ? `${group.directoryRouteCodes.length} route links · sequence not listed`
+                      : 'Directory name · route not listed'}</small></span>
                   <ChevronRight size={17} aria-hidden="true" />
                 </button>
               </article>)}</div>
@@ -923,7 +983,26 @@ export default function BusHome() {
             {activeStop ? <>
               <span className="btg-kicker">Selected stop</span>
               <h2>{activeStop.name || 'Not listed'}</h2>
-              <p>{activeStop.entries.length} listed {activeStop.entries.length === 1 ? 'route entry' : 'route entries'}.</p>
+              <p>{activeStop.entries.length
+                ? `${activeStop.entries.length} ordered ${activeStop.entries.length === 1 ? 'route entry' : 'route entries'}.`
+                : 'No ordered route entry is available for this stop name.'}</p>
+              {activeStop.directoryAliases.length > 0 && <p className="btg-stop-panel__catalog-note">Also listed as: {activeStop.directoryAliases.join(', ')}</p>}
+              {activeStop.hasDirectoryRecord && <div className="btg-stop-panel__catalog">
+                <p>{activeStop.entries.length
+                  ? 'The additional directory record does not provide another stop sequence.'
+                  : 'This directory name is not part of an ordered route sequence.'}</p>
+                {additionalDirectoryRouteCodes.length > 0
+                  ? <><strong>Route numbers listed without direction or order</strong><div className="btg-stop-panel__route-codes">
+                    {additionalDirectoryRouteCodes.map((code) => <span key={code}>Bus {code}</span>)}
+                  </div></>
+                  : activeStop.entries.length === 0 && <p>No bus route association is listed.</p>}
+                {activeStop.latitude !== undefined && activeStop.longitude !== undefined && <a
+                  className="btg-stop-panel__map-link"
+                  href={`https://www.google.com/maps/search/?api=1&query=${activeStop.latitude},${activeStop.longitude}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >Open map location <ArrowUpRight size={13} aria-hidden="true" /></a>}
+              </div>}
               <div className="btg-stop-panel__services">{activeStop.entries.map(({ route, stop }, index) => <div className="btg-stop-panel__service" key={`${route.code}-${stop.direction}-${stop.sequence}-${index}`}>
                 <span className="btg-number">{route.code}</span>
                 <span>{routeName(route)}</span>

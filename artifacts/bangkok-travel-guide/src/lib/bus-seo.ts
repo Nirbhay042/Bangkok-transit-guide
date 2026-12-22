@@ -31,6 +31,12 @@ export type BusData = {
   directoryCount: number;
   summaryCount: number;
   routes: BusRoute[];
+  directoryStops?: {
+    name: string;
+    routeCodes: string[];
+    latitude?: number;
+    longitude?: number;
+  }[];
   operatorGuideRows: { topic: string; value: string; notes: string }[];
 };
 
