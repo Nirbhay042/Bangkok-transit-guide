@@ -28,24 +28,24 @@
     "title": "Stops served by multiple listed routes",
     "links": [
       {
-        "path": "/bus/stop/%E0%B8%9A%E0%B8%99%E0%B8%97%E0%B8%B2%E0%B8%87%E0%B8%94-%E0%B8%A7%E0%B8%99/",
-        "label": "(บนทางด่วน) · 17 routes"
+        "path": "/bus/stop/opposite-tmb-headquarter-bank/",
+        "label": "Opposite Tmb Headquarter Bank · 40 routes"
+      },
+      {
+        "path": "/bus/stop/department-of-land-transport/",
+        "label": "Department Of Land Transport · 38 routes"
+      },
+      {
+        "path": "/bus/stop/opposite-chatuchak-park/",
+        "label": "Opposite Chatuchak Park · 38 routes"
       },
       {
         "path": "/bus/stop/democracy-monument-opposite-suksapan/",
-        "label": "Democracy Monument (Opposite Suksapan) · 16 routes"
+        "label": "Democracy Monument (Opposite Suksapan) · 36 routes"
       },
       {
         "path": "/bus/stop/democracy-monument-suksapan/",
-        "label": "Democracy Monument (Suksapan) · 15 routes"
-      },
-      {
-        "path": "/bus/stop/kong-salak/",
-        "label": "Kong Salak · 15 routes"
-      },
-      {
-        "path": "/bus/stop/khok-wua-intersection-opposite-lottery/",
-        "label": "Khok Wua Intersection Opposite Lottery · 14 routes"
+        "label": "Democracy Monument (Suksapan) · 36 routes"
       }
     ]
   },
@@ -53,24 +53,24 @@
     "title": "Journeys on frequent routes",
     "links": [
       {
+        "path": "/bus/from/athlete-village-bus-terminal/to/sanam-luang-bus-terminal-world-war-i-volunteer-memorial/",
+        "label": "Athlete Village Bus Terminal to Sanam Luang Bus Terminal (World War I Volunteer Memorial)"
+      },
+      {
         "path": "/bus/from/athlete-village-bus-terminal/to/si-phraya-intersection/",
         "label": "Athlete Village Bus Terminal to Si Phraya Intersection"
       },
       {
-        "path": "/bus/from/bangkhen-bus-depot/to/arl-huamak-train-station/",
-        "label": "Bangkhen Bus Depot to Arl Huamak Train Station"
+        "path": "/bus/from/baan-ua-athorn-salaya-1/to/charoenkrung-pracharak-hospital/",
+        "label": "Baan Ua-Athorn Salaya 1 to Charoenkrung Pracharak Hospital"
       },
       {
-        "path": "/bus/from/bangkok-bus-terminal-boromratchonnanee-road-point-2/to/rajamangala-university-of-technology-krungthep/",
-        "label": "Bangkok Bus Terminal (Boromratchonnanee Road) Point 2 to Rajamangala University Of Technology Krungthep"
+        "path": "/bus/from/baan-ua-athorn-salaya-1/to/national-stadium/",
+        "label": "Baan Ua-Athorn Salaya 1 to National Stadium"
       },
       {
-        "path": "/bus/from/bangkok-bus-terminal-boromratchonnanee-road-point-2/to/samutprakarn-crocodile-farm-zoo-bus-depot/",
-        "label": "Bangkok Bus Terminal (Boromratchonnanee Road) Point 2 to Samutprakarn Crocodile Farm & Zoo Bus Depot"
-      },
-      {
-        "path": "/bus/from/bangkok-port-bus-terminal/to/territorial-defense-command/",
-        "label": "Bangkok Port Bus Terminal to Territorial Defense Command"
+        "path": "/bus/from/baan-ua-athorn-salaya-1/to/sanamluang-opposite-thammasart-u/",
+        "label": "Baan Ua-Athorn Salaya 1 to Sanamluang (Opposite Thammasart U.)"
       }
     ]
   }
