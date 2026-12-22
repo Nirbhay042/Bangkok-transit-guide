@@ -168,3 +168,17 @@ mtime_ms = 1797889131424
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/da007338-e373-41f6-a770-008f2f70bca4/5eb52260-db39-41ad-838f-9dc2ffd85022"
 storage_version_token = "1797889150941202"
 content_type = "image/png"
+
+[[outputs]]
+id = "V5iFCtud6BUt0Hvd27oPC"
+uri = "file://.agents/outputs/search-console-indexing-2026-12-22.csv"
+type = "table"
+title = "Search Console URL status list"
+description = "58 exported URLs grouped by Google indexing status, compared with the current workspace sitemap (3437 URLs)."
+logical_id = "976b1ea6-4238-48ca-86b7-998cef8a7335"
+content_hash = "sha256:e8d95e84302428c378f3a9e4ba9844f970d1739b51366af839ae19ccd309161e"
+size = 5350
+mtime_ms = 1797920016122
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/976b1ea6-4238-48ca-86b7-998cef8a7335/2275d722-01c3-4a2c-aa73-592f0584845e"
+storage_version_token = "1797920017857164"
+content_type = "text/csv"
