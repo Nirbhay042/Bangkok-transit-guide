@@ -85,7 +85,6 @@ export default function AreaGuidesPage() {
             {search && <button type="button" className="area-text-button" onClick={() => setSearch('')} data-testid="button-clear-area-search">Clear search</button>}
           </div>
         )}
-        <aside className="area-data-note"><span className="area-data-note__rule" /><p><strong>Read the source trail.</strong> Every guide separates editorial notes from nearby map records. OpenStreetMap coverage can be incomplete and may not include a data update time.</p></aside>
       </div>
     </AppShell>
   );

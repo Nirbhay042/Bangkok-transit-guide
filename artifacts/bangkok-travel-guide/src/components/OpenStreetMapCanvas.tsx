@@ -633,7 +633,7 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
       >{props.clickedMapLocation.name}</Tooltip>
       <Popup>
         <LocationPopup
-          category="OpenStreetMap location"
+          category="Selected location"
           name={props.clickedMapLocation.name}
           address={props.clickedMapLocation.address || (props.clickedMapLocation.loading ? 'Looking up this location…' : undefined)}
           imageUrl={props.clickedMapLocation.imageUrl}
@@ -778,10 +778,10 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
     </>}
     </MapContainer>
     {mapboxStatus === 'error' && <div className="bangkok-map__mapbox-error" role="alert" data-testid="status-mapbox-error">
-      Mapbox could not load. Check the public token, allowed app domains, and Mapbox account status.
+      The map could not load. Check your connection and try again.
     </div>}
     {mapboxStatus === 'style-fallback' && <div className="bangkok-map__mapbox-error" role="status" data-testid="status-map-style-fallback">
-      This Mapbox style could not load. A fallback Mapbox style is shown instead.
+      This map style could not load. A fallback style is shown instead.
     </div>}
   </>;
 }

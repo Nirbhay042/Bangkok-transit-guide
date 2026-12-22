@@ -245,7 +245,7 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
         )}
 
         <p className="hotel-video-rate-note" data-testid="text-hotel-video-rate-basis">
-          {text('Prices are per night before taxes and fees. Converted amounts are estimates; prices, availability and booking activity can change. Check with the provider.')}
+          {text('Prices are per night before taxes and fees. Converted amounts are estimates; prices, availability and booking activity can change. Confirm dates and charges before booking.')}
         </p>
         </div>
       </div>

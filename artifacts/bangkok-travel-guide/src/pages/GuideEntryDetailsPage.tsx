@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'wouter';
-import { ArrowLeft, ArrowUpRight, MapPin, TrainFront } from 'lucide-react';
+import { ArrowLeft, MapPin, TrainFront } from 'lucide-react';
 import {
   getGetCurrentPremiumPassQueryKey,
   getGetSubscriptionAccessPolicyQueryKey,
@@ -107,7 +107,6 @@ export function GuideEntryDetailsPage({ category, entryId }: { category: 'Food &
           {entry.price && <div><span aria-hidden="true">฿</span><span><small>Price information</small><strong>{entry.price}</strong></span></div>}
         </div>
         {entry.advice && <section className="guide-entry-detail__note"><h2>Planning note</h2><p>{entry.advice}</p></section>}
-        {entry.officialSource && entry.link && <p className="guide-entry-detail__source"><a href={entry.link} target="_blank" rel="noreferrer">{entry.officialSource} <ArrowUpRight size={14} aria-hidden="true" /></a></p>}
         <div className="guide-entry-detail__actions">
           <Link className="button-secondary" href={categoryPath}><ArrowLeft size={15} aria-hidden="true" /> Back to {category === 'Food & drink' ? 'restaurants' : 'attractions'}</Link>
           <a className="button-primary" href={mapUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open ${entry.name} in Google Maps`} data-testid={`link-google-maps-${entry.id}`}>Open in Google Maps <MapPin size={15} aria-hidden="true" /></a>

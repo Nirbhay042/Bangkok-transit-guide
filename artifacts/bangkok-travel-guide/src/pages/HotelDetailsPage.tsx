@@ -186,7 +186,7 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
               <div className="hotel-detail-overview">
                 <span className="category-label"><Building2 size={15} />Hotels</span>
                 {(videoHotel?.starClass || listing?.stars) && (
-                  <p className="hotel-detail-rating">{videoHotel?.starClass ?? `${listing?.stars} stars listed by the source`}</p>
+                  <p className="hotel-detail-rating">{videoHotel?.starClass ?? `${listing?.stars} stars`}</p>
                 )}
                 <div className="hotel-detail-location">
                   <MapPin size={18} />
@@ -240,7 +240,7 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
                     {videoHotel.soldOutText.trim() && <p><span>Availability</span>{videoHotel.soldOutText}</p>}
                   </div>
                 )}
-                <p className="hotel-detail-rate-note">Prices are per night before taxes and fees. Converted amounts are approximate; prices, availability and booking activity can change. Check Agoda for your dates.</p>
+                <p className="hotel-detail-rate-note">Prices are per night before taxes and fees. Converted amounts are approximate; prices, availability and booking activity can change. Check current availability for your dates.</p>
               </section>
             )}
 
@@ -248,15 +248,9 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
               <div className="hotel-detail-facts hotel-detail-facts--price-only" aria-label="Hotel rate details">
                 <div><small>Price per night</small><strong><LocalHotelPrice value={listing.nightlyPrice} /></strong></div>
               </div>
-              <p className="hotel-detail-rate-note">Current room prices aren't listed here. Check the hotel website for your dates.</p>
+              <p className="hotel-detail-rate-note">Current room prices aren't listed here. Confirm dates, availability and charges before booking.</p>
             </>}
 
-            {listing && <div className="hotel-detail-source">
-              <span>Listing source</span>
-              {listing.sourceUrl
-                ? <a href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{listing.sourceName}<ArrowUpRight size={14} /></a>
-                : <strong>{listing.sourceName}</strong>}
-            </div>}
             <div className="hotel-detail-actions">
               {bookingUrl && (
                 <a

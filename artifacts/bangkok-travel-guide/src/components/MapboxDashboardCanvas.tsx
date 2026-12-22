@@ -55,7 +55,7 @@ export default function MapboxDashboardCanvas({
       setWebglAvailable(supported);
       if (!supported) {
         onEngineStatus('raster');
-        onFeatureNotice('3D terrain and high-volume clustering need WebGL; the Mapbox raster map remains available.');
+        onFeatureNotice('3D terrain and dense clustering need WebGL; the standard map remains available.');
       } else {
         onFeatureNotice('');
       }
@@ -63,7 +63,7 @@ export default function MapboxDashboardCanvas({
       if (!active) return;
       setWebglAvailable(false);
       onEngineStatus('raster');
-      onFeatureNotice('3D terrain and high-volume clustering need WebGL; the Mapbox raster map remains available.');
+      onFeatureNotice('3D terrain and dense clustering need WebGL; the standard map remains available.');
     });
     return () => { active = false; };
   }, [keepRasterVisible, onEngineStatus, onFeatureNotice, rasterOnly, token]);
@@ -88,7 +88,7 @@ export default function MapboxDashboardCanvas({
         rasterOnly
       />;
     }
-    return <div className="bangkok-map__map-loading" role="status">Loading Mapbox…</div>;
+    return <div className="bangkok-map__map-loading" role="status">Loading map…</div>;
   }
 
   if (!webglAvailable) {
@@ -130,7 +130,7 @@ export default function MapboxDashboardCanvas({
             setMapboxGlReady(false);
             setWebglAvailable(false);
             onEngineStatus('raster');
-            onFeatureNotice('Mapbox GL could not start, so the interactive Mapbox raster fallback is being used.');
+            onFeatureNotice('The 3D map could not start, so the standard map remains available.');
             return;
           }
           setMapboxGlReady(true);

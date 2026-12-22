@@ -298,17 +298,14 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
         {entry.directoryMetadata.areaDistrict && entry.locationLabel !== 'Area / district' && <p><strong>Area:</strong> {entry.directoryMetadata.areaDistrict}</p>}
         {entry.directoryMetadata.foodPreference && <p><strong>Food preference:</strong> {entry.directoryMetadata.foodPreference}</p>}
         {entry.directoryMetadata.openingHours && <p><strong>Hours:</strong> {entry.directoryMetadata.openingHours}</p>}
-        {entry.directoryMetadata.rating && <p><strong>{entry.directoryMetadata.ratingSource ? `${entry.directoryMetadata.ratingSource} rating:` : 'Listing rating:'}</strong> {entry.directoryMetadata.rating}{entry.directoryMetadata.reviewCount ? ` (${entry.directoryMetadata.reviewCount} reviews)` : ''}</p>}
+        {entry.directoryMetadata.rating && <p><strong>Rating:</strong> {entry.directoryMetadata.rating}{entry.directoryMetadata.reviewCount ? ` (${entry.directoryMetadata.reviewCount} reviews)` : ''}</p>}
         {!isFoodCard && (entry.directoryMetadata.serialNumber !== undefined
           || entry.directoryMetadata.servicesNotes
           || entry.directoryMetadata.phoneNumber
           || entry.directoryMetadata.postalCode
           || (entry.directoryMetadata.latitude !== undefined && entry.directoryMetadata.longitude !== undefined)
           || entry.directoryMetadata.officialWebsite
-           || (!isHotel && entry.directoryMetadata.listingUrl)
-           || (!isHotel && entry.directoryMetadata.dataSource)
-           || (!isHotel && entry.directoryMetadata.verificationDate)
-           || (!isHotel && entry.directoryMetadata.verificationNote)) && <details className="establishment-directory-meta__more">
+            || (!isHotel && entry.directoryMetadata.verificationDate)) && <details className="establishment-directory-meta__more">
           <summary>Contact and listing details</summary>
           <div className="establishment-directory-meta__extra">
             {entry.directoryMetadata.serialNumber !== undefined && <p><strong>Listing number:</strong> {entry.directoryMetadata.serialNumber}</p>}
@@ -316,13 +313,10 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
             {entry.directoryMetadata.phoneNumber && <p><strong>Phone:</strong> <a href={`tel:${entry.directoryMetadata.phoneNumber}`}>{entry.directoryMetadata.phoneNumber}</a></p>}
             {entry.directoryMetadata.postalCode && <p><strong>Postal code:</strong> {entry.directoryMetadata.postalCode}</p>}
             {entry.directoryMetadata.latitude !== undefined && entry.directoryMetadata.longitude !== undefined && <p><strong>Coordinates:</strong> {entry.directoryMetadata.latitude}, {entry.directoryMetadata.longitude}</p>}
-            {(entry.directoryMetadata.officialWebsite || (!isHotel && entry.directoryMetadata.listingUrl)) && <div className="establishment-directory-meta__links">
+            {entry.directoryMetadata.officialWebsite && <div className="establishment-directory-meta__links">
               {entry.directoryMetadata.officialWebsite && <a href={entry.directoryMetadata.officialWebsite} target="_blank" rel="noopener noreferrer">Official website <ArrowUpRight size={12} /></a>}
-              {!isHotel && entry.directoryMetadata.listingUrl && <a href={entry.directoryMetadata.listingUrl} target="_blank" rel="noopener noreferrer">Source listing <ArrowUpRight size={12} /></a>}
             </div>}
-            {!isHotel && entry.directoryMetadata.dataSource && <p><strong>Source:</strong> {entry.directoryMetadata.dataSource}</p>}
             {!isHotel && entry.directoryMetadata.verificationDate && <p>Verified {entry.directoryMetadata.verificationDate}</p>}
-            {!isHotel && entry.directoryMetadata.verificationNote && <p><strong>Verification note:</strong> {entry.directoryMetadata.verificationNote}</p>}
           </div>
         </details>}
       </div>}
@@ -346,7 +340,7 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
           ? <button type="button" className="button-primary street-card__find" onClick={() => onFindFood(entry)} aria-label={`Open ${entry.name} in Google Maps`} data-testid={`button-find-food-${entry.id}`}><MapPin size={14} />Open in Google Maps</button>
           : null)}
       {entry.category !== 'Places to see' && entry.station && <span className="station-pill"><Waves size={12} />{entry.station}</span>}
-      {entry.category !== 'Places to see' && entry.category !== 'Food & drink' && entry.link && <a className="card-link" href={entry.link} target="_blank" rel="noopener noreferrer" data-testid={`link-guide-${entry.id}`}>{entry.category === 'Hotels' ? `Official site · ${entry.officialSource ?? 'hotel information'}` : 'More information'} <ArrowUpRight size={13} /></a>}
+      {entry.category !== 'Places to see' && entry.category !== 'Food & drink' && entry.link && <a className="card-link" href={entry.link} target="_blank" rel="noopener noreferrer" data-testid={`link-guide-${entry.id}`}>{entry.category === 'Hotels' ? 'Official website' : 'More information'} <ArrowUpRight size={13} /></a>}
         {!isFoodCard && !hideTravelerNotes && <>{reviewToggle}{reviewsOpen && reviewPanel}</>}
     </>
   );

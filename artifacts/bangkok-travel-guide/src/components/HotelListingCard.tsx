@@ -44,7 +44,7 @@ export function HotelListingCard({ listing, index, saved, onToggleSaved, onFindH
           <span className="mini-label hotel-directory-card__about-label">About this stay</span>
           <p className="card-detail">{listing.about}</p>
         </>}
-        {!listing.rateSnapshot && <p className="card-advice">No nightly rate is listed. Check the hotel website for your dates.</p>}
+        {!listing.rateSnapshot && <p className="card-advice">No nightly rate is listed. Confirm dates, availability and charges before booking.</p>}
         <div className="hotel-directory-card__actions">
           <a
             className="button-primary hotel-directory-card__find hotel-booking-link"

@@ -1258,7 +1258,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           <div className="hotel-directory-empty">
             <strong>{hotelSavedOnly
               ? favoriteQuery.isLoading ? 'Loading saved hotels…' : favoriteQuery.isError ? 'Saved hotels are unavailable right now.' : 'No saved hotels yet.'
-              : hotelLoading ? 'Checking hotel details…' : hotelSearch || hotelFiltersActive ? 'No hotels match these search and filter options.' : 'No Agoda hotel listings match this search.'}</strong>
+              : hotelLoading ? 'Checking hotel details…' : hotelSearch || hotelFiltersActive ? 'No hotels match these search and filter options.' : 'No hotels match this search.'}</strong>
             <p>
               {hotelSavedOnly ? 'Use Save on a hotel card to keep it in this list.' : 'Try another hotel name or area.'}
             </p>

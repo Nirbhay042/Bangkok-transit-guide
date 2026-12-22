@@ -72,6 +72,6 @@ export default function SharedTripPage() {
         </article>;
       })}
     </section>)}</div>
-    <div className="planner-trust-note"><ArrowRight size={16} /><span><b>Plans can change.</b> Confirm opening times and transit details with the provider or operator before you head out.</span></div>
+    <div className="planner-trust-note"><ArrowRight size={16} /><span><b>Plans can change.</b> Confirm opening times and transit details before you head out.</span></div>
   </AppShell>;
 }

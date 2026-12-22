@@ -10,11 +10,13 @@ const featureSections = [
         id: 'rail',
         title: 'Bangkok rail lines',
         description: 'Explore routes across BTS Sukhumvit, BTS Silom and BTS Gold; MRT Blue, Purple, Yellow and Pink; SRT Dark Red and Light Red; Airport Rail Link; and BRT. Check station connections and route details, with fares, distance and journey time shown where available.',
+        details: 'Route views can include station sequences, transfer counts and timetable details to help you compare journeys.',
       },
       {
         id: 'buses',
         title: 'Bus routes, stops and fares',
         description: 'Search by route number or stop, or find listed buses between two stops. Open routes to review their stops and directions, browse the stop directory, and check operator and fare guidance where listed.',
+        details: 'Filter by service type, follow a route’s stop sequence, or open a stop to see the routes that serve it.',
       },
     ],
   },
@@ -25,17 +27,19 @@ const featureSections = [
       {
         id: 'hotels',
         title: 'Hotels and stays',
-        description: 'Explore hotels by area, review location and nearby rail connections, and see room, rating and price information when available. Prices are estimates or dated snapshots; confirm current rates directly with the provider.',
+        description: 'Explore hotels by area, review location and nearby rail connections, and compare room, rating and price details when available. Prices may be estimates or dated snapshots; check current dates, availability and charges before booking.',
       },
       {
         id: 'restaurants',
         title: 'Restaurants and street food',
         description: 'Browse restaurants, cafés and street food by area. Check location, food labels, ratings, photos and opening details when a listing provides them.',
+        details: 'Use food-preference labels and area details to narrow choices; ratings, photos and opening hours appear when available.',
       },
       {
         id: 'places',
         title: 'Neighborhoods and places',
         description: 'Find practical information about Bangkok neighborhoods, local markets and places to visit, including nearby transit context when available.',
+        details: 'Area guides bring together nearby stations, airport arrival routes, transport tips, markets and places to visit.',
       },
     ],
   },
@@ -47,6 +51,7 @@ const featureSections = [
         id: 'map',
         title: 'Map and saved places',
         description: 'Use the Bangkok map to explore places and transit context, then save favorites on your device for later.',
+        details: 'Search place names, filter nearby categories, request directions and keep useful favorites on your device.',
       },
       {
         id: 'community',
@@ -85,6 +90,7 @@ export default function AboutPage() {
                 <section className="about-content__feature motion-visible" key={feature.id} data-testid={`card-about-feature-${feature.id}`}>
                   <h3>{feature.title}</h3>
                   <p>{feature.description}</p>
+                  {'details' in feature && <p className="about-content__feature-details">{feature.details}</p>}
                 </section>
               ))}
             </div>

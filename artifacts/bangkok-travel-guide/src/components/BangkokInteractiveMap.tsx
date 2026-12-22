@@ -542,10 +542,9 @@ export default function BangkokInteractiveMap({
         knownMapPlacesRef.current = places;
         setHotels(places.filter((place) => place.category === 'Hotels'));
         setOsmGuidePlaces(places.filter((place) => place.category !== 'Hotels'));
-        const visibleNotice = isBangkokGuideMap
-          && notice?.startsWith('The OpenStreetMap places service is temporarily unavailable.')
+        const visibleNotice = isBangkokGuideMap || !notice
           ? undefined
-          : notice;
+          : 'Some place details could not be refreshed. Saved Bangkok listings remain available.';
         setHotelState(visibleNotice ? 'stale' : 'ready');
         setHotelError(visibleNotice ?? '');
       })
@@ -556,7 +555,7 @@ export default function BangkokInteractiveMap({
           setHotels(cached.filter((place) => place.category === 'Hotels'));
           setOsmGuidePlaces(cached.filter((place) => place.category !== 'Hotels'));
           setHotelState('stale');
-          setHotelError('OpenStreetMap could not refresh all place pins. Showing saved Bangkok listings instead.');
+          setHotelError('Some place details could not be refreshed. Saved Bangkok listings remain available.');
           return;
         }
         setHotelState('error');
@@ -2123,7 +2122,7 @@ export default function BangkokInteractiveMap({
                 <span><strong>Search {typedNearbyIntent.label.toLocaleLowerCase()} near me</strong><small>Use your device location</small></span>
               </button>}
               {geocodedResults.map((result) => <button key={result.id} type="button" role="option" aria-selected={selectedGeocodedLocation?.id === result.id} onMouseDown={(event) => event.preventDefault()} onClick={() => chooseGeocodedResult(result)} data-testid={`option-map-search-osm-${result.id}`}>
-                <strong>{result.name}</strong><small>OpenStreetMap · {result.category}</small><small className="bangkok-map__suggestion-address">{result.address}</small>
+                 <strong>{result.name}</strong><small>{result.category}</small><small className="bangkok-map__suggestion-address">{result.address}</small>
               </button>)}
               {matchingPlaces.map((place) => <button key={place.id} type="button" role="option" aria-selected="false" onMouseDown={(event) => event.preventDefault()} onClick={() => chooseSearchResult(place)} data-testid={`option-map-search-guide-${place.id}`}>
                 <strong>{place.name}</strong><small>Guide marker · {place.category}</small>
@@ -2376,7 +2375,7 @@ export default function BangkokInteractiveMap({
           className="bangkok-map__view-toggle"
           ref={mapLayerToggleRef}
           type="button"
-          aria-label={mapProvider === 'mapbox' ? 'Open Mapbox styles and layers' : 'Open Google Maps styles and layers'}
+          aria-label="Open map styles and layers"
           title="Map styles and layers"
           aria-expanded={mapLayerMenuOpen}
           aria-controls="bangkok-map-layer-menu"
@@ -2416,7 +2415,7 @@ export default function BangkokInteractiveMap({
           {mapProvider === 'mapbox' && <label className="bangkok-map__layer-switch">
             <span>
               <strong>3D buildings and terrain</strong>
-              <small>Enable Mapbox 3D view</small>
+              <small>Enable 3D map view</small>
             </span>
             <input
               type="checkbox"
@@ -2671,7 +2670,7 @@ export default function BangkokInteractiveMap({
       {(hotelState === 'error' || hotelState === 'stale') && hotelError && <div className={`bangkok-map__status${hotelState === 'error' ? ' bangkok-map__status--error' : ''}`} role={hotelState === 'error' ? 'alert' : 'status'}>
         <span className="bangkok-map__status-text"><AlertCircle size={15} />{hotelError}</span>
       </div>}
-      {!isBangkokGuideMap && hotelState === 'ready' && hotels.length === 0 && <div className="bangkok-map__status" role="status">OpenStreetMap returned no English-named hotel pins inside Bangkok. Existing map and guide places are still available.</div>}
+      {!isBangkokGuideMap && hotelState === 'ready' && hotels.length === 0 && <div className="bangkok-map__status" role="status">No English-named hotel pins were found inside Bangkok. Existing map and guide places are still available.</div>}
       {mapFeatureNotice && <div className="bangkok-map__status bangkok-map__status--feature" role="status"><span className="bangkok-map__status-text">{mapFeatureNotice}</span></div>}
       {locationStatus && <div className={`bangkok-map__status bangkok-map__status--${locationStatus.kind}`} role={locationStatus.kind === 'error' ? 'alert' : 'status'}>
         <span className="bangkok-map__status-text">{locationStatus.kind === 'success' ? <Check size={15} /> : <AlertCircle size={15} />}{locationStatus.message}</span>

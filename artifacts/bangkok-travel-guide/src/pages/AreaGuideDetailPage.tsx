@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Link } from 'wouter';
-import { ArrowLeft, ArrowUpRight, Clock3, ExternalLink, MapPin, Navigation, ShieldCheck, TrainFront, Plane, CalendarDays, Lightbulb } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, ExternalLink, MapPin, Navigation, ShieldCheck, TrainFront, Plane, CalendarDays, Lightbulb } from 'lucide-react';
 import { getGetBangkokAreaGuideQueryKey, useGetBangkokAreaGuide } from '@workspace/api-client-react';
 import { AppShell, ErrorPanel, LoadingPanel } from '../components/AppShell';
 import { useLanguage } from '../i18n/LanguageProvider';
@@ -33,7 +33,7 @@ export default function AreaGuideDetailPage({ slug }: { slug: string }) {
   }, [activeCategory, guide.data?.featuredPlaceIds, guide.data?.nearbyPlaces]);
 
   return (
-    <AppShell eyebrow="Bangkok field guide" title="Area field notes" intro="Source-aware local orientation and nearby mapped places." className="area-guides-shell" hideHeading>
+    <AppShell eyebrow="Bangkok field guide" title="Area field notes" className="area-guides-shell" hideHeading>
       <div className="area-detail-page" data-testid="area-guide-detail" style={editorial ? { '--area-accent': editorial.accent, '--area-accent-soft': editorial.accentSoft } as CSSProperties : undefined}>
         <Link className="area-back-link" href="/guide/areas" data-testid="link-back-area-directory"><ArrowLeft size={16} />All area guides</Link>
         {guide.isLoading ? <LoadingPanel label="Loading area guide and nearby map data" /> : guide.isError || !localized ? (
@@ -91,27 +91,22 @@ export default function AreaGuideDetailPage({ slug }: { slug: string }) {
                   <div className="area-transit-card__icon"><Navigation size={18} /></div><div><p className="area-kicker">GETTING AROUND</p><h3 id="area-transport-heading">Transport notes</h3><ul>{localized.transportTips.map((tip, index) => <li key={`${index}-${tip}`}>{tip}</li>)}</ul></div>
                 </section>}
                 <section className="area-detail-section" aria-labelledby="nearby-heading">
-                  <div className="nearby-heading"><div><p className="area-kicker">OPENSTREETMAP DATA</p><h3 id="nearby-heading">Nearby places</h3></div><span className="nearby-count" data-testid="text-nearby-place-count">{localized.nearbyPlaces.length} mapped</span></div>
-                  {localized.nearbyNotice && <p className="nearby-notice" data-testid="notice-nearby-data">{localized.nearbyNotice}</p>}
+                  <div className="nearby-heading"><h3 id="nearby-heading">Nearby places</h3><span className="nearby-count" data-testid="text-nearby-place-count">{localized.nearbyPlaces.length} mapped</span></div>
                   {!localized.nearbyPlaces.length ? <div className="nearby-empty" data-testid="empty-nearby-places"><MapPin size={18} /><p>No nearby places were returned for this area. That does not mean there are no places to visit.</p></div> : <>
                     <div className="nearby-filters" role="group" aria-label="Filter nearby place categories">{categories.map((category) => <button type="button" key={category} className={activeCategory === category ? 'is-active' : ''} aria-pressed={activeCategory === category} onClick={() => setActiveCategory(category)} data-testid={`filter-nearby-${category.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>{category}</button>)}</div>
                     <ul className="nearby-place-list">{featuredPlaces.map((place) => {
                       const isFeatured = localized.featuredPlaceIds.includes(place.id);
                       return <li className={`nearby-place${isFeatured ? ' is-featured' : ''}`} key={place.id} data-testid={`place-nearby-${place.id}`}>
-                      <span className="nearby-place__pin"><MapPin size={15} /></span><div className="nearby-place__copy"><div><h4 data-testid={`text-nearby-name-${place.id}`}>{place.name}</h4><span>{place.category}</span>{isFeatured && <span data-testid={`badge-featured-place-${place.id}`}>Featured</span>}</div>{place.description && <p>{place.description}</p>}{place.address && <small>{place.address}</small>}<span className="nearby-place__source">Source: {place.source}</span></div><a href={googleMapsLocationUrl({ name: place.name, address: place.address ?? `${place.category}, Bangkok, Thailand`, position: [place.latitude, place.longitude] })} target="_blank" rel="noopener noreferrer" aria-label={`Open ${place.name} in Google Maps`} data-testid={`link-nearby-google-maps-${place.id}`}><ExternalLink size={15} /></a>
+                       <span className="nearby-place__pin"><MapPin size={15} /></span><div className="nearby-place__copy"><div><h4 data-testid={`text-nearby-name-${place.id}`}>{place.name}</h4><span>{place.category}</span>{isFeatured && <span data-testid={`badge-featured-place-${place.id}`}>Featured</span>}</div>{place.description && <p>{place.description}</p>}{place.address && <small>{place.address}</small>}</div><a href={googleMapsLocationUrl({ name: place.name, address: place.address ?? `${place.category}, Bangkok, Thailand`, position: [place.latitude, place.longitude] })} target="_blank" rel="noopener noreferrer" aria-label={`Open ${place.name} in Google Maps`} data-testid={`link-nearby-google-maps-${place.id}`}><ExternalLink size={15} /></a>
                       </li>;
                     })}</ul>
                   </>}
-                  <p className="osm-attribution" data-testid="text-osm-attribution">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>. Records may be partial or out of date.</p>
-                  <p className="nearby-timestamp" data-testid="text-nearby-updated"><Clock3 size={13} />{dateLabel(localized.nearbyFetchedAt) ? `Nearby data retrieved ${dateLabel(localized.nearbyFetchedAt)}. OpenStreetMap does not provide a source update timestamp here.` : 'No retrieval time is available, and OpenStreetMap does not provide a source update timestamp here.'}</p>
+                  <p className="osm-attribution" data-testid="text-osm-attribution">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>.</p>
+                  <p className="nearby-timestamp" data-testid="text-nearby-updated">Some nearby listings may be incomplete or out of date.</p>
                 </section>
               </div>
               <aside className="area-detail-aside">
-                <div className="area-aside-card"><span className="area-aside-card__index">01 / SOURCES</span><h3>Check the trail</h3>
-                  {localized.sources.length ? <ul className="area-source-list">{localized.sources.map((source, index) => <li key={`${source.name}-${index}`} data-testid={`source-area-${index}`}><span>{source.name}</span>{source.checkedAt ? <small>Checked {dateLabel(source.checkedAt)}</small> : <small>Source does not provide a checked date.</small>}{source.url && <a href={source.url} target="_blank" rel="noopener noreferrer">Visit source <ArrowUpRight size={13} /></a>}</li>)}</ul> : <p>No editorial sources are listed for this guide yet.</p>}
-                  {editorial && <div className="area-reference-trail"><p>LOCAL REFERENCE LINKS</p><ul>{editorial.sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.name}<ArrowUpRight size={13} /></a></li>)}</ul></div>}
-                </div>
-                <div className="area-aside-card area-aside-card--tint"><span className="area-aside-card__index">02 / LAST REVIEW</span><h3>Guide status</h3><p>{localized.verifiedAt ? `Verification recorded ${dateLabel(localized.verifiedAt)}.` : 'No verification date has been recorded.'}</p><p>Guide updated {dateLabel(localized.updatedAt) ?? 'date unavailable'}.</p></div>
+                <div className="area-aside-card area-aside-card--tint"><span className="area-aside-card__index">01 / LAST REVIEW</span><h3>Guide status</h3><p>{localized.verifiedAt ? `Verification recorded ${dateLabel(localized.verifiedAt)}.` : 'No verification date has been recorded.'}</p><p>Guide updated {dateLabel(localized.updatedAt) ?? 'date unavailable'}.</p></div>
               </aside>
             </div>
           </>

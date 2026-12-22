@@ -497,7 +497,7 @@ export default function GoogleMapsDashboardCanvas(props: Props) {
       const marker = addMarker(current.clickedMapLocation.position, current.clickedMapLocation.name,
         svgIcon(maps, SEARCH_RESULT_MARKER_SVG), 1800,
         (activeMarker) => showLocationInfo(activeMarker, {
-          category: 'OpenStreetMap location',
+          category: 'Selected location',
           name: current.clickedMapLocation!.name,
           address: current.clickedMapLocation!.address,
           imageUrl: current.clickedMapLocation!.imageUrl,

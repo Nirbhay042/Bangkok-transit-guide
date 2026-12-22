@@ -71,6 +71,13 @@
   line-height: 1.7;
 }
 
+.about-page .about-content__feature p + .about-content__feature-details {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid rgb(36 75 67 / 10%);
+  color: #687480;
+}
+
 .about-page .about-content__split {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

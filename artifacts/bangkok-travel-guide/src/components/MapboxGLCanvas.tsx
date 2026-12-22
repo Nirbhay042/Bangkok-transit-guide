@@ -929,7 +929,7 @@ function apply3DOptions(map: MapboxMap, props: RendererProps) {
       }
       map.setConfigProperty('basemap', 'show3dBuildings', props.show3DBuildings);
     } catch {
-      featureNotice = '3D buildings are not available in this Mapbox Studio style.';
+      featureNotice = '3D buildings are not available in this map style.';
     }
   } else if (props.show3DBuildings) {
     const hasBuildings = Boolean(style.sources?.composite);
@@ -950,7 +950,7 @@ function apply3DOptions(map: MapboxMap, props: RendererProps) {
         },
       }, labelLayer);
     } else if (!hasBuildings) {
-      featureNotice = 'This Studio style has no building layer. Choose a Mapbox Standard style for 3D buildings.';
+      featureNotice = 'This style has no building layer. Choose a compatible style for 3D buildings.';
     }
   } else if (map.getLayer(BUILDING_LAYER)) {
     map.removeLayer(BUILDING_LAYER);

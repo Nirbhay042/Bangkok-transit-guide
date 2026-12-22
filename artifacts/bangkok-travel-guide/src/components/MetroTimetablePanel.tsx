@@ -9,6 +9,7 @@ import {
 import { AlertCircle, ArrowRight, ArrowUpDown, CalendarDays, Clock3, ExternalLink, RefreshCw, Search, TrainFront } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageProvider";
 import { metroPageTranslations, metroRouteTranslations } from "../i18n/metroPageTranslations";
+import { metroPublicTimetableTranslations } from "../i18n/metroPublicTimetableTranslations";
 import "./MetroTimetablePanel.css";
 
 const SRT_RED_LINE_ID = "train-srt-red-line";
@@ -70,7 +71,10 @@ function displayFetchedAt(value: string, locale: string): string {
 export function MetroTimetablePanel() {
   const { locale } = useLanguage();
   const t = (source: string) =>
-    metroPageTranslations[locale][source] ?? metroRouteTranslations[locale][source] ?? source;
+    metroPublicTimetableTranslations[locale]?.[source]
+      ?? metroPageTranslations[locale][source]
+      ?? metroRouteTranslations[locale][source]
+      ?? source;
   const today = useMemo(bangkokToday, []);
   const yesterday = useMemo(bangkokYesterday, []);
   const cachedLineCatalog = useMemo(readCachedMetroLines, []);
@@ -194,13 +198,13 @@ export function MetroTimetablePanel() {
         <ul>
           {times.map((train, index) => (
             <li key={`${heading}-${index}-${train.direction}`}>
-              <strong>{train.time ?? t("No published time")}</strong>
+              <strong>{train.time ?? t("Time unavailable")}</strong>
               <span>{train.direction}</span>
               {train.platform !== null && <small>Platform {train.platform}</small>}
             </li>
           ))}
         </ul>
-      ) : <p className="metro-schedule__quiet">{t("No published time")}</p>}
+      ) : <p className="metro-schedule__quiet">{t("Time unavailable")}</p>}
     </section>
   );
 
@@ -210,14 +214,14 @@ export function MetroTimetablePanel() {
         <div className="metro-schedule__title">
           <span className="metro-schedule__icon"><TrainFront size={21} aria-hidden="true" /></span>
           <div>
-            <span className="mini-label">{t("Official rail timetable")}</span>
-            <h2 id="metro-schedule-title">{t("Official rail timetable")}</h2>
+            <span className="mini-label">{t("Rail timetable")}</span>
+            <h2 id="metro-schedule-title">{t("Rail timetable")}</h2>
           </div>
         </div>
-        <span className="metro-schedule__badge">{t("Official timetable · not live")}</span>
+        <span className="metro-schedule__badge">{t("Not a live timetable")}</span>
       </header>
 
-      <div className="metro-schedule__transport-tabs" role="tablist" aria-label={t("Official rail timetable")}>
+      <div className="metro-schedule__transport-tabs" role="tablist" aria-label={t("Rail timetable")}>
         <button
           type="button"
           role="tab"
@@ -241,7 +245,7 @@ export function MetroTimetablePanel() {
       </div>
 
       {transportMode === "train" && (
-          <div className="metro-schedule__service-tabs" role="group" aria-label={t("Official rail timetable")}>
+          <div className="metro-schedule__service-tabs" role="group" aria-label={t("Rail timetable")}>
           <button
             type="button"
             className={trainService === "srt-long-distance" ? "is-active" : ""}
@@ -266,18 +270,18 @@ export function MetroTimetablePanel() {
       {transportMode === "train" && trainService === "srt-long-distance" ? (
         <div className="metro-schedule__source-notice">
           <div>
-            <strong>{t("Official rail timetable")}</strong>
-            <p>{t("The official SRT search opens on its own page; this guide does not copy data behind the operator's browser verification.")}</p>
+            <strong>{t("SRT long-distance timetable")}</strong>
+            <p>{t("Open the SRT timetable separately to view the latest departure details.")}</p>
           </div>
           <a href="https://ttsview.railway.co.th/timetable_modern.php?ln=en" target="_blank" rel="noreferrer">
-            {t("Open official source")}<ExternalLink size={15} aria-hidden="true" />
+            {t("View timetable")}<ExternalLink size={15} aria-hidden="true" />
           </a>
         </div>
       ) : transportMode === "train" && trainService === "airport-rail-link" ? (
         <div className="metro-schedule__source-notice" role="status">
           <div>
-            <strong>{t("Airport Rail Link timetable unavailable")}</strong>
-            <p>{t("No official public schedule is available here, so estimated and third-party times are not shown.")}</p>
+            <strong>{t("Timetable unavailable")}</strong>
+            <p>{t("Timetable details are not currently available here.")}</p>
           </div>
         </div>
       ) : (
@@ -358,8 +362,8 @@ export function MetroTimetablePanel() {
 
           <p className="metro-schedule__limits" data-testid="text-schedule-coverage-note">
             {transportMode === "train" && trainService === "srt-red-line"
-              ? t("Official timetable · not live")
-              : t("Schedule data can change; check the operator source before departure.")}
+              ? t("Not a live timetable")
+              : t("Schedules can change; confirm times before departure.")}
           </p>
 
           {transportMode === "metro" && (
@@ -387,26 +391,26 @@ export function MetroTimetablePanel() {
 
       {linesQuery.isLoading && (
         <div className="metro-schedule__status" role="status">
-          <RefreshCw size={16} className="spin" aria-hidden="true" />{t("Loading official timetable…")}
+          <RefreshCw size={16} className="spin" aria-hidden="true" />{t("Loading timetable…")}
         </div>
       )}
       {linesQuery.isError && (
         <div className="metro-schedule__status metro-schedule__status--error" role="alert">
           <AlertCircle size={17} aria-hidden="true" />
-          <span>{t("Official timetable could not be loaded.")}</span>
+          <span>{t("Timetable could not be loaded.")}</span>
           <button type="button" onClick={() => void linesQuery.refetch()}>{t("Retry")}</button>
         </div>
       )}
 
       {scheduleQuery.isLoading && (
         <div className="metro-schedule__status" role="status">
-          <RefreshCw size={16} className="spin" aria-hidden="true" />{t("Loading official timetable…")}
+          <RefreshCw size={16} className="spin" aria-hidden="true" />{t("Loading timetable…")}
         </div>
       )}
       {scheduleQuery.isError && (
         <div className="metro-schedule__status metro-schedule__status--error" role="alert">
           <AlertCircle size={17} aria-hidden="true" />
-          <span>{t("Official timetable could not be loaded.")}</span>
+          <span>{t("Timetable could not be loaded.")}</span>
           <button type="button" onClick={() => void scheduleQuery.refetch()}>{t("Retry")}</button>
         </div>
       )}
@@ -430,10 +434,10 @@ export function MetroTimetablePanel() {
             <div className="metro-schedule__unavailable" role="status">
               <AlertCircle size={18} aria-hidden="true" />
               <div>
-                <strong>{t("No official timetable data is available for this date.")}</strong>
-                <p>{t("Times are hidden because the published timetable date does not match your selected date.")}</p>
+                <strong>{t("No timetable is available for this date.")}</strong>
+                <p>{t("Times aren't available for the selected date.")}</p>
                 {schedule.scheduleDate && (
-                  <small>{t("Operator timetable date")}: {displayDate(schedule.scheduleDate, locale)}</small>
+                  <small>{t("Timetable date")}: {displayDate(schedule.scheduleDate, locale)}</small>
                 )}
               </div>
             </div>
@@ -457,14 +461,14 @@ export function MetroTimetablePanel() {
                     <div className="metro-schedule__unavailable" role="status">
                       <AlertCircle size={18} aria-hidden="true" />
                       <div>
-                        <strong>{t("No published time")}</strong>
-                        <p>{t("Schedule data can change; check the operator source before departure.")}</p>
+                        <strong>{t("Time unavailable")}</strong>
+                        <p>{t("Schedules can change; confirm times before departure.")}</p>
                       </div>
                     </div>
                   ) : (
                     <p className="metro-schedule__arrival-note">
                       <AlertCircle size={15} aria-hidden="true" />
-                      {t("Exact arrival time isn't published for this trip.")}
+                      {t("Exact arrival time isn't available for this trip.")}
                     </p>
                   )}
                   <div className="metro-schedule__time-grid">
@@ -477,12 +481,12 @@ export function MetroTimetablePanel() {
               {schedule.servicePeriods.length > 0 && (
                 <section className="metro-schedule__frequency">
                   <h3>{t("Service intervals")} · {t(chosenDayIsHoliday ? "Weekend / public holiday" : "Weekday")}</h3>
-                  <p>{t("Operator-published intervals")}</p>
+                  <p>{t("Typical service intervals")}</p>
                   <div className="metro-schedule__periods">
                     {schedule.servicePeriods.map((period) => (
                       <div className="metro-schedule__period" key={period.hours}>
                         <strong>{period.hours}</strong>
-                        <span>{period.intervals.length ? period.intervals.join(" · ") : t("No published time")}</span>
+                        <span>{period.intervals.length ? period.intervals.join(" · ") : t("Time unavailable")}</span>
                       </div>
                     ))}
                   </div>
@@ -492,11 +496,11 @@ export function MetroTimetablePanel() {
           )}
 
           <footer className="metro-schedule__footer">
-            <span>{t("Data fetched")}: {displayFetchedAt(schedule.fetchedAt, locale)}</span>
+            <span>{t("Updated")}: {displayFetchedAt(schedule.fetchedAt, locale)}</span>
             <a href={schedule.sourceUrl} target="_blank" rel="noreferrer noopener">
-              {t("Open official source")}<ExternalLink size={13} aria-hidden="true" />
+              {t("View timetable")}<ExternalLink size={13} aria-hidden="true" />
             </a>
-            <span className="metro-schedule__disclaimer">{t("Schedule data can change; check the operator source before departure.")}</span>
+            <span className="metro-schedule__disclaimer">{t("Schedules can change; confirm times before departure.")}</span>
           </footer>
         </div>
       )}

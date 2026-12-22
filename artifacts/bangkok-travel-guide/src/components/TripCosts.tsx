@@ -104,20 +104,20 @@ export function TripHotelResearch({
               )}
               {option.sourceAmount !== null && option.sourceCurrency && (
                 <small className="trip-hotel-fx">
-                  Source quote checked {option.fxRateDate ?? new Date(option.checkedAt).toLocaleDateString()} · local estimate is approximate.
+                  Checked {option.fxRateDate ?? new Date(option.checkedAt).toLocaleDateString()} · local estimate is approximate.
                 </small>
               )}
               <details>
-                <summary>{isGuideFallback ? "View guide hotel note" : "View source and price notes"}</summary>
+                <summary>{isGuideFallback ? "View guide hotel note" : "View price notes"}</summary>
                 <blockquote>
                   {isGuideFallback
                     ? "This is a curated guide entry. Check the hotel for current prices and availability."
-                    : "The source price is shown as an approximate local-currency conversion. Check the provider for the current amount and dates."}
+                    : "The displayed price is an approximate local-currency conversion. Confirm current prices, dates and availability before booking."}
                 </blockquote>
                 <small>Checked {new Date(option.checkedAt).toLocaleString()}</small>
               </details>
               <a href={option.sourceUrl} target="_blank" rel="noopener noreferrer nofollow">
-                {isGuideFallback ? "Search for this hotel" : "Check with source"} <ExternalLink size={13} aria-hidden="true" />
+                {isGuideFallback ? "Search for this hotel" : "View hotel details"} <ExternalLink size={13} aria-hidden="true" />
               </a>
             </article>
           );
