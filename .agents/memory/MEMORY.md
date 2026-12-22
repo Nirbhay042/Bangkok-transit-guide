@@ -44,3 +44,4 @@
 - [Pagination contracts](pagination-contracts.md) — preserve database timestamp precision in cursors; disambiguate generated path/query export collisions.
 - [Latency boundaries](latency-boundaries.md) — reporting may briefly lag identity changes; public photo browsing must not wait on identity providers.
 - [Automatic local price display](automatic-local-currency.md) — auto-detect hotel currency; Premium shows USD plus an approximate local price; preserve configured checkout charges.
+- [Replit preview DNS failures](replit-preview-dns.md) — when Preview works in Replit but the computer's resolver refuses the `.replit.dev` hostname, compare with public DNS before changing app code.
