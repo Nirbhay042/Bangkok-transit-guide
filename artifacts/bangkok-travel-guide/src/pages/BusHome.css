@@ -1986,3 +1986,98 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
   .btg-journey-results .btg-result__meta button { width: 100%; }
   .btg-journey-results .btg-result__meta button { justify-content: center; }
 }
+.btg-transfer-suggestions {
+  display: grid;
+  gap: 16px;
+  margin-top: 18px;
+}
+.btg-transfer-suggestions__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.btg-transfer-suggestions__heading h2 {
+  margin: 4px 0 6px;
+  color: var(--bus-ink);
+  font-size: clamp(18px, 2.4vw, 24px);
+}
+.btg-transfer-suggestions__heading p {
+  max-width: 650px;
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.btg-transfer-suggestions__list { display: grid; gap: 12px; }
+.btg-transfer-suggestion {
+  display: grid;
+  gap: 12px;
+  padding: 17px;
+  border: 1px solid #dce5f1;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 24px #173b6710;
+}
+.btg-transfer-suggestion__label {
+  color: #1769dc;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.btg-transfer-suggestion__journey,
+.btg-transfer-suggestion__routes,
+.btg-transfer-suggestion__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.btg-transfer-suggestion__journey > div { display: grid; min-width: 0; gap: 4px; }
+.btg-transfer-suggestion__journey small {
+  color: #73839a;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+.btg-transfer-suggestion__journey strong {
+  color: #122744;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.btg-transfer-suggestion__journey > svg { flex: none; color: #8091a8; }
+.btg-transfer-suggestion__routes {
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid #edf1f6;
+  color: #52647d;
+  font-size: 11px;
+}
+.btg-transfer-suggestion__routes > svg { flex: none; color: #8d9ab0; }
+.btg-transfer-suggestion__routes b { color: #122744; }
+.btg-transfer-suggestion__actions { flex-wrap: wrap; }
+.btg-transfer-suggestion__actions button {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid #d6e2f2;
+  border-radius: 9px;
+  background: #f8fbff;
+  color: #1558a6;
+  font-size: 11px;
+  font-weight: 750;
+}
+.btg-transfer-suggestion__actions button:hover { background: #eaf2ff; }
+@media (max-width: 600px) {
+  .btg-transfer-suggestions__heading { align-items: flex-start; }
+  .btg-transfer-suggestion { gap: 10px; padding: 13px; }
+  .btg-transfer-suggestion__journey { align-items: flex-start; gap: 7px; }
+  .btg-transfer-suggestion__journey > div { flex: 1; }
+  .btg-transfer-suggestion__journey > svg { width: 13px; margin-top: 18px; }
+  .btg-transfer-suggestion__journey strong { font-size: 11px; overflow-wrap: anywhere; }
+  .btg-transfer-suggestion__routes { gap: 7px; font-size: 10px; }
+  .btg-transfer-suggestion__actions { align-items: stretch; }
+  .btg-transfer-suggestion__actions button { flex: 1; justify-content: center; }
+}

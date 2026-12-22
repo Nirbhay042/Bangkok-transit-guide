@@ -32,6 +32,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
     'Get Premium for unlimited Metro calculations': '开通 Premium，享受不限次数的地铁计算',
     'Your daily Metro limit could not be checked. Check your connection and try again.': '无法检查今日地铁使用额度。请检查网络连接后重试。',
     Retry: '重试',
+    'Metro route and fare calculations are currently unlimited.': '目前地铁路线和票价计算不限次数。',
   },
   hi: {
     'Offline mode': 'ऑफ़लाइन मोड',
@@ -64,6 +65,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
     'Get Premium for unlimited Metro calculations': 'असीमित मेट्रो गणनाओं के लिए Premium लें',
     'Your daily Metro limit could not be checked. Check your connection and try again.': 'आज की मेट्रो सीमा जाँची नहीं जा सकी। इंटरनेट जाँचकर फिर कोशिश करें।',
     Retry: 'फिर कोशिश करें',
+    'Metro route and fare calculations are currently unlimited.': 'Metro रूट और किराया गणनाएँ अभी असीमित हैं।',
   },
   ru: {
     'Offline mode': 'Офлайн-режим',
@@ -96,6 +98,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
     'Get Premium for unlimited Metro calculations': 'Оформите Premium для неограниченных расчётов метро',
     'Your daily Metro limit could not be checked. Check your connection and try again.': 'Не удалось проверить дневной лимит метро. Проверьте подключение и повторите попытку.',
     Retry: 'Повторить',
+    'Metro route and fare calculations are currently unlimited.': 'Расчёты маршрутов и тарифов Metro сейчас не ограничены.',
   },
   vi: {
     'Offline mode': 'Chế độ ngoại tuyến',
@@ -128,6 +131,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
     'Get Premium for unlimited Metro calculations': 'Dùng Premium để tính Metro không giới hạn',
     'Your daily Metro limit could not be checked. Check your connection and try again.': 'Không thể kiểm tra hạn mức Metro hôm nay. Hãy kiểm tra kết nối rồi thử lại.',
     Retry: 'Thử lại',
+    'Metro route and fare calculations are currently unlimited.': 'Hiện không giới hạn số lần tính tuyến và giá vé Metro.',
   },
   ko: {
     'Offline mode': '오프라인 모드',
@@ -160,6 +164,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
     'Get Premium for unlimited Metro calculations': '무제한 Metro 계산을 이용하려면 Premium을 구독하세요',
     'Your daily Metro limit could not be checked. Check your connection and try again.': '오늘의 Metro 한도를 확인할 수 없습니다. 연결을 확인한 뒤 다시 시도하세요.',
     Retry: '다시 시도',
+    'Metro route and fare calculations are currently unlimited.': '현재 Metro 경로 및 요금 계산은 무제한입니다.',
   },
   'zh-TW': {
     'Offline mode': '離線模式',
@@ -192,6 +197,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
     'Get Premium for unlimited Metro calculations': '訂閱 Premium，享受不限次數的地鐵計算',
     'Your daily Metro limit could not be checked. Check your connection and try again.': '無法檢查今日地鐵使用額度。請檢查網路連線後重試。',
     Retry: '重試',
+    'Metro route and fare calculations are currently unlimited.': '目前 Metro 路線與票價計算不限次數。',
   },
   id: {
     'Offline mode': 'Mode offline',
@@ -224,6 +230,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
     'Get Premium for unlimited Metro calculations': 'Dapatkan Premium untuk perhitungan Metro tanpa batas',
     'Your daily Metro limit could not be checked. Check your connection and try again.': 'Batas Metro harian tidak dapat diperiksa. Periksa koneksi lalu coba lagi.',
     Retry: 'Coba lagi',
+    'Metro route and fare calculations are currently unlimited.': 'Perhitungan rute dan tarif Metro saat ini tidak dibatasi.',
   },
   ja: {
     'Offline mode': 'オフラインモード',
@@ -256,6 +263,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
     'Get Premium for unlimited Metro calculations': 'PremiumでMetro計算を無制限に利用',
     'Your daily Metro limit could not be checked. Check your connection and try again.': '本日のMetro利用上限を確認できません。接続を確認して再試行してください。',
     Retry: '再試行',
+    'Metro route and fare calculations are currently unlimited.': '現在、Metroのルートと運賃の計算回数に制限はありません。',
   },
   'en-GB': {
     'Offline mode': 'Offline mode',
@@ -288,6 +296,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
     'Get Premium for unlimited Metro calculations': 'Get Premium for unlimited Metro calculations',
     'Your daily Metro limit could not be checked. Check your connection and try again.': 'Your daily Metro limit could not be checked. Check your connection and try again.',
     Retry: 'Retry',
+    'Metro route and fare calculations are currently unlimited.': 'Metro route and fare calculations are currently unlimited.',
   },
   de: {
     'Offline mode': 'Offline-Modus',
@@ -320,6 +329,7 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
     'Get Premium for unlimited Metro calculations': 'Mit Premium Metro unbegrenzt berechnen',
     'Your daily Metro limit could not be checked. Check your connection and try again.': 'Das tägliche Metro-Limit konnte nicht geprüft werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.',
     Retry: 'Erneut versuchen',
+    'Metro route and fare calculations are currently unlimited.': 'Metro-Routen- und Fahrpreisberechnungen sind derzeit unbegrenzt.',
   },
   th: {
     'Offline mode': 'โหมดออฟไลน์',
@@ -352,5 +362,6 @@ export const metroFieldTranslations: Record<AppLocale, Record<string, string>> =
     'Get Premium for unlimited Metro calculations': 'สมัคร Premium เพื่อคำนวณรถไฟฟ้าได้ไม่จำกัด',
     'Your daily Metro limit could not be checked. Check your connection and try again.': 'ตรวจสอบโควตารถไฟฟ้าประจำวันไม่ได้ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง',
     Retry: 'ลองอีกครั้ง',
+    'Metro route and fare calculations are currently unlimited.': 'ขณะนี้การคำนวณเส้นทางและค่าโดยสาร Metro ไม่มีข้อจำกัด',
   },
 };

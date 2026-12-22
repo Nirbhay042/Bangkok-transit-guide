@@ -508,6 +508,16 @@
   font: 500 10px/1.4 var(--app-font-sans, sans-serif);
 }
 
+.metro-route-itinerary__transfer-note {
+  margin: 8px 0 0 13px;
+  padding: 8px 10px;
+  border-left: 3px solid #607089;
+  border-radius: 0 7px 7px 0;
+  background: #f2f5f9;
+  color: #35465a;
+  font: 600 10px/1.5 var(--app-font-sans, sans-serif);
+}
+
 .metro-route-itinerary__transfer {
   display: grid;
   grid-template-columns: 22px minmax(0, 1fr) auto;

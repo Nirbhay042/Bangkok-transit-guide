@@ -11065,6 +11065,29 @@ main[style*="min-height: 100dvh"] {
 .planner-shell.trip-planner-page--signed-in .trip-builder-aside-card li { color: #2d405f; }
 .planner-shell.trip-planner-page--signed-in .trip-builder-aside-card li svg { color: #4861c9; }
 .planner-shell.trip-planner-page--signed-in .trip-builder-actions > span { color: #617184; }
+.planner-shell.trip-planner-page--signed-in .trip-planner-error {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 13px;
+  border: 1px solid #e5bfd5;
+  border-radius: 12px;
+  background: #fff5fa;
+}
+.planner-shell.trip-planner-page--signed-in .trip-planner-error .form-error {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.planner-shell.trip-planner-page--signed-in .trip-planner-error__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.planner-shell.trip-planner-page--signed-in .trip-planner-error__actions button {
+  min-height: 40px;
+}
 .planner-shell.trip-planner-page--signed-in .trip-list-heading { border-bottom-color: #d2dfd8; }
 .planner-shell.trip-planner-page--signed-in .trip-list-heading h2 { color: #1c2a3d; }
 .planner-shell.trip-planner-page--signed-in .trip-list-heading-actions > span {

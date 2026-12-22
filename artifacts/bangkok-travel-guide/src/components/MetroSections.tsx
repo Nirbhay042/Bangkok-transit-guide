@@ -14,7 +14,11 @@ import {
 import { createPortal } from 'react-dom';
 import { Link } from 'wouter';
 import { WifiOff } from 'lucide-react';
-import { recordMetroCalculationUsage } from '@workspace/api-client-react';
+import {
+  getGetSubscriptionAccessPolicyQueryKey,
+  recordMetroCalculationUsage,
+  useGetSubscriptionAccessPolicy,
+} from '@workspace/api-client-react';
 import { AppShell } from './AppShell';
 import { SeoFaqSection } from './SeoFaqSection';
 import { useLanguage } from '../i18n/LanguageProvider';
@@ -39,12 +43,14 @@ import { MetroSchematicMap } from './MetroSchematicMap';
 import { PremiumUnlockDialog, type LockedPremiumItem } from './PremiumUnlock';
 import {
   findStitchedRoute,
+  findStitchedRouteByLineGroups,
   findWorkbookRouteOnStitchedMap,
   getStationAnchor,
   isStationOnStitchedMap,
   listStationAnchors,
   type RouteEdge,
 } from '../lib/stitched-map-route';
+import { isSameMetroItinerary } from '../lib/metro-itinerary-alignment';
 import { calculateMetroAdultFare } from '../lib/metro-fares';
 import { useAuth } from '../lib/auth-client';
 import './MetroSections.css';
@@ -130,6 +136,7 @@ type ViaRouteLeg = {
   color: string;
   stops: ViaRouteStop[];
   transferAt?: string;
+  transferNote?: string;
 };
 
 function getViaLineDetails(lineName: string, colorFallback?: string) {
@@ -176,12 +183,34 @@ function getWorkbookViaLegs(
   return legs;
 }
 
-function getMapViaLegs(route: RouteEdge[], fromStation: string, toStation: string): ViaRouteLeg[] {
+function getMapViaLegs(
+  route: RouteEdge[],
+  fromStation: string,
+  toStation: string,
+  destinationLines: TransitLine[] = [],
+): ViaRouteLeg[] {
   const legs: ViaRouteLeg[] = [];
   let currentLeg: ViaRouteLeg | null = null;
 
   for (const edge of route) {
     if (edge.line === 'transfer') {
+      const isAirportRailToMrtConnection = (
+        normalizeStationName(edge.from) === normalizeStationName('Makkasan')
+        && normalizeStationName(edge.to) === normalizeStationName('Phetchaburi')
+      ) || (
+        normalizeStationName(edge.from) === normalizeStationName('Phetchaburi')
+        && normalizeStationName(edge.to) === normalizeStationName('Makkasan')
+      );
+      if (currentLeg && isAirportRailToMrtConnection) {
+        currentLeg.transferNote = 'Use the walkway between Makkasan Airport Rail Link station and Phetchaburi MRT.';
+      } else if (!currentLeg && legs.length === 0 && isAirportRailToMrtConnection) {
+        legs.push({
+          lineName: 'Walk connection',
+          color: '#607089',
+          stops: [{ name: edge.from }, { name: edge.to }],
+          transferNote: 'Use the walkway between Makkasan Airport Rail Link station and Phetchaburi MRT.',
+        });
+      }
       if (currentLeg) {
         const lastStop = currentLeg.stops[currentLeg.stops.length - 1];
         if (lastStop && normalizeStationName(lastStop.name) === normalizeStationName(edge.from)) {
@@ -207,11 +236,26 @@ function getMapViaLegs(route: RouteEdge[], fromStation: string, toStation: strin
     }
   }
 
+  const lastEdge = route.at(-1);
   const finalLeg = legs[legs.length - 1];
-  if (finalLeg) {
+  if (finalLeg && lastEdge?.line !== 'transfer') {
     const lastStop = finalLeg.stops[finalLeg.stops.length - 1];
     if (!lastStop || normalizeStationName(lastStop.name) !== normalizeStationName(toStation)) {
       finalLeg.stops.push({ name: toStation });
+    }
+  }
+  if (
+    lastEdge?.line === 'transfer'
+    && normalizeStationName(lastEdge.to) === normalizeStationName(toStation)
+  ) {
+    const lastRailLine = [...route].reverse().find((edge) => edge.line !== 'transfer')?.line;
+    const terminalLine = destinationLines.find((line) => line.name !== getViaLineDetails(lastRailLine ?? '').name);
+    if (terminalLine) {
+      legs.push({
+        lineName: terminalLine.name,
+        color: terminalLine.color,
+        stops: [{ name: toStation }],
+      });
     }
   }
   return legs;
@@ -441,6 +485,13 @@ function endpointPopupPlacement(
 export function MetroSections({ section }: { section: MetroSection }) {
   const { locale } = useLanguage();
   const { userId } = useAuth();
+  const subscriptionAccessPolicy = useGetSubscriptionAccessPolicy({
+    query: {
+      queryKey: getGetSubscriptionAccessPolicyQueryKey(),
+      staleTime: 30_000,
+      refetchOnWindowFocus: true,
+    },
+  });
   const offlineText = (source: string) => metroFieldTranslations[locale]?.[source] ?? source;
   const routeMaskId = `metro-route-reveal-${useId().replace(/:/g, '')}`;
   const mapViewportRef = useRef<HTMLDivElement>(null);
@@ -587,15 +638,44 @@ export function MetroSections({ section }: { section: MetroSection }) {
         data.toLine,
         data.intermediatePath,
       );
-      const inferredRoute = mappedRoute?.length
+      const workbookLegs = getWorkbookViaLegs(data, selectedFrom.name, selectedTo.name);
+      const mappedLegs = mappedRoute?.length
+        ? getMapViaLegs(mappedRoute, selectedFrom.name, selectedTo.name, selectedTo.lines)
+        : [];
+      const startsAtSelectedStation = Boolean(
+        mappedRoute?.length
+        && normalizeStationName(mappedRoute[0]!.from) === normalizeStationName(selectedFrom.name),
+      );
+      const endsAtSelectedStation = Boolean(
+        mappedRoute?.length
+        && normalizeStationName(mappedRoute.at(-1)!.to) === normalizeStationName(selectedTo.name),
+      );
+      const mappedItineraryMatches = Boolean(
+        mappedRoute?.length
+        && startsAtSelectedStation
+        && endsAtSelectedStation
+        && isSameMetroItinerary(workbookLegs, mappedLegs),
+      );
+      const routeLines = [
+        data.fromLine,
+        ...data.intermediatePath.flatMap((step) => step.transferToLine ? [step.transferToLine] : []),
+        data.toLine,
+      ].filter((line, index, lines) => index === 0 || line !== lines[index - 1]);
+      const groupedRoute = mappedItineraryMatches || !routeLines.length
         ? null
-        : findStitchedRoute(selectedFrom.name, selectedTo.name);
-      const route = mappedRoute?.length ? mappedRoute : inferredRoute;
+        : findStitchedRouteByLineGroups(selectedFrom.name, selectedTo.name, {
+          lineGroups: routeLines.map((line) => [line]),
+          transferStations: Array.from({ length: Math.max(0, routeLines.length - 1) }, () => null),
+        });
+      const inferredRoute = mappedItineraryMatches
+        ? null
+        : groupedRoute ?? findStitchedRoute(selectedFrom.name, selectedTo.name);
+      const route = mappedItineraryMatches ? mappedRoute : inferredRoute;
       const fare = calculateMetroAdultFare(route);
       return {
         data,
         route,
-        inferred: !mappedRoute?.length && Boolean(inferredRoute?.length),
+        inferred: !mappedItineraryMatches && Boolean(inferredRoute?.length),
         fare: fare?.status === 'available' ? fare.total : Number.POSITIVE_INFINITY,
       };
     });
@@ -617,18 +697,27 @@ export function MetroSections({ section }: { section: MetroSection }) {
       .join(' → ')
     : '';
   const viaRouteLegs = useMemo(() => {
-    if (!selectedRouteData) return [];
-    return isInferredRoute && route?.length
-      ? getMapViaLegs(route, selectedFrom?.name ?? selectedRouteData.from, selectedTo?.name ?? selectedRouteData.to)
-      : getWorkbookViaLegs(
-        selectedRouteData,
-        selectedFrom?.name ?? selectedRouteData.from,
-        selectedTo?.name ?? selectedRouteData.to,
-      );
-  }, [selectedRouteData, isInferredRoute, route, selectedFrom?.name, selectedTo?.name]);
+    if (!selectedRouteData || !route?.length) return [];
+    return getMapViaLegs(
+      route,
+      selectedFrom?.name ?? selectedRouteData.from,
+      selectedTo?.name ?? selectedRouteData.to,
+      selectedTo?.lines,
+    );
+  }, [selectedRouteData, route, selectedFrom?.name, selectedTo?.name]);
   const viaStopCount = isInferredRoute
-    ? viaRouteLegs.reduce((count, leg) => count + leg.stops.length, 0)
+    ? new Set(
+      viaRouteLegs.flatMap((leg) => leg.stops.map((stop) => normalizeStationName(stop.name)))
+        .filter((name) => (
+          name !== normalizeStationName(selectedFrom?.name ?? selectedRouteData?.from ?? '')
+          && name !== normalizeStationName(selectedTo?.name ?? selectedRouteData?.to ?? '')
+        )),
+    ).size
     : selectedRouteData?.intermediateCount ?? 0;
+  const displayedTransferCount = isInferredRoute && route
+    ? route.filter((edge) => edge.line === 'transfer').length
+    : selectedRouteData?.transfers ?? null;
+  const hasUnmeasuredWalkingConnection = viaRouteLegs.some((leg) => leg.lineName === 'Walk connection');
   const routeStationNames = useMemo(() => {
     const names = new Set<string>();
     route?.forEach((edge) => {
@@ -640,16 +729,29 @@ export function MetroSections({ section }: { section: MetroSection }) {
   const routeOverlaySegments = useMemo(() => getRouteOverlaySegments(route), [route]);
   const verticalRouteLegs = useMemo(() => getVerticalRouteLegs(route), [route]);
   const displayedRouteLegs = useMemo(() => {
-    return route ? verticalRouteLegs : [];
-  }, [route, verticalRouteLegs]);
+    if (!route) return [];
+    const lastEdge = route.at(-1);
+    if (lastEdge?.line !== 'transfer'
+      || normalizeStationName(lastEdge.to) !== normalizeStationName(selectedTo?.name ?? '')) {
+      return verticalRouteLegs;
+    }
+    const lastRailLine = [...route].reverse().find((edge) => edge.line !== 'transfer')?.line;
+    const terminalLine = selectedTo?.lines.find((line) => (
+      line.name !== getViaLineDetails(lastRailLine ?? '').name
+    ));
+    if (!terminalLine) return verticalRouteLegs;
+    return [{ line: terminalLine.name, color: terminalLine.color }, ...verticalRouteLegs];
+  }, [route, selectedTo?.name, selectedTo?.lines, verticalRouteLegs]);
   const selectedFare = calculateMetroAdultFare(route);
   const routeMetricLabels = {
     distance: mapUiTranslations[locale].Distance ?? 'Distance',
-    time: mapUiTranslations[locale]['Estimated time'] ?? 'Estimated time',
+    time: hasUnmeasuredWalkingConnection
+      ? 'Rail time (walk excluded)'
+      : mapUiTranslations[locale]['Estimated time'] ?? 'Estimated time',
     unavailable: metroFieldTranslations[locale]['Not provided'] ?? 'Not provided',
   };
   const routeSheetLabels = {
-    time: mapUiTranslations[locale].Time ?? 'Time',
+    time: hasUnmeasuredWalkingConnection ? 'Rail time (walk excluded)' : mapUiTranslations[locale].Time ?? 'Time',
     fare: mapUiTranslations[locale].Fare ?? 'Fare',
     adultFare: mapUiTranslations[locale]['Adult one-way fare'] ?? 'Adult one-way fare',
     estimatedFare: metroFieldTranslations[locale]['Estimated fare'] ?? 'Estimated fare',
@@ -700,7 +802,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
       estimatedFareLabel: routeSheetLabels.estimatedFare,
       distance: compactRouteDistance,
       time: compactRouteTime,
-      transferCount: selectedRouteData?.transfers ?? null,
+      transferCount: displayedTransferCount,
       hasWorkbookRoute: Boolean(selectedRouteData),
       routeMapAvailable: Boolean(route?.length),
       isInferredRoute,
@@ -760,6 +862,27 @@ export function MetroSections({ section }: { section: MetroSection }) {
       return () => { active = false; };
     }
 
+    if (subscriptionAccessPolicy.data?.enabled === false) {
+      quotaRequestRef.current = null;
+      setRouteDataLoading(false);
+      setRouteQuota({
+        pairKey: routePairKey,
+        status: 'allowed',
+        used: 0,
+        limit: subscriptionAccessPolicy.data.freeLimits.metroCalculationsPerDay,
+        remaining: null,
+        premium: false,
+      });
+      return () => { active = false; };
+    }
+
+    if (!subscriptionAccessPolicy.data) {
+      const isCheckingPolicy = subscriptionAccessPolicy.isLoading || subscriptionAccessPolicy.isFetching;
+      setRouteDataLoading(isCheckingPolicy);
+      setRouteQuota({ pairKey: routePairKey, status: isCheckingPolicy ? 'checking' : 'error' });
+      return () => { active = false; };
+    }
+
     let requestId = quotaRequestRef.current?.pairKey === routePairKey
       && quotaRequestRef.current.userId === (userId ?? null)
       ? quotaRequestRef.current.requestId
@@ -771,8 +894,11 @@ export function MetroSections({ section }: { section: MetroSection }) {
 
     setRouteDataLoading(true);
     setRouteQuota({ pairKey: routePairKey, status: 'checking' });
-    void recordMetroCalculationUsage({ requestId })
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 10_000);
+    void recordMetroCalculationUsage({ requestId }, { signal: controller.signal })
       .then((usage) => {
+        window.clearTimeout(timeoutId);
         if (!active) return;
         setRouteQuota({
           pairKey: routePairKey,
@@ -793,12 +919,26 @@ export function MetroSections({ section }: { section: MetroSection }) {
         setRouteDataLoading(false);
       })
       .catch(() => {
+        window.clearTimeout(timeoutId);
         if (!active) return;
         setRouteQuota({ pairKey: routePairKey, status: 'error' });
         setRouteDataLoading(false);
       });
-    return () => { active = false; };
-  }, [selectedFrom, selectedTo, hasAvailableMapRoute, isOnline, routePairKey, quotaRetry, userId]);
+    return () => {
+      active = false;
+      window.clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, [
+    selectedFrom,
+    selectedTo,
+    hasAvailableMapRoute,
+    isOnline,
+    routePairKey,
+    quotaRetry,
+    userId,
+    subscriptionAccessPolicy.data,
+  ]);
 
   function selectFromStation(station: Station | null) {
     setSelectedFrom(station);
@@ -1306,9 +1446,34 @@ export function MetroSections({ section }: { section: MetroSection }) {
               <p className="metro-route-data-status" role="status">Checking today’s Metro route limit…</p>
             )}
             {routeQuota?.pairKey === routePairKey && routeQuota.status === 'error' && (
-              <p className="metro-route-data-status is-error" role="alert">
-                {offlineText('Your daily Metro limit could not be checked. Check your connection and try again.')}
-              </p>
+              <div className="metro-route-data-status is-error" role="alert">
+                <span>{offlineText('Your daily Metro limit could not be checked. Check your connection and try again.')}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void subscriptionAccessPolicy.refetch();
+                    setQuotaRetry((retry) => retry + 1);
+                  }}
+                  data-testid="button-retry-metro-limit"
+                >
+                  {offlineText('Retry')}
+                </button>
+              </div>
+            )}
+            {routeQuota?.pairKey === routePairKey
+              && routeQuota.status === 'allowed'
+              && !routeQuota.premium
+              && (
+                <p className="metro-route-data-status" role="status" data-testid="metro-free-calculations-remaining">
+                  {routeQuota.remaining === null
+                    ? offlineText('Metro route and fare calculations are currently unlimited.')
+                    : routeQuota.remaining === 0
+                      ? offlineText('You’ve used all {{0}} free Metro calculations for today. Your limit resets at Bangkok midnight.')
+                        .replace('{{0}}', String(routeQuota.limit ?? 0))
+                      : offlineText('You have {{0}} of {{1}} free Metro calculations left today.')
+                        .replace('{{0}}', String(routeQuota.remaining ?? 0))
+                        .replace('{{1}}', String(routeQuota.limit ?? 0))}
+                </p>
             )}
             {selectedFrom && selectedTo && !routeDataLoading && route && (
               <MobileRouteSheetPlacement>
@@ -1419,7 +1584,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       )}
                       {isInferredRoute && selectedRouteData && (
                         <p className="metro-offline-note" role="status" data-testid="metro-route-inferred">
-                          The highlighted path is inferred from the map network. Fare is calculated for the displayed path; distance and time may differ.
+                          The highlighted path is inferred from the map network. Fare is calculated for the displayed path; distance and time may differ. Any walking connection is listed separately and its duration is not included.
                         </p>
                       )}
                       <dl className="metro-route-metrics" data-testid="metro-route-metrics">
@@ -1452,9 +1617,9 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       {selectedRouteData && (
                         <>
                           <p className="metro-route-source-description" data-testid="metro-route-counts">
-                            {selectedRouteData.transfers} transfers · {selectedRouteData.intermediateCount} intermediate stops
+                            {displayedTransferCount ?? 0} {displayedTransferCount === 1 ? 'transfer' : 'transfers'} · {viaStopCount} intermediate {viaStopCount === 1 ? 'stop' : 'stops'}
                           </p>
-                          <section className="metro-route-itinerary" data-testid="metro-route-itinerary" aria-label="Complete station sequence by metro line">
+                          <section className="metro-route-itinerary" data-testid="metro-route-itinerary" aria-label="Complete station sequence and transfers">
                             <div className="metro-route-itinerary__heading">
                               <strong>{isInferredRoute ? 'Map path by line' : 'Complete station sequence'}</strong>
                               <span>{viaStopCount} intermediate {viaStopCount === 1 ? 'stop' : 'stops'}</span>
@@ -1506,7 +1671,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
                                             <>
                                               <span className="metro-route-itinerary__stop-dot" aria-hidden="true" />
                                               <span className="metro-route-itinerary__stop-name">{firstStop.name}</span>
-                                              <small>Start</small>
+                                              <small>{index === 0 ? 'Start' : 'Transfer stop'}</small>
                                             </>
                                           )}
                                         </li>
@@ -1539,6 +1704,11 @@ export function MetroSections({ section }: { section: MetroSection }) {
                                         </li>
                                       )}
                                     </ol>
+                                    {leg.transferNote && (
+                                      <p className="metro-route-itinerary__transfer-note" role="note">
+                                        {leg.transferNote}
+                                      </p>
+                                    )}
                                     {leg.transferAt && index < viaRouteLegs.length - 1 && (
                                       <div className="metro-route-itinerary__transfer">
                                         <span className="metro-route-itinerary__transfer-icon" aria-hidden="true">↕</span>

@@ -28,6 +28,7 @@ import { Form } from "../components/ui/form";
 import { TripLocationSearch } from "../components/TripLocationSearch";
 import { useAuth } from "../lib/auth-client";
 import { createGuestTrip, readGuestTrips, type GuestTrip } from "../lib/guestTrips";
+import { createBasicTripDays } from "../lib/basic-trip-draft";
 
 const plannerSchema = z.object({
   tripTitle: z.string().trim().max(120, "Trip names can be up to 120 characters."),
@@ -51,6 +52,13 @@ const plannerSchema = z.object({
 
 type PlannerValues = z.infer<typeof plannerSchema>;
 type DestinationRow = { key: string; location: TripPlannerLocation | null };
+type FailedPlanRequest = {
+  values: PlannerValues;
+  origin: TripPlannerLocation;
+  destinations: TripPlannerLocation[];
+  interests: string[];
+  plannerContext: TripPlannerContext;
+};
 
 const suggestedInterests = [
   "Temples & history",
@@ -111,6 +119,7 @@ export default function Trips() {
   });
   const [showCreate, setShowCreate] = useState(true);
   const [planError, setPlanError] = useState("");
+  const [failedPlanRequest, setFailedPlanRequest] = useState<FailedPlanRequest | null>(null);
   const [locationError, setLocationError] = useState("");
   const [interestOpen, setInterestOpen] = useState(false);
   const interestFieldRef = useRef<HTMLDivElement>(null);
@@ -223,6 +232,13 @@ export default function Trips() {
       travelStyle: values.style,
       interests,
     };
+    setFailedPlanRequest({
+      values,
+      origin,
+      destinations: selectedDestinations,
+      interests,
+      plannerContext,
+    });
     generate.mutate(
       {
         data: {
@@ -236,6 +252,7 @@ export default function Trips() {
       },
       {
         onSuccess: (plan) => {
+          setFailedPlanRequest(null);
           const savedPlannerContext = {
             ...plannerContext,
             hotelOptions: plan.hotelOptions,
@@ -259,6 +276,7 @@ export default function Trips() {
           if (!isSignedIn) {
             const trip = createGuestTrip(title, days.length ? days : [emptyDay(0)]);
             if (!trip) {
+              setFailedPlanRequest(null);
               setPlanError("Your plan is ready, but this browser could not save it. Check available device storage and try again.");
               return;
             }
@@ -283,6 +301,48 @@ export default function Trips() {
           );
         },
         onError: () => setPlanError("The planner could not make a route just now. You can still start with a blank itinerary."),
+      },
+    );
+  }
+
+  function createBasicDraft() {
+    if (!failedPlanRequest) return;
+    const { values, origin: selectedOrigin, destinations } = failedPlanRequest;
+    const title = values.tripTitle.trim() || "Bangkok trip";
+    const plannerContext: TripPlannerContext = {
+      ...failedPlanRequest.plannerContext,
+      hotelOptions: [],
+      hotelResearchStatus: "unavailable",
+    };
+    const days: TripDay[] = createBasicTripDays(selectedOrigin, destinations, values.planDays)
+      .map((day, index) => ({
+        ...day,
+        id: `day-${index + 1}-${Date.now()}`,
+        ...(index === 0 ? { plannerContext } : {}),
+      }));
+
+    setPlanError("");
+    setFailedPlanRequest(null);
+    if (!isSignedIn) {
+      const trip = createGuestTrip(title, days);
+      if (!trip) {
+        setPlanError("This browser could not save your basic draft. Check available device storage and try again.");
+        return;
+      }
+      setGuestTrips(readGuestTrips());
+      navigate(`/plan-a-trip/${trip.id}`);
+      return;
+    }
+
+    createTrip.reset();
+    createTrip.mutate(
+      { data: { title, days } },
+      {
+        onSuccess: (trip) => {
+          cache.invalidateQueries({ queryKey: getListTripsQueryKey() });
+          navigate(`/plan-a-trip/${trip.id}`);
+        },
+        onError: () => setPlanError("We could not save the basic draft. Please try again."),
       },
     );
   }
@@ -502,7 +562,31 @@ export default function Trips() {
                   </div>
                 </aside>
               </div>
-              {planError && <p className="form-error" role="alert">{planError}</p>}
+              {planError && <div className="trip-planner-error">
+                <p className="form-error" role="alert">{planError}</p>
+                {failedPlanRequest && (
+                  <div className="trip-planner-error__actions">
+                    <button
+                      className="button-primary"
+                      type="button"
+                      disabled={generate.isPending || createTrip.isPending}
+                      onClick={() => { void plannerForm.handleSubmit(makePlan)(); }}
+                      data-testid="button-retry-trip-plan"
+                    >
+                      Try again
+                    </button>
+                    <button
+                      className="button-secondary"
+                      type="button"
+                      disabled={createTrip.isPending || generate.isPending}
+                      onClick={createBasicDraft}
+                      data-testid="button-create-basic-trip-draft"
+                    >
+                      Use a basic draft
+                    </button>
+                  </div>
+                )}
+              </div>}
               {createTrip.isError && !planError && (
                 <p className="form-error" role="alert">We could not create this trip just now. Please try again.</p>
               )}
