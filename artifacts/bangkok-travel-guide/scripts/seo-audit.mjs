@@ -130,6 +130,15 @@ for (const route of ['/guide/restaurants', '/bus', '/guide/metro', '/guide/metro
 if (sitemapPaths.has('/plan-a-trip')) {
   throw new Error('The admin-only trip planner must not appear in the public sitemap.');
 }
+for (const route of ['/plan-a-trip', '/photos', '/admin', '/moderation', '/profile', '/settings', '/notifications']) {
+  const html = await readFile(path.join(outputRoot, route.slice(1), 'index.html'), 'utf8');
+  if (!/name="robots" content="noindex,follow"/i.test(html)) {
+    throw new Error(`A non-public account or admin page must be noindex: ${route}`);
+  }
+  if (sitemapPaths.has(route)) {
+    throw new Error(`A non-public account or admin page must not appear in the sitemap: ${route}`);
+  }
+}
 const areaGuideSlugs = ['siam', 'sukhumvit', 'silom', 'asok', 'chatuchak', 'pratunam', 'riverside', 'thonglor'];
 for (const slug of areaGuideSlugs) {
   const route = `/guide/areas/${slug}`;

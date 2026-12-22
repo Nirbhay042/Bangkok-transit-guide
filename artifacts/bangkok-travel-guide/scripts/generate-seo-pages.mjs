@@ -354,7 +354,22 @@ try {
       }
     }
   }
-  const privatePaths = ['/sign-in', '/sign-up', '/profile', '/settings', '/notifications', '/moderation', '/admin', '/community', '/photos', '/shared-trips', '/subscribe'];
+  const privatePaths = [...new Set([
+    ...SEO_PAGES
+      .filter((page) => page.indexable === false)
+      .map((page) => page.path),
+    '/sign-in',
+    '/sign-up',
+    '/profile',
+    '/settings',
+    '/notifications',
+    '/moderation',
+    '/admin',
+    '/community',
+    '/photos',
+    '/shared-trips',
+    '/subscribe',
+  ])];
 
   for (const page of pages) {
     const canonicalUrl = canonicalUrlForPath(page.canonicalPath);
