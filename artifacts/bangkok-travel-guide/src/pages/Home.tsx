@@ -69,6 +69,17 @@ const embeddedHomeHtml = sourceHtml
     'Bangkok Travel & <br class="hidden sm:inline"/><span class="bg-gradient-to-r from-blue-400 via-pink-400 to-purple-400 bg-clip-text text-transparent">Transit Planner</span>',
   )
   .replaceAll('About Bangkok Transit Planner', 'About Bangkok Transit Guide')
+  .replaceAll('18,336', '28,116')
+  .replaceAll('verified transit routes', 'verified transit fare pairs')
+  .replace(
+    /Full coverage across 28,116 route pairs\. Includes BTS, MRT Blue, Purple, Pink, Yellow, SRT Red Lines, Gold Line & ARL\./,
+    'Includes 28,116+ verified station-to-station fare pairs across BTS, MRT, SRT and Airport Rail Link lines.',
+  )
+  .replace(
+    /over <strong>28,116 station-to-station route pairs<\/strong>, we empower travelers and locals with exact fares, primary path recommendations, and alternate line interchanges\./,
+    'over <strong>28,116 verified station-to-station fare pairs</strong>, we help travelers compare route details and available interchanges.',
+  )
+  .replace('Mapped Routes', 'Verified Fare Pairs')
   .replaceAll('BangkokTransit', 'Bangkok Transit Guide')
   .replaceAll('Bangkok Travel & Transit Planner', 'Bangkok Transit Guide')
   .replaceAll('Complete Bangkok Travel Ecosystem', 'Explore more of Bangkok')
