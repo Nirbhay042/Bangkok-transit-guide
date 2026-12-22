@@ -12,7 +12,7 @@ import './BusHome.css';
 type BusStop = { direction: string; sequence: number; name: string };
 type BusSummary = {
   displayName: string; alternateNumber: string; operator: string; fareNote: string; routeType: string;
-  frequent: boolean; operatingHours: string; inboundStopCount: number; outboundStopCount: number;
+  frequent: boolean | null; operatingHours: string; inboundStopCount: number; outboundStopCount: number;
   totalStopCount: number; inboundRoute: string; outboundRoute: string;
 };
 type BusRoute = { code: string; summary: BusSummary | null; stops: BusStop[] };

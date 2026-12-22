@@ -15,7 +15,7 @@ export type BusSummary = {
   operator: string;
   fareNote: string;
   routeType: string;
-  frequent: boolean;
+  frequent: boolean | null;
   operatingHours: string;
   inboundStopCount: number;
   outboundStopCount: number;
@@ -77,7 +77,7 @@ function routeName(route: BusRoute) {
 
 function hasRecordValue(value: string) {
   const normalized = value.trim();
-  return Boolean(normalized) && !/^(not listed|unspecified|unknown|n\/a)$/i.test(normalized);
+  return Boolean(normalized) && !/^(not listed|unspecified|unknown|n\/a|-+)$/i.test(normalized);
 }
 
 function normalizeStopSearch(value: string) {
@@ -205,21 +205,28 @@ export function BusRouteSeoPage({
               <div><dt>Operating hours</dt><dd>{summary.operatingHours}</dd></div>
             )}
             {summary && (
-              <div><dt>Listed stop entries</dt><dd className="bus-seo__numeric">{summary.totalStopCount}</dd></div>
+              <div><dt>Listed stop entries</dt><dd className="bus-seo__numeric">{route.stops.length || summary.totalStopCount}</dd></div>
             )}
-            {summary && (
-              <div><dt>Inbound stop entries</dt><dd className="bus-seo__numeric">{summary.inboundStopCount}</dd></div>
-            )}
-            {summary && (
-              <div><dt>Outbound stop entries</dt><dd className="bus-seo__numeric">{summary.outboundStopCount}</dd></div>
-            )}
+            {summary && groups.length > 0
+              ? groups.map(({ direction, stops }) => (
+                <div key={`stop-count-${direction}`}>
+                  <dt>{direction} stop entries</dt>
+                  <dd className="bus-seo__numeric">{stops.length}</dd>
+                </div>
+              ))
+              : summary && (
+                <>
+                  <div><dt>Inbound stop entries</dt><dd className="bus-seo__numeric">{summary.inboundStopCount}</dd></div>
+                  <div><dt>Outbound stop entries</dt><dd className="bus-seo__numeric">{summary.outboundStopCount}</dd></div>
+                </>
+              )}
             {summary && hasRecordValue(summary.inboundRoute) && (
               <div><dt>Inbound route</dt><dd>{summary.inboundRoute}</dd></div>
             )}
             {summary && hasRecordValue(summary.outboundRoute) && (
               <div><dt>Outbound route</dt><dd>{summary.outboundRoute}</dd></div>
             )}
-            {summary && (
+            {summary && typeof summary.frequent === 'boolean' && (
               <div><dt>Frequent route</dt><dd>{summary.frequent ? 'Yes' : 'No'}</dd></div>
             )}
           </dl>

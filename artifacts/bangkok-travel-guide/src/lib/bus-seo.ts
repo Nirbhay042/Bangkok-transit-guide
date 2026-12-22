@@ -12,7 +12,7 @@ export type BusSummary = {
   operator: string;
   fareNote: string;
   routeType: string;
-  frequent: boolean;
+  frequent: boolean | null;
   operatingHours: string;
   inboundStopCount: number;
   outboundStopCount: number;
@@ -171,7 +171,15 @@ export function normalizeBusStopName(value: string) {
 }
 
 export function busStopSlug(name: string) {
-  return normalizeBusStopName(name).replace(/\s+/g, '-');
+  const normalized = normalizeBusStopName(name).replace(/\s+/g, '-');
+  if (encodeURIComponent(normalized).length <= 120) return normalized;
+
+  let hash = 2166136261;
+  for (const character of Array.from(normalized)) {
+    hash = Math.imul(hash ^ (character.codePointAt(0) ?? 0), 16777619);
+  }
+  const prefix = Array.from(normalized).slice(0, 8).join('').replace(/-+/g, '-').replace(/^-+|-+$/g, '');
+  return `${prefix || 'stop'}-${(hash >>> 0).toString(36)}`;
 }
 
 export function busRouteSlug(code: string) {

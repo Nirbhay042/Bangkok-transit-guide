@@ -28,6 +28,10 @@
     "title": "Stops served by multiple listed routes",
     "links": [
       {
+        "path": "/bus/stop/%E0%B8%9A%E0%B8%99%E0%B8%97%E0%B8%B2%E0%B8%87%E0%B8%94-%E0%B8%A7%E0%B8%99/",
+        "label": "(บนทางด่วน) · 17 routes"
+      },
+      {
         "path": "/bus/stop/democracy-monument-opposite-suksapan/",
         "label": "Democracy Monument (Opposite Suksapan) · 16 routes"
       },
@@ -42,10 +46,6 @@
       {
         "path": "/bus/stop/khok-wua-intersection-opposite-lottery/",
         "label": "Khok Wua Intersection Opposite Lottery · 14 routes"
-      },
-      {
-        "path": "/bus/stop/department-of-land-transport/",
-        "label": "Department Of Land Transport · 13 routes"
       }
     ]
   },

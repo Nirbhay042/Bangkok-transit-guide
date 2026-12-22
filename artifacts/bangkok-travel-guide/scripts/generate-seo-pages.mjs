@@ -23,7 +23,11 @@ const escapeHtml = (value = '') => String(value)
   .replaceAll('"', '&quot;')
   .replaceAll("'", '&#39;');
 const escapeJsonForHtml = (value) => JSON.stringify(value).replaceAll('<', '\\u003c');
-const routeFilePath = (route) => path.join(outputRoot, route === '/' ? 'index.html' : route.replace(/^\/|\/$/g, ''), ...(route === '/' ? [] : ['index.html']));
+const routeFilePath = (route) => {
+  if (route === '/') return path.join(outputRoot, 'index.html');
+  const segments = route.split('/').filter(Boolean).map((segment) => decodeURIComponent(segment));
+  return path.join(outputRoot, ...segments, 'index.html');
+};
 const routeUrl = (origin, route) => `${origin}${route === '/' ? '/' : `${route}/`}`;
 const link = (pathName, label) => `<a href="${escapeHtml(pathName)}">${escapeHtml(label)}</a>`;
 
@@ -226,13 +230,19 @@ function busDetailBody(entry, kind, busStopPath, busRoutePath) {
       ['Route type', summary?.routeType],
       ['Operating hours', summary?.operatingHours && !/^not listed$/i.test(summary.operatingHours) ? summary.operatingHours : ''],
       ['Fare note', summary?.fareNote && !/^not listed$/i.test(summary.fareNote) ? summary.fareNote : ''],
-      ['Listed stop entries', String(summary?.totalStopCount ?? route.stops.length)],
-      ['Inbound stop entries', summary ? String(summary.inboundStopCount) : ''],
-      ['Outbound stop entries', summary ? String(summary.outboundStopCount) : ''],
+      ['Listed stop entries', String(route.stops.length || summary?.totalStopCount || 0)],
+      ...(orderedGroups.length
+        ? orderedGroups.map(({ direction, stops }) => [`${direction} stop entries`, String(stops.length)])
+        : summary
+          ? [
+              ['Inbound stop entries', String(summary.inboundStopCount)],
+              ['Outbound stop entries', String(summary.outboundStopCount)],
+            ]
+          : []),
       ['Inbound route', summary?.inboundRoute],
       ['Outbound route', summary?.outboundRoute],
-      ['Frequent route', summary ? (summary.frequent ? 'Yes' : 'No') : ''],
-    ].filter(([, value]) => value);
+      ['Frequent route', typeof summary?.frequent === 'boolean' ? (summary.frequent ? 'Yes' : 'No') : ''],
+    ].filter(([, value]) => value && !/^[-–—]+$/.test(String(value).trim()));
     const factsHtml = facts.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('');
     const directionHtml = orderedGroups.map(({ direction, stops }) => {
       const directionId = `bus-direction-${direction.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
@@ -283,7 +293,7 @@ async function writeBusPage(entry, kind, builtShell, busSeoMetadata, buildBusPag
   const outputPath = routeFilePath(metadata.path);
   await mkdir(path.dirname(outputPath), { recursive: true });
   await writeFile(outputPath, html);
-  const flatAliasPath = path.join(outputRoot, `${metadata.path.replace(/^\/|\/$/g, '')}index.html`);
+  const flatAliasPath = path.join(outputRoot, `${metadata.path.split('/').filter(Boolean).map((segment) => decodeURIComponent(segment)).join(path.sep)}index.html`);
   await writeFile(flatAliasPath, html);
 }
 
