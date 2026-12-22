@@ -1072,7 +1072,7 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
   .btg-page-nav__toggle { display: inline-grid; }
   .btg-page-nav__search,
   .btg-page-nav__toggle { width: 36px; height: 36px; }
-  .btg-home { border-radius: 10px; }
+  .btg-home { margin-top: 13px; border-radius: 10px; }
   .btg-routes-page { padding: 14px 0 19px; }
   .btg-routes-hero {
     min-height: 0;
