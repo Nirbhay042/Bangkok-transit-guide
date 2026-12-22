@@ -13,6 +13,6 @@ test('keeps selected places in an editable three-day fallback draft', () => {
   assert.deepEqual(days[0].stops.map((stop) => stop.placeId), ['siam', 'wat-arun']);
   assert.equal(days[1].stops.length, 0);
   assert.equal(days[2].stops.length, 0);
-  assert.match(days[0].stops[1].transitTip, /BTS Silom Line to Saphan Taksin/);
-  assert.match(days[0].stops[1].transitTip, /Confirm the pier and current service/);
+  assert.match(days[0].stops[1].transitTip, /Transport details were not generated/);
+  assert.doesNotMatch(days[0].stops[1].transitTip, /BTS Silom|Saphan Taksin/);
 });

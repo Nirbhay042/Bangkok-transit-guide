@@ -17,12 +17,7 @@ export type BasicDraftDay = {
   stops: BasicDraftStop[];
 };
 
-export function getBasicTransitTip(origin: string, destination: string) {
-  const normalizedOrigin = origin.trim().toLocaleLowerCase();
-  const normalizedDestination = destination.trim().toLocaleLowerCase();
-  if (normalizedOrigin === 'siam' && normalizedDestination.includes('wat arun')) {
-    return 'A high-level option is BTS Silom Line to Saphan Taksin, then a river boat toward Wat Arun. Confirm the pier and current service before travelling.';
-  }
+export function getBasicTransitTip() {
   return 'Transport details were not generated. Check a current Metro, bus, or boat route before travelling.';
 }
 
@@ -53,7 +48,7 @@ export function createBasicTripDays(
       title: destination.name,
       time: '',
       note: 'Selected by you. Add a visit time and notes in the trip editor.',
-      transitTip: getBasicTransitTip(origin.name, destination.name),
+      transitTip: getBasicTransitTip(),
     });
   });
 

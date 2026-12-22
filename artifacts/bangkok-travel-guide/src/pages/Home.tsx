@@ -499,20 +499,20 @@ function escapeHtml(text: string) {
 // Vecteezy photo 29631461 is used under its Free License with visible credit for digital use.
 function buildPricingSection(locale: keyof typeof homePricingTranslations) {
   const copy = homePricingTranslations[locale];
-  const freeAccessCopy = locale === 'hi'
+  const christmasCopy = locale === 'hi'
     ? {
-      eyebrow: 'वर्तमान मुफ़्त पहुँच · Bangkok',
-      heading: 'Bangkok guide का पूरा access अभी मुफ़्त',
-      description: 'Hotels, restaurants, markets, attractions और Metro की Premium limits अभी बंद हैं, इसलिए Metro searches पर daily limit लागू नहीं है। Personal trips और saved places के लिए sign in ज़रूरी है। इस free access की कोई end date प्रकाशित नहीं है; limits बदलने पर access बदल सकता है।',
-      title: 'अभी की मुफ़्त पहुँच',
+      eyebrow: 'क्रिसमस का तोहफ़ा · सभी Premium features मुफ़्त',
+      heading: 'Bangkok guide का पूरा access अब मुफ़्त',
+      description: 'Hotels, restaurants, markets, attractions और Metro की Premium limits अभी बंद हैं, इसलिए Metro searches पर daily limit लागू नहीं है। Personal trip और saved places के लिए sign in ज़रूरी है। इस free access की कोई end date प्रकाशित नहीं है; limits बदलने पर access बदल सकता है।',
+      title: 'Christmas All-Access Gift',
       cta: 'सभी गाइड देखें',
       notice: 'अभी कोई end date प्रकाशित नहीं है। Free access मौजूदा site settings के अनुसार है।',
     }
     : {
-      eyebrow: 'Current free access · Bangkok',
-      heading: 'Explore every Bangkok guide for free right now',
+      eyebrow: 'Christmas gift · all Premium features free',
+      heading: 'Explore every Bangkok guide for free',
       description: 'Premium limits for Hotels, Restaurants, Markets, Attractions and Metro are currently switched off, so Metro searches have no daily limit. Personal trips and saved places still require sign-in. No end date is published for this free access; access may change if limits are turned back on.',
-      title: 'Current free access',
+      title: 'Christmas All-Access Gift',
       cta: 'Explore all free guides',
       notice: 'No end date is published. Free access follows the current site settings.',
     };
@@ -559,13 +559,25 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
       <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <div class="mx-auto mb-8 max-w-2xl text-center">
           <span data-pricing-state="paid" class="mb-3 inline-flex rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold uppercase tracking-widest text-bkk-accent">${escapeHtml(copy.eyebrow)}</span>
-          <span data-pricing-state="free" hidden style="display:none" class="mb-3 inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-widest text-emerald-800">${escapeHtml(freeAccessCopy.eyebrow)}</span>
+          <span data-pricing-state="free" hidden style="display:none" class="mb-3 inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-widest text-emerald-800">${escapeHtml(christmasCopy.eyebrow)}</span>
           <h2 data-pricing-state="paid" class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">${escapeHtml(copy.heading)}</h2>
-          <h2 data-pricing-state="free" hidden style="display:none" class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">${escapeHtml(freeAccessCopy.heading)}</h2>
+          <h2 data-pricing-state="free" hidden style="display:none" class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">${escapeHtml(christmasCopy.heading)}</h2>
           <p data-pricing-state="paid" class="mt-3 text-sm leading-6 text-slate-600 sm:text-base">${escapeHtml(copy.description)}</p>
-          <p data-pricing-state="free" hidden style="display:none" class="mt-3 text-sm leading-6 text-slate-600 sm:text-base">${escapeHtml(freeAccessCopy.description)}</p>
+          <p data-pricing-state="free" hidden style="display:none" class="mt-3 text-sm leading-6 text-slate-600 sm:text-base">${escapeHtml(christmasCopy.description)}</p>
         </div>
         <div class="pricing-card-shell">
+          <div class="pricing-fireworks-layer" aria-hidden="true">
+            <div class="pricing-firework pricing-firework-a">
+              <span class="pricing-launch"></span>
+              <span class="pricing-burst-ring" style="--burst-color:#fbbf24"></span>
+              <i class="pricing-spark" style="--spark-x:0px;--spark-y:-76px;--spark-color:#fde047"></i><i class="pricing-spark" style="--spark-x:52px;--spark-y:-52px;--spark-color:#fb7185"></i><i class="pricing-spark" style="--spark-x:76px;--spark-y:0px;--spark-color:#fbbf24"></i><i class="pricing-spark" style="--spark-x:52px;--spark-y:52px;--spark-color:#fff7ed"></i><i class="pricing-spark" style="--spark-x:0px;--spark-y:76px;--spark-color:#fb7185"></i><i class="pricing-spark" style="--spark-x:-52px;--spark-y:52px;--spark-color:#fde047"></i><i class="pricing-spark" style="--spark-x:-76px;--spark-y:0px;--spark-color:#fff7ed"></i><i class="pricing-spark" style="--spark-x:-52px;--spark-y:-52px;--spark-color:#fbbf24"></i>
+            </div>
+            <div class="pricing-firework pricing-firework-b">
+              <span class="pricing-launch"></span>
+              <span class="pricing-burst-ring" style="--burst-color:#34d399"></span>
+              <i class="pricing-spark" style="--spark-x:0px;--spark-y:-76px;--spark-color:#fff7ed"></i><i class="pricing-spark" style="--spark-x:52px;--spark-y:-52px;--spark-color:#fbbf24"></i><i class="pricing-spark" style="--spark-x:76px;--spark-y:0px;--spark-color:#34d399"></i><i class="pricing-spark" style="--spark-x:52px;--spark-y:52px;--spark-color:#fde047"></i><i class="pricing-spark" style="--spark-x:0px;--spark-y:76px;--spark-color:#fb7185"></i><i class="pricing-spark" style="--spark-x:-52px;--spark-y:52px;--spark-color:#fff7ed"></i><i class="pricing-spark" style="--spark-x:-76px;--spark-y:0px;--spark-color:#fde047"></i><i class="pricing-spark" style="--spark-x:-52px;--spark-y:-52px;--spark-color:#34d399"></i>
+            </div>
+          </div>
         <article data-pricing-card class="relative z-10 mx-auto max-w-3xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5">
           <div data-pricing-state="paid" class="grid md:grid-cols-[0.9fr_1.1fr]">
             <div class="bg-gradient-to-br from-[#153b72] via-[#255c9e] to-[#6b5ab9] p-6 text-white sm:p-8">
@@ -585,23 +597,26 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
             </div>
           </div>
           <div data-pricing-state="free" hidden style="display:none" class="grid md:grid-cols-[0.9fr_1.1fr]">
-            <div class="relative isolate flex min-h-64 flex-col justify-between overflow-hidden bg-gradient-to-br from-[#153b72] via-[#255c9e] to-[#6b5ab9] p-6 text-white sm:p-8">
-              <span class="relative z-10 inline-flex w-fit rounded-full border border-white/35 bg-white/15 px-3 py-1 text-xs font-semibold">CURRENT ACCESS · BANGKOK</span>
+            <div class="relative isolate flex min-h-64 flex-col justify-between overflow-hidden bg-slate-950 p-6 text-white sm:p-8">
+              <img src="${escapeHtml(`${import.meta.env.BASE_URL}media/christmas-pricing-photo.jpeg`)}" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover object-center">
+              <div class="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/50 to-slate-900/20"></div>
+              <span class="relative z-10 inline-flex w-fit rounded-full border border-white/35 bg-white/15 px-3 py-1 text-xs font-semibold">SEASONAL ACCESS · BANGKOK</span>
               <div class="relative z-10 max-w-[90%]">
-                <p class="text-xs font-bold uppercase tracking-[0.2em] text-blue-100">Free right now</p>
-                <h3 class="mt-2 max-w-xs text-2xl font-extrabold leading-tight">${escapeHtml(freeAccessCopy.title)}</h3>
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-emerald-100">A little holiday magic</p>
+                <h3 class="mt-2 max-w-xs text-2xl font-extrabold leading-tight">${escapeHtml(christmasCopy.title)}</h3>
               </div>
               <div class="relative z-10 flex items-end justify-between gap-3">
-                <p class="text-xs font-medium text-blue-50/90">Hotels · Restaurants · Markets · Attractions · Metro</p>
+                <p class="text-xs font-medium text-emerald-50/90">Hotels · Restaurants · Markets · Attractions · Metro</p>
+                <span class="shrink-0 text-[11px] font-medium">Photo by Vecteezy</span>
               </div>
             </div>
             <div class="flex flex-col justify-center p-6 sm:p-8">
               <span class="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">Full access · ฿0</span>
-              <p class="mt-3 text-sm leading-6 text-slate-700">${escapeHtml(freeAccessCopy.description)}</p>
+              <p class="mt-3 text-sm leading-6 text-slate-700">${escapeHtml(christmasCopy.description)}</p>
               <button type="button" data-pricing-cta data-bkk-feature-path="/guide/metro" aria-describedby="pricing-free-note" class="mt-7 w-full rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
-                ${escapeHtml(freeAccessCopy.cta)}
+                ${escapeHtml(christmasCopy.cta)}
               </button>
-              <p id="pricing-free-note" class="mt-3 text-center text-xs leading-5 text-slate-500">${escapeHtml(freeAccessCopy.notice)}</p>
+              <p id="pricing-free-note" class="mt-3 text-center text-xs leading-5 text-slate-500">${escapeHtml(christmasCopy.notice)}</p>
             </div>
           </div>
         </article>

@@ -6,7 +6,6 @@ import {
 } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
 import { busRoutePath } from '../lib/bus-seo';
-import { findOneTransferBusJourneys } from '../lib/bus-journey-suggestions';
 import busRouteDataUrl from '../data/bangkok-bus-routes-public.json?url';
 import './BusHome.css';
 
@@ -279,10 +278,6 @@ export default function BusHome() {
     }
     return found;
   }, [journey, data]);
-  const transferSuggestions = useMemo(() => {
-    if (!journey || !data || matches.length > 0) return [];
-    return findOneTransferBusJourneys(data.routes, journey.from, journey.to);
-  }, [journey, data, matches.length]);
   const filteredRoutes = useMemo(() => {
     const query = routeQuery.trim().toLocaleLowerCase();
     return (data?.routes ?? []).filter((route) => {
@@ -818,65 +813,7 @@ export default function BusHome() {
               <p className="btg-journey-overview__note">Schematic only — not a geographic map.</p>
             </aside>}
           </div>
-          : transferSuggestions.length ? <section className="btg-transfer-suggestions" aria-labelledby="btg-transfer-suggestions-title" data-testid="bus-transfer-suggestions">
-            <header className="btg-transfer-suggestions__heading">
-              <div>
-                <span className="btg-kicker">No direct route</span>
-                <h2 id="btg-transfer-suggestions-title">Try a route with one change</h2>
-                <p>These options connect stops listed on both bus routes. Check the stop and direction before boarding.</p>
-              </div>
-              <strong className="btg-count"><span>{transferSuggestions.length}</span>{transferSuggestions.length === 1 ? 'option' : 'options'}</strong>
-            </header>
-            <div className="btg-transfer-suggestions__list">
-              {transferSuggestions.map((suggestion, index) => (
-                <article
-                  className="btg-transfer-suggestion"
-                  key={`${suggestion.firstRoute.code}-${suggestion.firstDirection}-${suggestion.firstTransferStop.name}-${suggestion.secondRoute.code}-${suggestion.secondDirection}`}
-                  data-testid={`result-bus-transfer-${index}`}
-                >
-                  <div className="btg-transfer-suggestion__label">Option {index + 1} · 1 change</div>
-                  <div className="btg-transfer-suggestion__journey">
-                    <div>
-                      <small>FROM</small>
-                      <strong>{suggestion.fromStop.name}</strong>
-                    </div>
-                    <ArrowRight size={16} aria-hidden="true" />
-                    <div>
-                      <small>CHANGE BUSES AT</small>
-                      <strong>{suggestion.firstTransferStop.name}</strong>
-                    </div>
-                    <ArrowRight size={16} aria-hidden="true" />
-                    <div>
-                      <small>TO</small>
-                      <strong>{suggestion.destinationStop.name}</strong>
-                    </div>
-                  </div>
-                  <div className="btg-transfer-suggestion__routes">
-                    <span><b>{suggestion.firstRoute.code}</b> {routeName(suggestion.firstRoute)} · {suggestion.firstDirection}</span>
-                    <ArrowRight size={14} aria-hidden="true" />
-                    <span><b>{suggestion.secondRoute.code}</b> {routeName(suggestion.secondRoute)} · {suggestion.secondDirection}</span>
-                  </div>
-                  <div className="btg-transfer-suggestion__actions">
-                    <button
-                      type="button"
-                      onClick={() => openRoute(suggestion.firstRoute, [suggestion.fromStop.name, suggestion.firstTransferStop.name])}
-                      data-testid={`button-transfer-first-route-${index}`}
-                    >
-                      First bus details <ArrowUpRight size={14} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => openRoute(suggestion.secondRoute, [suggestion.secondTransferStop.name, suggestion.destinationStop.name])}
-                      data-testid={`button-transfer-second-route-${index}`}
-                    >
-                      Second bus details <ArrowUpRight size={14} />
-                    </button>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-          : <div className="btg-empty btg-empty--large" data-testid="status-no-bus-journey-results"><CircleHelp /><h3>No matching route found</h3><p>No listed route includes both stops in the same direction, with the origin first. Try a nearby stop or another destination.</p></div>}
+          : <div className="btg-empty btg-empty--large" data-testid="status-no-bus-journey-results"><CircleHelp /><h3>No matching route found</h3><p>No listed route includes both stops in the same direction, with the origin first.</p></div>}
         </div>}
       </section>}
 

@@ -59,8 +59,8 @@ test('accepts route legs when line labels and station order agree', () => {
       stops: [{ name: 'Siam' }, { name: 'Mo Chit' }],
     },
     {
-      lineName: 'MRT Blue Line',
-      stops: [{ name: 'Chatuchak Park' }],
+      lineName: 'Station transfer',
+      stops: [{ name: 'Mo Chit' }, { name: 'Chatuchak Park' }],
     },
   ];
 
