@@ -44,6 +44,7 @@ async function loadDictionary(locale: AppLocale): Promise<Dictionary> {
 
   const [
     dictionary,
+    { aboutPageTranslations },
     { templateTranslations, mapUiTranslations },
     { subscriptionTranslations, premiumPassPageTranslations },
     { premiumAccessTranslations },
@@ -60,6 +61,7 @@ async function loadDictionary(locale: AppLocale): Promise<Dictionary> {
     { seoFaqTranslations },
   ] = await Promise.all([
     localeDictionaryLoader(),
+    import('./aboutPageTranslations'),
     import('./templateTranslations'),
     import('./subscriptionTranslations'),
     import('./premiumAccessTranslations'),
@@ -77,6 +79,7 @@ async function loadDictionary(locale: AppLocale): Promise<Dictionary> {
   ]);
 
   return {
+    ...aboutPageTranslations[locale],
     ...templateTranslations[locale],
     ...subscriptionTranslations[locale],
     ...premiumPassPageTranslations[locale],

@@ -1,22 +1,64 @@
 import { AppShell } from '../components/AppShell';
 import './AboutPage.css';
 
-const features = [
+const featureSections = [
   {
-    title: 'Transit routes and trip planning',
-    description: 'Explore Bangkok transit routes with station-by-station details, available connections, and fare, distance, or journey-time information where provided.',
+    id: 'transit',
+    title: 'Rail and bus',
+    features: [
+      {
+        id: 'rail',
+        title: 'Bangkok rail lines',
+        description: 'Explore routes across BTS Sukhumvit, BTS Silom and BTS Gold; MRT Blue, Purple, Yellow and Pink; SRT Dark Red and Light Red; Airport Rail Link; and BRT. Check station connections and route details, with fares, distance and journey time shown where available.',
+      },
+      {
+        id: 'buses',
+        title: 'Bus routes, stops and fares',
+        description: 'Search by route number or stop, or find listed buses between two stops. Open routes to review their stops and directions, browse the stop directory, and check operator and fare guidance where listed.',
+      },
+    ],
   },
   {
-    title: 'Interactive transit map',
-    description: 'View Bangkok transit lines, stations, and interchange points on the network map.',
+    id: 'places',
+    title: 'Places to stay, eat and explore',
+    features: [
+      {
+        id: 'hotels',
+        title: 'Hotels and stays',
+        description: 'Explore hotels by area, review location and nearby rail connections, and see room, rating and price information when available. Prices are estimates or dated snapshots; confirm current rates directly with the provider.',
+      },
+      {
+        id: 'restaurants',
+        title: 'Restaurants and street food',
+        description: 'Browse restaurants, cafés and street food by area. Check location, food labels, ratings, photos and opening details when a listing provides them.',
+      },
+      {
+        id: 'places',
+        title: 'Neighborhoods and places',
+        description: 'Find practical information about Bangkok neighborhoods, local markets and places to visit, including nearby transit context when available.',
+      },
+    ],
   },
   {
-    title: 'Hotels and stays',
-    description: 'Browse stays and use nearby station information to plan connections to and from your accommodation.',
-  },
-  {
-    title: 'Attractions and markets',
-    description: 'Discover Bangkok landmarks, night markets, shopping destinations, and practical visiting information.',
+    id: 'tools',
+    title: 'Helpful tools for travelers',
+    features: [
+      {
+        id: 'map',
+        title: 'Map and saved places',
+        description: 'Use the Bangkok map to explore places and transit context, then save favorites on your device for later.',
+      },
+      {
+        id: 'community',
+        title: 'Traveler community',
+        description: 'Read traveler field notes and practical advice, or sign in to publish a note and reply to other travelers.',
+      },
+      {
+        id: 'languages',
+        title: '11 supported languages',
+        description: 'Choose among 11 supported languages for the interface and guide content. Traveler-written posts and captions stay in the language they were written.',
+      },
+    ],
   },
 ];
 
@@ -27,61 +69,41 @@ export default function AboutPage() {
       title="About Bangkok Transit Guide"
       className="about-page"
     >
-      <article className="about-content">
-        <p className="about-content__intro">
-          Welcome to Bangkok Transit Guide — your digital companion for navigating, exploring, and experiencing Bangkok.
+      <article className="about-content motion-visible">
+        <p className="about-content__intro" data-testid="text-about-intro">
+          Bangkok Transit Guide brings practical transit information and city guides together to help you get around Bangkok.
         </p>
-        <p className="about-content__lead">
-          Whether you are planning a daily commute or visiting the city for the first time, this guide brings transit information, curated places, and trip-planning tools together in one place.
+        <p className="about-content__lead" data-testid="text-about-lead">
+          Compare rail connections, search buses and stops, and find hotels, restaurants and neighborhood information without switching between separate guides.
         </p>
 
-        <section className="about-content__section">
-          <h2>Our mission</h2>
-          <p>
-            Bangkok’s expanding transit network connects multiple operators and lines, which can make planning a journey feel complicated. Our aim is to make that information easier to understand and use.
+        {featureSections.map((section) => (
+          <section className="about-content__section motion-visible" key={section.id} data-testid={`section-about-${section.id}`}>
+            <h2>{section.title}</h2>
+            <div className="about-content__features">
+              {section.features.map((feature) => (
+                <section className="about-content__feature motion-visible" key={feature.id} data-testid={`card-about-feature-${feature.id}`}>
+                  <h3>{feature.title}</h3>
+                  <p>{feature.description}</p>
+                </section>
+              ))}
+            </div>
+          </section>
+        ))}
+
+        <section className="about-content__section motion-visible">
+          <h2>Made for everyday travel</h2>
+          <p data-testid="text-about-audience">
+            Whether you live in Bangkok or are visiting, use the guide to check connections, compare available route information and find places near the areas you plan to visit.
           </p>
-          <p>
-            Bangkok Transit Guide pairs structured transit information with a city guide to help travelers plan journeys, review available trip costs, and discover places across Bangkok.
-          </p>
         </section>
 
-        <section className="about-content__section">
-          <h2>What you can explore</h2>
-          <div className="about-content__features">
-            {features.map((feature) => (
-              <section className="about-content__feature" key={feature.title}>
-                <h3>{feature.title}</h3>
-                <p>{feature.description}</p>
-              </section>
-            ))}
-          </div>
-        </section>
-
-        <section className="about-content__section about-content__split">
-          <div>
-            <h2>Transit information</h2>
-            <p>
-              The guide uses a structured station-to-station network to present routes and connection details. Interchange points such as Siam, Tao Poon, Asok / Sukhumvit, Wat Phra Sri Mahathat, and Nonthaburi Civic Center help explain where lines meet.
-            </p>
-          </div>
-          <div>
-            <h2>Who it is for</h2>
-            <ul>
-              <li><strong>Daily commuters:</strong> Review routes, connections, and available fare details.</li>
-              <li><strong>Visitors:</strong> Plan journeys between airports, hotels, attractions, and markets.</li>
-              <li><strong>Transit enthusiasts:</strong> Explore Bangkok’s connected rail and transit network.</li>
-            </ul>
-          </div>
-        </section>
-
-        <section className="about-content__section">
+        <section className="about-content__section motion-visible">
           <h2>Contact and feedback</h2>
           <p>
-            We continue to expand the guide as transit services and visitor information develop across the Bangkok Metropolitan Region.
+            See an outdated detail or have a suggestion? Send feedback so we can improve the information travelers use.
           </p>
-          <p><strong>Website:</strong> Bangkok Transit Guide</p>
-          <p>
-            <strong>Support email:</strong>{' '}
+          <p><strong>Support email:</strong>{' '}
             <a href="mailto:bangkoktransitguide06@gmail.com">bangkoktransitguide06@gmail.com</a>
           </p>
         </section>

@@ -127,3 +127,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.motion-enabled .about-page .planner-heading[data-motion-reveal],
+.motion-enabled .about-page .about-content [data-motion-reveal] {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}

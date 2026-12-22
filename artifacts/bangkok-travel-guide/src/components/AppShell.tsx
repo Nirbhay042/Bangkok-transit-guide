@@ -457,7 +457,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, beforeHeadi
             <strong>{siteSettings?.siteName || "Bangkok Transit Guide"}</strong>
           </Link>
           <strong>{getStaticTranslation(locale, 'Explore the guide')}</strong>
-          <span>{getStaticTranslation(locale, 'Search the map, save places, plan trips and browse traveler photos.')}</span>
+          <span>{getStaticTranslation(locale, 'Explore rail and bus routes, find local guides, save places, and read traveler notes.')}</span>
         </div>
         <nav className="planner-footer__features" aria-label={getStaticTranslation(locale, 'Guide features')}>
           {siteSettings?.customFooterLinks?.length

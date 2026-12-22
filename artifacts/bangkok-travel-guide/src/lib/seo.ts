@@ -53,9 +53,9 @@ export const SEO_PAGES: SeoPageDefinition[] = [
   {
     path: '/about',
     title: 'About Bangkok Transit Guide',
-    description: 'Meet Bangkok Transit Guide, a traveler-focused resource for planning rail journeys and finding practical information about hotels, food, markets, and attractions.',
+    description: 'Explore Bangkok rail connections, bus routes and stops, hotel and restaurant guides, neighborhood information, and practical traveler resources.',
     heading: 'About Bangkok Transit Guide',
-    intro: 'Bangkok Transit Guide brings transit planning and city discovery together, with practical information for exploring Bangkok.',
+    intro: 'Compare BTS, MRT, SRT, airport rail and BRT information; search Bangkok buses; and discover hotels, restaurants, local places, maps, and traveler community notes.',
   },
   {
     path: '/privacy-policy',
