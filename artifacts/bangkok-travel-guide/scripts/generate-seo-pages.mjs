@@ -129,7 +129,7 @@ function busNetworkLabel(topic) {
   return labels[topic] || topic;
 }
 
-function createBusDirectoryPages(busIndex, rawBusData) {
+function createBusDirectoryPages(busIndex, rawBusData, busDirectorySeoPages) {
   const summaryRows = [];
   let inSummary = false;
   for (const row of rawBusData.operatorGuideRows) {
@@ -174,37 +174,23 @@ function createBusDirectoryPages(busIndex, rawBusData) {
     )).join('')}</tbody></table></section>`
   )).join('');
 
+  const directoryPage = (pagePath, busDirectoryMarkup) => {
+    const page = busDirectorySeoPages.find((candidate) => candidate.path === pagePath);
+    if (!page) throw new Error(`Missing SEO metadata for bus directory ${pagePath}.`);
+    return {
+      ...page,
+      canonicalPath: page.path,
+      intro: page.path === '/bus/routes'
+        ? `Browse ${busIndex.routePages.length} route listings by number, alternate number, route name, or operator.`
+        : page.intro,
+      indexable: true,
+      busDirectoryMarkup,
+    };
+  };
   const pages = [
-    {
-      path: '/bus/routes',
-      canonicalPath: '/bus/routes',
-      title: 'Bangkok Bus Routes | Bangkok Transit Guide',
-      description: 'Search Bangkok bus route numbers, alternate numbers, names, and operators.',
-      heading: 'Bus Routes',
-      intro: `Browse ${busIndex.routePages.length} route listings by number, alternate number, route name, or operator.`,
-      indexable: true,
-      busDirectoryMarkup: routesMarkup,
-    },
-    {
-      path: '/bus/stops',
-      canonicalPath: '/bus/stops',
-      title: 'Bangkok Bus Stops | Bangkok Transit Guide',
-      description: 'Find Bangkok bus stops and see the routes listed at each stop.',
-      heading: 'Bus Stops',
-      intro: 'Browse bus stop names and open a stop page to see its listed routes.',
-      indexable: true,
-      busDirectoryMarkup: stopMarkup,
-    },
-    {
-      path: '/bus/fares',
-      canonicalPath: '/bus/fares',
-      title: 'Bangkok Bus Fares & Operators | Bangkok Transit Guide',
-      description: 'View fare and passenger information for Bangkok bus operators.',
-      heading: 'Fares & Operators',
-      intro: 'View the fare and passenger information listed for BMTA and Thai Smile Bus.',
-      indexable: true,
-      busDirectoryMarkup: faresMarkup,
-    },
+    directoryPage('/bus/routes', routesMarkup),
+    directoryPage('/bus/stops', stopMarkup),
+    directoryPage('/bus/fares', faresMarkup),
   ];
   return pages;
 }
@@ -302,7 +288,7 @@ async function writeBusPage(entry, kind, builtShell, busSeoMetadata, buildBusPag
 }
 
 try {
-  const [{ SEO_PAGES, SEO_ROUTE_REDIRECTS, PROGRAMMATIC_GUIDE_ENTRIES, AREA_GUIDE_SEO_ENTRIES, SITE_ORIGIN, buildStructuredData, canonicalUrlForPath, getGuideDetailPath, getSeoPage, getSeoRouteRedirect }, { guideEntries }, { seoFaqTranslations }, { buildBusSeoIndex, busSeoMetadata, busPageStructuredData, busStopPath, busRoutePath }, rawBusData] = await Promise.all([
+  const [{ SEO_PAGES, SEO_ROUTE_REDIRECTS, PROGRAMMATIC_GUIDE_ENTRIES, AREA_GUIDE_SEO_ENTRIES, SITE_ORIGIN, buildStructuredData, canonicalUrlForPath, getGuideDetailPath, getSeoPage, getSeoRouteRedirect }, { guideEntries }, { seoFaqTranslations }, { BUS_DIRECTORY_SEO_PAGES, buildBusSeoIndex, busSeoMetadata, busPageStructuredData, busStopPath, busRoutePath }, rawBusData] = await Promise.all([
     vite.ssrLoadModule('/src/lib/seo.ts'),
     vite.ssrLoadModule('/src/data/guide.ts'),
     vite.ssrLoadModule('/src/i18n/seoFaqTranslations.ts'),
@@ -321,7 +307,7 @@ try {
     ...busIndex.stopPages.filter((page) => page.indexable),
     ...busIndex.journeyPages,
   ];
-  const busDirectoryPages = createBusDirectoryPages(busIndex, rawBusData);
+  const busDirectoryPages = createBusDirectoryPages(busIndex, rawBusData, BUS_DIRECTORY_SEO_PAGES);
   const busPages = [
     ...busIndex.routePages.map((entry) => ({ entry, kind: 'route' })),
     ...busIndex.stopPages.map((entry) => ({ entry, kind: 'stop' })),

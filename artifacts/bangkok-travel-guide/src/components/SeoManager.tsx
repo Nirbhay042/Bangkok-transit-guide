@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "wouter";
 import { buildStructuredData, canonicalUrlForPath, DEFAULT_SOCIAL_IMAGE, getSeoPage } from "../lib/seo";
-import { isBusSeoDetailPath } from "../lib/bus-seo";
+import { applyBusSeoMetadata, getBusDirectorySeoMetadata, isBusSeoDetailPath } from "../lib/bus-seo";
 
 function setMeta(selector: string, attribute: "name" | "property", key: string, content: string) {
   let element = document.head.querySelector<HTMLMetaElement>(selector);
@@ -34,6 +34,11 @@ export function SeoManager() {
   }, [pathname]);
 
   useEffect(() => {
+    const busDirectoryMetadata = getBusDirectorySeoMetadata(pathname);
+    if (busDirectoryMetadata) {
+      applyBusSeoMetadata(busDirectoryMetadata);
+      return;
+    }
     if (isBusSeoDetailPath(pathname)) return;
     const page = getSeoPage(pathname);
     const defaultCanonical = canonicalUrlForPath(page.canonicalPath);

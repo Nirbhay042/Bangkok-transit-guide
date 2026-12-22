@@ -74,6 +74,11 @@ const busSearchHtml = await readFile(path.join(outputRoot, busManifest.searchPat
 const appSource = await readFile(path.join(process.cwd(), 'src/App.tsx'), 'utf8');
 const guideCategorySource = await readFile(path.join(process.cwd(), 'src/pages/GuideCategoryPage.tsx'), 'utf8');
 const guideCardSource = await readFile(path.join(process.cwd(), 'src/components/GuideCard.tsx'), 'utf8');
+const seoManagerSource = await readFile(path.join(process.cwd(), 'src/components/SeoManager.tsx'), 'utf8');
+if (!seoManagerSource.includes('getBusDirectorySeoMetadata(pathname)')
+  || !seoManagerSource.includes('applyBusSeoMetadata(busDirectoryMetadata)')) {
+  throw new Error('The runtime SEO manager must preserve indexable metadata for bus directory pages.');
+}
 const getRouteMarkup = (route) => {
   const escapedRoute = route.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const markup = appSource.match(new RegExp(`<Route path="${escapedRoute}">([\\s\\S]*?)<\\/Route>`))?.[1];
@@ -243,6 +248,10 @@ for (const [route, expectedHeading] of [
   const html = busDirectoryHtml[route];
   if (!html || !html.includes(`<h1>${expectedHeading}</h1>`)) {
     throw new Error(`Bus directory page is missing its page-specific heading: ${route}`);
+  }
+  const robotTags = [...html.matchAll(/<meta name="robots" content="([^"]*)"/gi)];
+  if (robotTags.length !== 1 || robotTags[0][1] !== 'index,follow') {
+    throw new Error(`Bus directory page must have one indexable robots tag: ${route}`);
   }
 }
 if (!/name="robots" content="noindex,follow"/i.test(busSearchHtml)

@@ -108,6 +108,53 @@ export type BusSeoMetadata = {
   breadcrumbs: { name: string; path: string }[];
 };
 
+export type BusDirectorySeoPage = {
+  path: string;
+  title: string;
+  description: string;
+  heading: string;
+  intro: string;
+};
+
+export const BUS_DIRECTORY_SEO_PAGES: BusDirectorySeoPage[] = [
+  {
+    path: '/bus/routes',
+    title: 'Bangkok Bus Routes | Bangkok Transit Guide',
+    description: 'Search Bangkok bus route numbers, alternate numbers, names, and operators.',
+    heading: 'Bus Routes',
+    intro: 'Browse bus route listings by number, alternate number, route name, or operator.',
+  },
+  {
+    path: '/bus/stops',
+    title: 'Bangkok Bus Stops | Bangkok Transit Guide',
+    description: 'Find Bangkok bus stops and see the routes listed at each stop.',
+    heading: 'Bus Stops',
+    intro: 'Browse bus stop names and open a stop page to see its listed routes.',
+  },
+  {
+    path: '/bus/fares',
+    title: 'Bangkok Bus Fares & Operators | Bangkok Transit Guide',
+    description: 'View fare and passenger information for Bangkok bus operators.',
+    heading: 'Fares & Operators',
+    intro: 'View the fare and passenger information listed for BMTA and Thai Smile Bus.',
+  },
+];
+
+export function getBusDirectorySeoMetadata(pathname: string): BusSeoMetadata | null {
+  const path = pathname.replace(/\/+$/, '') || '/';
+  const page = BUS_DIRECTORY_SEO_PAGES.find((candidate) => candidate.path === path);
+  if (!page) return null;
+  return {
+    ...page,
+    indexable: true,
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Bus routes', path: '/bus' },
+      { name: page.heading, path: page.path },
+    ],
+  };
+}
+
 export function normalizeBusStopName(value: string) {
   return value
     .normalize('NFKD')
