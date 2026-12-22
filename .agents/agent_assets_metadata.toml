@@ -182,3 +182,17 @@ mtime_ms = 1797920016122
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/976b1ea6-4238-48ca-86b7-998cef8a7335/2275d722-01c3-4a2c-aa73-592f0584845e"
 storage_version_token = "1797920017857164"
 content_type = "text/csv"
+
+[[outputs]]
+id = "U3JjGUCBh9Tnbxvgrm-XI"
+uri = "file://generated-artifacts/bus-data-page-audit.xlsx"
+type = "table"
+title = "Bangkok bus page audit"
+description = "Simple overview plus all 377 route pages and the 2,894 extra stop names."
+logical_id = "71fc5f26-ec6f-4ec4-9c42-ef8c2fe5fe05"
+content_hash = "sha256:6c3523e3d20064c2911fae3e1d3a2957cb6f26da99c082b086b0f6a165a22a86"
+size = 130700
+mtime_ms = 1797967988605
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/71fc5f26-ec6f-4ec4-9c42-ef8c2fe5fe05/a7fb4a83-fc8f-4c77-b148-ed7589666747"
+storage_version_token = "1797968051121728"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
