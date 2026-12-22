@@ -1,5 +1,5 @@
 import type { RouteEdge } from './stitched-map-route';
-import { findVerifiedMetroFare } from '../data/metro-verified-fares';
+import { findVerifiedMetroFare } from '../data/metro-verified-fares.ts';
 
 export type FareAccuracy = 'verified' | 'estimated';
 export type OfficialFareLeg = {
