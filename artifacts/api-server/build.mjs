@@ -18,6 +18,7 @@ async function buildAll() {
     entryPoints: {
       index: path.resolve(artifactDir, "src/index.ts"),
       adminAutomationWorker: path.resolve(artifactDir, "src/adminAutomationWorker.ts"),
+      adminAutomationWorkerLoop: path.resolve(artifactDir, "src/adminAutomationWorkerLoop.ts"),
     },
     platform: "node",
     bundle: true,

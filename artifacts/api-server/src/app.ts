@@ -1,4 +1,6 @@
 import express, { type Express } from "express";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
@@ -163,6 +165,31 @@ app.use("/api", router);
 app.use("/api", (_req, res) => {
   res.status(404).json({ error: "API endpoint not found." });
 });
+
+const webAssetDirectory = process.env.WEB_ASSET_DIR?.trim();
+if (webAssetDirectory) {
+  const webRoot = path.resolve(webAssetDirectory);
+  const webIndex = path.join(webRoot, "index.html");
+  if (!existsSync(webIndex)) {
+    throw new Error(`WEB_ASSET_DIR does not contain an index.html file: ${webRoot}`);
+  }
+
+  app.use(express.static(webRoot, {
+    index: "index.html",
+    fallthrough: true,
+    redirect: false,
+  }));
+  app.use((req, res, next) => {
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      next();
+      return;
+    }
+    res.sendFile(webIndex, (error) => {
+      if (error) next(error);
+    });
+  });
+}
+
 app.use((error: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
   if (res.headersSent) {
     next(error);
