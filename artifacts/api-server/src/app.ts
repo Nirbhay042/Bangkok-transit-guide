@@ -174,6 +174,27 @@ if (webAssetDirectory) {
     throw new Error(`WEB_ASSET_DIR does not contain an index.html file: ${webRoot}`);
   }
 
+  app.use((req, res, next) => {
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      next();
+      return;
+    }
+    const routeIndex = path.resolve(webRoot, `.${req.path}`, "index.html");
+    if (
+      routeIndex !== webIndex
+      && !routeIndex.startsWith(`${webRoot}${path.sep}`)
+    ) {
+      next();
+      return;
+    }
+    if (!existsSync(routeIndex)) {
+      next();
+      return;
+    }
+    res.sendFile(routeIndex, (error) => {
+      if (error) next(error);
+    });
+  });
   app.use(express.static(webRoot, {
     index: "index.html",
     fallthrough: true,

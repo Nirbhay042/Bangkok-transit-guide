@@ -11,6 +11,7 @@ Neon PostgreSQL, Firebase Authentication, Cloudflare R2, Resend, Razorpay, Googl
 - Web output: about 217 MiB across 17,469 files, including static SEO pages.
 - API bundle: about 21 MiB.
 - Production API dependency package: about 202 MiB before adding the web output and Node base image.
+- Built portable Docker image: about 570 MiB.
 - Production Neon database: about 13 MB of database data; storage stays on Neon.
 
 The web bundle is within Amplify's published build-artifact limit, but static hosting would require separate API hosting and cross-origin/OAuth/payment routing setup. This container-first layout keeps those paths on one origin and avoids changing the current frontend behavior.
