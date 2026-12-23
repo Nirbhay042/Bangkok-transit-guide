@@ -210,3 +210,17 @@ mtime_ms = 1797968405245
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/08653824-8ee9-4386-bbb2-ac22eb80615a/c7af6830-2bdf-49dc-b90c-4f286d408185"
 storage_version_token = "1797968444383840"
 content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "z3iPEgzsr4n3M9mzz97Z6"
+uri = "file://generated-artifacts/bangkok-public-url-indexing-checklist.xlsx"
+type = "table"
+title = "Bangkok Public URL Indexing Checklist"
+description = "Updated Excel workbook with all 6,332 current canonical public URLs, ordered core pages, the 2026-12-22 Search Console status snapshot, and old-to-current URL redirects."
+logical_id = "200a7f6d-7c9e-488b-89c8-85a30ac9d1ad"
+content_hash = "sha256:54c060aa19a4fdc0191734155e4e1de9e263cd15ac896f2da5207383252a5aae"
+size = 461307
+mtime_ms = 1798018332809
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/200a7f6d-7c9e-488b-89c8-85a30ac9d1ad/76f62b78-738a-48f5-bb85-46f74f2cb8a5"
+storage_version_token = "1798018458689903"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"

@@ -362,15 +362,15 @@ function AuthPages() {
           <Route path="/guide/hotels/:hotelId">{(params) => <HotelDetailsPage hotelId={decodeURIComponent(params.hotelId)} />}</Route>
           <Route path="/guide/food"><LegacyRouteRedirect to="/guide/restaurants" /></Route>
           <Route path="/guide/food/:entryId">{(params) => <LegacyRouteRedirect to={`/guide/restaurants/${encodeURIComponent(params.entryId)}`} />}</Route>
-          <Route path="/guide/streets"><LegacyRouteRedirect to="/bus" /></Route>
-          <Route path="/guide/places"><LegacyRouteRedirect to="/bus" /></Route>
-          <Route path="/guide/places/:entryId"><LegacyRouteRedirect to="/bus" /></Route>
+          <Route path="/guide/streets"><LegacyRouteRedirect to="/guide/areas" /></Route>
+          <Route path="/guide/places"><LegacyRouteRedirect to="/guide/areas" /></Route>
+          <Route path="/guide/places/:entryId"><LegacyRouteRedirect to="/guide/areas" /></Route>
           <Route path="/guide/restaurants"><GuideCategoryPage category="Food & drink" /></Route>
           <Route path="/guide/restaurants/:entryId">{(params) => <GuideEntryDetailsPage category="Food & drink" entryId={decodeURIComponent(params.entryId)} />}</Route>
-          <Route path="/guide/markets"><LegacyRouteRedirect to="/bus" /></Route>
-          <Route path="/guide/markets/:entryId"><LegacyRouteRedirect to="/bus" /></Route>
-          <Route path="/guide/attractions"><LegacyRouteRedirect to="/bus" /></Route>
-          <Route path="/guide/attractions/:entryId"><LegacyRouteRedirect to="/bus" /></Route>
+          <Route path="/guide/markets"><LegacyRouteRedirect to="/guide/areas" /></Route>
+          <Route path="/guide/markets/:entryId"><LegacyRouteRedirect to="/guide/areas" /></Route>
+          <Route path="/guide/attractions"><LegacyRouteRedirect to="/guide/areas" /></Route>
+          <Route path="/guide/attractions/:entryId"><LegacyRouteRedirect to="/guide/areas" /></Route>
           <Route path="/bus/route/:routeId">{(params) => <BusSeoPage request={{ type: 'route', routeId: params.routeId }} />}</Route>
           <Route path="/bus/stop/:stopSlug">{(params) => <BusSeoPage request={{ type: 'stop', stopSlug: params.stopSlug }} />}</Route>
           <Route path="/bus/from/:fromSlug/to/:toSlug">{(params) => <BusSeoPage request={{ type: 'journey', fromSlug: params.fromSlug, toSlug: params.toSlug }} />}</Route>
