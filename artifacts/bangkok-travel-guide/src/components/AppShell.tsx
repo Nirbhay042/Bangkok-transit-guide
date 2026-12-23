@@ -314,7 +314,21 @@ export function AppShell({ children, eyebrow, title, intro, actions, beforeHeadi
         </div>
       )}
       <header className="planner-topbar">
-        <Link className="wordmark" href="/" aria-label={`${siteSettings?.siteName || 'Bangkok Transit Guide'} home`}><TransitBrandLockup siteName={siteSettings?.siteName || 'Bangkok Transit Guide'} /></Link>
+        <Link className="wordmark" href="/" aria-label={`${siteSettings?.siteName || 'Bangkok Transit Guide'} home`}>
+          {subscriptionDesktopNav ? (
+            <>
+              <span className="subscription-desktop-brand" aria-hidden="true">
+                <TrainFront size={42} strokeWidth={2.25} />
+                <strong>{siteSettings?.siteName || 'Bangkok Transit Guide'}</strong>
+              </span>
+              <span className="subscription-mobile-brand">
+                <TransitBrandLockup siteName={siteSettings?.siteName || 'Bangkok Transit Guide'} />
+              </span>
+            </>
+          ) : (
+            <TransitBrandLockup siteName={siteSettings?.siteName || 'Bangkok Transit Guide'} />
+          )}
+        </Link>
         <PwaInstallHeaderButton />
         <SettingsMenu />
         <button

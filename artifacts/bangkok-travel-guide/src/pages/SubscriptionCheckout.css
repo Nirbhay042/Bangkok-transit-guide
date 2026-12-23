@@ -1515,8 +1515,8 @@
     padding: 20px 31px 21px;
     border-radius: 14px 14px 0 0;
     background-image:
-      linear-gradient(90deg, #0b2747 0%, #0b2747 28%, #0b2747e8 43%, #0b27477a 70%, #0b274745 100%),
-      linear-gradient(0deg, #0b274754, #0b27471a),
+      linear-gradient(90deg, #0b2747 0%, #0b2747 28%, #0b2747e8 43%, #0b27474d 68%, #0b274708 100%),
+      linear-gradient(0deg, #0b27472e, #0b274708),
       url("/media/bangkok-premium-subscription-hero.jpg");
     background-position: center, center, center 52%;
   }
@@ -1652,6 +1652,11 @@
   }
 }
 
+.subscription-desktop-brand,
+.subscription-checkout__plan-icon {
+  display: none;
+}
+
 body:has(.planner-shell--subscription-desktop-nav) .pwa-install-banner {
   display: none !important;
 }
@@ -1738,9 +1743,9 @@ body:has(.planner-shell--subscription-desktop-nav) .pwa-install-banner {
   .subscription-checkout__plan-option,
   .subscription-checkout__plan-option.is-selected {
     display: grid;
-    min-height: 348px;
+    min-height: 356px;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 38px 62px minmax(150px, 1fr) 48px;
+    grid-template-rows: 34px 38px 62px minmax(116px, 1fr) 48px;
     justify-items: center;
     align-items: center;
     gap: 0;
@@ -1762,9 +1767,19 @@ body:has(.planner-shell--subscription-desktop-nav) .pwa-install-banner {
     border-color: #75b5f4;
   }
   .subscription-checkout__plan-radio { display: none; }
+  .subscription-checkout__plan-icon {
+    grid-row: 1;
+    display: grid;
+    align-self: center;
+    place-items: center;
+  }
+  .subscription-checkout__plan-icon--7 { color: #4c97ed; }
+  .subscription-checkout__plan-icon--7 svg { fill: #afd3ff; }
+  .subscription-checkout__plan-icon--14 { color: #d6931e; }
+  .subscription-checkout__plan-icon--14 svg { fill: #efb63d; }
   .subscription-checkout__plan-copy { display: contents; }
   .subscription-checkout__plan-copy strong {
-    grid-row: 1;
+    grid-row: 2;
     align-self: center;
     color: #101f42;
     font-size: clamp(18px, 2vw, 22px);
@@ -1774,7 +1789,7 @@ body:has(.planner-shell--subscription-desktop-nav) .pwa-install-banner {
   }
   .subscription-checkout__plan-copy small { display: none; }
   .subscription-checkout__plan-benefits {
-    grid-row: 3;
+    grid-row: 4;
     display: grid;
     justify-self: center;
     align-self: start;
@@ -1797,7 +1812,7 @@ body:has(.planner-shell--subscription-desktop-nav) .pwa-install-banner {
     stroke-width: 3;
   }
   .subscription-checkout__plan-amount {
-    grid-row: 2;
+    grid-row: 3;
     display: flex;
     align-items: baseline;
     justify-self: center;
@@ -1816,7 +1831,7 @@ body:has(.planner-shell--subscription-desktop-nav) .pwa-install-banner {
     letter-spacing: -.02em;
   }
   .subscription-checkout__plan-action {
-    grid-row: 4;
+    grid-row: 5;
     display: grid;
     width: 100%;
     min-height: 48px;
@@ -1846,7 +1861,8 @@ body:has(.planner-shell--subscription-desktop-nav) .pwa-install-banner {
     white-space: nowrap;
   }
   .subscription-checkout__payment-choice {
-    margin-top: 28px;
+    order: 1;
+    margin-top: 20px;
     padding: 18px 22px 15px;
     border: 1px solid #31557a;
     border-radius: 18px;
@@ -1892,11 +1908,12 @@ body:has(.planner-shell--subscription-desktop-nav) .pwa-install-banner {
   }
   .subscription-checkout__unavailable,
   .subscription-checkout__international-unavailable {
+    order: 2;
     display: flex;
     align-items: center;
     gap: 7px;
-    margin: 8px 0 0;
-    padding: 4px 0;
+    margin: 4px 0 0;
+    padding: 2px 0;
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -1922,5 +1939,60 @@ body:has(.planner-shell--subscription-desktop-nav) .pwa-install-banner {
     color: #d4c5b9;
     font-size: 10px;
     line-height: 1.35;
+  }
+  .subscription-checkout__payment-method-switch,
+  .subscription-checkout__fineprint,
+  .subscription-checkout__auth-note,
+  .subscription-checkout__pay,
+  .subscription-checkout__checkout-foot {
+    order: 2;
+  }
+  .subscription-checkout__payment-method-switch { margin-top: 0; }
+  .subscription-checkout__auth-note { margin-top: 0; }
+  .subscription-checkout__checkout-foot { display: none; }
+  .planner-shell--subscription-desktop-nav > .planner-topbar {
+    min-height: 110px;
+    gap: 20px;
+    padding: 18px clamp(36px, 4.5vw, 64px);
+  }
+  .planner-shell--subscription-desktop-nav > .planner-topbar > .wordmark {
+    margin-right: 0;
+  }
+  .subscription-desktop-brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    color: #fff;
+  }
+  .subscription-desktop-brand svg {
+    width: 42px;
+    height: 42px;
+    flex: none;
+    color: #fff;
+  }
+  .subscription-desktop-brand strong {
+    color: #fff;
+    font: 800 17px/1.1 var(--app-font-sans);
+    letter-spacing: -.025em;
+    text-transform: none;
+    white-space: nowrap;
+  }
+  .subscription-mobile-brand { display: none; }
+  .subscription-desktop-nav {
+    gap: clamp(19px, 2.2vw, 28px);
+    margin-right: auto;
+    margin-left: auto;
+  }
+  .subscription-desktop-nav > a { font-size: 16px; }
+  .planner-shell--subscription-desktop-nav > .planner-topbar > .settings-menu {
+    margin-left: 8px;
+  }
+  .planner-shell--subscription-desktop-nav .settings-menu__trigger {
+    width: 42px;
+    height: 42px;
+  }
+  .planner-shell--subscription-desktop-nav .settings-menu__trigger svg {
+    width: 21px;
+    height: 21px;
   }
 }

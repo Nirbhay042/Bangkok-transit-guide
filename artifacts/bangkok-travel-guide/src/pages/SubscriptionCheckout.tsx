@@ -11,7 +11,7 @@ import {
   useVerifyPremiumPassCheckout,
 } from '@workspace/api-client-react';
 import type { CurrentPremiumPass, PremiumPassCheckoutSession } from '@workspace/api-client-react';
-import { CalendarClock, Check, CircleAlert, CreditCard, LoaderCircle, ShieldCheck } from 'lucide-react';
+import { CalendarClock, Check, CircleAlert, CreditCard, Crown, LoaderCircle, Send, ShieldCheck } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
 import { useAuth } from '../lib/auth-client';
 import { getSafeErrorMessage } from '../lib/connectionStatus';
@@ -450,6 +450,9 @@ export default function SubscriptionCheckout() {
                         data-testid={`button-select-india-plan-${duration}`}
                       >
                         <span className="subscription-checkout__plan-radio" aria-hidden="true">{selected && <span />}</span>
+                        <span className={`subscription-checkout__plan-icon subscription-checkout__plan-icon--${duration}`} aria-hidden="true">
+                          {duration === 7 ? <Send size={32} strokeWidth={2.1} /> : <Crown size={34} strokeWidth={2.1} />}
+                        </span>
                         <span className="subscription-checkout__plan-copy">
                           <strong data-testid={selected ? 'text-plan-name' : `text-plan-name-${duration}`}>{desktopSubscriptionView ? `${duration}-Day Premium Pass` : offer?.planName || `${duration}-day pass`}</strong>
                           <small>{offer?.planDescription || (duration === 7 ? 'A week of easier journeys' : 'More time to explore')}</small>
