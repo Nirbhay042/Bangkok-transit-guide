@@ -69,6 +69,35 @@ Put backend credentials in the host's secret manager, not in Git or a checked-in
 
 The OpenAI integration variables are currently provisioned by Replit AI Integrations. Replit's public documentation does not confirm that this proxy is supported from an AWS-hosted application. Keep the AI features on the pre-cutover verification checklist; do not switch the public domain until those endpoints have been tested from the AWS container.
 
+## Manual setup on an existing EC2 instance
+
+The AWS account is not connected to this workspace, so instance architecture, operating system, storage, and network rules have not been inspected. From the instance's own terminal or an approved Session Manager session:
+
+```sh
+uname -m
+docker --version
+docker compose version
+```
+
+The image built in this workspace is `linux/amd64`. If `uname -m` reports `aarch64`, build the image for `linux/arm64` on a compatible build host before deploying it. Do not try to run an amd64-only image on an ARM instance.
+
+Get the repository onto the instance using your normal private GitHub access method. Do not copy an SSH private key into the repository or the app container. Place staging configuration in a protected `.env` file on the instance, then run:
+
+```sh
+chmod 600 .env
+docker compose --env-file .env config --quiet
+docker compose --env-file .env build web
+docker compose --env-file .env up -d web
+docker compose --env-file .env ps
+curl --fail http://127.0.0.1:8080/api/healthz
+```
+
+Put an HTTPS reverse proxy or load balancer in front of port 8080 before testing Firebase sign-in, Razorpay, or Google OAuth. Keep port 8080 private to the instance/proxy; do not expose the app over plain HTTP to the public internet. After staging checks, the scheduled worker can be started with:
+
+```sh
+docker compose --env-file .env --profile scheduled up -d
+```
+
 ## Required external setup before cutover
 
 1. Prepare an AWS Docker host and decide its compute and network costs first. This repository does not create AWS resources.
