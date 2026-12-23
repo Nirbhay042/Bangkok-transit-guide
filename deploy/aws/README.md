@@ -14,6 +14,18 @@ Neon PostgreSQL, Firebase Authentication, Cloudflare R2, Resend, Razorpay, Googl
 - `runtime.env.example` is a placeholder-only staging template. It does not contain real credentials and must not be deployed as-is.
 - No AWS account, AWS resources, DNS records, production database, payment settings, or live user data were changed.
 
+## Replit standby and failover
+
+Keep the published Replit deployment active when AWS becomes the primary host. Do not delete its deployment or disconnect its domain as part of the AWS cutover.
+
+- Use a separate Replit backup hostname, such as `backup.bangkoktransitguide.com`, and test it before relying on it. The existing `bangkoktransitguide.replit.app` host intentionally redirects to the canonical `.com` domain, so it is not a dependable backup URL after that domain points to AWS.
+- Configure the backup hostname in Replit, Firebase's authorized domains, and the API's `ALLOWED_ORIGINS`. Keep the same `SESSION_SECRET` and point both hosts to the same production Neon, Firebase, and R2 services after staging verification.
+- Deploy and verify each release on both hosts. Run the scheduled admin-automation worker on only the active host.
+- Wix currently manages the domain's DNS. For the no-extra-routing-service fallback, manually switch the canonical DNS record to Replit if AWS is down; keep the backup hostname available while the DNS update propagates.
+- A Cloudflare Worker-based automatic proxy is a possible free-tier path if the domain's authoritative DNS and proxy traffic are moved to Cloudflare. Cloudflare currently lists Workers Free at 100,000 requests per day and 10 ms CPU per invocation; its Load Balancing product is an add-on.
+- Moving DNS providers requires copying and checking all existing records first, including mail and verification records. Do not change Wix nameservers or claim automatic failover is enabled until that migration and staging tests are explicitly approved and completed.
+- Before relying on an automatic proxy, test auth cookies, public pages, API writes, payment callbacks, and large streamed uploads. Keep manual Wix DNS switching as the fallback.
+
 ## Measured app size
 
 - Web output: about 217 MiB across 17,469 files, including static SEO pages.
