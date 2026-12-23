@@ -393,12 +393,12 @@ export default function SubscriptionCheckout() {
                 <p className="subscription-checkout__offer-index">Bangkok, made easier</p>
                 <h2 id="offer-title" data-testid="text-checkout-headline">
                   {desktopSubscriptionView
-                    ? 'Travel Smarter. Explore More.'
+                    ? <><span>Travel Smarter.</span><span className="subscription-checkout__headline-accent">Explore More.</span></>
                     : 'Subscribe to unlock your Premium travel experience.'}
                 </h2>
                 <p className="subscription-checkout__description" data-testid="text-plan-description">
                   {desktopSubscriptionView
-                    ? 'Make more of every day in Bangkok with Premium access.'
+                    ? <>Get premium access for a smoother,<br />easier and better Bangkok experience.</>
                     : 'Choose your one-time pass and complete payment securely.'}
                 </p>
               </div>
@@ -451,7 +451,7 @@ export default function SubscriptionCheckout() {
                       >
                         <span className="subscription-checkout__plan-radio" aria-hidden="true">{selected && <span />}</span>
                         <span className="subscription-checkout__plan-copy">
-                          <strong data-testid={selected ? 'text-plan-name' : `text-plan-name-${duration}`}>{offer?.planName || `${duration}-day pass`}</strong>
+                          <strong data-testid={selected ? 'text-plan-name' : `text-plan-name-${duration}`}>{desktopSubscriptionView ? `${duration}-Day Premium Pass` : offer?.planName || `${duration}-day pass`}</strong>
                           <small>{offer?.planDescription || (duration === 7 ? 'A week of easier journeys' : 'More time to explore')}</small>
                           <span className="subscription-checkout__plan-benefits" role="list" aria-label="Included with Premium">
                             <span role="listitem"><Check size={12} aria-hidden="true" /> Advanced route planning</span>
@@ -461,7 +461,7 @@ export default function SubscriptionCheckout() {
                         </span>
                         <span className="subscription-checkout__plan-amount">
                           {offer ? formatMoney(offer.amountMinor, offer.currency) : 'Unavailable'}
-                          {offer && <small>one-time</small>}
+                          {offer && <small>{desktopSubscriptionView ? `/ ${duration} days` : 'one-time'}</small>}
                         </span>
                         <span className="subscription-checkout__plan-action">
                           Choose {duration} days
@@ -551,6 +551,7 @@ export default function SubscriptionCheckout() {
                 <span>UPI apps · GPay where available</span>
                 <span>Credit / debit cards</span>
                 <span>Net banking</span>
+                {desktopSubscriptionView && <span className="is-unavailable" aria-disabled="true">PayPal unavailable</span>}
               </div>
               <p>These options are informational, not selectable here. Razorpay confirms which methods your location and account can use.</p>
             </div>
