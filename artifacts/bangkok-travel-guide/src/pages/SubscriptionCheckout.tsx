@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Link } from 'wouter';
+import { Link, useLocation } from 'wouter';
 import {
   getGetCurrentPremiumPassQueryKey,
   getGetPremiumPassConfigQueryKey,
@@ -153,12 +153,15 @@ function PremiumPassDetails({ premiumPass }: { premiumPass: CurrentPremiumPass }
 
 export default function SubscriptionCheckout() {
   const { isLoaded, isSignedIn } = useAuth();
+  const [, setLocation] = useLocation();
   const currency = useLocalCurrency();
   const queryClient = useQueryClient();
   const [notice, setNotice] = useState<{ type: 'success' | 'error' | 'info'; message: string } | null>(null);
   const [awaitingPaymentVerification, setAwaitingPaymentVerification] = useState(false);
   const [paymentRegionOverride, setPaymentRegionOverride] = useState<'international' | 'india' | null>(null);
   const [selectedIndiaDuration, setSelectedIndiaDuration] = useState<7 | 14>(7);
+  const desktopSubscriptionView = typeof window !== 'undefined'
+    && window.matchMedia('(min-width: 761px)').matches;
   const configQuery = useGetPremiumPassConfig({
     query: { queryKey: getGetPremiumPassConfigQueryKey(), refetchOnWindowFocus: false },
   });
@@ -175,7 +178,7 @@ export default function SubscriptionCheckout() {
   const config = configQuery.data;
   const premiumPass = currentQuery.data?.pass ?? null;
   const adminAccess = currentQuery.data?.adminAccess === true;
-  const paymentRegion = paymentRegionOverride ?? 'international';
+  const paymentRegion = paymentRegionOverride ?? (desktopSubscriptionView ? 'india' : 'international');
   const indiaOffers = config?.offers ?? [];
   const selectedIndiaOffer = indiaOffers.find((offer) => offer.durationDays === selectedIndiaDuration) ?? indiaOffers[0];
   const indiaAmount = selectedIndiaOffer
@@ -305,13 +308,34 @@ export default function SubscriptionCheckout() {
     checkout.open();
   };
 
-  const beginCheckout = async () => {
+  const beginCheckout = async (duration: 7 | 14 = selectedIndiaDuration) => {
+    setSelectedIndiaDuration(duration);
+    setPaymentRegionOverride('india');
     setNotice(null);
+    if (!isLoaded) return;
+    if (!isSignedIn) {
+      setLocation(`/sign-in?redirect_url=${encodeURIComponent(window.location.pathname)}`);
+      return;
+    }
+    if (adminAccess) {
+      setNotice({ type: 'info', message: 'Premium access is already enabled for this administrator account.' });
+      return;
+    }
+    if (premiumPass?.hasPremiumAccess) {
+      setNotice({ type: 'info', message: 'Your Premium pass is already active.' });
+      return;
+    }
+    if (!checkoutReady) {
+      setNotice({ type: 'error', message: selectedCheckoutUnavailableReason });
+      return;
+    }
+    if (checkoutBusy) return;
+    const offer = indiaOffers.find((item) => item.durationDays === duration);
     try {
-      if (!selectedIndiaOffer || (selectedIndiaOffer.durationDays !== 7 && selectedIndiaOffer.durationDays !== 14)) {
+      if (!offer || (offer.durationDays !== 7 && offer.durationDays !== 14)) {
         throw new Error('The selected India offer is unavailable. Please choose an available plan.');
       }
-      const session = await createPass.mutateAsync({ data: { durationDays: selectedIndiaOffer.durationDays } });
+      const session = await createPass.mutateAsync({ data: { durationDays: offer.durationDays } });
       await launchCheckout(session);
     } catch (error) {
       setNotice({ type: 'error', message: errorMessage(error, 'Checkout could not be started. Please try again.') });
@@ -355,26 +379,40 @@ export default function SubscriptionCheckout() {
           </section>
           ) : (
           <section className="subscription-checkout__checkout-card" aria-labelledby="offer-title" data-testid={paymentRegion === 'india' ? 'panel-india-offer' : 'panel-international-offer'}>
-            <div className="subscription-checkout__checkout-topline">
-              <div className="subscription-checkout__checkout-brand">
-                <img className="subscription-checkout__brand-logo" src={`${import.meta.env.BASE_URL}bangkok-transit-guide-symbol.png`} alt="" />
-                <span>Bangkok Transit Guide</span>
+            <div className="subscription-checkout__hero">
+              <div className="subscription-checkout__checkout-topline">
+                <div className="subscription-checkout__checkout-brand">
+                  <img className="subscription-checkout__brand-logo" src={`${import.meta.env.BASE_URL}bangkok-transit-guide-symbol.png`} alt="" />
+                  <span>Bangkok Transit Guide</span>
+                </div>
+                <span className="subscription-checkout__secure-label"><ShieldCheck size={16} /> Secure checkout</span>
               </div>
-              <span className="subscription-checkout__secure-label"><ShieldCheck size={16} /> Secure checkout</span>
-            </div>
 
-            <div className="subscription-checkout__checkout-intro">
-              <p className="subscription-checkout__offer-index">Travel smarter. Explore more.</p>
-              <h2 id="offer-title" data-testid="text-checkout-headline">Subscribe to unlock your Premium travel experience.</h2>
-              <p className="subscription-checkout__description" data-testid="text-plan-description">
-                Choose your one-time pass and complete payment securely.
-              </p>
-            </div>
+              <div className="subscription-checkout__checkout-intro">
+                <p className="subscription-checkout__offer-index">Bangkok, made easier</p>
+                <h2 id="offer-title" data-testid="text-checkout-headline">
+                  {desktopSubscriptionView
+                    ? 'Travel Smarter. Explore More.'
+                    : 'Subscribe to unlock your Premium travel experience.'}
+                </h2>
+                <p className="subscription-checkout__description" data-testid="text-plan-description">
+                  {desktopSubscriptionView
+                    ? 'Make more of every day in Bangkok with Premium access.'
+                    : 'Choose your one-time pass and complete payment securely.'}
+                </p>
+              </div>
 
-            <div className="subscription-checkout__steps" aria-label="Checkout steps">
-              <span className="is-current"><i>1</i> Plan</span><b />
-              <span><i>2</i> Payment</span><b />
-              <span><i>3</i> Complete</span>
+              <ul className="subscription-checkout__benefits" aria-label="Premium benefits">
+                <li><Check size={15} aria-hidden="true" /> Advanced route planning</li>
+                <li><Check size={15} aria-hidden="true" /> Ad-free experience</li>
+                <li><Check size={15} aria-hidden="true" /> Exclusive travel tips</li>
+              </ul>
+
+              <div className="subscription-checkout__steps" aria-label="Checkout steps">
+                <span className="is-current"><i>1</i> Plan</span><b />
+                <span><i>2</i> Payment</span><b />
+                <span><i>3</i> Complete</span>
+              </div>
             </div>
 
             {configQuery.isLoading ? (
@@ -402,8 +440,11 @@ export default function SubscriptionCheckout() {
                         className={`subscription-checkout__plan-option${selected ? ' is-selected' : ''}`}
                         role="radio"
                         aria-checked={selected}
-                        disabled={!offer}
-                        onClick={() => setSelectedIndiaDuration(duration)}
+                        disabled={!offer || checkoutBusy}
+                        onClick={() => {
+                          if (desktopSubscriptionView) void beginCheckout(duration);
+                          else setSelectedIndiaDuration(duration);
+                        }}
                         key={duration}
                         data-testid={`button-select-india-plan-${duration}`}
                       >
@@ -416,6 +457,17 @@ export default function SubscriptionCheckout() {
                           {offer ? formatMoney(offer.amountMinor, offer.currency) : 'Unavailable'}
                           {offer && <small>one-time</small>}
                         </span>
+                        <span className="subscription-checkout__plan-action">
+                          Choose {duration} days
+                        </span>
+                        {offer && duration === 14 && (() => {
+                          const weekOffer = indiaOffers.find((item) => item.durationDays === 7);
+                          const betterDailyValue = weekOffer
+                            && offer.amountMinor / offer.durationDays < weekOffer.amountMinor / weekOffer.durationDays;
+                          return betterDailyValue
+                            ? <span className="subscription-checkout__popular">Best value</span>
+                            : null;
+                        })()}
                       </button>
                     );
                   })}
@@ -436,9 +488,11 @@ export default function SubscriptionCheckout() {
                   </>
                 )}
                 <details className="subscription-checkout__payment-method-switch">
-                  <summary>Change payment region</summary>
+                  <summary>
+                    International alternative · {formatMoney(internationalAmountMinor, internationalCurrency)} {internationalCurrency} / {config?.internationalDurationDays ?? config?.durationDays ?? 7} days
+                  </summary>
                   <button type="button" className="subscription-checkout__payment-region-switch" onClick={() => setPaymentRegionOverride('international')} data-testid="button-switch-international-payment">
-                    Use international checkout instead
+                    Use international checkout
                   </button>
                 </details>
                 {!selectedIndiaOffer && !configQuery.isLoading && (
@@ -484,14 +538,13 @@ export default function SubscriptionCheckout() {
             <div className="subscription-checkout__payment-choice">
               <div className="subscription-checkout__payment-choice-head">
                 <span className="subscription-checkout__payment-choice-icon"><CreditCard size={18} /></span>
-                <span><strong>Payment method</strong><small>Securely handled by Razorpay</small></span>
+                <span><strong>Secure payment methods</strong><small>Securely handled by Razorpay</small></span>
                 <ShieldCheck size={17} aria-hidden="true" />
               </div>
               <div className="subscription-checkout__method-options" aria-label="Potential Razorpay payment methods">
                 <span>UPI apps · GPay where available</span>
                 <span>Credit / debit cards</span>
                 <span>Net banking</span>
-                <span className="is-unavailable">PayPal · not enabled</span>
               </div>
               <p>These options are informational, not selectable here. Razorpay confirms which methods your location and account can use.</p>
             </div>
