@@ -15,6 +15,8 @@ export type HotelVideoListing = {
   areaName: string;
   location: string;
   transit: string;
+  description?: string;
+  bookingUrl?: string;
   nearby: string[];
   finalPriceAmount: number | null;
   originalPriceAmount: number | null;
@@ -150,6 +152,7 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
                       {hotel.nearby.map((place, placeIndex) => <p key={`${hotel.id}-nearby-${placeIndex}`} data-testid={`text-hotel-video-nearby-${hotel.id}-${placeIndex}`}><span>{text('Nearby')}</span>{place}</p>)}
                     </div>
                   )}
+                  {hotel.description?.trim() && <p className="hotel-video-card__description">{hotel.description}</p>}
 
                   {(hotel.finalPrice.trim() || hotel.originalPrice.trim() || hotel.tripSavings.trim() || hotel.couponApplied.trim()) && (
                     <div className="hotel-video-card__price-panel" data-testid={`panel-hotel-video-price-${hotel.id}`}>
@@ -199,11 +202,13 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
                   <div className="hotel-video-card__actions">
                     <a
                       className="hotel-video-card__action hotel-video-card__action--booking"
-                      href={buildAgodaHotelDetailsUrl(hotel.name)}
+                      href={hotel.bookingUrl?.trim() || buildAgodaHotelDetailsUrl(hotel.name)}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(event) => {
-                        event.currentTarget.href = buildAgodaHotelDetailsUrl(hotel.name, new Date());
+                        if (!hotel.bookingUrl?.trim()) {
+                          event.currentTarget.href = buildAgodaHotelDetailsUrl(hotel.name, new Date());
+                        }
                       }}
                       data-testid={`link-book-agoda-${hotel.id}`}
                     >

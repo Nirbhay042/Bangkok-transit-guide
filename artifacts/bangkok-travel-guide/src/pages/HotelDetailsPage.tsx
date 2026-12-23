@@ -6,9 +6,11 @@ import {
   getGetCurrentPremiumPassQueryKey,
   getGetSubscriptionAccessPolicyQueryKey,
   getListFavoritesQueryKey,
+  getListPublicHotelCardOverridesQueryKey,
   useGetCurrentPremiumPass,
   useGetSubscriptionAccessPolicy,
   useListFavorites,
+  useListPublicHotelCardOverrides,
   useRemoveFavorite,
   useSaveFavorite,
 } from '@workspace/api-client-react';
@@ -25,6 +27,7 @@ import { readGuestFavoriteIds, saveGuestFavoriteIds } from '../lib/guestFavorite
 import { fetchBangkokHotels, getCachedBangkokHotels } from '../lib/overpass-hotels';
 import { googleMapsLocationUrl } from '../lib/google-maps-url';
 import { LocalHotelPrice } from '../components/LocalHotelPrice';
+import { applyHotelDirectoryOverride, applyHotelVideoOverride, makeHotelCardOverrideMap } from '../lib/hotel-card-overrides';
 
 export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
   const { isLoaded, isSignedIn } = useAuth();
@@ -50,6 +53,16 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
     query: { enabled: isSignedIn === true, queryKey: getListFavoritesQueryKey() },
     request: { credentials: 'include' },
   });
+  const hotelOverridesQuery = useListPublicHotelCardOverrides({
+    query: {
+      queryKey: getListPublicHotelCardOverridesQueryKey(),
+      staleTime: 60_000,
+    },
+  });
+  const hotelOverrideMap = useMemo(
+    () => makeHotelCardOverrideMap(hotelOverridesQuery.data?.items),
+    [hotelOverridesQuery.data?.items],
+  );
   const saveFavorite = useSaveFavorite({ request: { credentials: 'include' } });
   const removeFavorite = useRemoveFavorite({ request: { credentials: 'include' } });
   const currency = useLocalCurrency();
@@ -83,8 +96,21 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
     return () => controller.abort();
   }, []);
 
-  const listing = listings.find((hotel) => hotel.id === hotelId);
-  const videoHotel = hotelVideoListings.find((hotel) => hotel.id === hotelId || hotel.directoryId === hotelId);
+  const visibleListings = useMemo(
+    () => listings
+      .filter((hotel) => !hotelOverrideMap.get(hotel.id)?.isHidden)
+      .map((hotel) => applyHotelDirectoryOverride(hotel, hotelOverrideMap.get(hotel.id)?.overrides)),
+    [hotelOverrideMap, listings],
+  );
+  const listing = visibleListings.find((hotel) => hotel.id === hotelId);
+  const videoHotelBase = hotelVideoListings.find((hotel) => hotel.id === hotelId || hotel.directoryId === hotelId);
+  const videoHotel = videoHotelBase
+    && !hotelOverrideMap.get(videoHotelBase.directoryId ?? videoHotelBase.id)?.isHidden
+    ? applyHotelVideoOverride(
+        videoHotelBase,
+        hotelOverrideMap.get(videoHotelBase.directoryId ?? videoHotelBase.id)?.overrides,
+      )
+    : undefined;
   const hotelName = listing?.name ?? videoHotel?.name;
   const favoritePlaceId = listing?.id ?? videoHotel?.directoryId ?? videoHotel?.id;
   const favoriteIds = new Set(isSignedIn
@@ -94,11 +120,11 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
   const photoUrl = videoHotel?.imageUrl ?? listing?.imageUrl;
   const photoAlt = listing?.imageAlt ?? (hotelName ? `Photo of ${hotelName}` : undefined);
   const freeLimit = accessPolicy.data?.freeLimits.hotels ?? 100;
-  const freeHotelIds = useMemo(() => new Set(listings
+  const freeHotelIds = useMemo(() => new Set(visibleListings
     .filter(hasHotelRateSnapshot)
     .sort((left, right) => left.name.localeCompare(right.name, 'en') || left.id.localeCompare(right.id))
     .slice(0, freeLimit)
-    .map((hotel) => hotel.id)), [freeLimit, listings]);
+    .map((hotel) => hotel.id)), [freeLimit, visibleListings]);
   const premiumEntitlementLoading = !isLoaded
     || accessPolicy.isPending
     || (isSignedIn && currentPremiumPass.isPending)
@@ -111,7 +137,9 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
     && !premiumUnlocked
     && (!accessPlaceId || !freeHotelIds.has(accessPlaceId)));
   const intro = listing?.location ?? videoHotel?.location ?? 'Search hotels by name, area or address';
-  const bookingUrl = hotelName ? buildAgodaHotelDetailsUrl(hotelName) : undefined;
+  const bookingUrl = hotelName
+    ? listing?.bookingUrl?.trim() || videoHotel?.bookingUrl?.trim() || buildAgodaHotelDetailsUrl(hotelName)
+    : undefined;
   const mapUrl = hotelName
     ? googleMapsLocationUrl({
         name: hotelName,
@@ -213,6 +241,7 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
                   {videoHotel.transit.trim() && <p><span>Transit</span>{videoHotel.transit}</p>}
                   {videoHotel.nearby.map((place, index) => <p key={`${videoHotel.id}-detail-nearby-${index}`}><span>Nearby</span>{place}</p>)}
                 </div>
+                {videoHotel.description?.trim() && <p className="hotel-detail-card-info__description">{videoHotel.description}</p>}
                 {(videoHotel.finalPrice.trim() || videoHotel.originalPrice.trim() || videoHotel.tripSavings.trim() || videoHotel.couponApplied.trim()) && (
                   <div className="hotel-detail-card-info__offers">
                     {videoHotel.finalPrice.trim() && <p className="hotel-detail-card-info__main-price"><span>Price shown per night</span><strong>{formatVideoPrice(videoHotel.finalPriceAmount) || 'Price unavailable in local currency'}</strong></p>}
@@ -259,7 +288,9 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(event) => {
-                    event.currentTarget.href = buildAgodaHotelDetailsUrl(hotelName ?? '', new Date());
+                    if (!listing?.bookingUrl?.trim() && !videoHotel?.bookingUrl?.trim()) {
+                      event.currentTarget.href = buildAgodaHotelDetailsUrl(hotelName ?? '', new Date());
+                    }
                   }}
                   data-testid={`link-hotel-booking-${listing?.id ?? videoHotel?.id}`}
                 >

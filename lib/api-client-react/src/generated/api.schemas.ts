@@ -473,6 +473,116 @@ export interface AreaGuideInput {
   published: boolean;
 }
 
+export interface HotelCardOverrideData {
+  /**
+     * @maxLength 180
+     * @nullable
+     */
+  name?: string | null;
+  /**
+     * @maxLength 320
+     * @nullable
+     */
+  location?: string | null;
+  /**
+     * @maxLength 500
+     * @nullable
+     */
+  address?: string | null;
+  /**
+     * @maxLength 2000
+     * @nullable
+     */
+  description?: string | null;
+  /**
+     * @maxLength 120
+     * @nullable
+     */
+  nightlyPrice?: string | null;
+  /**
+     * @minimum 0
+     * @maximum 100000000
+     * @nullable
+     */
+  snapshotPriceAmount?: number | null;
+  /**
+     * @minLength 3
+     * @maxLength 3
+     * @nullable
+     */
+  snapshotCurrency?: string | null;
+  /**
+     * @maxLength 80
+     * @nullable
+     */
+  stars?: string | null;
+  /**
+     * @maxLength 80
+     * @nullable
+     */
+  starClass?: string | null;
+  /**
+     * @maxLength 100
+     * @nullable
+     */
+  propertyType?: string | null;
+  /**
+     * @maxLength 320
+     * @nullable
+     */
+  transit?: string | null;
+  /**
+     * @maxLength 500
+     * @nullable
+     */
+  website?: string | null;
+  /**
+     * @maxLength 500
+     * @nullable
+     */
+  bookingUrl?: string | null;
+  /**
+     * @minimum 0
+     * @maximum 10000000
+     * @nullable
+     */
+  offerPriceInr?: number | null;
+  /**
+     * @maxItems 20
+     * @nullable
+     * @items.maxLength 200
+     */
+  perks?: string[] | null;
+  /**
+     * @maxItems 20
+     * @nullable
+     * @items.maxLength 100
+     */
+  promoLabels?: string[] | null;
+}
+
+export interface HotelCardOverrideUpdate {
+  overrides: HotelCardOverrideData;
+}
+
+export interface PublicHotelCardOverride {
+  hotelId: string;
+  overrides: HotelCardOverrideData;
+  isHidden: boolean;
+}
+
+export type AdminHotelCardOverride = PublicHotelCardOverride & {
+  updatedAt: string;
+};
+
+export interface PublicHotelCardOverrideList {
+  items: PublicHotelCardOverride[];
+}
+
+export interface AdminHotelCardOverrideList {
+  items: AdminHotelCardOverride[];
+}
+
 /**
  * @minItems 2
  * @maxItems 2

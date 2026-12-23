@@ -38,6 +38,7 @@ export * from "./siteAnalytics";
 export * from "./siteAnalyticsAggregates";
 export * from "./siteNotifications";
 export * from "./adminContent";
+export * from "./hotelCardOverrides";
 export * from "./apiMetricBuckets";
 export * from "./browserTelemetry";
 export * from "./razorpay";

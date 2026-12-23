@@ -1203,6 +1203,90 @@ paths:
         "401": { description: Sign-in required }
         "403": { description: Administrator access required }
         "409": { description: Area guide could not be saved }
+  /hotel-card-overrides:
+    get:
+      operationId: listPublicHotelCardOverrides
+      tags: [hotel-cards]
+      summary: Get public hotel card edits and hidden-card flags
+      responses:
+        "200":
+          description: Public hotel card overrides
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PublicHotelCardOverrideList" }
+  /admin/hotel-card-overrides:
+    get:
+      operationId: listAdminHotelCardOverrides
+      tags: [admin-hotels]
+      summary: List saved hotel card edits and hidden cards
+      responses:
+        "200":
+          description: Saved hotel card overrides
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminHotelCardOverrideList" }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+  /admin/hotel-card-overrides/{hotelId}:
+    put:
+      operationId: updateAdminHotelCardOverride
+      tags: [admin-hotels]
+      summary: Save edits to a hotel card
+      parameters:
+        - in: path
+          name: hotelId
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 240 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/HotelCardOverrideUpdate" }
+      responses:
+        "200":
+          description: Hotel card edits saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminHotelCardOverride" }
+        "400": { description: Invalid hotel card edit }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+    delete:
+      operationId: hideAdminHotelCard
+      tags: [admin-hotels]
+      summary: Hide a hotel card from the public guide
+      parameters:
+        - in: path
+          name: hotelId
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 240 }
+      responses:
+        "200":
+          description: Hotel card hidden and can be restored
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminHotelCardOverride" }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+  /admin/hotel-card-overrides/{hotelId}/restore:
+    post:
+      operationId: restoreAdminHotelCard
+      tags: [admin-hotels]
+      summary: Restore a hidden hotel card
+      parameters:
+        - in: path
+          name: hotelId
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 240 }
+      responses:
+        "200":
+          description: Hotel card restored
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminHotelCardOverride" }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "404": { description: Hotel card is not hidden }
   /admin/content/media/uploads/request-url:
     post:
       operationId: requestAdminContentMediaUpload
@@ -3132,6 +3216,66 @@ components:
           additionalProperties: { $ref: "#/components/schemas/AreaGuideTranslation" }
         published: { type: boolean }
       required: [name, summary, description, latitude, longitude, radiusMeters, transportTips, featuredPlaceIds, sources, verificationStatus, verifiedAt, translations, published]
+    HotelCardOverrideData:
+      type: object
+      additionalProperties: false
+      properties:
+        name: { type: ["string", "null"], maxLength: 180 }
+        location: { type: ["string", "null"], maxLength: 320 }
+        address: { type: ["string", "null"], maxLength: 500 }
+        description: { type: ["string", "null"], maxLength: 2000 }
+        nightlyPrice: { type: ["string", "null"], maxLength: 120 }
+        snapshotPriceAmount: { type: ["number", "null"], minimum: 0, maximum: 100000000 }
+        snapshotCurrency: { type: ["string", "null"], minLength: 3, maxLength: 3 }
+        stars: { type: ["string", "null"], maxLength: 80 }
+        starClass: { type: ["string", "null"], maxLength: 80 }
+        propertyType: { type: ["string", "null"], maxLength: 100 }
+        transit: { type: ["string", "null"], maxLength: 320 }
+        website: { type: ["string", "null"], maxLength: 500 }
+        bookingUrl: { type: ["string", "null"], maxLength: 500 }
+        offerPriceInr: { type: ["number", "null"], minimum: 0, maximum: 10000000 }
+        perks:
+          type: ["array", "null"]
+          maxItems: 20
+          items: { type: string, maxLength: 200 }
+        promoLabels:
+          type: ["array", "null"]
+          maxItems: 20
+          items: { type: string, maxLength: 100 }
+    HotelCardOverrideUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        overrides: { $ref: "#/components/schemas/HotelCardOverrideData" }
+      required: [overrides]
+    PublicHotelCardOverride:
+      type: object
+      properties:
+        hotelId: { type: string }
+        overrides: { $ref: "#/components/schemas/HotelCardOverrideData" }
+        isHidden: { type: boolean }
+      required: [hotelId, overrides, isHidden]
+    AdminHotelCardOverride:
+      allOf:
+        - $ref: "#/components/schemas/PublicHotelCardOverride"
+        - type: object
+          properties:
+            updatedAt: { type: string, format: date-time }
+          required: [updatedAt]
+    PublicHotelCardOverrideList:
+      type: object
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/PublicHotelCardOverride" }
+      required: [items]
+    AdminHotelCardOverrideList:
+      type: object
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/AdminHotelCardOverride" }
+      required: [items]
     MapRoutePoint:
       type: array
       minItems: 2

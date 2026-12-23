@@ -48,11 +48,13 @@ export function HotelListingCard({ listing, index, saved, onToggleSaved, onFindH
         <div className="hotel-directory-card__actions">
           <a
             className="button-primary hotel-directory-card__find hotel-booking-link"
-            href={buildAgodaHotelDetailsUrl(listing.name)}
+            href={listing.bookingUrl?.trim() || buildAgodaHotelDetailsUrl(listing.name)}
             target="_blank"
             rel="noopener noreferrer"
             onClick={(event) => {
-              event.currentTarget.href = buildAgodaHotelDetailsUrl(listing.name, new Date());
+              if (!listing.bookingUrl?.trim()) {
+                event.currentTarget.href = buildAgodaHotelDetailsUrl(listing.name, new Date());
+              }
             }}
             data-testid={`link-book-agoda-${listing.id}`}
           >

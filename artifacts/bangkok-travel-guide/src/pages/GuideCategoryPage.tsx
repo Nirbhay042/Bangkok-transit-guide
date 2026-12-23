@@ -9,9 +9,11 @@ import {
   getGetSubscriptionAccessPolicyQueryKey,
   getListFavoritesQueryKey,
   getListReviewSummariesQueryKey,
+  getListPublicHotelCardOverridesQueryKey,
   useGetCurrentPremiumPass,
   useGetSubscriptionAccessPolicy,
   useListFavorites,
+  useListPublicHotelCardOverrides,
   useListReviewSummaries,
   useRemoveFavorite,
   useSaveFavorite,
@@ -39,6 +41,7 @@ import { fetchBangkokHotels, fetchBangkokMapPlaces, getCachedBangkokHotels, getC
 import { googleMapsLocationUrl, openGoogleMapsLocation } from '../lib/google-maps-url';
 import { trackAnalyticsFeature } from '../lib/siteAnalyticsEvents';
 import { parseCurrencyAmount, useLocalCurrency } from '../lib/currencyDisplay';
+import { applyHotelDirectoryOverride, applyHotelVideoOverride, makeHotelCardOverrideMap } from '../lib/hotel-card-overrides';
 
 const MetroMapPlanner = lazy(() => import('../components/MetroMapPlanner').then((module) => ({
   default: module.MetroMapPlanner,
@@ -220,6 +223,17 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     },
     request: { credentials: 'include' },
   });
+  const hotelOverridesQuery = useListPublicHotelCardOverrides({
+    query: {
+      queryKey: getListPublicHotelCardOverridesQueryKey(),
+      enabled: category === 'Hotels',
+      staleTime: 60_000,
+    },
+  });
+  const hotelOverrideMap = useMemo(
+    () => makeHotelCardOverrideMap(hotelOverridesQuery.data?.items),
+    [hotelOverridesQuery.data?.items],
+  );
   const limitsEnabled = accessPolicy.data?.enabled ?? true;
   const premiumUnlocked = !limitsEnabled
     || currentPremiumPass.data?.adminAccess === true
@@ -399,8 +413,11 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     [entries],
   );
   const hotelListings = useMemo(
-    () => buildHotelDirectory(osmHotels).filter(hasHotelRateSnapshot),
-    [osmHotels],
+    () => buildHotelDirectory(osmHotels)
+      .filter(hasHotelRateSnapshot)
+      .filter((listing) => !hotelOverrideMap.get(listing.id)?.isHidden)
+      .map((listing) => applyHotelDirectoryOverride(listing, hotelOverrideMap.get(listing.id)?.overrides)),
+    [hotelOverrideMap, osmHotels],
   );
   const hotelCardListings = useMemo(
     () => hotelListings.filter((hotel) => Boolean(hotel.imageUrl?.trim() || hotel.guideEntry?.imageUrl?.trim())),
@@ -633,6 +650,8 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const visibleVideoHotelListings = useMemo(() => {
     const query = hotelSearch.trim().toLocaleLowerCase();
     return hotelVideoListings
+      .map((hotel) => applyHotelVideoOverride(hotel, hotelOverrideMap.get(hotel.directoryId ?? hotel.id)?.overrides))
+      .filter((hotel) => !hotelOverrideMap.get(hotel.directoryId ?? hotel.id)?.isHidden)
       .filter((hotel) => hotelAreaFilter === 'all'
         || hotel.areaName === hotelAreaFilter
         || hotel.location.toLocaleLowerCase().includes(hotelAreaFilter.toLocaleLowerCase()))
@@ -652,7 +671,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         locked: limitsEnabled && !premiumUnlocked
           && (!hotel.directoryId || !freeHotelIds.has(hotel.directoryId)),
       }));
-  }, [favoriteIds, freeHotelIds, hotelAreaFilter, hotelSavedOnly, hotelSearch, limitsEnabled, premiumUnlocked]);
+  }, [favoriteIds, freeHotelIds, hotelAreaFilter, hotelOverrideMap, hotelSavedOnly, hotelSearch, limitsEnabled, premiumUnlocked]);
   const showVideoHotelDirectory = hotelSavedOnly
     ? visibleVideoHotelListings.length > 0
     : !nearbyActive

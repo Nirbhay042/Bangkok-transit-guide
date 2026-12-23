@@ -41,6 +41,8 @@ import type {
   AdminFeedbackEntry,
   AdminFeedbackPage,
   AdminFeedbackTriageInput,
+  AdminHotelCardOverride,
+  AdminHotelCardOverrideList,
   AdminIntelligenceAnswer,
   AdminIntelligenceHealthSnapshot,
   AdminIntelligenceQuestionInput,
@@ -112,6 +114,7 @@ import type {
   GetPublicSeoOverrideParams,
   GetReviewPhotoParams,
   HealthStatus,
+  HotelCardOverrideUpdate,
   ListAdminContentParams,
   ListAdminFeedbackParams,
   ListAdminUsersParams,
@@ -145,6 +148,7 @@ import type {
   ProfileInput,
   PublicAnnouncementList,
   PublicContentItem,
+  PublicHotelCardOverrideList,
   PublicRedirectList,
   PublicSeoOverride,
   RecommendationList,
@@ -5119,6 +5123,397 @@ export const useUpsertAdminBangkokAreaGuide = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getUpsertAdminBangkokAreaGuideMutationOptions(options));
+    }
+
+export const getListPublicHotelCardOverridesUrl = () => {
+
+
+
+
+  return `/api/hotel-card-overrides`
+}
+
+/**
+ * @summary Get public hotel card edits and hidden-card flags
+ */
+export const listPublicHotelCardOverrides = async ( options?: Parameters<typeof customFetch>[1]): Promise<PublicHotelCardOverrideList> => {
+
+  return customFetch<PublicHotelCardOverrideList>(getListPublicHotelCardOverridesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPublicHotelCardOverridesQueryKey = () => {
+    return [
+    `/api/hotel-card-overrides`
+    ] as const;
+    }
+
+
+export const getListPublicHotelCardOverridesQueryOptions = <TData = Awaited<ReturnType<typeof listPublicHotelCardOverrides>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPublicHotelCardOverrides>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPublicHotelCardOverridesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPublicHotelCardOverrides>>> = ({ signal }) => listPublicHotelCardOverrides({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPublicHotelCardOverrides>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPublicHotelCardOverridesQueryResult = NonNullable<Awaited<ReturnType<typeof listPublicHotelCardOverrides>>>
+export type ListPublicHotelCardOverridesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get public hotel card edits and hidden-card flags
+ */
+
+export function useListPublicHotelCardOverrides<TData = Awaited<ReturnType<typeof listPublicHotelCardOverrides>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPublicHotelCardOverrides>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPublicHotelCardOverridesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListAdminHotelCardOverridesUrl = () => {
+
+
+
+
+  return `/api/admin/hotel-card-overrides`
+}
+
+/**
+ * @summary List saved hotel card edits and hidden cards
+ */
+export const listAdminHotelCardOverrides = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminHotelCardOverrideList> => {
+
+  return customFetch<AdminHotelCardOverrideList>(getListAdminHotelCardOverridesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdminHotelCardOverridesQueryKey = () => {
+    return [
+    `/api/admin/hotel-card-overrides`
+    ] as const;
+    }
+
+
+export const getListAdminHotelCardOverridesQueryOptions = <TData = Awaited<ReturnType<typeof listAdminHotelCardOverrides>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminHotelCardOverrides>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminHotelCardOverridesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminHotelCardOverrides>>> = ({ signal }) => listAdminHotelCardOverrides({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminHotelCardOverrides>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAdminHotelCardOverridesQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminHotelCardOverrides>>>
+export type ListAdminHotelCardOverridesQueryError = ErrorType<void>
+
+
+/**
+ * @summary List saved hotel card edits and hidden cards
+ */
+
+export function useListAdminHotelCardOverrides<TData = Awaited<ReturnType<typeof listAdminHotelCardOverrides>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminHotelCardOverrides>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAdminHotelCardOverridesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateAdminHotelCardOverrideUrl = (hotelId: string,) => {
+
+
+
+
+  return `/api/admin/hotel-card-overrides/${hotelId}`
+}
+
+/**
+ * @summary Save edits to a hotel card
+ */
+export const updateAdminHotelCardOverride = async (hotelId: string,
+    hotelCardOverrideUpdate: HotelCardOverrideUpdate, options?: Parameters<typeof customFetch>[1]): Promise<AdminHotelCardOverride> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminHotelCardOverride>(getUpdateAdminHotelCardOverrideUrl(hotelId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(hotelCardOverrideUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateAdminHotelCardOverrideMutationKey = () => ['updateAdminHotelCardOverride'] as const;
+
+export const getUpdateAdminHotelCardOverrideMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminHotelCardOverride>>, TError,UpdateAdminHotelCardOverrideMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminHotelCardOverride>>, TError,UpdateAdminHotelCardOverrideMutationVariables, TContext> => {
+
+const mutationKey = getUpdateAdminHotelCardOverrideMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminHotelCardOverride>>, UpdateAdminHotelCardOverrideMutationVariables> = (props) => {
+          const {hotelId,data} = props ?? {};
+
+          return  updateAdminHotelCardOverride(hotelId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminHotelCardOverrideMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminHotelCardOverride>>>
+    export type UpdateAdminHotelCardOverrideMutationBody = BodyType<HotelCardOverrideUpdate>
+    export type UpdateAdminHotelCardOverrideMutationError = ErrorType<void>
+    export type UpdateAdminHotelCardOverrideMutationVariables = {hotelId: string;data: BodyType<HotelCardOverrideUpdate>}
+
+    /**
+ * @summary Save edits to a hotel card
+ */
+export const useUpdateAdminHotelCardOverride = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminHotelCardOverride>>, TError,UpdateAdminHotelCardOverrideMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminHotelCardOverride>>,
+        TError,
+        UpdateAdminHotelCardOverrideMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateAdminHotelCardOverrideMutationOptions(options));
+    }
+
+export const getHideAdminHotelCardUrl = (hotelId: string,) => {
+
+
+
+
+  return `/api/admin/hotel-card-overrides/${hotelId}`
+}
+
+/**
+ * @summary Hide a hotel card from the public guide
+ */
+export const hideAdminHotelCard = async (hotelId: string, options?: Parameters<typeof customFetch>[1]): Promise<AdminHotelCardOverride> => {
+
+  return customFetch<AdminHotelCardOverride>(getHideAdminHotelCardUrl(hotelId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getHideAdminHotelCardMutationKey = () => ['hideAdminHotelCard'] as const;
+
+export const getHideAdminHotelCardMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof hideAdminHotelCard>>, TError,HideAdminHotelCardMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof hideAdminHotelCard>>, TError,HideAdminHotelCardMutationVariables, TContext> => {
+
+const mutationKey = getHideAdminHotelCardMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof hideAdminHotelCard>>, HideAdminHotelCardMutationVariables> = (props) => {
+          const {hotelId} = props ?? {};
+
+          return  hideAdminHotelCard(hotelId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type HideAdminHotelCardMutationResult = NonNullable<Awaited<ReturnType<typeof hideAdminHotelCard>>>
+
+    export type HideAdminHotelCardMutationError = ErrorType<void>
+    export type HideAdminHotelCardMutationVariables = {hotelId: string}
+
+    /**
+ * @summary Hide a hotel card from the public guide
+ */
+export const useHideAdminHotelCard = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof hideAdminHotelCard>>, TError,HideAdminHotelCardMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof hideAdminHotelCard>>,
+        TError,
+        HideAdminHotelCardMutationVariables,
+        TContext
+      > => {
+      return useMutation(getHideAdminHotelCardMutationOptions(options));
+    }
+
+export const getRestoreAdminHotelCardUrl = (hotelId: string,) => {
+
+
+
+
+  return `/api/admin/hotel-card-overrides/${hotelId}/restore`
+}
+
+/**
+ * @summary Restore a hidden hotel card
+ */
+export const restoreAdminHotelCard = async (hotelId: string, options?: Parameters<typeof customFetch>[1]): Promise<AdminHotelCardOverride> => {
+
+  return customFetch<AdminHotelCardOverride>(getRestoreAdminHotelCardUrl(hotelId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRestoreAdminHotelCardMutationKey = () => ['restoreAdminHotelCard'] as const;
+
+export const getRestoreAdminHotelCardMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restoreAdminHotelCard>>, TError,RestoreAdminHotelCardMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof restoreAdminHotelCard>>, TError,RestoreAdminHotelCardMutationVariables, TContext> => {
+
+const mutationKey = getRestoreAdminHotelCardMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof restoreAdminHotelCard>>, RestoreAdminHotelCardMutationVariables> = (props) => {
+          const {hotelId} = props ?? {};
+
+          return  restoreAdminHotelCard(hotelId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RestoreAdminHotelCardMutationResult = NonNullable<Awaited<ReturnType<typeof restoreAdminHotelCard>>>
+
+    export type RestoreAdminHotelCardMutationError = ErrorType<void>
+    export type RestoreAdminHotelCardMutationVariables = {hotelId: string}
+
+    /**
+ * @summary Restore a hidden hotel card
+ */
+export const useRestoreAdminHotelCard = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restoreAdminHotelCard>>, TError,RestoreAdminHotelCardMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof restoreAdminHotelCard>>,
+        TError,
+        RestoreAdminHotelCardMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRestoreAdminHotelCardMutationOptions(options));
     }
 
 export const getRequestAdminContentMediaUploadUrl = () => {

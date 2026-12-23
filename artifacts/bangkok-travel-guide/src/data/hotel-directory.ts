@@ -24,6 +24,7 @@ export type HotelDirectoryListing = {
   imageLicense?: string;
   imageLicenseUrl?: string;
   website?: string;
+  bookingUrl?: string;
   sourceName: string;
   sourceUrl?: string;
   propertyType?: string;
