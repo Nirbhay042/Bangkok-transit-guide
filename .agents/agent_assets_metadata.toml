@@ -224,3 +224,17 @@ mtime_ms = 1798018332809
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/200a7f6d-7c9e-488b-89c8-85a30ac9d1ad/76f62b78-738a-48f5-bb85-46f74f2cb8a5"
 storage_version_token = "1798018458689903"
 content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "M9JqYBeaz65oOTNZP3PB5"
+uri = "file://screenshots/premium-pass-page.jpg"
+type = "image"
+title = "Premium pass page screenshot"
+description = "Current development Preview screenshot of the public Premium pass page. The Preview shows the international offer and its unavailable status; live INR checkout is enabled on the published site."
+logical_id = "47915748-a1c6-4781-b494-5fa2b8d3668b"
+content_hash = "sha256:e580d5e2d7fa799c98a5b24babbf48ddccabce55c2b85ea31a354681e314d9a4"
+size = 95999
+mtime_ms = 1798035369439
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:2af01371-6038-4567-9760-facaeac993a0/47915748-a1c6-4781-b494-5fa2b8d3668b/cf33d77d-fc88-4893-8757-1f11837d8c6d"
+storage_version_token = "1798035375888547"
+content_type = "image/jpeg"
