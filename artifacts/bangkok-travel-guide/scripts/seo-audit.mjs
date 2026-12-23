@@ -5,6 +5,7 @@ import { runInNewContext } from 'node:vm';
 const outputRoot = path.join(process.cwd(), 'dist/public');
 const sitemap = await readFile(path.join(outputRoot, 'sitemap.xml'), 'utf8');
 const robots = await readFile(path.join(outputRoot, 'robots.txt'), 'utf8');
+const llms = await readFile(path.join(outputRoot, 'llms.txt'), 'utf8');
 const socialImage = await readFile(path.join(outputRoot, 'og-image.png'));
 const busManifest = JSON.parse(await readFile(path.join(process.cwd(), 'dist/bus-seo-manifest.json'), 'utf8'));
 const artifactToml = await readFile(path.join(process.cwd(), '.replit-artifact/artifact.toml'), 'utf8');
@@ -15,6 +16,18 @@ if (!robots.includes('https://bangkoktransitguide.com/sitemap.xml')) throw new E
 if (!robots.includes('https://bangkoktransitguide.com/api/cms-sitemap.xml')) throw new Error('robots.txt does not declare the dynamic CMS sitemap.');
 if (/replit\.(?:app|dev)/i.test(robots)) throw new Error('robots.txt contains a Replit hostname.');
 const sitemapPaths = new Set(urls.map((url) => new URL(url).pathname.replace(/\/+$/, '') || '/'));
+if (!llms.includes('https://bangkoktransitguide.com/sitemap.xml')
+  || !llms.includes('https://bangkoktransitguide.com/api/cms-sitemap.xml')) {
+  throw new Error('llms.txt must point to both public sitemaps.');
+}
+if (/replit\.(?:app|dev)/i.test(llms)) throw new Error('llms.txt contains a Replit hostname.');
+if (/\/(?:admin|account|photos|plan-a-trip)(?:\/|[?#)]|$)/i.test(llms)) {
+  throw new Error('llms.txt must not include private or non-indexable pages.');
+}
+for (const [, link] of llms.matchAll(/\]\((https:\/\/bangkoktransitguide\.com\/[^)]+)\)/g)) {
+  if (link.endsWith('.xml')) continue;
+  if (!urls.includes(link)) throw new Error(`llms.txt links to a page outside the canonical sitemap: ${link}`);
+}
 const expectedBusIndexablePaths = [
   ...busManifest.directoryPaths,
   ...busManifest.routePaths,

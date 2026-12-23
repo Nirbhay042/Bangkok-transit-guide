@@ -1,0 +1,30 @@
+# Bangkok Transit Guide
+
+> Bangkok travel and transit guide for planning journeys and finding practical information about hotels, restaurants, neighborhoods, rail transit, and buses.
+
+Bangkok Transit Guide provides public traveler-facing guides for Bangkok. The links below are canonical pages on the official website.
+
+## Main guides
+
+- [Hotels and stay guide](https://bangkoktransitguide.com/guide/hotels/)
+- [Metro and rail route planner](https://bangkoktransitguide.com/guide/metro/)
+- [Metro lines and station map](https://bangkoktransitguide.com/guide/metro/info/)
+- [Bangkok bus guide](https://bangkoktransitguide.com/bus/)
+- [Bus routes directory](https://bangkoktransitguide.com/bus/routes/)
+- [Bus stops directory](https://bangkoktransitguide.com/bus/stops/)
+- [Bus fares and operators](https://bangkoktransitguide.com/bus/fares/)
+- [Restaurants and street food guide](https://bangkoktransitguide.com/guide/restaurants/)
+- [Bangkok neighborhood guides](https://bangkoktransitguide.com/guide/areas/)
+
+## About this website
+
+- [Home](https://bangkoktransitguide.com/)
+- [About Bangkok Transit Guide](https://bangkoktransitguide.com/about/)
+- [Photo credits](https://bangkoktransitguide.com/photo-credits/)
+- [Privacy policy](https://bangkoktransitguide.com/privacy-policy/)
+
+## Find more public pages
+
+- [Complete public URL sitemap](https://bangkoktransitguide.com/sitemap.xml) — canonical hotel, restaurant, neighborhood, Metro, bus route, bus stop, and journey pages.
+- [Public community content sitemap](https://bangkoktransitguide.com/api/cms-sitemap.xml)
+
