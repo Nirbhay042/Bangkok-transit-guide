@@ -1,4 +1,4 @@
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import {
   ArrowUpRight,
   BedDouble,
@@ -48,7 +48,7 @@ const categoryIcons = {
   'Places to see': Landmark,
 };
 
-export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, onFindHotel, onFindStreet, onFindPlace, onFindFood, distanceLabel, hotelDetailsHref, detailHref, hotelRateSnapshot, foodFallbackPhoto, hideFoodSourcePhoto, hideHotelWithoutPhoto }: { entry: GuideEntry; index: number; saved?: boolean; ratingSummary?: { total: number; averageRating: number | null } | null; onToggleSaved?: () => void; onFindHotel?: (entry: GuideEntry) => void; onFindStreet?: (entry: GuideEntry) => void; onFindPlace?: (entry: GuideEntry) => void; onFindFood?: (entry: GuideEntry) => void; distanceLabel?: string; hotelDetailsHref?: string; detailHref?: string; hotelRateSnapshot?: HotelRateSnapshot; foodFallbackPhoto?: CategoryPhotoFallback | null; hideFoodSourcePhoto?: boolean; hideHotelWithoutPhoto?: boolean }) {
+export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, onFindHotel, onFindStreet, onFindPlace, onFindFood, distanceLabel, hotelDetailsHref, detailHref, hotelRateSnapshot, foodFallbackPhoto, hideFoodSourcePhoto, hideHotelWithoutPhoto, hotelAdminControls }: { entry: GuideEntry; index: number; saved?: boolean; ratingSummary?: { total: number; averageRating: number | null } | null; onToggleSaved?: () => void; onFindHotel?: (entry: GuideEntry) => void; onFindStreet?: (entry: GuideEntry) => void; onFindPlace?: (entry: GuideEntry) => void; onFindFood?: (entry: GuideEntry) => void; distanceLabel?: string; hotelDetailsHref?: string; detailHref?: string; hotelRateSnapshot?: HotelRateSnapshot; foodFallbackPhoto?: CategoryPhotoFallback | null; hideFoodSourcePhoto?: boolean; hideHotelWithoutPhoto?: boolean; hotelAdminControls?: ReactNode }) {
   const { locale } = useLanguage();
   const Icon = categoryIcons[entry.category];
   const categoryDisplayLabel = entry.category === 'Food & drink'
@@ -352,7 +352,8 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
       ? 'No verified street photo yet'
       : 'No verified place photo yet';
   return (
-    <article className={`guide-card ${hasCardPhoto ? 'guide-card-with-photo' : ''}${isHotel ? ' hotel-directory-card' : isHorizontalPhotoCard ? ' guide-card--horizontal' : ''}${isFoodCard ? ' guide-card--food' : ''}${useHotelCardSizing ? ' guide-card--hotel-sizing' : ''}${isStreetCard ? ' guide-card--street' : ''}${isPopularPlaceCard ? ' guide-card--popular-place' : ''}${isCompactPlacePhoto ? ' guide-card--compact-place-photo' : ''}${isFoodCard && foodRatingOpen ? ' guide-card--rating-open' : ''}`} style={{ animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-guide-${entry.id}`}>
+    <article className={`guide-card ${hasCardPhoto ? 'guide-card-with-photo' : ''}${isHotel ? ' hotel-directory-card' : isHorizontalPhotoCard ? ' guide-card--horizontal' : ''}${isFoodCard ? ' guide-card--food' : ''}${useHotelCardSizing ? ' guide-card--hotel-sizing' : ''}${isStreetCard ? ' guide-card--street' : ''}${isPopularPlaceCard ? ' guide-card--popular-place' : ''}${isCompactPlacePhoto ? ' guide-card--compact-place-photo' : ''}${isFoodCard && foodRatingOpen ? ' guide-card--rating-open' : ''}${isHotel && hotelAdminControls ? ' hotel-card-admin-enabled' : ''}`} style={{ animationDelay: `${(index % 6) * 45}ms`, ...(isHotel && hotelAdminControls ? { position: 'relative' as const } : {}) }} data-testid={`card-guide-${entry.id}`}>
+      {isHotel && hotelAdminControls}
       {isHorizontalPhotoCard ? <>
         <div className={isHotel ? 'hotel-directory-card__content' : 'guide-card--horizontal__content'}>
           {cardContent}

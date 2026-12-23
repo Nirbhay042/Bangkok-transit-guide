@@ -24,6 +24,8 @@ export function applyHotelDirectoryOverride(
   const location = overrideValue(overrides.location, listing.location);
   const address = overrideValue(overrides.address, listing.address ?? "");
   const about = overrideValue(overrides.description, listing.about);
+  const imageUrl = overrideValue(overrides.imageUrl, listing.imageUrl ?? "");
+  const imageAlt = overrideValue(overrides.imageAlt, listing.imageAlt ?? "");
   const transit = overrideValue(overrides.transit, listing.rateSnapshot?.transit ?? "");
   const snapshotCurrency = overrideValue(overrides.snapshotCurrency, listing.rateSnapshot?.currency ?? "");
   const snapshotCurrentPrice = overrides.snapshotPriceAmount == null
@@ -50,6 +52,8 @@ export function applyHotelDirectoryOverride(
     location,
     ...(address ? { address } : { address: undefined }),
     about,
+    ...(imageUrl ? { imageUrl } : { imageUrl: undefined }),
+    ...(imageAlt ? { imageAlt } : { imageAlt: undefined }),
     nightlyPrice,
     ...(stars ? { stars } : { stars: undefined }),
     ...(propertyType ? { propertyType } : { propertyType: undefined }),
@@ -81,6 +85,8 @@ export function applyHotelVideoOverride(
     ...listing,
     name: overrideValue(overrides.name, listing.name),
     location: overrideValue(overrides.location, listing.location),
+    imageUrl: overrideValue(overrides.imageUrl, listing.imageUrl),
+    imageAlt: overrideValue(overrides.imageAlt, listing.imageAlt ?? ""),
     starClass: overrideValue(overrides.starClass, listing.starClass),
     transit: overrideValue(overrides.transit, listing.transit),
     description: overrideValue(overrides.description, listing.description ?? ""),

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { Readable } from "node:stream";
-import { and, eq, gt, isNull, or } from "drizzle-orm";
+import { and, eq, gt, isNull, or, sql } from "drizzle-orm";
 import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
 import {
   CompleteAdminContentMediaUploadParams,
@@ -12,6 +12,7 @@ import {
 } from "@workspace/api-zod";
 import {
   db,
+  hotelCardOverridesTable,
   r2StorageUploadReservationsTable,
   siteContentItemsTable,
   siteMediaAssetsTable,
@@ -312,8 +313,16 @@ router.get("/content-media/:assetId", async (req, res): Promise<void> => {
         ),
       )).limit(1);
     if (!publishedReference) {
-      res.status(404).json({ error: "Media not found." });
-      return;
+      const [publishedHotelReference] = await db.select({ hotelId: hotelCardOverridesTable.hotelId })
+        .from(hotelCardOverridesTable)
+        .where(and(
+          isNull(hotelCardOverridesTable.deletedAt),
+          sql`${hotelCardOverridesTable.overrides}->>'imageUrl' = ${asset.mediaUrl}`,
+        )).limit(1);
+      if (!publishedHotelReference) {
+        res.status(404).json({ error: "Media not found." });
+        return;
+      }
     }
     const file = await storage.getObjectEntityFile(asset.objectPath);
     streamMedia(req, res, file, asset.contentType, asset.size, true);

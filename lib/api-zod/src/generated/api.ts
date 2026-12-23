@@ -2305,6 +2305,10 @@ export const listPublicHotelCardOverridesResponseItemsItemOverridesAddressMax = 
 
 export const listPublicHotelCardOverridesResponseItemsItemOverridesDescriptionMax = 2000;
 
+export const listPublicHotelCardOverridesResponseItemsItemOverridesImageUrlMax = 500;
+
+export const listPublicHotelCardOverridesResponseItemsItemOverridesImageAltMax = 240;
+
 export const listPublicHotelCardOverridesResponseItemsItemOverridesNightlyPriceMax = 120;
 
 export const listPublicHotelCardOverridesResponseItemsItemOverridesSnapshotPriceAmountMin = 0;
@@ -2346,6 +2350,8 @@ export const ListPublicHotelCardOverridesResponse = zod.object({
   "location": zod.string().max(listPublicHotelCardOverridesResponseItemsItemOverridesLocationMax).nullish(),
   "address": zod.string().max(listPublicHotelCardOverridesResponseItemsItemOverridesAddressMax).nullish(),
   "description": zod.string().max(listPublicHotelCardOverridesResponseItemsItemOverridesDescriptionMax).nullish(),
+  "imageUrl": zod.string().max(listPublicHotelCardOverridesResponseItemsItemOverridesImageUrlMax).nullish(),
+  "imageAlt": zod.string().max(listPublicHotelCardOverridesResponseItemsItemOverridesImageAltMax).nullish(),
   "nightlyPrice": zod.string().max(listPublicHotelCardOverridesResponseItemsItemOverridesNightlyPriceMax).nullish(),
   "snapshotPriceAmount": zod.number().min(listPublicHotelCardOverridesResponseItemsItemOverridesSnapshotPriceAmountMin).max(listPublicHotelCardOverridesResponseItemsItemOverridesSnapshotPriceAmountMax).nullish(),
   "snapshotCurrency": zod.string().min(listPublicHotelCardOverridesResponseItemsItemOverridesSnapshotCurrencyMin).max(listPublicHotelCardOverridesResponseItemsItemOverridesSnapshotCurrencyMax).nullish(),
@@ -2374,6 +2380,10 @@ export const listAdminHotelCardOverridesResponseItemsItemOneOverridesLocationMax
 export const listAdminHotelCardOverridesResponseItemsItemOneOverridesAddressMax = 500;
 
 export const listAdminHotelCardOverridesResponseItemsItemOneOverridesDescriptionMax = 2000;
+
+export const listAdminHotelCardOverridesResponseItemsItemOneOverridesImageUrlMax = 500;
+
+export const listAdminHotelCardOverridesResponseItemsItemOneOverridesImageAltMax = 240;
 
 export const listAdminHotelCardOverridesResponseItemsItemOneOverridesNightlyPriceMax = 120;
 
@@ -2416,6 +2426,8 @@ export const ListAdminHotelCardOverridesResponse = zod.object({
   "location": zod.string().max(listAdminHotelCardOverridesResponseItemsItemOneOverridesLocationMax).nullish(),
   "address": zod.string().max(listAdminHotelCardOverridesResponseItemsItemOneOverridesAddressMax).nullish(),
   "description": zod.string().max(listAdminHotelCardOverridesResponseItemsItemOneOverridesDescriptionMax).nullish(),
+  "imageUrl": zod.string().max(listAdminHotelCardOverridesResponseItemsItemOneOverridesImageUrlMax).nullish(),
+  "imageAlt": zod.string().max(listAdminHotelCardOverridesResponseItemsItemOneOverridesImageAltMax).nullish(),
   "nightlyPrice": zod.string().max(listAdminHotelCardOverridesResponseItemsItemOneOverridesNightlyPriceMax).nullish(),
   "snapshotPriceAmount": zod.number().min(listAdminHotelCardOverridesResponseItemsItemOneOverridesSnapshotPriceAmountMin).max(listAdminHotelCardOverridesResponseItemsItemOneOverridesSnapshotPriceAmountMax).nullish(),
   "snapshotCurrency": zod.string().min(listAdminHotelCardOverridesResponseItemsItemOneOverridesSnapshotCurrencyMin).max(listAdminHotelCardOverridesResponseItemsItemOneOverridesSnapshotCurrencyMax).nullish(),
@@ -2454,6 +2466,10 @@ export const updateAdminHotelCardOverrideBodyOverridesLocationMax = 320;
 export const updateAdminHotelCardOverrideBodyOverridesAddressMax = 500;
 
 export const updateAdminHotelCardOverrideBodyOverridesDescriptionMax = 2000;
+
+export const updateAdminHotelCardOverrideBodyOverridesImageUrlMax = 500;
+
+export const updateAdminHotelCardOverrideBodyOverridesImageAltMax = 240;
 
 export const updateAdminHotelCardOverrideBodyOverridesNightlyPriceMax = 120;
 
@@ -2494,6 +2510,8 @@ export const UpdateAdminHotelCardOverrideBody = zod.object({
   "location": zod.string().max(updateAdminHotelCardOverrideBodyOverridesLocationMax).nullish(),
   "address": zod.string().max(updateAdminHotelCardOverrideBodyOverridesAddressMax).nullish(),
   "description": zod.string().max(updateAdminHotelCardOverrideBodyOverridesDescriptionMax).nullish(),
+  "imageUrl": zod.string().max(updateAdminHotelCardOverrideBodyOverridesImageUrlMax).nullish(),
+  "imageAlt": zod.string().max(updateAdminHotelCardOverrideBodyOverridesImageAltMax).nullish(),
   "nightlyPrice": zod.string().max(updateAdminHotelCardOverrideBodyOverridesNightlyPriceMax).nullish(),
   "snapshotPriceAmount": zod.number().min(updateAdminHotelCardOverrideBodyOverridesSnapshotPriceAmountMin).max(updateAdminHotelCardOverrideBodyOverridesSnapshotPriceAmountMax).nullish(),
   "snapshotCurrency": zod.string().min(updateAdminHotelCardOverrideBodyOverridesSnapshotCurrencyMin).max(updateAdminHotelCardOverrideBodyOverridesSnapshotCurrencyMax).nullish(),
@@ -2516,6 +2534,10 @@ export const updateAdminHotelCardOverrideResponseOneOverridesLocationMax = 320;
 export const updateAdminHotelCardOverrideResponseOneOverridesAddressMax = 500;
 
 export const updateAdminHotelCardOverrideResponseOneOverridesDescriptionMax = 2000;
+
+export const updateAdminHotelCardOverrideResponseOneOverridesImageUrlMax = 500;
+
+export const updateAdminHotelCardOverrideResponseOneOverridesImageAltMax = 240;
 
 export const updateAdminHotelCardOverrideResponseOneOverridesNightlyPriceMax = 120;
 
@@ -2557,6 +2579,8 @@ export const UpdateAdminHotelCardOverrideResponse = zod.object({
   "location": zod.string().max(updateAdminHotelCardOverrideResponseOneOverridesLocationMax).nullish(),
   "address": zod.string().max(updateAdminHotelCardOverrideResponseOneOverridesAddressMax).nullish(),
   "description": zod.string().max(updateAdminHotelCardOverrideResponseOneOverridesDescriptionMax).nullish(),
+  "imageUrl": zod.string().max(updateAdminHotelCardOverrideResponseOneOverridesImageUrlMax).nullish(),
+  "imageAlt": zod.string().max(updateAdminHotelCardOverrideResponseOneOverridesImageAltMax).nullish(),
   "nightlyPrice": zod.string().max(updateAdminHotelCardOverrideResponseOneOverridesNightlyPriceMax).nullish(),
   "snapshotPriceAmount": zod.number().min(updateAdminHotelCardOverrideResponseOneOverridesSnapshotPriceAmountMin).max(updateAdminHotelCardOverrideResponseOneOverridesSnapshotPriceAmountMax).nullish(),
   "snapshotCurrency": zod.string().min(updateAdminHotelCardOverrideResponseOneOverridesSnapshotCurrencyMin).max(updateAdminHotelCardOverrideResponseOneOverridesSnapshotCurrencyMax).nullish(),
@@ -2594,6 +2618,10 @@ export const hideAdminHotelCardResponseOneOverridesLocationMax = 320;
 export const hideAdminHotelCardResponseOneOverridesAddressMax = 500;
 
 export const hideAdminHotelCardResponseOneOverridesDescriptionMax = 2000;
+
+export const hideAdminHotelCardResponseOneOverridesImageUrlMax = 500;
+
+export const hideAdminHotelCardResponseOneOverridesImageAltMax = 240;
 
 export const hideAdminHotelCardResponseOneOverridesNightlyPriceMax = 120;
 
@@ -2635,6 +2663,8 @@ export const HideAdminHotelCardResponse = zod.object({
   "location": zod.string().max(hideAdminHotelCardResponseOneOverridesLocationMax).nullish(),
   "address": zod.string().max(hideAdminHotelCardResponseOneOverridesAddressMax).nullish(),
   "description": zod.string().max(hideAdminHotelCardResponseOneOverridesDescriptionMax).nullish(),
+  "imageUrl": zod.string().max(hideAdminHotelCardResponseOneOverridesImageUrlMax).nullish(),
+  "imageAlt": zod.string().max(hideAdminHotelCardResponseOneOverridesImageAltMax).nullish(),
   "nightlyPrice": zod.string().max(hideAdminHotelCardResponseOneOverridesNightlyPriceMax).nullish(),
   "snapshotPriceAmount": zod.number().min(hideAdminHotelCardResponseOneOverridesSnapshotPriceAmountMin).max(hideAdminHotelCardResponseOneOverridesSnapshotPriceAmountMax).nullish(),
   "snapshotCurrency": zod.string().min(hideAdminHotelCardResponseOneOverridesSnapshotCurrencyMin).max(hideAdminHotelCardResponseOneOverridesSnapshotCurrencyMax).nullish(),
@@ -2672,6 +2702,10 @@ export const restoreAdminHotelCardResponseOneOverridesLocationMax = 320;
 export const restoreAdminHotelCardResponseOneOverridesAddressMax = 500;
 
 export const restoreAdminHotelCardResponseOneOverridesDescriptionMax = 2000;
+
+export const restoreAdminHotelCardResponseOneOverridesImageUrlMax = 500;
+
+export const restoreAdminHotelCardResponseOneOverridesImageAltMax = 240;
 
 export const restoreAdminHotelCardResponseOneOverridesNightlyPriceMax = 120;
 
@@ -2713,6 +2747,8 @@ export const RestoreAdminHotelCardResponse = zod.object({
   "location": zod.string().max(restoreAdminHotelCardResponseOneOverridesLocationMax).nullish(),
   "address": zod.string().max(restoreAdminHotelCardResponseOneOverridesAddressMax).nullish(),
   "description": zod.string().max(restoreAdminHotelCardResponseOneOverridesDescriptionMax).nullish(),
+  "imageUrl": zod.string().max(restoreAdminHotelCardResponseOneOverridesImageUrlMax).nullish(),
+  "imageAlt": zod.string().max(restoreAdminHotelCardResponseOneOverridesImageAltMax).nullish(),
   "nightlyPrice": zod.string().max(restoreAdminHotelCardResponseOneOverridesNightlyPriceMax).nullish(),
   "snapshotPriceAmount": zod.number().min(restoreAdminHotelCardResponseOneOverridesSnapshotPriceAmountMin).max(restoreAdminHotelCardResponseOneOverridesSnapshotPriceAmountMax).nullish(),
   "snapshotCurrency": zod.string().min(restoreAdminHotelCardResponseOneOverridesSnapshotCurrencyMin).max(restoreAdminHotelCardResponseOneOverridesSnapshotCurrencyMax).nullish(),

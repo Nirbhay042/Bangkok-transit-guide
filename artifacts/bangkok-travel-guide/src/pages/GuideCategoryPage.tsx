@@ -7,6 +7,7 @@ import { ArrowUpRight, Bookmark, Building2, Landmark, LocateFixed, LoaderCircle,
 import {
   getGetCurrentPremiumPassQueryKey,
   getGetSubscriptionAccessPolicyQueryKey,
+  getListAdminHotelCardOverridesQueryKey,
   getListFavoritesQueryKey,
   getListReviewSummariesQueryKey,
   getListPublicHotelCardOverridesQueryKey,
@@ -17,15 +18,23 @@ import {
   useListReviewSummaries,
   useRemoveFavorite,
   useSaveFavorite,
+  useCompleteAdminContentMediaUpload,
+  useHideAdminHotelCard,
+  useRequestAdminContentMediaUpload,
+  useUpdateAdminHotelCardOverride,
+  type AdminContentMediaUploadInput,
+  type HotelCardOverrideData,
 } from '@workspace/api-client-react';
 import { AppShell } from '../components/AppShell';
 import { DirectoryAutocomplete, type DirectorySearchSuggestion } from '../components/DirectoryAutocomplete';
 import { GuideCard } from '../components/GuideCard';
 import { HotelListingCard } from '../components/HotelListingCard';
 import HotelVideoDirectory, { type HotelVideoListing } from '../components/HotelVideoDirectory';
+import { HotelCardAdminControls, type HotelCardAdminActions } from '../components/HotelCardAdminControls';
 import { PremiumLockedCard, PremiumUnlockDialog, type LockedPremiumItem } from '../components/PremiumUnlock';
 import { SeoFaqSection } from '../components/SeoFaqSection';
 import { buildHotelDirectory, hasHotelRateSnapshot, type HotelDirectoryListing } from '../data/hotel-directory';
+import { parseHotelPrice } from '../data/hotel-rate-snapshot';
 import { hotelVideoListings } from '../data/hotel-video-listings';
 import { buildFoodDirectory } from '../data/food-directory';
 import { isPointInBangkok, type BangkokMapPlace } from '../data/bangkok-map';
@@ -42,6 +51,7 @@ import { googleMapsLocationUrl, openGoogleMapsLocation } from '../lib/google-map
 import { trackAnalyticsFeature } from '../lib/siteAnalyticsEvents';
 import { parseCurrencyAmount, useLocalCurrency } from '../lib/currencyDisplay';
 import { applyHotelDirectoryOverride, applyHotelVideoOverride, makeHotelCardOverrideMap } from '../lib/hotel-card-overrides';
+import { useAdminAccess } from '../hooks/useAdminAccess';
 
 const MetroMapPlanner = lazy(() => import('../components/MetroMapPlanner').then((module) => ({
   default: module.MetroMapPlanner,
@@ -72,6 +82,29 @@ function distanceBetweenMeters(from: [number, number], to: [number, number]) {
   const a = Math.sin(dLat / 2) ** 2
     + Math.cos(radians(lat1)) * Math.cos(radians(lat2)) * Math.sin(dLon / 2) ** 2;
   return 6_371_000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function hotelDirectoryAdminData(listing: HotelDirectoryListing): HotelCardOverrideData {
+  const currentPrice = listing.rateSnapshot?.currentPrice ?? "";
+  const amountText = currentPrice.replace(/,/g, "").match(/\d+(?:\.\d+)?/)?.[0];
+  const parsedSnapshotAmount = parseHotelPrice(currentPrice)
+    ?? (amountText ? Number.parseFloat(amountText) : null);
+  return {
+    name: listing.name,
+    location: listing.location,
+    address: listing.address ?? "",
+    description: listing.about,
+    imageUrl: listing.imageUrl ?? "",
+    imageAlt: listing.imageAlt ?? "",
+    nightlyPrice: listing.nightlyPrice,
+    ...(parsedSnapshotAmount !== null ? { snapshotPriceAmount: parsedSnapshotAmount } : {}),
+    snapshotCurrency: listing.rateSnapshot?.currency ?? "",
+    stars: listing.stars ?? "",
+    propertyType: listing.propertyType ?? "",
+    transit: listing.rateSnapshot?.transit ?? "",
+    website: listing.website ?? "",
+    bookingUrl: listing.bookingUrl ?? "",
+  };
 }
 
 function formatStreetDistance(meters: number) {
@@ -205,8 +238,64 @@ function scheduleWhenIdle(callback: () => void) {
 export default function GuideCategoryPage({ category }: { category: GuideCategory }) {
   const [, navigate] = useLocation();
   const { isSignedIn } = useAuth();
+  const { canAdmin: canManageHotels } = useAdminAccess();
   const localCurrency = useLocalCurrency(category === 'Hotels');
   const cache = useQueryClient();
+  const invalidateHotelCards = () => Promise.all([
+    cache.invalidateQueries({ queryKey: getListPublicHotelCardOverridesQueryKey() }),
+    cache.invalidateQueries({ queryKey: getListAdminHotelCardOverridesQueryKey() }),
+  ]);
+  const saveAdminHotelCard = useUpdateAdminHotelCardOverride({
+    request: { credentials: 'include' },
+    mutation: { onSuccess: invalidateHotelCards },
+  });
+  const hideAdminHotelCard = useHideAdminHotelCard({
+    request: { credentials: 'include' },
+    mutation: { onSuccess: invalidateHotelCards },
+  });
+  const requestHotelImageUpload = useRequestAdminContentMediaUpload({ request: { credentials: 'include' } });
+  const completeHotelImageUpload = useCompleteAdminContentMediaUpload({ request: { credentials: 'include' } });
+  const uploadHotelImage = async (file: File): Promise<string> => {
+    const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+    if (!allowedTypes.has(file.type) || file.size < 1 || file.size > 15 * 1024 * 1024) {
+      throw new Error("Choose a JPEG, PNG or WebP image up to 15 MB.");
+    }
+    let bitmap: ImageBitmap;
+    try {
+      bitmap = await createImageBitmap(file);
+    } catch {
+      throw new Error("The selected photo could not be read.");
+    }
+    const dimensionsOkay = bitmap.width >= 700 && bitmap.height >= 450;
+    bitmap.close();
+    if (!dimensionsOkay) throw new Error("Choose an image at least 700 × 450 pixels.");
+
+    const signed = await requestHotelImageUpload.mutateAsync({
+      data: {
+        name: file.name,
+        size: file.size,
+        contentType: file.type as AdminContentMediaUploadInput["contentType"],
+      },
+    });
+    const uploadResponse = await fetch(signed.uploadUrl, {
+      method: "PUT",
+      headers: { "Content-Type": file.type },
+      credentials: "include",
+      body: file,
+    });
+    if (!uploadResponse.ok) throw new Error("The photo upload did not finish. Check storage availability and retry.");
+    const completed = await completeHotelImageUpload.mutateAsync({ assetId: signed.assetId });
+    return completed.mediaUrl;
+  };
+  const hotelCardActions = useMemo<HotelCardAdminActions>(() => ({
+    save: async (hotelId, overrides) => {
+      await saveAdminHotelCard.mutateAsync({ hotelId, data: { overrides } });
+    },
+    hide: async (hotelId) => {
+      await hideAdminHotelCard.mutateAsync({ hotelId });
+    },
+    uploadImage: uploadHotelImage,
+  }), [completeHotelImageUpload, hideAdminHotelCard, requestHotelImageUpload, saveAdminHotelCard]);
   const accessPolicy = useGetSubscriptionAccessPolicy({
     query: {
       queryKey: getGetSubscriptionAccessPolicyQueryKey(),
@@ -1218,6 +1307,8 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
           onUnlock={setLockedPremiumItem}
           onSaveHotel={toggleFavorite}
           onFindHotel={findVideoHotel}
+          canManageHotels={canManageHotels}
+          adminActions={hotelCardActions}
         />}
         {displayedHotelListings.length ? <>
           <section className="hotel-directory-list" aria-label="Bangkok hotel search results">
@@ -1259,6 +1350,13 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
                 hotelDetailsHref={`/guide/hotels/${encodeURIComponent(listing.id)}`}
                 hotelRateSnapshot={listing.rateSnapshot}
                 hideHotelWithoutPhoto
+                 hotelAdminControls={canManageHotels ? <HotelCardAdminControls
+                   hotelId={listing.id}
+                   canManage
+                   variant="directory"
+                   data={hotelDirectoryAdminData(listing)}
+                   actions={hotelCardActions}
+                 /> : undefined}
               />;
             }
             return <HotelListingCard
@@ -1269,6 +1367,13 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               onToggleSaved={() => toggleFavorite(listing.id)}
               onFindHotel={findHotel}
               distanceLabel={nearbyActive && nearbyPosition ? nearbyDistanceLabel(nearbyPosition, listing.position) : undefined}
+              adminControls={canManageHotels ? <HotelCardAdminControls
+                hotelId={listing.id}
+                canManage
+                variant="directory"
+                data={hotelDirectoryAdminData(listing)}
+                actions={hotelCardActions}
+              /> : undefined}
             />;
           })}
           </section>

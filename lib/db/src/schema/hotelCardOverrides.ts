@@ -7,6 +7,8 @@ export type HotelCardOverrideData = {
   location?: string;
   address?: string;
   description?: string;
+  imageUrl?: string;
+  imageAlt?: string;
   nightlyPrice?: string;
   snapshotPriceAmount?: number;
   snapshotCurrency?: string;

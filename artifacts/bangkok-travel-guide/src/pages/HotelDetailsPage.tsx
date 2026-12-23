@@ -118,7 +118,7 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
     : guestFavoriteIds);
   const isSaved = favoritePlaceId ? favoriteIds.has(favoritePlaceId) : false;
   const photoUrl = videoHotel?.imageUrl ?? listing?.imageUrl;
-  const photoAlt = listing?.imageAlt ?? (hotelName ? `Photo of ${hotelName}` : undefined);
+  const photoAlt = listing?.imageAlt ?? videoHotel?.imageAlt ?? (hotelName ? `Photo of ${hotelName}` : undefined);
   const freeLimit = accessPolicy.data?.freeLimits.hotels ?? 100;
   const freeHotelIds = useMemo(() => new Set(visibleListings
     .filter(hasHotelRateSnapshot)
@@ -205,6 +205,9 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
                       alt={photoAlt ?? `Photo of ${hotelName ?? 'hotel'}`}
                       loading="eager"
                       decoding="async"
+                      onLoad={(event) => {
+                        event.currentTarget.style.display = '';
+                      }}
                       onError={(event) => {
                         event.currentTarget.style.display = 'none';
                       }}

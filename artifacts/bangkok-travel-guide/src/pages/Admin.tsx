@@ -19,7 +19,6 @@ import {
   FileSpreadsheet,
   Gauge,
   Flag,
-  Building2,
   MessageSquare,
   Pencil,
   RefreshCw,
@@ -33,7 +32,7 @@ import { Link } from "wouter";
 import { AppShell, ErrorPanel, LoadingPanel } from "../components/AppShell";
 import { adminErrorMessage } from "../lib/adminErrorMessage";
 import { adminFetch } from "../lib/admin-fetch";
-import { getGetAdminBrowserPerformanceQueryKey, getGetAdminMonitoringSnapshotQueryKey, getListAdminBangkokAreaGuidesQueryKey, getListBangkokAreaGuidesQueryKey, getListAdminFeedbackQueryKey, getListAdminHotelCardOverridesQueryKey, getListPublicHotelCardOverridesQueryKey } from "@workspace/api-client-react";
+import { getGetAdminBrowserPerformanceQueryKey, getGetAdminMonitoringSnapshotQueryKey, getListAdminBangkokAreaGuidesQueryKey, getListBangkokAreaGuidesQueryKey, getListAdminFeedbackQueryKey } from "@workspace/api-client-react";
 import "./AdminFeedback.css";
 import "./AdminErrorAlerts.css";
 import "./AdminActivity.css";
@@ -49,7 +48,6 @@ const AdminSubscriptions = lazy(() => import("./AdminSubscriptions"));
 const AdminAreaGuides = lazy(() => import("./AdminAreaGuides"));
 const AdminMapServices = lazy(() => import("./AdminMapServices"));
 const AdminStorageManagement = lazy(() => import("./AdminStorageManagement"));
-const AdminHotels = lazy(() => import("./AdminHotels"));
 
 type AdminAccess = { canAdmin: boolean };
 type AdminOverview = {
@@ -112,7 +110,7 @@ type AuditEvent = {
 };
 type ErrorList = { events: ErrorEvent[] };
 type AuditList = { events: AuditEvent[] };
-type AdminTab = "overview" | "analytics" | "subscriptions" | "intelligence" | "users" | "content" | "notifications" | "monitoring" | "alerts" | "audit" | "feedback" | "areas" | "hotels" | "maps" | "storage";
+type AdminTab = "overview" | "analytics" | "subscriptions" | "intelligence" | "users" | "content" | "notifications" | "monitoring" | "alerts" | "audit" | "feedback" | "areas" | "maps" | "storage";
 
 function emailAlertLabel(status: string): string {
   if (status === "off") return "Not configured";
@@ -142,7 +140,6 @@ function initialAdminTab(): AdminTab {
     "audit",
     "feedback",
     "areas",
-    "hotels",
     "maps",
     "storage",
   ];
@@ -397,8 +394,6 @@ export default function Admin() {
         cache.invalidateQueries({ queryKey: getListAdminFeedbackQueryKey() }),
         cache.invalidateQueries({ queryKey: getListAdminBangkokAreaGuidesQueryKey() }),
         cache.invalidateQueries({ queryKey: getListBangkokAreaGuidesQueryKey() }),
-        cache.invalidateQueries({ queryKey: getListAdminHotelCardOverridesQueryKey() }),
-        cache.invalidateQueries({ queryKey: getListPublicHotelCardOverridesQueryKey() }),
         cache.invalidateQueries({ queryKey: ["admin-audit"] }),
         cache.invalidateQueries({ queryKey: ["admin-analytics"] }),
         cache.invalidateQueries({ queryKey: ["/api/admin/content"] }),
@@ -445,7 +440,6 @@ export default function Admin() {
     { id: "audit" as const, label: "Admin activity", Icon: FileClock },
     { id: "feedback" as const, label: "Feedback", Icon: MessageSquare },
     { id: "areas" as const, label: "Area guides", Icon: MapPinned },
-    { id: "hotels" as const, label: "Hotels", Icon: Building2 },
     { id: "maps" as const, label: "Map services", Icon: MapPinned },
     { id: "storage" as const, label: "Storage", Icon: Cloud },
   ], []);
@@ -586,7 +580,6 @@ export default function Admin() {
           {tab === "content" && <AdminContentWorkspace />}
           {tab === "notifications" && <AdminNotificationsWorkspace />}
           {tab === "monitoring" && <><AdminMonitoring /><AdminBrowserPerformance /></>}
-          {tab === "hotels" && <AdminHotels />}
         </Suspense>
 
         {tab === "users" && (

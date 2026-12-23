@@ -4,6 +4,7 @@ import { Link } from 'wouter';
 import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
 import { useLocalCurrency } from '../lib/currencyDisplay';
 import { buildAgodaHotelDetailsUrl } from '../lib/agoda-hotel-links';
+import { HotelCardAdminControls, type HotelCardAdminActions } from './HotelCardAdminControls';
 import { PremiumLockedCard, type LockedPremiumItem } from './PremiumUnlock';
 
 export type HotelVideoListing = {
@@ -11,6 +12,7 @@ export type HotelVideoListing = {
   directoryId?: string;
   name: string;
   imageUrl: string;
+  imageAlt?: string;
   starClass: string;
   areaName: string;
   location: string;
@@ -40,6 +42,8 @@ type Props = {
   onUnlock: (item: LockedPremiumItem) => void;
   onSaveHotel: (placeId: string) => void;
   onFindHotel: (hotel: HotelVideoListing) => void;
+  canManageHotels?: boolean;
+  adminActions?: HotelCardAdminActions;
 };
 
 function priceWithSuffix(
@@ -64,13 +68,14 @@ function isLocalImageUrl(value: string) {
   );
 }
 
-export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onFindHotel }: Props) {
+export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onFindHotel, canManageHotels = false, adminActions }: Props) {
   const { locale } = useLanguage();
   const text = (source: string) => getStaticTranslation(locale, source);
   const currency = useLocalCurrency();
   const [unavailableImageIds, setUnavailableImageIds] = useState<Set<string>>(() => new Set());
+  const imageKey = (hotel: HotelVideoListing) => `${hotel.id}:${hotel.imageUrl}`;
   const visibleHotels = hotels.filter((hotel) =>
-    isLocalImageUrl(hotel.imageUrl) && !unavailableImageIds.has(hotel.id),
+    isLocalImageUrl(hotel.imageUrl) && !unavailableImageIds.has(imageKey(hotel)),
   );
 
   return (
@@ -97,11 +102,30 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
                 hideWhenImageUnavailable
                 imageLoading={index < 2 ? 'eager' : 'lazy'}
                 onImageUnavailable={() => {
-                  setUnavailableImageIds((current) => new Set(current).add(hotel.id));
+                  setUnavailableImageIds((current) => new Set(current).add(imageKey(hotel)));
                 }}
               />
             ) : (
-              <article className="hotel-video-card" key={hotel.id} data-testid={`card-hotel-video-${hotel.id}`} style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}>
+              <article className="hotel-video-card" key={hotel.id} data-testid={`card-hotel-video-${hotel.id}`} style={{ position: 'relative', animationDelay: `${Math.min(index, 8) * 45}ms` }}>
+                {canManageHotels && adminActions && <HotelCardAdminControls
+                  hotelId={hotel.directoryId ?? hotel.id}
+                  canManage
+                  variant="video"
+                  actions={adminActions}
+                  data={{
+                    name: hotel.name,
+                    location: hotel.location,
+                    description: hotel.description ?? "",
+                    imageUrl: hotel.imageUrl,
+                    imageAlt: hotel.imageAlt ?? "",
+                    starClass: hotel.starClass,
+                    transit: hotel.transit,
+                    bookingUrl: hotel.bookingUrl ?? "",
+                    ...(hotel.finalPriceAmount == null ? {} : { offerPriceInr: hotel.finalPriceAmount }),
+                    perks: hotel.perks,
+                    promoLabels: hotel.promoLabels,
+                  }}
+                />}
                 <div className="hotel-video-card__photo">
                   {isLocalImageUrl(hotel.imageUrl) ? (
                     <>
@@ -116,14 +140,14 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
                       <img
                         className="hotel-video-card__photo-image"
                         src={hotel.imageUrl}
-                        alt={`${text('Property photo')}: ${hotel.name}`}
+                        alt={hotel.imageAlt || `${text('Property photo')}: ${hotel.name}`}
                         loading={index < 2 ? 'eager' : 'lazy'}
                         decoding="async"
                         data-testid={`img-hotel-video-${hotel.id}`}
                         onError={() => {
                           setUnavailableImageIds((current) => {
                             const next = new Set(current);
-                            next.add(hotel.id);
+                            next.add(imageKey(hotel));
                             return next;
                           });
                         }}

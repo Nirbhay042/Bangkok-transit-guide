@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowUpRight, Bookmark, Building2, MapPin, Navigation } from 'lucide-react';
 import { Link } from 'wouter';
+import type { ReactNode } from 'react';
 import type { HotelDirectoryListing } from '../data/hotel-directory';
 import { buildAgodaHotelDetailsUrl } from '../lib/agoda-hotel-links';
 import { HotelRateSnapshotPanel } from './HotelRateSnapshot';
@@ -13,18 +14,21 @@ type Props = {
   onToggleSaved: () => void;
   onFindHotel: (listing: HotelDirectoryListing) => void;
   distanceLabel?: string;
+  adminControls?: ReactNode;
 };
 
 function isSourceOnlyDescription(value: string) {
   return /^(?:Agoda listing\.?|.+ listed on OpenStreetMap\.?)$/i.test(value.trim());
 }
 
-export function HotelListingCard({ listing, index, saved, onToggleSaved, onFindHotel, distanceLabel }: Props) {
+export function HotelListingCard({ listing, index, saved, onToggleSaved, onFindHotel, distanceLabel, adminControls }: Props) {
   const [imageUnavailable, setImageUnavailable] = useState(false);
+  useEffect(() => setImageUnavailable(false), [listing.imageUrl]);
   if (!listing.imageUrl?.trim() || imageUnavailable) return null;
 
   return (
-    <article className="guide-card hotel-directory-card hotel-directory-card--osm" style={{ animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-hotel-${listing.id}`}>
+    <article className={`guide-card hotel-directory-card hotel-directory-card--osm${adminControls ? ' hotel-card-admin-enabled' : ''}`} style={{ position: 'relative', animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-hotel-${listing.id}`}>
+      {adminControls}
       <div className="hotel-directory-card__content">
         <div className="card-top">
           <span className="category-label"><Building2 size={13} />Hotels</span>

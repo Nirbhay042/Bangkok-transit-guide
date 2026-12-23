@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import { Router, type IRouter, type NextFunction, type Request, type Response } from "express";
 import {
   HideAdminHotelCardParams,
@@ -58,10 +58,24 @@ function safeAgodaUrl(value: string | null | undefined): boolean {
   }
 }
 
+function safeImageUrl(value: string | null | undefined): boolean {
+  if (value == null || value.trim() === "") return true;
+  const trimmed = value.trim();
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//") && !trimmed.includes("\\")) {
+    return !/[\u0000-\u001f]/.test(trimmed);
+  }
+  try {
+    const url = new URL(trimmed);
+    return url.protocol === "https:" || url.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
 router.get("/hotel-card-overrides", async (req, res): Promise<void> => {
   try {
     const rows = await db.select().from(hotelCardOverridesTable).orderBy(asc(hotelCardOverridesTable.hotelId));
-    res.setHeader("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
+    res.setHeader("Cache-Control", "no-store");
     res.json(ListPublicHotelCardOverridesResponse.parse({
       items: rows.map((row) => ({
         hotelId: row.hotelId,
@@ -109,19 +123,22 @@ router.put(
       res.status(400).json({ error: "Snapshot currency must be a three-letter currency code." });
       return;
     }
-    if (!safeUrl(input.website) || !safeAgodaUrl(input.bookingUrl)) {
+    if (!safeUrl(input.website) || !safeAgodaUrl(input.bookingUrl) || !safeImageUrl(input.imageUrl)) {
       res.status(400).json({ error: "Use a valid website URL and an HTTPS Agoda booking link." });
       return;
     }
 
-    const overrideEntries: [string, string | number | string[]][] = [];
+    const overrideEntries: [string, string | number | string[] | null][] = [];
     for (const [key, value] of Object.entries(input)) {
-      if (value === null || value === undefined) continue;
-      overrideEntries.push([key, typeof value === "string"
+      if (value === undefined) continue;
+      overrideEntries.push([key, value === null ? null : typeof value === "string"
         ? key === "snapshotCurrency" ? value.trim().toUpperCase() : value.trim()
         : value]);
     }
-    const overrides = Object.fromEntries(overrideEntries) as HotelCardOverrideData;
+    const submittedOverrides = Object.fromEntries(overrideEntries);
+    const overrides = Object.fromEntries(
+      Object.entries(submittedOverrides).filter(([, value]) => value !== null),
+    ) as HotelCardOverrideData;
     const userId = requireUserId(req);
     const now = new Date();
     try {
@@ -133,7 +150,7 @@ router.put(
       }).onConflictDoUpdate({
         target: hotelCardOverridesTable.hotelId,
         set: {
-          overrides,
+          overrides: sql`jsonb_strip_nulls(${hotelCardOverridesTable.overrides} || ${JSON.stringify(submittedOverrides)}::jsonb)`,
           updatedBy: userId,
           updatedAt: now,
         },

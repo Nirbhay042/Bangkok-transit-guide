@@ -28,6 +28,16 @@ export interface HotelCardOverrideData {
      */
   description?: string | null;
   /**
+     * @maxLength 500
+     * @nullable
+     */
+  imageUrl?: string | null;
+  /**
+     * @maxLength 240
+     * @nullable
+     */
+  imageAlt?: string | null;
+  /**
      * @maxLength 120
      * @nullable
      */

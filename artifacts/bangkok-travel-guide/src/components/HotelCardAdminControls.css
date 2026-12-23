@@ -1,0 +1,130 @@
+.hotel-card-admin-menu-anchor {
+  position: absolute;
+  z-index: 8;
+  top: 10px;
+  left: 10px;
+}
+
+.hotel-card-admin-enabled .hotel-directory-card__content > .card-top {
+  padding-left: 42px;
+}
+
+.hotel-card-admin-menu-button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, .82);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .96);
+  color: #24324a;
+  box-shadow: 0 4px 14px rgba(19, 31, 54, .17);
+  cursor: pointer;
+}
+
+.hotel-card-admin-menu-button:hover,
+.hotel-card-admin-menu-button:focus-visible {
+  background: #eff4ff;
+  outline: 2px solid #6c84cf;
+  outline-offset: 2px;
+}
+
+.hotel-card-admin-menu-button:disabled { cursor: wait; opacity: .7; }
+
+.hotel-card-admin-menu {
+  position: absolute;
+  top: 42px;
+  left: 0;
+  display: grid;
+  min-width: 142px;
+  padding: 5px;
+  border: 1px solid #d9dfeb;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(20, 30, 52, .2);
+}
+
+.hotel-card-admin-menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #24324a;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hotel-card-admin-menu button:hover,
+.hotel-card-admin-menu button:focus-visible { background: #f0f3f9; outline: none; }
+.hotel-card-admin-menu button.is-danger { color: #9b3030; }
+.hotel-card-admin-menu button.is-danger:hover,
+.hotel-card-admin-menu button.is-danger:focus-visible { background: #fff0ef; }
+
+.hotel-card-admin-editor-backdrop {
+  position: absolute;
+  z-index: 12;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding: 8px;
+  border-radius: inherit;
+  background: rgba(22, 31, 49, .48);
+}
+
+.hotel-card-admin-editor {
+  width: min(100%, 560px);
+  max-height: 100%;
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid #dbe1eb;
+  border-radius: 12px;
+  background: #fff;
+  color: #1e2c44;
+  box-shadow: 0 18px 44px rgba(15, 25, 45, .24);
+}
+
+.hotel-card-admin-editor__header,
+.hotel-card-admin-editor__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hotel-card-admin-editor__header { margin-bottom: 12px; }
+.hotel-card-admin-editor__eyebrow { color: #6d7890; font: 700 9px/1.3 var(--app-font-mono); letter-spacing: .1em; }
+.hotel-card-admin-editor__header h3 { margin: 3px 0 0; color: #1e2c44; font-size: 19px; }
+.hotel-card-admin-editor__close { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid #d7deea; border-radius: 50%; background: #fff; color: #495975; cursor: pointer; }
+.hotel-card-admin-editor__photo { position: relative; display: grid; min-height: 140px; max-height: 200px; place-items: center; overflow: hidden; border-radius: 9px; background: #edf1f7; }
+.hotel-card-admin-editor__photo img { width: 100%; height: 180px; object-fit: cover; }
+.hotel-card-admin-editor__photo-empty { display: grid; min-height: 140px; place-items: center; color: #75819a; font-size: 13px; }
+.hotel-card-admin-editor__upload { position: absolute; right: 9px; bottom: 9px; display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 7px 10px; border: 1px solid #d6dfef; border-radius: 7px; background: #fff; color: #263c70; font-size: 12px; font-weight: 650; cursor: pointer; }
+.hotel-card-admin-editor__upload input { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+.hotel-card-admin-editor__photo-note { margin: 8px 0 14px; color: #64718a; font-size: 11px; line-height: 1.45; }
+.hotel-card-admin-editor__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.hotel-card-admin-editor__field { display: grid; min-width: 0; gap: 5px; color: #485772; font-size: 11px; font-weight: 650; }
+.hotel-card-admin-editor__field:has(textarea) { grid-column: 1 / -1; }
+.hotel-card-admin-editor__field input,
+.hotel-card-admin-editor__field textarea { width: 100%; min-width: 0; min-height: 36px; box-sizing: border-box; padding: 8px 9px; border: 1px solid #d5dce8; border-radius: 6px; background: #fff; color: #1e2c44; font: 12px/1.45 var(--app-font-sans); }
+.hotel-card-admin-editor__field textarea { resize: vertical; }
+.hotel-card-admin-editor__field input:focus,
+.hotel-card-admin-editor__field textarea:focus { border-color: #7186c0; outline: 2px solid rgba(91, 118, 194, .2); }
+.hotel-card-admin-editor__notice { margin: 10px 0 0; color: #40527b; font-size: 12px; line-height: 1.4; }
+.hotel-card-admin-editor__actions { justify-content: flex-end; margin-top: 14px; padding-top: 12px; border-top: 1px solid #e8ebf1; }
+.hotel-card-admin-editor__actions button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 7px 12px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.hotel-card-admin-editor__cancel { border: 1px solid #d8deea; background: #fff; color: #475775; }
+.hotel-card-admin-editor__save { border: 1px solid #304c8d; background: #304c8d; color: #fff; }
+.hotel-card-admin-editor__actions button:disabled { cursor: wait; opacity: .6; }
+
+@media (max-width: 600px) {
+  .hotel-card-admin-menu-anchor { top: 8px; left: 8px; }
+  .hotel-card-admin-editor-backdrop { padding: 5px; }
+  .hotel-card-admin-editor { padding: 12px; }
+  .hotel-card-admin-editor__fields { grid-template-columns: 1fr; }
+  .hotel-card-admin-editor__field:has(textarea) { grid-column: auto; }
+}

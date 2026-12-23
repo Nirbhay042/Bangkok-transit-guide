@@ -3224,6 +3224,8 @@ components:
         location: { type: ["string", "null"], maxLength: 320 }
         address: { type: ["string", "null"], maxLength: 500 }
         description: { type: ["string", "null"], maxLength: 2000 }
+        imageUrl: { type: ["string", "null"], maxLength: 500 }
+        imageAlt: { type: ["string", "null"], maxLength: 240 }
         nightlyPrice: { type: ["string", "null"], maxLength: 120 }
         snapshotPriceAmount: { type: ["number", "null"], minimum: 0, maximum: 100000000 }
         snapshotCurrency: { type: ["string", "null"], minLength: 3, maxLength: 3 }
