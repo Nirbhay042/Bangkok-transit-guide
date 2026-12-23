@@ -1595,3 +1595,88 @@
   .subscription-checkout { padding-top: 18px; }
   .subscription-checkout__checkout-topline { display: none; }
 }
+
+@media (min-width: 761px) {
+  .subscription-checkout-shell .planner-nav { display: none !important; }
+  .subscription-checkout-shell .planner-menu-toggle { display: none !important; }
+  .subscription-desktop-nav {
+    display: flex;
+    order: 1;
+    align-items: center;
+    gap: clamp(18px, 2vw, 30px);
+    margin-right: auto;
+    margin-left: 5vw;
+  }
+  .subscription-desktop-nav > a {
+    color: #f5f8fc;
+    font: 650 12px/1 var(--app-font-sans);
+    text-decoration: none;
+    transition: color .18s ease;
+  }
+  .subscription-desktop-nav > a:hover,
+  .subscription-desktop-nav > a[aria-current="page"] { color: #efcc7c; }
+  .subscription-checkout__hero {
+    background-position: center, center, center 25%;
+  }
+  .subscription-checkout__checkout-intro h2 {
+    font-family: var(--app-font-sans);
+    font-size: clamp(34px, 3.2vw, 42px);
+    font-weight: 800;
+    letter-spacing: -.045em;
+    line-height: 1.02;
+  }
+  .subscription-checkout__plan-heading h3 {
+    font-family: var(--app-font-sans);
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+  }
+  .subscription-checkout__plan-copy { align-content: start; }
+  .subscription-checkout__plan-benefits {
+    display: grid;
+    gap: 3px;
+    margin-top: 4px;
+    color: #41647c;
+  }
+  .subscription-checkout__plan-benefits > span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: inherit;
+    font-size: 9px;
+    line-height: 1.3;
+  }
+  .subscription-checkout__plan-benefits svg {
+    flex: none;
+    color: #43806a;
+  }
+}
+
+body:has(.planner-shell--subscription-desktop-nav) .pwa-install-banner {
+  display: none !important;
+}
+
+@media (max-width: 760px) {
+  .subscription-desktop-nav { display: none !important; }
+  .subscription-checkout__plan-benefits { display: none; }
+}
+
+@media (min-width: 761px) {
+  .planner-shell--subscription-desktop-nav {
+    background: #102d4c;
+  }
+  .planner-shell--subscription-desktop-nav > .planner-topbar > .pwa-install-header-button {
+    display: none !important;
+  }
+  .planner-shell--subscription-desktop-nav > .planner-main {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 12px 0 76px;
+    background: #102d4c;
+  }
+  .subscription-checkout {
+    width: min(1280px, calc(100% - 56px));
+    padding-top: 0;
+  }
+}

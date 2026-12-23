@@ -126,7 +126,7 @@ function categoryLabel(category: GuideCategory) {
   return category;
 }
 
-export function AppShell({ children, eyebrow, title, intro, actions, beforeHeading, authRedirectTo, preserveTitle = false, className, hideFooter = false, hideHeading = false }: {
+export function AppShell({ children, eyebrow, title, intro, actions, beforeHeading, authRedirectTo, preserveTitle = false, className, hideFooter = false, hideHeading = false, subscriptionDesktopNav = false }: {
   children: ReactNode;
   eyebrow: string;
   title: string;
@@ -138,6 +138,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, beforeHeadi
   className?: string;
   hideFooter?: boolean;
   hideHeading?: boolean;
+  subscriptionDesktopNav?: boolean;
 }) {
   const [pathname] = useLocation();
   const { locale, setLocale } = useLanguage();
@@ -281,6 +282,7 @@ export function AppShell({ children, eyebrow, title, intro, actions, beforeHeadi
     'planner-shell',
     isTripPath ? 'planner-shell--trip-page' : '',
     currentPath === '/settings' || currentPath === '/admin' || currentPath === '/subscribe' ? 'planner-shell--settings-page' : '',
+    subscriptionDesktopNav ? 'planner-shell--subscription-desktop-nav' : '',
     isGuideCategoryPage ? 'planner-shell--category-page' : '',
     showMobileGuideBottomNav ? 'planner-shell--mobile-guide-tabs' : '',
     useHomeStyleMobileNav ? 'planner-shell--home-mobile-nav' : '',
@@ -373,6 +375,15 @@ export function AppShell({ children, eyebrow, title, intro, actions, beforeHeadi
           ))}
           <AdminPageLink className="planner-mobile-admin-link" onClick={() => setMobileNavOpen(false)} />
         </nav>
+        {subscriptionDesktopNav && (
+          <nav className="subscription-desktop-nav" aria-label="Main navigation" data-testid="subscription-desktop-navigation">
+            <Link href="/" data-testid="link-subscribe-nav-home">Home</Link>
+            <Link href="/bus" data-testid="link-subscribe-nav-routes">Routes</Link>
+            <Link href="/map" data-testid="link-subscribe-nav-maps">Maps</Link>
+            <Link href="/guide/hotels" data-testid="link-subscribe-nav-hotels">Hotels</Link>
+            <Link href="/subscribe" aria-current="page" data-testid="link-subscribe-nav-subscription">Subscription</Link>
+          </nav>
+        )}
       </header>
       {visibleAnnouncements.length > 0 && (
         <aside className="site-announcements" aria-label="Website announcements">

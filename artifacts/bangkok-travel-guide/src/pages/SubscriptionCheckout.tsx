@@ -358,6 +358,7 @@ export default function SubscriptionCheckout() {
       title="Subscribe to unlock Premium travel."
       intro="Choose your pass and complete payment securely."
       className="subscription-checkout-shell"
+      subscriptionDesktopNav
     >
       <div className="subscription-checkout">
         <div className="subscription-checkout__layout">
@@ -452,6 +453,11 @@ export default function SubscriptionCheckout() {
                         <span className="subscription-checkout__plan-copy">
                           <strong data-testid={selected ? 'text-plan-name' : `text-plan-name-${duration}`}>{offer?.planName || `${duration}-day pass`}</strong>
                           <small>{offer?.planDescription || (duration === 7 ? 'A week of easier journeys' : 'More time to explore')}</small>
+                          <span className="subscription-checkout__plan-benefits" role="list" aria-label="Included with Premium">
+                            <span role="listitem"><Check size={12} aria-hidden="true" /> Advanced route planning</span>
+                            <span role="listitem"><Check size={12} aria-hidden="true" /> Ad-free experience</span>
+                            <span role="listitem"><Check size={12} aria-hidden="true" /> Exclusive travel tips</span>
+                          </span>
                         </span>
                         <span className="subscription-checkout__plan-amount">
                           {offer ? formatMoney(offer.amountMinor, offer.currency) : 'Unavailable'}
