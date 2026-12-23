@@ -1,17 +1,25 @@
-# AWS hosting notes
+# AWS hosting and migration notes
 
 ## Portable deployment shape
 
-This project is packaged as one Node.js 24 container. Express serves the existing Vite build and the `/api` routes from the same origin. A second container in the same Lightsail container service runs the scheduled admin-automation worker. The same image and Compose file can run on Oracle Cloud, MilesWeb, or another Docker host.
+The whole website is packaged as one Node.js 24 container. Express serves the existing Vite build and `/api` routes from the same origin. Docker Compose can also run the scheduled admin-automation worker as a separate container from the same image. This keeps the app portable to EC2 or another Docker host without changing frontend routes or API paths.
 
 Neon PostgreSQL, Firebase Authentication, Cloudflare R2, Resend, Razorpay, Google Search Console, and the current AI providers remain external services. The app keeps its current public URL paths, including `/api`, so Google OAuth callback and Razorpay webhook paths do not need to change when the current domain is pointed to the container.
+
+## Current readiness
+
+- The production image built successfully in this workspace and includes the full static site plus API.
+- The image health check uses `/api/healthz`; the API validates its configured database identity before it starts.
+- Compose now supports an isolated `APP_ENV=staging` target as well as `APP_ENV=production`. Start only the `web` service during initial staging checks; the automation worker is behind the `scheduled` profile.
+- `runtime.env.example` is a placeholder-only staging template. It does not contain real credentials and must not be deployed as-is.
+- No AWS account, AWS resources, DNS records, production database, payment settings, or live user data were changed.
 
 ## Measured app size
 
 - Web output: about 217 MiB across 17,469 files, including static SEO pages.
 - API bundle: about 21 MiB.
 - Production API dependency package: about 202 MiB before adding the web output and Node base image.
-- Built portable Docker image: about 570 MiB.
+- Built portable Docker image: about 598 MB.
 - Production Neon database: about 13 MB of database data; storage stays on Neon.
 
 The web bundle is within Amplify's published build-artifact limit, but static hosting would require separate API hosting and cross-origin/OAuth/payment routing setup. This container-first layout keeps those paths on one origin and avoids changing the current frontend behavior.
@@ -24,7 +32,27 @@ Do not create or deploy the service until the AWS account is connected and the m
 
 ## Runtime settings
 
-Build the image with the public Firebase web configuration required by `compose.yaml`. Google Maps and Mapbox browser keys are optional for the build but should be configured for the map features that use them.
+Copy `runtime.env.example` to a private `.env` file, then replace every placeholder using an isolated staging environment. Do not commit `.env`, paste credentials into chat, or use production credentials for staging. The file lists the complete build-time and runtime configuration expected by Compose. Validate its syntax without printing values:
+
+```sh
+docker compose --env-file .env config --quiet
+```
+
+Build and start only the site and API in staging:
+
+```sh
+docker compose --env-file .env build web
+docker compose --env-file .env up -d web
+docker compose --env-file .env ps
+```
+
+Check the site at the temporary hostname and `GET /api/healthz`. Before enabling the scheduled worker, verify the isolated staging database and worker configuration. To run it after that check:
+
+```sh
+docker compose --env-file .env --profile scheduled up -d
+```
+
+For production, use a separate protected runtime secret store, set `APP_ENV=production`, provide only the production Neon URL, and complete the checklist below. Keep the existing `SESSION_SECRET` value when moving the same data so encrypted Search Console tokens remain readable. Google Maps and Mapbox browser keys are optional at image build time, but should be configured if those map providers are used.
 
 Put backend credentials in the host's secret manager, not in Git or a checked-in `.env` file. Required runtime settings include:
 
@@ -41,12 +69,22 @@ Put backend credentials in the host's secret manager, not in Git or a checked-in
 
 The OpenAI integration variables are currently provisioned by Replit AI Integrations. Replit's public documentation does not confirm that this proxy is supported from an AWS-hosted application. Keep the AI features on the pre-cutover verification checklist; do not switch the public domain until those endpoints have been tested from the AWS container.
 
+## Required external setup before cutover
+
+1. Prepare an AWS Docker host and decide its compute and network costs first. This repository does not create AWS resources.
+2. Store server credentials in an AWS-side secret store or protected instance environment; keep browser `VITE_*` values in the build configuration because Vite embeds them in public files.
+3. Use a separate staging database and staging Firebase project/domain. Configure `ALLOWED_ORIGINS` for the temporary hostname.
+4. Verify that the OpenAI-compatible AI endpoint and required models work from AWS. The current Replit-managed AI proxy has not been verified outside Replit; a successful container build does not prove AI features work there.
+5. Configure the temporary hostname in Firebase Authentication, Razorpay test webhooks, and the Google Search Console OAuth client. Keep payment credentials in test mode.
+6. Test sign-in, public and protected pages, admin hotel edits, map providers, uploads and downloads, payment sandbox, email, OAuth, AI endpoints, API health, and the scheduled worker against staging data.
+7. Only after those checks pass, configure the production host with production secrets and approve the public DNS change separately.
+
 ## Safe launch sequence
 
 1. Build and run the container against an isolated staging database and a temporary hostname.
-2. Verify public pages, static route pages, sign-in, hotel editing, maps, payments in test mode, Search Console OAuth, email, media uploads, and AI-assisted tools.
-3. Add the temporary hostname to Firebase authorized domains and `ALLOWED_ORIGINS` before testing.
-4. Confirm the Lightsail health check is passing and the worker is running without touching production records.
-5. Only after the checks pass, approve the production-domain DNS change and switch the runtime database to Neon production.
+2. Complete all tests in the external setup checklist; investigate any failed integration before proceeding.
+3. Confirm the host health check passes and scheduled jobs use only the intended database.
+4. Review the production secret set and confirm the configured Neon endpoint is the production project.
+5. Approve and perform the production-domain DNS change separately.
 
 Production database writes, payment live-mode changes, and domain/DNS cutover are not part of a staging deployment.
