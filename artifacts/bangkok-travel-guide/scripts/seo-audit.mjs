@@ -20,6 +20,19 @@ if (!llms.includes('https://bangkoktransitguide.com/sitemap.xml')
   || !llms.includes('https://bangkoktransitguide.com/api/cms-sitemap.xml')) {
   throw new Error('llms.txt must point to both public sitemaps.');
 }
+for (const detail of [
+  '37,038 supported one-way station pairs',
+  '193 stations and 11 rail lines',
+  '29,143 station pairs are officially verified',
+  '500+ Bangkok hotel listings',
+  '500+ Bangkok restaurants',
+  '377 bus routes',
+  '42,653 route-stop entries',
+  '7,293 stop names',
+  '194 supported journey pages',
+]) {
+  if (!llms.includes(detail)) throw new Error(`llms.txt is missing a key product detail: ${detail}`);
+}
 if (/replit\.(?:app|dev)/i.test(llms)) throw new Error('llms.txt contains a Replit hostname.');
 if (/\/(?:admin|account|photos|plan-a-trip)(?:\/|[?#)]|$)/i.test(llms)) {
   throw new Error('llms.txt must not include private or non-indexable pages.');

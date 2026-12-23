@@ -4,23 +4,41 @@
 
 Bangkok Transit Guide provides public traveler-facing guides for Bangkok. The links below are canonical pages on the official website.
 
-## Main guides
+## Metro and rail planner
 
-- [Hotels and stay guide](https://bangkoktransitguide.com/guide/hotels/)
+The planner covers 37,038 supported one-way station pairs across 193 stations and 11 rail lines. Compare route options with fare, distance, journey time, transfers, and station-by-station details. Fares for 29,143 station pairs are officially verified.
+
 - [Metro and rail route planner](https://bangkoktransitguide.com/guide/metro/)
 - [Metro lines and station map](https://bangkoktransitguide.com/guide/metro/info/)
+
+## Hotels
+
+Explore 500+ Bangkok hotel listings, compare areas and nearby transit, and book through Agoda links.
+
+- [Hotels and stay guide](https://bangkoktransitguide.com/guide/hotels/)
+
+## Restaurants
+
+Browse 500+ Bangkok restaurants and dining spots.
+
+- [Restaurants and street food guide](https://bangkoktransitguide.com/guide/restaurants/)
+
+## Bus network
+
+Explore 377 bus routes, 42,653 route-stop entries, 7,293 stop names, and 194 supported journey pages. Route and stop guides provide searchable network details.
+
 - [Bangkok bus guide](https://bangkoktransitguide.com/bus/)
 - [Bus routes directory](https://bangkoktransitguide.com/bus/routes/)
 - [Bus stops directory](https://bangkoktransitguide.com/bus/stops/)
 - [Bus fares and operators](https://bangkoktransitguide.com/bus/fares/)
-- [Restaurants and street food guide](https://bangkoktransitguide.com/guide/restaurants/)
+
+## Neighborhoods
+
 - [Bangkok neighborhood guides](https://bangkoktransitguide.com/guide/areas/)
 
-## About this website
+## Website information
 
 - [Home](https://bangkoktransitguide.com/)
-- [About Bangkok Transit Guide](https://bangkoktransitguide.com/about/)
-- [Photo credits](https://bangkoktransitguide.com/photo-credits/)
 - [Privacy policy](https://bangkoktransitguide.com/privacy-policy/)
 
 ## Find more public pages
