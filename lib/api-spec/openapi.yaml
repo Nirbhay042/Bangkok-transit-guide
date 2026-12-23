@@ -1227,6 +1227,25 @@ paths:
               schema: { $ref: "#/components/schemas/AdminHotelCardOverrideList" }
         "401": { description: Sign-in required }
         "403": { description: Administrator access required }
+    post:
+      operationId: createAdminHotelCard
+      tags: [admin-hotels]
+      summary: Create a hotel card for the public guide
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/HotelCardOverrideUpdate" }
+      responses:
+        "201":
+          description: Hotel card created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminHotelCardOverride" }
+        "400": { description: Invalid hotel card data }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "409": { description: Hotel card could not be created }
   /admin/hotel-card-overrides/{hotelId}:
     put:
       operationId: updateAdminHotelCardOverride
@@ -3226,6 +3245,10 @@ components:
         description: { type: ["string", "null"], maxLength: 2000 }
         imageUrl: { type: ["string", "null"], maxLength: 500 }
         imageAlt: { type: ["string", "null"], maxLength: 240 }
+        imageCredit: { type: ["string", "null"], maxLength: 320 }
+        imageSource: { type: ["string", "null"], maxLength: 500 }
+        imageLicense: { type: ["string", "null"], maxLength: 160 }
+        imageLicenseUrl: { type: ["string", "null"], maxLength: 500 }
         nightlyPrice: { type: ["string", "null"], maxLength: 120 }
         snapshotPriceAmount: { type: ["number", "null"], minimum: 0, maximum: 100000000 }
         snapshotCurrency: { type: ["string", "null"], minLength: 3, maxLength: 3 }
@@ -3244,6 +3267,19 @@ components:
           type: ["array", "null"]
           maxItems: 20
           items: { type: string, maxLength: 100 }
+        nearby:
+          type: ["array", "null"]
+          maxItems: 20
+          items: { type: string, maxLength: 160 }
+        originalPriceAmount: { type: ["number", "null"], minimum: 0, maximum: 10000000 }
+        tripSavingsAmount: { type: ["number", "null"], minimum: 0, maximum: 10000000 }
+        couponAppliedAmount: { type: ["number", "null"], minimum: 0, maximum: 10000000 }
+        originalPrice: { type: ["string", "null"], maxLength: 120 }
+        discountPercent: { type: ["string", "null"], maxLength: 80 }
+        tripSavings: { type: ["string", "null"], maxLength: 120 }
+        couponApplied: { type: ["string", "null"], maxLength: 120 }
+        soldOutText: { type: ["string", "null"], maxLength: 240 }
+        bookingActivity: { type: ["string", "null"], maxLength: 240 }
     HotelCardOverrideUpdate:
       type: object
       additionalProperties: false

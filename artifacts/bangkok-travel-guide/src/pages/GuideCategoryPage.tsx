@@ -3,7 +3,7 @@ import { useLocation } from 'wouter';
 import { Link } from 'wouter';
 import { useAuth } from '../lib/auth-client';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowUpRight, Bookmark, Building2, Landmark, LocateFixed, LoaderCircle, MapPin, Search, SlidersHorizontal, Utensils, X } from 'lucide-react';
+import { ArrowUpRight, Bookmark, Building2, Landmark, LocateFixed, LoaderCircle, MapPin, Plus, Search, SlidersHorizontal, Utensils, X } from 'lucide-react';
 import {
   getGetCurrentPremiumPassQueryKey,
   getGetSubscriptionAccessPolicyQueryKey,
@@ -19,6 +19,7 @@ import {
   useRemoveFavorite,
   useSaveFavorite,
   useCompleteAdminContentMediaUpload,
+  useCreateAdminHotelCard,
   useHideAdminHotelCard,
   useRequestAdminContentMediaUpload,
   useUpdateAdminHotelCardOverride,
@@ -31,6 +32,7 @@ import { GuideCard } from '../components/GuideCard';
 import { HotelListingCard } from '../components/HotelListingCard';
 import HotelVideoDirectory, { type HotelVideoListing } from '../components/HotelVideoDirectory';
 import { HotelCardAdminControls, type HotelCardAdminActions } from '../components/HotelCardAdminControls';
+import { HotelCardCreateDialog } from '../components/HotelCardCreateDialog';
 import { PremiumLockedCard, PremiumUnlockDialog, type LockedPremiumItem } from '../components/PremiumUnlock';
 import { SeoFaqSection } from '../components/SeoFaqSection';
 import { buildHotelDirectory, hasHotelRateSnapshot, type HotelDirectoryListing } from '../data/hotel-directory';
@@ -50,7 +52,13 @@ import { fetchBangkokHotels, fetchBangkokMapPlaces, getCachedBangkokHotels, getC
 import { googleMapsLocationUrl, openGoogleMapsLocation } from '../lib/google-maps-url';
 import { trackAnalyticsFeature } from '../lib/siteAnalyticsEvents';
 import { parseCurrencyAmount, useLocalCurrency } from '../lib/currencyDisplay';
-import { applyHotelDirectoryOverride, applyHotelVideoOverride, makeHotelCardOverrideMap } from '../lib/hotel-card-overrides';
+import {
+  applyHotelDirectoryOverride,
+  applyHotelVideoOverride,
+  makeCustomHotelDirectoryListing,
+  makeCustomHotelVideoListing,
+  makeHotelCardOverrideMap,
+} from '../lib/hotel-card-overrides';
 import { useAdminAccess } from '../hooks/useAdminAccess';
 
 const MetroMapPlanner = lazy(() => import('../components/MetroMapPlanner').then((module) => ({
@@ -96,6 +104,10 @@ function hotelDirectoryAdminData(listing: HotelDirectoryListing): HotelCardOverr
     description: listing.about,
     imageUrl: listing.imageUrl ?? "",
     imageAlt: listing.imageAlt ?? "",
+    imageCredit: listing.imageCredit ?? "",
+    imageSource: listing.imageSource ?? "",
+    imageLicense: listing.imageLicense ?? "",
+    imageLicenseUrl: listing.imageLicenseUrl ?? "",
     nightlyPrice: listing.nightlyPrice,
     ...(parsedSnapshotAmount !== null ? { snapshotPriceAmount: parsedSnapshotAmount } : {}),
     snapshotCurrency: listing.rateSnapshot?.currency ?? "",
@@ -249,6 +261,10 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     request: { credentials: 'include' },
     mutation: { onSuccess: invalidateHotelCards },
   });
+  const createAdminHotelCard = useCreateAdminHotelCard({
+    request: { credentials: 'include' },
+    mutation: { onSuccess: invalidateHotelCards },
+  });
   const hideAdminHotelCard = useHideAdminHotelCard({
     request: { credentials: 'include' },
     mutation: { onSuccess: invalidateHotelCards },
@@ -288,6 +304,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     return completed.mediaUrl;
   };
   const hotelCardActions = useMemo<HotelCardAdminActions>(() => ({
+    create: async (overrides) => createAdminHotelCard.mutateAsync({ data: { overrides } }),
     save: async (hotelId, overrides) => {
       await saveAdminHotelCard.mutateAsync({ hotelId, data: { overrides } });
     },
@@ -295,7 +312,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       await hideAdminHotelCard.mutateAsync({ hotelId });
     },
     uploadImage: uploadHotelImage,
-  }), [completeHotelImageUpload, hideAdminHotelCard, requestHotelImageUpload, saveAdminHotelCard]);
+  }), [completeHotelImageUpload, createAdminHotelCard, hideAdminHotelCard, requestHotelImageUpload, saveAdminHotelCard]);
   const accessPolicy = useGetSubscriptionAccessPolicy({
     query: {
       queryKey: getGetSubscriptionAccessPolicyQueryKey(),
@@ -354,6 +371,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
   const [hotelSearch, setHotelSearch] = useState('');
   const [selectedHotelSearchId, setSelectedHotelSearchId] = useState<string | null>(null);
   const [hotelSavedOnly, setHotelSavedOnly] = useState(false);
+  const [createHotelOpen, setCreateHotelOpen] = useState(false);
   const [hotelFiltersOpen, setHotelFiltersOpen] = useState(false);
   const [hotelAreaFilter, setHotelAreaFilter] = useState('all');
   const [draftHotelAreaFilter, setDraftHotelAreaFilter] = useState('all');
@@ -501,13 +519,21 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       .filter(Boolean))].sort((a, b) => a.localeCompare(b)),
     [entries],
   );
-  const hotelListings = useMemo(
-    () => buildHotelDirectory(osmHotels)
+  const customHotelDirectoryListings = useMemo(
+    () => (hotelOverridesQuery.data?.items ?? []).flatMap((item) => {
+      if (item.isHidden) return [];
+      const listing = makeCustomHotelDirectoryListing(item.hotelId, item.overrides);
+      return listing ? [listing] : [];
+    }),
+    [hotelOverridesQuery.data?.items],
+  );
+  const hotelListings = useMemo(() => {
+    const directoryListings = buildHotelDirectory(osmHotels)
       .filter(hasHotelRateSnapshot)
       .filter((listing) => !hotelOverrideMap.get(listing.id)?.isHidden)
-      .map((listing) => applyHotelDirectoryOverride(listing, hotelOverrideMap.get(listing.id)?.overrides)),
-    [hotelOverrideMap, osmHotels],
-  );
+      .map((listing) => applyHotelDirectoryOverride(listing, hotelOverrideMap.get(listing.id)?.overrides));
+    return [...directoryListings, ...customHotelDirectoryListings];
+  }, [customHotelDirectoryListings, hotelOverrideMap, osmHotels]);
   const hotelCardListings = useMemo(
     () => hotelListings.filter((hotel) => Boolean(hotel.imageUrl?.trim() || hotel.guideEntry?.imageUrl?.trim())),
     [hotelListings],
@@ -733,13 +759,23 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     [favoriteIds, hotelFacetListings, hotelSavedOnly],
   );
   const videoMappedHotelIds = useMemo(
-    () => new Set(hotelVideoListings.flatMap((hotel) => hotel.directoryId ? [hotel.directoryId] : [])),
-    [],
+    () => new Set([
+      ...hotelVideoListings.flatMap((hotel) => hotel.directoryId ? [hotel.directoryId] : []),
+      ...customHotelDirectoryListings.map((hotel) => hotel.id),
+    ]),
+    [customHotelDirectoryListings],
   );
   const visibleVideoHotelListings = useMemo(() => {
     const query = hotelSearch.trim().toLocaleLowerCase();
-    return hotelVideoListings
-      .map((hotel) => applyHotelVideoOverride(hotel, hotelOverrideMap.get(hotel.directoryId ?? hotel.id)?.overrides))
+    const customVideoListings = (hotelOverridesQuery.data?.items ?? []).flatMap((item) => {
+      if (item.isHidden) return [];
+      const listing = makeCustomHotelVideoListing(item.hotelId, item.overrides);
+      return listing ? [listing] : [];
+    });
+    return [
+      ...hotelVideoListings.map((hotel) => applyHotelVideoOverride(hotel, hotelOverrideMap.get(hotel.directoryId ?? hotel.id)?.overrides)),
+      ...customVideoListings,
+    ]
       .filter((hotel) => !hotelOverrideMap.get(hotel.directoryId ?? hotel.id)?.isHidden)
       .filter((hotel) => hotelAreaFilter === 'all'
         || hotel.areaName === hotelAreaFilter
@@ -760,7 +796,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         locked: limitsEnabled && !premiumUnlocked
           && (!hotel.directoryId || !freeHotelIds.has(hotel.directoryId)),
       }));
-  }, [favoriteIds, freeHotelIds, hotelAreaFilter, hotelOverrideMap, hotelSavedOnly, hotelSearch, limitsEnabled, premiumUnlocked]);
+  }, [favoriteIds, freeHotelIds, hotelAreaFilter, hotelOverrideMap, hotelOverridesQuery.data?.items, hotelSavedOnly, hotelSearch, limitsEnabled, premiumUnlocked]);
   const showVideoHotelDirectory = hotelSavedOnly
     ? visibleVideoHotelListings.length > 0
     : !nearbyActive
@@ -1066,6 +1102,20 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
     setHotelFiltersOpen(false);
   }
 
+  function showCreatedHotel(hotel: { hotelId: string; name: string }) {
+    setCreateHotelOpen(false);
+    setHotelSavedOnly(false);
+    clearHotelFilters();
+    setHotelFiltersOpen(false);
+    setNearbyCategory(null);
+    setNearbyPosition(null);
+    setNearbyError('');
+    setHotelSearchInput(hotel.name);
+    setHotelSearch(hotel.name);
+    setSelectedHotelSearchId(hotel.hotelId);
+    setHotelResultLimit(24);
+  }
+
   function showNearbySort(itemType: 'hotels' | 'food' | 'streets' | 'places') {
     if (nearbyCategory === itemType) {
       setNearbyCategory(null);
@@ -1206,6 +1256,16 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               </button>
             </div>
             <span className="hotel-search-panel__destination"><MapPin size={15} />Bangkok, Thailand</span>
+            {canManageHotels && <button
+              type="button"
+              className="hotel-card-create-trigger"
+              onClick={() => setCreateHotelOpen(true)}
+              aria-label="Create a new hotel card"
+              data-testid="button-create-hotel-card"
+            >
+              <Plus size={17} aria-hidden="true" />
+              <span>Add hotel</span>
+            </button>}
           </div>
           <div className="hotel-search-panel__form eat-directory-toolbar">
             <DirectoryAutocomplete
@@ -1300,6 +1360,11 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
             </div>
           </div>
         </section>
+        {createHotelOpen && canManageHotels && <HotelCardCreateDialog
+          actions={hotelCardActions}
+          onClose={() => setCreateHotelOpen(false)}
+          onCreated={showCreatedHotel}
+        />}
         {nearbyError && <p className="street-nearby-message" role="status">{nearbyError}</p>}
         {nearbyActive && nearbyPosition && <p className="street-nearby-message" role="status">Sorted by straight-line distance from your device location. Listings without mapped coordinates appear last with distance unavailable.</p>}
         {showVideoHotelDirectory && <HotelVideoDirectory

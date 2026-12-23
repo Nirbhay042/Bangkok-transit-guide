@@ -9,6 +9,10 @@ export type HotelCardOverrideData = {
   description?: string;
   imageUrl?: string;
   imageAlt?: string;
+  imageCredit?: string;
+  imageSource?: string;
+  imageLicense?: string;
+  imageLicenseUrl?: string;
   nightlyPrice?: string;
   snapshotPriceAmount?: number;
   snapshotCurrency?: string;
@@ -21,6 +25,16 @@ export type HotelCardOverrideData = {
   offerPriceInr?: number;
   perks?: string[];
   promoLabels?: string[];
+  nearby?: string[];
+  originalPriceAmount?: number;
+  tripSavingsAmount?: number;
+  couponAppliedAmount?: number;
+  originalPrice?: string;
+  discountPercent?: string;
+  tripSavings?: string;
+  couponApplied?: string;
+  soldOutText?: string;
+  bookingActivity?: string;
 };
 
 export const hotelCardOverridesTable = pgTable(

@@ -121,10 +121,64 @@
 .hotel-card-admin-editor__save { border: 1px solid #304c8d; background: #304c8d; color: #fff; }
 .hotel-card-admin-editor__actions button:disabled { cursor: wait; opacity: .6; }
 
+.hotel-card-create-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 7px 13px;
+  border: 1px solid #304c8d;
+  border-radius: 999px;
+  background: #304c8d;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hotel-card-create-trigger:hover,
+.hotel-card-create-trigger:focus-visible { background: #243c78; outline: 2px solid rgba(91, 118, 194, .28); outline-offset: 2px; }
+
+.hotel-card-create-backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(22, 31, 49, .62);
+}
+
+.hotel-card-create-dialog {
+  width: min(100%, 840px);
+  max-height: min(92dvh, 900px);
+}
+
+.hotel-card-create-dialog .hotel-card-admin-editor__photo { max-height: 220px; }
+.hotel-card-create-dialog .hotel-card-admin-editor__photo img { height: 210px; }
+.hotel-card-create-dialog .hotel-card-admin-editor__field:has(textarea) { grid-column: 1 / -1; }
+.hotel-card-create-dialog__section {
+  grid-column: 1 / -1;
+  margin: 7px 0 0;
+  padding: 9px 0 2px;
+  border-top: 1px solid #e8ebf1;
+  color: #273c6b;
+  font-size: 13px;
+}
+.hotel-card-create-dialog__section:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.hotel-card-create-dialog__price-note { margin: 12px 0 0; color: #64718a; font-size: 11px; line-height: 1.45; }
+
 @media (max-width: 600px) {
   .hotel-card-admin-menu-anchor { top: 8px; left: 8px; }
   .hotel-card-admin-editor-backdrop { padding: 5px; }
   .hotel-card-admin-editor { padding: 12px; }
   .hotel-card-admin-editor__fields { grid-template-columns: 1fr; }
   .hotel-card-admin-editor__field:has(textarea) { grid-column: auto; }
+  .hotel-card-create-backdrop { padding: 8px; }
+  .hotel-card-create-dialog { max-height: 96dvh; }
+  .hotel-card-create-dialog__section { grid-column: auto; }
+  .hotel-card-create-dialog .hotel-card-admin-editor__field:has(textarea) { grid-column: auto; }
+  .hotel-card-create-trigger { min-height: 36px; padding: 6px 10px; }
+  .hotel-card-create-trigger span { display: none; }
 }

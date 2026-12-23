@@ -13,6 +13,10 @@ export type HotelVideoListing = {
   name: string;
   imageUrl: string;
   imageAlt?: string;
+  imageCredit?: string;
+  imageSource?: string;
+  imageLicense?: string;
+  imageLicenseUrl?: string;
   starClass: string;
   areaName: string;
   location: string;
@@ -118,10 +122,24 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
                     description: hotel.description ?? "",
                     imageUrl: hotel.imageUrl,
                     imageAlt: hotel.imageAlt ?? "",
+                    imageCredit: hotel.imageCredit ?? "",
+                    imageSource: hotel.imageSource ?? "",
+                    imageLicense: hotel.imageLicense ?? "",
+                    imageLicenseUrl: hotel.imageLicenseUrl ?? "",
                     starClass: hotel.starClass,
                     transit: hotel.transit,
                     bookingUrl: hotel.bookingUrl ?? "",
                     ...(hotel.finalPriceAmount == null ? {} : { offerPriceInr: hotel.finalPriceAmount }),
+                    ...(hotel.originalPriceAmount == null ? {} : { originalPriceAmount: hotel.originalPriceAmount }),
+                    ...(hotel.tripSavingsAmount == null ? {} : { tripSavingsAmount: hotel.tripSavingsAmount }),
+                    ...(hotel.couponAppliedAmount == null ? {} : { couponAppliedAmount: hotel.couponAppliedAmount }),
+                    originalPrice: hotel.originalPrice,
+                    discountPercent: hotel.discountPercent,
+                    tripSavings: hotel.tripSavings,
+                    couponApplied: hotel.couponApplied,
+                    nearby: hotel.nearby,
+                    soldOutText: hotel.soldOutText,
+                    bookingActivity: hotel.bookingActivity,
                     perks: hotel.perks,
                     promoLabels: hotel.promoLabels,
                   }}
@@ -218,7 +236,7 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
                         <p data-testid={`text-hotel-video-activity-${hotel.id}`}><span>{text('Booking activity')}</span>{hotel.bookingActivity}</p>
                       )}
                       {hotel.soldOutText.trim() && (
-                        <p className="hotel-video-card__availability" data-testid={`text-hotel-video-availability-${hotel.id}`}><span>{text('Availability')}</span>{text('Listed as sold out')}</p>
+                        <p className="hotel-video-card__availability" data-testid={`text-hotel-video-availability-${hotel.id}`}><span>{text('Availability')}</span>{hotel.soldOutText}</p>
                       )}
                     </div>
                   )}

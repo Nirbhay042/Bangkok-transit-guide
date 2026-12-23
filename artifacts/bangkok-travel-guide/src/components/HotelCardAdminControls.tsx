@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { ImagePlus, MoreVertical, Save, Trash2, X } from "lucide-react";
-import type { HotelCardOverrideData } from "@workspace/api-client-react";
+import type { AdminHotelCardOverride, HotelCardOverrideData } from "@workspace/api-client-react";
 import "./HotelCardAdminControls.css";
 
 export type HotelCardAdminActions = {
+  create: (overrides: HotelCardOverrideData) => Promise<AdminHotelCardOverride>;
   save: (hotelId: string, overrides: HotelCardOverrideData) => Promise<void>;
   hide: (hotelId: string) => Promise<void>;
   uploadImage: (file: File) => Promise<string>;
@@ -27,6 +28,10 @@ type EditorDraft = {
   description: string;
   imageUrl: string;
   imageAlt: string;
+  imageCredit: string;
+  imageSource: string;
+  imageLicense: string;
+  imageLicenseUrl: string;
   nightlyPrice: string;
   snapshotPriceAmount: string;
   snapshotCurrency: string;
@@ -37,6 +42,16 @@ type EditorDraft = {
   website: string;
   bookingUrl: string;
   offerPriceInr: string;
+  originalPriceAmount: string;
+  tripSavingsAmount: string;
+  couponAppliedAmount: string;
+  originalPrice: string;
+  discountPercent: string;
+  tripSavings: string;
+  couponApplied: string;
+  nearby: string;
+  soldOutText: string;
+  bookingActivity: string;
   perks: string;
   promoLabels: string;
 };
@@ -49,6 +64,10 @@ function toDraft(data: HotelCardOverrideData): EditorDraft {
     description: data.description ?? "",
     imageUrl: data.imageUrl ?? "",
     imageAlt: data.imageAlt ?? "",
+    imageCredit: data.imageCredit ?? "",
+    imageSource: data.imageSource ?? "",
+    imageLicense: data.imageLicense ?? "",
+    imageLicenseUrl: data.imageLicenseUrl ?? "",
     nightlyPrice: data.nightlyPrice ?? "",
     snapshotPriceAmount: data.snapshotPriceAmount == null ? "" : String(data.snapshotPriceAmount),
     snapshotCurrency: data.snapshotCurrency ?? "",
@@ -59,6 +78,16 @@ function toDraft(data: HotelCardOverrideData): EditorDraft {
     website: data.website ?? "",
     bookingUrl: data.bookingUrl ?? "",
     offerPriceInr: data.offerPriceInr == null ? "" : String(data.offerPriceInr),
+    originalPriceAmount: data.originalPriceAmount == null ? "" : String(data.originalPriceAmount),
+    tripSavingsAmount: data.tripSavingsAmount == null ? "" : String(data.tripSavingsAmount),
+    couponAppliedAmount: data.couponAppliedAmount == null ? "" : String(data.couponAppliedAmount),
+    originalPrice: data.originalPrice ?? "",
+    discountPercent: data.discountPercent ?? "",
+    tripSavings: data.tripSavings ?? "",
+    couponApplied: data.couponApplied ?? "",
+    nearby: data.nearby?.join("\n") ?? "",
+    soldOutText: data.soldOutText ?? "",
+    bookingActivity: data.bookingActivity ?? "",
     perks: data.perks?.join("\n") ?? "",
     promoLabels: data.promoLabels?.join("\n") ?? "",
   };
@@ -70,7 +99,7 @@ function lines(value: string) {
 
 function changedString(
   updates: HotelCardOverrideData,
-  key: "name" | "location" | "address" | "description" | "imageAlt" | "nightlyPrice" | "snapshotCurrency" | "stars" | "starClass" | "propertyType" | "transit" | "website" | "bookingUrl",
+  key: "name" | "location" | "address" | "description" | "imageAlt" | "imageCredit" | "imageSource" | "imageLicense" | "imageLicenseUrl" | "nightlyPrice" | "snapshotCurrency" | "stars" | "starClass" | "propertyType" | "transit" | "website" | "bookingUrl" | "originalPrice" | "discountPercent" | "tripSavings" | "couponApplied" | "soldOutText" | "bookingActivity",
   next: string,
   current: string | null | undefined,
 ) {
@@ -125,7 +154,12 @@ export function HotelCardAdminControls({ hotelId, canManage, data, variant, acti
     changedString(updates, "location", draft.location.trim(), data.location);
     changedString(updates, "description", draft.description.trim(), data.description);
     changedString(updates, "imageAlt", draft.imageAlt.trim(), data.imageAlt);
+    changedString(updates, "imageCredit", draft.imageCredit.trim(), data.imageCredit);
+    changedString(updates, "imageSource", draft.imageSource.trim(), data.imageSource);
+    changedString(updates, "imageLicense", draft.imageLicense.trim(), data.imageLicense);
+    changedString(updates, "imageLicenseUrl", draft.imageLicenseUrl.trim(), data.imageLicenseUrl);
     changedString(updates, "transit", draft.transit.trim(), data.transit);
+    changedString(updates, "bookingUrl", draft.bookingUrl.trim(), data.bookingUrl);
 
     if (variant === "directory") {
       changedString(updates, "address", draft.address.trim(), data.address);
@@ -137,16 +171,32 @@ export function HotelCardAdminControls({ hotelId, canManage, data, variant, acti
       changedString(updates, "stars", draft.stars.trim(), data.stars);
       changedString(updates, "propertyType", draft.propertyType.trim(), data.propertyType);
       changedString(updates, "website", draft.website.trim(), data.website);
-      changedString(updates, "bookingUrl", draft.bookingUrl.trim(), data.bookingUrl);
       if (draft.snapshotPriceAmount !== (data.snapshotPriceAmount == null ? "" : String(data.snapshotPriceAmount))) {
         updates.snapshotPriceAmount = draft.snapshotPriceAmount.trim() ? Number(draft.snapshotPriceAmount) : null;
       }
     } else {
       changedString(updates, "starClass", draft.starClass.trim(), data.starClass);
-      changedString(updates, "bookingUrl", draft.bookingUrl.trim(), data.bookingUrl);
       if (draft.offerPriceInr !== (data.offerPriceInr == null ? "" : String(data.offerPriceInr))) {
         updates.offerPriceInr = draft.offerPriceInr.trim() ? Number(draft.offerPriceInr) : null;
       }
+      for (const [key, draftValue, currentValue] of [
+        ["originalPriceAmount", draft.originalPriceAmount, data.originalPriceAmount],
+        ["tripSavingsAmount", draft.tripSavingsAmount, data.tripSavingsAmount],
+        ["couponAppliedAmount", draft.couponAppliedAmount, data.couponAppliedAmount],
+      ] as const) {
+        if (draftValue !== (currentValue == null ? "" : String(currentValue))) {
+          updates[key] = draftValue.trim() ? Number(draftValue) : null;
+        }
+      }
+      changedString(updates, "originalPrice", draft.originalPrice.trim(), data.originalPrice);
+      changedString(updates, "discountPercent", draft.discountPercent.trim(), data.discountPercent);
+      changedString(updates, "tripSavings", draft.tripSavings.trim(), data.tripSavings);
+      changedString(updates, "couponApplied", draft.couponApplied.trim(), data.couponApplied);
+      changedString(updates, "soldOutText", draft.soldOutText.trim(), data.soldOutText);
+      changedString(updates, "bookingActivity", draft.bookingActivity.trim(), data.bookingActivity);
+      const nextNearby = lines(draft.nearby);
+      const originalNearby = data.nearby ?? [];
+      if (JSON.stringify(nextNearby) !== JSON.stringify(originalNearby)) updates.nearby = nextNearby;
       const nextPerks = lines(draft.perks);
       const originalPerks = data.perks ?? [];
       if (JSON.stringify(nextPerks) !== JSON.stringify(originalPerks)) updates.perks = nextPerks;
@@ -155,7 +205,13 @@ export function HotelCardAdminControls({ hotelId, canManage, data, variant, acti
       if (JSON.stringify(nextPromos) !== JSON.stringify(originalPromos)) updates.promoLabels = nextPromos;
     }
 
-    if (draft.imageUrl && draft.imageUrl !== initial.imageUrl) updates.imageUrl = draft.imageUrl;
+    if (draft.imageUrl && draft.imageUrl !== initial.imageUrl) {
+      updates.imageUrl = draft.imageUrl;
+      updates.imageCredit = draft.imageCredit.trim();
+      updates.imageSource = draft.imageSource.trim();
+      updates.imageLicense = draft.imageLicense.trim();
+      updates.imageLicenseUrl = draft.imageLicenseUrl.trim();
+    }
     return updates;
   };
 
@@ -267,6 +323,10 @@ export function HotelCardAdminControls({ hotelId, canManage, data, variant, acti
             {variant === "directory" && field("Address", "address")}
             {field("Description", "description", true)}
             {field("Photo alt text", "imageAlt")}
+            {field("Photo credit", "imageCredit")}
+            {field("Photo source URL", "imageSource")}
+            {field("Photo license", "imageLicense")}
+            {field("Photo license URL", "imageLicenseUrl")}
             {field("Transit details", "transit")}
             {variant === "directory" ? <>
               {field("Nightly price text", "nightlyPrice")}
@@ -285,6 +345,25 @@ export function HotelCardAdminControls({ hotelId, canManage, data, variant, acti
                 <span>Offer price (INR)</span>
                 <input type="number" min="0" step="any" value={draft.offerPriceInr} onChange={(event) => updateDraft("offerPriceInr", event.target.value)} />
               </label>
+              <label className="hotel-card-admin-editor__field">
+                <span>Original price (INR)</span>
+                <input type="number" min="0" step="any" value={draft.originalPriceAmount} onChange={(event) => updateDraft("originalPriceAmount", event.target.value)} />
+              </label>
+              {field("Original price label", "originalPrice")}
+              {field("Discount text", "discountPercent")}
+              <label className="hotel-card-admin-editor__field">
+                <span>Trip savings (INR)</span>
+                <input type="number" min="0" step="any" value={draft.tripSavingsAmount} onChange={(event) => updateDraft("tripSavingsAmount", event.target.value)} />
+              </label>
+              {field("Trip savings label", "tripSavings")}
+              <label className="hotel-card-admin-editor__field">
+                <span>Coupon discount (INR)</span>
+                <input type="number" min="0" step="any" value={draft.couponAppliedAmount} onChange={(event) => updateDraft("couponAppliedAmount", event.target.value)} />
+              </label>
+              {field("Coupon label", "couponApplied")}
+              {field("Nearby places (one per line)", "nearby", true)}
+              {field("Booking activity", "bookingActivity")}
+              {field("Availability / sold out text", "soldOutText")}
               {field("Booking URL (Agoda)", "bookingUrl")}
               {field("Perks (one per line)", "perks", true)}
               {field("Promotion labels (one per line)", "promoLabels", true)}

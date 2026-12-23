@@ -27,7 +27,13 @@ import { readGuestFavoriteIds, saveGuestFavoriteIds } from '../lib/guestFavorite
 import { fetchBangkokHotels, getCachedBangkokHotels } from '../lib/overpass-hotels';
 import { googleMapsLocationUrl } from '../lib/google-maps-url';
 import { LocalHotelPrice } from '../components/LocalHotelPrice';
-import { applyHotelDirectoryOverride, applyHotelVideoOverride, makeHotelCardOverrideMap } from '../lib/hotel-card-overrides';
+import {
+  applyHotelDirectoryOverride,
+  applyHotelVideoOverride,
+  isCustomHotelCardId,
+  makeCustomHotelVideoListing,
+  makeHotelCardOverrideMap,
+} from '../lib/hotel-card-overrides';
 
 export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
   const { isLoaded, isSignedIn } = useAuth();
@@ -104,13 +110,17 @@ export default function HotelDetailsPage({ hotelId }: { hotelId: string }) {
   );
   const listing = visibleListings.find((hotel) => hotel.id === hotelId);
   const videoHotelBase = hotelVideoListings.find((hotel) => hotel.id === hotelId || hotel.directoryId === hotelId);
+  const savedHotelOverride = hotelOverrideMap.get(hotelId);
   const videoHotel = videoHotelBase
-    && !hotelOverrideMap.get(videoHotelBase.directoryId ?? videoHotelBase.id)?.isHidden
-    ? applyHotelVideoOverride(
-        videoHotelBase,
-        hotelOverrideMap.get(videoHotelBase.directoryId ?? videoHotelBase.id)?.overrides,
-      )
-    : undefined;
+    ? !hotelOverrideMap.get(videoHotelBase.directoryId ?? videoHotelBase.id)?.isHidden
+      ? applyHotelVideoOverride(
+          videoHotelBase,
+          hotelOverrideMap.get(videoHotelBase.directoryId ?? videoHotelBase.id)?.overrides,
+        )
+      : undefined
+    : isCustomHotelCardId(hotelId) && savedHotelOverride && !savedHotelOverride.isHidden
+      ? makeCustomHotelVideoListing(hotelId, savedHotelOverride.overrides)
+      : undefined;
   const hotelName = listing?.name ?? videoHotel?.name;
   const favoritePlaceId = listing?.id ?? videoHotel?.directoryId ?? videoHotel?.id;
   const favoriteIds = new Set(isSignedIn

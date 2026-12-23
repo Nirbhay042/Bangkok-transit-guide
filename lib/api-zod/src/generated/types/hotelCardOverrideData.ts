@@ -38,6 +38,26 @@ export interface HotelCardOverrideData {
      */
   imageAlt?: string | null;
   /**
+     * @maxLength 320
+     * @nullable
+     */
+  imageCredit?: string | null;
+  /**
+     * @maxLength 500
+     * @nullable
+     */
+  imageSource?: string | null;
+  /**
+     * @maxLength 160
+     * @nullable
+     */
+  imageLicense?: string | null;
+  /**
+     * @maxLength 500
+     * @nullable
+     */
+  imageLicenseUrl?: string | null;
+  /**
      * @maxLength 120
      * @nullable
      */
@@ -102,4 +122,58 @@ export interface HotelCardOverrideData {
      * @items.maxLength 100
      */
   promoLabels?: string[] | null;
+  /**
+     * @maxItems 20
+     * @nullable
+     * @items.maxLength 160
+     */
+  nearby?: string[] | null;
+  /**
+     * @minimum 0
+     * @maximum 10000000
+     * @nullable
+     */
+  originalPriceAmount?: number | null;
+  /**
+     * @minimum 0
+     * @maximum 10000000
+     * @nullable
+     */
+  tripSavingsAmount?: number | null;
+  /**
+     * @minimum 0
+     * @maximum 10000000
+     * @nullable
+     */
+  couponAppliedAmount?: number | null;
+  /**
+     * @maxLength 120
+     * @nullable
+     */
+  originalPrice?: string | null;
+  /**
+     * @maxLength 80
+     * @nullable
+     */
+  discountPercent?: string | null;
+  /**
+     * @maxLength 120
+     * @nullable
+     */
+  tripSavings?: string | null;
+  /**
+     * @maxLength 120
+     * @nullable
+     */
+  couponApplied?: string | null;
+  /**
+     * @maxLength 240
+     * @nullable
+     */
+  soldOutText?: string | null;
+  /**
+     * @maxLength 240
+     * @nullable
+     */
+  bookingActivity?: string | null;
 }

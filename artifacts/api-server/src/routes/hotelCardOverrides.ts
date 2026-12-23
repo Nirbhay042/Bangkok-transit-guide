@@ -1,8 +1,10 @@
-import { asc, eq, sql } from "drizzle-orm";
+import { randomUUID } from "node:crypto";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { Router, type IRouter, type NextFunction, type Request, type Response } from "express";
 import {
   HideAdminHotelCardParams,
   HideAdminHotelCardResponse,
+  CreateAdminHotelCardBody,
   ListAdminHotelCardOverridesResponse,
   ListPublicHotelCardOverridesResponse,
   RestoreAdminHotelCardParams,
@@ -11,7 +13,7 @@ import {
   UpdateAdminHotelCardOverrideParams,
   UpdateAdminHotelCardOverrideResponse,
 } from "@workspace/api-zod";
-import { db, hotelCardOverridesTable, type HotelCardOverrideData } from "@workspace/db";
+import { db, hotelCardOverridesTable, siteMediaAssetsTable, type HotelCardOverrideData } from "@workspace/db";
 import { writeAdminAuditEvent } from "../lib/errorMonitoring";
 import { isAllowedOrigin } from "../lib/originPolicy";
 import { requireAdmin, requireAuth, requireUserId } from "../middlewares/auth";
@@ -101,6 +103,68 @@ router.get("/admin/hotel-card-overrides", requireAuth, requireAdmin, async (req,
   }
 });
 
+router.post(
+  "/admin/hotel-card-overrides",
+  requireAuth,
+  requireAdmin,
+  requireSameOrigin,
+  async (req, res): Promise<void> => {
+    const parsed = CreateAdminHotelCardBody.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const input = parsed.data.overrides;
+    if (!input.name?.trim() || !input.location?.trim() || !input.imageUrl?.trim()) {
+      res.status(400).json({ error: "Hotel name, location, and an uploaded photo are required." });
+      return;
+    }
+    if (input.snapshotCurrency != null && input.snapshotCurrency.trim() && !/^[A-Z]{3}$/i.test(input.snapshotCurrency.trim())) {
+      res.status(400).json({ error: "Snapshot currency must be a three-letter currency code." });
+      return;
+    }
+    if (!safeUrl(input.website) || !safeUrl(input.imageSource) || !safeUrl(input.imageLicenseUrl)
+      || !safeAgodaUrl(input.bookingUrl) || !safeImageUrl(input.imageUrl)) {
+      res.status(400).json({ error: "Use valid photo and website links, and an HTTPS Agoda booking link." });
+      return;
+    }
+    const [uploadedImage] = await db.select({ assetId: siteMediaAssetsTable.assetId })
+      .from(siteMediaAssetsTable)
+      .where(and(
+        eq(siteMediaAssetsTable.mediaUrl, input.imageUrl),
+        eq(siteMediaAssetsTable.status, "ready"),
+      )).limit(1);
+    if (!uploadedImage) {
+      res.status(400).json({ error: "Upload the hotel photo before creating the card." });
+      return;
+    }
+
+    const overrideEntries: [string, string | number | string[] | null][] = [];
+    for (const [key, value] of Object.entries(input)) {
+      if (value === undefined || value === null) continue;
+      overrideEntries.push([key, typeof value === "string"
+        ? key === "snapshotCurrency" ? value.trim().toUpperCase() : value.trim()
+        : value]);
+    }
+    const overrides = Object.fromEntries(overrideEntries) as HotelCardOverrideData;
+    const userId = requireUserId(req);
+    const hotelId = `custom-hotel-${randomUUID()}`;
+    try {
+      const [created] = await db.insert(hotelCardOverridesTable).values({
+        hotelId,
+        overrides,
+        createdBy: userId,
+        updatedBy: userId,
+      }).returning();
+      await writeAdminAuditEvent(userId, "hotel.card.create", hotelId);
+      res.status(201).json(UpdateAdminHotelCardOverrideResponse.parse(responseRecord(created)));
+    } catch (error) {
+      req.log.error({ err: error, hotelId }, "Admin custom hotel card creation failed");
+      res.status(503).json({ error: "The hotel card could not be created." });
+    }
+  },
+);
+
 router.put(
   "/admin/hotel-card-overrides/:hotelId",
   requireAuth,
@@ -123,8 +187,9 @@ router.put(
       res.status(400).json({ error: "Snapshot currency must be a three-letter currency code." });
       return;
     }
-    if (!safeUrl(input.website) || !safeAgodaUrl(input.bookingUrl) || !safeImageUrl(input.imageUrl)) {
-      res.status(400).json({ error: "Use a valid website URL and an HTTPS Agoda booking link." });
+    if (!safeUrl(input.website) || !safeUrl(input.imageSource) || !safeUrl(input.imageLicenseUrl)
+      || !safeAgodaUrl(input.bookingUrl) || !safeImageUrl(input.imageUrl)) {
+      res.status(400).json({ error: "Use valid photo and website links, and an HTTPS Agoda booking link." });
       return;
     }
 
