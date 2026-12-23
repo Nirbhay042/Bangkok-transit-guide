@@ -108,7 +108,7 @@ export default function AdminSubscriptions() {
             </tbody>
           </table>
         </div>
-        <p className="admin-subscriptions__note"><CreditCard size={15} /> Premium is a one-time seven-day pass; it does not renew automatically.</p>
+        <p className="admin-subscriptions__note"><CreditCard size={15} /> Premium passes are one-time purchases and expire automatically; they do not renew.</p>
       </section>
     </div>
   );

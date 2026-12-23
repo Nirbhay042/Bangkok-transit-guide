@@ -397,7 +397,7 @@ router.get("/subscriptions/config", (_req, res): void => {
     period: planDetails?.period ?? null,
     interval: planDetails?.interval ?? null,
     totalCycles: planDetails?.totalCycles ?? null,
-    unavailableReason: "Recurring billing is disabled. Premium is available as a one-time, seven-day pass.",
+    unavailableReason: "Recurring billing is disabled. Premium is available as one-time seven-day and fourteen-day passes.",
   }));
 });
 

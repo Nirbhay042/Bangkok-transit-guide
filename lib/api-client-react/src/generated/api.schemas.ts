@@ -822,9 +822,31 @@ export interface SubscriptionConfig {
   unavailableReason: string | null;
 }
 
+export type PremiumPassOfferDurationDays = typeof PremiumPassOfferDurationDays[keyof typeof PremiumPassOfferDurationDays];
+
+
+export const PremiumPassOfferDurationDays = {
+  NUMBER_7: 7,
+  NUMBER_14: 14,
+} as const;
+
+export interface PremiumPassOffer {
+  durationDays: PremiumPassOfferDurationDays;
+  /** @minimum 1 */
+  amountMinor: number;
+  /**
+     * @minLength 3
+     * @maxLength 3
+     */
+  currency: string;
+  planName: string;
+  planDescription: string;
+}
+
 export interface PremiumPassConfig {
   checkoutAvailable: boolean;
   testModeOnly: boolean;
+  offers: PremiumPassOffer[];
   /** @nullable */
   planName: string | null;
   /** @nullable */
@@ -846,6 +868,18 @@ export interface PremiumPassConfig {
   internationalDurationDays: number | null;
   /** @nullable */
   internationalUnavailableReason: string | null;
+}
+
+export type PremiumPassSelectionDurationDays = typeof PremiumPassSelectionDurationDays[keyof typeof PremiumPassSelectionDurationDays];
+
+
+export const PremiumPassSelectionDurationDays = {
+  NUMBER_7: 7,
+  NUMBER_14: 14,
+} as const;
+
+export interface PremiumPassSelection {
+  durationDays: PremiumPassSelectionDurationDays;
 }
 
 export interface PremiumPassCheckoutSession {

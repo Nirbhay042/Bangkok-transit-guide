@@ -5,10 +5,12 @@
  * Bangkok travel guide API
  * OpenAPI spec version: 0.1.0
  */
+import type { PremiumPassOffer } from './premiumPassOffer';
 
 export interface PremiumPassConfig {
   checkoutAvailable: boolean;
   testModeOnly: boolean;
+  offers: PremiumPassOffer[];
   /** @nullable */
   planName: string | null;
   /** @nullable */

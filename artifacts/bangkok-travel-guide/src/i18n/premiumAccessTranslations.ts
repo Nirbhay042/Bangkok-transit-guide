@@ -435,6 +435,54 @@ export const premiumAccessTranslations: Partial<Record<AppLocale, TranslationMap
   },
 };
 
+const premiumPassTermsTranslations: Partial<Record<AppLocale, Record<string, string>>> = {
+  "zh-CN": {
+    "India offers two one-time passes: ₹99 INR for seven days or ₹149 INR for fourteen days. The international offer is $1.99 USD for seven days when PayPal is enabled. All passes expire automatically and do not renew. The applicable price and duration appear before checkout. Razorpay processes payment details; Premium access starts after payment verification.": "印度提供两种一次性通行证：₹99 印度卢比可使用七天，或 ₹149 印度卢比可使用十四天。启用 PayPal 后，国际方案为 $1.99 美元使用七天。所有通行证都会自动到期，不会自动续费。结账前会显示适用价格和时长。付款由 Razorpay 处理；付款通过验证后才会开通 Premium。",
+    "No cancellation is needed. The pass ends automatically after its selected duration. You can close Razorpay checkout before completing payment.": "无需取消。通行证会在所选期限结束后自动失效。付款完成前，您可以关闭 Razorpay 结账页面。",
+  },
+  hi: {
+    "India offers two one-time passes: ₹99 INR for seven days or ₹149 INR for fourteen days. The international offer is $1.99 USD for seven days when PayPal is enabled. All passes expire automatically and do not renew. The applicable price and duration appear before checkout. Razorpay processes payment details; Premium access starts after payment verification.": "भारत में एक बार भुगतान वाले दो पास हैं: ₹99 में सात दिन या ₹149 में चौदह दिन। PayPal चालू होने पर अंतरराष्ट्रीय विकल्प $1.99 USD में सात दिन का है। सभी पास अपने-आप समाप्त होते हैं और रिन्यू नहीं होते। भुगतान से पहले लागू कीमत और अवधि दिखाई जाती है। भुगतान Razorpay प्रोसेस करता है; भुगतान सत्यापित होने के बाद ही Premium चालू होता है।",
+    "No cancellation is needed. The pass ends automatically after its selected duration. You can close Razorpay checkout before completing payment.": "रद्द करने की ज़रूरत नहीं है। पास चुनी गई अवधि के बाद अपने-आप समाप्त हो जाता है। भुगतान पूरा करने से पहले आप Razorpay चेकआउट बंद कर सकते हैं।",
+  },
+  ru: {
+    "India offers two one-time passes: ₹99 INR for seven days or ₹149 INR for fourteen days. The international offer is $1.99 USD for seven days when PayPal is enabled. All passes expire automatically and do not renew. The applicable price and duration appear before checkout. Razorpay processes payment details; Premium access starts after payment verification.": "В Индии доступны два разовых пропуска: ₹99 INR на семь дней или ₹149 INR на четырнадцать дней. Международное предложение — $1.99 USD на семь дней, если включён PayPal. Все пропуска автоматически истекают и не продлеваются. Цена и срок отображаются до оплаты. Платёж обрабатывает Razorpay; доступ Premium включается после проверки платежа.",
+    "No cancellation is needed. The pass ends automatically after its selected duration. You can close Razorpay checkout before completing payment.": "Отменять пропуск не нужно. Он автоматически закончится по истечении выбранного срока. Вы можете закрыть окно оплаты Razorpay до завершения платежа.",
+  },
+  vi: {
+    "India offers two one-time passes: ₹99 INR for seven days or ₹149 INR for fourteen days. The international offer is $1.99 USD for seven days when PayPal is enabled. All passes expire automatically and do not renew. The applicable price and duration appear before checkout. Razorpay processes payment details; Premium access starts after payment verification.": "Tại Ấn Độ có hai gói thanh toán một lần: ₹99 INR cho bảy ngày hoặc ₹149 INR cho mười bốn ngày. Gói quốc tế có giá $1.99 USD cho bảy ngày khi PayPal được bật. Tất cả gói tự động hết hạn và không gia hạn. Giá và thời hạn áp dụng được hiển thị trước khi thanh toán. Razorpay xử lý thanh toán; quyền Premium bắt đầu sau khi thanh toán được xác minh.",
+    "No cancellation is needed. The pass ends automatically after its selected duration. You can close Razorpay checkout before completing payment.": "Bạn không cần hủy. Gói sẽ tự động kết thúc sau thời hạn đã chọn. Bạn có thể đóng trang thanh toán Razorpay trước khi hoàn tất thanh toán.",
+  },
+  ko: {
+    "India offers two one-time passes: ₹99 INR for seven days or ₹149 INR for fourteen days. The international offer is $1.99 USD for seven days when PayPal is enabled. All passes expire automatically and do not renew. The applicable price and duration appear before checkout. Razorpay processes payment details; Premium access starts after payment verification.": "인도에서는 7일 ₹99 INR 또는 14일 ₹149 INR의 일회성 이용권을 제공합니다. PayPal이 활성화되면 국제 이용권은 7일 $1.99 USD입니다. 모든 이용권은 자동으로 만료되며 갱신되지 않습니다. 결제 전에 적용 가격과 이용 기간이 표시됩니다. 결제는 Razorpay가 처리하며 결제 확인 후 Premium 이용이 시작됩니다.",
+    "No cancellation is needed. The pass ends automatically after its selected duration. You can close Razorpay checkout before completing payment.": "취소할 필요가 없습니다. 이용권은 선택한 기간이 지나면 자동으로 종료됩니다. 결제를 완료하기 전에 Razorpay 결제창을 닫을 수 있습니다.",
+  },
+  "zh-TW": {
+    "India offers two one-time passes: ₹99 INR for seven days or ₹149 INR for fourteen days. The international offer is $1.99 USD for seven days when PayPal is enabled. All passes expire automatically and do not renew. The applicable price and duration appear before checkout. Razorpay processes payment details; Premium access starts after payment verification.": "印度提供兩種一次性通行證：₹99 INR 可使用七天，或 ₹149 INR 可使用十四天。啟用 PayPal 後，國際方案為 $1.99 USD 使用七天。所有通行證都會自動到期且不會續訂。結帳前會顯示適用價格與期限。付款由 Razorpay 處理；付款驗證後才會啟用 Premium。",
+    "No cancellation is needed. The pass ends automatically after its selected duration. You can close Razorpay checkout before completing payment.": "無需取消。通行證會在所選期限結束後自動失效。完成付款前，您可以關閉 Razorpay 結帳頁面。",
+  },
+  id: {
+    "India offers two one-time passes: ₹99 INR for seven days or ₹149 INR for fourteen days. The international offer is $1.99 USD for seven days when PayPal is enabled. All passes expire automatically and do not renew. The applicable price and duration appear before checkout. Razorpay processes payment details; Premium access starts after payment verification.": "Di India tersedia dua pass sekali bayar: ₹99 INR untuk tujuh hari atau ₹149 INR untuk empat belas hari. Penawaran internasional seharga $1.99 USD untuk tujuh hari jika PayPal diaktifkan. Semua pass berakhir otomatis dan tidak diperpanjang. Harga serta durasi yang berlaku ditampilkan sebelum checkout. Razorpay memproses pembayaran; akses Premium dimulai setelah pembayaran diverifikasi.",
+    "No cancellation is needed. The pass ends automatically after its selected duration. You can close Razorpay checkout before completing payment.": "Anda tidak perlu membatalkan. Pass berakhir otomatis setelah durasi yang dipilih. Anda dapat menutup checkout Razorpay sebelum menyelesaikan pembayaran.",
+  },
+  ja: {
+    "India offers two one-time passes: ₹99 INR for seven days or ₹149 INR for fourteen days. The international offer is $1.99 USD for seven days when PayPal is enabled. All passes expire automatically and do not renew. The applicable price and duration appear before checkout. Razorpay processes payment details; Premium access starts after payment verification.": "インドでは、7日間 ₹99 INR または14日間 ₹149 INRの一回払いパスを選べます。PayPalが有効な場合、海外向けパスは7日間 $1.99 USDです。すべてのパスは自動的に期限切れとなり、自動更新されません。適用価格と期間は決済前に表示されます。支払いはRazorpayが処理し、確認後にPremiumが有効になります。",
+    "No cancellation is needed. The pass ends automatically after its selected duration. You can close Razorpay checkout before completing payment.": "解約手続きは不要です。パスは選択した期間の終了後に自動的に期限切れとなります。支払いを完了する前にRazorpayの決済画面を閉じることができます。",
+  },
+  de: {
+    "India offers two one-time passes: ₹99 INR for seven days or ₹149 INR for fourteen days. The international offer is $1.99 USD for seven days when PayPal is enabled. All passes expire automatically and do not renew. The applicable price and duration appear before checkout. Razorpay processes payment details; Premium access starts after payment verification.": "In Indien gibt es zwei einmalige Pässe: ₹99 INR für sieben Tage oder ₹149 INR für vierzehn Tage. Das internationale Angebot kostet bei aktiviertem PayPal $1.99 USD für sieben Tage. Alle Pässe laufen automatisch ab und verlängern sich nicht. Der gültige Preis und die Laufzeit werden vor dem Checkout angezeigt. Razorpay verarbeitet die Zahlung; Premium wird nach der Zahlungsprüfung freigeschaltet.",
+    "No cancellation is needed. The pass ends automatically after its selected duration. You can close Razorpay checkout before completing payment.": "Eine Kündigung ist nicht nötig. Der Pass endet automatisch nach der gewählten Laufzeit. Sie können den Razorpay-Checkout schließen, bevor Sie die Zahlung abschließen.",
+  },
+  th: {
+    "India offers two one-time passes: ₹99 INR for seven days or ₹149 INR for fourteen days. The international offer is $1.99 USD for seven days when PayPal is enabled. All passes expire automatically and do not renew. The applicable price and duration appear before checkout. Razorpay processes payment details; Premium access starts after payment verification.": "ในอินเดียมีบัตรแบบชำระครั้งเดียวสองแบบ: ₹99 INR ใช้ได้เจ็ดวัน หรือ ₹149 INR ใช้ได้สิบสี่วัน ข้อเสนอระหว่างประเทศราคา $1.99 USD สำหรับเจ็ดวันเมื่อเปิดใช้ PayPal บัตรทั้งหมดจะหมดอายุโดยอัตโนมัติและไม่มีการต่ออายุ ราคาและระยะเวลาที่ใช้จะแสดงก่อนชำระเงิน Razorpay เป็นผู้ประมวลผลการชำระเงิน และ Premium จะเริ่มใช้งานหลังตรวจสอบการชำระเงินแล้ว",
+    "No cancellation is needed. The pass ends automatically after its selected duration. You can close Razorpay checkout before completing payment.": "ไม่จำเป็นต้องยกเลิก บัตรจะหมดอายุโดยอัตโนมัติเมื่อครบระยะเวลาที่เลือก คุณสามารถปิดหน้าชำระเงิน Razorpay ก่อนชำระเงินเสร็จได้",
+  },
+};
+
+for (const [locale, translations] of Object.entries(premiumPassTermsTranslations)) {
+  const dictionary = premiumAccessTranslations[locale as AppLocale];
+  if (dictionary) Object.assign(dictionary, translations);
+}
+
 for (const dictionary of Object.values(premiumAccessTranslations)) {
   if (!dictionary) continue;
   dictionary["Restaurants"] = dictionary["Eat"] ?? "Restaurants";

@@ -553,11 +553,24 @@ export const GetSubscriptionConfigResponse = zod.object({
 
 
 /**
- * @summary Get the one-time Premium pass offer and checkout availability
+ * @summary Get one-time Premium pass offers and checkout availability
  */
+
+export const getPremiumPassConfigResponseOffersItemCurrencyMin = 3;
+export const getPremiumPassConfigResponseOffersItemCurrencyMax = 3;
+
+
+
 export const GetPremiumPassConfigResponse = zod.object({
   "checkoutAvailable": zod.boolean(),
   "testModeOnly": zod.boolean(),
+  "offers": zod.array(zod.object({
+  "durationDays": zod.union([zod.literal(7),zod.literal(14)]),
+  "amountMinor": zod.number().int().min(1),
+  "currency": zod.string().min(getPremiumPassConfigResponseOffersItemCurrencyMin).max(getPremiumPassConfigResponseOffersItemCurrencyMax),
+  "planName": zod.string(),
+  "planDescription": zod.string()
+})),
   "planName": zod.string().nullable(),
   "planDescription": zod.string().nullable(),
   "amountMinor": zod.number().int().nullable(),
@@ -573,8 +586,12 @@ export const GetPremiumPassConfigResponse = zod.object({
 
 
 /**
- * @summary Create a server-priced one-time Razorpay order
+ * @summary Create a server-priced one-time Razorpay order for the selected pass
  */
+export const CreatePremiumPassBody = zod.object({
+  "durationDays": zod.union([zod.literal(7),zod.literal(14)])
+})
+
 export const CreatePremiumPassResponse = zod.object({
   "premiumPassId": zod.number().int(),
   "orderId": zod.string(),

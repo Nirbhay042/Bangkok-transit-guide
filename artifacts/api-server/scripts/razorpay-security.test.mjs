@@ -7,6 +7,7 @@ const {
   getRazorpayPlanDetails,
   getRazorpayPremiumPassConfiguration,
   getRazorpayPremiumPassDetails,
+  getRazorpayPremiumPassOffers,
   getRazorpayInternationalPremiumPassConfiguration,
   getRazorpayInternationalPremiumPassDetails,
   getRazorpayCredentials,
@@ -126,6 +127,34 @@ test("one-time Premium pass details remain available without checkout credential
     RAZORPAY_PLAN_CURRENCY: "USD",
     RAZORPAY_PASS_DURATION_DAYS: "7",
   })?.amountMinor, 130);
+});
+
+test("Premium pass offers use server-owned prices for the 7-day and 14-day choices", () => {
+  const env = {
+    ...validConfig,
+    RAZORPAY_PLAN_NAME: "Bangkok Transit Guide Premium 7-Day Pass",
+    RAZORPAY_PREMIUM_PASS_DESCRIPTION: "One-time payment. Access expires automatically; no recurring charges.",
+    RAZORPAY_PREMIUM_PASS_AMOUNT_MINOR: "9900",
+    RAZORPAY_PREMIUM_PASS_CURRENCY: "INR",
+    RAZORPAY_PASS_DURATION_DAYS: "7",
+    RAZORPAY_PREMIUM_PASS_14_DAY_AMOUNT_MINOR: "14900",
+  };
+  const offers = getRazorpayPremiumPassOffers(env);
+
+  assert.deepEqual(
+    offers.map(({ durationDays, amountMinor, currency }) => ({ durationDays, amountMinor, currency })),
+    [
+      { durationDays: 7, amountMinor: 9900, currency: "INR" },
+      { durationDays: 14, amountMinor: 14900, currency: "INR" },
+    ],
+  );
+  assert.equal(offers[1].planName, "Bangkok Transit Guide Premium 14-Day Pass");
+  assert.equal(getRazorpayPremiumPassConfiguration(env, 14)?.amountMinor, 14900);
+  assert.equal(getRazorpayPremiumPassConfiguration(env, 14)?.durationDays, 14);
+  assert.equal(getRazorpayPremiumPassOffers({
+    ...env,
+    RAZORPAY_PREMIUM_PASS_14_DAY_AMOUNT_MINOR: "0",
+  }).length, 1);
 });
 
 test("international Premium pass stays USD-priced and requires enabled Live PayPal", () => {

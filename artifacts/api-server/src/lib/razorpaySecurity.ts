@@ -60,13 +60,61 @@ export interface RazorpayPremiumPassDetails {
   durationDays: number;
 }
 
+export const PREMIUM_PASS_DURATIONS = [7, 14] as const;
+export type PremiumPassDuration = (typeof PREMIUM_PASS_DURATIONS)[number];
+
 export function getRazorpayPremiumPassConfiguration(
   env: NodeJS.ProcessEnv = process.env,
+  durationDays: PremiumPassDuration = 7,
 ): RazorpayPremiumPassConfiguration | null {
   const credentials = getRazorpayCredentials(env);
-  const details = getRazorpayPremiumPassDetails(env);
+  const details = getRazorpayPremiumPassOfferDetails(durationDays, env);
   if (!credentials || !details) return null;
   return { ...credentials, ...details };
+}
+
+export function getRazorpayPremiumPassOffers(
+  env: NodeJS.ProcessEnv = process.env,
+): RazorpayPremiumPassDetails[] {
+  return PREMIUM_PASS_DURATIONS
+    .map((durationDays) => getRazorpayPremiumPassOfferDetails(durationDays, env))
+    .filter((offer): offer is RazorpayPremiumPassDetails => offer !== null);
+}
+
+export function getRazorpayPremiumPassOfferDetails(
+  durationDays: PremiumPassDuration,
+  env: NodeJS.ProcessEnv = process.env,
+): RazorpayPremiumPassDetails | null {
+  const basePlanName = env.RAZORPAY_PLAN_NAME?.trim() ?? "";
+  const planName = basePlanName.replace(/\b7[- ]Day\b/iu, `${durationDays}-Day`);
+  const planDescription = env.RAZORPAY_PREMIUM_PASS_DESCRIPTION?.trim()
+    || env.RAZORPAY_PLAN_DESCRIPTION?.trim()
+    || "";
+  const amountValue = durationDays === 7
+    ? env.RAZORPAY_PREMIUM_PASS_AMOUNT_MINOR?.trim() || env.RAZORPAY_PLAN_AMOUNT_MINOR
+    : env.RAZORPAY_PREMIUM_PASS_14_DAY_AMOUNT_MINOR?.trim();
+  const amountMinor = Number(amountValue);
+  const currency = (
+    env.RAZORPAY_PREMIUM_PASS_CURRENCY?.trim()
+    || env.RAZORPAY_PLAN_CURRENCY
+    || ""
+  ).toUpperCase();
+  if (
+    !basePlanName
+    || !planDescription
+    || !Number.isSafeInteger(amountMinor)
+    || amountMinor < 1
+    || !/^[A-Z]{3}$/.test(currency)
+  ) {
+    return null;
+  }
+  return {
+    planName: planName.slice(0, 120),
+    planDescription: planDescription.slice(0, 240),
+    amountMinor,
+    currency,
+    durationDays,
+  };
 }
 
 export function getRazorpayInternationalPremiumPassConfiguration(

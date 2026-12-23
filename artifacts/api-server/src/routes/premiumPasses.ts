@@ -7,6 +7,7 @@ import {
   razorpayPremiumPassPaymentsTable,
 } from "@workspace/db";
 import {
+  CreatePremiumPassBody,
   CreatePremiumPassResponse,
   GetCurrentPremiumPassResponse,
   GetPremiumPassConfigResponse,
@@ -16,12 +17,14 @@ import {
 import { hasAdminAccess, requireAuth, requireUserId } from "../middlewares/auth";
 import {
   getRazorpayPremiumPassConfiguration,
+  getRazorpayPremiumPassOffers,
   getRazorpayInternationalPremiumPassConfiguration,
   getRazorpayInternationalPremiumPassDetails,
   getRazorpayPremiumPassDetails,
   hasVerifiedPremiumPassAccess,
   isValidOrderCheckoutSignature,
   mapPaymentStatus,
+  type PremiumPassDuration,
   type RazorpayPremiumPassConfiguration,
 } from "../lib/razorpaySecurity";
 import {
@@ -39,6 +42,7 @@ type DbTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 router.get("/premium-passes/config", (_req, res): void => {
   const config = getRazorpayPremiumPassConfiguration();
+  const offers = getRazorpayPremiumPassOffers();
   const details = getRazorpayPremiumPassDetails();
   const internationalConfig = getRazorpayInternationalPremiumPassConfiguration();
   const internationalDetails = getRazorpayInternationalPremiumPassDetails();
@@ -55,6 +59,7 @@ router.get("/premium-passes/config", (_req, res): void => {
   res.json(GetPremiumPassConfigResponse.parse({
     checkoutAvailable: config !== null,
     testModeOnly: !isLiveMode,
+    offers,
     planName: details?.planName ?? null,
     planDescription: details?.planDescription ?? null,
     amountMinor: details?.amountMinor ?? null,
@@ -74,12 +79,17 @@ router.get("/premium-passes/config", (_req, res): void => {
 });
 
 function createPassOrderHandler(
-  getConfig: () => RazorpayPremiumPassConfiguration | null,
+  getConfig: (durationDays: PremiumPassDuration) => RazorpayPremiumPassConfiguration | null,
   unavailableMessage: string,
   logMessage: string,
 ): RequestHandler {
   return async (req, res): Promise<void> => {
     const userId = requireUserId(req);
+    const parsedSelection = CreatePremiumPassBody.safeParse(req.body ?? { durationDays: 7 });
+    if (!parsedSelection.success) {
+      res.status(400).json({ error: "Choose a valid Premium pass duration." });
+      return;
+    }
 
     try {
       if (await hasAdminAccess(userId)) {
@@ -87,7 +97,7 @@ function createPassOrderHandler(
         return;
       }
 
-      const config = getConfig();
+      const config = getConfig(parsedSelection.data.durationDays);
       if (!config) {
         res.status(409).json({ error: unavailableMessage });
         return;
@@ -181,12 +191,12 @@ function createPassOrderHandler(
 }
 
 router.post("/premium-passes", requireAuth, createPassOrderHandler(
-  getRazorpayPremiumPassConfiguration,
-  "Razorpay checkout is not configured for this environment yet.",
+  (durationDays) => getRazorpayPremiumPassConfiguration(process.env, durationDays),
+  "This Premium pass is not configured for this environment yet.",
   "Razorpay Premium pass order could not be created",
 ));
 router.post("/premium-passes/international", requireAuth, createPassOrderHandler(
-  getRazorpayInternationalPremiumPassConfiguration,
+  () => getRazorpayInternationalPremiumPassConfiguration(),
   "PayPal checkout is not enabled for this account yet.",
   "Razorpay international Premium pass order could not be created",
 ));

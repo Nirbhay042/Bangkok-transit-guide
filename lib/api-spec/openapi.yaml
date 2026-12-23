@@ -300,10 +300,10 @@ paths:
     get:
       operationId: getPremiumPassConfig
       tags: [premium-passes]
-      summary: Get the one-time Premium pass offer and checkout availability
+      summary: Get one-time Premium pass offers and checkout availability
       responses:
         "200":
-          description: One-time price, access duration, and checkout availability
+          description: One-time pass prices, access durations, and checkout availability
           content:
             application/json:
               schema:
@@ -312,7 +312,13 @@ paths:
     post:
       operationId: createPremiumPass
       tags: [premium-passes]
-      summary: Create a server-priced one-time Razorpay order
+      summary: Create a server-priced one-time Razorpay order for the selected pass
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PremiumPassSelection"
       responses:
         "201":
           description: Pending order created for Checkout
@@ -321,6 +327,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/PremiumPassCheckoutSession"
         "401": { description: Sign-in required }
+        "400": { description: Unsupported Premium pass duration }
         "409": { description: Checkout is unavailable or a Premium pass is already active }
         "503": { description: Payment service is unavailable }
   /premium-passes/international:
@@ -3418,6 +3425,10 @@ components:
       properties:
         checkoutAvailable: { type: boolean }
         testModeOnly: { type: boolean }
+        offers:
+          type: array
+          items:
+            $ref: "#/components/schemas/PremiumPassOffer"
         planName: { type: ["string", "null"] }
         planDescription: { type: ["string", "null"] }
         amountMinor: { type: ["integer", "null"] }
@@ -3429,7 +3440,21 @@ components:
         internationalCurrency: { type: ["string", "null"] }
         internationalDurationDays: { type: ["integer", "null"] }
         internationalUnavailableReason: { type: ["string", "null"] }
-      required: [checkoutAvailable, testModeOnly, planName, planDescription, amountMinor, currency, durationDays, unavailableReason, internationalCheckoutAvailable, internationalAmountMinor, internationalCurrency, internationalDurationDays, internationalUnavailableReason]
+      required: [checkoutAvailable, testModeOnly, offers, planName, planDescription, amountMinor, currency, durationDays, unavailableReason, internationalCheckoutAvailable, internationalAmountMinor, internationalCurrency, internationalDurationDays, internationalUnavailableReason]
+    PremiumPassOffer:
+      type: object
+      properties:
+        durationDays: { type: integer, enum: [7, 14] }
+        amountMinor: { type: integer, minimum: 1 }
+        currency: { type: string, minLength: 3, maxLength: 3 }
+        planName: { type: string }
+        planDescription: { type: string }
+      required: [durationDays, amountMinor, currency, planName, planDescription]
+    PremiumPassSelection:
+      type: object
+      properties:
+        durationDays: { type: integer, enum: [7, 14] }
+      required: [durationDays]
     PremiumPassCheckoutSession:
       type: object
       properties:
