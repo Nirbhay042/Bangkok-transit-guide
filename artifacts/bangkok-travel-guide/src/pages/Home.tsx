@@ -58,6 +58,19 @@ const embeddedHomeHtml = sourceHtml
                     </a>
                 </div>
 
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 group flex flex-col justify-between">
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center text-2xl font-bold mb-6">
+                            <i class="fa-solid fa-utensils"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-3">Bangkok Restaurants</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-6">Discover Bangkok restaurants, cafés, and street food by area.</p>
+                    </div>
+                    <a href="#restaurants" class="inline-flex items-center gap-2 text-sm font-bold text-orange-600">
+                        <span>Explore restaurants</span> <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+
                 `,
   )
   .replace(/<li><a href="#attractions"[^>]*>[\s\S]*?<\/a><\/li>/g, '<li><a href="#bus" class="hover:text-white transition">Bus Routes</a></li>')
@@ -198,6 +211,7 @@ const embeddedHomeHtml = sourceHtml
           "#planner": "/guide/metro",
           "#matrix": "/guide/metro",
           "#bus": "/bus",
+          "#restaurants": "/guide/restaurants",
           "#hotels": "/guide/hotels",
           "#about": "/about",
           "#privacy-policy": "/privacy-policy",
