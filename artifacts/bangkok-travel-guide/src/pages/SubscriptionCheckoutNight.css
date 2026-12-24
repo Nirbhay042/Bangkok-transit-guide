@@ -460,3 +460,129 @@
   .subscription-checkout__plan-benefits > span { font-size: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .subscription-checkout__plan-option { transition: none; } }
+
+/* Fold-first pass selection: keep the night scene, both real offers, and the
+   payment action together in the first desktop viewport. */
+@media (min-width: 761px) {
+  .subscription-checkout { width: min(960px, calc(100% - 48px)); padding-top: 14px; }
+  .subscription-checkout__checkout-card { padding: 10px 12px 13px; border-radius: 16px; }
+  .subscription-checkout__hero {
+    min-height: 244px;
+    margin: -10px -12px 14px;
+    padding: 17px 34px 17px;
+    border-radius: 15px 15px 0 0;
+  }
+  .subscription-checkout__scene { left: 39%; }
+  .subscription-checkout__checkout-topline { margin-bottom: 14px; padding-bottom: 8px; }
+  .subscription-checkout__brand-logo { width: 27px; height: 27px; }
+  .subscription-checkout__checkout-brand { font-size: 10px; }
+  .subscription-checkout__secure-label { font-size: 10px; }
+  .subscription-checkout__offer-index { margin-bottom: 7px; font-size: 9px; }
+  .subscription-checkout__checkout-intro h2 { max-width: 440px; font-size: clamp(42px, 4.5vw, 54px); }
+  .subscription-checkout__description { max-width: 430px; margin-top: 9px; font-size: 13px; line-height: 1.4; }
+  .subscription-checkout__benefits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px 20px;
+    margin-top: 12px;
+    font-size: 10px;
+  }
+  .subscription-checkout__benefits li { gap: 5px; }
+  .subscription-checkout__benefits svg { width: 12px; height: 12px; }
+  .subscription-checkout__plan-options { gap: 12px; }
+  .subscription-checkout__plan-option,
+  .subscription-checkout__plan-option.is-selected {
+    min-height: 210px;
+    grid-template-rows: 25px 35px 43px minmax(66px, 1fr) 35px;
+    padding: 11px 15px 10px;
+    border-radius: 12px;
+  }
+  .subscription-checkout__plan-icon svg { width: 24px; height: 24px; }
+  .subscription-checkout__plan-copy strong { font-size: 16px; }
+  .subscription-checkout__plan-amount { font-size: 31px; }
+  .subscription-checkout__plan-amount small { font-size: 11px; }
+  .subscription-checkout__plan-benefits { gap: 5px; margin-top: 3px; }
+  .subscription-checkout__plan-benefits > span { gap: 6px; font-size: 10px; line-height: 1.25; }
+  .subscription-checkout__plan-benefits svg { width: 14px; height: 14px; }
+  .subscription-checkout__plan-action { min-height: 34px; border-radius: 7px; font-size: 12px; }
+  .subscription-checkout__popular { top: -9px; padding: 4px 10px; font-size: 8px; }
+  .subscription-checkout__international-plan,
+  .subscription-checkout__plan-options > .subscription-checkout__international-plan { min-height: 82px; }
+  .subscription-checkout__payment-choice { margin-top: 12px; padding: 10px 14px 9px; border-radius: 10px; }
+  .subscription-checkout__payment-choice-head { gap: 8px; }
+  .subscription-checkout__payment-choice-icon { width: 30px; height: 30px; }
+  .subscription-checkout__payment-choice-head strong { font-size: 12px; }
+  .subscription-checkout__payment-choice-head small { font-size: 10px; }
+  .subscription-checkout__method-options { gap: 6px; margin-top: 8px; }
+  .subscription-checkout__method-options span { min-height: 29px; font-size: 9px; }
+  .subscription-checkout__payment-choice > p { margin-top: 6px; font-size: 9px; }
+  .subscription-checkout__pay { min-height: 44px; margin-top: 10px; font-size: 12px; }
+  .subscription-checkout__checkout-foot { margin-top: 7px; font-size: 9px; }
+}
+@media (max-width: 760px) {
+  .subscription-checkout { width: calc(100% - 24px); padding-top: 9px; }
+  .subscription-checkout__checkout-card { padding: 9px 9px 12px; }
+  .subscription-checkout__hero {
+    min-height: 258px;
+    margin: -9px -9px 12px;
+    padding: 14px 14px 16px;
+  }
+  .subscription-checkout__scene { inset: 0 0 0 27%; opacity: .7; }
+  .subscription-checkout__checkout-topline { margin-bottom: 13px; padding-bottom: 7px; }
+  .subscription-checkout__brand-logo { width: 23px; height: 23px; }
+  .subscription-checkout__checkout-brand { font-size: 9px; }
+  .subscription-checkout__secure-label { font-size: 8px; }
+  .subscription-checkout__secure-label svg { width: 13px; height: 13px; }
+  .subscription-checkout__offer-index { margin-bottom: 7px; font-size: 8px; }
+  .subscription-checkout__checkout-intro h2 { max-width: 315px; font-size: clamp(34px, 9.5vw, 43px); }
+  .subscription-checkout__description { max-width: 290px; margin-top: 8px; font-size: 11px; line-height: 1.4; }
+  .subscription-checkout__benefits { gap: 5px; margin-top: 9px; font-size: 9px; }
+  .subscription-checkout__benefits li { gap: 5px; }
+  .subscription-checkout__benefits svg { width: 11px; height: 11px; }
+  .subscription-checkout__plan-heading { margin-bottom: 7px; }
+  .subscription-checkout__plan-options { gap: 7px; }
+  .subscription-checkout__plan-option,
+  .subscription-checkout__plan-option.is-selected {
+    min-height: 190px;
+    grid-template-rows: 22px 37px 40px minmax(59px, 1fr) 32px;
+    padding: 9px 7px 8px;
+    border-radius: 9px;
+  }
+  .subscription-checkout__plan-icon svg { width: 20px; height: 20px; }
+  .subscription-checkout__plan-copy strong { font-size: clamp(11px, 3.15vw, 13px); }
+  .subscription-checkout__plan-amount { gap: 3px; font-size: clamp(20px, 5.7vw, 25px); }
+  .subscription-checkout__plan-amount small { font-size: 8px; }
+  .subscription-checkout__plan-benefits { gap: 4px; margin-top: 2px; }
+  .subscription-checkout__plan-benefits > span { gap: 4px; font-size: clamp(7.5px, 2vw, 9px); }
+  .subscription-checkout__plan-benefits svg { width: 11px; height: 11px; }
+  .subscription-checkout__plan-action { min-height: 31px; font-size: 9px; }
+  .subscription-checkout__popular { top: -8px; padding: 3px 8px; font-size: 7px; }
+  .subscription-checkout__international-plan,
+  .subscription-checkout__plan-options > .subscription-checkout__international-plan {
+    min-height: 70px;
+    padding: 9px 8px;
+  }
+  .subscription-checkout__international-plan .subscription-checkout__plan-copy { gap: 3px; }
+  .subscription-checkout__international-plan .subscription-checkout__plan-copy strong { font-size: 11px; }
+  .subscription-checkout__international-plan .subscription-checkout__plan-copy small { font-size: 8px; }
+  .subscription-checkout__international-plan .subscription-checkout__plan-amount { gap: 2px; font-size: 14px; }
+  .subscription-checkout__international-plan .subscription-checkout__plan-amount small { font-size: 7px; }
+  .subscription-checkout__payment-choice { margin-top: 10px; padding: 8px; }
+  .subscription-checkout__payment-choice-head { gap: 6px; }
+  .subscription-checkout__payment-choice-icon { width: 25px; height: 25px; }
+  .subscription-checkout__payment-choice-icon svg { width: 15px; height: 15px; }
+  .subscription-checkout__payment-choice-head strong { font-size: 10px; }
+  .subscription-checkout__payment-choice-head small { font-size: 8px; }
+  .subscription-checkout__method-options { gap: 4px; margin-top: 6px; }
+  .subscription-checkout__method-options span { min-height: 25px; font-size: 8px; }
+  .subscription-checkout__payment-choice > p { margin-top: 5px; font-size: 8px; }
+  .subscription-checkout__pay { min-height: 42px; margin-top: 9px; }
+  .subscription-checkout__checkout-foot { margin-top: 6px; font-size: 8px; }
+}
+@media (max-width: 360px) {
+  .subscription-checkout__hero { min-height: 246px; padding-right: 11px; padding-left: 11px; }
+  .subscription-checkout__checkout-intro h2 { font-size: 32px; }
+  .subscription-checkout__plan-option,
+  .subscription-checkout__plan-option.is-selected { padding-right: 5px; padding-left: 5px; }
+  .subscription-checkout__plan-benefits > span { font-size: 7px; }
+}
