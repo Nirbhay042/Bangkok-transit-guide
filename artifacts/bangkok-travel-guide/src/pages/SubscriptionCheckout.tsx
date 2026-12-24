@@ -11,7 +11,7 @@ import {
   useVerifyPremiumPassCheckout,
 } from '@workspace/api-client-react';
 import type { CurrentPremiumPass, PremiumPassCheckoutSession } from '@workspace/api-client-react';
-import { CalendarClock, Check, CircleAlert, CreditCard, Crown, LoaderCircle, Send, ShieldCheck } from 'lucide-react';
+import { CalendarClock, Check, CircleAlert, CreditCard, Crown, LoaderCircle, LockKeyhole, Send, ShieldCheck } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
 import { useAuth } from '../lib/auth-client';
 import { getSafeErrorMessage } from '../lib/connectionStatus';
@@ -589,10 +589,17 @@ export default function SubscriptionCheckout() {
               <div className="subscription-checkout__scene" aria-hidden="true"><BangkokNightScene /></div>
               <div className="subscription-checkout__checkout-topline">
                 <div className="subscription-checkout__checkout-brand">
-                  <img className="subscription-checkout__brand-logo" src={`${import.meta.env.BASE_URL}bangkok-transit-guide-symbol.png`} alt="" />
+                  <svg className="subscription-checkout__brand-logo" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                    <rect x="8" y="5" width="24" height="27" rx="7" fill="#0B2548" />
+                    <path d="M14 11h12v11H14z" fill="#F6FAFF" />
+                    <path d="M17 8h6" stroke="#91C6F4" strokeWidth="2" strokeLinecap="round" />
+                    <circle cx="14" cy="28" r="2.1" fill="#91C6F4" />
+                    <circle cx="26" cy="28" r="2.1" fill="#91C6F4" />
+                    <path d="M12 35l3-4m13 4-3-4" stroke="#0B2548" strokeWidth="2.4" strokeLinecap="round" />
+                  </svg>
                   <span>Bangkok Transit Guide</span>
                 </div>
-                <span className="subscription-checkout__secure-label"><ShieldCheck size={16} /> Secure checkout</span>
+                <span className="subscription-checkout__secure-label"><LockKeyhole size={16} /> Secure Checkout</span>
               </div>
 
               <div className="subscription-checkout__checkout-intro">
@@ -651,21 +658,23 @@ export default function SubscriptionCheckout() {
                         data-testid={`button-select-india-plan-${duration}`}
                       >
                         <span className="subscription-checkout__plan-radio" aria-hidden="true">{selected && <span />}</span>
-                        <span className={`subscription-checkout__plan-icon subscription-checkout__plan-icon--${duration}`} aria-hidden="true">
-                          {duration === 7 ? <Send size={32} strokeWidth={2.1} /> : <Crown size={34} strokeWidth={2.1} />}
-                        </span>
                         <span className="subscription-checkout__plan-copy">
-                          <strong data-testid={selected ? 'text-plan-name' : `text-plan-name-${duration}`}>{desktopSubscriptionView ? `${duration}-Day Premium Pass` : offer?.planName || `${duration}-day pass`}</strong>
+                          <span className="subscription-checkout__plan-title-row">
+                            <span className={`subscription-checkout__plan-icon subscription-checkout__plan-icon--${duration}`} aria-hidden="true">
+                              {duration === 7 ? <Send size={24} strokeWidth={2.1} /> : <Crown size={26} strokeWidth={2.1} />}
+                            </span>
+                            <strong data-testid={selected ? 'text-plan-name' : `text-plan-name-${duration}`}>{desktopSubscriptionView ? `${duration}-Day Premium Pass` : offer?.planName || `${duration}-day pass`}</strong>
+                          </span>
                           <small>{offer?.planDescription || (duration === 7 ? 'A week of easier journeys' : 'More time to explore')}</small>
+                          <span className="subscription-checkout__plan-amount">
+                            {offer ? formatMoney(offer.amountMinor, offer.currency) : 'Unavailable'}
+                            {offer && <small>/ {duration} days · one-time</small>}
+                          </span>
                           <span className="subscription-checkout__plan-benefits" role="list" aria-label="Included with Premium">
                             <span role="listitem"><Check size={12} aria-hidden="true" /> Advanced route planning</span>
                             <span role="listitem"><Check size={12} aria-hidden="true" /> Ad-free experience</span>
                             <span role="listitem"><Check size={12} aria-hidden="true" /> Exclusive travel tips</span>
                           </span>
-                        </span>
-                        <span className="subscription-checkout__plan-amount">
-                          {offer ? formatMoney(offer.amountMinor, offer.currency) : 'Unavailable'}
-                          {offer && <small>{desktopSubscriptionView ? `/ ${duration} days` : 'one-time'}</small>}
                         </span>
                         <span className="subscription-checkout__plan-action">
                           Choose {duration} days
@@ -697,14 +706,6 @@ export default function SubscriptionCheckout() {
                     </p>
                   </>
                 )}
-                <details className="subscription-checkout__payment-method-switch">
-                  <summary>
-                    International alternative · {internationalAmountMinor == null ? 'price unavailable' : `${formatMoney(internationalAmountMinor, internationalCurrency)} ${internationalCurrency}`} / {config?.internationalDurationDays ?? config?.durationDays ?? 7} days
-                  </summary>
-                  <button type="button" className="subscription-checkout__payment-region-switch" onClick={() => setPaymentRegionOverride('international')} data-testid="button-switch-international-payment">
-                    Use international checkout
-                  </button>
-                </details>
                 {!selectedIndiaOffer && !configQuery.isLoading && (
                   <div className="subscription-checkout__unavailable" role="status" data-testid="status-checkout-unavailable">
                     <CircleAlert size={18} aria-hidden="true" /><div><strong>India offers are unavailable</strong><p>We could not load an available India plan. Please try again later.</p></div>
@@ -738,12 +739,6 @@ export default function SubscriptionCheckout() {
                     ? 'the server-configured amount when available'
                     : `${formatMoney(internationalAmountMinor, internationalCurrency)} ${internationalCurrency}`}.
                 </p>
-                <details className="subscription-checkout__payment-method-switch">
-                  <summary>Change payment region</summary>
-                  <button type="button" className="subscription-checkout__payment-region-switch" onClick={() => setPaymentRegionOverride('india')} data-testid="button-switch-india-payment">
-                    View India offers in INR
-                  </button>
-                </details>
               </>
             )}
 
@@ -755,12 +750,52 @@ export default function SubscriptionCheckout() {
                 <ShieldCheck size={17} aria-hidden="true" />
               </div>
               <div className="subscription-checkout__method-options" aria-label="Payment methods shown by Razorpay">
-                <span><b className="subscription-checkout__method-mark is-upi">UPI</b><strong>UPI</strong><small>GPay · PhonePe · BHIM</small></span>
-                <span><b className="subscription-checkout__method-mark is-card">VISA · MC</b><strong>Cards</strong><small>Visa · Mastercard</small></span>
-                <span><b className="subscription-checkout__method-mark is-bank">BANK</b><strong>Net Banking</strong><small>Indian banks</small></span>
-                <span className="is-unavailable" aria-disabled="true"><b className="subscription-checkout__method-mark is-paypal">P</b><strong>PayPal</strong><small>Not available</small></span>
+                <span>
+                  <span className="subscription-checkout__method-mark is-upi" aria-hidden="true">
+                    <svg viewBox="0 0 66 22">
+                      <text x="1" y="17.5" fill="#595D64" fontFamily="Arial, sans-serif" fontSize="18.5" fontWeight="800" fontStyle="italic" letterSpacing=".2">UPI</text>
+                      <polygon points="44,3 52,11 44,19 48.2,19 56.2,11 48.2,3" fill="#EA7522" />
+                      <polygon points="49.5,3 57.5,11 49.5,19 53.7,19 61.7,11 53.7,3" fill="#1B9444" />
+                    </svg>
+                  </span>
+                  <strong>UPI</strong><small>GPay · PhonePe · BHIM</small>
+                </span>
+                <span>
+                  <span className="subscription-checkout__method-mark is-card" aria-hidden="true">
+                    <svg viewBox="0 0 46 16"><text x="0" y="14" fill="#153799" fontFamily="Arial, sans-serif" fontSize="15.5" fontWeight="900" fontStyle="italic" letterSpacing="-.4">VISA</text></svg>
+                    <svg viewBox="0 0 30 19">
+                      <circle cx="10.4" cy="9.5" r="8.6" fill="#EB001B" />
+                      <circle cx="19.6" cy="9.5" r="8.6" fill="#F79E1B" fillOpacity=".95" />
+                      <path d="M15 2.25a8.6 8.6 0 0 1 0 14.5 8.6 8.6 0 0 1 0-14.5Z" fill="#FF5F00" />
+                    </svg>
+                  </span>
+                  <strong>Cards</strong><small>Visa · Mastercard</small>
+                </span>
+                <span>
+                  <span className="subscription-checkout__method-mark is-bank" aria-hidden="true">
+                    <svg viewBox="0 0 30 30" fill="none">
+                      <defs><linearGradient id="subscription-checkout-bank-gradient" x1="3" y1="3" x2="27" y2="27" gradientUnits="userSpaceOnUse"><stop stopColor="#3E82D9" /><stop offset="1" stopColor="#1952A8" /></linearGradient></defs>
+                      <path d="M3.5 11.2 15 4l11.5 7.2h-23Z" fill="url(#subscription-checkout-bank-gradient)" />
+                      <rect x="4" y="11.5" width="22" height="2" rx=".5" fill="url(#subscription-checkout-bank-gradient)" />
+                      <rect x="6.5" y="14.5" width="3.1" height="8.5" rx=".4" fill="url(#subscription-checkout-bank-gradient)" />
+                      <rect x="13.45" y="14.5" width="3.1" height="8.5" rx=".4" fill="url(#subscription-checkout-bank-gradient)" />
+                      <rect x="20.4" y="14.5" width="3.1" height="8.5" rx=".4" fill="url(#subscription-checkout-bank-gradient)" />
+                      <rect x="3.5" y="23.6" width="23" height="2.6" rx=".6" fill="url(#subscription-checkout-bank-gradient)" />
+                    </svg>
+                  </span>
+                  <strong>Net Banking</strong><small>Indian banks</small>
+                </span>
+                <span className="is-unavailable" aria-disabled="true">
+                  <span className="subscription-checkout__method-mark is-paypal" aria-hidden="true">
+                    <svg viewBox="0 0 28 32" fill="none">
+                      <path d="M8.5 3h9.7c4.2 0 6.5 2.2 5.8 6.2-.9 4.8-4.4 7.3-9 7.3h-3.4l-1.5 8.9H4.6L8.5 3Z" fill="#003087" />
+                      <path d="M12.6 10.2h8.6c3.2 0 5.3 1.7 4.7 5-.8 4.2-3.8 6.4-7.9 6.4h-2.7L14 29h-5l3.6-18.8Z" fill="#009CDE" />
+                      <path d="M12.6 10.2h6.2c-.9 4.1-3.8 6.3-7.2 6.3l1-6.3Z" fill="#012169" opacity=".5" />
+                    </svg>
+                  </span>
+                  <strong>PayPal</strong><small>Not available</small>
+                </span>
               </div>
-              <p>These options are informational only; Razorpay shows supported methods at checkout. PayPal is not available.</p>
             </div>
 
             {paymentRegion === 'india' && !checkoutReady ? (
@@ -768,9 +803,13 @@ export default function SubscriptionCheckout() {
                 <CircleAlert size={18} aria-hidden="true" />
                 <div>
                   <strong>{config?.checkoutAvailable && config.testModeOnly ? 'Live payment is unavailable in Preview' : 'Checkout is unavailable'}</strong>
-                  <p>{config?.checkoutAvailable && config.testModeOnly
-                    ? 'This environment is in Razorpay test mode. Use the published Production site to make a real payment.'
-                    : config?.unavailableReason || 'The Premium pass cannot be purchased right now. Please check back later.'}</p>
+                    <p title={config?.unavailableReason || undefined}>
+                      {config?.checkoutAvailable && config.testModeOnly
+                        ? 'Live payments activate on the published Production site.'
+                        : config?.unavailableReason
+                          ? 'Live payments are unavailable until Production settings are enabled.'
+                          : 'The Premium pass cannot be purchased right now; please try again later.'}
+                    </p>
                 </div>
               </div>
             ) : paymentRegion === 'international' && !internationalCheckoutReady ? (
@@ -806,7 +845,24 @@ export default function SubscriptionCheckout() {
                 {premiumPass?.hasPremiumAccess ? 'Premium pass active' : checkoutBusy ? 'Preparing secure checkout' : internationalCheckoutReady ? 'Proceed to Pay' : 'International checkout unavailable'}
               </button>
             )}
-            <div className="subscription-checkout__checkout-foot"><ShieldCheck size={14} /> Secure payment · verified access · no automatic renewal</div>
+            <div className="subscription-checkout__checkout-foot"><ShieldCheck size={14} /> Secure &amp; Encrypted Checkout</div>
+            {paymentRegion === 'india' ? (
+              <details className="subscription-checkout__payment-method-switch">
+                <summary>
+                  International alternative · {internationalAmountMinor == null ? 'price unavailable' : `${formatMoney(internationalAmountMinor, internationalCurrency)} ${internationalCurrency}`} / {config?.internationalDurationDays ?? config?.durationDays ?? 7} days
+                </summary>
+                <button type="button" className="subscription-checkout__payment-region-switch" onClick={() => setPaymentRegionOverride('international')} data-testid="button-switch-international-payment">
+                  Use international checkout
+                </button>
+              </details>
+            ) : (
+              <details className="subscription-checkout__payment-method-switch">
+                <summary>Change payment region</summary>
+                <button type="button" className="subscription-checkout__payment-region-switch" onClick={() => setPaymentRegionOverride('india')} data-testid="button-switch-india-payment">
+                  View India offers in INR
+                </button>
+              </details>
+            )}
           </section>
           )}
 
