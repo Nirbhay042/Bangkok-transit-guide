@@ -454,7 +454,7 @@
   .subscription-checkout__plan-heading { align-items: flex-start; margin: 9px 0 10px; }
   .subscription-checkout__plan-heading h3 { font-size: 17px; }
   .subscription-checkout__plan-heading > span { font-size: 10px; text-align: right; }
-  .subscription-checkout__plan-options { gap: 9px; }
+  .subscription-checkout__plan-options { grid-template-columns: 1fr; gap: 9px; }
   .subscription-checkout__plan-option { min-height: 0; gap: 8px; padding: 15px 11px 13px; border-radius: 12px; }
   .subscription-checkout__plan-radio { top: 12px; right: 11px; width: 17px; height: 17px; }
   .subscription-checkout__plan-radio > span { width: 8px; height: 8px; }
@@ -509,6 +509,16 @@
 }
 body:has(.subscription-checkout-shell) .pwa-install-banner,
 body:has(.subscription-checkout-shell) .pwa-install-dialog-backdrop { display: none !important; }
+.motion-enabled .planner-shell.subscription-checkout-shell [data-motion-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+.motion-enabled .planner-shell.subscription-checkout-shell.motion-route-enter {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
 @media (min-width: 701px) {
   .subscription-checkout__currency-equivalent,
   .subscription-checkout__term { display: none; }

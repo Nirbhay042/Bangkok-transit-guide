@@ -685,7 +685,7 @@ export default function SubscriptionCheckout() {
                 </div>
                 <p className="subscription-checkout__currency-equivalent" data-testid="text-international-price-equivalent">
                   {internationalPriceLocal
-                    ? `${internationalCurrency === currency.currencyCode ? 'Local price' : 'Approx. local equivalent'}: ${internationalPriceLocal} ${currency.currencyCode}.`
+                    ? `${internationalCurrency === currency.currencyCode ? 'Local price' : 'Approx. local equivalent'}: ${internationalPriceLocal}.`
                     : `Local equivalent in ${currency.currencyCode} is temporarily unavailable.`}
                   {' '}Checkout charges {internationalAmountMinor == null
                     ? 'the server-configured amount when available'
