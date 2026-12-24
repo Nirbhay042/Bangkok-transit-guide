@@ -538,6 +538,53 @@ export default function SubscriptionCheckout() {
           </section>
           ) : (
           <section className="subscription-checkout__checkout-card" aria-labelledby="offer-title" data-testid={paymentRegion === 'india' ? 'panel-india-offer' : 'panel-international-offer'}>
+            <div className="subscription-checkout__skyline" aria-hidden="true">
+              <svg className="subscription-checkout__skyline-left" viewBox="0 0 220 110" fill="none" preserveAspectRatio="xMinYMax slice">
+                <g fill="#c9dcf3" opacity=".48">
+                  <rect x="0" y="66" width="18" height="44" />
+                  <rect x="20" y="54" width="22" height="56" />
+                  <rect x="26" y="46" width="10" height="8" />
+                  <rect x="44" y="62" width="16" height="48" />
+                  <polygon points="71,36 74,56 68,56" />
+                  <polygon points="71,52 78,76 64,76" />
+                  <rect x="63" y="76" width="16" height="34" />
+                  <rect x="82" y="74" width="14" height="36" opacity=".72" />
+                  <rect x="98" y="84" width="18" height="26" opacity=".52" />
+                  <rect x="118" y="92" width="26" height="18" opacity=".34" />
+                </g>
+                <path d="M0 110V86L24 82L48 88L84 94L150 104V110H0Z" fill="#dceaf8" opacity=".55" />
+              </svg>
+              <svg className="subscription-checkout__skyline-right" viewBox="0 0 260 150" fill="none" preserveAspectRatio="xMaxYMax slice">
+                <g fill="#c8dcf4" opacity=".38">
+                  <rect x="18" y="128" width="26" height="22" />
+                  <rect x="46" y="114" width="20" height="36" />
+                  <rect x="68" y="120" width="18" height="30" />
+                  <rect x="88" y="102" width="22" height="48" />
+                  <rect x="94" y="94" width="10" height="8" />
+                  <rect x="114" y="112" width="24" height="38" />
+                </g>
+                <g fill="#bdd4ef" opacity=".62">
+                  <polygon points="150,52 153,74 147,74" />
+                  <polygon points="150,70 158,96 142,96" />
+                  <polygon points="150,92 164,126 136,126" />
+                  <rect x="132" y="124" width="36" height="26" />
+                </g>
+                <g fill="#b5ceec" opacity=".68">
+                  <line x1="205" y1="8" x2="205" y2="26" stroke="#b5ceec" strokeWidth="2" />
+                  <polygon points="205,16 210,44 200,44" />
+                  <polygon points="205,38 216,70 194,70" />
+                  <path d="M192 68h26l6 28h-38z" />
+                  <path d="M184 94h42l8 34h-58z" />
+                  <rect x="172" y="126" width="66" height="24" />
+                </g>
+                <g fill="#c2d7f0" opacity=".58">
+                  <polygon points="244,68 247,92 241,92" />
+                  <polygon points="244,88 254,118 234,118" />
+                  <rect x="232" y="116" width="28" height="34" />
+                </g>
+                <path d="M0 150V140L72 134L142 130L210 124L260 128V150H0Z" fill="#d5e6f8" opacity=".45" />
+              </svg>
+            </div>
             <div className="subscription-checkout__hero">
               <div className="subscription-checkout__scene" aria-hidden="true"><BangkokNightScene /></div>
               <div className="subscription-checkout__checkout-topline">
@@ -701,18 +748,19 @@ export default function SubscriptionCheckout() {
             )}
 
             <div className="subscription-checkout__payment-choice">
+              <div className="subscription-checkout__payment-method-heading"><h3>Select Payment Method</h3></div>
               <div className="subscription-checkout__payment-choice-head">
                 <span className="subscription-checkout__payment-choice-icon"><CreditCard size={18} /></span>
-                <span><strong>Secure payment methods</strong><small>Securely handled by Razorpay</small></span>
+                <span><strong>Razorpay checkout</strong><small>See eligible options after you continue</small></span>
                 <ShieldCheck size={17} aria-hidden="true" />
               </div>
               <div className="subscription-checkout__method-options" aria-label="Payment methods shown by Razorpay">
-                <span>UPI apps · GPay where available</span>
-                <span>Credit / debit cards</span>
-                <span>Net banking</span>
-                <span className="is-unavailable" aria-disabled="true">PayPal unavailable</span>
+                <span><b className="subscription-checkout__method-mark is-upi">UPI</b><strong>UPI</strong><small>GPay · PhonePe · BHIM</small></span>
+                <span><b className="subscription-checkout__method-mark is-card">VISA · MC</b><strong>Cards</strong><small>Visa · Mastercard</small></span>
+                <span><b className="subscription-checkout__method-mark is-bank">BANK</b><strong>Net Banking</strong><small>Indian banks</small></span>
+                <span className="is-unavailable" aria-disabled="true"><b className="subscription-checkout__method-mark is-paypal">P</b><strong>PayPal</strong><small>Not available</small></span>
               </div>
-              <p>These are information only, not selectable here. Razorpay displays eligible methods at checkout. PayPal is not available.</p>
+              <p>These options are informational only; Razorpay shows supported methods at checkout. PayPal is not available.</p>
             </div>
 
             {paymentRegion === 'india' && !checkoutReady ? (
