@@ -86,7 +86,7 @@ export function SubscriptionCheckout() {
       <style>{`
         .btg-checkout{--navy:#071b38;--ink:#253852;--muted:#5a6d85;--blue:#0b62db;--line:#dbe5f2;--sky:#eff5fd;position:relative;isolation:isolate;box-sizing:border-box;width:100%;min-height:100dvh;overflow:hidden;display:block;padding:0;background:radial-gradient(circle at 50% 24%,#f6faff 0%,rgba(242,247,254,.92) 48%,#e9f2fc 100%);color:var(--navy);font-family:"Plus Jakarta Sans","Inter","Noto Sans",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
         .btg-checkout *{box-sizing:border-box}
-        .btg-frame{position:relative;isolation:isolate;overflow:hidden;z-index:1;width:100%;min-height:100dvh;padding:28px clamp(24px,5vw,80px) 26px;border:0;border-radius:0;background:transparent;box-shadow:none;display:flex;flex-direction:column}
+        .btg-frame{position:relative;isolation:isolate;overflow:hidden;z-index:1;width:100%;min-height:100dvh;padding:28px clamp(32px,7vw,112px) 26px;border:0;border-radius:0;background:transparent;box-shadow:none;display:flex;flex-direction:column}
         .btg-frame>:not(.btg-skyline){position:relative;z-index:1}
         .btg-header{display:flex;align-items:center;justify-content:space-between;gap:14px}
         .btg-brand{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800;letter-spacing:-.035em;white-space:nowrap}.btg-train{width:38px;height:38px;flex:none}
@@ -138,7 +138,7 @@ export function SubscriptionCheckout() {
         .btg-checkout button:focus-visible{outline:3px solid #6fa1d1;outline-offset:3px}
         @media(max-width:700px){
           .btg-checkout{align-items:stretch;padding:0;background:var(--sky)}
-          .btg-frame{width:100%;min-height:100dvh;padding:18px clamp(15px,4.5vw,25px) 21px;border:0;border-radius:0;box-shadow:none}
+          .btg-frame{width:100%;min-height:100dvh;padding:18px clamp(18px,5.5vw,28px) 21px;border:0;border-radius:0;box-shadow:none}
           .btg-header{gap:8px}.btg-brand{gap:6px;font-size:clamp(11px,3.2vw,15px)}.btg-train{width:30px;height:30px}.btg-secure{gap:5px;font-size:clamp(10px,2.8vw,13px)}
           .btg-hero{margin-top:25px}.btg-hero h1{font-size:clamp(26px,7.4vw,36px)}.btg-hero p{font-size:clamp(12px,3.6vw,15px);margin-top:8px}
           .btg-steps{margin:23px auto 25px;width:100%}.btg-step{gap:6px;font-size:clamp(10px,2.9vw,13px)}.btg-step-circle{width:26px;height:26px;font-size:12px}.btg-step-line{min-width:14px;margin:0 7px}

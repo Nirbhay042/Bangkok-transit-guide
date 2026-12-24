@@ -1161,7 +1161,7 @@ body:has(.subscription-checkout-shell) .pwa-install-dialog-backdrop { display: n
 }
 .subscription-checkout__checkout-card {
   min-height: 100dvh;
-  padding: 30px clamp(24px, 5vw, 80px) 24px;
+  padding: 30px clamp(32px, 7vw, 112px) 24px;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -1179,7 +1179,7 @@ body:has(.subscription-checkout-shell) .pwa-install-dialog-backdrop { display: n
 .subscription-checkout__method-mark.is-paypal img { width: 34px; height: 38px; }
 @media (max-width: 700px) {
   .subscription-checkout-shell .planner-main { padding: 0 0 40px; }
-  .subscription-checkout__checkout-card { min-height: 100dvh; padding: 20px 16px 22px; }
+  .subscription-checkout__checkout-card { min-height: 100dvh; padding: 20px clamp(18px, 5.5vw, 28px) 22px; }
   .subscription-checkout__method-mark img { max-width: 55px; height: 22px; }
   .subscription-checkout__method-mark.is-card img { max-width: 76px; }
   .subscription-checkout__method-mark.is-bank img { width: 25px; height: 25px; }
