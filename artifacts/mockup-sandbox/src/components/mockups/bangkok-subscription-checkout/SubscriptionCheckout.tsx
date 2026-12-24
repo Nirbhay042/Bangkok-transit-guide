@@ -100,7 +100,7 @@ export function SubscriptionCheckout() {
         .btg-step-circle{width:36px;height:36px;display:grid;place-items:center;flex:none;border-radius:50%;background:#9eb0c6;color:white;font-size:16px;font-weight:800}
         .btg-step.current{color:var(--navy);font-weight:800}.btg-step.current .btg-step-circle{background:var(--blue);box-shadow:0 3px 10px #0b62db40}
         .btg-step-line{height:1px;flex:1;min-width:28px;margin:0 12px;background:#cfdae8}
-        .btg-plans{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+        .btg-plans{display:grid;width:min(680px,100%);grid-template-columns:1fr 1fr;gap:17px;margin-inline:auto}
         .btg-plan{position:relative;min-width:0;min-height:250px;padding:24px 24px 21px;border:1.5px solid var(--line);border-radius:14px;background:rgba(255,255,255,.72);text-align:left;color:var(--navy);font:inherit;cursor:pointer;box-shadow:0 3px 12px #0c224408;transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
         .btg-plan:hover{transform:translateY(-2px);background:white}.btg-plan.chosen{border:2px solid #1652aa;background:#fff;box-shadow:0 8px 22px #134c9e18}
         .btg-plan-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}

@@ -36,6 +36,7 @@ export function Current() {
           .subscription-checkout__plan-access { display:inline-flex; align-self:flex-start; align-items:center; margin:-7px 0 15px; padding:5px 9px; border-radius:999px; background:#edf5ff; color:#315a87; font-size:11px; font-weight:750; line-height:1.3; }
           .subscription-checkout__plan-benefits { gap:10px; margin:0; }
           .subscription-checkout__plan-benefits > span { gap:9px; line-height:1.25; white-space:nowrap; }
+          .subscription-checkout__plan-options { width:min(680px,100%); margin-inline:auto; }
           .subscription-checkout__plan-benefits > span { color:#1c2f48; font-size:14px; font-weight:600; }
           .subscription-checkout__payment-method-heading h3 { color:#071b38; font-size:21px; font-weight:800; letter-spacing:-.03em; }
           .subscription-checkout__method-options > span { min-height:158px; }

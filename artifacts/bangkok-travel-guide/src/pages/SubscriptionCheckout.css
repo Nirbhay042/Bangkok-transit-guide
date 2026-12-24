@@ -1318,6 +1318,10 @@ body:has(.subscription-checkout-shell) .pwa-install-dialog-backdrop { display: n
 .subscription-checkout__plan-benefits > span { gap: 9px; font-size: 14px; line-height: 1.25; white-space: nowrap; }
 .subscription-checkout__plan-benefits svg { width: 15px; height: 15px; color: #2372cc; }
 .subscription-checkout__popular { top: -13px; padding: 7px 17px; font-size: 10px; }
+.subscription-checkout__plan-options {
+  width: min(680px, 100%);
+  margin-inline: auto;
+}
 
 @media (max-width: 700px) {
   .subscription-checkout__plan-options { gap: 10px; }
