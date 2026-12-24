@@ -1428,6 +1428,42 @@ body:has(.subscription-checkout-shell) .pwa-install-dialog-backdrop { display: n
   border-radius: 12px;
 }
 .subscription-checkout__method-options .subscription-checkout__method-mark { min-height: 30px; }
+.subscription-checkout__home-link {
+  color: inherit;
+  text-decoration: none;
+}
+.subscription-checkout__home-link:hover { opacity: .82; }
+.subscription-checkout__home-link:focus-visible {
+  border-radius: 6px;
+  outline: 3px solid #6fa1d1;
+  outline-offset: 4px;
+}
+.subscription-checkout__method-options--india {
+  width: min(640px, 100%);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.subscription-checkout__method-options--international {
+  width: min(420px, 100%);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.subscription-checkout__method-options--single {
+  grid-template-columns: minmax(180px, 250px);
+  justify-content: center;
+}
+.subscription-checkout__availability-hint {
+  max-width: 560px;
+  margin: 8px auto 0;
+  color: #6b5870;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+.subscription-checkout__status-area,
+.subscription-checkout__faq,
+.subscription-checkout__terms {
+  margin-right: clamp(14px, 3.5vw, 52px);
+  margin-left: clamp(14px, 3.5vw, 52px);
+}
 @media (max-width: 700px) {
   .subscription-checkout__checkout-topline { min-height: 22px; padding-bottom: 3px; }
   .subscription-checkout__checkout-brand .brand-logo-mark { width: 20px !important; height: 20px !important; }
@@ -1442,4 +1478,11 @@ body:has(.subscription-checkout-shell) .pwa-install-dialog-backdrop { display: n
     border-radius: 9px;
   }
   .subscription-checkout__method-options .subscription-checkout__method-mark { min-height: 20px; }
+  .subscription-checkout__status-area,
+  .subscription-checkout__faq,
+  .subscription-checkout__terms {
+    margin-right: 14px;
+    margin-left: 14px;
+  }
+  .subscription-checkout__availability-hint { font-size: 11px; }
 }

@@ -315,10 +315,7 @@ export default function SubscriptionCheckout() {
   const queryClient = useQueryClient();
   const [notice, setNotice] = useState<{ type: 'success' | 'error' | 'info'; message: string } | null>(null);
   const [awaitingPaymentVerification, setAwaitingPaymentVerification] = useState(false);
-  const [paymentRegionOverride, setPaymentRegionOverride] = useState<'international' | 'india' | null>(null);
   const [selectedIndiaDuration, setSelectedIndiaDuration] = useState<7 | 14>(7);
-  const desktopSubscriptionView = typeof window !== 'undefined'
-    && window.matchMedia('(min-width: 761px)').matches;
   const configQuery = useGetPremiumPassConfig({
     query: { queryKey: getGetPremiumPassConfigQueryKey(), refetchOnWindowFocus: false },
   });
@@ -335,7 +332,9 @@ export default function SubscriptionCheckout() {
   const config = configQuery.data;
   const premiumPass = currentQuery.data?.pass ?? null;
   const adminAccess = currentQuery.data?.adminAccess === true;
-  const paymentRegion = paymentRegionOverride ?? (desktopSubscriptionView ? 'india' : 'international');
+  const paymentRegion = currency.countryCode === 'IN' || currency.currencyCode === 'INR'
+    ? 'india'
+    : 'international';
   const indiaOffers = config?.offers ?? [];
   const selectedIndiaOffer = indiaOffers.find((offer) => offer.durationDays === selectedIndiaDuration) ?? indiaOffers[0];
   const indiaAmount = selectedIndiaOffer
@@ -377,7 +376,7 @@ export default function SubscriptionCheckout() {
     : config?.internationalUnavailableReason || 'International checkout is not available yet.';
   const canStartCheckout = Boolean(
     selectedCheckoutReady
-    && (paymentRegion !== 'india' || selectedIndiaOffer)
+    && (paymentRegion === 'india' ? Boolean(selectedIndiaOffer) : internationalAmountMinor != null)
     && isSignedIn
     && !adminAccess
     && !checkoutBusy
@@ -469,7 +468,6 @@ export default function SubscriptionCheckout() {
 
   const beginCheckout = async (duration: 7 | 14 = selectedIndiaDuration) => {
     setSelectedIndiaDuration(duration);
-    setPaymentRegionOverride('india');
     setNotice(null);
     if (!isLoaded) return;
     if (!isSignedIn) {
@@ -589,9 +587,9 @@ export default function SubscriptionCheckout() {
             <div className="subscription-checkout__hero">
               <div className="subscription-checkout__scene" aria-hidden="true"><BangkokNightScene /></div>
               <div className="subscription-checkout__checkout-topline">
-                <div className="subscription-checkout__checkout-brand">
-                    <TransitBrandLockup siteName="Bangkok Transit Guide" />
-                </div>
+                <Link href="/" className="subscription-checkout__checkout-brand subscription-checkout__home-link" aria-label="Bangkok Transit Guide home" data-testid="link-subscription-home">
+                  <TransitBrandLockup siteName="Bangkok Transit Guide" />
+                </Link>
                 <span className="subscription-checkout__secure-label"><LockKeyhole size={16} /> Secure Checkout</span>
               </div>
 
@@ -711,7 +709,7 @@ export default function SubscriptionCheckout() {
               <>
                 <div className="subscription-checkout__plan-heading">
                   <h3>Choose your plan</h3>
-                  <span>International · USD</span>
+                  <span>One-time access</span>
                 </div>
                 <div className="subscription-checkout__plan-options">
                   <div className="subscription-checkout__plan-option is-selected subscription-checkout__international-plan" data-testid="plan-international-7-day">
@@ -738,105 +736,84 @@ export default function SubscriptionCheckout() {
             )}
 
             <div className="subscription-checkout__payment-choice">
-              <div className="subscription-checkout__payment-method-heading"><h3>Select Payment Method</h3></div>
+              <div className="subscription-checkout__payment-method-heading"><h3>Available payment methods</h3></div>
               <div className="subscription-checkout__payment-choice-head">
                 <span className="subscription-checkout__payment-choice-icon"><CreditCard size={18} /></span>
                 <span><strong>Razorpay checkout</strong><small>See eligible options after you continue</small></span>
                 <ShieldCheck size={17} aria-hidden="true" />
               </div>
-              <div className="subscription-checkout__method-options" aria-label="Payment methods shown by Razorpay">
-                <span>
+              <div className={`subscription-checkout__method-options subscription-checkout__method-options--${paymentRegion}${paymentRegion === 'international' && !internationalCheckoutReady ? ' subscription-checkout__method-options--single' : ''}`} aria-label="Payment methods shown by Razorpay">
+                {paymentRegion === 'india' && <span>
                   <span className="subscription-checkout__method-mark is-upi" aria-hidden="true">
                     <img src={`${import.meta.env.BASE_URL}payment-logos/upi.svg`} alt="" />
                   </span>
                   <strong>UPI</strong><small>GPay · PhonePe · BHIM</small>
-                </span>
+                </span>}
                 <span>
                   <span className="subscription-checkout__method-mark is-card" aria-hidden="true">
                     <img src={`${import.meta.env.BASE_URL}payment-logos/cards.svg`} alt="" />
                   </span>
                   <strong>Cards</strong><small>Visa · Mastercard</small>
                 </span>
-                <span>
+                {paymentRegion === 'india' && <span>
                   <span className="subscription-checkout__method-mark is-bank" aria-hidden="true">
                     <img src={`${import.meta.env.BASE_URL}payment-logos/net-banking.svg`} alt="" />
                   </span>
                   <strong>Net Banking</strong><small>Indian banks</small>
-                </span>
-                <span className="is-unavailable" aria-disabled="true">
+                </span>}
+                {paymentRegion === 'international' && internationalCheckoutReady && <span>
                   <span className="subscription-checkout__method-mark is-paypal" aria-hidden="true">
                     <img src={`${import.meta.env.BASE_URL}payment-logos/paypal.svg`} alt="" />
                   </span>
-                  <strong>PayPal</strong><small>Not available</small>
-                </span>
+                  <strong>PayPal</strong><small>Via Razorpay</small>
+                </span>}
               </div>
             </div>
 
-            {paymentRegion === 'india' && !checkoutReady ? (
-              <div className="subscription-checkout__unavailable" role="status" data-testid="status-checkout-unavailable">
-                <CircleAlert size={18} aria-hidden="true" />
-                <div>
-                  <strong>{config?.checkoutAvailable && config.testModeOnly ? 'Live payment is unavailable in Preview' : 'Checkout is unavailable'}</strong>
-                    <p title={config?.unavailableReason || undefined}>
-                      {config?.checkoutAvailable && config.testModeOnly
-                        ? 'Live payments activate on the published Production site.'
-                        : config?.unavailableReason
-                          ? 'Live payments are unavailable until Production settings are enabled.'
-                          : 'The Premium pass cannot be purchased right now; please try again later.'}
-                    </p>
-                </div>
-              </div>
-            ) : paymentRegion === 'international' && !internationalCheckoutReady ? (
-              <div className="subscription-checkout__international-unavailable" role="status" data-testid="status-international-checkout-unavailable">
-                <CircleAlert size={17} aria-hidden="true" />
-                <p>{config?.internationalUnavailableReason || 'International checkout is not available yet. Please use the India offer if it applies to you.'}</p>
-              </div>
-            ) : (
-              <p className="subscription-checkout__fineprint">Your payment is processed securely by Razorpay. Premium access starts only after our server verifies payment.</p>
-            )}
+            <p className="subscription-checkout__fineprint">Razorpay will show the payment methods available for your location. Premium access starts only after our server verifies payment.</p>
 
-            {!isLoaded ? (
-              <div className="subscription-checkout__auth-note" role="status" data-testid="status-auth-loading">Checking your account…</div>
-            ) : !isSignedIn ? (
-              <div className="subscription-checkout__auth-note" data-testid="status-sign-in-required">
-                <span>Sign in to continue to secure payment.</span>
-                <Link
-                  className="subscription-checkout__pay subscription-checkout__sign-in-cta"
-                  href={`/sign-in?redirect_url=${encodeURIComponent(window.location.pathname)}`}
-                  data-testid={paymentRegion === 'india' ? 'link-premium-pass-sign-in' : 'link-international-sign-in'}
+            <>
+                <button
+                  type="button"
+                  className="subscription-checkout__pay"
+                  disabled={!isLoaded || (isSignedIn && !canStartCheckout)}
+                  onClick={() => {
+                    if (!isSignedIn) {
+                      setLocation(`/sign-in?redirect_url=${encodeURIComponent(window.location.pathname)}`);
+                      return;
+                    }
+                    if (paymentRegion === 'india') {
+                      void beginCheckout(selectedIndiaOffer?.durationDays === 14 ? 14 : 7);
+                    } else {
+                      void beginInternationalCheckout();
+                    }
+                  }}
+                  data-testid="button-start-checkout"
+                  aria-label={isSignedIn && canStartCheckout ? 'Continue to Razorpay checkout' : 'Proceed to Pay'}
                 >
-                  Sign in to proceed
-                </Link>
-              </div>
-            ) : paymentRegion === 'india' ? (
-              <button type="button" className="subscription-checkout__pay" disabled={!canStartCheckout || !selectedIndiaOffer} onClick={() => void beginCheckout(selectedIndiaOffer?.durationDays === 14 ? 14 : 7)} data-testid="button-start-checkout" aria-label={checkoutReady ? 'Continue to Razorpay checkout' : 'Checkout unavailable'}>
-                {checkoutBusy ? <LoaderCircle size={17} className="subscription-checkout__spin" /> : <CreditCard size={17} />}
-                {checkoutBusy ? 'Preparing secure checkout' : premiumPass?.hasPremiumAccess ? 'Premium pass active' : checkoutReady ? 'Proceed to Pay' : config?.checkoutAvailable && config.testModeOnly ? 'Live payment on published site' : 'Checkout unavailable'}
-              </button>
-            ) : (
-              <button type="button" className="subscription-checkout__pay subscription-checkout__pay--international" disabled={!internationalCheckoutReady || internationalAmountMinor == null || checkoutBusy || adminAccess || Boolean(premiumPass?.hasPremiumAccess)} onClick={() => void beginInternationalCheckout()} data-testid="button-start-international-checkout" aria-label={internationalCheckoutReady ? 'Continue to international checkout' : 'International checkout unavailable'}>
-                {checkoutBusy ? <LoaderCircle size={17} className="subscription-checkout__spin" /> : <CreditCard size={17} />}
-                {premiumPass?.hasPremiumAccess ? 'Premium pass active' : checkoutBusy ? 'Preparing secure checkout' : internationalCheckoutReady ? 'Proceed to Pay' : 'International checkout unavailable'}
-              </button>
-            )}
+                  {!isLoaded || checkoutBusy
+                    ? <LoaderCircle size={17} className="subscription-checkout__spin" />
+                    : <CreditCard size={17} />}
+                  {!isLoaded
+                    ? 'Checking your account'
+                    : checkoutBusy
+                      ? 'Preparing secure checkout'
+                      : premiumPass?.hasPremiumAccess
+                        ? 'Premium pass active'
+                        : 'Proceed to Pay'}
+                </button>
+                {!isSignedIn && isLoaded && (
+                  <p className="subscription-checkout__availability-hint" role="status" data-testid="status-sign-in-required">
+                    Sign in is required before payment. Continue to sign in, then return here to proceed.
+                  </p>
+                )}
+                {isSignedIn && !selectedCheckoutReady && (
+                  <p className="subscription-checkout__availability-hint" role="status" data-testid="status-checkout-unavailable">
+                    {selectedCheckoutUnavailableReason}
+                  </p>
+                )}
+            </>
             <div className="subscription-checkout__checkout-foot"><ShieldCheck size={14} /> Secure &amp; Encrypted Checkout</div>
-            {paymentRegion === 'india' ? (
-              <details className="subscription-checkout__payment-method-switch">
-                <summary>
-                  International alternative · {internationalAmountMinor == null ? 'price unavailable' : `${formatMoney(internationalAmountMinor, internationalCurrency)} ${internationalCurrency}`} / {config?.internationalDurationDays ?? config?.durationDays ?? 7} days
-                </summary>
-                <button type="button" className="subscription-checkout__payment-region-switch" onClick={() => setPaymentRegionOverride('international')} data-testid="button-switch-international-payment">
-                  Use international checkout
-                </button>
-              </details>
-            ) : (
-              <details className="subscription-checkout__payment-method-switch">
-                <summary>Change payment region</summary>
-                <button type="button" className="subscription-checkout__payment-region-switch" onClick={() => setPaymentRegionOverride('india')} data-testid="button-switch-india-payment">
-                  View India offers in INR
-                </button>
-              </details>
-            )}
           </section>
           )}
 

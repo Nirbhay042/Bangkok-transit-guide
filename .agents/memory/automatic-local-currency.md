@@ -7,6 +7,8 @@ Automatically show hotel prices in the visitor's detected country currency. Do n
 
 Premium pricing must show USD and the visitor's local-currency equivalent. Currency conversion is display-only: keep configured payment amounts and the existing checkout path unchanged unless the user explicitly asks to change billing behavior.
 
-**Why:** The user asked for automatic local hotel prices and both USD and local currency for Premium, but did not ask to change what checkout charges.
+Premium checkout must not ask visitors to choose India versus international pricing. Select the existing INR offer for visitors detected in India; otherwise select the configured international USD/PayPal offer. Never select the checkout region by viewport size, and keep the server-priced payment endpoints and verification intact.
+
+**Why:** The user asked to remove the manual India/international payment choice while preserving the existing country-specific prices; location-based selection avoids changing the amount by device size.
 
 **How to apply:** Resolve country from the hosting country header, then the browser time zone; never treat language preference alone as location. Default to THB if neither identifies a country. Use a cached public reference-rate feed, disclose estimates, and do not persist country, time zone, or IP for currency lookup.

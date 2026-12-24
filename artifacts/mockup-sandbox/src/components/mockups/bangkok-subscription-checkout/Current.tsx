@@ -1,4 +1,4 @@
-import { CircleAlert, Check, CreditCard, Crown, ShieldCheck } from 'lucide-react';
+import { Check, CreditCard, Crown, ShieldCheck } from 'lucide-react';
 import logoUrl from './bangkok-transit-guide-symbol.png';
 import './_group.css';
 
@@ -19,6 +19,7 @@ export function Current() {
           .subscription-checkout__checkout-topline { min-height:26px; padding-bottom:3px; }
           .subscription-checkout__hero { padding:8px 0 0; }
           .subscription-checkout__checkout-brand { gap:9px; font-size:16px; font-weight:800; }
+          .subscription-checkout__home-link { color:inherit; text-decoration:none; }
           .subscription-checkout__brand-logo { width:24px; height:24px; }
           .subscription-checkout__secure-label { color: #0e2240; font-size: 14px; font-weight: 700; }
           .subscription-checkout__checkout-intro h2 { color:#071b38; font-family:"Plus Jakarta Sans","Inter","Noto Sans",system-ui,sans-serif; font-size:clamp(31px,4.2vw,40px); font-weight:800; line-height:1.13; letter-spacing:-.045em; }
@@ -52,6 +53,8 @@ export function Current() {
           .subscription-checkout__method-mark.is-card img { width: 90px; max-width: 90px; height: 26px; }
           .subscription-checkout__method-mark.is-bank img { width: 30px; height: 30px; }
           .subscription-checkout__method-mark.is-paypal img { width: 29px; height: 29px; }
+          .subscription-checkout__method-options--india { width:min(640px,100%); grid-template-columns:repeat(3,minmax(0,1fr)); }
+          .subscription-checkout__status-area,.subscription-checkout__faq,.subscription-checkout__terms { margin-inline:clamp(14px,3.5vw,52px); }
           @media (max-width: 700px) {
             .subscription-checkout-shell .planner-main { padding: 0; }
             .subscription-checkout__checkout-card { padding: 12px clamp(18px,5.5vw,28px) 22px; }
@@ -83,6 +86,7 @@ export function Current() {
             .subscription-checkout__method-options > span { min-height:88px; grid-template-rows:20px auto auto; gap:3px; padding:7px 2px 6px; border-radius:9px; }
             .subscription-checkout__method-options .subscription-checkout__method-mark { min-height:20px; }
             .subscription-checkout__checkout-foot { font-size:clamp(10px,2.8vw,12px); }
+            .subscription-checkout__status-area,.subscription-checkout__faq,.subscription-checkout__terms { margin-inline:14px; }
             .subscription-checkout__method-mark img { max-width: 54px; height: 20px; }
             .subscription-checkout__method-mark.is-card img { width: 70px; max-width: 70px; height: 21px; }
             .subscription-checkout__method-mark.is-bank img { width: 23px; height: 23px; }
@@ -143,10 +147,10 @@ export function Current() {
 
               <div className="subscription-checkout__hero">
                 <div className="subscription-checkout__checkout-topline">
-                  <div className="subscription-checkout__checkout-brand">
+                  <a href="/" className="subscription-checkout__checkout-brand subscription-checkout__home-link" aria-label="Bangkok Transit Guide home">
                     <img className="subscription-checkout__brand-logo" src={logoUrl} alt="" />
                     <span>Bangkok Transit Guide</span>
-                  </div>
+                  </a>
                   <span className="subscription-checkout__secure-label"><ShieldCheck size={16} /> Secure checkout</span>
                 </div>
                 <div className="subscription-checkout__checkout-intro">
@@ -201,41 +205,24 @@ export function Current() {
                 })}
               </div>
 
-              <details className="subscription-checkout__payment-method-switch">
-                <summary>International alternative · $1.99 USD / 7 days</summary>
-                <button type="button" className="subscription-checkout__payment-region-switch">
-                  Use international checkout
-                </button>
-              </details>
-
               <div className="subscription-checkout__payment-choice">
-                <div className="subscription-checkout__payment-method-heading"><h3>Select Payment Method</h3></div>
+                <div className="subscription-checkout__payment-method-heading"><h3>Available payment methods</h3></div>
                 <div className="subscription-checkout__payment-choice-head">
                   <span className="subscription-checkout__payment-choice-icon"><CreditCard size={18} /></span>
                   <span><strong>Razorpay checkout</strong><small>See eligible options after you continue</small></span>
                   <ShieldCheck size={17} aria-hidden="true" />
                 </div>
-                <div className="subscription-checkout__method-options" aria-label="Payment methods shown by Razorpay">
+                <div className="subscription-checkout__method-options subscription-checkout__method-options--india" aria-label="Payment methods shown by Razorpay">
                   <span><b className="subscription-checkout__method-mark is-upi"><img src="/__mockup/images/payment-logos/upi.svg" alt="" /></b><strong>UPI</strong><small>GPay · PhonePe · BHIM</small></span>
                   <span><b className="subscription-checkout__method-mark is-card"><img src="/__mockup/images/payment-logos/cards.svg" alt="" /></b><strong>Cards</strong><small>Visa · Mastercard</small></span>
                   <span><b className="subscription-checkout__method-mark is-bank"><img src="/__mockup/images/payment-logos/net-banking.svg" alt="" /></b><strong>Net Banking</strong><small>Indian banks</small></span>
-                  <span className="is-unavailable" aria-disabled="true"><b className="subscription-checkout__method-mark is-paypal"><img src="/__mockup/images/payment-logos/paypal.svg" alt="" /></b><strong>PayPal</strong><small>Not available</small></span>
                 </div>
-                <p>These options are informational only; Razorpay shows supported methods at checkout. PayPal is not available.</p>
+                <p>Razorpay will show the payment methods enabled for your location at checkout.</p>
               </div>
 
-              <div className="subscription-checkout__unavailable" role="status" data-testid="status-checkout-unavailable">
-                <CircleAlert size={18} aria-hidden="true" />
-                <div>
-                  <strong>Live payment is unavailable in Preview</strong>
-                  <p>This environment is in Razorpay test mode. Use the published Production site to make a real payment.</p>
-                </div>
-              </div>
+              <button type="button" className="subscription-checkout__pay">Proceed to Pay</button>
               <div className="subscription-checkout__auth-note" data-testid="status-sign-in-required">
-                <span>Sign in to continue to secure payment.</span>
-                <button type="button" className="subscription-checkout__pay subscription-checkout__sign-in-cta">
-                  Sign in to proceed
-                </button>
+                <span>Sign in is required before secure payment.</span>
               </div>
               <div className="subscription-checkout__checkout-foot"><ShieldCheck size={14} /> Secure payment · verified access · no automatic renewal</div>
             </section>
