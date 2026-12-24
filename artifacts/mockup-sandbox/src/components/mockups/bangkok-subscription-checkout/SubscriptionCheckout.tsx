@@ -102,7 +102,7 @@ function Skyline() {
 }
 
 export function SubscriptionCheckout() {
-  const [plan, setPlan] = useState<PlanId>("14");
+  const [plan, setPlan] = useState<PlanId>("7");
   const selected = plan === "7";
   return (
     <main className="btg-checkout">
