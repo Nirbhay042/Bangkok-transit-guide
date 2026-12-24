@@ -11,6 +11,25 @@ export function Current() {
   return (
     <div className="planner-shell subscription-checkout-shell" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
       <main className="planner-main" id="main-content">
+        <style>{`
+          .planner-shell.subscription-checkout-shell { background: radial-gradient(ellipse at 50% 28%, #fbfdff 0%, #f3f7fd 58%, #eaf2fc 100%) !important; }
+          .subscription-checkout-shell .planner-main { width: 100%; max-width: none; min-height: 100dvh; margin: 0; padding: 0; background: transparent; }
+          .subscription-checkout { width: 100%; max-width: none; margin: 0; }
+          .subscription-checkout__checkout-card { width: 100%; max-width: none; min-height: 100dvh; margin: 0; padding: 30px clamp(24px, 5vw, 80px) 24px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+          .subscription-checkout__method-options .subscription-checkout__method-mark { display: flex; min-height: 40px; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 0; background: transparent; }
+          .subscription-checkout__method-mark img { display: block; width: auto; max-width: 86px; height: 34px; object-fit: contain; }
+          .subscription-checkout__method-mark.is-card img { max-width: 102px; }
+          .subscription-checkout__method-mark.is-bank img { width: 38px; height: 38px; }
+          .subscription-checkout__method-mark.is-paypal img { width: 34px; height: 38px; }
+          @media (max-width: 700px) {
+            .subscription-checkout-shell .planner-main { padding: 0; }
+            .subscription-checkout__checkout-card { padding: 20px 16px 22px; }
+            .subscription-checkout__method-mark img { max-width: 55px; height: 22px; }
+            .subscription-checkout__method-mark.is-card img { max-width: 76px; }
+            .subscription-checkout__method-mark.is-bank img { width: 25px; height: 25px; }
+            .subscription-checkout__method-mark.is-paypal img { width: 22px; height: 25px; }
+          }
+        `}</style>
         <h1 className="sr-only">Subscribe to unlock your Premium travel experience.</h1>
         <div className="subscription-checkout">
           <div className="subscription-checkout__layout">
@@ -137,10 +156,10 @@ export function Current() {
                   <ShieldCheck size={17} aria-hidden="true" />
                 </div>
                 <div className="subscription-checkout__method-options" aria-label="Payment methods shown by Razorpay">
-                  <span><b className="subscription-checkout__method-mark is-upi">UPI</b><strong>UPI</strong><small>GPay · PhonePe · BHIM</small></span>
-                  <span><b className="subscription-checkout__method-mark is-card">VISA · MC</b><strong>Cards</strong><small>Visa · Mastercard</small></span>
-                  <span><b className="subscription-checkout__method-mark is-bank">BANK</b><strong>Net Banking</strong><small>Indian banks</small></span>
-                  <span className="is-unavailable" aria-disabled="true"><b className="subscription-checkout__method-mark is-paypal">P</b><strong>PayPal</strong><small>Not available</small></span>
+                  <span><b className="subscription-checkout__method-mark is-upi"><img src="/__mockup/images/payment-logos/upi.svg" alt="" /></b><strong>UPI</strong><small>GPay · PhonePe · BHIM</small></span>
+                  <span><b className="subscription-checkout__method-mark is-card"><img src="/__mockup/images/payment-logos/cards.svg" alt="" /></b><strong>Cards</strong><small>Visa · Mastercard</small></span>
+                  <span><b className="subscription-checkout__method-mark is-bank"><img src="/__mockup/images/payment-logos/net-banking.svg" alt="" /></b><strong>Net Banking</strong><small>Indian banks</small></span>
+                  <span className="is-unavailable" aria-disabled="true"><b className="subscription-checkout__method-mark is-paypal"><img src="/__mockup/images/payment-logos/paypal.svg" alt="" /></b><strong>PayPal</strong><small>Not available</small></span>
                 </div>
                 <p>These options are informational only; Razorpay shows supported methods at checkout. PayPal is not available.</p>
               </div>
