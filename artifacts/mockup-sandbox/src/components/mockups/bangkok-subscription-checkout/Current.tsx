@@ -1,10 +1,10 @@
-import { CircleAlert, Check, CreditCard, ShieldCheck } from 'lucide-react';
+import { CircleAlert, Check, CreditCard, Crown, ShieldCheck } from 'lucide-react';
 import logoUrl from './bangkok-transit-guide-symbol.png';
 import './_group.css';
 
 const offers = [
-  { days: 7, price: '₹99', detail: 'A week of easier journeys' },
-  { days: 14, price: '₹149', detail: 'More time to explore' },
+  { days: 7, price: '₹99' },
+  { days: 14, price: '₹149' },
 ];
 
 export function Current() {
@@ -26,6 +26,16 @@ export function Current() {
           .subscription-checkout__plan-copy strong { color:#071b38; font-size:22px; font-weight:800; letter-spacing:-.03em; }
           .subscription-checkout__plan-amount { font-size:39px; font-weight:850; letter-spacing:-.05em; }
           .subscription-checkout__plan-amount small { color:#2f425b; font-size:15px; font-weight:600; }
+          .subscription-checkout__plan-option { display:block; min-height:250px; padding:24px 24px 21px; border:1.5px solid #dbe5f2; border-radius:14px; background:rgba(249,251,255,.86); }
+          .subscription-checkout__plan-option.is-selected { border:2px solid #1652aa; background:#fff; box-shadow:0 8px 22px #134c9e18; }
+          .subscription-checkout__plan-radio { top:24px; right:24px; width:23px; height:23px; }
+          .subscription-checkout__plan-copy { display:flex; flex-direction:column; gap:0; padding:0 8px 0 0; }
+          .subscription-checkout__plan-title-row { display:flex; min-height:32px; align-items:center; gap:9px; margin-bottom:14px; padding-right:32px; }
+          .subscription-checkout__plan-icon--14 { display:grid; width:30px; height:25px; flex:none; place-items:center; color:#d28b15; }
+          .subscription-checkout__plan-amount { display:flex; align-items:baseline; gap:8px; margin:0 0 12px; line-height:1; }
+          .subscription-checkout__plan-access { display:inline-flex; align-self:flex-start; align-items:center; margin:-7px 0 15px; padding:5px 9px; border-radius:999px; background:#edf5ff; color:#315a87; font-size:11px; font-weight:750; line-height:1.3; }
+          .subscription-checkout__plan-benefits { gap:10px; margin:0; }
+          .subscription-checkout__plan-benefits > span { gap:9px; line-height:1.25; white-space:nowrap; }
           .subscription-checkout__plan-benefits > span { color:#1c2f48; font-size:14px; font-weight:600; }
           .subscription-checkout__payment-method-heading h3 { color:#071b38; font-size:21px; font-weight:800; letter-spacing:-.03em; }
           .subscription-checkout__method-options > span { min-height:158px; }
@@ -47,8 +57,16 @@ export function Current() {
             .subscription-checkout__steps { font-size:clamp(10px,2.9vw,13px); }
             .subscription-checkout__steps i { width:26px; height:26px; font-size:12px; }
             .subscription-checkout__plan-copy strong { font-size:clamp(14px,4.2vw,19px); }
+            .subscription-checkout__plan-option { min-height:220px; padding:19px 13px 15px; border-radius:12px; }
+            .subscription-checkout__plan-radio { top:19px; right:13px; width:18px; height:18px; }
+            .subscription-checkout__plan-title-row { min-height:26px; gap:5px; margin-bottom:11px; padding-right:26px; }
+            .subscription-checkout__plan-icon--14 { width:21px; height:19px; }
+            .subscription-checkout__plan-icon--14 svg { width:21px; height:19px; }
             .subscription-checkout__plan-amount { font-size:clamp(25px,7vw,33px); }
             .subscription-checkout__plan-amount small { font-size:clamp(10px,2.9vw,13px); }
+            .subscription-checkout__plan-access { margin:-5px 0 11px; padding:4px 7px; font-size:9px; }
+            .subscription-checkout__plan-benefits { gap:8px; }
+            .subscription-checkout__plan-benefits > span { gap:5px; white-space:normal; }
             .subscription-checkout__plan-benefits > span { font-size:clamp(9px,2.55vw,12px); }
             .subscription-checkout__payment-method-heading h3 { font-size:clamp(14px,4.1vw,18px); }
             .subscription-checkout__method-options > span strong { font-size:clamp(11px,3.1vw,14px); }
@@ -141,7 +159,7 @@ export function Current() {
                 <span>One-time access</span>
               </div>
               <div className="subscription-checkout__plan-options" role="radiogroup" aria-label="Choose Premium pass duration">
-                {offers.map(({ days, price, detail }) => {
+                {offers.map(({ days, price }) => {
                   const selected = days === 7;
                   return (
                     <button
@@ -153,16 +171,17 @@ export function Current() {
                     >
                       <span className="subscription-checkout__plan-radio" aria-hidden="true">{selected && <span />}</span>
                       <span className="subscription-checkout__plan-copy">
-                        <strong>{days}-Day Premium Pass</strong>
-                        <small>{detail}</small>
-                        <span className="subscription-checkout__plan-benefits" role="list" aria-label="Included with Premium">
-                          <span role="listitem"><Check size={12} aria-hidden="true" /> Advanced route planning</span>
-                          <span role="listitem"><Check size={12} aria-hidden="true" /> Ad-free experience</span>
-                          <span role="listitem"><Check size={12} aria-hidden="true" /> Exclusive travel tips</span>
+                        <span className="subscription-checkout__plan-title-row">
+                          {days === 14 && <span className="subscription-checkout__plan-icon--14" aria-hidden="true"><Crown size={26} strokeWidth={2.1} /></span>}
+                          <strong>{days}-day pass</strong>
                         </span>
-                      </span>
-                      <span className="subscription-checkout__plan-amount">
-                        {price}<small>/ {days} days</small>
+                        <span className="subscription-checkout__plan-amount">{price}<small>one-time</small></span>
+                        <span className="subscription-checkout__plan-access">{days} days of Premium access</span>
+                        <span className="subscription-checkout__plan-benefits" role="list" aria-label="Included with Premium">
+                          <span role="listitem"><Check size={15} aria-hidden="true" /> {days === 14 ? 'All Premium routes & maps' : 'Premium routes & maps'}</span>
+                          <span role="listitem"><Check size={15} aria-hidden="true" /> Real-time updates</span>
+                          <span role="listitem"><Check size={15} aria-hidden="true" /> No recurring charge</span>
+                        </span>
                       </span>
                       <span className="subscription-checkout__plan-action">Choose {days} days</span>
                       {days === 14 && <span className="subscription-checkout__popular">Best value</span>}

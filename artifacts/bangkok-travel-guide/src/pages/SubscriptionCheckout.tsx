@@ -11,7 +11,7 @@ import {
   useVerifyPremiumPassCheckout,
 } from '@workspace/api-client-react';
 import type { CurrentPremiumPass, PremiumPassCheckoutSession } from '@workspace/api-client-react';
-import { CalendarClock, Check, CircleAlert, CreditCard, Crown, LoaderCircle, LockKeyhole, Send, ShieldCheck } from 'lucide-react';
+import { CalendarClock, Check, CircleAlert, CreditCard, Crown, LoaderCircle, LockKeyhole, ShieldCheck } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
 import { useAuth } from '../lib/auth-client';
 import { getSafeErrorMessage } from '../lib/connectionStatus';
@@ -660,20 +660,22 @@ export default function SubscriptionCheckout() {
                         <span className="subscription-checkout__plan-radio" aria-hidden="true">{selected && <span />}</span>
                         <span className="subscription-checkout__plan-copy">
                           <span className="subscription-checkout__plan-title-row">
-                            <span className={`subscription-checkout__plan-icon subscription-checkout__plan-icon--${duration}`} aria-hidden="true">
-                              {duration === 7 ? <Send size={24} strokeWidth={2.1} /> : <Crown size={26} strokeWidth={2.1} />}
-                            </span>
-                            <strong data-testid={selected ? 'text-plan-name' : `text-plan-name-${duration}`}>{desktopSubscriptionView ? `${duration}-Day Premium Pass` : offer?.planName || `${duration}-day pass`}</strong>
+                            {duration === 14 && (
+                              <span className="subscription-checkout__plan-icon subscription-checkout__plan-icon--14" aria-hidden="true">
+                                <Crown size={26} strokeWidth={2.1} />
+                              </span>
+                            )}
+                            <strong data-testid={selected ? 'text-plan-name' : `text-plan-name-${duration}`}>{duration}-day pass</strong>
                           </span>
-                          <small>{offer?.planDescription || (duration === 7 ? 'A week of easier journeys' : 'More time to explore')}</small>
                           <span className="subscription-checkout__plan-amount">
                             {offer ? formatMoney(offer.amountMinor, offer.currency) : 'Unavailable'}
-                            {offer && <small>/ {duration} days · one-time</small>}
+                            {offer && <small>one-time</small>}
                           </span>
+                          {offer && <span className="subscription-checkout__plan-access">{duration} days of Premium access</span>}
                           <span className="subscription-checkout__plan-benefits" role="list" aria-label="Included with Premium">
-                            <span role="listitem"><Check size={12} aria-hidden="true" /> Advanced route planning</span>
-                            <span role="listitem"><Check size={12} aria-hidden="true" /> Ad-free experience</span>
-                            <span role="listitem"><Check size={12} aria-hidden="true" /> Exclusive travel tips</span>
+                            <span role="listitem"><Check size={15} aria-hidden="true" /> {duration === 14 ? 'All Premium routes & maps' : 'Premium routes & maps'}</span>
+                            <span role="listitem"><Check size={15} aria-hidden="true" /> Real-time updates</span>
+                            <span role="listitem"><Check size={15} aria-hidden="true" /> No recurring charge</span>
                           </span>
                         </span>
                         <span className="subscription-checkout__plan-action">
