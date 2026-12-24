@@ -15,8 +15,9 @@ export function Current() {
           .planner-shell.subscription-checkout-shell { --pass-ink:#071b38; --pass-copy:#253852; --pass-muted:#5a6d85; --pass-line:#dbe5f2; --pass-blue:#0b62db; background:radial-gradient(circle at 50% 24%,#f6faff 0%,rgba(242,247,254,.92) 48%,#e9f2fc 100%) !important; font-family:"Plus Jakarta Sans","Inter","Noto Sans",system-ui,-apple-system,sans-serif; color:#071b38; }
           .subscription-checkout-shell .planner-main { width: 100%; max-width: none; min-height: 100dvh; margin: 0; padding: 0; background: transparent; }
           .subscription-checkout { width: 100%; max-width: none; margin: 0; }
-          .subscription-checkout__checkout-card { width: 100%; max-width: none; min-height: 100dvh; margin: 0; padding: 30px clamp(32px, 7vw, 112px) 24px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+          .subscription-checkout__checkout-card { width: 100%; max-width: none; min-height: 100dvh; margin: 0; padding: 18px clamp(32px, 7vw, 112px) 24px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
           .subscription-checkout__checkout-topline { min-height:26px; padding-bottom:3px; }
+          .subscription-checkout__hero { padding:8px 0 0; }
           .subscription-checkout__checkout-brand { gap:9px; font-size:16px; font-weight:800; }
           .subscription-checkout__brand-logo { width:24px; height:24px; }
           .subscription-checkout__secure-label { color: #0e2240; font-size: 14px; font-weight: 700; }
@@ -53,7 +54,8 @@ export function Current() {
           .subscription-checkout__method-mark.is-paypal img { width: 29px; height: 29px; }
           @media (max-width: 700px) {
             .subscription-checkout-shell .planner-main { padding: 0; }
-            .subscription-checkout__checkout-card { padding: 20px clamp(18px,5.5vw,28px) 22px; }
+            .subscription-checkout__checkout-card { padding: 12px clamp(18px,5.5vw,28px) 22px; }
+            .subscription-checkout__hero { padding-top:7px; }
             .subscription-checkout__checkout-topline { min-height:22px; padding-bottom:3px; }
             .subscription-checkout__checkout-brand { gap:5px; font-size:clamp(11px,3.2vw,15px); }
             .subscription-checkout__brand-logo { width:20px; height:20px; }

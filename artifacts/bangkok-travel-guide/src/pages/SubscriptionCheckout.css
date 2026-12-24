@@ -1413,6 +1413,8 @@ body:has(.subscription-checkout-shell) .pwa-install-dialog-backdrop { display: n
 
 .subscription-checkout__checkout-topline { min-height: 26px; padding-bottom: 3px; }
 .subscription-checkout__checkout-brand .brand-logo-mark { width: 24px !important; height: 24px !important; }
+.subscription-checkout__checkout-card { padding-top: 18px; }
+.subscription-checkout__hero { padding: 8px 0 0; }
 .subscription-checkout__method-options {
   width: min(640px, 100%);
   gap: 12px;
@@ -1429,6 +1431,8 @@ body:has(.subscription-checkout-shell) .pwa-install-dialog-backdrop { display: n
 @media (max-width: 700px) {
   .subscription-checkout__checkout-topline { min-height: 22px; padding-bottom: 3px; }
   .subscription-checkout__checkout-brand .brand-logo-mark { width: 20px !important; height: 20px !important; }
+  .subscription-checkout__checkout-card { padding-top: 12px; }
+  .subscription-checkout__hero { padding-top: 7px; }
   .subscription-checkout__method-options { width: 100%; gap: 4px; }
   .subscription-checkout__method-options > span {
     min-height: 88px;

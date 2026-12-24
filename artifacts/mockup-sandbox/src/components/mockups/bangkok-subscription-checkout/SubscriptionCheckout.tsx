@@ -75,12 +75,12 @@ export function SubscriptionCheckout() {
       <style>{`
         .btg-checkout{--navy:#071b38;--ink:#253852;--muted:#5a6d85;--blue:#0b62db;--line:#dbe5f2;--sky:#eff5fd;position:relative;isolation:isolate;box-sizing:border-box;width:100%;min-height:100dvh;overflow:hidden;display:block;padding:0;background:radial-gradient(circle at 50% 24%,#f6faff 0%,rgba(242,247,254,.92) 48%,#e9f2fc 100%);color:var(--navy);font-family:"Plus Jakarta Sans","Inter","Noto Sans",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
         .btg-checkout *{box-sizing:border-box}
-        .btg-frame{position:relative;isolation:isolate;overflow:hidden;z-index:1;width:100%;min-height:100dvh;padding:28px clamp(32px,7vw,112px) 26px;border:0;border-radius:0;background:transparent;box-shadow:none;display:flex;flex-direction:column}
+        .btg-frame{position:relative;isolation:isolate;overflow:hidden;z-index:1;width:100%;min-height:100dvh;padding:16px clamp(32px,7vw,112px) 26px;border:0;border-radius:0;background:transparent;box-shadow:none;display:flex;flex-direction:column}
         .btg-frame>:not(.btg-skyline){position:relative;z-index:1}
         .btg-header{display:flex;align-items:center;justify-content:space-between;gap:14px}
         .btg-header{min-height:26px}.btg-brand{display:flex;align-items:center;gap:7px;font-size:16px;font-weight:800;letter-spacing:-.035em;white-space:nowrap}.btg-brand-logo{width:24px;height:24px;flex:none;object-fit:contain}
         .btg-secure{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;white-space:nowrap;color:#0e2240}
-        .btg-hero{text-align:center;margin:14px auto 0}
+        .btg-hero{text-align:center;margin:8px auto 0}
         .btg-hero h1{margin:0;color:var(--navy);font-size:clamp(31px,4.2vw,40px);font-weight:850;line-height:1.13;letter-spacing:-.045em}
         .btg-hero h1 span{display:block}
         .btg-hero p{margin:12px 0 0;color:var(--ink);font-size:18px;line-height:1.45;font-weight:500}
@@ -127,9 +127,9 @@ export function SubscriptionCheckout() {
         .btg-checkout button:focus-visible{outline:3px solid #6fa1d1;outline-offset:3px}
         @media(max-width:700px){
           .btg-checkout{align-items:stretch;padding:0;background:var(--sky)}
-          .btg-frame{width:100%;min-height:100dvh;padding:18px clamp(18px,5.5vw,28px) 21px;border:0;border-radius:0;box-shadow:none}
+          .btg-frame{width:100%;min-height:100dvh;padding:12px clamp(18px,5.5vw,28px) 21px;border:0;border-radius:0;box-shadow:none}
           .btg-header{min-height:22px;gap:8px}.btg-brand{gap:5px;font-size:clamp(11px,3.2vw,15px)}.btg-brand-logo{width:20px;height:20px}.btg-secure{gap:5px;font-size:clamp(10px,2.8vw,13px)}
-          .btg-hero{margin-top:25px}.btg-hero h1{font-size:clamp(26px,7.4vw,36px)}.btg-hero p{font-size:clamp(12px,3.6vw,15px);margin-top:8px}
+          .btg-hero{margin-top:18px}.btg-hero h1{font-size:clamp(26px,7.4vw,36px)}.btg-hero p{font-size:clamp(12px,3.6vw,15px);margin-top:8px}
           .btg-steps{margin:23px auto 25px;width:100%}.btg-step{gap:6px;font-size:clamp(10px,2.9vw,13px)}.btg-step-circle{width:26px;height:26px;font-size:12px}.btg-step-line{min-width:14px;margin:0 7px}
           .btg-plans{gap:10px}.btg-plan{min-height:220px;padding:19px 13px 15px;border-radius:12px}.btg-plan-head{margin-bottom:11px}.btg-plan-title{gap:5px;font-size:clamp(14px,4.2vw,19px)}.btg-crown{width:21px;height:19px}.btg-radio{width:18px;height:18px}.btg-radio i{width:9px;height:9px}.btg-recommended{top:-10px;padding:5px 10px;font-size:8px}
           .btg-price{gap:4px;margin-bottom:13px}.btg-price strong{font-size:clamp(25px,7vw,33px)}.btg-price span{font-size:clamp(10px,2.9vw,13px)}.btg-onetime{font-size:9px;padding:4px 6px;margin-bottom:11px}
