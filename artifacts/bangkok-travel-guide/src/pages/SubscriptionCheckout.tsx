@@ -550,14 +550,10 @@ export default function SubscriptionCheckout() {
               <div className="subscription-checkout__checkout-intro">
                 <p className="subscription-checkout__offer-index">Bangkok, made easier</p>
                 <h2 id="offer-title" data-testid="text-checkout-headline">
-                  {desktopSubscriptionView
-                    ? <><span>Travel Smarter.</span><span className="subscription-checkout__headline-accent">Explore More.</span></>
-                    : 'Subscribe to unlock your Premium travel experience.'}
+                  <span>Travel Smarter.</span><span className="subscription-checkout__headline-accent">Explore More.</span>
                 </h2>
                 <p className="subscription-checkout__description" data-testid="text-plan-description">
-                  {desktopSubscriptionView
-                    ? <>Get premium access for a smoother,<br />easier and better Bangkok experience.</>
-                    : 'Choose your one-time pass and complete payment securely.'}
+                  Get premium access for a smoother,<br />easier and better Bangkok experience.
                 </p>
               </div>
 
