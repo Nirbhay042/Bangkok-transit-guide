@@ -39,42 +39,19 @@ function CrownMark() {
 }
 
 function UpiLogo() {
-  return (
-    <svg viewBox="0 0 100 32" className="btg-logo-upi" role="img" aria-label="UPI">
-      <text x="2" y="25" fontFamily="Arial, sans-serif" fontSize="25" fontWeight="800" fontStyle="italic" fill="#45556d">UPI</text>
-      <path d="M76 6 88 16 76 26" fill="none" stroke="#ee6c24" strokeWidth="5" />
-      <path d="M84 6 96 16 84 26" fill="none" stroke="#4c9b67" strokeWidth="5" />
-    </svg>
-  );
+  return <img src="/__mockup/images/payment-logos/upi.svg" className="btg-logo-upi" alt="" />;
 }
 
 function CardsLogo() {
-  return (
-    <svg viewBox="0 0 130 36" className="btg-logo-cards" role="img" aria-label="Visa and Mastercard">
-      <text x="2" y="25" fontFamily="Arial, sans-serif" fontSize="21" fontWeight="800" fontStyle="italic" fill="#173f86">VISA</text>
-      <circle cx="89" cy="18" r="14" fill="#e53935" />
-      <circle cx="107" cy="18" r="14" fill="#f2a900" fillOpacity=".95" />
-      <path d="M98 7.2a14 14 0 0 1 0 21.6 14 14 0 0 1 0-21.6Z" fill="#ed6b2c" />
-    </svg>
-  );
+  return <img src="/__mockup/images/payment-logos/cards.svg" className="btg-logo-cards" alt="" />;
 }
 
 function BankLogo() {
-  return (
-    <svg viewBox="0 0 44 44" className="btg-logo-bank" role="img" aria-label="Bank transfer">
-      <path d="M4 15 22 5l18 10v3H4v-3Z" fill="#3677c8" />
-      <path d="M7 21h4v13H7zm9 0h4v13h-4zm9 0h4v13h-4zm9 0h4v13h-4zM4 36h36v3H4z" fill="#3677c8" />
-    </svg>
-  );
+  return <img src="/__mockup/images/payment-logos/net-banking.svg" className="btg-logo-bank" alt="" />;
 }
 
 function PaypalLogo() {
-  return (
-    <svg viewBox="0 0 42 42" className="btg-logo-paypal" role="img" aria-label="PayPal, unavailable">
-      <path d="M13 7h14c7 0 10 4 8 10-1.4 5-5 7-11 7h-5l-2 11H8L13 7Z" fill="#173f83" />
-      <path d="M10 11h13c6 0 9 4 7.5 9.5-1.2 4.3-4.2 6.5-9.7 6.5h-4l-2 10H5l5-26Z" fill="#1689d4" />
-    </svg>
-  );
+  return <img src="/__mockup/images/payment-logos/paypal.svg" className="btg-logo-paypal" alt="" />;
 }
 
 function Skyline() {
@@ -107,9 +84,9 @@ export function SubscriptionCheckout() {
   return (
     <main className="btg-checkout">
       <style>{`
-        .btg-checkout{--navy:#071b38;--ink:#253852;--muted:#5a6d85;--blue:#0b62db;--line:#dbe5f2;--sky:#eff5fd;position:relative;isolation:isolate;box-sizing:border-box;width:100%;min-height:100dvh;overflow:hidden;display:flex;justify-content:center;align-items:center;padding:0;background:#e2ecf8;color:var(--navy);font-family:"Plus Jakarta Sans","Trebuchet MS",ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+        .btg-checkout{--navy:#071b38;--ink:#253852;--muted:#5a6d85;--blue:#0b62db;--line:#dbe5f2;--sky:#eff5fd;position:relative;isolation:isolate;box-sizing:border-box;width:100%;min-height:100dvh;overflow:hidden;display:block;padding:0;background:radial-gradient(ellipse at 50% 28%,#fbfdff 0%,#f3f7fd 58%,#eaf2fc 100%);color:var(--navy);font-family:"Plus Jakarta Sans","Trebuchet MS",ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
         .btg-checkout *{box-sizing:border-box}
-        .btg-frame{position:relative;isolation:isolate;overflow:hidden;z-index:1;width:min(837px,100%);min-height:min(1014px,100dvh);padding:28px 50px 28px;border:3px solid #102548;border-radius:7px;background:radial-gradient(circle at 50% 26%,#f8fbff 0,#f3f7fd 50%,#e9f2fc 100%);box-shadow:0 16px 38px rgba(13,35,70,.1);display:flex;flex-direction:column}
+        .btg-frame{position:relative;isolation:isolate;overflow:hidden;z-index:1;width:100%;min-height:100dvh;padding:28px clamp(24px,5vw,80px) 26px;border:0;border-radius:0;background:transparent;box-shadow:none;display:flex;flex-direction:column}
         .btg-frame>:not(.btg-skyline){position:relative;z-index:1}
         .btg-header{display:flex;align-items:center;justify-content:space-between;gap:14px}
         .btg-brand{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800;letter-spacing:-.035em;white-space:nowrap}.btg-train{width:38px;height:38px;flex:none}

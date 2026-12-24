@@ -752,46 +752,25 @@ export default function SubscriptionCheckout() {
               <div className="subscription-checkout__method-options" aria-label="Payment methods shown by Razorpay">
                 <span>
                   <span className="subscription-checkout__method-mark is-upi" aria-hidden="true">
-                    <svg viewBox="0 0 66 22">
-                      <text x="1" y="17.5" fill="#595D64" fontFamily="Arial, sans-serif" fontSize="18.5" fontWeight="800" fontStyle="italic" letterSpacing=".2">UPI</text>
-                      <polygon points="44,3 52,11 44,19 48.2,19 56.2,11 48.2,3" fill="#EA7522" />
-                      <polygon points="49.5,3 57.5,11 49.5,19 53.7,19 61.7,11 53.7,3" fill="#1B9444" />
-                    </svg>
+                    <img src={`${import.meta.env.BASE_URL}payment-logos/upi.svg`} alt="" />
                   </span>
                   <strong>UPI</strong><small>GPay · PhonePe · BHIM</small>
                 </span>
                 <span>
                   <span className="subscription-checkout__method-mark is-card" aria-hidden="true">
-                    <svg viewBox="0 0 46 16"><text x="0" y="14" fill="#153799" fontFamily="Arial, sans-serif" fontSize="15.5" fontWeight="900" fontStyle="italic" letterSpacing="-.4">VISA</text></svg>
-                    <svg viewBox="0 0 30 19">
-                      <circle cx="10.4" cy="9.5" r="8.6" fill="#EB001B" />
-                      <circle cx="19.6" cy="9.5" r="8.6" fill="#F79E1B" fillOpacity=".95" />
-                      <path d="M15 2.25a8.6 8.6 0 0 1 0 14.5 8.6 8.6 0 0 1 0-14.5Z" fill="#FF5F00" />
-                    </svg>
+                    <img src={`${import.meta.env.BASE_URL}payment-logos/cards.svg`} alt="" />
                   </span>
                   <strong>Cards</strong><small>Visa · Mastercard</small>
                 </span>
                 <span>
                   <span className="subscription-checkout__method-mark is-bank" aria-hidden="true">
-                    <svg viewBox="0 0 30 30" fill="none">
-                      <defs><linearGradient id="subscription-checkout-bank-gradient" x1="3" y1="3" x2="27" y2="27" gradientUnits="userSpaceOnUse"><stop stopColor="#3E82D9" /><stop offset="1" stopColor="#1952A8" /></linearGradient></defs>
-                      <path d="M3.5 11.2 15 4l11.5 7.2h-23Z" fill="url(#subscription-checkout-bank-gradient)" />
-                      <rect x="4" y="11.5" width="22" height="2" rx=".5" fill="url(#subscription-checkout-bank-gradient)" />
-                      <rect x="6.5" y="14.5" width="3.1" height="8.5" rx=".4" fill="url(#subscription-checkout-bank-gradient)" />
-                      <rect x="13.45" y="14.5" width="3.1" height="8.5" rx=".4" fill="url(#subscription-checkout-bank-gradient)" />
-                      <rect x="20.4" y="14.5" width="3.1" height="8.5" rx=".4" fill="url(#subscription-checkout-bank-gradient)" />
-                      <rect x="3.5" y="23.6" width="23" height="2.6" rx=".6" fill="url(#subscription-checkout-bank-gradient)" />
-                    </svg>
+                    <img src={`${import.meta.env.BASE_URL}payment-logos/net-banking.svg`} alt="" />
                   </span>
                   <strong>Net Banking</strong><small>Indian banks</small>
                 </span>
                 <span className="is-unavailable" aria-disabled="true">
                   <span className="subscription-checkout__method-mark is-paypal" aria-hidden="true">
-                    <svg viewBox="0 0 28 32" fill="none">
-                      <path d="M8.5 3h9.7c4.2 0 6.5 2.2 5.8 6.2-.9 4.8-4.4 7.3-9 7.3h-3.4l-1.5 8.9H4.6L8.5 3Z" fill="#003087" />
-                      <path d="M12.6 10.2h8.6c3.2 0 5.3 1.7 4.7 5-.8 4.2-3.8 6.4-7.9 6.4h-2.7L14 29h-5l3.6-18.8Z" fill="#009CDE" />
-                      <path d="M12.6 10.2h6.2c-.9 4.1-3.8 6.3-7.2 6.3l1-6.3Z" fill="#012169" opacity=".5" />
-                    </svg>
+                    <img src={`${import.meta.env.BASE_URL}payment-logos/paypal.svg`} alt="" />
                   </span>
                   <strong>PayPal</strong><small>Not available</small>
                 </span>
