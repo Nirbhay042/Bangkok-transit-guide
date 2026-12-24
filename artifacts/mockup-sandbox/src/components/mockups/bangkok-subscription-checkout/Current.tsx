@@ -16,9 +16,9 @@ export function Current() {
           .subscription-checkout-shell .planner-main { width: 100%; max-width: none; min-height: 100dvh; margin: 0; padding: 0; background: transparent; }
           .subscription-checkout { width: 100%; max-width: none; margin: 0; }
           .subscription-checkout__checkout-card { width: 100%; max-width: none; min-height: 100dvh; margin: 0; padding: 30px clamp(32px, 7vw, 112px) 24px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-          .subscription-checkout__checkout-topline { min-height:36px; padding-bottom:6px; }
+          .subscription-checkout__checkout-topline { min-height:30px; padding-bottom:4px; }
           .subscription-checkout__checkout-brand { gap:9px; font-size:16px; font-weight:800; }
-          .subscription-checkout__brand-logo { width:36px; height:36px; }
+          .subscription-checkout__brand-logo { width:30px; height:30px; }
           .subscription-checkout__secure-label { color: #0e2240; font-size: 14px; font-weight: 700; }
           .subscription-checkout__checkout-intro h2 { color:#071b38; font-family:"Plus Jakarta Sans","Inter","Noto Sans",system-ui,sans-serif; font-size:clamp(31px,4.2vw,40px); font-weight:800; line-height:1.13; letter-spacing:-.045em; }
           .subscription-checkout__headline-accent { color:#0b62db; }
@@ -46,16 +46,16 @@ export function Current() {
           .subscription-checkout__method-options > span small { color:#3b4e68; font-size:12px; font-weight:500; }
           .subscription-checkout__checkout-foot { color:#2f425b; font-size:13px; font-weight:600; }
           .subscription-checkout__method-options .subscription-checkout__method-mark { display: flex; min-height: 40px; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 0; background: transparent; }
-          .subscription-checkout__method-mark img { display: block; width: auto; max-width: 86px; height: 34px; object-fit: contain; }
-          .subscription-checkout__method-mark.is-card img { max-width: 102px; }
-          .subscription-checkout__method-mark.is-bank img { width: 38px; height: 38px; }
-          .subscription-checkout__method-mark.is-paypal img { width: 34px; height: 38px; }
+          .subscription-checkout__method-mark img { display: block; width: auto; max-width: 70px; height: 25px; object-fit: contain; }
+          .subscription-checkout__method-mark.is-card img { width: 90px; max-width: 90px; height: 26px; }
+          .subscription-checkout__method-mark.is-bank img { width: 30px; height: 30px; }
+          .subscription-checkout__method-mark.is-paypal img { width: 29px; height: 29px; }
           @media (max-width: 700px) {
             .subscription-checkout-shell .planner-main { padding: 0; }
             .subscription-checkout__checkout-card { padding: 20px clamp(18px,5.5vw,28px) 22px; }
-            .subscription-checkout__checkout-topline { min-height:32px; padding-bottom:6px; }
-            .subscription-checkout__checkout-brand { gap:6px; font-size:clamp(11px,3.2vw,15px); }
-            .subscription-checkout__brand-logo { width:30px; height:30px; }
+            .subscription-checkout__checkout-topline { min-height:26px; padding-bottom:4px; }
+            .subscription-checkout__checkout-brand { gap:5px; font-size:clamp(11px,3.2vw,15px); }
+            .subscription-checkout__brand-logo { width:24px; height:24px; }
             .subscription-checkout__secure-label { font-size:clamp(10px,2.8vw,13px); }
             .subscription-checkout__checkout-intro h2 { font-size:clamp(26px,7.4vw,36px); line-height:1.13; }
             .subscription-checkout__description { font-size:clamp(12px,3.6vw,15px); line-height:1.45; }
@@ -77,10 +77,10 @@ export function Current() {
             .subscription-checkout__method-options > span strong { font-size:clamp(11px,3.1vw,14px); }
             .subscription-checkout__method-options > span small { font-size:clamp(8px,2.35vw,10px); }
             .subscription-checkout__checkout-foot { font-size:clamp(10px,2.8vw,12px); }
-            .subscription-checkout__method-mark img { max-width: 55px; height: 22px; }
-            .subscription-checkout__method-mark.is-card img { max-width: 76px; }
-            .subscription-checkout__method-mark.is-bank img { width: 25px; height: 25px; }
-            .subscription-checkout__method-mark.is-paypal img { width: 22px; height: 25px; }
+            .subscription-checkout__method-mark img { max-width: 54px; height: 20px; }
+            .subscription-checkout__method-mark.is-card img { width: 70px; max-width: 70px; height: 21px; }
+            .subscription-checkout__method-mark.is-bank img { width: 23px; height: 23px; }
+            .subscription-checkout__method-mark.is-paypal img { width: 22px; height: 22px; }
           }
         `}</style>
         <h1 className="sr-only">Subscribe to unlock your Premium travel experience.</h1>

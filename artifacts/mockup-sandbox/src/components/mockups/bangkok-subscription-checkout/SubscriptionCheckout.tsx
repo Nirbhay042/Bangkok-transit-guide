@@ -78,7 +78,7 @@ export function SubscriptionCheckout() {
         .btg-frame{position:relative;isolation:isolate;overflow:hidden;z-index:1;width:100%;min-height:100dvh;padding:28px clamp(32px,7vw,112px) 26px;border:0;border-radius:0;background:transparent;box-shadow:none;display:flex;flex-direction:column}
         .btg-frame>:not(.btg-skyline){position:relative;z-index:1}
         .btg-header{display:flex;align-items:center;justify-content:space-between;gap:14px}
-        .btg-header{min-height:34px}.btg-brand{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:800;letter-spacing:-.035em;white-space:nowrap}.btg-brand-logo{width:34px;height:34px;flex:none;object-fit:contain}
+        .btg-header{min-height:30px}.btg-brand{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;letter-spacing:-.035em;white-space:nowrap}.btg-brand-logo{width:30px;height:30px;flex:none;object-fit:contain}
         .btg-secure{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;white-space:nowrap;color:#0e2240}
         .btg-hero{text-align:center;margin:14px auto 0}
         .btg-hero h1{margin:0;color:var(--navy);font-size:clamp(31px,4.2vw,40px);font-weight:850;line-height:1.13;letter-spacing:-.045em}
@@ -111,7 +111,7 @@ export function SubscriptionCheckout() {
         .btg-payments{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
         .btg-pay-card{min-height:158px;padding:16px 9px 13px;border:1.3px solid #dee7f3;border-radius:13px;background:rgba(255,255,255,.76);display:flex;flex-direction:column;align-items:center;text-align:center;box-shadow:0 3px 10px #0d234608}
         .btg-logo-slot{width:100%;height:41px;margin-bottom:11px;display:flex;align-items:center;justify-content:center}
-        .btg-logo-upi{width:83px;height:31px}.btg-logo-cards{width:112px;height:33px}.btg-logo-bank{width:38px;height:38px}.btg-logo-paypal{width:37px;height:37px}
+        .btg-logo-upi{width:68px;height:25px}.btg-logo-cards{width:90px;height:26px}.btg-logo-bank{width:30px;height:30px}.btg-logo-paypal{width:29px;height:29px}
         .btg-pay-name{font-size:17px;font-weight:850;letter-spacing:-.025em;margin-bottom:5px}
         .btg-pay-detail{font-size:12px;line-height:1.35;color:#3b4e68;font-weight:550}
         .btg-pay-card.unavailable{background:#f6f8fb;border-style:dashed;opacity:.72}
@@ -128,14 +128,14 @@ export function SubscriptionCheckout() {
         @media(max-width:700px){
           .btg-checkout{align-items:stretch;padding:0;background:var(--sky)}
           .btg-frame{width:100%;min-height:100dvh;padding:18px clamp(18px,5.5vw,28px) 21px;border:0;border-radius:0;box-shadow:none}
-          .btg-header{min-height:28px;gap:8px}.btg-brand{gap:6px;font-size:clamp(11px,3.2vw,15px)}.btg-brand-logo{width:28px;height:28px}.btg-secure{gap:5px;font-size:clamp(10px,2.8vw,13px)}
+          .btg-header{min-height:26px;gap:8px}.btg-brand{gap:5px;font-size:clamp(11px,3.2vw,15px)}.btg-brand-logo{width:24px;height:24px}.btg-secure{gap:5px;font-size:clamp(10px,2.8vw,13px)}
           .btg-hero{margin-top:25px}.btg-hero h1{font-size:clamp(26px,7.4vw,36px)}.btg-hero p{font-size:clamp(12px,3.6vw,15px);margin-top:8px}
           .btg-steps{margin:23px auto 25px;width:100%}.btg-step{gap:6px;font-size:clamp(10px,2.9vw,13px)}.btg-step-circle{width:26px;height:26px;font-size:12px}.btg-step-line{min-width:14px;margin:0 7px}
           .btg-plans{gap:10px}.btg-plan{min-height:220px;padding:19px 13px 15px;border-radius:12px}.btg-plan-head{margin-bottom:11px}.btg-plan-title{gap:5px;font-size:clamp(14px,4.2vw,19px)}.btg-crown{width:21px;height:19px}.btg-radio{width:18px;height:18px}.btg-radio i{width:9px;height:9px}.btg-recommended{top:-10px;padding:5px 10px;font-size:8px}
           .btg-price{gap:4px;margin-bottom:13px}.btg-price strong{font-size:clamp(25px,7vw,33px)}.btg-price span{font-size:clamp(10px,2.9vw,13px)}.btg-onetime{font-size:9px;padding:4px 6px;margin-bottom:11px}
           .btg-benefits{gap:8px}.btg-benefits li{gap:5px;font-size:clamp(9px,2.55vw,12px);white-space:normal}.btg-benefits svg{width:12px;height:12px}
           .btg-payment-title{gap:9px;margin:24px 0 14px}.btg-payment-title h2{font-size:clamp(14px,4.1vw,18px)}
-          .btg-payments{gap:7px}.btg-pay-card{min-height:119px;padding:11px 4px 9px;border-radius:10px}.btg-logo-slot{height:29px;margin-bottom:7px}.btg-logo-upi{width:65px;height:25px}.btg-logo-cards{width:83px;height:27px}.btg-logo-bank{width:29px;height:29px}.btg-logo-paypal{width:28px;height:28px}.btg-pay-name{font-size:clamp(11px,3.1vw,14px);margin-bottom:3px}.btg-pay-detail{font-size:clamp(8px,2.35vw,10px)}.btg-unavailable-tag{font-size:7px}
+          .btg-payments{gap:7px}.btg-pay-card{min-height:119px;padding:11px 4px 9px;border-radius:10px}.btg-logo-slot{height:24px;margin-bottom:7px}.btg-logo-upi{width:52px;height:19px}.btg-logo-cards{width:68px;height:20px}.btg-logo-bank{width:23px;height:23px}.btg-logo-paypal{width:22px;height:22px}.btg-pay-name{font-size:clamp(11px,3.1vw,14px);margin-bottom:3px}.btg-pay-detail{font-size:clamp(8px,2.35vw,10px)}.btg-unavailable-tag{font-size:7px}
           .btg-cta-area{padding-top:22px}.btg-cta{min-height:49px;font-size:14px}.btg-foot{font-size:clamp(10px,2.8vw,12px);margin-top:12px}
         }
         @media(max-width:360px){.btg-payments{grid-template-columns:repeat(2,minmax(0,1fr))}.btg-pay-card{min-height:105px}.btg-plan{padding-right:9px;padding-left:9px}.btg-step-line{margin:0 4px}}

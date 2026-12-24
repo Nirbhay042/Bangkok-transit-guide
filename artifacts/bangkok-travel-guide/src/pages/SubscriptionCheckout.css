@@ -1232,10 +1232,11 @@ body:has(.subscription-checkout-shell) .pwa-install-dialog-backdrop { display: n
 .subscription-checkout__method-options > span strong { color: #071b38; font-size: 17px; font-weight: 800; }
 .subscription-checkout__method-options > span small { color: #3b4e68; font-size: 12px; font-weight: 500; }
 .subscription-checkout__method-mark img { height: 31px; }
-.subscription-checkout__method-mark.is-upi img { width: 83px; }
-.subscription-checkout__method-mark.is-card img { width: 112px; height: 33px; }
-.subscription-checkout__method-mark.is-bank img { width: 38px; height: 38px; }
-.subscription-checkout__method-mark.is-paypal img { width: 37px; height: 37px; }
+.subscription-checkout__method-mark img { max-width: 70px; height: 25px; }
+.subscription-checkout__method-mark.is-upi img { width: 68px; }
+.subscription-checkout__method-mark.is-card img { width: 90px; max-width: 90px; height: 26px; }
+.subscription-checkout__method-mark.is-bank img { width: 30px; height: 30px; }
+.subscription-checkout__method-mark.is-paypal img { width: 29px; height: 29px; }
 .subscription-checkout__checkout-foot { color: #2f425b; font-size: 13px; font-weight: 600; }
 
 @media (max-width: 700px) {
@@ -1252,10 +1253,10 @@ body:has(.subscription-checkout-shell) .pwa-install-dialog-backdrop { display: n
   .subscription-checkout__payment-method-heading h3 { font-size: clamp(14px, 4.1vw, 18px); }
   .subscription-checkout__method-options > span strong { font-size: clamp(11px, 3.1vw, 14px); }
   .subscription-checkout__method-options > span small { font-size: clamp(8px, 2.35vw, 10px); }
-  .subscription-checkout__method-mark img { width: auto; max-width: 65px; height: 25px; }
-  .subscription-checkout__method-mark.is-card img { max-width: 83px; height: 27px; }
-  .subscription-checkout__method-mark.is-bank img { width: 29px; height: 29px; }
-  .subscription-checkout__method-mark.is-paypal img { width: 28px; height: 28px; }
+  .subscription-checkout__method-mark img { width: auto; max-width: 54px; height: 20px; }
+  .subscription-checkout__method-mark.is-card img { max-width: 70px; height: 21px; }
+  .subscription-checkout__method-mark.is-bank img { width: 23px; height: 23px; }
+  .subscription-checkout__method-mark.is-paypal img { width: 22px; height: 22px; }
   .subscription-checkout__checkout-foot { font-size: clamp(10px, 2.8vw, 12px); }
 }
 
@@ -1388,15 +1389,15 @@ body:has(.subscription-checkout-shell) .pwa-install-dialog-backdrop { display: n
   .subscription-checkout__international-plan .subscription-checkout__plan-amount small { font-size: 7px; }
 }
 
-.subscription-checkout__checkout-topline { min-height: 36px; padding-bottom: 6px; }
+.subscription-checkout__checkout-topline { min-height: 30px; padding-bottom: 4px; }
 .subscription-checkout__checkout-brand .transit-brand-lockup {
   flex-direction: row;
   align-items: center;
   gap: 9px;
 }
 .subscription-checkout__checkout-brand .brand-logo-mark {
-  width: 36px !important;
-  height: 36px !important;
+  width: 30px !important;
+  height: 30px !important;
 }
 .subscription-checkout__checkout-brand .transit-brand-name {
   color: #071b38;
@@ -1404,8 +1405,8 @@ body:has(.subscription-checkout-shell) .pwa-install-dialog-backdrop { display: n
   letter-spacing: -.025em;
 }
 @media (max-width: 700px) {
-  .subscription-checkout__checkout-topline { min-height: 32px; padding-bottom: 6px; }
-  .subscription-checkout__checkout-brand .brand-logo-mark { width: 30px !important; height: 30px !important; }
+  .subscription-checkout__checkout-topline { min-height: 26px; padding-bottom: 4px; }
+  .subscription-checkout__checkout-brand .brand-logo-mark { width: 24px !important; height: 24px !important; }
   .subscription-checkout__checkout-brand .transit-brand-lockup { gap: 6px; }
   .subscription-checkout__checkout-brand .transit-brand-name { font-size: clamp(11px, 3.2vw, 15px); }
 }
