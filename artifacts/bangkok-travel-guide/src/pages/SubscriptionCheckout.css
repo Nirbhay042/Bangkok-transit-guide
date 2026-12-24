@@ -1387,3 +1387,25 @@ body:has(.subscription-checkout-shell) .pwa-install-dialog-backdrop { display: n
   .subscription-checkout__international-plan .subscription-checkout__plan-amount { font-size: 17px; }
   .subscription-checkout__international-plan .subscription-checkout__plan-amount small { font-size: 7px; }
 }
+
+.subscription-checkout__checkout-topline { min-height: 36px; padding-bottom: 6px; }
+.subscription-checkout__checkout-brand .transit-brand-lockup {
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+}
+.subscription-checkout__checkout-brand .brand-logo-mark {
+  width: 36px !important;
+  height: 36px !important;
+}
+.subscription-checkout__checkout-brand .transit-brand-name {
+  color: #071b38;
+  font: 800 16px/1 var(--app-font-sans);
+  letter-spacing: -.025em;
+}
+@media (max-width: 700px) {
+  .subscription-checkout__checkout-topline { min-height: 32px; padding-bottom: 6px; }
+  .subscription-checkout__checkout-brand .brand-logo-mark { width: 30px !important; height: 30px !important; }
+  .subscription-checkout__checkout-brand .transit-brand-lockup { gap: 6px; }
+  .subscription-checkout__checkout-brand .transit-brand-name { font-size: clamp(11px, 3.2vw, 15px); }
+}

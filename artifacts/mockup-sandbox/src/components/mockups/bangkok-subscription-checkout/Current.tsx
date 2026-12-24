@@ -16,7 +16,9 @@ export function Current() {
           .subscription-checkout-shell .planner-main { width: 100%; max-width: none; min-height: 100dvh; margin: 0; padding: 0; background: transparent; }
           .subscription-checkout { width: 100%; max-width: none; margin: 0; }
           .subscription-checkout__checkout-card { width: 100%; max-width: none; min-height: 100dvh; margin: 0; padding: 30px clamp(32px, 7vw, 112px) 24px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-          .subscription-checkout__checkout-brand { font-size: 16px; font-weight: 800; }
+          .subscription-checkout__checkout-topline { min-height:36px; padding-bottom:6px; }
+          .subscription-checkout__checkout-brand { gap:9px; font-size:16px; font-weight:800; }
+          .subscription-checkout__brand-logo { width:36px; height:36px; }
           .subscription-checkout__secure-label { color: #0e2240; font-size: 14px; font-weight: 700; }
           .subscription-checkout__checkout-intro h2 { color:#071b38; font-family:"Plus Jakarta Sans","Inter","Noto Sans",system-ui,sans-serif; font-size:clamp(31px,4.2vw,40px); font-weight:800; line-height:1.13; letter-spacing:-.045em; }
           .subscription-checkout__headline-accent { color:#0b62db; }
@@ -51,7 +53,9 @@ export function Current() {
           @media (max-width: 700px) {
             .subscription-checkout-shell .planner-main { padding: 0; }
             .subscription-checkout__checkout-card { padding: 20px clamp(18px,5.5vw,28px) 22px; }
-            .subscription-checkout__checkout-brand { font-size:clamp(11px,3.2vw,15px); }
+            .subscription-checkout__checkout-topline { min-height:32px; padding-bottom:6px; }
+            .subscription-checkout__checkout-brand { gap:6px; font-size:clamp(11px,3.2vw,15px); }
+            .subscription-checkout__brand-logo { width:30px; height:30px; }
             .subscription-checkout__secure-label { font-size:clamp(10px,2.8vw,13px); }
             .subscription-checkout__checkout-intro h2 { font-size:clamp(26px,7.4vw,36px); line-height:1.13; }
             .subscription-checkout__description { font-size:clamp(12px,3.6vw,15px); line-height:1.45; }

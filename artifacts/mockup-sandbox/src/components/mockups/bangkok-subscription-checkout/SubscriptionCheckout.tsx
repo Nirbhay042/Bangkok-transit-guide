@@ -1,21 +1,10 @@
 import { useState } from "react";
+import brandLogoUrl from "./bangkok-transit-guide-symbol.png";
 
 type PlanId = "7" | "14";
 
 function CheckMark() {
   return <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m2.5 8.5 3.7 3.6 7.3-8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
-}
-
-function TrainMark() {
-  return (
-    <svg className="btg-train" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-      <rect x="6" y="3.5" width="24" height="23.5" rx="6" fill="#081E3E" />
-      <rect x="13" y="5.2" width="10" height="1.5" rx=".75" fill="#EFF5FD" />
-      <rect x="9.5" y="8" width="17" height="9.5" rx="2.3" fill="#EFF5FD" />
-      <circle cx="12.5" cy="22.1" r="2.1" fill="#EFF5FD" /><circle cx="23.5" cy="22.1" r="2.1" fill="#EFF5FD" />
-      <path d="m12.5 27.5-4 5m15-5 4 5M10.5 30.2h15.1" stroke="#081E3E" strokeWidth="2.4" strokeLinecap="round" />
-    </svg>
-  );
 }
 
 function LockMark({ small = false }: { small?: boolean }) {
@@ -89,9 +78,9 @@ export function SubscriptionCheckout() {
         .btg-frame{position:relative;isolation:isolate;overflow:hidden;z-index:1;width:100%;min-height:100dvh;padding:28px clamp(32px,7vw,112px) 26px;border:0;border-radius:0;background:transparent;box-shadow:none;display:flex;flex-direction:column}
         .btg-frame>:not(.btg-skyline){position:relative;z-index:1}
         .btg-header{display:flex;align-items:center;justify-content:space-between;gap:14px}
-        .btg-brand{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800;letter-spacing:-.035em;white-space:nowrap}.btg-train{width:38px;height:38px;flex:none}
+        .btg-header{min-height:34px}.btg-brand{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:800;letter-spacing:-.035em;white-space:nowrap}.btg-brand-logo{width:34px;height:34px;flex:none;object-fit:contain}
         .btg-secure{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;white-space:nowrap;color:#0e2240}
-        .btg-hero{text-align:center;margin:18px auto 0}
+        .btg-hero{text-align:center;margin:14px auto 0}
         .btg-hero h1{margin:0;color:var(--navy);font-size:clamp(31px,4.2vw,40px);font-weight:850;line-height:1.13;letter-spacing:-.045em}
         .btg-hero h1 span{display:block}
         .btg-hero p{margin:12px 0 0;color:var(--ink);font-size:18px;line-height:1.45;font-weight:500}
@@ -139,7 +128,7 @@ export function SubscriptionCheckout() {
         @media(max-width:700px){
           .btg-checkout{align-items:stretch;padding:0;background:var(--sky)}
           .btg-frame{width:100%;min-height:100dvh;padding:18px clamp(18px,5.5vw,28px) 21px;border:0;border-radius:0;box-shadow:none}
-          .btg-header{gap:8px}.btg-brand{gap:6px;font-size:clamp(11px,3.2vw,15px)}.btg-train{width:30px;height:30px}.btg-secure{gap:5px;font-size:clamp(10px,2.8vw,13px)}
+          .btg-header{min-height:28px;gap:8px}.btg-brand{gap:6px;font-size:clamp(11px,3.2vw,15px)}.btg-brand-logo{width:28px;height:28px}.btg-secure{gap:5px;font-size:clamp(10px,2.8vw,13px)}
           .btg-hero{margin-top:25px}.btg-hero h1{font-size:clamp(26px,7.4vw,36px)}.btg-hero p{font-size:clamp(12px,3.6vw,15px);margin-top:8px}
           .btg-steps{margin:23px auto 25px;width:100%}.btg-step{gap:6px;font-size:clamp(10px,2.9vw,13px)}.btg-step-circle{width:26px;height:26px;font-size:12px}.btg-step-line{min-width:14px;margin:0 7px}
           .btg-plans{gap:10px}.btg-plan{min-height:220px;padding:19px 13px 15px;border-radius:12px}.btg-plan-head{margin-bottom:11px}.btg-plan-title{gap:5px;font-size:clamp(14px,4.2vw,19px)}.btg-crown{width:21px;height:19px}.btg-radio{width:18px;height:18px}.btg-radio i{width:9px;height:9px}.btg-recommended{top:-10px;padding:5px 10px;font-size:8px}
@@ -155,7 +144,7 @@ export function SubscriptionCheckout() {
       <section className="btg-frame" aria-label="Bangkok Transit Guide secure checkout">
         <Skyline />
         <header className="btg-header">
-          <div className="btg-brand"><TrainMark /><span>Bangkok Transit Guide</span></div>
+          <div className="btg-brand"><img className="btg-brand-logo" src={brandLogoUrl} alt="" /><span>Bangkok Transit Guide</span></div>
           <div className="btg-secure"><LockMark /><span>Secure Checkout</span></div>
         </header>
         <section className="btg-hero">

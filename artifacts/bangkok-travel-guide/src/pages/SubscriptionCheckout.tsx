@@ -13,6 +13,7 @@ import {
 import type { CurrentPremiumPass, PremiumPassCheckoutSession } from '@workspace/api-client-react';
 import { CalendarClock, Check, CircleAlert, CreditCard, Crown, LoaderCircle, LockKeyhole, ShieldCheck } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
+import { TransitBrandLockup } from '../components/TransitBrandMark';
 import { useAuth } from '../lib/auth-client';
 import { getSafeErrorMessage } from '../lib/connectionStatus';
 import { useLocalCurrency } from '../lib/currencyDisplay';
@@ -589,15 +590,7 @@ export default function SubscriptionCheckout() {
               <div className="subscription-checkout__scene" aria-hidden="true"><BangkokNightScene /></div>
               <div className="subscription-checkout__checkout-topline">
                 <div className="subscription-checkout__checkout-brand">
-                  <svg className="subscription-checkout__brand-logo" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-                    <rect x="8" y="5" width="24" height="27" rx="7" fill="#0B2548" />
-                    <path d="M14 11h12v11H14z" fill="#F6FAFF" />
-                    <path d="M17 8h6" stroke="#91C6F4" strokeWidth="2" strokeLinecap="round" />
-                    <circle cx="14" cy="28" r="2.1" fill="#91C6F4" />
-                    <circle cx="26" cy="28" r="2.1" fill="#91C6F4" />
-                    <path d="M12 35l3-4m13 4-3-4" stroke="#0B2548" strokeWidth="2.4" strokeLinecap="round" />
-                  </svg>
-                  <span>Bangkok Transit Guide</span>
+                    <TransitBrandLockup siteName="Bangkok Transit Guide" />
                 </div>
                 <span className="subscription-checkout__secure-label"><LockKeyhole size={16} /> Secure Checkout</span>
               </div>
