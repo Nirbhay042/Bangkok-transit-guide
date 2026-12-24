@@ -84,7 +84,7 @@ export function SubscriptionCheckout() {
   return (
     <main className="btg-checkout">
       <style>{`
-        .btg-checkout{--navy:#071b38;--ink:#253852;--muted:#5a6d85;--blue:#0b62db;--line:#dbe5f2;--sky:#eff5fd;position:relative;isolation:isolate;box-sizing:border-box;width:100%;min-height:100dvh;overflow:hidden;display:block;padding:0;background:radial-gradient(ellipse at 50% 28%,#fbfdff 0%,#f3f7fd 58%,#eaf2fc 100%);color:var(--navy);font-family:"Plus Jakarta Sans","Trebuchet MS",ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+        .btg-checkout{--navy:#071b38;--ink:#253852;--muted:#5a6d85;--blue:#0b62db;--line:#dbe5f2;--sky:#eff5fd;position:relative;isolation:isolate;box-sizing:border-box;width:100%;min-height:100dvh;overflow:hidden;display:block;padding:0;background:radial-gradient(circle at 50% 24%,#f6faff 0%,rgba(242,247,254,.92) 48%,#e9f2fc 100%);color:var(--navy);font-family:"Plus Jakarta Sans","Inter","Noto Sans",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
         .btg-checkout *{box-sizing:border-box}
         .btg-frame{position:relative;isolation:isolate;overflow:hidden;z-index:1;width:100%;min-height:100dvh;padding:28px clamp(24px,5vw,80px) 26px;border:0;border-radius:0;background:transparent;box-shadow:none;display:flex;flex-direction:column}
         .btg-frame>:not(.btg-skyline){position:relative;z-index:1}

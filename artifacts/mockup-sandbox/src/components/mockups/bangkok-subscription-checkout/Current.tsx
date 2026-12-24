@@ -9,13 +9,29 @@ const offers = [
 
 export function Current() {
   return (
-    <div className="planner-shell subscription-checkout-shell" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+    <div className="planner-shell subscription-checkout-shell" style={{ fontFamily: '"Plus Jakarta Sans", "Inter", "Noto Sans", system-ui, sans-serif' }}>
       <main className="planner-main" id="main-content">
         <style>{`
-          .planner-shell.subscription-checkout-shell { background: radial-gradient(ellipse at 50% 28%, #fbfdff 0%, #f3f7fd 58%, #eaf2fc 100%) !important; }
+          .planner-shell.subscription-checkout-shell { --pass-ink:#071b38; --pass-copy:#253852; --pass-muted:#5a6d85; --pass-line:#dbe5f2; --pass-blue:#0b62db; background:radial-gradient(circle at 50% 24%,#f6faff 0%,rgba(242,247,254,.92) 48%,#e9f2fc 100%) !important; font-family:"Plus Jakarta Sans","Inter","Noto Sans",system-ui,-apple-system,sans-serif; color:#071b38; }
           .subscription-checkout-shell .planner-main { width: 100%; max-width: none; min-height: 100dvh; margin: 0; padding: 0; background: transparent; }
           .subscription-checkout { width: 100%; max-width: none; margin: 0; }
           .subscription-checkout__checkout-card { width: 100%; max-width: none; min-height: 100dvh; margin: 0; padding: 30px clamp(24px, 5vw, 80px) 24px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+          .subscription-checkout__checkout-brand { font-size: 16px; font-weight: 800; }
+          .subscription-checkout__secure-label { color: #0e2240; font-size: 14px; font-weight: 700; }
+          .subscription-checkout__checkout-intro h2 { color:#071b38; font-family:"Plus Jakarta Sans","Inter","Noto Sans",system-ui,sans-serif; font-size:clamp(31px,4.2vw,40px); font-weight:800; line-height:1.13; letter-spacing:-.045em; }
+          .subscription-checkout__headline-accent { color:#0b62db; }
+          .subscription-checkout__description { color:#253852; font-size:18px; font-weight:500; line-height:1.45; }
+          .subscription-checkout__steps { color:#5a6d85; font-size:15px; }
+          .subscription-checkout__steps i { width:36px; height:36px; font-size:16px; }
+          .subscription-checkout__plan-copy strong { color:#071b38; font-size:22px; font-weight:800; letter-spacing:-.03em; }
+          .subscription-checkout__plan-amount { font-size:39px; font-weight:850; letter-spacing:-.05em; }
+          .subscription-checkout__plan-amount small { color:#2f425b; font-size:15px; font-weight:600; }
+          .subscription-checkout__plan-benefits > span { color:#1c2f48; font-size:14px; font-weight:600; }
+          .subscription-checkout__payment-method-heading h3 { color:#071b38; font-size:21px; font-weight:800; letter-spacing:-.03em; }
+          .subscription-checkout__method-options > span { min-height:158px; }
+          .subscription-checkout__method-options > span strong { color:#071b38; font-size:17px; font-weight:800; }
+          .subscription-checkout__method-options > span small { color:#3b4e68; font-size:12px; font-weight:500; }
+          .subscription-checkout__checkout-foot { color:#2f425b; font-size:13px; font-weight:600; }
           .subscription-checkout__method-options .subscription-checkout__method-mark { display: flex; min-height: 40px; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 0; background: transparent; }
           .subscription-checkout__method-mark img { display: block; width: auto; max-width: 86px; height: 34px; object-fit: contain; }
           .subscription-checkout__method-mark.is-card img { max-width: 102px; }
@@ -24,6 +40,20 @@ export function Current() {
           @media (max-width: 700px) {
             .subscription-checkout-shell .planner-main { padding: 0; }
             .subscription-checkout__checkout-card { padding: 20px 16px 22px; }
+            .subscription-checkout__checkout-brand { font-size:clamp(11px,3.2vw,15px); }
+            .subscription-checkout__secure-label { font-size:clamp(10px,2.8vw,13px); }
+            .subscription-checkout__checkout-intro h2 { font-size:clamp(26px,7.4vw,36px); line-height:1.13; }
+            .subscription-checkout__description { font-size:clamp(12px,3.6vw,15px); line-height:1.45; }
+            .subscription-checkout__steps { font-size:clamp(10px,2.9vw,13px); }
+            .subscription-checkout__steps i { width:26px; height:26px; font-size:12px; }
+            .subscription-checkout__plan-copy strong { font-size:clamp(14px,4.2vw,19px); }
+            .subscription-checkout__plan-amount { font-size:clamp(25px,7vw,33px); }
+            .subscription-checkout__plan-amount small { font-size:clamp(10px,2.9vw,13px); }
+            .subscription-checkout__plan-benefits > span { font-size:clamp(9px,2.55vw,12px); }
+            .subscription-checkout__payment-method-heading h3 { font-size:clamp(14px,4.1vw,18px); }
+            .subscription-checkout__method-options > span strong { font-size:clamp(11px,3.1vw,14px); }
+            .subscription-checkout__method-options > span small { font-size:clamp(8px,2.35vw,10px); }
+            .subscription-checkout__checkout-foot { font-size:clamp(10px,2.8vw,12px); }
             .subscription-checkout__method-mark img { max-width: 55px; height: 22px; }
             .subscription-checkout__method-mark.is-card img { max-width: 76px; }
             .subscription-checkout__method-mark.is-bank img { width: 25px; height: 25px; }
