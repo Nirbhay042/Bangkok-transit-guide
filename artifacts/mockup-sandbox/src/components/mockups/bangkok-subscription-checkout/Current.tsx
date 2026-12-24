@@ -16,9 +16,9 @@ export function Current() {
           .subscription-checkout-shell .planner-main { width: 100%; max-width: none; min-height: 100dvh; margin: 0; padding: 0; background: transparent; }
           .subscription-checkout { width: 100%; max-width: none; margin: 0; }
           .subscription-checkout__checkout-card { width: 100%; max-width: none; min-height: 100dvh; margin: 0; padding: 30px clamp(32px, 7vw, 112px) 24px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-          .subscription-checkout__checkout-topline { min-height:30px; padding-bottom:4px; }
+          .subscription-checkout__checkout-topline { min-height:26px; padding-bottom:3px; }
           .subscription-checkout__checkout-brand { gap:9px; font-size:16px; font-weight:800; }
-          .subscription-checkout__brand-logo { width:30px; height:30px; }
+          .subscription-checkout__brand-logo { width:24px; height:24px; }
           .subscription-checkout__secure-label { color: #0e2240; font-size: 14px; font-weight: 700; }
           .subscription-checkout__checkout-intro h2 { color:#071b38; font-family:"Plus Jakarta Sans","Inter","Noto Sans",system-ui,sans-serif; font-size:clamp(31px,4.2vw,40px); font-weight:800; line-height:1.13; letter-spacing:-.045em; }
           .subscription-checkout__headline-accent { color:#0b62db; }
@@ -41,11 +41,12 @@ export function Current() {
           .subscription-checkout__plan-options { width:min(680px,100%); margin-inline:auto; }
           .subscription-checkout__plan-benefits > span { color:#1c2f48; font-size:14px; font-weight:600; }
           .subscription-checkout__payment-method-heading h3 { color:#071b38; font-size:21px; font-weight:800; letter-spacing:-.03em; }
-          .subscription-checkout__method-options > span { min-height:158px; }
+          .subscription-checkout__method-options { width:min(640px,100%); gap:12px; margin-inline:auto; }
+          .subscription-checkout__method-options > span { min-height:128px; grid-template-rows:30px auto auto; gap:5px; padding:12px 8px 10px; border-radius:12px; }
           .subscription-checkout__method-options > span strong { color:#071b38; font-size:17px; font-weight:800; }
           .subscription-checkout__method-options > span small { color:#3b4e68; font-size:12px; font-weight:500; }
           .subscription-checkout__checkout-foot { color:#2f425b; font-size:13px; font-weight:600; }
-          .subscription-checkout__method-options .subscription-checkout__method-mark { display: flex; min-height: 40px; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 0; background: transparent; }
+          .subscription-checkout__method-options .subscription-checkout__method-mark { display: flex; min-height: 30px; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 0; background: transparent; }
           .subscription-checkout__method-mark img { display: block; width: auto; max-width: 70px; height: 25px; object-fit: contain; }
           .subscription-checkout__method-mark.is-card img { width: 90px; max-width: 90px; height: 26px; }
           .subscription-checkout__method-mark.is-bank img { width: 30px; height: 30px; }
@@ -53,9 +54,9 @@ export function Current() {
           @media (max-width: 700px) {
             .subscription-checkout-shell .planner-main { padding: 0; }
             .subscription-checkout__checkout-card { padding: 20px clamp(18px,5.5vw,28px) 22px; }
-            .subscription-checkout__checkout-topline { min-height:26px; padding-bottom:4px; }
+            .subscription-checkout__checkout-topline { min-height:22px; padding-bottom:3px; }
             .subscription-checkout__checkout-brand { gap:5px; font-size:clamp(11px,3.2vw,15px); }
-            .subscription-checkout__brand-logo { width:24px; height:24px; }
+            .subscription-checkout__brand-logo { width:20px; height:20px; }
             .subscription-checkout__secure-label { font-size:clamp(10px,2.8vw,13px); }
             .subscription-checkout__checkout-intro h2 { font-size:clamp(26px,7.4vw,36px); line-height:1.13; }
             .subscription-checkout__description { font-size:clamp(12px,3.6vw,15px); line-height:1.45; }
@@ -76,6 +77,9 @@ export function Current() {
             .subscription-checkout__payment-method-heading h3 { font-size:clamp(14px,4.1vw,18px); }
             .subscription-checkout__method-options > span strong { font-size:clamp(11px,3.1vw,14px); }
             .subscription-checkout__method-options > span small { font-size:clamp(8px,2.35vw,10px); }
+            .subscription-checkout__method-options { width:100%; gap:4px; }
+            .subscription-checkout__method-options > span { min-height:88px; grid-template-rows:20px auto auto; gap:3px; padding:7px 2px 6px; border-radius:9px; }
+            .subscription-checkout__method-options .subscription-checkout__method-mark { min-height:20px; }
             .subscription-checkout__checkout-foot { font-size:clamp(10px,2.8vw,12px); }
             .subscription-checkout__method-mark img { max-width: 54px; height: 20px; }
             .subscription-checkout__method-mark.is-card img { width: 70px; max-width: 70px; height: 21px; }

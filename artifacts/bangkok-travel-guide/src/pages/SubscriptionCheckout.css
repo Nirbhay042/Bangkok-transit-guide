@@ -1410,3 +1410,32 @@ body:has(.subscription-checkout-shell) .pwa-install-dialog-backdrop { display: n
   .subscription-checkout__checkout-brand .transit-brand-lockup { gap: 6px; }
   .subscription-checkout__checkout-brand .transit-brand-name { font-size: clamp(11px, 3.2vw, 15px); }
 }
+
+.subscription-checkout__checkout-topline { min-height: 26px; padding-bottom: 3px; }
+.subscription-checkout__checkout-brand .brand-logo-mark { width: 24px !important; height: 24px !important; }
+.subscription-checkout__method-options {
+  width: min(640px, 100%);
+  gap: 12px;
+  margin-inline: auto;
+}
+.subscription-checkout__method-options > span {
+  min-height: 128px;
+  grid-template-rows: 30px auto auto;
+  gap: 5px;
+  padding: 12px 8px 10px;
+  border-radius: 12px;
+}
+.subscription-checkout__method-options .subscription-checkout__method-mark { min-height: 30px; }
+@media (max-width: 700px) {
+  .subscription-checkout__checkout-topline { min-height: 22px; padding-bottom: 3px; }
+  .subscription-checkout__checkout-brand .brand-logo-mark { width: 20px !important; height: 20px !important; }
+  .subscription-checkout__method-options { width: 100%; gap: 4px; }
+  .subscription-checkout__method-options > span {
+    min-height: 88px;
+    grid-template-rows: 20px auto auto;
+    gap: 3px;
+    padding: 7px 2px 6px;
+    border-radius: 9px;
+  }
+  .subscription-checkout__method-options .subscription-checkout__method-mark { min-height: 20px; }
+}
