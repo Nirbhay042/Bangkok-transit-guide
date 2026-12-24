@@ -17,6 +17,7 @@ import { useAuth } from '../lib/auth-client';
 import { getSafeErrorMessage } from '../lib/connectionStatus';
 import { useLocalCurrency } from '../lib/currencyDisplay';
 import './SubscriptionCheckout.css';
+import './SubscriptionCheckoutNight.css';
 
 type RazorpaySuccess = {
   razorpay_payment_id: string;
@@ -89,6 +90,162 @@ function formatDate(value: string | null | undefined) {
 
 function errorMessage(error: unknown, fallback: string) {
   return getSafeErrorMessage(error, fallback);
+}
+
+function BangkokNightScene() {
+  return (
+    <svg className="subscription-checkout__scene-svg" viewBox="0 0 513 420" preserveAspectRatio="xMaxYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="subscription-pass-sky-grad" x1="0%" y1="0%" x2="100%" y2="75%">
+          <stop offset="0%" stopColor="#041c44" />
+          <stop offset="42%" stopColor="#193b71" />
+          <stop offset="72%" stopColor="#4e6a9c" />
+          <stop offset="100%" stopColor="#6e86b2" />
+        </linearGradient>
+        <radialGradient id="subscription-pass-sunset-glow" cx="76%" cy="38%" r="42%">
+          <stop offset="0%" stopColor="#f2b272" stopOpacity=".72" />
+          <stop offset="38%" stopColor="#b87e6e" stopOpacity=".45" />
+          <stop offset="74%" stopColor="#3c5280" stopOpacity=".18" />
+          <stop offset="100%" stopColor="#0a244f" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="subscription-pass-gold-temple" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#ffe089" />
+          <stop offset="38%" stopColor="#f3a938" />
+          <stop offset="78%" stopColor="#b86b1a" />
+          <stop offset="100%" stopColor="#5e3310" />
+        </linearGradient>
+        <radialGradient id="subscription-pass-spire-halo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#ffba52" stopOpacity=".38" />
+          <stop offset="100%" stopColor="#ffba52" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="subscription-pass-train-white" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#e5edf7" />
+          <stop offset="55%" stopColor="#cdd8e8" />
+          <stop offset="100%" stopColor="#9fb1c9" />
+        </linearGradient>
+        <linearGradient id="subscription-pass-train-side" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#17335c" />
+          <stop offset="40%" stopColor="#7c93b5" />
+          <stop offset="100%" stopColor="#d8e3f0" />
+        </linearGradient>
+        <linearGradient id="subscription-pass-windshield" x1="15%" y1="0%" x2="85%" y2="100%">
+          <stop offset="0%" stopColor="#223e66" />
+          <stop offset="30%" stopColor="#0b1729" />
+          <stop offset="70%" stopColor="#040a16" />
+          <stop offset="100%" stopColor="#162947" />
+        </linearGradient>
+        <radialGradient id="subscription-pass-headlight-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#fff8d6" stopOpacity="1" />
+          <stop offset="28%" stopColor="#ffc973" stopOpacity=".82" />
+          <stop offset="65%" stopColor="#f28c38" stopOpacity=".28" />
+          <stop offset="100%" stopColor="#f28c38" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="subscription-pass-track-deck" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#294066" />
+          <stop offset="35%" stopColor="#132544" />
+          <stop offset="100%" stopColor="#071630" />
+        </linearGradient>
+      </defs>
+      <rect width="513" height="420" fill="url(#subscription-pass-sky-grad)" />
+      <rect width="513" height="310" fill="url(#subscription-pass-sunset-glow)" />
+      <g fill="#89a1c9" opacity=".14">
+        <ellipse cx="420" cy="64" rx="140" ry="22" />
+        <ellipse cx="320" cy="118" rx="135" ry="18" fill="#d9a690" opacity=".13" />
+        <ellipse cx="475" cy="128" rx="95" ry="14" fill="#c79586" opacity=".16" />
+      </g>
+      <g fill="#212f4a" opacity=".88">
+        <rect x="262" y="176" width="16" height="58" rx="1" />
+        <rect x="282" y="162" width="14" height="72" />
+        <rect x="301" y="148" width="22" height="86" />
+        <rect x="305" y="142" width="14" height="8" />
+        <rect x="328" y="170" width="18" height="64" />
+        <rect x="448" y="142" width="26" height="90" opacity=".65" />
+        <rect x="478" y="114" width="20" height="118" opacity=".52" />
+      </g>
+      <g fill="#f7c873" opacity=".45">
+        <rect x="306" y="156" width="2" height="2" /><rect x="313" y="156" width="2" height="2" />
+        <rect x="306" y="164" width="2" height="2" /><rect x="316" y="168" width="2" height="2" />
+        <rect x="286" y="172" width="2" height="2" /><rect x="332" y="180" width="2" height="2" />
+      </g>
+      <circle cx="398" cy="156" r="88" fill="url(#subscription-pass-spire-halo)" />
+      <g transform="translate(345 134)">
+        <polygon points="10,0 13,22 7,22" fill="url(#subscription-pass-gold-temple)" />
+        <polygon points="10,18 16,42 4,42" fill="url(#subscription-pass-gold-temple)" />
+        <polygon points="10,36 20,76 0,76" fill="url(#subscription-pass-gold-temple)" />
+        <line x1="10" y1="0" x2="10" y2="76" stroke="#fff2b8" strokeWidth=".6" opacity=".55" />
+      </g>
+      <g transform="translate(454 118)" opacity=".9">
+        <polygon points="11,0 14,24 8,24" fill="url(#subscription-pass-gold-temple)" />
+        <polygon points="11,20 19,52 3,52" fill="url(#subscription-pass-gold-temple)" />
+        <polygon points="11,44 24,95 -2,95" fill="#2c2a3a" />
+        <polygon points="11,46 18,90 4,90" fill="url(#subscription-pass-gold-temple)" opacity=".55" />
+      </g>
+      <g transform="translate(364 62)">
+        <line x1="35" y1="0" x2="35" y2="18" stroke="#ffe599" strokeWidth="2" />
+        <polygon points="35,12 40,36 30,36" fill="url(#subscription-pass-gold-temple)" />
+        <polygon points="35,30 46,60 24,60" fill="url(#subscription-pass-gold-temple)" />
+        <path d="M22 58h26l6 30H16z" fill="url(#subscription-pass-gold-temple)" />
+        <path d="M18 86h34l10 40H8z" fill="url(#subscription-pass-gold-temple)" />
+        <path d="M10 122h50l12 36H-2z" fill="url(#subscription-pass-gold-temple)" />
+        <rect x="25" y="57" width="20" height="3" fill="#6b3e12" opacity=".65" />
+        <rect x="19" y="84" width="32" height="4" fill="#5e320c" opacity=".7" />
+        <rect x="12" y="120" width="46" height="4.5" fill="#522a08" opacity=".72" />
+        <path d="M35 18v134M29 60l-4 92M41 60l4 92" fill="none" stroke="#ffebae" strokeWidth=".8" opacity=".48" />
+        <rect x="33" y="96" width="4" height="10" rx="2" fill="#fff2be" opacity=".85" />
+        <rect x="22" y="132" width="4" height="11" rx="2" fill="#ffdf8d" opacity=".75" />
+        <rect x="44" y="132" width="4" height="11" rx="2" fill="#ffdf8d" opacity=".75" />
+      </g>
+      <path d="M180 224q70-18 130-8 70-14 203 2v37H180z" fill="#0d1e3b" opacity=".92" />
+      <path d="m185 222 328 18v105H170z" fill="url(#subscription-pass-track-deck)" />
+      <path d="M185 222q150 10 328 30" stroke="#6d86ad" strokeWidth="2" fill="none" opacity=".55" />
+      <path d="M185 226q155 12 328 36" stroke="#2f4970" strokeWidth="3" fill="none" opacity=".7" />
+      <path d="M275 244q120 12 238 32" stroke="#85a2cc" strokeWidth="1.2" fill="none" opacity=".35" />
+      <g id="subscription-pass-train-cars">
+        <path d="m192 216 226-72 6 84-232-4z" fill="url(#subscription-pass-train-side)" />
+        <path d="m192 216 230-76v10l-230 68z" fill="#dbe6f5" />
+        <path d="m195 217 224-65v34l-224 34z" fill="#0c1c36" />
+        <polygon points="396,159 415,154 415,184 396,187" fill="#1b3357" />
+        <polygon points="368,167 390,161 390,188 368,191" fill="#182f50" />
+        <polygon points="342,175 362,169 362,192 342,195" fill="#1d3559" />
+        <polygon points="320,181 337,176 337,196 320,198" fill="#172c4d" />
+        <polygon points="298,187 315,183 315,199 298,201" fill="#182e4e" />
+        <polygon points="274,194 292,189 292,202 274,204" fill="#142744" />
+        <polygon points="374,175 384,172 384,183 374,185" fill="#f7b96b" opacity=".28" />
+        <polygon points="348,180 356,178 356,188 348,190" fill="#f7b96b" opacity=".22" />
+        <polygon points="304,191 311,189 311,196 304,197" fill="#f7b96b" opacity=".25" />
+        <path d="m192 220 229-34v14l-229 22z" fill="#174494" />
+        <path d="m192 222 229-23v9l-229 15z" fill="#b82c3a" />
+        <path d="m192 223 229-15v11l-229 5z" fill="#d3deee" />
+        <line x1="392" y1="154" x2="392" y2="220" stroke="#0c1d38" strokeWidth="1.3" opacity=".7" />
+        <line x1="364" y1="163" x2="364" y2="221" stroke="#0c1d38" strokeWidth="1.2" opacity=".65" />
+        <line x1="339" y1="170" x2="339" y2="222" stroke="#0c1d38" strokeWidth="1" opacity=".6" />
+        <line x1="316" y1="177" x2="316" y2="222" stroke="#0c1d38" strokeWidth=".9" opacity=".55" />
+      </g>
+      <ellipse cx="458" cy="240" rx="68" ry="12" fill="#030d1e" opacity=".92" />
+      <g id="subscription-pass-train-front">
+        <path d="M413 152Q415 137 438 136h40Q497 138 502 158l6 56q1 15-16 17h-64q-15-2-17-17z" fill="url(#subscription-pass-train-white)" stroke="#eff5fc" strokeWidth=".8" />
+        <path d="M424 142Q458 138 489 142" stroke="#fff" strokeWidth="2" fill="none" opacity=".65" />
+        <path d="M424 151Q458 147 492 151Q497 153 498 162l4 40q0 7-10 8h-64q-10-1-10-8l3-41q0-8 3-10z" fill="url(#subscription-pass-windshield)" stroke="#162947" strokeWidth="1.2" />
+        <rect x="435" y="153" width="46" height="5.5" rx="2" fill="#050b16" />
+        <line x1="441" y1="155.8" x2="475" y2="155.8" stroke="#f0ab55" strokeWidth="1.4" strokeDasharray="2 2" opacity=".8" />
+        <path d="M426 161h27l-17 35h-14z" fill="#638bc2" opacity=".16" />
+        <path d="M475 161h16l4 32h-12z" fill="#8cb0e0" opacity=".14" />
+        <line x1="458" y1="201" x2="471" y2="177" stroke="#0c1524" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="461" cy="186" r="7.5" fill="#1b1408" stroke="#f5b833" strokeWidth="1.3" />
+        <path d="M461 180.5 465.2 185.5 461 191.5 456.8 185.5z" fill="#ffd866" />
+        <circle cx="461" cy="185.8" r="2.2" fill="#b87114" />
+        <path d="M412 212Q458 215 507 212L508 220Q458 223 413 220z" fill="#164a9e" />
+        <path d="M413 220Q458 223 508 220L507 225Q458 228 415 225z" fill="#c72f3d" />
+        <ellipse cx="430" cy="218" rx="7.5" ry="4.2" fill="#fff7d4" />
+        <ellipse cx="494" cy="218" rx="7.5" ry="4.2" fill="#fff7d4" />
+        <circle cx="430" cy="218" r="19" fill="url(#subscription-pass-headlight-glow)" />
+        <circle cx="494" cy="218" r="19" fill="url(#subscription-pass-headlight-glow)" />
+        <path d="M424 230h71l-5 8h-61z" fill="#071326" />
+      </g>
+      <rect x="336" y="232" width="177" height="5" rx="2" fill="#3a5275" opacity=".82" />
+      <rect x="336" y="237" width="177" height="3.5" fill="#112442" />
+    </svg>
+  );
 }
 
 function waitFor(milliseconds: number) {
@@ -381,6 +538,7 @@ export default function SubscriptionCheckout() {
           ) : (
           <section className="subscription-checkout__checkout-card" aria-labelledby="offer-title" data-testid={paymentRegion === 'india' ? 'panel-india-offer' : 'panel-international-offer'}>
             <div className="subscription-checkout__hero">
+              <div className="subscription-checkout__scene" aria-hidden="true"><BangkokNightScene /></div>
               <div className="subscription-checkout__checkout-topline">
                 <div className="subscription-checkout__checkout-brand">
                   <img className="subscription-checkout__brand-logo" src={`${import.meta.env.BASE_URL}bangkok-transit-guide-symbol.png`} alt="" />
