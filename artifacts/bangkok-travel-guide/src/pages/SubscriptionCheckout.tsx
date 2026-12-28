@@ -390,9 +390,8 @@ export default function SubscriptionCheckout() {
     selectedCheckoutReady
     && (paymentRegion === 'india' ? Boolean(selectedIndiaOffer) : internationalAmountMinor != null)
     && isSignedIn
-    && !adminAccess
     && !checkoutBusy
-    && !premiumPass?.hasPremiumAccess,
+    && (!premiumPass?.hasPremiumAccess || adminAccess),
   );
 
   const refreshStatus = async () => {
@@ -518,11 +517,7 @@ export default function SubscriptionCheckout() {
       setLocation(`/sign-in?redirect_url=${encodeURIComponent(window.location.pathname)}`);
       return;
     }
-    if (adminAccess) {
-      setNotice({ type: 'info', message: 'Premium access is already enabled for this administrator account.' });
-      return;
-    }
-    if (premiumPass?.hasPremiumAccess) {
+    if (premiumPass?.hasPremiumAccess && !adminAccess) {
       setNotice({ type: 'info', message: 'Your Premium pass is already active.' });
       return;
     }
@@ -560,11 +555,7 @@ export default function SubscriptionCheckout() {
       setLocation(`/sign-in?redirect_url=${encodeURIComponent(window.location.pathname)}`);
       return;
     }
-    if (adminAccess) {
-      setNotice({ type: 'info', message: 'Premium access is already enabled for this administrator account.' });
-      return;
-    }
-    if (premiumPass?.hasPremiumAccess) {
+    if (premiumPass?.hasPremiumAccess && !adminAccess) {
       setNotice({ type: 'info', message: 'Your Premium pass is already active.' });
       return;
     }
@@ -602,14 +593,6 @@ export default function SubscriptionCheckout() {
           {isSignedIn && currentQuery.isPending ? (
           <section className="subscription-checkout__international" role="status" data-testid="status-access-loading">
             Checking your account access…
-          </section>
-          ) : adminAccess ? (
-          <section className="subscription-checkout__admin-access" role="status" data-testid="status-admin-premium-access">
-            <ShieldCheck size={24} aria-hidden="true" />
-            <div>
-              <strong>Admin access enabled</strong>
-              <p>All Premium features are unlocked for this administrator account. No pass purchase is needed.</p>
-            </div>
           </section>
           ) : currency.isLoading ? (
           <section className="subscription-checkout__checkout-card" role="status" data-testid="status-currency-loading">
@@ -695,6 +678,16 @@ export default function SubscriptionCheckout() {
                 <span><i>3</i> Complete</span>
               </div>
             </div>
+
+            {adminAccess && (
+              <section className="subscription-checkout__admin-access" role="status" data-testid="status-admin-premium-access">
+                <ShieldCheck size={20} aria-hidden="true" />
+                <div>
+                  <strong>Admin Premium access stays unlocked</strong>
+                  <p>All Premium features remain available without payment. You can still review or purchase a pass below.</p>
+                </div>
+              </section>
+            )}
 
             {configQuery.isLoading ? (
               <div className="subscription-checkout__skeleton" data-testid="status-plan-loading" role="status" aria-label="Loading Premium pass details">
@@ -883,7 +876,7 @@ export default function SubscriptionCheckout() {
                     ? 'Checking your account'
                     : checkoutBusy
                       ? 'Preparing secure checkout'
-                      : premiumPass?.hasPremiumAccess
+                      : premiumPass?.hasPremiumAccess && !adminAccess
                         ? 'Premium pass active'
                         : 'Proceed to Pay'}
                 </button>

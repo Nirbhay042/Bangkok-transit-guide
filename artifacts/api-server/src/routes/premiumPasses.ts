@@ -92,11 +92,7 @@ function createPassOrderHandler(
     }
 
     try {
-      if (await hasAdminAccess(userId)) {
-        res.status(409).json({ error: "Admin accounts already have Premium access. No pass purchase is needed." });
-        return;
-      }
-
+      const adminAccess = await hasAdminAccess(userId);
       const config = getConfig(parsedSelection.data.durationDays);
       if (!config) {
         res.status(409).json({ error: unavailableMessage });
@@ -114,7 +110,7 @@ function createPassOrderHandler(
         .orderBy(desc(razorpayPremiumPassesTable.expiresAt))
         .limit(1);
 
-      if (activePass && activePass.expiresAt && activePass.startsAt) {
+      if (!adminAccess && activePass && activePass.expiresAt && activePass.startsAt) {
         returnPassConflict(res, activePass.expiresAt);
         return;
       }
