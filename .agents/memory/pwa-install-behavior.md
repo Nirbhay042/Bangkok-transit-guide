@@ -3,7 +3,7 @@ name: Offline download behavior
 description: Product rules for the Bangkok Transit Guide download prompt and offline content pack.
 ---
 
-**Rule:** Show a guest-accessible “Download as app” action in the floating prompt and header while no installation is detected. One tap opens the browser's PWA install prompt; only an accepted install starts the full offline pack. Show only the offline pack's byte-based percentage, allow canceling it, and gate standalone app routes until every pack asset is cached. Then show “Open as app” and hide the navbar download control.
+**Rule:** Show a guest-accessible “Download as app” action in the floating prompt and header while no installation is detected. On Android browsers, download a signed APK that already contains the full offline asset set; Android shows the launcher icon only after its package installation finishes. On other platforms, use the browser's PWA install prompt and start a separate offline-pack download only after install is accepted. Show byte-based progress and allow canceling the PWA pack; do not gate website routes while it downloads.
 
 **Rule:** A user tap downloads every bundled, same-origin static app asset, including bundled photos and videos. Cache only explicitly marked public guide/transit GET responses as last-synced fallback data; never cache personal, account, admin, payment, or Community data. Keep sign-in, account mutations, payment, and Community actions online-only. Detect installed web apps/native related apps only where the browser exposes that information; do not persist an install flag because the user can uninstall later.
 
@@ -18,3 +18,9 @@ description: Product rules for the Bangkok Transit Guide download prompt and off
 **Why:** The user reported that online searches were opening into a full-screen offline download gate. They want public routes to remain available, browser install controls to stay consistent, and update prompts restricted to an installed app with a genuinely newer pack.
 
 **How to apply:** Use content-sensitive pack revisions and retain the previous completed-pack marker until the new pack finishes. Resume missing cached assets in the background when the installed app opens; only mark the new revision complete after every asset is saved. OS install verification timing is browser-controlled and cannot be delayed until the cache finishes.
+
+**Rule:** The Android APK must be built from the same release website assets and offline manifest. When connected, keep the existing Trusted Web Activity for the live site and account flows; without validated internet, launch the packaged static site in a local WebView. Sign-in, account changes, payments, and Community still need the network.
+
+**Why:** The user chose a single Android package so the offline files finish downloading before Android installs the app and displays its icon. A TWA alone only wraps the live website and cannot use packaged site assets as its offline view.
+
+**How to apply:** Keep the APK download in the Android web flow and the PWA flow on other platforms. Rebuild the APK with every website release so its embedded static content stays current; do not move authenticated flows into the local offline WebView.

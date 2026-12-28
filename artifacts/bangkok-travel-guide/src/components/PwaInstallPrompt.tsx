@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { OfflinePackDownload } from './OfflinePackDownload';
 import { PWA_DOWNLOAD_REQUEST_EVENT, requestOfflinePackDownload } from './pwaInstallEvents';
 import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
+import { isAndroidTwa, isBundledAndroidApp } from '../lib/pwa-display-mode';
 import {
   notifyPwaInstalled,
   usePwaInstalledState,
@@ -103,6 +104,7 @@ export function PwaInstallPrompt() {
   };
 
   if (!checkComplete) return null;
+  if (isBundledAndroidApp() || (runningInstalled && isAndroidTwa())) return null;
 
   if (runningInstalled) {
     return <OfflinePackDownload installed />;

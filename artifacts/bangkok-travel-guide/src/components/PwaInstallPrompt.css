@@ -53,6 +53,7 @@
   background: #fff;
   color: #1d4ed8;
   cursor: pointer;
+  text-decoration: none;
   transition: background .18s ease, color .18s ease, transform .18s ease;
 }
 

@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/generate-public-bus-data.mjs && vite --config vite.config.ts --host 0.0.0.0",
-    "build": "node scripts/generate-public-bus-data.mjs && node scripts/generate-bus-seo-links.mjs && vite build --config vite.config.ts && node scripts/generate-offline-assets.mjs && node scripts/generate-seo-pages.mjs && node scripts/seo-audit.mjs",
+    "build": "node scripts/generate-public-bus-data.mjs && node scripts/generate-bus-seo-links.mjs && vite build --config vite.config.ts && node scripts/generate-offline-assets.mjs && node scripts/generate-seo-pages.mjs && node scripts/build-android-apk.mjs && node scripts/seo-audit.mjs",
+    "build:android-apk": "node scripts/build-android-apk.mjs",
     "seo:audit": "node scripts/seo-audit.mjs",
     "serve": "vite preview --config vite.config.ts --host 0.0.0.0",
     "test:e2e:admin": "playwright test --config=playwright.admin.config.ts",

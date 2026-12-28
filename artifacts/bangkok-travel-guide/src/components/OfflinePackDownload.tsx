@@ -7,6 +7,7 @@ import {
   requestDownloadAction,
   requestOfflinePackDownload,
 } from './pwaInstallEvents';
+import { getAndroidApkDownloadUrl, isAndroidBrowser, isBundledAndroidApp } from '../lib/pwa-display-mode';
 import './OfflinePackDownload.css';
 
 type OfflinePackStatus = {
@@ -349,6 +350,23 @@ export function OfflinePackDownload({
   const totalMegabytes = formatMegabytes(totalBytes, locale);
   const isDownloading = viewState === 'preparing' || viewState === 'downloading' || viewState === 'cancelling';
   const showInstalledUpdate = updatePendingRef.current || viewState === 'update-available';
+  if (isBundledAndroidApp()) return null;
+  if (!installed && isAndroidBrowser()) {
+    return (
+      <section className="offline-pack">
+        <a
+          className="offline-pack__button"
+          href={getAndroidApkDownloadUrl()}
+          download="BangkokTransitGuide.apk"
+          type="application/vnd.android.package-archive"
+          data-testid="button-download-as-app"
+        >
+          <Download size={15} aria-hidden="true" />
+          {getStaticTranslation(locale, 'Download as app')}
+        </a>
+      </section>
+    );
+  }
   if (installed && !showInstalledUpdate) return null;
 
   const downloadButton = (

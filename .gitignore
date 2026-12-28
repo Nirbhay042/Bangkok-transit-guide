@@ -13,6 +13,7 @@ out-tsc
 **/.env
 **/.env.*
 /artifacts/bangkok-travel-guide/src/data/bangkok-bus-routes-public.json
+/artifacts/bangkok-travel-guide/public/downloads/bangkok-transit-guide.apk
 /infra/maps/.env
 /infra/maps/data/
 

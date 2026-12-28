@@ -15,6 +15,8 @@
  */
 
 import groovy.xml.MarkupBuilder
+import groovy.json.JsonSlurper
+import java.util.Base64
 
 plugins {
     id 'com.android.application'
@@ -57,8 +59,8 @@ android {
         applicationId "com.bangkoktransitguide.app"
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode 1
-        versionName "1"
+        versionCode (project.findProperty("androidVersionCode")?.toString()?.toInteger() ?: 2)
+        versionName "2"
 
         // The name for the application
         resValue "string", "appName", twaManifest.name
@@ -150,9 +152,30 @@ android {
 
         
     }
+    signingConfigs {
+        release {
+            def encodedKeystore = System.getenv("ANDROID_KEYSTORE_BASE64")
+            def storePasswordValue = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            def keyPasswordValue = System.getenv("ANDROID_KEY_PASSWORD")
+            def keystoreFile = new File(rootProject.projectDir, "../../../generated-artifacts/android-signing/bangkok-transit-guide-release.p12")
+
+            if (!encodedKeystore || !storePasswordValue || !keyPasswordValue) {
+                throw new GradleException("Set ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, and ANDROID_KEY_PASSWORD to build the signed Android app.")
+            }
+
+            keystoreFile.parentFile.mkdirs()
+            keystoreFile.bytes = Base64.decoder.decode(encodedKeystore)
+            storeFile keystoreFile
+            storeType "PKCS12"
+            storePassword storePasswordValue
+            keyAlias "bangkok-transit-guide"
+            keyPassword keyPasswordValue
+        }
+    }
     buildTypes {
         release {
             minifyEnabled true
+            signingConfig signingConfigs.release
         }
     }
     compileOptions {
@@ -207,7 +230,52 @@ repositories {
 
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
-    
-        implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.7.4'
-    
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.7.4'
+    implementation 'androidx.webkit:webkit:1.14.0'
+}
+
+def offlineSiteDirectory = file("$buildDir/generated/offline-site")
+def offlinePublicDirectory = file("$rootProject.projectDir/../dist/public")
+def offlineManifestFile = file("$offlinePublicDirectory/offline-assets.json")
+
+tasks.register("prepareOfflineSiteAssets") {
+    inputs.file(offlineManifestFile)
+    outputs.dir(offlineSiteDirectory)
+    doLast {
+        if (!offlineManifestFile.exists()) {
+            throw new GradleException("Build the Bangkok Transit Guide website before packaging the offline Android app.")
+        }
+
+        def manifest = new JsonSlurper().parse(offlineManifestFile)
+        if (!(manifest.assets instanceof List) || manifest.assets.isEmpty()) {
+            throw new GradleException("The offline asset manifest is empty or invalid.")
+        }
+
+        delete offlineSiteDirectory
+        offlineSiteDirectory.mkdirs()
+        copy {
+            from offlinePublicDirectory
+            into offlineSiteDirectory
+            include "index.html"
+            include "offline-assets.json"
+            manifest.assets.each { asset ->
+                if (!(asset.url instanceof String) || asset.url.startsWith("/") || asset.url.split("/").any { it == ".." }) {
+                    throw new GradleException("The offline asset manifest contains an unsafe path.")
+                }
+                include asset.url
+            }
+        }
+
+        def missingAssets = manifest.assets.findAll { asset ->
+            !new File(offlineSiteDirectory, asset.url).isFile()
+        }
+        if (!missingAssets.isEmpty()) {
+            throw new GradleException("Could not package ${missingAssets.size()} offline website files.")
+        }
+    }
+}
+
+android.sourceSets.main.assets.srcDir(offlineSiteDirectory)
+tasks.named("preBuild").configure {
+    dependsOn(tasks.named("prepareOfflineSiteAssets"))
 }

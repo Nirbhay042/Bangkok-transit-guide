@@ -29,3 +29,4 @@
 /artifacts/bangkok-travel-guide/android/build/
 /artifacts/bangkok-travel-guide/android/*.apk
 /artifacts/bangkok-travel-guide/android/*.aab
+/artifacts/bangkok-travel-guide/public/downloads/bangkok-transit-guide.apk
