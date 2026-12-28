@@ -31,12 +31,19 @@ import sourceHtml from '../../../../attached_assets/bangkok_travel_transit_plann
 type EmbeddedMessage =
   | { type: 'bkk-home-size'; height: number; sections: Record<string, number> }
   | { type: 'bkk-home-scroll'; id: string; top: number }
-  | { type: 'bkk-home-pricing-ready' }
   | { type: 'bkk-home-route-search'; from: string; to: string }
   | {
       type: 'bkk-home-feature-navigation';
       path: '/guide/metro' | '/guide/metro/info' | '/guide/restaurants' | '/guide/hotels' | '/bus' | '/plan-a-trip' | '/about' | '/privacy-policy' | '/terms-of-use' | '/feedback' | '/subscribe';
     };
+
+type HomePricingView = {
+  status: 'loading' | 'ready' | 'unavailable';
+  plusCurrent: string;
+  plusOriginal: string;
+  proCurrent: string;
+  proOriginal: string;
+};
 
 function formatHomePricingAmount(amount: number, currency: string, locale: string) {
   try {
@@ -256,49 +263,27 @@ const embeddedHomeHtml = sourceHtml
           requestParentScroll(target);
         }, true);
         let pricingLimitsEnabled = true;
-        let pricingStatus = "loading";
+        let pricingPolicyReceived = false;
+        const pricingReady = document.querySelector("#pricing")?.dataset.pricingReady === "true";
         const updatePricingCards = () => {
           const status = document.querySelector("#pricing [data-pricing-status]");
-          const statusText = status instanceof HTMLElement
-            ? pricingStatus === "ready"
-              ? (pricingLimitsEnabled ? status.dataset.readyText : status.dataset.freeText)
-              : pricingStatus === "unavailable"
-                ? status.dataset.unavailableText
-                : status.dataset.loadingText
-            : "";
-          if (status instanceof HTMLElement && statusText) status.textContent = statusText;
+          if (status instanceof HTMLElement && pricingReady) {
+            const statusText = pricingLimitsEnabled ? status.dataset.readyText : status.dataset.freeText;
+            if (statusText) status.textContent = statusText;
+          }
           document.querySelectorAll("#pricing button[data-pricing-paid]").forEach((button) => {
             if (!(button instanceof HTMLButtonElement)) return;
-            button.disabled = pricingStatus !== "ready" || !pricingLimitsEnabled;
+            button.disabled = !pricingReady || !pricingPolicyReceived || !pricingLimitsEnabled;
             button.setAttribute("aria-disabled", String(button.disabled));
           });
         };
         window.addEventListener("message", (event) => {
-          if (event.source !== parent || !event.data) return;
-          if (event.data.type === "bkk-home-subscription-policy") {
-            pricingLimitsEnabled = event.data.enabled === true;
-            updatePricingCards();
-            return;
-          }
-          if (event.data.type !== "bkk-home-pricing") return;
-          console.debug("[home-pricing] received update", event.data.status);
-          const pricingValues = {
-            "plus-current": event.data.plusCurrent,
-            "plus-original": event.data.plusOriginal,
-            "pro-current": event.data.proCurrent,
-            "pro-original": event.data.proOriginal
-          };
-          Object.entries(pricingValues).forEach(([key, value]) => {
-            const node = document.querySelector("#pricing [data-pricing-value=\"" + key + "\"]");
-            if (node instanceof HTMLElement && typeof value === "string") node.textContent = value;
-          });
-          pricingStatus = event.data.status === "ready"
-            ? "ready"
-            : event.data.status === "unavailable" ? "unavailable" : "loading";
+          if (event.source !== parent || !event.data || event.data.type !== "bkk-home-subscription-policy") return;
+          pricingPolicyReceived = true;
+          pricingLimitsEnabled = event.data.enabled === true;
           updatePricingCards();
         });
-        console.debug("[home-pricing] iframe ready");
-        parent.postMessage({ type: "bkk-home-pricing-ready" }, "*");
+        updatePricingCards();
         const pricingCard = document.querySelector("#pricing [data-pricing-card]");
         const pricingFireworks = document.querySelector("#pricing .pricing-fireworks-layer");
         if (pricingCard && pricingFireworks && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -554,8 +539,13 @@ function escapeHtml(text: string) {
 }
 
 // Vecteezy photo 29631461 is used under its Free License with visible credit for digital use.
-function buildPricingSection(locale: keyof typeof homePricingTranslations) {
+function buildPricingSection(locale: keyof typeof homePricingTranslations, pricing: HomePricingView) {
   const tiers = homePricingTierTranslations[locale];
+  const statusText = pricing.status === 'ready'
+    ? tiers.checkoutNotice
+    : pricing.status === 'unavailable'
+      ? tiers.priceUnavailable
+      : tiers.loadingPrice;
   const featureList = (features: string[]) => features.map((feature) => `
     <li class="flex items-start gap-2.5 text-sm leading-5 text-slate-700">
       <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700" aria-hidden="true">
@@ -565,7 +555,7 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
     </li>`).join('');
 
   return `
-    <section id="pricing" class="py-16 sm:py-20 bg-slate-100/70 border-y border-slate-200">
+    <section id="pricing" data-pricing-ready="${pricing.status === 'ready'}" class="py-16 sm:py-20 bg-slate-100/70 border-y border-slate-200">
       <style>
         @keyframes pricing-rocket-rise {
           0% { opacity: 0; transform: translateY(42px) scaleY(.25); }
@@ -633,10 +623,10 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
                 <div><p class="text-xs font-bold uppercase tracking-[0.16em] text-bkk-accent">${escapeHtml(tiers.sevenDayAccess)}</p><h3 class="mt-2 text-2xl font-extrabold text-slate-900">Plus</h3></div>
               </div>
               <div class="mt-4 flex flex-wrap items-center gap-2">
-                <del class="text-sm font-semibold text-slate-500" data-pricing-value="plus-original">${escapeHtml(tiers.loadingPrice)}</del>
+                <del class="text-sm font-semibold text-slate-500" data-pricing-value="plus-original">${escapeHtml(pricing.plusOriginal)}</del>
                 <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-extrabold text-emerald-800">24% ${escapeHtml(tiers.discountSuffix)}</span>
               </div>
-              <p class="mt-1 text-4xl font-extrabold tracking-tight text-slate-900" data-pricing-value="plus-current">${escapeHtml(tiers.loadingPrice)}</p>
+              <p class="mt-1 text-4xl font-extrabold tracking-tight text-slate-900" data-pricing-value="plus-current">${escapeHtml(pricing.plusCurrent)}</p>
               <p class="mt-1 text-xs text-slate-500" data-pricing-value="plus-base">${escapeHtml(tiers.basePriceNote.replace('{price}', '99').replace('{days}', '7'))}</p>
               <p class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold leading-5 text-amber-900">${escapeHtml(tiers.limitedOffer)}</p>
               <ul class="mt-5 flex-1 space-y-3">${featureList(tiers.premiumFeatures)}</ul>
@@ -650,10 +640,10 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
                 <div><p class="text-xs font-bold uppercase tracking-[0.16em] text-amber-700">${escapeHtml(tiers.fourteenDayAccess)}</p><h3 class="mt-2 text-2xl font-extrabold text-slate-900">Pro</h3></div>
               </div>
               <div class="mt-4 flex flex-wrap items-center gap-2">
-                <del class="text-sm font-semibold text-slate-500" data-pricing-value="pro-original">${escapeHtml(tiers.loadingPrice)}</del>
+                <del class="text-sm font-semibold text-slate-500" data-pricing-value="pro-original">${escapeHtml(pricing.proOriginal)}</del>
                 <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-extrabold text-emerald-800">25% ${escapeHtml(tiers.discountSuffix)}</span>
               </div>
-              <p class="mt-1 text-4xl font-extrabold tracking-tight text-slate-900" data-pricing-value="pro-current">${escapeHtml(tiers.loadingPrice)}</p>
+              <p class="mt-1 text-4xl font-extrabold tracking-tight text-slate-900" data-pricing-value="pro-current">${escapeHtml(pricing.proCurrent)}</p>
               <p class="mt-1 text-xs text-slate-500" data-pricing-value="pro-base">${escapeHtml(tiers.basePriceNote.replace('{price}', '149').replace('{days}', '14'))}</p>
               <p class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold leading-5 text-amber-900">${escapeHtml(tiers.limitedOffer)}</p>
               <ul class="mt-5 flex-1 space-y-3">${featureList(tiers.premiumFeatures)}</ul>
@@ -667,15 +657,15 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
             data-loading-text="${escapeHtml(tiers.loadingPrice)}"
             data-ready-text="${escapeHtml(tiers.checkoutNotice)}"
             data-free-text="${escapeHtml(tiers.freeAccessNotice)}"
-            data-unavailable-text="${escapeHtml(tiers.priceUnavailable)}">${escapeHtml(tiers.loadingPrice)}</p>
+            data-unavailable-text="${escapeHtml(tiers.priceUnavailable)}">${escapeHtml(statusText)}</p>
         </div>
       </div>
     </section>`;
 }
 
-function buildHomeDocument(locale: keyof typeof homePricingTranslations) {
+function buildHomeDocument(locale: keyof typeof homePricingTranslations, pricing: HomePricingView) {
   return embeddedHomeHtml
-    .replace('    <!-- About Us Section -->', `${buildPricingSection(locale)}\n    <!-- About Us Section -->`)
+    .replace('    <!-- About Us Section -->', `${buildPricingSection(locale, pricing)}\n    <!-- About Us Section -->`)
     .replace(/<li><a href="#planner" class="hover:text-white transition">Route Planner<\/a><\/li>\s*/, '')
     .replace(/<section id="about"[\s\S]*?<\/section>/, '')
     .replace(
@@ -754,6 +744,10 @@ export default function Home() {
       proOriginal: pro?.original ?? tierCopy.priceUnavailable,
     };
   }, [localCurrency.currencyCode, localCurrency.isError, localCurrency.isReady, locale, premiumPricing.data, premiumPricing.isError, premiumPricing.isLoading, tierCopy.priceUnavailable]);
+  const homeDocument = useMemo(
+    () => buildHomeDocument(locale, homePricingView),
+    [locale, homePricingView],
+  );
   const homeStationOptions = useMemo(() => {
     return buildMetroStationOptions(buildMetroPlannerLines()).map((option) => ({
       name: option.name,
@@ -769,13 +763,6 @@ export default function Home() {
   const menuToggleRef = useRef<HTMLButtonElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
-  const sendHomePricing = () => {
-    if (import.meta.env.DEV) console.debug('[home-pricing] sent update', homePricingView.status);
-    frameRef.current?.contentWindow?.postMessage({
-      type: 'bkk-home-pricing',
-      ...homePricingView,
-    }, '*');
-  };
   const pendingHomeSectionRef = useRef<string | null>(
     typeof window !== 'undefined'
       && ['homepage-features', 'pricing'].includes(window.location.hash.slice(1))
@@ -800,10 +787,6 @@ export default function Home() {
   useEffect(() => {
     const onEmbeddedMessage = (event: MessageEvent<EmbeddedMessage>) => {
       if (event.source !== frameRef.current?.contentWindow || !event.data) return;
-      if (event.data.type === 'bkk-home-pricing-ready') {
-        sendHomePricing();
-        return;
-      }
       if (event.data.type === 'bkk-home-size') {
         if (Number.isFinite(event.data.height) && event.data.height > 0) {
           frameRef.current.style.height = `${Math.ceil(event.data.height)}px`;
@@ -877,7 +860,7 @@ export default function Home() {
       window.removeEventListener('scroll', updateActiveSection);
       window.removeEventListener('resize', updateActiveSection);
     };
-  }, [homePricingView, setLocation]);
+  }, [setLocation]);
 
   const sendHomeStationOptions = () => {
     frameRef.current?.contentWindow?.postMessage({
@@ -896,7 +879,6 @@ export default function Home() {
   const handleHomeFrameLoad = () => {
     sendHomeStationOptions();
     sendSubscriptionPolicy();
-    sendHomePricing();
     const frame = frameRef.current;
     if (frame) {
       frame.contentWindow?.postMessage({
@@ -919,10 +901,6 @@ export default function Home() {
   useEffect(() => {
     sendSubscriptionPolicy();
   }, [subscriptionPolicy.data?.enabled]);
-
-  useEffect(() => {
-    sendHomePricing();
-  }, [homePricingView]);
 
   const scrollToTarget = (
     event: MouseEvent<HTMLAnchorElement>,
@@ -1062,7 +1040,7 @@ export default function Home() {
           ref={frameRef}
           className="provided-homepage-frame"
           title="Bangkok Travel and Transit Planner homepage"
-          srcDoc={buildHomeDocument(locale)}
+          srcDoc={homeDocument}
           onLoad={handleHomeFrameLoad}
           sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"
           referrerPolicy="strict-origin-when-cross-origin"
