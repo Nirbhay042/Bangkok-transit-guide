@@ -766,11 +766,7 @@ export default function SubscriptionCheckout() {
                     <img src={`${import.meta.env.BASE_URL}payment-logos/paypal.svg`} alt="" />
                   </span>
                   <strong>PayPal</strong>
-                  <small>
-                    {!internationalCheckoutReady
-                      ? config?.testModeOnly ? 'Unavailable in preview' : 'Not enabled here'
-                      : paymentRegion === 'india' ? 'International only' : 'Via Razorpay'}
-                  </small>
+                  <small>International payments</small>
                 </span>
               </div>
             </div>
