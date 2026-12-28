@@ -111,9 +111,7 @@ router.get("/premium-passes/config", async (req, res): Promise<void> => {
   const internationalEnabled = process.env.RAZORPAY_PREMIUM_PASS_INTERNATIONAL_ENABLED === "true";
   let rateRows: Awaited<ReturnType<typeof getExchangeRates>> | null = null;
   try {
-    if (requestedCurrency && (requestedCurrency !== "INR" || internationalBase)) {
-      rateRows = await getExchangeRates();
-    }
+    if (requestedCurrency) rateRows = await getExchangeRates();
   } catch (error) {
     req.log.warn({ err: error }, "Premium pass exchange rates are temporarily unavailable");
   }
