@@ -742,7 +742,7 @@ export default function SubscriptionCheckout() {
                 <span><strong>Razorpay checkout</strong><small>See eligible options after you continue</small></span>
                 <ShieldCheck size={17} aria-hidden="true" />
               </div>
-              <div className={`subscription-checkout__method-options subscription-checkout__method-options--${paymentRegion}${paymentRegion === 'international' && !internationalCheckoutReady ? ' subscription-checkout__method-options--single' : ''}`} aria-label="Payment methods shown by Razorpay">
+              <div className={`subscription-checkout__method-options subscription-checkout__method-options--${paymentRegion}`} aria-label="Payment methods shown by Razorpay">
                 {paymentRegion === 'india' && <span>
                   <span className="subscription-checkout__method-mark is-upi" aria-hidden="true">
                     <img src={`${import.meta.env.BASE_URL}payment-logos/upi.svg`} alt="" />
@@ -761,12 +761,17 @@ export default function SubscriptionCheckout() {
                   </span>
                   <strong>Net Banking</strong><small>Indian banks</small>
                 </span>}
-                {paymentRegion === 'international' && internationalCheckoutReady && <span>
+                <span className={paymentRegion === 'india' || !internationalCheckoutReady ? 'is-unavailable' : undefined}>
                   <span className="subscription-checkout__method-mark is-paypal" aria-hidden="true">
                     <img src={`${import.meta.env.BASE_URL}payment-logos/paypal.svg`} alt="" />
                   </span>
-                  <strong>PayPal</strong><small>Via Razorpay</small>
-                </span>}
+                  <strong>PayPal</strong>
+                  <small>
+                    {!internationalCheckoutReady
+                      ? config?.testModeOnly ? 'Unavailable in preview' : 'Not enabled here'
+                      : paymentRegion === 'india' ? 'International only' : 'Via Razorpay'}
+                  </small>
+                </span>
               </div>
             </div>
 

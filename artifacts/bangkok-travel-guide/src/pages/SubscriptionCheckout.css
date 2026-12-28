@@ -1440,15 +1440,11 @@ body:has(.subscription-checkout-shell) .pwa-install-dialog-backdrop { display: n
 }
 .subscription-checkout__method-options--india {
   width: min(640px, 100%);
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .subscription-checkout__method-options--international {
   width: min(420px, 100%);
   grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.subscription-checkout__method-options--single {
-  grid-template-columns: minmax(180px, 250px);
-  justify-content: center;
 }
 .subscription-checkout__availability-hint {
   max-width: 560px;
@@ -1470,6 +1466,7 @@ body:has(.subscription-checkout-shell) .pwa-install-dialog-backdrop { display: n
   .subscription-checkout__checkout-card { padding-top: 12px; }
   .subscription-checkout__hero { padding-top: 7px; }
   .subscription-checkout__method-options { width: 100%; gap: 4px; }
+  .subscription-checkout__method-options--india { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .subscription-checkout__method-options > span {
     min-height: 88px;
     grid-template-rows: 20px auto auto;
