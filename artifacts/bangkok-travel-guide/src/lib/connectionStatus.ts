@@ -52,7 +52,7 @@ export function isConnectionFailure(error: unknown): boolean {
 
 export function getSafeErrorMessage(error: unknown, fallback: string): string {
   if (isConnectionFailure(error)) {
-    return 'The connection is slow or unavailable. Check your Wi-Fi and try again.';
+    return 'This action could not be completed. Please try again.';
   }
 
   const status = error && typeof error === 'object' && 'status' in error

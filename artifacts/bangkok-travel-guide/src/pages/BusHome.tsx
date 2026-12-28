@@ -221,7 +221,7 @@ export default function BusHome() {
         throw new Error('Unexpected data format');
       }
       if (!cancelled) setData(payload);
-    }).catch(() => { if (!cancelled) setError('The bus directory could not be loaded. Check your connection and try again.'); });
+    }).catch(() => { if (!cancelled) setError('The bus directory could not be loaded. Please try again.'); });
     return () => { cancelled = true; };
   }, [retry]);
 

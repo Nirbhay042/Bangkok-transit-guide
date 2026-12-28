@@ -778,7 +778,7 @@ export default function OpenStreetMapCanvas(props: MapCanvasProps) {
     </>}
     </MapContainer>
     {mapboxStatus === 'error' && <div className="bangkok-map__mapbox-error" role="alert" data-testid="status-mapbox-error">
-      The map could not load. Check your connection and try again.
+      The map could not load. Please try again.
     </div>}
     {mapboxStatus === 'style-fallback' && <div className="bangkok-map__mapbox-error" role="status" data-testid="status-map-style-fallback">
       This map style could not load. A fallback style is shown instead.

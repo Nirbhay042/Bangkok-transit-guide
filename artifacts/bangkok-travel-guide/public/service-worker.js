@@ -144,7 +144,7 @@ const OFFLINE_NAVIGATION_HTML = `<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f6fb">
-  <title>Connection needed · Bangkok Transit Guide</title>
+  <title>Bangkok Transit Guide</title>
   <style>
     :root{color-scheme:light;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#172033;background:#f4f6fb}
     *{box-sizing:border-box}body{min-height:100vh;margin:0;display:grid;place-items:center;padding:20px}
@@ -155,9 +155,9 @@ const OFFLINE_NAVIGATION_HTML = `<!doctype html>
 </head>
 <body>
   <main>
-    <h1>You're offline</h1>
-    <p>This page has not been saved on this device. Check your Wi-Fi and try again.</p>
-    <a href="${APP_SCOPE.href}">Retry</a>
+    <h1>Page unavailable</h1>
+    <p>This page is not available right now.</p>
+    <a href="${APP_SCOPE.href}">Return to guide</a>
   </main>
 </body>
 </html>`;

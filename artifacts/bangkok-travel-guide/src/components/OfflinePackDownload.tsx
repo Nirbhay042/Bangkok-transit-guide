@@ -365,7 +365,7 @@ export function OfflinePackDownload({
       </p>}
       {viewState === 'quota-error' && <p className="offline-pack__status" role="alert">{getStaticTranslation(locale, 'Not enough device storage. Free space, then retry.')}</p>}
       {(viewState === 'unavailable' || viewState === 'error') && <p className="offline-pack__status" role="alert">
-        {getStaticTranslation(locale, 'Download failed. Check the connection and retry.')}
+        {getStaticTranslation(locale, 'Download failed. Please retry.')}
       </p>}
     </>
   );

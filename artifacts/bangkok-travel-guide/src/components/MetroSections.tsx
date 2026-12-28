@@ -13,7 +13,6 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'wouter';
-import { WifiOff } from 'lucide-react';
 import {
   getGetSubscriptionAccessPolicyQueryKey,
   recordMetroCalculationUsage,
@@ -1462,12 +1461,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
         >
           Info
         </Link>
-        {section === 'timings' && !isOnline && (
-          <span className="metro-offline-indicator" role="status" aria-live="polite">
-            <WifiOff size={14} aria-hidden="true" />
-            {offlineText('Offline mode')}
-          </span>
-        )}
       </nav>
       {section === 'timings' && (
         <div className="metro-timings-layout">
@@ -1492,7 +1485,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
             )}
             {workbookRouteLoadError && selectedFrom && selectedTo && (
               <div className="metro-route-data-status is-error" role="alert" data-testid="metro-route-workbook-error">
-                <span>Metro route data could not load. Check your connection and try again.</span>
+                <span>Metro route data could not load. Please try again.</span>
                 <button
                   type="button"
                   onClick={() => setWorkbookRouteRetry((retry) => retry + 1)}
@@ -1507,7 +1500,7 @@ export function MetroSections({ section }: { section: MetroSection }) {
             )}
             {routeQuota?.pairKey === routePairKey && routeQuota.status === 'error' && (
               <div className="metro-route-data-status is-error" role="alert">
-                <span>{offlineText('Your daily Metro limit could not be checked. Check your connection and try again.')}</span>
+                <span>{offlineText('The daily Metro limit could not be checked. Please try again.')}</span>
                 <button
                   type="button"
                   onClick={() => {
@@ -1632,11 +1625,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
                       </div>
                     )}
                     <div className="metro-route-sheet__details">
-                      {!isOnline && (
-                        <p className="metro-offline-note" role="status">
-                          {offlineText('Metro map, station search, routes and fares use built-in data. Live timetable updates need internet.')}
-                        </p>
-                      )}
                       {!route && selectedRouteData && (
                         <p className="metro-offline-note" role="status" data-testid="metro-route-map-unavailable">
                           The recommended route could not be matched to the map, so its fare cannot be calculated.

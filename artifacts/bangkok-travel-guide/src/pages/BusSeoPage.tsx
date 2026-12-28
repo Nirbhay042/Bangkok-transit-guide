@@ -66,7 +66,7 @@ function BusDataLoadError({ onRetry }: { onRetry: () => void }) {
     <AppShell
       eyebrow="Bus details"
       title="Bus data could not load"
-      intro="Bus details are temporarily unavailable. Try again when your connection is stable."
+      intro="Bus details are temporarily unavailable. Please try again later."
       className="bus-page-shell"
     >
       <button className="bus-seo__retry" type="button" onClick={onRetry} data-testid="button-retry-bus-detail">

@@ -16,7 +16,7 @@ export function adminErrorMessage(error: unknown, fallback: string): string {
     return "This account is not authorized to use this admin section.";
   }
   if (isConnectionFailure(error)) {
-    return "The connection is slow or unavailable. Check your Wi-Fi and try again.";
+    return "This action could not be completed. Please try again.";
   }
   return getSafeErrorMessage(error, fallback);
 }

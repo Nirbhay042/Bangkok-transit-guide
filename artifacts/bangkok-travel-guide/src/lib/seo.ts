@@ -45,10 +45,10 @@ export const AREA_GUIDE_SEO_ENTRIES = (Object.entries(areaGuideEditorial) as [Ar
 export const SEO_PAGES: SeoPageDefinition[] = [
   {
     path: '/',
-    title: 'Bangkok Travel Guide | Bus Routes, Metro & City Guides',
-    description: 'Explore Bangkok with listed bus routes and stops, compare BTS and MRT fares, and explore hotels and restaurants guide—all in one place.',
-    heading: 'Bangkok Travel & Transit Planner',
-    intro: 'Use Bangkok Transit Guide to plan journeys and explore practical city guides. Search listed bus routes, browse food and hotel guides, and use Bangkok transit information without creating an account.',
+    title: 'Bangkok Travel Guide | BTS, MRT, Buses, Hotels & More',
+    description: 'Explore Bangkok with detailed BTS, MRT and bus routes, station information, fares, hotels and restaurants. Everything you need to plan your Bangkok journey in one place.',
+    heading: 'Bangkok Travel Guide | BTS, MRT, Buses, Hotels & More',
+    intro: 'Explore Bangkok with detailed BTS, MRT and bus routes, station information, fares, hotels and restaurants. Everything you need to plan your Bangkok journey in one place.',
   },
   {
     path: '/about',

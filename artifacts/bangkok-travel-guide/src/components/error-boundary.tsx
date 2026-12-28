@@ -4,7 +4,6 @@ import {
   type ErrorInfo,
   type ReactNode,
 } from 'react';
-import { useConnectionStatus } from '../lib/connectionStatus';
 
 export interface ErrorFallbackProps {
   error: Error;
@@ -37,15 +36,12 @@ function toError(value: unknown): Error {
 }
 
 function DefaultFallback({ resetError }: ErrorFallbackProps) {
-  const offline = useConnectionStatus() === 'offline';
   return (
     <main className="min-h-screen w-full flex items-center justify-center bg-gray-50 p-6" role="alert" data-testid="app-error-fallback">
       <div className="max-w-lg w-full text-center">
-        <h1 className="text-xl font-semibold text-gray-900">{offline ? "You're offline" : "This page couldn't be opened"}</h1>
+        <h1 className="text-xl font-semibold text-gray-900">This page couldn't be opened</h1>
         <p className="mt-2 text-sm text-gray-600">
-          {offline
-            ? 'Check your Wi-Fi and retry. Some saved guide pages may still be available.'
-            : 'The page did not finish loading. Reload it or return to the guide.'}
+          The page did not finish loading. Reload it or return to the guide.
         </p>
         <button
           type="button"

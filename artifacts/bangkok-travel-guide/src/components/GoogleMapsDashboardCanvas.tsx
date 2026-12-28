@@ -709,7 +709,7 @@ export default function GoogleMapsDashboardCanvas(props: Props) {
       } catch (error) {
         if (disposed || authFailed || window.__bangkokTransitGuideGoogleMapsAuthFailed) return;
         console.error('Google Maps could not initialize.', error);
-        showError('The map could not be loaded. Check your connection and try again.');
+        showError('The map could not be loaded. Please try again.');
       }
     })();
 

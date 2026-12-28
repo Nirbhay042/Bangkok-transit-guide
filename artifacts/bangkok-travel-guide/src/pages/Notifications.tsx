@@ -66,7 +66,7 @@ export default function NotificationsPage() {
           </label>
         </div>
         {query.isLoading ? <LoadingPanel label="Loading notifications" /> : query.isError ? (
-          <div className="notification-empty" role="alert">{getSafeErrorMessage(query.error, "Notifications need an internet connection. Check your Wi-Fi and retry.")}<button type="button" onClick={() => void query.refetch()}>Try again</button></div>
+          <div className="notification-empty" role="alert">{getSafeErrorMessage(query.error, "Notifications could not be loaded. Please try again.")}<button type="button" onClick={() => void query.refetch()}>Try again</button></div>
         ) : items.length ? (
           <div className="notification-list">
             {items.map((item) => (
@@ -84,7 +84,7 @@ export default function NotificationsPage() {
             ))}
           </div>
         ) : <div className="notification-empty"><Bell size={22} /><strong>{filter === "unread" ? "No unread notifications." : "You're all caught up."}</strong><p>New updates will appear here.</p><Link href="/">Back to the guide <ExternalLink size={14} /></Link></div>}
-        {markRead.isError && <p className="notification-error" role="alert">{getSafeErrorMessage(markRead.error, "This notification could not be updated. Check your connection and retry.")}</p>}
+        {markRead.isError && <p className="notification-error" role="alert">{getSafeErrorMessage(markRead.error, "This notification could not be updated. Please try again.")}</p>}
       </section>
     </AppShell>
   );

@@ -476,7 +476,7 @@ export default function AdminContentWorkspace() {
       changeContent(kind === "image" ? "imageUrl" : "videoUrl", completed.mediaUrl);
       setContentNotice(`${kind === "image" ? "Image" : "Video"} uploaded. Save the content item to use it.`);
     } catch (error) {
-      setContentNotice(adminErrorMessage(error, "The media upload failed. Check your connection and try again."));
+      setContentNotice(adminErrorMessage(error, "The media upload failed. Please try again."));
     } finally {
       setMediaBusy(false);
     }

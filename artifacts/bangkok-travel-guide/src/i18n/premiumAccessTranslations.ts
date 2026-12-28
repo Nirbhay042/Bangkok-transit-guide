@@ -43,7 +43,7 @@ export const premiumAccessTranslations: Partial<Record<AppLocale, TranslationMap
     "View Premium pass": "查看 Premium 通行证",
     "Keep browsing free listings": "继续浏览免费内容",
     "This hotel is part of the Premium directory.": "这家酒店属于 Premium 列表。",
-    "Your daily Metro limit could not be checked. Check your connection and try again.": "无法检查每日地铁使用限制。请检查网络连接后重试。",
+    "The daily Metro limit could not be checked. Please try again.": "无法检查每日地铁使用限制。请重试。",
     "Free Metro calculations remaining today: {{0}} of {{1}}.": "今日剩余免费地铁计算次数：{{0}} / {{1}}。",
   },
   hi: {
@@ -86,7 +86,7 @@ export const premiumAccessTranslations: Partial<Record<AppLocale, TranslationMap
     "View Premium pass": "Premium पास देखें",
     "Keep browsing free listings": "मुफ़्त लिस्टिंग देखना जारी रखें",
     "This hotel is part of the Premium directory.": "यह होटल Premium सूची में है।",
-    "Your daily Metro limit could not be checked. Check your connection and try again.": "Metro की दैनिक सीमा जाँची नहीं जा सकी। इंटरनेट जाँचकर फिर कोशिश करें।",
+    "The daily Metro limit could not be checked. Please try again.": "मेट्रो की दैनिक सीमा जाँची नहीं जा सकी। कृपया फिर कोशिश करें।",
     "Free Metro calculations remaining today: {{0}} of {{1}}.": "आज मुफ़्त Metro गणनाएँ बाकी: {{0}}/{{1}}।",
   },
   ru: {
@@ -129,7 +129,7 @@ export const premiumAccessTranslations: Partial<Record<AppLocale, TranslationMap
     "View Premium pass": "Посмотреть Premium-пропуск",
     "Keep browsing free listings": "Продолжить просмотр бесплатных мест",
     "This hotel is part of the Premium directory.": "Этот отель доступен в Premium-каталоге.",
-    "Your daily Metro limit could not be checked. Check your connection and try again.": "Не удалось проверить дневной лимит метро. Проверьте подключение и попробуйте снова.",
+    "The daily Metro limit could not be checked. Please try again.": "Не удалось проверить дневной лимит метро. Попробуйте ещё раз.",
     "Free Metro calculations remaining today: {{0}} of {{1}}.": "Бесплатных расчётов метро сегодня осталось: {{0}} из {{1}}.",
   },
   vi: {
@@ -172,7 +172,7 @@ export const premiumAccessTranslations: Partial<Record<AppLocale, TranslationMap
     "View Premium pass": "Xem vé Premium",
     "Keep browsing free listings": "Tiếp tục xem các mục miễn phí",
     "This hotel is part of the Premium directory.": "Khách sạn này thuộc danh mục Premium.",
-    "Your daily Metro limit could not be checked. Check your connection and try again.": "Không thể kiểm tra giới hạn Metro hằng ngày. Hãy kiểm tra kết nối rồi thử lại.",
+    "The daily Metro limit could not be checked. Please try again.": "Không thể kiểm tra giới hạn Metro hằng ngày. Vui lòng thử lại.",
     "Free Metro calculations remaining today: {{0}} of {{1}}.": "Số lượt tính Metro miễn phí còn lại hôm nay: {{0}} trên {{1}}.",
   },
   ko: {
@@ -215,7 +215,7 @@ export const premiumAccessTranslations: Partial<Record<AppLocale, TranslationMap
     "View Premium pass": "Premium 이용권 보기",
     "Keep browsing free listings": "무료 목록 계속 보기",
     "This hotel is part of the Premium directory.": "이 호텔은 Premium 목록에 포함됩니다.",
-    "Your daily Metro limit could not be checked. Check your connection and try again.": "Metro 일일 한도를 확인할 수 없습니다. 연결을 확인한 후 다시 시도하세요.",
+    "The daily Metro limit could not be checked. Please try again.": "Metro 일일 한도를 확인할 수 없습니다. 다시 시도하세요.",
     "Free Metro calculations remaining today: {{0}} of {{1}}.": "오늘 남은 무료 Metro 계산: {{0}}/{{1}}회.",
   },
   "zh-TW": {
@@ -258,7 +258,7 @@ export const premiumAccessTranslations: Partial<Record<AppLocale, TranslationMap
     "View Premium pass": "查看 Premium 通行證",
     "Keep browsing free listings": "繼續瀏覽免費項目",
     "This hotel is part of the Premium directory.": "這間飯店屬於 Premium 清單。",
-    "Your daily Metro limit could not be checked. Check your connection and try again.": "無法檢查每日捷運使用限制。請檢查網路連線後再試。",
+    "The daily Metro limit could not be checked. Please try again.": "無法檢查每日捷運使用限制。請重試。",
     "Free Metro calculations remaining today: {{0}} of {{1}}.": "今日剩餘免費捷運計算次數：{{0}} / {{1}}。",
   },
   id: {
@@ -301,7 +301,7 @@ export const premiumAccessTranslations: Partial<Record<AppLocale, TranslationMap
     "View Premium pass": "Lihat pass Premium",
     "Keep browsing free listings": "Lanjutkan melihat daftar gratis",
     "This hotel is part of the Premium directory.": "Hotel ini termasuk dalam daftar Premium.",
-    "Your daily Metro limit could not be checked. Check your connection and try again.": "Batas Metro harian tidak dapat diperiksa. Periksa koneksi lalu coba lagi.",
+    "The daily Metro limit could not be checked. Please try again.": "Batas Metro harian tidak dapat diperiksa. Silakan coba lagi.",
     "Free Metro calculations remaining today: {{0}} of {{1}}.": "Sisa perhitungan Metro gratis hari ini: {{0}} dari {{1}}.",
   },
   ja: {
@@ -344,7 +344,7 @@ export const premiumAccessTranslations: Partial<Record<AppLocale, TranslationMap
     "View Premium pass": "Premiumパスを見る",
     "Keep browsing free listings": "無料リストを引き続き見る",
     "This hotel is part of the Premium directory.": "このホテルはPremiumリストに含まれています。",
-    "Your daily Metro limit could not be checked. Check your connection and try again.": "Metroの1日あたりの上限を確認できませんでした。接続を確認して再試行してください。",
+    "The daily Metro limit could not be checked. Please try again.": "Metroの1日あたりの上限を確認できませんでした。もう一度お試しください。",
     "Free Metro calculations remaining today: {{0}} of {{1}}.": "本日のMetro無料計算残り回数：{{0}} / {{1}}回。",
   },
   de: {
@@ -387,7 +387,7 @@ export const premiumAccessTranslations: Partial<Record<AppLocale, TranslationMap
     "View Premium pass": "Premium-Pass ansehen",
     "Keep browsing free listings": "Kostenlose Einträge weiter ansehen",
     "This hotel is part of the Premium directory.": "Dieses Hotel gehört zum Premium-Verzeichnis.",
-    "Your daily Metro limit could not be checked. Check your connection and try again.": "Das tägliche Metro-Limit konnte nicht geprüft werden. Prüfe die Verbindung und versuche es erneut.",
+    "The daily Metro limit could not be checked. Please try again.": "Das tägliche Metro-Limit konnte nicht geprüft werden. Bitte versuchen Sie es erneut.",
     "Free Metro calculations remaining today: {{0}} of {{1}}.": "Heute verbleibende kostenlose Metro-Berechnungen: {{0}} von {{1}}.",
   },
   th: {
@@ -430,7 +430,7 @@ export const premiumAccessTranslations: Partial<Record<AppLocale, TranslationMap
     "View Premium pass": "ดู Premium Pass",
     "Keep browsing free listings": "ดูรายการฟรีต่อ",
     "This hotel is part of the Premium directory.": "โรงแรมนี้อยู่ในรายการ Premium",
-    "Your daily Metro limit could not be checked. Check your connection and try again.": "ตรวจสอบขีดจำกัด Metro รายวันไม่ได้ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "The daily Metro limit could not be checked. Please try again.": "ตรวจสอบขีดจำกัด Metro รายวันไม่ได้ โปรดลองอีกครั้ง",
     "Free Metro calculations remaining today: {{0}} of {{1}}.": "จำนวนครั้งคำนวณ Metro ฟรีที่เหลือวันนี้: {{0}} จาก {{1}}",
   },
 };

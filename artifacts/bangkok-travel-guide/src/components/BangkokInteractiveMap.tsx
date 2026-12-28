@@ -763,7 +763,7 @@ export default function BangkokInteractiveMap({
         return {
           mode,
           status: 'error',
-          errorMessage: getSafeErrorMessage(error, 'Route could not be calculated. Check your connection and try again.'),
+          errorMessage: getSafeErrorMessage(error, 'Route could not be calculated. Please try again.'),
         };
       }
     })).then((results) => {
@@ -850,7 +850,7 @@ export default function BangkokInteractiveMap({
       setTransitRoute({
         mode: 'transit',
         status: 'error',
-        errorMessage: getSafeErrorMessage(error, 'Transit directions could not be calculated. Check your connection and try again.'),
+        errorMessage: getSafeErrorMessage(error, 'Transit directions could not be calculated. Please try again.'),
       });
     });
 
@@ -1976,7 +1976,7 @@ export default function BangkokInteractiveMap({
     } catch (error) {
       if (controller.signal.aborted) return;
       setNearbySearchStatus('error');
-      setNearbySearchError(getSafeErrorMessage(error, 'Nearby places could not be loaded. Check your connection and try again.'));
+      setNearbySearchError(getSafeErrorMessage(error, 'Nearby places could not be loaded. Please try again.'));
     }
   };
 

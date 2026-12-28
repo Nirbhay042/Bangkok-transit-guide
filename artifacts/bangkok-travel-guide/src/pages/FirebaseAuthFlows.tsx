@@ -43,7 +43,7 @@ function messageFor(error: unknown, fallback: string): string {
     if (code === "auth/email-already-in-use") return "An account already uses this email. Sign in or reset its password.";
     if (code === "auth/weak-password") return "Password must be at least 6 characters.";
     if (code === "auth/popup-closed-by-user") return "Google sign-in was cancelled. Try again when ready.";
-    if (code === "auth/network-request-failed") return "The connection is slow or unavailable. Check your Wi-Fi and try again.";
+    if (code === "auth/network-request-failed") return "Sign-in could not be completed. Please try again.";
     if (code === "auth/unauthorized-domain") return "Sign-in is unavailable for this website right now. Please try again later.";
     if (code === "auth/account-exists-with-different-credential") {
       return "An account already uses this email. Sign in using its existing method.";

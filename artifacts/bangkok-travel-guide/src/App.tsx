@@ -2,7 +2,6 @@ import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'rea
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { Link, Route, Router as WouterRouter, Switch, useLocation, useSearch } from 'wouter';
 import { ErrorBoundary, type ErrorFallbackProps } from './components/error-boundary';
-import { ConnectionStatusNotice } from './components/ConnectionStatusNotice';
 import { FirebaseAuthProvider, useAuth } from './lib/auth-client';
 import { useAdminAccess } from './hooks/useAdminAccess';
 import { hasSignupConsent, SIGNUP_CONSENT_SESSION_KEY, storeSignupConsent } from './lib/auth-consent';
@@ -241,9 +240,9 @@ function OfflineRouteNotice() {
     <main className="offline-route-notice" data-testid="offline-route-notice">
       <section>
         <span className="offline-route-notice__icon" aria-hidden="true">!</span>
-        <p className="offline-route-notice__eyebrow">CONNECTION NEEDED</p>
-        <h1>This page needs an internet connection</h1>
-        <p>Community discussions need an internet connection. Reconnect to read, post, or reply.</p>
+        <p className="offline-route-notice__eyebrow">COMMUNITY</p>
+        <h1>Community is unavailable right now</h1>
+        <p>Discussions and replies are temporarily unavailable. You can still browse the saved travel guides.</p>
         <button type="button" onClick={() => window.location.reload()} data-testid="button-retry-offline-route">
           Try again
         </button>
@@ -258,18 +257,13 @@ function OfflineRouteNotice() {
 }
 
 function RouteLoadFallback({ resetError }: ErrorFallbackProps) {
-  const offline = useConnectionStatus() === 'offline';
   return (
     <main className="offline-route-notice" role="alert" data-testid="route-load-error">
       <section>
         <span className="offline-route-notice__icon" aria-hidden="true">!</span>
-        <p className="offline-route-notice__eyebrow">{offline ? 'CONNECTION NEEDED' : 'PAGE UNAVAILABLE'}</p>
-        <h1>{offline ? "You're offline" : "This page couldn't be opened"}</h1>
-        <p>
-          {offline
-            ? 'This page needs files or live data that are not available offline. Check your Wi-Fi and try again.'
-            : 'The page did not finish loading. Reload it or return to the guide.'}
-        </p>
+        <p className="offline-route-notice__eyebrow">PAGE UNAVAILABLE</p>
+        <h1>This page couldn't be opened</h1>
+        <p>The page did not finish loading. Reload it or return to the guide.</p>
         <button type="button" onClick={() => { resetError(); window.location.reload(); }} data-testid="button-reload-page">
           Reload page
         </button>
@@ -297,7 +291,7 @@ function RouteLoadingFallback() {
       </span>
       {slowConnection && (
         <p className="route-loading__slow-notice" data-testid="slow-load-notice">
-          This page is taking longer to load. Check your Wi-Fi, or retry.
+          This page is taking longer than expected. You can retry.
           <button type="button" onClick={() => window.location.reload()}>Retry</button>
         </p>
       )}
@@ -341,7 +335,6 @@ function AuthPages() {
       <SiteMotion />
       <AuthQueryClientCacheInvalidator />
       <PwaInstallPrompt onAppReadyChange={setOfflineAppReady} />
-      {!offlineRoute && <ConnectionStatusNotice status={connectionStatus} />}
       {!isAuthRoute && (
         <SiteAnalyticsManager />
       )}
