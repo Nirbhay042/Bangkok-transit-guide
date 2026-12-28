@@ -899,15 +899,7 @@ export default function SubscriptionCheckout() {
                     <img src={`${import.meta.env.BASE_URL}payment-logos/paypal.svg`} alt="" />
                   </span>
                   <strong>PayPal</strong>
-                  <small>
-                    {paymentRegion === 'india'
-                      ? selectedPaypalUsdOffer
-                        ? `${formatMoney(selectedPaypalUsdOffer.amountMinor, selectedPaypalUsdOffer.currency)} ${selectedPaypalUsdOffer.currency} · ${selectedPaypalUsdOffer.durationDays}-day pass`
-                        : 'USD equivalent unavailable'
-                      : selectedInternationalOffer
-                        ? `${formatMoney(selectedInternationalOffer.amountMinor, selectedInternationalOffer.currency)} ${selectedInternationalOffer.currency} · ${selectedInternationalOffer.durationDays}-day pass`
-                        : `International ${currency.currencyCode}`}
-                  </small>
+                  <small>International</small>
                 </button>
               </div>
             </div>
