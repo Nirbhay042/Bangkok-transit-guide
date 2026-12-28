@@ -271,24 +271,54 @@ const embeddedHomeHtml = sourceHtml
           event.preventDefault();
           requestParentScroll(target);
         }, true);
-        let pricingLimitsEnabled = true;
-        let pricingPolicyReceived = false;
+        let pricingLimitsEnabled = false;
+        let pricingPolicyReady = false;
         const pricingReady = document.querySelector("#pricing")?.dataset.pricingReady === "true";
+        const setPricingHidden = (selector, hidden) => {
+          document.querySelectorAll(selector).forEach((element) => {
+            element.hidden = hidden;
+            element.style.display = hidden ? "none" : "";
+          });
+        };
         const updatePricingCards = () => {
           const status = document.querySelector("#pricing [data-pricing-status]");
-          if (status instanceof HTMLElement && pricingReady) {
-            const statusText = pricingLimitsEnabled ? status.dataset.readyText : status.dataset.freeText;
+          if (status instanceof HTMLElement) {
+            const statusText = !pricingPolicyReady
+              ? status.dataset.policyPendingText
+              : !pricingLimitsEnabled
+                ? status.dataset.freeText
+                : pricingReady
+                  ? status.dataset.readyText
+                  : document.querySelector("#pricing")?.dataset.pricingState === "loading"
+                    ? status.dataset.loadingText
+                    : status.dataset.unavailableText;
             if (statusText) status.textContent = statusText;
           }
+          const fullFreeAccess = pricingPolicyReady && !pricingLimitsEnabled;
+          const showPaidPricing = pricingPolicyReady && pricingLimitsEnabled;
+          setPricingHidden("[data-pricing-paid-details]", !showPaidPricing);
+          setPricingHidden("[data-free-access-features]", fullFreeAccess);
+          setPricingHidden("[data-full-access-features]", !fullFreeAccess);
+          setPricingHidden("[data-free-forever]", fullFreeAccess);
+          setPricingHidden("[data-full-access-offer]", !fullFreeAccess);
+          setPricingHidden("[data-pricing-description]", fullFreeAccess);
+          setPricingHidden("[data-free-access-description]", !fullFreeAccess);
           document.querySelectorAll("#pricing button[data-pricing-paid]").forEach((button) => {
             if (!(button instanceof HTMLButtonElement)) return;
-            button.disabled = !pricingReady || !pricingPolicyReceived || !pricingLimitsEnabled;
+            button.disabled = !pricingReady || !pricingPolicyReady || !pricingLimitsEnabled;
             button.setAttribute("aria-disabled", String(button.disabled));
+            if (!button.disabled) {
+              button.dataset.bkkFeaturePath = "/subscribe";
+              button.dataset.bkkSubscriptionPlan = button.dataset.pricingPlan;
+            } else {
+              button.removeAttribute("data-bkk-feature-path");
+              button.removeAttribute("data-bkk-subscription-plan");
+            }
           });
         };
         window.addEventListener("message", (event) => {
           if (event.source !== parent || !event.data || event.data.type !== "bkk-home-subscription-policy") return;
-          pricingPolicyReceived = true;
+          pricingPolicyReady = event.data.ready === true;
           pricingLimitsEnabled = event.data.enabled === true;
           updatePricingCards();
         });
@@ -564,7 +594,7 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations, prici
     </li>`).join('');
 
   return `
-    <section id="pricing" data-pricing-ready="${pricing.status === 'ready'}" class="py-16 sm:py-20 bg-slate-100/70 border-y border-slate-200">
+    <section id="pricing" data-pricing-ready="${pricing.status === 'ready'}" data-pricing-state="${pricing.status}" class="py-16 sm:py-20 bg-slate-100/70 border-y border-slate-200">
       <style>
         @keyframes pricing-rocket-rise {
           0% { opacity: 0; transform: translateY(42px) scaleY(.25); }
@@ -600,7 +630,8 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations, prici
         <div class="mx-auto mb-8 max-w-2xl text-center">
           <span class="mb-3 inline-flex rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold uppercase tracking-widest text-bkk-accent">${escapeHtml(tiers.eyebrow)}</span>
           <h2 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">${escapeHtml(tiers.heading)}</h2>
-          <p class="mt-3 text-sm leading-6 text-slate-600 sm:text-base">${escapeHtml(tiers.description)}</p>
+          <p data-pricing-description class="mt-3 text-sm leading-6 text-slate-600 sm:text-base">${escapeHtml(tiers.description)}</p>
+          <p data-free-access-description hidden class="mt-3 text-sm font-semibold leading-6 text-emerald-800 sm:text-base">For a limited time, everyone gets full access to every website feature completely free.</p>
         </div>
         <div class="pricing-card-shell">
           <div class="pricing-fireworks-layer" aria-hidden="true">
@@ -618,11 +649,16 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations, prici
           <div data-pricing-card class="relative z-10 grid gap-4 lg:grid-cols-3">
             <article class="pricing-tier-card flex flex-col rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/5 sm:p-7" data-testid="home-pricing-free">
               <div class="flex items-start justify-between gap-3">
-                <div><h3 class="text-2xl font-extrabold text-slate-900">Free</h3></div>
-                <span class="shrink-0 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">${escapeHtml(tiers.freeForever)}</span>
+                 <div><h3 class="text-2xl font-extrabold text-slate-900">Free</h3></div>
+                 <span data-free-forever class="shrink-0 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">${escapeHtml(tiers.freeForever)}</span>
               </div>
+               <p data-full-access-offer hidden class="mt-4 rounded-xl border-2 border-emerald-300 bg-emerald-50 px-4 py-3 text-center shadow-sm">
+                 <span class="block text-xs font-extrabold uppercase tracking-wide text-emerald-800">Limited-time bumper offer</span>
+                 <span class="mt-1 block text-sm font-bold leading-5 text-emerald-950">Get full access completely free.</span>
+               </p>
               <p class="mt-3 text-sm font-semibold text-emerald-800">Free</p>
-              <ul class="mt-5 flex-1 space-y-3">${featureList(tiers.freeFeatures)}</ul>
+               <ul data-free-access-features class="mt-5 flex-1 space-y-3">${featureList(tiers.freeFeatures)}</ul>
+               <ul data-full-access-features hidden class="mt-5 flex-1 space-y-3">${featureList(tiers.premiumFeatures)}</ul>
               <button type="button" data-bkk-feature-path="/guide/hotels" class="mt-6 w-full rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-800 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bkk-accent" data-testid="button-home-pricing-free">
                 ${escapeHtml(tiers.continueFree)}
               </button>
@@ -631,32 +667,36 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations, prici
               <div class="flex items-start justify-between gap-3">
                 <div><p class="text-xs font-bold uppercase tracking-[0.16em] text-bkk-accent">${escapeHtml(tiers.sevenDayAccess)}</p><h3 class="mt-2 text-2xl font-extrabold text-slate-900">Plus</h3></div>
               </div>
-              <div class="mt-4 flex flex-wrap items-center gap-2">
-                <del class="text-sm font-semibold text-slate-500" data-pricing-value="plus-original">${escapeHtml(pricing.plusOriginal)}</del>
-                <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-extrabold text-emerald-800">24% ${escapeHtml(tiers.discountSuffix)}</span>
-              </div>
-              <p class="mt-1 text-4xl font-extrabold tracking-tight text-slate-900" data-pricing-value="plus-current">${escapeHtml(pricing.plusCurrent)}</p>
-              <p class="mt-1 text-xs text-slate-500" data-pricing-value="plus-base">${escapeHtml(tiers.basePriceNote.replace('{price}', '99').replace('{days}', '7'))}</p>
-              <p class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold leading-5 text-amber-900">${escapeHtml(tiers.limitedOffer)}</p>
+                 <div data-pricing-paid-details hidden>
+                   <div class="mt-4 flex flex-wrap items-center gap-2">
+                     <del class="text-sm font-semibold text-slate-500" data-pricing-value="plus-original">${escapeHtml(pricing.plusOriginal)}</del>
+                     <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-extrabold text-emerald-800">24% ${escapeHtml(tiers.discountSuffix)}</span>
+                   </div>
+                   <p class="mt-1 text-4xl font-extrabold tracking-tight text-slate-900" data-pricing-value="plus-current">${escapeHtml(pricing.plusCurrent)}</p>
+                   <p class="mt-1 text-xs text-slate-500" data-pricing-value="plus-base">${escapeHtml(tiers.basePriceNote.replace('{price}', '99').replace('{days}', '7'))}</p>
+                   <p class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold leading-5 text-amber-900">${escapeHtml(tiers.limitedOffer)}</p>
+                 </div>
               <ul class="mt-5 flex-1 space-y-3">${featureList(tiers.premiumFeatures)}</ul>
-              <button type="button" disabled aria-disabled="true" data-pricing-paid data-pricing-cta data-bkk-feature-path="/subscribe" data-bkk-subscription-plan="plus" class="mt-6 w-full rounded-xl bg-bkk-accent px-5 py-3 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bkk-accent" data-testid="button-home-pricing-plus">
+                 <button type="button" disabled aria-disabled="true" data-pricing-paid data-pricing-cta data-pricing-plan="plus" class="mt-6 w-full rounded-xl bg-bkk-accent px-5 py-3 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bkk-accent" data-testid="button-home-pricing-plus">
                 ${escapeHtml(tiers.choosePlus)}
               </button>
             </article>
             <article class="pricing-tier-card relative flex flex-col rounded-3xl border-2 border-amber-400 bg-white p-6 shadow-xl shadow-amber-900/10 sm:p-7" data-testid="home-pricing-pro">
-              <span class="absolute -top-3 right-6 rounded-full bg-amber-400 px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-amber-950">${escapeHtml(tiers.bestValue)}</span>
+               <span data-pricing-paid-details hidden class="absolute -top-3 right-6 rounded-full bg-amber-400 px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-amber-950">${escapeHtml(tiers.bestValue)}</span>
               <div class="flex items-start justify-between gap-3">
                 <div><p class="text-xs font-bold uppercase tracking-[0.16em] text-amber-700">${escapeHtml(tiers.fourteenDayAccess)}</p><h3 class="mt-2 text-2xl font-extrabold text-slate-900">Pro</h3></div>
               </div>
-              <div class="mt-4 flex flex-wrap items-center gap-2">
-                <del class="text-sm font-semibold text-slate-500" data-pricing-value="pro-original">${escapeHtml(pricing.proOriginal)}</del>
-                <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-extrabold text-emerald-800">25% ${escapeHtml(tiers.discountSuffix)}</span>
-              </div>
-              <p class="mt-1 text-4xl font-extrabold tracking-tight text-slate-900" data-pricing-value="pro-current">${escapeHtml(pricing.proCurrent)}</p>
-              <p class="mt-1 text-xs text-slate-500" data-pricing-value="pro-base">${escapeHtml(tiers.basePriceNote.replace('{price}', '149').replace('{days}', '14'))}</p>
-              <p class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold leading-5 text-amber-900">${escapeHtml(tiers.limitedOffer)}</p>
+                 <div data-pricing-paid-details hidden>
+                   <div class="mt-4 flex flex-wrap items-center gap-2">
+                     <del class="text-sm font-semibold text-slate-500" data-pricing-value="pro-original">${escapeHtml(pricing.proOriginal)}</del>
+                     <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-extrabold text-emerald-800">25% ${escapeHtml(tiers.discountSuffix)}</span>
+                   </div>
+                   <p class="mt-1 text-4xl font-extrabold tracking-tight text-slate-900" data-pricing-value="pro-current">${escapeHtml(pricing.proCurrent)}</p>
+                   <p class="mt-1 text-xs text-slate-500" data-pricing-value="pro-base">${escapeHtml(tiers.basePriceNote.replace('{price}', '149').replace('{days}', '14'))}</p>
+                   <p class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold leading-5 text-amber-900">${escapeHtml(tiers.limitedOffer)}</p>
+                 </div>
               <ul class="mt-5 flex-1 space-y-3">${featureList(tiers.premiumFeatures)}</ul>
-              <button type="button" disabled aria-disabled="true" data-pricing-paid data-pricing-cta data-bkk-feature-path="/subscribe" data-bkk-subscription-plan="pro" class="mt-6 w-full rounded-xl bg-amber-500 px-5 py-3 text-sm font-bold text-white transition hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500" data-testid="button-home-pricing-pro">
+                 <button type="button" disabled aria-disabled="true" data-pricing-paid data-pricing-cta data-pricing-plan="pro" class="mt-6 w-full rounded-xl bg-amber-500 px-5 py-3 text-sm font-bold text-white transition hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500" data-testid="button-home-pricing-pro">
                 ${escapeHtml(tiers.choosePro)}
               </button>
             </article>
@@ -664,6 +704,7 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations, prici
           <p class="relative z-10 mx-auto mt-4 max-w-2xl text-center text-xs leading-5 text-slate-500"
             data-pricing-status
             data-loading-text="${escapeHtml(tiers.loadingPrice)}"
+            data-policy-pending-text="Checking available access…"
             data-ready-text="${escapeHtml(tiers.checkoutNotice)}"
             data-free-text="${escapeHtml(tiers.freeAccessNotice)}"
             data-unavailable-text="${escapeHtml(tiers.priceUnavailable)}">${escapeHtml(statusText)}</p>
@@ -714,7 +755,7 @@ export default function Home() {
   const premiumPricing = useGetPremiumPassConfig({ currency: localCurrency.currencyCode }, {
     query: {
       queryKey: getGetPremiumPassConfigQueryKey({ currency: localCurrency.currencyCode }),
-      enabled: localCurrency.isReady,
+      enabled: localCurrency.isReady && subscriptionPolicy.data?.enabled === true,
       staleTime: 6 * 60 * 60 * 1000,
       refetchOnWindowFocus: false,
     },
@@ -819,6 +860,10 @@ export default function Home() {
       if (event.data.type === 'bkk-home-feature-navigation') {
         const allowedPaths = ['/guide/metro', '/guide/metro/info', '/guide/restaurants', '/guide/hotels', '/bus', '/plan-a-trip', '/about', '/privacy-policy', '/terms-of-use', '/feedback', '/subscribe'];
         if (!allowedPaths.includes(event.data.path)) return;
+      if (event.data.path === '/subscribe' && (
+        subscriptionPolicy.data?.enabled !== true
+        || subscriptionPolicy.isError
+      )) return;
         const plan = event.data.path === '/subscribe' ? event.data.plan : undefined;
         const subscriptionPath = plan === 'plus'
           ? '/subscribe?plan=plus'
@@ -881,7 +926,7 @@ export default function Home() {
       window.removeEventListener('scroll', updateActiveSection);
       window.removeEventListener('resize', updateActiveSection);
     };
-  }, [isLoaded, isSignedIn, setLocation]);
+  }, [isLoaded, isSignedIn, setLocation, subscriptionPolicy.data?.enabled, subscriptionPolicy.isError]);
 
   const sendHomeStationOptions = () => {
     frameRef.current?.contentWindow?.postMessage({
@@ -893,7 +938,8 @@ export default function Home() {
   const sendSubscriptionPolicy = () => {
     frameRef.current?.contentWindow?.postMessage({
       type: 'bkk-home-subscription-policy',
-      enabled: subscriptionPolicy.data?.enabled !== false,
+      enabled: subscriptionPolicy.data?.enabled === true,
+      ready: typeof subscriptionPolicy.data?.enabled === 'boolean' && !subscriptionPolicy.isError,
     }, '*');
   };
 
@@ -921,7 +967,7 @@ export default function Home() {
 
   useEffect(() => {
     sendSubscriptionPolicy();
-  }, [subscriptionPolicy.data?.enabled]);
+  }, [subscriptionPolicy.data?.enabled, subscriptionPolicy.isError]);
 
   const scrollToTarget = (
     event: MouseEvent<HTMLAnchorElement>,

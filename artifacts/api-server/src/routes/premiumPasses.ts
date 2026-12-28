@@ -45,6 +45,7 @@ import {
   getProviderCredentials,
   RazorpayApiError,
 } from "../lib/razorpayProvider";
+import { arePremiumLimitsEnabled } from "../lib/premiumAccessPolicy";
 
 const router: IRouter = Router();
 const PASS_ACCESS_DURATION_MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -176,6 +177,10 @@ function createPassOrderHandler(
     }
 
     try {
+      if (!(await arePremiumLimitsEnabled())) {
+        res.status(409).json({ error: "Premium checkout is paused while full website access is free." });
+        return;
+      }
       const adminAccess = await hasAdminAccess(userId);
       const config = await getConfig(selection.durationDays, selection.currency);
       if (!config) {

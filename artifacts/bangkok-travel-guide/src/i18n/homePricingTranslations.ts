@@ -233,7 +233,7 @@ export const homePricingTierTranslations: Record<AppLocale, HomePricingTierCopy>
     choosePlus: 'Choose Plus',
     choosePro: 'Choose Pro',
     checkoutNotice: 'Sign in to continue to secure checkout.',
-    freeAccessNotice: 'Premium limits are currently off; paid checkout is paused. Free access remains available.',
+    freeAccessNotice: 'Limited-time bumper offer: Get full access completely free.',
     loadingPrice: 'Loading local prices…',
     priceUnavailable: 'Current local price is unavailable. Please try again later.',
   },

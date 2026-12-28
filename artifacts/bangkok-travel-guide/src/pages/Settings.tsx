@@ -1,11 +1,23 @@
 import { ArrowRight, Bell, CreditCard, Languages, UserRound } from 'lucide-react';
 import { Link } from 'wouter';
+import {
+  getGetSubscriptionAccessPolicyQueryKey,
+  useGetSubscriptionAccessPolicy,
+} from '@workspace/api-client-react';
 import { AppShell } from '../components/AppShell';
 import { LANGUAGE_OPTIONS, useLanguage, type AppLocale } from '../i18n/LanguageProvider';
 import './AccountTools.css';
 
 export default function SettingsPage() {
   const { locale, setLocale } = useLanguage();
+  const subscriptionPolicy = useGetSubscriptionAccessPolicy({
+    query: {
+      queryKey: getGetSubscriptionAccessPolicyQueryKey(),
+      staleTime: 0,
+      refetchInterval: 15_000,
+      refetchOnWindowFocus: true,
+    },
+  });
 
   return (
     <AppShell
@@ -52,7 +64,7 @@ export default function SettingsPage() {
           </Link>
         </section>
 
-        <section className="account-tools-card" aria-labelledby="premium-pass-setting-title">
+        {subscriptionPolicy.data?.enabled === true && !subscriptionPolicy.isError && <section className="account-tools-card" aria-labelledby="premium-pass-setting-title">
           <span className="account-tools-icon"><CreditCard size={21} aria-hidden="true" /></span>
           <h2 id="premium-pass-setting-title">Premium pass</h2>
           <p>Review the one-time offer and your current access.</p>
@@ -60,7 +72,7 @@ export default function SettingsPage() {
             Manage your Premium pass.
             <ArrowRight size={15} aria-hidden="true" />
           </Link>
-        </section>
+        </section>}
       </div>
     </AppShell>
   );

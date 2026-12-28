@@ -2,6 +2,10 @@ import { useEffect, useState } from "react";
 import { ArrowRight, LockKeyhole, X } from "lucide-react";
 import { Link } from "wouter";
 import { useAuth } from "../lib/auth-client";
+import {
+  getGetSubscriptionAccessPolicyQueryKey,
+  useGetSubscriptionAccessPolicy,
+} from "@workspace/api-client-react";
 import "./PremiumUnlock.css";
 
 export type LockedPremiumItem = {
@@ -91,6 +95,14 @@ export function PremiumUnlockDialog({
   onClose: () => void;
 }) {
   const { isSignedIn } = useAuth();
+  const accessPolicy = useGetSubscriptionAccessPolicy({
+    query: {
+      queryKey: getGetSubscriptionAccessPolicyQueryKey(),
+      staleTime: 0,
+      refetchInterval: 15_000,
+      refetchOnWindowFocus: true,
+    },
+  });
   useEffect(() => {
     if (!item) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -99,8 +111,11 @@ export function PremiumUnlockDialog({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [item, onClose]);
+  useEffect(() => {
+    if (accessPolicy.data?.enabled === false || accessPolicy.isError) onClose();
+  }, [accessPolicy.data?.enabled, accessPolicy.isError, onClose]);
 
-  if (!item) return null;
+  if (!item || accessPolicy.data?.enabled !== true || accessPolicy.isError) return null;
   const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
   const subscriptionPath = `${basePath}/subscribe` || "/subscribe";
   const continueHref = isSignedIn

@@ -1,13 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation } from 'wouter';
 import {
   getGetCurrentPremiumPassQueryKey,
   getGetPremiumPassConfigQueryKey,
+  getGetSubscriptionAccessPolicyQueryKey,
   useCreateInternationalPremiumPass,
   useCreatePremiumPass,
   useGetCurrentPremiumPass,
   useGetPremiumPassConfig,
+  useGetSubscriptionAccessPolicy,
   useVerifyPremiumPassCheckout,
 } from '@workspace/api-client-react';
 import type { CurrentPremiumPass, PremiumPassCheckoutSession } from '@workspace/api-client-react';
@@ -323,6 +325,18 @@ function PremiumPassDetails({ premiumPass }: { premiumPass: CurrentPremiumPass }
 export default function SubscriptionCheckout() {
   const { isLoaded, isSignedIn } = useAuth();
   const [, setLocation] = useLocation();
+  const subscriptionPolicy = useGetSubscriptionAccessPolicy({
+    query: {
+      queryKey: getGetSubscriptionAccessPolicyQueryKey(),
+      staleTime: 0,
+      refetchInterval: 15_000,
+      refetchOnWindowFocus: true,
+    },
+  });
+  const limitsEnabled = subscriptionPolicy.data?.enabled === true && !subscriptionPolicy.isError;
+  useEffect(() => {
+    if (subscriptionPolicy.data?.enabled === false || subscriptionPolicy.isError) setLocation('/');
+  }, [setLocation, subscriptionPolicy.data?.enabled, subscriptionPolicy.isError]);
   const currency = useLocalCurrency();
   const queryClient = useQueryClient();
   const [notice, setNotice] = useState<{ type: 'success' | 'error' | 'info'; message: string } | null>(null);
@@ -334,14 +348,14 @@ export default function SubscriptionCheckout() {
   const configQuery = useGetPremiumPassConfig({ currency: currency.currencyCode }, {
     query: {
       queryKey: getGetPremiumPassConfigQueryKey({ currency: currency.currencyCode }),
-      enabled: currency.isReady,
+      enabled: currency.isReady && limitsEnabled,
       refetchOnWindowFocus: false,
     },
   });
   const currentQuery = useGetCurrentPremiumPass({
     query: {
       queryKey: getGetCurrentPremiumPassQueryKey(),
-      enabled: Boolean(isLoaded && isSignedIn),
+      enabled: Boolean(isLoaded && isSignedIn && limitsEnabled),
       refetchOnWindowFocus: false,
     },
   });
@@ -390,6 +404,7 @@ export default function SubscriptionCheckout() {
     : config?.internationalUnavailableReason || 'International checkout is not available yet.';
   const canStartCheckout = Boolean(
     selectedCheckoutReady
+    && limitsEnabled
     && (paymentRegion === 'india' ? Boolean(selectedIndiaOffer) : Boolean(selectedInternationalOffer))
     && isSignedIn
     && !checkoutBusy
@@ -516,6 +531,10 @@ export default function SubscriptionCheckout() {
   ) => {
     setSelectedIndiaDuration(duration);
     setNotice(null);
+    if (!limitsEnabled) {
+      setLocation('/');
+      return;
+    }
     if (!isLoaded) return;
     if (!isSignedIn) {
       setLocation(`/sign-in?redirect_url=${encodeURIComponent(window.location.pathname)}`);
@@ -549,6 +568,10 @@ export default function SubscriptionCheckout() {
   ) => {
     setSelectedIndiaDuration(duration);
     setNotice(null);
+    if (!limitsEnabled) {
+      setLocation('/');
+      return;
+    }
     try {
       const session = await createInternationalPass.mutateAsync({
         data: { durationDays: duration, currency: targetCurrency },
@@ -561,6 +584,10 @@ export default function SubscriptionCheckout() {
 
   const beginSelectedPaymentMethod = async (paymentMethod: CheckoutPaymentMethod) => {
     setNotice(null);
+    if (!limitsEnabled) {
+      setLocation('/');
+      return;
+    }
     if (!isLoaded) return;
     if (!isSignedIn) {
       setLocation(`/sign-in?redirect_url=${encodeURIComponent(window.location.pathname)}`);
@@ -594,6 +621,8 @@ export default function SubscriptionCheckout() {
     }
     await beginCheckout(selectedIndiaOffer?.durationDays === 14 ? 14 : 7, paymentMethod);
   };
+
+  if (!limitsEnabled) return null;
 
   return (
     <AppShell
