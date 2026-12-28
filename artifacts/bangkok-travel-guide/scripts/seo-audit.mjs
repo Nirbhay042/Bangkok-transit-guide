@@ -68,28 +68,16 @@ if (busRouteUrls.length !== busManifest.routePaths.length
   || busJourneyUrls.length !== busManifest.journeyPaths.length) {
   throw new Error('Bus sitemap counts do not match the generated eligible page counts.');
 }
-for (const [from, to] of [
-  ['/bus/routes', '/bus/routes/index.html'],
-  ['/bus/routes/', '/bus/routes/index.html'],
-  ['/bus/stops', '/bus/stops/index.html'],
-  ['/bus/stops/', '/bus/stops/index.html'],
-  ['/bus/fares', '/bus/fares/index.html'],
-  ['/bus/fares/', '/bus/fares/index.html'],
-  ['/bus/search', '/bus/search/index.html'],
-  ['/bus/search/', '/bus/search/index.html'],
-  ['/bus/stop/*', '/bus/stop/*index.html'],
-  ['/bus/from/*', '/bus/from/*index.html'],
-]) {
-  if (!artifactToml.includes(`from = "${from}"`) || !artifactToml.includes(`to = "${to}"`)) {
-    throw new Error(`Missing static-host rewrite for data-backed bus URLs: ${from}`);
-  }
-}
-for (const route of busManifest.generatedRoutePaths) {
-  const canonicalPath = route.replace(/\/+$/, '');
-  const destination = `${canonicalPath}/index.html`;
-  for (const from of [canonicalPath, `${canonicalPath}/`]) {
-    if (!artifactToml.includes(`from = "${from}"`) || !artifactToml.includes(`to = "${destination}"`)) {
-      throw new Error(`Missing exact static-host rewrite for bus route page: ${from}`);
+const staticRewrites = new Map(
+  [...artifactToml.matchAll(/\[\[services\.production\.rewrites\]\]\s*from = "([^"]+)"\s*to = "([^"]+)"/g)]
+    .map(([, from, to]) => [from, to]),
+);
+for (const route of sitemapPaths) {
+  if (route === '/') continue;
+  const destination = `${route}/index.html`;
+  for (const from of [route, `${route}/`]) {
+    if (staticRewrites.get(from) !== destination) {
+      throw new Error(`Missing or incorrect static-host rewrite for sitemap URL: ${from}`);
     }
   }
 }
