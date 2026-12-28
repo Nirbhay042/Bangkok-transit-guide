@@ -31,6 +31,7 @@ import sourceHtml from '../../../../attached_assets/bangkok_travel_transit_plann
 type EmbeddedMessage =
   | { type: 'bkk-home-size'; height: number; sections: Record<string, number> }
   | { type: 'bkk-home-scroll'; id: string; top: number }
+  | { type: 'bkk-home-pricing-ready' }
   | { type: 'bkk-home-route-search'; from: string; to: string }
   | {
       type: 'bkk-home-feature-navigation';
@@ -295,6 +296,7 @@ const embeddedHomeHtml = sourceHtml
             : event.data.status === "unavailable" ? "unavailable" : "loading";
           updatePricingCards();
         });
+        parent.postMessage({ type: "bkk-home-pricing-ready" }, "*");
         const pricingCard = document.querySelector("#pricing [data-pricing-card]");
         const pricingFireworks = document.querySelector("#pricing .pricing-fireworks-layer");
         if (pricingCard && pricingFireworks && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -740,15 +742,16 @@ export default function Home() {
     };
     const plus = formatPlan(7, 99, 130);
     const pro = formatPlan(14, 149, 199);
-    const isLoading = !localCurrency.isReady || premiumPricing.isLoading;
+    const hasFailed = localCurrency.isError || premiumPricing.isError;
+    const isLoading = !hasFailed && (!localCurrency.isReady || premiumPricing.isLoading);
     return {
-      status: isLoading ? 'loading' as const : (plus && pro ? 'ready' as const : 'unavailable' as const),
+      status: hasFailed ? 'unavailable' as const : isLoading ? 'loading' as const : (plus && pro ? 'ready' as const : 'unavailable' as const),
       plusCurrent: plus?.current ?? tierCopy.priceUnavailable,
       plusOriginal: plus?.original ?? tierCopy.priceUnavailable,
       proCurrent: pro?.current ?? tierCopy.priceUnavailable,
       proOriginal: pro?.original ?? tierCopy.priceUnavailable,
     };
-  }, [localCurrency.currencyCode, localCurrency.isReady, locale, premiumPricing.data, premiumPricing.isLoading, tierCopy.priceUnavailable]);
+  }, [localCurrency.currencyCode, localCurrency.isError, localCurrency.isReady, locale, premiumPricing.data, premiumPricing.isError, premiumPricing.isLoading, tierCopy.priceUnavailable]);
   const homeStationOptions = useMemo(() => {
     return buildMetroStationOptions(buildMetroPlannerLines()).map((option) => ({
       name: option.name,
@@ -764,6 +767,12 @@ export default function Home() {
   const menuToggleRef = useRef<HTMLButtonElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
+  const sendHomePricing = () => {
+    frameRef.current?.contentWindow?.postMessage({
+      type: 'bkk-home-pricing',
+      ...homePricingView,
+    }, '*');
+  };
   const pendingHomeSectionRef = useRef<string | null>(
     typeof window !== 'undefined'
       && ['homepage-features', 'pricing'].includes(window.location.hash.slice(1))
@@ -788,6 +797,10 @@ export default function Home() {
   useEffect(() => {
     const onEmbeddedMessage = (event: MessageEvent<EmbeddedMessage>) => {
       if (event.source !== frameRef.current?.contentWindow || !event.data) return;
+      if (event.data.type === 'bkk-home-pricing-ready') {
+        sendHomePricing();
+        return;
+      }
       if (event.data.type === 'bkk-home-size') {
         if (Number.isFinite(event.data.height) && event.data.height > 0) {
           frameRef.current.style.height = `${Math.ceil(event.data.height)}px`;
@@ -861,7 +874,7 @@ export default function Home() {
       window.removeEventListener('scroll', updateActiveSection);
       window.removeEventListener('resize', updateActiveSection);
     };
-  }, [setLocation]);
+  }, [homePricingView, setLocation]);
 
   const sendHomeStationOptions = () => {
     frameRef.current?.contentWindow?.postMessage({
@@ -874,13 +887,6 @@ export default function Home() {
     frameRef.current?.contentWindow?.postMessage({
       type: 'bkk-home-subscription-policy',
       enabled: subscriptionPolicy.data?.enabled !== false,
-    }, '*');
-  };
-
-  const sendHomePricing = () => {
-    frameRef.current?.contentWindow?.postMessage({
-      type: 'bkk-home-pricing',
-      ...homePricingView,
     }, '*');
   };
 
