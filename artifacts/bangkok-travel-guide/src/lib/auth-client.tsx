@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { onIdTokenChanged, signOut as firebaseSignOut, type User as FirebaseUser } from "firebase/auth";
 import { setAuthTokenGetter } from "@workspace/api-client-react";
 import { getFirebaseAuth } from "./firebase";
+import { enforceIdleSignOut } from "./idle-session";
 
 export type GuideUser = {
   id: string;
@@ -62,6 +63,12 @@ export function FirebaseAuthProvider({ children }: { children: ReactNode }) {
       setAuthTokenGetter(null);
     };
   }, [auth]);
+
+  useEffect(() => {
+    const currentUser = auth.currentUser;
+    if (!isLoaded || !user?.id || currentUser?.uid !== user.id) return;
+    return enforceIdleSignOut(auth, currentUser);
+  }, [auth, isLoaded, user?.id]);
 
   const value = useMemo<AuthSnapshot>(() => ({
     isLoaded,

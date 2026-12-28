@@ -16,3 +16,9 @@ For Firebase signup verification, do not persist plaintext passwords to recover 
 **Why:** a user can lose Firebase's client session while still controlling the signup email; requiring a password just to resend or confirm the code blocks legitimate account recovery.
 
 **How to apply:** Keep code verification bound to the normalized account email and Firebase UID, enforce per-IP/per-email send limits and bounded code attempts, and require a fresh sign-in after sessionless confirmation.
+
+Use a separately named Firebase Auth app for installed PWA/TWA mode so its local login starts signed out and remains independent from the same-origin browser session. Keep account records server-side under the Firebase UID so signing into the same account in either surface returns the same profile data. Sign out a device-local session after seven days without user activity, including after a long-closed app is reopened. Use the shared authenticated fetch helper for manual requests to Firebase-protected routes; cookie credentials alone do not authenticate these routes.
+
+**Why:** the user wants an installed app to start clean without signing out their browser, a seven-day inactivity timeout, and account pages to use the same account data after sign-in; a missing bearer token caused Notifications to report a false expired session.
+
+**How to apply:** Select the Firebase app based on installed display mode for every client auth access, namespace the idle timestamp by auth app and UID, and attach/refresh the Firebase ID token for manual authenticated API calls.

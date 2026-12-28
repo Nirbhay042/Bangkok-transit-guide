@@ -5,6 +5,7 @@ import { Bell, Check, Clock3, ExternalLink } from "lucide-react";
 import { Link } from "wouter";
 import { AppShell, LoadingPanel } from "../components/AppShell";
 import { getSafeErrorMessage } from "../lib/connectionStatus";
+import { authenticatedFetch } from "../lib/authenticated-fetch";
 import "./Notifications.css";
 
 type Notification = {
@@ -17,7 +18,7 @@ type Notification = {
 type NotificationList = { items: Notification[]; unreadCount: number };
 
 async function getNotifications(): Promise<NotificationList> {
-  const response = await fetch("/api/notifications", { credentials: "include", headers: { Accept: "application/json" } });
+  const response = await authenticatedFetch("/api/notifications", { headers: { Accept: "application/json" } });
   if (!response.ok) {
     const error = new Error("Notifications could not be loaded.");
     Object.assign(error, { status: response.status });
@@ -38,9 +39,8 @@ export default function NotificationsPage() {
   });
   const markRead = useMutation({
     mutationFn: async (id: number) => {
-      const response = await fetch(`/api/notifications/${id}/read`, {
+      const response = await authenticatedFetch(`/api/notifications/${id}/read`, {
         method: "POST",
-        credentials: "include",
         headers: { Accept: "application/json" },
       });
       if (!response.ok) throw new Error("This notification could not be marked as read.");

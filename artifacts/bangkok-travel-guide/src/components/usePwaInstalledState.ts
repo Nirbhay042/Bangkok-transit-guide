@@ -1,30 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-
-type StandaloneNavigator = Navigator & { standalone?: boolean };
+import {
+  ANDROID_TWA_PACKAGE_ID,
+  isPwaRunningInstalled,
+} from '../lib/pwa-display-mode';
 type RelatedInstalledApp = { id?: string; platform?: string; url?: string };
 type RelatedAppsNavigator = Navigator & {
   getInstalledRelatedApps?: () => Promise<RelatedInstalledApp[]>;
 };
 
 export const PWA_INSTALLED_STATE_EVENT = 'bkk-guide-pwa-installed';
-export const ANDROID_TWA_PACKAGE_ID = 'com.bangkoktransitguide.app';
+export { ANDROID_TWA_PACKAGE_ID, isPwaRunningInstalled } from '../lib/pwa-display-mode';
 
 export type InstalledAppKind = 'android-twa' | 'webapp';
-
-export function isPwaRunningInstalled() {
-  if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
-  const standalone = window.matchMedia?.('(display-mode: standalone)').matches ?? false;
-  const minimalUi = window.matchMedia?.('(display-mode: minimal-ui)').matches ?? false;
-  const fullscreen = window.matchMedia?.('(display-mode: fullscreen)').matches ?? false;
-  const windowControlsOverlay = window.matchMedia?.('(display-mode: window-controls-overlay)').matches ?? false;
-  const launchedFromAndroidTwa = document.referrer.startsWith(`android-app://${ANDROID_TWA_PACKAGE_ID}`);
-  return standalone
-    || minimalUi
-    || fullscreen
-    || windowControlsOverlay
-    || launchedFromAndroidTwa
-    || (navigator as StandaloneNavigator).standalone === true;
-}
 
 export function notifyPwaInstalled() {
   if (typeof window !== 'undefined') {
