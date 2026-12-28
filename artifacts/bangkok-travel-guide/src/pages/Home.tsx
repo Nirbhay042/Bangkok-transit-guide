@@ -281,6 +281,7 @@ const embeddedHomeHtml = sourceHtml
             return;
           }
           if (event.data.type !== "bkk-home-pricing") return;
+          console.debug("[home-pricing] received update", event.data.status);
           const pricingValues = {
             "plus-current": event.data.plusCurrent,
             "plus-original": event.data.plusOriginal,
@@ -296,6 +297,7 @@ const embeddedHomeHtml = sourceHtml
             : event.data.status === "unavailable" ? "unavailable" : "loading";
           updatePricingCards();
         });
+        console.debug("[home-pricing] iframe ready");
         parent.postMessage({ type: "bkk-home-pricing-ready" }, "*");
         const pricingCard = document.querySelector("#pricing [data-pricing-card]");
         const pricingFireworks = document.querySelector("#pricing .pricing-fireworks-layer");
@@ -768,6 +770,7 @@ export default function Home() {
   const navRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const sendHomePricing = () => {
+    if (import.meta.env.DEV) console.debug('[home-pricing] sent update', homePricingView.status);
     frameRef.current?.contentWindow?.postMessage({
       type: 'bkk-home-pricing',
       ...homePricingView,
