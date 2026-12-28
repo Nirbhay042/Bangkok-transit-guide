@@ -371,6 +371,9 @@ for (const url of urls) {
     .replace(/\s+/g, ' ')
     .trim();
   if (!title || !description || !canonical) throw new Error(`Missing title, description, or canonical on ${parsed.pathname}`);
+  if (parsed.pathname === '/' && (description.length < 150 || description.length > 160)) {
+    throw new Error(`Homepage meta description must be 150–160 characters; found ${description.length}.`);
+  }
   if (titles.has(title)) throw new Error(`Duplicate title in sitemap: ${title}`);
   titles.add(title);
   if (!heading) throw new Error(`Missing prerendered H1 text on ${parsed.pathname}`);

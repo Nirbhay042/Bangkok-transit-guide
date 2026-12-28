@@ -46,9 +46,9 @@ export const SEO_PAGES: SeoPageDefinition[] = [
   {
     path: '/',
     title: 'Bangkok Travel Guide | BTS, MRT, Buses, Hotels & More',
-    description: 'Explore Bangkok with detailed BTS, MRT and bus routes, station information, fares, hotels and restaurants. Everything you need to plan your Bangkok journey in one place.',
+    description: 'Plan Bangkok trips with BTS, MRT and bus routes, fares, station guides, hotels and restaurants. Get practical local travel tips and clear city guidance.',
     heading: 'Bangkok Travel Guide | BTS, MRT, Buses, Hotels & More',
-    intro: 'Explore Bangkok with detailed BTS, MRT and bus routes, station information, fares, hotels and restaurants. Everything you need to plan your Bangkok journey in one place.',
+    intro: 'Plan Bangkok trips with BTS, MRT and bus routes, fares, station guides, hotels and restaurants. Get practical local travel tips and clear city guidance.',
   },
   {
     path: '/about',
