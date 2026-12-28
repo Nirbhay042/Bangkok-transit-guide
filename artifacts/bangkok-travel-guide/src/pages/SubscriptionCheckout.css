@@ -161,6 +161,44 @@
 }
 .subscription-checkout__plan-heading h3 { margin: 0; color: var(--pass-ink); font: 700 20px/1.25 var(--app-font-sans); }
 .subscription-checkout__plan-heading > span { color: var(--pass-muted); font-size: 12px; }
+.subscription-checkout__region-switch {
+  width: min(640px, 100%);
+  margin: 0 auto 14px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid var(--pass-line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .88);
+}
+.subscription-checkout__region-switch-copy { display: grid; gap: 3px; color: var(--pass-ink); }
+.subscription-checkout__region-switch-copy strong { font-size: 13px; }
+.subscription-checkout__region-switch-copy small { color: var(--pass-muted); font-size: 11px; }
+.subscription-checkout__region-switch-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.subscription-checkout__region-switch-options button {
+  min-height: 40px;
+  padding: 6px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: #f2f6fb;
+  color: var(--pass-ink);
+  font: 600 12px/1.2 var(--app-font-sans);
+  cursor: pointer;
+}
+.subscription-checkout__region-switch-options button small { color: var(--pass-muted); font-size: 10px; }
+.subscription-checkout__region-switch-options button.is-selected {
+  border-color: var(--pass-blue);
+  background: var(--pass-blue);
+  color: #fff;
+}
+.subscription-checkout__region-switch-options button.is-selected small { color: rgba(255, 255, 255, .82); }
+.subscription-checkout__region-switch-options button:focus-visible { outline: 3px solid #6fa1d1; outline-offset: 2px; }
 .subscription-checkout__plan-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .subscription-checkout__plan-option {
   position: relative;
@@ -451,6 +489,10 @@
   .subscription-checkout__steps { gap: 7px; margin-top: 19px; font-size: 10px; }
   .subscription-checkout__steps span { gap: 5px; }
   .subscription-checkout__steps i { width: 25px; height: 25px; font-size: 10px; }
+  .subscription-checkout__region-switch { margin-bottom: 11px; padding: 10px; display: grid; gap: 9px; }
+  .subscription-checkout__region-switch-copy strong { font-size: 12px; }
+  .subscription-checkout__region-switch-copy small { font-size: 10px; }
+  .subscription-checkout__region-switch-options button { min-height: 38px; padding: 6px 8px; font-size: 11px; }
   .subscription-checkout__plan-heading { align-items: flex-start; margin: 9px 0 10px; }
   .subscription-checkout__plan-heading h3 { font-size: 17px; }
   .subscription-checkout__plan-heading > span { font-size: 10px; text-align: right; }

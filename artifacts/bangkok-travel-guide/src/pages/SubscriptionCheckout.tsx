@@ -316,6 +316,7 @@ export default function SubscriptionCheckout() {
   const [notice, setNotice] = useState<{ type: 'success' | 'error' | 'info'; message: string } | null>(null);
   const [awaitingPaymentVerification, setAwaitingPaymentVerification] = useState(false);
   const [selectedIndiaDuration, setSelectedIndiaDuration] = useState<7 | 14>(7);
+  const [selectedPaymentRegion, setSelectedPaymentRegion] = useState<'india' | 'international' | null>(null);
   const configQuery = useGetPremiumPassConfig({
     query: { queryKey: getGetPremiumPassConfigQueryKey(), refetchOnWindowFocus: false },
   });
@@ -332,9 +333,10 @@ export default function SubscriptionCheckout() {
   const config = configQuery.data;
   const premiumPass = currentQuery.data?.pass ?? null;
   const adminAccess = currentQuery.data?.adminAccess === true;
-  const paymentRegion = currency.countryCode === 'IN' || currency.currencyCode === 'INR'
+  const detectedPaymentRegion = currency.countryCode === 'IN' || currency.currencyCode === 'INR'
     ? 'india'
     : 'international';
+  const paymentRegion = selectedPaymentRegion ?? detectedPaymentRegion;
   const indiaOffers = config?.offers ?? [];
   const selectedIndiaOffer = indiaOffers.find((offer) => offer.durationDays === selectedIndiaDuration) ?? indiaOffers[0];
   const indiaAmount = selectedIndiaOffer
@@ -616,6 +618,34 @@ export default function SubscriptionCheckout() {
               </div>
             </div>
 
+            {!configQuery.isLoading && !configQuery.isError && (
+              <div className="subscription-checkout__region-switch">
+                <div className="subscription-checkout__region-switch-copy">
+                  <strong>Payment region</strong>
+                  <small>Choose International to pay with PayPal.</small>
+                </div>
+                <div className="subscription-checkout__region-switch-options" role="group" aria-label="Choose payment region">
+                  <button
+                    type="button"
+                    className={paymentRegion === 'india' ? 'is-selected' : ''}
+                    aria-pressed={paymentRegion === 'india'}
+                    onClick={() => setSelectedPaymentRegion('india')}
+                    data-testid="button-payment-region-india"
+                  >
+                    <span>India</span><small>INR</small>
+                  </button>
+                  <button
+                    type="button"
+                    className={paymentRegion === 'international' ? 'is-selected' : ''}
+                    aria-pressed={paymentRegion === 'international'}
+                    onClick={() => setSelectedPaymentRegion('international')}
+                    data-testid="button-payment-region-international"
+                  >
+                    <span>International</span><small>USD</small>
+                  </button>
+                </div>
+              </div>
+            )}
             {configQuery.isLoading ? (
               <div className="subscription-checkout__skeleton" data-testid="status-plan-loading" role="status" aria-label="Loading Premium pass details">
                 <span /><span /><span />

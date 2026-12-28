@@ -3,9 +3,9 @@ name: Premium pass billing
 description: User-chosen price, duration, renewal, and refund rules for Premium access.
 ---
 
-PayPal is active in the Razorpay merchant account and Production international checkout is configured. The development preview remains test-only.
+PayPal is active in the Razorpay merchant account and Production international checkout is configured. The user wants Indian visitors to be able to manually select International/USD checkout to pay with PayPal, instead of relying only on country auto-detection. The development preview remains test-only.
 
-**Why:** The user confirmed PayPal activation in the Razorpay merchant account; the app's live and development configurations do not expose the same checkout availability.
+**Why:** The user confirmed PayPal activation in the Razorpay merchant account and clarified that visitors need an explicit way to choose international USD checkout from India.
 
 **How to apply:** Treat Production PayPal checkout as active, but explain that the development preview can remain unavailable because it is test-only.
 
