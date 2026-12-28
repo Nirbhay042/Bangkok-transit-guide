@@ -409,29 +409,21 @@ export default function SubscriptionCheckout() {
   ) => {
     const available = await loadRazorpay();
     if (!available || !window.Razorpay) throw new Error('Checkout is unavailable in this browser. Please try again later.');
-    const methodNames: Record<CheckoutPaymentMethod, string> = {
+    const methodNames: Record<Exclude<CheckoutPaymentMethod, 'paypal'>, string> = {
       upi: 'Pay via UPI',
       card: 'Pay via Cards',
       netbanking: 'Pay via Net Banking',
-      paypal: 'Pay via PayPal',
     };
-    const instruments: Record<CheckoutPaymentMethod, { method: string; wallets?: string[] }> = {
+    const instruments: Record<Exclude<CheckoutPaymentMethod, 'paypal'>, { method: string; wallets?: string[] }> = {
       upi: { method: 'upi' },
       card: { method: 'card' },
       netbanking: { method: 'netbanking' },
-      paypal: { method: 'wallet', wallets: ['paypal'] },
     };
-    const checkout = new window.Razorpay({
-      key: session.keyId,
-      order_id: session.orderId,
-      amount: session.amountMinor,
-      currency: session.currency,
-      name: 'Bangkok Transit Guide',
-      image: new URL(`${import.meta.env.BASE_URL}bangkok-transit-guide-symbol.png`, window.location.origin).toString(),
-      description: session.planDescription || session.planName,
-      theme: { color: '#234d73' },
-      ...(paymentMethod ? {
-        config: {
+    // Razorpay Standard Checkout lists PayPal automatically when enabled for
+    // the merchant and selected currency. Filtering to a wallet instrument can
+    // make Checkout report that no appropriate payment method is available.
+    const displayConfiguration = paymentMethod && paymentMethod !== 'paypal'
+      ? {
           display: {
             blocks: {
               selected_method: {
@@ -442,8 +434,18 @@ export default function SubscriptionCheckout() {
             sequence: ['block.selected_method'],
             preferences: { show_default_blocks: false },
           },
-        },
-      } : {}),
+        }
+      : undefined;
+    const checkout = new window.Razorpay({
+      key: session.keyId,
+      order_id: session.orderId,
+      amount: session.amountMinor,
+      currency: session.currency,
+      name: 'Bangkok Transit Guide',
+      image: new URL(`${import.meta.env.BASE_URL}bangkok-transit-guide-symbol.png`, window.location.origin).toString(),
+      description: session.planDescription || session.planName,
+      theme: { color: '#234d73' },
+      ...(displayConfiguration ? { config: displayConfiguration } : {}),
       modal: {
         ondismiss: () => {
           setAwaitingPaymentVerification(false);
