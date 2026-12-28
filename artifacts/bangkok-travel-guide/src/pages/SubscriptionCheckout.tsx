@@ -25,6 +25,8 @@ type RazorpaySuccess = {
   razorpay_signature: string;
 };
 
+type CheckoutPaymentMethod = 'upi' | 'card' | 'netbanking' | 'paypal';
+
 type RazorpayInstance = {
   open: () => void;
   on: (event: 'payment.failed', callback: (response: { error?: { description?: string; reason?: string } }) => void) => void;
@@ -41,6 +43,16 @@ type RazorpayOptions = {
   handler: (response: RazorpaySuccess) => void;
   modal: { ondismiss: () => void };
   theme: { color: string };
+  config?: {
+    display: {
+      blocks: Record<string, {
+        name: string;
+        instruments: Array<{ method: string; wallets?: string[] }>;
+      }>;
+      sequence: string[];
+      preferences: { show_default_blocks: boolean };
+    };
+  };
 };
 
 declare global {
@@ -390,9 +402,24 @@ export default function SubscriptionCheckout() {
     ]);
   };
 
-  const launchCheckout = async (session: PremiumPassCheckoutSession) => {
+  const launchCheckout = async (
+    session: PremiumPassCheckoutSession,
+    paymentMethod?: CheckoutPaymentMethod,
+  ) => {
     const available = await loadRazorpay();
     if (!available || !window.Razorpay) throw new Error('Checkout is unavailable in this browser. Please try again later.');
+    const methodNames: Record<CheckoutPaymentMethod, string> = {
+      upi: 'Pay via UPI',
+      card: 'Pay via Cards',
+      netbanking: 'Pay via Net Banking',
+      paypal: 'Pay via PayPal',
+    };
+    const instruments: Record<CheckoutPaymentMethod, { method: string; wallets?: string[] }> = {
+      upi: { method: 'upi' },
+      card: { method: 'card' },
+      netbanking: { method: 'netbanking' },
+      paypal: { method: 'wallet', wallets: ['paypal'] },
+    };
     const checkout = new window.Razorpay({
       key: session.keyId,
       order_id: session.orderId,
@@ -402,6 +429,20 @@ export default function SubscriptionCheckout() {
       image: new URL(`${import.meta.env.BASE_URL}bangkok-transit-guide-symbol.png`, window.location.origin).toString(),
       description: session.planDescription || session.planName,
       theme: { color: '#234d73' },
+      ...(paymentMethod ? {
+        config: {
+          display: {
+            blocks: {
+              selected_method: {
+                name: methodNames[paymentMethod],
+                instruments: [instruments[paymentMethod]],
+              },
+            },
+            sequence: ['block.selected_method'],
+            preferences: { show_default_blocks: false },
+          },
+        },
+      } : {}),
       modal: {
         ondismiss: () => {
           setAwaitingPaymentVerification(false);
@@ -466,7 +507,10 @@ export default function SubscriptionCheckout() {
     checkout.open();
   };
 
-  const beginCheckout = async (duration: 7 | 14 = selectedIndiaDuration) => {
+  const beginCheckout = async (
+    duration: 7 | 14 = selectedIndiaDuration,
+    paymentMethod?: CheckoutPaymentMethod,
+  ) => {
     setSelectedIndiaDuration(duration);
     setNotice(null);
     if (!isLoaded) return;
@@ -493,20 +537,56 @@ export default function SubscriptionCheckout() {
         throw new Error('The selected India offer is unavailable. Please choose an available plan.');
       }
       const session = await createPass.mutateAsync({ data: { durationDays: offer.durationDays } });
-      await launchCheckout(session);
+      await launchCheckout(session, paymentMethod);
     } catch (error) {
       setNotice({ type: 'error', message: errorMessage(error, 'Checkout could not be started. Please try again.') });
     }
   };
 
-  const beginInternationalCheckout = async () => {
+  const beginInternationalCheckout = async (paymentMethod?: CheckoutPaymentMethod) => {
     setNotice(null);
     try {
       const session = await createInternationalPass.mutateAsync();
-      await launchCheckout(session);
+      await launchCheckout(session, paymentMethod);
     } catch (error) {
       setNotice({ type: 'error', message: errorMessage(error, 'International checkout could not be started. Please try again.') });
     }
+  };
+
+  const beginSelectedPaymentMethod = async (paymentMethod: CheckoutPaymentMethod) => {
+    setNotice(null);
+    if (!isLoaded) return;
+    if (!isSignedIn) {
+      setLocation(`/sign-in?redirect_url=${encodeURIComponent(window.location.pathname)}`);
+      return;
+    }
+    if (adminAccess) {
+      setNotice({ type: 'info', message: 'Premium access is already enabled for this administrator account.' });
+      return;
+    }
+    if (premiumPass?.hasPremiumAccess) {
+      setNotice({ type: 'info', message: 'Your Premium pass is already active.' });
+      return;
+    }
+    if (checkoutBusy) return;
+
+    const usesInternationalOrder = paymentMethod === 'paypal' || paymentRegion !== 'india';
+    const methodCheckoutReady = usesInternationalOrder ? internationalCheckoutReady : checkoutReady;
+    if (!methodCheckoutReady) {
+      setNotice({
+        type: 'error',
+        message: usesInternationalOrder
+          ? config?.internationalUnavailableReason || 'International checkout is not available yet.'
+          : selectedCheckoutUnavailableReason,
+      });
+      return;
+    }
+
+    if (usesInternationalOrder) {
+      await beginInternationalCheckout(paymentMethod);
+      return;
+    }
+    await beginCheckout(selectedIndiaOffer?.durationDays === 14 ? 14 : 7, paymentMethod);
   };
 
   return (
@@ -742,36 +822,40 @@ export default function SubscriptionCheckout() {
                 <span><strong>Razorpay checkout</strong><small>See eligible options after you continue</small></span>
                 <ShieldCheck size={17} aria-hidden="true" />
               </div>
-              <div className={`subscription-checkout__method-options subscription-checkout__method-options--${paymentRegion}`} aria-label="Payment methods shown by Razorpay">
-                {paymentRegion === 'india' && <span>
+              <div className={`subscription-checkout__method-options subscription-checkout__method-options--${paymentRegion}`} aria-label="Choose a payment method">
+                {paymentRegion === 'india' && <button type="button" onClick={() => void beginSelectedPaymentMethod('upi')} disabled={checkoutBusy} aria-label="Pay with UPI">
                   <span className="subscription-checkout__method-mark is-upi" aria-hidden="true">
                     <img src={`${import.meta.env.BASE_URL}payment-logos/upi.svg`} alt="" />
                   </span>
                   <strong>UPI</strong><small>GPay · PhonePe · BHIM</small>
-                </span>}
-                <span>
+                </button>}
+                <button type="button" onClick={() => void beginSelectedPaymentMethod('card')} disabled={checkoutBusy} aria-label="Pay with Visa or Mastercard">
                   <span className="subscription-checkout__method-mark is-card" aria-hidden="true">
                     <img src={`${import.meta.env.BASE_URL}payment-logos/cards.svg`} alt="" />
                   </span>
                   <strong>Cards</strong><small>Visa · Mastercard</small>
-                </span>
-                {paymentRegion === 'india' && <span>
+                </button>
+                {paymentRegion === 'india' && <button type="button" onClick={() => void beginSelectedPaymentMethod('netbanking')} disabled={checkoutBusy} aria-label="Pay with Net Banking">
                   <span className="subscription-checkout__method-mark is-bank" aria-hidden="true">
                     <img src={`${import.meta.env.BASE_URL}payment-logos/net-banking.svg`} alt="" />
                   </span>
                   <strong>Net Banking</strong><small>Indian banks</small>
-                </span>}
-                <span>
+                </button>}
+                <button type="button" onClick={() => void beginSelectedPaymentMethod('paypal')} disabled={checkoutBusy} aria-label="Pay with PayPal">
                   <span className="subscription-checkout__method-mark is-paypal" aria-hidden="true">
                     <img src={`${import.meta.env.BASE_URL}payment-logos/paypal.svg`} alt="" />
                   </span>
                   <strong>PayPal</strong>
-                  <small>International payments</small>
-                </span>
+                  <small>
+                    {internationalAmountMinor == null
+                      ? 'International USD'
+                      : `${formatMoney(internationalAmountMinor, internationalCurrency)} ${internationalCurrency} · 7-day pass`}
+                  </small>
+                </button>
               </div>
             </div>
 
-            <p className="subscription-checkout__fineprint">Razorpay will show the payment methods available for your location. Premium access starts only after our server verifies payment.</p>
+            <p className="subscription-checkout__fineprint">Choose a method to open its Razorpay checkout. Premium access starts only after our server verifies payment.</p>
 
             <>
                 <button
