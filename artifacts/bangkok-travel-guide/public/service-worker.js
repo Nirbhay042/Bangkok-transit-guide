@@ -128,6 +128,17 @@ async function hasOfflinePackMarker(cache, revision, totalFiles, totalBytes) {
   }
 }
 
+async function hasPreviousOfflinePackMarker(cache, revision) {
+  if (!revision) return false;
+  const markerPath = new URL('__offline-pack-complete__', APP_SCOPE).pathname;
+  const keys = await cache.keys();
+  return keys.some((key) => {
+    const url = new URL(key.url);
+    const cachedRevision = url.searchParams.get('revision');
+    return url.pathname === markerPath && cachedRevision && cachedRevision !== revision;
+  });
+}
+
 async function saveOfflinePackMarker(cache, revision, totalFiles, totalBytes) {
   if (!revision) return;
   await cache.put(
@@ -205,6 +216,7 @@ async function getOfflinePackStatus() {
       totalFiles: assets.length,
       totalBytes,
       downloadInProgress: offlinePackDownloads.size > 0,
+      updateAvailable: false,
     };
   }
 
@@ -227,12 +239,17 @@ async function getOfflinePackStatus() {
     await saveOfflinePackMarker(cache, revision, assets.length, totalBytes).catch(() => undefined);
   }
 
+  const updateAvailable = cachedFiles < assets.length
+    && offlinePackDownloads.size === 0
+    && await hasPreviousOfflinePackMarker(cache, revision);
+
   return {
     cachedFiles,
     cachedBytes,
     totalFiles: assets.length,
     totalBytes,
     downloadInProgress: offlinePackDownloads.size > 0,
+    updateAvailable,
   };
 }
 

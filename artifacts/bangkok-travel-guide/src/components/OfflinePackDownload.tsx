@@ -18,9 +18,10 @@ type OfflinePackStatus = {
   completedBytes?: number;
   failedFiles?: number;
   downloadInProgress?: boolean;
+  updateAvailable?: boolean;
 };
 
-type PackViewState = 'checking' | 'ready' | 'downloading' | 'cancelling' | 'complete' | 'partial' | 'unavailable' | 'quota-error' | 'error';
+type PackViewState = 'checking' | 'preparing' | 'ready' | 'downloading' | 'cancelling' | 'complete' | 'partial' | 'update-available' | 'unavailable' | 'quota-error' | 'error';
 type OfflinePackDownloadProps = {
   installed?: boolean;
   onOpenApp?: () => void;
@@ -116,6 +117,8 @@ export function OfflinePackDownload({
   const downloadRequestedRef = useRef(false);
   const cancelRequestedRef = useRef(false);
   const statusCheckIdRef = useRef(0);
+  const autoResumeAttemptsRef = useRef(0);
+  const updatePendingRef = useRef(false);
   const [viewState, setViewState] = useState<PackViewState>('checking');
   const [packStatus, setPackStatus] = useState<OfflinePackStatus | null>(null);
 
@@ -129,9 +132,20 @@ export function OfflinePackDownload({
     if (data.type === 'offline-pack-status') {
       const status = data as unknown as OfflinePackStatus;
       const complete = isOfflinePackComplete(status);
+      updatePendingRef.current = !complete && status.updateAvailable === true;
       publishOfflinePackStatus(complete);
       setPackStatus(status);
-      setViewState(complete ? 'complete' : status.downloadInProgress ? 'downloading' : 'ready');
+      setViewState(
+        complete
+          ? 'complete'
+          : status.downloadInProgress
+          ? 'downloading'
+          : status.updateAvailable
+          ? 'update-available'
+          : installed
+          ? 'preparing'
+          : 'ready',
+      );
       return;
     }
 
@@ -162,13 +176,24 @@ export function OfflinePackDownload({
     if (data.type === 'offline-pack-complete' || data.type === 'offline-pack-cancelled') {
       const status = data as unknown as OfflinePackStatus;
       const complete = data.type === 'offline-pack-complete' && isOfflinePackComplete(status);
+      if (complete) updatePendingRef.current = false;
       publishOfflinePackStatus(complete);
       downloadRequestedRef.current = false;
       cancelRequestedRef.current = false;
       operationIdRef.current = null;
       downloadWorkerRef.current = null;
       setPackStatus(status);
-      setViewState(data.type === 'offline-pack-cancelled' ? 'ready' : complete ? 'complete' : 'partial');
+      setViewState(
+        complete
+          ? 'complete'
+          : data.type === 'offline-pack-cancelled'
+          ? updatePendingRef.current
+            ? 'update-available'
+            : 'partial'
+          : installed && autoResumeAttemptsRef.current < 2 && (status.failedFiles ?? 0) > 0
+          ? 'preparing'
+          : 'partial',
+      );
       channelRef.current?.close();
       channelRef.current = null;
       return;
@@ -184,7 +209,7 @@ export function OfflinePackDownload({
       channelRef.current?.close();
       channelRef.current = null;
     }
-  }, []);
+  }, [installed]);
 
   const checkPackStatus = useCallback((refreshRegistration = true) => {
     const checkId = ++statusCheckIdRef.current;
@@ -247,7 +272,8 @@ export function OfflinePackDownload({
       setViewState('unavailable');
       return;
     }
-    if (viewState === 'downloading' || viewState === 'cancelling' || viewState === 'complete') return;
+    if (downloadRequestedRef.current || viewState === 'downloading' || viewState === 'cancelling' || viewState === 'complete') return;
+    if (viewState === 'update-available') updatePendingRef.current = true;
     publishOfflinePackStatus(false);
     downloadRequestedRef.current = true;
     cancelRequestedRef.current = false;
@@ -307,19 +333,25 @@ export function OfflinePackDownload({
     return () => window.removeEventListener(PWA_OFFLINE_PACK_START_EVENT, startDownload);
   }, [startDownload]);
 
+  useEffect(() => {
+    if (!installed || viewState !== 'preparing' || autoResumeAttemptsRef.current >= 2) return;
+    autoResumeAttemptsRef.current += 1;
+    startDownload();
+  }, [installed, startDownload, viewState]);
+
   const totalBytes = packStatus?.totalBytes ?? 0;
   const availableBytes = packStatus?.cachedBytes ?? 0;
   const downloadedBytes = packStatus?.completedBytes ?? availableBytes;
   const percent = totalBytes > 0 ? Math.min(100, Math.floor((downloadedBytes / totalBytes) * 100)) : 0;
   const totalMegabytes = formatMegabytes(totalBytes, locale);
-  const isDownloading = viewState === 'downloading' || viewState === 'cancelling';
-  const checkingLaunchPack = launchGate && viewState === 'checking';
+  const isDownloading = viewState === 'preparing' || viewState === 'downloading' || viewState === 'cancelling';
+  const checkingLaunchPack = viewState === 'checking' && (launchGate || installed);
   const canOpenApp = installed && viewState === 'complete';
   const downloadButton = (
       <button
         className="offline-pack__button"
         type="button"
-        onClick={canOpenApp ? onOpenApp : installed ? requestOfflinePackDownload : requestDownloadAction}
+        onClick={canOpenApp ? onOpenApp : installed ? startDownload : requestDownloadAction}
         disabled={isDownloading || checkingLaunchPack}
         aria-busy={isDownloading || checkingLaunchPack}
         data-testid={canOpenApp ? 'button-open-in-app' : 'button-download-offline-pack'}
@@ -328,13 +360,17 @@ export function OfflinePackDownload({
           ? getStaticTranslation(locale, 'Open as app')
           : viewState === 'cancelling'
           ? getStaticTranslation(locale, 'Stopping download…')
-          : viewState === 'downloading'
+          : isDownloading
           ? getStaticTranslation(locale, 'Downloading')
           : checkingLaunchPack
-          ? getStaticTranslation(locale, 'Checking offline pack…')
+          ? getStaticTranslation(locale, 'Preparing app…')
+          : installed && updatePendingRef.current
+          ? getStaticTranslation(locale, 'Update app')
+          : installed && (viewState === 'ready' || viewState === 'partial' || viewState === 'quota-error' || viewState === 'error')
+          ? getStaticTranslation(locale, 'Resume download')
           : launchGate
-          ? getStaticTranslation(locale, 'Download offline pack')
-          : <><Download size={15} aria-hidden="true" /> {getStaticTranslation(locale, installed ? 'Download offline pack' : 'Download as app')}</>}
+          ? getStaticTranslation(locale, 'Preparing app…')
+          : <><Download size={15} aria-hidden="true" /> {getStaticTranslation(locale, 'Download as app')}</>}
       </button>
   );
   const progress = isDownloading && (

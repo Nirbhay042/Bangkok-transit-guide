@@ -54,6 +54,13 @@ addDirectory(publicDirectory);
 assets.sort((left, right) => left.url.localeCompare(right.url));
 
 const totalBytes = assets.reduce((total, asset) => total + asset.bytes, 0);
-const revision = createHash('sha256').update(JSON.stringify(assets)).digest('hex');
+const revisionHash = createHash('sha256');
+for (const asset of assets) {
+  revisionHash.update(asset.url).update('\0').update(String(asset.bytes)).update('\0');
+  // SEO generation rewrites the root shell after this manifest is built; app bundle hashes cover content updates there.
+  if (asset.url !== 'index.html') revisionHash.update(readFileSync(path.join(publicDirectory, asset.url)));
+  revisionHash.update('\0');
+}
+const revision = revisionHash.digest('hex');
 writeFileSync(outputPath, `${JSON.stringify({ cacheName, revision, totalBytes, assets }, null, 2)}\n`);
 console.log(`Generated offline asset pack: ${assets.length} files, ${(totalBytes / 1_048_576).toFixed(1)} MiB.`);

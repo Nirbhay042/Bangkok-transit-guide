@@ -89,6 +89,7 @@ export function PwaInstallPrompt({ onAppReadyChange }: PwaInstallPromptProps) {
     const onAppInstalled = () => {
       setDeferredPrompt(null);
       notifyPwaInstalled();
+      requestOfflinePackDownload();
     };
 
     window.addEventListener('beforeinstallprompt', captureInstallPrompt);
