@@ -185,7 +185,7 @@ RAZORPAY_PREMIUM_PASS_14_DAY_AMOUNT_MINOR = "14900"
 
 [nix]
 channel = "stable-25_05"
-packages = ["alsa-lib", "android-tools", "at-spi2-atk", "atk", "cairo", "cups", "dbus", "expat", "fontconfig", "freetype", "glib", "jdk17", "libGL", "libdrm", "libxkbcommon", "mesa", "nspr", "nss", "osmium-tool", "pango", "tesseract", "xorg.libX11", "xorg.libXcomposite", "xorg.libXdamage", "xorg.libXext", "xorg.libXfixes", "xorg.libXrandr", "xorg.libXrender", "xorg.libXtst", "xorg.libxcb"]
+packages = ["alsa-lib", "android-tools", "at-spi2-atk", "atk", "cairo", "cups", "dbus", "expat", "fontconfig", "freetype", "glib", "jdk17", "libGL", "libdrm", "libxkbcommon", "mesa", "nspr", "nss", "osmium-tool", "pango", "tesseract", "xorg.libX11", "xorg.libXcomposite", "xorg.libXdamage", "xorg.libXext", "xorg.libXfixes", "xorg.libXrandr", "xorg.libXrender", "xorg.libXtst", "xorg.libxcb", "android-studio-tools"]
 
 [[ports]]
 localPort = 8080
