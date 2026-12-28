@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { Check, MessageCircle, Pencil, Send, Trash2, Users, X } from 'lucide-react';
+import { Link } from 'wouter';
 import {
   getGetPointsQueryKey,
   getListForumCommentsQueryKey,
@@ -15,7 +16,7 @@ import {
   useUpdateForumPost,
   type ForumCommentList,
 } from '@workspace/api-client-react';
-import { AppShell, ErrorPanel, LoadingPanel, SignInNudge } from '../components/AppShell';
+import { AppShell, ErrorPanel, LoadingPanel } from '../components/AppShell';
 import { ReportControl } from '../components/ReportControl';
 import { useAuth } from '../lib/auth-client';
 import { useLanguage } from '../i18n/LanguageProvider';
@@ -121,6 +122,7 @@ export default function Community() {
 
   function submitPost(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!isSignedIn) return;
     const body = message.trim();
     if (body.length < 2 || createPost.isPending) return;
     const title = body.slice(0, 160).trim();
@@ -139,6 +141,7 @@ export default function Community() {
 
   function submitReply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!isSignedIn) return;
     if (!selectedPost || reply.trim().length < 2 || createComment.isPending) return;
     const post = posts.data?.posts.find((item) => item.id === selectedPost);
     const mention = post ? mentionFor(post.authorName) : '';
@@ -326,7 +329,7 @@ export default function Community() {
           </button>
         </div>
         {createPost.isError && <p className="form-error" role="alert" data-testid="status-community-post-error">We could not post this just now. Please try again.</p>}
-      </form> : <SignInNudge>Browse field notes without an account. Sign in only to publish or reply.</SignInNudge>}
+      </form> : <div className="signin-nudge"><span>Browse field notes without an account. Sign in to publish a note or reply.</span><Link href={`/sign-in?redirect_url=${encodeURIComponent('/community')}`}>Sign in</Link></div>}
 
       <div className="community-intro">
         <Users size={19} aria-hidden="true" />
@@ -585,7 +588,7 @@ export default function Community() {
                     >
                       <Send size={15} aria-hidden="true" />
                     </button>
-                  </form> : <p className="community-reply-signin">Sign in to reply to this field note.</p>}
+                  </form> : <p className="community-reply-signin">Sign in to reply to this field note. <Link href={`/sign-in?redirect_url=${encodeURIComponent('/community')}`}>Sign in</Link></p>}
                   {createComment.isError && <span className="form-error" role="alert">Your reply could not be sent. Try again.</span>}
                 </div>
               )}

@@ -35,6 +35,7 @@ type EmbeddedMessage =
   | {
       type: 'bkk-home-feature-navigation';
       path: '/guide/metro' | '/guide/metro/info' | '/guide/restaurants' | '/guide/hotels' | '/bus' | '/plan-a-trip' | '/about' | '/privacy-policy' | '/terms-of-use' | '/feedback' | '/subscribe';
+      plan?: 'plus' | 'pro';
     };
 
 type HomePricingView = {
@@ -250,7 +251,8 @@ const embeddedHomeHtml = sourceHtml
             if (featureLink instanceof HTMLButtonElement && featureLink.disabled) return;
             parent.postMessage({
               type: "bkk-home-feature-navigation",
-              path: featureLink.dataset.bkkFeaturePath
+              path: featureLink.dataset.bkkFeaturePath,
+              plan: featureLink.dataset.bkkSubscriptionPlan
             }, "*");
             return;
           }
@@ -614,7 +616,7 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations, prici
               </div>
               <p class="mt-3 text-sm font-semibold text-emerald-800">Free</p>
               <ul class="mt-5 flex-1 space-y-3">${featureList(tiers.freeFeatures)}</ul>
-              <button type="button" data-bkk-feature-path="/guide/metro" class="mt-6 w-full rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-800 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bkk-accent" data-testid="button-home-pricing-free">
+              <button type="button" data-bkk-feature-path="/guide/hotels" class="mt-6 w-full rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-800 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bkk-accent" data-testid="button-home-pricing-free">
                 ${escapeHtml(tiers.continueFree)}
               </button>
             </article>
@@ -630,7 +632,7 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations, prici
               <p class="mt-1 text-xs text-slate-500" data-pricing-value="plus-base">${escapeHtml(tiers.basePriceNote.replace('{price}', '99').replace('{days}', '7'))}</p>
               <p class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold leading-5 text-amber-900">${escapeHtml(tiers.limitedOffer)}</p>
               <ul class="mt-5 flex-1 space-y-3">${featureList(tiers.premiumFeatures)}</ul>
-              <button type="button" disabled aria-disabled="true" data-pricing-paid data-pricing-cta data-bkk-feature-path="/subscribe" class="mt-6 w-full rounded-xl bg-bkk-accent px-5 py-3 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bkk-accent" data-testid="button-home-pricing-plus">
+              <button type="button" disabled aria-disabled="true" data-pricing-paid data-pricing-cta data-bkk-feature-path="/subscribe" data-bkk-subscription-plan="plus" class="mt-6 w-full rounded-xl bg-bkk-accent px-5 py-3 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bkk-accent" data-testid="button-home-pricing-plus">
                 ${escapeHtml(tiers.choosePlus)}
               </button>
             </article>
@@ -647,7 +649,7 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations, prici
               <p class="mt-1 text-xs text-slate-500" data-pricing-value="pro-base">${escapeHtml(tiers.basePriceNote.replace('{price}', '149').replace('{days}', '14'))}</p>
               <p class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold leading-5 text-amber-900">${escapeHtml(tiers.limitedOffer)}</p>
               <ul class="mt-5 flex-1 space-y-3">${featureList(tiers.premiumFeatures)}</ul>
-              <button type="button" disabled aria-disabled="true" data-pricing-paid data-pricing-cta data-bkk-feature-path="/subscribe" class="mt-6 w-full rounded-xl bg-amber-500 px-5 py-3 text-sm font-bold text-white transition hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500" data-testid="button-home-pricing-pro">
+              <button type="button" disabled aria-disabled="true" data-pricing-paid data-pricing-cta data-bkk-feature-path="/subscribe" data-bkk-subscription-plan="pro" class="mt-6 w-full rounded-xl bg-amber-500 px-5 py-3 text-sm font-bold text-white transition hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500" data-testid="button-home-pricing-pro">
                 ${escapeHtml(tiers.choosePro)}
               </button>
             </article>
@@ -810,8 +812,20 @@ export default function Home() {
       if (event.data.type === 'bkk-home-feature-navigation') {
         const allowedPaths = ['/guide/metro', '/guide/metro/info', '/guide/restaurants', '/guide/hotels', '/bus', '/plan-a-trip', '/about', '/privacy-policy', '/terms-of-use', '/feedback', '/subscribe'];
         if (!allowedPaths.includes(event.data.path)) return;
+        const plan = event.data.path === '/subscribe' ? event.data.plan : undefined;
+        const subscriptionPath = plan === 'plus'
+          ? '/subscribe?plan=plus'
+          : plan === 'pro'
+            ? '/subscribe?plan=pro'
+            : '/subscribe';
+        const destination = event.data.path === '/subscribe' ? subscriptionPath : event.data.path;
+        if (plan && !isLoaded) return;
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-        setLocation(event.data.path);
+        if (plan && !isSignedIn) {
+          setLocation(`/sign-in?redirect_url=${encodeURIComponent(destination)}`);
+          return;
+        }
+        setLocation(destination);
         return;
       }
 
@@ -860,7 +874,7 @@ export default function Home() {
       window.removeEventListener('scroll', updateActiveSection);
       window.removeEventListener('resize', updateActiveSection);
     };
-  }, [setLocation]);
+  }, [isLoaded, isSignedIn, setLocation]);
 
   const sendHomeStationOptions = () => {
     frameRef.current?.contentWindow?.postMessage({

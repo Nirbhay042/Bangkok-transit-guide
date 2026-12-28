@@ -327,7 +327,10 @@ export default function SubscriptionCheckout() {
   const queryClient = useQueryClient();
   const [notice, setNotice] = useState<{ type: 'success' | 'error' | 'info'; message: string } | null>(null);
   const [awaitingPaymentVerification, setAwaitingPaymentVerification] = useState(false);
-  const [selectedIndiaDuration, setSelectedIndiaDuration] = useState<7 | 14>(7);
+  const [selectedIndiaDuration, setSelectedIndiaDuration] = useState<7 | 14>(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('plan') === 'pro' || params.get('duration') === '14' ? 14 : 7;
+  });
   const configQuery = useGetPremiumPassConfig({ currency: currency.currencyCode }, {
     query: {
       queryKey: getGetPremiumPassConfigQueryKey({ currency: currency.currencyCode }),
