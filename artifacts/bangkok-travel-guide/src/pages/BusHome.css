@@ -1192,6 +1192,12 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
   .btg-journey-form:has(#btg-tab-number[aria-selected="true"]) #btg-search-panel { grid-template-columns: 1fr; gap: 8px; }
   .btg-journey-form:has(#btg-tab-number[aria-selected="true"]) #btg-search-panel label,
   .btg-journey-form:has(#btg-tab-number[aria-selected="true"]) #btg-search-panel .btg-button { grid-column: 1; }
+  .btg-journey-form .btg-stop-options {
+    position: static;
+    width: 100%;
+    max-height: min(240px, 35dvh);
+    margin-top: 6px;
+  }
   .btg-stop-swap { width: 34px; height: 34px; justify-self: center; margin: -3px 0; }
   .btg-stop-swap__desktop { display: none; }
   .btg-stop-swap__mobile { display: block; }
