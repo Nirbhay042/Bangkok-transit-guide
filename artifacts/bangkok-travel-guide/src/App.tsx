@@ -243,7 +243,7 @@ function OfflineRouteNotice() {
         <span className="offline-route-notice__icon" aria-hidden="true">!</span>
         <p className="offline-route-notice__eyebrow">CONNECTION NEEDED</p>
         <h1>This page needs an internet connection</h1>
-        <p>Check your Wi-Fi and try again. Saved guide pages may still be available while you are offline.</p>
+        <p>Community discussions need an internet connection. Reconnect to read, post, or reply.</p>
         <button type="button" onClick={() => window.location.reload()} data-testid="button-retry-offline-route">
           Try again
         </button>

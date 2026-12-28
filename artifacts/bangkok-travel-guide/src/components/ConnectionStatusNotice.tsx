@@ -12,7 +12,7 @@ export function ConnectionStatusNotice({ status }: { status: ConnectionStatus })
       <p>
         <strong>{offline ? "You're offline." : 'Your connection is slow or unavailable.'}</strong>{' '}
         {offline
-          ? 'Saved guide pages may still be available. Pages that need live data will work when you reconnect.'
+          ? 'Saved public guides and transit data may be out of date. Account, admin, payment, and community actions need internet.'
           : 'Check your Wi-Fi, then retry the page.'}
       </p>
       <button type="button" onClick={() => window.location.reload()} data-testid="button-retry-connection">

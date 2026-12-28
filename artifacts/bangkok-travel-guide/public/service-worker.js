@@ -1,4 +1,6 @@
 const CACHE_NAME = 'bangkok-transit-guide-shell-v8';
+const API_CACHE_NAME = 'bangkok-transit-guide-public-api-v1';
+const MAX_PUBLIC_API_CACHE_ENTRIES = 300;
 const APP_SCOPE = new URL(self.registration.scope);
 const APP_SHELL_URL = new URL('index.html', APP_SCOPE).href;
 const ASSETS_PATH = new URL('assets/', APP_SCOPE).pathname;
@@ -15,6 +17,95 @@ const PUBLIC_SHELL_ASSETS = new Set([
   new URL('apple-touch-icon.png', APP_SCOPE).pathname,
 ]);
 const offlinePackDownloads = new Map();
+const PUBLIC_API_PATHS = new Set([
+  '/api/areas',
+  '/api/announcements',
+  '/api/site-settings',
+  '/api/hotel-card-overrides',
+  '/api/metro/lines',
+  '/api/metro/timetable',
+  '/api/maps/places',
+  '/api/reviews/summary',
+]);
+
+function getAppRelativePath(requestUrl) {
+  if (!requestUrl.pathname.startsWith(APP_SCOPE.pathname)) return '';
+  return `/${requestUrl.pathname.slice(APP_SCOPE.pathname.length)}`;
+}
+
+function isPublicApiRequest(request, requestUrl) {
+  if (
+    request.method !== 'GET'
+    || request.headers.has('range')
+  ) {
+    return false;
+  }
+
+  const appPath = getAppRelativePath(requestUrl);
+  if (!appPath.startsWith('/api/')) return false;
+  return PUBLIC_API_PATHS.has(appPath)
+    || /^\/api\/areas\/[a-z0-9-]+$/i.test(appPath)
+    || /^\/api\/content\/[a-z0-9-]+$/i.test(appPath);
+}
+
+function publicApiCacheKey(request) {
+  // Public API data must not persist a Firebase bearer token or session cookie.
+  return new Request(request.url, { method: 'GET', credentials: 'omit' });
+}
+
+async function prunePublicApiCache(cache) {
+  const keys = await cache.keys();
+  while (keys.length > MAX_PUBLIC_API_CACHE_ENTRIES) {
+    const oldest = keys.shift();
+    if (oldest) await cache.delete(oldest);
+  }
+}
+
+function markCachedApiResponse(response) {
+  const headers = new Headers(response.headers);
+  headers.set('X-BTG-Offline-Cache', 'stale');
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
+async function fetchPublicApiWithFallback(request) {
+  let cache = null;
+  let cached = null;
+  const cacheKey = publicApiCacheKey(request);
+  try {
+    cache = await caches.open(API_CACHE_NAME);
+    cached = await cache.match(cacheKey, { ignoreVary: true });
+  } catch {
+    // Local storage trouble must never stop an online API response.
+  }
+
+  try {
+    const response = await fetch(request);
+    if (
+      cache
+      && response.ok
+      && response.headers.get('X-Offline-Cacheable') === 'public'
+      && response.headers.get('content-type')?.includes('application/json')
+    ) {
+      try {
+        await cache.put(cacheKey, response.clone());
+        await prunePublicApiCache(cache);
+      } catch {
+        // Keep the successful network response even if browser storage is full.
+      }
+      return response;
+    }
+
+    if (cached && response.status >= 500) return markCachedApiResponse(cached);
+    return response;
+  } catch (error) {
+    if (cached) return markCachedApiResponse(cached);
+    throw error;
+  }
+}
 
 function offlinePackMarkerUrl(revision) {
   const url = new URL('__offline-pack-complete__', APP_SCOPE);
@@ -333,8 +424,10 @@ self.addEventListener('activate', (event) => {
     caches.keys()
       .then((keys) => Promise.all(
         keys
-          .filter((key) => key.startsWith('bangkok-guide-shell-') || key.startsWith('bangkok-transit-guide-shell-'))
-          .filter((key) => key !== CACHE_NAME)
+          .filter((key) => key.startsWith('bangkok-guide-shell-')
+            || key.startsWith('bangkok-transit-guide-shell-')
+            || key.startsWith('bangkok-transit-guide-public-api-'))
+          .filter((key) => key !== CACHE_NAME && key !== API_CACHE_NAME)
           .map((key) => caches.delete(key)),
       ))
       .then(() => self.clients.claim()),
@@ -347,7 +440,12 @@ self.addEventListener('fetch', (event) => {
 
   const requestUrl = new URL(request.url);
   if (requestUrl.origin !== APP_SCOPE.origin || !requestUrl.pathname.startsWith(APP_SCOPE.pathname)) return;
-  if (/(^|\/)api(?:\/|$)/i.test(requestUrl.pathname)) return;
+  const appPath = getAppRelativePath(requestUrl);
+  if (appPath === '/api' || appPath.startsWith('/api/')) {
+    if (!isPublicApiRequest(request, requestUrl)) return;
+    event.respondWith(fetchPublicApiWithFallback(request));
+    return;
+  }
 
   if (request.mode === 'navigate') {
     event.respondWith((async () => {

@@ -20,6 +20,18 @@ const app: Express = express();
 startApiMonitoring();
 
 const isProduction = process.env.NODE_ENV === "production";
+const OFFLINE_PUBLIC_API_PATHS = [
+  /^\/api\/areas$/,
+  /^\/api\/areas\/[a-z0-9-]+$/i,
+  /^\/api\/content\/[a-z0-9-]+$/i,
+  /^\/api\/announcements$/,
+  /^\/api\/site-settings$/,
+  /^\/api\/hotel-card-overrides$/,
+  /^\/api\/metro\/lines$/,
+  /^\/api\/metro\/timetable$/,
+  /^\/api\/maps\/places$/,
+  /^\/api\/reviews\/summary$/,
+];
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
 app.use((req, res, next) => {
@@ -152,6 +164,16 @@ app.use("/api", (req, res, next) => {
 });
 app.use("/api", (_req, res, next) => {
   res.setHeader("Cache-Control", "private, no-store");
+  next();
+});
+app.use("/api", (req, res, next) => {
+  const requestPath = new URL(req.originalUrl, "http://localhost").pathname;
+  if (
+    req.method === "GET"
+    && OFFLINE_PUBLIC_API_PATHS.some((pattern) => pattern.test(requestPath))
+  ) {
+    res.setHeader("X-Offline-Cacheable", "public");
+  }
   next();
 });
 app.use(express.json({ limit: "256kb" }));
