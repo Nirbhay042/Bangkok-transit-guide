@@ -4,16 +4,10 @@ import { OfflinePackDownload } from './OfflinePackDownload';
 import { PWA_DOWNLOAD_REQUEST_EVENT, requestOfflinePackDownload } from './pwaInstallEvents';
 import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
 import {
-  ANDROID_TWA_PACKAGE_ID,
-  isPwaRunningInstalled,
   notifyPwaInstalled,
   usePwaInstalledState,
 } from './usePwaInstalledState';
 import './PwaInstallPrompt.css';
-
-type PwaInstallPromptProps = {
-  onAppReadyChange?: (ready: boolean) => void;
-};
 
 const DISMISSED_UNTIL_KEY = 'bkk-guide-download-dismissed-until-v3';
 const DISMISS_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
@@ -39,9 +33,9 @@ function saveDismissal() {
   }
 }
 
-export function PwaInstallPrompt({ onAppReadyChange }: PwaInstallPromptProps) {
+export function PwaInstallPrompt() {
   const { locale } = useLanguage();
-  const { installed, runningInstalled, installedAppKind, checkComplete } = usePwaInstalledState();
+  const { installed, runningInstalled, checkComplete } = usePwaInstalledState();
   const [visible, setVisible] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<InstallPromptEvent | null>(null);
   const [showInstallHelp, setShowInstallHelp] = useState(false);
@@ -108,39 +102,22 @@ export function PwaInstallPrompt({ onAppReadyChange }: PwaInstallPromptProps) {
     setVisible(false);
   };
 
-  const openInstalledApp = () => {
-    const appUrl = new URL(import.meta.env.BASE_URL, window.location.origin);
-    if (installedAppKind === 'android-twa') {
-      const fallbackUrl = encodeURIComponent(appUrl.href);
-      const intentUrl = `intent://${appUrl.host}${appUrl.pathname}#Intent;scheme=${appUrl.protocol.slice(0, -1)};package=${ANDROID_TWA_PACKAGE_ID};S.browser_fallback_url=${fallbackUrl};end`;
-      window.location.assign(intentUrl);
-      return;
-    }
-    window.location.assign(appUrl.href);
-  };
-
   if (!checkComplete) return null;
 
   if (runningInstalled) {
-    return (
-      <OfflinePackDownload
-        installed
-        launchGate
-        onLaunchReadyChange={onAppReadyChange}
-      />
-    );
+    return <OfflinePackDownload installed />;
   }
 
   return (
     <aside
       className="pwa-install-banner"
       role="region"
-      aria-label={installed ? getStaticTranslation(locale, 'Open as app') : getStaticTranslation(locale, 'Download as app')}
+      aria-label={getStaticTranslation(locale, 'Download as app')}
       data-testid="pwa-install-banner"
       hidden={!installed && !visible}
     >
       <>
-        <OfflinePackDownload installed={installed} onOpenApp={openInstalledApp} />
+        <OfflinePackDownload />
         {showInstallHelp && !installed && <p className="pwa-install-banner__help">
           {getStaticTranslation(locale, 'On Android or desktop, open the browser menu and choose “Install app” or “Add to Home screen.”')}
         </p>}

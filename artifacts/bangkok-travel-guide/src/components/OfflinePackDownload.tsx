@@ -24,9 +24,6 @@ type OfflinePackStatus = {
 type PackViewState = 'checking' | 'preparing' | 'ready' | 'downloading' | 'cancelling' | 'complete' | 'partial' | 'update-available' | 'unavailable' | 'quota-error' | 'error';
 type OfflinePackDownloadProps = {
   installed?: boolean;
-  onOpenApp?: () => void;
-  launchGate?: boolean;
-  onLaunchReadyChange?: (ready: boolean) => void;
 };
 
 const SERVICE_WORKER_READY_TIMEOUT_MS = 60_000;
@@ -105,9 +102,6 @@ async function getActiveServiceWorker(refreshRegistration = true) {
 
 export function OfflinePackDownload({
   installed = false,
-  onOpenApp,
-  launchGate = false,
-  onLaunchReadyChange,
 }: OfflinePackDownloadProps) {
   const { locale } = useLanguage();
   const channelRef = useRef<MessagePort | null>(null);
@@ -257,14 +251,23 @@ export function OfflinePackDownload({
   }, [checkPackStatus]);
 
   useEffect(() => {
-    if (launchGate) onLaunchReadyChange?.(viewState === 'complete');
-  }, [launchGate, onLaunchReadyChange, viewState]);
-
-  useEffect(() => {
     if (downloadRequestedRef.current || (viewState !== 'downloading' && viewState !== 'cancelling')) return;
     const pollId = window.setInterval(() => checkPackStatus(false), 3_000);
     return () => window.clearInterval(pollId);
   }, [checkPackStatus, viewState]);
+
+  useEffect(() => {
+    if (!installed) return;
+    const refreshUpdateStatus = () => {
+      if (navigator.onLine) checkPackStatus();
+    };
+    const updateCheckId = window.setInterval(refreshUpdateStatus, 5 * 60 * 1000);
+    window.addEventListener('online', refreshUpdateStatus);
+    return () => {
+      window.clearInterval(updateCheckId);
+      window.removeEventListener('online', refreshUpdateStatus);
+    };
+  }, [checkPackStatus, installed]);
 
   const startDownload = useCallback(() => {
     if (!('serviceWorker' in navigator)) {
@@ -345,31 +348,26 @@ export function OfflinePackDownload({
   const percent = totalBytes > 0 ? Math.min(100, Math.floor((downloadedBytes / totalBytes) * 100)) : 0;
   const totalMegabytes = formatMegabytes(totalBytes, locale);
   const isDownloading = viewState === 'preparing' || viewState === 'downloading' || viewState === 'cancelling';
-  const checkingLaunchPack = viewState === 'checking' && (launchGate || installed);
-  const canOpenApp = installed && viewState === 'complete';
+  const showInstalledUpdate = updatePendingRef.current || viewState === 'update-available';
+  if (installed && !showInstalledUpdate) return null;
+
   const downloadButton = (
       <button
         className="offline-pack__button"
         type="button"
-        onClick={canOpenApp ? onOpenApp : installed ? startDownload : requestDownloadAction}
-        disabled={isDownloading || checkingLaunchPack}
-        aria-busy={isDownloading || checkingLaunchPack}
-        data-testid={canOpenApp ? 'button-open-in-app' : 'button-download-offline-pack'}
+        onClick={installed ? startDownload : requestDownloadAction}
+        disabled={isDownloading}
+        aria-busy={isDownloading}
+        data-testid={installed ? 'button-update-app' : 'button-download-as-app'}
       >
-        {canOpenApp
-          ? getStaticTranslation(locale, 'Open as app')
-          : viewState === 'cancelling'
+        {viewState === 'cancelling'
           ? getStaticTranslation(locale, 'Stopping download…')
           : isDownloading
           ? getStaticTranslation(locale, 'Downloading')
-          : checkingLaunchPack
-          ? getStaticTranslation(locale, 'Preparing app…')
           : installed && updatePendingRef.current
           ? getStaticTranslation(locale, 'Update app')
           : installed && (viewState === 'ready' || viewState === 'partial' || viewState === 'quota-error' || viewState === 'error')
           ? getStaticTranslation(locale, 'Resume download')
-          : launchGate
-          ? getStaticTranslation(locale, 'Preparing app…')
           : <><Download size={15} aria-hidden="true" /> {getStaticTranslation(locale, 'Download as app')}</>}
       </button>
   );
@@ -405,24 +403,6 @@ export function OfflinePackDownload({
       </p>}
     </>
   );
-
-  if (launchGate && viewState !== 'complete') {
-    return (
-      <main className="offline-pack-launch-gate" role="alert">
-        <section className="offline-pack-launch-gate__card">
-          <h1>{getStaticTranslation(locale, 'Finish downloading to open the app')}</h1>
-          <p>{getStaticTranslation(locale, 'The app will open after all offline files are ready.')}</p>
-          {viewState === 'checking' && <p role="status">{getStaticTranslation(locale, 'Checking offline pack…')}</p>}
-          {downloadButton}
-          {progress}
-          {cancelButton}
-          {status}
-        </section>
-      </main>
-    );
-  }
-
-  if (launchGate) return null;
 
   return (
     <section className="offline-pack">

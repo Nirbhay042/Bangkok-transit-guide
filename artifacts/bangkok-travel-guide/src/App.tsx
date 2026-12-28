@@ -43,7 +43,6 @@ const FirebaseSignInForm = lazy(() => import('./pages/FirebaseAuthFlows').then((
 const FirebaseSignUpForm = lazy(() => import('./pages/FirebaseAuthFlows').then((module) => ({ default: module.FirebaseSignUpForm })));
 import { SiteMotion } from './components/SiteMotion';
 import { PwaInstallPrompt } from './components/PwaInstallPrompt';
-import { isPwaRunningInstalled } from './components/usePwaInstalledState';
 import { SiteAnalyticsManager } from './components/SiteAnalytics';
 import { SeoManager } from './components/SeoManager';
 import { LanguageProvider } from './i18n/LanguageProvider';
@@ -315,7 +314,6 @@ function AuthPages() {
   const [location] = useLocation();
   const search = useSearch();
   const isAuthRoute = location.startsWith('/sign-in') || location.startsWith('/sign-up');
-  const [offlineAppReady, setOfflineAppReady] = useState(() => !isPwaRunningInstalled());
   const connectionStatus = useConnectionStatus();
   const requiresLiveConnection = routeNeedsLiveConnection(stripBase(location));
   const offlineRoute = connectionStatus === 'offline' && requiresLiveConnection;
@@ -334,15 +332,14 @@ function AuthPages() {
     <QueryClientProvider client={queryClient}>
       <SiteMotion />
       <AuthQueryClientCacheInvalidator />
-      <PwaInstallPrompt onAppReadyChange={setOfflineAppReady} />
+      <PwaInstallPrompt />
       {!isAuthRoute && (
         <SiteAnalyticsManager />
       )}
       <SeoManager />
-      {offlineAppReady && (
-        <ErrorBoundary resetKey={location} FallbackComponent={RouteLoadFallback}>
-          <Suspense fallback={<RouteLoadingFallback />}>
-            {offlineRoute ? <OfflineRouteNotice /> : <Switch>
+      <ErrorBoundary resetKey={location} FallbackComponent={RouteLoadFallback}>
+        <Suspense fallback={<RouteLoadingFallback />}>
+          {offlineRoute ? <OfflineRouteNotice /> : <Switch>
           <Route path="/"><Home /></Route>
           <Route path="/photo-credits"><PhotoCreditsPage /></Route>
           <Route path="/privacy-policy"><PrivacyPolicyPage /></Route>
@@ -396,10 +393,9 @@ function AuthPages() {
           <Route path="/moderation"><Moderation /></Route>
           <Route path="/admin"><Admin /></Route>
           <Route component={NotFound} />
-            </Switch>}
-          </Suspense>
-        </ErrorBoundary>
-      )}
+          </Switch>}
+        </Suspense>
+      </ErrorBoundary>
     </QueryClientProvider>
   );
 }
