@@ -1440,7 +1440,7 @@ body:has(.subscription-checkout-shell) .pwa-install-dialog-backdrop { display: n
 }
 .subscription-checkout__method-options--india {
   width: min(640px, 100%);
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .subscription-checkout__method-options--international {
   width: min(420px, 100%);

@@ -3,9 +3,9 @@ name: Premium pass billing
 description: User-chosen price, duration, renewal, and refund rules for Premium access.
 ---
 
-PayPal is active in the Razorpay merchant account and Production international checkout is configured. The user wants the payment region to be selected automatically from the visitor's detected country; do not show a manual region selector. The development preview remains test-only.
+PayPal is active in the Razorpay merchant account and Production international checkout is configured. The user wants the payment region to be selected automatically from the visitor's detected country; do not show a manual region selector. Keep the PayPal tile visible on the payment-method card regardless of detected region. The development preview remains test-only.
 
-**Why:** The user confirmed PayPal activation in the Razorpay merchant account and asked to restore automatic country-based payment-region selection.
+**Why:** The user confirmed PayPal activation in the Razorpay merchant account, asked to restore automatic country-based payment-region selection, and asked to keep the PayPal card visible.
 
 **How to apply:** Treat Production PayPal checkout as active, but explain that the development preview can remain unavailable because it is test-only.
 

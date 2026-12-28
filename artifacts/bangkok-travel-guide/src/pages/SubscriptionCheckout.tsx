@@ -761,13 +761,13 @@ export default function SubscriptionCheckout() {
                   </span>
                   <strong>Net Banking</strong><small>Indian banks</small>
                 </span>}
-                {paymentRegion === 'international' && <span>
+                <span>
                   <span className="subscription-checkout__method-mark is-paypal" aria-hidden="true">
                     <img src={`${import.meta.env.BASE_URL}payment-logos/paypal.svg`} alt="" />
                   </span>
                   <strong>PayPal</strong>
                   <small>International payments</small>
-                </span>}
+                </span>
               </div>
             </div>
 
