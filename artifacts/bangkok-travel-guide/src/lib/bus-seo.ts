@@ -126,25 +126,35 @@ export const BUS_DIRECTORY_SEO_PAGES: BusDirectorySeoPage[] = [
   {
     path: '/bus/routes',
     title: 'Bangkok Bus Routes | Bangkok Transit Guide',
-    description: 'Search Bangkok bus route numbers, alternate numbers, names, and operators.',
+    description: 'Search Bangkok bus routes by number, alternate number, route name, or operator. Open listings to review stops, directions, and service info for your trip.',
     heading: 'Bus Routes',
     intro: 'Browse bus route listings by number, alternate number, route name, or operator.',
   },
   {
     path: '/bus/stops',
     title: 'Bangkok Bus Stops | Bangkok Transit Guide',
-    description: 'Find Bangkok bus stops and see the routes listed at each stop.',
+    description: 'Find Bangkok bus stops and the routes serving each location. Open a stop page to review directions, adjacent stops, and listed route details for a city trip.',
     heading: 'Bus Stops',
     intro: 'Browse bus stop names and open a stop page to see its listed routes.',
   },
   {
     path: '/bus/fares',
     title: 'Bangkok Bus Fares & Operators | Bangkok Transit Guide',
-    description: 'View fare and passenger information for Bangkok bus operators.',
+    description: 'Review Bangkok bus operator fares and passenger details for BMTA and Thai Smile Bus. Confirm fare rules and listed service details before travelling in Bangkok.',
     heading: 'Fares & Operators',
     intro: 'View the fare and passenger information listed for BMTA and Thai Smile Bus.',
   },
 ];
+
+function busMetaDescription(value: string, continuation: string) {
+  const normalized = value.replace(/\s+/g, ' ').trim();
+  const combined = normalized.length < 150 ? `${normalized} ${continuation}` : normalized;
+  if (combined.length <= 155) return combined;
+  const limit = combined.slice(0, 154);
+  const wordBoundary = limit.lastIndexOf(' ');
+  const shortened = wordBoundary >= 149 ? limit.slice(0, wordBoundary) : limit;
+  return `${shortened.trimEnd()}…`;
+}
 
 export function getBusDirectorySeoMetadata(pathname: string): BusSeoMetadata | null {
   const path = pathname.replace(/\/+$/, '') || '/';
@@ -297,7 +307,10 @@ function makeRoutePages(routes: BusRoute[]) {
       path: busRoutePath(route.code),
       indexable: Boolean(route.summary || route.stops.length > 1),
       title: `Bangkok Bus ${route.code} Route – Stops & Operator | Bangkok Transit Guide`,
-      description: description.slice(0, 155),
+      description: busMetaDescription(
+        description,
+        'Review direction-by-direction stops, operator information, and available fare notes before planning your Bangkok trip.',
+      ),
       heading,
       intro,
       relatedRoutes: uniqueRoutes(related),
@@ -351,7 +364,10 @@ function makeStopPages(routes: BusRoute[]) {
         routeCount,
         indexable: routeCount >= 2,
         title,
-        description: description.slice(0, 155),
+        description: busMetaDescription(
+          description,
+          'Compare nearby stops, directions, and available operator details to plan your Bangkok trip.',
+        ),
         heading: `${name} Bus Stop`,
         intro: `See the bus routes serving ${name}, with each route's direction and stop order.`,
       };
@@ -395,7 +411,10 @@ function makeJourneyPages(routes: BusRoute[], stopPages: BusStopPage[]) {
         toStop,
         matches: [match],
         title: `${fromStop.name} to ${toStop.name} by Bus | Bangkok Transit Guide`,
-        description: description.slice(0, 155),
+        description: busMetaDescription(
+          description,
+          'Compare listed routes and review stop order and direction before planning your Bangkok trip.',
+        ),
         heading,
         intro: 'Routes appear here only when both stops are listed in the same direction, with the origin first.',
       });

@@ -359,6 +359,12 @@ for (const url of urls) {
   const html = await readFile(htmlPath, 'utf8');
   const title = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1]?.trim();
   const description = html.match(/<meta name="description" content="([^"]*)"/i)?.[1];
+  const visibleDescription = description
+    ?.replaceAll('&amp;', '&')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&#39;', "'")
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>');
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/i)?.[1];
   const ogUrl = html.match(/<meta property="og:url" content="([^"]*)"/i)?.[1];
   const robotsMeta = html.match(/<meta name="robots" content="([^"]*)"/i)?.[1];
@@ -371,8 +377,8 @@ for (const url of urls) {
     .replace(/\s+/g, ' ')
     .trim();
   if (!title || !description || !canonical) throw new Error(`Missing title, description, or canonical on ${parsed.pathname}`);
-  if (parsed.pathname === '/' && (description.length < 150 || description.length > 160)) {
-    throw new Error(`Homepage meta description must be 150–160 characters; found ${description.length}.`);
+  if (!visibleDescription || visibleDescription.length < 150 || visibleDescription.length > 160) {
+    throw new Error(`Meta description on ${parsed.pathname} must be 150–160 characters; found ${visibleDescription?.length ?? 0}.`);
   }
   if (titles.has(title)) throw new Error(`Duplicate title in sitemap: ${title}`);
   titles.add(title);

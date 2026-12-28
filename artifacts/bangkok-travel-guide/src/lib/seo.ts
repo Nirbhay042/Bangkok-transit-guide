@@ -53,7 +53,7 @@ export const SEO_PAGES: SeoPageDefinition[] = [
   {
     path: '/about',
     title: 'About Bangkok Transit Guide',
-    description: 'Explore BTS, MRT and other rail routes, Bangkok bus stops, hotel and restaurant guides, and practical neighborhood travel notes.',
+    description: 'Explore BTS, MRT and rail routes, Bangkok bus stops, hotel and restaurant guides, neighborhood notes, and practical visitor tips for planning a Bangkok trip.',
     heading: 'About Bangkok Transit Guide',
     intro: 'Explore rail lines, station connections and timetables; search buses by route or stop; compare hotel and dining options; and browse area guides and maps.',
   },
@@ -75,7 +75,7 @@ export const SEO_PAGES: SeoPageDefinition[] = [
   {
     path: '/photo-credits',
     title: 'Photo Credits | Bangkok Transit Guide',
-    description: 'See image credits and usage information for photographs and illustrations displayed across Bangkok Transit Guide and its public destination guides.',
+    description: 'See photo credits and usage details for images across Bangkok Transit Guide, including public hotel, restaurant, neighborhood, and destination guides.',
     heading: 'Photo Credits',
     intro: 'Image credits and usage details for photos shown in Bangkok Transit Guide.',
   },
@@ -90,35 +90,35 @@ export const SEO_PAGES: SeoPageDefinition[] = [
   {
     path: '/guide/restaurants',
     title: 'Bangkok Restaurants & Street Food | Bangkok Transit Guide',
-    description: 'Explore Bangkok restaurants, cafés, and street food by area and available food preferences. Dietary labels appear only when a listing provides them.',
+    description: 'Explore Bangkok restaurants, cafés, and street food by area and food preferences. Review each listing for venue details and any dietary information provided.',
     heading: 'Restaurants in Bangkok',
     intro: 'Browse Bangkok restaurants, cafés, and street food by location and preference. Check each listing for its own details; dietary labels are shown only when the listing provides them.',
   },
   {
     path: '/guide/metro',
     title: 'Bangkok Metro & Rail Route Planner',
-    description: 'Plan Bangkok rail journeys between stations and view map routes, transfers, distance, estimated travel time, and line-based fare calculations.',
+    description: 'Plan Bangkok rail journeys between stations with route maps, transfers, distances, estimated travel times, and line-based fare calculations for your trip.',
     heading: 'Bangkok Metro Route Planner',
     intro: 'Choose a starting station and destination to see a route on the Bangkok transit map, along with the route details available in the planner.',
   },
   {
     path: '/guide/metro/info',
     title: 'Bangkok Transit Lines & Station Map',
-    description: 'Explore Bangkok rail lines, station labels, and interchange points on the schematic map, then open the route planner to choose stations.',
+    description: 'Explore Bangkok rail lines, station labels, and interchanges on the schematic map. Then use the route planner to select stations and compare trip details.',
     heading: 'Bangkok Transit Lines',
     intro: 'Use the schematic map to orient yourself among Bangkok’s rail lines and station interchanges. The route planner is available on the timings page.',
   },
   {
     path: '/bus',
     title: 'Bangkok Bus Guide | Bangkok Transit Guide',
-    description: 'Search between two listed stops or look up a bus number. Browse route details, stops, operators and fare guidance.',
+    description: 'Search Bangkok bus routes by number or stop, then review directions, listed stops, fare guidance, and operator details to plan a local trip around the city.',
     heading: 'Find a bus route',
     intro: 'Search between two listed stops or look up a bus number.',
   },
   {
     path: '/guide/areas',
     title: 'Bangkok Neighborhood Guides | Bangkok Transit Guide',
-    description: 'Choose a Bangkok neighborhood with practical station, airport, attraction, local timing and visitor advice for eight central areas.',
+    description: 'Choose from eight Bangkok neighborhood guides with station, airport, attraction, timing, and visitor advice. Compare rail links and details before your stay.',
     heading: 'Bangkok Neighborhood Guides',
     intro: 'Compare eight Bangkok areas by rail access, nearby sights, airport connections and the small details that make a visit easier.',
   },
@@ -166,9 +166,19 @@ export function getSeoRouteRedirect(pathname: string) {
 }
 
 function conciseDescription(value: string, maximumLength = 155) {
-  if (value.length <= maximumLength) return value;
-  const shortened = value.slice(0, maximumLength - 1).replace(/\s+\S*$/, '').trimEnd();
-  return `${shortened}…`;
+  const normalized = value.replace(/\s+/g, ' ').trim();
+  if (normalized.length <= maximumLength) return normalized;
+  const limit = normalized.slice(0, maximumLength - 1);
+  const wordBoundary = limit.lastIndexOf(' ');
+  const shortened = wordBoundary >= 149 ? limit.slice(0, wordBoundary) : limit;
+  return `${shortened.trimEnd()}…`;
+}
+
+function completeDescription(value: string, continuation: string) {
+  const normalized = value.replace(/\s+/g, ' ').trim();
+  return conciseDescription(
+    normalized.length < 150 ? `${normalized} ${continuation}` : normalized,
+  );
 }
 
 function guideEntryForDetailPath(path: string) {
@@ -227,13 +237,17 @@ export function getSeoPage(pathname: string): ResolvedSeoPage {
     }
     const areaGuide = AREA_GUIDE_SEO_ENTRIES.find((candidate) => candidate.slug === slug);
     if (areaGuide) {
+      const description = completeDescription(
+        areaGuide.seoDescription,
+        'Use station links and local planning notes to compare the neighborhood for your Bangkok visit.',
+      );
       return {
         path,
         canonicalPath: path,
         title: `${areaGuide.name} Bangkok Area Guide | Bangkok Transit Guide`,
-        description: areaGuide.seoDescription,
+        description,
         heading: `${areaGuide.name} neighborhood guide`,
-        intro: areaGuide.seoDescription,
+        intro: description,
         indexable: true,
         areaGuide,
       };
@@ -243,11 +257,14 @@ export function getSeoPage(pathname: string): ResolvedSeoPage {
   const entry = guideEntryForDetailPath(path);
   if (entry) {
     const stationText = entry.station ? ` Nearby transit: ${entry.station}.` : '';
+    const continuation = entry.category === 'Hotels'
+      ? 'Check the location and nearby transit notes before choosing where to stay in Bangkok.'
+      : 'Check the location, nearby transit, and available venue details before visiting in Bangkok.';
     return {
       path,
       canonicalPath: path,
       title: `${entry.name} | Bangkok Transit Guide`,
-      description: conciseDescription(`${entry.detail} Location: ${entry.location}.${stationText}`),
+      description: completeDescription(`${entry.detail} Location: ${entry.location}.${stationText}`, continuation),
       heading: entry.name,
       intro: entry.detail,
       indexable: true,
