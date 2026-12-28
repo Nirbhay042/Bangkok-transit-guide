@@ -24,11 +24,7 @@ import { SeoFaqSection } from './SeoFaqSection';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { mapUiTranslations } from '../i18n/templateTranslations';
 import { metroFieldTranslations } from '../i18n/metroFieldTranslations';
-import {
-  getMetroWorkbookRouteCandidates,
-  getMetroWorkbookStations,
-  type MetroWorkbookRoute,
-} from '../data/metro-route-workbook';
+import type { MetroWorkbookRoute } from '../data/metro-route-workbook';
 import { trackAnalyticsFeature } from '../lib/siteAnalyticsEvents';
 import { useConnectionStatus } from '../lib/connectionStatus';
 import {
@@ -527,6 +523,10 @@ export function MetroSections({ section }: { section: MetroSection }) {
     to: string[];
     ready: boolean;
   }>({ from: [], to: [], ready: false });
+  const [workbookRouteCandidates, setWorkbookRouteCandidates] = useState<MetroWorkbookRoute[] | null>(null);
+  const [workbookRouteLoading, setWorkbookRouteLoading] = useState(false);
+  const [workbookRouteLoadError, setWorkbookRouteLoadError] = useState(false);
+  const [workbookRouteRetry, setWorkbookRouteRetry] = useState(0);
   const [routeDataLoading, setRouteDataLoading] = useState(false);
   const [routeQuota, setRouteQuota] = useState<{
     pairKey: string;
@@ -549,12 +549,56 @@ export function MetroSections({ section }: { section: MetroSection }) {
   } | null>(null);
   useEffect(() => {
     if (section !== 'info') return;
-    setInfoStationChoices({
-      from: getMetroWorkbookStations(selectedTo?.name),
-      to: getMetroWorkbookStations(selectedFrom?.name),
-      ready: true,
-    });
+    let active = true;
+    setInfoStationChoices((current) => ({ ...current, ready: false }));
+    void import('../data/metro-route-workbook')
+      .then(({ getMetroWorkbookStations }) => {
+        if (!active) return;
+        setInfoStationChoices({
+          from: getMetroWorkbookStations(selectedTo?.name),
+          to: getMetroWorkbookStations(selectedFrom?.name),
+          ready: true,
+        });
+      })
+      .catch(() => {
+        if (!active) return;
+        setInfoStationChoices({ from: [], to: [], ready: true });
+      });
+    return () => {
+      active = false;
+    };
   }, [section, selectedFrom?.name, selectedTo?.name]);
+  useEffect(() => {
+    let active = true;
+    if (!selectedFrom || !selectedTo || selectedFrom.name === selectedTo.name) {
+      setWorkbookRouteCandidates(null);
+      setWorkbookRouteLoading(false);
+      setWorkbookRouteLoadError(false);
+      return () => {
+        active = false;
+      };
+    }
+
+    setWorkbookRouteCandidates(null);
+    setWorkbookRouteLoading(true);
+    setWorkbookRouteLoadError(false);
+    void import('../data/metro-route-workbook')
+      .then(({ getMetroWorkbookRouteCandidates }) => {
+        if (!active) return;
+        setWorkbookRouteCandidates(
+          getMetroWorkbookRouteCandidates(selectedFrom.name, selectedTo.name),
+        );
+      })
+      .catch(() => {
+        if (active) setWorkbookRouteLoadError(true);
+      })
+      .finally(() => {
+        if (active) setWorkbookRouteLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedFrom?.name, selectedTo?.name, workbookRouteRetry]);
   const [mapCopyStatus, setMapCopyStatus] = useState('');
   const [lockedPremiumItem, setLockedPremiumItem] = useState<LockedPremiumItem | null>(null);
   const [mapLocationPopup, setMapLocationPopup] = useState<{ text: string; x: number; y: number } | null>(null);
@@ -619,10 +663,6 @@ export function MetroSections({ section }: { section: MetroSection }) {
     setRouteSheetExpanded(!routeSheetExpandedRef.current);
   }
 
-  const workbookRouteCandidates = useMemo(() => {
-    if (!selectedFrom || !selectedTo || selectedFrom.name === selectedTo.name) return null;
-    return getMetroWorkbookRouteCandidates(selectedFrom.name, selectedTo.name);
-  }, [selectedFrom?.name, selectedTo?.name]);
   const hasAvailableMapRoute = Boolean(workbookRouteCandidates?.length);
   const selectedMapOption = useMemo<WorkbookMapOption | null>(() => {
     if (!workbookRouteCandidates?.length || !selectedFrom || !selectedTo || !routeQuotaAllowsPair) {
@@ -787,7 +827,8 @@ export function MetroSections({ section }: { section: MetroSection }) {
     ?? routeLegsFromStart[routeLegsFromStart.length - 1]?.color
     ?? selectedTo?.lines[0]?.color;
   const showRouteSheet = Boolean(
-    selectedFrom && selectedTo && routeQuotaAllowsPair && !routeDataLoading && selectedRouteData,
+    selectedFrom && selectedTo && routeQuotaAllowsPair && !routeDataLoading
+    && !workbookRouteLoading && selectedRouteData,
   );
 
   function postInfoGuideState() {
@@ -1444,6 +1485,23 @@ export function MetroSections({ section }: { section: MetroSection }) {
                 onSelect={selectToStation}
               />
             </section>
+            {workbookRouteLoading && (
+              <p className="metro-route-data-status" role="status" data-testid="metro-route-workbook-loading">
+                Loading Metro route data…
+              </p>
+            )}
+            {workbookRouteLoadError && selectedFrom && selectedTo && (
+              <div className="metro-route-data-status is-error" role="alert" data-testid="metro-route-workbook-error">
+                <span>Metro route data could not load. Check your connection and try again.</span>
+                <button
+                  type="button"
+                  onClick={() => setWorkbookRouteRetry((retry) => retry + 1)}
+                  data-testid="button-retry-metro-route-data"
+                >
+                  Retry
+                </button>
+              </div>
+            )}
             {routeDataLoading && (
               <p className="metro-route-data-status" role="status">Checking today’s Metro route limit…</p>
             )}
