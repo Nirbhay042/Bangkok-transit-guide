@@ -3,8 +3,10 @@ import test from "node:test";
 import { GetCurrencyDisplayResponse } from "../../../lib/api-zod/src/generated/api.ts";
 import {
   countryCodeFromTimeZone,
+  convertMinorCurrencyAmount,
   createCurrencyConversions,
   getCurrencyForCountry,
+  isSupportedCurrencyCode,
   isValidExchangeRateRows,
   normalizeCountryCode,
   resolveVisitorCountry,
@@ -41,6 +43,40 @@ test("converts source prices into the visitor currency using USD reference rates
   assert.equal(rates.get("USD")?.rateToLocal, 0.92);
   assert.equal(rates.get("INR")?.rateToLocal, 0.92 / 84);
   assert.equal(rates.get("THB")?.rateDate, "2026-12-11");
+});
+
+test("converts ₹99 and ₹149 pass prices to target currency minor units", () => {
+  const rows = [
+    { base: "USD", quote: "EUR", rate: 0.92, date: "2026-12-12" },
+    { base: "USD", quote: "INR", rate: 84, date: "2026-12-12" },
+    { base: "USD", quote: "USD", rate: 1, date: "2026-12-12" },
+    { base: "USD", quote: "VND", rate: 25400, date: "2026-12-12" },
+  ];
+
+  assert.deepEqual(convertMinorCurrencyAmount(9900, "INR", "INR", rows), {
+    amountMinor: 9900,
+    rateDate: null,
+  });
+  assert.deepEqual(convertMinorCurrencyAmount(9900, "INR", "USD", rows), {
+    amountMinor: 118,
+    rateDate: "2026-12-12",
+  });
+  assert.deepEqual(convertMinorCurrencyAmount(14900, "INR", "USD", rows), {
+    amountMinor: 177,
+    rateDate: "2026-12-12",
+  });
+  assert.deepEqual(convertMinorCurrencyAmount(9900, "INR", "VND", rows), {
+    amountMinor: 29936,
+    rateDate: "2026-12-12",
+  });
+});
+
+test("rejects unsupported or unavailable local currencies for checkout prices", () => {
+  const rows = [{ base: "USD", quote: "EUR", rate: 0.92, date: "2026-12-12" }];
+  assert.equal(isSupportedCurrencyCode("USD"), true);
+  assert.equal(isSupportedCurrencyCode("ZZZ"), false);
+  assert.equal(convertMinorCurrencyAmount(9900, "INR", "EUR", rows), null);
+  assert.equal(convertMinorCurrencyAmount(9900, "INR", "ZZZ", rows), null);
 });
 
 test("rejects malformed exchange-rate responses", () => {

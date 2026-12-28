@@ -40,7 +40,7 @@ export default function TermsOfUsePage() {
 
         <section className="privacy-policy-section">
           <h2>6. Payments and Premium passes</h2>
-          <p>India offers two one-time passes: ₹99 INR for seven days or ₹149 INR for fourteen days. The international offer is $1.99 USD for seven days when PayPal is enabled. All passes expire automatically and do not renew. The applicable price and duration appear before checkout. Razorpay processes payment details; Premium access starts after payment verification.</p>
+          <p>Each Premium pass is a one-time purchase for the selected duration. The price and access period are shown in your local currency before checkout. Passes expire automatically and do not renew. Razorpay processes payment details; Premium access starts only after payment verification.</p>
           <p>Successful Premium pass payments are non-refundable.</p>
           <p>No cancellation is needed. The pass ends automatically after its selected duration. You can close Razorpay checkout before completing payment.</p>
           <p>Razorpay shows the methods available for your location at checkout; options can vary.</p>

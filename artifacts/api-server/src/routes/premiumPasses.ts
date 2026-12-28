@@ -7,6 +7,7 @@ import {
   razorpayPremiumPassPaymentsTable,
 } from "@workspace/db";
 import {
+  CreateInternationalPremiumPassBody,
   CreatePremiumPassBody,
   CreatePremiumPassResponse,
   GetCurrentPremiumPassResponse,
@@ -16,10 +17,21 @@ import {
 } from "@workspace/api-zod";
 import { hasAdminAccess, requireAuth, requireUserId } from "../middlewares/auth";
 import {
+  getCurrencyForCountry,
+  normalizeCurrencyCode,
+  resolveVisitorCountry,
+} from "../lib/currencyRates";
+import { getExchangeRates } from "../lib/currencyRateProvider";
+import {
+  convertPremiumPassOffer,
+  convertPremiumPassOffers,
+  createIndiaPremiumPassOffers,
+  PREMIUM_PASS_INR_PRICES_MINOR,
+  type PremiumPassPriceOffer,
+} from "../lib/premiumPassPricing";
+import {
   getRazorpayPremiumPassConfiguration,
-  getRazorpayPremiumPassOffers,
-  getRazorpayInternationalPremiumPassConfiguration,
-  getRazorpayInternationalPremiumPassDetails,
+  getRazorpayInternationalPremiumPassBaseConfiguration,
   getRazorpayPremiumPassDetails,
   hasVerifiedPremiumPassAccess,
   isValidOrderCheckoutSignature,
@@ -40,60 +52,134 @@ const PENDING_ORDER_REUSE_MS = 30 * 60 * 1000;
 
 type DbTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
-router.get("/premium-passes/config", (_req, res): void => {
-  const config = getRazorpayPremiumPassConfiguration();
-  const offers = getRazorpayPremiumPassOffers();
+function getIndiaPremiumPassOffers(): PremiumPassPriceOffer[] {
   const details = getRazorpayPremiumPassDetails();
-  const internationalConfig = getRazorpayInternationalPremiumPassConfiguration();
-  const internationalDetails = getRazorpayInternationalPremiumPassDetails();
+  return createIndiaPremiumPassOffers(details ? { planName: details.planName } : null);
+}
+
+function getFixedIndiaPremiumPassOffer(durationDays: PremiumPassDuration): PremiumPassPriceOffer | null {
+  return getIndiaPremiumPassOffers().find((offer) => offer.durationDays === durationDays) ?? null;
+}
+
+function getFixedIndiaPremiumPassConfiguration(durationDays: PremiumPassDuration): RazorpayPremiumPassConfiguration | null {
+  const configured = getRazorpayPremiumPassConfiguration(process.env, 7);
+  const offer = getFixedIndiaPremiumPassOffer(durationDays);
+  return configured && offer ? { ...configured, ...offer } : null;
+}
+
+async function createInternationalPassConfiguration(
+  durationDays: PremiumPassDuration,
+  requestedCurrency: unknown,
+): Promise<RazorpayPremiumPassConfiguration | null> {
+  const base = getRazorpayInternationalPremiumPassBaseConfiguration();
+  const currency = normalizeCurrencyCode(requestedCurrency);
+  const offer = getFixedIndiaPremiumPassOffer(durationDays);
+  if (!base || !currency || !offer) return null;
+
+  let rows: Awaited<ReturnType<typeof getExchangeRates>> = [];
+  if (currency !== offer.currency) {
+    try {
+      rows = await getExchangeRates();
+    } catch {
+      return null;
+    }
+  }
+  const converted = convertPremiumPassOffer(offer, currency, rows);
+  if (!converted) return null;
+
+  return {
+    ...base,
+    planName: offer.planName,
+    planDescription: offer.planDescription,
+    amountMinor: converted.offer.amountMinor,
+    currency: converted.offer.currency,
+    durationDays,
+  };
+}
+
+router.get("/premium-passes/config", async (req, res): Promise<void> => {
+  const countryCode = resolveVisitorCountry(req.get("X-Country-Code"), req.get("X-Client-Timezone"));
+  const requestedCurrency = typeof req.query.currency === "string" && req.query.currency.trim()
+    ? normalizeCurrencyCode(req.query.currency)
+    : getCurrencyForCountry(countryCode);
+  const baseDetails = getRazorpayPremiumPassDetails();
+  const offers = getIndiaPremiumPassOffers();
+  const config = getFixedIndiaPremiumPassConfiguration(7);
+  const internationalBase = getRazorpayInternationalPremiumPassBaseConfiguration();
   const isLiveMode = process.env.RAZORPAY_MODE?.trim().toLowerCase() === "live";
   const previewIsTestOnly = process.env.NODE_ENV !== "production" && !isLiveMode;
   const internationalEnabled = process.env.RAZORPAY_PREMIUM_PASS_INTERNATIONAL_ENABLED === "true";
-  const internationalUnavailableReason = internationalConfig
-    ? null
-    : !internationalDetails
-      ? "International PayPal pricing is not configured."
-      : !internationalEnabled
-        ? "Link and activate PayPal in Razorpay before enabling international checkout."
-        : "International PayPal checkout requires an approved Live Razorpay account.";
-  res.json(GetPremiumPassConfigResponse.parse({
+  let rateRows: Awaited<ReturnType<typeof getExchangeRates>> | null = null;
+  try {
+    if (requestedCurrency && (requestedCurrency !== "INR" || internationalBase)) {
+      rateRows = await getExchangeRates();
+    }
+  } catch (error) {
+    req.log.warn({ err: error }, "Premium pass exchange rates are temporarily unavailable");
+  }
+  const localPricing = convertPremiumPassOffers(offers, requestedCurrency, rateRows ?? []);
+  const internationalOffers = localPricing.offers;
+  const paypalUsdOffers = convertPremiumPassOffers(offers, "USD", rateRows ?? []).offers;
+  const internationalReady = Boolean(
+    internationalBase
+    && (requestedCurrency === "INR" ? paypalUsdOffers.length > 0 : internationalOffers.length > 0),
+  );
+  const internationalUnavailableReason = !internationalBase
+    ? !internationalEnabled
+      ? "Link and activate PayPal in Razorpay before enabling international checkout."
+      : "International PayPal checkout requires an approved Live Razorpay account."
+    : !requestedCurrency
+      || (requestedCurrency === "INR" ? paypalUsdOffers.length === 0 : internationalOffers.length === 0)
+      ? "Current exchange rates are unavailable for this local currency. Please try again later."
+      : null;
+  const internationalSevenDayOffer = internationalOffers.find((offer) => offer.durationDays === 7);
+  const response = GetPremiumPassConfigResponse.parse({
     checkoutAvailable: config !== null,
     testModeOnly: !isLiveMode,
     offers,
-    planName: details?.planName ?? null,
-    planDescription: details?.planDescription ?? null,
-    amountMinor: details?.amountMinor ?? null,
-    currency: details?.currency ?? null,
-    durationDays: details?.durationDays ?? null,
+    planName: baseDetails?.planName ?? null,
+    planDescription: offers.find((offer) => offer.durationDays === 7)?.planDescription ?? null,
+    amountMinor: PREMIUM_PASS_INR_PRICES_MINOR[7],
+    currency: "INR",
+    durationDays: 7,
     unavailableReason: config
       ? null
       : previewIsTestOnly
         ? "This development preview does not take live payments. Live checkout is available on the published site after its Production settings are published."
         : "Razorpay checkout is not fully configured for this environment yet.",
-    internationalCheckoutAvailable: internationalConfig !== null,
-    internationalAmountMinor: internationalDetails?.amountMinor ?? null,
-    internationalCurrency: internationalDetails?.currency ?? null,
-    internationalDurationDays: internationalDetails?.durationDays ?? null,
+    internationalCheckoutAvailable: internationalReady,
+    internationalAmountMinor: internationalSevenDayOffer?.amountMinor ?? null,
+    internationalCurrency: requestedCurrency,
+    internationalDurationDays: internationalSevenDayOffer?.durationDays ?? null,
     internationalUnavailableReason,
-  }));
+    internationalOffers,
+    paypalUsdOffers,
+    internationalRateDate: localPricing.rateDate,
+  });
+  res
+    .setHeader("Cache-Control", "private, max-age=300")
+    .vary("X-Country-Code")
+    .vary("X-Client-Timezone")
+    .json(response);
 });
 
 function createPassOrderHandler(
-  getConfig: (durationDays: PremiumPassDuration) => RazorpayPremiumPassConfiguration | null,
+  getConfig: (durationDays: PremiumPassDuration, currency?: string) => Promise<RazorpayPremiumPassConfiguration | null> | RazorpayPremiumPassConfiguration | null,
   unavailableMessage: string,
   logMessage: string,
+  parseSelection: (value: unknown) => { durationDays: PremiumPassDuration; currency?: string } | null,
 ): RequestHandler {
   return async (req, res): Promise<void> => {
     const userId = requireUserId(req);
-    const parsedSelection = CreatePremiumPassBody.safeParse(req.body ?? { durationDays: 7 });
-    if (!parsedSelection.success) {
-      res.status(400).json({ error: "Choose a valid Premium pass duration." });
+    const selection = parseSelection(req.body ?? { durationDays: 7 });
+    if (!selection) {
+      res.status(400).json({ error: "Choose a valid Premium pass duration and currency." });
       return;
     }
 
     try {
       const adminAccess = await hasAdminAccess(userId);
-      const config = getConfig(parsedSelection.data.durationDays);
+      const config = await getConfig(selection.durationDays, selection.currency);
       if (!config) {
         res.status(409).json({ error: unavailableMessage });
         return;
@@ -187,14 +273,22 @@ function createPassOrderHandler(
 }
 
 router.post("/premium-passes", requireAuth, createPassOrderHandler(
-  (durationDays) => getRazorpayPremiumPassConfiguration(process.env, durationDays),
+  (durationDays) => getFixedIndiaPremiumPassConfiguration(durationDays),
   "This Premium pass is not configured for this environment yet.",
   "Razorpay Premium pass order could not be created",
+  (body) => {
+    const parsed = CreatePremiumPassBody.safeParse(body);
+    return parsed.success ? { durationDays: parsed.data.durationDays } : null;
+  },
 ));
 router.post("/premium-passes/international", requireAuth, createPassOrderHandler(
-  () => getRazorpayInternationalPremiumPassConfiguration(),
-  "PayPal checkout is not enabled for this account yet.",
+  (durationDays, currency) => createInternationalPassConfiguration(durationDays, currency),
+  "International local-currency checkout is not enabled for this account or currency yet.",
   "Razorpay international Premium pass order could not be created",
+  (body) => {
+    const parsed = CreateInternationalPremiumPassBody.safeParse(body);
+    return parsed.success ? parsed.data : null;
+  },
 ));
 
 router.post("/premium-passes/verify", requireAuth, async (req, res): Promise<void> => {

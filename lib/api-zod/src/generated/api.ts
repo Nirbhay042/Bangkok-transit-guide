@@ -553,12 +553,30 @@ export const GetSubscriptionConfigResponse = zod.object({
 
 
 /**
- * @summary Get one-time Premium pass offers and checkout availability
+ * @summary Get one-time Premium pass offers and local-currency checkout availability
  */
+export const getPremiumPassConfigQueryCurrencyMin = 3;
+export const getPremiumPassConfigQueryCurrencyMax = 3;
+
+
+
+export const GetPremiumPassConfigQueryParams = zod.object({
+  "currency": zod.coerce.string().min(getPremiumPassConfigQueryCurrencyMin).max(getPremiumPassConfigQueryCurrencyMax).optional()
+})
+
 
 export const getPremiumPassConfigResponseOffersItemCurrencyMin = 3;
 export const getPremiumPassConfigResponseOffersItemCurrencyMax = 3;
 
+
+export const getPremiumPassConfigResponseInternationalOffersItemCurrencyMin = 3;
+export const getPremiumPassConfigResponseInternationalOffersItemCurrencyMax = 3;
+
+
+export const getPremiumPassConfigResponsePaypalUsdOffersItemCurrencyMin = 3;
+export const getPremiumPassConfigResponsePaypalUsdOffersItemCurrencyMax = 3;
+
+export const getPremiumPassConfigResponseInternationalRateDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 
 
 export const GetPremiumPassConfigResponse = zod.object({
@@ -581,7 +599,22 @@ export const GetPremiumPassConfigResponse = zod.object({
   "internationalAmountMinor": zod.number().int().nullable(),
   "internationalCurrency": zod.string().nullable(),
   "internationalDurationDays": zod.number().int().nullable(),
-  "internationalUnavailableReason": zod.string().nullable()
+  "internationalUnavailableReason": zod.string().nullable(),
+  "internationalOffers": zod.array(zod.object({
+  "durationDays": zod.union([zod.literal(7),zod.literal(14)]),
+  "amountMinor": zod.number().int().min(1),
+  "currency": zod.string().min(getPremiumPassConfigResponseInternationalOffersItemCurrencyMin).max(getPremiumPassConfigResponseInternationalOffersItemCurrencyMax),
+  "planName": zod.string(),
+  "planDescription": zod.string()
+})),
+  "paypalUsdOffers": zod.array(zod.object({
+  "durationDays": zod.union([zod.literal(7),zod.literal(14)]),
+  "amountMinor": zod.number().int().min(1),
+  "currency": zod.string().min(getPremiumPassConfigResponsePaypalUsdOffersItemCurrencyMin).max(getPremiumPassConfigResponsePaypalUsdOffersItemCurrencyMax),
+  "planName": zod.string(),
+  "planDescription": zod.string()
+})),
+  "internationalRateDate": zod.string().regex(getPremiumPassConfigResponseInternationalRateDateRegExp).nullable()
 })
 
 
@@ -605,8 +638,18 @@ export const CreatePremiumPassResponse = zod.object({
 
 
 /**
- * @summary Create a server-priced USD Razorpay order for PayPal Checkout
+ * @summary Create a server-priced local-currency Razorpay order for international Checkout
  */
+export const createInternationalPremiumPassBodyCurrencyMin = 3;
+export const createInternationalPremiumPassBodyCurrencyMax = 3;
+
+
+
+export const CreateInternationalPremiumPassBody = zod.object({
+  "durationDays": zod.union([zod.literal(7),zod.literal(14)]),
+  "currency": zod.string().min(createInternationalPremiumPassBodyCurrencyMin).max(createInternationalPremiumPassBodyCurrencyMax)
+})
+
 export const CreateInternationalPremiumPassResponse = zod.object({
   "premiumPassId": zod.number().int(),
   "orderId": zod.string(),

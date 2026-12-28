@@ -328,8 +328,12 @@ export default function SubscriptionCheckout() {
   const [notice, setNotice] = useState<{ type: 'success' | 'error' | 'info'; message: string } | null>(null);
   const [awaitingPaymentVerification, setAwaitingPaymentVerification] = useState(false);
   const [selectedIndiaDuration, setSelectedIndiaDuration] = useState<7 | 14>(7);
-  const configQuery = useGetPremiumPassConfig({
-    query: { queryKey: getGetPremiumPassConfigQueryKey(), refetchOnWindowFocus: false },
+  const configQuery = useGetPremiumPassConfig({ currency: currency.currencyCode }, {
+    query: {
+      queryKey: getGetPremiumPassConfigQueryKey({ currency: currency.currencyCode }),
+      enabled: currency.isReady,
+      refetchOnWindowFocus: false,
+    },
   });
   const currentQuery = useGetCurrentPremiumPass({
     query: {
@@ -349,6 +353,10 @@ export default function SubscriptionCheckout() {
     : 'international';
   const indiaOffers = config?.offers ?? [];
   const selectedIndiaOffer = indiaOffers.find((offer) => offer.durationDays === selectedIndiaDuration) ?? indiaOffers[0];
+  const internationalOffers = config?.internationalOffers ?? [];
+  const selectedInternationalOffer = internationalOffers.find((offer) => offer.durationDays === selectedIndiaDuration);
+  const paypalUsdOffers = config?.paypalUsdOffers ?? [];
+  const selectedPaypalUsdOffer = paypalUsdOffers.find((offer) => offer.durationDays === selectedIndiaDuration);
   const indiaAmount = selectedIndiaOffer
     ? amountFromMinor(selectedIndiaOffer.amountMinor, selectedIndiaOffer.currency)
     : null;
@@ -358,24 +366,15 @@ export default function SubscriptionCheckout() {
   const indiaUsdEquivalent = indiaAmountInLocal === null
     ? null
     : currency.formatInCurrency(indiaAmountInLocal, 'USD');
-  const internationalCurrency = config?.internationalCurrency ?? 'USD';
-  const internationalAmountMinor = config?.internationalAmountMinor ?? null;
-  const internationalPriceLocal = internationalAmountMinor == null
-    ? null
-    : currency.format(
-      amountFromMinor(internationalAmountMinor, internationalCurrency),
-      internationalCurrency,
-      { maximumFractionDigits: 2 },
-    );
   const passDurationDays = paymentRegion === 'india'
     ? selectedIndiaOffer?.durationDays ?? selectedIndiaDuration
-    : config?.internationalDurationDays ?? config?.durationDays ?? 7;
+    : selectedInternationalOffer?.durationDays ?? selectedIndiaDuration;
   const passPrice = paymentRegion === 'india'
     ? selectedIndiaOffer
       ? `${formatMoney(selectedIndiaOffer.amountMinor, selectedIndiaOffer.currency)} ${selectedIndiaOffer.currency}`
       : null
-    : config?.internationalAmountMinor != null && config.internationalCurrency
-      ? `${formatMoney(config.internationalAmountMinor, config.internationalCurrency)} ${config.internationalCurrency}`
+    : selectedInternationalOffer
+      ? `${formatMoney(selectedInternationalOffer.amountMinor, selectedInternationalOffer.currency)} ${selectedInternationalOffer.currency}`
       : null;
   const checkoutBusy = createPass.isPending || createInternationalPass.isPending || verifyCheckout.isPending || awaitingPaymentVerification;
   const checkoutReady = Boolean(config?.checkoutAvailable && !config.testModeOnly);
@@ -388,7 +387,7 @@ export default function SubscriptionCheckout() {
     : config?.internationalUnavailableReason || 'International checkout is not available yet.';
   const canStartCheckout = Boolean(
     selectedCheckoutReady
-    && (paymentRegion === 'india' ? Boolean(selectedIndiaOffer) : internationalAmountMinor != null)
+    && (paymentRegion === 'india' ? Boolean(selectedIndiaOffer) : Boolean(selectedInternationalOffer))
     && isSignedIn
     && !checkoutBusy
     && (!premiumPass?.hasPremiumAccess || adminAccess),
@@ -538,10 +537,17 @@ export default function SubscriptionCheckout() {
     }
   };
 
-  const beginInternationalCheckout = async (paymentMethod?: CheckoutPaymentMethod) => {
+  const beginInternationalCheckout = async (
+    paymentMethod?: CheckoutPaymentMethod,
+    duration: 7 | 14 = selectedIndiaDuration,
+    targetCurrency = paymentRegion === 'india' ? 'USD' : currency.currencyCode,
+  ) => {
+    setSelectedIndiaDuration(duration);
     setNotice(null);
     try {
-      const session = await createInternationalPass.mutateAsync();
+      const session = await createInternationalPass.mutateAsync({
+        data: { durationDays: duration, currency: targetCurrency },
+      });
       await launchCheckout(session, paymentMethod);
     } catch (error) {
       setNotice({ type: 'error', message: errorMessage(error, 'International checkout could not be started. Please try again.') });
@@ -574,7 +580,11 @@ export default function SubscriptionCheckout() {
     }
 
     if (usesInternationalOrder) {
-      await beginInternationalCheckout(paymentMethod);
+      await beginInternationalCheckout(
+        paymentMethod,
+        selectedIndiaOffer?.durationDays === 14 ? 14 : selectedIndiaDuration,
+        paymentRegion === 'india' ? 'USD' : currency.currencyCode,
+      );
       return;
     }
     await beginCheckout(selectedIndiaOffer?.durationDays === 14 ? 14 : 7, paymentMethod);
@@ -689,7 +699,7 @@ export default function SubscriptionCheckout() {
               </section>
             )}
 
-            {configQuery.isLoading ? (
+            {configQuery.isLoading || !currency.isReady ? (
               <div className="subscription-checkout__skeleton" data-testid="status-plan-loading" role="status" aria-label="Loading Premium pass details">
                 <span /><span /><span />
               </div>
@@ -784,27 +794,77 @@ export default function SubscriptionCheckout() {
                   <h3>Choose your plan</h3>
                   <span>One-time access</span>
                 </div>
-                <div className="subscription-checkout__plan-options">
-                  <div className="subscription-checkout__plan-option is-selected subscription-checkout__international-plan" data-testid="plan-international-7-day">
-                    <span className="subscription-checkout__plan-radio" aria-hidden="true"><span /></span>
-                    <span className="subscription-checkout__plan-copy">
-                      <strong data-testid="text-plan-name">Bangkok Transit Guide Premium 7-Day Pass</strong>
-                      <small>All Premium features · 7 days · no automatic renewal</small>
-                    </span>
-                    <span className="subscription-checkout__plan-amount" data-testid="text-international-plan-price">
-                      {internationalAmountMinor == null ? 'Price unavailable' : `${formatMoney(internationalAmountMinor, internationalCurrency)} ${internationalCurrency}`}
-                      <small>one-time</small>
-                    </span>
-                  </div>
+                <div className="subscription-checkout__plan-options" role="radiogroup" aria-label="Choose Premium pass duration">
+                  {([7, 14] as const).map((duration) => {
+                    const offer = internationalOffers.find((item) => item.durationDays === duration);
+                    const selected = selectedInternationalOffer?.durationDays === duration;
+                    return (
+                      <button
+                        type="button"
+                        className={`subscription-checkout__plan-option${selected ? ' is-selected' : ''}`}
+                        role="radio"
+                        aria-checked={selected}
+                        disabled={!offer || checkoutBusy}
+                        onClick={() => setSelectedIndiaDuration(duration)}
+                        key={duration}
+                        data-testid={`button-select-international-plan-${duration}`}
+                      >
+                        <span className="subscription-checkout__plan-radio" aria-hidden="true">{selected && <span />}</span>
+                        <span className="subscription-checkout__plan-copy">
+                          <span className="subscription-checkout__plan-title-row">
+                            {duration === 14 && (
+                              <span className="subscription-checkout__plan-icon subscription-checkout__plan-icon--14" aria-hidden="true">
+                                <Crown size={26} strokeWidth={2.1} />
+                              </span>
+                            )}
+                            <strong data-testid={selected ? 'text-plan-name' : `text-plan-name-${duration}`}>{duration}-day pass</strong>
+                          </span>
+                          <span className="subscription-checkout__plan-amount">
+                            {offer ? `${formatMoney(offer.amountMinor, offer.currency)} ${offer.currency}` : 'Unavailable'}
+                            {offer && <small>one-time</small>}
+                          </span>
+                          {offer && <span className="subscription-checkout__plan-access">{duration} days of Premium access</span>}
+                          <span className="subscription-checkout__plan-benefits" role="list" aria-label="Included with Premium">
+                            <span role="listitem"><Check size={15} aria-hidden="true" /> Premium routes & maps</span>
+                            <span role="listitem"><Check size={15} aria-hidden="true" /> Real-time updates</span>
+                            <span role="listitem"><Check size={15} aria-hidden="true" /> No recurring charge</span>
+                          </span>
+                        </span>
+                        <span className="subscription-checkout__plan-action">
+                          Choose {duration} days
+                        </span>
+                        {offer && duration === 14 && (() => {
+                          const weekOffer = internationalOffers.find((item) => item.durationDays === 7);
+                          const betterDailyValue = weekOffer
+                            && offer.amountMinor / offer.durationDays < weekOffer.amountMinor / weekOffer.durationDays;
+                          return betterDailyValue
+                            ? <span className="subscription-checkout__popular">Best value</span>
+                            : null;
+                        })()}
+                      </button>
+                    );
+                  })}
                 </div>
-                <p className="subscription-checkout__currency-equivalent" data-testid="text-international-price-equivalent">
-                  {internationalPriceLocal
-                    ? `${internationalCurrency === currency.currencyCode ? 'Local price' : 'Approx. local equivalent'}: ${internationalPriceLocal}.`
-                    : `Local equivalent in ${currency.currencyCode} is temporarily unavailable.`}
-                  {' '}Checkout charges {internationalAmountMinor == null
-                    ? 'the server-configured amount when available'
-                    : `${formatMoney(internationalAmountMinor, internationalCurrency)} ${internationalCurrency}`}.
-                </p>
+                {selectedInternationalOffer && (
+                  <>
+                    <p className="subscription-checkout__price" data-testid="text-plan-price">
+                      <strong>{formatMoney(selectedInternationalOffer.amountMinor, selectedInternationalOffer.currency)} {selectedInternationalOffer.currency}</strong>
+                      <span>one-time · {selectedInternationalOffer.durationDays} days</span>
+                    </p>
+                    <p className="subscription-checkout__currency-equivalent" data-testid="text-international-price-equivalent">
+                      Checkout charges in {selectedInternationalOffer.currency}. The local price is based on the ₹{selectedIndiaDuration === 14 ? '149' : '99'} pass price and the current exchange rate.
+                    </p>
+                    <p className="subscription-checkout__term" data-testid="text-plan-term">
+                      One-time payment. Access ends automatically after {selectedInternationalOffer.durationDays} days. No automatic renewal.
+                    </p>
+                  </>
+                )}
+                {!selectedInternationalOffer && (
+                  <div className="subscription-checkout__unavailable" role="status" data-testid="status-checkout-unavailable">
+                    <CircleAlert size={18} aria-hidden="true" />
+                    <div><strong>Local-currency pricing is unavailable</strong><p>We could not load a current rate for {currency.currencyCode}. Please try again later.</p></div>
+                  </div>
+                )}
               </>
             )}
 
@@ -840,9 +900,13 @@ export default function SubscriptionCheckout() {
                   </span>
                   <strong>PayPal</strong>
                   <small>
-                    {internationalAmountMinor == null
-                      ? 'International USD'
-                      : `${formatMoney(internationalAmountMinor, internationalCurrency)} ${internationalCurrency} · 7-day pass`}
+                    {paymentRegion === 'india'
+                      ? selectedPaypalUsdOffer
+                        ? `${formatMoney(selectedPaypalUsdOffer.amountMinor, selectedPaypalUsdOffer.currency)} ${selectedPaypalUsdOffer.currency} · ${selectedPaypalUsdOffer.durationDays}-day pass`
+                        : 'USD equivalent unavailable'
+                      : selectedInternationalOffer
+                        ? `${formatMoney(selectedInternationalOffer.amountMinor, selectedInternationalOffer.currency)} ${selectedInternationalOffer.currency} · ${selectedInternationalOffer.durationDays}-day pass`
+                        : `International ${currency.currencyCode}`}
                   </small>
                 </button>
               </div>
@@ -863,7 +927,7 @@ export default function SubscriptionCheckout() {
                     if (paymentRegion === 'india') {
                       void beginCheckout(selectedIndiaOffer?.durationDays === 14 ? 14 : 7);
                     } else {
-                      void beginInternationalCheckout();
+                      void beginInternationalCheckout(undefined, selectedIndiaDuration, currency.currencyCode);
                     }
                   }}
                   data-testid="button-start-checkout"

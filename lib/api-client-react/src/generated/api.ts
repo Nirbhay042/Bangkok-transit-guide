@@ -111,10 +111,12 @@ import type {
   GetAdminSecurityActivityReportParams,
   GetBangkokMapPlacesParams,
   GetMetroTimetableParams,
+  GetPremiumPassConfigParams,
   GetPublicSeoOverrideParams,
   GetReviewPhotoParams,
   HealthStatus,
   HotelCardOverrideUpdate,
+  InternationalPremiumPassSelection,
   ListAdminContentParams,
   ListAdminFeedbackParams,
   ListAdminUsersParams,
@@ -1210,20 +1212,27 @@ export function useGetSubscriptionConfig<TData = Awaited<ReturnType<typeof getSu
 
 
 
-export const getGetPremiumPassConfigUrl = () => {
+export const getGetPremiumPassConfigUrl = (params?: GetPremiumPassConfigParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/premium-passes/config`
+  return stringifiedParams.length > 0 ? `/api/premium-passes/config?${stringifiedParams}` : `/api/premium-passes/config`
 }
 
 /**
- * @summary Get one-time Premium pass offers and checkout availability
+ * @summary Get one-time Premium pass offers and local-currency checkout availability
  */
-export const getPremiumPassConfig = async ( options?: Parameters<typeof customFetch>[1]): Promise<PremiumPassConfig> => {
+export const getPremiumPassConfig = async (params?: GetPremiumPassConfigParams, options?: Parameters<typeof customFetch>[1]): Promise<PremiumPassConfig> => {
 
-  return customFetch<PremiumPassConfig>(getGetPremiumPassConfigUrl(),
+  return customFetch<PremiumPassConfig>(getGetPremiumPassConfigUrl(params),
   {
     ...options,
     method: 'GET'
@@ -1236,23 +1245,23 @@ export const getPremiumPassConfig = async ( options?: Parameters<typeof customFe
 
 
 
-export const getGetPremiumPassConfigQueryKey = () => {
+export const getGetPremiumPassConfigQueryKey = (params?: GetPremiumPassConfigParams,) => {
     return [
-    `/api/premium-passes/config`
+    `/api/premium-passes/config`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getGetPremiumPassConfigQueryOptions = <TData = Awaited<ReturnType<typeof getPremiumPassConfig>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPremiumPassConfig>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetPremiumPassConfigQueryOptions = <TData = Awaited<ReturnType<typeof getPremiumPassConfig>>, TError = ErrorType<unknown>>(params?: GetPremiumPassConfigParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPremiumPassConfig>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetPremiumPassConfigQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetPremiumPassConfigQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPremiumPassConfig>>> = ({ signal }) => getPremiumPassConfig({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPremiumPassConfig>>> = ({ signal }) => getPremiumPassConfig(params, { signal, ...requestOptions });
 
 
 
@@ -1266,15 +1275,15 @@ export type GetPremiumPassConfigQueryError = ErrorType<unknown>
 
 
 /**
- * @summary Get one-time Premium pass offers and checkout availability
+ * @summary Get one-time Premium pass offers and local-currency checkout availability
  */
 
 export function useGetPremiumPassConfig<TData = Awaited<ReturnType<typeof getPremiumPassConfig>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPremiumPassConfig>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+ params?: GetPremiumPassConfigParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPremiumPassConfig>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getGetPremiumPassConfigQueryOptions(options)
+  const queryOptions = getGetPremiumPassConfigQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -1384,16 +1393,30 @@ export const getCreateInternationalPremiumPassUrl = () => {
 }
 
 /**
- * @summary Create a server-priced USD Razorpay order for PayPal Checkout
+ * @summary Create a server-priced local-currency Razorpay order for international Checkout
  */
-export const createInternationalPremiumPass = async ( options?: Parameters<typeof customFetch>[1]): Promise<PremiumPassCheckoutSession> => {
+export const createInternationalPremiumPass = async (internationalPremiumPassSelection: InternationalPremiumPassSelection, options?: Parameters<typeof customFetch>[1]): Promise<PremiumPassCheckoutSession> => {
 
-  return customFetch<PremiumPassCheckoutSession>(getCreateInternationalPremiumPassUrl(),
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<PremiumPassCheckoutSession>(getCreateInternationalPremiumPassUrl(),
   {
     ...options,
-    method: 'POST'
-
-
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(internationalPremiumPassSelection)
   }
 );}
 
@@ -1404,8 +1427,8 @@ export const createInternationalPremiumPass = async ( options?: Parameters<typeo
 export const getCreateInternationalPremiumPassMutationKey = () => ['createInternationalPremiumPass'] as const;
 
 export const getCreateInternationalPremiumPassMutationOptions = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createInternationalPremiumPass>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof createInternationalPremiumPass>>, TError,void, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createInternationalPremiumPass>>, TError,CreateInternationalPremiumPassMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createInternationalPremiumPass>>, TError,CreateInternationalPremiumPassMutationVariables, TContext> => {
 
 const mutationKey = getCreateInternationalPremiumPassMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -1417,10 +1440,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createInternationalPremiumPass>>, void> = () => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createInternationalPremiumPass>>, CreateInternationalPremiumPassMutationVariables> = (props) => {
+          const {data} = props ?? {};
 
-
-          return  createInternationalPremiumPass(requestOptions)
+          return  createInternationalPremiumPass(data,requestOptions)
         }
 
 
@@ -1431,19 +1454,19 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type CreateInternationalPremiumPassMutationResult = NonNullable<Awaited<ReturnType<typeof createInternationalPremiumPass>>>
-
+    export type CreateInternationalPremiumPassMutationBody = BodyType<InternationalPremiumPassSelection>
     export type CreateInternationalPremiumPassMutationError = ErrorType<void>
-
+    export type CreateInternationalPremiumPassMutationVariables = {data: BodyType<InternationalPremiumPassSelection>}
 
     /**
- * @summary Create a server-priced USD Razorpay order for PayPal Checkout
+ * @summary Create a server-priced local-currency Razorpay order for international Checkout
  */
 export const useCreateInternationalPremiumPass = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createInternationalPremiumPass>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createInternationalPremiumPass>>, TError,CreateInternationalPremiumPassMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof createInternationalPremiumPass>>,
         TError,
-        void,
+        CreateInternationalPremiumPassMutationVariables,
         TContext
       > => {
       return useMutation(getCreateInternationalPremiumPassMutationOptions(options));

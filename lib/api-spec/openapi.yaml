@@ -300,10 +300,18 @@ paths:
     get:
       operationId: getPremiumPassConfig
       tags: [premium-passes]
-      summary: Get one-time Premium pass offers and checkout availability
+      summary: Get one-time Premium pass offers and local-currency checkout availability
+      parameters:
+        - in: query
+          name: currency
+          required: false
+          schema:
+            type: string
+            minLength: 3
+            maxLength: 3
       responses:
         "200":
-          description: One-time pass prices, access durations, and checkout availability
+          description: One-time pass prices, access durations, and local-currency checkout availability
           content:
             application/json:
               schema:
@@ -334,7 +342,13 @@ paths:
     post:
       operationId: createInternationalPremiumPass
       tags: [premium-passes]
-      summary: Create a server-priced USD Razorpay order for PayPal Checkout
+      summary: Create a server-priced local-currency Razorpay order for international Checkout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InternationalPremiumPassSelection"
       responses:
         "201":
           description: Pending international order created for Checkout
@@ -343,7 +357,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/PremiumPassCheckoutSession"
         "401": { description: Sign-in required }
-        "409": { description: PayPal checkout is not enabled or a Premium pass is already active }
+        "400": { description: Unsupported pass duration or local currency }
+        "409": { description: International PayPal checkout is not enabled or a Premium pass is already active }
         "503": { description: Payment service is unavailable }
   /premium-passes/verify:
     post:
@@ -3440,7 +3455,16 @@ components:
         internationalCurrency: { type: ["string", "null"] }
         internationalDurationDays: { type: ["integer", "null"] }
         internationalUnavailableReason: { type: ["string", "null"] }
-      required: [checkoutAvailable, testModeOnly, offers, planName, planDescription, amountMinor, currency, durationDays, unavailableReason, internationalCheckoutAvailable, internationalAmountMinor, internationalCurrency, internationalDurationDays, internationalUnavailableReason]
+        internationalOffers:
+          type: array
+          items:
+            $ref: "#/components/schemas/PremiumPassOffer"
+        paypalUsdOffers:
+          type: array
+          items:
+            $ref: "#/components/schemas/PremiumPassOffer"
+        internationalRateDate: { type: ["string", "null"], pattern: '^\d{4}-\d{2}-\d{2}$' }
+      required: [checkoutAvailable, testModeOnly, offers, planName, planDescription, amountMinor, currency, durationDays, unavailableReason, internationalCheckoutAvailable, internationalAmountMinor, internationalCurrency, internationalDurationDays, internationalUnavailableReason, internationalOffers, paypalUsdOffers, internationalRateDate]
     PremiumPassOffer:
       type: object
       properties:
@@ -3455,6 +3479,12 @@ components:
       properties:
         durationDays: { type: integer, enum: [7, 14] }
       required: [durationDays]
+    InternationalPremiumPassSelection:
+      type: object
+      properties:
+        durationDays: { type: integer, enum: [7, 14] }
+        currency: { type: string, minLength: 3, maxLength: 3 }
+      required: [durationDays, currency]
     PremiumPassCheckoutSession:
       type: object
       properties:

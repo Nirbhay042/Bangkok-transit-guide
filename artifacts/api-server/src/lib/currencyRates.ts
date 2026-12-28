@@ -44,6 +44,61 @@ export function getCurrencyForCountry(countryCode: string | null): string {
   return countryToCurrency[countryCode as keyof typeof countryToCurrency] ?? "THB";
 }
 
+export function normalizeCurrencyCode(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const code = value.trim().toUpperCase();
+  return /^[A-Z]{3}$/.test(code) && supportedCurrencies.has(code) ? code : null;
+}
+
+export function convertMinorCurrencyAmount(
+  amountMinor: number,
+  sourceCurrency: string,
+  targetCurrency: string,
+  rows: ExchangeRateRow[],
+): { amountMinor: number; rateDate: string | null } | null {
+  const source = normalizeCurrencyCode(sourceCurrency);
+  const target = normalizeCurrencyCode(targetCurrency);
+  if (!source || !target || !Number.isSafeInteger(amountMinor) || amountMinor < 1) return null;
+
+  const sourceExponent = currencyMinorUnitExponent(source);
+  const targetExponent = currencyMinorUnitExponent(target);
+  if (sourceExponent === null || targetExponent === null) return null;
+  if (source === target) return { amountMinor, rateDate: null };
+
+  const targetConversion = createCurrencyConversions(target, rows);
+  const sourceRate = targetConversion.find((conversion) => conversion.sourceCurrency === source);
+  if (!sourceRate || !Number.isFinite(sourceRate.rateToLocal) || sourceRate.rateToLocal <= 0) return null;
+
+  const convertedMinor = (amountMinor / (10 ** sourceExponent)) * sourceRate.rateToLocal * (10 ** targetExponent);
+  if (!Number.isFinite(convertedMinor) || convertedMinor < 1 || convertedMinor > Number.MAX_SAFE_INTEGER) return null;
+
+  // Razorpay expects the last subunit digit to be zero for currencies with three decimals.
+  const roundedMinor = targetExponent === 3
+    ? Math.round(Math.round(convertedMinor) / 10) * 10
+    : Math.round(convertedMinor);
+  return Number.isSafeInteger(roundedMinor) && roundedMinor > 0
+    ? { amountMinor: roundedMinor, rateDate: sourceRate.rateDate }
+    : null;
+}
+
+export function isSupportedCurrencyCode(value: unknown): value is string {
+  return normalizeCurrencyCode(value) !== null;
+}
+
+function currencyMinorUnitExponent(currency: string): number | null {
+  try {
+    const exponent = new Intl.NumberFormat("en", {
+      style: "currency",
+      currency,
+    }).resolvedOptions().maximumFractionDigits;
+    return typeof exponent === "number" && Number.isInteger(exponent) && exponent >= 0 && exponent <= 3
+      ? exponent
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export function createCurrencyConversions(
   targetCurrency: string,
   rows: ExchangeRateRow[],

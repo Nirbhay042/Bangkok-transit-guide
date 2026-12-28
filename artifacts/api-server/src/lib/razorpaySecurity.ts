@@ -52,6 +52,10 @@ export interface RazorpayPremiumPassConfiguration extends RazorpayCredentials {
   durationDays: number;
 }
 
+export interface RazorpayInternationalPremiumPassBaseConfiguration extends RazorpayCredentials {
+  planName: string;
+}
+
 export interface RazorpayPremiumPassDetails {
   planName: string;
   planDescription: string;
@@ -117,14 +121,17 @@ export function getRazorpayPremiumPassOfferDetails(
   };
 }
 
-export function getRazorpayInternationalPremiumPassConfiguration(
+export function getRazorpayInternationalPremiumPassBaseConfiguration(
   env: NodeJS.ProcessEnv = process.env,
-): RazorpayPremiumPassConfiguration | null {
+): RazorpayInternationalPremiumPassBaseConfiguration | null {
   if (env.RAZORPAY_PREMIUM_PASS_INTERNATIONAL_ENABLED !== "true") return null;
   const credentials = getRazorpayCredentials(env);
-  const details = getRazorpayInternationalPremiumPassDetails(env);
-  if (!credentials || credentials.mode !== "live" || !details) return null;
-  return { ...credentials, ...details };
+  const sevenDayOffer = getRazorpayPremiumPassOfferDetails(7, env);
+  if (!credentials || credentials.mode !== "live" || !sevenDayOffer) return null;
+  return {
+    ...credentials,
+    planName: sevenDayOffer.planName,
+  };
 }
 
 export function getRazorpayPremiumPassDetails(
@@ -164,32 +171,6 @@ export function getRazorpayPremiumPassDetails(
     amountMinor,
     currency,
     durationDays,
-  };
-}
-
-export function getRazorpayInternationalPremiumPassDetails(
-  env: NodeJS.ProcessEnv = process.env,
-): RazorpayPremiumPassDetails | null {
-  const baseDetails = getRazorpayPremiumPassDetails(env);
-  const amountMinor = Number(env.RAZORPAY_PREMIUM_PASS_INTERNATIONAL_AMOUNT_MINOR?.trim());
-  const currency = env.RAZORPAY_PREMIUM_PASS_INTERNATIONAL_CURRENCY?.trim().toUpperCase() ?? "";
-  const planDescription = env.RAZORPAY_PREMIUM_PASS_INTERNATIONAL_DESCRIPTION?.trim() ?? "";
-
-  if (
-    !baseDetails
-    || !Number.isSafeInteger(amountMinor)
-    || amountMinor < 1
-    || currency !== "USD"
-    || !planDescription
-  ) {
-    return null;
-  }
-
-  return {
-    ...baseDetails,
-    planDescription: planDescription.slice(0, 240),
-    amountMinor,
-    currency,
   };
 }
 

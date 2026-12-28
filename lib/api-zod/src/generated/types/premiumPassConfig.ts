@@ -32,4 +32,11 @@ export interface PremiumPassConfig {
   internationalDurationDays: number | null;
   /** @nullable */
   internationalUnavailableReason: string | null;
+  internationalOffers: PremiumPassOffer[];
+  paypalUsdOffers: PremiumPassOffer[];
+  /**
+     * @nullable
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+  internationalRateDate: string | null;
 }
