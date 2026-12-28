@@ -92,14 +92,6 @@ function amountFromMinor(amountMinor: number, currency: string) {
   }
 }
 
-function formatMajorMoney(amount: number, currency: string) {
-  try {
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(amount);
-  } catch {
-    return `${currency} ${amount.toFixed(2)}`;
-  }
-}
-
 function formatDate(value: string | null | undefined) {
   if (!value) return null;
   const date = new Date(value);
@@ -598,101 +590,6 @@ export default function SubscriptionCheckout() {
     await beginCheckout(selectedIndiaOffer?.durationDays === 14 ? 14 : 7, paymentMethod);
   };
 
-  const freePlanCard = (
-    <article className="subscription-checkout__tier-card subscription-checkout__tier-card--free" data-testid="card-pricing-free">
-      <div className="subscription-checkout__tier-heading">
-        <div>
-          <span className="subscription-checkout__tier-eyebrow">START HERE</span>
-          <h4>Free</h4>
-        </div>
-        <span className="subscription-checkout__tier-duration">Always free</span>
-      </div>
-      <p className="subscription-checkout__tier-price subscription-checkout__tier-price--free">{formatMajorMoney(0, currency.currencyCode)}</p>
-      <p className="subscription-checkout__tier-summary">Explore Bangkok with useful daily limits.</p>
-      <ul className="subscription-checkout__tier-features" aria-label="Free plan features" data-testid="list-tier-features-free">
-        {[
-          'Map and public guide access',
-          '100 hotels and 50 restaurant listings',
-          '10 attractions and 50 markets',
-          '5 Metro route/fare checks each Bangkok day',
-          'No ads',
-        ].map((feature) => (
-          <li key={feature}><Check size={15} aria-hidden="true" /><span>{feature}</span></li>
-        ))}
-      </ul>
-      <Link href="/" className="subscription-checkout__tier-cta subscription-checkout__tier-cta--free" data-testid="link-continue-free">
-        Continue with Free
-      </Link>
-    </article>
-  );
-
-  const paidPlanCards = ([7, 14] as const).map((duration) => {
-    const offer = (paymentRegion === 'india' ? indiaOffers : internationalOffers)
-      .find((item) => item.durationDays === duration);
-    const isPlus = duration === 7;
-    const planName = isPlus ? 'Plus' : 'Pro';
-    const originalPriceInr = isPlus ? 130 : 199;
-    const basePriceInr = isPlus ? 99 : 149;
-    const discountPercent = Math.round(((originalPriceInr - basePriceInr) / originalPriceInr) * 100);
-    const currentAmount = offer ? amountFromMinor(offer.amountMinor, offer.currency) : null;
-    const originalAmount = currentAmount === null ? null : currentAmount / basePriceInr * originalPriceInr;
-    const selected = selectedIndiaDuration === duration;
-    const features = isPlus
-      ? [
-        'All hotel, restaurant and guide listings',
-        'Premium transit routes and detailed maps',
-        'Advanced route planning and real-time updates',
-        'Exclusive travel tips',
-        'No ads',
-        'One-time payment; no auto-renewal',
-      ]
-      : [
-        'Everything in Plus for 14 days',
-        'All listings, transit routes and detailed maps',
-        'Advanced route planning and real-time updates',
-        'Exclusive travel tips',
-        'No ads',
-        'One-time payment; no auto-renewal',
-      ];
-
-    return (
-      <button
-        type="button"
-        className={`subscription-checkout__tier-card subscription-checkout__tier-card--paid${selected ? ' is-selected' : ''}${!isPlus ? ' subscription-checkout__tier-card--pro' : ''}`}
-        aria-pressed={selected}
-        disabled={!offer || checkoutBusy}
-        onClick={() => setSelectedIndiaDuration(duration)}
-        key={duration}
-        data-testid={`button-select-plan-${planName.toLowerCase()}`}
-      >
-        <div className="subscription-checkout__tier-heading">
-          <div>
-            <span className="subscription-checkout__tier-eyebrow">{duration}-DAY ACCESS</span>
-            <h4>{planName}</h4>
-          </div>
-          {!isPlus && <span className="subscription-checkout__tier-best" data-testid="badge-best-value">Best value</span>}
-        </div>
-        <div className="subscription-checkout__tier-price-row">
-          {originalAmount !== null && offer
-            ? <del data-testid={`text-original-price-${planName.toLowerCase()}`}>{formatMajorMoney(originalAmount, offer.currency)}</del>
-            : <del>{formatMoney(originalPriceInr * 100, 'INR')}</del>}
-          <span className="subscription-checkout__tier-discount">{discountPercent}% OFF</span>
-        </div>
-        <p className="subscription-checkout__tier-price" data-testid={`text-tier-price-${planName.toLowerCase()}`}>
-          {offer ? formatMoney(offer.amountMinor, offer.currency) : 'Unavailable'}
-        </p>
-        <p className="subscription-checkout__tier-base">{`₹${basePriceInr} base price · ${duration} days`}</p>
-        <p className="subscription-checkout__tier-limited">Hurry! Offer valid for a limited time</p>
-        <ul className="subscription-checkout__tier-features" aria-label={`${planName} plan features`} data-testid={`list-tier-features-${planName.toLowerCase()}`}>
-          {features.map((feature) => (
-            <li key={feature}><Check size={15} aria-hidden="true" /><span>{feature}</span></li>
-          ))}
-        </ul>
-        <span className="subscription-checkout__tier-cta">{`Choose ${planName}`}</span>
-      </button>
-    );
-  });
-
   return (
     <AppShell
       eyebrow="SECURE CHECKOUT"
@@ -771,11 +668,11 @@ export default function SubscriptionCheckout() {
 
               <div className="subscription-checkout__checkout-intro">
                 <h2 id="offer-title" data-testid="text-checkout-headline">
-                  <span>Choose Your Travel Plan</span>
-                  <span className="subscription-checkout__headline-accent">Free, Plus &amp; Pro</span>
+                  <span>Subscribe to Unlock</span>
+                  <span className="subscription-checkout__headline-accent">Premium Travel Experience</span>
                 </h2>
                 <p className="subscription-checkout__description" data-testid="text-plan-description">
-                  Start free or unlock all Premium features with a one-time 7- or 14-day pass.
+                  Choose your plan and complete your payment securely.
                 </p>
               </div>
 
@@ -811,17 +708,66 @@ export default function SubscriptionCheckout() {
                 <p>{errorMessage(configQuery.error, 'Premium pass details could not be loaded.')}</p>
                 <button type="button" onClick={() => { void configQuery.refetch(); }} data-testid="button-retry-plan">Try again</button>
               </div>
-            ) : (
+            ) : paymentRegion === 'india' ? (
               <>
                 <div className="subscription-checkout__plan-heading">
-                  <h3>Choose your access</h3>
-                  <span>Free forever or one-time passes</span>
+                  <h3>Choose your plan</h3>
+                  <span>One-time access</span>
                 </div>
-                <div className="subscription-checkout__tier-grid" data-testid="pricing-tier-grid">
-                  {freePlanCard}
-                  {paidPlanCards}
+                <div className="subscription-checkout__plan-options" role="radiogroup" aria-label="Choose Premium pass duration">
+                  {([7, 14] as const).map((duration) => {
+                    const offer = indiaOffers.find((item) => item.durationDays === duration);
+                    const selected = selectedIndiaOffer?.durationDays === duration;
+                    return (
+                      <button
+                        type="button"
+                        className={`subscription-checkout__plan-option${selected ? ' is-selected' : ''}`}
+                        role="radio"
+                        aria-checked={selected}
+                        disabled={!offer || checkoutBusy}
+                        onClick={() => {
+                          setSelectedIndiaDuration(duration);
+                        }}
+                        key={duration}
+                        data-testid={`button-select-india-plan-${duration}`}
+                      >
+                        <span className="subscription-checkout__plan-radio" aria-hidden="true">{selected && <span />}</span>
+                        <span className="subscription-checkout__plan-copy">
+                          <span className="subscription-checkout__plan-title-row">
+                            {duration === 14 && (
+                              <span className="subscription-checkout__plan-icon subscription-checkout__plan-icon--14" aria-hidden="true">
+                                <Crown size={26} strokeWidth={2.1} />
+                              </span>
+                            )}
+                            <strong data-testid={selected ? 'text-plan-name' : `text-plan-name-${duration}`}>{duration}-day pass</strong>
+                          </span>
+                          <span className="subscription-checkout__plan-amount">
+                            {offer ? formatMoney(offer.amountMinor, offer.currency) : 'Unavailable'}
+                            {offer && <small>one-time</small>}
+                          </span>
+                          {offer && <span className="subscription-checkout__plan-access">{duration} days of Premium access</span>}
+                          <span className="subscription-checkout__plan-benefits" role="list" aria-label="Included with Premium">
+                            <span role="listitem"><Check size={15} aria-hidden="true" /> {duration === 14 ? 'All Premium routes & maps' : 'Premium routes & maps'}</span>
+                            <span role="listitem"><Check size={15} aria-hidden="true" /> Real-time updates</span>
+                            <span role="listitem"><Check size={15} aria-hidden="true" /> No recurring charge</span>
+                          </span>
+                        </span>
+                        <span className="subscription-checkout__plan-action">
+                          Choose {duration} days
+                        </span>
+                        {offer && duration === 14 && (() => {
+                          const weekOffer = indiaOffers.find((item) => item.durationDays === 7);
+                          const betterDailyValue = weekOffer
+                            && offer.amountMinor / offer.durationDays < weekOffer.amountMinor / weekOffer.durationDays;
+                          return betterDailyValue
+                            ? <span className="subscription-checkout__popular">Best value</span>
+                            : null;
+                        })()}
+                      </button>
+                    );
+                  })}
                 </div>
-                {paymentRegion === 'india' && selectedIndiaOffer && (
+                {selectedIndiaOffer && (
                   <>
                     <p className="subscription-checkout__price" data-testid="text-plan-price">
                       <strong>{formatMoney(selectedIndiaOffer.amountMinor, selectedIndiaOffer.currency)} {selectedIndiaOffer.currency}</strong>
@@ -836,7 +782,70 @@ export default function SubscriptionCheckout() {
                     </p>
                   </>
                 )}
-                {paymentRegion === 'international' && selectedInternationalOffer && (
+                {!selectedIndiaOffer && !configQuery.isLoading && (
+                  <div className="subscription-checkout__unavailable" role="status" data-testid="status-checkout-unavailable">
+                    <CircleAlert size={18} aria-hidden="true" /><div><strong>India offers are unavailable</strong><p>We could not load an available India plan. Please try again later.</p></div>
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="subscription-checkout__plan-heading">
+                  <h3>Choose your plan</h3>
+                  <span>One-time access</span>
+                </div>
+                <div className="subscription-checkout__plan-options" role="radiogroup" aria-label="Choose Premium pass duration">
+                  {([7, 14] as const).map((duration) => {
+                    const offer = internationalOffers.find((item) => item.durationDays === duration);
+                    const selected = selectedInternationalOffer?.durationDays === duration;
+                    return (
+                      <button
+                        type="button"
+                        className={`subscription-checkout__plan-option${selected ? ' is-selected' : ''}`}
+                        role="radio"
+                        aria-checked={selected}
+                        disabled={!offer || checkoutBusy}
+                        onClick={() => setSelectedIndiaDuration(duration)}
+                        key={duration}
+                        data-testid={`button-select-international-plan-${duration}`}
+                      >
+                        <span className="subscription-checkout__plan-radio" aria-hidden="true">{selected && <span />}</span>
+                        <span className="subscription-checkout__plan-copy">
+                          <span className="subscription-checkout__plan-title-row">
+                            {duration === 14 && (
+                              <span className="subscription-checkout__plan-icon subscription-checkout__plan-icon--14" aria-hidden="true">
+                                <Crown size={26} strokeWidth={2.1} />
+                              </span>
+                            )}
+                            <strong data-testid={selected ? 'text-plan-name' : `text-plan-name-${duration}`}>{duration}-day pass</strong>
+                          </span>
+                          <span className="subscription-checkout__plan-amount">
+                            {offer ? `${formatMoney(offer.amountMinor, offer.currency)} ${offer.currency}` : 'Unavailable'}
+                            {offer && <small>one-time</small>}
+                          </span>
+                          {offer && <span className="subscription-checkout__plan-access">{duration} days of Premium access</span>}
+                          <span className="subscription-checkout__plan-benefits" role="list" aria-label="Included with Premium">
+                            <span role="listitem"><Check size={15} aria-hidden="true" /> Premium routes & maps</span>
+                            <span role="listitem"><Check size={15} aria-hidden="true" /> Real-time updates</span>
+                            <span role="listitem"><Check size={15} aria-hidden="true" /> No recurring charge</span>
+                          </span>
+                        </span>
+                        <span className="subscription-checkout__plan-action">
+                          Choose {duration} days
+                        </span>
+                        {offer && duration === 14 && (() => {
+                          const weekOffer = internationalOffers.find((item) => item.durationDays === 7);
+                          const betterDailyValue = weekOffer
+                            && offer.amountMinor / offer.durationDays < weekOffer.amountMinor / weekOffer.durationDays;
+                          return betterDailyValue
+                            ? <span className="subscription-checkout__popular">Best value</span>
+                            : null;
+                        })()}
+                      </button>
+                    );
+                  })}
+                </div>
+                {selectedInternationalOffer && (
                   <>
                     <p className="subscription-checkout__price" data-testid="text-plan-price">
                       <strong>{formatMoney(selectedInternationalOffer.amountMinor, selectedInternationalOffer.currency)} {selectedInternationalOffer.currency}</strong>
@@ -850,12 +859,7 @@ export default function SubscriptionCheckout() {
                     </p>
                   </>
                 )}
-                {paymentRegion === 'india' && !selectedIndiaOffer && !configQuery.isLoading && (
-                  <div className="subscription-checkout__unavailable" role="status" data-testid="status-checkout-unavailable">
-                    <CircleAlert size={18} aria-hidden="true" /><div><strong>India offers are unavailable</strong><p>We could not load an available India plan. Please try again later.</p></div>
-                  </div>
-                )}
-                {paymentRegion === 'international' && !selectedInternationalOffer && (
+                {!selectedInternationalOffer && (
                   <div className="subscription-checkout__unavailable" role="status" data-testid="status-checkout-unavailable">
                     <CircleAlert size={18} aria-hidden="true" />
                     <div><strong>Local-currency pricing is unavailable</strong><p>We could not load a current rate for {currency.currencyCode}. Please try again later.</p></div>

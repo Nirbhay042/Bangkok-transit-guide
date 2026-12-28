@@ -6,13 +6,16 @@ import { TransitBrandLockup } from '../components/TransitBrandMark';
 import { SettingsMenu } from '../components/SettingsMenu';
 import { AdminPageLink } from '../components/ProfileMenu';
 import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
-import { homePricingTranslations } from '../i18n/homePricingTranslations';
+import { homePricingTierTranslations, homePricingTranslations } from '../i18n/homePricingTranslations';
 import { trackAnalyticsFeature } from '../lib/siteAnalyticsEvents';
+import { useLocalCurrency } from '../lib/currencyDisplay';
 import { PwaInstallHeaderButton } from '../components/PwaInstallHeaderButton';
 import {
   getGetPublicSiteSettingsQueryKey,
+  getGetPremiumPassConfigQueryKey,
   getGetSubscriptionAccessPolicyQueryKey,
   useGetPublicSiteSettings,
+  useGetPremiumPassConfig,
   useGetSubscriptionAccessPolicy,
 } from '@workspace/api-client-react';
 import { AppShell } from '../components/AppShell';
@@ -33,6 +36,14 @@ type EmbeddedMessage =
       type: 'bkk-home-feature-navigation';
       path: '/guide/metro' | '/guide/metro/info' | '/guide/restaurants' | '/guide/hotels' | '/bus' | '/plan-a-trip' | '/about' | '/privacy-policy' | '/terms-of-use' | '/feedback' | '/subscribe';
     };
+
+function formatHomePricingAmount(amount: number, currency: string, locale: string) {
+  try {
+    return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(amount);
+  } catch {
+    return `${currency} ${amount.toFixed(2)}`;
+  }
+}
 
 const mobileGuideMenuItems = [
   { slug: 'hotels', href: '/guide/hotels', label: 'Hotels' },
@@ -243,18 +254,46 @@ const embeddedHomeHtml = sourceHtml
           event.preventDefault();
           requestParentScroll(target);
         }, true);
-        window.addEventListener("message", (event) => {
-          if (event.source !== parent || !event.data || event.data.type !== "bkk-home-subscription-policy") return;
-          const limitsEnabled = event.data.enabled === true;
-          document.querySelectorAll("#pricing [data-pricing-state]").forEach((section) => {
-            const visible = section.dataset.pricingState === (limitsEnabled ? "paid" : "free");
-            section.hidden = !visible;
-            section.style.display = visible ? "" : "none";
+        let pricingLimitsEnabled = true;
+        let pricingStatus = "loading";
+        const updatePricingCards = () => {
+          const status = document.querySelector("#pricing [data-pricing-status]");
+          const statusText = status instanceof HTMLElement
+            ? pricingStatus === "ready"
+              ? (pricingLimitsEnabled ? status.dataset.readyText : status.dataset.freeText)
+              : pricingStatus === "unavailable"
+                ? status.dataset.unavailableText
+                : status.dataset.loadingText
+            : "";
+          if (status instanceof HTMLElement && statusText) status.textContent = statusText;
+          document.querySelectorAll("#pricing button[data-pricing-paid]").forEach((button) => {
+            if (!(button instanceof HTMLButtonElement)) return;
+            button.disabled = pricingStatus !== "ready" || !pricingLimitsEnabled;
+            button.setAttribute("aria-disabled", String(button.disabled));
           });
-          const button = document.querySelector("#pricing [data-pricing-state='paid'] button[data-pricing-cta]");
-          if (!(button instanceof HTMLButtonElement)) return;
-          button.disabled = !limitsEnabled;
-          button.setAttribute("aria-disabled", String(button.disabled));
+        };
+        window.addEventListener("message", (event) => {
+          if (event.source !== parent || !event.data) return;
+          if (event.data.type === "bkk-home-subscription-policy") {
+            pricingLimitsEnabled = event.data.enabled === true;
+            updatePricingCards();
+            return;
+          }
+          if (event.data.type !== "bkk-home-pricing") return;
+          const pricingValues = {
+            "plus-current": event.data.plusCurrent,
+            "plus-original": event.data.plusOriginal,
+            "pro-current": event.data.proCurrent,
+            "pro-original": event.data.proOriginal
+          };
+          Object.entries(pricingValues).forEach(([key, value]) => {
+            const node = document.querySelector("#pricing [data-pricing-value=\"" + key + "\"]");
+            if (node instanceof HTMLElement && typeof value === "string") node.textContent = value;
+          });
+          pricingStatus = event.data.status === "ready"
+            ? "ready"
+            : event.data.status === "unavailable" ? "unavailable" : "loading";
+          updatePricingCards();
         });
         const pricingCard = document.querySelector("#pricing [data-pricing-card]");
         const pricingFireworks = document.querySelector("#pricing .pricing-fireworks-layer");
@@ -512,30 +551,13 @@ function escapeHtml(text: string) {
 
 // Vecteezy photo 29631461 is used under its Free License with visible credit for digital use.
 function buildPricingSection(locale: keyof typeof homePricingTranslations) {
-  const copy = homePricingTranslations[locale];
-  const christmasCopy = locale === 'hi'
-    ? {
-      eyebrow: 'क्रिसमस का तोहफ़ा · सभी Premium features मुफ़्त',
-      heading: 'Bangkok guide का पूरा access अब मुफ़्त',
-      description: 'Hotels, restaurants, markets, attractions और Metro की Premium limits अभी बंद हैं, इसलिए Metro searches पर daily limit लागू नहीं है। Personal trip और saved places के लिए sign in ज़रूरी है। इस free access की कोई end date प्रकाशित नहीं है; limits बदलने पर access बदल सकता है।',
-      title: 'Christmas All-Access Gift',
-      cta: 'सभी गाइड देखें',
-      notice: 'अभी कोई end date प्रकाशित नहीं है। Free access मौजूदा site settings के अनुसार है।',
-    }
-    : {
-      eyebrow: 'Christmas gift · all Premium features free',
-      heading: 'Explore every Bangkok guide for free',
-      description: 'Premium limits for Hotels, Restaurants, Markets, Attractions and Metro are currently switched off, so Metro searches have no daily limit. Personal trips and saved places still require sign-in. No end date is published for this free access; access may change if limits are turned back on.',
-      title: 'Christmas All-Access Gift',
-      cta: 'Explore all free guides',
-      notice: 'No end date is published. Free access follows the current site settings.',
-    };
-  const benefits = copy.benefits.map((benefit) => `
-    <li class="flex items-start gap-3">
+  const tiers = homePricingTierTranslations[locale];
+  const featureList = (features: string[]) => features.map((feature) => `
+    <li class="flex items-start gap-2.5 text-sm leading-5 text-slate-700">
       <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700" aria-hidden="true">
         <i class="fa-solid fa-check text-[10px]"></i>
       </span>
-      <span>${escapeHtml(benefit)}</span>
+      <span>${escapeHtml(feature)}</span>
     </li>`).join('');
 
   return `
@@ -557,7 +579,8 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
           61% { opacity: 1; }
           100% { opacity: 0; transform: scale(1.35) rotate(24deg); }
         }
-        .pricing-card-shell { position: relative; isolation: isolate; margin: 0 auto; max-width: 48rem; padding: 2rem 0; }
+        .pricing-card-shell { position: relative; isolation: isolate; margin: 0 auto; max-width: 72rem; padding: 1.5rem 0; }
+        .pricing-tier-card { min-height: 100%; }
         .pricing-fireworks-layer { position: absolute; inset: -2rem -1.5rem; z-index: 0; pointer-events: none; }
         .pricing-firework { position: absolute; width: 0; height: 0; }
         .pricing-firework-a { top: 50%; left: 0; --launch-delay: 0s; }
@@ -572,12 +595,9 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
       </style>
       <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <div class="mx-auto mb-8 max-w-2xl text-center">
-          <span data-pricing-state="paid" class="mb-3 inline-flex rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold uppercase tracking-widest text-bkk-accent">${escapeHtml(copy.eyebrow)}</span>
-          <span data-pricing-state="free" hidden style="display:none" class="mb-3 inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-widest text-emerald-800">${escapeHtml(christmasCopy.eyebrow)}</span>
-          <h2 data-pricing-state="paid" class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">${escapeHtml(copy.heading)}</h2>
-          <h2 data-pricing-state="free" hidden style="display:none" class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">${escapeHtml(christmasCopy.heading)}</h2>
-          <p data-pricing-state="paid" class="mt-3 text-sm leading-6 text-slate-600 sm:text-base">${escapeHtml(copy.description)}</p>
-          <p data-pricing-state="free" hidden style="display:none" class="mt-3 text-sm leading-6 text-slate-600 sm:text-base">${escapeHtml(christmasCopy.description)}</p>
+          <span class="mb-3 inline-flex rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold uppercase tracking-widest text-bkk-accent">${escapeHtml(tiers.eyebrow)}</span>
+          <h2 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">${escapeHtml(tiers.heading)}</h2>
+          <p class="mt-3 text-sm leading-6 text-slate-600 sm:text-base">${escapeHtml(tiers.description)}</p>
         </div>
         <div class="pricing-card-shell">
           <div class="pricing-fireworks-layer" aria-hidden="true">
@@ -592,48 +612,58 @@ function buildPricingSection(locale: keyof typeof homePricingTranslations) {
               <i class="pricing-spark" style="--spark-x:0px;--spark-y:-76px;--spark-color:#fff7ed"></i><i class="pricing-spark" style="--spark-x:52px;--spark-y:-52px;--spark-color:#fbbf24"></i><i class="pricing-spark" style="--spark-x:76px;--spark-y:0px;--spark-color:#34d399"></i><i class="pricing-spark" style="--spark-x:52px;--spark-y:52px;--spark-color:#fde047"></i><i class="pricing-spark" style="--spark-x:0px;--spark-y:76px;--spark-color:#fb7185"></i><i class="pricing-spark" style="--spark-x:-52px;--spark-y:52px;--spark-color:#fff7ed"></i><i class="pricing-spark" style="--spark-x:-76px;--spark-y:0px;--spark-color:#fde047"></i><i class="pricing-spark" style="--spark-x:-52px;--spark-y:-52px;--spark-color:#34d399"></i>
             </div>
           </div>
-        <article data-pricing-card class="relative z-10 mx-auto max-w-3xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5">
-          <div data-pricing-state="paid" class="grid md:grid-cols-[0.9fr_1.1fr]">
-            <div class="bg-gradient-to-br from-[#153b72] via-[#255c9e] to-[#6b5ab9] p-6 text-white sm:p-8">
-              <span class="inline-flex rounded-full border border-white/30 bg-white/15 px-3 py-1 text-xs font-semibold">${escapeHtml(copy.duration)}</span>
-              <h3 class="mt-5 text-2xl font-extrabold leading-tight">${escapeHtml(copy.passName)}</h3>
-              <div class="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span class="text-4xl font-extrabold tracking-tight">$1.99 USD</span>
-                <span class="text-sm text-blue-100">${escapeHtml(copy.oneTime)}</span>
+          <div data-pricing-card class="relative z-10 grid gap-4 lg:grid-cols-3">
+            <article class="pricing-tier-card flex flex-col rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/5 sm:p-7" data-testid="home-pricing-free">
+              <div class="flex items-start justify-between gap-3">
+                <div><h3 class="text-2xl font-extrabold text-slate-900">Free</h3></div>
+                <span class="shrink-0 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">${escapeHtml(tiers.freeForever)}</span>
               </div>
-            </div>
-            <div class="p-6 sm:p-8">
-              <ul class="space-y-4 text-sm leading-6 text-slate-700">${benefits}</ul>
-              <button type="button" disabled aria-disabled="true" data-pricing-cta data-bkk-feature-path="/subscribe" aria-describedby="pricing-checkout-note" class="mt-7 w-full rounded-xl bg-bkk-accent px-5 py-3 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bkk-accent">
-                ${escapeHtml(copy.checkout)}
+              <p class="mt-3 text-sm font-semibold text-emerald-800">Free</p>
+              <ul class="mt-5 flex-1 space-y-3">${featureList(tiers.freeFeatures)}</ul>
+              <button type="button" data-bkk-feature-path="/guide/metro" class="mt-6 w-full rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-800 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bkk-accent" data-testid="button-home-pricing-free">
+                ${escapeHtml(tiers.continueFree)}
               </button>
-              <p id="pricing-checkout-note" class="mt-3 text-center text-xs leading-5 text-slate-500">${escapeHtml(copy.notice)}</p>
-            </div>
-          </div>
-          <div data-pricing-state="free" hidden style="display:none" class="grid md:grid-cols-[0.9fr_1.1fr]">
-            <div class="relative isolate flex min-h-64 flex-col justify-between overflow-hidden bg-slate-950 p-6 text-white sm:p-8">
-              <img src="${escapeHtml(`${import.meta.env.BASE_URL}media/christmas-pricing-photo.jpeg`)}" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover object-center">
-              <div class="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/50 to-slate-900/20"></div>
-              <span class="relative z-10 inline-flex w-fit rounded-full border border-white/35 bg-white/15 px-3 py-1 text-xs font-semibold">SEASONAL ACCESS · BANGKOK</span>
-              <div class="relative z-10 max-w-[90%]">
-                <p class="text-xs font-bold uppercase tracking-[0.2em] text-emerald-100">A little holiday magic</p>
-                <h3 class="mt-2 max-w-xs text-2xl font-extrabold leading-tight">${escapeHtml(christmasCopy.title)}</h3>
+            </article>
+            <article class="pricing-tier-card flex flex-col rounded-3xl border border-blue-200 bg-white p-6 shadow-xl shadow-slate-900/5 sm:p-7" data-testid="home-pricing-plus">
+              <div class="flex items-start justify-between gap-3">
+                <div><p class="text-xs font-bold uppercase tracking-[0.16em] text-bkk-accent">${escapeHtml(tiers.sevenDayAccess)}</p><h3 class="mt-2 text-2xl font-extrabold text-slate-900">Plus</h3></div>
               </div>
-              <div class="relative z-10 flex items-end justify-between gap-3">
-                <p class="text-xs font-medium text-emerald-50/90">Hotels · Restaurants · Markets · Attractions · Metro</p>
-                <span class="shrink-0 text-[11px] font-medium">Photo by Vecteezy</span>
+              <div class="mt-4 flex flex-wrap items-center gap-2">
+                <del class="text-sm font-semibold text-slate-500" data-pricing-value="plus-original">${escapeHtml(tiers.loadingPrice)}</del>
+                <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-extrabold text-emerald-800">24% ${escapeHtml(tiers.discountSuffix)}</span>
               </div>
-            </div>
-            <div class="flex flex-col justify-center p-6 sm:p-8">
-              <span class="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">Full access · ฿0</span>
-              <p class="mt-3 text-sm leading-6 text-slate-700">${escapeHtml(christmasCopy.description)}</p>
-              <button type="button" data-pricing-cta data-bkk-feature-path="/guide/metro" aria-describedby="pricing-free-note" class="mt-7 w-full rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
-                ${escapeHtml(christmasCopy.cta)}
+              <p class="mt-1 text-4xl font-extrabold tracking-tight text-slate-900" data-pricing-value="plus-current">${escapeHtml(tiers.loadingPrice)}</p>
+              <p class="mt-1 text-xs text-slate-500" data-pricing-value="plus-base">${escapeHtml(tiers.basePriceNote.replace('{price}', '99').replace('{days}', '7'))}</p>
+              <p class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold leading-5 text-amber-900">${escapeHtml(tiers.limitedOffer)}</p>
+              <ul class="mt-5 flex-1 space-y-3">${featureList(tiers.premiumFeatures)}</ul>
+              <button type="button" disabled aria-disabled="true" data-pricing-paid data-pricing-cta data-bkk-feature-path="/subscribe" class="mt-6 w-full rounded-xl bg-bkk-accent px-5 py-3 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bkk-accent" data-testid="button-home-pricing-plus">
+                ${escapeHtml(tiers.choosePlus)}
               </button>
-              <p id="pricing-free-note" class="mt-3 text-center text-xs leading-5 text-slate-500">${escapeHtml(christmasCopy.notice)}</p>
-            </div>
+            </article>
+            <article class="pricing-tier-card relative flex flex-col rounded-3xl border-2 border-amber-400 bg-white p-6 shadow-xl shadow-amber-900/10 sm:p-7" data-testid="home-pricing-pro">
+              <span class="absolute -top-3 right-6 rounded-full bg-amber-400 px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-amber-950">${escapeHtml(tiers.bestValue)}</span>
+              <div class="flex items-start justify-between gap-3">
+                <div><p class="text-xs font-bold uppercase tracking-[0.16em] text-amber-700">${escapeHtml(tiers.fourteenDayAccess)}</p><h3 class="mt-2 text-2xl font-extrabold text-slate-900">Pro</h3></div>
+              </div>
+              <div class="mt-4 flex flex-wrap items-center gap-2">
+                <del class="text-sm font-semibold text-slate-500" data-pricing-value="pro-original">${escapeHtml(tiers.loadingPrice)}</del>
+                <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-extrabold text-emerald-800">25% ${escapeHtml(tiers.discountSuffix)}</span>
+              </div>
+              <p class="mt-1 text-4xl font-extrabold tracking-tight text-slate-900" data-pricing-value="pro-current">${escapeHtml(tiers.loadingPrice)}</p>
+              <p class="mt-1 text-xs text-slate-500" data-pricing-value="pro-base">${escapeHtml(tiers.basePriceNote.replace('{price}', '149').replace('{days}', '14'))}</p>
+              <p class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold leading-5 text-amber-900">${escapeHtml(tiers.limitedOffer)}</p>
+              <ul class="mt-5 flex-1 space-y-3">${featureList(tiers.premiumFeatures)}</ul>
+              <button type="button" disabled aria-disabled="true" data-pricing-paid data-pricing-cta data-bkk-feature-path="/subscribe" class="mt-6 w-full rounded-xl bg-amber-500 px-5 py-3 text-sm font-bold text-white transition hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500" data-testid="button-home-pricing-pro">
+                ${escapeHtml(tiers.choosePro)}
+              </button>
+            </article>
           </div>
-        </article>
+          <p class="relative z-10 mx-auto mt-4 max-w-2xl text-center text-xs leading-5 text-slate-500"
+            data-pricing-status
+            data-loading-text="${escapeHtml(tiers.loadingPrice)}"
+            data-ready-text="${escapeHtml(tiers.checkoutNotice)}"
+            data-free-text="${escapeHtml(tiers.freeAccessNotice)}"
+            data-unavailable-text="${escapeHtml(tiers.priceUnavailable)}">${escapeHtml(tiers.loadingPrice)}</p>
         </div>
       </div>
     </section>`;
@@ -661,6 +691,7 @@ function buildHomeDocument(locale: keyof typeof homePricingTranslations) {
 export default function Home() {
   const { isLoaded, isSignedIn } = useAuth();
   const { locale } = useLanguage();
+  const localCurrency = useLocalCurrency();
   const publicSettings = useGetPublicSiteSettings({
     query: {
       queryKey: getGetPublicSiteSettingsQueryKey(),
@@ -677,7 +708,47 @@ export default function Home() {
       enabled: publicSettings.data?.maintenanceMode !== true,
     },
   });
+  const premiumPricing = useGetPremiumPassConfig({ currency: localCurrency.currencyCode }, {
+    query: {
+      queryKey: getGetPremiumPassConfigQueryKey({ currency: localCurrency.currencyCode }),
+      enabled: localCurrency.isReady,
+      staleTime: 6 * 60 * 60 * 1000,
+      refetchOnWindowFocus: false,
+    },
+  });
   const copy = homePricingTranslations[locale];
+  const tierCopy = homePricingTierTranslations[locale];
+  const homePricingView = useMemo(() => {
+    const offers = premiumPricing.data?.internationalOffers ?? [];
+    const formatPlan = (durationDays: 7 | 14, baseInr: number, originalInr: number) => {
+      const offer = offers.find((candidate) => candidate.durationDays === durationDays);
+      if (!offer) return null;
+      let fractionDigits = 2;
+      try {
+        fractionDigits = new Intl.NumberFormat(locale, {
+          style: 'currency',
+          currency: offer.currency,
+        }).resolvedOptions().maximumFractionDigits ?? 2;
+      } catch {
+        // Fall back to two decimals if the browser does not recognize a currency.
+      }
+      const currentMajor = offer.amountMinor / (10 ** fractionDigits);
+      return {
+        current: formatHomePricingAmount(currentMajor, offer.currency, locale),
+        original: formatHomePricingAmount(currentMajor * originalInr / baseInr, offer.currency, locale),
+      };
+    };
+    const plus = formatPlan(7, 99, 130);
+    const pro = formatPlan(14, 149, 199);
+    const isLoading = !localCurrency.isReady || premiumPricing.isLoading;
+    return {
+      status: isLoading ? 'loading' as const : (plus && pro ? 'ready' as const : 'unavailable' as const),
+      plusCurrent: plus?.current ?? tierCopy.priceUnavailable,
+      plusOriginal: plus?.original ?? tierCopy.priceUnavailable,
+      proCurrent: pro?.current ?? tierCopy.priceUnavailable,
+      proOriginal: pro?.original ?? tierCopy.priceUnavailable,
+    };
+  }, [localCurrency.currencyCode, localCurrency.isReady, locale, premiumPricing.data, premiumPricing.isLoading, tierCopy.priceUnavailable]);
   const homeStationOptions = useMemo(() => {
     return buildMetroStationOptions(buildMetroPlannerLines()).map((option) => ({
       name: option.name,
@@ -806,9 +877,17 @@ export default function Home() {
     }, '*');
   };
 
+  const sendHomePricing = () => {
+    frameRef.current?.contentWindow?.postMessage({
+      type: 'bkk-home-pricing',
+      ...homePricingView,
+    }, '*');
+  };
+
   const handleHomeFrameLoad = () => {
     sendHomeStationOptions();
     sendSubscriptionPolicy();
+    sendHomePricing();
     const frame = frameRef.current;
     if (frame) {
       frame.contentWindow?.postMessage({
@@ -831,6 +910,10 @@ export default function Home() {
   useEffect(() => {
     sendSubscriptionPolicy();
   }, [subscriptionPolicy.data?.enabled]);
+
+  useEffect(() => {
+    sendHomePricing();
+  }, [homePricingView]);
 
   const scrollToTarget = (
     event: MouseEvent<HTMLAnchorElement>,
