@@ -1,0 +1,16 @@
+@import "tailwindcss" source(none);
+
+@source "./Home.tsx";
+@source "../../../../attached_assets/bangkok_travel_transit_planner_1793294615829.html";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", Arial, ui-sans-serif, sans-serif;
+  --color-bkk-navy: #0f172a;
+  --color-bkk-blue: #1e3a8a;
+  --color-bkk-accent: #2563eb;
+  --color-bkk-pink: #ec4899;
+  --color-bkk-purple: #9333ea;
+  --color-bkk-gold: #eab308;
+  --color-bkk-light: #f8fafc;
+  --color-bkk-border: #e2e8f0;
+}

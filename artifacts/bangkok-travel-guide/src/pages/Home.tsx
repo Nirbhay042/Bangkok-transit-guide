@@ -20,6 +20,7 @@ import {
 } from '@workspace/api-client-react';
 import { AppShell } from '../components/AppShell';
 import { useAdminAccess } from '../hooks/useAdminAccess';
+import homeEmbedStyles from './home-embed.css?inline';
 import {
   buildMetroPlannerLines,
   buildMetroStationOptions,
@@ -62,6 +63,12 @@ const mobileGuideMenuItems = [
 ] as const;
 
 const embeddedHomeHtml = sourceHtml
+  .replace(/<script src="https:\/\/cdn\.tailwindcss\.com"><\/script>/i, '')
+  .replace(
+    /<script>\s*tailwind\.config\s*=\s*\{[\s\S]*?<\/script>/i,
+    '',
+  )
+  .replace('</head>', `<style id="bkk-home-bundled-styles">${homeEmbedStyles}</style>\n</head>`)
   .replace(/<title>[\s\S]*?<\/title>/i, '<title>Bangkok Travel & Transit Planner</title>')
   .replace(
     /<!-- Card 2 -->[\s\S]*?(?=<!-- Card 4 -->)/,
