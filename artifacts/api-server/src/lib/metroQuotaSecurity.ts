@@ -1,22 +1,25 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
-export const FREE_METRO_CALCULATIONS_PER_DAY = 5;
+export const FREE_METRO_CALCULATIONS_PER_DAY = 10;
+export const FREE_BUS_SEARCHES_PER_DAY = 10;
 export const METRO_VISITOR_COOKIE = "bkk_metro_visitor";
 export const METRO_VISITOR_COOKIE_MAX_AGE_MS = 90 * 24 * 60 * 60 * 1000;
 
 export function getMetroUsageDecision(
   usedBefore: number,
   premium: boolean,
+  limit = FREE_METRO_CALCULATIONS_PER_DAY,
 ): { allowed: boolean; premium: boolean; used: number; remaining: number | null } {
   if (premium) return { allowed: true, premium: true, used: 0, remaining: null };
   const safeUsed = Number.isSafeInteger(usedBefore) ? Math.max(0, usedBefore) : 0;
-  const allowed = safeUsed < FREE_METRO_CALCULATIONS_PER_DAY;
+  const safeLimit = Number.isSafeInteger(limit) && limit > 0 ? limit : FREE_METRO_CALCULATIONS_PER_DAY;
+  const allowed = safeUsed < safeLimit;
   const used = allowed ? safeUsed + 1 : safeUsed;
   return {
     allowed,
     premium: false,
     used,
-    remaining: Math.max(0, FREE_METRO_CALCULATIONS_PER_DAY - used),
+    remaining: Math.max(0, safeLimit - used),
   };
 }
 
@@ -44,9 +47,10 @@ export function hashMetroSubject(
   kind: "account" | "visitor",
   identifier: string,
   secret: string,
+  feature: "metro" | "bus" = "metro",
 ): string {
   return createHmac("sha256", secret)
-    .update(`bangkok-transit-guide:metro:${kind}:${identifier}`)
+    .update(`bangkok-transit-guide:${feature}:${kind}:${identifier}`)
     .digest("hex");
 }
 

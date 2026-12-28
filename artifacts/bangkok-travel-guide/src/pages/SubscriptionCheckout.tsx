@@ -1072,7 +1072,7 @@ export default function SubscriptionCheckout() {
             </details>
             <details className="subscription-checkout__faq-item" data-testid="faq-premium-features">
               <summary>What does the pass unlock?</summary>
-              <p>The Map stays free. Free allowances are 100 hotels, 50 restaurant listings, 10 attractions, 50 markets, and five Metro route/fare calculations each Bangkok day. A valid Premium pass unlocks the rest for its selected duration.</p>
+              <p>The Map stays free. Free allowances are 100 hotels, 200 restaurant listings, 10 attractions, 50 markets, 10 Metro route/fare calculations, and 10 bus searches each Bangkok day. A valid Premium pass unlocks the rest for its selected duration.</p>
             </details>
             <details className="subscription-checkout__faq-item" data-testid="faq-premium-refunds">
               <summary>What is the refund policy?</summary>

@@ -259,6 +259,33 @@ body:has(.bus-page-shell) :is(.pwa-install-banner, .planner-footer) { display: n
 .btg-button--outline:hover { border-color: var(--bus-blue); background: var(--bus-pale); }
 .btg-form-note { grid-column: 1/-1; margin: 0; color: #71849a; font-size: 8px; line-height: 1.45; }
 .btg-form-note.has-error { color: #ac4652; font-weight: 700; }
+.btg-bus-quota-note {
+  display: flex;
+  width: min(100% - 32px, 1180px);
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto 12px;
+  padding: 9px 13px;
+  border: 1px solid #d5e5f5;
+  border-radius: 12px;
+  background: #f0f7ff;
+  color: #315879;
+  font: 600 12px/1.45 var(--bus-font);
+  text-align: center;
+}
+.btg-bus-quota-note.is-limit-reached { border-color: #ead8b2; background: #fff8e9; color: #735322; }
+.btg-bus-quota-note.is-error { border-color: #efd0d0; background: #fff5f5; color: #913c3c; }
+.btg-bus-quota-note button {
+  flex: none;
+  padding: 5px 9px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
 .btg-journey-form .btg-stop-field { display: grid; min-width: 0; gap: 5px; }
 .btg-journey-form .btg-stop-field > label { display: block; margin: 0; color: #3c536d; font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
 .btg-stop-autocomplete { position: relative; z-index: 1; min-width: 0; }

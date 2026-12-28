@@ -1720,8 +1720,8 @@ export const getRecordMetroCalculationUsageUrl = () => {
 }
 
 /**
- * Applies the free daily Metro calculation limit by signed-in account and a privacy-preserving first-party visitor identifier.
- * @summary Check and count a daily fare or route calculation
+ * Applies the free daily Metro and bus search limits by signed-in account and a privacy-preserving first-party visitor identifier.
+ * @summary Check and count daily Metro or bus search usage
  */
 export const recordMetroCalculationUsage = async (metroUsageInput: MetroUsageInput, options?: Parameters<typeof customFetch>[1]): Promise<MetroUsage> => {
 
@@ -1787,7 +1787,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RecordMetroCalculationUsageMutationVariables = {data: BodyType<MetroUsageInput>}
 
     /**
- * @summary Check and count a daily fare or route calculation
+ * @summary Check and count daily Metro or bus search usage
  */
 export const useRecordMetroCalculationUsage = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordMetroCalculationUsage>>, TError,RecordMetroCalculationUsageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}

@@ -39,6 +39,7 @@ import { ReportControl } from './ReportControl';
 import { HotelRateSnapshotPanel } from './HotelRateSnapshot';
 import { LocalHotelPrice } from './LocalHotelPrice';
 import { StoredPhoto } from './StoredPhoto';
+import { PremiumLockOverlay } from './PremiumUnlock';
 
 const categoryIcons = {
   Hotels: BedDouble,
@@ -48,7 +49,7 @@ const categoryIcons = {
   'Places to see': Landmark,
 };
 
-export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, onFindHotel, onFindStreet, onFindPlace, onFindFood, distanceLabel, hotelDetailsHref, detailHref, hotelRateSnapshot, foodFallbackPhoto, hideFoodSourcePhoto, hideHotelWithoutPhoto, hotelAdminControls }: { entry: GuideEntry; index: number; saved?: boolean; ratingSummary?: { total: number; averageRating: number | null } | null; onToggleSaved?: () => void; onFindHotel?: (entry: GuideEntry) => void; onFindStreet?: (entry: GuideEntry) => void; onFindPlace?: (entry: GuideEntry) => void; onFindFood?: (entry: GuideEntry) => void; distanceLabel?: string; hotelDetailsHref?: string; detailHref?: string; hotelRateSnapshot?: HotelRateSnapshot; foodFallbackPhoto?: CategoryPhotoFallback | null; hideFoodSourcePhoto?: boolean; hideHotelWithoutPhoto?: boolean; hotelAdminControls?: ReactNode }) {
+export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, onFindHotel, onFindStreet, onFindPlace, onFindFood, distanceLabel, hotelDetailsHref, detailHref, hotelRateSnapshot, foodFallbackPhoto, hideFoodSourcePhoto, hideHotelWithoutPhoto, hotelAdminControls, premiumLocked = false }: { entry: GuideEntry; index: number; saved?: boolean; ratingSummary?: { total: number; averageRating: number | null } | null; onToggleSaved?: () => void; onFindHotel?: (entry: GuideEntry) => void; onFindStreet?: (entry: GuideEntry) => void; onFindPlace?: (entry: GuideEntry) => void; onFindFood?: (entry: GuideEntry) => void; distanceLabel?: string; hotelDetailsHref?: string; detailHref?: string; hotelRateSnapshot?: HotelRateSnapshot; foodFallbackPhoto?: CategoryPhotoFallback | null; hideFoodSourcePhoto?: boolean; hideHotelWithoutPhoto?: boolean; hotelAdminControls?: ReactNode; premiumLocked?: boolean }) {
   const { locale } = useLanguage();
   const Icon = categoryIcons[entry.category];
   const categoryDisplayLabel = entry.category === 'Food & drink'
@@ -351,12 +352,16 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
     : entry.category === 'Streets & neighborhoods'
       ? 'No verified street photo yet'
       : 'No verified place photo yet';
+  const lockedFeature = isHotel ? 'Hotels' : 'Restaurants';
   return (
-    <article className={`guide-card ${hasCardPhoto ? 'guide-card-with-photo' : ''}${isHotel ? ' hotel-directory-card' : isHorizontalPhotoCard ? ' guide-card--horizontal' : ''}${isFoodCard ? ' guide-card--food' : ''}${useHotelCardSizing ? ' guide-card--hotel-sizing' : ''}${isStreetCard ? ' guide-card--street' : ''}${isPopularPlaceCard ? ' guide-card--popular-place' : ''}${isCompactPlacePhoto ? ' guide-card--compact-place-photo' : ''}${isFoodCard && foodRatingOpen ? ' guide-card--rating-open' : ''}${isHotel && hotelAdminControls ? ' hotel-card-admin-enabled' : ''}`} style={{ animationDelay: `${(index % 6) * 45}ms`, ...(isHotel && hotelAdminControls ? { position: 'relative' as const } : {}) }} data-testid={`card-guide-${entry.id}`}>
+    <article className={`guide-card ${hasCardPhoto ? 'guide-card-with-photo' : ''}${isHotel ? ' hotel-directory-card' : isHorizontalPhotoCard ? ' guide-card--horizontal' : ''}${isFoodCard ? ' guide-card--food' : ''}${useHotelCardSizing ? ' guide-card--hotel-sizing' : ''}${isStreetCard ? ' guide-card--street' : ''}${isPopularPlaceCard ? ' guide-card--popular-place' : ''}${isCompactPlacePhoto ? ' guide-card--compact-place-photo' : ''}${isFoodCard && foodRatingOpen ? ' guide-card--rating-open' : ''}${isHotel && hotelAdminControls ? ' hotel-card-admin-enabled' : ''}${premiumLocked ? ' guide-card--premium-locked' : ''}`} style={{ animationDelay: `${(index % 6) * 45}ms`, ...(isHotel && hotelAdminControls ? { position: 'relative' as const } : {}) }} data-testid={`card-guide-${entry.id}`}>
       {isHotel && hotelAdminControls}
       {isHorizontalPhotoCard ? <>
         <div className={isHotel ? 'hotel-directory-card__content' : 'guide-card--horizontal__content'}>
-          {cardContent}
+          <div className="premium-lock-source" aria-hidden={premiumLocked || undefined} inert={premiumLocked || undefined}>
+            {cardContent}
+          </div>
+          {premiumLocked && <PremiumLockOverlay title={entry.name} feature={lockedFeature} />}
         </div>
         <aside className={isHotel ? 'hotel-directory-card__media' : 'guide-card--horizontal__media'}>
           {photoGallery || <div className={isHotel ? 'hotel-directory-card__photo-placeholder' : 'guide-card--horizontal__photo-placeholder'}><Icon size={34} /><span>{photoPlaceholderLabel}</span></div>}

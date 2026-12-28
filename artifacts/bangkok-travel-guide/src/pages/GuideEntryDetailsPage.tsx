@@ -34,7 +34,7 @@ export function GuideEntryDetailsPage({ category, entryId }: { category: 'Food &
   const [lockedPremiumItem, setLockedPremiumItem] = useState<LockedPremiumItem | null>(null);
   const entry = guideEntries.find((item) => item.id === entryId && item.category === category);
   const freeLimit = category === 'Food & drink'
-    ? accessPolicy.data?.freeLimits.eat ?? 50
+    ? accessPolicy.data?.freeLimits.eat ?? 200
     : accessPolicy.data?.freeLimits.attractions ?? 10;
   const freeIds = new Set(guideEntries
     .filter((item) => item.category === category)

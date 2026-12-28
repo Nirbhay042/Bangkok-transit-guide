@@ -23,8 +23,8 @@ export default function PrivacyPolicyPage() {
           <h3>b. Location and technical data</h3>
           <p>Your device location is used only after you choose a location-based feature and grant the browser permission. It can be used to center the map, find nearby places, or request directions. The app does not save your live GPS position in its database. Map providers may process coordinates needed to display maps or calculate a route.</p>
           <p>For security and abuse prevention, the server processes limited technical request information and may retain records needed to prevent abuse or diagnose problems. These records are not intended to contain passwords or full request contents.</p>
-          <h3>Metro daily-use limit</h3>
-          <p>Some features apply daily usage limits to help prevent abuse. The guide processes limited technical information to enforce those limits and automatically removes related records within 90 days. It does not use this information to determine your location. An internet connection is required to check a limit before displaying a route or fare; the map and station search remain available offline.</p>
+          <h3>Daily route-search limits</h3>
+          <p>Free access allows up to 10 Metro route or fare calculations and 10 bus searches per Bangkok day. To enforce these limits, the server stores a daily count linked to privacy-preserving keyed hashes of a first-party visitor identifier and, when available, the account identifier. It does not store selected Metro stations or bus search text, or use this information to determine your location. Quota records are removed within 90 days and limits reset at Bangkok midnight. An internet connection is required to check a limit before showing route results; station and map browsing remain available offline.</p>
         </section>
 
         <section className="privacy-policy-section">

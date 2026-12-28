@@ -413,8 +413,8 @@ paths:
     post:
       operationId: recordMetroCalculationUsage
       tags: [subscriptions]
-      summary: Check and count a daily fare or route calculation
-      description: Applies the free daily Metro calculation limit by signed-in account and a privacy-preserving first-party visitor identifier.
+      summary: Check and count daily Metro or bus search usage
+      description: Applies the free daily Metro and bus search limits by signed-in account and a privacy-preserving first-party visitor identifier.
       requestBody:
         required: true
         content:
@@ -3553,6 +3553,7 @@ components:
       type: object
       properties:
         requestId: { type: string, format: uuid }
+        feature: { type: string, enum: [metro, bus] }
       required: [requestId]
     MetroUsage:
       type: object
@@ -3572,11 +3573,12 @@ components:
           type: object
           properties:
             hotels: { type: integer, const: 100 }
-            eat: { type: integer, const: 50 }
+            eat: { type: integer, const: 200 }
             attractions: { type: integer, const: 10 }
             markets: { type: integer, const: 50 }
-            metroCalculationsPerDay: { type: integer, const: 5 }
-          required: [hotels, eat, attractions, markets, metroCalculationsPerDay]
+            metroCalculationsPerDay: { type: integer, const: 10 }
+            busSearchesPerDay: { type: integer, const: 10 }
+          required: [hotels, eat, attractions, markets, metroCalculationsPerDay, busSearchesPerDay]
       required: [enabled, freeLimits]
     UpdateSubscriptionAccessPolicy:
       type: object

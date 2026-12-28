@@ -307,6 +307,7 @@ export * from './metroTimetableResponseServiceDay';
 export * from './metroTrainTime';
 export * from './metroUsage';
 export * from './metroUsageInput';
+export * from './metroUsageInputFeature';
 export * from './moderationAccess';
 export * from './moderationReport';
 export * from './moderationReportList';

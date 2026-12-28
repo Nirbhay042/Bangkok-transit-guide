@@ -5,7 +5,7 @@ import { getStaticTranslation, useLanguage } from '../i18n/LanguageProvider';
 import { useLocalCurrency } from '../lib/currencyDisplay';
 import { buildAgodaHotelDetailsUrl } from '../lib/agoda-hotel-links';
 import { HotelCardAdminControls, type HotelCardAdminActions } from './HotelCardAdminControls';
-import { PremiumLockedCard, type LockedPremiumItem } from './PremiumUnlock';
+import { PremiumLockOverlay } from './PremiumUnlock';
 
 export type HotelVideoListing = {
   id: string;
@@ -43,7 +43,6 @@ export type HotelVideoListing = {
 
 type Props = {
   hotels: HotelVideoListing[];
-  onUnlock: (item: LockedPremiumItem) => void;
   onSaveHotel: (placeId: string) => void;
   onFindHotel: (hotel: HotelVideoListing) => void;
   canManageHotels?: boolean;
@@ -72,7 +71,7 @@ function isLocalImageUrl(value: string) {
   );
 }
 
-export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onFindHotel, canManageHotels = false, adminActions }: Props) {
+export default function HotelVideoDirectory({ hotels, onSaveHotel, onFindHotel, canManageHotels = false, adminActions }: Props) {
   const { locale } = useLanguage();
   const text = (source: string) => getStaticTranslation(locale, source);
   const currency = useLocalCurrency();
@@ -94,23 +93,8 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
 
         {visibleHotels.length > 0 ? (
           <div className="hotel-video-cards" data-testid="list-hotel-video-results">
-            {visibleHotels.map((hotel, index) => hotel.locked ? (
-              <PremiumLockedCard
-                key={hotel.id}
-                title={hotel.name}
-                subtitle={hotel.location}
-                imageUrl={hotel.imageUrl}
-                imageAlt={`${text('Property photo')}: ${hotel.name}`}
-                feature="Hotels"
-                onUnlock={onUnlock}
-                hideWhenImageUnavailable
-                imageLoading={index < 2 ? 'eager' : 'lazy'}
-                onImageUnavailable={() => {
-                  setUnavailableImageIds((current) => new Set(current).add(imageKey(hotel)));
-                }}
-              />
-            ) : (
-              <article className="hotel-video-card" key={hotel.id} data-testid={`card-hotel-video-${hotel.id}`} style={{ position: 'relative', animationDelay: `${Math.min(index, 8) * 45}ms` }}>
+            {visibleHotels.map((hotel, index) => (
+              <article className={`hotel-video-card${hotel.locked ? ' hotel-video-card--premium-locked' : ''}`} key={hotel.id} data-testid={`card-hotel-video-${hotel.id}`} style={{ position: 'relative', animationDelay: `${Math.min(index, 8) * 45}ms` }}>
                 {canManageHotels && adminActions && <HotelCardAdminControls
                   hotelId={hotel.directoryId ?? hotel.id}
                   canManage
@@ -179,6 +163,7 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
                 </div>
 
                 <div className="hotel-video-card__body">
+                  <div className="premium-lock-source" aria-hidden={hotel.locked || undefined} inert={hotel.locked || undefined}>
                   <div className="hotel-video-card__heading">
                     <div>
                       {hotel.starClass.trim() && <p className="hotel-video-card__star-class" data-testid={`text-hotel-video-stars-${hotel.id}`}>{hotel.starClass}</p>}
@@ -279,6 +264,8 @@ export default function HotelVideoDirectory({ hotels, onUnlock, onSaveHotel, onF
                       {text('Details')}
                     </Link>
                   </div>
+                  </div>
+                  {hotel.locked && <PremiumLockOverlay title={hotel.name} feature="Hotels" />}
                 </div>
               </article>
             ))}

@@ -5,7 +5,9 @@
  * Bangkok travel guide API
  * OpenAPI spec version: 0.1.0
  */
+import type { MetroUsageInputFeature } from './metroUsageInputFeature';
 
 export interface MetroUsageInput {
   requestId: string;
+  feature?: MetroUsageInputFeature;
 }

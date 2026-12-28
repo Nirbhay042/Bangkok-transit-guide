@@ -77,8 +77,8 @@ export default function AdminSubscriptions() {
         <div className={`admin-subscriptions__status${policy.enabled ? " is-enabled" : ""}`} role="status">
           <span>{policy.enabled ? "Premium limits are ON" : "Premium limits are OFF"}</span>
           <p>{policy.enabled
-            ? "The Map stays free. Free allowances are 100 hotels, 50 restaurant listings, 10 attractions, 50 markets, and five Metro route/fare calculations each Bangkok day. Turning limits on restores these caps; a valid seven-day Premium pass unlocks the rest."
-            : "All Premium-locked listings and Metro limits are free for everyone while this is off. Turning limits back on restores the caps above. Sign-in-only personal trips and saved places still require an account."}</p>
+            ? "The Map stays free. Free allowances are 100 hotels, 200 restaurant listings, 10 attractions, 50 markets, 10 Metro route/fare calculations, and 10 bus searches each Bangkok day. Turning limits on restores these caps; a valid Premium pass unlocks the rest."
+            : "All Premium-locked listings and daily Metro and bus limits are free for everyone while this is off. Turning limits back on restores the caps above. Sign-in-only personal trips and saved places still require an account."}</p>
         </div>
 
         <div className="admin-subscriptions__metrics">

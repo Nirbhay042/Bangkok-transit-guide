@@ -8,8 +8,9 @@
 
 export type SubscriptionAccessPolicyFreeLimits = {
   hotels: 100;
-  eat: 50;
+  eat: 200;
   attractions: 10;
   markets: 50;
-  metroCalculationsPerDay: 5;
+  metroCalculationsPerDay: 10;
+  busSearchesPerDay: 10;
 };

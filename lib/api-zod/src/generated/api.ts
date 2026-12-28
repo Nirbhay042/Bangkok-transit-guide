@@ -733,11 +733,12 @@ export const CreateSubscriptionResponse = zod.object({
 
 
 /**
- * Applies the free daily Metro calculation limit by signed-in account and a privacy-preserving first-party visitor identifier.
- * @summary Check and count a daily fare or route calculation
+ * Applies the free daily Metro and bus search limits by signed-in account and a privacy-preserving first-party visitor identifier.
+ * @summary Check and count daily Metro or bus search usage
  */
 export const RecordMetroCalculationUsageBody = zod.object({
-  "requestId": zod.string().uuid()
+  "requestId": zod.string().uuid(),
+  "feature": zod.enum(['metro', 'bus']).optional()
 })
 
 export const recordMetroCalculationUsageResponseUsedMin = 0;
@@ -764,10 +765,11 @@ export const GetSubscriptionAccessPolicyResponse = zod.object({
   "enabled": zod.boolean(),
   "freeLimits": zod.object({
   "hotels": zod.literal(100),
-  "eat": zod.literal(50),
+  "eat": zod.literal(200),
   "attractions": zod.literal(10),
   "markets": zod.literal(50),
-  "metroCalculationsPerDay": zod.literal(5)
+  "metroCalculationsPerDay": zod.literal(10),
+  "busSearchesPerDay": zod.literal(10)
 })
 })
 
@@ -793,10 +795,11 @@ export const GetAdminSubscriptionSummaryResponse = zod.object({
   "enabled": zod.boolean(),
   "freeLimits": zod.object({
   "hotels": zod.literal(100),
-  "eat": zod.literal(50),
+  "eat": zod.literal(200),
   "attractions": zod.literal(10),
   "markets": zod.literal(50),
-  "metroCalculationsPerDay": zod.literal(5)
+  "metroCalculationsPerDay": zod.literal(10),
+  "busSearchesPerDay": zod.literal(10)
 })
 }),
   "totalPaidAccounts": zod.number().int().min(getAdminSubscriptionSummaryResponseTotalPaidAccountsMin),
@@ -821,10 +824,11 @@ export const UpdateAdminSubscriptionAccessPolicyResponse = zod.object({
   "enabled": zod.boolean(),
   "freeLimits": zod.object({
   "hotels": zod.literal(100),
-  "eat": zod.literal(50),
+  "eat": zod.literal(200),
   "attractions": zod.literal(10),
   "markets": zod.literal(50),
-  "metroCalculationsPerDay": zod.literal(5)
+  "metroCalculationsPerDay": zod.literal(10),
+  "busSearchesPerDay": zod.literal(10)
 })
 })
 

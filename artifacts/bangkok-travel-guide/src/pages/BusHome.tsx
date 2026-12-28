@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useLocation, useSearch } from 'wouter';
+import { recordMetroCalculationUsage } from '@workspace/api-client-react';
 import {
   ArrowDown, ArrowLeft, ArrowLeftRight, ArrowRight, ArrowUpDown, ArrowUpRight, BusFront,
-  ChevronDown, ChevronRight, CircleHelp, FileText, MapPin, Search, X,
+  ChevronDown, ChevronRight, CircleHelp, FileText, LockKeyhole, MapPin, Search, X,
 } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
+import { PremiumUnlockDialog, type LockedPremiumItem } from '../components/PremiumUnlock';
 import { busRoutePath } from '../lib/bus-seo';
 import { goBackOrFallback } from '../lib/bus-navigation';
 import busRouteDataUrl from '../data/bangkok-bus-routes-public.json?url';
@@ -38,6 +40,14 @@ type BusNumberSuggestion = { kind: 'recent'; value: string } | { kind: 'route'; 
 type View = 'home' | 'routes' | 'stops' | 'fares' | 'results';
 type FareTab = 'fares' | 'operators' | 'tickets' | 'notes';
 type StopPicker = 'from' | 'to' | null;
+type BusQuotaState = {
+  requestId: string;
+  status: 'checking' | 'allowed' | 'blocked' | 'error';
+  used?: number;
+  limit?: number;
+  remaining?: number | null;
+  premium?: boolean;
+};
 const RECENT_SEARCH_STORAGE_KEY = 'bangkok-bus-recent-searches-v1';
 const MAX_RECENT_SEARCHES = 6;
 const notListed = (value: string | number | null | undefined) =>
@@ -156,6 +166,9 @@ export default function BusHome() {
   const [activeStopOptionIndex, setActiveStopOptionIndex] = useState(-1);
   const [journey, setJourney] = useState<{ from: string; to: string } | null>(null);
   const [journeyError, setJourneyError] = useState('');
+  const [busQuota, setBusQuota] = useState<BusQuotaState | null>(null);
+  const [quotaRetry, setQuotaRetry] = useState(0);
+  const [lockedPremiumItem, setLockedPremiumItem] = useState<LockedPremiumItem | null>(null);
   const [busNumber, setBusNumber] = useState('');
   const [busNumberError, setBusNumberError] = useState('');
   const [openBusNumberPicker, setOpenBusNumberPicker] = useState(false);
@@ -172,6 +185,13 @@ export default function BusHome() {
   const [selectedStop, setSelectedStop] = useState('');
   const selectedStopPanelRef = useRef<HTMLElement | null>(null);
   const searchQuery = new URLSearchParams(search).get('query') ?? '';
+  const currentPath = location.split('?')[0].replace(/\/+$/, '');
+  const currentUrlParams = new URLSearchParams(search);
+  const activeUsageId = currentUrlParams.get('usageId');
+  const currentBusQuota = activeUsageId && busQuota?.requestId === activeUsageId ? busQuota : null;
+  const isBusJourneySearch = currentPath === '/bus/search'
+    && Boolean(currentUrlParams.get('from') && currentUrlParams.get('to'));
+  const isBusNumberSearch = currentPath === '/bus/routes' && Boolean(searchQuery.trim());
   const pageSize = 24;
 
   useEffect(() => {
@@ -198,7 +218,8 @@ export default function BusHome() {
     const destination = params.get('to');
     const query = params.get('query');
     if (origin && destination) {
-      setJourney({ from: origin, to: destination });
+      setJourney(null);
+      setJourneyError('');
       setFrom(origin);
       setTo(destination);
     } else if (query) {
@@ -208,6 +229,69 @@ export default function BusHome() {
       setLocation(`/bus/routes?query=${encodeURIComponent(query)}`);
     }
   }, [search, view]);
+
+  useEffect(() => {
+    const path = location.split('?')[0].replace(/\/+$/, '');
+    const params = new URLSearchParams(search);
+    const origin = path === '/bus/search' ? params.get('from') : null;
+    const destination = path === '/bus/search' ? params.get('to') : null;
+    const isJourneySearch = Boolean(origin && destination);
+    const isNumberSearch = path === '/bus/routes' && Boolean(params.get('query')?.trim());
+    if (!isJourneySearch && !isNumberSearch) return;
+
+    let requestId = params.get('usageId');
+    if (!requestId) {
+      requestId = window.crypto.randomUUID();
+      params.set('usageId', requestId);
+      const query = params.toString();
+      setLocation(`${path}?${query}`, { replace: true });
+      return;
+    }
+
+    let active = true;
+    const controller = new AbortController();
+    setBusQuota({ requestId, status: 'checking' });
+    if (isJourneySearch) setJourney(null);
+
+    void recordMetroCalculationUsage(
+      { requestId, feature: 'bus' },
+      { signal: controller.signal },
+    ).then((usage) => {
+      if (!active) return;
+      setBusQuota({
+        requestId,
+        status: usage.allowed ? 'allowed' : 'blocked',
+        used: usage.used,
+        limit: usage.limit,
+        remaining: usage.remaining,
+        premium: usage.premium,
+      });
+      if (isJourneySearch && usage.allowed) {
+        setJourney({ from: origin!, to: destination! });
+        setJourneyError('');
+      } else if (isJourneySearch) {
+        setJourney(null);
+      }
+      if (!usage.allowed) {
+        setLockedPremiumItem({
+          title: isJourneySearch ? 'Bus journey search' : 'Bus route search',
+          feature: 'Bus daily limit',
+        });
+      }
+    }).catch(() => {
+      if (!active) return;
+      setBusQuota({ requestId, status: 'error' });
+      if (isJourneySearch) {
+        setJourney(null);
+        setJourneyError('The daily bus search limit could not be checked. Connect to the internet and try again.');
+      }
+    });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [location, quotaRetry, search, setLocation]);
 
   useEffect(() => {
     let cancelled = false;
@@ -467,13 +551,12 @@ export default function BusHome() {
     const destination = routeStops.find((entry) => normalize(entry.name) === normalize(to));
     if (!origin || !destination) { setJourney(null); setJourneyError('Choose both stop names from the suggestions.'); return; }
     if (normalize(origin.name) === normalize(destination.name)) { setJourney(null); setJourneyError('Choose two different stops.'); return; }
-    setJourney({ from: origin.name, to: destination.name });
     setRecentSearchHistory((history) => ({
       ...history,
       fromStops: addRecentSearches(history.fromStops, [origin.name]),
       toStops: addRecentSearches(history.toStops, [destination.name]),
     }));
-    setLocation(`/bus/search?from=${encodeURIComponent(origin.name)}&to=${encodeURIComponent(destination.name)}`);
+    setLocation(`/bus/search?from=${encodeURIComponent(origin.name)}&to=${encodeURIComponent(destination.name)}&usageId=${window.crypto.randomUUID()}`);
     setView('results');
   };
   const submitBusNumber = (event: FormEvent<HTMLFormElement>) => {
@@ -488,7 +571,7 @@ export default function BusHome() {
       busNumbers: addRecentSearches(history.busNumbers, [query]),
     }));
     setRouteQuery(query); setOperator('All operators'); setRouteType('All route types'); setRoutePage(1);
-    setLocation(`/bus/routes?query=${encodeURIComponent(query)}`);
+    setLocation(`/bus/routes?query=${encodeURIComponent(query)}&usageId=${window.crypto.randomUUID()}`);
     setView('routes');
   };
   const visibleRoutes = filteredRoutes.slice(0, routePage * pageSize);
@@ -624,6 +707,20 @@ export default function BusHome() {
 
   return <AppShell eyebrow="Bangkok buses" title="" hideHeading className="bus-page-shell">
     <div className="btg-bus">
+      {currentBusQuota?.status === 'allowed'
+        && !currentBusQuota.premium
+        && currentBusQuota.remaining !== null
+        && currentBusQuota.remaining !== undefined
+        && <p className="btg-bus-quota-note" role="status">
+          {`You have ${currentBusQuota.remaining} of ${currentBusQuota.limit ?? 10} free bus searches left today. The limit resets at Bangkok midnight.`}
+        </p>}
+      {currentBusQuota?.status === 'blocked' && <p className="btg-bus-quota-note is-limit-reached" role="status">
+        {`You’ve used all ${currentBusQuota.limit ?? 10} free bus searches for today. A Premium pass removes the daily search limit.`}
+      </p>}
+      {currentBusQuota?.status === 'error' && <p className="btg-bus-quota-note is-error" role="alert">
+        The daily bus search limit could not be checked. Connect to the internet and try again.
+        <button type="button" onClick={() => setQuotaRetry((value) => value + 1)}>Try again</button>
+      </p>}
       {view === 'home' && <div className="btg-home">
         <section className="btg-hero" aria-labelledby="btg-home-title">
           <div className="btg-hero__image" aria-hidden="true" />
@@ -825,7 +922,15 @@ export default function BusHome() {
               <div className="btg-empty btg-empty--large"><CircleHelp /><h3>No matching bus number</h3><p>Try another route number or alternate number.</p></div>}
             {visibleNumberResults.length < numberResults.length && <button className="btg-button btg-button--outline btg-load-more" type="button" onClick={() => setRoutePage((page) => page + 1)} data-testid="button-load-more-search-results">Show next {Math.min(pageSize, numberResults.length - visibleNumberResults.length)} routes <ArrowDown size={16} /></button>}
           </div>
-        </> : !journey ? <div className="btg-empty btg-empty--large"><CircleHelp /><h3>Start with a search</h3><p>Choose two listed stops or enter a bus number to see matching routes.</p><button className="btg-button btg-button--primary" type="button" onClick={goBack}>Back to bus search <ArrowRight size={16} /></button></div>
+        </> : isBusJourneySearch && currentBusQuota?.status !== 'allowed' ? (
+          <div className={`btg-empty btg-empty--large${currentBusQuota?.status === 'blocked' ? ' is-limit-reached' : ''}`} role={currentBusQuota?.status === 'error' ? 'alert' : 'status'}>
+            {currentBusQuota?.status === 'blocked'
+              ? <><LockKeyhole size={24} /><h3>Daily bus search limit reached</h3><p>Get Premium to keep searching today.</p></>
+              : currentBusQuota?.status === 'error'
+                ? <><CircleHelp /><h3>Could not check your daily limit</h3><p>Reconnect to the internet and try again.</p></>
+                : <><CircleHelp /><h3>Checking your free bus searches</h3><p>Please wait while we verify today’s allowance.</p></>}
+          </div>
+        ) : !journey ? <div className="btg-empty btg-empty--large"><CircleHelp /><h3>Start with a search</h3><p>Choose two listed stops or enter a bus number to see matching routes.</p><button className="btg-button btg-button--primary" type="button" onClick={goBack}>Back to bus search <ArrowRight size={16} /></button></div>
         : <div className="btg-journey-results">
           <header className="btg-section-head btg-section-head--results">
             <div className="btg-journey-results__heading">
@@ -900,7 +1005,9 @@ export default function BusHome() {
               event.preventDefault();
               setRoutePage(1);
               const query = routeQuery.trim();
-              setLocation(query ? `/bus/routes?query=${encodeURIComponent(query)}` : '/bus/routes');
+              setLocation(query
+                ? `/bus/routes?query=${encodeURIComponent(query)}&usageId=${window.crypto.randomUUID()}`
+                : '/bus/routes');
             }}>
               <Search size={19} aria-hidden="true" />
               <input type="search" value={routeQuery}
@@ -931,7 +1038,15 @@ export default function BusHome() {
                 </select>
               </label>
             </div>
-            {visibleRoutes.length ? <div className="btg-directory-route-list">{visibleRoutes.map((route) => <DirectoryRouteCard key={route.code} route={route} onOpen={openRoute} />)}</div> :
+            {isBusNumberSearch && currentBusQuota?.status !== 'allowed' ? (
+              <div className={`btg-empty btg-empty--large${currentBusQuota?.status === 'blocked' ? ' is-limit-reached' : ''}`} role={currentBusQuota?.status === 'error' ? 'alert' : 'status'}>
+                {currentBusQuota?.status === 'blocked'
+                  ? <><LockKeyhole size={24} /><h3>Daily bus search limit reached</h3><p>Get Premium to keep searching today.</p></>
+                  : currentBusQuota?.status === 'error'
+                    ? <><CircleHelp /><h3>Could not check your daily limit</h3><p>Reconnect to the internet and try again.</p></>
+                    : <><CircleHelp /><h3>Checking your free bus searches</h3><p>Please wait while we verify today’s allowance.</p></>}
+              </div>
+            ) : visibleRoutes.length ? <div className="btg-directory-route-list">{visibleRoutes.map((route) => <DirectoryRouteCard key={route.code} route={route} onOpen={openRoute} />)}</div> :
               <div className="btg-empty"><CircleHelp /><h3>No routes found</h3><p>Adjust the search or filters to see more routes.</p></div>}
             {visibleRoutes.length < filteredRoutes.length && <button className="btg-button btg-button--outline btg-load-more" type="button" onClick={() => setRoutePage((page) => page + 1)} data-testid="button-load-more-routes">Show next {Math.min(pageSize, filteredRoutes.length - visibleRoutes.length)} routes <ArrowDown size={16} /></button>}
           </div>
@@ -1090,5 +1205,6 @@ export default function BusHome() {
         </div>
       </section>}
     </div>
+    <PremiumUnlockDialog item={lockedPremiumItem} onClose={() => setLockedPremiumItem(null)} />
   </AppShell>;
 }

@@ -610,7 +610,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       )) {
         ordered.set(entry.id, entry);
       }
-      return new Set([...ordered.keys()].slice(0, freeLimits?.eat ?? 50));
+      return new Set([...ordered.keys()].slice(0, freeLimits?.eat ?? 200));
     },
     [foodListings, freeLimits?.eat],
   );
@@ -1230,7 +1230,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
       {reviewSummaries.isError && <p className="rating-load-note" role="status">Traveler ratings are temporarily unavailable.</p>}
       {category === 'Hotels' ? <>
         {limitsEnabled && !premiumUnlocked && <p className="premium-free-limit-note" role="status">
-          {`The first ${freeLimits?.hotels ?? 100} hotels are free. Other hotel listings are Premium.`}
+          {`Up to ${freeLimits?.hotels ?? 100} hotel listings are free. Other hotel listings are Premium.`}
         </p>}
         <section
           className={`hotel-search-panel${hotelFiltersOpen ? ' hotel-search-panel--filters-open' : ''}`}
@@ -1369,7 +1369,6 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         {nearbyActive && nearbyPosition && <p className="street-nearby-message" role="status">Sorted by straight-line distance from your device location. Listings without mapped coordinates appear last with distance unavailable.</p>}
         {showVideoHotelDirectory && <HotelVideoDirectory
           hotels={visibleVideoHotelListings}
-          onUnlock={setLockedPremiumItem}
           onSaveHotel={toggleFavorite}
           onFindHotel={findVideoHotel}
           canManageHotels={canManageHotels}
@@ -1378,19 +1377,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         {displayedHotelListings.length ? <>
           <section className="hotel-directory-list" aria-label="Bangkok hotel search results">
           {displayedHotelListings.slice(0, hotelResultLimit).map((listing, index) => {
-            if (limitsEnabled && !premiumUnlocked && !freeHotelIds.has(listing.id)) {
-              return <PremiumLockedCard
-                key={listing.id}
-                title={listing.name}
-                subtitle={listing.address ?? listing.location}
-                imageUrl={listing.imageUrl ?? listing.guideEntry?.imageUrl}
-                imageAlt={listing.imageAlt ?? listing.guideEntry?.imageAlt}
-                feature="Hotels"
-                onUnlock={setLockedPremiumItem}
-                hideWhenImageUnavailable
-                imageLoading={index < 2 ? 'eager' : 'lazy'}
-              />;
-            }
+            const locked = limitsEnabled && !premiumUnlocked && !freeHotelIds.has(listing.id);
             if (listing.guideEntry) {
               return <GuideCard
                 key={listing.id}
@@ -1415,6 +1402,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
                 hotelDetailsHref={`/guide/hotels/${encodeURIComponent(listing.id)}`}
                 hotelRateSnapshot={listing.rateSnapshot}
                 hideHotelWithoutPhoto
+                premiumLocked={locked}
                  hotelAdminControls={canManageHotels ? <HotelCardAdminControls
                    hotelId={listing.id}
                    canManage
@@ -1432,6 +1420,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
               onToggleSaved={() => toggleFavorite(listing.id)}
               onFindHotel={findHotel}
               distanceLabel={nearbyActive && nearbyPosition ? nearbyDistanceLabel(nearbyPosition, listing.position) : undefined}
+              locked={locked}
               adminControls={canManageHotels ? <HotelCardAdminControls
                 hotelId={listing.id}
                 canManage
@@ -1455,7 +1444,7 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         ) : null}
       </> : category === 'Food & drink' ? <>
         {limitsEnabled && !premiumUnlocked && <p className="premium-free-limit-note" role="status">
-          {`The first ${freeLimits?.eat ?? 50} restaurant listings are free. Other listings are Premium.`}
+          {`The first ${freeLimits?.eat ?? 200} restaurant listings are free. Other listings are Premium.`}
         </p>}
         <div className="guide-directory-view-tabs">
           <div className="hotel-search-panel__view-tabs" role="group" aria-label="Filter restaurant listings">

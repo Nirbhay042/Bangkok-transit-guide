@@ -55,6 +55,7 @@ import {
 } from "../lib/razorpayProvider";
 import {
   FREE_METRO_CALCULATIONS_PER_DAY,
+  FREE_BUS_SEARCHES_PER_DAY,
   METRO_VISITOR_COOKIE,
   METRO_VISITOR_COOKIE_MAX_AGE_MS,
   createSignedMetroVisitorId,
@@ -72,10 +73,11 @@ const PREMIUM_ACCESS_ENABLED_BY_DEFAULT = true;
 
 const subscriptionFreeLimits = {
   hotels: 100,
-  eat: 50,
+  eat: 200,
   attractions: 10,
   markets: 50,
   metroCalculationsPerDay: FREE_METRO_CALCULATIONS_PER_DAY,
+  busSearchesPerDay: FREE_BUS_SEARCHES_PER_DAY,
 } as const;
 
 async function readSubscriptionAccessPolicy(): Promise<SubscriptionAccessPolicy> {
@@ -107,12 +109,16 @@ router.post("/subscriptions/metro-usage", optionalAuth, async (req, res): Promis
     res.status(400).json({ error: "A valid usage request identifier is required." });
     return;
   }
+  const feature = parsed.data.feature ?? "metro";
+  const usageLimit = feature === "bus"
+    ? FREE_BUS_SEARCHES_PER_DAY
+    : FREE_METRO_CALCULATIONS_PER_DAY;
   let accessPolicy: SubscriptionAccessPolicy;
   try {
     accessPolicy = await readSubscriptionAccessPolicy();
   } catch (error) {
-    req.log.error({ err: error }, "Premium access policy could not be read for Metro usage");
-    res.status(503).json({ error: "Metro usage limits could not be checked. Please try again." });
+    req.log.error({ err: error, feature }, "Premium access policy could not be read for daily route usage");
+    res.status(503).json({ error: "Daily route limits could not be checked. Please try again." });
     return;
   }
   const usageDate = getBangkokUsageDate();
@@ -122,7 +128,7 @@ router.post("/subscriptions/metro-usage", optionalAuth, async (req, res): Promis
       allowed: true,
       premium: false,
       used: 0,
-      limit: FREE_METRO_CALCULATIONS_PER_DAY,
+      limit: usageLimit,
       remaining: null,
       resetsAt: resetsAt.toISOString(),
     });
@@ -131,30 +137,30 @@ router.post("/subscriptions/metro-usage", optionalAuth, async (req, res): Promis
   try {
     const adminAccess = req.userId ? await hasAdminAccess(req.userId) : false;
     if (adminAccess) {
-      const decision = getMetroUsageDecision(0, true);
+      const decision = getMetroUsageDecision(0, true, usageLimit);
       res.json({
         ...decision,
-        limit: FREE_METRO_CALCULATIONS_PER_DAY,
+        limit: usageLimit,
         resetsAt: resetsAt.toISOString(),
       });
       return;
     }
   } catch (error) {
-    req.log.error({ err: error }, "Admin Premium access could not be checked for Metro usage");
-    res.status(503).json({ error: "Metro usage limits could not be checked. Please try again." });
+    req.log.error({ err: error, feature }, "Admin Premium access could not be checked for daily route usage");
+    res.status(503).json({ error: "Daily route limits could not be checked. Please try again." });
     return;
   }
   const { requestId } = parsed.data;
 
   const secret = process.env.SESSION_SECRET;
   if (!secret) {
-    res.status(503).json({ error: "Metro usage limits could not be checked. Please try again." });
+    res.status(503).json({ error: "Daily route limits could not be checked. Please try again." });
     return;
   }
 
   const visitorId = getOrCreateMetroVisitorId(req, res, secret);
-  const visitorHash = hashMetroSubject("visitor", visitorId, secret);
-  const accountHash = req.userId ? hashMetroSubject("account", req.userId, secret) : null;
+  const visitorHash = hashMetroSubject("visitor", visitorId, secret, feature);
+  const accountHash = req.userId ? hashMetroSubject("account", req.userId, secret, feature) : null;
   const identityHash = hashMetroIdentity(
     accountHash ? [visitorHash, accountHash] : [visitorHash],
     secret,
@@ -182,7 +188,7 @@ router.post("/subscriptions/metro-usage", optionalAuth, async (req, res): Promis
           allowed: duplicate.allowed,
           premium: duplicate.premium,
           used: duplicate.used,
-          limit: FREE_METRO_CALCULATIONS_PER_DAY,
+          limit: usageLimit,
           remaining: duplicate.remaining,
           resetsAt: duplicate.resetsAt,
         };
@@ -192,7 +198,7 @@ router.post("/subscriptions/metro-usage", optionalAuth, async (req, res): Promis
         ? await hasCurrentPremiumAccess(tx, req.userId!)
         : false;
       if (premium) {
-        const decision = getMetroUsageDecision(0, true);
+        const decision = getMetroUsageDecision(0, true, usageLimit);
         await tx.insert(metroUsageRequestsTable).values({
           requestId,
           identityHash,
@@ -202,7 +208,7 @@ router.post("/subscriptions/metro-usage", optionalAuth, async (req, res): Promis
         });
         return {
           ...decision,
-          limit: FREE_METRO_CALCULATIONS_PER_DAY,
+          limit: usageLimit,
           resetsAt,
         };
       }
@@ -226,7 +232,7 @@ router.post("/subscriptions/metro-usage", optionalAuth, async (req, res): Promis
           ),
         ));
       const usedBefore = counts.reduce((max, row) => Math.max(max, row.useCount), 0);
-      const decision = getMetroUsageDecision(usedBefore, false);
+      const decision = getMetroUsageDecision(usedBefore, false, usageLimit);
       const { allowed, used } = decision;
       if (allowed) {
         for (const subject of subjects) {
@@ -260,7 +266,7 @@ router.post("/subscriptions/metro-usage", optionalAuth, async (req, res): Promis
       });
       return {
         ...decision,
-        limit: FREE_METRO_CALCULATIONS_PER_DAY,
+        limit: usageLimit,
         resetsAt,
       };
     });
@@ -270,8 +276,8 @@ router.post("/subscriptions/metro-usage", optionalAuth, async (req, res): Promis
       resetsAt: result.resetsAt.toISOString(),
     });
   } catch (error) {
-    req.log.error({ err: error }, "Metro daily usage could not be checked");
-    res.status(503).json({ error: "Metro usage limits could not be checked. Please try again." });
+    req.log.error({ err: error, feature }, "Daily route usage could not be checked");
+    res.status(503).json({ error: "Daily route limits could not be checked. Please try again." });
   }
 });
 

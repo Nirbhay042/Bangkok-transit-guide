@@ -6,6 +6,7 @@ import type { HotelDirectoryListing } from '../data/hotel-directory';
 import { buildAgodaHotelDetailsUrl } from '../lib/agoda-hotel-links';
 import { HotelRateSnapshotPanel } from './HotelRateSnapshot';
 import { LocalHotelPrice } from './LocalHotelPrice';
+import { PremiumLockOverlay } from './PremiumUnlock';
 
 type Props = {
   listing: HotelDirectoryListing;
@@ -15,21 +16,23 @@ type Props = {
   onFindHotel: (listing: HotelDirectoryListing) => void;
   distanceLabel?: string;
   adminControls?: ReactNode;
+  locked?: boolean;
 };
 
 function isSourceOnlyDescription(value: string) {
   return /^(?:Agoda listing\.?|.+ listed on OpenStreetMap\.?)$/i.test(value.trim());
 }
 
-export function HotelListingCard({ listing, index, saved, onToggleSaved, onFindHotel, distanceLabel, adminControls }: Props) {
+export function HotelListingCard({ listing, index, saved, onToggleSaved, onFindHotel, distanceLabel, adminControls, locked = false }: Props) {
   const [imageUnavailable, setImageUnavailable] = useState(false);
   useEffect(() => setImageUnavailable(false), [listing.imageUrl]);
   if (!listing.imageUrl?.trim() || imageUnavailable) return null;
 
   return (
-    <article className={`guide-card hotel-directory-card hotel-directory-card--osm${adminControls ? ' hotel-card-admin-enabled' : ''}`} style={{ position: 'relative', animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-hotel-${listing.id}`}>
+    <article className={`guide-card hotel-directory-card hotel-directory-card--osm${adminControls ? ' hotel-card-admin-enabled' : ''}${locked ? ' hotel-directory-card--premium-locked' : ''}`} style={{ position: 'relative', animationDelay: `${(index % 6) * 45}ms` }} data-testid={`card-hotel-${listing.id}`}>
       {adminControls}
       <div className="hotel-directory-card__content">
+        <div className="premium-lock-source" aria-hidden={locked || undefined} inert={locked || undefined}>
         <div className="card-top">
           <span className="category-label"><Building2 size={13} />Hotels</span>
           {listing.propertyType && <span className="price-tag">{listing.propertyType}</span>}
@@ -70,6 +73,8 @@ export function HotelListingCard({ listing, index, saved, onToggleSaved, onFindH
             <Navigation size={14} />Open in Google Maps
           </button>
         </div>
+        </div>
+        {locked && <PremiumLockOverlay title={listing.name} feature="Hotels" />}
       </div>
       <aside className="hotel-directory-card__media">
         {listing.imageUrl && <img

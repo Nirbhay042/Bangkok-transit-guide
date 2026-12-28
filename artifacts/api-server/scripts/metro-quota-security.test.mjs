@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  FREE_BUS_SEARCHES_PER_DAY,
   createSignedMetroVisitorId,
   getBangkokUsageDate,
   getMetroUsageDecision,
@@ -24,6 +25,7 @@ test("Metro quota identifiers are pseudonymous and separated by subject type", (
   assert.equal(first, hashMetroSubject("account", "user-1", "test-session-secret"));
   assert.notEqual(first, hashMetroSubject("visitor", "user-1", "test-session-secret"));
   assert.notEqual(first, hashMetroSubject("account", "user-2", "test-session-secret"));
+  assert.notEqual(first, hashMetroSubject("account", "user-1", "test-session-secret", "bus"));
   assert.equal(hashMetroIdentity([first, "visitor-hash"], "secret"), hashMetroIdentity(["visitor-hash", first], "secret"));
 });
 
@@ -36,15 +38,25 @@ test("Metro usage dates and resets follow Bangkok midnight", () => {
 
 test("Metro quota counts each accepted calculation and unlocks only verified premium", () => {
   assert.deepEqual(getMetroUsageDecision(0, false), {
-    allowed: true, premium: false, used: 1, remaining: 4,
+    allowed: true, premium: false, used: 1, remaining: 9,
   });
-  assert.deepEqual(getMetroUsageDecision(4, false), {
-    allowed: true, premium: false, used: 5, remaining: 0,
+  assert.deepEqual(getMetroUsageDecision(9, false), {
+    allowed: true, premium: false, used: 10, remaining: 0,
   });
-  assert.deepEqual(getMetroUsageDecision(5, false), {
-    allowed: false, premium: false, used: 5, remaining: 0,
+  assert.deepEqual(getMetroUsageDecision(10, false), {
+    allowed: false, premium: false, used: 10, remaining: 0,
   });
-  assert.deepEqual(getMetroUsageDecision(5, true), {
+  assert.deepEqual(getMetroUsageDecision(10, true), {
     allowed: true, premium: true, used: 0, remaining: null,
+  });
+  assert.deepEqual(getMetroUsageDecision(2, false, 10), {
+    allowed: true, premium: false, used: 3, remaining: 7,
+  });
+  assert.equal(FREE_BUS_SEARCHES_PER_DAY, 10);
+  assert.deepEqual(getMetroUsageDecision(9, false, FREE_BUS_SEARCHES_PER_DAY), {
+    allowed: true, premium: false, used: 10, remaining: 0,
+  });
+  assert.deepEqual(getMetroUsageDecision(10, false, FREE_BUS_SEARCHES_PER_DAY), {
+    allowed: false, premium: false, used: 10, remaining: 0,
   });
 });
