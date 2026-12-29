@@ -47,5 +47,5 @@
 - [Automatic local price display](automatic-local-currency.md) — auto-detect hotel currency; Premium shows USD plus an approximate local price; preserve configured checkout charges.
 - [Replit preview DNS failures](replit-preview-dns.md) — when Preview works in Replit but the computer's resolver refuses the `.replit.dev` hostname, compare with public DNS before changing app code.
 - [Bus page back navigation](bus-navigation-history.md) — use tracked in-app routes for Back controls; browser history length is unreliable in embedded previews.
-- [AWS and Replit failover](aws-replit-failover.md) — keep Replit published as standby; preserve manual fallback and do not add paid automatic routing without approval.
+- [Oracle Cloud production hosting](aws-replit-failover.md) — use Oracle for production; keep Neon and R2, and keep Replit for development only.
 - [Static host route rewrites](static-host-route-rewrites.md) — Replit wildcard rewrites cannot append `/index.html`; generated SEO pages need exact route mappings.
