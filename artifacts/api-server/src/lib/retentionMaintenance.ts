@@ -39,7 +39,7 @@ export async function runRetentionSweep(
     );
     const value = checkpoint.rows[0]?.value as { nextRunAt?: number } | undefined;
     if (typeof value?.nextRunAt === "number" && value.nextRunAt > now()) {
-      return { ran: false, deleted, complete: true };
+      return { ran: false, deleted, complete: true, nextRunAt: value.nextRunAt };
     }
     for (const [table, column, batch] of TABLES) {
       for (;;) {
@@ -56,13 +56,14 @@ export async function runRetentionSweep(
         if ((result.rowCount ?? 0) < batch) break;
       }
     }
+    const nextRunAt = now() + 6 * 60 * 60_000;
     await client.query(
       `INSERT INTO site_settings (key, value, updated_by, updated_at)
        VALUES ($1, $2::jsonb, 'maintenance', now())
        ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`,
-      [CHECKPOINT_KEY, JSON.stringify({ nextRunAt: now() + 6 * 60 * 60_000 })],
+      [CHECKPOINT_KEY, JSON.stringify({ nextRunAt })],
     );
-    return { ran: true, deleted, complete: true };
+    return { ran: true, deleted, complete: true, nextRunAt };
   } finally {
     try {
       if (locked) {

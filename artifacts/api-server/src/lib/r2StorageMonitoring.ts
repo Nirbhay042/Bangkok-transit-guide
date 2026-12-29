@@ -25,6 +25,8 @@ import { classifyR2Operations } from "./r2OperationPolicy";
 const GIGABYTE = 1_000_000_000;
 const R2_GRAPHQL_URL = "https://api.cloudflare.com/client/v4/graphql";
 const R2_MONITOR_LOCK = 7_401_930_721;
+const SCHEDULER_RETRY_DELAY_MS = 5 * 60_000;
+const MAX_SETTINGS_REFRESH_DELAY_MS = 60 * 60_000;
 const DEFAULT_SETTINGS = {
   id: "default",
   warningPercent: 80,
@@ -522,14 +524,27 @@ export async function runR2StorageMonitor(): Promise<{ success: boolean; error?:
 
 export function startR2StorageMonitoring(): () => void {
   let running = false;
-  const tick = async (force = false) => {
-    if (running) return;
+  let stopped = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const schedule = (delayMs: number) => {
+    if (stopped) return;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = undefined;
+      void tick();
+    }, Math.max(0, delayMs));
+    timer.unref();
+  };
+  const tick = async () => {
+    if (running || stopped) return;
     running = true;
+    let nextDelayMs = SCHEDULER_RETRY_DELAY_MS;
     try {
       const [settings] = await db.select().from(r2StorageSettingsTable)
         .where(eq(r2StorageSettingsTable.id, "default")).limit(1);
       const [lastRun] = await db.select({
         completedAt: r2StorageMonitorRunsTable.completedAt,
+        startedAt: r2StorageMonitorRunsTable.startedAt,
         status: r2StorageMonitorRunsTable.status,
         failureCode: r2StorageMonitorRunsTable.failureCode,
       })
@@ -537,27 +552,34 @@ export function startR2StorageMonitoring(): () => void {
         .orderBy(desc(r2StorageMonitorRunsTable.startedAt))
         .limit(1);
       const intervalMs = (settings?.monitoringFrequencyMinutes ?? 15) * 60_000;
-      const lastAt = lastRun?.completedAt?.getTime() ?? 0;
+      const lastAt = lastRun?.completedAt?.getTime() ?? lastRun?.startedAt?.getTime() ?? 0;
       const failureBackoffMs = Math.max(intervalMs, 5 * 60_000);
       const requiredWaitMs = lastRun?.status === "failed" ? failureBackoffMs : intervalMs;
       const awaitingCredentials = lastRun?.status === "failed" &&
         ["authentication_failed", "configuration_missing"].includes(lastRun.failureCode ?? "");
-      if (force || !lastAt || (!awaitingCredentials && Date.now() - lastAt >= requiredWaitMs)) {
-        await runR2StorageMonitor();
+      const elapsedMs = Date.now() - lastAt;
+      if (!lastAt || (!awaitingCredentials && elapsedMs >= requiredWaitMs)) {
+        const result = await runR2StorageMonitor();
+        nextDelayMs = result.success ? intervalMs : failureBackoffMs;
+      } else if (awaitingCredentials) {
+        nextDelayMs = intervalMs;
+      } else {
+        nextDelayMs = Math.min(
+          Math.max(0, requiredWaitMs - elapsedMs),
+          MAX_SETTINGS_REFRESH_DELAY_MS,
+        );
       }
     } catch (error) {
       logger.error({ err: error }, "R2 storage monitoring scheduler tick failed");
     } finally {
       running = false;
+      schedule(nextDelayMs);
     }
   };
-  const initial = setTimeout(() => { void tick(true); }, 0);
-  const timer = setInterval(() => { void tick(); }, 60_000);
-  initial.unref();
-  timer.unref();
+  schedule(0);
   return () => {
-    clearTimeout(initial);
-    clearInterval(timer);
+    stopped = true;
+    if (timer) clearTimeout(timer);
   };
 }
 

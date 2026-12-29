@@ -26,7 +26,7 @@ function mockPool({ locked = true, nextRunAt, failDelete = false, batches = [2] 
 test("maintenance uses bounded deletes, original cutoffs and a cross-instance completion checkpoint", async () => {
   const pool = mockPool({ batches: [500, 1, 0, 0, 0, 0] });
   const result = await runRetentionSweep(pool, cutoff, "2026-08-02", () => 100);
-  assert.deepEqual(result, { ran: true, deleted: 501, complete: true });
+  assert.deepEqual(result, { ran: true, deleted: 501, complete: true, nextRunAt: 6 * 60 * 60_000 + 100 });
   const deletes = pool.queries.filter(({ text }) => text.startsWith("DELETE"));
   assert.equal(deletes.length, 7);
   assert.match(deletes[0].text, /LIMIT 500/);
@@ -44,6 +44,7 @@ test("other instances or a fresh checkpoint skip cleanup", async () => {
     const result = await runRetentionSweep(pool, cutoff, "2026-08-02", () => 100);
     assert.equal(result.ran, false);
     assert.equal(pool.queries.some(({ text }) => text.startsWith("DELETE")), false);
+    if (options.nextRunAt) assert.equal(result.nextRunAt, options.nextRunAt);
     assert.equal(pool.released, false);
   }
 });
@@ -69,4 +70,13 @@ test("visitor and reporting routes never run retention cleanup", async () => {
     const source = await readFile(new URL(`../src/routes/${route}.ts`, import.meta.url), "utf8");
     assert.doesNotMatch(source, /pruneExpiredAnalytics|shouldCleanupOldMetroUsage|retentionCutoff/);
   }
+});
+
+test("background maintenance uses one-shot timers rather than minute polling", async () => {
+  const retention = await readFile(new URL("../src/lib/siteAnalyticsRetention.ts", import.meta.url), "utf8");
+  const r2 = await readFile(new URL("../src/lib/r2StorageMonitoring.ts", import.meta.url), "utf8");
+  assert.match(retention, /result\.nextRunAt - Date\.now\(\)/);
+  assert.doesNotMatch(retention, /setInterval/);
+  assert.match(r2, /MAX_SETTINGS_REFRESH_DELAY_MS/);
+  assert.doesNotMatch(r2, /setInterval\(\(\) => \{ void tick/);
 });

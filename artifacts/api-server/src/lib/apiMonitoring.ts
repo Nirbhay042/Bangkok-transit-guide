@@ -23,6 +23,7 @@ let lastRetentionCleanupAt = 0;
 let monitoringStarted = false;
 let lastBufferWarningAt = 0;
 const MAX_PENDING_BUCKETS = 5_000;
+const API_METRIC_FLUSH_INTERVAL_MS = 60_000;
 
 export function apiMetricsMiddleware(req: Request, res: Response, next: NextFunction): void {
   const shouldCapture = req.path.startsWith("/api/")
@@ -137,6 +138,6 @@ export function startApiMonitoring(): void {
   }).catch((error: unknown) => {
     logger.error({ err: error }, "Runtime start event could not be saved");
   });
-  const timer = setInterval(() => void flushApiMetrics(), 15_000);
+  const timer = setInterval(() => void flushApiMetrics(), API_METRIC_FLUSH_INTERVAL_MS);
   timer.unref();
 }
