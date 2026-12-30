@@ -15,4 +15,6 @@ export interface AdminContentMediaUpload {
   uploadUrl: string;
   objectPath: string;
   mediaUrl: string;
+  /** @minimum 1 */
+  chunkSizeBytes: number;
 }

@@ -1754,6 +1754,14 @@ export interface AdminContentMediaUpload {
   uploadUrl: string;
   objectPath: string;
   mediaUrl: string;
+  /** @minimum 1 */
+  chunkSizeBytes: number;
+}
+
+export interface UploadPartResult {
+  /** @minimum 1 */
+  partNumber: number;
+  received: boolean;
 }
 
 export interface AdminContentMediaReference {
@@ -4138,6 +4146,20 @@ export interface ReviewPhotoUploadInput {
 export interface ReviewPhotoUpload {
   uploadUrl: string;
   objectPath: string;
+  /** @minimum 1 */
+  chunkSizeBytes: number;
+}
+
+export interface ReviewPhotoUploadCompleteInput {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  objectPath: string;
+}
+
+export interface ReviewPhotoUploadComplete {
+  uploaded: boolean;
 }
 
 export interface ReviewPhotoUrl {
@@ -4488,6 +4510,19 @@ export const ListAdminContentStatus = {
   scheduled: 'scheduled',
 } as const;
 
+export type UploadAdminContentMediaChunkParams = {
+/**
+ * @minLength 36
+ * @maxLength 36
+ */
+assetId: string;
+/**
+ * @minimum 1
+ * @maximum 40
+ */
+partNumber: number;
+};
+
 export type MarkMyNotificationRead200 = {
   success: boolean;
 };
@@ -4616,6 +4651,15 @@ cursor?: string;
  * @maximum 50
  */
 limit?: number;
+};
+
+export type UploadReviewPhotoChunkParams = {
+objectPath: string;
+/**
+ * @minimum 1
+ * @maximum 40
+ */
+partNumber: number;
 };
 
 export type GetReviewPhotoParams = {

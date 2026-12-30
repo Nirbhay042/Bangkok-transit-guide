@@ -13,6 +13,8 @@ import { isAutomationDue } from "./lib/adminAutomationPolicy";
 import { executeAdminAutomationTask } from "./lib/adminAutomationTasks";
 import { logger } from "./lib/logger";
 import { captureSecuritySnapshot } from "./routes/adminPhase3";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const AUTOMATION_SETTINGS_KEY = "admin_intelligence_automations";
 const WORKER_AUDIT_ACTOR = "system:admin-automation-worker";
@@ -134,7 +136,7 @@ async function runDueAutomations(): Promise<number> {
   return completed;
 }
 
-async function main(): Promise<void> {
+export async function runAdminAutomationWorker(): Promise<void> {
   const database = await validateDatabaseConnection();
   logger.info({ environment: database.environment }, "Scheduled automation worker validated its database");
 
@@ -166,11 +168,24 @@ async function main(): Promise<void> {
       });
     }
     lockClient.release();
+  }
+}
+
+async function main(): Promise<void> {
+  try {
+    await runAdminAutomationWorker();
+  } finally {
     await pool.end();
   }
 }
 
-void main().catch((error: unknown) => {
-  logger.fatal({ err: error }, "Scheduled admin automation worker could not start");
-  void pool.end().finally(() => process.exit(1));
-});
+const isMainModule = process.argv[1]
+  ? resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+  : false;
+
+if (isMainModule) {
+  void main().catch((error: unknown) => {
+    logger.fatal({ err: error }, "Scheduled admin automation worker could not start");
+    void pool.end().finally(() => process.exit(1));
+  });
+}

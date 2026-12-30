@@ -17,6 +17,8 @@ async function buildAll() {
   await esbuild({
     entryPoints: {
       index: path.resolve(artifactDir, "src/index.ts"),
+      lambda: path.resolve(artifactDir, "src/lambda.ts"),
+      scheduled: path.resolve(artifactDir, "src/scheduled.ts"),
       adminAutomationWorker: path.resolve(artifactDir, "src/adminAutomationWorker.ts"),
       adminAutomationWorkerLoop: path.resolve(artifactDir, "src/adminAutomationWorkerLoop.ts"),
     },

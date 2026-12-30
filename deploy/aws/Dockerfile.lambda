@@ -1,0 +1,17 @@
+FROM node:24-bookworm-slim AS build
+
+WORKDIR /workspace
+RUN npm install --global pnpm@10.34.7
+
+COPY . .
+RUN pnpm install --frozen-lockfile
+RUN pnpm --filter @workspace/api-server run build
+RUN pnpm --filter @workspace/api-server deploy --prod --legacy /deploy/api
+RUN cp -a artifacts/api-server/dist /deploy/api/dist
+
+FROM public.ecr.aws/lambda/nodejs:24
+
+WORKDIR ${LAMBDA_TASK_ROOT}
+COPY --from=build /deploy/api/ ./
+
+CMD ["dist/lambda.handler"]

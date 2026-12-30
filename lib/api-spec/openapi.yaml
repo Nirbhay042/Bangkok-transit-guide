@@ -1347,6 +1347,43 @@ paths:
         "400": { description: Invalid media type or size }
         "401": { description: Sign-in required }
         "403": { description: Administrator access required }
+  /admin/content/media/uploads/content:
+    put:
+      operationId: uploadAdminContentMediaChunk
+      tags: [admin-content]
+      parameters:
+        - in: query
+          name: assetId
+          required: true
+          schema: { type: string, minLength: 36, maxLength: 36 }
+        - in: query
+          name: partNumber
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 40 }
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema: { type: string, format: binary }
+          image/png:
+            schema: { type: string, format: binary }
+          image/webp:
+            schema: { type: string, format: binary }
+          video/mp4:
+            schema: { type: string, format: binary }
+          video/webm:
+            schema: { type: string, format: binary }
+      responses:
+        "201":
+          description: Upload chunk accepted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UploadPartResult" }
+        "400": { description: Invalid upload chunk }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator access required }
+        "404": { description: Upload not found }
+        "503": { description: Storage is temporarily unavailable }
   /admin/content/media/uploads/{assetId}/complete:
     post:
       operationId: completeAdminContentMediaUpload
@@ -2911,6 +2948,65 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ReviewPhotoUpload"
+  /storage/uploads/content:
+    put:
+      operationId: uploadReviewPhotoChunk
+      tags: [storage]
+      summary: Upload one authenticated review-photo chunk
+      parameters:
+        - in: query
+          name: objectPath
+          required: true
+          schema: { type: string }
+        - in: query
+          name: partNumber
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 40 }
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema: { type: string, format: binary }
+          image/png:
+            schema: { type: string, format: binary }
+          image/webp:
+            schema: { type: string, format: binary }
+          video/mp4:
+            schema: { type: string, format: binary }
+          video/webm:
+            schema: { type: string, format: binary }
+          video/quicktime:
+            schema: { type: string, format: binary }
+      responses:
+        "201":
+          description: Upload chunk accepted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UploadPartResult" }
+        "400": { description: Invalid upload chunk }
+        "401": { description: Sign-in required }
+        "404": { description: Upload not found }
+        "503": { description: Storage is temporarily unavailable }
+  /storage/uploads/complete:
+    post:
+      operationId: completeReviewPhotoUpload
+      tags: [storage]
+      summary: Assemble reserved review-photo chunks in private object storage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReviewPhotoUploadCompleteInput" }
+      responses:
+        "200":
+          description: Upload assembled
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReviewPhotoUploadComplete" }
+        "400": { description: Incomplete or invalid upload }
+        "401": { description: Sign-in required }
+        "404": { description: Upload not found }
+        "503": { description: Storage is temporarily unavailable }
   /storage/objects:
     get:
       operationId: getReviewPhoto
@@ -4084,7 +4180,14 @@ components:
         uploadUrl: { type: string, format: uri }
         objectPath: { type: string }
         mediaUrl: { type: string }
-      required: [assetId, uploadUrl, objectPath, mediaUrl]
+        chunkSizeBytes: { type: integer, minimum: 1 }
+      required: [assetId, uploadUrl, objectPath, mediaUrl, chunkSizeBytes]
+    UploadPartResult:
+      type: object
+      properties:
+        partNumber: { type: integer, minimum: 1 }
+        received: { type: boolean }
+      required: [partNumber, received]
     AdminContentMediaReference:
       type: object
       properties:
@@ -6339,7 +6442,20 @@ components:
           format: uri
         objectPath:
           type: string
-      required: [uploadUrl, objectPath]
+        chunkSizeBytes:
+          type: integer
+          minimum: 1
+      required: [uploadUrl, objectPath, chunkSizeBytes]
+    ReviewPhotoUploadCompleteInput:
+      type: object
+      properties:
+        objectPath: { type: string, minLength: 1, maxLength: 200 }
+      required: [objectPath]
+    ReviewPhotoUploadComplete:
+      type: object
+      properties:
+        uploaded: { type: boolean }
+      required: [uploaded]
     ReviewPhotoUrl:
       type: object
       properties:

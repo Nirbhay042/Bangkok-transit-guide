@@ -4,10 +4,17 @@ import {
   CopyObjectCommand,
   DeleteObjectCommand,
   GetObjectCommand,
+  type GetObjectCommandOutput,
   HeadObjectCommand,
+  ListObjectsV2Command,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
+import {
+  getExpectedUploadPartSize,
+  getUploadPartCount,
+  R2UploadChunkError,
+} from './uploadChunks.ts';
 
 import {
   canAccessObject,
@@ -281,6 +288,114 @@ export class ObjectStorageService {
     }));
   }
 
+  async uploadTemporaryUploadChunk(
+    objectPath: string,
+    partNumber: number,
+    body: Readable,
+    contentLength: number,
+  ): Promise<void> {
+    const config = getR2Config();
+    if (!config) throw new Error('Cloudflare R2 is not configured.');
+    const key = this.getTemporaryUploadChunkKey(objectPath, partNumber);
+    await getR2Client().send(new PutObjectCommand({
+      Bucket: config.bucketName,
+      Key: key,
+      Body: body,
+      ContentLength: contentLength,
+      ContentType: 'application/octet-stream',
+    }));
+  }
+
+  async assembleObjectEntityUpload(
+    objectPath: string,
+    contentType: string,
+    totalSize: number,
+  ): Promise<void> {
+    const config = getR2Config();
+    if (!config) throw new Error('Cloudflare R2 is not configured.');
+    const client = getR2Client();
+    const partCount = getUploadPartCount(totalSize);
+    const storage = this;
+    const body = Readable.from((async function* () {
+      let actualSize = 0;
+      for (let partNumber = 1; partNumber <= partCount; partNumber += 1) {
+        const expectedSize = getExpectedUploadPartSize(totalSize, partNumber);
+        let chunk: GetObjectCommandOutput;
+        try {
+          chunk = await client.send(new GetObjectCommand({
+            Bucket: config.bucketName,
+            Key: storage.getTemporaryUploadChunkKey(objectPath, partNumber),
+          }));
+        } catch {
+          throw new R2UploadChunkError(`Upload part ${partNumber} is missing.`);
+        }
+        if (!chunk.Body || chunk.ContentLength !== expectedSize) {
+          throw new R2UploadChunkError(`Upload part ${partNumber} is missing or has an invalid size.`);
+        }
+
+        const stream = chunk.Body as NodeJS.ReadableStream & AsyncIterable<Uint8Array>;
+        for await (const value of stream) {
+          const bytes = Buffer.isBuffer(value) ? value : Buffer.from(value);
+          actualSize += bytes.length;
+          if (actualSize > totalSize) {
+            throw new R2UploadChunkError("Assembled upload is larger than its reservation.");
+          }
+          yield bytes;
+        }
+      }
+      if (actualSize !== totalSize) {
+        throw new R2UploadChunkError("Assembled upload does not match its reservation.");
+      }
+    })());
+
+    await client.send(new PutObjectCommand({
+      Bucket: config.bucketName,
+      Key: this.getObjectKey(objectPath),
+      Body: body,
+      ContentLength: totalSize,
+      ContentType: contentType,
+    }));
+    await this.deleteTemporaryUploadChunks(objectPath, totalSize);
+  }
+
+  async deleteTemporaryUploadChunks(
+    objectPath: string,
+    totalSize?: number,
+  ): Promise<void> {
+    const config = getR2Config();
+    if (!config) throw new Error('Cloudflare R2 is not configured.');
+    const client = getR2Client();
+    if (totalSize !== undefined) {
+      const partCount = getUploadPartCount(totalSize);
+      await Promise.all(
+        Array.from({ length: partCount }, (_, index) =>
+          client.send(new DeleteObjectCommand({
+            Bucket: config.bucketName,
+            Key: this.getTemporaryUploadChunkKey(objectPath, index + 1),
+          })),
+        ),
+      );
+      return;
+    }
+
+    const prefix = this.getTemporaryUploadChunkPrefix(objectPath);
+    let continuationToken: string | undefined;
+    do {
+      const page = await client.send(new ListObjectsV2Command({
+        Bucket: config.bucketName,
+        Prefix: prefix,
+        ContinuationToken: continuationToken,
+      }));
+      const keys = (page.Contents ?? [])
+        .map((item) => item.Key)
+        .filter((key): key is string => Boolean(key));
+      await Promise.all(keys.map((Key) =>
+        client.send(new DeleteObjectCommand({ Bucket: config.bucketName, Key })),
+      ));
+      continuationToken = page.IsTruncated ? page.NextContinuationToken : undefined;
+    } while (continuationToken);
+  }
+
   async getObjectEntityFile(objectPath: string): Promise<ObjectStorageFile> {
     const r2File = this.resolveR2ObjectFile(objectPath);
     if (!r2File) throw new Error('Cloudflare R2 is not configured.');
@@ -326,6 +441,22 @@ export class ObjectStorageService {
     }
 
     return parts.slice(1).join('/');
+  }
+
+  private getTemporaryUploadChunkKey(
+    objectPath: string,
+    partNumber: number,
+  ): string {
+    return `${this.getTemporaryUploadChunkPrefix(objectPath)}${partNumber}`;
+  }
+
+  private getTemporaryUploadChunkPrefix(objectPath: string): string {
+    const objectKey = this.getObjectKey(objectPath);
+    const match = /^uploads\/([0-9a-f-]{36})$/i.exec(objectKey);
+    if (!match) {
+      throw new ObjectNotFoundError();
+    }
+    return `_upload-staging/${match[1]}/`;
   }
 
   private resolveR2ObjectFile(objectPath: string): R2ObjectFile | null {

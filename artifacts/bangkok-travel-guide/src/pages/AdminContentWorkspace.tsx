@@ -64,6 +64,7 @@ import {
   type SiteSettingsUpdate,
 } from "@workspace/api-client-react";
 import { adminErrorMessage } from "../lib/adminErrorMessage";
+import { uploadFileInChunks } from "../lib/upload-file-in-chunks";
 import "./AdminContentWorkspace.css";
 
 type WorkspaceTab = "content" | "settings" | "seo" | "redirects";
@@ -465,13 +466,11 @@ export default function AdminContentWorkspace() {
       const signed = await requestMediaUpload.mutateAsync({
         data: { name: file.name, size: file.size, contentType: file.type as AdminContentMediaUploadInput["contentType"] },
       });
-      const uploadResponse = await fetch(signed.uploadUrl, {
-        method: "PUT",
-        headers: { "Content-Type": file.type },
-        credentials: "include",
-        body: file,
+      await uploadFileInChunks({
+        file,
+        uploadUrl: signed.uploadUrl,
+        chunkSizeBytes: signed.chunkSizeBytes,
       });
-      if (!uploadResponse.ok) throw new Error("The file upload did not finish.");
       const completed = await completeMediaUpload.mutateAsync({ assetId: signed.assetId });
       changeContent(kind === "image" ? "imageUrl" : "videoUrl", completed.mediaUrl);
       setContentNotice(`${kind === "image" ? "Image" : "Video"} uploaded. Save the content item to use it.`);

@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, isNull, lte } from "drizzle-orm";
+import { and, desc, eq, gte, isNotNull, isNull, lte } from "drizzle-orm";
 import { db, pool } from "@workspace/db";
 import {
   r2StorageAlertsTable,
@@ -21,6 +21,7 @@ import {
   type UploadProtectionDecision,
 } from "./r2StoragePolicy";
 import { classifyR2Operations } from "./r2OperationPolicy";
+import { UPLOAD_RESERVATION_TTL_MS } from "./uploadChunks.ts";
 
 const GIGABYTE = 1_000_000_000;
 const R2_GRAPHQL_URL = "https://api.cloudflare.com/client/v4/graphql";
@@ -626,7 +627,16 @@ export async function reserveR2Upload(input: {
   objectPath: string;
   ownerUserId: string;
   size: number;
+  reservationBytes?: number;
 }): Promise<{ allowed: true } | { allowed: false; message: string }> {
+  const reservationBytes = input.reservationBytes ?? input.size;
+  if (
+    !Number.isSafeInteger(reservationBytes)
+    || reservationBytes < input.size
+    || input.size < 1
+  ) {
+    return { allowed: false, message: "This upload has an invalid storage reservation." };
+  }
   const client = await pool.connect();
   let locked = false;
   try {
@@ -646,7 +656,10 @@ export async function reserveR2Upload(input: {
     const [settings] = await db.select().from(r2StorageSettingsTable)
       .where(eq(r2StorageSettingsTable.id, "default")).limit(1);
     await db.delete(r2StorageUploadReservationsTable)
-      .where(lte(r2StorageUploadReservationsTable.expiresAt, new Date()));
+      .where(and(
+        lte(r2StorageUploadReservationsTable.expiresAt, new Date()),
+        isNotNull(r2StorageUploadReservationsTable.uploadedAt),
+      ));
     const [latest] = await db.select().from(r2StorageSnapshotsTable)
       .where(eq(r2StorageSnapshotsTable.bucketName, process.env.R2_BUCKET_NAME?.trim() ?? ""))
       .orderBy(desc(r2StorageSnapshotsTable.sampledAt)).limit(1);
@@ -654,13 +667,14 @@ export async function reserveR2Upload(input: {
       .from(r2StorageUploadReservationsTable)
       .where(and(
         isNull(r2StorageUploadReservationsTable.releasedAt),
+        isNull(r2StorageUploadReservationsTable.uploadedAt),
         gte(r2StorageUploadReservationsTable.expiresAt, new Date()),
       ));
     const reservedBytes = reservations.reduce((total, row) => total + row.size, 0);
     const limitBytes = (settings?.allowanceGbMonth ?? 10) * GIGABYTE
       * (settings?.blockPercent ?? 95) / 100;
     if (settings?.automaticProtectionEnabled && !settings.paidUsageApproved
-      && (!latest || latest.storedBytes + reservedBytes + input.size >= limitBytes)) {
+      && (!latest || latest.storedBytes + reservedBytes + reservationBytes >= limitBytes)) {
       return {
         allowed: false,
         message: "This upload may exceed the safe storage limit. Please try again later.",
@@ -669,8 +683,8 @@ export async function reserveR2Upload(input: {
     await db.insert(r2StorageUploadReservationsTable).values({
       objectPath: input.objectPath,
       ownerUserId: input.ownerUserId,
-      reservedBytes: input.size,
-      expiresAt: new Date(Date.now() + 2 * 60 * 60_000),
+      reservedBytes,
+      expiresAt: new Date(Date.now() + UPLOAD_RESERVATION_TTL_MS),
     });
     return { allowed: true };
   } catch (error) {

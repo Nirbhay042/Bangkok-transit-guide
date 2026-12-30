@@ -72,7 +72,7 @@ export function apiMetricsMiddleware(req: Request, res: Response, next: NextFunc
   next();
 }
 
-async function flushApiMetrics(): Promise<void> {
+export async function flushApiMetrics(): Promise<void> {
   if (flushInProgress || pending.size === 0) return;
   flushInProgress = true;
   const batch = [...pending.values()];
@@ -129,15 +129,19 @@ async function flushApiMetrics(): Promise<void> {
   }
 }
 
-export function startApiMonitoring(): void {
-  if (monitoringStarted) return;
-  monitoringStarted = true;
+export function recordApiRuntimeStart(): void {
   void db.insert(systemRuntimeEventsTable).values({
     nodeVersion: process.version,
     environment: process.env.NODE_ENV ?? "unknown",
   }).catch((error: unknown) => {
     logger.error({ err: error }, "Runtime start event could not be saved");
   });
+}
+
+export function startApiMonitoring(): void {
+  if (monitoringStarted) return;
+  monitoringStarted = true;
+  recordApiRuntimeStart();
   const timer = setInterval(() => void flushApiMetrics(), API_METRIC_FLUSH_INTERVAL_MS);
   timer.unref();
 }

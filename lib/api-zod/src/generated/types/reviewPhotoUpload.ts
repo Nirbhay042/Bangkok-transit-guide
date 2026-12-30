@@ -9,4 +9,6 @@
 export interface ReviewPhotoUpload {
   uploadUrl: string;
   objectPath: string;
+  /** @minimum 1 */
+  chunkSizeBytes: number;
 }

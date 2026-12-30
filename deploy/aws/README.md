@@ -1,5 +1,9 @@
 # AWS hosting and migration notes
 
+## Lambda backend for Amplify
+
+For the current Amplify static site, use [LAMBDA.md](./LAMBDA.md) to add the API on Lambda without replacing the existing Replit server or the portable container option below. The Lambda adapter, scheduled-job handler, and chunked R2 upload path are in the repository, but this workspace has not created or deployed AWS resources or added Amplify rewrites.
+
 ## Portable deployment shape
 
 The whole website is packaged as one Node.js 24 container. Express serves the existing Vite build and `/api` routes from the same origin. Docker Compose can also run the scheduled admin-automation worker as a separate container from the same image. This keeps the app portable to EC2 or another Docker host without changing frontend routes or API paths.

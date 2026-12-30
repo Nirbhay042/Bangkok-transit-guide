@@ -6,6 +6,17 @@ import { ANALYTICS_RETENTION_DAYS } from "./siteAnalytics";
 
 const RETRY_DELAY_MS = 5 * 60_000;
 
+export async function runRetentionMaintenanceOnce() {
+  const cutoff = new Date(Date.now() - ANALYTICS_RETENTION_DAYS * 86_400_000);
+  const result = await runRetentionSweep(
+    pool,
+    cutoff,
+    getMetroUsageRetentionCutoff(getBangkokUsageDate()),
+  );
+  if (result.ran) logger.info(result, "Retention maintenance sweep finished");
+  return result;
+}
+
 /** Scheduled at startup, never called by a visitor or reporting handler. */
 export function startRetentionMaintenance(): () => void {
   let running = false;
@@ -25,9 +36,7 @@ export function startRetentionMaintenance(): () => void {
     running = true;
     let nextDelayMs = RETRY_DELAY_MS;
     try {
-      const cutoff = new Date(Date.now() - ANALYTICS_RETENTION_DAYS * 86_400_000);
-      const result = await runRetentionSweep(pool, cutoff, getMetroUsageRetentionCutoff(getBangkokUsageDate()));
-      if (result.ran) logger.info(result, "Retention maintenance sweep finished");
+      const result = await runRetentionMaintenanceOnce();
       if (result.complete && typeof result.nextRunAt === "number") {
         nextDelayMs = Math.max(0, result.nextRunAt - Date.now());
       }

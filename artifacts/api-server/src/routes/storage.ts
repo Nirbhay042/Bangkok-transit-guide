@@ -2,6 +2,8 @@ import { Readable } from "node:stream";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { Router, type IRouter } from "express";
 import {
+  CompleteReviewPhotoUploadBody,
+  CompleteReviewPhotoUploadResponse,
   GetReviewPhotoQueryParams,
   GetReviewPhotoResponse,
   RequestReviewPhotoUploadBody,
@@ -12,8 +14,13 @@ import { optionalAuth, requireAuth, requireUserId } from "../middlewares/auth";
 import { ObjectPermission } from "../lib/objectAcl";
 import { ObjectNotFoundError, ObjectStorageService } from "../lib/objectStorage";
 import { getUploadProtection, releaseR2UploadReservation, reserveR2Upload } from "../lib/r2StorageMonitoring";
-import { R2UploadSizeError, streamRequestToR2 } from "../lib/r2UploadStream";
+import { R2UploadSizeError, streamRequestToR2Chunk } from "../lib/r2UploadStream";
 import { parseSingleByteRange } from "../lib/byteRange";
+import {
+  UPLOAD_CHUNK_SIZE_BYTES,
+  UPLOAD_RESERVATION_TTL_MS,
+  R2UploadChunkError,
+} from "../lib/uploadChunks";
 
 const router: IRouter = Router();
 const objectStorage = new ObjectStorageService();
@@ -54,6 +61,7 @@ router.post(
         objectPath,
         ownerUserId: userId,
         size: parsed.data.size,
+        reservationBytes: parsed.data.size * 2,
       });
       if (!reservation.allowed) {
         res.status(503).json({ error: reservation.message });
@@ -72,6 +80,7 @@ router.post(
         RequestReviewPhotoUploadResponse.parse({
           uploadUrl: `/api/storage/uploads/content?objectPath=${encodeURIComponent(objectPath)}`,
           objectPath,
+          chunkSizeBytes: UPLOAD_CHUNK_SIZE_BYTES,
         }),
       );
     } catch (error) {
@@ -85,12 +94,18 @@ router.post(
 router.put("/storage/uploads/content", requireAuth, async (req, res): Promise<void> => {
   const userId = requireUserId(req);
   const objectPath = typeof req.query.objectPath === "string" ? req.query.objectPath : "";
+  const partNumber = typeof req.query.partNumber === "string"
+    ? Number(req.query.partNumber)
+    : Number.NaN;
   if (!/^\/objects\/uploads\/[a-z0-9-]+$/i.test(objectPath)) {
     res.status(400).json({ error: "Invalid upload reference." });
     return;
   }
+  if (!Number.isSafeInteger(partNumber) || partNumber < 1) {
+    res.status(400).json({ error: "Invalid upload part number." });
+    return;
+  }
 
-  let claimedReservationId: number | null = null;
   try {
     const [upload] = await db.select().from(photoUploadsTable)
       .where(and(
@@ -103,6 +118,7 @@ router.put("/storage/uploads/content", requireAuth, async (req, res): Promise<vo
       .where(and(
         eq(r2StorageUploadReservationsTable.objectPath, objectPath),
         eq(r2StorageUploadReservationsTable.ownerUserId, userId),
+        isNull(r2StorageUploadReservationsTable.uploadStartedAt),
         isNull(r2StorageUploadReservationsTable.uploadedAt),
         isNull(r2StorageUploadReservationsTable.releasedAt),
         gt(r2StorageUploadReservationsTable.expiresAt, new Date()),
@@ -122,21 +138,85 @@ router.put("/storage/uploads/content", requireAuth, async (req, res): Promise<vo
       return;
     }
 
-    const [claimed] = await db.update(r2StorageUploadReservationsTable)
+    const [renewedReservation] = await db.update(r2StorageUploadReservationsTable)
+      .set({ expiresAt: new Date(Date.now() + UPLOAD_RESERVATION_TTL_MS) })
+      .where(and(
+        eq(r2StorageUploadReservationsTable.id, reservation.id),
+        isNull(r2StorageUploadReservationsTable.uploadStartedAt),
+        isNull(r2StorageUploadReservationsTable.uploadedAt),
+        isNull(r2StorageUploadReservationsTable.releasedAt),
+        gt(r2StorageUploadReservationsTable.expiresAt, new Date()),
+      ))
+      .returning({ id: r2StorageUploadReservationsTable.id });
+    if (!renewedReservation) {
+      res.status(409).json({ error: "This upload has already started or expired." });
+      return;
+    }
+    await streamRequestToR2Chunk(req, objectStorage, objectPath, partNumber, upload.size);
+    res.status(201).json({ partNumber, received: true });
+  } catch (error) {
+    if (error instanceof R2UploadSizeError || error instanceof R2UploadChunkError) {
+      res.status(400).json({ error: "The uploaded part does not match its expected size." });
+      return;
+    }
+    req.log.error({ err: error }, "Review photo upload chunk failed");
+    res.status(503).json({ error: "The photo could not be uploaded. Please retry this part." });
+  }
+});
+
+router.post("/storage/uploads/complete", requireAuth, async (req, res): Promise<void> => {
+  const userId = requireUserId(req);
+  const parsed = CompleteReviewPhotoUploadBody.safeParse(req.body);
+  if (!parsed.success || !/^\/objects\/uploads\/[a-z0-9-]+$/i.test(parsed.data?.objectPath ?? "")) {
+    res.status(400).json({ error: "Invalid upload reference." });
+    return;
+  }
+  const objectPath = parsed.data.objectPath;
+  let claimed = false;
+  try {
+    const [upload] = await db.select().from(photoUploadsTable)
+      .where(and(
+        eq(photoUploadsTable.objectPath, objectPath),
+        eq(photoUploadsTable.ownerId, userId),
+        isNull(photoUploadsTable.claimedAt),
+      ))
+      .limit(1);
+    const [reservation] = await db.select().from(r2StorageUploadReservationsTable)
+      .where(and(
+        eq(r2StorageUploadReservationsTable.objectPath, objectPath),
+        eq(r2StorageUploadReservationsTable.ownerUserId, userId),
+        isNull(r2StorageUploadReservationsTable.uploadStartedAt),
+        isNull(r2StorageUploadReservationsTable.uploadedAt),
+        isNull(r2StorageUploadReservationsTable.releasedAt),
+        gt(r2StorageUploadReservationsTable.expiresAt, new Date()),
+      ))
+      .limit(1);
+    if (!upload || !reservation) {
+      res.status(404).json({ error: "Upload reference expired or unavailable." });
+      return;
+    }
+    const protection = await getUploadProtection();
+    if (protection.uploadsBlocked) {
+      res.status(503).json({ error: protection.reason ?? "Uploads are temporarily unavailable due to storage capacity limits. Please try again later." });
+      return;
+    }
+
+    const [claimedReservation] = await db.update(r2StorageUploadReservationsTable)
       .set({ uploadStartedAt: new Date() })
       .where(and(
         eq(r2StorageUploadReservationsTable.id, reservation.id),
         isNull(r2StorageUploadReservationsTable.uploadStartedAt),
         isNull(r2StorageUploadReservationsTable.uploadedAt),
         isNull(r2StorageUploadReservationsTable.releasedAt),
+        gt(r2StorageUploadReservationsTable.expiresAt, new Date()),
       ))
       .returning({ id: r2StorageUploadReservationsTable.id });
-    if (!claimed) {
+    if (!claimedReservation) {
       res.status(409).json({ error: "This upload has already started or expired." });
       return;
     }
-    claimedReservationId = claimed.id;
-    await streamRequestToR2(req, objectStorage, objectPath, upload.contentType, upload.size);
+    claimed = true;
+    await objectStorage.assembleObjectEntityUpload(objectPath, upload.contentType, upload.size);
     const [marked] = await db.update(r2StorageUploadReservationsTable)
       .set({ uploadedAt: new Date() })
       .where(and(
@@ -146,17 +226,27 @@ router.put("/storage/uploads/content", requireAuth, async (req, res): Promise<vo
       ))
       .returning({ id: r2StorageUploadReservationsTable.id });
     if (!marked) throw new Error("Upload reservation could not be completed.");
-    res.status(201).json({ uploaded: true });
+    res.json(CompleteReviewPhotoUploadResponse.parse({ uploaded: true }));
   } catch (error) {
-    if (claimedReservationId !== null) {
+    if (claimed) {
       await objectStorage.deleteObjectEntity(objectPath).catch(() => undefined);
+      const [upload] = await db.select({ size: photoUploadsTable.size })
+        .from(photoUploadsTable)
+        .where(and(
+          eq(photoUploadsTable.objectPath, objectPath),
+          eq(photoUploadsTable.ownerId, userId),
+        ))
+        .limit(1);
+      if (upload) {
+        await objectStorage.deleteTemporaryUploadChunks(objectPath, upload.size).catch(() => undefined);
+      }
       await releaseR2UploadReservation(objectPath).catch(() => undefined);
     }
-    if (error instanceof R2UploadSizeError) {
+    if (error instanceof R2UploadSizeError || error instanceof R2UploadChunkError) {
       res.status(400).json({ error: "The uploaded file does not match the reserved size." });
       return;
     }
-    req.log.error({ err: error }, "Review photo upload stream failed");
+    req.log.error({ err: error }, "Review photo upload assembly failed");
     res.status(503).json({ error: "The photo could not be uploaded. Please try again." });
   }
 });

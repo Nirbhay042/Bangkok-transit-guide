@@ -19,6 +19,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'wouter';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { useAuth } from '../lib/auth-client';
+import { completeReviewPhotoUpload, uploadFileInChunks } from '../lib/upload-file-in-chunks';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   getListReviewsQueryKey,
@@ -126,8 +127,12 @@ export function GuideCard({ entry, index, saved, ratingSummary, onToggleSaved, o
     setUploading(true); setUploadMessage('');
     try {
       const signed = await photoUpload.mutateAsync({ data: { fileName: file.name, contentType: file.type as 'image/jpeg' | 'image/png' | 'image/webp', size: file.size } });
-      const response = await fetch(signed.uploadUrl, { method: 'PUT', headers: { 'Content-Type': file.type }, credentials: 'include', body: file });
-      if (!response.ok) throw new Error('Upload failed');
+      await uploadFileInChunks({
+        file,
+        uploadUrl: signed.uploadUrl,
+        chunkSizeBytes: signed.chunkSizeBytes,
+      });
+      await completeReviewPhotoUpload(signed.objectPath);
       setPhotoPath(signed.objectPath);
       setUploadMessage('Photo added to your note.');
     } catch {

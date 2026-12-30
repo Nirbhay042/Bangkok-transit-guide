@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'wouter';
 import { Link } from 'wouter';
 import { useAuth } from '../lib/auth-client';
+import { uploadFileInChunks } from '../lib/upload-file-in-chunks';
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowUpRight, Bookmark, Building2, Landmark, LocateFixed, LoaderCircle, MapPin, Plus, Search, SlidersHorizontal, Utensils, X } from 'lucide-react';
 import {
@@ -293,13 +294,11 @@ export default function GuideCategoryPage({ category }: { category: GuideCategor
         contentType: file.type as AdminContentMediaUploadInput["contentType"],
       },
     });
-    const uploadResponse = await fetch(signed.uploadUrl, {
-      method: "PUT",
-      headers: { "Content-Type": file.type },
-      credentials: "include",
-      body: file,
+    await uploadFileInChunks({
+      file,
+      uploadUrl: signed.uploadUrl,
+      chunkSizeBytes: signed.chunkSizeBytes,
     });
-    if (!uploadResponse.ok) throw new Error("The photo upload did not finish. Check storage availability and retry.");
     const completed = await completeHotelImageUpload.mutateAsync({ assetId: signed.assetId });
     return completed.mediaUrl;
   };

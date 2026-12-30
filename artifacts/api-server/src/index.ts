@@ -4,6 +4,7 @@ import { validateDatabaseConnection } from "@workspace/db";
 import { startRetentionMaintenance } from "./lib/siteAnalyticsRetention";
 import { snapshotLegacyClerkIdentityEmails } from "./lib/legacyIdentityMigration";
 import { startR2StorageMonitoring } from "./lib/r2StorageMonitoring";
+import { startApiMonitoring } from "./lib/apiMonitoring";
 
 const rawPort = process.env["PORT"];
 
@@ -39,6 +40,7 @@ async function startServer(): Promise<void> {
   );
 
   app.listen(port, () => {
+    startApiMonitoring();
     startRetentionMaintenance();
     startR2StorageMonitoring();
     logger.info({ port }, "Server listening");

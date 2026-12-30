@@ -162,6 +162,8 @@ import type {
   ReviewList,
   ReviewPhotoGalleryList,
   ReviewPhotoUpload,
+  ReviewPhotoUploadComplete,
+  ReviewPhotoUploadCompleteInput,
   ReviewPhotoUploadInput,
   ReviewPhotoUrl,
   ReviewSummary,
@@ -195,6 +197,9 @@ import type {
   TripShareInput,
   TripUpdate,
   UpdateSubscriptionAccessPolicy,
+  UploadAdminContentMediaChunkParams,
+  UploadPartResult,
+  UploadReviewPhotoChunkParams,
   UserNotificationList,
   VerifyPremiumPassInput,
   VerifySubscriptionInput
@@ -5728,6 +5733,96 @@ export const useRequestAdminContentMediaUpload = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getRequestAdminContentMediaUploadMutationOptions(options));
+    }
+
+export const getUploadAdminContentMediaChunkUrl = (params: UploadAdminContentMediaChunkParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/content/media/uploads/content?${stringifiedParams}` : `/api/admin/content/media/uploads/content`
+}
+
+export const uploadAdminContentMediaChunk = async (uploadAdminContentMediaChunkBody: Blob,
+    params: UploadAdminContentMediaChunkParams, options?: Parameters<typeof customFetch>[1]): Promise<UploadPartResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<UploadPartResult>(getUploadAdminContentMediaChunkUrl(params),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'image/jpeg', ...getHeaders(options?.headers) },
+    body: uploadAdminContentMediaChunkBody
+  }
+);}
+
+
+
+
+
+export const getUploadAdminContentMediaChunkMutationKey = () => ['uploadAdminContentMediaChunk'] as const;
+
+export const getUploadAdminContentMediaChunkMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadAdminContentMediaChunk>>, TError,UploadAdminContentMediaChunkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof uploadAdminContentMediaChunk>>, TError,UploadAdminContentMediaChunkMutationVariables, TContext> => {
+
+const mutationKey = getUploadAdminContentMediaChunkMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof uploadAdminContentMediaChunk>>, UploadAdminContentMediaChunkMutationVariables> = (props) => {
+          const {data,params} = props ?? {};
+
+          return  uploadAdminContentMediaChunk(data,params,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UploadAdminContentMediaChunkMutationResult = NonNullable<Awaited<ReturnType<typeof uploadAdminContentMediaChunk>>>
+    export type UploadAdminContentMediaChunkMutationBody = BodyType<Blob>
+    export type UploadAdminContentMediaChunkMutationError = ErrorType<void>
+    export type UploadAdminContentMediaChunkMutationVariables = {data: BodyType<Blob>;params: UploadAdminContentMediaChunkParams}
+
+    export const useUploadAdminContentMediaChunk = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadAdminContentMediaChunk>>, TError,UploadAdminContentMediaChunkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof uploadAdminContentMediaChunk>>,
+        TError,
+        UploadAdminContentMediaChunkMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUploadAdminContentMediaChunkMutationOptions(options));
     }
 
 export const getCompleteAdminContentMediaUploadUrl = (assetId: string,) => {
@@ -12275,6 +12370,190 @@ export const useRequestReviewPhotoUpload = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getRequestReviewPhotoUploadMutationOptions(options));
+    }
+
+export const getUploadReviewPhotoChunkUrl = (params: UploadReviewPhotoChunkParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/storage/uploads/content?${stringifiedParams}` : `/api/storage/uploads/content`
+}
+
+/**
+ * @summary Upload one authenticated review-photo chunk
+ */
+export const uploadReviewPhotoChunk = async (uploadReviewPhotoChunkBody: Blob,
+    params: UploadReviewPhotoChunkParams, options?: Parameters<typeof customFetch>[1]): Promise<UploadPartResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<UploadPartResult>(getUploadReviewPhotoChunkUrl(params),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'image/jpeg', ...getHeaders(options?.headers) },
+    body: uploadReviewPhotoChunkBody
+  }
+);}
+
+
+
+
+
+export const getUploadReviewPhotoChunkMutationKey = () => ['uploadReviewPhotoChunk'] as const;
+
+export const getUploadReviewPhotoChunkMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadReviewPhotoChunk>>, TError,UploadReviewPhotoChunkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof uploadReviewPhotoChunk>>, TError,UploadReviewPhotoChunkMutationVariables, TContext> => {
+
+const mutationKey = getUploadReviewPhotoChunkMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof uploadReviewPhotoChunk>>, UploadReviewPhotoChunkMutationVariables> = (props) => {
+          const {data,params} = props ?? {};
+
+          return  uploadReviewPhotoChunk(data,params,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UploadReviewPhotoChunkMutationResult = NonNullable<Awaited<ReturnType<typeof uploadReviewPhotoChunk>>>
+    export type UploadReviewPhotoChunkMutationBody = BodyType<Blob>
+    export type UploadReviewPhotoChunkMutationError = ErrorType<void>
+    export type UploadReviewPhotoChunkMutationVariables = {data: BodyType<Blob>;params: UploadReviewPhotoChunkParams}
+
+    /**
+ * @summary Upload one authenticated review-photo chunk
+ */
+export const useUploadReviewPhotoChunk = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadReviewPhotoChunk>>, TError,UploadReviewPhotoChunkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof uploadReviewPhotoChunk>>,
+        TError,
+        UploadReviewPhotoChunkMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUploadReviewPhotoChunkMutationOptions(options));
+    }
+
+export const getCompleteReviewPhotoUploadUrl = () => {
+
+
+
+
+  return `/api/storage/uploads/complete`
+}
+
+/**
+ * @summary Assemble reserved review-photo chunks in private object storage
+ */
+export const completeReviewPhotoUpload = async (reviewPhotoUploadCompleteInput: ReviewPhotoUploadCompleteInput, options?: Parameters<typeof customFetch>[1]): Promise<ReviewPhotoUploadComplete> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ReviewPhotoUploadComplete>(getCompleteReviewPhotoUploadUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(reviewPhotoUploadCompleteInput)
+  }
+);}
+
+
+
+
+
+export const getCompleteReviewPhotoUploadMutationKey = () => ['completeReviewPhotoUpload'] as const;
+
+export const getCompleteReviewPhotoUploadMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeReviewPhotoUpload>>, TError,CompleteReviewPhotoUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof completeReviewPhotoUpload>>, TError,CompleteReviewPhotoUploadMutationVariables, TContext> => {
+
+const mutationKey = getCompleteReviewPhotoUploadMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof completeReviewPhotoUpload>>, CompleteReviewPhotoUploadMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  completeReviewPhotoUpload(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CompleteReviewPhotoUploadMutationResult = NonNullable<Awaited<ReturnType<typeof completeReviewPhotoUpload>>>
+    export type CompleteReviewPhotoUploadMutationBody = BodyType<ReviewPhotoUploadCompleteInput>
+    export type CompleteReviewPhotoUploadMutationError = ErrorType<void>
+    export type CompleteReviewPhotoUploadMutationVariables = {data: BodyType<ReviewPhotoUploadCompleteInput>}
+
+    /**
+ * @summary Assemble reserved review-photo chunks in private object storage
+ */
+export const useCompleteReviewPhotoUpload = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeReviewPhotoUpload>>, TError,CompleteReviewPhotoUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof completeReviewPhotoUpload>>,
+        TError,
+        CompleteReviewPhotoUploadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCompleteReviewPhotoUploadMutationOptions(options));
     }
 
 export const getGetReviewPhotoUrl = (params: GetReviewPhotoParams,) => {

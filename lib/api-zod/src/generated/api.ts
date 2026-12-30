@@ -3372,11 +3372,34 @@ export const requestAdminContentMediaUploadResponseAssetIdMax = 36;
 
 
 
+
 export const RequestAdminContentMediaUploadResponse = zod.object({
   "assetId": zod.string().min(requestAdminContentMediaUploadResponseAssetIdMin).max(requestAdminContentMediaUploadResponseAssetIdMax),
   "uploadUrl": zod.string().url(),
   "objectPath": zod.string(),
-  "mediaUrl": zod.string()
+  "mediaUrl": zod.string(),
+  "chunkSizeBytes": zod.number().int().min(1)
+})
+
+
+export const uploadAdminContentMediaChunkQueryAssetIdMin = 36;
+export const uploadAdminContentMediaChunkQueryAssetIdMax = 36;
+
+export const uploadAdminContentMediaChunkQueryPartNumberMax = 40;
+
+
+
+export const UploadAdminContentMediaChunkQueryParams = zod.object({
+  "assetId": zod.coerce.string().min(uploadAdminContentMediaChunkQueryAssetIdMin).max(uploadAdminContentMediaChunkQueryAssetIdMax),
+  "partNumber": zod.coerce.number().int().min(1).max(uploadAdminContentMediaChunkQueryPartNumberMax)
+})
+
+
+
+
+export const UploadAdminContentMediaChunkResponse = zod.object({
+  "partNumber": zod.number().int().min(1),
+  "received": zod.boolean()
 })
 
 
@@ -7205,9 +7228,50 @@ export const RequestReviewPhotoUploadBody = zod.object({
   "size": zod.number().int().min(1).max(requestReviewPhotoUploadBodySizeMax)
 })
 
+
+
+
 export const RequestReviewPhotoUploadResponse = zod.object({
   "uploadUrl": zod.string().url(),
-  "objectPath": zod.string()
+  "objectPath": zod.string(),
+  "chunkSizeBytes": zod.number().int().min(1)
+})
+
+
+/**
+ * @summary Upload one authenticated review-photo chunk
+ */
+export const uploadReviewPhotoChunkQueryPartNumberMax = 40;
+
+
+
+export const UploadReviewPhotoChunkQueryParams = zod.object({
+  "objectPath": zod.coerce.string(),
+  "partNumber": zod.coerce.number().int().min(1).max(uploadReviewPhotoChunkQueryPartNumberMax)
+})
+
+
+
+
+export const UploadReviewPhotoChunkResponse = zod.object({
+  "partNumber": zod.number().int().min(1),
+  "received": zod.boolean()
+})
+
+
+/**
+ * @summary Assemble reserved review-photo chunks in private object storage
+ */
+export const completeReviewPhotoUploadBodyObjectPathMax = 200;
+
+
+
+export const CompleteReviewPhotoUploadBody = zod.object({
+  "objectPath": zod.string().min(1).max(completeReviewPhotoUploadBodyObjectPathMax)
+})
+
+export const CompleteReviewPhotoUploadResponse = zod.object({
+  "uploaded": zod.boolean()
 })
 
 

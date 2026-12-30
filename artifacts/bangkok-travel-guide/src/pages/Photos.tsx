@@ -17,6 +17,7 @@ import { AppShell, LoadingPanel } from '../components/AppShell';
 import { guideEntries } from '../data/guide';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { StoredPhoto } from '../components/StoredPhoto';
+import { completeReviewPhotoUpload, uploadFileInChunks } from '../lib/upload-file-in-chunks';
 
 const PAGE_SIZE = 12;
 type UploadStep = 'media' | 'caption' | 'location';
@@ -148,13 +149,12 @@ export default function Photos() {
           size: file.size,
         },
       });
-      const response = await fetch(signed.uploadUrl, {
-        method: 'PUT',
-        headers: { 'Content-Type': file.type },
-        credentials: 'include',
-        body: file,
+      await uploadFileInChunks({
+        file,
+        uploadUrl: signed.uploadUrl,
+        chunkSizeBytes: signed.chunkSizeBytes,
       });
-      if (!response.ok) throw new Error('Upload failed');
+      await completeReviewPhotoUpload(signed.objectPath);
       await createPhoto.mutateAsync({
         data: {
           photoPath: signed.objectPath,

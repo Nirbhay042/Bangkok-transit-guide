@@ -8,8 +8,16 @@ import {
 
 const { Pool } = pg;
 const databaseConfig = resolveDatabaseConnectionConfig();
+const rawPoolMax = process.env.PG_POOL_MAX;
+const poolMax = rawPoolMax === undefined ? 10 : Number(rawPoolMax);
+if (!Number.isSafeInteger(poolMax) || poolMax < 1 || poolMax > 100) {
+  throw new Error("PG_POOL_MAX must be an integer between 1 and 100.");
+}
 export const databaseEnvironment = databaseConfig.environment;
-export const pool = new Pool({ connectionString: databaseConfig.connectionString });
+export const pool = new Pool({
+  connectionString: databaseConfig.connectionString,
+  max: poolMax,
+});
 export const db = drizzle(pool, { schema });
 
 export async function validateDatabaseConnection(): Promise<{
