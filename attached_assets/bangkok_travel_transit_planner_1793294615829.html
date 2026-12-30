@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bangkok Travel & Transit Planner | 18,336+ Routes, Places & Hotels</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        bkk: {
+                            navy: '#0f172a',
+                            blue: '#1e3a8a',
+                            accent: '#2563eb',
+                            pink: '#ec4899',
+                            purple: '#9333ea',
+                            gold: '#eab308',
+                            light: '#f8fafc',
+                            border: '#e2e8f0'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .hero-bg {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+        }
+        .route-line-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-bkk-accent selection:text-white">
+
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/80 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Brand Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-bkk-accent via-bkk-purple to-bkk-pink flex items-center justify-center text-white text-xl font-black shadow-md shadow-blue-500/20">
+                        <i class="fa-solid font-bold fa-train"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-slate-900 block leading-tight">Bangkok<span class="text-bkk-accent">Transit</span></span>
+                        <span class="text-[10px] font-bold text-slate-400 tracking-wider uppercase block">Travel & Route Matrix</span>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden lg:flex items-center gap-8">
+                    <a href="#home" class="text-sm font-semibold text-bkk-accent hover:text-bkk-accent transition">Home</a>
+                    <a href="#matrix" class="text-sm font-semibold text-slate-600 hover:text-bkk-accent transition">Route Matrix</a>
+                    <a href="#attractions" class="text-sm font-semibold text-slate-600 hover:text-bkk-accent transition">Attractions</a>
+                    <a href="#streets" class="text-sm font-semibold text-slate-600 hover:text-bkk-accent transition">Streets & Food</a>
+                    <a href="#hotels" class="text-sm font-semibold text-slate-600 hover:text-bkk-accent transition">Hotels</a>
+                    <a href="#about" class="text-sm font-semibold text-slate-600 hover:text-bkk-accent transition">About Us</a>
+                </nav>
+
+                <!-- Header CTA Button -->
+                <div class="hidden sm:flex items-center gap-3">
+                    <a href="#planner" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow-sm hover:shadow transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-route text-xs text-bkk-pink"></i> Route Planner
+                    </a>
+                </div>
+
+                <!-- Mobile menu button -->
+                <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:outline-none">
+                    <i class="fa-solid fa-bars text-2xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden border-b border-slate-200 bg-white px-4 pt-2 pb-6 space-y-3">
+            <a href="#home" class="block px-3 py-2 rounded-lg text-base font-semibold text-bkk-accent bg-blue-50">Home</a>
+            <a href="#matrix" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-50">Route Matrix (18k+)</a>
+            <a href="#attractions" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-50">Top Attractions</a>
+            <a href="#streets" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-50">Streets & Markets</a>
+            <a href="#hotels" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-50">Hotels & Stay</a>
+            <a href="#about" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-50">About Us</a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative hero-bg text-white overflow-hidden py-20 lg:py-28">
+        <!-- Background Accent Blurs -->
+        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 right-10 w-[400px] h-[400px] bg-pink-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight text-white mb-6">
+                    Bangkok Travel & <br class="hidden sm:inline"/><span class="bg-gradient-to-r from-blue-400 via-pink-400 to-purple-400 bg-clip-text text-transparent">Transit Planner</span>
+                </h1>
+                <p class="text-lg sm:text-xl text-slate-300 font-normal leading-relaxed">
+                    Explore 18,336+ verified transit routes, top attractions, street food markets & hotels effortlessly across BTS, MRT, ARL, SRT & Gold Line.
+                </p>
+            </div>
+
+            <!-- Quick Route Search Widget Card -->
+            <div id="planner" class="max-w-4xl mx-auto bg-white/95 text-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl border border-white/20">
+                <div class="flex items-center gap-3 mb-6 border-b border-slate-100 pb-4">
+                    <div class="w-8 h-8 rounded-lg bg-blue-100 text-bkk-accent flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-route"></i>
+                    </div>
+                    <h2 class="text-xl font-bold text-slate-900">Instant Route & Fare Calculator</h2>
+                </div>
+
+                <form id="route-search-form" onsubmit="calculateRoute(event)" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                    <!-- From Station -->
+                    <div class="md:col-span-5 space-y-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">From Station</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-location-dot absolute left-4 top-1/2 -translate-y-1/2 text-pink-500"></i>
+                            <select id="from-station" required class="w-full pl-11 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-800 focus:ring-2 focus:ring-bkk-accent focus:bg-white outline-none transition appearance-none">
+                                <option value="" selected disabled>Choose a station</option>
+                            </select>
+                            <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+                        </div>
+                    </div>
+
+                    <!-- Interchange Icon -->
+                    <div class="hidden md:flex md:col-span-1 justify-center items-center pb-3">
+                        <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center border border-slate-200">
+                            <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                        </div>
+                    </div>
+
+                    <!-- To Station -->
+                    <div class="md:col-span-4 space-y-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">To Station</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-flag-checkered absolute left-4 top-1/2 -translate-y-1/2 text-bkk-accent"></i>
+                            <select id="to-station" required class="w-full pl-11 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-800 focus:ring-2 focus:ring-bkk-accent focus:bg-white outline-none transition appearance-none">
+                                <option value="" selected disabled>Choose a station</option>
+                            </select>
+                            <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+                        </div>
+                    </div>
+
+                    <!-- Search Button -->
+                    <div class="md:col-span-2">
+                        <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-bkk-accent to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold shadow-lg shadow-blue-500/30 transition transform active:scale-95 flex items-center justify-center gap-2">
+                            <span>Search</span>
+                            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Access Features Grid (4 Main Cards) -->
+    <section class="py-20 bg-slate-100/70 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight mb-4">Complete Bangkok Travel Ecosystem</h2>
+                <p class="text-slate-600 font-medium">Everything you need to navigate Thailand's vibrant capital, from real-time fares to cultural street food hotspots.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Card 1 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-200/80 group flex flex-col justify-between">
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl bg-pink-100 text-bkk-pink flex items-center justify-center text-2xl font-bold mb-6 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-network-wired"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-3">Comprehensive Metro Matrix</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                            Full coverage across 18,336 route pairs. Includes BTS, MRT Blue, Purple, Pink, Yellow, SRT Red Lines, Gold Line & ARL.
+                        </p>
+                    </div>
+                    <a href="#matrix" class="inline-flex items-center gap-2 text-sm font-bold text-bkk-pink hover:gap-3 transition-all">
+                        <span>Explore Matrix</span> <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-200/80 group flex flex-col justify-between">
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl bg-blue-100 text-bkk-accent flex items-center justify-center text-2xl font-bold mb-6 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-gopuram"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-3">Popular Places & Attractions</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                            Discover temples, shopping hubs, and landmarks like Wat Arun, Grand Palace, Siam Paragon with exact nearest station steps.
+                        </p>
+                    </div>
+                    <a href="#attractions" class="inline-flex items-center gap-2 text-sm font-bold text-bkk-accent hover:gap-3 transition-all">
+                        <span>View Attractions</span> <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-200/80 group flex flex-col justify-between">
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl font-bold mb-6 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-utensils"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-3">Street & Night Markets</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                            Navigate Chinatown (Yaowarat), Khao San Road, and Jodd Fairs Night Market without getting lost in traffic.
+                        </p>
+                    </div>
+                    <a href="#streets" class="inline-flex items-center gap-2 text-sm font-bold text-amber-600 hover:gap-3 transition-all">
+                        <span>Discover Markets</span> <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-200/80 group flex flex-col justify-between">
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl bg-purple-100 text-bkk-purple flex items-center justify-center text-2xl font-bold mb-6 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-hotel"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-3">Hotels & Stay Guide</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                            Find optimal neighborhoods (Sukhumvit, Silom, Riverside) based on direct train connectivity and budget choices.
+                        </p>
+                    </div>
+                    <a href="#hotels" class="inline-flex items-center gap-2 text-sm font-bold text-bkk-purple hover:gap-3 transition-all">
+                        <span>Find Places to Stay</span> <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Route Calculator Demo Widget -->
+    <section id="matrix" class="py-20 homepage-dark-section relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
+                <div>
+                    <span class="text-xs font-bold tracking-widest text-bkk-accent uppercase block mb-2">100% Accurate Step-by-Step Trajectory</span>
+                    <h2 class="text-3xl font-extrabold text-slate-900">Live Route Path Demonstrator</h2>
+                </div>
+                <p class="text-slate-500 text-sm max-w-md mt-2 md:mt-0">
+                    Calculated using real Bangkok distance fares, interchange transfer nodes, and line colors.
+                </p>
+            </div>
+
+            <!-- Detailed Route Result Card Container -->
+            <div class="matrix-result-card bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-2xl overflow-hidden relative border border-slate-800">
+                <!-- Header -->
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-800">
+                    <div class="flex items-center gap-3">
+                        <h3 id="route-title" class="text-2xl font-bold text-white">Yaek Pak Kret <span class="text-slate-500 font-normal">to</span> Sutthisan</h3>
+                    </div>
+                </div>
+
+                <!-- Paths Split Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
+                    
+                    <!-- Primary Route Box -->
+                    <div class="matrix-path-card bg-slate-800/80 rounded-2xl p-6 border border-slate-700/80 relative">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-extrabold tracking-wider uppercase border border-emerald-500/30">
+                                <i class="fa-solid fa-star"></i> Primary Path (Recommended)
+                            </span>
+                            <div class="text-right">
+                                <span class="text-xs text-slate-400 block">Estimated Fare</span>
+                                <span id="primary-fare" class="text-2xl font-black text-emerald-400">59 THB</span>
+                            </div>
+                        </div>
+
+                        <!-- Step Trajectory Visual -->
+                        <div id="primary-trajectory" class="space-y-4 my-6">
+                            <div class="flex items-start gap-3">
+                                <div class="w-7 h-7 rounded-full bg-pink-500 text-white flex items-center justify-center text-xs font-bold mt-0.5">1</div>
+                                <div>
+                                    <div class="text-sm font-bold text-white">Yaek Pak Kret</div>
+                                    <div class="text-xs text-pink-400 font-semibold">Board MRT Pink Line</div>
+                                </div>
+                            </div>
+                            <div class="pl-3.5 border-l-2 border-dashed border-slate-600 py-1 ml-3 text-xs text-slate-400 flex items-center gap-2">
+                                <i class="fa-solid fa-arrow-down text-slate-500"></i> Interchange at <strong class="text-slate-200">Nonthaburi Civic Center</strong>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="w-7 h-7 rounded-full bg-purple-600 text-white flex items-center justify-center text-xs font-bold mt-0.5">2</div>
+                                <div>
+                                    <div class="text-sm font-bold text-white">Nonthaburi Civic Center</div>
+                                    <div class="text-xs text-purple-400 font-semibold">Switch to MRT Purple Line</div>
+                                </div>
+                            </div>
+                            <div class="pl-3.5 border-l-2 border-dashed border-slate-600 py-1 ml-3 text-xs text-slate-400 flex items-center gap-2">
+                                <i class="fa-solid fa-arrow-down text-slate-500"></i> Interchange at <strong class="text-slate-200">Tao Poon</strong>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold mt-0.5">3</div>
+                                <div>
+                                    <div class="text-sm font-bold text-white">Sutthisan</div>
+                                    <div class="text-xs text-blue-400 font-semibold">Arrive via MRT Blue Line</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="matrix-path-note text-[11px] text-slate-400 bg-slate-900/60 p-3 rounded-xl border border-slate-700/50">
+                            <strong>Note:</strong> Multi-line transfer at Nonthaburi Civic Center & Tao Poon ensures minimum total travel time.
+                        </div>
+                    </div>
+
+                    <!-- Alternate Route Box -->
+                    <div class="matrix-path-card bg-slate-800/80 rounded-2xl p-6 border border-slate-700/80 relative">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-extrabold tracking-wider uppercase border border-amber-500/30">
+                                <i class="fa-solid fa-shuffle"></i> Alternate Path
+                            </span>
+                            <div class="text-right">
+                                <span class="text-xs text-slate-400 block">Estimated Fare</span>
+                                <span id="alternate-fare" class="text-2xl font-black text-amber-400">62 THB</span>
+                            </div>
+                        </div>
+
+                        <!-- Step Trajectory Visual -->
+                        <div id="alternate-trajectory" class="space-y-4 my-6">
+                            <div class="flex items-start gap-3">
+                                <div class="w-7 h-7 rounded-full bg-pink-500 text-white flex items-center justify-center text-xs font-bold mt-0.5">1</div>
+                                <div>
+                                    <div class="text-sm font-bold text-white">Yaek Pak Kret</div>
+                                    <div class="text-xs text-pink-400 font-semibold">Board MRT Pink Line</div>
+                                </div>
+                            </div>
+                            <div class="pl-3.5 border-l-2 border-dashed border-slate-600 py-1 ml-3 text-xs text-slate-400 flex items-center gap-2">
+                                <i class="fa-solid fa-arrow-down text-slate-500"></i> Interchange at <strong class="text-slate-200">Wat Phra Sri Mahathat</strong>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold mt-0.5">2</div>
+                                <div>
+                                    <div class="text-sm font-bold text-white">Ha Yaek Lat Phrao</div>
+                                    <div class="text-xs text-emerald-400 font-semibold">Switch via BTS Sukhumvit Line</div>
+                                </div>
+                            </div>
+                            <div class="pl-3.5 border-l-2 border-dashed border-slate-600 py-1 ml-3 text-xs text-slate-400 flex items-center gap-2">
+                                <i class="fa-solid fa-arrow-down text-slate-500"></i> Walk to MRT Phahon Yothin / Blue Line
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold mt-0.5">3</div>
+                                <div>
+                                    <div class="text-sm font-bold text-white">Sutthisan</div>
+                                    <div class="text-xs text-blue-400 font-semibold">Arrive via MRT Blue Line</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="matrix-path-note text-[11px] text-slate-400 bg-slate-900/60 p-3 rounded-xl border border-slate-700/50">
+                            <strong>Note:</strong> Useful alternative if avoiding Tao Poon during peak commuter hours.
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Attractions & Highlights Section -->
+    <section id="attractions" class="py-20 bg-slate-50 border-t border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="text-xs font-bold tracking-widest text-bkk-pink uppercase block mb-2">Explore Bangkok</span>
+                <h2 class="text-3xl font-extrabold text-slate-900">Iconic Landmarks Near Metro Stations</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Attraction 1 -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition border border-slate-200">
+                    <div class="h-48 bg-slate-800 relative flex items-center justify-center text-white overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=600&q=80" alt="Wat Arun" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x400/1e293b/ffffff?text=Wat+Arun+Temple'">
+                        <span class="absolute top-3 right-3 bg-slate-900/80 backdrop-blur-md text-white text-xs px-3 py-1 rounded-full font-bold">Temple</span>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-slate-900 mb-2">Wat Arun (Temple of Dawn)</h3>
+                        <p class="text-slate-600 text-sm mb-4">Stunning riverside landmark known for its intricate porcelain prang spires.</p>
+                        <div class="flex items-center gap-2 text-xs font-bold text-bkk-accent bg-blue-50 p-3 rounded-xl">
+                            <i class="fa-solid fa-train-subway"></i>
+                            <span>Nearest: Itsaraphap (MRT Blue Line)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attraction 2 -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition border border-slate-200">
+                    <div class="h-48 bg-slate-800 relative flex items-center justify-center text-white overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1563492065599-3520f775eeed?auto=format&fit=crop&w=600&q=80" alt="Siam Paragon" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x400/1e293b/ffffff?text=Siam+Paragon'">
+                        <span class="absolute top-3 right-3 bg-slate-900/80 backdrop-blur-md text-white text-xs px-3 py-1 rounded-full font-bold">Shopping</span>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-slate-900 mb-2">Siam Paragon & ICONSIAM</h3>
+                        <p class="text-slate-600 text-sm mb-4">World-class luxury shopping malls featuring aquarium, dining & cinema.</p>
+                        <div class="flex items-center gap-2 text-xs font-bold text-bkk-purple bg-purple-50 p-3 rounded-xl">
+                            <i class="fa-solid fa-train"></i>
+                            <span>Nearest: Siam Station / Charoen Nakhon</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attraction 3 -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition border border-slate-200">
+                    <div class="h-48 bg-slate-800 relative flex items-center justify-center text-white overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=600&q=80" alt="Chatuchak Market" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x400/1e293b/ffffff?text=Chatuchak+Market'">
+                        <span class="absolute top-3 right-3 bg-slate-900/80 backdrop-blur-md text-white text-xs px-3 py-1 rounded-full font-bold">Weekend Market</span>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-slate-900 mb-2">Chatuchak Weekend Market</h3>
+                        <p class="text-slate-600 text-sm mb-4">One of the world's largest outdoor markets with over 15,000 diverse stalls.</p>
+                        <div class="flex items-center gap-2 text-xs font-bold text-emerald-700 bg-emerald-50 p-3 rounded-xl">
+                            <i class="fa-solid fa-train-subway"></i>
+                            <span>Nearest: Mo Chit (BTS) / Chatuchak Park (MRT)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Streets & Food Markets Section -->
+    <section id="streets" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <span class="text-xs font-bold tracking-widest text-amber-600 uppercase block mb-2">Culinary & Nightlife Hubs</span>
+                    <h2 class="text-3xl font-extrabold text-slate-900 mb-6">Explore Famous Bangkok Streets & Food Markets</h2>
+                    <p class="text-slate-600 leading-relaxed mb-6">
+                        Avoid heavy traffic jams by taking direct metro trains to Bangkok's street food hubs, night markets, and vibrant nightlife streets.
+                    </p>
+
+                    <div class="space-y-4">
+                        <div class="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold text-lg flex-shrink-0">
+                                <i class="fa-solid fa-bowl-food"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-900">Chinatown (Yaowarat Road)</h4>
+                                <p class="text-xs text-slate-500 mb-1">Famous for Michelin street food stalls, seafood, and night lighting.</p>
+                                <span class="inline-block text-[11px] font-bold text-bkk-accent">MRT Wat Mangkon Station (3 mins walk)</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="w-10 h-10 rounded-xl bg-pink-500 text-white flex items-center justify-center font-bold text-lg flex-shrink-0">
+                                <i class="fa-solid fa-martini-glass-citrus"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-900">Sukhumvit Soi 11 & Asok</h4>
+                                <p class="text-xs text-slate-500 mb-1">Rooftop bars, international dining, and energetic nightlife.</p>
+                                <span class="inline-block text-[11px] font-bold text-bkk-accent">BTS Nana / BTS Asok Interchange</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Banner Image Card -->
+                <div class="relative rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
+                    <img src="https://images.unsplash.com/photo-1509070016581-915335454d19?auto=format&fit=crop&w=800&q=80" alt="Bangkok Night Market" class="w-full h-96 object-cover" onerror="this.src='https://placehold.co/800x600/0f172a/ffffff?text=Bangkok+Nightlife'">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent flex items-end p-8 text-white">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Night Market Guide</span>
+                            <h3 class="text-2xl font-bold">Jodd Fairs & Rama 9 Night Markets</h3>
+                            <p class="text-xs text-slate-300 mt-1">Directly connected via MRT Phra Ram 9 Station.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Us Section -->
+    <section id="about" class="py-20 homepage-dark-section relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="about-card max-w-3xl mx-auto text-center rounded-3xl border border-white/30 bg-white/95 p-6 sm:p-10 shadow-2xl">
+                <div class="w-16 h-16 rounded-2xl bg-bkk-accent/20 border border-bkk-accent/40 text-bkk-accent flex items-center justify-center text-3xl mx-auto mb-6">
+                    <i class="fa-solid fa-compass"></i>
+                </div>
+                <h2 class="text-3xl sm:text-4xl font-extrabold mb-6">About Bangkok Transit Planner</h2>
+                <p class="text-slate-300 text-base sm:text-lg leading-relaxed mb-8">
+                    Our platform simplifies urban navigation across Greater Bangkok. Featuring a comprehensive matrix of over <strong>18,336 station-to-station route pairs</strong>, we empower travelers and locals with exact fares, primary path recommendations, and alternate line interchanges.
+                </p>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-6 border-t border-slate-800">
+                    <div>
+                        <div class="text-3xl font-extrabold text-bkk-accent">18,336+</div>
+                        <div class="text-xs text-slate-400 mt-1 font-medium">Mapped Routes</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-extrabold text-bkk-pink">192</div>
+                        <div class="text-xs text-slate-400 mt-1 font-medium">Metro Stations</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-extrabold text-bkk-gold">8+</div>
+                        <div class="text-xs text-slate-400 mt-1 font-medium">Transit Lines</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-extrabold text-emerald-400">100%</div>
+                        <div class="text-xs text-slate-400 mt-1 font-medium">Fare Accuracy</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 text-slate-400 py-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-12 border-b border-slate-800">
+                <div class="md:col-span-2">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-8 h-8 rounded-lg bg-bkk-accent flex items-center justify-center text-white text-base font-bold">
+                            <i class="fa-solid fa-train"></i>
+                        </div>
+                        <span class="text-lg font-bold text-white tracking-tight">BangkokTransit</span>
+                    </div>
+                    <p class="text-sm text-slate-400 max-w-sm leading-relaxed mb-4">
+                        The ultimate travel and route planning assistant for Greater Bangkok's mass rapid transit network.
+                    </p>
+                    <p class="text-xs text-slate-500">
+                        Covering BTS Sukhumvit, Silom, MRT Blue, Purple, Pink, Yellow, SRT Red, Gold Line & Airport Rail Link.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold text-slate-200 uppercase tracking-wider mb-4">Quick Links</h4>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="#planner" class="hover:text-white transition">Route Planner</a></li>
+                        <li><a href="#matrix" class="hover:text-white transition">Full Route Matrix</a></li>
+                        <li><a href="#attractions" class="hover:text-white transition">Bangkok Attractions</a></li>
+                        <li><a href="#streets" class="hover:text-white transition">Night Markets</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold text-slate-200 uppercase tracking-wider mb-4">Contact & Support</h4>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="#about" class="hover:text-white transition">About Project</a></li>
+                        <li><span class="text-slate-400">Data Updated: 2026</span></li>
+                        <li><span class="text-slate-400">Official Fare Matrix Integrated</span></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-xs font-bold text-slate-200 uppercase tracking-wider mb-4">Social</h4>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="https://www.instagram.com/bangkoktransitguide/" target="_blank" rel="noopener noreferrer" aria-label="Open @bangkoktransitguide on Instagram" class="inline-flex items-center gap-2 hover:text-white transition"><i class="fa-brands fa-instagram text-lg text-pink-400" aria-hidden="true"></i><span>@bangkoktransitguide</span></a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
+                <p>&copy; 2026 Bangkok Travel & Transit Planner. All rights reserved.</p>
+                <p class="flex items-center gap-2">
+                    <span>Designed for seamless travel across Bangkok</span>
+                    <i class="fa-solid fa-heart text-pink-500"></i>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive JavaScript -->
+    <script>
+        // Mobile Navigation Toggle
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        mobileBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Mock Route Dataset for Dynamic Demo
+        const sampleRoutes = {
+            "Yaek Pak Kret-Sutthisan": {
+                routeNum: "4201",
+                from: "Yaek Pak Kret",
+                to: "Sutthisan",
+                primaryFare: "59 THB",
+                primaryTrajectory: [
+                    { step: 1, title: "Yaek Pak Kret", subtitle: "Board MRT Pink Line", color: "bg-pink-500", text: "text-pink-400" },
+                    { transfer: "Interchange at Nonthaburi Civic Center" },
+                    { step: 2, title: "Nonthaburi Civic Center", subtitle: "Switch to MRT Purple Line", color: "bg-purple-600", text: "text-purple-400" },
+                    { transfer: "Interchange at Tao Poon" },
+                    { step: 3, title: "Sutthisan", subtitle: "Arrive via MRT Blue Line", color: "bg-blue-600", text: "text-blue-400" }
+                ],
+                alternateFare: "62 THB",
+                alternateTrajectory: [
+                    { step: 1, title: "Yaek Pak Kret", subtitle: "Board MRT Pink Line", color: "bg-pink-500", text: "text-pink-400" },
+                    { transfer: "Interchange at Wat Phra Sri Mahathat" },
+                    { step: 2, title: "Ha Yaek Lat Phrao", subtitle: "Switch via BTS Sukhumvit Line", color: "bg-emerald-500", text: "text-emerald-400" },
+                    { transfer: "Walk to MRT Phahon Yothin / Blue Line" },
+                    { step: 3, title: "Sutthisan", subtitle: "Arrive via MRT Blue Line", color: "bg-blue-600", text: "text-blue-400" }
+                ]
+            },
+            "Siam-IconSiam": {
+                routeNum: "1082",
+                from: "Siam",
+                to: "Charoen Nakhon (IconSiam)",
+                primaryFare: "40 THB",
+                primaryTrajectory: [
+                    { step: 1, title: "Siam", subtitle: "Board BTS Silom Line", color: "bg-emerald-600", text: "text-emerald-400" },
+                    { transfer: "Interchange at Krung Thon Buri" },
+                    { step: 2, title: "Krung Thon Buri", subtitle: "Switch to APM Gold Line", color: "bg-amber-500", text: "text-amber-400" },
+                    { step: 3, title: "Charoen Nakhon", subtitle: "Direct entry to ICONSIAM Mall", color: "bg-amber-500", text: "text-amber-400" }
+                ],
+                alternateFare: "45 THB",
+                alternateTrajectory: [
+                    { step: 1, title: "Siam", subtitle: "Board BTS Silom Line", color: "bg-emerald-600", text: "text-emerald-400" },
+                    { transfer: "Interchange at Saphan Taksin" },
+                    { step: 2, title: "Sathorn Pier", subtitle: "Take Chao Phraya River Shuttle Boat", color: "bg-blue-500", text: "text-blue-400" },
+                    { step: 3, title: "ICONSIAM Pier", subtitle: "Arrive at Riverside Entrance", color: "bg-amber-500", text: "text-amber-400" }
+                ]
+            }
+        };
+
+        function calculateRoute(e) {
+            e.preventDefault();
+            const from = document.getElementById('from-station').value;
+            const to = document.getElementById('to-station').value;
+            if (!from || !to) return;
+            parent.postMessage({
+                type: 'bkk-home-route-search',
+                from,
+                to
+            }, '*');
+        }
+
+        function renderTrajectory(container, steps) {
+            container.innerHTML = '';
+            steps.forEach(item => {
+                if (item.transfer) {
+                    const div = document.createElement('div');
+                    div.className = "pl-3.5 border-l-2 border-dashed border-slate-600 py-1 ml-3 text-xs text-slate-400 flex items-center gap-2";
+                    div.innerHTML = `<i class="fa-solid fa-arrow-down text-slate-500"></i> ${item.transfer}`;
+                    container.appendChild(div);
+                } else {
+                    const div = document.createElement('div');
+                    div.className = "flex items-start gap-3";
+                    div.innerHTML = `
+                        <div class="w-7 h-7 rounded-full ${item.color} text-white flex items-center justify-center text-xs font-bold mt-0.5">${item.step}</div>
+                        <div>
+                            <div class="text-sm font-bold text-white">${item.title}</div>
+                            <div class="text-xs ${item.text} font-semibold">${item.subtitle}</div>
+                        </div>
+                    `;
+                    container.appendChild(div);
+                }
+            });
+        }
+    </script>
+    <style>
+        .homepage-dark-section {
+            isolation: isolate;
+            color: #f8fafc;
+            background: linear-gradient(128deg, #0f172a 0%, #1e1b4b 55%, #311042 100%) !important;
+        }
+        .homepage-dark-section::before,
+        .homepage-dark-section::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            width: min(44vw, 34rem);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            filter: blur(72px);
+            pointer-events: none;
+        }
+        .homepage-dark-section::before {
+            top: -12rem;
+            left: 18%;
+            background: rgb(37 99 235 / 18%);
+        }
+        .homepage-dark-section::after {
+            right: 2%;
+            bottom: -17rem;
+            background: rgb(219 39 119 / 16%);
+        }
+        #matrix > div { position: relative; z-index: 1; }
+        #matrix > div > div:first-child h2 { color: #fff !important; }
+        #matrix > div > div:first-child p { color: #dbe5f6 !important; }
+        #matrix > div > div:first-child span { color: #93c5fd !important; }
+        #matrix .matrix-result-card {
+            color: #17213b !important;
+            background: rgb(255 255 255 / 96%) !important;
+            border-color: rgb(255 255 255 / 78%) !important;
+        }
+        #matrix .matrix-result-card > div:first-child { border-color: #e2e8f0 !important; }
+        #matrix .matrix-result-card h3 { color: #17213b !important; }
+        #matrix .matrix-path-card {
+            color: #17213b !important;
+            background: #f8faff !important;
+            border-color: #dfe6f2 !important;
+        }
+        #matrix .matrix-path-card [id$="trajectory"] .text-sm.text-white { color: #17213b !important; }
+        #matrix .matrix-path-card .text-slate-400 { color: #52617c !important; }
+        #matrix .matrix-path-card .text-slate-500 { color: #66748f !important; }
+        #matrix .matrix-path-card .text-slate-200 { color: #33415b !important; }
+        #matrix .matrix-path-card .border-slate-600 { border-color: #cbd5e1 !important; }
+        #matrix .matrix-path-card .text-pink-400 { color: #c02683 !important; }
+        #matrix .matrix-path-card .text-purple-400 { color: #7c3aed !important; }
+        #matrix .matrix-path-card .text-blue-400 { color: #2563eb !important; }
+        #matrix .matrix-path-card .text-emerald-400,
+        #matrix .matrix-path-card .text-emerald-300 { color: #047857 !important; }
+        #matrix .matrix-path-card .text-amber-400,
+        #matrix .matrix-path-card .text-amber-300 { color: #a16207 !important; }
+        #matrix .matrix-path-card [class~="bg-emerald-500/20"] {
+            background: #d1fae5 !important;
+            border-color: #a7f3d0 !important;
+        }
+        #matrix .matrix-path-card [class~="bg-amber-500/20"] {
+            background: #fef3c7 !important;
+            border-color: #fde68a !important;
+        }
+        #matrix .matrix-path-note {
+            color: #475569 !important;
+            background: #eff6ff !important;
+            border-color: #dbeafe !important;
+        }
+        #matrix .matrix-path-note strong { color: #1e293b !important; }
+        #about .about-card {
+            position: relative;
+            z-index: 1;
+            color: #17213b;
+            border-color: rgb(255 255 255 / 75%);
+            background: rgb(255 255 255 / 96%);
+        }
+        #about .about-card h2 { color: #17213b !important; }
+        #about .about-card p { color: #475569 !important; }
+        #about .about-card .border-slate-800 { border-color: #e2e8f0 !important; }
+        #about .about-card .text-slate-400 { color: #64748b !important; }
+        @media (max-width: 640px) {
+            .homepage-dark-section::before,
+            .homepage-dark-section::after { width: 85vw; filter: blur(52px); }
+            #about .about-card { padding: 1.5rem 1.1rem; }
+        }
+    </style>
+</body>
+</html>
